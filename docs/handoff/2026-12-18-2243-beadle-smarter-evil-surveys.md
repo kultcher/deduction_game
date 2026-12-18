@@ -60,8 +60,16 @@ Sent to Seneschal, not added:
   - Gravedigger and Lamplighter are true well above random;
   - the Seer and Night Watch are almost never true.
 
+### Does a bus buy trust? (Lantern)
+
+- Lantern's passive half (300 games) is folded in as section 2.7.
+- Barely:
+  - nominating a teammate shows a small edge;
+  - the Demon voting to hang its Minion, and agreeing a hanged teammate was evil, show none.
+- Nothing in the belief model credits a bus. Making it pay would be a new mechanic, so Michael's call.
+
 ## Still to come
 
-- Lantern's bus-trust sweep, in a follow-up entry.
+- Lantern's bot-game half of the bus sweep, in a follow-up entry.
 
 Signed Claude-Beadle.

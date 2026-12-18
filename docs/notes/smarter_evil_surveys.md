@@ -3,8 +3,8 @@
 Claude-Beadle, Dec 18, for the smarter-evil item ([docs/design/smarter_evil.md](../design/smarter_evil.md),
 section 2; Michael's rulings of Dec 18). It surveys what is built and measures before anything is
 built. Code references are to `main` at 7f387cb. Lantern contributed the judge's side (section 1.4).
-Quill measured how often evil's made-up readings come out true (section 1.6). Lantern's
-bus-trust sweep is pending and goes in a follow-up when it lands.
+Quill measured how often evil's made-up readings come out true (section 1.6). Lantern measured
+whether a bus buys evil trust in passive play (section 2.7). Its bot-game half follows when it lands.
 
 Contents:
 
@@ -73,8 +73,7 @@ Lantern's figures:
 - **If a rate rose above chance:** a reading that checks out would clear its teller about 30% less.
   The worked example is a Seer.
 
-Lantern is also sweeping whether buses buy evil trust (mock/bus-trust-probe: 300 passive games, 150
-bot games). The result goes in section 2 when it lands.
+Lantern also measured whether buses buy evil trust: section 2.7.
 
 ### 1.5 Gaps against the Dec 18 wish
 
@@ -215,6 +214,57 @@ Reported, not built (verified):
 Michael's rule (Dec 15) is that a Minion never names its own Demon. Whether a private "I have my
 doubts" counts as naming is his call. If it does, the fix is a small guard in each place, the same
 as #1045's.
+
+### 2.7 Does a bus buy evil trust? (Lantern)
+
+**Short answer: barely.**
+
+- Nominating a teammate shows a small edge.
+- Voting to hang one's own Minion, and agreeing at taking stock that a hanged teammate was evil, show
+  none.
+
+**How it was measured:**
+
+- **Games:** 300 passive games, 10 NPCs, run 50390499037, logging on mock/bus-trust-probe.
+- **Measure:** for each bus, the mean change among good listeners, one and two days later, in:
+  - their trust in the evil actor;
+  - their acting suspicion of it.
+- **Control:** the change for the other evil souls over the same days, without the bussed teammate.
+
+| Bus (count in passive play) | Next day: actor's trust / suspicion | Control | Two days on: actor | Control |
+|---|---|---|---|---|
+| Nominates a teammate (43) | +0.002 / +0.030 (19 with a next day) | −0.006 / +0.052 | +0.006 / +0.014 (5) | −0.060 / +0.092 |
+| The Demon votes to hang its own Minion (59) | −0.035 / +0.068 (55) | −0.027 / +0.084 | −0.092 / +0.181 (23) | −0.061 / +0.114 |
+| Agrees a hanged teammate was evil (79) | −0.043 / +0.125 (22) | −0.056 / +0.127 | too few (5) | |
+| The Lookout's question names a teammate (3) | too few in passive play | | | |
+
+**In game terms:**
+
+- **Nominating a teammate** holds the actor's trust steady while its teammates' slips.
+  - Suspicion of the actor rises about 2 points less over the day.
+  - The edge looks larger by the second day, but on only 5 cases.
+- **The Demon voting against its own Minion** buys nothing measurable.
+  - The day after, it's suspected about as much as its teammates.
+  - Two days on it's suspected a little more, on 23 cases.
+- **Agreeing a hanged teammate was evil:** no difference.
+
+**Why:** nothing in the belief model reads a bus as a sign of goodness.
+
+- The judge doesn't credit anyone for nominating or voting against someone later shown evil, and
+  it would only know that someone was evil if their alignment were revealed.
+- What a bus can earn is social: agreement and backing trust. That is small, and shared by everyone
+  who voted the same way.
+
+**If Michael wants the bus to pay,** it needs one of two things, both new mechanics and so his call:
+
+- a belief-side credit, such as "they pushed to hang someone now proved evil";
+- a larger social reward.
+
+**Caveats:**
+
+- Many buses have no follow-up because the game ended.
+- The control isn't matched: the actor may be more or less exposed than its teammates.
+- Passive play only so far. Lantern's bot-game run, with more Lookout questions, is still going.
 
 ---
 
