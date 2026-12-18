@@ -351,6 +351,22 @@ func _relationships() -> void:
 	w.rng.state = skip_state
 	GameConversation._maybe_tell_relationships(g, source, a, r)
 	check(g.known_relationships.is_empty() and r.lines.is_empty(), "haunt-equivalent chance can withhold relationship notes")
+	# A speaker who is the subject's friend names that bond in the opinion itself (the line
+	# MindDialogue.answer_opinion makes for a friend); that is the answer's one relationship, so
+	# even a revealing roll adds no other (Michael, Dec 18; Codex on #1094).
+	var friendship: Dictionary = {"kind": "friend", "people": [source.id, a.id]}
+	w.town_relationships.append(friendship)
+	source.friends.append(a.id)
+	a.friends.append(source.id)
+	var own_r = {"lines": [{"text": "%s is a dear friend." % a.name, "relationship": friendship.duplicate(true)}], "facts": []}
+	w.rng.state = reveal_state
+	probe.state = reveal_state
+	probe.randf()
+	GameConversation._maybe_tell_relationships(g, source, a, own_r)
+	check(g.known_relationships.is_empty() and own_r.lines.size() == 1 and w.rng.state == probe.state, "a friend's opinion names their own bond, and a revealing roll adds no other")
+	w.town_relationships.erase(friendship)
+	source.friends.erase(a.id)
+	a.friends.erase(source.id)
 	w.rng.state = reveal_state
 	probe.state = reveal_state
 	probe.randf()

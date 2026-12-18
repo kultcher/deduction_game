@@ -1041,9 +1041,14 @@ static func _maybe_tell_relationships(g, n, t, r: Dictionary) -> void:
 	g.w.observe_decision(n, "share_relationships", roll < p, {"inputs": {"gossip": n.traits.get("gossip", 0.5), "trust": n.trust}, "probability": p, "draw": roll, "threshold": p, "comparison": "<", "outcome_chances": {"one": p, "none": 1.0 - p}}, t.id)
 	if roll >= p:
 		return
+	# The opinion line already named the speaker's own tie to the subject: that is this answer's
+	# one relationship (Michael, Dec 18; Codex on #1094). Checked after the roll, so the decision
+	# draws are unchanged.
+	if not stated.is_empty():
+		return
 	# Filtered after the roll so the decision draws are unchanged. Ties to the dead belong to
 	# grief and gossip, not a "who are they close to" answer; the speaker's own ties come
-	# first; never more than two in one answer.
+	# first.
 	var living: Callable = func(e): return e.bond.people.all(func(id): return g.w.by_id[id].alive)
 	var said: Callable = func(e): return stated.any(func(sb): return sb.kind == e.bond.kind and e.bond.people.all(func(id): return id in sb.people))
 	unknown = unknown.filter(func(e): return living.call(e) and not said.call(e))
