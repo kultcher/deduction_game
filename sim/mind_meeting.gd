@@ -1272,6 +1272,17 @@ static func _say_gift_doubt(w, n, lines: Array, facts: Array, told_only: bool = 
 		return
 	if told_only and (n.is_evil() or not _doubted_reading_told(n, int(gd.get("night", -1)))):
 		return
+	# Avoid only (Michael, Dec 18): a liar keeps its fake doubt to itself while a teammate walked to
+	# its block on a night it read, so the town's Poisoner suspicion doesn't fall on its own side. It
+	# doesn't time the doubt to frame anyone. Each silence is a choice, logged once a day.
+	if n.is_evil():
+		var mate: String = Evil.doubt_points_at_team(w, n, str(gd.get("role", "")))
+		if mate != "":
+			if int(gd.get("held_day", -1)) != w.day:
+				gd["held_day"] = w.day
+				w.dlog.think(n.id, "plan", "Keeps its 'gift may have been turned' to itself: %s walked to its block on a night it read, and the town would look there for a Poisoner." % w.by_id[mate].name,
+					{"use": "doubt_held_for_team", "teammate": mate, "role": str(gd.get("role", ""))})
+			return
 	gd["said"] = w.day
 	var role: String = str(gd["role"])
 	lines.append(gift_doubt_line(n))

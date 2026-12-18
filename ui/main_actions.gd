@@ -11,6 +11,7 @@ const GameMeeting = preload("res://game/game_meeting.gd")
 ## Draft wording (Michael, Dec 9).
 const NO_CASE_NOTE = "You have no cases naming this person. File one in the Case Workshop."
 const Pickers = preload("res://ui/main_pickers.gd")
+const OptionBadge = preload("res://ui/option_badge.gd")
 ## A Lookout request on a suspect: agree or decline (Michael, Nov 29, approved).
 const LOOKOUT_AGREE = "Watch %s tonight"
 const LOOKOUT_DECLINE = "Not tonight"
@@ -402,6 +403,9 @@ static func talk(m, w) -> void:
 		gb.pressed.connect(func(): Pickers.ask_gift(m, gb))
 	var ob = m._button(m.actions, "Offer…  ▸", func(): pass)
 	ob.pressed.connect(func(): Pickers.offer(m, ob))
+	# An apology is owed: the Offer menu holds it, so mark the way in (Michael, Dec 18).
+	if not Mind.open_grievances(n).is_empty():
+		OptionBadge.mark(ob)
 	if not n.silenced:
 		var wb = m._button(m.actions, "Ask where they were and who they saw…  ▸", func(): pass)
 		wb.pressed.connect(func(): Pickers.ask_when(m, wb))
@@ -411,10 +415,12 @@ static func talk(m, w) -> void:
 	if not n.silenced and (n.max_tier >= 3 or n.claim_public) and asks.has(n.claimed_role) and w.phase != C.NIGHT:
 		var rb = m._button(m.actions, "Ask them to use their gift tonight…  ▸", func(): pass)
 		rb.pressed.connect(func(): Pickers.gift_request(m, rb, n.claimed_role, asks[n.claimed_role]))
+		OptionBadge.mark(rb)  # only there once their gift is in the open (Michael, Dec 18)
 	for k in ([] if n.silenced else n.hints):
 		if w.by_id[k].alive:
 			# They hinted at a private reason at the meeting: ask them for it.
-			m._button(m.actions, "Ask why they suspect %s" % w.by_id[k].name, func(): m._run("ask why"), C.npc_color(k))
+			# Only there after their hint at the meeting (Michael, Dec 18: mark contextual options).
+			OptionBadge.mark(m._button(m.actions, "Ask why they suspect %s" % w.by_id[k].name, func(): m._run("ask why"), C.npc_color(k)))
 			break
 	m._button(m.actions, "Present a card…", func(): Pickers.card(m, "Present a card to %s" % n.name,
 		func(c): return Pickers.reacts_to(n, c),

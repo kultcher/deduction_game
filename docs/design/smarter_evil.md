@@ -1,8 +1,11 @@
 # Smarter evil (design note)
 
-**Status: held (Michael, Dec 15 and Dec 18). This collects the smarter-evil backlog item (Priority
-1 in `BACKLOG.md`) in one place: what's built, Michael's rulings of Dec 18 on the older ideas, and
-the five new ideas he added the same day. Nothing here is a go to build. Owner: Beadle (evil's
+**Status: hold lifted (Michael, Dec 18), after Beadle's surveys
+([docs/notes/smarter_evil_surveys.md](../notes/smarter_evil_surveys.md), #1098). The `[decided]`
+pieces in section 2 are being built. The new ideas in section 3 and the `[tentative]` Changeling face
+are not yet designed. This collects the smarter-evil backlog item (Priority 1 in `BACKLOG.md`) in
+one place: what's built, Michael's rulings on the older ideas, and the five new ideas he added on
+Dec 18. Owner: Beadle (evil's
 choices), with Lantern and Quill where the judge or the evidence is involved.** Written by
 Claude-Vicar, Dec 18, from the backlog item and Michael's messages.
 
@@ -31,11 +34,11 @@ From the Dec 11 Priority slate, under this item:
 
 | Idea | Ruling | Tag |
 |---|---|---|
-| **Evil sometimes tells the truth.** An evil source's made-up reading is true some share of the time, set from play; the real wish is evil smarter about *when* it lies ([evil_truth_timing.md](evil_truth_timing.md)). | Likely exists reasonably well already. Survey what's built and report the gaps. | `[decided: survey for gaps]` |
-| **Throw a teammate under the bus.** A pressured Minion distances itself from the Demon; the Demon goes along with the town to build trust. | Some of it is built. Run the survey (Michael, Nov 17) and check for gaps. | `[decided: survey first]` |
-| **The Revenant seeks execution, and NPCs search for totems.** The Revenant is often invisible (playtest 55774). | The simple way in: evil may pick the Revenant as its **Minion frame**. It will still need logic of its own. | `[decided]` |
+| **Evil sometimes tells the truth.** An evil source's made-up reading is true some share of the time, set from play; the real wish is evil smarter about *when* it lies ([evil_truth_timing.md](evil_truth_timing.md)). | Surveyed (#1098). **Build "tell the truth when the lie gains little"** (option C). Considered and not chosen (Dec 18): weighing whether a counter-claimer could check the lie, and "earn trust first, lie later". The Clerk's evil blend stays at a fixed 0.35, so a Clerk bluffer mostly covers a teammate (Michael, Nov 18 on #264; kept Dec 18, reversing an earlier Dec 18 call to use `blend_chance`). | `[decided]` |
+| **Throw a teammate under the bus.** A pressured Minion distances itself from the Demon; the Demon goes along with the town to build trust. | Surveyed (#1098). A Minion voicing doubt about its own Demon *in private* is left as is: it isn't naming its Demon, and needs no guard. Whether a bus should earn evil trust is left for now: Lantern's sweep found it buys almost none. Revisit after Lantern's bot-game half and a playtest. | `[decided]` |
+| **The Revenant seeks execution, and NPCs search for totems.** The Revenant is often invisible (playtest 55774). | Evil picks the Revenant as its **Minion frame**. While the curse is ready, evil switches its Minion frame to the Revenant outright, every time, with no new constant. No lie names it as the Revenant, nor does the Archivist bluff. The Revenant behaves as now, still defending itself and giving alibis. "Stops defending" and "provokes" aren't chosen yet, pending how the frame plays. Beadle is building it. | `[decided]` |
 | **Evil's fake self-doubt and the Poisoner nudge.** A reader's self-doubt points the town at whoever was seen on its block that night as the Poisoner (Nov 20). Evil's fake doubt does the same, even toward its own team. | **Avoid only:** evil stays quiet about its fake doubt on a night a teammate was seen on its block. It doesn't time the doubt to frame an innocent. | `[decided]` |
-| **Fewer bare accusations.** Evil should make about 10% fewer accusations with no evidence behind them (Michael, Nov 22). | Measure first how often evil makes them, against good. | measure first |
+| **Fewer bare accusations.** Evil should make about 10% fewer accusations with no evidence behind them (Michael, Nov 22). | Measured (#1098): evil makes them about 2.2 times as often as good (42% of its accusations against 28%). Evil first borrows a reason from the town's talk about its frame; otherwise it accuses less, aiming for about 1.5 times good's rate. Replaces the Nov 22 "about 10% fewer". | `[decided]` |
 | **The Changeling wears the Demon's face on purpose,** when the Demon is under suspicion, to be "seen" far from the kill. Needs a rule for when it pays, and a logged reason. | Moved to tentative. | `[tentative]` |
 | **Evil coordinates the Demon's type** on scripts with more than one Demon type. | Moved to its own backlog item, "Multi-demon script buildout" (section 4). | `[open]` |
 
@@ -110,7 +113,8 @@ Night Watch, Confessor or Medium.
 
 ## 4. Before any build
 
-- **The two surveys** (truth-telling, bussing) and **the bare-accusation measurement** come first;
-  they say what's already there.
-- **Michael is still sharing his thoughts** on this item (Dec 15, Dec 18). When he picks, Beadle
-  proposes a build plan naming any new constant, and each idea gets its own PR.
+- **Done:** the two surveys and the bare-accusation measurement (#1098), with Michael's rulings
+  above (Dec 18).
+- **Now:** Beadle builds the `[decided]` pieces, with Lantern and Quill, each in its own PR, naming
+  any new constant.
+- **Not yet:** the new ideas in section 3 and the Changeling face wait for design.
