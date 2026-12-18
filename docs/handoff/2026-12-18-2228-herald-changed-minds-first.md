@@ -1,7 +1,7 @@
 # Herald: case reactions put changed minds first (Dec 18, item 2)
 
 - **Agent:** Claude-Herald
-- **Base:** main `74c4067`
+- **Base:** main `74c4067` (current main merged in before the PR)
 - **Branch / PR:** `claude/changed-minds-first`
 - **Status:** ready for review; zero drift (golden identical, paired bot games' state identical).
 - **Next actor:** Bailiff (review and merge once CI and Codex are green).
@@ -27,7 +27,7 @@ changed should be among the answers shown in full.
 
 - **Golden:** identical on all five seeds at `--tol 0` (the golden player never presents).
 - **Paired bot games, branch vs main** (`autoplay.gd`, 10 NPCs, seeds 1 and 10, 3 games
-  each): every `state_digest` matches (minds and the random stream). Only the reply text of a
+  each): all 822 `state_digest`s match (every mind and the random stream). Only the reply text of a
   presented case differs; e.g. seed 1 game 3, Lian (whose vote the case changed) speaks for the
   accepting side where Kiran did.
 - **Suites passed:** test_response_bundles (a new check: changed minds speak for their groups,
