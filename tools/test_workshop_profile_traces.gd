@@ -12,6 +12,7 @@ const CanvasModel = preload("res://workshop/canvas_model.gd")
 const Activity = preload("res://workshop/live_activity.gd")
 const Ghost = preload("res://workshop/ghost_juror.gd")
 const Mind = preload("res://sim/mind.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var checks = 0
 var fails = 0
@@ -35,6 +36,17 @@ func _game(sd: int = 801, count: int = 10):
 	g.detailed_logging = false
 	g.new_case(sd, count)
 	return g
+
+## A fresh 7-NPC deal with a Demon, a Minion and at least three living good, found by
+## setup-only search (CLAUDE.md's fixture rule) rather than a named seed: the pointer
+## scenarios below set workplaces, haunts, trust and suspicion by hand, so the deal only
+## has to supply the cast.
+func _pointer_game():
+	var found: Dictionary = FixtureSeeds.search_deal(func(g):
+		var minions: Array = g.w.npcs.filter(func(n): return n.is_evil() and n != g.w.demon())
+		return {"cast": true} if g.w.demon() != null and not minions.is_empty() and g.w.living_good().size() >= 3 else {}, 7)
+	_check(not found.is_empty(), "a 7-NPC deal with a Demon, a Minion and three living good exists")
+	return found.get("g")
 
 func _test_200_seed_feasibility_and_nonsubset() -> void:
 	var total_traces = 0
@@ -182,7 +194,7 @@ func _test_scion_epoch_safety() -> void:
 	_check(Activity.score(c_demon_world, factor_both) > Activity.score(scion_world, factor_both), "Execution day's night (night == exec_day) is evaluated against the surviving Scion rather than the Demon hanged earlier that evening")
 
 func _test_npc_trace_reactions_and_minion_guard() -> void:
-	var g = _game(1505, 7)
+	var g = _pointer_game()
 	var w = g.w
 	var demon = w.demon()
 	var minions: Array = w.npcs.filter(func(p): return p.is_evil() and p != demon)
@@ -223,7 +235,7 @@ func _test_npc_trace_reactions_and_minion_guard() -> void:
 	var joined: String = " ".join(PackedStringArray(p_reply.lines.map(func(l): return l.text if l is Dictionary else str(l))))
 	_check(joined.contains("frame") or joined.contains("stringing scraps"), "pressing an NPC with a multi-trace deduction triggers the forceful frame-up denial")
 	# Pressing with a single structured trace card in live conversation saves disclosed haunts to known_haunts and profile_receipts.
-	var g_press = _game(1505, 7)
+	var g_press = _pointer_game()
 	var speaker = g_press.w.living_good()[0]
 	var target_p = g_press.w.living_good()[1]
 	var vic_p = g_press.w.living_good()[2]
@@ -253,7 +265,7 @@ func _test_npc_trace_reactions_and_minion_guard() -> void:
 	# Pointer rules (Michael, Dec 16): a haunt the speaker knows beats the workplace,
 	# a haunt they don't know is never shared, and pressing with a trace that doesn't
 	# fit the pressed NPC still gets the pointer.
-	var g2 = _game(1505, 7)
+	var g2 = _pointer_game()
 	var sp = g2.w.living_good()[0]
 	var cand = g2.w.living_good()[1]
 	var vic2 = g2.w.living_good()[2]
