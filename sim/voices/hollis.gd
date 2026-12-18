@@ -53,6 +53,8 @@ const LINES = {
 	"support_exonerate_recall": "I refer you again to what my gift told me: {reading}.",
 	"support_doubt_for": "My long acquaintance with {target} argues against this... though acquaintance, I must concede, is not proof.",
 	"vote_yes_doubtful_friend": "Forgive me, {nominee}. Affection is not evidence, and I could not let it outweigh what is.",
+	"vote_yes_swing_close": "I voted to hang {nominee}, though only by a narrow margin: {reason}.",   # Michael, Dec 18
+	"vote_yes_close": "Aye, though the balance was a fine one.",   # Michael, Dec 18
 	"call_on_share": "Since you ask, there is a matter I have not yet entered into the town's record:",
 	"call_on_nothing": "I have told the town everything within my knowledge.",
 	"withheld_defer_friend": "There is more, but it concerns someone I hold in regard, and I must be certain before I speak.",
