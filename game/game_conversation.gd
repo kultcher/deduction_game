@@ -861,6 +861,10 @@ static func _put_request(g, n, rq: Dictionary) -> void:
 static func _maybe_lookout_ask(g, n, timing: String = "start") -> bool:
 	if n.silenced or not g.pending_request.is_empty() or _promised_to(g, n):
 		return false
+	# One NPC-initiated ask a conversation (Michael, Dec 16 and 17): an NPC that already asked the
+	# player its question doesn't ask for a lookout too (Codex on #1073).
+	if g.talk_npc_asked:
+		return false
 	var rq: Dictionary = VigilSuspect.ask(g.w, n, timing)
 	if not rq.is_empty():
 		_put_request(g, n, rq)

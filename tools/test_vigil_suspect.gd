@@ -285,6 +285,15 @@ func _scripted_ask() -> void:
 	_talk_to(g2, n2)
 	GameConversation._maybe_lookout_ask(g2, n2)
 	_check(g2.pending_request.is_empty(), "and only on its day")
+	# One NPC-initiated ask a conversation (Michael, Dec 16 and 17; Codex on #1073): one that has
+	# already asked the player its question doesn't ask for a lookout too, even a scripted one.
+	var g4 = _game(9270)
+	var n4 = g4.w.living_good()[0]
+	g4.w.scripted = {"lookouts": [{"day": g4.w.day, "asker": n4.id, "suspect": g4.w.living_good()[1].id}]}
+	_talk_to(g4, n4)
+	g4.talk_npc_asked = true
+	GameConversation._maybe_lookout_ask(g4, n4)
+	_check(g4.pending_request.is_empty(), "an NPC that already asked its question this talk doesn't ask for a lookout too")
 	# Any deal with two living good townsfolk will do: found with tools/fixture_seeds.gd, and the
 	# talk is run until its questions are spent, whatever each question costs (Codex on #876).
 	var found: Dictionary = FixtureSeeds.search_deal(func(gg): return {"ok": true} if gg.w.living_good().size() >= 2 else {}, 10)
