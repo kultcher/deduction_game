@@ -469,6 +469,10 @@ static func vote_resistance_lines(w, res: Dictionary) -> Array:
 	var reluctant = _reluctant_friend_yes(w, res, parts_map)
 	if reluctant != null:
 		out.append(say_voiced(reluctant, "vote_yes_doubtful_friend", "Forgive me, %s. I've known you a long time... but I can't look away from this." % t.name, {"nominee": t.name}))
+	# An uncertain yes is voiced at most once a ballot (Michael, Dec 18): the friend's reluctant
+	# yes counts as one.
+	var hedged: bool = reluctant != null
+	var yes_swing_spoke: bool = false
 	if picked.is_empty():
 		var needed: int = maxi(int(res.get("threshold", 0)), int(res.get("prev_block_count", 0)) + 1)
 		if absi(int(res.get("count", 0)) - needed) <= 1:
@@ -481,10 +485,49 @@ static func vote_resistance_lines(w, res: Dictionary) -> Array:
 				if skey == "yes":
 					var why: String = _meeting().citable_reason(w, sv, nominee)
 					if why != "":
-						out.append(say_voiced(sv, "vote_yes_swing", "I voted to hang %s: %s." % [t.name, why], {"nominee": t.name, "reason": why}))
+						yes_swing_spoke = true
+						# Only just over the line: the reason, and that it was close (Michael, Dec 18).
+						if not hedged and _close_yes(parts_map.get(sv.id, {})):
+							hedged = true
+							out.append(say_voiced(sv, "vote_yes_swing_close", "I voted to hang %s, though only just: %s." % [t.name, why], {"nominee": t.name, "reason": why}))
+						else:
+							out.append(say_voiced(sv, "vote_yes_swing", "I voted to hang %s: %s." % [t.name, why], {"nominee": t.name, "reason": why}))
 				else:
 					out.append(_resistance_line(w, sv, t, skey, res))
+	# No yes was explained: the closest yes only just over the line says so (Michael, Dec 18).
+	if not hedged and not yes_swing_spoke:
+		var close = _closest_close_yes(w, res, parts_map)
+		if close != null:
+			out.append(say_voiced(close, "vote_yes_close", "Aye, though it was a close thing for me.", {"nominee": t.name}))
 	return out
+
+
+## Whether a voter's yes was only just over the line: within the closeness the reluctant friend's
+## yes uses (Tuning.Meeting.VOTE_RESISTANCE_CLOSE_MARGIN). An evil voter's parts are its good
+## self's, so it hedges as its cover would (Michael, Dec 18).
+static func _close_yes(vp: Dictionary) -> bool:
+	if vp.is_empty() or not vp.has("margin") or vp.get("margin") == null:
+		return false
+	var m: float = float(vp.margin)
+	return m >= 0.0 and m < Tuning.Meeting.VOTE_RESISTANCE_CLOSE_MARGIN
+
+
+## The yes-voter nearest the line among those only just over it, or null. Never the nominee, the
+## nominator, the one on the block, the silenced or the dead.
+static func _closest_close_yes(w, res: Dictionary, parts_map: Dictionary):
+	var best = null
+	var best_m: float = 1e9
+	for vid in res.get("yes", []):
+		if vid in [str(res.get("nominee", "")), str(res.get("by", "")), str(res.get("prev_block", ""))] or not w.by_id.has(vid):
+			continue
+		var v = w.by_id[vid]
+		if v.silenced or not v.alive or not _close_yes(parts_map.get(vid, {})):
+			continue
+		var m: float = float(parts_map[vid].margin)
+		if m < best_m:
+			best_m = m
+			best = v
+	return best
 
 
 ## The good friend of the nominee whose yes was closest to the line, within the close margin, or
