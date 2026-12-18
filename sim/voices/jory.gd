@@ -416,7 +416,7 @@ const LINES = {
 	"question_reply_count_agree": "Same! That's my count.",
 	"question_reply_count_contradict": "Really? I've got {count}.",
 	"stock_room_evil": "One of them! Pretty sure!",
-	"stock_room_unsure": "No clue yet!",
+	"stock_room_unsure": "Can't tell yet!",   # Michael, Dec 18 (was "No clue yet!")
 	"stock_room_good": "Innocent… I think.",
 	"meeting_accuse_player_word": "I don't trust {target}! And the Demonologist told me the same thing, in private!",
 	"support_player_word_for": "The Demonologist told me {target}'s good! In private! So, no.",
