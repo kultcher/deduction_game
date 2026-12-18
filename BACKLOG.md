@@ -140,8 +140,9 @@ Brute, held. A combined entry keeps each source as a sub-point.
      - **Evil's fake self-doubt and the Poisoner nudge** (Beadle's proposal; Michael, Nov 20).
        Since "A reader's self-doubt points at the Poisoner", evil's fake gift self-doubt also
        nudges Poisoner suspicion toward whoever was seen on its block, its own teammate
-       included. Smarter evil could aim it (voice the doubt when an innocent was near) or avoid
-       it (stay quiet when a teammate was). Owner Beadle.
+       included. **Michael, Dec 18: avoid only.** Evil stays quiet about its fake doubt on a night
+       a teammate was seen on its block, so the doubt never points the town at its own side. It
+       doesn't time the doubt to frame an innocent. Owner Beadle. [decided]
 
      - **Fewer bare accusations** (Michael, Nov 22): evil should make roughly 10% fewer accusations
        with no evidence behind them, since they still read a little obvious. **Michael, Dec 18:**
