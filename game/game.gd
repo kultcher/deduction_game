@@ -73,6 +73,8 @@ var notes = {}              # npc id -> player's note
 var guesses = {}            # npc id -> {guess, confidence 1..3}
 var guess_history: Array = []
 var prediction_snapshots: Array = []
+const InfluenceRecord = preload("res://game/influence_record.gd")
+var influence = InfluenceRecord.new()
 var prediction_spoiled = false
 var case_summary: Dictionary = {}
 var show_hidden = false     # include cards the player has hidden
@@ -295,6 +297,7 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null, scripted: Di
 	guesses = {}
 	guess_history = []
 	prediction_snapshots = []
+	influence = InfluenceRecord.new()
 	prediction_spoiled = false
 	case_summary = {}
 	log_paths = []

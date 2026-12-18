@@ -384,7 +384,7 @@ const LINES = {
 	"rebut_seen_out_unsure": ["Unless I dreamt it, {subject} was out at {seen_block} on {night}."],
 	"nominate_withheld_revenant": ["I'd put my chips on {want}, but they could be the Revenant, and hanging them would turn one of us. Bad odds."],   # Michael, Dec 15
 	"question_suspect": "You've been studying us all with such interest. Turnabout seems only fair: who do you suspect most?",   # NPC questions (Michael, Dec 17)
-	"question_sure_good": "Is there anyone you're sure is good? Asking for a friend. Well. For myself.",
+	"question_sure_good": "Is there anyone you're sure is good? I ask on a friend's behalf. Well. On my own.",   # Michael, Dec 17: period form of "asking for a friend"
 	"question_claim": "{target} tells us they're the {role}. Do you believe it? Take your time; I'm enjoying watching you think.",
 	"question_claim_pair": "{target} and {other} both claim the {role}. Awkward for one of them. Which would you put your coin on?",
 	"question_vote": "Hypothetically, if {target} were nominated tonight, would your hand go up to hang them?",

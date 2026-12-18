@@ -37,6 +37,11 @@ func _init() -> void:
 		_cited(g)
 		_went_back(g)
 		_nominated(g)
+		_recency_limit(g)
+	_minion_never_cites_demon()
+	_late_relay_no_rollback()
+	_two_hop_record_weight()
+	_late_citation_keeps_newer()
 	print("Player words: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -172,3 +177,107 @@ func _nominated(g) -> void:
 	g.command("nominate %s raw" % t.id)
 	_check(s.trust < before and PlayerWords.told(s, t.id).rec.get("held", false), "%s, told %s was good, holds the nomination against the player (%.2f -> %.2f)" % [s.name, t.name, before, s.trust])
 	_check(PlayerWords.acted_against(w, t.id, "voted to hang").is_empty(), "once: voting for it too adds nothing")
+
+
+## A vouch older than yesterday (2-day recency window: today or yesterday) is not held against the player.
+func _recency_limit(g) -> void:
+	var w = g.w
+	var saved_day: int = int(w.day)
+	var good: Array = w.living_good()
+	var s = good[0]
+	var t = good[3]
+	w.day = 2
+	_answer(g, s, "sure_good", {"id": t.id})
+	w.day = 5
+	_check(PlayerWords.contradicted(s, [["evil", t.id]], int(w.day)).is_empty(), "after two days, a contradictory answer is not a broken promise")
+	_check(PlayerWords.acted_against(w, t.id, "nominated").is_empty(), "after two days, nominating a formerly vouched target is not held against the player")
+	w.day = 3
+	_check(PlayerWords.contradicted(s, [["evil", t.id]], int(w.day)) == [t.id], "within one day, a contradictory answer still holds")
+	w.day = saved_day
+
+
+## A Minion never cites the player against its own Demon (Michael, Dec 15 and Dec 17; #1045; Beadle on
+## #1076): told the player suspects its Demon, it has nothing to cite. A Demon told the player suspects
+## its Minion may cite it, as bussing a Minion is fine (Michael, Dec 15). Its own deal, found with
+## FixtureSeeds: one with a living Minion and Demon at the second meeting (setup only).
+func _minion_never_cites_demon() -> void:
+	var found: Dictionary = FixtureSeeds.search(2, func(g):
+		var d = g.w.demon()
+		var ms: Array = g.w.living().filter(func(x): return x.is_evil() and not C.is_demon(x.role))
+		return {"ok": true} if d != null and d.alive and not ms.is_empty() else {})
+	_check(not found.is_empty(), "a deal has a living Minion and Demon at its second meeting")
+	if found.is_empty():
+		return
+	var g = found["g"]
+	var w = g.w
+	var d = w.demon()
+	var m = w.living().filter(func(x): return x.is_evil() and not C.is_demon(x.role))[0]
+	_answer(g, m, "suspect", {"id": d.id})
+	_check(PlayerWords.citable(w, m, d.id, "evil").is_empty(), "%s (a Minion) never cites the player's suspicion of its Demon %s" % [m.name, d.name])
+	_answer(g, d, "suspect", {"id": m.id})
+	_check(not PlayerWords.citable(w, d, m.id, "evil").is_empty(), "the Demon %s may cite it against its Minion %s" % [d.name, m.name])
+
+
+## A relay of yesterday's word that arrives after today's doesn't roll today's back (Codex on #1076).
+func _late_relay_no_rollback() -> void:
+	var found: Dictionary = FixtureSeeds.search(2, func(g):
+		return {"ok": true} if g.w.living_good().size() >= 3 else {})
+	if found.is_empty():
+		return
+	var w = found["g"].w
+	var good: Array = w.living_good()
+	var s = good[0]
+	var l = good[1]
+	var t = good[2]
+	PlayerWords.hear(w, s, l, {"about": t.id, "direction": "good", "push": -0.5, "day": w.day, "q": "sure_good"}, 0.5)
+	var today: Dictionary = l.player_words.get(t.id, {})
+	PlayerWords.hear(w, s, l, {"about": t.id, "direction": "evil", "push": 0.5, "day": w.day - 1, "q": "suspect"}, 0.5)
+	_check(not today.is_empty() and l.player_words.get(t.id, {}) == today, "%s keeps today's relayed word about %s over yesterday's arriving late" % [l.name, t.name])
+
+
+## Passed on twice, the player's word goes on the record at both hops' weight, as it does on belief
+## (Codex on #1077).
+func _two_hop_record_weight() -> void:
+	var found: Dictionary = FixtureSeeds.search(2, func(g):
+		return {"ok": true} if g.w.living_good().size() >= 3 else {})
+	if found.is_empty():
+		return
+	var w = found["g"].w
+	var good: Array = w.living_good()
+	var s = good[0]
+	var l = good[1]
+	var t = good[2]
+	var weights: Array = []
+	var was = w.player_statement
+	w.player_statement = func(_n, _d, _t, _day, weight): weights.append(weight)
+	var first_hop: float = Tuning.Questions.WORD_SUSPECT * 0.5
+	PlayerWords.hear(w, s, l, {"about": t.id, "direction": "evil", "push": first_hop, "day": w.day, "q": "suspect"}, 0.5)
+	w.player_statement = was
+	_check(weights.size() == 1 and is_equal_approx(float(weights[0]), Tuning.Trust.CRED_WEIGHT_STATEMENT * 0.25),
+		"a word passed on twice (0.5 then 0.5) goes on the record at a quarter weight (%s)" % str(weights))
+
+
+## A citation of yesterday's answer keeps its day, and doesn't overwrite a listener's newer word from the
+## player about the same person (Codex on #1076).
+func _late_citation_keeps_newer() -> void:
+	var found: Dictionary = FixtureSeeds.search(2, func(g):
+		return {"ok": true} if g.w.living_good().size() >= 4 else {})
+	if found.is_empty():
+		return
+	var w = found["g"].w
+	var good: Array = w.living_good()
+	var n = good[0]
+	var t = good[1]
+	var fresh = good[2]
+	var stale = good[3]
+	n.player_answers.append({"day": w.day - 1, "kind": "suspect", "target": t.id})
+	fresh.claim_record[t.id] = {"type": "good", "day": w.day, "weight": 0.35}
+	stale.claim_record.erase(t.id)
+	var calls: Array = []
+	var was = w.player_statement
+	w.player_statement = func(l, dir, tid, day, _wt): calls.append([l.id, dir, tid, day])
+	PlayerWords.cited(w, n, t.id, "evil")
+	w.player_statement = was
+	_check(not calls.any(func(c): return c[0] == fresh.id), "%s, told today that %s is good, keeps that over yesterday's suspicion cited late" % [fresh.name, t.name])
+	_check(calls.any(func(c): return c[0] == stale.id and int(c[3]) == w.day - 1), "and the citation goes on other records under the day it was said (%s)" % str(calls.filter(func(c): return c[0] == stale.id)))
+

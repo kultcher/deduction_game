@@ -110,13 +110,20 @@ static func hear(w, s, l, item: Dictionary, wgt: float) -> void:
 		return
 	var prev: Dictionary = l.player_words.get(about, {})
 	var changed: bool = false
-	if prev.is_empty() or prev.has("via"):
+	# A relayed word replaces an earlier relayed one, never a newer one: yesterday's view passed on late
+	# doesn't roll back today's (Codex on #1076). A word told directly always stands.
+	if prev.is_empty() or (prev.has("via") and int(item.get("day", w.day)) >= int(prev.get("day", -1))):
 		var entry: Dictionary = {"push": float(item.get("push", 0.0)) * wgt, "day": int(item.get("day", w.day)), "via": s.id}
 		if absf(float(entry.push)) > 0.0 and prev != entry:
 			l.player_words[about] = entry
 			changed = true
-	if changed and w.player_statement.is_valid():
-		w.player_statement.call(l, str(item.get("direction", "")), about, int(item.get("day", w.day)), Tuning.Trust.CRED_WEIGHT_STATEMENT * wgt)
+	if changed:
+		# On the record at the same weight the word carries on belief: every hop's attenuation, not only
+		# this last one (Codex on #1077). The push is already compounded hop by hop; its share of the
+		# word's own push is the cumulative weight.
+		var base: float = absf(push_of(str(item.get("q", "")), str(item.get("direction", ""))))
+		var cum: float = absf(float(l.player_words[about].push)) / base if base > 0.0 else wgt
+		_record(w, l, str(item.get("direction", "")), about, int(item.get("day", w.day)), Tuning.Trust.CRED_WEIGHT_STATEMENT * cum)
 	if changed:
 		_mind().refresh_beliefs(w, l, " (word of what the Demonologist said)")
 
@@ -135,6 +142,11 @@ static func describe(w, item: Dictionary) -> String:
 ## n's own word from the player about t, pointing `direction`, said today or yesterday: what n may cite
 ## at the meeting. {} if none.
 static func citable(w, n, t_id: String, direction: String) -> Dictionary:
+	# A Minion never cites the player against its own Demon, from the floor or in an accusation
+	# (Michael, Dec 15 and Dec 17; #1045; Beadle on #1076). A Demon citing against its Minion is left be.
+	if direction == "evil" and n.is_evil() and not C.is_demon(n.role) and w.by_id.has(t_id) \
+			and C.is_demon(w.by_id[t_id].role) and load("res://sim/evil.gd").is_teammate(w, n, t_id):
+		return {}
 	var tw: Dictionary = told(n, t_id)
 	if tw.is_empty() or str(tw.direction) != direction or str(tw.kind) not in CARRIED or int(tw.day) < int(w.day) - 1:
 		return {}
@@ -144,10 +156,12 @@ static func citable(w, n, t_id: String, direction: String) -> Dictionary:
 ## n cited the player's word about t before the town: it's on every listener's record, weighed as
 ## word from n is.
 static func cited(w, n, t_id: String, direction: String) -> void:
-	if w.player_statement.is_valid():
-		for l in w.living():
-			if l != n and l.id != t_id:
-				w.player_statement.call(l, direction, t_id, int(w.day), Tuning.Trust.CRED_WEIGHT_STATEMENT * relay_weight(l, n.id))
+	# The cited answer keeps the day the player gave it, and a listener's newer word from the player
+	# about t isn't overwritten by an older one cited aloud (Codex on #1076).
+	var said: int = int(told(n, t_id).get("day", w.day))
+	for l in w.living():
+		if l != n and l.id != t_id:
+			_record(w, l, direction, t_id, said, Tuning.Trust.CRED_WEIGHT_STATEMENT * relay_weight(l, n.id))
 	w.dlog.add("player_word_cited", n.id, t_id, {"direction": direction},
 		"%s tells the town what the Demonologist told them of %s." % [n.name, w.by_id[t_id].name])
 
@@ -158,29 +172,41 @@ static func break_word(w, n, why: String) -> void:
 	_mind().set_trust(w, n, n.trust - Tuning.Trust.SUSPECT_VIGIL_BROKEN_DROP, "the Demonologist broke their word (%s)" % why)
 
 
-## The people a new answer's claims contradict, against what the player told n before.
-static func contradicted(n, claims: Array) -> Array:
+## The people a new answer's claims contradict, against what the player told n within the 2-day
+## recency window (today or yesterday when `day >= 0`; Michael, Dec 17).
+static func contradicted(n, claims: Array, day: int = -1) -> Array:
 	var out: Array = []
 	for cl in claims:
 		var t_id: String = str(cl[1])
 		var tw: Dictionary = told(n, t_id)
-		if t_id != "" and t_id != n.id and not tw.is_empty() and str(tw.direction) != str(cl[0]) and t_id not in out:
+		if t_id != "" and t_id != n.id and not tw.is_empty() and (day < 0 or int(tw.day) >= day - 1) and str(tw.direction) != str(cl[0]) and t_id not in out:
 			out.append(t_id)
 	return out
 
 
 ## The player moved to hang t (`how`: "nominated" or "voted to hang"): each living soul the player
-## told t was good holds them to it, once. Returns those who did.
+## told t was good within the last two days holds them to it, once (Michael, Dec 17). Returns those who did.
 static func acted_against(w, t_id: String, how: String) -> Array:
 	var out: Array = []
 	for n in w.living():
 		if n.id == t_id:
 			continue
 		var tw: Dictionary = told(n, t_id)
-		if tw.is_empty() or str(tw.direction) != "good" or tw.rec.get("held", false):
+		if tw.is_empty() or str(tw.direction) != "good" or tw.rec.get("held", false) or int(tw.day) < int(w.day) - 1:
 			continue
 		tw.rec["held"] = true
 		var t_name: String = w.by_id[t_id].name if w.by_id.has(t_id) else t_id
 		break_word(w, n, "told me %s was good, then %s them" % [t_name, how])
 		out.append(n)
 	return out
+
+
+## The player's word on l's credibility record, unless l already holds a newer statement from the
+## player about t (Codex on #1076): word passed on or cited late never rolls back a newer one.
+static func _record(w, l, direction: String, t_id: String, day: int, weight: float) -> void:
+	if not w.player_statement.is_valid():
+		return
+	if int(l.claim_record.get(t_id, {}).get("day", -1)) > day:
+		return
+	w.player_statement.call(l, direction, t_id, day, weight)
+
