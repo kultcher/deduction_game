@@ -59,7 +59,7 @@ static func _consequences_eval(view: Dictionary, value: Dictionary, baseline: Di
 		ev = Connections.overlay({"impossible": false, "people": {}}, connections)
 		# Kept for reason attribution: a "taken together" reason is weighed by what leaving its
 		# card out changes in this same model (ReasonAttribution._connections_drop).
-		cx_args = {"view": view, "value": value, "weigher": weigher, "held": held.map(func(c): return c.id),
+		cx_args = {"vote_inputs": {}, "view": view, "value": value, "weigher": weigher, "held": held.map(func(c): return c.id),
 			"state": baseline.get("connections", {}), "result": connections}
 	else:
 		ev = _case_eval(view, scoped, eval_listener)
@@ -162,6 +162,7 @@ static func _consequences_eval(view: Dictionary, value: Dictionary, baseline: Di
 		# The Poisoner floors (Mistaken calls and self-doubt) are gathered and the strongest
 		# applied once, after the lie floors, so their order doesn't matter and repeats don't
 		# stack (Codex on #455).
+		var lie_floor: float = -INF
 		var poison_w: float = 0.0
 		for challenge in floor_challenges.results:
 			# The connections model: a challenge a stored case makes acts through that case
@@ -169,7 +170,8 @@ static func _consequences_eval(view: Dictionary, value: Dictionary, baseline: Di
 			if not connections.is_empty() and challenge.card in connections.cases.challenged:
 				continue
 			if challenge.mode == "lying" and challenge.source == id and challenge.agreement >= Tuning.Workshop.JURY_CHALLENGE_LYING_MIN_AGR:
-				net_weight = maxf(net_weight, Tuning.Workshop.JURY_CHALLENGE_LYING_SCALE * challenge.agreement)
+				lie_floor = maxf(lie_floor, Tuning.Workshop.JURY_CHALLENGE_LYING_SCALE * challenge.agreement)
+				net_weight = maxf(net_weight, lie_floor)
 			# Premises step 3: an accepted failed-gift challenge points at the Poisoner candidates.
 			var cands: Dictionary = challenge.get("candidates", {})
 			if challenge.mode == "impaired" and cands.has(id) and challenge.agreement >= Tuning.Workshop.JURY_CHALLENGE_LYING_MIN_AGR:
@@ -180,6 +182,9 @@ static func _consequences_eval(view: Dictionary, value: Dictionary, baseline: Di
 			if sd.candidates.has(id) and float(sd.agreement) >= Tuning.Workshop.JURY_CHALLENGE_LYING_MIN_AGR:
 				poison_w = maxf(poison_w, Tuning.Workshop.CHALLENGE_POISONER_SCALE * float(sd.agreement) / float(sd.candidates.size()))
 		if not connections.is_empty():
+			# Preserve the independent floors for post-game attribution, before adding
+			# challenges carried by stored cases (Michael, Dec 17). Never fed to the solver.
+			cx_args.vote_inputs[id] = {"lie": lie_floor, "poison": poison_w}
 			# The same two floors for a stored case's challenges, as assessed inside the case
 			# and scaled by its weight, so they fade with it.
 			for challenge in connections.cases.floors:
@@ -198,28 +203,10 @@ static func _consequences_eval(view: Dictionary, value: Dictionary, baseline: Di
 		var source_trust: float = (float(about_trust_sum[id]) / float(about_trust_count[id])) if about_trust_count.has(id) else default_source_trust
 		var outer_scale: float = Tuning.Workshop.JURY_BELIEF_SCALE if per_card_trust else (0.5 + source_trust)
 		var raw_req: float = net_weight * outer_scale
-		var hard_proof: bool = direct_fatal or curse_origin == id or (not ev.impossible and float(odds.prior) > 0.01 and (float(odds.posterior) <= 0.0005 or float(odds.posterior) >= 0.9995))
-		# A lie about the listener it knows is false (knowledge.evil): its own memory, not an
-		# argument, so confidence doesn't resist it once it has carried the judge (about 99.8%
-		# with no honest explanation; docs/design/lied_about_me.md, part 1).
-		if not hard_proof and not ev.impossible and float(odds.posterior) >= 0.99 and baseline.get("knowledge", {}).get("evil", []).any(func(l): return str(l.get("person", "")) == id):
-			hard_proof = true
-		# Profile context supplies premises to other evidence, but no standalone Stage 1 contribution.
-		var withdrawn_empty: bool = is_zero_approx(raw_req) and not has_global_noncontext and not mentioned_noncontext.has(id)
-		var lean_map: Dictionary = baseline.get("lean", {})
-		var lean_val: float = float(lean_map.get(id, 0.0))
-		var final_req: float = raw_req
-		if direct_fatal or withdrawn_empty:
-			final_req = 0.0
-		elif not hard_proof:
-			if not lean_map.is_empty():
-				var comm_req: float = float(baseline.get("committed_requested", {}).get(id, 0.0))
-				var delta_req: float = raw_req - comm_req
-				var delta_resist: float = _directional(clampf(confidence, 0.0, 1.0), delta_req, lean_val, persistence)
-				final_req = comm_req + delta_resist * delta_req
-			else:
-				var base_resist: float = _directional(confidence, net_weight, lean_val, persistence)
-				final_req = raw_req * base_resist
+		var profile_only: bool = not has_global_noncontext and not mentioned_noncontext.has(id)
+		if not connections.is_empty():
+			cx_args.vote_inputs[id].merge({"fatal": direct_fatal, "scale": outer_scale, "profile": profile_only, "curse": curse_origin})
+		var final_req := requested_weight(id, odds, baseline, net_weight, raw_req, direct_fatal, profile_only, curse_origin, ev.impossible, confidence, persistence)
 		effects[id] = {"requested": final_req, "raw_requested": raw_req, "source_trust": source_trust, "alignment_signal": alignment, "pattern_signal": circumstantial,
 			"circumstantial_signal": 0.0, "circumstantial_incidents": [],
 			"route": "protection" if protection_signal != 0.0 and net_weight == protection_signal else ("circumstantial" if circumstantial > absf(alignment) else "alignment"),
@@ -338,3 +325,31 @@ static func _eval_claim(view: Dictionary, argument: Dictionary, claim_case: Dict
 		"forced_mass": 1.0 if status == "entailed_in_attention" and ev.consistent else 0.0,
 		"note": note, "links": [],
 		"reasoning": thought}
+
+
+## Used by both the applied refresh and its read-only ballot comparison.
+static func requested_weight(id: String, odds: Dictionary, baseline: Dictionary, net_weight: float, raw_req: float,
+		direct_fatal: bool, profile_only: bool, curse_origin: String, impossible: bool, confidence: float, persistence: bool) -> float:
+	var hard_proof: bool = direct_fatal or curse_origin == id or (not impossible and float(odds.prior) > 0.01 and (float(odds.posterior) <= 0.0005 or float(odds.posterior) >= 0.9995))
+	# A lie about the listener it knows is false (knowledge.evil): its own memory, not an
+	# argument, so confidence doesn't resist it once it has carried the judge (about 99.8%
+	# with no honest explanation; docs/design/lied_about_me.md, part 1).
+	if not hard_proof and not impossible and float(odds.posterior) >= 0.99 and baseline.get("knowledge", {}).get("evil", []).any(func(l): return str(l.get("person", "")) == id):
+		hard_proof = true
+	# Profile context supplies premises to other evidence, but no standalone Stage 1 contribution.
+	var withdrawn_empty: bool = is_zero_approx(raw_req) and profile_only
+	var lean_map: Dictionary = baseline.get("lean", {})
+	var lean_val: float = float(lean_map.get(id, 0.0))
+	var final_req: float = raw_req
+	if direct_fatal or withdrawn_empty:
+		final_req = 0.0
+	elif not hard_proof:
+		if not lean_map.is_empty():
+			var comm_req: float = float(baseline.get("committed_requested", {}).get(id, 0.0))
+			var delta_req: float = raw_req - comm_req
+			var delta_resist: float = _directional(clampf(confidence, 0.0, 1.0), delta_req, lean_val, persistence)
+			final_req = comm_req + delta_resist * delta_req
+		else:
+			var base_resist: float = _directional(confidence, net_weight, lean_val, persistence)
+			final_req = raw_req * base_resist
+	return final_req

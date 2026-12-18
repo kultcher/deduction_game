@@ -113,7 +113,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		return result
 	# Keep the pre-refresh value even for responses that skip the voiced stance (Michael, Dec 17).
 	var headline: Dictionary = snapshot.arguments.filter(func(a): return a.board_number == snapshot.root)[0]
-	var influence_before: float = Mind.susp(n, headline.conclusion.get("a", ""))
+	var influence_before: Dictionary = Mind.suspicion_view(n)
 	var original_ids: Array = snapshot.selected.duplicate()
 	original_ids.sort()
 	var target_ids = targets.duplicate()
@@ -265,11 +265,9 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 			if not was_def_hear:
 				Mind.flush_beliefs(g.w, n)
 	var voiced_stance: String = assessment.stance
-	if not n.is_shadow and g.w.by_id.has(stance_subject):
-		g.influence.add(g.w, "presentation", {
-			"listener": n.id, "subject": stance_subject, "claim": headline.conclusion.type,
-			"venue": venue, "card": card.get("n", 0), "key": key, "repeat": repeated,
-			"before": influence_before, "after": Mind.susp(n, stance_subject),
+	if not n.is_shadow:
+		g.influence.presentation(g.w, n, headline.conclusion, targets if direction != "deduction" else [],
+			influence_before, {"venue": venue, "card": card.get("n", 0), "key": key, "repeat": repeated,
 			"selected": original_ids, "newly_endorsed": fresh})
 	var already_aligned: bool = false
 	var fell: bool = false  # the case moved their belief away from the claim
