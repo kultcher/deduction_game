@@ -926,11 +926,13 @@ static func _settle_offers(g) -> void:
 
 
 ## Asked about someone, a talker may add where that person tends to be off work: one or
-## both of their haunts, more likely with Gossip and trust in you.
+## both of their haunts, more likely with Gossip and trust in you. Only haunts the
+## speaker actually knows (Mind.known_haunts_of; Michael, Dec 16) — the same rule the
+## trace pointer uses.
 static func _maybe_tell_haunts(g, n, t, r: Dictionary) -> void:
 	if n.silenced:
 		return
-	var unknown: Array = t.haunts.filter(func(x): return not (x in g.known_haunts.get(t.id, [])))
+	var unknown: Array = Mind.known_haunts_of(n, t).filter(func(x): return not (x in g.known_haunts.get(t.id, [])))
 	if unknown.is_empty():
 		return
 	# Nothing known of their haunts yet: more likely to come up (Nov 10).

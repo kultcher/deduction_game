@@ -612,8 +612,10 @@ static func _observation_lines(n, groups: Array, audience: String, speech_act: S
 
 
 ## Deterministic reaction when shown or pressed with a structured crime-scene trace.
-## Minions never volunteer their Demon when suggesting someone else who fits a prong,
-## and any haunt pointer reveals only a true town haunt via profile_haunts (never lying about haunts).
+## Minions never volunteer their Demon when suggesting someone else who fits a prong.
+## A pointer prefers a haunt the speaker actually knows (Mind.known_haunts_of) over the
+## candidate's workplace, and never reveals a haunt they don't know (Michael, Dec 16);
+## any haunt pointer reveals only a true town haunt via profile_haunts.
 static func react_to_trace(w, n, card: Dictionary, known_haunts: Dictionary = {}, already_counted: bool = false) -> Dictionary:
 	if not already_counted:
 		on_question(w, n)
@@ -648,25 +650,28 @@ static func react_to_trace(w, n, card: Dictionary, known_haunts: Dictionary = {}
 			if not is_equal_approx(sa, sb):
 				return sa > sb
 			return a.id < b.id)
-		if not candidates.is_empty():
-			pointer_target = candidates[0]
-			if card.get("trace_family", "") == "locations":
-				var locs: Array = card.get("locs", [])
-				if pointer_target.work in locs:
-					pointer_loc = pointer_target.work
-				else:
-					var already: Array = known_haunts.get(pointer_target.id, [])
-					for h in pointer_target.haunts:
-						if h in locs and not (h in already):
-							pointer_loc = h
-							pointer_is_haunt = true
-							break
-					if pointer_loc == "":
-						for h in pointer_target.haunts:
-							if h in locs:
-								pointer_loc = h
-								pointer_is_haunt = true
-								break
+		# The most-suspected candidate they can actually point at: for a locations trace
+		# that takes a haunt of theirs the speaker knows, or their workplace, in the trace.
+		for cand in candidates:
+			if card.get("trace_family", "") != "locations":
+				pointer_target = cand
+				break
+			var locs: Array = card.get("locs", [])
+			var already: Array = known_haunts.get(cand.id, [])
+			var shareable: Array = _mind().known_haunts_of(n, cand).filter(func(h): return h in locs)
+			# A haunt the player doesn't know yet first, then any known haunt, then work.
+			var fresh: Array = shareable.filter(func(h): return not (h in already))
+			if not fresh.is_empty():
+				pointer_loc = fresh[0]
+				pointer_is_haunt = true
+			elif not shareable.is_empty():
+				pointer_loc = shareable[0]
+				pointer_is_haunt = true
+			elif cand.work in locs:
+				pointer_loc = cand.work
+			if pointer_loc != "":
+				pointer_target = cand
+				break
 	if fits_me:
 		match card.get("trace_family", ""):
 			"locations":
