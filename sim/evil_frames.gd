@@ -258,7 +258,9 @@ static func frame_for(w, lie_kind: String, raw: bool = false, speaker: String = 
 		"neither":
 			return ""
 		"either":
-			t = push_target(w, true, speaker)
+			# The Storyteller's rules (`raw`) keep the innocent frame: a broken good gift pointing at a
+			# real Minion would only help the town. Evil's own lies push its Revenant (Michael, Dec 18).
+			t = push_target(w, true, speaker, raw)
 		var k:
 			t = frame(w, k)
 	return t if raw else brake(w, t, speaker)

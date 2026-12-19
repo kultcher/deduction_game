@@ -50,10 +50,11 @@ func _init() -> void:
 	check(EvilFrames.push_target(w, true, rv) != rv, "but the Revenant never pushes itself (it pushes %s)" % EvilFrames.push_target(w, true, rv))
 	check(EvilFrames.frame(w, "minion") == sg, "the scapegoat slot keeps its innocent, %s" % sg)
 	check(EvilFrames.is_frame(w, rv), "a frame evil votes to hang")
-	check(EvilFrames.frame_for(w, "evil_unspecified", true) == rv and EvilFrames.frame_for(w, "leaving_home_sighting", true) == rv,
-		"lies that say evil, not which kind, go to the Revenant")
-	check(EvilFrames.frame_for(w, "archivist", true) == sg, "a lie naming a Minion's role stays on the innocent: nothing calls it the Revenant")
-	check(EvilFrames.bluff_target(w, "dowser", true, rv) != rv, "the Revenant's own made-up reading doesn't aim at itself")
+	check(EvilFrames.frame_for(w, "evil_unspecified") == rv and EvilFrames.frame_for(w, "leaving_home_sighting") == rv,
+		"evil's lies that say evil, not which kind, go to the Revenant")
+	check(EvilFrames.frame_for(w, "evil_unspecified", true) == sg, "the Storyteller's rules keep the innocent: a broken good gift never points at the Revenant")
+	check(EvilFrames.frame_for(w, "archivist") == sg, "a lie naming a Minion's role stays on the innocent: nothing calls it the Revenant")
+	check(EvilFrames.bluff_target(w, "dowser", false, rv) != rv, "the Revenant's own made-up reading doesn't aim at itself")
 	check(not EvilFrames.braked(w, rv), "the town suspecting its Revenant is no reason for evil to ease off")
 	# A braked Demon frame falls back to the other frame (at five alive, the full push): that fallback
 	# keeps the Revenant off itself, and off a teammate where none is named (Codex on #1107).
