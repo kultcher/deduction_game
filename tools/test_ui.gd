@@ -180,7 +180,7 @@ func _init() -> void:
 	g = scene.g
 	cv = scene.case_view
 	_check(cv.panels.values().all(func(p): return not p.visible), "a new case starts with tools minimized again")
-	_check("not recorded" in scene.theory_label.text, "console reminds the player to record a theory")
+	_check(scene.get("theory_label") == null, "no private-theory banner above the map (Michael, Dec 19)")
 	cv.prof_opt.select(0)
 	cv._refresh_profile()
 	var id = cv.prof_opt.get_item_metadata(0)
@@ -188,7 +188,7 @@ func _init() -> void:
 		if cv.guess_opt.get_item_metadata(i) == "demon":
 			cv.guess_opt.select(i)
 	cv._on_save_profile()
-	_check(g.guesses[id]["guess"] == "demon" and g.w.by_id[id].name in scene.theory_label.text, "profile guess updates the persistent banner")
+	_check(g.guesses[id]["guess"] == "demon", "profile guess is saved")
 	scene._open_theory()
 	_check(cv.visible and cv.panels["profile"].visible and cv.prof_opt.get_item_metadata(cv.prof_opt.selected) == id, "Record theory opens the saved candidate's profile")
 	GameScreens.capture_prediction(g, "before_night")

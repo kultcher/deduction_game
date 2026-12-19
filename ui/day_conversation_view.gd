@@ -61,6 +61,7 @@ var map_blur: ColorRect
 var location = ""
 
 var _built: bool = false
+var _frame: Array = PORTRAIT_FRAME
 
 func _ready() -> void:
 	_build()
@@ -124,6 +125,7 @@ void fragment() {
 	previous_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	previous_portrait.hide()
 	add_child(previous_portrait)
+	resized.connect(_seat_portrait)
 	var bubble = PanelContainer.new()
 	bubble.anchor_left = 0.47
 	bubble.anchor_top = 0.12
@@ -191,6 +193,7 @@ func begin(id: String, name: String) -> void:
 	_portrait_frame(PORTRAIT_FRAME)
 	_set_puppet(id)
 	portrait.texture = puppet_host.texture() if puppet_host != null else _expression_texture(id, "neutral")
+	_seat_portrait()
 	speaker.text = name
 	speaker.add_theme_color_override("font_color", UITheme.ink_of(C.npc_color(id)))
 	_render()
@@ -222,6 +225,7 @@ func show_item(title: String, texture: Texture2D, text: String) -> void:
 	_render()
 
 func _portrait_frame(frame: Array) -> void:
+	_frame = frame
 	for r in [portrait, previous_portrait]:
 		if r == null:
 			continue
@@ -229,6 +233,24 @@ func _portrait_frame(frame: Array) -> void:
 		r.anchor_top = frame[1]
 		r.anchor_right = frame[2]
 		r.anchor_bottom = frame[3]
+	_seat_portrait()
+
+## Seat a speaker's portrait on the bottom edge, flush with the window below (Michael,
+## Dec 19). The portrait box is wider than tall art fills, and the art centred in it hung a
+## few pixels above the edge; the box's top comes down to the art's height instead, so it
+## fills the box and stands on the bottom. An item keeps its centred frame.
+func _seat_portrait() -> void:
+	for r in [portrait, previous_portrait]:
+		if r == null:
+			continue
+		r.offset_top = 0.0
+		if _frame != PORTRAIT_FRAME or r.texture == null:
+			continue
+		var art: Vector2 = r.texture.get_size()
+		var box := Vector2((_frame[2] - _frame[0]) * size.x, (_frame[3] - _frame[1]) * size.y)
+		if art.x <= 0.0 or art.y <= 0.0 or box.x <= 0.0 or box.y <= 0.0:
+			continue
+		r.offset_top = box.y - art.y * minf(box.x / art.x, box.y / art.y)
 
 ## The speaker's puppet, made or kept; none for an item or a character without a rig.
 func _set_puppet(id: String) -> void:
@@ -261,6 +283,7 @@ func set_expression(expression: String) -> void:
 	_stop_portrait_fade()
 	previous_portrait.texture = portrait.texture
 	portrait.texture = texture
+	_seat_portrait()
 	if not is_visible_in_tree() or previous_portrait.texture == null:
 		return
 	previous_portrait.modulate.a = 1.0
