@@ -261,7 +261,8 @@ static func _vet_pointless(w, n, entry: Dictionary, alternatives: Callable, scap
 ## Truth when the lie gains little (Michael, Dec 18: the one truth option chosen; "earn trust, lie
 ## later" and the counter-claimer check were not). A fresh lie that's safe but barely moves the town
 ## against its frame (by less than LIE_GAINS_LITTLE in the town's chance) is swapped for one of its
-## rule's readings that evil knows to be true (`believed_true`), if that one is safe for the team too.
+## rule's readings that evil knows to be true (`believed_true`): the cheapest that is safe for the
+## team and doesn't point straight at a teammate.
 ## Its reason is logged; the entry stays a made-up one for the reveal. {} keeps the lie.
 static func _truth_instead(w, n, entry: Dictionary, alternatives: Callable, scapegoat: String) -> Dictionary:
 	if scapegoat == "" or believed_true(w, entry) != 0:
@@ -270,21 +271,33 @@ static func _truth_instead(w, n, entry: Dictionary, alternatives: Callable, scap
 	if a.is_empty() or not a.after.has(scapegoat):
 		return {}
 	var push: float = float(a.after[scapegoat]) - float(a.before.get(scapegoat, 0.0))
-	entry["vet"]["push"] = snappedf(push, 0.001)
 	if push >= Tuning.Evil.LIE_GAINS_LITTLE:
 		return {}
+	# The truth it tells is safe for its team by the usual bar, never points straight at a teammate
+	# (a reading that implicates two or fewer, one of them evil), and is the cheapest such. Golden
+	# seed 692 on this PR: a Seer bluffer's truth was "one of Agnes and Hollis is the Demon", its own.
+	var best: Dictionary = {}
+	var best_lift: float = INF
 	for alt in alternatives.call():
 		var e2: Dictionary = alt.get("entry", {})
 		if e2.is_empty() or believed_true(w, e2) != 1:
 			continue
+		var imp: Array = Gifts.implicated(e2)
+		if imp.size() <= 2 and imp.any(func(id): return w.by_id.has(id) and w.by_id[id].is_evil()):
+			continue
 		var b: Dictionary = assess(w, n, e2)
 		if b.is_empty() or b.get("impossible", false) or float(b.lift) > Tuning.Evil.FABRICATION_CHECK_MARGIN:
 			continue
-		e2["vet"] = {"outcome": "truth", "lift": float(b.lift), "lie_push": snappedf(push, 0.001)}
-		w.dlog.think(n.id, "lie", "Its made-up %s reading would barely move the town against %s, so it told the truth instead: %s" % [C.role_name(str(entry.get("role", ""))), _name(w, scapegoat), str(e2.get("text", ""))],
-			{"lie": false, "use": "truth_little_gain", "push": snappedf(push, 0.001)})
-		return {"entry": e2, "outcome": "truth", "why": str(alt.get("why", "")), "note": TRUTH_NOTE}
-	return {}
+		if float(b.lift) < best_lift:
+			best_lift = float(b.lift)
+			best = {"entry": e2, "why": str(alt.get("why", ""))}
+	if best.is_empty():
+		return {}
+	var t: Dictionary = best["entry"]
+	t["vet"] = {"outcome": "truth", "lift": best_lift, "lie_push": snappedf(push, 0.001)}
+	w.dlog.think(n.id, "lie", "Its made-up %s reading would barely move the town against %s, so it told the truth instead: %s" % [C.role_name(str(entry.get("role", ""))), _name(w, scapegoat), str(t.get("text", ""))],
+		{"lie": false, "use": "truth_little_gain", "push": snappedf(push, 0.001)})
+	return {"entry": t, "outcome": "truth", "why": str(best["why"]), "note": TRUTH_NOTE}
 
 ## The reveal's note on a made-up reading told true because the lie gained little (draft wording,
 ## for Michael).
