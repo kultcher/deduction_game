@@ -175,6 +175,7 @@ test_meeting_m2b 144.0
 test_meeting_m2c 27.5
 test_meeting_m2d 8.4
 test_meeting_reasons 18.3
+test_meeting_ring_widest 4.0
 test_meeting_stage 10.1
 test_meeting_stream 40.6
 test_mistake_signpost 6.3

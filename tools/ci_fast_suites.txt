@@ -132,6 +132,7 @@ test_medium_relay_challenge
 test_meeting_gossip
 test_meeting_m2a
 test_meeting_m2d
+test_meeting_ring_widest
 test_meeting_stage
 test_mistake_signpost
 test_monitor_nobody_contest
