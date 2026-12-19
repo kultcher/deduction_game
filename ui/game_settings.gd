@@ -21,7 +21,7 @@ const UI_SCALES := [
 	{"value": 0.80, "label": "80% (Compact)"},
 	{"value": 0.85, "label": "85%"},
 	{"value": 0.90, "label": "90%"},
-	{"value": 1.0, "label": "100% (Default)"},
+	{"value": 1.0, "label": "100% (Standard)"},   # Michael, Dec 19: not "(Default)", since a short screen starts at 125%
 	{"value": 1.10, "label": "110%"},
 	{"value": 1.25, "label": "125%"},
 ]

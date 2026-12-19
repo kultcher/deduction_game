@@ -31,9 +31,9 @@ const MECHANICS = [
 		"tooltip": "Night order: walkers set out, then the gifts give their readings, then the Demon kills. So a reading from the night someone died was taken while they lived."},
 	{"id": "trait_privacy", "label": "Privacy", "aliases": [{"text": "Privacy", "case_sensitive": true}],
 		"tooltip": "Privacy: how readily they talk about their own affairs."},
-	# DRAFT wording (Michael, Dec 18: Gossip renamed Discretion and inverted).
+	# Michael, Dec 19 (Gossip renamed Discretion and inverted, Dec 18).
 	{"id": "trait_discretion", "label": "Discretion", "aliases": [{"text": "Discretion", "case_sensitive": true}],
-		"tooltip": "Discretion: how much of what they hear they keep to themselves."},
+		"tooltip": "Discretion: how reluctant they are to share information they've heard from and about others."},
 	{"id": "trait_confidence", "label": "Confidence", "aliases": [{"text": "Confidence", "case_sensitive": true}],
 		"tooltip": "Confidence: how firmly they hold their views once formed."},
 	{"id": "trait_insight", "label": "Insight", "aliases": [{"text": "Insight", "case_sensitive": true}],
