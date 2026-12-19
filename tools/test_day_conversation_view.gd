@@ -26,6 +26,13 @@ func _run() -> void:
 	scene._new_case()
 	scene.roles_win.hide()
 	await process_frame
+	# The speaker's name: centred, in the header face, over a short gold rule; no rule when
+	# there's no name, as for an approach's opening line (Michael, Dec 19).
+	var cv0 = scene.conversation_view
+	cv0.begin("greta", "Greta")
+	_check(cv0.speaker.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER and cv0.speaker.get_theme_font("font") == preload("res://ui/theme.gd").headline_font() and cv0.name_rule.visible, "the name is centred in the header face, with its rule")
+	cv0.show_item("", null, "Someone wants a word.")
+	_check(not cv0.name_rule.visible, "no rule under an empty name")
 	# Every playable townsperson resolves to their own large portrait.
 	for cast_member in C.CAST:
 		var id: String = cast_member.id

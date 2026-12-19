@@ -67,13 +67,14 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   12. Reasoning styles `[open]`
 - [Release readiness](#release-readiness)
   1. Platforms and resolution `[decided: direction]`
-  2. Credits, licences and a visible version `[decided: direction]`
-  3. Mid-case save and resume `[decided: direction]`
-  4. Basic UI sound effects `[decided: direction]`
-  5. A "case history" module `[open]`
-  6. Shrinking the assets `[decided: direction]`
-  7. Sharp UI plaques at 1440p and 4K `[decided: direction]`
-  8. Architecture cleanup `[decided: direction]`
+  2. Conversation option buttons overflow at 1280×800 `[held]`
+  3. Credits, licences and a visible version `[decided: direction]`
+  4. Mid-case save and resume `[decided: direction]`
+  5. Basic UI sound effects `[decided: direction]`
+  6. A "case history" module `[open]`
+  7. Shrinking the assets `[decided: direction]`
+  8. Sharp UI plaques at 1440p and 4K `[decided: direction]`
+  9. Architecture cleanup `[decided: direction]`
 - [5. From the Nov 13 playtest triage (moved Nov 16)](#5-from-the-nov-13-playtest-triage-moved-nov-16)
   1. An NPC defender's challenge isn't stored as a case `[deferred, Michael, Nov 13]`
   2. The Test juror reporting a condition separately `[later]`
@@ -577,9 +578,15 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
     - a first run on a screen 800 px tall or less starts at 125% UI scale (#1118);
     - Settings shows the scale as "100% (Standard)" (in progress, #1120).
 
-    **Left:** the check on Windows itself.
+    **Left:** the check on Windows itself. See also "Conversation option buttons overflow at
+    1280×800", the next item.
 
   [decided: direction]
+- **Conversation option buttons overflow at 1280×800** (Michael accepted, Dec 19). On the Steam
+  Deck's resolution, the conversation's option buttons ("Offer…", "Present a card…") run past the
+  right edge of the panel. It's already like that on main; Limner spotted it while building #1126.
+  **Held:** Michael is thinking of reworking the button formatting anyway, and wants to see whether
+  that changes it first. Related: "Platforms and resolution", above. Owner **Herald**. `[held]`
 - **Credits, licences and a visible version** (audit P1 item 9). Owners Herald, and Bailiff for
   the version. [decided: direction]
   - **Status (Dec 19):**
