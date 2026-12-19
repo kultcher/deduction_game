@@ -1,8 +1,8 @@
 # Sound effects: catalog and direction
 
 Herald, Dec 7, at Michael's request. A working list of every sound the game needs, with ideas for
-the less obvious ones. Built so far (Dec 19): the five interface sounds of §2 and the six
-priority-1 case board sounds of §3, in `ui/sfx.gd` on a "UI" bus, with clips Michael chose (see
+the less obvious ones. Built so far (Dec 19): the five interface sounds of §2, the six
+priority-1 case board sounds of §3, and §5's phase bells and the ward, in `ui/sfx.gd` on a "UI" bus, with clips Michael chose (see
 "as built" at the end of each section).
 The music is two tracks (`ui/soundtrack.gd`, the "Music" bus).
 
@@ -214,6 +214,21 @@ The day has a sound, and its changes are heard as much as seen. **Bells** are th
 | 2 | Keeping a promise (a ward or lookout you promised) | layered | The same sound, with a soft chime from the Commit family under it |
 
 ---
+
+### Phase bells as built (Dec 19)
+
+| Sound | Clip | Plays when |
+|---|---|---|
+| Dawn | 391313 rooster (cabled_mess, CC0), far off, then one stroke of 863045 church bell (freekit, CC-BY 4.0: needs a credit), cut by Michael | The "Day N Dawns" headline appears |
+| Meeting called | 661733 church bell (Dokuta_Gerovv, CC0), its first two strokes, fading | The "Day N: the town meeting" headline appears |
+| Nightfall | 59535 Bell2 (juskiddink, CC-BY 4.0: needs a credit), one deep stroke | The "Night N Falls" headline appears |
+| Ward a door | 447925 chalk on a board (Breviceps, CC0) | The ward is confirmed |
+
+`headline_overlay.gd` `bell_for` picks the bell. The bells play on a player of their own in
+`ui/sfx.gd`, so clicks don't cut them off. They are stored as Ogg Vorbis. Not built yet: the
+wind after the nightfall bell (the ambience batch), the ward's faint hum, Keep a lookout, Sleep,
+and the morning and night beds. With a death cutscene, the dawn headline (and its bell) still
+comes after the cutscene, as before.
 
 ## 6. The meeting
 

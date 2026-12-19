@@ -1,6 +1,7 @@
 ## Nonmodal presentation only. Settings overrides: [headline.dawn], size=44,
 ## colour=Color(1, .8, .3, 1), duration=5.0 (and the same keys for every kind).
 extends Control
+const Sfx = preload("res://ui/sfx.gd")
 const DEFAULT_STYLES = {
 	"dawn": {"size": 44, "colour": Color("e9bc55"), "duration": 5.0},
 	"nightfall": {"size": 44, "colour": Color("8dbaf1"), "duration": 5.0},
@@ -108,6 +109,19 @@ func skip() -> void:
 	subtitle.visible = not subtitle.text.is_empty()
 	subtitle.add_theme_color_override("font_color", style.colour)
 	visible = true
+	var bell: String = bell_for(current)
+	if bell != "":
+		Sfx.cue(self, bell)
+
+## The bell a headline rings as it appears (sfx catalog §5; Michael, Dec 19): Dawn, Nightfall,
+## and the town meeting being called (game_meeting.gd heads it "Day N: the town meeting").
+static func bell_for(event: Dictionary) -> String:
+	var kind: String = str(event.get("kind", ""))
+	if kind in ["dawn", "nightfall"]:
+		return kind
+	if kind == "phase" and str(event.get("text", "")).ends_with("the town meeting"):
+		return "meeting"
+	return ""
 
 func _process(delta: float) -> void:
 	if current.is_empty():

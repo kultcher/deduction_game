@@ -168,10 +168,11 @@ static func confirm_withdraw(m, num: int) -> ConfirmationDialog:
 
 static func confirm_ward(m, id: String) -> ConfirmationDialog:
 	var dialog = ConfirmationDialog.new()
-	Sfx.mark(dialog.get_ok_button(), "commit")
+	Sfx.mark(dialog.get_ok_button(), "none")   # the chalk plays instead (sfx catalog §5; Michael, Dec 19)
 	dialog.dialog_text = "This spends your only ward. Ward %s?" % m.g.w.by_id[id].name
 	m.add_child(dialog)
 	dialog.confirmed.connect(func():
+		Sfx.cue(m, "ward")
 		m._run("ward " + id)
 		dialog.queue_free(), CONNECT_ONE_SHOT)
 	dialog.canceled.connect(dialog.queue_free, CONNECT_ONE_SHOT)

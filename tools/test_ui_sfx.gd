@@ -186,6 +186,30 @@ func _initialize() -> void:
 	scene.queue_free()
 	await process_frame
 
+	# The phase bells (catalog §5; Michael, Dec 19) ring as their headline appears, on a player
+	# of their own, so the clicks that follow don't cut them off.
+	const Headlines = preload("res://ui/headline_overlay.gd")
+	check(Headlines.bell_for({"kind": "dawn", "text": "Day 2 Dawns"}) == "dawn", "Dawn's headline rings the dawn bell")
+	check(Headlines.bell_for({"kind": "nightfall", "text": "Night 2 Falls"}) == "nightfall", "Nightfall's rings the night bell")
+	check(Headlines.bell_for({"kind": "phase", "text": "Day 2: the town meeting"}) == "meeting", "the town meeting's rings the meeting bell")
+	check(Headlines.bell_for({"kind": "phase", "text": "Day 2, Afternoon"}) == "", "another phase rings nothing")
+	check(Headlines.bell_for({"kind": "death", "text": "Ada was found dead"}) == "", "nor does other news")
+	gap.call()
+	sfx.played.clear()
+	var overlay = Headlines.new()
+	host.add_child(overlay)
+	overlay.enqueue({"kind": "nightfall", "text": "Night 1 Falls"})
+	check(sfx.played == ["nightfall"], "showing Nightfall's headline rings it (%s)" % str(sfx.played))
+	for i in 6:
+		gap.call()
+		plain.pressed.emit()
+	check(sfx._bell.stream == sfx._streams.nightfall, "six clicks later the bell's player still holds the bell")
+	overlay.queue_free()
+	gap.call()
+	sfx.played.clear()
+	Sfx.cue(host, "ward")
+	check(sfx.played == ["ward"], "warding a door plays the chalk (%s)" % str(sfx.played))
+
 	# Muted: nothing plays.
 	gap.call()
 	sfx.enabled = false
