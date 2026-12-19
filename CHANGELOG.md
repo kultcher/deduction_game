@@ -8,6 +8,26 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 19, 2026
+
+### Smarter evil (Beadle)
+- **Evil tells the truth when a lie would gain little:** when a made-up Seer, Dowser, Archivist or
+  Magistrate reading would barely raise the town's suspicion of its frame, evil tells a true reading
+  of the same gift instead. The true reading must be safe for its team, must not point at a
+  teammate, and must not undo its earlier lies. It picks whichever helps the town least. This is
+  rare: 3 times in 23 bot games. The reveal notes it ("the lie would have gained it little, so it
+  told the truth"; draft wording, for Michael). A new setting, approved for this item. Golden
+  re-baselined. #1111
+- **Evil pushes its own Revenant as the Minion frame** while its curse is ready, every time, in
+  place of its innocent scapegoat: accusations, nominations, whispers, gallows words and "either"
+  lies. Its teammates vote to hang it, and no lie names it as the Revenant. The scapegoat is pushed
+  again once the curse stops being ready. Not in the tutorial. Golden re-baselined. #1107
+
+### Tests and CI (Beadle, Lantern)
+- **Main's red run after the bare-accusation change, fixed:** three suites had landed on new deals.
+  They now read the right moment (#1112), ask what the town can know (#1113), and ask each speaker
+  for its own frame (#1115). Tests only. #1112, #1113, #1115
+
 ## Dec 18, 2026
 
 ### NPC questions, the later stages (Vagabond, Beadle, Herald)
@@ -51,6 +71,22 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **The smarter-evil surveys:** how evil tells the truth today, how it buses a teammate, and how
   often it accuses with no evidence (about 2.2 times as often as good). Michael's rulings followed
   the same day (below). #1098, #1104
+
+### Smarter evil, first builds (Beadle)
+- **Evil's bare accusations:** with no lie of its own to cite, evil now borrows a reason the town
+  already has about its frame. With nothing at all to say, it sometimes holds its tongue (a new
+  setting, a 40% chance). Over 24 bot games, evil gives a reason for nearly half its accusations,
+  up from a third, and "something's off about them" falls from two in five of its accusations to
+  one in three. Evil's bare accusations went from 2.2 times good's rate to 1.5, Michael's target,
+  though part of that is good accusing a little more. Golden re-baselined. #1106
+
+### Release readiness (Herald)
+- **Larger UI scales, the leftovers:** the new-case screen, the tutorial and the reveal fit at 110%
+  and 125%. The reveal's "Skip to the end" link, nearly invisible at every scale, is now readable.
+  #1108
+- **Ultrawide screens:** the meeting ring keeps its shape on a 21:9 screen instead of stretching
+  into an oval. Every screen was checked at 1280×800 and 1080p; on a Steam Deck, body text reads
+  better at 125%. #1110
 
 ### Tools and docs (Astra, Dot, Vicar)
 - **The player's influence, measured:** the game can now estimate which votes the player swayed and
