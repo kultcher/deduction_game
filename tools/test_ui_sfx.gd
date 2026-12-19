@@ -205,6 +205,11 @@ func _initialize() -> void:
 		plain.pressed.emit()
 	check(sfx._bell.stream == sfx._streams.nightfall, "six clicks later the bell's player still holds the bell")
 	overlay.queue_free()
+	# Muting mid-bell stops the bell at once (Codex on #1129).
+	sfx.play("dawn")
+	sfx.set_enabled(false)
+	check(not sfx._bell.playing, "muting sound effects stops a ringing bell")
+	sfx.set_enabled(true)
 	gap.call()
 	sfx.played.clear()
 	Sfx.cue(host, "ward")

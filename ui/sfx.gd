@@ -275,6 +275,8 @@ func set_enabled(on: bool) -> void:
 	if not on:
 		for p in _players:
 			p.stop()
+		if _bell != null:
+			_bell.stop()   # a ringing bell stops too (Codex on #1129)
 	_save_settings()
 
 
