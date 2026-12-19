@@ -14,16 +14,23 @@
 ##     holds it. For the control the scene's trace is edited before the search to name places
 ##     neither walker frequents. (A trace built by hand was tried first: without the scene's fields
 ##     the juror couldn't weigh the case and no listener assessed it.)
+##   - the match must be one the town can see (Lantern, Dec 19): A's work is among the trace's
+##     places, or a haunt of A's that is has its card on the board. Listeners weigh a trace only
+##     against the places they know (live_activity_profiles), so a match through a haunt no one
+##     knows reads as "unknown" for A and lifts those whose places they do know: on seed 100008
+##     (lian matched only through an unknown haunt) the matching trace moved A down and the trace
+##     that fits neither moved A up.
 ## Three arms, each its own copy of the deal (deterministic from the seed), each presenting a case
 ## against A: "report" (the reading alone), "match" (reading + matching trace) and "no match"
 ## (reading + the trace that fits neither).
 ## Measured: the mean change in good listeners' suspicion of A and of B (not the Night Watch).
 ##   today and under the lift: the matching trace moves A at least as much as the trace that fits
 ##   neither, and moves B no further (within 0.005). Against the report alone it's reported, not
-##   asserted: a trace whose places many people frequent adds little against A, and on seed 100004
-##   the report plus the matching trace moved A slightly less than the report alone (-0.010 today,
-##   -0.012 under the lift; the judge's weighing, alike under both rules). Seed 100002 under the
-##   lift: report +0.005 on A, match +0.030 on A and -0.017 on B.
+##   asserted: a trace whose places many people frequent adds little against A. Dec 19 (Lantern,
+##   with the visible-match rule): today seeds 100005, 100012, 100016, matching trace on A +0.008,
+##   +0.052, +0.009 against the trace that fits neither -0.004, -0.063, -0.026; under the lift seeds
+##   100004, 100012, 100017, report +0.066, +0.035, +0.048, match +0.103, +0.104, +0.066, no match
+##   -0.002, -0.035, +0.005.
 extends SceneTree
 
 const S = preload("res://tools/agency_scenarios.gd")
@@ -36,6 +43,7 @@ const GameBoard = preload("res://game/game_board.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const Caches = preload("res://workshop/caches.gd")
 const GameDayNight = preload("res://game/game_day_night.gd")
+const WorkshopCanvas = preload("res://game/workshop_canvas.gd")
 
 const NPCS = 10
 const DAY = 2
@@ -105,7 +113,7 @@ func _arm(seed_v: int, arm: String):
 	var g = Seeds.play_to_meeting(seed_v, DAY, NPCS, _make())
 	if g == null:
 		return null
-	var cast: Dictionary = _cast(g.w)
+	var cast: Dictionary = _cast(g)
 	if cast.is_empty():
 		return null
 	var w = g.w
@@ -167,7 +175,8 @@ func _arm(seed_v: int, arm: String):
 		"db": S.mean(lids.map(func(l): return float(after_b[l].susp) - float(before_b[l].susp)))}
 
 
-func _cast(w) -> Dictionary:
+func _cast(g) -> Dictionary:
+	var w = g.w
 	var nw = w.living_with_role("nightwatch")
 	if nw == null or nw.is_evil() or nw.gift_broken():
 		return {}
@@ -189,6 +198,8 @@ func _cast(w) -> Dictionary:
 	var tr: Dictionary = w.scenes[scene].traces[0]
 	if str(tr.get("trace_family", "")) != "locations" or str(tr.get("actor", "")) != a.id or not w.actor_fits_trace_truth(a, tr):
 		return {}
+	if not _match_seen(g, a, tr.get("locs", [])):
+		return {}
 	var a_locs: Array = [a.work] + a.haunts
 	for b in w.living_good():
 		if b == nw or w.registers_evil(b) or w.actor_fits_trace_truth(b, tr):
@@ -199,3 +210,18 @@ func _cast(w) -> Dictionary:
 			return {"nw": nw.id, "a": a.id, "b": b.id, "v": v.id, "vb": v.home_block, "scene": scene,
 				"neither_locs": neither.slice(0, tr.get("locs", []).size())}
 	return {}
+
+
+## Whether the town can see that `a` fits a trace naming `locs` (see the header): a's work is
+## among them (the town's work card), or a haunt of a's that is has its card on the board.
+func _match_seen(g, a, locs: Array) -> bool:
+	if a.work in locs:
+		return true
+	for c in WorkshopCanvas.view(g).get("cards", []):
+		if str(c.get("kind", "")) != "context" or str(c.get("context_kind", "")) != "haunt" or str(c.get("subject", "")) != a.id:
+			continue
+		var d: Dictionary = c.get("data", {})
+		for l in d.get("locs", [d.get("loc", "")]):
+			if l in locs:
+				return true
+	return false
