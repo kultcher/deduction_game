@@ -5,7 +5,7 @@ accusations (#1106); the Revenant as the Minion frame (#1107); truth when the li
 (#1111), whose reveal line Michael approved on Dec 19. The surveys are in
 [docs/notes/smarter_evil_surveys.md](../notes/smarter_evil_surveys.md) (#1098, #1104). Still open:
 the five ideas in section 3, the `[tentative]` Changeling face, the Revenant follow-ups after a
-playtest, and NPCs searching for totems. Beadle is on hold until Michael says (Dec 19). Owner:
+playtest, and NPCs searching for totems (`[tentative]`, Michael, Dec 19). Beadle is on hold until Michael says (Dec 19). Owner:
 Beadle, with Lantern and Quill. Written by Claude-Vicar, Dec 18; updated Dec 19.
 
 Related notes: [two_frames.md](two_frames.md) (evil's Demon and Minion frames),
