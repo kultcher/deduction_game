@@ -16,10 +16,10 @@ const CastList = preload("res://ui/cast_list.gd")
 ## "Larger UI scales", Michael, Dec 11).
 const PROFILE_MIN_HEIGHT := 300
 ## What the log keeps above its own floor before the profile gives way to it: it leaves the
-## profile whole at 100% on 1920x1080 (profile 724). 40 until Pirata One (Michael, Dec 19): its
-## header title stands 2 px taller than Elementary Gothic Bookhand's and the profile's name line
-## 3 px taller, so 35 keeps the profile from scrolling, at a log of 196 (was 201).
-const LOG_SPARE := 35
+## profile whole at 100% on 1920x1080 (profile 721). 40 until Pirata One (Michael, Dec 19): its
+## header title stands 2 px taller than Elementary Gothic Bookhand's, so 38 keeps the profile from
+## scrolling, at a log of 199 (was 201).
+const LOG_SPARE := 38
 const FormattedTextLabel = preload("res://ui/formatted_text_label.gd")
 const Toolkit = preload("res://ui/main_toolkit.gd")
 const Roles = preload("res://ui/main_roles.gd")
@@ -238,14 +238,13 @@ static func build(m) -> void:
 	m.profile = ProfilePanel.new(true)
 	m.profile.build()
 	m.profile.manual_requested.connect(m.open_field_manual)
-	# Full-size from the first paint: the filled panel measures 580x724 (guesses grid
+	# Full-size from the first paint: the filled panel measures 580x721 (guesses grid
 	# wide, header + tabs + 140px page tall — same for every NPC, measured headless),
 	# so the empty "Choose someone" state reserves that footprint instead of one
 	# dropdown row, and clicking a person doesn't shove the map over (Michael, Dec 1).
 	# _hold_panel_size() in profile_panel.gd keeps it held (and grows it) from there.
-	# 721 until Pirata One's name line (Michael, Dec 19) stood 3 px taller than Elementary Gothic
-	# Bookhand's.
-	m.profile.custom_minimum_size = Vector2(580, 724)
+	# With Pirata One's name two steps smaller (Michael, Dec 19) it measures 720; 721 is kept.
+	m.profile.custom_minimum_size = Vector2(580, 721)
 	m.profile.person_changed.connect(func(id): m.case_view.show_profile(id))
 	m.profile.changed.connect(func():
 		m.theory_label.text = m.g.theory_status()
@@ -261,7 +260,7 @@ static func build(m) -> void:
 		m.case_view.open_workshop_profile(pid, facet))
 	# The profile scrolls rather than holding the screen's height, so larger UI scales fit
 	# a shorter logical screen (Michael, Dec 11; BACKLOG "Larger UI scales"). The panel
-	# keeps its held 580x724 footprint inside; only the column can be shorter than it.
+	# keeps its held 580x721 footprint inside; only the column can be shorter than it.
 	var pscroll = ScrollContainer.new()
 	pscroll.name = "ProfileScroll"
 	pscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
