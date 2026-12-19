@@ -607,6 +607,24 @@ static func room_heading(g, target: String) -> String:
 ## summarised: those who answered alike speak as one, a representative in full and the rest in
 ## a word (Michael, Nov 19; game/response_bundles.gd). The log keeps every answer. Used at the
 ## meeting's floor and for a case laid before a nomination.
+## Whether listener `n` would vote to hang `target` right now (MindVote.dry_vote, which leaves the
+## game as it found it), or null when the vote can't be read. An evil listener is read through
+## its good self, as its cover answers (Michael, Dec 16), and only when that self already exists,
+## so reading never creates one early. The good self is read as it stands, not through
+## Mind.shadow_eval, whose sync would bring it up to date sooner than play does and so change it
+## (as _partial_vote_gap reads it in workshop_presentation.gd).
+static func _vote_on(g, n, target: String):
+	if not g.w.by_id.has(target) or target == n.id or not n.alive:
+		return null
+	var voter = n
+	if n.is_evil():
+		if n.shadow == null:
+			return null
+		voter = n.shadow
+	var dv: Dictionary = preload("res://sim/mind_vote.gd").dry_vote(g.w, voter, target)
+	return null if dv.is_empty() else bool(dv.get("yes", false))
+
+
 static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue: String, progress: Callable = Callable()) -> void:
 	var target: String = str(ded.get("conclusion", {}).get("a", ""))
 	var kind: String = str(ded.get("conclusion", {}).get("type", "evil"))
@@ -619,15 +637,20 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 		var mind = n.shadow if n.is_evil() and n.shadow != null else n
 		# Bounded as the stance reads it (WP.bounded_suspicion; agency narrative check B5).
 		var before: float = WP.bounded_suspicion(mind, target, 0.0)
+		var vote_before = _vote_on(g, n, target)
 		var r: Dictionary = _evaluate_deduction(g, n, ded, scale, true, venue)
 		var after: float = WP.bounded_suspicion(mind, target, 0.0)
+		var vote_after = _vote_on(g, n, target)
 		var standing: Dictionary = WP.room_standing(kind, before, after, bool(r.get("masked", false)))
 		answers.append({"id": n.id, "name": n.name, "lines": r.get("lines", []), "facts": r.get("facts", []),
 			"agreement": float(r.get("agreement", 0.0)), "stance": str(r.get("dialogue", {}).get("stance", "")),
 			# Movement toward the case's claim: a clearing case (good, Marked) is persuasive when
 			# suspicion falls (Codex on #806), as WorkshopPresentation.belief_toward has it.
 			"delta": WP.belief_toward(kind, before, after), "held": standing.held, "holds": standing.holds,
-			"trust": float(n.trust), "seat": seat})
+			"trust": float(n.trust), "seat": seat,
+			# Whether the case changed how they'd vote on its subject (Michael, Dec 18: changed
+			# minds speak first among the town's answers).
+			"vote_changed": vote_before != null and vote_after != null and vote_before != vote_after})
 		seat += 1
 	for said in ResponseBundles.arrange(answers, target, room_heading(g, target)):
 		if said is Dictionary and said.has("facts") and not said.has("speaker"):
