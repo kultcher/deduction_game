@@ -264,6 +264,7 @@ test_tutorial_case
 test_tutorial_controller
 test_tutorial_kit
 test_ui_nov30
+test_ui_sfx
 test_uncertain_yes
 test_unrequited_counterclaim
 test_veteran_home_block

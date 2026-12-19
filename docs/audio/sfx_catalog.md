@@ -1,8 +1,9 @@
 # Sound effects: catalog and direction
 
 Herald, Dec 7, at Michael's request. A working list of every sound the game needs, with ideas for
-the less obvious ones. Nothing here is built yet: today the game plays two music tracks
-(`ui/soundtrack.gd`, the "Music" bus) and nothing else.
+the less obvious ones. Built so far (Dec 19): the five interface sounds of §2, in `ui/sfx.gd`
+on a "UI" bus, with clips Michael chose (see "Interface sounds as built" at the end of §2).
+The music is two tracks (`ui/soundtrack.gd`, the "Music" bus).
 
 How to read the tables:
 
@@ -76,6 +77,29 @@ Rules for wiring:
 | 2 | Tutorial: the narrator's prompt appears | one | A soft page settling; the highlight box needs no sound |
 | 3 | Toggle on / off | pitched Tap | |
 | 3 | Slider tick | one | |
+
+### Interface sounds as built (Dec 19)
+
+Michael picked one clip per kind from his shortlist. Each is trimmed and stored in
+`assets/audio/sfx/` peaking at -3 dB, and `GAIN_DB` in `ui/sfx.gd` sets how loud each sits.
+
+| Kind | Clip (Freesound ID, file) | Notes |
+|---|---|---|
+| Tap | 406275 hit-wooden-07 | A light wooden tick. The thuds were too heavy for every click |
+| Choose | 571574 playing-card-slide-left | To judge in game |
+| Commit | 449955 wooden-thud-mono | Vote, Clemency, Nominate, Start, File / update case, a confirmation's OK |
+| Refuse | 369198 swoosh-swish, one swish cut out | Michael's pick over the creak, though §1 says no swooshes |
+| Open | 656546 page-turn, the first turn | |
+| Close | 656546 page-turn, the second turn | Quieter than the open, at Michael's request |
+
+How it's wired: every button taps unless marked. `Sfx.mark(button, kind)` marks one;
+`Sfx.mark_children(container, kind)` marks every button inside (the action pane's picker
+chooses). A window's page replaces the tick of the button that opened it, and a choice that
+closes its menu is heard once. Dropdown menus tick only for the item chosen. Not built yet:
+the slider tick, a refuse for a typed command the game rejects, the Field Manual's book.
+Licences (checked on freesound.org, Dec 19): all five recordings are CC0 (public domain), so
+none needs credit or limits commercial use. Authors, for a courtesy credit: Anthousai (406275),
+el_boss (571574), Breviceps (449955), Mrthenoronha (369198), IENBA (656546).
 
 ---
 

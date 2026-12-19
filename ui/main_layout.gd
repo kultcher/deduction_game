@@ -3,6 +3,7 @@
 ## Built once by main's _ready; `m` is the main control, which keeps every widget and the state.
 extends RefCounted
 
+const Sfx = preload("res://ui/sfx.gd")
 const CaseView = preload("res://ui/case_view.gd")
 const CardList = preload("res://ui/card_list.gd")
 const MapView = preload("res://ui/map_view.gd")
@@ -410,6 +411,7 @@ static func build(m) -> void:
 	m.roles_scroll_cue = ScrollCue.wrap(rsc)   # more above or below (Michael, Nov 29)
 
 	m.popup = PopupPanel.new()
+	Sfx.mark_children(m.popup, "choose")   # picking from a menu (sfx catalog §2; Michael, Dec 19)
 	m.popup.add_theme_stylebox_override("panel", UITheme.panel("popup"))
 	m.add_child(m.popup)
 

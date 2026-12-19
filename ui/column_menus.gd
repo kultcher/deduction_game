@@ -76,6 +76,9 @@ static func show_columns(menu: PopupMenu) -> void:
 	var owner = menu.get_parent().get_window()
 	var popup = PopupPanel.new()
 	popup.name = "ColumnMenu"
+	# It stands in for a dropdown, so it ticks for the item chosen but plays no page as it
+	# opens and closes (ui/sfx.gd META_WINDOW; Codex on #1124). Set before it enters the tree.
+	popup.set_meta("sfx_window", "none")
 	# A window added to the root doesn't inherit the screen's theme: carry it over, or the
 	# buttons come out as the engine's grey boxes.
 	popup.theme = theme_for(menu)
