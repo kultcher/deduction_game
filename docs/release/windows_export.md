@@ -65,10 +65,11 @@ Each release:
 6. **Font licences (Herald, Nov 29).** The three display fonts in `fonts/` ship with their
    licence files, and the presets' `include_filter` packs `fonts/*.txt` into the `.pck`. Testers
    can't see what's inside the pack, so also copy the licences beside the `.exe` before zipping:
-   `fonts/berenika/OFL.txt` and `FONTLOG.txt`, `fonts/elementary_gothic/ElementaryGothicBH_OFL.txt`
+   `fonts/berenika/OFL.txt` and `FONTLOG.txt`, `fonts/pirata_one/OFL.txt`
    and `fonts/almendra/OFL.txt`, into `export/windows/licenses/`. The OFL asks for its
    licence to travel with the fonts. All three are under the SIL Open Font License. (Almendra
-   replaced Dumbledor on Dec 19, Michael: Dumbledor's GemFonts terms barred use in a product.)
+   replaced Dumbledor on Dec 19, Michael: Dumbledor's GemFonts terms barred use in a product;
+   Pirata One replaced Elementary Gothic Bookhand for headlines the same day.)
 
 ## What was checked here (Linux cloud session, Nov 29, main 2fe584c4 plus this PR)
 

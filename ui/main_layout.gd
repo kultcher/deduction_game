@@ -15,9 +15,11 @@ const CastList = preload("res://ui/cast_list.gd")
 ## The town profile column's floor once it scrolls: about a third of the full panel (BACKLOG
 ## "Larger UI scales", Michael, Dec 11).
 const PROFILE_MIN_HEIGHT := 300
-## What the log keeps above its own floor before the profile gives way to it: 40 leaves the
-## 100% layout at 1920x1080 exactly as it was (profile 721, log 201).
-const LOG_SPARE := 40
+## What the log keeps above its own floor before the profile gives way to it: it leaves the
+## profile whole at 100% on 1920x1080 (profile 721). 40 until Pirata One (Michael, Dec 19): its
+## header title stands 2 px taller than Elementary Gothic Bookhand's, so 38 keeps the profile from
+## scrolling, at a log of 199 (was 201).
+const LOG_SPARE := 38
 const FormattedTextLabel = preload("res://ui/formatted_text_label.gd")
 const Toolkit = preload("res://ui/main_toolkit.gd")
 const Roles = preload("res://ui/main_roles.gd")
@@ -241,6 +243,7 @@ static func build(m) -> void:
 	# so the empty "Choose someone" state reserves that footprint instead of one
 	# dropdown row, and clicking a person doesn't shove the map over (Michael, Dec 1).
 	# _hold_panel_size() in profile_panel.gd keeps it held (and grows it) from there.
+	# With Pirata One's name two steps smaller (Michael, Dec 19) it measures 720; 721 is kept.
 	m.profile.custom_minimum_size = Vector2(580, 721)
 	m.profile.person_changed.connect(func(id): m.case_view.show_profile(id))
 	m.profile.changed.connect(func():

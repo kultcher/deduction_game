@@ -95,7 +95,9 @@ func build() -> void:
 	info.add_theme_constant_override("separation", 2)
 	hb.add_child(info)
 	name_label = Label.new()
-	UITheme.set_headline(name_label, 22 if compact else 26)   # Michael, Nov 29
+	# Pirata One, two steps under the other headlines: at the old sizes it was the loudest thing on
+	# the parchment (Limner; Michael, Dec 19). Was 22 / 26 (Michael, Nov 29).
+	UITheme.set_headline(name_label, 20 if compact else 24)
 	info.add_child(name_label)
 	sub_label = Label.new()
 	sub_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
