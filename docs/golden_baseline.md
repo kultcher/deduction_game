@@ -48,7 +48,14 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 19, the Revenant as the Minion frame): `baseline_919604d`
+### Current baseline (Dec 19, Gossip renamed Discretion, inverted): `baseline_4774d0d`
+
+`tools/golden/baseline_4774d0d/` is a local Linux capture of `claude/discretion-trait` at `4774d0d` (main `0bc6ed2`), captured twice and identical at `--tol 0`. It is `baseline_919604d` with the Gossip trait renamed Discretion and turned over (Michael, Dec 18): the same draw, stored the other way up, and every formula reads it turned back on the deal's 0.01 grid.
+- **Behaviour is identical on all five seeds.** With the capture mapped back to the old form (the `discretion` keys read as `gossip`, values as 1 − d, tiers low and high swapped), every record matches `baseline_919604d`: every refresh and suspicion, every random-stream state, nomination, vote, hanging and outcome, and every reply but the lines below. Over 10,000 deals (seeds 1–5000, 7 and 10 townsfolk), each townsperson's talkativeness is bit-for-bit the old Gossip value and the deal's random stream ends in the same state.
+- **What diverged (text and stored names only):** each NPC's traced `traits`, `trait_base` and `revealed_traits` hold `discretion` in place of `gossip`, flipped; decision inputs log `discretion`, and the vibes score part is named `indiscretion`. In replies, "You get the measure of …" lines name the trait "(Discretion: low)" where they said "(Gossip: high)", with the description word for word the same (42, 54875, 692 twice, 98933). The end-of-case grimoire's trait line reads "disc high" for "goss low" (900).
+- **Outcomes, unchanged** from `baseline_919604d` (below).
+
+### Previous baseline (Dec 19, the Revenant as the Minion frame): `baseline_919604d` (replaced Dec 19)
 
 `tools/golden/baseline_919604d/` is a local Linux capture of `claude/beadle-revenant-frame` at `919604d` (main `23594be` merged in), captured twice and identical at `--tol 0`. It is `baseline_1cbc690` plus the Revenant as the Minion frame (Michael, Dec 18): while its curse is ready, evil's voices push their own Revenant as the Minion frame instead of the innocent scapegoat, and they go back to the innocent when the curse isn't ready. The Revenant never pushes itself, and no lie names it the Revenant.
 - **42, 692, 900 and 98933 are identical.**

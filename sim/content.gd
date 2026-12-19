@@ -302,7 +302,8 @@ const OCCUPATIONS = {
 ## Social traits, 0..1. Each entry is [base, volatility]: the case value is rolled once as
 ## base ± volatility and stays constant for the case.
 ##  privacy:    how closed they are about themselves (role, relationships, whereabouts)
-##  gossip:     how readily they talk about others
+##  discretion: how little they pass on about others (a busybody is low; was Gossip, inverted,
+##              Michael, Dec 18)
 ##  confidence: boldness of lies when pushed; conviction in nominating/voting; slow opinion shifts
 ##  insight:    keenness of logic; resistance to weak arguments
 ##  composure:  emotional control; hides attitude cues; resists pressure (and paranoia)
@@ -323,50 +324,51 @@ static func npc_color(id: String) -> Color:
 
 const CAST = [
 	{"id": "agnes", "name": "Agnes", "pron": "she", "style": "warm", "blurb": "a widow who knows everyone's business",
-		"traits": {"privacy": [0.2, 0.1], "gossip": [0.9, 0.05], "confidence": [0.5, 0.2], "insight": [0.4, 0.15], "composure": [0.3, 0.1]}},
+		"traits": {"privacy": [0.2, 0.1], "discretion": [0.1, 0.05], "confidence": [0.5, 0.2], "insight": [0.4, 0.15], "composure": [0.3, 0.1]}},
 	{"id": "bart", "name": "Bartholomew", "pron": "he", "style": "gruff", "blurb": "a broad-shouldered man of few words",
-		"traits": {"privacy": [0.7, 0.1], "gossip": [0.15, 0.1], "confidence": [0.75, 0.1], "insight": [0.4, 0.2], "composure": [0.7, 0.1]}},
+		"traits": {"privacy": [0.7, 0.1], "discretion": [0.85, 0.1], "confidence": [0.75, 0.1], "insight": [0.4, 0.2], "composure": [0.7, 0.1]}},
 	{"id": "constance", "name": "Constance", "pron": "she", "style": "formal", "blurb": "precise, pious and quick to judge",
-		"traits": {"privacy": [0.5, 0.2], "gossip": [0.4, 0.2], "confidence": [0.8, 0.05], "insight": [0.6, 0.1], "composure": [0.5, 0.2]}},
+		"traits": {"privacy": [0.5, 0.2], "discretion": [0.6, 0.2], "confidence": [0.8, 0.05], "insight": [0.6, 0.1], "composure": [0.5, 0.2]}},
 	{"id": "dorian", "name": "Dorian", "pron": "he", "style": "nervous", "blurb": "a twitchy young man who sleeps badly",
-		"traits": {"privacy": [0.75, 0.15], "gossip": [0.5, 0.25], "confidence": [0.2, 0.1], "insight": [0.5, 0.2], "composure": [0.15, 0.1]}},
+		"traits": {"privacy": [0.75, 0.15], "discretion": [0.5, 0.25], "confidence": [0.2, 0.1], "insight": [0.5, 0.2], "composure": [0.15, 0.1]}},
 	{"id": "edda", "name": "Edda", "pron": "she", "style": "plain", "blurb": "cheerful, practical, hard to rattle",
-		"traits": {"privacy": [0.4, 0.25], "gossip": [0.6, 0.1], "confidence": [0.55, 0.1], "insight": [0.55, 0.1], "composure": [0.85, 0.05]}},
+		"traits": {"privacy": [0.4, 0.25], "discretion": [0.4, 0.1], "confidence": [0.55, 0.1], "insight": [0.55, 0.1], "composure": [0.85, 0.05]}},
 	{"id": "fenwick", "name": "Fenwick", "pron": "he", "style": "warm", "blurb": "a jovial storyteller with a loose tongue",
-		"traits": {"privacy": [0.15, 0.1], "gossip": [0.8, 0.15], "confidence": [0.6, 0.25], "insight": [0.3, 0.1], "composure": [0.4, 0.2]}},
+		"traits": {"privacy": [0.15, 0.1], "discretion": [0.2, 0.15], "confidence": [0.6, 0.25], "insight": [0.3, 0.1], "composure": [0.4, 0.2]}},
 	{"id": "greta", "name": "Greta", "pron": "she", "style": "gruff", "blurb": "sharp-eyed and suspicious of outsiders",
-		"traits": {"privacy": [0.8, 0.05], "gossip": [0.3, 0.2], "confidence": [0.7, 0.15], "insight": [0.75, 0.1], "composure": [0.6, 0.15]}},
+		"traits": {"privacy": [0.8, 0.05], "discretion": [0.7, 0.2], "confidence": [0.7, 0.15], "insight": [0.75, 0.1], "composure": [0.6, 0.15]}},
 	{"id": "hollis", "name": "Hollis", "pron": "he", "style": "formal", "blurb": "an old scholar who weighs every word",
-		"traits": {"privacy": [0.6, 0.1], "gossip": [0.25, 0.3], "confidence": [0.45, 0.1], "insight": [0.9, 0.05], "composure": [0.8, 0.1]}},
+		"traits": {"privacy": [0.6, 0.1], "discretion": [0.75, 0.3], "confidence": [0.45, 0.1], "insight": [0.9, 0.05], "composure": [0.8, 0.1]}},
 	{"id": "isolde", "name": "Isolde", "pron": "she", "style": "nervous", "blurb": "soft-spoken and easily frightened",
-		"traits": {"privacy": [0.65, 0.2], "gossip": [0.45, 0.15], "confidence": [0.25, 0.15], "insight": [0.45, 0.25], "composure": [0.25, 0.15]}},
+		"traits": {"privacy": [0.65, 0.2], "discretion": [0.55, 0.15], "confidence": [0.25, 0.15], "insight": [0.45, 0.25], "composure": [0.25, 0.15]}},
 	{"id": "jory", "name": "Jory", "pron": "he", "style": "plain", "blurb": "a cheerful lad who never stops moving",
-		"traits": {"privacy": [0.3, 0.3], "gossip": [0.7, 0.2], "confidence": [0.5, 0.3], "insight": [0.35, 0.15], "composure": [0.45, 0.25]}},
+		"traits": {"privacy": [0.3, 0.3], "discretion": [0.3, 0.2], "confidence": [0.5, 0.3], "insight": [0.35, 0.15], "composure": [0.45, 0.25]}},
 	# Affable and quick-witted; loves everyone else's business, guards his own; deflects with humour.
 	{"id": "kiran", "name": "Kiran", "pron": "he", "style": "warm", "blurb": "an affable wit who loves everyone's business but his own",
-		"traits": {"privacy": [0.8, 0.1], "gossip": [0.85, 0.1], "confidence": [0.6, 0.15], "insight": [0.55, 0.15], "composure": [0.7, 0.1]}},
+		"traits": {"privacy": [0.8, 0.1], "discretion": [0.15, 0.1], "confidence": [0.6, 0.15], "insight": [0.55, 0.15], "composure": [0.7, 0.1]}},
 	# Blunt, practical, quietly generous; no patience for speculation, moved by hard evidence.
 	{"id": "lian", "name": "Lian", "pron": "she", "style": "gruff", "blurb": "blunt and practical, with no patience for idle talk",
-		"traits": {"privacy": [0.45, 0.15], "gossip": [0.2, 0.1], "confidence": [0.6, 0.15], "insight": [0.8, 0.1], "composure": [0.7, 0.1]}},
+		"traits": {"privacy": [0.45, 0.15], "discretion": [0.8, 0.1], "confidence": [0.6, 0.15], "insight": [0.8, 0.1], "composure": [0.7, 0.1]}},
 	# A theatrical worrier who predicts catastrophe loudly, and is first to help when it comes.
 	{"id": "merrin", "name": "Merrin", "pron": "they", "style": "nervous", "blurb": "a theatrical worrier who always sees disaster coming",
-		"traits": {"privacy": [0.2, 0.1], "gossip": [0.85, 0.1], "confidence": [0.6, 0.2], "insight": [0.25, 0.1], "composure": [0.15, 0.1]}},
+		"traits": {"privacy": [0.2, 0.1], "discretion": [0.15, 0.1], "confidence": [0.6, 0.2], "insight": [0.25, 0.1], "composure": [0.15, 0.1]}},
 	# Patient, observant, keeps confidences; asks precise questions; clings to a theory she's built.
 	{"id": "nisha", "name": "Nisha", "pron": "she", "style": "formal", "blurb": "patient and observant, and slow to let go of a theory",
-		"traits": {"privacy": [0.7, 0.1], "gossip": [0.2, 0.1], "confidence": [0.85, 0.05], "insight": [0.85, 0.05], "composure": [0.75, 0.1]}},
+		"traits": {"privacy": [0.7, 0.1], "discretion": [0.8, 0.1], "confidence": [0.85, 0.05], "insight": [0.85, 0.05], "composure": [0.75, 0.1]}},
 	# Quiet, dryly funny, fiercely independent; remembers promises and slights; won't follow a crowd.
 	{"id": "odette", "name": "Odette", "pron": "she", "style": "plain", "blurb": "quiet, dry and fiercely her own woman",
-		"traits": {"privacy": [0.7, 0.1], "gossip": [0.3, 0.15], "confidence": [0.8, 0.1], "insight": [0.6, 0.15], "composure": [0.6, 0.15]}},
+		"traits": {"privacy": [0.7, 0.1], "discretion": [0.7, 0.15], "confidence": [0.8, 0.1], "insight": [0.6, 0.15], "composure": [0.6, 0.15]}},
 ]
 
-const TRAITS = ["privacy", "gossip", "confidence", "insight", "composure"]
+const TRAITS = ["privacy", "discretion", "confidence", "insight", "composure"]
 
 ## In-character descriptions for revealed traits. %s = name.
 const TRAIT_TEXT = {
 	"privacy": {"low": "%s is an open book about their own affairs", "mid": "%s shares about themselves when it suits them",
 		"high": "%s keeps their own affairs close"},
-	"gossip": {"low": "%s keeps out of other people's business", "mid": "%s will pass on news if asked",
-		"high": "%s loves to pass on what they've heard"},
+	# Discretion (Michael, Dec 18: Gossip renamed and inverted): a busybody is low.
+	"discretion": {"low": "%s loves to pass on what they've heard", "mid": "%s will pass on news if asked",
+		"high": "%s keeps out of other people's business"},
 	"confidence": {"low": "%s second-guesses themselves", "mid": "%s holds their views with some conviction",
 		"high": "%s is sure of themselves and hard to budge"},
 	"insight": {"low": "%s is swayed by a good speech", "mid": "%s wants some reason before they're convinced",

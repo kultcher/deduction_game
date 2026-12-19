@@ -26,7 +26,8 @@ baseline:
 
 - **Privacy** guards information about themselves (their gift, their whereabouts, their
   secrets). It's the main brake on disclosure.
-- **Gossip** governs passing on information about others: sightings, opinions, rumours.
+- **Discretion** governs passing on information about others: sightings, opinions, rumours.
+  A busybody is low (Michael, Dec 18: Gossip renamed Discretion and turned over).
 - **Confidence** decides how hard they defend a hunch, how readily they nominate and vote,
   and whether they lie boldly or stonewall when cornered.
 - **Insight** decides how much of what they hold they cite and explain when they give
@@ -471,9 +472,9 @@ Asked where they were at night:
 
 ### Opinions and gossip about others
 
-Asked their opinion of someone, everyone answers: there's no hard Gossip cutoff on a
+Asked their opinion of someone, everyone answers: there's no hard Discretion cutoff on a
 direct question any more. How much they add (haunts, recent sightings, second-hand gift
-talk) scales with Gossip and rapport. Daytime memory is short for the dull (about 2 people
+talk) scales with indiscretion (the reverse of Discretion) and rapport. Daytime memory is short for the dull (about 2 people
 remembered plus up to 4 more with Insight).
 
 ---
@@ -618,8 +619,8 @@ from their block, at 0.4 of the weight). Everyone has at most one NPC conversati
 Each partner passes up to three items (the second needs a bond of 0.5, the third 0.65), each
 chosen by how newsworthy it is and how willing they are: an
 unshared reading (more open with friends), a confided secret (only to close friends), an
-opinion (if their suspicion is 0.5+, scaled by Gossip and Confidence), a case you made, a
-night sighting (Gossip-scaled, more for one near a murder scene), hearsay. Readings and
+opinion (if their suspicion is 0.5+, scaled by indiscretion and Confidence), a case you made, a
+night sighting (scaled by indiscretion, more for one near a murder scene), hearsay. Readings and
 sightings become receipts in the listener's ledger, credited to who told whom. Nothing is
 echoed back to the person who told it.
 
@@ -645,7 +646,7 @@ haven't learned. They arrive as rumour cards: a lead, not evidence.
 ### Approaches
 
 At the start of some phases (40% chance) an NPC may come to you: with news (if they trust
-you 0.5+), a busybody with gossip (Gossip 0.6+), a fearful NPC wanting protection, or evil
+you 0.5+), a busybody with gossip (Discretion 0.4 or less), a fearful NPC wanting protection, or evil
 with a frame or a probe. Accepting costs the phase. Someone you've just talked with
 doesn't approach you the next phase.
 

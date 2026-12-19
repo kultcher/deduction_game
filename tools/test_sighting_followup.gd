@@ -95,7 +95,7 @@ func _recent() -> void:
 	var other = w.living_good()[2]
 	w.day = 2
 	w.phase = C.EVENING
-	speaker.traits["gossip"] = 1.0
+	speaker.traits.discretion = 0.0
 	speaker.beliefs = [_belief(target, 1, C.EVENING), _belief(target, 1, C.NIGHT), _belief(target, 2, C.MORNING),
 		_belief(other, 2, C.AFTERNOON), _belief(target, 2, C.AFTERNOON), _belief(target, 2, C.EVENING), _belief(target, 3, C.MORNING)]
 	var rng_state = w.rng.state
@@ -106,11 +106,11 @@ func _recent() -> void:
 	_check(w.rng.state == rng_state, "the optional report does not perturb simulation randomness")
 	speaker.beliefs.append(_belief(target, 2, C.EVENING))
 	_check(_report(g, speaker, target)["facts"].size() == 3, "multiple observations in one frame do not repeat that frame")
-	speaker.traits["gossip"] = 0.0
+	speaker.traits.discretion = 1.0
 	speaker.pressure = 0.0
-	# No Gossip cutoff since Oct 30: the least talkative share one thing, not nothing.
+	# No Discretion cutoff since Oct 30: the least talkative share one thing, not nothing.
 	_check(_report(g, speaker, target)["facts"].size() <= 1, "a private speaker shares at most one of the extra sightings")
-	speaker.traits["gossip"] = 1.0
+	speaker.traits.discretion = 0.0
 	speaker.silenced = true
 	_check(_report(g, speaker, target)["facts"].is_empty(), "silenced people cannot add reports")
 	speaker.silenced = false
@@ -127,7 +127,7 @@ func _night() -> void:
 	w.phase = C.MORNING
 	var speaker = w.living_good()[0]
 	var target = w.living_good()[1]
-	speaker.traits["gossip"] = 1.0
+	speaker.traits.discretion = 0.0
 	speaker.role = "nightwatch"
 	speaker.claimed_role = "nightwatch"
 	speaker.claim_public = false
@@ -148,7 +148,7 @@ func _night() -> void:
 	var evil = w.demon()
 	evil.claimed_role = "nightwatch"
 	evil.claim_public = true
-	evil.traits["gossip"] = 1.0
+	evil.traits.discretion = 0.0
 	evil.beliefs = [_belief(target, 1, C.NIGHT)]
 	evil.info_log = []
 	_check(_report(g, evil, target)["facts"].is_empty(), "a night-role bluff does not expose real evil night movements")
@@ -165,7 +165,7 @@ func _integration() -> void:
 	var g = _game()
 	var speaker = g.w.living_good()[0]
 	var target = g.w.living_good()[1]
-	speaker.traits["gossip"] = 1.0
+	speaker.traits.discretion = 0.0
 	# A block where the player didn't see the target themself this morning (that isn't worth
 	# telling them again), nor where the target stands now.
 	var seen: Array = g.board.filter(func(c): return c.get("kind", "") == "sighting" and c.get("source", "") == "player" and target.id in c.get("subject", [])).map(func(c): return str(c.get("block", "")))

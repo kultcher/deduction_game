@@ -361,7 +361,7 @@ func _haunts() -> void:
 	stranger.work = "smithy"
 	stranger.haunts = ["mill", "well"]
 	stranger.friends = []
-	stranger.traits["gossip"] = 1.0
+	stranger.traits.discretion = 0.0
 	stranger.trust = 1.0
 	stranger.silenced = false
 	for k in range(6):
@@ -373,7 +373,7 @@ func _haunts() -> void:
 	for n in w.npcs:
 		if n == t:
 			continue
-		n.traits["gossip"] = 1.0
+		n.traits.discretion = 0.0
 		n.trust = 1.0
 		n.silenced = false
 		for k in range(6):
@@ -411,7 +411,7 @@ func _corroboration() -> void:
 	var seen = GameBoard.seen_pairs(g)
 	_check(not seen.is_empty(), "your own conversation cards are known as seen pairs")
 	var n = w.by_id[ids[4]]
-	n.traits["gossip"] = 1.0
+	n.traits.discretion = 0.0
 	n.traits["insight"] = 1.0
 	n.beliefs.append({"kind": "saw", "who": x, "loc": "tavern", "block": "square", "day": 1, "phase": 0, "how": "street", "with": y})
 	w.day = 1

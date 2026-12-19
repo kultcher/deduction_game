@@ -529,7 +529,8 @@ static func plan_daily_frame(w) -> void:
 		if plan.get("fake_sightings", {}).has(key):
 			var existing = plan["fake_sightings"][key]
 			if existing is Dictionary and str(existing.get("who", "")) == sg_id:
-				var ex_score: float = (Tuning.Evil.PLANTER_MINION_BONUS if m.id != w.demon_id else 0.0) + Tuning.Evil.PLANTER_GOSSIP_WEIGHT * m.traits.get("gossip", 0.5) - Tuning.Evil.PLANTER_EXPOSURE_PENALTY * float(exposure(w, m).get("public_talk", 0.0))
+				# Discretion turned over on the deal's grid, as Mind.indiscretion (no Mind here; Michael, Dec 18).
+				var ex_score: float = (Tuning.Evil.PLANTER_MINION_BONUS if m.id != w.demon_id else 0.0) + Tuning.Evil.PLANTER_INDISCRETION_WEIGHT * snappedf(1.0 - m.traits.get("discretion", 0.5), 0.01) - Tuning.Evil.PLANTER_EXPOSURE_PENALTY * float(exposure(w, m).get("public_talk", 0.0))
 				var ex_at_kill: bool = str(existing.get("block", "")) == death_block and street_story_fits(m, existing)
 				if (ex_at_kill and not best_at_kill) or (ex_at_kill == best_at_kill and ex_score > best_score):
 					best_at_kill = ex_at_kill
@@ -565,7 +566,7 @@ static func plan_daily_frame(w) -> void:
 			cand = {"kind": "saw", "who": sg_id, "loc": "", "block": m.home_block, "day": nd, "phase": C.NIGHT, "how": "window", "detail": "leaving_home"}
 		if cand.is_empty():
 			continue
-		var score: float = (Tuning.Evil.PLANTER_MINION_BONUS if m.id != w.demon_id else 0.0) + Tuning.Evil.PLANTER_GOSSIP_WEIGHT * m.traits.get("gossip", 0.5) - Tuning.Evil.PLANTER_EXPOSURE_PENALTY * float(exposure(w, m).get("public_talk", 0.0)) + Tuning.Evil.PLANTER_OPENNESS_TIEBREAK * (1.0 - m.traits.get("privacy", 0.5))
+		var score: float = (Tuning.Evil.PLANTER_MINION_BONUS if m.id != w.demon_id else 0.0) + Tuning.Evil.PLANTER_INDISCRETION_WEIGHT * snappedf(1.0 - m.traits.get("discretion", 0.5), 0.01) - Tuning.Evil.PLANTER_EXPOSURE_PENALTY * float(exposure(w, m).get("public_talk", 0.0)) + Tuning.Evil.PLANTER_OPENNESS_TIEBREAK * (1.0 - m.traits.get("privacy", 0.5))
 		var at_kill: bool = str(cand["block"]) == death_block and street_story_fits(m, cand)
 		if (at_kill and not best_at_kill) or (at_kill == best_at_kill and score > best_score):
 			best_at_kill = at_kill

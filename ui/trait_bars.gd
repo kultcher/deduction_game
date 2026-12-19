@@ -9,7 +9,7 @@ const UITheme = preload("res://ui/theme.gd")
 ## [trait, label, left extreme (0), right extreme (1), colour]
 const ROWS = [
 	["privacy", "Privacy", "Open Book", "Secretive", Color(0.86, 0.2, 0.2)],
-	["gossip", "Gossip", "Discreet", "Busybody", Color(0.27, 0.32, 0.8)],
+	["discretion", "Discretion", "Busybody", "Discreet", Color(0.27, 0.32, 0.8)],   # Michael, Dec 18
 	["confidence", "Confidence", "Pliable", "Unwavering", Color(0.16, 0.6, 0.3)],
 	["composure", "Composure", "Skittish", "Coolheaded", Color(0.93, 0.5, 0.15)],
 	["insight", "Insight", "Uncritical", "Discerning", Color(0.1, 0.6, 0.85)],

@@ -30,7 +30,7 @@ func _init() -> void:
 	n.busy_with = ""
 	n.trust = 0.9
 	n.traits["privacy"] = 0.0
-	n.traits["gossip"] = 0.0
+	n.traits.discretion = 1.0
 	n.info_log = [{"day": 1, "role": n.role, "data": {}, "text": "a reading", "shared": false}]
 	n.told_readings = 0
 	var before: int = _approaches(w, n)

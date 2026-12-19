@@ -790,7 +790,7 @@ func _test_live_voiced_trace_and_hub_delivery() -> void:
 	listener.work = "bakery"
 	listener.haunts = ["mill", "well"]
 	listener.trust = 0.85
-	listener.traits["gossip"] = 0.9
+	listener.traits.discretion = 0.1
 	target.work = "bakery"
 	target.haunts = ["tavern", "graveyard"]
 	# Every mind knows the town's workplaces (Michael, Dec 15: NPCs know common knowledge from the

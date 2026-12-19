@@ -46,8 +46,8 @@ func _init():
 	for i in range(20):
 		Mind.fade_slights(w, m)
 	_check(absf(m.trust - 0.5) < 0.001, "friction fades back fully")
-	# Gossip cutoff gone.
-	m.traits.gossip = 0.05
+	# Discretion cutoff gone.
+	m.traits.discretion = 0.95
 	m.pressure = 0.0
 	_check(Mind._gossip_share(w, m, "test") >= 1, "the least talkative still share one thing")
 	# Credibility from the track record: claims that agree with the listener's own reading

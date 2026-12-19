@@ -222,7 +222,7 @@ func _own_sightings_left_out() -> void:
 	var w = g.w
 	var speaker = w.living_good()[0]
 	var target = w.living_good()[1]
-	speaker.traits["gossip"] = 1.0
+	speaker.traits.discretion = 0.0
 	speaker.silenced = false
 	w.day = 1
 	w.phase = 2

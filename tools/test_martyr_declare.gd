@@ -390,7 +390,7 @@ func _spares() -> void:
 			m.suspicion[x.id] = 0.42
 			m.npc_trust[x.id] = 0.2
 			m.traits["confidence"] = 1.0
-			m.traits["gossip"] = 1.0
+			m.traits.discretion = 0.0
 			w.meeting["block"] = ""
 			m.gift_used = spent
 			var nom = MindMeeting._good_nomination(w, m, w.meeting, "")
