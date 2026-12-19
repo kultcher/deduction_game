@@ -48,7 +48,27 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 19, evil's bare accusations): `baseline_6ebdff3`
+### Current baseline (Dec 19, Gossip renamed Discretion, inverted): `baseline_4774d0d`
+
+`tools/golden/baseline_4774d0d/` is a local Linux capture of `claude/discretion-trait` at `4774d0d` (main `0bc6ed2`), captured twice and identical at `--tol 0`. It is `baseline_919604d` with the Gossip trait renamed Discretion and turned over (Michael, Dec 18): the same draw, stored the other way up, and every formula reads it turned back on the deal's 0.01 grid.
+- **Behaviour is identical on all five seeds.** With the capture mapped back to the old form (the `discretion` keys read as `gossip`, values as 1 − d, tiers low and high swapped), every record matches `baseline_919604d`: every refresh and suspicion, every random-stream state, nomination, vote, hanging and outcome, and every reply but the lines below. Over 10,000 deals (seeds 1–5000, 7 and 10 townsfolk), each townsperson's talkativeness is bit-for-bit the old Gossip value and the deal's random stream ends in the same state.
+- **What diverged (text and stored names only):** each NPC's traced `traits`, `trait_base` and `revealed_traits` hold `discretion` in place of `gossip`, flipped; decision inputs log `discretion`, and the vibes score part is named `indiscretion`. In replies, "You get the measure of …" lines name the trait "(Discretion: low)" where they said "(Gossip: high)", with the description word for word the same (42, 54875, 692 twice, 98933). The end-of-case grimoire's trait line reads "disc high" for "goss low" (900).
+- **Outcomes, unchanged** from `baseline_919604d` (below).
+
+### Previous baseline (Dec 19, the Revenant as the Minion frame): `baseline_919604d` (replaced Dec 19)
+
+`tools/golden/baseline_919604d/` is a local Linux capture of `claude/beadle-revenant-frame` at `919604d` (main `23594be` merged in), captured twice and identical at `--tol 0`. It is `baseline_1cbc690` plus the Revenant as the Minion frame (Michael, Dec 18): while its curse is ready, evil's voices push their own Revenant as the Minion frame instead of the innocent scapegoat, and they go back to the innocent when the curse isn't ready. The Revenant never pushes itself, and no lie names it the Revenant.
+- **42, 692, 900 and 98933 are identical.**
+- **54875 (10 NPCs):** diverges at refresh #52 (day 2). Agnes (the Revenant) now hangs on day 2, nominated by her teammate Dorian, and her curse fires. Isolde hangs on day 3, nominated by Edda. Before, Isolde hanged on day 2 and Agnes on day 3. Still running on day 4.
+
+### Previous baseline (Dec 19, truth when the lie gains little): `baseline_1cbc690` (replaced Dec 19)
+
+`tools/golden/baseline_1cbc690/` is a local Linux capture of `claude/beadle-truth-little-gain` at `1cbc690` (main `9307a1f` merged in), captured twice and identical at `--tol 0`. It is `baseline_6ebdff3` plus truth when the lie gains little (Michael, Dec 18): a fresh made-up Seer, Dowser, Archivist or Magistrate reading that would move the town's suspicion of evil's frame by less than `LIE_GAINS_LITTLE` (0.02) is swapped for a reading of the same gift that evil knows is true. The swap happens only when that reading is safe for the team, doesn't point straight at a teammate, and doesn't clear anyone its earlier lies implicated.
+- **42, 54875 and 900 are identical.**
+- **692 (10 NPCs):** no swap: Fenwick, bluffing Seer, had a true reading that qualified, but it would have cleared someone Fenwick's earlier readings implicated, so the lie stands. The game diverges on day 3, from the random draws used to list the gift's other readings. Hollis (the Demon) still hangs on day 3, now nominated by Bart where Odette did; still running on day 4.
+- **98933 (10 NPCs):** diverges at setup, with no swap. A night-0 lie gained little, but no true reading qualified, and listing the gift's other readings used random draws, which shifts the game's random sequence. On day 3 the town now hangs Agnes (the Poisoner), nominated by Merrin, where it hanged Isolde (`surveyor`, good); still running on day 4.
+
+### Earlier baseline (Dec 19, evil's bare accusations): `baseline_6ebdff3` (replaced Dec 19)
 
 `tools/golden/baseline_6ebdff3/` is a local Linux capture of `claude/beadle-bare-accusations` at `6ebdff3` (main `4671ed5` merged in), captured twice and identical at `--tol 0`. It is `baseline_84d88be` plus evil's bare accusations (Michael, Dec 18): with no lie of the team's to cite, evil first borrows a reason the town already has against its frame, and otherwise holds its tongue `BARE_ACCUSE_HOLD` (40%) of the time rather than accuse on "something's off" alone.
 - **692 is identical.** The other four diverge at the first meeting where evil speaks against its frame (day 2, afternoon).
@@ -57,7 +77,7 @@ delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7)
   - **900 (7 NPCs):** Constance hangs on day 3, nominated by Jory, and good wins on day 3, where no one hanged by day 4.
   - **98933 (10 NPCs):** Isolde (`surveyor`, good) still hangs on day 3, nominated by Edda where Dorian did; still running on day 4.
 
-### Previous baseline (Dec 18, uncertain yes votes hedge): `baseline_84d88be` (replaced Dec 19)
+### Earlier baseline (Dec 18, uncertain yes votes hedge): `baseline_84d88be` (replaced Dec 19)
 
 `tools/golden/baseline_84d88be/` is a local Linux capture of `claude/uncertain-yes` at `84d88be` (main `74c4067`), captured twice and identical at `--tol 0`. It is `baseline_e12cf0a` plus the uncertain-yes hedge (Michael, Dec 18): a swing yes within the reluctant friend's closeness margin says it was close, and otherwise the closest close yes on the ballot says "Aye, though it was a close thing for me", at most one hedge per ballot.
 - **Behaviour is identical on all five seeds.** Every refresh, every state field, RNG state, nomination, vote, hanging and outcome matches `baseline_e12cf0a`; only the reply text of 2 or 3 meeting votes per seed differs.

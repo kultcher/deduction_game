@@ -21,6 +21,12 @@ const CourtroomStage = preload("res://ui/courtroom_stage.gd")
 const STEP = 0.5          # seconds per seat as the hand goes round
 const IN = 0.24           # how far a yes voter steps in (fraction of the ring radius)
 const OUT = 0.1           # how far a no voter pulls back
+## The ring's half-width follows the stage's width, but no further than RING_WIDEST times its
+## half-height. On an ultrawide screen the ring stretched into a long oval, with the seats strung
+## out at either end. A 1920×1080 screen gives 1.74 (a 974×721 stage), so a 16:9 or taller
+## screen draws as before, and an ultrawide one draws the 1080p ring in the middle of its wider
+## stage (Herald, Dec 19: release readiness, the ultrawide centre stage).
+const RING_WIDEST = 1.75
 const DUSK_ARRIVAL = 1.2  # seconds the town gathers in the ring before the first speaker
 const VOTE_MARK = "Votes to execute "   # the tally's narration: what's said after it waits for the count
 const MEETING_HEADER = "the town meeting"   # GameMeeting._start_meeting's header ("Day N: the town meeting")
@@ -244,7 +250,8 @@ func _center() -> Vector2:
 	return Vector2(size.x / 2.0, size.y * 0.52)
 
 func _radii() -> Vector2:
-	return Vector2(size.x * 0.4, size.y * 0.31)
+	var ry: float = size.y * 0.31
+	return Vector2(minf(size.x * 0.4, ry * RING_WIDEST), ry)
 
 func _angle_of(i: int, n: int) -> float:
 	return PI / 2.0 + i * TAU / float(n)  # seat 0 (you) at the bottom; clockwise on screen

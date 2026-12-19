@@ -212,7 +212,7 @@ func _neutral_opinion() -> void:
 	if n == null:
 		check(false, "a good speaker and subject with no bond")
 		return
-	n.traits.gossip = 1.0
+	n.traits.discretion = 0.0
 	n.traits.insight = 1.0
 	n.npc_trust[t.id] = 0.5
 	n.workshop_state = {}
@@ -268,7 +268,7 @@ func _distrust() -> void:
 		Mind.set_trust(w, n, 0.59, "the Demonologist nominated me")
 		Mind.set_trust(w, n, 0.1, "private hidden role or alignment reason")
 		check(n.distrust_memory.action == "You broke your promise to me.", "largest actual, quotable loss is remembered for both alignments")
-		n.traits.gossip = 0.0
+		n.traits.discretion = 1.0
 		n.pressed_today = 0
 		var reply = Mind.answer_opinion(w, n, t)
 		check(not reply.lines.is_empty(), "low-gossip townsfolk still answer opinion questions")
@@ -332,7 +332,7 @@ func _relationships() -> void:
 	w.town_relationships = [{"kind": "friend", "people": [a.id, b.id]}, {"kind": "rival", "people": [a.id, c.id]}]
 	# A friendship added after public bonds were captured is not one of them.
 	a.friends.append(hidden_friend.id)
-	source.traits.gossip = 1.0
+	source.traits.discretion = 0.0
 	source.trust = 1.0
 	var probe = RandomNumberGenerator.new()
 	var reveal_state: int = 0
@@ -517,7 +517,7 @@ func _test_2_1_no_gossip_cutoffs() -> void:
 	g.new_case(92974, 7, null, NO_BURDENS)
 	var n = g.w.living_good()[0]
 	var other = g.w.living_good()[1]
-	n.traits["gossip"] = 0.05
+	n.traits.discretion = 0.95
 	n.pressure = 0.0
 	n.trust = 0.75
 	var op: Dictionary = Mind.answer_opinion(g.w, n, other)
@@ -881,7 +881,7 @@ func _test_knob3_zero_walker_daytime_rumor_fuel() -> void:
 
 	w.day = 2
 	w.phase = C.MORNING
-	speaker.traits["gossip"] = 0.85
+	speaker.traits.discretion = 0.15
 	# Routines alone cannot become observations, including when memories are stale.
 	for memory in [[], [{"kind": "saw", "who": third.id, "loc": "bakery", "block": w.loc_block("bakery"), "day": 0, "phase": C.MORNING}]]:
 		speaker.beliefs = memory

@@ -264,7 +264,7 @@ func first_person_notes():
 	var n = w.living_good()[0]
 	var t = w.living_good()[1]
 	var other = w.living_good()[2]
-	n.traits.gossip = 1.0
+	n.traits.discretion = 0.0
 	n.trust = 1.0
 	var probe = RandomNumberGenerator.new()
 	var reveal_state: int = 0
@@ -301,7 +301,7 @@ func first_person_notes():
 	n.pressure = 1.0 # Allow self-trait replies even when exercising low gossip.
 	for key in g.OBSERVABLE_TRAITS:
 		for tier in [0.0, 0.5, 1.0]:
-			n.traits.gossip = 1.0
+			n.traits.discretion = 0.0
 			n.traits[key] = tier
 			n.revealed_traits = {}
 			for known in C.TRAITS:
@@ -424,7 +424,7 @@ func _test_spoken_when_and_sighting_dedup() -> void:
 	n.claimed_role = "nightwatch"
 	n.claim_public = true
 	w.public_claims.append({"day": 2, "who": n.id, "role": "nightwatch"})
-	n.traits["gossip"] = 1.0
+	n.traits.discretion = 0.0
 	n.traits["confidence"] = 1.0
 	n.traits["insight"] = 1.0
 	n.pressure = 2.0
@@ -863,7 +863,7 @@ func _test_batch7_conversations_press_roles_and_meetings() -> void:
 	speaker.claim_public = true
 	speaker.max_tier = 4
 	speaker.trust = 0.95
-	speaker.traits["gossip"] = 0.95
+	speaker.traits.discretion = 0.05
 	other.claim_public = false
 	speaker.known_claims[other.id] = {
 		"role": "seer",

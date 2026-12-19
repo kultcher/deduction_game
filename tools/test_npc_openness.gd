@@ -48,7 +48,7 @@ func _items_per_chat() -> void:
 		var b = w.living_good()[1]
 		a.npc_trust[b.id] = bond
 		b.npc_trust[a.id] = bond
-		a.traits["gossip"] = 1.0
+		a.traits.discretion = 0.0
 		a.traits["privacy"] = 0.0
 		# Only the sightings below are on offer: a gift reading of its own (a Surveyor's, say)
 		# would be passed on as well.

@@ -24,10 +24,10 @@ static func approach_candidate(w, skip_id: String = ""):
 			continue
 		var s = 0.0
 		var a = ""
-		var gos = trait_of(n, "gossip")
+		var gos = indiscretion(n)   # Discretion turned over (Michael, Dec 18)
 		if n.is_evil():
 			# Same conditions as a good NPC with news: unshared (fake) readings and some trust.
-			var sg: String = Evil.EvilFrames.push_target(w)
+			var sg: String = Evil.EvilFrames.push_target(w, false, n.id)
 			var fresh = 0
 			Evil.recheck_lies(w, n)
 			for i in range(n.told_readings, Mind.volunteer_until(n)):
@@ -45,8 +45,8 @@ static func approach_candidate(w, skip_id: String = ""):
 			if hidden_new > 0 and n.trust >= Tuning.Social.APPROACH_NEWS_MIN_TRUST and unshared > 0:
 				s = (1.0 - trait_of(n, "privacy")) + n.trust - Tuning.Social.APPROACH_NEWS_OFFSET
 				a = "news"
-		if gos >= Tuning.Social.APPROACH_GOSSIP_MIN and has_gossip(w, n):
-			var gs = gos - Tuning.Social.APPROACH_GOSSIP_OFFSET
+		if gos >= Tuning.Social.APPROACH_GOSSIP_INDISCRETION_MIN and has_gossip(w, n):
+			var gs = gos - Tuning.Social.APPROACH_GOSSIP_INDISCRETION_OFFSET
 			if gs > s:
 				s = gs
 				a = "gossip"
@@ -61,7 +61,7 @@ static func approach_candidate(w, skip_id: String = ""):
 		if n.id == skip_id:
 			s = 0.0
 			a = "just talked"
-		w.observe_decision(n, "approach_score", s >= Tuning.Social.APPROACH_SCORE_THRESHOLD, {"inputs": {"gossip": gos, "privacy": trait_of(n, "privacy"), "trust": n.trust, "composure": trait_of(n, "composure")}, "score": s, "threshold": Tuning.Social.APPROACH_SCORE_THRESHOLD, "comparison": ">=", "draw": noise_draw, "noise": noise, "noise_min": 0.0, "noise_max": Tuning.Social.APPROACH_NOISE, "agenda": a, "note": "Threshold chance excludes competing NPCs; highest score chooses the approach"})
+		w.observe_decision(n, "approach_score", s >= Tuning.Social.APPROACH_SCORE_THRESHOLD, {"inputs": {"discretion": trait_of(n, "discretion"), "privacy": trait_of(n, "privacy"), "trust": n.trust, "composure": trait_of(n, "composure")}, "score": s, "threshold": Tuning.Social.APPROACH_SCORE_THRESHOLD, "comparison": ">=", "draw": noise_draw, "noise": noise, "noise_min": 0.0, "noise_max": Tuning.Social.APPROACH_NOISE, "agenda": a, "note": "Threshold chance excludes competing NPCs; highest score chooses the approach"})
 		if s > best_s:
 			best_s = s
 			best = n
@@ -111,7 +111,7 @@ static func approach_open(w, n, agenda: String) -> Dictionary:
 			lines.append(Mind.say_voiced(n, "approach_open_gift", "I've been meaning to find you."))
 			lines += r["lines"]
 			facts += r["facts"]
-			var sg = w.by_id.get(Evil.EvilFrames.push_target(w)) if agenda == "frame" else null
+			var sg = w.by_id.get(Evil.EvilFrames.push_target(w, false, n.id)) if agenda == "frame" else null
 			if sg != null:
 				var why = Evil.cite(w, n, Evil.bluff_reason(w, n, sg))
 				w.dlog.think(n.id, "lie", "Sought you out to push %s, evil's scapegoat." % sg.name)
@@ -173,7 +173,7 @@ static func gossip_item(w, n) -> Dictionary:
 			continue
 		var owner: String = it[1]
 		var o = w.by_id[owner]
-		if w.decision_roll(n, "approach_gossip_direct", Tuning.Social.APPROACH_SECRET_DIRECT_BASE + Tuning.Social.APPROACH_SECRET_DIRECT_GOSSIP_SCALE * trait_of(n, "gossip"), {"gossip": trait_of(n, "gossip")}):
+		if w.decision_roll(n, "approach_gossip_direct", Tuning.Social.APPROACH_SECRET_DIRECT_BASE + Tuning.Social.APPROACH_SECRET_DIRECT_INDISCRETION_SCALE * indiscretion(n), {"discretion": trait_of(n, "discretion")}):
 			n.told_to["player|secret:" + owner] = true
 			w.dlog.think(n.id, "gossip", "Tells the player %s's secret (heard via %s)." % [owner, n.known_secrets[owner]])
 			o.secret_spread_by_npc = true
@@ -486,11 +486,11 @@ static func tiered_heard(w, n, role: String) -> Dictionary:
 	var voiced_chunks: Array = []
 	var facts: Array = []
 	# What they heard of this gift from others, told by tiers of openness to the Demonologist
-	# (Michael, Nov 28): Gossip and trust in you (and pressure) against RELAY_TIER_*. Tier 1 the
+	# (Michael, Nov 28): indiscretion (the reverse of Discretion) and trust in you (and pressure) against RELAY_TIER_*. Tier 1 the
 	# reading, its reader unnamed (a private claim: "someone's told me"); tier 2 who, without the
 	# reading; tier 3 both. Below tier 1, having heard something, a plain "I've heard of them".
 	# The dead are told in full whatever the tier.
-	var score: float = trait_of(n, "gossip") * Tuning.Social.ROLE_WILLING_GOSSIP_SCALE + n.trust * Tuning.Social.ROLE_WILLING_TRUST_SCALE + n.pressure * Tuning.Social.ROLE_WILLING_PRESSURE_SCALE
+	var score: float = indiscretion(n) * Tuning.Social.ROLE_WILLING_INDISCRETION_SCALE + n.trust * Tuning.Social.ROLE_WILLING_TRUST_SCALE + n.pressure * Tuning.Social.ROLE_WILLING_PRESSURE_SCALE
 	var tier: int = 0
 	if score > Tuning.Social.RELAY_TIER_BOTH:
 		tier = 3

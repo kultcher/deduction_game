@@ -42,14 +42,16 @@ func _pick(want: String) -> Callable:
 		var w = g.w
 		if w.day < 2 or not w.meeting is Dictionary:
 			return {}
-		var sg: String = Evil.EvilFrames.push_target(w)
-		if sg == "" or not w.by_id[sg].alive:
-			return {}
-		var t = w.by_id[sg]
-		_rewind(w, sg)
 		for n in w.living():
 			if not n.is_evil() or n.silenced or w.meeting.get("called_out", {}).has(n.id):
 				continue
+			# Each speaker's own frame: a curse-ready Revenant is its teammates' frame but never its own
+			# (#1107), so the target is asked per speaker, as _public_accusation does.
+			var sg: String = Evil.EvilFrames.push_target(w, false, n.id)
+			if sg == "" or not w.by_id[sg].alive:
+				continue
+			var t = w.by_id[sg]
+			_rewind(w, sg)
 			if MindMeeting._mate_accused_today(w, n, sg) or MindMeeting.already_accused(w, n, sg):
 				continue
 			var planter: String = str(w.evil_plan.get("daily_planter", ""))

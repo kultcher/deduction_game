@@ -27,7 +27,10 @@ func _init() -> void:
 	var found: Dictionary = Seeds.search(2, func(g):
 		var sg: String = str(g.w.evil_plan.get("scapegoat", ""))
 		var df: String = str(g.w.evil_plan.get("demon_frame", ""))
-		return {"sg": sg, "df": df} if sg != "" and df != "" and g.w.by_id[sg].alive and g.w.by_id[df].alive and g.w.living().size() > EvilFrames.FULL_PUSH_ALIVE else {}, 10)
+		# No Revenant with its curse ready: then evil pushes the Revenant instead of the Minion frame
+		# (Michael, Dec 18; tools/test_revenant_frame.gd), and these checks are about the two frames.
+		var no_rv: bool = EvilFrames.revenant_frame(g.w) == ""
+		return {"sg": sg, "df": df} if no_rv and sg != "" and df != "" and g.w.by_id[sg].alive and g.w.by_id[df].alive and g.w.living().size() > EvilFrames.FULL_PUSH_ALIVE else {}, 10)
 	check(not found.is_empty(), "a day-2 meeting with both frames alive and more than five alive")
 	if found.is_empty():
 		print("Evil frames: %d checks, %d failures" % [checks, fails])

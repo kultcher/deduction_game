@@ -35,7 +35,7 @@ func observe(actor: String, kind: String, stage: String, result, details: Dictio
 		for key in context:
 			if parts.keys().any(func(part): return str(part).contains(key)) or details.has(key) or (key == "privacy" and parts.has("openness")) or (key == "composure" and parts.has("pressure")):
 				stats[key] = context[key]
-	for key in ["trust", "pressure", "composure", "paranoia", "confidence", "insight", "gossip"]:
+	for key in ["trust", "pressure", "composure", "paranoia", "confidence", "insight", "discretion"]:
 		if details.has(key): stats[key] = details[key]
 	var event = {"seq": next_sequence + 1, "action_id": action_id, "trigger": trigger,
 		"actor": actor, "name": who.get("name", actor), "target": target, "stream": source,

@@ -53,7 +53,7 @@ func _run() -> void:
 				break
 		if n == null:
 			continue
-		n.traits["gossip"] = 1.0
+		n.traits.discretion = 0.0
 		n.trust = 1.0
 		g.command("talk " + n.name)
 		var out: String = g.command("ask about " + dead.name)
@@ -85,7 +85,7 @@ func _run() -> void:
 				break
 		if n == null or n.is_evil():
 			continue
-		n.traits["gossip"] = 1.0
+		n.traits.discretion = 0.0
 		n.trust = 1.0
 		asked += 1
 		n.beliefs.append({"kind": "saw", "who": dead.id, "block": g.w.loc_block("tavern"), "loc": "tavern", "day": g.w.day, "phase": 0, "how": "street"})

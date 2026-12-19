@@ -154,11 +154,22 @@ func _build() -> void:
 	_skip.name = "Skip"
 	_skip.text = SKIP
 	_skip.flat = true
+	# A flat button takes the plaque's ink colour, which all but vanished on the dark shade; it's
+	# light text on navy, like the lead line above (Herald, Dec 19 scale and resolution pass).
+	_skip.add_theme_color_override("font_color", UITheme.color("text"))
+	_skip.add_theme_color_override("font_hover_color", UITheme.color("accent"))
+	_skip.add_theme_color_override("font_pressed_color", UITheme.color("accent"))
+	_skip.add_theme_color_override("font_focus_color", UITheme.color("accent"))
+	_skip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_skip.pressed.connect(show_final)
 	bar.add_child(_skip)
 	_next = Button.new()
 	_next.name = "Next"
 	_next.text = NEXT
+	# Centred in the strip at its own height and given room for the word, not stretched into a
+	# tall plaque the strip's full height.
+	_next.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_next.custom_minimum_size = Vector2(120, 0)
 	_next.pressed.connect(next)
 	bar.add_child(_next)
 

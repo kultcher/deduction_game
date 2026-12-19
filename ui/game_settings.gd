@@ -21,12 +21,19 @@ const UI_SCALES := [
 	{"value": 0.80, "label": "80% (Compact)"},
 	{"value": 0.85, "label": "85%"},
 	{"value": 0.90, "label": "90%"},
-	{"value": 1.0, "label": "100% (Default)"},
+	{"value": 1.0, "label": "100% (Standard)"},   # Michael, Dec 19: not "(Default)", since a short screen starts at 125%
 	{"value": 1.10, "label": "110%"},
 	{"value": 1.25, "label": "125%"},
 ]
 ## Optional override for unit tests so headless runs can exercise settings persistence safely.
 static var _test_settings_path: String = ""
+## Optional override for unit tests: the screen height default_ui_scale reads (0 = the real screen).
+static var _test_screen_height: int = 0
+
+## Until the player chooses a UI scale, a short screen (800 px tall or less: the Steam Deck, 720p)
+## starts at 125%, which fits every screen there (#1108) and reads better than 100% (Michael,
+## Dec 19). Elsewhere it starts at 100%. A scale the player picks in Settings is kept.
+const SMALL_SCREEN_HEIGHT := 800
 
 static func _active() -> bool:
 	return DisplayServer.get_name() != "headless" or _test_settings_path != ""
@@ -111,7 +118,20 @@ static func ui_scale_index(value: float = -1.0) -> int:
 	return 3
 
 static func ui_scale() -> float:
-	return normalize_ui_scale(float(_read("display", "ui_scale", 1.0)))
+	return normalize_ui_scale(float(_read("display", "ui_scale", default_ui_scale())))
+
+## The scale used before the player picks one: 125% on a screen SMALL_SCREEN_HEIGHT tall or less,
+## else 100%. Headless runs count as a 1080 px screen.
+static func default_ui_scale(screen_height: int = -1) -> float:
+	var h: int = screen_height
+	if h < 0:
+		if _test_screen_height > 0:
+			h = _test_screen_height
+		elif DisplayServer.get_name() == "headless":
+			h = 1080
+		else:
+			h = DisplayServer.screen_get_size(DisplayServer.window_get_current_screen()).y
+	return 1.25 if h <= SMALL_SCREEN_HEIGHT else 1.0
 
 static func set_ui_scale(value: float, window: Window = null) -> void:
 	_write("display", "ui_scale", normalize_ui_scale(value))

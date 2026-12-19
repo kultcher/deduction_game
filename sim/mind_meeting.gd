@@ -614,13 +614,13 @@ static func _volunteer_night_sightings(w, n, lines: Array, facts: Array, bump: f
 		lines.append_array(_observation_lines(n, sgroups, "town", "volunteer", not lines.is_empty()))
 		w.dlog.think(n.id, "lie", "Told the town a made-up sighting of %s, as the scripted case has it." % w.by_id[sb.who].name, {"lie": true})
 		Evil.note_told_sighting(w, n, sb)
-	var score = trait_of(n, "gossip") + trait_of(n, "confidence")
+	var score = indiscretion(n) + trait_of(n, "confidence")
 	var panic = paranoia(w, n)
 	# bump: being called on by the Demonologist ("Call on") lowers the bar a little.
 	var threshold = Tuning.Meeting.VOLUNTEER_SIGHTING_BASE - panic + _testimony_sighting_bar(w, n) - bump
 	w.observe_decision(n, "volunteer_night_sightings", score >= threshold, {"score": score, "threshold": threshold, "comparison": ">=",
-		"inputs": {"gossip": trait_of(n, "gossip"), "confidence": trait_of(n, "confidence"), "paranoia": panic, "composure": trait_of(n, "composure")},
-		"threshold_parts": {"base": Tuning.Meeting.VOLUNTEER_SIGHTING_BASE, "paranoia": -panic}, "gate": "Gossip + Confidence threshold; eligible untold sightings still require disclosure/cover checks; no random draw"})
+		"inputs": {"discretion": trait_of(n, "discretion"), "confidence": trait_of(n, "confidence"), "paranoia": panic, "composure": trait_of(n, "composure")},
+		"threshold_parts": {"base": Tuning.Meeting.VOLUNTEER_SIGHTING_BASE, "paranoia": -panic}, "gate": "Indiscretion + Confidence threshold; eligible untold sightings still require disclosure/cover checks; no random draw"})
 	if score < threshold: return
 	var groups: Array = []
 	var told: Array = []
@@ -1382,7 +1382,7 @@ static func last_words(w, n) -> Dictionary:
 			"text": "%s publicly claims to be the %s." % [n.name, C.role_name(claim)]})
 	var suspect = ""
 	if n.is_evil():
-		suspect = Evil.EvilFrames.push_target(w)
+		suspect = Evil.EvilFrames.push_target(w, false, n.id)
 	else:
 		var ranked: Array = ranked_suspects(w, n)
 		if not ranked.is_empty(): suspect = ranked[0].id
@@ -1408,13 +1408,13 @@ static func _public_accusation(w, n, lines: Array = [], facts: Array = []):
 	var why = ""
 	if n.is_evil():
 		# The frame evil is pushing: the Minion frame early, the Demon frame from five alive.
-		var sg: String = Evil.EvilFrames.push_target(w)
+		var sg: String = Evil.EvilFrames.push_target(w, false, n.id)
 		if sg == "" or not w.by_id[sg].alive or w.day < 2:
 			return null
 		# Two evil voices don't speak against the same frame on the same day (two frames, section 6):
 		# if a teammate already has, the other frame, if no teammate has spoken against it either.
 		if _mate_accused_today(w, n, sg):
-			var o: String = Evil.EvilFrames.brake(w, Evil.EvilFrames.other_frame(w, sg))
+			var o: String = Evil.EvilFrames.brake(w, Evil.EvilFrames.other_frame(w, sg, n.id), n.id) # The speaker never falls back onto itself (Codex on #1107).
 			if o == "" or not w.by_id[o].alive or _mate_accused_today(w, n, o):
 				w.dlog.think(n.id, "accuse", "Evil: a teammate already spoke against %s today; it holds its tongue." % w.by_id[sg].name)
 				return null

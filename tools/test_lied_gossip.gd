@@ -47,7 +47,7 @@ func _init() -> void:
 	# Hearsay doesn't make a lie it can tell of.
 	var other = goods[4]
 	check(Social.caught_lying(w, v, other.id, "sighting", {"day": 1}, false) and not v.dialogue_memory.get("lied_about_me", []).any(func(r): return r.liar == other.id), "hearsay of a lie isn't remembered as one")
-	v.traits["gossip"] = 1.0
+	v.traits.discretion = 0.0
 	v.traits["confidence"] = 1.0
 	v.npc_trust[friend.id] = 0.9
 	var o: Dictionary = _offers(w, v, friend, liar.id)
@@ -71,7 +71,7 @@ func _init() -> void:
 	# home alibi or "I was home" opinion in private either.
 	var ev = w.living().filter(func(x): return x.is_evil())[0]
 	ev.dialogue_memory["lied_about_me"] = [{"liar": liar.id, "night": 1, "day": 2}]
-	ev.traits["gossip"] = 1.0
+	ev.traits.discretion = 0.0
 	ev.traits["confidence"] = 1.0
 	ev.npc_trust[friend.id] = 0.9
 	ev.dialogue_memory["night_accounts"] = {"1": {"kind": "alibi", "home": false}}

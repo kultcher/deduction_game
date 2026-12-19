@@ -926,7 +926,7 @@ static func _settle_offers(g) -> void:
 
 
 ## Asked about someone, a talker may add where that person tends to be off work: one or
-## both of their haunts, more likely with Gossip and trust in you. Only haunts the
+## both of their haunts, more likely the less discreet they are and the more they trust you. Only haunts the
 ## speaker actually knows (Mind.known_haunts_of; Michael, Dec 16) — the same rule the
 ## trace pointer uses.
 static func _maybe_tell_haunts(g, n, t, r: Dictionary) -> void:
@@ -937,9 +937,9 @@ static func _maybe_tell_haunts(g, n, t, r: Dictionary) -> void:
 		return
 	# Nothing known of their haunts yet: more likely to come up (Nov 10).
 	var none_known: float = Tuning.Dialogue.SHARE_HAUNTS_NONE_KNOWN_BONUS if g.known_haunts.get(t.id, []).is_empty() else 0.0
-	var p = clampf(Tuning.Dialogue.SHARE_HAUNTS_BASE + Tuning.Dialogue.SHARE_HAUNTS_GOSSIP_SCALE * n.traits.get("gossip", 0.5) + Tuning.Dialogue.SHARE_HAUNTS_TRUST_SCALE * (n.trust - 0.5) + none_known, 0.0, Tuning.Dialogue.SHARE_HAUNTS_CAP)
+	var p = clampf(Tuning.Dialogue.SHARE_HAUNTS_BASE + Tuning.Dialogue.SHARE_HAUNTS_INDISCRETION_SCALE * Mind.indiscretion(n) + Tuning.Dialogue.SHARE_HAUNTS_TRUST_SCALE * (n.trust - 0.5) + none_known, 0.0, Tuning.Dialogue.SHARE_HAUNTS_CAP)
 	var roll = g.w.rng.randf()
-	g.w.observe_decision(n, "share_haunts", roll < p, {"inputs": {"gossip": n.traits.get("gossip", 0.5), "trust": n.trust}, "probability": p, "draw": roll, "threshold": p, "comparison": "<", "thresholds": {"all": p * Tuning.Dialogue.SHARE_HAUNTS_ALL_SHARE, "one": p}, "outcome_chances": {"all": p * Tuning.Dialogue.SHARE_HAUNTS_ALL_SHARE, "one": p * (1.0 - Tuning.Dialogue.SHARE_HAUNTS_ALL_SHARE), "none": 1.0 - p}}, t.id)
+	g.w.observe_decision(n, "share_haunts", roll < p, {"inputs": {"discretion": Mind.trait_of(n, "discretion"), "trust": n.trust}, "probability": p, "draw": roll, "threshold": p, "comparison": "<", "thresholds": {"all": p * Tuning.Dialogue.SHARE_HAUNTS_ALL_SHARE, "one": p}, "outcome_chances": {"all": p * Tuning.Dialogue.SHARE_HAUNTS_ALL_SHARE, "one": p * (1.0 - Tuning.Dialogue.SHARE_HAUNTS_ALL_SHARE), "none": 1.0 - p}}, t.id)
 	if roll >= p:
 		return
 	var tell: Array = unknown if roll < p * Tuning.Dialogue.SHARE_HAUNTS_ALL_SHARE else [unknown[0]]
@@ -968,14 +968,15 @@ static func _record_trait_receipt(g, target, key: String, tier: String, source_i
 ## Asked about someone, a talker may also say what that person is like: one trait,
 ## unlocking its bar in the profile. Friends know any trait; anyone else only the
 ## observable ones. The wording follows how the speaker feels about them.
-const OBSERVABLE_TRAITS = ["privacy", "gossip", "confidence", "composure"]
+const OBSERVABLE_TRAITS = ["privacy", "discretion", "confidence", "composure"]
 const TRAIT_WORDS = {
 	"privacy": {"low": ["an open book", "an open book about their own affairs", "someone who can't keep a thing to themselves"],
 		"mid": ["willing to share when it suits them", "willing to share about themselves when it suits them", "careful what they share about themselves"],
 		"high": ["private, and keeps their own counsel", "someone who keeps their own affairs close", "secretive"]},
-	"gossip": {"low": ["discreet", "someone who keeps out of other people's business", "close-mouthed about everyone"],
+	# Discretion (Michael, Dec 18: Gossip renamed and inverted): a busybody is low.
+	"discretion": {"low": ["always the first to know the news", "someone who loves passing on what they've heard", "a terrible gossip"],
 		"mid": ["happy to pass on news if you ask", "willing to pass on news if asked", "someone who'll talk if you ask"],
-		"high": ["always the first to know the news", "someone who loves passing on what they've heard", "a terrible gossip"]},
+		"high": ["discreet", "someone who keeps out of other people's business", "close-mouthed about everyone"]},
 	"confidence": {"low": ["careful, and thinks twice", "someone who second-guesses themselves", "a pushover"],
 		"mid": ["sensible, and open to reason", "neither stubborn nor easily swayed", "set in their ways, now and then"],
 		"high": ["principled", "sure of themselves and hard to budge", "pigheaded"]},
@@ -996,8 +997,8 @@ static func _maybe_tell_trait(g, n, t, r: Dictionary) -> void:
 	var allowed: Array = (Mind.C.TRAITS if friend else OBSERVABLE_TRAITS).filter(func(k): return not t.revealed_traits.has(k))
 	if allowed.is_empty():
 		return
-	var p = clampf(Tuning.Dialogue.SHARE_TRAIT_BASE + Tuning.Dialogue.SHARE_TRAIT_GOSSIP_SCALE * n.traits.get("gossip", 0.5) + Tuning.Dialogue.SHARE_TRAIT_TRUST_SCALE * (n.trust - 0.5) + (Tuning.Dialogue.SHARE_TRAIT_FRIEND_BONUS if friend else 0.0), 0.0, Tuning.Dialogue.SHARE_TRAIT_CAP)
-	if not g.w.decision_roll(n, "share_observed_trait", p, {"gossip": n.traits.get("gossip", 0.5), "trust": n.trust, "friend": friend}, t.id):
+	var p = clampf(Tuning.Dialogue.SHARE_TRAIT_BASE + Tuning.Dialogue.SHARE_TRAIT_INDISCRETION_SCALE * Mind.indiscretion(n) + Tuning.Dialogue.SHARE_TRAIT_TRUST_SCALE * (n.trust - 0.5) + (Tuning.Dialogue.SHARE_TRAIT_FRIEND_BONUS if friend else 0.0), 0.0, Tuning.Dialogue.SHARE_TRAIT_CAP)
+	if not g.w.decision_roll(n, "share_observed_trait", p, {"discretion": Mind.trait_of(n, "discretion"), "trust": n.trust, "friend": friend}, t.id):
 		return
 	var key: String = g.w.decision_pick(n, "shared_trait_choice", allowed, {}, t.id)
 	var tier: String = Mind.C.tier(t.traits[key])
@@ -1036,9 +1037,9 @@ static func _maybe_tell_relationships(g, n, t, r: Dictionary) -> void:
 			unknown.append({"key": key, "bond": bond})
 	if unknown.is_empty():
 		return
-	var p = clampf(Tuning.Dialogue.SHARE_HAUNTS_BASE + Tuning.Dialogue.SHARE_HAUNTS_GOSSIP_SCALE * n.traits.get("gossip", 0.5) + Tuning.Dialogue.SHARE_HAUNTS_TRUST_SCALE * (n.trust - 0.5), 0.0, Tuning.Dialogue.SHARE_HAUNTS_CAP)
+	var p = clampf(Tuning.Dialogue.SHARE_HAUNTS_BASE + Tuning.Dialogue.SHARE_HAUNTS_INDISCRETION_SCALE * Mind.indiscretion(n) + Tuning.Dialogue.SHARE_HAUNTS_TRUST_SCALE * (n.trust - 0.5), 0.0, Tuning.Dialogue.SHARE_HAUNTS_CAP)
 	var roll = g.w.rng.randf()
-	g.w.observe_decision(n, "share_relationships", roll < p, {"inputs": {"gossip": n.traits.get("gossip", 0.5), "trust": n.trust}, "probability": p, "draw": roll, "threshold": p, "comparison": "<", "outcome_chances": {"one": p, "none": 1.0 - p}}, t.id)
+	g.w.observe_decision(n, "share_relationships", roll < p, {"inputs": {"discretion": Mind.trait_of(n, "discretion"), "trust": n.trust}, "probability": p, "draw": roll, "threshold": p, "comparison": "<", "outcome_chances": {"one": p, "none": 1.0 - p}}, t.id)
 	if roll >= p:
 		return
 	# The opinion line already named the speaker's own tie to the subject: that is this answer's

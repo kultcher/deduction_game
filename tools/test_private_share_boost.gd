@@ -57,7 +57,7 @@ func _first_key(wts: Dictionary, prefix: String) -> String:
 func _prime(s, l, reading: Dictionary) -> void:
 	s.npc_trust[l.id] = 0.7
 	s.traits["privacy"] = 0.3
-	s.traits["gossip"] = 0.0
+	s.traits.discretion = 1.0
 	s.claim_public = false
 	s.protect_lock = false
 	s.pressure = 0.0

@@ -347,7 +347,7 @@ static func answer_opinion(w, n, t) -> Dictionary:
 	var facts: Array = []
 	var text = ""
 	var level = 0.0
-	# No hard Gossip cutoff: even discreet townsfolk give an opinion when asked directly.
+	# No hard Discretion cutoff: even discreet townsfolk give an opinion when asked directly.
 	# Same pipeline for both alignments: a suspicion level plus an optional grounded reason.
 	var why = ""
 	var lie = false
@@ -631,8 +631,8 @@ static func react_to_trace(w, n, card: Dictionary, known_haunts: Dictionary = {}
 	}
 	var fits_me: bool = w.actor_fits_trace_truth(n, tr_check)
 	var is_minion: bool = n.is_evil() and n.id != w.demon_id
-	# Pick a deterministic deflection pointer if willing (gossip + trust) or deflecting off oneself.
-	var share_score: float = 0.35 * trait_of(n, "gossip") + 0.45 * n.trust + (0.20 if fits_me else 0.0)
+	# Pick a deterministic deflection pointer if willing (indiscretion + trust) or deflecting off oneself.
+	var share_score: float = 0.35 * indiscretion(n) + 0.45 * n.trust + (0.20 if fits_me else 0.0)
 	var pointer_target = null
 	var pointer_loc: String = ""
 	var pointer_is_haunt: bool = false
@@ -789,7 +789,7 @@ static func answer_case(w, n) -> Dictionary:
 			top_t = o
 			top_tv = tv
 	if evil:
-		var sg: String = Evil.EvilFrames.push_target(w)
+		var sg: String = Evil.EvilFrames.push_target(w, false, n.id)
 		if sg != "" and w.by_id.has(sg) and w.by_id[sg].alive and sg != n.id and (top_s == null or top_s.id != sg):
 			top_s = w.by_id[sg]
 			lie = true

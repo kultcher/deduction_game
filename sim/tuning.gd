@@ -572,12 +572,14 @@ class Trust:
 
 
 # ---------------------------------------------------------------- 5. Background Social Gossip & Approaches
+# The *_INDISCRETION_* constants scale with indiscretion, Discretion turned over (Michael, Dec 18:
+# the Gossip trait became Discretion, inverted). They were *_GOSSIP_*; their values are unchanged.
 class Social:
 	const NEWS_BONUS_EVIL = 0.6
 	const NEWS_BONUS_GOOD = 0.5
 	const GOOD_NEWS_TRUST_MIN = 0.6
 	const PLANTER_WHISPER_BONUS = 0.65
-	const PLANTER_TARGET_GOSSIP_MIN = 0.45
+	const PLANTER_TARGET_INDISCRETION_MIN = 0.45
 	const PLANTER_TARGET_TRUST_MIN = 0.48
 	const MURDER_RELAY_BONUS = 0.35
 	const IDLE_CHAT_WEIGHT = 0.18  # was 0.30 (meeting plan M1: more leads, less weather)
@@ -626,10 +628,10 @@ class Social:
 	const SHARE_SECRET_BOND_FLOOR = 0.6
 	const SHARE_SECRET_SLOPE = 3.0
 	const SHARE_OPINION_MIN_SUSP = 0.5
-	const SHARE_OPINION_GOSSIP_SCALE = 0.6
+	const SHARE_OPINION_INDISCRETION_SCALE = 0.6
 	const SHARE_OPINION_CONF_SCALE = 0.4
-	const SHARE_CASE_GOSSIP_SCALE = 0.5
-	const SHARE_SIGHTING_GOSSIP_SCALE = 0.8
+	const SHARE_CASE_INDISCRETION_SCALE = 0.5
+	const SHARE_SIGHTING_INDISCRETION_SCALE = 0.8
 	const SHARE_SIGHTING_SCENE_BONUS = 0.4
 	const SHARE_ALIBI_WEIGHT = 0.22
 	## Peer role hints and claims (meeting plan M1). A hint names only the gift's family
@@ -641,7 +643,7 @@ class Social:
 	# tuning-index: removal-candidate
 	const SHARE_ROLE_HINT_BOND_OFFSET = 0.15
 	# tuning-index: removal-candidate
-	const SHARE_ROLE_HINT_GOSSIP_SCALE = 0.35  # was 0.2 (Nov 8: 2-3 hints a game)
+	const SHARE_ROLE_HINT_INDISCRETION_SCALE = 0.35  # was 0.2 (Nov 8: 2-3 hints a game)
 	# tuning-index: removal-candidate
 	const SHARE_ROLE_CLAIM_BOND_MIN = 0.58  # was 0.68 (Nov 5)
 	# tuning-index: removal-candidate
@@ -663,7 +665,7 @@ class Social:
 	## the roll's spread (the Demonologist's version uses a daily mood of +-OPENNESS_JITTER).
 	const SHARE_GIFT_TOPIC_BASE = 0.3
 	const SHARE_GIFT_TOPIC_OPENNESS = 0.5
-	const SHARE_GIFT_TOPIC_GOSSIP = 0.2
+	const SHARE_GIFT_TOPIC_INDISCRETION = 0.2
 	const SHARE_GIFT_JITTER = 0.2
 	const SHARE_GIFT_PEER_OFFSET = -0.1   # a touch more guarded with a neighbour than with the Demonologist
 	## Private sharing grows over the days (Michael, Nov 19): an NPC who hasn't claimed a gift
@@ -678,8 +680,8 @@ class Social:
 	## What an evil listener makes of a peer's role hint / claim (a target worth watching).
 	const EVIL_ROLE_HINT_THREAT = 0.5
 	const EVIL_ROLE_CLAIM_THREAT = 1.5
-	const SHARE_RELAY_GOSSIP_SCALE = 0.45
-	const SHARE_RELAY_SECRET_GOSSIP_SCALE = 0.4
+	const SHARE_RELAY_INDISCRETION_SCALE = 0.45
+	const SHARE_RELAY_SECRET_INDISCRETION_SCALE = 0.4
 	const SHARE_RELAY_SECRET_COMPOSURE_BASE = 1.3
 	const TAVERN_WHISPER_MIN_CROWD = 4
 	const TAVERN_WHISPER_CHANCE = 0.5
@@ -732,16 +734,16 @@ class Social:
 	const APPROACH_NOISE = 0.2
 	const APPROACH_NEWS_MIN_TRUST = 0.5
 	const APPROACH_NEWS_OFFSET = 0.6
-	const APPROACH_GOSSIP_MIN = 0.6
-	const APPROACH_GOSSIP_OFFSET = 0.3
+	const APPROACH_GOSSIP_INDISCRETION_MIN = 0.6
+	const APPROACH_GOSSIP_INDISCRETION_OFFSET = 0.3
 	const APPROACH_PROTECT_COMPOSURE_SCALE = 0.5
 	const APPROACH_PROTECT_OFFSET = 0.4
 	const APPROACH_SECRET_DIRECT_BASE = 0.5
-	const APPROACH_SECRET_DIRECT_GOSSIP_SCALE = 0.3
+	const APPROACH_SECRET_DIRECT_INDISCRETION_SCALE = 0.3
 	const PROTECTION_MIN_TRUST = 0.45
 	const ROLE_OWN_UP_BASE = 0.15
 	const ROLE_OWN_UP_TRUST_SCALE = 0.2
-	const ROLE_WILLING_GOSSIP_SCALE = 0.7
+	const ROLE_WILLING_INDISCRETION_SCALE = 0.7
 	const ROLE_WILLING_TRUST_SCALE = 0.5
 	const ROLE_WILLING_PRESSURE_SCALE = 0.3
 	const ROLE_WILLING_THRESHOLD = 0.55
@@ -750,7 +752,7 @@ class Social:
 	## one pointing at the Demon; a good NPC always does.
 	const EVIL_RELAY_SURFACE = 0.25
 	## Asked "have you heard of a <gift>?", what an NPC passes on of what others told it goes by
-	## tiers of the same openness score as ROLE_WILLING_* (Gossip x 0.7 + trust in the
+	## tiers of the same openness score as ROLE_WILLING_* (indiscretion, the reverse of Discretion, x 0.7 + trust in the
 	## Demonologist x 0.5 + pressure x 0.3; Michael, Nov 28): above ROLE_WILLING_THRESHOLD the
 	## reading with its reader unnamed; above RELAY_TIER_SOURCE who, without the reading; above
 	## RELAY_TIER_BOTH both. Below, having heard something, only "I've heard of them".
@@ -1097,7 +1099,7 @@ class Dialogue:
 	const DAY_MEMORY_INSIGHT_SCALE = 4.0
 	const WORD_DOUBT_BELOW = 0.75
 	const SHARE_HAUNTS_BASE = 0.15
-	const SHARE_HAUNTS_GOSSIP_SCALE = 0.55
+	const SHARE_HAUNTS_INDISCRETION_SCALE = 0.55
 	const SHARE_HAUNTS_TRUST_SCALE = 0.5
 	const SHARE_HAUNTS_CAP = 0.9
 	# One haunt at a time now that everyone has them (triage 3.5, Michael Nov 13): was 0.4.
@@ -1105,7 +1107,7 @@ class Dialogue:
 	## Added to the haunt roll when you know none of that person's haunts yet (Nov 10).
 	const SHARE_HAUNTS_NONE_KNOWN_BONUS = 0.2
 	const SHARE_TRAIT_BASE = 0.1
-	const SHARE_TRAIT_GOSSIP_SCALE = 0.35
+	const SHARE_TRAIT_INDISCRETION_SCALE = 0.35
 	const SHARE_TRAIT_TRUST_SCALE = 0.3
 	const SHARE_TRAIT_FRIEND_BONUS = 0.15
 	const SHARE_TRAIT_CAP = 0.6
@@ -1255,7 +1257,7 @@ class Evil:
 	const SCAPEGOAT_KEEP_BASE = 0.25
 	const SCAPEGOAT_KEEP_PER_ACCUSATION = 0.15
 	const PLANTER_MINION_BONUS = 1.0
-	const PLANTER_GOSSIP_WEIGHT = 0.8
+	const PLANTER_INDISCRETION_WEIGHT = 0.8
 	const PLANTER_EXPOSURE_PENALTY = 0.6
 	const PLANTER_OPENNESS_TIEBREAK = 0.01
 	const EVIL_NOMINATION_BASE_HEAT = 0.42
@@ -1273,6 +1275,10 @@ class Evil:
 	# self-incriminating; the liar notices with chance BASE + INSIGHT x Insight, then reworks
 	# it, or keeps it quiet. Michael, Nov 16 (draft numbers).
 	const FABRICATION_CHECK_MARGIN = 0.10
+	## Truth when the lie gains little (Michael, Dec 18): a fresh made-up reading that would lift the
+	## town's chance that evil's frame is evil by less than this is swapped for a true reading of its
+	## gift, when evil knows one that's safe for its team (FabricationCheck._truth_instead).
+	const LIE_GAINS_LITTLE = 0.02
 	const FABRICATION_NOTICE_BASE = 0.3
 	const FABRICATION_NOTICE_INSIGHT = 0.6
 	## Asked for a made-up reading it was keeping quiet, with nothing better to tell, the chance a liar

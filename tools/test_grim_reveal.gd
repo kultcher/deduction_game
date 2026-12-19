@@ -216,6 +216,12 @@ func _check_overlay(g: Game, verdict: Dictionary) -> void:
 	# Limner's screenshots: the key moments start below the card's paper sheet, not under it.
 	var sheet = v.get_node("Stage/Sheet")
 	check(v.get_node("Stage/Moments").anchor_top > sheet.anchor_bottom, "the key moments sit below the paper sheet")
+	# The Dec 19 scale pass: Skip is light text on the dark shade (it took the plaque's ink and
+	# barely showed), and Next keeps its own height rather than filling the strip.
+	var skip_btn: Button = v.find_child("Skip", true, false)
+	var next_btn: Button = v.find_child("Next", true, false)
+	check(skip_btn.get_theme_color("font_color") == preload("res://ui/theme.gd").color("text"), "Skip to the end is light text on the dark shade")
+	check(next_btn.size_flags_vertical == Control.SIZE_SHRINK_CENTER and skip_btn.size_flags_vertical == Control.SIZE_SHRINK_CENTER, "Skip and Next sit centred in the strip at their own height")
 	# And a long tooltip measures its wrapped height, so it isn't placed off the window.
 	var ftl = preload("res://ui/formatted_text_label.gd").new()
 	host.add_child(ftl)
