@@ -55,6 +55,12 @@ func _init() -> void:
 	check(EvilFrames.frame_for(w, "archivist", true) == sg, "a lie naming a Minion's role stays on the innocent: nothing calls it the Revenant")
 	check(EvilFrames.bluff_target(w, "dowser", true, rv) != rv, "the Revenant's own made-up reading doesn't aim at itself")
 	check(not EvilFrames.braked(w, rv), "the town suspecting its Revenant is no reason for evil to ease off")
+	# A braked Demon frame falls back to the other frame (at five alive, the full push): that fallback
+	# keeps the Revenant off itself, and off a teammate where none is named (Codex on #1107).
+	var df: String = EvilFrames.frame(w, "demon")
+	if df != "":
+		check(EvilFrames.other_frame(w, df) == rv and EvilFrames.other_frame(w, df, rv) == sg and EvilFrames.other_frame(w, df, "", true) == sg,
+			"a brake's fallback from the Demon frame goes to the Revenant, but never for the Revenant itself, nor where a teammate is never named")
 	check(_logged(w, "revenant_frame_on") == 1, "the switch to the Revenant is logged once, with its reason")
 	Evil.record_frames(w)
 	var today: Array = w.evil_plan.get("frame_history", {}).get(w.day, [])

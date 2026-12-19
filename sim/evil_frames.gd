@@ -137,10 +137,11 @@ static func all_braked(w) -> bool:
 			fs.append(f)
 	return not fs.is_empty() and fs.all(func(f): return braked(w, f))
 
-## The other frame from `id`, or "".
-static func other_frame(w, id: String) -> String:
+## The other frame from `id`, or "". `speaker` and `skip_revenant` as push_target's: a brake's fallback
+## keeps them, so the Revenant never falls back onto itself (Codex on #1107).
+static func other_frame(w, id: String, speaker: String = "", skip_revenant: bool = false) -> String:
 	var d: String = frame(w, "demon")
-	var m: String = _pushed_minion(w)
+	var m: String = frame(w, "minion") if skip_revenant else _pushed_minion(w, speaker)
 	if id == d:
 		return m if m != d else ""
 	if id == m:
@@ -149,10 +150,10 @@ static func other_frame(w, id: String) -> String:
 
 ## A frame target with the brakes on: `id` itself unless evil has noticed the town suspects it
 ## plenty; then the other frame, unless that one is braked too or there is none, when it's "".
-static func brake(w, id: String) -> String:
+static func brake(w, id: String, speaker: String = "", skip_revenant: bool = false) -> String:
 	if not braked(w, id):
 		return id
-	var o: String = other_frame(w, id)
+	var o: String = other_frame(w, id, speaker, skip_revenant)
 	if o != "" and not braked(w, o):
 		_log_brake(w, id, "to:" + o)
 		return o
@@ -231,7 +232,7 @@ static func push_target(w, raw: bool = false, speaker: String = "", skip_revenan
 	var d: String = frame(w, "demon")
 	var m: String = frame(w, "minion") if skip_revenant else _pushed_minion(w, speaker)
 	var t: String = d if full_push(w) and d != "" else (m if m != "" else d)
-	return t if raw else brake(w, t)
+	return t if raw else brake(w, t, speaker, skip_revenant)
 
 ## Where the day's planted sighting and rumour go: the Demon frame, as a sighting on the murder
 ## block does (section 3). The Minion frame when there's no Demon frame. Braked unless `raw`.
@@ -260,7 +261,7 @@ static func frame_for(w, lie_kind: String, raw: bool = false, speaker: String = 
 			t = push_target(w, true, speaker)
 		var k:
 			t = frame(w, k)
-	return t if raw else brake(w, t)
+	return t if raw else brake(w, t, speaker)
 
 ## The person a made-up reading of `role` should aim at: its lie kind's frame, or the scapegoat
 ## when that gives none (a Gravedigger, or no frame of that kind left). `speaker` is the liar: the
