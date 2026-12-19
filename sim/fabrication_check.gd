@@ -191,6 +191,10 @@ static func _vet(w, n, entry: Dictionary, alternatives: Callable, scapegoat: Str
 	var no_use: bool = recheck and not incriminates and pointless(w, entry)
 	if not incriminates and not no_use:
 		entry["vet"] = {"outcome": "ok", "lift": a.get("lift", 0.0)}
+		if not recheck:
+			var t: Dictionary = _truth_instead(w, n, entry, alternatives, scapegoat)
+			if not t.is_empty():
+				return t
 		return {"entry": entry, "outcome": "ok", "why": ""}
 	var insight: float = float(n.traits.get("insight", 0.5))
 	var p_notice: float = tune.FABRICATION_NOTICE_BASE + tune.FABRICATION_NOTICE_INSIGHT * insight
@@ -252,6 +256,69 @@ static func _vet_pointless(w, n, entry: Dictionary, alternatives: Callable, scap
 	chosen["vet"] = {"outcome": "reworked", "lift": lift, "pointless": true, "new_lift": best.lift, "pushes_scapegoat": snappedf(best.push, 0.001)}
 	w.dlog.think(n.id, "lie", "Saw that its made-up %s reading now points only at people proven innocent, and changed it before telling it: %s" % [rn, str(chosen.get("text", ""))], {"lie": true})
 	return {"entry": chosen, "outcome": "reworked", "why": best.why, "note": POINTLESS_NOTE}
+
+
+## Truth when the lie gains little (Michael, Dec 18: the one truth option chosen; "earn trust, lie
+## later" and the counter-claimer check were not). A fresh lie that's safe but barely moves the town
+## against its frame (by less than LIE_GAINS_LITTLE in the town's chance) is swapped for one of its
+## rule's readings that evil knows to be true (`believed_true`), if that one is safe for the team too.
+## Its reason is logged; the entry stays a made-up one for the reveal. {} keeps the lie.
+static func _truth_instead(w, n, entry: Dictionary, alternatives: Callable, scapegoat: String) -> Dictionary:
+	if scapegoat == "" or believed_true(w, entry) != 0:
+		return {}
+	var a: Dictionary = assess(w, n, entry, [scapegoat])
+	if a.is_empty() or not a.after.has(scapegoat):
+		return {}
+	var push: float = float(a.after[scapegoat]) - float(a.before.get(scapegoat, 0.0))
+	entry["vet"]["push"] = snappedf(push, 0.001)
+	if push >= Tuning.Evil.LIE_GAINS_LITTLE:
+		return {}
+	for alt in alternatives.call():
+		var e2: Dictionary = alt.get("entry", {})
+		if e2.is_empty() or believed_true(w, e2) != 1:
+			continue
+		var b: Dictionary = assess(w, n, e2)
+		if b.is_empty() or b.get("impossible", false) or float(b.lift) > Tuning.Evil.FABRICATION_CHECK_MARGIN:
+			continue
+		e2["vet"] = {"outcome": "truth", "lift": float(b.lift), "lie_push": snappedf(push, 0.001)}
+		w.dlog.think(n.id, "lie", "Its made-up %s reading would barely move the town against %s, so it told the truth instead: %s" % [C.role_name(str(entry.get("role", ""))), _name(w, scapegoat), str(e2.get("text", ""))],
+			{"lie": false, "use": "truth_little_gain", "push": snappedf(push, 0.001)})
+		return {"entry": e2, "outcome": "truth", "why": str(alt.get("why", "")), "note": TRUTH_NOTE}
+	return {}
+
+## The reveal's note on a made-up reading told true because the lie gained little (draft wording,
+## for Michael).
+const TRUTH_NOTE: String = "the lie would have gained it little, so it told the truth"
+
+## Whether evil, knowing its own team, takes a reading to be true: 1 true, 0 false, -1 can't say. Only
+## for gifts that read alignment, which evil knows (Seer, Dowser, Archivist, Magistrate); a Marked or
+## Delusional soul's quirks it doesn't know are ignored, as evil would.
+static func believed_true(w, entry: Dictionary) -> int:
+	var d: Dictionary = entry.get("data", {})
+	var ev: Callable = func(id: String) -> bool: return w.by_id.has(id) and w.by_id[id].is_evil()
+	match str(entry.get("role", "")):
+		"seer":
+			if not d.has("yes"):
+				return -1
+			var has_demon: bool = d.get("pair", []).any(func(id): return str(id) == w.demon_id or (w.by_id.has(str(id)) and C.is_demon(str(w.by_id[str(id)].role))))
+			return 1 if bool(d["yes"]) == has_demon else 0
+		"dowser":
+			if not d.has("count"):
+				return -1
+			return 1 if int(d["count"]) == d.get("group", []).filter(func(id): return ev.call(str(id))).size() else 0
+		"archivist":
+			if not d.has("role"):
+				return -1
+			return 1 if d.get("pair", []).any(func(id): return w.by_id.has(str(id)) and str(w.by_id[str(id)].role) == str(d["role"])) else 0
+		"magistrate":
+			if not d.has("same"):
+				return -1
+			var a: String = str(d.get("nominator", ""))
+			var b: String = str(d.get("nominee", ""))
+			if not (w.by_id.has(a) and w.by_id.has(b)):
+				return -1
+			return 1 if bool(d["same"]) == (ev.call(a) == ev.call(b)) else 0
+	return -1
 
 
 static func _name(w, id: String) -> String:
