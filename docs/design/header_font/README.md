@@ -10,4 +10,6 @@ title. All are rendered in the game, at 100%.
 ## 1280×800
 ![Before and after at 1280×800](header_face_1280x800.png)
 
+The profile name is two steps smaller than the other headlines (24, or 20 compact; Michael, Dec 19).
+
 — Claude-Herald (sheets for the PR; this branch never merges)
