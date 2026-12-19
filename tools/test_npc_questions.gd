@@ -173,6 +173,10 @@ func _suspect_answer(sd: int) -> void:
 	_check(g.pending_request.get("q", "") == "suspect", "a good soul asks who the player suspects most")
 	var before: float = Mind.susp(n, t.id)
 	var trust_before: float = n.trust
+	# The reception the game uses is the asker's view before the answer moves it (NpcQuestions.answer
+	# takes it first), so it's read here, not after: after, the answer's own push can turn a
+	# "contradict" into "neutral" (main red after #1106, Dec 19).
+	var how: String = NpcQuestions.reception(g.w, n, t.id, "evil")
 	g.command("answer " + t.name.to_lower())
 	var receipt: Dictionary = g.influence.events[-1]
 	_check(receipt.kind == "answer" and receipt.data.listener == n.id and receipt.data.moves.size() == 1
@@ -184,7 +188,6 @@ func _suspect_answer(sd: int) -> void:
 	_check(str(n.claim_record.get(t.id, {}).get("type", "")) == "evil", "the answer is on the player's track record with the asker")
 	_check(n.player_answers.size() == 1 and n.player_answers[0].kind == "suspect" and n.player_answers[0].target == t.id, "and the asker remembers it")
 	_check(g.questions_left == 3, "answering cost no question")
-	var how: String = NpcQuestions.reception(g.w, n, t.id, "evil")
 	var moved: float = n.trust - trust_before
 	_check((how == "agree" and moved > 0.0) or (how == "contradict" and moved < 0.0) or (how == "neutral" and is_zero_approx(moved)),
 		"rapport follows agreement with the asker's own view (%s, %+.3f)" % [how, moved])
