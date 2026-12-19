@@ -1,5 +1,5 @@
-## Known social traits use their continuous scores, filled from the midpoint toward
-## their value. Unlearned traits remain an empty track with a question mark.
+## Known social traits show their continuous scores on an engraved scale, marked from the
+## midpoint toward their value. Unlearned traits are a faint dashed scale with a question mark.
 extends Control
 
 signal workshop_requested(at_screen: Vector2i, context_menu: bool)
@@ -78,29 +78,57 @@ static func fill_rect(track: Rect2, value: float) -> Rect2:
 		return Rect2(middle - 1, track.position.y, 2, track.size.y)
 	return Rect2(minf(middle, endpoint), track.position.y, absf(endpoint - middle), track.size.y)
 
+## The look (Michael, Dec 19, option B of Limner's mock-up): an engraved scale for each
+## trait, a ruled line with quarter ticks, the learned reading marked by an inked diamond with
+## a stroke from the middle. An unlearned trait is a faint dashed line with a "?" at the
+## middle, as distinct as the old "?" track. Tuned by the constants below.
+const SIDE_W = 92.0          # room for each extreme's word
+const LINE_Y = 23.0          # the rule's height within a row
+const INK = Color(0.32, 0.22, 0.14)   # the brown every trait colour leans toward
+const INK_MIX = 0.35         # how far toward it (0 = the trait's own colour)
+const DIAMOND = 7.0          # the marker's half-width
+const STROKE = 4.0           # the stroke from the middle to the reading
+
+static func ink(c: Color) -> Color:
+	return c.lerp(INK, INK_MIX)
+
 func _draw() -> void:
 	var font = UITheme.serif()
 	var fs = 13
-	var side_w = 92.0
 	var soft: Color = UITheme.color("ink_soft")
+	var x0 := SIDE_W
+	var x1 := size.x - SIDE_W
+	var mid := (x0 + x1) / 2.0
 	for i in range(ROWS.size()):
 		var r: Array = ROWS[i]
 		var y0 = i * ROW_H
-		var col: Color = r[4]
-		# The name, centred over the bar.
-		draw_string(font, Vector2(side_w, y0 + 12), r[1], HORIZONTAL_ALIGNMENT_CENTER, size.x - 2 * side_w, fs, col.darkened(0.15))
-		var bar = Rect2(side_w, y0 + 16, size.x - 2 * side_w, 14)
-		draw_string(font, Vector2(0, bar.position.y + 12), r[2], HORIZONTAL_ALIGNMENT_RIGHT, side_w - 8, fs, soft)
-		draw_string(font, Vector2(bar.end.x + 8, bar.position.y + 12), r[3], HORIZONTAL_ALIGNMENT_LEFT, side_w - 8, fs, soft)
-		draw_rect(bar, Color(1, 1, 1, 0.55))
-		var value = revealed.get(r[0])
-		if value is float or value is int:
-			var inside = bar.grow(-2)
-			draw_rect(fill_rect(inside, value), col)
-			draw_line(Vector2(inside.get_center().x, inside.position.y), Vector2(inside.get_center().x, inside.end.y), col.darkened(0.25), 1)
+		var line_y = y0 + LINE_Y
+		var col: Color = ink(r[4])
+		var known = revealed.get(r[0]) is float or revealed.get(r[0]) is int
+		draw_string(font, Vector2(x0, y0 + 11), r[1], HORIZONTAL_ALIGNMENT_CENTER, x1 - x0, fs, col if known else soft)
+		draw_string(font, Vector2(0, line_y + 5), r[2], HORIZONTAL_ALIGNMENT_RIGHT, SIDE_W - 8, fs, soft)
+		draw_string(font, Vector2(x1 + 8, line_y + 5), r[3], HORIZONTAL_ALIGNMENT_LEFT, SIDE_W - 8, fs, soft)
+		var rule = Color(INK, 0.85 if known else 0.35)
+		if known:
+			draw_line(Vector2(x0, line_y), Vector2(x1, line_y), rule, 1.5)
 		else:
-			draw_string(font, Vector2(bar.position.x, bar.position.y + 12), "?", HORIZONTAL_ALIGNMENT_CENTER, bar.size.x, fs, soft)
-		draw_rect(bar, col, false, 2.0)
+			draw_dashed_line(Vector2(x0, line_y), Vector2(mid - 10, line_y), rule, 1.0, 4.0)
+			draw_dashed_line(Vector2(mid + 10, line_y), Vector2(x1, line_y), rule, 1.0, 4.0)
+		for k in range(5):
+			if not known and k == 2:
+				continue
+			var x = lerpf(x0, x1, k / 4.0)
+			var h = 7.0 if k == 2 else (5.0 if k in [0, 4] else 3.0)
+			draw_line(Vector2(x, line_y - h), Vector2(x, line_y + h), rule, 1.0)
+		if not known:
+			draw_string(font, Vector2(mid - 10, line_y + 5), "?", HORIZONTAL_ALIGNMENT_CENTER, 20, fs, soft)
+			continue
+		var x = lerpf(x0, x1, clampf(float(revealed[r[0]]), 0.0, 1.0))
+		draw_line(Vector2(mid, line_y), Vector2(x, line_y), col, STROKE)
+		var d := DIAMOND
+		var pts = PackedVector2Array([Vector2(x, line_y - d), Vector2(x + d, line_y), Vector2(x, line_y + d), Vector2(x - d, line_y)])
+		draw_colored_polygon(pts, col)
+		draw_polyline(pts + PackedVector2Array([pts[0]]), col.darkened(0.35), 1.2)
 		if flashes.has(r[0]):
-			var glow = Color(col, clampf(flashes[r[0]] / FLASH_SECONDS, 0.0, 1.0))
-			draw_rect(bar.grow(4), glow, false, 3.0)
+			var glow = Color(r[4], clampf(flashes[r[0]] / FLASH_SECONDS, 0.0, 1.0))
+			draw_arc(Vector2(x, line_y), d + 5.0, 0.0, TAU, 24, glow, 2.5)
