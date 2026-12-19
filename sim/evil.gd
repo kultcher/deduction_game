@@ -660,7 +660,7 @@ static func _fake_medium_item(w, n, dd, s: String, raw: bool = false) -> Diction
 	# the dead's gift at that gift's frame, a sighting near the death at the Demon frame (the day's
 	# plant). `s`, the Medium bluff's own target, is the fallback.
 	var s_read: String = EvilFrames.bluff_target(w, str(dd.claimed_role), raw, n.id) if dd.claimed_role != "" else s
-	var s_sight: String = EvilFrames.plant_target(w, raw)
+	var s_sight: String = EvilFrames.plant_target(w, raw, n.id)
 	if s_read == "":
 		s_read = s
 	if s_sight == "":
@@ -2166,7 +2166,7 @@ static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String
 			cache[key] = false
 			return null
 		# A made-up night sighting is the day's plant: the Demon frame's (two frames, section 3).
-		var s: String = EvilFrames.plant_target(w)
+		var s: String = EvilFrames.plant_target(w, false, n.id)
 		# The scapegoat when there's no frame to plant on; not when the brakes left none (section 6).
 		if s == "" and EvilFrames.plant_target(w, true) == "":
 			s = str(w.evil_plan["scapegoat"])
@@ -2243,7 +2243,7 @@ static func _own_fake_reading(n, nd: int, role: String) -> Dictionary:
 
 static func fake_gossip(w, speaker):
 	# A rumour of being out on the murder block: the Demon frame's (two frames, section 3).
-	var s: String = EvilFrames.plant_target(w)
+	var s: String = EvilFrames.plant_target(w, false, speaker.id)
 	# "Was out last night" on day 1 would be night 0, when the Demon doesn't walk (Michael, Nov 18);
 	# a delayed Demon does walk night 0 (Dec 4).
 	if w.day < first_walk_night(w) + 1 or s == "" or not w.by_id[s].alive or not w.decision_roll(speaker, "spread_false_gossip", Tuning.Evil.FAKE_GOSSIP_PROB, {}, s):

@@ -241,10 +241,11 @@ static func push_target(w, raw: bool = false, speaker: String = "", skip_revenan
 
 ## Where the day's planted sighting and rumour go: the Demon frame, as a sighting on the murder
 ## block does (section 3). The Minion frame when there's no Demon frame. Braked unless `raw`.
-static func plant_target(w, raw: bool = false) -> String:
+## `speaker`: whoever tells the plant, whom a brake's fallback never lands on (Codex on #1107).
+static func plant_target(w, raw: bool = false, speaker: String = "") -> String:
 	var d: String = frame(w, "demon")
 	var t: String = d if d != "" else frame(w, "minion")
-	return t if raw else brake(w, t)
+	return t if raw else brake(w, t, speaker)
 
 ## Whether `id` is either of evil's frames. Evil votes to hang either, and piles onto either
 ## (if the town turns on the Demon frame early, evil joins in: Michael, Dec 11).
