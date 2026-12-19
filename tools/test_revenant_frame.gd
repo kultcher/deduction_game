@@ -56,6 +56,7 @@ func _init() -> void:
 	check(EvilFrames.frame_for(w, "archivist") == sg, "a lie naming a Minion's role stays on the innocent: nothing calls it the Revenant")
 	check(EvilFrames.bluff_target(w, "dowser", false, rv) != rv, "the Revenant's own made-up reading doesn't aim at itself")
 	check(not EvilFrames.braked(w, rv), "the town suspecting its Revenant is no reason for evil to ease off")
+	check(not EvilFrames.all_braked(w) and not EvilFrames.all_braked(w, ""), "with its Revenant pushed, evil never counts every frame braked (Codex on #1107)")
 	# A braked Demon frame falls back to the other frame (at five alive, the full push): that fallback
 	# keeps the Revenant off itself, and off a teammate where none is named (Codex on #1107).
 	var df: String = EvilFrames.frame(w, "demon")

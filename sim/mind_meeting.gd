@@ -1414,7 +1414,7 @@ static func _public_accusation(w, n, lines: Array = [], facts: Array = []):
 		# Two evil voices don't speak against the same frame on the same day (two frames, section 6):
 		# if a teammate already has, the other frame, if no teammate has spoken against it either.
 		if _mate_accused_today(w, n, sg):
-			var o: String = Evil.EvilFrames.brake(w, Evil.EvilFrames.other_frame(w, sg))
+			var o: String = Evil.EvilFrames.brake(w, Evil.EvilFrames.other_frame(w, sg, n.id), n.id) # The speaker never falls back onto itself (Codex on #1107).
 			if o == "" or not w.by_id[o].alive or _mate_accused_today(w, n, o):
 				w.dlog.think(n.id, "accuse", "Evil: a teammate already spoke against %s today; it holds its tongue." % w.by_id[sg].name)
 				return null

@@ -129,7 +129,12 @@ static func braked(w, id: String) -> bool:
 	return noticed
 
 ## Whether every frame evil has is braked (and it has one).
-static func all_braked(w) -> bool:
+## `speaker`: a pushed Revenant frame is never braked, so while one is active for a speaker other
+## than the Revenant itself, not every frame is braked (Codex on #1107).
+static func all_braked(w, speaker: String = "") -> bool:
+	var rv: String = revenant_frame(w)
+	if rv != "" and rv != speaker:
+		return false
 	var fs: Array = []
 	for k in ["demon", "minion"]:
 		var f: String = frame(w, k)

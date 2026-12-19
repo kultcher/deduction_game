@@ -659,7 +659,7 @@ static func _fake_medium_item(w, n, dd, s: String, raw: bool = false) -> Diction
 	# Each relay aims at the frame of the lie it carries (two frames; Codex on #955): a reading in
 	# the dead's gift at that gift's frame, a sighting near the death at the Demon frame (the day's
 	# plant). `s`, the Medium bluff's own target, is the fallback.
-	var s_read: String = EvilFrames.bluff_target(w, str(dd.claimed_role), raw) if dd.claimed_role != "" else s
+	var s_read: String = EvilFrames.bluff_target(w, str(dd.claimed_role), raw, n.id) if dd.claimed_role != "" else s
 	var s_sight: String = EvilFrames.plant_target(w, raw)
 	if s_read == "":
 		s_read = s
@@ -680,7 +680,7 @@ static func _fake_medium_item(w, n, dd, s: String, raw: bool = false) -> Diction
 	var frames: int = w.evil_plan.get("medium_frames", 0)
 	var frame_ok = frames == 0 or w.chance(0.5)
 	# The brakes (two frames, section 6): with both frames suspected plenty, it frames nobody.
-	if frame_ok and not raw and EvilFrames.all_braked(w):
+	if frame_ok and not raw and EvilFrames.all_braked(w, n.id):
 		frame_ok = false
 	var opts: Array = []   # [weight, {item, why, frames}]
 	if dd.claim_public and dd.claimed_role != "":
