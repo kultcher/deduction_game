@@ -1176,6 +1176,10 @@ class TakingStock:
 	## "Do you think we got that right?" / "Was X one of them?": how far the answer pushes the asker's
 	## view of the hanged, in log-odds at full credibility in the player, as the stage-1 answers do.
 	const WORD_STOCK = 0.35
+	## The meeting's stock-taking beat (2b) happens at most once a game: on each day it could (the
+	## day after the second or a later hanging), it does with this chance, until it has (Michael,
+	## Dec 18: less scripted than every such meeting).
+	const BEAT_CHANCE = 0.5
 
 
 # ---------------------------------------------------------------- 8. Evil AI: Bluffs, Scapegoats, Kills & Poison

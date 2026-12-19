@@ -128,8 +128,8 @@ const STOCK_HEADING = "What the town makes of %s's hanging:"
 
 ## Taking stock at the meeting (docs/design/npc_questions.md; Michael, Dec 11 and 17): after the
 ## testimony, before nominations, the town says what it makes of yesterday's hanging, from the second
-## hanging on (sim/taking_stock.gd). The player may then agree or disagree before the town; anything
-## else keeps quiet.
+## hanging on, at most once a game and by chance on each such day (Michael, Dec 18; the gate is
+## Stock.beat_target). The player may then agree or disagree before the town; anything else keeps quiet.
 static func _stock_beat(g) -> void:
 	g.stock_beat = {}
 	var t = Stock.beat_target(g.w)
