@@ -155,8 +155,8 @@ Brute, held.
    - **The Revenant frame's follow-ups,** after a playtest: the Revenant that "stops defending"
      itself, or "provokes". Not chosen yet (Michael, Dec 18). Owner: **Beadle**.
 
-   - **NPCs search for totems** (from "Revenant seeks execution", playtest 55774). Not built, and not
-     covered by the Dec 18 rulings. Owner: **Beadle**. [decided]
+   - **NPCs search for totems** (from "Revenant seeks execution", playtest 55774). Not built. Kept
+     on the backlog as tentative (Michael, Dec 19). Owner: **Beadle**. [tentative]
 
    - **Should a bus earn evil trust:** left for now (Michael, Dec 18). Lantern's sweep, passive and
      bot halves, agrees: a bus buys at most a day's small cover, and the Demon voting against its
