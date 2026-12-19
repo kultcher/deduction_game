@@ -427,7 +427,8 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 			text = "Voted against hanging %s" % names.get(card.get("nominee", ""), "?")
 		"nominator":
 			text = "Nominated %s" % names.get(card.get("nominee", ""), "?")
-	# The card text, 2px up from 13.5 once Dumbledor was in (Michael, Nov 29).
+	# The card text, 2px up from 13.5 once the card face was in (Michael, Nov 29).
+	# Almendra since Dec 19 (Michael), in place of Dumbledor.
 	var fs = UITheme.card_size(clampf(15.5 * zoom, 14, 30))
 	var small = UITheme.card_size(clampf(10.0 * zoom, 9, 20))
 	var tab_fs = int(clampf(10.0 * zoom, 9, 20))   # the badges stay in the serif
@@ -564,10 +565,10 @@ func _draw_tab(at: Vector2, label: String, col: Color, fs: int, fade: Color) -> 
 ## Text wrapped to `width`, cut to `max_lines`, the last line ending in "…" when cut.
 ## Laid-out paragraphs are cached by text, size and width.
 var _para_cache: Dictionary = {}
-## The card's face for its words, the serif for its digits: Dumbledor's 1 reads as an I, so
-## "D1E" would read "DIE" (Nov 29). Digits keep the serif size the card text stands in for.
+## The card's face for its words, the serif for its digits: the card face's 1 reads as an I, so
+## "D1E" would read "DIE" (Nov 29, Dumbledor; Almendra's old-style 1 does too, so it stays: Dec 19). Digits keep the serif size the card text stands in for.
 func _add_card_runs(para: TextParagraph, text: String, fs: int) -> void:
-	# A point up, so the serif 1 stands as tall as Dumbledor's D beside it (Limner).
+	# A point up, so the serif 1 stands as tall as the card face's D beside it (Limner).
 	var digit_fs: int = maxi(1, int(round(fs * 100.0 / UITheme.card_size(100))) + 1)
 	var run: String = ""
 	var run_digits: bool = false
