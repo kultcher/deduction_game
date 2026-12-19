@@ -173,6 +173,16 @@ func _run() -> void:
 	GameSettings.set_ui_scale(0.90, root)
 	check(GameSettings.resolution_key() == "1280x800" and GameSettings.resolution_size() == Vector2i(1280, 800), "chosen resolution persists in settings")
 	check(is_equal_approx(GameSettings.ui_scale(), 0.90) and is_equal_approx(root.content_scale_factor, 0.90), "UI scale persists and applies to the window")
+	# A first run on a short screen starts at 125%, until the player picks a scale (Michael, Dec 19).
+	check(GameSettings.default_ui_scale(800) == 1.25 and GameSettings.default_ui_scale(720) == 1.25 and GameSettings.default_ui_scale(801) == 1.0 and GameSettings.default_ui_scale(1080) == 1.0,
+		"the default UI scale is 125% on a screen 800 px tall or less, else 100%")
+	if FileAccess.file_exists(test_cfg):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(test_cfg))
+	GameSettings._test_screen_height = 800
+	check(is_equal_approx(GameSettings.ui_scale(), 1.25), "a first run on a 1280x800 screen (the Steam Deck) starts at 125%")
+	GameSettings.set_ui_scale(1.0, root)
+	check(is_equal_approx(GameSettings.ui_scale(), 1.0), "and a scale the player picks is kept")
+	GameSettings._test_screen_height = 0
 	root.content_scale_factor = prev_scale
 	GameSettings._test_settings_path = ""
 	if FileAccess.file_exists(test_cfg):
