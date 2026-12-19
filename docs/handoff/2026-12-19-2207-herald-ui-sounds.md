@@ -31,10 +31,14 @@ handful at a time (Dec 19). This wires them:
 - A real (non-headless) launch arms the player with no script errors and plays nothing at launch.
 - Headless runs never arm it, so the simulation and golden are untouched.
 
+## Licences
+
+All five Freesound recordings are CC0 (checked on freesound.org, Dec 19, after Michael allowed
+the host): Anthousai (406275), el_boss (571574), Breviceps (449955), Mrthenoronha (369198),
+IENBA (656546). No credit is required; the credits screen can thank them as a courtesy.
+
 ## Not done
 
-- Licences: the clips are from Freesound and their licences aren't checked yet (freesound.org
-  is blocked here). Needed before release, for the credits and commercial use.
 - Michael hasn't heard them in game yet; the relative loudness (`GAIN_DB`) is a first guess.
 - Proposed (not built): a heavier click for nominating and voting, using the thumps Michael
   set aside. That's a sixth kind beyond the catalog's five.

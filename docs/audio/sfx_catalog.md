@@ -97,7 +97,9 @@ How it's wired: every button taps unless marked. `Sfx.mark(button, kind)` marks 
 chooses). A window's page replaces the tick of the button that opened it, and a choice that
 closes its menu is heard once. Dropdown menus tick only for the item chosen. Not built yet:
 the slider tick, a refuse for a typed command the game rejects, the Field Manual's book.
-The Freesound licences are still to check before release (credits, commercial use).
+Licences (checked on freesound.org, Dec 19): all five recordings are CC0 (public domain), so
+none needs credit or limits commercial use. Authors, for a courtesy credit: Anthousai (406275),
+el_boss (571574), Breviceps (449955), Mrthenoronha (369198), IENBA (656546).
 
 ---
 
