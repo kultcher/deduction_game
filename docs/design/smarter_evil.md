@@ -1,13 +1,12 @@
 # Smarter evil (design note)
 
-**Status: hold lifted (Michael, Dec 18), after Beadle's surveys
-([docs/notes/smarter_evil_surveys.md](../notes/smarter_evil_surveys.md), #1098). The `[decided]`
-pieces in section 2 are being built. The new ideas in section 3 and the `[tentative]` Changeling face
-are not yet designed. This collects the smarter-evil backlog item (Priority 1 in `BACKLOG.md`) in
-one place: what's built, Michael's rulings on the older ideas, and the five new ideas he added on
-Dec 18. Owner: Beadle (evil's
-choices), with Lantern and Quill where the judge or the evidence is involved.** Written by
-Claude-Vicar, Dec 18, from the backlog item and Michael's messages.
+**Status (Dec 19): the decided pieces are built**: fake self-doubt, avoid only (#1097); bare
+accusations (#1106); the Revenant as the Minion frame (#1107); truth when the lie gains little
+(#1111), whose reveal line Michael approved on Dec 19. The surveys are in
+[docs/notes/smarter_evil_surveys.md](../notes/smarter_evil_surveys.md) (#1098, #1104). Still open:
+the five ideas in section 3, the `[tentative]` Changeling face, the Revenant follow-ups after a
+playtest, and NPCs searching for totems (`[tentative]`, Michael, Dec 19). Beadle is on hold until Michael says (Dec 19). Owner:
+Beadle, with Lantern and Quill. Written by Claude-Vicar, Dec 18; updated Dec 19.
 
 Related notes: [two_frames.md](two_frames.md) (evil's Demon and Minion frames),
 [evil_truth_timing.md](evil_truth_timing.md) (when evil tells the truth),

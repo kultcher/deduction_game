@@ -9,7 +9,7 @@ only if needed (`[watch]`, `[knob]`), live in [BACKLOG_WATCH.md](BACKLOG_WATCH.m
 in the Tabled section at the bottom.
 
 **Priority (Michael, Dec 11):** the items in the [Priority section](#priority-michael-dec-11)
-come first. What's left after the Dec 18 cleanup: smarter evil (hold lifted Dec 18, being built)
+come first. What's left: smarter evil's undesigned ideas and follow-ups (Beadle on hold, Dec 19)
 and the Brute (held).
 
 **Priorities (Michael, Nov 20 reprioritization):** clear section 2 (small features and
@@ -28,7 +28,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 **Contents** (every open item, by section; closed ones are in BACKLOG_COMPLETED.md; `*` = in progress: a lead is building it or its PR is open)
 
 - [Priority (Michael, Dec 11)](#priority-michael-dec-11): cleaned Dec 18; both held
-  1. Smarter evil `[decided]` in part *: hold lifted Dec 18, decided pieces being built
+  1. Smarter evil: decided pieces built (Dec 19); five ideas await design; Beadle on hold
   2. The Brute: hexes, hunts and two killer traces `[later]` / `[open]`, held
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
@@ -52,7 +52,6 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
   1. Expanded dialogue and trust management `[tentative]`
   2. The player's working assumptions: declaring the Changeling `[open]`, on hold
-  3. Rename the Gossip trait to Discretion, and invert it `[decided]`
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
   1. What does Insight do now? `[deferred]`
   2. Breathstealer integration and support `[open]`
@@ -103,72 +102,16 @@ step 4.
 
 ## Priority (Michael, Dec 11)
 
-**Michael, Dec 11; cleaned Dec 18.** The rest of the Dec 11 slate is built and closed (in
-BACKLOG_COMPLETED.md). What's left: smarter evil, held while Michael shares his thoughts, and the
-Brute, held. A combined entry keeps each source as a sub-point.
+**Michael, Dec 11; cleaned Dec 18 and Dec 19.** The rest of the Dec 11 slate is built and closed
+(in BACKLOG_COMPLETED.md). What's left: smarter evil's undesigned ideas and follow-ups, and the
+Brute, held.
 
-1. **Smarter evil, with the Demon's type and the Changeling wearing the Demon's face** (merged by Michael, Dec 11, from section 4, and section 2's NPC behaviour items 7 and 11). **Design note, with Michael's Dec 18 rulings and ideas in one place:** [docs/design/smarter_evil.md](docs/design/smarter_evil.md). **Overlaps the two-frames build:** [docs/design/two_frames.md](docs/design/two_frames.md) decided the Changeling wears the Demon frame's face (Dec 11), so the face rule below is settled there in part.
+1. **Smarter evil** (merged by Michael, Dec 11). Design note, with every ruling:
+   [docs/design/smarter_evil.md](docs/design/smarter_evil.md). The decided pieces are built and
+   closed (BACKLOG_COMPLETED.md, "Built, Dec 19"). **Beadle is on hold: no new work until Michael
+   says (Dec 19).** What's left:
 
-   - **Smarter evil** (Michael, Nov 20: three items folded into one, deferred with the bigger
-     design features). Options note: [docs/design/evil_truth_timing.md](docs/design/evil_truth_timing.md).
-
-     - **Evil sometimes tells the truth (start by faking it).** (user + Claude, Oct 25) A
-       reading from a source who is evil in a world is uninformative there, so a reading that
-       checks out is near-proof its source is good. Make it partial: an evil source's content
-       is true with probability t, noise otherwise. Correct readings then exonerate less;
-       false readings still implicate strongly. Same cost. Set t from the simulation (how often
-       fake readings happen to be true in a bot run), not by hand, and re-measure whenever
-       evil's reading strategy changes. Quill (Nov 18, 40 bot games): fakes are true 38% of the
-       time against 45% by chance, so the judge's side changes nothing today. Michael (Nov 18)
-       wants evil smarter about *when* it lies; options in
-       [docs/design/evil_truth_timing.md](docs/design/evil_truth_timing.md), awaiting his call.
-       **Michael, Dec 18:** this likely exists reasonably well already; check what's built and
-       report the gaps. Surveyed (#1098). **Michael, Dec 18, after the survey:** build "tell the
-       truth when the lie gains little" (option C). Considered and not chosen: weighing whether a
-       counter-claimer could check the lie, and "earn trust first, lie later". The Clerk's evil
-       blend stays at a fixed 0.35 (Michael, Nov 18 on #264; kept Dec 18, reversing an earlier
-       Dec 18 call to use `blend_chance`). [decided]
-
-     - **Throw a teammate under the bus:** a pressured minion distances themselves from the
-       Demon; the Demon goes along with town conclusions to build trust. Michael (Nov 17):
-       decided, but survey what's already built first (he believes a fair amount exists: a
-       Minion distancing itself under pressure, the Demon going along with the town even
-       against a Minion), and report what happens and what's missing before building the gaps.
-       **Michael, Dec 18:** some of this is already built; run the survey and check for gaps.
-       Surveyed (#1098). **Michael, Dec 18:** a Minion voicing doubt about its own Demon in private
-       is left as is: it isn't naming its Demon, and needs no guard. Whether a bus should earn evil
-       trust is left for now: Lantern's sweep found it buys almost none. Revisit after Lantern's
-       bot-game half and a playtest (Michael, Dec 18). Owner Beadle. [decided]
-
-     - **Revenant seeks execution** (draws suspicion on purpose) and **NPCs search for
-       totems**. The Revenant is often invisible. (55774) **Michael, Dec 18:** the simple way in
-       is for the evil team to be able to pick the Revenant as its Minion frame
-       ([two_frames.md](docs/design/two_frames.md)); it will still need plenty of its own logic.
-       **Michael, Dec 18 (later), Beadle building:**
-       - while the curse is ready, evil switches its Minion frame to the Revenant outright, every
-         time, with no new constant;
-       - no lie names it as the Revenant, and neither does the Archivist bluff;
-       - the Revenant behaves as now, still defending itself and giving alibis. "Stops defending"
-         and "provokes" aren't chosen yet, pending how the frame plays.
-       [decided] *
-
-     - **Evil's fake self-doubt and the Poisoner nudge** (Beadle's proposal; Michael, Nov 20).
-       Since "A reader's self-doubt points at the Poisoner", evil's fake gift self-doubt also
-       nudges Poisoner suspicion toward whoever was seen on its block, its own teammate
-       included. **Michael, Dec 18: avoid only.** Evil stays quiet about its fake doubt on a night
-       a teammate was seen on its block, so the doubt never points the town at its own side. It
-       doesn't time the doubt to frame an innocent. Owner Beadle. [decided]
-
-     - **Fewer bare accusations** (Michael, Nov 22): evil should make roughly 10% fewer accusations
-       with no evidence behind them, since they still read a little obvious. Measured (#1098): evil
-       makes bare accusations about 2.2 times as often as good (42% of its accusations against 28%).
-       **Michael, Dec 18:** evil first borrows a reason from the town's talk about its frame;
-       otherwise it accuses less, aiming for about 1.5 times good's rate. This replaces the Nov 22
-       "about 10% fewer". [decided]
-
-     [deferred]
-
-   - **More ideas (Michael, Dec 18).** Not yet designed in detail; held with the rest of this item.
+   - **More ideas (Michael, Dec 18).** Awaiting design.
      - **Spare the Delusional.** When evil works out that someone is likely Delusional, it avoids
        killing them. This is usually noticeable on gifts that track evil, since evil knows who else is
        evil. Today evil already spares a soul who has *publicly claimed* a Burden, Delusional
@@ -197,9 +140,6 @@ Brute, held. A combined entry keeps each source as a sub-point.
 
      Owner: **Beadle**.
 
-   - **Mixed Demon scripts: evil coordinates the Demon's type:** moved to its own item,
-     "Multi-demon script buildout" (section 4; Michael, Dec 18).
-
    - **The Changeling wears the Demon's face on purpose** (Michael, Dec 6, via Seneschal; from the
      #769 review). Today `Changeling.pick_face()` (`sim/roles/changeling.gd`) picks the living
      scapegoat or the most-suspected good soul and explicitly skips `o.is_evil()`. A deliberate
@@ -212,23 +152,17 @@ Brute, held. A combined entry keeps each source as a sub-point.
 
      [tentative] (Michael, Dec 18)
 
-   **Michael, Dec 12:** the two-frames answers (evil's plants never clear the Demon frame, which is
-   used opportunistically; the Demon frame a real claimed walker where possible; a known
-   Ill-Omened a normal candidate; frame constants approved; frames on the reveal) are recorded in
-   [two_frames.md](docs/design/two_frames.md).
+   - **The Revenant frame's follow-ups,** after a playtest: the Revenant that "stops defending"
+     itself, or "provokes". Not chosen yet (Michael, Dec 18). Owner: **Beadle**.
 
-   **Michael, Dec 12 (part 3):** Beadle's rule that nothing evil plants or the Storyteller breaks
-   clears the Demon frame, and the preference for a claimed walker as the Demon frame, are approved
-   (two_frames.md).
+   - **NPCs search for totems** (from "Revenant seeks execution", playtest 55774). Not built. Kept
+     on the backlog as tentative (Michael, Dec 19). Owner: **Beadle**. [tentative]
 
-   **Built (Dec 11–15):** the two frames, steps 0–3 (#939, #941, #955, #972, #974); no broken
-   reading clears the Demon frame (#953, #970, #987); frames and the Changeling's faces on the reveal
-   (#992); a surviving strong claimant as the Demon frame (#1014); evil's alibi lie (#1004). On
-   bussing (Michael, Dec 15): a Demon naming its own Minion in a reply is fine; a Minion never names
-   its own Demon (#1045). **The hold is lifted (Michael, Dec 18):** Beadle's surveys are done
-   (`docs/notes/smarter_evil_surveys.md`, #1098), so the `[decided]` pieces are being built, by
-   **Beadle** with **Lantern** and **Quill**. The Dec 18 ideas and the `[tentative]` Changeling
-   face are not yet designed.
+   - **Should a bus earn evil trust:** left for now (Michael, Dec 18). Lantern's sweep, passive and
+     bot halves, agrees: a bus buys at most a day's small cover, and the Demon voting against its
+     Minion costs it. Revisit after a playtest.
+
+   **Kept as is:** the Clerk's evil blend at a fixed 0.35 (Michael, Nov 18 on #264; kept Dec 18).
 
 2. **The Brute, merged** (merged by Michael, Dec 11, from section 6 items 1 and 2 and section 2's Cases item 4). Brute kill scoring (hexes): **Lantern** (Michael, Dec 11), with the hunts. **Held, unchanged (Michael, Dec 15).**
 
@@ -488,25 +422,6 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   leads, Herald does the UI and wording, Quill grades Workshop cases). Moved out of the Changeling
   item when it closed (Dec 18). On hold. `[open]`
 
-- **Rename the Gossip trait to Discretion, and invert it** (Michael, Dec 18). The trait becomes
-  "discretion" everywhere:
-  - the data key and the deal distributions;
-  - every formula that reads it (about 40 reads across `game/game_conversation.gd`,
-    `sim/social.gd`, `sim/social_approaches.gd`, `sim/social_tavern.gd` and `sim/evil.gd`);
-  - the tuning constants named after it;
-  - the UI, the glossary and the wiki;
-  - the tests.
-
-  The poles flip, so a busybody now scores low. Do it as a zero-drift refactor: the same random
-  draw, storing the flipped value, so every game plays out the same. At most a text-only
-  re-baseline, if the trait's name shows up in logs. The tavern action "Listen to the gossip" keeps
-  its name.
-  - **Timing:** after Beadle's first smarter-evil PRs land, since it touches the same files.
-  - **Rejected:** a display-only flip, which would leave the internal value and the inspectors
-    reading the reverse of the UI (Michael).
-
-  Owner: **Herald**, coordinating with **Beadle** on the sim files. `[decided]`
-
 ## 4. Major structural work (a week or more; design first)
 
 - **What does Insight do now?** (Michael, Nov 20, deferred) A general pass on what Insight
@@ -598,6 +513,8 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
       "Character List" vs "Townsfolk" label mismatch (`#895`).
     - Later tutorials named in [docs/design/tutorial.md](docs/design/tutorial.md) (traces, burdens,
       poison and Delusion, the toolbox, evil's play, the Workshop's deeper features).
+    - **The tutorial recheck after recent changes** (Michael, Dec 16): the suites pass (Dec 18),
+      but it hasn't been played through by hand.
 
   [decided: direction]
 
@@ -654,38 +571,34 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
   - bundled open-licence fonts.
 
   **From now on, new UI is checked at 1280×800 as well as 1080p.** Owner Herald.
-  - **Status (Dec 1):** the open-licence fonts are bundled, with their licences (#649, #652),
-    and new screens are checked at 1280×800. The 720p and Deck readability pass and the
-    window and ultrawide clamps aren't confirmed done.
+  - **Status (Dec 19):**
+    - every screen checked at 1080p, 1280×800 and 21:9, and the meeting ring capped on ultrawide
+      (#1110);
+    - a first run on a screen 800 px tall or less starts at 125% UI scale (#1118);
+    - Settings shows the scale as "100% (Standard)" (in progress, #1120).
+
+    **Left:** the check on Windows itself.
 
   [decided: direction]
-- **Larger UI scales: a layout that shrinks or scrolls** (Michael, Dec 11). The UI-scale setting
-  (#902) is capped at 100% because the main screen has a fixed minimum height: the profile panel
-  (721 px) and the log (160 px) don't give way, so at 110% or 125% the layout no longer fits a
-  1920×1080 logical screen. The scope:
-  - let the profile panel and the log shrink or scroll when the logical screen is shorter;
-  - then offer 110% and 125%;
-  - check it at 1280×800 and 720p.
-
-  Until it's built, the scale stays at 80–100%. It's the route to the 720p and Deck readability in
-  the item above. Build after the Vagabond PRs (#907, #912) clear. Owner Herald. [decided]
-  - **Status (Dec 12):** built in the Herald PR on `claude/ui-scale-layout`. Settings now offers
-    110% and 125%. The town profile scrolls only when the screen is short. A pinned script panel
-    that doesn't fit becomes its window. The script, Notes and Apparatus windows shrink to fit.
-    Checked at 1280×800 and 720p. The new-case screen, the reveal and the tutorial at 125% aren't
-    checked yet.
-  - **Status (Dec 19):** checked. The new-case screen and its script preview, the tutorial and its
-    coach panel, and the reveal and its final screen all fit at 110% and 125%, on 1920×1080 and
-    1280×800 (Herald, `claude/ui-scale-leftovers`). The one fix was the reveal's Skip link, which
-    was hard to read at any scale.
 - **Credits, licences and a visible version** (audit P1 item 9). Owners Herald, and Bailiff for
   the version. [decided: direction]
-  - **Status (Dec 1):** the version shows in More and on the title screen (#624, #629), and the
-    font licences ship with the build (#649). Left: a credits screen.
+  - **Status (Dec 19):**
+    - **Version:** it shows in More and on the title screen (#624, #629). The label stays
+      "Playtest build 0.1 (sha)" (Michael, Dec 19).
+    - **The credits screen** is built on `claude/credits-screen`, and held until the sounds are
+      semi-finalized.
+    - **Michael still owes:** his name as credited, the art and music sources, the AI tools, and the
+      inspiration line.
+    - **Fonts:** the licences ship with the build (#649).
+      - Dumbledor, which has a licence problem, gives way to Almendra on the case-board cards (in
+        progress, #1119).
+      - The header face changes from Elementary Gothic Bookhand to Pirata One (Michael, Dec 19;
+        Herald's PR to follow).
+      - Comparison sheets: `mock/card-font-comparison`, and Limner's two pages.
 - **Mid-case save and resume** (audit P1 item 6). A large item: Herald for the UI, and the sim
   state needs Lantern and Beadle. [decided: direction]
-- **Basic UI sound effects** (audit P0 item 4). Owners Herald, and Limner for sourcing.
-  [decided: direction]
+- **Basic UI sound effects** (audit P0 item 4). Owners Herald, and Limner for sourcing. Michael
+  has sound effects ready for when Herald reaches it (Dec 19). [decided: direction]
 - **A "case history" module** (Michael's idea, Nov 27): a post-game breakdown, possibly built on
   the logging (above). It's to shape with Vicar. Related: "A case archive" (section 4) and the
   grim reveal. The player's influence in the end-of-case breakdown is designed in
