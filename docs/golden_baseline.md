@@ -48,14 +48,20 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 19, truth when the lie gains little): `baseline_1cbc690`
+### Current baseline (Dec 19, the Revenant as the Minion frame): `baseline_919604d`
+
+`tools/golden/baseline_919604d/` is a local Linux capture of `claude/beadle-revenant-frame` at `919604d` (main `23594be` merged in), captured twice and identical at `--tol 0`. It is `baseline_1cbc690` plus the Revenant as the Minion frame (Michael, Dec 18): while its curse is ready, evil's voices push their own Revenant as the Minion frame instead of the innocent scapegoat, and they go back to the innocent when the curse isn't ready. The Revenant never pushes itself, and no lie names it the Revenant.
+- **42, 692, 900 and 98933 are identical.**
+- **54875 (10 NPCs):** diverges at refresh #52 (day 2). Agnes (the Revenant) now hangs on day 2, nominated by her teammate Dorian, and her curse fires. Isolde hangs on day 3, nominated by Edda. Before, Isolde hanged on day 2 and Agnes on day 3. Still running on day 4.
+
+### Previous baseline (Dec 19, truth when the lie gains little): `baseline_1cbc690` (replaced Dec 19)
 
 `tools/golden/baseline_1cbc690/` is a local Linux capture of `claude/beadle-truth-little-gain` at `1cbc690` (main `9307a1f` merged in), captured twice and identical at `--tol 0`. It is `baseline_6ebdff3` plus truth when the lie gains little (Michael, Dec 18): a fresh made-up Seer, Dowser, Archivist or Magistrate reading that would move the town's suspicion of evil's frame by less than `LIE_GAINS_LITTLE` (0.02) is swapped for a reading of the same gift that evil knows is true. The swap happens only when that reading is safe for the team, doesn't point straight at a teammate, and doesn't clear anyone its earlier lies implicated.
 - **42, 54875 and 900 are identical.**
 - **692 (10 NPCs):** no swap: Fenwick, bluffing Seer, had a true reading that qualified, but it would have cleared someone Fenwick's earlier readings implicated, so the lie stands. The game diverges on day 3, from the random draws used to list the gift's other readings. Hollis (the Demon) still hangs on day 3, now nominated by Bart where Odette did; still running on day 4.
 - **98933 (10 NPCs):** diverges at setup, with no swap. A night-0 lie gained little, but no true reading qualified, and listing the gift's other readings used random draws, which shifts the game's random sequence. On day 3 the town now hangs Agnes (the Poisoner), nominated by Merrin, where it hanged Isolde (`surveyor`, good); still running on day 4.
 
-### Previous baseline (Dec 19, evil's bare accusations): `baseline_6ebdff3` (replaced Dec 19)
+### Earlier baseline (Dec 19, evil's bare accusations): `baseline_6ebdff3` (replaced Dec 19)
 
 `tools/golden/baseline_6ebdff3/` is a local Linux capture of `claude/beadle-bare-accusations` at `6ebdff3` (main `4671ed5` merged in), captured twice and identical at `--tol 0`. It is `baseline_84d88be` plus evil's bare accusations (Michael, Dec 18): with no lie of the team's to cite, evil first borrows a reason the town already has against its frame, and otherwise holds its tongue `BARE_ACCUSE_HOLD` (40%) of the time rather than accuse on "something's off" alone.
 - **692 is identical.** The other four diverge at the first meeting where evil speaks against its frame (day 2, afternoon).

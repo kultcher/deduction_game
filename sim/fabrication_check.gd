@@ -131,6 +131,12 @@ static func assess(w, n, entry: Dictionary, extra: Array = []) -> Dictionary:
 	if str(entry.get("role", "")) in SKIP_ROLES:
 		return {}
 	var team: Array = w.evil_team().filter(func(m): return m.alive).map(func(m): return m.id)
+	# The team's Revenant while it is the Minion frame is meant to be suspected: a lie that points at
+	# it doesn't count against the liar (Michael, Dec 18). The Demon and every other teammate stay
+	# protected, and so does the Revenant telling its own lie.
+	var rv: String = load("res://sim/evil_frames.gd").revenant_frame(w)
+	if rv != "" and rv != n.id:
+		team.erase(rv)
 	if not (n.id in team):
 		team.append(n.id)
 	var ids: Array = team.duplicate()

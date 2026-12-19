@@ -129,7 +129,7 @@ static func _evil_reason(w, n, c: Dictionary, ded: Dictionary, approved: Diction
 		approved["reason"] = "quality"
 	else:
 		approved["reason"] = "weak"
-	var sg = w.by_id.get(Evil.EvilFrames.push_target(w))
+	var sg = w.by_id.get(Evil.EvilFrames.push_target(w, false, n.id))
 	if c["type"] in ["evil", "demon"] and sg != null and sg.alive and sg.id != c.get("a", "") and sg != n and (h / 16) % 2 == 0:
 		approved["preferred"] = sg.name
 

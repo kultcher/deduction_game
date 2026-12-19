@@ -116,6 +116,8 @@ static func heard_cards(w) -> Array:
 static func braked(w, id: String) -> bool:
 	if id == "" or not is_frame(w, id):
 		return false
+	if id == revenant_frame(w):
+		return false  # the town suspecting its Revenant plenty is the point: evil keeps on (Michael, Dec 18)
 	if town_chance(w, id) < Tuning.Evil.FRAME_PLENTY:
 		return false
 	var d = w.demon()
@@ -127,7 +129,12 @@ static func braked(w, id: String) -> bool:
 	return noticed
 
 ## Whether every frame evil has is braked (and it has one).
-static func all_braked(w) -> bool:
+## `speaker`: a pushed Revenant frame is never braked, so while one is active for a speaker other
+## than the Revenant itself, not every frame is braked (Codex on #1107).
+static func all_braked(w, speaker: String = "") -> bool:
+	var rv: String = revenant_frame(w)
+	if rv != "" and rv != speaker:
+		return false
 	var fs: Array = []
 	for k in ["demon", "minion"]:
 		var f: String = frame(w, k)
@@ -135,22 +142,25 @@ static func all_braked(w) -> bool:
 			fs.append(f)
 	return not fs.is_empty() and fs.all(func(f): return braked(w, f))
 
-## The other frame from `id`, or "".
-static func other_frame(w, id: String) -> String:
+## The other frame from `id`, or "". `speaker` and `skip_revenant` as push_target's: a brake's fallback
+## keeps them, so the Revenant never falls back onto itself (Codex on #1107).
+static func other_frame(w, id: String, speaker: String = "", skip_revenant: bool = false) -> String:
 	var d: String = frame(w, "demon")
-	var m: String = frame(w, "minion")
+	var m: String = frame(w, "minion") if skip_revenant else _pushed_minion(w, speaker)
 	if id == d:
 		return m if m != d else ""
-	if id == m:
-		return d if d != m else ""
+	# The innocent Minion frame falls back to the Demon frame too, while the Revenant is the one pushed
+	# (an Archivist lie still aims at the innocent; Codex on #1107).
+	if id == m or id == frame(w, "minion"):
+		return d if d != id else ""
 	return ""
 
 ## A frame target with the brakes on: `id` itself unless evil has noticed the town suspects it
 ## plenty; then the other frame, unless that one is braked too or there is none, when it's "".
-static func brake(w, id: String) -> String:
+static func brake(w, id: String, speaker: String = "", skip_revenant: bool = false) -> String:
 	if not braked(w, id):
 		return id
-	var o: String = other_frame(w, id)
+	var o: String = other_frame(w, id, speaker, skip_revenant)
 	if o != "" and not braked(w, o):
 		_log_brake(w, id, "to:" + o)
 		return o
@@ -178,35 +188,76 @@ static func _log_brake(w, id: String, what: String) -> void:
 	else:
 		w.dlog.think(who, "plan", "Evil: the town suspects both its frames plenty; today its lies and accusations spare everyone.")
 
+## The Revenant as the Minion frame (Michael, Dec 18): while the team's Revenant would curse the town
+## if hanged (Evil.revenant_curse_ready: a totem hidden, not known poisoned, no bell believed), evil
+## pushes it in place of its innocent Minion frame, always and outright, with no new constant. Its
+## voices accuse and nominate it, and its "either" lies (a sighting of someone out, a reading that
+## says evil but not which kind) go to it. Lies never call it the Revenant (Michael, Dec 18, Q1). The
+## scapegoat slot keeps its innocent, who is pushed again the moment the curse stops being ready.
+## Not in a scripted case (the tutorial keeps its beats). The Revenant's id, or "".
+static func revenant_frame(w) -> String:
+	var id: String = ""
+	if w.scripted.is_empty():
+		var rv = w.living_with_role("revenant")
+		if rv != null and rv.is_evil() and load("res://sim/evil.gd").revenant_curse_ready(w, rv):
+			id = rv.id
+	_note_revenant(w, id)
+	return id
+
+## Each switch to or from the Revenant frame, logged once with its reason (Michael, Dec 18), and
+## kept in the plan for the reveal's record.
+static func _note_revenant(w, id: String) -> void:
+	var was: String = str(w.evil_plan.get("revenant_frame", ""))
+	if was == id:
+		return
+	w.evil_plan["revenant_frame"] = id
+	var who: String = w.demon_id if w.demon_id != "" else (id if id != "" else was)
+	if id != "":
+		w.dlog.think(who, "scapegoat", "Evil pushes %s, its own Revenant, as the Minion: a totem is hidden, so its hanging would turn one of the town." % w.by_id[id].name,
+			{"use": "revenant_frame_on", "revenant": id})
+	else:
+		var why: String = "it is dead" if not (w.by_id.has(was) and w.by_id[was].alive) else "its curse is no longer ready (no totem hidden, or the bell, or poison)"
+		w.dlog.think(who, "scapegoat", "Evil stops pushing %s, its Revenant: %s. Back to %s." % [w.by_id[was].name if w.by_id.has(was) else was, why, str(w.evil_plan.get("scapegoat", ""))],
+			{"use": "revenant_frame_off", "revenant": was})
+
+## The Minion frame evil pushes: the Revenant while its curse is ready, else the Minion frame. Never
+## `speaker` itself: the Revenant speaking pushes the innocent frame.
+static func _pushed_minion(w, speaker: String = "") -> String:
+	var rv: String = revenant_frame(w)
+	return rv if rv != "" and rv != speaker else frame(w, "minion")
+
 ## The full push on the Demon frame: five or fewer alive.
 static func full_push(w) -> bool:
 	return w.living().size() <= FULL_PUSH_ALIVE
 
 ## Whom evil's voices push (accusations, nominations, "if I had to name one"): the Minion frame
 ## early, the Demon frame from the full push (Michael, Dec 11). Either one when the other is gone.
-## Braked (section 6) unless `raw`.
-static func push_target(w, raw: bool = false) -> String:
+## Braked (section 6) unless `raw`. While its curse is ready the Revenant stands in for the Minion
+## frame (Michael, Dec 18), except for the Revenant itself as `speaker`, and where a caller must never
+## name a teammate (`skip_revenant`: the Lookout's question, a rejected presentation).
+static func push_target(w, raw: bool = false, speaker: String = "", skip_revenant: bool = false) -> String:
 	var d: String = frame(w, "demon")
-	var m: String = frame(w, "minion")
+	var m: String = frame(w, "minion") if skip_revenant else _pushed_minion(w, speaker)
 	var t: String = d if full_push(w) and d != "" else (m if m != "" else d)
-	return t if raw else brake(w, t)
+	return t if raw else brake(w, t, speaker, skip_revenant)
 
 ## Where the day's planted sighting and rumour go: the Demon frame, as a sighting on the murder
 ## block does (section 3). The Minion frame when there's no Demon frame. Braked unless `raw`.
-static func plant_target(w, raw: bool = false) -> String:
+## `speaker`: whoever tells the plant, whom a brake's fallback never lands on (Codex on #1107).
+static func plant_target(w, raw: bool = false, speaker: String = "") -> String:
 	var d: String = frame(w, "demon")
 	var t: String = d if d != "" else frame(w, "minion")
-	return t if raw else brake(w, t)
+	return t if raw else brake(w, t, speaker)
 
 ## Whether `id` is either of evil's frames. Evil votes to hang either, and piles onto either
 ## (if the town turns on the Demon frame early, evil joins in: Michael, Dec 11).
 static func is_frame(w, id: String) -> bool:
-	return id != "" and (id == frame(w, "demon") or id == frame(w, "minion"))
+	return id != "" and (id == frame(w, "demon") or id == frame(w, "minion") or id == revenant_frame(w))
 
 ## The frame a lie of `lie_kind` goes to (section 3), or "" for none or an unknown kind. Evil's
 ## own lies are braked (section 6); `raw` is the frame itself, for the Storyteller's rules, which
 ## aren't (Michael, Dec 11, settling question C).
-static func frame_for(w, lie_kind: String, raw: bool = false) -> String:
+static func frame_for(w, lie_kind: String, raw: bool = false, speaker: String = "") -> String:
 	if not LIE_KINDS.has(lie_kind):
 		push_warning("EvilFrames.frame_for: unknown lie kind %s" % lie_kind)
 		return ""
@@ -215,15 +266,18 @@ static func frame_for(w, lie_kind: String, raw: bool = false) -> String:
 		"neither":
 			return ""
 		"either":
-			t = push_target(w, true)
+			# The Storyteller's rules (`raw`) keep the innocent frame: a broken good gift pointing at a
+			# real Minion would only help the town. Evil's own lies push its Revenant (Michael, Dec 18).
+			t = push_target(w, true, speaker, raw)
 		var k:
 			t = frame(w, k)
-	return t if raw else brake(w, t)
+	return t if raw else brake(w, t, speaker)
 
 ## The person a made-up reading of `role` should aim at: its lie kind's frame, or the scapegoat
-## when that gives none (a Gravedigger, or no frame of that kind left).
-static func bluff_target(w, role: String, raw: bool = false) -> String:
-	var t: String = frame_for(w, str(BLUFF_KINDS.get(role, "evil_unspecified")), raw)
+## when that gives none (a Gravedigger, or no frame of that kind left). `speaker` is the liar: the
+## Revenant's own lies never aim at itself (Michael, Dec 18).
+static func bluff_target(w, role: String, raw: bool = false, speaker: String = "") -> String:
+	var t: String = frame_for(w, str(BLUFF_KINDS.get(role, "evil_unspecified")), raw, speaker)
 	return t if t != "" else str(w.evil_plan.get("scapegoat", ""))
 
 ## Which frame a made-up reading speaks to: "demon", "minion" or "either" (by its gift's lie kind).
