@@ -210,12 +210,12 @@ static func serif() -> Font:
 
 ## The display faces (Michael, Nov 29), with their licences beside them in fonts/:
 ## Berenika for buttons and plaques, Almendra for the case board's cards (Michael, Dec 19: in place
-## of Dumbledor, whose licence barred a product), Elementary Gothic
-## Bookhand for headlines with room to breathe. Each falls back to the serif for any glyph it
-## lacks (the ▾ and ◀ on buttons).
+## of Dumbledor, whose licence barred a product), and Pirata One for headlines with room to
+## breathe (Michael, Dec 19: in place of Elementary Gothic Bookhand). Each falls back to the
+## serif for any glyph it lacks (the ▾ and ◀ on buttons).
 const PLAQUE_FONT = "res://fonts/berenika/Berenika-Book.ttf"
 const CARD_FONT = "res://fonts/almendra/Almendra-Regular.ttf"
-const HEADLINE_FONT = "res://fonts/elementary_gothic/Elementary_Gothic_Bookhand.ttf"
+const HEADLINE_FONT = "res://fonts/pirata_one/PirataOne-Regular.ttf"
 static var _faces: Dictionary = {}
 
 static func _face(path: String) -> Font:

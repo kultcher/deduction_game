@@ -1,5 +1,6 @@
-## The case board's card face (Michael, Dec 19): Almendra, open-licensed, with its long-s "ſt"
-## ligature off, in place of Dumbledor, whose licence barred a product.
+## The display faces (Michael, Dec 19): Almendra on the case board's cards, open-licensed, with its
+## long-s "ſt" ligature off, in place of Dumbledor, whose licence barred a product; and Pirata One
+## for headlines, in place of Elementary Gothic Bookhand.
 extends SceneTree
 
 const UITheme = preload("res://ui/theme.gd")
@@ -31,5 +32,10 @@ func _init() -> void:
 	raw.load_dynamic_font(ProjectSettings.globalize_path(UITheme.CARD_FONT))
 	check(_glyphs(raw, "Constance") < 9, "(the face does join them by default, so the setting matters)")
 	check(UITheme.card_size(16) > 0, "card text sizes against the serif as before")
+	# The headline face (Michael, Dec 19): Pirata One, open-licensed, in place of Elementary Gothic Bookhand.
+	check(UITheme.HEADLINE_FONT.begins_with("res://fonts/pirata_one/") and ResourceLoader.exists(UITheme.HEADLINE_FONT), "the headline face is Pirata One")
+	var hlic: String = UITheme.HEADLINE_FONT.get_base_dir() + "/OFL.txt"
+	check(FileAccess.file_exists(hlic) and "SIL Open Font License" in FileAccess.get_file_as_string(hlic), "its OFL licence ships beside it")
+	check(UITheme.headline_size(26) > 0, "headlines size against the serif as before")
 	print("%d failures" % fails)
 	quit(1 if fails > 0 else 0)

@@ -56,7 +56,7 @@ func _run() -> void:
 	check(prof.person_opt.text == "Choose someone", "the empty panel keeps its dropdown-only look")
 	var empty_min: Vector2 = prof.get_combined_minimum_size()
 	var empty_size: Vector2 = prof.size
-	check(empty_min == Vector2(580, 721), "the empty panel already reserves the filled footprint (%s)" % empty_min)
+	check(empty_min == Vector2(580, 724), "the empty panel already reserves the filled footprint (%s)" % empty_min)
 	var first = g.w.living()[0]
 	scene._select_person(first.id)
 	await _frames()
@@ -64,11 +64,11 @@ func _run() -> void:
 	var filled_min: Vector2 = prof.get_combined_minimum_size()
 	check(filled_min == empty_min, "selecting a person doesn't grow the panel's footprint (%s)" % filled_min)
 	check(prof.size.is_equal_approx(empty_size), "selecting a person doesn't move the panel (%s -> %s)" % [empty_size, prof.size])
-	check(prof.custom_minimum_size == Vector2(580, 721), "the filled size is held as the panel minimum (%s)" % prof.custom_minimum_size)
+	check(prof.custom_minimum_size == Vector2(580, 724), "the filled size is held as the panel minimum (%s)" % prof.custom_minimum_size)
 	prof.person_opt.select(-1)
 	prof.refresh()
 	await _frames()
-	check(prof.custom_minimum_size == Vector2(580, 721) and prof.get_combined_minimum_size() == Vector2(580, 721),
+	check(prof.custom_minimum_size == Vector2(580, 724) and prof.get_combined_minimum_size() == Vector2(580, 724),
 		"going back to empty keeps the held footprint")
 
 	# --- 1. Map NPC clicks: profile on a zoomed-in block, before committing.
