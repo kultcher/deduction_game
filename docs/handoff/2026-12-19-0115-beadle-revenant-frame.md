@@ -4,7 +4,7 @@
 - **Base:** main at cb9e92d (after #1106, merged in)
 - **Status:** PR open, waiting for review
 - **Next actor:** Codex, then Bailiff
-- **Golden:** moves. Re-baselined to `baseline_59ff6cf`, replacing `baseline_6ebdff3` (#1106).
+- **Golden:** moves. Re-baselined to `baseline_919604d` (on main `23594be`, after #1111), replacing `baseline_1cbc690`. Only 54875 moves, as it did against `6ebdff3`.
 - **Item:** smarter evil, "the Revenant seeks execution", in the simple way in (Michael, Dec 18):
   evil may pick the Revenant as its Minion frame.
   - Michael's answers of Dec 18 (Q1–Q4) are cited in the code.
