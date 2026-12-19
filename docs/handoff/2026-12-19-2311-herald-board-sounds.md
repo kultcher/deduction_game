@@ -35,8 +35,8 @@ Michael's second batch of sounds (Dec 19): the six priority-1 sounds of the sfx 
 ## Licences
 
 - The tack (266894, pfranzen) is CC-BY 4.0, so it needs a credit. I'll add it to the credits branch.
-- Old_book.ogg (the Workshop slide) and the knot recording have no Freesound ID. Their sources
-  are still to be confirmed with Michael.
+- Old_book.ogg (the Workshop slide) is public domain (Michael, Dec 19).
+- The knot is Freesound 288932, knot-tieing by toefur, CC0.
 - The rest are CC0.
 
 ## Not done
