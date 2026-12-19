@@ -48,7 +48,14 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 19, evil's bare accusations): `baseline_6ebdff3`
+### Current baseline (Dec 19, the Revenant as the Minion frame): `baseline_59ff6cf`
+
+`tools/golden/baseline_59ff6cf/` is a local Linux capture of `claude/beadle-revenant-frame` at `59ff6cf` (main `cb9e92d`, after #1106, merged in), captured twice and identical at `--tol 0`. It is `baseline_6ebdff3` plus the Revenant frame (Michael, Dec 18): while the team's Revenant would curse the town if hanged (a totem hidden, not known poisoned, no bell believed), evil pushes it in place of its innocent Minion frame (its accusations, nominations and "either" lies go to it), and goes back to the innocent when the curse stops being ready.
+- **Four seeds are identical** to `baseline_6ebdff3`: 42, 692, 900 and 98933.
+- **What diverged:** 54875 (10 NPCs) from refresh #52 (day 2, afternoon), where evil's talk turns to Agnes, its Revenant, with her totem hidden.
+  - **54875:** Agnes (the Revenant) hangs on day 2, nominated by her teammate Dorian, where Isolde (the Changeling) hanged; her curse turns one of the yes-voters. Isolde hangs on day 3 instead of Agnes; still running on day 4.
+
+### Previous baseline (Dec 19, evil's bare accusations): `baseline_6ebdff3` (replaced Dec 19)
 
 `tools/golden/baseline_6ebdff3/` is a local Linux capture of `claude/beadle-bare-accusations` at `6ebdff3` (main `4671ed5` merged in), captured twice and identical at `--tol 0`. It is `baseline_84d88be` plus evil's bare accusations (Michael, Dec 18): with no lie of the team's to cite, evil first borrows a reason the town already has against its frame, and otherwise holds its tongue `BARE_ACCUSE_HOLD` (40%) of the time rather than accuse on "something's off" alone.
 - **692 is identical.** The other four diverge at the first meeting where evil speaks against its frame (day 2, afternoon).
@@ -57,7 +64,7 @@ delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7)
   - **900 (7 NPCs):** Constance hangs on day 3, nominated by Jory, and good wins on day 3, where no one hanged by day 4.
   - **98933 (10 NPCs):** Isolde (`surveyor`, good) still hangs on day 3, nominated by Edda where Dorian did; still running on day 4.
 
-### Previous baseline (Dec 18, uncertain yes votes hedge): `baseline_84d88be` (replaced Dec 19)
+### Earlier baseline (Dec 18, uncertain yes votes hedge): `baseline_84d88be` (replaced Dec 19)
 
 `tools/golden/baseline_84d88be/` is a local Linux capture of `claude/uncertain-yes` at `84d88be` (main `74c4067`), captured twice and identical at `--tol 0`. It is `baseline_e12cf0a` plus the uncertain-yes hedge (Michael, Dec 18): a swing yes within the reluctant friend's closeness margin says it was close, and otherwise the closest close yes on the ballot says "Aye, though it was a close thing for me", at most one hedge per ballot.
 - **Behaviour is identical on all five seeds.** Every refresh, every state field, RNG state, nomination, vote, hanging and outcome matches `baseline_e12cf0a`; only the reply text of 2 or 3 meeting votes per seed differs.

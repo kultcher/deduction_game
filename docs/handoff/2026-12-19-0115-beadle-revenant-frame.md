@@ -1,10 +1,10 @@
 # Evil pushes its own Revenant as the Minion frame while its curse is ready
 
 - **Agent:** Claude-Beadle
-- **Base:** main at 4671ed5 (merged in)
+- **Base:** main at cb9e92d (after #1106, merged in)
 - **Status:** PR open, waiting for review
 - **Next actor:** Codex, then Bailiff
-- **Golden:** moves. Re-baselined to `baseline_6ad58f3`, replacing `baseline_84d88be`.
+- **Golden:** moves. Re-baselined to `baseline_59ff6cf`, replacing `baseline_6ebdff3` (#1106).
 - **Item:** smarter evil, "the Revenant seeks execution", in the simple way in (Michael, Dec 18):
   evil may pick the Revenant as its Minion frame.
   - Michael's answers of Dec 18 (Q1–Q4) are cited in the code.
@@ -66,16 +66,32 @@
 
 ## Measured
 
-- **Golden:** 54875 diverges from refresh #48 (day 2). The other four seeds are identical.
+- **Golden:** 54875 diverges from refresh #52 (day 2). The other four seeds are identical to
+  `baseline_6ebdff3`.
   - On 54875, Agnes (the Revenant) now hangs on day 2, nominated by her teammate Dorian, where
     Isolde (the Changeling) hanged.
   - Her curse turns one of the yes-voters.
-  - Jory (the Demon) still hangs on day 3, and good still wins.
+  - Isolde hangs on day 3 instead of Agnes, and the game is still running on day 4.
   - Captured twice, identical at `--tol 0`.
 - **How often (bot games, 10 NPCs, seeds 100000–100011 and 100020–100031):**
   - Before, on main: 10 of 24 games had a Revenant, and all 10 hid a totem. The Revenant was hanged
     in 1, and that was the only time the curse fired.
-  - After: see the PR body.
+  - After: this branch, before #1106 was merged in, and with the fake-doubt (#1097) and
+    taking-stock (#1103) changes.
+
+| The 10 games with a Revenant | Before | After |
+|---|---|---|
+| Evil made the Revenant its frame | — | 10 |
+| The Revenant hanged, and its curse turned a voter | 1 | 3 |
+| Evil won | 1 | 3 |
+
+  - In game terms: in every game with a Revenant, once its totem was down, evil set the town on it.
+    It now gets hanged with its curse ready in about three such games in ten, where it was one in
+    ten.
+  - The three cursed games are the three evil wins. Evil wins overall went from 7 to 8 of 24, but
+    the other changes in the build moved games without a Revenant too, so only the Revenant games
+    compare cleanly.
+  - The sample is small: 10 games.
 
 ## Tests
 
