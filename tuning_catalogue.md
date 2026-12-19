@@ -703,6 +703,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `FAKE_SIGHTING_INVENT_PROB` | `0.5` |  | `sim/evil.gd` |
 | `LOOSE_FRAME_NIGHTS` | `2` |  | `sim/evil.gd` |
 | `FABRICATION_CHECK_MARGIN` | `0.10` |  | `sim/fabrication_check.gd` |
+| `LIE_GAINS_LITTLE` | `0.02` | Truth when the lie gains little (Michael, Dec 18): a fresh made-up reading that would lift the town's chance that evil's frame is evil by less than this is swapped for a true reading of its gift, when evil knows one that's safe for its team (FabricationCheck._truth_instead). | `sim/fabrication_check.gd` |
 | `FABRICATION_NOTICE_BASE` | `0.3` |  | `sim/evil_frames.gd`, `sim/fabrication_check.gd` |
 | `FABRICATION_NOTICE_INSIGHT` | `0.6` |  | `sim/evil_frames.gd`, `sim/fabrication_check.gd` |
 | `QUIET_LIE_BLAME_GIFT` | `0.5` | Asked for a made-up reading it was keeping quiet, with nothing better to tell, the chance a liar tells it and says its gift may have been turned (Michael, Dec 11: "like a 50/50 chance"). | `sim/evil.gd` |

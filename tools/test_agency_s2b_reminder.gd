@@ -21,8 +21,13 @@
 ## line are reported in full.
 ##   today: a pure reminder moves about nothing (each holder's shift within 0.03; a case whose
 ##   badge decayed can nudge someone back a little: -0.023 on seed 100010)
-##   under the lift: no holder moves backward (shift >= -0.005); how many near the line are
-##   carried is reported, not asserted (the question this answers)
+##   under the lift: no holder moves backward (shift >= -0.005) unless the case's own cards, as
+##   that holder weighs them, lean away from its target (its stored push on the target is below
+##   zero; Lantern, Dec 19). Presenting it again restores that push from its fade, so such a
+##   holder can step back a little: seed 100030 day 3, merrin -0.020 (the push on agnes -0.06,
+##   back to -0.14 when presented again; the badge had faded from Moderate to Weak). Those are
+##   reported, not asserted. How many near the line are carried is reported, not asserted (the
+##   question this answers)
 extends SceneTree
 
 const S = preload("res://tools/agency_scenarios.gd")
@@ -135,8 +140,22 @@ func _copy(seed_v: int, day: int) -> bool:
 			print("    near: %s margin %+.3f -> %+.3f, suspicion %.3f -> %.3f, %s (%s)" % [l, float(mb), float(row.margin_after), row.susp_before, row.susp_after,
 				"carried" if row.flip else "not carried", row.stance])
 		if S.lift_on():
-			check(row.shift >= -0.005, "seed %d day %d: %s doesn't move backward (%+.4f)" % [seed_v, day, l, row.shift])
+			var push: float = _case_push(g, l, again.num, c.target)
+			if push < 0.0:
+				print("    %s: the case's own push on %s is %+.3f for them; shift %+.4f (reported)" % [l, c.target, push, row.shift])
+			else:
+				check(row.shift >= -0.005, "seed %d day %d: %s doesn't move backward (%+.4f; case push %+.3f)" % [seed_v, day, l, row.shift, push])
 		else:
 			check(absf(row.shift) <= 0.03, "seed %d day %d: a pure reminder moves %s about nothing (%+.4f)" % [seed_v, day, l, row.shift])
 	near[day] = t
 	return true
+
+
+## The stored push on `target` (log-odds) that filed case `num` gives listener `lid` at its latest
+## refresh (Connections.cases' entry for "case:<num>"), or 0.0 when it isn't stored.
+func _case_push(g, lid: String, num: int, target: String) -> float:
+	var cx: Dictionary = g._workshop_evaluations.get(lid + ":good", {}).get("proposal", {}).get("connections", {})
+	for e in cx.get("cases", {}).get("entries", []):
+		if str(e.get("key", "")) == "case:%d" % num:
+			return float(e.get("lean", {}).get(target, 0.0))
+	return 0.0

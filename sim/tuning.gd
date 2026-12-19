@@ -1273,6 +1273,10 @@ class Evil:
 	# self-incriminating; the liar notices with chance BASE + INSIGHT x Insight, then reworks
 	# it, or keeps it quiet. Michael, Nov 16 (draft numbers).
 	const FABRICATION_CHECK_MARGIN = 0.10
+	## Truth when the lie gains little (Michael, Dec 18): a fresh made-up reading that would lift the
+	## town's chance that evil's frame is evil by less than this is swapped for a true reading of its
+	## gift, when evil knows one that's safe for its team (FabricationCheck._truth_instead).
+	const LIE_GAINS_LITTLE = 0.02
 	const FABRICATION_NOTICE_BASE = 0.3
 	const FABRICATION_NOTICE_INSIGHT = 0.6
 	## Asked for a made-up reading it was keeping quiet, with nothing better to tell, the chance a liar

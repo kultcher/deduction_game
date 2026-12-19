@@ -1544,9 +1544,10 @@ static func _make_fake_info_for_phase(w, day_only: bool) -> void:
 		if kept_note != "":
 			# Michael's wording (Nov 19), from Herald's draft.
 			entry["why"] += ". " + kept_note
-		if vetted["outcome"] == "reworked":
+		if vetted["outcome"] in ["reworked", "truth"]:
 			# Keeps the motive it was made for, and says why it was changed (Steward A2-A3:
-			# the alternative's own reason replaced the motive, and named ids).
+			# the alternative's own reason replaced the motive, and named ids); a true one says so
+			# (Michael, Dec 18: truth when the lie gains little).
 			entry["why"] += "; " + str(vetted.get("note", ""))
 		if vetted["outcome"] == "held":
 			# Not volunteered, but told if it's asked for, as any reading is (Michael, Dec 11; it used
@@ -2034,6 +2035,8 @@ static func backfill_start_reading(w, n, role: String) -> void:
 			entry["frame_held"] = true  # released once it no longer clears the Demon frame (Codex on #955)
 	var night_label: String = "the first night's" if target_day == 0 else "night %d's" % target_day
 	entry["why"] = "evil fabrication: " + named(w, str(gen["why"])) + " (%s reading for a bluff taken up later)" % night_label
+	if vetted["outcome"] == "truth":
+		entry["why"] += "; " + str(vetted.get("note", ""))  # Michael, Dec 18: truth when the lie gains little
 	if held:
 		# As the main path: not yet told, so neither on the reveal's list of lies nor a frame its
 		# story-keeping holds to, until it is (Beadle on #916).

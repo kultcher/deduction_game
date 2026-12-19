@@ -674,6 +674,10 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
     that doesn't fit becomes its window. The script, Notes and Apparatus windows shrink to fit.
     Checked at 1280×800 and 720p. The new-case screen, the reveal and the tutorial at 125% aren't
     checked yet.
+  - **Status (Dec 19):** checked. The new-case screen and its script preview, the tutorial and its
+    coach panel, and the reveal and its final screen all fit at 110% and 125%, on 1920×1080 and
+    1280×800 (Herald, `claude/ui-scale-leftovers`). The one fix was the reveal's Skip link, which
+    was hard to read at any scale.
 - **Credits, licences and a visible version** (audit P1 item 9). Owners Herald, and Bailiff for
   the version. [decided: direction]
   - **Status (Dec 1):** the version shows in More and on the title screen (#624, #629), and the
