@@ -50,7 +50,10 @@ func _init() -> void:
 		if not g.w.game_over:
 			continue
 		var fh: Dictionary = g.w.evil_plan.get("frame_history", {})
-		if framed_game == null and fh.size() >= 2 and g.w.npcs.any(func(n): return RevealFrames.last_frame(g.w, n.id) != ""):
+		# A game where evil never pushed its own Revenant as the Minion frame (Michael, Dec 18): these
+		# checks are about framing the innocent; tools/test_revenant_frame.gd covers the Revenant's record.
+		var rv_framed: bool = g.w.npcs.any(func(n): return n.is_evil() and not n.turned and RevealFrames.last_frame(g.w, n.id) != "")
+		if framed_game == null and not rv_framed and fh.size() >= 2 and g.w.npcs.any(func(n): return RevealFrames.last_frame(g.w, n.id) != ""):
 			framed_game = g
 		if changeling_game == null and not RevealFrames.faces(g.w).is_empty() and g.w.npcs.any(func(n): return n.role == "changeling"):
 			changeling_game = g
@@ -116,7 +119,8 @@ func _init() -> void:
 	check(RevealFrames.card_line(w2, a) == RevealFrames.CARD_DEMON and RevealFrames.card_line(w2, b) == RevealFrames.CARD_MINION, "the card shows the last frame held, even one evil has moved on from")
 	# A frame proven innocent and replaced the same day keeps its record (Codex on #992): a real
 	# 10-soul world, its frames set and the first one proven innocent mid-day, as a Martyr's save would.
-	var g3 = FixtureSeeds.search_deal(func(g): return {"ok": true} if not EvilFrames.one_frame(g.w) and EvilFrames.frame(g.w, "minion") != "" and g.w.living_good().size() >= 3 else {}, 10).g
+	# No Revenant with its curse ready, which would stand in for the Minion frame (Michael, Dec 18).
+	var g3 = FixtureSeeds.search_deal(func(g): return {"ok": true} if not EvilFrames.one_frame(g.w) and EvilFrames.frame(g.w, "minion") != "" and EvilFrames.revenant_frame(g.w) == "" and g.w.living_good().size() >= 3 else {}, 10).g
 	var w3 = g3.w
 	var first: String = EvilFrames.frame(w3, "minion")
 	check(first != "", "the deal has a Minion frame to replace")
@@ -136,6 +140,7 @@ func _init() -> void:
 	var day_before: int = w4.day
 	w4.day = 9
 	w4.evil_plan["one_frame"] = false
+	w4.totem = {}  # no Revenant frame standing in for the Minion frame (Michael, Dec 18): this checks the slots
 	for k in ["minion", "demon", "minion"]:
 		w4.evil_plan["scapegoat"] = c if k == "minion" else ""
 		w4.evil_plan["demon_frame"] = c if k == "demon" else ""

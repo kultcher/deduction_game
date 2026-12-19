@@ -265,7 +265,9 @@ static func review_scapegoat(w) -> void:
 static func record_frames(w) -> void:
 	var fh: Dictionary = w.evil_plan.get("frame_history", {})
 	var today: Array = fh.get(w.day, [])
-	var held: Array = [["minion", EvilFrames.frame(w, "minion")]]
+	# While evil pushes its Revenant as the Minion frame, that is the Minion frame it holds (Michael, Dec 18).
+	var rv: String = EvilFrames.revenant_frame(w)
+	var held: Array = [["minion", rv if rv != "" else EvilFrames.frame(w, "minion")]]
 	if not EvilFrames.one_frame(w):
 		held.append(["demon", EvilFrames.frame(w, "demon")])
 	for h in held:
@@ -1474,7 +1476,7 @@ static func _make_fake_info_for_phase(w, day_only: bool) -> void:
 		# Each made-up reading aims at its gift's frame (two frames, section 3): a Seer "yes" or an
 		# Augur at the Demon frame, an Archivist at the Minion frame, the rest at the frame evil is
 		# pushing (the Minion frame until five alive).
-		var s: String = EvilFrames.bluff_target(w, bluff)
+		var s: String = EvilFrames.bluff_target(w, bluff, false, n.id)
 		var bdef0 = C.role_def(bluff)
 		var is_day_role: bool = C.ROLES.get(bluff, {}).get("day", false) and not (bdef0 != null and bdef0.learns_at_night)
 		if is_day_role != day_only:
@@ -1595,7 +1597,7 @@ static func _list_lie(w, n, e: Dictionary) -> void:
 	if not e.get("unlisted", false):
 		return
 	e.erase("unlisted")
-	_remember_frame(n, e, _told_frame(w, e))
+	_remember_frame(n, e, _told_frame(w, e, n.id))
 	w.dlog.add("fake_info", n.id, "", e.duplicate(true), "%s (evil) tells its held-back reading: %s [%s]" % [n.name, e.get("text", ""), e.get("why", "")])
 
 ## Made to tell a lie it was keeping quiet, with nothing better to say, a liar blames its gift half
@@ -1737,7 +1739,7 @@ static func recheck_lies(w, n) -> void:
 			alts = _alts_sparing_braked(w, _alts_sparing_df(w, _alternatives(w, n, bdef, plan, m, e, e.has("phase"))))
 		var old_e: Dictionary = e.duplicate(true)
 		var known: bool = e.get("quiet", false) or e["vet"].get("pointless", false)
-		var r: Dictionary = FabricationCheck.vet(w, n, e, alts, EvilFrames.bluff_target(w, str(e.get("role", ""))), true, known)
+		var r: Dictionary = FabricationCheck.vet(w, n, e, alts, EvilFrames.bluff_target(w, str(e.get("role", "")), false, n.id), true, known)
 		# No plant clears the Demon frame, at a recheck too (Codex on #955): a frame that moved onto
 		# someone this reading clears. Untold, it's changed for one of the gift's readings that spares
 		# them; else (or once heard) it's kept quiet, and never released while it would clear them.
@@ -1745,7 +1747,7 @@ static func recheck_lies(w, n) -> void:
 		if str(r["outcome"]) != "held" and EvilFrames.clears_demon_frame(w, told_entry):
 			var swap: Array = alts.call()
 			if not swap.is_empty():
-				var r2: Dictionary = FabricationCheck.vet(w, n, swap[0]["entry"], alts, EvilFrames.bluff_target(w, str(e.get("role", ""))), true, false)
+				var r2: Dictionary = FabricationCheck.vet(w, n, swap[0]["entry"], alts, EvilFrames.bluff_target(w, str(e.get("role", "")), false, n.id), true, false)
 				if str(r2["outcome"]) == "held":
 					r = {"outcome": "held", "entry": e}
 				else:
@@ -1806,7 +1808,7 @@ static func _rework_untold(w, n, e: Dictionary, old_e: Dictionary, r: Dictionary
 		if not n.info_log.any(func(o): return o.get("fake", false) and x in Gifts.implicated(o)):
 			for f in n.bluff_frame:
 				n.bluff_frame[f].erase(x)
-	_remember_frame(n, e, _told_frame(w, e))
+	_remember_frame(n, e, _told_frame(w, e, n.id))
 	for le in w.dlog.entries:
 		if le["type"] == "fake_info" and le["actor"] == n.id and str(le["data"].get("role", "")) == str(e["role"]) and int(le["data"].get("day", -1)) == int(e["day"]):
 			le["data"] = e.duplicate(true)
@@ -1834,7 +1836,7 @@ static func _lie_committed(n, i: int) -> bool:
 static func _alternatives(w, n, bdef, plan: Dictionary, mate, entry: Dictionary, day_only: bool) -> Callable:
 	return func() -> Array:
 		var out: Array = []
-		for alt in bdef.bluff_alternatives(w, n, plan, EvilFrames.bluff_target(w, str(entry.get("role", ""))), mate, entry):
+		for alt in bdef.bluff_alternatives(w, n, plan, EvilFrames.bluff_target(w, str(entry.get("role", "")), false, n.id), mate, entry):
 			var e2: Dictionary = alt.get("entry", {}).duplicate(true)
 			if e2.is_empty():
 				continue
@@ -1948,8 +1950,8 @@ static func _alts_sparing_df(w, alts: Callable) -> Callable:
 
 ## The frame a made-up reading of this kind is told for (two frames): its gift's frame, or the
 ## scapegoat.
-static func _told_frame(w, e: Dictionary) -> String:
-	return EvilFrames.bluff_target(w, str(e.get("role", "")))
+static func _told_frame(w, e: Dictionary, speaker: String = "") -> String:
+	return EvilFrames.bluff_target(w, str(e.get("role", "")), false, speaker)
 
 ## A made-up reading told while framing `s` joins the bluffer's frame memory for that frame. The
 ## memory is kept per frame (two frames, section 5): {frame id: [ids its told readings
@@ -2001,7 +2003,7 @@ static func backfill_start_reading(w, n, role: String) -> void:
 		return
 	var bdef = C.role_def(role)
 	var plan: Dictionary = w.evil_plan
-	var s: String = EvilFrames.bluff_target(w, role)
+	var s: String = EvilFrames.bluff_target(w, role, false, n.id)
 	var m = mate(w, n)
 	if m == null:
 		m = n
@@ -2391,7 +2393,7 @@ static func town_view(w, t) -> float:
 static func evil_nomination(w, n):
 	ensure_scapegoat(w)
 	# The frame evil is pushing: the Minion frame early, the Demon frame from five alive.
-	var s: String = EvilFrames.push_target(w)
+	var s: String = EvilFrames.push_target(w, false, n.id)
 	var m: Dictionary = w.meeting
 	if w.day < 2 or s == "" or not w.by_id[s].alive or s in m["nominated"] or m["block"] == s:
 		return null

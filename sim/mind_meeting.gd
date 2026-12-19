@@ -1358,7 +1358,7 @@ static func last_words(w, n) -> Dictionary:
 			"text": "%s publicly claims to be the %s." % [n.name, C.role_name(claim)]})
 	var suspect = ""
 	if n.is_evil():
-		suspect = Evil.EvilFrames.push_target(w)
+		suspect = Evil.EvilFrames.push_target(w, false, n.id)
 	else:
 		var ranked: Array = ranked_suspects(w, n)
 		if not ranked.is_empty(): suspect = ranked[0].id
@@ -1384,7 +1384,7 @@ static func _public_accusation(w, n, lines: Array = [], facts: Array = []):
 	var why = ""
 	if n.is_evil():
 		# The frame evil is pushing: the Minion frame early, the Demon frame from five alive.
-		var sg: String = Evil.EvilFrames.push_target(w)
+		var sg: String = Evil.EvilFrames.push_target(w, false, n.id)
 		if sg == "" or not w.by_id[sg].alive or w.day < 2:
 			return null
 		# Two evil voices don't speak against the same frame on the same day (two frames, section 6):

@@ -789,7 +789,7 @@ static func answer_case(w, n) -> Dictionary:
 			top_t = o
 			top_tv = tv
 	if evil:
-		var sg: String = Evil.EvilFrames.push_target(w)
+		var sg: String = Evil.EvilFrames.push_target(w, false, n.id)
 		if sg != "" and w.by_id.has(sg) and w.by_id[sg].alive and sg != n.id and (top_s == null or top_s.id != sg):
 			top_s = w.by_id[sg]
 			lie = true

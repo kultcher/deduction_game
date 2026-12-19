@@ -104,7 +104,7 @@ static func _pick_item(w, s, l):
 		# Whispered sightings are the day's plant (the Demon frame's); opinions go to the frame evil is
 		# pushing (two frames, section 3).
 		var sg: String = Evil.EvilFrames.plant_target(w)
-		var sg_op: String = Evil.EvilFrames.push_target(w)
+		var sg_op: String = Evil.EvilFrames.push_target(w, false, s.id)
 		Evil.recheck_lies(w, s)
 		for e in s.info_log:
 			if e.get("fake", false) and not e["shared"] and not e.get("quiet", false) and not _told(s, l, "reading:%d:%s" % [e["day"], e["role"]]):
