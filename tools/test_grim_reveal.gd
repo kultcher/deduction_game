@@ -240,6 +240,16 @@ func _check_overlay(g: Game, verdict: Dictionary) -> void:
 	check(v._final != null and not v._stage.visible, "Next through everyone reaches the final screen")
 	var grid = v._final.find_child("TruthGrid", true, false)
 	check(grid != null and grid.get_child_count() == 5 * (g.w.npcs.size() + 1), "the final screen lists every person's truth")
+	var influence = v._final.find_child("YourInfluence", true, false)
+	check(influence != null and not influence.rows.is_empty(), "the town tab includes daily influence observations")
+	if influence != null:
+		var detail = influence.find_child("InfluenceLedger", true, false)
+		var more = influence.find_child("InfluenceDetails", true, false)
+		check(not detail.visible, "the ledger starts collapsed")
+		more.button_pressed = true
+		check(detail.visible, "details expand in place")
+		influence.buttons[0].pressed.emit()
+		check(influence.selected == 0 and "Day 1" in influence.day_detail.text, "select a day on both graphs")
 	var score: Array = v.verdict_score()
 	check(score[0] >= 1 and score[1] == g.w.npcs.filter(func(n): return n.is_evil()).size(), "the summary counts the evil named rightly (got %s)" % str(score))
 	check(v._final.find_child("Every lie", true, false) != null and v._final.find_child("Who told whom what", true, false) != null, "the detail views are tabs on the final screen")

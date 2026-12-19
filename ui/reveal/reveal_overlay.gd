@@ -6,6 +6,7 @@
 ## the detail views as tabs, and Watch again. Presentation only.
 extends Control
 
+const InfluencePanel = preload("res://ui/reveal/influence_panel.gd")
 const RevealPlan = preload("res://ui/reveal/reveal_plan.gd")
 const RevealCard = preload("res://ui/reveal/reveal_card.gd")
 const GameScreens = preload("res://game/game_screens.gd")
@@ -233,7 +234,12 @@ func _final_screen() -> Control:
 	grid.columns = 5
 	grid.add_theme_constant_override("h_separation", 18)
 	grid.add_theme_constant_override("v_separation", 8)
-	truth.add_child(grid)
+	var spread := BoxContainer.new()
+	spread.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spread.add_theme_constant_override("separation", 26)
+	truth.add_child(spread)
+	grid.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	spread.add_child(grid)
 	for h in ["", HEAD_PERSON, HEAD_TRUTH, HEAD_GUESS, HEAD_MOMENT]:
 		var l = Label.new()
 		l.text = h
@@ -269,6 +275,15 @@ func _final_screen() -> Control:
 		mo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		mo.custom_minimum_size = Vector2(360, 0)
 		grid.add_child(mo)
+	var report := InfluencePanel.Report.build(g)
+	var panel := InfluencePanel.new()
+	panel.build(report)
+	spread.add_child(panel)
+	# Stack the report on smaller windows or when long role names fill the grid.
+	var fit := func():
+		spread.vertical = truth.size.x < grid.get_combined_minimum_size().x + 530
+	truth.resized.connect(fit)
+	fit.call()
 	for pair in [[TAB_GRIMOIRE, GameScreens._grimoire(g)], [TAB_LIES, GameScreens._lies(g)], [TAB_TALK, GameScreens._exchanges(g)]]:
 		var tx = TextEdit.new()
 		tx.name = pair[0]
