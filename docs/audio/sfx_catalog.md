@@ -219,8 +219,8 @@ The day has a sound, and its changes are heard as much as seen. **Bells** are th
 
 | Sound | Clip | Plays when |
 |---|---|---|
-| Dawn | 391313 rooster (cabled_mess, CC0), far off, then one stroke of 863045 church bell (freekit, CC-BY 4.0: needs a credit), cut by Michael | The "Day N Dawns" headline appears |
-| Meeting called | 661733 church bell (Dokuta_Gerovv, CC0), its first two strokes, fading | The "Day N: the town meeting" headline appears |
+| Dawn | 391313 rooster (cabled_mess, CC0), far off, a half-second pause after the crow (Michael: the overlap stepped on it), then one stroke of 863045 church bell (freekit, CC-BY 4.0: needs a credit), cut by Michael | The "Day N Dawns" headline appears |
+| Meeting called | 661733 church bell (Dokuta_Gerovv, CC0), its first stroke only (a double ring), fading (Michael, Dec 19) | The "Day N: the town meeting" headline appears |
 | Nightfall | 59535 Bell2 (juskiddink, CC-BY 4.0: needs a credit), one deep stroke | The "Night N Falls" headline appears |
 | Ward a door | 447925 chalk on a board (Breviceps, CC0) | The ward is confirmed |
 

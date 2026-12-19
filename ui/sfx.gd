@@ -17,8 +17,8 @@
 ##   link      two Workshop cards linked (a knot tied, boosted: Michael, "very quiet")
 ##   file      a case filed (the wax seal pressed)
 ## And the phase bells (catalog §5; Michael, Dec 19), played as their headline appears:
-##   dawn      "Day N Dawns": a distant rooster, then one stroke of the church bell
-##   meeting   the town meeting called: the church bell's first two strokes, fading
+##   dawn      "Day N Dawns": a distant rooster, a pause, then one stroke of the church bell
+##   meeting   the town meeting called: the church bell's first stroke, a double ring, fading
 ##   nightfall "Night N Falls": one deep stroke, the only single deep stroke in the game
 ##   ward      a door warded at night (chalk on wood: Michael picked the chalk on a board)
 ## The bells ring long, so they play on a player of their own and a click never cuts them off.
