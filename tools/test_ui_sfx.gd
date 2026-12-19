@@ -112,6 +112,18 @@ func _initialize() -> void:
 	quiet.set_meta(Sfx.META_WINDOW, "none")
 	check(not Sfx.window_sounds(quiet), "a window marked silent plays no page")
 	check(Sfx.window_sounds(PopupPanel.new()), "an ordinary popup does")
+	# The panel that stands in for a populated dropdown (ui/column_menus.gd) is a dropdown too
+	# (Codex on #1124).
+	var opt := OptionButton.new()
+	for i in 3:
+		opt.add_item("Choice %d" % i)
+	host.add_child(opt)
+	await process_frame
+	preload("res://ui/column_menus.gd").show_columns(opt.get_popup())
+	var stand_in = opt.get_popup().get_meta("column_popup", null)
+	check(stand_in is PopupPanel and not Sfx.window_sounds(stand_in), "the panel standing in for a dropdown plays no page")
+	if stand_in is Window:
+		stand_in.hide()
 
 	# Muted: nothing plays.
 	gap.call()
