@@ -29,6 +29,7 @@ test_burden_unrequited_walk
 test_burdens_ui
 test_cache_clear_all
 test_canvas_card_text
+test_card_font
 test_card_wording_fixes
 test_carried_answers
 test_case_eval

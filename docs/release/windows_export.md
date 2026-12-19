@@ -66,9 +66,9 @@ Each release:
    licence files, and the presets' `include_filter` packs `fonts/*.txt` into the `.pck`. Testers
    can't see what's inside the pack, so also copy the licences beside the `.exe` before zipping:
    `fonts/berenika/OFL.txt` and `FONTLOG.txt`, `fonts/elementary_gothic/ElementaryGothicBH_OFL.txt`
-   and `fonts/dumbledor/gemfont.txt`, into `export/windows/licenses/`. The OFL asks for its
-   licence to travel with the fonts. Dumbledor's GemFonts terms allow free use where nothing
-   is charged; Michael checked them on Nov 29.
+   and `fonts/almendra/OFL.txt`, into `export/windows/licenses/`. The OFL asks for its
+   licence to travel with the fonts. All three are under the SIL Open Font License. (Almendra
+   replaced Dumbledor on Dec 19, Michael: Dumbledor's GemFonts terms barred use in a product.)
 
 ## What was checked here (Linux cloud session, Nov 29, main 2fe584c4 plus this PR)
 

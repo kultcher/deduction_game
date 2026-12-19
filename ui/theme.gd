@@ -209,11 +209,12 @@ static func serif() -> Font:
 	return f
 
 ## The display faces (Michael, Nov 29), with their licences beside them in fonts/:
-## Berenika for buttons and plaques, Dumbledor for the case board's cards, Elementary Gothic
+## Berenika for buttons and plaques, Almendra for the case board's cards (Michael, Dec 19: in place
+## of Dumbledor, whose licence barred a product), Elementary Gothic
 ## Bookhand for headlines with room to breathe. Each falls back to the serif for any glyph it
 ## lacks (the ▾ and ◀ on buttons).
 const PLAQUE_FONT = "res://fonts/berenika/Berenika-Book.ttf"
-const CARD_FONT = "res://fonts/dumbledor/dum1.ttf"
+const CARD_FONT = "res://fonts/almendra/Almendra-Regular.ttf"
 const HEADLINE_FONT = "res://fonts/elementary_gothic/Elementary_Gothic_Bookhand.ttf"
 static var _faces: Dictionary = {}
 
@@ -232,8 +233,19 @@ static func _face(path: String) -> Font:
 static func plaque_font() -> Font:
 	return _face(PLAQUE_FONT)
 
+## The card face with its standard ligatures off: Almendra joins "st" into a long-s "ſt" by
+## default, which read as "Conſtance" (Limner; Michael, Dec 19). It drops "fi" too.
+static var _card_face: Font = null
+
 static func card_font() -> Font:
-	return _face(CARD_FONT)
+	if _card_face == null:
+		var base: Font = _face(CARD_FONT)
+		var fv := FontVariation.new()
+		fv.base_font = base
+		fv.opentype_features = {TextServerManager.get_primary_interface().name_to_tag("liga"): 0}
+		fv.fallbacks = [serif()]
+		_card_face = fv
+	return _card_face
 
 static func headline_font() -> Font:
 	return _face(HEADLINE_FONT)
