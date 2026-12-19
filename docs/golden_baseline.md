@@ -48,14 +48,23 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 18, uncertain yes votes hedge): `baseline_84d88be`
+### Current baseline (Dec 19, evil's bare accusations): `baseline_6ebdff3`
+
+`tools/golden/baseline_6ebdff3/` is a local Linux capture of `claude/beadle-bare-accusations` at `6ebdff3` (main `4671ed5` merged in), captured twice and identical at `--tol 0`. It is `baseline_84d88be` plus evil's bare accusations (Michael, Dec 18): with no lie of the team's to cite, evil first borrows a reason the town already has against its frame, and otherwise holds its tongue `BARE_ACCUSE_HOLD` (40%) of the time rather than accuse on "something's off" alone.
+- **692 is identical.** The other four diverge at the first meeting where evil speaks against its frame (day 2, afternoon).
+  - **42 (7 NPCs):** beliefs move; still no hangings, still running on day 4.
+  - **54875 (10 NPCs):** Isolde (the Changeling) still hangs on day 2, nominated by Lian where Odette did. On day 3 the town hangs Agnes (the Revenant) where it hanged Jory (the Demon); her curse turns a yes-voter, and the game runs to day 4 where good won on day 3.
+  - **900 (7 NPCs):** Constance hangs on day 3, nominated by Jory, and good wins on day 3, where no one hanged by day 4.
+  - **98933 (10 NPCs):** Isolde (`surveyor`, good) still hangs on day 3, nominated by Edda where Dorian did; still running on day 4.
+
+### Previous baseline (Dec 18, uncertain yes votes hedge): `baseline_84d88be` (replaced Dec 19)
 
 `tools/golden/baseline_84d88be/` is a local Linux capture of `claude/uncertain-yes` at `84d88be` (main `74c4067`), captured twice and identical at `--tol 0`. It is `baseline_e12cf0a` plus the uncertain-yes hedge (Michael, Dec 18): a swing yes within the reluctant friend's closeness margin says it was close, and otherwise the closest close yes on the ballot says "Aye, though it was a close thing for me", at most one hedge per ballot.
 - **Behaviour is identical on all five seeds.** Every refresh, every state field, RNG state, nomination, vote, hanging and outcome matches `baseline_e12cf0a`; only the reply text of 2 or 3 meeting votes per seed differs.
 - **What diverged:** the hedge lines after a vote. 42: Fenwick ("Aye, though for me the tale nearly turned the other way!"), twice. 54875: Agnes's hedge, and the meeting's lines reordered around it. 692: Agnes (twice) and Nisha. 900: Kiran and Constance. 98933: Merrin's hedge, and Hollis's swing line now "I voted to hang Isolde, though only by a narrow margin: the dead saw them out at night."
 - **Outcomes, unchanged** from `baseline_e12cf0a` (below).
 
-### Previous baseline (Dec 16, the acting layer): `baseline_e12cf0a` (replaced Dec 18)
+### Earlier baseline (Dec 16, the acting layer): `baseline_e12cf0a` (replaced Dec 18)
 
 `tools/golden/baseline_e12cf0a/` is a local Linux capture of `claude/agency-acting-layer` at `e12cf0a` (main `505ddbb8`, after #1047, #1055 and #1056, merged in), captured twice and identical at `--tol 0`. It is `baseline_2d92814` plus the acting layer (Michael, Dec 15: acting layer and attention; Dec 16: lift by badge, nominations graded, no lift for an ungraded citation): a deduction from others' cards counts by how fresh it is in the listener's mind, what an NPC acts on is the judge's value pulled 30% back toward its prior, and a stored case's cards escape that by its Test-juror badge. The vote side moved with it (`VOTE_BASE_NEED` 0.45, `NOMINATION_BASE` 0.57, `NOMINATION_FLOOR` 0.32; the defence and agreement bars keep 0.40 as `SUSPECT_NAMING_FLOOR`). Reasons are measured on the judge's scale (the leave-one-out, and a suspect's reasons gated on the judge's move as well as the acting one), and `REASON_CIRCUMSTANTIAL_MIN_APPLIED` is 0.007. #1047, #1052, #1055 and #1056 left golden as it was. It replaces `baseline_2d92814` (and this PR's earlier capture, `ec12e14`).
 - **Fidelity:** before the reason changes, with the defence and agreement bars at the new floor (as the mock had them), this code captured identical at `--tol 0` to the gated mock (`mock/agency-act-attn-votes` with its env flags and #1053 merged) on all five seeds.
