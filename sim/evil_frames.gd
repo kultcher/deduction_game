@@ -149,8 +149,10 @@ static func other_frame(w, id: String, speaker: String = "", skip_revenant: bool
 	var m: String = frame(w, "minion") if skip_revenant else _pushed_minion(w, speaker)
 	if id == d:
 		return m if m != d else ""
-	if id == m:
-		return d if d != m else ""
+	# The innocent Minion frame falls back to the Demon frame too, while the Revenant is the one pushed
+	# (an Archivist lie still aims at the innocent; Codex on #1107).
+	if id == m or id == frame(w, "minion"):
+		return d if d != id else ""
 	return ""
 
 ## A frame target with the brakes on: `id` itself unless evil has noticed the town suspects it

@@ -63,6 +63,7 @@ func _init() -> void:
 	if df != "":
 		check(EvilFrames.other_frame(w, df) == rv and EvilFrames.other_frame(w, df, rv) == sg and EvilFrames.other_frame(w, df, "", true) == sg,
 			"a brake's fallback from the Demon frame goes to the Revenant, but never for the Revenant itself, nor where a teammate is never named")
+		check(EvilFrames.other_frame(w, sg) == df, "the innocent Minion frame still falls back to the Demon frame while the Revenant is pushed (Codex on #1107)")
 	check(_logged(w, "revenant_frame_on") == 1, "the switch to the Revenant is logged once, with its reason")
 	Evil.record_frames(w)
 	var today: Array = w.evil_plan.get("frame_history", {}).get(w.day, [])
