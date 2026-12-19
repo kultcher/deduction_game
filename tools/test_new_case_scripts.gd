@@ -44,7 +44,7 @@ func _run() -> void:
 	# Clicking The Usual Sinners opens its preview: the sheet with its name on top, Back and Play.
 	ncs.usual_btn.pressed.emit()
 	await _frames()
-	check(ncs.preview.visible and _header(ncs.preview_box) == "The Usual Sinners", "Preview shows the sheet under the script's name (%s)" % _header(ncs.preview_box))
+	check(ncs.preview.visible and _header(ncs.preview_box) == "The Usual Sinners #4242 (%d townsfolk)" % ncs.count, "Preview shows the sheet under the script's name, number and town size (Michael, Dec 19) (%s)" % _header(ncs.preview_box))
 	check(ncs.preview_box.find_child("ScriptSections", true, false) != null and not ncs.reroll_btn.visible, "the sheet's sections, and no Reroll for a fixed script")
 	check(not ncs.sheet.visible, "the setup behind hides while the preview is up, so nothing behind it can be reached (Codex on #815)")
 	var back: Button = null
@@ -58,10 +58,10 @@ func _run() -> void:
 	ncs.dynamic_btn.pressed.emit()
 	await _frames()
 	var first: String = _header(ncs.preview_box)
-	check(first == "Dynamic #4242" and ncs.reroll_btn.visible and ncs.dynamic_btn.button_pressed, "Dynamic's preview shows this number's draw, with Reroll (%s)" % first)
+	check(first == "Dynamic #4242 (%d townsfolk)" % ncs.count and ncs.reroll_btn.visible and ncs.dynamic_btn.button_pressed, "Dynamic's preview shows this number's draw, with Reroll (%s)" % first)
 	ncs.reroll_btn.pressed.emit()
 	await _frames()
-	check(_header(ncs.preview_box) == "Dynamic #%d" % ncs.case_seed and ncs.case_seed != 4242, "Reroll redraws and the sheet follows (%s)" % _header(ncs.preview_box))
+	check(_header(ncs.preview_box) == "Dynamic #%d (%d townsfolk)" % [ncs.case_seed, ncs.count] and ncs.case_seed != 4242, "Reroll redraws and the sheet follows (%s)" % _header(ncs.preview_box))
 
 	# Play starts the case with the script as shown.
 	var got: Array = []

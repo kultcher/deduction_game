@@ -96,7 +96,6 @@ var popup: PopupPanel
 var mono: SystemFont
 var history: Array = []
 var hist_i = 0
-var theory_label: Label
 var roll_window
 var roll_button: Button
 var debug_check: CheckBox
@@ -1344,9 +1343,6 @@ func _day_sightings_check(refill: Callable) -> CheckBox:
 func _refresh_side() -> void:
 	if g == null or side_list == null:
 		return
-	theory_label.text = g.theory_status()
-	if not g.w.game_over:
-		theory_label.text += " — Record your demon guess before voting; it costs no time."
 	side_list.reset()
 	side_list.context_numbers = EvidenceContext.numbers(g)
 	var cards: Array = g.filter_cards(side_filter.text)

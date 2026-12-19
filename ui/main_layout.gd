@@ -141,10 +141,8 @@ static func build(m) -> void:
 			m.roll_window._refresh()
 			m.roll_window.popup_centered())
 	top.add_child(m.roll_button)
-	m.theory_label = Label.new()
-	m.theory_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	m.theory_label.add_theme_color_override("font_color", UITheme.color("muted"))
-	root.add_child(m.theory_label)
+	# No "Your private theory" line above the map (Michael, Dec 19): the profile and the
+	# case board carry the guesses.
 
 	# Top: the map, the townsfolk, the profile. Bottom: what you can do, beside the log.
 	var body = VSplitContainer.new()
@@ -247,9 +245,7 @@ static func build(m) -> void:
 	# With Pirata One's name two steps smaller (Michael, Dec 19) it measures 720; 721 is kept.
 	m.profile.custom_minimum_size = Vector2(580, 721)
 	m.profile.person_changed.connect(func(id): m.case_view.show_profile(id))
-	m.profile.changed.connect(func():
-		m.theory_label.text = m.g.theory_status()
-		m.cast_list.refresh())
+	m.profile.changed.connect(func(): m.cast_list.refresh())
 	m.profile.card_clicked.connect(func(n):
 		m._open_case_view()
 		m.case_view.reveal(n)

@@ -3,6 +3,8 @@ extends RefCounted
 const C = preload("res://sim/content.gd")
 const UITheme = preload("res://ui/theme.gd")
 const LIMIT = 8
+## How soon after its panel closes a press on the menu's button counts as the same click.
+const RECLICK_MS = 250
 
 static func watch(node: Node) -> void:
 	var tree = node.get_tree()
@@ -19,6 +21,13 @@ static func bind(menu: PopupMenu) -> void:
 		return
 	menu.set_meta("column_menu_bound", true)
 	menu.about_to_popup.connect(func():
+		# A click on the menu's own button while its panel is open closes the panel (the
+		# click outside it), then reaches the button, which opened it again: a flicker.
+		# That click now just closes it (Michael, Dec 19).
+		if _owned_by_button(menu) and Time.get_ticks_msec() - int(menu.get_meta("column_closed_at", -RECLICK_MS)) < RECLICK_MS:
+			menu.set_meta("column_closed_at", -RECLICK_MS)
+			menu.hide.call_deferred()
+			return
 		var count = 0
 		for i in range(menu.item_count):
 			if not menu.is_item_separator(i): count += 1
@@ -87,6 +96,9 @@ static func show_columns(menu: PopupMenu) -> void:
 	owner.add_child(popup)
 	menu.set_meta("column_popup", popup)
 	popup.popup_hide.connect(popup.queue_free, CONNECT_ONE_SHOT)
+	popup.popup_hide.connect(func():
+		if is_instance_valid(menu) and _owned_by_button(menu):
+			menu.set_meta("column_closed_at", Time.get_ticks_msec()), CONNECT_ONE_SHOT)
 	var weak_popup = weakref(popup)
 	menu.tree_exiting.connect(func():
 		var window = weak_popup.get_ref()
@@ -174,6 +186,13 @@ static func show_columns(menu: PopupMenu) -> void:
 			button.grab_focus()
 			return
 	if not all.is_empty(): all[0].grab_focus()
+
+## Whether a button opens the menu (a MenuButton or OptionButton). Only its press can open
+## the menu right after the panel closes, and a click elsewhere closes the panel without one;
+## a context menu, popped up from code at a new spot, isn't held back.
+static func _owned_by_button(menu: PopupMenu) -> bool:
+	var button = menu.get_parent()
+	return button is MenuButton or button is OptionButton
 
 ## Whether the menu is showing, as itself or as its panel of buttons.
 static func is_open(menu: PopupMenu) -> bool:

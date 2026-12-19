@@ -38,6 +38,12 @@ func _run() -> void:
 			texture = scene.conversation_view._expression_texture(id, "neutral")
 		_check(texture != null and texture.get_size() == Vector2(1024, 1536), "line 21")
 		_check(texture == scene.conversation_view._expression_texture(id, "neutral"), "line 22")
+		# The portrait stands on the bottom edge, flush with the window below (Michael, Dec 19).
+		var v = scene.conversation_view
+		var pr: Rect2 = v.portrait.get_rect()
+		var shown: Texture2D = v.portrait.texture
+		var art_h: float = shown.get_size().y * minf(pr.size.x / shown.get_size().x, (v.size.y * (1.0 - v.PORTRAIT_FRAME[1])) / shown.get_size().y)
+		_check(v.size.y <= 0.0 or (is_equal_approx(pr.end.y, v.size.y) and absf(pr.size.y - art_h) < 1.0), "%s's portrait fills its box and stands on the bottom edge (%s in %s)" % [id, str(pr), str(v.size)])
 		for expression in ["warm", "harsh", "concerned", "sorrowful"]:
 			var variant: Texture2D = scene.conversation_view._expression_texture(id, expression)
 			_check(variant == texture, "line 25 (expression switching disconnected)")
