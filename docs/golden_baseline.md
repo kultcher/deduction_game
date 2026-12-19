@@ -48,11 +48,11 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 19, truth when the lie gains little): `baseline_2c587f4`
+### Current baseline (Dec 19, truth when the lie gains little): `baseline_1cbc690`
 
-`tools/golden/baseline_2c587f4/` is a local Linux capture of `claude/beadle-truth-little-gain` at `2c587f4` (main `9307a1f` merged in), captured twice and identical at `--tol 0`. It is `baseline_6ebdff3` plus truth when the lie gains little (Michael, Dec 18): a fresh made-up Seer, Dowser, Archivist or Magistrate reading that would move the town's suspicion of evil's frame by less than `LIE_GAINS_LITTLE` (0.02) is swapped for a reading of the same gift that evil knows is true. The swap happens only when that reading is safe for the team and doesn't point straight at a teammate.
+`tools/golden/baseline_1cbc690/` is a local Linux capture of `claude/beadle-truth-little-gain` at `1cbc690` (main `9307a1f` merged in), captured twice and identical at `--tol 0`. It is `baseline_6ebdff3` plus truth when the lie gains little (Michael, Dec 18): a fresh made-up Seer, Dowser, Archivist or Magistrate reading that would move the town's suspicion of evil's frame by less than `LIE_GAINS_LITTLE` (0.02) is swapped for a reading of the same gift that evil knows is true. The swap happens only when that reading is safe for the team, doesn't point straight at a teammate, and doesn't clear anyone its earlier lies implicated.
 - **42, 54875 and 900 are identical.**
-- **692 (10 NPCs):** diverges on day 2, evening. Fenwick, bluffing Seer, tells "I looked at Agnes and Merrin: neither is the Demon", which is true, because the made-up reading would have pushed little. Beliefs move from there, but Hollis (the Demon) still hangs on day 3, nominated by Odette; still running on day 4.
+- **692 (10 NPCs):** no swap: Fenwick, bluffing Seer, had a true reading that qualified, but it would have cleared someone Fenwick's earlier readings implicated, so the lie stands. The game diverges on day 3, from the random draws used to list the gift's other readings. Hollis (the Demon) still hangs on day 3, now nominated by Bart where Odette did; still running on day 4.
 - **98933 (10 NPCs):** diverges at setup, with no swap. A night-0 lie gained little, but no true reading qualified, and listing the gift's other readings used random draws, which shifts the game's random sequence. On day 3 the town now hangs Agnes (the Poisoner), nominated by Merrin, where it hanged Isolde (`surveyor`, good); still running on day 4.
 
 ### Previous baseline (Dec 19, evil's bare accusations): `baseline_6ebdff3` (replaced Dec 19)
