@@ -68,6 +68,19 @@ func _init() -> void:
 	var r2: Dictionary = FabricationCheck.vet(w, n, lie2, func(): return [{"entry": other_lie, "why": "looks at others"}], frame)
 	check(str(r2.outcome) == "ok" and bool(r2.entry.data.yes), "with no true reading to tell, the lie stands (%s)" % str(r2.outcome))
 
+	# A true reading that points straight at a teammate isn't told: the lie stands.
+	var lie4: Dictionary = _seer(w, pair, true)
+	var r4: Dictionary = FabricationCheck.vet(w, n, lie4, func(): return [{"entry": _seer(w, [gs[0], w.demon_id], true), "why": "names the Demon"}], frame)
+	check(str(r4.outcome) != "truth", "a truth that points straight at its Demon isn't told (%s)" % str(r4.outcome))
+
+	# Nor one that clears someone its earlier readings implicated (its frame memory; Codex on #1111).
+	# Injected: the memory is set by hand, as if an earlier told reading had implicated gs[0].
+	n.bluff_frame[frame] = [gs[0]]
+	var lie5: Dictionary = _seer(w, pair, true)
+	var r5: Dictionary = FabricationCheck.vet(w, n, lie5, func(): return [{"entry": _seer(w, pair, false), "why": "gives the other answer"}], frame)
+	check(str(r5.outcome) != "truth", "a truth that clears someone its story implicated isn't told (%s)" % str(r5.outcome))
+	n.bluff_frame.erase(frame)
+
 	# A recheck never swaps a lie already made for the truth.
 	var lie3: Dictionary = _seer(w, pair, true)
 	var r3: Dictionary = FabricationCheck.vet(w, n, lie3, func(): return [{"entry": _seer(w, pair, false), "why": "gives the other answer"}], frame, true)

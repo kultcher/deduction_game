@@ -276,11 +276,16 @@ static func _truth_instead(w, n, entry: Dictionary, alternatives: Callable, scap
 	# The truth it tells is safe for its team by the usual bar, never points straight at a teammate
 	# (a reading that implicates two or fewer, one of them evil), and is the cheapest such. Golden
 	# seed 692 on this PR: a Seer bluffer's truth was "one of Agnes and Hollis is the Demon", its own.
+	# Nor does it clear anyone its earlier readings under this frame implicated: a truth told on purpose
+	# keeps the liar's story, as its frame memory does (Codex on #1111).
+	var story: Array = n.bluff_frame.get(scapegoat, []).filter(func(x): return not publicly_innocent(w, str(x)))
 	var best: Dictionary = {}
 	var best_lift: float = INF
 	for alt in alternatives.call():
 		var e2: Dictionary = alt.get("entry", {})
 		if e2.is_empty() or believed_true(w, e2) != 1:
+			continue
+		if Gifts.clears(e2).any(func(x): return x in story):
 			continue
 		var imp: Array = Gifts.implicated(e2)
 		if imp.size() <= 2 and imp.any(func(id): return w.by_id.has(id) and w.by_id[id].is_evil()):
