@@ -29,6 +29,12 @@ which is why some run larger than others.
 - Either way, it's a one-line change (`CARD_FONT`) plus the font and its OFL file under `fonts/`,
   which the export already ships. Limner was asked for a second opinion on the look.
 
+**Digits:** the cards already set numbers in the serif, because Dumbledor's 1 read as an I. In
+Almendra (old-style figures), MedievalSharp, Pirata One and Uncial Antiqua the 1 also reads as an I
+or l, so the serif fallback should stay. Only Germania One's 1 is clearly distinct.
+
+![1 I l, 0 O and digits in each face](digits.png)
+
 **Noticed along the way:** card text such as "Warden = Greta / Odette?" uses "=". Dumbledor happens
 to draw "=" like a dash; every candidate shows a true "=". If the dash look was intended, the
 card wording would need a real dash.
