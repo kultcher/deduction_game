@@ -13,7 +13,7 @@ const LINES = [
 	["", "DRAFT: A game by Michael"],
 	["Art", "DRAFT: to come"],
 	["Music", "DRAFT: to come"],
-	["Fonts", "Berenika, by Bill Roach\nElementary Gothic Bookhand"],
+	["Fonts", "Berenika, by Bill Roach\nAlmendra, by Ana Sanfelippo\nPirata One, by Rodrigo Fuenzalida and Nicolas Massi"],
 	["Engine", "Made with the Godot Engine"],
 ]
 
@@ -22,7 +22,8 @@ const LICENCES = [
 	["Godot Engine", "godot"],
 	["The Godot Engine's components", "godot_parts"],
 	["Berenika (SIL Open Font License 1.1)", "res://fonts/berenika/OFL.txt"],
-	["Elementary Gothic Bookhand (SIL Open Font License 1.1)", "res://fonts/elementary_gothic/ElementaryGothicBH_OFL.txt"],
+	["Almendra (SIL Open Font License 1.1)", "res://fonts/almendra/OFL.txt"],
+	["Pirata One (SIL Open Font License 1.1)", "res://fonts/pirata_one/OFL.txt"],
 ]
 
 static func open(host: Control) -> PopupPanel:
