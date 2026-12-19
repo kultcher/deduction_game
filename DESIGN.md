@@ -639,8 +639,13 @@ to hear how that villager reads the hanging and how many evil they think the tow
 hanged. This doesn't apply to the Demon's victims. NPCs can also ask whether you
 think an unproved execution was right, and from the second hanging they can ask for
 your count. These are opinions, not role reveals; even a hanged Demon is discussed
-as “one of them.” See [NPC questions](docs/design/npc_questions.md) for the shipped
-stages and the proposed wider circulation of answers.
+as “one of them.”
+
+**Your answers can travel (#1076–1077).** Recent suspicions, clears and verdicts on
+hangings can be passed on or cited at the meeting. NPCs can call you out for reversing
+a stance or trying to hang someone you told them was good. Naming someone can also
+draw out a sighting, reading or piece of hearsay the asker already holds. See
+[NPC questions](docs/design/npc_questions.md).
 
 A conversation opens with a voiced greeting in the daytime conversation view (portraits
 with expressions; the greeting changes after a murder, an execution, a friend's death,
@@ -670,7 +675,7 @@ friction or protection). It has **3 questions**. The menu:
 - **Ask about others…**: "Opinion on…" a person (may add one of their haunts and recent
   sightings of them, and second-hand gift talk they've heard), or "Heard of a…" gift (who
   claims it, publicly or in private if they'll pass it on; small chance the holder owns
-  up).
+  up). One question reveals at most one relationship; asking again can turn up another.
 - **Ask why they suspect X**, after they hinted at the meeting (see Citing reasons).
 - **Present a card** (below). A card already shown costs no question, once per
   conversation.
@@ -1363,6 +1368,11 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   obvious frames stay in the game. Two evil members don't publicly accuse the same frame on the
   same day: the second turns to the other frame, or holds its tongue. The Storyteller's rules
   (a broken Night Watch's sighting) aren't braked.
+- **Revenant as the Minion frame (#1107):** in unscripted games evil can push and
+  vote to hang its own Revenant while the curse is ready. It keeps the innocent
+  scapegoat in reserve and goes back to it when the curse is no longer ready. The
+  Revenant does not push itself, and teammates avoid naming it by role. This
+  doesn't replace the Demon frame.
 - **The Changeling's face** (Michael, Dec 12): it walks in its own face on its own block and puts
   on the stolen face as it leaves its street, so its neighbours can see it leave home. A window
   or watch on its home block sees the Changeling itself; anywhere else, the face it wears.
@@ -1377,6 +1387,11 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   its count near the truth: in a pair, 1 only to frame the scapegoat (and not when that
   would expose an ally the town already suspects), otherwise 0; in three, 1 when the truth
   is 2 or to frame, otherwise 0; in four or more, usually the truth + 1, sometimes the truth.
+- **Selective honesty (#1097, #1106, #1111):** evil can borrow a public reason for
+  its frame or hold a bare accusation. It can suppress fake doubt about its gift
+  rather than point the town at a teammate. For supported gifts it can tell a safe,
+  true reading instead of a fresh lie that would add little, without breaking its
+  previous story or directly implicating a teammate.
 - An evil Gravedigger reporting on a hanged good person calls them a Minion more often the
   surer the town was, read from the hanging vote's yes share (the player's vote counts);
   otherwise it confirms their claim, or guesses a good role (#136; `Evil.GRAVEDIGGER_FRAME_*`).
@@ -1446,8 +1461,10 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
    their gift, or touches a clearing reading they hold, that person moves up the queue
    (once per meeting each). **Fading into the crowd:** once claims pile up, private people
    bide their time.
-   - **Taking stock (#1073):** after testimony and before nominations, if yesterday's
-     hanging was at least the second, up to three villagers say what they make of it.
+   - **Taking stock (#1073, #1103):** after testimony and before nominations, if
+     yesterday's hanging was at least the second, a seeded daily draw can open a
+     separate beat. It happens at most once per case. Up to three villagers say what
+     they make of the hanging.
      Clear views go first, with dissent when available; silenced villagers don't speak
      or appear in the reaction strip. The player can call the hanged person evil or
      innocent, or let the meeting continue without taking a public position.
@@ -1592,11 +1609,14 @@ current balance results. **[watch]**
 
 ## Outcome tracking and scoring
 
-- **Player influence, recording only (#1081):** the case records what listeners
-  heard, how they reacted, what evidence was later cited, and how ballots and
-  executions resolved. This is groundwork for the end-of-case “Your hand in it”
-  breakdown, not a visible report, new scoring, or proof that the player caused an
-  NPC's decision. See [player influence](docs/design/player_influence.md).
+- **Player influence, internal estimates (#1081, #1083, #1086):** the case records
+  what listeners heard and how beliefs and ballots changed, then can estimate which
+  supported votes would cross the line without measured player influence. The
+  comparison keeps actual nominations and the player's ballot and retains evidence
+  with an independent source. It omits unsupported comparisons and doesn't replay a
+  town without the player. A changed vote isn't necessarily a changed execution.
+  This is not yet a visible report or a new score. See
+  [player influence](docs/design/player_influence.md).
 - **Private theory:** profile guesses form a timestamped revision history, with copies
   frozen before votes, executions and nights. The latest pre-outcome copy is scored at the
   end; abandoned earlier guesses are kept but don't count. One candidate per evil identity.
