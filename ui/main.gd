@@ -376,7 +376,7 @@ func _open_case_view() -> void:
 	case_view.refresh()
 	case_view.visible = true
 
-enum MoreItem { SIDEBAR, LOG, WORKSHOP, NEW_CASE, SUSPICIONS, REDUCED_MOTION, EXIT, SETTINGS, SAVE_LOG, VERSION, MANUAL, TUTORIAL, MAIN_MENU }
+enum MoreItem { SIDEBAR, LOG, WORKSHOP, NEW_CASE, SUSPICIONS, REDUCED_MOTION, EXIT, SETTINGS, SAVE_LOG, VERSION, MANUAL, TUTORIAL, MAIN_MENU, CREDITS }
 ## The More menu's last entry (Michael, Nov 22).
 const EXIT_GAME = "Exit Game"
 const MAIN_MENU = "Main Menu"   # DRAFT (Michael, Dec 6)
@@ -402,6 +402,8 @@ func _on_more(i: int) -> void:
 			start_tutorial()
 		MoreItem.SETTINGS:
 			_open_settings()
+		MoreItem.CREDITS:
+			open_credits()
 		MoreItem.SAVE_LOG:
 			_save_tester_log()
 		MoreItem.EXIT:
@@ -418,6 +420,10 @@ func _set_reduced_motion(on: bool) -> void:
 		conversation_view.set_reduced_motion(on)   # a paper puppet showing now (Codex on #784)
 	if more_popup != null:
 		more_popup.set_item_checked(more_popup.get_item_index(MoreItem.REDUCED_MOTION), on)
+
+## The credits and licences (release readiness, Dec 19), from the title screen or More.
+func open_credits() -> void:
+	preload("res://ui/credits_panel.gd").open(self)
 
 func _open_settings() -> void:
 	SettingsPanel.open(self, _set_reduced_motion)

@@ -69,6 +69,7 @@ test_control_flow 15.0
 test_conversation_gifts 16.3
 test_conversation_nights 5.9
 test_credibility_disagreement 16.4
+test_credits_panel 8.0
 test_cs_tuning_parity 2.6
 test_csharp_slice_c0 2.5
 test_daily_guess 5.3

@@ -91,6 +91,7 @@ static func build(m) -> void:
 	mp.add_item("Diabologue", m.MoreItem.MANUAL)
 	mp.add_item("Replay tutorial", m.MoreItem.TUTORIAL)   # tutorial_beats.md §1
 	mp.add_item("Settings…", m.MoreItem.SETTINGS)
+	mp.add_item("Credits", m.MoreItem.CREDITS)   # release readiness (Dec 19)
 	# The dev tool and leaving sit apart from the everyday entries (Limner, Nov 28). A release
 	# build hides the dev log (playtest release, Nov 29); testers save theirs instead.
 	mp.add_separator()
@@ -481,6 +482,7 @@ static func build(m) -> void:
 		m.new_case_screen.case_seed = m._next_case_seed()
 		m.new_case_screen.open(false, m.debug_check.button_pressed, true))
 	m.title_screen.settings_requested.connect(m._open_settings)
+	m.title_screen.credits_requested.connect(m.open_credits)
 	m.title_screen.how_to_play_requested.connect(func(): m.open_field_manual())
 	m.title_screen.tutorial_requested.connect(func():
 		m.title_screen.hide()
