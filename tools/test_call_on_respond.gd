@@ -50,7 +50,7 @@ func _hold_back(n) -> void:
 	# Make the "say it before the town?" decision a near-certain no.
 	n.traits["privacy"] = 1.0
 	n.traits["composure"] = 1.0
-	n.traits["gossip"] = 0.0
+	n.traits.discretion = 1.0
 	n.traits["confidence"] = 0.0
 	n.pressure = 0.0
 

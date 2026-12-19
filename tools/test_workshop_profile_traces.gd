@@ -209,7 +209,7 @@ func _test_npc_trace_reactions_and_minion_guard() -> void:
 	minion.work = "smithy"
 	minion.haunts = ["graveyard", "well"]
 	minion.trust = 0.85
-	minion.traits["gossip"] = 0.9
+	minion.traits.discretion = 0.1
 	minion.friends = [townie.id]   # so the minion knows the townie's haunts to point at one
 	# The deflection ranks candidates by the minion's (cover) suspicion. Since Oct 30 bonds
 	# no longer seed suspicion, so make the townie the obvious pick, as the seeds used to.
@@ -242,7 +242,7 @@ func _test_npc_trace_reactions_and_minion_guard() -> void:
 	speaker.work = "bakery"
 	speaker.haunts = ["mill", "well"]
 	speaker.trust = 0.9
-	speaker.traits["gossip"] = 0.95
+	speaker.traits.discretion = 0.05
 	speaker.friends = [target_p.id]   # knows the target's haunts, so the pointer can name one
 	target_p.work = "chapel"
 	target_p.haunts = ["tavern", "graveyard"]
@@ -272,7 +272,7 @@ func _test_npc_trace_reactions_and_minion_guard() -> void:
 	sp.work = "smithy"
 	sp.haunts = ["mill", "well"]
 	sp.trust = 0.9
-	sp.traits["gossip"] = 0.95
+	sp.traits.discretion = 0.05
 	sp.friends = []
 	cand.work = "bakery"
 	cand.haunts = ["tavern", "graveyard"]

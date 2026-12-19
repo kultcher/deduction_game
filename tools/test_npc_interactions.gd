@@ -61,7 +61,7 @@ func _traits_through_others() -> void:
 	var w = g.w
 	var n = _goods(w)[0]
 	var t = _goods(w)[1]
-	n.traits["gossip"] = 1.0
+	n.traits.discretion = 0.0
 	n.trust = 1.0
 	n.friends = []
 	n.rivals = []
@@ -78,12 +78,12 @@ func _traits_through_others() -> void:
 	_check(text_ok, "a non-friend only tells observable traits, with a narration note")
 	_check(t.revealed_traits.size() <= Game.OBSERVABLE_TRAITS.size(), "no duplicate reveals")
 	var quiet = _goods(w)[2]
-	quiet.traits["gossip"] = 0.0
+	quiet.traits.discretion = 1.0
 	quiet.pressure = 0.0
 	var before = t.revealed_traits.size()
 	for i in range(20):
 		GameConversation._maybe_tell_trait(g, quiet, _goods(w)[3], {"lines": [], "facts": []})
-	_check(not _goods(w)[3].revealed_traits.is_empty() and t.revealed_traits.size() == before, "low Gossip still permits occasional trait sharing without changing another person's profile")
+	_check(not _goods(w)[3].revealed_traits.is_empty() and t.revealed_traits.size() == before, "high Discretion still permits occasional trait sharing without changing another person's profile")
 
 func _confidence_request() -> void:
 	var g = _game(8103)

@@ -96,7 +96,10 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 		for t in C.TRAITS:
 			var bv: Array = c["traits"][t]
 			n.trait_base[t] = bv[0]
-			n.traits[t] = snappedf(clampf(bv[0] + rng.randf_range(-bv[1], bv[1]), 0.0, 1.0), 0.01)
+			# Discretion is the old Gossip turned over (Michael, Dec 18): the same draw, stored the
+			# other way up, so a busybody is low and every deal plays out as before.
+			var jitter: float = rng.randf_range(-bv[1], bv[1])
+			n.traits[t] = snappedf(clampf(bv[0] - jitter if t == "discretion" else bv[0] + jitter, 0.0, 1.0), 0.01)
 		var occ: Dictionary = C.OCCUPATIONS[occs[i]]
 		n.occupation = occ["title"]
 		n.work = occ["work"]

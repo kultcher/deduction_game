@@ -124,7 +124,7 @@ func _main() -> void:
 	# It tells a friend its distrust, never an alibi.
 	var friend = w.npcs.filter(func(m): return m.alive and m != x and m != a and not m.is_evil())[0]
 	x.npc_trust[friend.id] = 0.95
-	x.traits["gossip"] = 1.0
+	x.traits.discretion = 0.0
 	x.traits["confidence"] = 1.0
 	var kinds: Dictionary = {}
 	for i in 300:

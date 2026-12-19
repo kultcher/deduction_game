@@ -253,7 +253,7 @@ func _live_presence() -> void:
 	w.day = 3
 	w.phase = C.MORNING
 	n.alignment = "good"
-	n.traits.gossip = 1.0
+	n.traits.discretion = 0.0
 	n.traits.insight = 1.0
 	n.trust = 0.5
 	n.pressure = 0.0
@@ -499,7 +499,7 @@ func _live() -> void:
 	_check(Mind.info_line(w, n, entry) == line, "the identical fabricated reading has the identical voice")
 	n.alignment = "good"
 	n.role = "clerk"
-	n.traits["gossip"] = 0.9
+	n.traits.discretion = 0.1
 	n.npc_trust[target.id] = 0.9
 	n.suspicion[target.id] = 0.6
 	var opinion = Mind.answer_opinion(w, n, target)
@@ -549,7 +549,7 @@ func _live() -> void:
 	g.questions_left = 3
 	g.free_repeats = 0
 	n.silenced = false
-	n.traits["gossip"] = 0.9
+	n.traits.discretion = 0.1
 	Mind.Dialogue.begin_conversation(n.dialogue_memory)
 	var claim_card: int = GameBoard.add_card(g, {"kind": "claim", "source": target.id, "subject": [target.id],
 		"role": "clerk", "text": "Edda claimed Clerk."})

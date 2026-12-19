@@ -238,7 +238,7 @@ func _attribution() -> void:
 	var named_cases := 0
 	var named_ok := true
 	for sd in range(9200, 9220):
-		var a = _asked(sd, {"gossip": 1.0, "trust": 1.0, "pressure": 0.3})
+		var a = _asked(sd, {"discretion": 0.0, "trust": 1.0, "pressure": 0.3})
 		if a == null:
 			continue
 		var w = a[0]
@@ -377,8 +377,8 @@ func _said(r: Dictionary) -> String:
 
 func _tiers() -> void:
 	var by_tier := {0: [], 1: [], 2: [], 3: []}
-	var settings := {0: {"gossip": 0.0, "trust": 0.2, "pressure": 0.0}, 1: {"gossip": 0.6, "trust": 0.5, "pressure": 0.0},
-		2: {"gossip": 0.8, "trust": 0.6, "pressure": 0.0}, 3: {"gossip": 1.0, "trust": 1.0, "pressure": 0.3}}
+	var settings := {0: {"discretion": 1.0, "trust": 0.2, "pressure": 0.0}, 1: {"discretion": 0.4, "trust": 0.5, "pressure": 0.0},
+		2: {"discretion": 0.2, "trust": 0.6, "pressure": 0.0}, 3: {"discretion": 0.0, "trust": 1.0, "pressure": 0.3}}
 	for tier in settings:
 		for sd in range(9200, 9220):
 			var a = _asked(sd, settings[tier])
@@ -407,7 +407,7 @@ func _tiers() -> void:
 		Social.answer_about_role(w, n, src.role)
 		n.trust = 1.0
 		n.pressure = 0.3
-		n.traits["gossip"] = 1.0
+		n.traits.discretion = 0.0
 		var r2: Dictionary = Social.answer_about_role(w, n, src.role)
 		later += 1
 		later_ok = later_ok and _said(r2).contains(src.name) and r2.get("facts", []).any(func(f): return str(f.get("kind", "")) == "info")
@@ -461,7 +461,7 @@ func _evil() -> void:
 		# (the access check, test_evil_access).
 		ev.npc_trust[src.id] = 0.8
 		Social._deliver(w, src, ev, {"kind": "reading", "entry": e, "about": "", "from": src.id, "key": "reading:%d:%s" % [int(e["day"]), str(e["role"])]})
-		ev.traits["gossip"] = 1.0
+		ev.traits.discretion = 0.0
 		ev.trust = 1.0
 		ev.pressure = 0.3
 		var r: Dictionary = Social.answer_about_role(w, ev, src.role)
@@ -489,7 +489,7 @@ func _people() -> void:
 				break
 		l = goods.filter(func(m): return m != s)[0]
 		l.known_claims[s.id] = {"role": s.role, "readings": [], "via": s.id, "first_claimed_day": 1}
-		l.traits["gossip"] = 1.0
+		l.traits.discretion = 0.0
 		l.trust = 1.0
 		l.pressure = 1.0
 		cases += 1

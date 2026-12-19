@@ -213,13 +213,13 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 		lines.append(say_voiced(n, "empty_readings", "It hasn't shown me anything yet."))
 	return {"lines": lines, "facts": facts}
 
-## How much they share of what they saw of others: Gossip (and pressure) set the count.
+## How much they share of what they saw of others: how indiscreet they are (and pressure) set the count.
 static func _gossip_share(w, n, topic: String) -> int:
-	# No Gossip cutoff (Oct 30): the least talkative still share one thing.
-	var g = trait_of(n, "gossip")
+	# No cutoff (Oct 30): the most discreet still share one thing.
+	var g = indiscretion(n)
 	var count = 1 + int(round((g + n.pressure * Tuning.Dialogue.GOSSIP_SHARE_PRESSURE_SCALE) * Tuning.Dialogue.GOSSIP_SHARE_MULT))
 	w.dlog.decision(n.id, "gossip_share", "outcome", count,
-		{"topic": topic, "gossip": g, "pressure": n.pressure})
+		{"topic": topic, "discretion": trait_of(n, "discretion"), "pressure": n.pressure})
 	return count
 
 ## Whose door a Warden (or an evil Warden bluff) says they guarded on night nd. A bluff
@@ -627,7 +627,7 @@ static func sighting_is_here(w, b: Dictionary, who: String, near_loc: String = "
 ## this phase), "morning" / "afternoon" / "evening" (today), "yesterday", or "yesterday
 ## morning" / "yesterday afternoon" / "yesterday evening". They say where they were
 ## (daytime whereabouts are open to anyone's eyes), then who they saw: as many as their
-## memory (Insight) holds and their Gossip lets them share.
+## memory (Insight) holds and their Discretion lets them share.
 static func answer_today(w, n, when: String = "", near_loc: String = "", seen_pairs: Dictionary = {}) -> Dictionary:
 	_dialogue().on_question(w, n)
 	var lines: Array = []
@@ -670,7 +670,7 @@ static func answer_today(w, n, when: String = "", near_loc: String = "", seen_pa
 		was_s = was_s[0].to_upper() + was_s.substr(1)
 	var limit = _gossip_share(w, n, "share_sightings")
 	# Someone who sought you out to tell you their gift is open with you for that conversation
-	# (Nov 7): they share every sighting they remember, not just what their Gossip allows.
+	# (Nov 7): they share every sighting they remember, not just what their Discretion allows.
 	var opened_up: bool = n.dialogue_memory.get("conversation", {}).get("opened_up", false)
 	if opened_up:
 		limit = maxi(limit, Tuning.Dialogue.DAY_MEMORY_BASE + int(round(trait_of(n, "insight") * Tuning.Dialogue.DAY_MEMORY_INSIGHT_SCALE)))
@@ -773,7 +773,7 @@ static func answer_today(w, n, when: String = "", near_loc: String = "", seen_pa
 		"trust": n.trust, "pressure": n.pressure}, n.dialogue_memory, was_s != "")
 	var spoken: String = " ".join(PackedStringArray(reports.map(func(r): return r.text)))
 	# Honest forgetting (Michael, Nov 19): when memory, not discretion, dropped people they
-	# saw, they say so without naming anyone. Never when Gossip held anyone back, so it
+	# saw, they say so without naming anyone. Never when Discretion held anyone back, so it
 	# can't stand in for discretion; an evil speaker's teammates never count (skipped above).
 	if recalled.size() <= limit:
 		var forgotten: int = 0

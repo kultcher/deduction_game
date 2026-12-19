@@ -614,13 +614,13 @@ static func _volunteer_night_sightings(w, n, lines: Array, facts: Array, bump: f
 		lines.append_array(_observation_lines(n, sgroups, "town", "volunteer", not lines.is_empty()))
 		w.dlog.think(n.id, "lie", "Told the town a made-up sighting of %s, as the scripted case has it." % w.by_id[sb.who].name, {"lie": true})
 		Evil.note_told_sighting(w, n, sb)
-	var score = trait_of(n, "gossip") + trait_of(n, "confidence")
+	var score = indiscretion(n) + trait_of(n, "confidence")
 	var panic = paranoia(w, n)
 	# bump: being called on by the Demonologist ("Call on") lowers the bar a little.
 	var threshold = Tuning.Meeting.VOLUNTEER_SIGHTING_BASE - panic + _testimony_sighting_bar(w, n) - bump
 	w.observe_decision(n, "volunteer_night_sightings", score >= threshold, {"score": score, "threshold": threshold, "comparison": ">=",
-		"inputs": {"gossip": trait_of(n, "gossip"), "confidence": trait_of(n, "confidence"), "paranoia": panic, "composure": trait_of(n, "composure")},
-		"threshold_parts": {"base": Tuning.Meeting.VOLUNTEER_SIGHTING_BASE, "paranoia": -panic}, "gate": "Gossip + Confidence threshold; eligible untold sightings still require disclosure/cover checks; no random draw"})
+		"inputs": {"discretion": trait_of(n, "discretion"), "confidence": trait_of(n, "confidence"), "paranoia": panic, "composure": trait_of(n, "composure")},
+		"threshold_parts": {"base": Tuning.Meeting.VOLUNTEER_SIGHTING_BASE, "paranoia": -panic}, "gate": "Indiscretion + Confidence threshold; eligible untold sightings still require disclosure/cover checks; no random draw"})
 	if score < threshold: return
 	var groups: Array = []
 	var told: Array = []

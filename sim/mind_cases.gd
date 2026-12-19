@@ -342,7 +342,7 @@ static func gossip(w) -> Dictionary:
 	var present: Array = w.npcs_at("tavern").filter(func(n): return not n.silenced)
 	if present.is_empty():
 		return {"lines": ["The tavern is nearly empty. Nobody to overhear."], "facts": []}
-	var weights: Array = present.map(func(m): return 0.1 + _mind().trait_of(m, "gossip"))
+	var weights: Array = present.map(func(m): return 0.1 + _mind().indiscretion(m))
 	var total = 0.0
 	for x in weights:
 		total += x
@@ -357,7 +357,7 @@ static func gossip(w) -> Dictionary:
 	if w.dlog.live_feed != null and w.dlog.live_feed.enabled:
 		var speaker_weights = {}
 		for i in range(present.size()): speaker_weights[present[i].id] = weights[i]
-		w.observe_decision(speaker, "gossip_speaker", speaker.name, {"weights": speaker_weights, "selected": speaker.id, "draw": observed_draw, "comparison": "cumulative weights", "inputs": {"gossip": _mind().trait_of(speaker, "gossip")}})
+		w.observe_decision(speaker, "gossip_speaker", speaker.name, {"weights": speaker_weights, "selected": speaker.id, "draw": observed_draw, "comparison": "cumulative weights", "inputs": {"discretion": _mind().trait_of(speaker, "discretion")}})
 	if speaker.is_evil():
 		var fake = Evil.fake_gossip(w, speaker)
 		if fake != null:

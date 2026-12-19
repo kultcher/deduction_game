@@ -232,7 +232,7 @@ func pressed_nights():
 				g.w.day = 2
 				g.w.night_walkers = []
 				n.traits.composure = 1.0
-				n.traits.gossip = 0.0
+				n.traits.discretion = 1.0
 				n.pressure = 0.0
 				n.pressed_today = 0
 				n.max_tier = 0
@@ -301,7 +301,7 @@ func pressed_nights():
 	h.secret = {}
 	h.secret_mod = ""
 	h.traits.composure = 1.0
-	h.traits.gossip = 0.0
+	h.traits.discretion = 1.0
 	card.subject = [h.id]
 	var first = Mind.press(home.w, h, card)
 	var second = Mind.press(home.w, h, card)
@@ -346,7 +346,7 @@ func volunteered_sightings():
 	for person in w.npcs: person.alive = true
 	n.home_block = "square"
 	n.secret_mod = ""
-	n.traits.gossip = 0.6
+	n.traits.discretion = 0.4
 	n.traits.confidence = 0.6
 	n.traits.composure = 0.0
 	n.claimed_role = ""
@@ -364,7 +364,7 @@ func volunteered_sightings():
 	Mind._volunteer_night_sightings(w, n, lines, facts)
 	check(facts.size() == 1, "a night sighting is volunteered to the town only once")
 	n.told_to = {}
-	n.traits.gossip = 0.55
+	n.traits.discretion = 0.45
 	lines = []
 	facts = []
 	Mind._volunteer_night_sightings(w, n, lines, facts)
@@ -399,7 +399,7 @@ func volunteered_sightings():
 	evil.home_block = "square"
 	evil.claimed_role = ""
 	evil.secret_mod = ""
-	evil.traits.gossip = 1.0
+	evil.traits.discretion = 0.0
 	evil.traits.confidence = 1.0
 	evil.beliefs = [n.beliefs[0], {"kind": "saw", "who": w.demon().id, "block": "square", "day": 2, "phase": C.NIGHT, "how": "window"}]
 	facts = []
@@ -429,7 +429,7 @@ func _silenced_speakers() -> void:
 		n.working = false
 		n.busy_with = ""
 	speaker.loc = "tavern"
-	speaker.traits["gossip"] = 1.0
+	speaker.traits.discretion = 0.0
 	speaker.trust = 0.8 # the fixture's approach needs a trusting speaker; don't rely on the seed
 	speaker.beliefs.append({"kind": "saw", "who": target.id, "block": target.home_block, "day": w.day - 1, "phase": C.NIGHT})
 	speaker.silenced = true
@@ -990,7 +990,7 @@ func public_sightings():
 		for id in n.npc_trust: n.npc_trust[id] = 0.5
 		if not n.is_evil(): n.role = "clerk"
 	speaker.home_block = "square"
-	speaker.traits.gossip = 0.6
+	speaker.traits.discretion = 0.4
 	speaker.traits.confidence = 0.6
 	speaker.traits.composure = 0.0
 	speaker.secret_mod = ""
@@ -1054,7 +1054,7 @@ func _meeting_sighting_prefix_and_gallows() -> void:
 	var facts: Array = []
 	n.secret_mod = ""
 	n.silenced = false
-	n.traits.gossip = 1.0
+	n.traits.discretion = 0.0
 	n.traits.confidence = 1.0
 	n.beliefs = [b]
 	n.told_to.clear()

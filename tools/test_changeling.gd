@@ -57,7 +57,7 @@ func _borrowed_face() -> void:
 	n.claim_public = false
 	n.secret_mod = ""
 	# Sure to volunteer what it saw.
-	n.traits.gossip = 1.0
+	n.traits.discretion = 0.0
 	n.traits.confidence = 1.0
 	# The town knows their gift, one that stays at home.
 	v.claimed_role = v.role

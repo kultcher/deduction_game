@@ -431,7 +431,7 @@ func _test_sightings() -> void:
 	# Openness: someone who sought you out to tell you their gift shares all they remember.
 	w.day = 2
 	w.phase = 1
-	n.traits["gossip"] = 0.0
+	n.traits.discretion = 1.0
 	n.traits["insight"] = 1.0
 	n.pressure = 0.0
 	n.beliefs = [

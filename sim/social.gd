@@ -45,7 +45,7 @@ static func news_bonus(w, a, b) -> float:
 		if x.is_evil():
 			if y.is_evil():
 				bonus += Tuning.Social.NEWS_BONUS_EVIL
-			elif x.id == str(w.evil_plan.get("daily_planter", "")) and int(w.evil_plan.get("plants_today", 0)) < Tuning.Evil.MAX_DIRECT_PLANTS and y.id != Evil.EvilFrames.plant_target(w, false, x.id) and trait_of(y, "gossip") >= Tuning.Social.PLANTER_TARGET_GOSSIP_MIN and y.npc_trust.get(x.id, 0.5) >= Tuning.Social.PLANTER_TARGET_TRUST_MIN:
+			elif x.id == str(w.evil_plan.get("daily_planter", "")) and int(w.evil_plan.get("plants_today", 0)) < Tuning.Evil.MAX_DIRECT_PLANTS and y.id != Evil.EvilFrames.plant_target(w, false, x.id) and indiscretion(y) >= Tuning.Social.PLANTER_TARGET_INDISCRETION_MIN and y.npc_trust.get(x.id, 0.5) >= Tuning.Social.PLANTER_TARGET_TRUST_MIN:
 				bonus += Tuning.Social.PLANTER_WHISPER_BONUS
 		elif x.npc_trust.get(y.id, 0.5) > Tuning.Social.GOOD_NEWS_TRUST_MIN:
 			bonus += Tuning.Social.NEWS_BONUS_GOOD
@@ -96,7 +96,7 @@ static func scene_walk_night(scene: Dictionary) -> int:
 static func _pick_item(w, s, l):
 	var cands: Array = []
 	var priv = trait_of(s, "privacy")
-	var gos = trait_of(s, "gossip")
+	var gos = indiscretion(s)   # Discretion turned over (Michael, Dec 18)
 	var bond: float = s.npc_trust.get(l.id, 0.5)
 	# Unclaimed NPCs share their gift and readings privately a little more each day (Nov 19).
 	var unclaimed_mult: float = 1.0 if s.claim_public else 1.0 + Tuning.Social.SHARE_UNCLAIMED_DAY_BOOST * maxf(0.0, float(w.day - 1))
@@ -127,11 +127,11 @@ static func _pick_item(w, s, l):
 			var who: String = str(fs.get("who", sg)) if fs != null else ""
 			if fs != null and who != "" and who != l.id and w.by_id.has(who) and w.by_id[who].alive and not _told(s, l, "sighting:%s:%d" % [who, fs["day"]]):
 				var p_scene: float = Tuning.Evil.PLANTER_SCENE_WEIGHT if s.id == planter_id else 0.0
-				cands.append([gos * Tuning.Social.SHARE_SIGHTING_GOSSIP_SCALE + p_scene, {"kind": "sighting", "about": who, "block": fs["block"], "day": fs["day"],
+				cands.append([gos * Tuning.Social.SHARE_SIGHTING_INDISCRETION_SCALE + p_scene, {"kind": "sighting", "about": who, "block": fs["block"], "day": fs["day"],
 					"from": s.id, "key": "sighting:%s:%d" % [who, fs["day"]], "lie": true}])
 		if sg_op != "" and sg_op != l.id and w.by_id[sg_op].alive and can_plant_sg:
 			if not _told(s, l, "opinion:" + sg_op) and Evil.public_heat(w, w.by_id[sg_op]) >= 0.3:
-				cands.append([gos * Tuning.Social.SHARE_OPINION_GOSSIP_SCALE + (trait_of(s, "confidence") - 0.5) * Tuning.Social.SHARE_OPINION_CONF_SCALE, {"kind": "opinion", "about": sg_op, "why": Evil.bluff_reason(w, s, w.by_id[sg_op]), "from": s.id,
+				cands.append([gos * Tuning.Social.SHARE_OPINION_INDISCRETION_SCALE + (trait_of(s, "confidence") - 0.5) * Tuning.Social.SHARE_OPINION_CONF_SCALE, {"kind": "opinion", "about": sg_op, "why": Evil.bluff_reason(w, s, w.by_id[sg_op]), "from": s.id,
 					"key": "opinion:" + sg_op, "lie": true}])
 	else:
 		for e in s.info_log:
@@ -152,13 +152,13 @@ static func _pick_item(w, s, l):
 		var ranked = Mind.ranked_suspects(w, s).filter(func(m): return m != l and not Burdens.shields_beloved(s, m.id) and not MartyrDeclare.spares(w, s, m.id))
 		if not ranked.is_empty() and Mind.susp(s, ranked[0].id) >= Tuning.Social.SHARE_OPINION_MIN_SUSP and not _told(s, l, "opinion:" + ranked[0].id):
 			var t = ranked[0]
-			cands.append([gos * Tuning.Social.SHARE_OPINION_GOSSIP_SCALE + (trait_of(s, "confidence") - 0.5) * Tuning.Social.SHARE_OPINION_CONF_SCALE, {"kind": "opinion", "about": t.id,
+			cands.append([gos * Tuning.Social.SHARE_OPINION_INDISCRETION_SCALE + (trait_of(s, "confidence") - 0.5) * Tuning.Social.SHARE_OPINION_CONF_SCALE, {"kind": "opinion", "about": t.id,
 				"why": Mind.citable_reason(w, s, t.id, "town"), "from": s.id, "key": "opinion:" + t.id}])
 		for c in s.player_cases.slice(-2):
 			var about: String = c["suspect"]
 			var key: String = "case:" + str(c.card.get("n", c.card.text))
 			if about != l.id and not _told(s, l, key):
-				cands.append([gos * Tuning.Social.SHARE_CASE_GOSSIP_SCALE, {"kind": "case", "about": about, "card": c["card"], "from": "player", "key": key}])
+				cands.append([gos * Tuning.Social.SHARE_CASE_INDISCRETION_SCALE, {"kind": "case", "about": about, "card": c["card"], "from": "player", "key": key}])
 	# Their own gift, told privately (M1; one roll since Nov 8). "Their gift" is one topic in
 	# the draw; when it comes up, a single openness score (the same formula as answering the
 	# Demonologist, `MindDialogue._target_tier`, with trust in this listener) picks what they
@@ -172,7 +172,7 @@ static func _pick_item(w, s, l):
 		var can_hint: bool = pkg != "" and not _told(s, l, hint_key) and not l.known_claims.has(s.id)
 		var can_claim: bool = not s.protect_lock and not _told(s, l, claim_key) and str(l.known_claims.get(s.id, {}).get("role", "")) != my_role
 		if can_hint or can_claim:
-			var topic_w: float = (Tuning.Social.SHARE_GIFT_TOPIC_BASE + (1.0 - priv) * Tuning.Social.SHARE_GIFT_TOPIC_OPENNESS + gos * Tuning.Social.SHARE_GIFT_TOPIC_GOSSIP) * unclaimed_mult
+			var topic_w: float = (Tuning.Social.SHARE_GIFT_TOPIC_BASE + (1.0 - priv) * Tuning.Social.SHARE_GIFT_TOPIC_OPENNESS + gos * Tuning.Social.SHARE_GIFT_TOPIC_INDISCRETION) * unclaimed_mult
 			cands.append([topic_w, {"kind": "gift_topic", "about": s.id, "from": s.id, "role": my_role, "package": pkg, "key": "gift_topic:" + s.id,
 				"can_hint": can_hint, "can_claim": can_claim, "lie": s.is_evil()}])
 	# Lied about to its face (lied_about_me.md §4): it tells those it trusts, in the kinds that
@@ -188,7 +188,7 @@ static func _pick_item(w, s, l):
 			# walking duty says it was out that night doesn't say home in private either.
 			if s.is_evil() and not load("res://sim/mind_meeting.gd").says_home(w, s, nd_r):
 				continue
-			var lw: float = gos * Tuning.Social.SHARE_OPINION_GOSSIP_SCALE + (trait_of(s, "confidence") - 0.5) * Tuning.Social.SHARE_OPINION_CONF_SCALE
+			var lw: float = gos * Tuning.Social.SHARE_OPINION_INDISCRETION_SCALE + (trait_of(s, "confidence") - 0.5) * Tuning.Social.SHARE_OPINION_CONF_SCALE
 			var akey_r: String = "alibi:%s:%d" % [s.id, nd_r]
 			var of_reading: bool = str(r.get("kind", "night")) == "reading"
 			if not of_reading and not _told(s, l, akey_r):
@@ -215,7 +215,7 @@ static func _pick_item(w, s, l):
 			for sid in w.scenes:
 				if scene_walk_night(w.scenes[sid]) == int(b["day"]) and w.scenes[sid]["block"] == b["block"]:
 					scene = Tuning.Social.SHARE_SIGHTING_SCENE_BONUS
-			cands.append([gos * Tuning.Social.SHARE_SIGHTING_GOSSIP_SCALE + scene, {"kind": "sighting", "about": b["who"], "block": b["block"], "day": b["day"], "from": s.id, "key": key2}])
+			cands.append([gos * Tuning.Social.SHARE_SIGHTING_INDISCRETION_SCALE + scene, {"kind": "sighting", "about": b["who"], "block": b["block"], "day": b["day"], "from": s.id, "key": key2}])
 	# Peer night-home alibis: townsfolk (and evil bluffers) occasionally mention
 	# having stayed home last night so alibis circulate naturally in 1-on-1 conversations.
 	if w.day >= 1:
@@ -310,7 +310,7 @@ static func _pick_item(w, s, l):
 			dr["key"] = dkey3
 			dr["relay"] = true
 			dr["late"] = true
-			cands.append([gos * Tuning.Social.SHARE_RELAY_GOSSIP_SCALE + Tuning.Social.SHARE_DEAD_RELAY_SLOPE * s.npc_trust.get(src.id, 0.5), dr])
+			cands.append([gos * Tuning.Social.SHARE_RELAY_INDISCRETION_SCALE + Tuning.Social.SHARE_DEAD_RELAY_SLOPE * s.npc_trust.get(src.id, 0.5), dr])
 	for h in s.hearsay.slice(-4):
 		if h.get("public", false) or h["from"] == l.id or h.get("about", "") in [s.id, l.id] or h["kind"] in ["secret", "day_sighting", "meeting", "unease", "role_hint", "role_claim"]:
 			continue
@@ -332,7 +332,7 @@ static func _pick_item(w, s, l):
 				if scene_walk_night(w.scenes[sid]) == int(h.get("day", -1)) and str(w.scenes[sid].get("block", "")) == str(h.get("block", "")):
 					relay_scene = Tuning.Social.MURDER_RELAY_BONUS
 					break
-		cands.append([gos * Tuning.Social.SHARE_RELAY_GOSSIP_SCALE + relay_scene, r])
+		cands.append([gos * Tuning.Social.SHARE_RELAY_INDISCRETION_SCALE + relay_scene, r])
 	# What the player told them, passed on (NPC questions stage 3, sim/player_words.gd; Michael, Dec 17).
 	for pw in PlayerWords.share_items(w, s, l, gos):
 		if not _told(s, l, pw[1]["key"]):
@@ -340,7 +340,7 @@ static func _pick_item(w, s, l):
 	for owner in s.known_secrets:
 		if owner == l.id or owner == s.id or l.known_secrets.has(owner):
 			continue
-		cands.append([gos * Tuning.Social.SHARE_RELAY_SECRET_GOSSIP_SCALE * (Tuning.Social.SHARE_RELAY_SECRET_COMPOSURE_BASE - trait_of(s, "composure")), {"kind": "secret", "about": owner, "from": owner, "key": "secret:" + owner, "relay": true}])
+		cands.append([gos * Tuning.Social.SHARE_RELAY_SECRET_INDISCRETION_SCALE * (Tuning.Social.SHARE_RELAY_SECRET_COMPOSURE_BASE - trait_of(s, "composure")), {"kind": "secret", "about": owner, "from": owner, "key": "secret:" + owner, "relay": true}])
 	# Under the spell, nothing that tells against the beloved (Michael, Nov 29).
 	if s.secret_mod == "unrequited" and not s.is_evil():
 		cands = cands.filter(func(c): return not Burdens.gossip_against_beloved(w, s, c[1]))
@@ -354,11 +354,11 @@ static func _pick_item(w, s, l):
 	for c in cands:
 		r2 -= maxf(c[0], 0.0)
 		if r2 <= 0:
-			w.observe_weighted(s, "npc_share", cands, c[1]["key"], observed_draw, {"privacy": priv, "gossip": gos, "trust_in_listener": bond, "pressure": s.pressure}, l.id, Tuning.Social.IDLE_CHAT_WEIGHT)
+			w.observe_weighted(s, "npc_share", cands, c[1]["key"], observed_draw, {"privacy": priv, "discretion": trait_of(s, "discretion"), "trust_in_listener": bond, "pressure": s.pressure}, l.id, Tuning.Social.IDLE_CHAT_WEIGHT)
 			if c[1]["kind"] == "gift_topic":
 				return _gift_disclosure(w, s, l, c[1], bond)
 			return c[1]
-	w.observe_weighted(s, "npc_share", cands, "nothing", observed_draw, {"privacy": priv, "gossip": gos, "trust_in_listener": bond, "pressure": s.pressure}, l.id, Tuning.Social.IDLE_CHAT_WEIGHT)
+	w.observe_weighted(s, "npc_share", cands, "nothing", observed_draw, {"privacy": priv, "discretion": trait_of(s, "discretion"), "trust_in_listener": bond, "pressure": s.pressure}, l.id, Tuning.Social.IDLE_CHAT_WEIGHT)
 	return null
 
 ## The gift topic came up: one openness score picks the tier, as with the Demonologist

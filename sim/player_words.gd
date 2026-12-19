@@ -97,7 +97,7 @@ static func share_items(w, s, l, gos: float) -> Array:
 				continue
 			if s.is_evil() and (dir == "evil") == w.by_id[about].is_evil():
 				continue  # the player is right about them: evil keeps it quiet
-			out.append([gos * Tuning.Social.SHARE_CASE_GOSSIP_SCALE, {"kind": "player_word", "about": about, "direction": dir, "q": kind,
+			out.append([gos * Tuning.Social.SHARE_CASE_INDISCRETION_SCALE, {"kind": "player_word", "about": about, "direction": dir, "q": kind,
 				"push": push_of(kind, dir), "day": int(rec.get("day", -1)), "from": "player", "key": "player_word:%s:%s:%d" % [about, dir, int(rec.get("day", -1))]}])
 	return out
 

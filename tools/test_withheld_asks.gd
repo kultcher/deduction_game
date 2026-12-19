@@ -248,7 +248,7 @@ func _press(w, a, c, other) -> void:
 	_check(draw.finish(w) and not pressed, "press rejects equality")
 	_probability(w, "press_withheld", p)
 	_window(w, c)
-	c.traits.gossip = 1.0
+	c.traits.discretion = 0.0
 	c.traits.confidence = 1.0
 	_check(not other.heard.has("sighting:%s:1" % w.demon().id), "fresh sighting")
 	var lines := []
@@ -295,7 +295,7 @@ func _quiet(n) -> void:
 	n.traits.privacy = 1.0
 	n.traits.composure = 1.0
 	n.traits.confidence = 0.0
-	n.traits.gossip = 0.0
+	n.traits.discretion = 1.0
 	n.trust = 0.0
 	n.pressure = 0.0
 
@@ -316,7 +316,7 @@ func _sightings(w, a, _c, _other) -> void:
 	var answer := MindCallOn.respond(w, a)
 	_check(answer.outcome in ["deferred", "deflected"], "holds back a window sighting")
 	var rec := _record(w, "player", a, "", 1, "meeting")
-	a.traits.gossip = 1.0
+	a.traits.discretion = 0.0
 	a.traits.confidence = 1.0
 	var facts := []
 	MindMeeting._volunteer_night_sightings(w, a, [], facts)
