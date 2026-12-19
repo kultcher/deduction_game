@@ -1,6 +1,7 @@
 ## The Workshop canvas: the board, the answer window, the context menu and the subwindows.
 ## The base of the live Workshop (ui/live_case_workshop.gd), which builds the screen itself.
 extends "res://ui/case_workshop.gd"
+const Sfx = preload("res://ui/sfx.gd")   # also used by ui/live_case_workshop.gd, which extends this
 const CanvasModel = preload("res://workshop/canvas_model.gd")
 const CanvasView = preload("res://ui/workshop_canvas_view.gd")
 const Ghost = preload("res://workshop/ghost_juror.gd")
@@ -53,6 +54,7 @@ func _select_card(id: String) -> void:
 		var from: String = canvas.linking
 		canvas.linking = ""
 		var error: String = board.connect_cards(from, id)
+		Sfx.cue(self, "link" if error == "" else "refuse")   # the string tied (sfx catalog §3; Michael, Dec 19)
 		_session_changed()
 		status.text = error if error != "" else "Connected. The link's evidence is shared, not counted again."
 		return

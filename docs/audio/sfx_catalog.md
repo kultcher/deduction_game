@@ -1,8 +1,9 @@
 # Sound effects: catalog and direction
 
 Herald, Dec 7, at Michael's request. A working list of every sound the game needs, with ideas for
-the less obvious ones. Built so far (Dec 19): the five interface sounds of §2, in `ui/sfx.gd`
-on a "UI" bus, with clips Michael chose (see "Interface sounds as built" at the end of §2).
+the less obvious ones. Built so far (Dec 19): the five interface sounds of §2 and the six
+priority-1 case board sounds of §3, in `ui/sfx.gd` on a "UI" bus, with clips Michael chose (see
+"as built" at the end of each section).
 The music is two tracks (`ui/soundtrack.gd`, the "Music" bus).
 
 How to read the tables:
@@ -126,6 +127,20 @@ This is where the player spends the most time, so it gets the most care, and the
 | 3 | Case notes: a page turn when opened | one | |
 
 ---
+
+### Case board sounds as built (Dec 19)
+
+| Sound | Clip | Cued from |
+|---|---|---|
+| New card pinned | 571576 card deal, then 266894 tack (CC-BY 4.0, pfranzen: needs a credit) | `main.gd` `_cue_new_cards`: once per refresh that brings new cards; dealing a case is silent |
+| Pick up a card | 817549 PickupCard03 | Any card drag starting (`sfx.gd`, the drag notifications) |
+| Drop a card | 571576 card deal, played softer (Michael: "a bit too strong") | The drag ending, unless the card went into the Workshop |
+| Card into the Workshop | A paper slide Michael cut from Old_book.ogg | `workshop_drawer.gd` `add_card` and a multi-card drop |
+| Link two cards | A knot tied (Michael's upload), boosted | `case_workshop_canvas.gd`, when a link is made; a refused link plays Refuse |
+| File a case | 759526 wax seal, the press only | `live_case_workshop.gd` `_file()`; a refused filing plays Refuse |
+
+Licences: Old_book.ogg and the knot recording have no Freesound ID, so their sources still need
+to be confirmed. The rest are CC0 except the tack.
 
 ## 4. The town map, movement and the buildings
 

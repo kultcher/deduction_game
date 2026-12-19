@@ -8,6 +8,14 @@
 ##   refuse  a greyed-out button pressed
 ##   open / close  a window or popup appearing or going away (two turns of one page; the close
 ##           is quieter, Michael, Dec 19)
+## And the case board's paper sounds (catalog §3; clips chosen by Michael, Dec 19), cued by the
+## board and the Workshop with `Sfx.cue(node, kind)`, except picking up and dropping a card,
+## which follow any card drag here:
+##   pin       new evidence lands on the board (a card set down, then a tack)
+##   pickup / drop  a card dragged off the board, and let go (unless it went into the Workshop)
+##   workshop  a card put into the Workshop (a paper slide Michael cut from Old_book)
+##   link      two Workshop cards linked (a knot tied, boosted: Michael, "very quiet")
+##   file      a case filed (the wax seal pressed)
 ## Hooks itself onto every button and window as they enter the tree, so call sites only say
 ## which kind a button is when it isn't a tap: `Sfx.mark(button, "commit")`, or mark a container
 ## so that every button inside it is that kind (`Sfx.mark_children(popup, "choose")`).
@@ -22,11 +30,20 @@ const STREAMS := {
 	"refuse": "res://assets/audio/sfx/ui_refuse.wav",
 	"open": "res://assets/audio/sfx/ui_open.wav",
 	"close": "res://assets/audio/sfx/ui_close.wav",
+	"pin": "res://assets/audio/sfx/board_pin.wav",
+	"pickup": "res://assets/audio/sfx/board_pickup.wav",
+	"drop": "res://assets/audio/sfx/board_drop.wav",
+	"workshop": "res://assets/audio/sfx/board_workshop.wav",
+	"link": "res://assets/audio/sfx/board_link.wav",
+	"file": "res://assets/audio/sfx/board_file.wav",
 }
 ## Each clip is stored peaking at -3 dB; these set how loud each kind sits against the others.
 ## The catalog's rule: quiet by default, the weightier sounds a little louder, and a close
 ## quieter than its open (Michael, Dec 19: "page_2 needs to be toned down a little").
-const GAIN_DB := {"tap": -6.0, "choose": -4.0, "commit": -2.0, "refuse": -5.0, "open": -6.0, "close": -11.0}
+const GAIN_DB := {"tap": -6.0, "choose": -4.0, "commit": -2.0, "refuse": -5.0, "open": -6.0, "close": -11.0,
+	# The drop is softer than the pin (catalog §3), and Michael found the card deal "a bit too
+	# strong" for it (Dec 19). The filed case's seal is the most satisfying commit.
+	"pin": -4.0, "pickup": -6.0, "drop": -10.0, "workshop": -5.0, "link": -4.0, "file": -1.0}
 const BUS := "UI"
 const SETTINGS_PATH := "user://settings.cfg"
 const DEFAULT_VOLUME_DB := -6.0
@@ -53,6 +70,7 @@ var _next := 0
 var _last_ms := {}   # kind -> Time.get_ticks_msec() of its last play
 var _last_press := {"ms": -100000, "player": null, "kind": ""}
 var _last_open_ms := -100000
+var _card_drag := false
 var _rng := RandomNumberGenerator.new()
 ## Every kind played, in order, for tests (tools/test_ui_sfx.gd); kept to the last few.
 var played: Array[String] = []
@@ -68,6 +86,22 @@ static func mark(node: Node, kind: String) -> Node:
 static func mark_children(node: Node, kind: String) -> Node:
 	node.set_meta(META_CHILDREN, kind)
 	return node
+
+
+## Plays `kind` from anywhere in the tree (the board and the Workshop cue their own sounds).
+## Silent when the player isn't running (headless, or no UISounds autoload).
+static func cue(from: Node, kind: String) -> void:
+	if from == null or not from.is_inside_tree():
+		return
+	var player: Node = from.get_tree().root.get_node_or_null("UISounds")
+	if player != null:
+		player.play(kind)
+
+
+## Whether a drag carries board cards: the case board, the card lists and the deduction tray
+## all hand over {"cards": [...]}, and a deduction dragged to be pinned {"pin": n}.
+static func is_card_drag(data) -> bool:
+	return data is Dictionary and (data.has("cards") or data.has("pin"))
 
 
 ## The kind a button plays when pressed: its own mark, else the nearest container's, else a tap.
@@ -131,6 +165,21 @@ func _hook(n: Node) -> void:
 			w.visibility_changed.connect(func(): _window_changed(w))
 	elif n is TabBar:
 		(n as TabBar).tab_clicked.connect(func(_i): _press("tap"))
+
+
+## Picking up and letting go of a card (every node hears a drag begin and end). Dropped into
+## the Workshop, the Workshop's slide has already played, so the drop doesn't follow it.
+func _notification(what: int) -> void:
+	if _players.is_empty():
+		return
+	if what == NOTIFICATION_DRAG_BEGIN:
+		_card_drag = is_card_drag(get_viewport().gui_get_drag_data())
+		if _card_drag:
+			play("pickup")
+	elif what == NOTIFICATION_DRAG_END and _card_drag:
+		_card_drag = false
+		if not _recent(int(_last_ms.get("workshop", -100000))):
+			play("drop")
 
 
 ## A greyed-out button gets no `pressed`, so its click is caught here.

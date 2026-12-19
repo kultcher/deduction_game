@@ -8,6 +8,7 @@ signal changed
 signal trace_solver_requested(selected_by_night: Dictionary)
 signal location_solver_requested(question: Dictionary)
 
+const Sfx = preload("res://ui/sfx.gd")
 const UITheme = preload("res://ui/theme.gd")
 const Editor = preload("res://ui/live_case_workshop.gd")
 
@@ -151,6 +152,7 @@ func add_card(number: int) -> void:
 	if c.kind == "deduction" or c.get("tavern_gossip", false) or not c.get("workshop_usable", true) or editor == null:
 		return
 	editor.add_evidence(number)
+	Sfx.cue(self, "workshop")   # a card slid into the Workshop (sfx catalog §3; Michael, Dec 19)
 	_flash = 1.0
 	handle.queue_redraw()
 	if is_collapsed():
@@ -304,6 +306,7 @@ func _drop_cards(numbers: Array) -> void:
 		return
 	if editor.add_evidence_many(nums).is_empty():
 		return
+	Sfx.cue(self, "workshop")
 	_flash = 1.0
 	handle.queue_redraw()
 	if is_collapsed():

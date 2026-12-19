@@ -6,6 +6,7 @@ extends Control
 
 ## The Town Hall refusal (Michael, Dec 6; approved Dec 7), reused on the greyed button and marker.
 const TOWN_HALL_READ_TODAY = "You have already been through the Town Hall's records today. Come back tomorrow."
+const Sfx = preload("res://ui/sfx.gd")
 const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
@@ -1098,6 +1099,20 @@ func _refresh_all() -> void:
 	day_label.text = "Day %d\n%s" % [g.w.day, phase_name]
 	if case_view.visible:
 		case_view.refresh()
+	_cue_new_cards()
+
+## A card pinned when new evidence lands on the board (sfx catalog §3; Michael, Dec 19): once
+## for each refresh that brings new cards, however many, as the screen catches up. A new case
+## starts the count afresh, so dealing one is silent.
+var _cards_heard := -1
+var _cards_game = null
+func _cue_new_cards() -> void:
+	var n: int = g.board.filter(func(c): return c.get("kind", "") != "deduction").size()
+	if _cards_game != g:
+		_cards_game = g
+	elif n > _cards_heard:
+		Sfx.cue(self, "pin")
+	_cards_heard = n
 ## The Day/Phase plaque on every screen (Michael, Nov 27): top centre of the map (and of a
 ## conversation over it), the meeting circle's top-left corner, or beside the Case board's
 ## "Back to town".

@@ -25,9 +25,14 @@ func _initialize() -> void:
 	var host := Control.new()
 	root.add_child(host)
 	await process_frame
-	var sfx: Node = Sfx.new()
-	root.add_child(sfx)
-	await process_frame
+	# The autoload, when the run has one (its headless _ready leaves it unarmed), so that
+	# Sfx.cue finds the player under its own name; otherwise one made here under that name.
+	var sfx: Node = root.get_node_or_null("UISounds")
+	if sfx == null:
+		sfx = Sfx.new()
+		sfx.name = "UISounds"
+		root.add_child(sfx)
+		await process_frame
 	sfx.arm()
 	# Each case below waits out the cooldown and the overlap window first.
 	var gap := func(): OS.delay_msec(Sfx.OVERLAP_MS + 20)
@@ -124,6 +129,62 @@ func _initialize() -> void:
 	check(stand_in is PopupPanel and not Sfx.window_sounds(stand_in), "the panel standing in for a dropdown plays no page")
 	if stand_in is Window:
 		stand_in.hide()
+
+	# The case board (catalog §3; Michael, Dec 19): the board and the Workshop cue their sounds
+	# by name; a card dragged plays the pick-up and, let go, the drop, unless the Workshop's
+	# slide has just played for it.
+	for kind in ["pin", "pickup", "drop", "workshop", "link", "file"]:
+		check(Sfx.STREAMS.has(kind), "the board has a %s sound" % kind)
+	check(float(Sfx.GAIN_DB.drop) < float(Sfx.GAIN_DB.pin), "the drop is softer than the pin")
+	gap.call()
+	sfx.played.clear()
+	Sfx.cue(host, "link")
+	check(sfx.played == ["link"], "a cue from anywhere in the tree plays (%s)" % str(sfx.played))
+	check(Sfx.is_card_drag({"cards": [3]}) and Sfx.is_card_drag({"pin": 4}) and not Sfx.is_card_drag({"text": "x"}), "board cards and pinned deductions count as card drags; other drags don't")
+	gap.call()
+	sfx.played.clear()
+	var preview := Label.new()
+	host.force_drag({"cards": [1]}, preview)
+	await process_frame
+	check(sfx.played == ["pickup"], "picking up a card plays the pick-up (%s)" % str(sfx.played))
+	gap.call()
+	sfx.played.clear()
+	sfx._notification(Node.NOTIFICATION_DRAG_END)
+	check(sfx.played == ["drop"], "letting it go plays the drop (%s)" % str(sfx.played))
+	gap.call()
+	sfx._card_drag = true
+	sfx.played.clear()
+	Sfx.cue(host, "workshop")
+	sfx._notification(Node.NOTIFICATION_DRAG_END)
+	check(sfx.played == ["workshop"], "dropped into the Workshop, only its slide plays (%s)" % str(sfx.played))
+
+	# New evidence on the board plays the pin once per refresh that brings it, and dealing a
+	# case is silent. The main screen deals a real case; the extra card is appended by hand
+	# (the game adds cards as play goes on, which a test can't schedule cheaply), and only the
+	# count is read, so its contents don't matter.
+	var scene = load("res://ui/main.tscn").instantiate()
+	scene.show_script_at_start = false
+	scene.pacing_enabled = false
+	root.add_child(scene)
+	for i in 4:
+		await process_frame
+	scene._refresh_all()
+	gap.call()
+	sfx.played.clear()
+	scene._cue_new_cards()
+	check(not sfx.played.has("pin"), "a dealt case's opening cards play no pin (%s)" % str(sfx.played))
+	scene.g.board.append({"n": scene.g.board.size() + 1, "kind": "info", "text": "(test card)"})
+	scene.g.board.append({"n": scene.g.board.size() + 1, "kind": "info", "text": "(test card 2)"})
+	scene._cue_new_cards()
+	check(sfx.played == ["pin"], "two new cards play one pin (%s)" % str(sfx.played))
+	gap.call()
+	sfx.played.clear()
+	scene._cue_new_cards()
+	check(sfx.played.is_empty(), "and nothing more until another lands")
+	scene.g.board.pop_back()
+	scene.g.board.pop_back()
+	scene.queue_free()
+	await process_frame
 
 	# Muted: nothing plays.
 	gap.call()
