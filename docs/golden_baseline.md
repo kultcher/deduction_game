@@ -48,12 +48,14 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 19, the Revenant as the Minion frame): `baseline_6ad58f3`
+### Current baseline (Dec 19, evil's bare accusations): `baseline_6ebdff3`
 
-`tools/golden/baseline_6ad58f3/` is a local Linux capture of `claude/beadle-revenant-frame` at `6ad58f3` (main `4671ed5` merged in), captured twice and identical at `--tol 0`. It is `baseline_84d88be` plus the Revenant frame (Michael, Dec 18): while the team's Revenant would curse the town if hanged (a totem hidden, not known poisoned, no bell believed), evil pushes it in place of its innocent Minion frame, its accusations, nominations and "either" lies going to it, and goes back to the innocent when the curse stops being ready.
-- **Four seeds are identical** to `baseline_84d88be`: 42, 692, 900 and 98933 (no Revenant with a hidden totem before day 4, or none in the deal).
-- **What diverged:** 54875 (10 NPCs) from refresh #48 (day 2, afternoon), where evil's talk turns to Agnes, its Revenant, with her totem hidden.
-  - **54875:** Agnes (the Revenant) hangs on day 2, nominated by her teammate Dorian, where Isolde (the Changeling) hanged; her curse turns one of the yes-voters. Jory (the Demon) still hangs on day 3, and good still wins on day 3.
+`tools/golden/baseline_6ebdff3/` is a local Linux capture of `claude/beadle-bare-accusations` at `6ebdff3` (main `4671ed5` merged in), captured twice and identical at `--tol 0`. It is `baseline_84d88be` plus evil's bare accusations (Michael, Dec 18): with no lie of the team's to cite, evil first borrows a reason the town already has against its frame, and otherwise holds its tongue `BARE_ACCUSE_HOLD` (40%) of the time rather than accuse on "something's off" alone.
+- **692 is identical.** The other four diverge at the first meeting where evil speaks against its frame (day 2, afternoon).
+  - **42 (7 NPCs):** beliefs move; still no hangings, still running on day 4.
+  - **54875 (10 NPCs):** Isolde (the Changeling) still hangs on day 2, nominated by Lian where Odette did. On day 3 the town hangs Agnes (the Revenant) where it hanged Jory (the Demon); her curse turns a yes-voter, and the game runs to day 4 where good won on day 3.
+  - **900 (7 NPCs):** Constance hangs on day 3, nominated by Jory, and good wins on day 3, where no one hanged by day 4.
+  - **98933 (10 NPCs):** Isolde (`surveyor`, good) still hangs on day 3, nominated by Edda where Dorian did; still running on day 4.
 
 ### Previous baseline (Dec 18, uncertain yes votes hedge): `baseline_84d88be` (replaced Dec 19)
 
