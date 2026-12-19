@@ -1,0 +1,131 @@
+## The interface sounds (ui/sfx.gd; sfx catalog §2, clips chosen by Michael, Dec 19): which kind
+## each control plays, that a window's page replaces the tick of the button that opened it, that
+## a choice closing its menu is heard once, that a greyed-out button refuses, and the settings.
+## Runs headless, so it arms the player itself; the audio driver is the dummy one.
+extends SceneTree
+
+const Sfx = preload("res://ui/sfx.gd")
+const SettingsPanel = preload("res://ui/settings_panel.gd")
+
+var fails := 0
+
+func check(ok: bool, what: String) -> void:
+	if ok:
+		print("PASS: ", what)
+	else:
+		fails += 1
+		print("FAIL: ", what)
+
+func _initialize() -> void:
+	for kind in Sfx.STREAMS:
+		check(ResourceLoader.exists(Sfx.STREAMS[kind]), "the %s clip is in the project" % kind)
+	check(float(Sfx.GAIN_DB.close) < float(Sfx.GAIN_DB.open), "the closing page is quieter than the opening one (Michael, Dec 19)")
+	check(ProjectSettings.get_setting("autoload/UISounds", "") == "*res://ui/sfx.gd", "the player is an autoload, so every scene gets it")
+
+	var host := Control.new()
+	root.add_child(host)
+	await process_frame
+	var sfx: Node = Sfx.new()
+	root.add_child(sfx)
+	await process_frame
+	sfx.arm()
+	# Each case below waits out the cooldown and the overlap window first.
+	var gap := func(): OS.delay_msec(Sfx.OVERLAP_MS + 20)
+
+	# Kinds: a plain button taps, a marked one plays its mark, a button inside a marked
+	# container plays the container's, and its own mark still wins.
+	var plain := Button.new()
+	host.add_child(plain)
+	check(Sfx.kind_for(plain) == "tap", "an ordinary button taps")
+	var box := VBoxContainer.new()
+	Sfx.mark_children(box, "choose")
+	host.add_child(box)
+	var inner := Button.new()
+	box.add_child(inner)
+	var commit := Sfx.mark(Button.new(), "commit")
+	box.add_child(commit)
+	check(Sfx.kind_for(inner) == "choose", "a button in a picker chooses")
+	check(Sfx.kind_for(commit) == "commit", "a marked button keeps its own kind inside it")
+	sfx.played.clear()
+	plain.pressed.emit()
+	check(sfx.played == ["tap"], "pressing it plays the tap (%s)" % str(sfx.played))
+	gap.call()
+	sfx.played.clear()
+	commit.pressed.emit()
+	check(sfx.played == ["commit"], "pressing a commit plays the commit (%s)" % str(sfx.played))
+
+	# Cooldown: a double press plays once.
+	gap.call()
+	sfx.played.clear()
+	plain.pressed.emit()
+	plain.pressed.emit()
+	check(sfx.played == ["tap"], "a double press plays once (%s)" % str(sfx.played))
+
+	# Refuse: a greyed-out button's click.
+	gap.call()
+	sfx.played.clear()
+	var off := Button.new()
+	off.disabled = true
+	host.add_child(off)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	off.gui_input.emit(click)
+	check(sfx.played == ["refuse"], "clicking a greyed-out button refuses (%s)" % str(sfx.played))
+
+	# A window: opening it from a button plays the page, not tick-and-page, whichever handler
+	# runs first; a choice that closes it is heard once; closing it alone plays the closing page.
+	var popup := PopupPanel.new()
+	Sfx.mark_children(popup, "choose")
+	host.add_child(popup)
+	var item := Button.new()
+	popup.add_child(item)
+	var opener := Button.new()
+	opener.pressed.connect(func(): popup.popup_centered())   # connected before the hook, as call sites do
+	host.add_child(opener)
+	await process_frame
+	gap.call()
+	sfx.played.clear()
+	opener.pressed.emit()
+	await process_frame
+	check(sfx.played == ["open"], "opening a window from a button plays only the page (%s)" % str(sfx.played))
+	gap.call()
+	sfx.played.clear()
+	item.pressed.connect(func(): popup.hide())
+	item.pressed.emit()
+	await process_frame
+	await process_frame
+	check(sfx.played == ["choose"], "a choice that closes its menu is heard once (%s)" % str(sfx.played))
+	gap.call()
+	popup.popup_centered()
+	await process_frame
+	gap.call()
+	sfx.played.clear()
+	popup.hide()
+	await process_frame
+	await process_frame
+	check(sfx.played == ["close"], "closing a window alone plays the closing page (%s)" % str(sfx.played))
+
+	# Dropdown menus and silenced windows don't play pages; tooltips never do.
+	check(not Sfx.window_sounds(PopupMenu.new()), "a dropdown menu plays no page")
+	var quiet := PopupPanel.new()
+	quiet.set_meta(Sfx.META_WINDOW, "none")
+	check(not Sfx.window_sounds(quiet), "a window marked silent plays no page")
+	check(Sfx.window_sounds(PopupPanel.new()), "an ordinary popup does")
+
+	# Muted: nothing plays.
+	gap.call()
+	sfx.enabled = false
+	sfx.played.clear()
+	plain.pressed.emit()
+	check(sfx.played.is_empty(), "muted, a press is silent")
+	sfx.enabled = true
+
+	# The Settings panel carries the sound-effect volume and mute beside the music's.
+	var panel = SettingsPanel.open(host)
+	check(panel.find_child("SfxVolume", true, false) is HSlider, "Settings has a sound-effects volume slider")
+	check(panel.find_child("MuteSfx", true, false) is CheckBox, "and a mute for them")
+	panel.hide()
+
+	print("%d failures" % fails)
+	quit(1 if fails > 0 else 0)

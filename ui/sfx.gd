@@ -1,0 +1,236 @@
+## Interface sounds (docs/audio/sfx_catalog.md §2; clips chosen by Michael, Dec 19). Five kinds
+## cover every control, so each control sounds like one family rather than having its own sound:
+##   tap     any ordinary button, tab, menu item or toggle (Michael picked a light wooden tick:
+##           "the thuds are a little heavy for an every-click sound")
+##   choose  picking one of several: a button inside the action pane's picker menu
+##   commit  an action that spends something or can't be taken back (Vote, Ward, Clemency, Start,
+##           Nominate, a confirmation's OK)
+##   refuse  a greyed-out button pressed
+##   open / close  a window or popup appearing or going away (two turns of one page; the close
+##           is quieter, Michael, Dec 19)
+## Hooks itself onto every button and window as they enter the tree, so call sites only say
+## which kind a button is when it isn't a tap: `Sfx.mark(button, "commit")`, or mark a container
+## so that every button inside it is that kind (`Sfx.mark_children(popup, "choose")`).
+## Hover makes no sound. Settings live in user://settings.cfg [audio] (sfx_enabled,
+## sfx_volume_db) and play through a "UI" bus. Headless runs stay silent and hook nothing.
+extends Node
+
+const STREAMS := {
+	"tap": "res://assets/audio/sfx/ui_tap.wav",
+	"choose": "res://assets/audio/sfx/ui_choose.wav",
+	"commit": "res://assets/audio/sfx/ui_commit.wav",
+	"refuse": "res://assets/audio/sfx/ui_refuse.wav",
+	"open": "res://assets/audio/sfx/ui_open.wav",
+	"close": "res://assets/audio/sfx/ui_close.wav",
+}
+## Each clip is stored peaking at -3 dB; these set how loud each kind sits against the others.
+## The catalog's rule: quiet by default, the weightier sounds a little louder, and a close
+## quieter than its open (Michael, Dec 19: "page_2 needs to be toned down a little").
+const GAIN_DB := {"tap": -6.0, "choose": -4.0, "commit": -2.0, "refuse": -5.0, "open": -6.0, "close": -11.0}
+const BUS := "UI"
+const SETTINGS_PATH := "user://settings.cfg"
+const DEFAULT_VOLUME_DB := -6.0
+## A double-click doesn't play twice (catalog §2: about 40 ms per sound).
+const COOLDOWN_MS := 40
+## A window opening or closing in the same moment as a button press replaces the press's sound
+## (opening a menu plays the page, not tick-and-page), and a choice that closes its menu plays
+## only the choice.
+const OVERLAP_MS := 120
+## Pitch varies a little so repeats don't sound mechanical (catalog: ±4%); toggles go up for on
+## and down for off.
+const PITCH_JITTER := 0.04
+const TOGGLE_PITCH := 0.06
+const META := "sfx"            # on a control: its kind ("none" for silent)
+const META_CHILDREN := "sfx_children"   # on a container or window: the kind of buttons inside it
+const META_WINDOW := "sfx_window"   # on a window: "none" keeps its opening and closing silent
+const VOICES := 4
+
+var enabled: bool = true
+var volume_db: float = DEFAULT_VOLUME_DB
+var _streams := {}
+var _players: Array[AudioStreamPlayer] = []
+var _next := 0
+var _last_ms := {}   # kind -> Time.get_ticks_msec() of its last play
+var _last_press := {"ms": -100000, "player": null, "kind": ""}
+var _last_open_ms := -100000
+var _rng := RandomNumberGenerator.new()
+## Every kind played, in order, for tests (tools/test_ui_sfx.gd); kept to the last few.
+var played: Array[String] = []
+
+
+## Marks a control with its kind; returns it so a call site can wrap the constructor.
+static func mark(node: Node, kind: String) -> Node:
+	node.set_meta(META, kind)
+	return node
+
+
+## Every button inside `node` gets `kind`, unless it is marked itself.
+static func mark_children(node: Node, kind: String) -> Node:
+	node.set_meta(META_CHILDREN, kind)
+	return node
+
+
+## The kind a button plays when pressed: its own mark, else the nearest container's, else a tap.
+static func kind_for(button: Node) -> String:
+	if button.has_meta(META):
+		return str(button.get_meta(META))
+	var n: Node = button.get_parent()
+	while n != null:
+		if n.has_meta(META_CHILDREN):
+			return str(n.get_meta(META_CHILDREN))
+		n = n.get_parent()
+	return "tap"
+
+
+## Whether a window's appearing and going away make a sound. Dropdown and context menus
+## (PopupMenu) only tick for the item chosen, and tooltips are silent.
+static func window_sounds(win: Window) -> bool:
+	if win is PopupMenu or win.get_class() == "TooltipPanel":
+		return false
+	return str(win.get_meta(META_WINDOW, "")) != "none"
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	if DisplayServer.get_name() == "headless":
+		return
+	_load_settings()
+	_ensure_bus()
+	arm()
+
+
+## Loads the clips and hooks the tree. Runs at launch outside headless; a test calls it itself.
+func arm() -> void:
+	for kind in STREAMS:
+		var s := load(STREAMS[kind]) as AudioStream
+		if s != null:
+			_streams[kind] = s
+	for i in VOICES:
+		var p := AudioStreamPlayer.new()
+		p.bus = BUS
+		add_child(p)
+		_players.append(p)
+	get_tree().node_added.connect(_hook)
+	for n in get_tree().root.find_children("*", "", true, false):
+		_hook(n)
+
+
+func _hook(n: Node) -> void:
+	if n is BaseButton:
+		var b := n as BaseButton
+		if b.toggle_mode:
+			b.toggled.connect(func(on: bool): _press(kind_for(b), 1.0 + (TOGGLE_PITCH if on else -TOGGLE_PITCH)))
+		else:
+			b.pressed.connect(func(): _press(kind_for(b)))
+		b.gui_input.connect(func(e: InputEvent): _refused(b, e))
+	elif n is PopupMenu:
+		(n as PopupMenu).id_pressed.connect(func(_id): _press("tap"))
+	if n is Window:
+		var w := n as Window
+		if window_sounds(w):
+			w.visibility_changed.connect(func(): _window_changed(w))
+	elif n is TabBar:
+		(n as TabBar).tab_clicked.connect(func(_i): _press("tap"))
+
+
+## A greyed-out button gets no `pressed`, so its click is caught here.
+func _refused(b: BaseButton, e: InputEvent) -> void:
+	if b.disabled and e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		_press("refuse")
+
+
+func _window_changed(w: Window) -> void:
+	if w.visible:
+		w.set_meta("_sfx_shown", true)
+		# The button that opened this window was only a tap: the page replaces it. Its handler
+		# may run before or after this one (call sites connect `pressed` before the hook does).
+		if _recent(_last_press.ms) and _last_press.kind == "tap" and is_instance_valid(_last_press.player):
+			(_last_press.player as AudioStreamPlayer).stop()
+		_last_open_ms = Time.get_ticks_msec()
+		play("open")
+	elif w.get_meta("_sfx_shown", false):
+		w.set_meta("_sfx_shown", false)
+		# Decided once this input has been handled: a choice or commit that closed its menu has
+		# already been heard, whichever handler ran first.
+		_maybe_close.call_deferred(Time.get_ticks_msec())
+
+
+func _maybe_close(hidden_ms: int) -> void:
+	if int(_last_press.ms) >= hidden_ms - OVERLAP_MS:
+		return
+	play("close")
+
+
+func _recent(ms: int) -> bool:
+	return Time.get_ticks_msec() - ms < OVERLAP_MS
+
+
+func _press(kind: String, pitch: float = 1.0) -> void:
+	if kind == "none":
+		return   # silent, and leaves a closing window its page (the menu's ✕ Close)
+	if kind == "tap" and _recent(_last_open_ms):
+		_last_press = {"ms": Time.get_ticks_msec(), "player": null, "kind": kind}
+		return   # the window this opened already played its page
+	var p := play(kind, pitch)
+	_last_press = {"ms": Time.get_ticks_msec(), "player": p, "kind": kind}
+
+
+## Plays one kind now; returns the player, or null when silent (off, unknown, in cooldown).
+func play(kind: String, pitch: float = 1.0) -> AudioStreamPlayer:
+	if not enabled or kind == "none" or not _streams.has(kind) or _players.is_empty():
+		return null
+	var now := Time.get_ticks_msec()
+	if now - int(_last_ms.get(kind, -100000)) < COOLDOWN_MS:
+		return null
+	_last_ms[kind] = now
+	played.append(kind)
+	if played.size() > 16:
+		played.pop_front()
+	var p := _players[_next]
+	_next = (_next + 1) % _players.size()
+	p.stream = _streams[kind]
+	p.volume_db = float(GAIN_DB.get(kind, 0.0))
+	p.pitch_scale = pitch * (1.0 + _rng.randf_range(-PITCH_JITTER, PITCH_JITTER))
+	p.play()
+	return p
+
+
+func set_volume_db(db: float) -> void:
+	volume_db = db
+	var idx := AudioServer.get_bus_index(BUS)
+	if idx >= 0:
+		AudioServer.set_bus_volume_db(idx, db)
+	_save_settings()
+
+
+func set_enabled(on: bool) -> void:
+	enabled = on
+	if not on:
+		for p in _players:
+			p.stop()
+	_save_settings()
+
+
+func _ensure_bus() -> void:
+	if AudioServer.get_bus_index(BUS) >= 0:
+		return
+	AudioServer.add_bus()
+	var idx := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(idx, BUS)
+	AudioServer.set_bus_send(idx, "Master")
+	AudioServer.set_bus_volume_db(idx, volume_db)
+
+
+func _load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS_PATH) == OK:
+		enabled = bool(cfg.get_value("audio", "sfx_enabled", true))
+		volume_db = float(cfg.get_value("audio", "sfx_volume_db", DEFAULT_VOLUME_DB))
+
+
+func _save_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_PATH)  # keep the music's keys and the other sections
+	cfg.set_value("audio", "sfx_enabled", enabled)
+	cfg.set_value("audio", "sfx_volume_db", volume_db)
+	cfg.save(SETTINGS_PATH)

@@ -7,6 +7,7 @@ signal contents_changed
 signal trace_solver_requested(selected_by_night: Dictionary)
 signal location_solver_requested(question: Dictionary)
 signal fullscreen_toggled
+const Sfx = preload("res://ui/sfx.gd")
 const GameSettings = preload("res://ui/game_settings.gd")
 const Fields = preload("res://ui/live_workshop_fields.gd")
 const UITheme = preload("res://ui/theme.gd")
@@ -235,6 +236,7 @@ func _ready() -> void:
 	selection_label = _label(actions, "", 17)
 	file_button = _button(actions, "File / update case", _file)
 	file_button.name = "FileLiveCase"
+	Sfx.mark(file_button, "commit")   # files the case (sfx catalog §2)
 	support_label = _label(right, "", 15, "accent")
 	support_label.name = "EvaluatorSupport"
 	support_label.custom_minimum_size.y = 24

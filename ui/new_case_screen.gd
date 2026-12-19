@@ -9,6 +9,7 @@ extends Control
 signal start_requested(count: int, script_def, case_seed: int)
 signal cancelled
 
+const Sfx = preload("res://ui/sfx.gd")
 const C = preload("res://sim/content.gd")
 const UITheme = preload("res://ui/theme.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
@@ -187,6 +188,7 @@ func _init() -> void:
 	foot.add_child(cancel_btn)
 	start_btn = Button.new()
 	start_btn.text = "Start"
+	Sfx.mark(start_btn, "commit")   # deals the case (sfx catalog §2)
 	start_btn.custom_minimum_size.x = 120
 	start_btn.pressed.connect(func():
 		hide()
