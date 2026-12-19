@@ -3,7 +3,8 @@
 ## belief; evil blends with the town or disrupts (the lull, doubt), holds to it for the day and logs
 ## each lie; asking about a hanged person and "This case" agree; the two new questions ("Did we get
 ## that right?", "How many have we hanged?") and their answers. Stage 2b: the meeting beat over
-## yesterday's hanging (speakers, the room strip, the player agreeing or keeping quiet).
+## yesterday's hanging (speakers, the room strip, the player agreeing or keeping quiet), at most once a
+## game with a chance on each eligible day (Michael, Dec 18).
 ##   godot --headless --path . --script res://tools/test_taking_stock.gd
 ## Deals are passive 10-NPC games found with FixtureSeeds (setup only: a hanging of the needed kind
 ## has happened). Which way evil leans, and which question is asked, is steered through
@@ -24,6 +25,7 @@ var fails = 0
 var checks = 0
 var blend_draw: float = -1.0   # < 0: leave the blend draw alone
 var want_kind: String = ""     # "": leave the question kind alone
+var beat_draw: float = -1.0    # < 0: leave the meeting beat's draw alone
 
 func _check(ok: bool, label: String) -> void:
 	checks += 1
@@ -72,6 +74,8 @@ func _done() -> void:
 func _steer(day, phase, id, topic, target, event, draw, count, g):
 	if blend_draw >= 0.0 and topic.begins_with("stock_blend:"):
 		return blend_draw
+	if beat_draw >= 0.0 and topic == "stock_beat":
+		return beat_draw
 	if want_kind != "":
 		match topic:
 			"npc_question":
@@ -101,6 +105,7 @@ func _steer_on(g):
 	g.w.decision_draw_override = Callable(self, "_steer").bind(g)
 	blend_draw = -1.0
 	want_kind = ""
+	beat_draw = -1.0
 	return g
 
 func _talk(g, n) -> void:
@@ -271,6 +276,8 @@ func _beat(g) -> void:
 	# the next meeting, where that hanging is yesterday's, and open the beat as the meeting does.
 	g.w.day += 1
 	g.state = "meeting"
+	# Today's draw falls under the chance (Michael, Dec 18), so the beat happens; _beat_gate checks the rest.
+	beat_draw = 0.0
 	GameMeeting._stock_beat(g)
 	var t = Stock.beat_target(g.w)
 	_check(t != null, "two hangings, the latest yesterday: the meeting takes stock of it")
@@ -324,3 +331,32 @@ func _beat(g) -> void:
 	g.stock_beat = {"target": t.id, "day": g.w.day}
 	g.command("wait")
 	_check(g.stock_beat.is_empty() and _logged(g, "player_stock", t.id) == 1, "carrying on keeps quiet on it")
+	_beat_gate(g, t)
+
+
+## Michael, Dec 18: the beat happens with a chance on each day it could, and at most once a game. The
+## draw is pinned through the override (#1016); the third hanging is recorded as _init records the
+## first two, since the test needs a later eligible day without playing one out.
+func _beat_gate(g, t) -> void:
+	_check(g.w.stock_beat_day == g.w.day, "the day the beat happened is kept on the world")
+	_check(Stock.beat_target(g.w) == t, "the rest of that meeting still reads the same hanging")
+	g.w.stock_beat_day = -1
+	beat_draw = Tuning.TakingStock.BEAT_CHANCE
+	var before: int = _logged(g, "stock_beat", t.id)
+	GameMeeting._stock_beat(g)
+	_check(Stock.beat_target(g.w) == null and g.stock_beat.is_empty() and _logged(g, "stock_beat", t.id) == before,
+		"a draw at or over the chance: no beat that day, and no prompt for the player")
+	beat_draw = Tuning.TakingStock.BEAT_CHANCE - 0.01
+	_check(Stock.beat_target(g.w) == t, "a draw under the chance: the beat happens")
+	# Once a game: it happened today; hang another tomorrow and take the clock to the meeting after.
+	g.w.stock_beat_day = g.w.day
+	var u = g.w.living_good().back()
+	_hang(u, int(g.w.day))
+	g.w.day += 1
+	beat_draw = 0.0
+	GameMeeting._stock_beat(g)
+	_check(Stock.beat_target(g.w) == null and g.stock_beat.is_empty() and _logged(g, "stock_beat", u.id) == 0,
+		"once it has happened, a later hanging isn't taken stock of, whatever the draw")
+	g.w.stock_beat_day = -1
+	_check(Stock.beat_target(g.w) == u, "and that day was eligible: without the earlier beat it would have happened")
+	beat_draw = -1.0

@@ -194,19 +194,39 @@ static func private_take(w, n, t) -> Dictionary:
 
 # ------------------------------------------------------------------ the meeting beat (stage 2b)
 
-## The meeting beat (Michael, Dec 11 and 17): from the meeting after the second hanging, and after
-## each later one, the town takes stock of the latest hanged before nominations open. One to three
-## speak: the clearest views first, and a dissenting one when the town is split. It stands apart from
-## the meeting's flow of talk, so it doesn't count toward who fades into the background.
+## The meeting beat (Michael, Dec 11 and 17): from the meeting after the second hanging, the town may
+## take stock of the latest hanged before nominations open. One to three speak: the clearest views
+## first, and a dissenting one when the town is split. It stands apart from the meeting's flow of
+## talk, so it doesn't count toward who fades into the background. It happens at most once a game, with
+## a chance on each day it could (Michael, Dec 18: less scripted).
 
 ## The hanged person the town takes stock of at today's meeting, or null: the latest hanging, if it
-## was yesterday's and at least the second.
+## was yesterday's and at least the second, the beat hasn't happened yet this game, and today's draw
+## falls under BEAT_CHANCE (Michael, Dec 18). Every reader (the beat, its room strip and trust, the
+## player's agree/disagree prompt, the autoplay bot) goes through here. The beat happening today keeps
+## it open for the rest of today's meeting.
 static func beat_target(w):
 	var ex: Array = executed(w)
 	if ex.size() < 2:
 		return null
 	var latest = ex[ex.size() - 1]
-	return latest if int(latest.death_day) == int(w.day) - 1 else null
+	if int(latest.death_day) != int(w.day) - 1:
+		return null
+	if w.stock_beat_day >= 0 and w.stock_beat_day != int(w.day):
+		return null  # once a game (Michael, Dec 18)
+	if w.stock_beat_day < 0 and beat_draw(w) >= S.BEAT_CHANCE:
+		return null
+	return latest
+
+
+## Today's draw for the beat: the town's, not any one NPC's, seeded by the case and the day as
+## NpcQuestions._draw is, and steerable through `w.decision_draw_override` (id "town", topic
+## "stock_beat") for tests (#1016).
+static func beat_draw(w) -> float:
+	var d: float = load("res://sim/mind_dialogue.gd")._day_roll("%d:town" % int(w.seed_value), w.day, 0x5E22)
+	if w.decision_draw_override.is_valid():
+		d = float(w.decision_draw_override.call(w.day, w.phase, "town", "stock_beat", "", "", d, 0))
+	return d
 
 
 ## How clear n's view of t is: 2 near certain either way, 1 leaning, 0 can't say.
@@ -305,5 +325,6 @@ static func beat(w, heading: String) -> Dictionary:
 			var lb: String = str(stated(w, l, t).band)
 			if (dir_evil and is_evil_band(lb)) or (not dir_evil and is_good_band(lb)):
 				Social.agreement_trust(w, l, sp.n.id, "took stock of %s as I do" % t.id)
+	w.stock_beat_day = int(w.day)  # once a game (Michael, Dec 18)
 	w.dlog.add("stock_beat", "town", t.id, {"speakers": spoken_by, "bands": speakers.map(func(e): return e.band)})
 	return {"target": t.id, "lines": lines, "speakers": spoken_by}

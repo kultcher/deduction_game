@@ -157,6 +157,10 @@ Not built, mapped to the options in [evil_truth_timing.md](../design/evil_truth_
 
 - **The Clerk blends at 0.35 every time** (`sim/roles/clerk.gd`, line 117). It doesn't use
   `blend_chance`, which would give 0.65 for a first claim. Verified.
+  - **Kept, on purpose (Michael, Dec 18):** the 0.35 is his Nov 18 decision on #264. A Demon or
+    Scion's Clerk leans toward covering a teammate, and confirms an early claimer only as the
+    exception, where other gifts' blend leans the other way on a first reading. Don't "fix" it to
+    `blend_chance`.
 - **The Confessor's blend rolls afresh each night,** so a bluffing Confessor may switch between
   blending and disrupting from night to night.
 
@@ -211,9 +215,10 @@ Reported, not built (verified):
   about…"). There is no Demon guard there, as there is in the reply #1045 guarded.
 - **The private case reply** (`sim/mind_cases.gd`, line 187) has the same gap.
 
-Michael's rule (Dec 15) is that a Minion never names its own Demon. Whether a private "I have my
-doubts" counts as naming is his call. If it does, the fix is a small guard in each place, the same
-as #1045's.
+Michael's rule (Dec 15) is that a Minion never names its own Demon.
+
+**Ruled (Michael, Dec 18): leave it.** A private "I have my doubts" isn't naming its Demon, and no
+guard is wanted. Don't add one.
 
 ### 2.7 Does a bus buy evil trust? (Lantern)
 
@@ -255,7 +260,10 @@ as #1045's.
 - What a bus can earn is social: agreement and backing trust. That is small, and shared by everyone
   who voted the same way.
 
-**If Michael wants the bus to pay,** it needs one of two things, both new mechanics and so his call:
+**Ruled (Michael, Dec 18): leave it for now.** No judge credit and no bigger social reward. Revisit
+after a playtest.
+
+**If Michael later wants the bus to pay,** it needs one of two things, both new mechanics and so his call:
 
 - a belief-side credit, such as "they pushed to hang someone now proved evil";
 - a larger social reward.
@@ -264,7 +272,24 @@ as #1045's.
 
 - Many buses have no follow-up because the game ended.
 - The control isn't matched: the actor may be more or less exposed than its teammates.
-- Passive play only so far. Lantern's bot-game run, with more Lookout questions, is still going.
+- Passive play only (the bot half follows).
+
+**The bot half** (Lantern; 150 bot games, 10 NPCs, Insight 1.0, run 50390495436; same method)
+agrees:
+
+| Bus (count in bot play) | Next day: actor's trust / suspicion | Control | Two days on: actor | Control |
+|---|---|---|---|---|
+| Nominates a teammate (146) | +0.001 / +0.052 (73) | −0.016 / +0.070 | −0.089 / +0.145 (30) | −0.031 / +0.132 |
+| The Demon votes to hang its own Minion (30) | −0.010 / +0.079 (29) | −0.020 / +0.047 | −0.030 / +0.142 (13) | +0.012 / +0.061 |
+| Agrees a hanged teammate was evil (146) | −0.037 / +0.104 (53) | −0.051 / +0.114 | −0.057 / +0.141 (14) | −0.095 / +0.158 |
+| The Lookout's question names a teammate | none: the bot player never takes the offer that leads to one | | | |
+
+- **Nominating a teammate:** a small edge for a day (about 2 points less suspicion), gone or reversed
+  by the second day.
+- **The Demon voting to hang its own Minion** costs it: about 3 points more suspicion than its
+  teammates the next day, and 8 more two days on (13 cases).
+- **Agreeing a hanged teammate was evil:** roughly neutral.
+- **The Lookout case** can't be measured from sweeps. It needs a scripted test or a real player.
 
 ---
 
@@ -354,6 +379,19 @@ estimate is still settling. Take "roughly twice as often" as the safe reading.
 - The Clerk's fixed 0.35 blend (1.7).
 - The Confessor's nightly re-roll (1.7).
 - The Minion's private doubt of its Demon (2.6).
+
+## Michael's rulings (Dec 18)
+
+On the proposals below:
+
+- **The Minion's private doubt:** leave it (2.6).
+- **Bare accusations:** evil first borrows a reason from the town's talk about its frame, and
+  otherwise accuses less. The aim is about 1.5 times good's rate, not parity. This replaces the
+  Nov 22 "about 10%".
+- **The Clerk's blend:** kept at 0.35 (1.7).
+- **A bus earning trust:** leave it for now (2.7).
+- **Truth gaps:** build only "tell the truth when the lie gains little". The counter-claimer check
+  and "earn trust, lie later" were not chosen.
 
 ## Proposed for the backlog
 

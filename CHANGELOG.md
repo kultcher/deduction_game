@@ -8,6 +8,75 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 18, 2026
+
+### NPC questions, the later stages (Vagabond, Beadle, Herald)
+- **Taking stock in private:** asked about someone the town hanged, an NPC says what it thinks they
+  were ("I think Bart was one of them", "I fear Agnes was innocent") and how many of the evil that
+  leaves. NPCs can ask the player whether a hanging was right, and from the second hanging, the
+  player's count. "This case" now tallies through the same readings. #1072
+- **Taking stock at the meeting:** after a later hanging, up to three townsfolk say what they make
+  of it before the floor opens: the clearest view, the opposite view, and a third only if near
+  certain. The rest of the room shows in the strip. The player can call the hanged evil or innocent,
+  or stay silent. Later the same day, Michael made the beat less scripted: it happens on a 50% draw
+  on each day it could, and at most once a game. Jory's room line now reads "Can't tell yet!". #1073,
+  #1103, #1088
+- **The player's answers passed on, cited and held to:** an NPC may tell others the player's top
+  suspect, a sure-good name or a verdict on a hanging, weighed as passed-on opinion. NPCs cite the
+  player's word when they have no reason of their own. Telling an NPC the opposite of before, or
+  moving to hang someone you told it was good, brings "That's not what you told me before." and
+  costs trust as a broken promise does. #1076
+- **Answers draw out what the asker knows:** when the player's answer names someone the asker holds
+  something about, it may share its own reading, its own night sighting, or hearsay. Evil shares only
+  what misleads. #1077
+- **One ask a conversation,** shared with Lookout requests (#1085). **A Minion never speaks against
+  its own Demon from the floor** (#1080).
+
+### What NPCs say and the player sees (Herald, Muse, Beadle)
+- **Case reactions put changed minds first:** when the town answers a case, at least one listener
+  whose vote the case changed is among the replies shown in full. #1102
+- **A yes voter who was only just persuaded says so:** "I voted to hang {nominee}, though only just",
+  or "Aye, though it was a close thing for me." At most one such line a vote. Golden re-baselined,
+  for the new lines only. #1096
+- **A badge on contextual dialogue options,** so the player sees when a new option has appeared,
+  including on the menu that holds it. #1095
+- **One relationship per question:** asking about someone names at most one of their bonds, the
+  speaker's own first. #1094
+- **The trace pointer** also works when pressing someone, prefers revealing a haunt over a
+  workplace, and only shares haunts the speaker really knows. Muse. #1075
+
+### Evil (Beadle)
+- **Evil keeps its fake self-doubt quiet** on a night a teammate walked to its block, so it never
+  points the town at its own side (Michael, Dec 18: avoid only). #1097
+- **The smarter-evil surveys:** how evil tells the truth today, how it buses a teammate, and how
+  often it accuses with no evidence (about 2.2 times as often as good). Michael's rulings followed
+  the same day (below). #1098, #1104
+
+### Tools and docs (Astra, Dot, Vicar)
+- **The player's influence, measured:** the game can now estimate which votes the player swayed and
+  tally whose minds moved, crediting only new evidence. Not shown yet. #1083, #1086
+- **Docs:** Dot documented the NPC questions, taking stock and the influence tools in DESIGN.md
+  (#1082). The backlog was cleaned: NPC questions, the Changeling and narrowing are closed. New
+  items: "More NPC questions", the Changeling declaration, "Multi-demon script buildout" and the
+  Gossip-to-Discretion rename. A smarter-evil design note and the Judge Inspector in the Coroner's
+  checks were added too. #1082, #1087, #1089–#1093, #1099–#1101
+
+### Decided, not yet built
+- **Smarter evil, hold lifted:** the surveys are done, so the decided pieces are being built (Beadle,
+  with Lantern and Quill):
+  - tell the truth when a lie gains little;
+  - borrow a reason before a bare accusation, aiming for about 1.5 times good's rate;
+  - the Revenant as evil's Minion frame while its curse is ready.
+
+  The Clerk's blend stays at 0.35, and a bus earning trust is left for now. Five new ideas wait for
+  design: spare the Delusional, poison rather than kill a strong gift, a reading invented for the
+  dead, a faked quiet night, and reading an unclaimed walker. See
+  `docs/design/smarter_evil.md`.
+- **Rename the Gossip trait to Discretion, inverted:** a zero-drift refactor, after Beadle's first
+  smarter-evil PRs.
+- **The Breathstealer** gathers its remaining work in one item, and evil coordinating the Demon's
+  type moves to "Multi-demon script buildout".
+
 ## Dec 17, 2026
 
 ### NPC behaviour and what the player sees (Vagabond, Muse)
