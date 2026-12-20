@@ -691,6 +691,7 @@ func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = 0.0, t
 	return result
 
 func _after_run(cmd: String, previous_state: String, phase_before: Array, out: String) -> void:
+	_cue_town(cmd)
 	if tutorial != null and await tutorial.after_command(cmd):
 		return   # a failure sent the tutorial back to its checkpoint
 	# A conversation that ran out of questions ended the phase too: what comes after it (the
@@ -1110,6 +1111,18 @@ func _refresh_all() -> void:
 	if case_view.visible:
 		case_view.refresh()
 	_cue_new_cards()
+
+## The town's sounds after a command (sfx catalog §4; Michael, Dec 20): footsteps on the ground of
+## the block a walk arrives in, and rummaging when a search goes ahead. A walk-then-talk sequence
+## runs each command through here too, so its walk is heard; a refused command plays nothing.
+func _cue_town(cmd: String) -> void:
+	if g.last_events.any(func(e): return str(e.get("k", "")) == "error"):
+		return
+	var verb: String = cmd.strip_edges().get_slice(" ", 0).to_lower()
+	if verb == "go":
+		Sfx.cue(self, str(Sfx.GROUND.get(g.w.loc_block(str(g.loc)), "walk_dirt")))
+	elif verb in ["search", "s"]:
+		Sfx.cue(self, "search")
 
 ## A card pinned when new evidence lands on the board (sfx catalog §3; Michael, Dec 19): once
 ## for each refresh that brings new cards, however many, as the screen catches up. A new case
