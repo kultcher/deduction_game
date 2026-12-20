@@ -1371,7 +1371,7 @@ class Evil:
 	## Evil.inferred_delusional) is worth this much less to the Demon's kill, whatever the town thinks
 	## of it, since its readings mislead the town while it lives. About a claimed identifier's whole
 	## worth, so a Delusional Seer falls to an ordinary soul's priority. A flat spare, not the
-	## better-hanged rule's heat gate (Michael chose it, Dec 20); the value is proposed, awaiting his approval.
+	## better-hanged rule's heat gate (Michael chose it, Dec 20); −3.0 approved by Michael (Dec 20).
 	const KILL_INFERRED_DELUSIONAL = -3.0
 	const KILL_BETTER_HANGED_MIN_HEAT = 0.35
 	const KILL_VETERAN_SPENT = 0.3
