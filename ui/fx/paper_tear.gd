@@ -77,6 +77,7 @@ var fall_px: float = 0.0
 var t: float = 0.0
 
 var _img: Rect2                    # where the portrait is drawn
+var _built_size := Vector2(-1, -1)   # the size the geometry was built at
 var _tears: Array = []             # {pts: PackedVector2Array (normalised), from, to, dir}
 var _pieces: Array = []            # {node, fibre, centroid, ...}
 var _plan: Dictionary = {}
@@ -106,6 +107,7 @@ func build() -> void:
 		remove_child(ch)
 		ch.free()
 	_pieces.clear()
+	_built_size = size
 	var ts: Vector2 = texture.get_size()
 	var k: float = minf(size.x / ts.x, size.y / ts.y)
 	_img = Rect2((size - ts * k) / 2.0, ts * k)
@@ -157,6 +159,13 @@ func build() -> void:
 		piece.draw.connect(_draw_piece.bind(p))
 		fibre.draw.connect(_draw_fibre.bind(p))
 	_apply()
+
+
+## The strips and outline are laid out in pixels: a new size (anchors following a resized
+## window, say) rebuilds them, at the same moment of the tear (Codex on #1131).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED and texture != null and _built_size.x >= 0.0 and size != _built_size:
+		build()
 
 
 func ends_at() -> float:

@@ -155,7 +155,4 @@ func _apply() -> void:
 	if tear != null:
 		tear.visible = torn_now
 		if torn_now:
-			if tear.size != target.size:
-				tear.size = target.size
-				tear.build()
-			tear.set_t(t - _plan.tear)
+			tear.set_t(t - _plan.tear)   # it rebuilds itself if the portrait was resized

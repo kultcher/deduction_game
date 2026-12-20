@@ -248,6 +248,13 @@ func _run() -> void:
 	_check(hid_at >= m.TEAR_AT - 0.05 and m.tear.visible, "the portrait gives way to its torn copy once it's grey")
 	_check(m.tear._pieces.all(func(p): return p.node.global_position.y > face.global_position.y + face.size.y), "and the strips have dropped away")
 	_check(is_equal_approx(float(face.material.get_shader_parameter("grey")), 1.0), "the portrait is grey")
+	# A resized portrait (anchors following the window) re-lays the torn strips (Codex on #1131).
+	var mr = ExecutionMark.play(face)
+	mr.set_process(false)
+	mr.advance(mr.TEAR_AT + 0.5)
+	face.size = Vector2(300, 360)
+	await process_frame
+	_check(mr.tear.size == face.size and mr.tear._img.size.y > 300.0, "resizing the portrait mid-tear re-lays the strips (%s)" % str(mr.tear._img))
 	var m_after = ExecutionMark.play(face)
 	m_after.set_process(false)
 	_check(face.self_modulate.a > 0.99, "replacing a mark shows the portrait again")
