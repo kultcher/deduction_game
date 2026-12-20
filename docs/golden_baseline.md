@@ -48,11 +48,11 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 20, playtest 58715 fixes: repeated answers and the pair rebuttal): `baseline_8e0883f`
+### Current baseline (Dec 20, a turned soul's good self knows its own burden): `baseline_4e01b03`
 
-`tools/golden/baseline_8e0883f/` is a local Linux capture of `claude/beadle-repeat-answers` at `8e0883f` (main `d5e73c3`), captured twice and identical at `--tol 0`. It is `baseline_c4c4c52` plus Beadle's playtest 58715 fixes. A pair reading is rebutted once per accuser, partner and proof, not once per reading. Repeated night answers are said as repeats. A night confession's card keeps its night. A press with a sighting acknowledges it before a home alibi. An empty lookout on a night-walking claimant's block can be pressed.
-- **42, 54875, 692 and 98933 are identical.**
-- **900 (7 NPCs):** behaviour is identical; only two replies differ. At the day-3 meeting, Constance (the Demon, bluffing Seer) no longer rebuts Greta's pair reading a second time, having already rebutted that pair. The reveal therefore counts 7 of her lies, not 8. Constance still hangs on day 3, nominated by Jory, and good wins on day 3.
+`tools/golden/baseline_4e01b03/` is a local Linux capture of `claude/lantern-own-burden-shadow` at `4e01b03` (main `638c9cd`), captured twice in parallel and identical at `--tol 0`. It is `baseline_c4c4c52` plus one fix (playtest 58715, note 8): an evil soul's cover mind now passes the judge its real self's known burden. Before, it passed none, so a burdened soul turned by the Revenant's curse ruled itself out as the holder.
+- **42, 692, 900 and 98933 are identical.**
+- **54875 (10 NPCs):** diverges at refresh #152 (day 2, Dorian's cover). Dorian, a good Unrequited holder, is turned when Agnes (the Revenant) hangs on day 2, and his good self now reasons with his burden. The only change in play: on day 3, at Constance's nomination, Dorian rises to say "I don't think it's Constance". After that, board card numbers shift by one. Hangings, the night kill, votes and the random stream's final state are unchanged. Still running on day 4.
 
 ### Previous baseline (Dec 20, a window sighting's card says what its line said): `baseline_c4c4c52` (replaced Dec 20)
 
@@ -61,7 +61,7 @@ delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7)
 - **What diverged (stored field only):** board cards and pending meeting case facts for window sightings gain `detail` (first at record 22 in 42, 74 in 54875, 184 in 692, 17 in 900 and 69 in 98933).
 - **Outcomes, unchanged** from `baseline_919604d` (below).
 
-### Earlier baseline (Dec 19, Gossip renamed Discretion, inverted): `baseline_4774d0d` (replaced Dec 20)
+### Previous baseline (Dec 19, Gossip renamed Discretion, inverted): `baseline_4774d0d` (replaced Dec 20)
 
 `tools/golden/baseline_4774d0d/` is a local Linux capture of `claude/discretion-trait` at `4774d0d` (main `0bc6ed2`), captured twice and identical at `--tol 0`. It is `baseline_919604d` with the Gossip trait renamed Discretion and turned over (Michael, Dec 18): the same draw, stored the other way up, and every formula reads it turned back on the deal's 0.01 grid.
 - **Behaviour is identical on all five seeds.** With the capture mapped back to the old form (the `discretion` keys read as `gossip`, values as 1 − d, tiers low and high swapped), every record matches `baseline_919604d`: every refresh and suspicion, every random-stream state, nomination, vote, hanging and outcome, and every reply but the lines below. Over 10,000 deals (seeds 1–5000, 7 and 10 townsfolk), each townsperson's talkativeness is bit-for-bit the old Gossip value and the deal's random stream ends in the same state.

@@ -87,9 +87,15 @@ const CONTROLS = [
 	["Show the grimoire", "See who everyone truly was."],
 ]
 
-## The tooltip for a button labelled `text`, or "".
+## The tooltip for a button labelled `text`, or "". A prefix matches only as whole words, so
+## the role "Warden" in a picker no longer takes the Ward tooltip (Michael, Dec 20, tooltip catalog).
 static func control_tip(text: String) -> String:
 	for pair in CONTROLS:
-		if text.begins_with(pair[0]):
+		var head: String = pair[0]
+		if text.begins_with(head) and (text.length() == head.length() or not _is_letter(text[head.length()])):
 			return pair[1]
 	return ""
+
+
+static func _is_letter(ch: String) -> bool:
+	return ch.to_lower() != ch.to_upper()
