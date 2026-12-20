@@ -68,14 +68,20 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 20, fewer bare accusations from evil): `baseline_2246dbe`
+### Current baseline (Dec 20, evil keeps a strong gift poisoned rather than killed): `baseline_c04aa9b`
+
+`tools/golden/baseline_c04aa9b/` is a local Linux capture of `claude/beadle-poison-keep` at `c04aa9b` (main `d509d7e` with #1180, Spare the Delusional, which moved nothing), captured twice and identical at `--tol 0`. It is `baseline_2246dbe` plus smarter evil 3.2 (Michael, Dec 20): the first night a claimant's shared readings show a case for it (a wrong reading from a night its own Poisoner poisoned them, or only true clears), evil draws once whether to keep them poisoned rather than kill them. That draw takes a value from the world's random stream, so a game where a case comes up shifts from there even when evil declines.
+- **54875, 692, 900 and 98933 are identical.**
+- **42 (7 NPCs):** diverges at refresh #72 (day 2): evil drew for Nisha (a wrong reading from a poisoned night) and declined, and the shifted stream changes Merrin's night-2 Seer reading and the beliefs after it. Still nobody hanged; still running on day 4, as before.
+
+### Previous baseline (Dec 20, fewer bare accusations from evil): `baseline_2246dbe` (replaced Dec 20)
 
 `tools/golden/baseline_2246dbe/` is a local Linux capture of `claude/beadle-bare-accuse-tune` at `2246dbe` (main `1dffa3d`), captured twice and identical at `--tol 0`. It is `baseline_f4881f1` with `BARE_ACCUSE_HOLD` 0.40 → 0.55. With nothing to cite or borrow against its frame, evil now holds its tongue a little over half the time rather than accuse on "something's off" alone (Michael, Dec 20; the Dec 20 sweep).
 - **42, 692 and 900 are identical.**
 - **54875 (10 NPCs):** diverges at refresh #52 (day 2). The same two souls hang, in the other order: Isolde (the Changeling) on day 2, nominated by Odette, then Agnes (the Revenant) on day 3, nominated by Dorian. Before, Agnes hanged on day 2 and Isolde on day 3. Still running on day 4.
 - **98933 (10 NPCs):** diverges at refresh #48 (day 2); beliefs move. Agnes still hangs on day 3, nominated by Merrin; still running on day 4.
 
-### Previous baseline (Dec 20, vote explanations said once a meeting): `baseline_f4881f1` (replaced Dec 20)
+### Earlier baseline (Dec 20, vote explanations said once a meeting): `baseline_f4881f1` (replaced Dec 20)
 
 `tools/golden/baseline_f4881f1/` is a local Linux capture of `claude/vote-line-variety` at `f4881f1` (main `e22126c` merged in, after Beadle's #1168), captured twice in parallel and identical at `--tol 0`. It is `baseline_60754c1` plus what voters say after a ballot (playtest 58715; Michael, Dec 20): each vote explanation is given once per meeting, by its first speaker; a close yes ("Aye, though it was a close thing") is voiced only when the vote carried; voice variants are picked by speaker as well as by line; and a voter kept quiet files no "readings agree" card (Codex on #1164).
 - **Behaviour is identical on all five seeds.** Ignoring reply text, the meeting's new `said` record and the held-back cards (`--ignore engine,reply,said,board,resistance_facts`), every record matches `baseline_60754c1` at `--tol 0`: every refresh, random-stream state, nomination, vote, hanging and outcome.
