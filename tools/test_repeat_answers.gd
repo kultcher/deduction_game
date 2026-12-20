@@ -1,4 +1,4 @@
-## Repeated answers marked as such (Michael, Dec 20, via Herald; playtest 58715). Wording is DRAFT.
+## Repeated answers marked as such (Michael, Dec 20, via Herald; playtest 58715; wording approved Dec 20).
 ## - The same secret confessed for a second night says "Again, I ...", not the first confession again.
 ## - A home alibi for a night after one it also answered for at home says "The same as the night
 ##   before, I'm afraid: ...".
@@ -39,7 +39,7 @@ func _init() -> void:
 	var first: Dictionary = MindAnswers.private_secret_line(n, 2)
 	var again: Dictionary = MindAnswers.private_secret_line(n, 3)
 	_check(not str(first.statement).begins_with("Again"), "the first confession is the plain one (%s)" % first.statement)
-	_check(str(again.statement).begins_with("Again, I "), "the same secret for another night is said as a repeat (%s)" % again.statement)
+	_check(str(again.statement).begins_with("Again, I ") or str(again.statement).begins_with("As before, I "), "the same secret for another night is said as a repeat (%s)" % again.statement)
 	_check(not str(MindAnswers.private_secret_line(n, 3).statement).begins_with("The same"), "asked again about the same night, it isn't the home prefix")
 
 	# A home alibi after a home account of the night before. Injected: the night-1 account is set
@@ -49,7 +49,7 @@ func _init() -> void:
 	n.dialogue_memory["night_accounts"] = accounts
 	var plain: Dictionary = {"speaker": n.id, "name": n.name, "text": "I was home last night.", "statement": "I was home last night."}
 	var marked: Dictionary = MindAnswers.same_home_as_before(n, 2, plain)
-	_check(str(marked.statement).begins_with("The same as the night before, I'm afraid: I was home"), "home again after a home night says so (%s)" % marked.statement)
+	_check(str(marked.statement).ends_with("I was home last night.") and (str(marked.statement).begins_with("The same as the night before, I'm afraid:") or str(marked.statement).begins_with("No different from the first night:")), "home again after a home night says so (%s)" % marked.statement)
 	_check(MindAnswers.same_home_as_before(n, 4, plain) == plain, "with no account of the night before, the plain alibi")
 
 	# The night stays in the confession card's words.

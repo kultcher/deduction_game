@@ -623,9 +623,10 @@ static func _answer_pressed_night(w, n, night: int) -> Dictionary:
 			var sec_me: String = n.secret.get("me", n.secret["text"])
 			if not alternate and _answers().confessed_secret_before(n, night):
 				# The same secret, confessed for another night before: said as a repeat (Michael, Dec 20,
-				# via Herald; playtest 58715). DRAFT wording.
-				statement = "Again, I %s. Please, keep it quiet." % sec_me
-				text = Dialogue.apply_tics(n.id, Dialogue.voice_line(n.id, "night_account_same_as_before", statement, {"secret": sec_me}), n.dialogue_memory)
+				# via Herald; playtest 58715).
+				var again_line: Dictionary = _answers().same_secret_line(n)
+				statement = str(again_line.get("statement", ""))
+				text = str(again_line.get("text", statement))
 				break
 			statement = ("I wasn't there on evil business. I %s. Keep that between us." if alternate else "All right: I %s. That's why I was out; please keep it quiet.") % sec_me
 			text = Dialogue.apply_tics(n.id, Dialogue.voice_line(n.id, "confess_secret_private_alt" if alternate else "confess_secret_private", statement, {"secret": sec_me}), n.dialogue_memory)
