@@ -348,7 +348,7 @@ static func card(m, title: String, keep: Callable, cb: Callable, allow_none: boo
 			if with_target and not m.show_day_sightings and m.is_day_sighting(c):
 				continue
 			if keep.call(c):
-				lst.add(CardList.line_for(c), c["n"], c["text"], CardList.color_for(c, Color(0.95, 0.8, 0.45) if c["kind"] == "deduction" else CardList.tint_for(c)))
+				lst.add(CardList.line_for(c, m.g.w), c["n"], c["text"], CardList.color_for(c, Color(0.95, 0.8, 0.45) if c["kind"] == "deduction" else CardList.tint_for(c)))
 	fill.call()
 	f.text_changed.connect(func(_x): fill.call())
 	if with_target:
