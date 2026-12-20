@@ -32,7 +32,7 @@ Michael, directly (Dec 20), reworking the More menu.
   - for my suspicions after each meeting. This is new: `GameSettings.ask_suspicions()`,
     saved under `[prompts] suspicions`. When off, `close_meeting` skips the question. The
     question's own "Don't ask again this case" still works for one case.
-- **Wording:** "Ask me" and the three lines are drafts for Michael.
+- **Wording:** "Ask me" and the three lines, approved by Michael (Dec 20).
 
 ## Tests
 

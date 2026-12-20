@@ -151,7 +151,7 @@ static func open(host: Control, on_motion: Callable = Callable()) -> PopupPanel:
 	motion.add_theme_font_size_override("font_size", 20)
 	box.add_child(motion)
 
-	# The questions you can skip, ticked while they're asked. Wording is a DRAFT for Michael.
+	# The questions you can skip, ticked while they're asked. Wording approved (Michael, Dec 20).
 	var questions := Label.new()
 	questions.text = "Ask me"
 	questions.add_theme_color_override("font_color", UITheme.color("accent"))
