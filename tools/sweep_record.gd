@@ -463,9 +463,19 @@ static func _evidence_watch(w) -> Dictionary:
 	var votes := {}
 	for vr in VoteAttribution.rows(w):
 		votes["%d|%s|%s" % [int(vr.day), str(vr.voter), str(vr.nominee)]] = vr
+	# Where each day's ballot on a nominee sits in the log: a hearing counts toward the vote only
+	# if it came first (a case presented after the ballot didn't carry it; Codex on #1148).
+	var tally_at := {}
+	for i in range(w.dlog.entries.size()):
+		var te: Dictionary = w.dlog.entries[i]
+		if te["type"] == "vote_tally":
+			var tk: String = "%d|%s" % [int(te.get("day", -1)), str(te.get("data", {}).get("nominee", ""))]
+			if not tally_at.has(tk):
+				tally_at[tk] = i
 	var noms: Array = []
 	var yes_by := {}
-	for e in w.dlog.entries:
+	for i in range(w.dlog.entries.size()):
+		var e: Dictionary = w.dlog.entries[i]
 		var d: Dictionary = e.get("data", {}) if e.get("data") is Dictionary else {}
 		match e["type"]:
 			"argument_stance":
@@ -490,7 +500,7 @@ static func _evidence_watch(w) -> Dictionary:
 					if sign * float(d.case_push) < 0.0:
 						row.push_against += 1
 				var vr: Dictionary = votes.get("%d|%s|%s" % [int(e.get("day", -1)), str(e.get("actor", "")), str(e.get("target", ""))], {})
-				if not vr.is_empty():
+				if not vr.is_empty() and int(tally_at.get("%d|%s" % [int(e.get("day", -1)), str(e.get("target", ""))], -1)) > i:
 					row.voted += 1
 					row.voted_yes += int(bool(vr.yes))
 					row.close += int(bool(vr.close))
