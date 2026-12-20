@@ -265,6 +265,12 @@ static func judge_key(view: Dictionary, template_case: Dictionary, listener: Dic
 	who.erase("trust")
 	who.erase("player_credibility")
 	who.erase("insight")  # sets the core's bar only; the judge never reads it
+	# CaseEval never reads these (connections/recency/theories/source_doubt); keeping them
+	# busted the judge cache whenever attention, stored cases, or source doubt changed (case 58715).
+	who.erase("connections")
+	who.erase("recency")
+	who.erase("source_doubt")
+	who.erase("theories")
 	var heard: Dictionary = {}
 	var all_heard: Dictionary = listener.get("reading_reliability", {})
 	for name in names:
@@ -328,6 +334,10 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 	who_base.erase("trust")
 	who_base.erase("player_credibility")
 	who_base.erase("insight")
+	who_base.erase("connections")
+	who_base.erase("recency")
+	who_base.erase("source_doubt")
+	who_base.erase("theories")
 	who_base["reading_reliability"] = {}
 	who_base["reading_doubt"] = {}
 	var known: Dictionary = listener.get("knowledge", {}).duplicate(false)
@@ -482,6 +492,10 @@ static func _judge_key_fast(ctx: Dictionary, template_case: Dictionary, listener
 		who.erase("trust")
 		who.erase("player_credibility")
 		who.erase("insight")
+		who.erase("connections")
+		who.erase("recency")
+		who.erase("source_doubt")
+		who.erase("theories")
 		who["reading_reliability"] = heard
 		who["reading_doubt"] = doubted
 		var known: Dictionary = listener.get("knowledge", {}).duplicate(false)

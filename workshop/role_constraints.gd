@@ -240,6 +240,9 @@ static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_ha
 	var live_cards: Array = _live_cards(cards)
 	var routes_avail: bool = Activity.available(view)
 	var routes_okay: bool = true
+	var id_idx: Dictionary = {}
+	for ii in range(ids.size()):
+		id_idx[ids[ii]] = ii
 	var forced_lamp := PackedInt32Array()
 	if routes_avail:
 		var r_dict: Dictionary = Activity.routes(view, _routing_cards(live_cards), answers, knowledge, not bluffs)
@@ -248,7 +251,7 @@ static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_ha
 			var fl: Array = r_dict.get("forced_lamp", [])
 			forced_lamp.resize(fl.size())
 			for idx_f in range(fl.size()):
-				forced_lamp[idx_f] = ids.find(fl[idx_f])
+				forced_lamp[idx_f] = int(id_idx.get(fl[idx_f], -1))
 
 	var t0: int = Time.get_ticks_usec() if SolverBackend.profiling_enabled else 0
 	var fallback_worlds: PackedInt64Array = SolverBackend.pack_worlds(universe) if u_handle < 0 else PackedInt64Array()
@@ -265,11 +268,11 @@ static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_ha
 	var curse_until: int = 0
 	if has_curse:
 		var curse: Dictionary = chrono.curse
-		curse_exec_idx = ids.find(str(curse.get("executed", "")))
+		curse_exec_idx = int(id_idx.get(str(curse.get("executed", "")), -1))
 		curse_from = int(curse.get("from", 0))
 		curse_until = int(curse.get("until", 0))
 
-	var own_idx: int = ids.find(knowledge.get("self", ""))
+	var own_idx: int = int(id_idx.get(knowledge.get("self", ""), -1))
 	var own_role_str: String = str(knowledge.get("own_role", ""))
 	var own_role_id: int = -1
 	if own_idx >= 0 and own_role_str in C.ROLES:
@@ -282,7 +285,7 @@ static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_ha
 	pub_roles.resize(pub_roles_dict.size() * 2)
 	var pr_pos: int = 0
 	for person in pub_roles_dict:
-		pub_roles[pr_pos] = ids.find(person)
+		pub_roles[pr_pos] = int(id_idx.get(person, -1))
 		pub_roles[pr_pos + 1] = _intern_role(role_map, str(pub_roles_dict[person]))
 		pr_pos += 2
 
@@ -362,13 +365,13 @@ static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_ha
 			flags |= (1 << 18) # RoleConstraints.FlagOmenWindow
 
 		var src_str: String = str(card.get("source", ""))
-		var src_idx: int = ids.find(src_str)
+		var src_idx: int = int(id_idx.get(src_str, -1))
 		var src_tok: int = _intern_token(src_tokens, src_str)
 		card_ints[off + 2] = src_idx
 		card_ints[off + 3] = src_tok
 
 		var subj_val = card.get("subject", "")
-		card_ints[off + 4] = ids.find(subj_val) if subj_val is String else -1
+		card_ints[off + 4] = int(id_idx.get(subj_val, -1)) if subj_val is String else -1
 
 		var role_str: String = str(card.get("role", ""))
 		var role_id: int = _intern_role(role_map, role_str) if role_str != "" else -1
@@ -376,7 +379,7 @@ static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_ha
 
 		if has_relay:
 			var rel_str: String = str(card.relay_source)
-			card_ints[off + 6] = ids.find(rel_str)
+			card_ints[off + 6] = int(id_idx.get(rel_str, -1))
 			card_ints[off + 7] = _intern_token(src_tokens, rel_str)
 			if not quoted:
 				var rel_day: int = int(card.relay_observed_at.day)
@@ -451,13 +454,13 @@ static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_ha
 		if kind_code == 4: # totem
 			var t_cands: int = 0
 			for tid in data.get("candidates", []):
-				var t_i: int = ids.find(tid)
+				var t_i: int = int(id_idx.get(tid, -1))
 				if t_i >= 0:
 					t_cands |= (1 << t_i)
 			card_ints[off + 13] = t_cands
 		elif kind_code == 5: # martyr event
-			card_ints[off + 13] = ids.find(data.get("martyr", ""))
-			card_ints[off + 14] = ids.find(data.get("saved", ""))
+			card_ints[off + 13] = int(id_idx.get(data.get("martyr", ""), -1))
+			card_ints[off + 14] = int(id_idx.get(data.get("saved", ""), -1))
 		elif kind_code == 6: # town_hall
 			var th_roles: Array = data.get("roles", card.get("roles", []))
 			if th_roles is Array and th_roles.size() == 2 and str(th_roles[0]) != "" and str(th_roles[1]) != "" and str(th_roles[0]) != str(th_roles[1]):
@@ -483,7 +486,7 @@ static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_ha
 
 			var pair_mask: int = 0
 			for person in data.get("pair", []):
-				var p_i: int = ids.find(person)
+				var p_i: int = int(id_idx.get(person, -1))
 				if p_i < 0:
 					pair_mask = -1
 					break
@@ -493,7 +496,7 @@ static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_ha
 			var ans: Dictionary = answers.get(card.get("id", ""), {})
 			var sel_mask: int = 0
 			for person in ans.get("positive", []):
-				var s_i: int = ids.find(person)
+				var s_i: int = int(id_idx.get(person, -1))
 				if s_i < 0:
 					sel_mask = -1
 					break
@@ -510,7 +513,7 @@ static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_ha
 					card_ints[off + 16] = -1
 				else:
 					card_ints[off + 15] = 1
-					card_ints[off + 16] = ids.find(data.get(rdef.role_group_key, ""))
+					card_ints[off + 16] = int(id_idx.get(data.get(rdef.role_group_key, ""), -1))
 				match rdef.role_target_pool:
 					"minion":
 						card_ints[off + 17] = 1
@@ -528,7 +531,7 @@ static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_ha
 					card_ints[off + 11] = _scion_exec_alive_demon_mask(view, ids, str(data.get(rdef.role_group_key, "")))
 			elif role_str == "executor":
 				var e_tgt: String = str(data.get("target", ""))
-				card_ints[off + 16] = ids.find(e_tgt)
+				card_ints[off + 16] = int(id_idx.get(e_tgt, -1))
 				card_ints[off + 17] = _intern_token(executor_tokens, e_tgt) if e_tgt != "" else 0
 				if data.has("role") and not bool(data.get("assigned", false)):
 					flags |= (1 << 14)
@@ -549,7 +552,7 @@ static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_ha
 				card_ints[off + 23] = reg_meta
 			elif role_str == "martyr":
 				var m_tgt: String = str(data.get("target", ""))
-				card_ints[off + 16] = ids.find(m_tgt)
+				card_ints[off + 16] = int(id_idx.get(m_tgt, -1))
 				card_ints[off + 17] = _intern_token(martyr_tokens, m_tgt) if m_tgt != "" else 0
 				# The condemned's hanging time: one the Revenant turned evil registers evil at a
 				# hanging inside the curse, so the declaration fails (Codex, #183). Slots 20-22

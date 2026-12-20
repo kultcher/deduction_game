@@ -75,16 +75,17 @@ static func town_chance(w, id: String) -> float:
 	# The public tellings of readings too: a dead soul's reading counts once told (heard_cards), which
 	# the record key alone doesn't see (Codex on #974).
 	var told: int = w.public_log.filter(func(ev): return str(ev.get("kind", "")) == "reading").size()
-	var key: String = "%d|%d|%s|%d|%s" % [w.get_instance_id(), w.day, FC.record_key(w), told, id]
-	if _town_cache.has(key):
-		return float(_town_cache[key])
+	var base_key: String = "%d|%d|%s|%d" % [w.get_instance_id(), w.day, FC.record_key(w), told]
+	if _town_cache.has(base_key):
+		return float(_town_cache[base_key].get(id, -1.0))
 	if _town_cache.size() > 4096:
 		_town_cache.clear()
 	var RA = load("res://workshop/reason_attribution.gd")
-	var post: Dictionary = FC._posteriors(RA.public_view_from_world(w), heard_cards(w), [id])
-	var v: float = float(post.get(id, -1.0)) if not post.is_empty() else -1.0
-	_town_cache[key] = v
-	return v
+	# Cache every NPC's posterior from one neutral evaluation per public record (case 58715).
+	var all_ids: Array = w.npcs.map(func(p): return p.id)
+	var post: Dictionary = FC._posteriors(RA.public_view_from_world(w), heard_cards(w), all_ids)
+	_town_cache[base_key] = post
+	return float(post.get(id, -1.0)) if not post.is_empty() else -1.0
 
 ## The readings the town has heard, as public cards (Codex on #974). A dead holder's reading counts
 ## once a public telling of it is logged (`Evil._heard_publicly`, the readings lean's test), whatever

@@ -26,6 +26,7 @@ const WorldDomain = preload("res://workshop/world_domain.gd")
 
 static func clear_all() -> void:
 	CaseEval._valid_cache.clear()
+	CaseEval._chance_content_cache.clear()
 	CaseEval._index_cache.clear()
 	CaseEval._premise_cache.clear()
 	CaseEval._compiled.clear()
@@ -56,6 +57,7 @@ static func clear_all() -> void:
 	LiveActivity._mru_norm = 0
 	LiveActivity._mru_epoch = -1
 	LiveActivity._factor_clear_pending = false
+	LiveActivity._contest_prof_cache.clear()
 	LiveActivity._env_cache.clear()
 	ReadingChallenges.cache.clear()
 	ReadingChallenges.fraction_cache.clear()

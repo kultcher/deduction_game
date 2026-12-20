@@ -862,4 +862,18 @@ public partial class SolverBridge : RefCounted
         double total) =>
         CaseEvalKernel.BlendDoubtedFits(
             ccHandle, fits, allSound, aloneBrokens, contentPs, rIndices, flatAlts, total);
+
+    public static double[] CaseEvalCombineFits(
+        int nc,
+        int[] which,
+        double[] t,
+        byte[] declarations,
+        double defaultErr,
+        double[] rsWeights,
+        double[] mcWeights,
+        double[] cfWeights,
+        double[] wAll,
+        double[] weights) =>
+        CaseEvalKernel.CombineFits(
+            nc, which, t, declarations, defaultErr, rsWeights, mcWeights, cfWeights, wAll, weights);
 }

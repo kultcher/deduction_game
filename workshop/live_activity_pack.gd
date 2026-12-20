@@ -194,6 +194,9 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 		card_doubles[(c_count + s_i) * 2 + 1] = float(sm.p_work)
 	var inc_map: Dictionary = {}
 	var default_nw_err: float = Tuning.Workshop.NIGHTWATCH_REPORT_ERROR
+	var id_idx: Dictionary = {}
+	for ii in range(ids.size()):
+		id_idx[ids[ii]] = ii
 
 	for c_i in range(c_count):
 		var card: Dictionary = cards[c_i]
@@ -248,7 +251,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			flags |= (1 << 11)  # FlagAdmitted: a person's own "I was out"
 		if kind_code == 1 and teller_place_eligible(card, ids):
 			flags |= (1 << 12)  # FlagTellerAt
-			if homes[ids.find(str(card.source))] == _block_code(str(card.block)):
+			if homes[int(id_idx.get(str(card.source), -1))] == _block_code(str(card.block)):
 				flags |= (1 << 13)  # FlagTellerAtHome: from their window
 			if teller_told_cursed(curse, card):
 				flags |= (1 << 14)  # FlagTellerToldCursed
@@ -262,15 +265,15 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			card_ints[off + 17] = r_mask
 		card_ints[off + 1] = flags
 
-		var src_idx: int = ids.find(str(card.get("source", "")))
+		var src_idx: int = int(id_idx.get(str(card.get("source", "")), -1))
 		card_ints[off + 2] = src_idx
 		var subj_raw = card.get("subject", "")
-		card_ints[off + 3] = ids.find(subj_raw) if subj_raw is String else -1
+		card_ints[off + 3] = int(id_idx.get(subj_raw, -1)) if subj_raw is String else -1
 
 		var subjs_mask: int = 0
 		if card.has("subjects") and card.subjects is Array:
 			for s_id in card.subjects:
-				var s_i: int = ids.find(s_id)
+				var s_i: int = int(id_idx.get(s_id, -1))
 				if s_i >= 0:
 					subjs_mask |= (1 << s_i)
 		elif subj_raw is String and card_ints[off + 3] >= 0:
@@ -279,7 +282,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 
 		var excl_mask: int = 0
 		for ex_id in card.get("excluded", []):
-			var ex_i: int = ids.find(ex_id)
+			var ex_i: int = int(id_idx.get(ex_id, -1))
 			if ex_i >= 0:
 				excl_mask |= (1 << ex_i)
 		card_ints[off + 5] = excl_mask
@@ -293,7 +296,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 		if kind_code == 7 and move_rc == 1: # nightwatch
 			var seen_m: int = 0
 			for sn_id in data.get("seen", []):
-				var sn_i: int = ids.find(sn_id)
+				var sn_i: int = int(id_idx.get(sn_id, -1))
 				if sn_i >= 0:
 					seen_m |= (1 << sn_i)
 			card_ints[off + 6] = seen_m
@@ -302,7 +305,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 		elif kind_code == 7 and move_rc == 9: # confessor: the meeting place's block in [11], the named good in [16]
 			var cf_loc: String = str(data.get("loc", ""))
 			card_ints[off + 11] = _block_code(C.loc_block(cf_loc)) if C.LOCATIONS.has(cf_loc) else -1
-			card_ints[off + 16] = ids.find(str(data.get("target", ""))) if bool(data.get("good", false)) else -1
+			card_ints[off + 16] = int(id_idx.get(str(data.get("target", "")), -1)) if bool(data.get("good", false)) else -1
 		elif kind_code == 7 and move_rc == 7: # monitor: home block; walked flag in [17]
 			card_ints[off + 11] = _block_code(str(data.get("block", "")))
 			card_ints[off + 17] = 1 if bool(data.get("walked", false)) else 0
@@ -312,7 +315,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			var pos_m: int = 0
 			if not answers.is_empty():
 				for pos_id in answers.get(card.get("id", ""), {}).get("positive", []):
-					var pos_i: int = ids.find(pos_id)
+					var pos_i: int = int(id_idx.get(pos_id, -1))
 					if pos_i < 0:
 						pos_m = -1
 						break
@@ -325,7 +328,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			card_ints[off + 11] = _block_code(str(data.get("material", "")))
 
 		if has_relay:
-			card_ints[off + 12] = ids.find(str(card.relay_source))
+			card_ints[off + 12] = int(id_idx.get(str(card.relay_source), -1))
 			if not quoted:
 				card_ints[off + 13] = int(card.relay_observed_at.day)
 				card_ints[off + 14] = homes[src_idx] if src_idx >= 0 else -2
@@ -351,7 +354,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			card_ints[off + 18] = int(app.get("from", 0))
 			card_ints[off + 19] = int(app.get("through", -1))
 			# The beloved an Unrequited claim names (LiveActivityKernel.UnrequitedLikelihood), or -1.
-			card_ints[off + 16] = ids.find(str(data.get("beloved", ""))) if claim_walks(card) else -1
+			card_ints[off + 16] = int(id_idx.get(str(data.get("beloved", "")), -1)) if claim_walks(card) else -1
 			# The night an announced spell break stops the visits (the meeting's day), or -1.
 			card_ints[off + 17] = int(card.get("observed_at", {}).get("day", -1)) if bool(data.get("spell_broken", false)) else -1
 

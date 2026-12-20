@@ -5,6 +5,7 @@ extends "res://workshop/live_activity_pack.gd"
 static var _factor_handles: Dictionary = {}
 static var _factor_handle_cap: int = 1024
 static var _factor_clear_pending: bool = false
+static var _contest_prof_cache: Dictionary = {}
 static var _mru_factor = null
 static var _mru_handle: int = -1
 static var _mru_epoch: int = -1
@@ -389,9 +390,17 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 	var outsider_with: PackedFloat64Array = PackedFloat64Array()
 	if not private_ids.is_empty():
 		var outside: Array = checked.filter(func(x): return str(x.get("id", "")) not in private_ids)
-		var p_out: Dictionary = _pack_activity_cards(ids, env.homes, outside, {}, {}, view.get("chronology", {}).get("curse", {}), env.get("summon", []), env.get("face", {}))
-		outsider_with = SolverBackend._bridge().LiveAllProfiles(env.has_curse, env.homes, env.deaths, env.demon_events, env.has_curse, env.curse_from, env.curse_until,
-			p_out.ints, p_out.doubles)
+		var ow_key: String = SolverBackend.cache_key([ids, env, curse, outside])
+		if _contest_prof_cache.has(ow_key):
+			outsider_with = _contest_prof_cache[ow_key]
+			SolverBackend.lru_touch(_contest_prof_cache, ow_key, outsider_with)
+		else:
+			var p_out: Dictionary = _pack_activity_cards(ids, env.homes, outside, {}, {}, curse, env.get("summon", []), env.get("face", {}))
+			outsider_with = bridge.LiveAllProfiles(env.has_curse, env.homes, env.deaths, env.demon_events, env.has_curse, env.curse_from, env.curse_until,
+				p_out.ints, p_out.doubles)
+			if _contest_prof_cache.size() >= 512:
+				SolverBackend.evict_half(_contest_prof_cache)
+			_contest_prof_cache[ow_key] = outsider_with
 	var evil_n: float = float(view.get("evil_count", 1))
 	var weights: Array = [maxf(0.0, 1.0 - evil_n / float(n)), maxf(0.0, evil_n - 1.0) / float(n), 1.0 / float(n)]
 	# The profile without `full`'s sightings and the ones `cursed` told while converted.
@@ -414,20 +423,45 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 			for night in mv.nights:
 				for person in mv.nights[night].forced_out:
 					minus.append({"id": "inferred-out:%s:%s" % [person, night], "kind": "sighting", "source": "evidence", "subject": person, "subjects": [person], "block": "", "night": int(night)})
-			var packed: Dictionary = _pack_activity_cards(ids, env.homes, minus, {}, {}, view.get("chronology", {}).get("curse", {}), env.get("summon", []), env.get("face", {}))
-			alt_cache[key] = bridge.LiveAllProfiles(
-				has_curse, env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
-				packed.ints, packed.doubles)
-			# With quiet-night guards, the same alternative with each guard subset's attacks
-			# (Codex on #243): removing a witness's sightings keeps the guards' evidence.
-			if not guard_items.is_empty():
+			if guard_items.is_empty():
+				var alt_pkey: String = SolverBackend.cache_key([ids, env, curse, minus])
+				if _contest_prof_cache.has(alt_pkey):
+					var alt_hit: PackedFloat64Array = _contest_prof_cache[alt_pkey]
+					SolverBackend.lru_touch(_contest_prof_cache, alt_pkey, alt_hit)
+					alt_cache[key] = alt_hit
+				else:
+					var packed: Dictionary = _pack_activity_cards(ids, env.homes, minus, {}, {}, curse, env.get("summon", []), env.get("face", {}))
+					var alt_raw: PackedFloat64Array = bridge.LiveAllProfiles(
+						has_curse, env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
+						packed.ints, packed.doubles)
+					if _contest_prof_cache.size() >= 512:
+						SolverBackend.evict_half(_contest_prof_cache)
+					_contest_prof_cache[alt_pkey] = alt_raw
+					alt_cache[key] = alt_raw
+			else:
+				var packed: Dictionary = _pack_activity_cards(ids, env.homes, minus, {}, {}, curse, env.get("summon", []), env.get("face", {}))
+				alt_cache[key] = bridge.LiveAllProfiles(
+					has_curse, env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
+					packed.ints, packed.doubles)
+				# With quiet-night guards, the same alternative with each guard subset's attacks
+				# (Codex on #243): removing a witness's sightings keeps the guards' evidence.
 				guard_cache[key] = _guard_alt(guard_items, env, packed, has_curse, stride)
 			if not private_ids.is_empty():
 				var minus_out: Array = minus.filter(func(x): return str(x.get("id", "")) not in private_ids)
-				var packed_out: Dictionary = _pack_activity_cards(ids, env.homes, minus_out, {}, {}, view.get("chronology", {}).get("curse", {}), env.get("summon", []), env.get("face", {}))
-				outsider_cache[key] = bridge.LiveAllProfiles(
-					has_curse, env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
-					packed_out.ints, packed_out.doubles)
+				var out_pkey: String = SolverBackend.cache_key([ids, env, curse, minus_out])
+				if _contest_prof_cache.has(out_pkey):
+					var out_hit: PackedFloat64Array = _contest_prof_cache[out_pkey]
+					SolverBackend.lru_touch(_contest_prof_cache, out_pkey, out_hit)
+					outsider_cache[key] = out_hit
+				else:
+					var packed_out: Dictionary = _pack_activity_cards(ids, env.homes, minus_out, {}, {}, curse, env.get("summon", []), env.get("face", {}))
+					var out_raw: PackedFloat64Array = bridge.LiveAllProfiles(
+						has_curse, env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
+						packed_out.ints, packed_out.doubles)
+					if _contest_prof_cache.size() >= 512:
+						SolverBackend.evict_half(_contest_prof_cache)
+					_contest_prof_cache[out_pkey] = out_raw
+					outsider_cache[key] = out_raw
 		var raw: PackedFloat64Array = alt_cache[key]
 		var b: int = pi * stride
 		var alt: Array = [raw[b], raw[b + 1], raw[b + 2], raw[b + 3] if has_curse else 0.0]
