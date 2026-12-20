@@ -278,10 +278,10 @@ static func note_secret_confessed(n, nd: int) -> void:
 		nights.append(nd)
 	n.dialogue_memory["secret_confessed_nights"] = nights
 
-## One of several approved wordings, picked by speaker, key and slots: deterministic, no draw (as
-## Herald's Dialogue.variant, which this can call once it lands).
+## One of several approved wordings, picked by speaker, key and slots: deterministic, no draw. The
+## pick is Dialogue.variant's, so every generic line with variants chooses the same way.
 static func repeat_variant(n, key: String, options: Array, slots: Dictionary) -> String:
-	var t: String = str(options[abs(hash([n.id, key, slots])) % options.size()])
+	var t: String = load("res://sim/dialogue.gd").variant(n.id, key, options, slots)
 	for k in slots:
 		t = t.replace("{%s}" % k, str(slots[k]))
 	return t
