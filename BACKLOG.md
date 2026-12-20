@@ -32,6 +32,10 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
   1. Succession breaks earlier clears
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
+  - [Interface](#interface)
+    1. Ensure most buttons have tooltips
+    2. Move the block headers on the map
+    3. A card icon in the VN dialogue window
   - [NPC behaviour](#npc-behaviour)
     1. A gift-holder seeks protection before revealing
     2. Good NPCs lie tactically
@@ -40,7 +44,9 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   - [Numbers](#numbers)
     1. Evaluate lowering `SUSPECT_NAMING_FLOOR` to the new nomination floor
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
-  1. The player's working assumptions: declaring the Changeling
+  1. Workshop cleanup and refinement
+  2. Count-aware voting, and the vote's presentation
+  3. The player's working assumptions: declaring the Changeling
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
   1. Breathstealer integration and support
   2. Multi-demon script buildout
@@ -191,6 +197,17 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
 
 ## 2. Small features and tuning (a day or so each)
 
+### Interface
+
+- **Ensure most buttons have tooltips** (Michael, Dec 20). Owner **Herald**. `[decided]`
+
+- **Move the block headers on the map** (Michael, Dec 20): the Square, Chapel Hill and the Market
+  headers go below their blocks; the Docks header stays above. Owner **Herald**. `[decided]`
+
+- **A card icon in the VN dialogue window** (Michael, Dec 20), with an animation of the card being
+  "filed away" when the player gains one. Owners **Herald**, with **Limner** for the animation.
+  `[decided]`
+
 ### NPC behaviour
 
 - **A gift-holder seeks protection before revealing** (Michael, Nov 21). A Seer planning to
@@ -252,6 +269,23 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   `[decided]` (to evaluate)
 
 ## 3. Medium features (several days; touch a few systems)
+
+- **Workshop cleanup and refinement** (Michael, Dec 20).
+  - Remove or merge some of the more niche premises.
+  - Communicate the Workshop's shortcuts to the player.
+  - Make clear when, and whether, selecting things on cards matters.
+  - Include built-in assumptions as cards automatically. For example, when a case cites evidence
+    from someone the Demon killed, add their death card, to show it's being weighed.
+
+  Owners **Quill** (the Workshop and the Test juror), with **Herald** (the UI). `[decided: direction]`
+
+- **Count-aware voting, and the vote's presentation** (Michael, Dec 20).
+  - **A more reactive tally:** voters watch how others intend to vote and change their decisions.
+  - **A new kind of voter:** one who is willing to hang this person but not confident they're
+    evil. They vote only until the minimum to put the nominee on the block is met. If it's already
+    met, they withdraw their vote, to keep the nomination beatable.
+
+  Owners **Beadle** (votes), with **Herald** (the tally's presentation). `[decided: direction]`
 
 - **The player's working assumptions: declaring the Changeling** (Michael, Dec 6; on hold since
   Dec 6). The player can declare the Changeling present or absent, merged with the Demon-type

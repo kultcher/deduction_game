@@ -12,6 +12,63 @@ Tags as in BACKLOG.md: **[open]** = path not chosen; **[tentative]** = a proposa
 **[watch]** = no change, keep an eye on it; **[knob]** = a balancing tool to reach for only if
 needed; **[deferred]** = held for bigger design work.
 
+**Contents**
+
+- [Interface](#interface)
+  1. A button overhaul
+  2. "?" buttons for targeted help
+- [Cases and the Workshop](#cases-and-the-workshop)
+  1. A case-strength helper that names what would firm the case up
+  2. "Spam all the evidence": does a kitchen-sink case solve the game for the player?
+- [NPC behaviour](#npc-behaviour)
+  1. Legwork that shapes the meeting
+  2. Evil seeds made-up information through a trusted townsperson
+  3. Pointing the player to who knows more
+  4. A "your story changed" press at the podium
+  5. A generic support statement
+  6. Expanded tells and slips
+  7. Ask people to corroborate gossip
+  8. The Augur
+- [Numbers](#numbers)
+  1. Window sightings rise as the town grows watchful
+  2. Revisit the Storyteller's good-lean trigger
+  3. Let the Demon go off-route?
+  4. Let the player be poisonable?
+  5. Expendability in votes
+  6. The Martyr may need a nerf
+- [Medium features](#medium-features)
+  1. Expanded dialogue and trust management
+  2. Rapport expansion
+  3. Should NPCs keep the same jobs?
+- [Major structural work](#major-structural-work)
+  1. How NPCs reason: Insight, reasoning styles and a working theory
+- [From the Nov 13 playtest triage](#from-the-nov-13-playtest-triage)
+  1. The Test juror reporting a condition separately
+- [The connections model](#the-connections-model)
+  1. "Not being seen out" as evidence
+- [Social and exploration knobs (from BACKLOG_WATCH)](#social-and-exploration-knobs-from-backlog_watch)
+  1. Occasional free arrival search
+  2. Diminishing trust changes near extremes
+  3. Larger towns (12–15)
+  4. Dead NPCs
+- [Performance (from BACKLOG_POLISH)](#performance-from-backlog_polish)
+  1. Decouple 1-trace murder scenes from the joint movement factor
+- [Formerly tabled](#formerly-tabled)
+  1. NPC-to-NPC credibility
+  2. Medium relays: later social consequences
+  3. Role hints from workplaces and haunts
+  4. Situational credence modifiers
+  5. Talking to a group
+
+## Interface
+
+- **A button overhaul** (Michael, Dec 20): larger buttons with icons directly on the map, possibly
+  moving away from the bottom-left button layout. Related: the held "Conversation option buttons
+  overflow at 1280×800" in BACKLOG.md. `[open]`
+
+- **"?" buttons for targeted help** (Michael, Dec 20): in places like the Workshop, a "?" that opens
+  the relevant tutorial step or Diabologue page. `[open]`
+
 ## Cases and the Workshop
 
 - **A case-strength helper that names what would firm the case up** (Michael, Nov 27, via
@@ -94,34 +151,47 @@ needed; **[deferred]** = held for bigger design work.
   **Built and held:** Beadle's PR #686 (open since Nov 30) builds it; Michael has deliberately held
   that PR. (Corrected Dec 16: the "not started" note of #1050 was wrong.)
 
-- **Augur bluff tuning** (Michael, Dec 2, from sweep `#46827664616`). Augur bluffers were
-  executed at roughly half the rate of other bluffs (`34.6%` bot / `31.6%` passive vs. `60–76%`
-  for most roles) because `Augur.generate_bluff_reading` computes `true_level` from the
-  bluffer's real daytime location (only altering it when softening a small-crowd Demon `hot`
-  or framing the scapegoat) and skips `me` when the Demon bluffs Augur. Decide whether to make
-  evil Augur bluffs fabricate more actively (covering teammates or steering toward good
-  crowds), steer the Demon away from taking Augur, or leave the lower execution rate as an
-  intended trade-off. Owner: **Beadle**.
-
-  [open]
-
-- **Augur chime-ins** (Michael, Dec 4, via Seneschal; the reviewed design, recorded so it isn't
-  lost). When an Augur's reading is told, people it touches may speak up:
-  - **Every speaker needs a reason.** A Hot reading's suspects clear themselves. Witnesses use
-    the existing day-sighting volunteering, bumped when the reading names their place and phase.
-  - **Nobody speaks** just for being elsewhere on the block.
-  - **Evil** never invents a chime-in, and stays quiet when the truth implicates it.
-  - **The judge** enters chime-ins as the speaker's own testimony under the alibi lie model.
-  - **Proposed constants:** `AUGUR_CHIME_BUMP` 0.3, `AUGUR_CHIME_MAX` 2.
-
-  Owner: **Beadle**, with **Lantern** for the belief weight.
-
-  [open]
-
 - **A "your story changed" press at the podium** (Michael accepted, Dec 11; from the review of
   #891). The nominee told something different in private, a claim or an account of a night,
   from what it says publicly. Today no podium press answers that contradiction: the press card
   routes only to a night press, a gift press or a counter-claim. Owner: **Beadle**. [open]
+
+- **A generic support statement** (Michael, Dec 20): the inverse of an accusation, an NPC
+  speaking up for someone without a specific defence. `[open]`
+
+- **Expanded tells and slips** (Michael, Dec 20). Today's composure slips are very basic. They
+  could have more interesting behaviours, possibly with animations. `[open]`
+
+- **Ask people to corroborate gossip** (Michael, Dec 20): an option for the player to ask someone
+  whether a piece of tavern gossip is true. `[open]`
+
+- **The Augur** (bundled by Michael, Dec 20).
+  - **Make the Augur "blind"?** (Michael, Dec 20) It wouldn't see who else is on its block.
+  - The two earlier Augur items, as they stood:
+
+  - **Augur bluff tuning** (Michael, Dec 2, from sweep `#46827664616`). Augur bluffers were
+    executed at roughly half the rate of other bluffs (`34.6%` bot / `31.6%` passive vs. `60–76%`
+    for most roles) because `Augur.generate_bluff_reading` computes `true_level` from the
+    bluffer's real daytime location (only altering it when softening a small-crowd Demon `hot`
+    or framing the scapegoat) and skips `me` when the Demon bluffs Augur. Decide whether to make
+    evil Augur bluffs fabricate more actively (covering teammates or steering toward good
+    crowds), steer the Demon away from taking Augur, or leave the lower execution rate as an
+    intended trade-off. Owner: **Beadle**.
+
+    [open]
+
+  - **Augur chime-ins** (Michael, Dec 4, via Seneschal; the reviewed design, recorded so it isn't
+    lost). When an Augur's reading is told, people it touches may speak up:
+    - **Every speaker needs a reason.** A Hot reading's suspects clear themselves. Witnesses use
+      the existing day-sighting volunteering, bumped when the reading names their place and phase.
+    - **Nobody speaks** just for being elsewhere on the block.
+    - **Evil** never invents a chime-in, and stays quiet when the truth implicates it.
+    - **The judge** enters chime-ins as the speaker's own testimony under the alibi lie model.
+    - **Proposed constants:** `AUGUR_CHIME_BUMP` 0.3, `AUGUR_CHIME_MAX` 2.
+
+    Owner: **Beadle**, with **Lantern** for the belief weight.
+
+    [open]
 
 ## Numbers
 
@@ -154,6 +224,20 @@ needed; **[deferred]** = held for bigger design work.
 
   [tentative]
 
+- **Let the Demon go off-route?** (Michael, Dec 20) Being seen out away from the murder block is
+  fairly clearing today. Letting the Demon detour would spread suspicion across more of the people
+  seen out. This would revisit Michael's Nov 17 rule that the live Demon never detours, so the
+  judge doesn't allow for one. `[open]`
+
+- **Let the player be poisonable?** (Michael, Dec 20) Reconsider letting the Poisoner target the
+  player. `[open]`
+
+- **Expendability in votes** (Michael, Dec 20): NPCs vote more readily for someone whose gift is
+  spent. `[open]`
+
+- **The Martyr may need a nerf** (Michael, Dec 20): its double confirmation, plus protecting a
+  valuable gift, is powerful. `[open]`
+
 ## Medium features
 
 - **Expanded dialogue and trust management** (Oct 20; design candidates; reworded Nov 18).
@@ -174,6 +258,12 @@ needed; **[deferred]** = held for bigger design work.
     resistance.
   - **Explain an execution's purpose:** propose an information-seeking execution (for a
     Gravedigger read) without asserting the target is the Demon.
+
+- **Rapport expansion** (Michael, Dec 20). Does rapport do enough today, or is it mostly
+  cosmetic? `[open]`
+
+- **Should NPCs keep the same jobs?** (Michael, Dec 20) Randomized occupations are fun, but
+  consistent jobs might make the cast more interesting as characters, for lore. `[open]`
 
 ## Major structural work
 
