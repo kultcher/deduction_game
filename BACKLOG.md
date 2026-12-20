@@ -30,7 +30,6 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   1. Smarter evil
   2. The Brute, merged
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
-  1. Succession breaks earlier clears
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [Interface](#interface)
     1. Ensure most buttons have tooltips
@@ -187,12 +186,8 @@ from an older compile (#192); an evil Medium's relay about the first victim nami
 listener (#273), both Lantern's; defenders weighing secrets the game can't deal (#432,
 Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829, Lantern).
 
-- **Succession breaks earlier clears.** A Seer "no" speaks for the Demon only as of that
-  night. If a hanging with 5+ alive (so a Scion could rise) falls between two readings,
-  "X became the Demon afterwards" must stay an explanation. NPC reasoning and the bot
-  should apply the same limit to old clears. Check the shared model handles this.
-  (Astra, 55774) **Check first** (Michael, Dec 20: moved back from BACKLOG_WATCH). Owner **Lantern**. `[decided: check]` * With Lantern, as a quick check and fix (Dec 20).
-
+Nothing open here now; the last item (Succession breaks earlier clears) was checked and closed
+Dec 20 (Lantern): the shared model already held it (BACKLOG_COMPLETED.md).
 
 ## 2. Small features and tuning (a day or so each)
 
