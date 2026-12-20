@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| **Base** | `main` at `d509d7e` with #1180 (Spare the Delusional) beneath it |
-| **Status** | PR to open once #1180 merges |
+| **Base** | `main` at `32ae343` (after #1180, Spare the Delusional) |
+| **Status** | PR open |
 | **Next actor** | Codex review, then Bailiff (golden-moving) |
 | **Michael's call** | four new constants, proposed below, await his approval |
 
