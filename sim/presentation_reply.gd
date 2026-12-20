@@ -105,7 +105,10 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 				lines.append(Presentations.render_evil_override(w, n, c, str(approved.get("stance", "partial")), bool(approved.get("already", false)), times > 0 and delivery_memory.get("decisions", {}).has(JSON.stringify([audience, Deduction.conclusion_key(c)])), audience, canon_ev, delivery_memory))
 		else:
 			lines.append(line(n, approved, audience, delivery_memory))
-	w.dlog.add("argument_stance", n.id, c.get("a", ""), {"key": Deduction.conclusion_key(c), "stance": approved["stance"], "evil": true, "repeat": times > 0})
+	# `reply_key`: the voiced reply's key when it is the good shadow's, for the sweep's "lost the
+	# thread" count (Michael, Dec 20). Log only.
+	var reply_key: String = str(approved.get("voiced_reply_key", "")) if workshop_covered and approved.has("voiced_text") else ""
+	w.dlog.add("argument_stance", n.id, c.get("a", ""), {"key": Deduction.conclusion_key(c), "stance": approved["stance"], "evil": true, "repeat": times > 0, "reply_key": reply_key})
 	w.dlog.decision(n.id, "argument", "outcome", approved, {"route": "evil_mask",
 		"agreement": 0.0, "updates_real_beliefs": false, "repeat_count": times}, c.get("a", ""), trace_id)
 	# "masked": what they said isn't what their good cover would say, so the cover's beliefs

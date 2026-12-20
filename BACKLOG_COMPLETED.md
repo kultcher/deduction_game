@@ -27,6 +27,119 @@ session notes are kept for the record; code pointers may have moved since.
     choices with a held ward's rebuff (this PR). What's left is "Remaining sound effects" in
     BACKLOG.md, detailed in docs/audio/remaining_sounds.md.
 
+## Built, Dec 20, 2026 (recorded by Claude-Vicar)
+
+- **Credits, licences and a visible version** (Release readiness) is done:
+  - the version label "Playtest build 0.1 (sha)" (#624, #629);
+  - the fonts and their licences (#649, #1119, #1123);
+  - the credits screen (#1149), finished with Michael's Dec 20 details (#1152). Michael is credited
+    as "Michael Smith"; the AI models are named; there's no inspiration line; no placeholders are
+    left.
+
+  Left over: checking the music licences, now its own Release readiness item. The entry as it stood:
+
+  - **Credits, licences and a visible version** (audit P1 item 9). Owners Herald, and Bailiff for
+    the version. [decided: direction]
+    - **Status (Dec 20):**
+      - **Version:** it shows in More and on the title screen (#624, #629). The label stays
+        "Playtest build 0.1 (sha)" (Michael, Dec 19).
+      - **The credits screen:** built (#1149), unheld (Michael, Dec 20). It's opened from the title
+        screen and More ▸ Credits, credits Michael as "Michael Smith", and lists the fonts and the
+        four CC-BY sounds, with every licence in full.
+      - **Michael still owes:** the art and music sources, whether to credit AI tools, and the
+        inspiration line. These are marked PLACEHOLDER on the screen until he gives them.
+      - **Fonts:** done. The licences ship with the build (#649). Almendra replaced Dumbledor on the
+        case-board cards (#1119), and Pirata One replaced Elementary Gothic Bookhand for headlines
+        (#1123).
+
+- **A "case history" module** merged into "A case archive and case history" (section 4; Michael,
+  Dec 20). The entry as it stood:
+
+  - **A "case history" module** (Michael's idea, Nov 27): a post-game breakdown, possibly built on
+    the logging (above). It's to shape with Vicar. Related: "A case archive" (section 4) and the
+    grim reveal. The player's influence in the end-of-case breakdown is designed in
+    [docs/design/player_influence.md](docs/design/player_influence.md) (#1069; Michael, Dec 17).
+    [open]
+
+## Closed, Dec 20, 2026 (Michael; recorded by Claude-Vicar): the backlog restructure
+
+Michael split the backlog in two on Dec 20: BACKLOG.md for core and decided work, and a new
+BACKLOG_EXPLORATION.md for open-ended, optional or unproven items. BACKLOG_POLISH.md and
+BACKLOG_WATCH.md were folded in and removed. These were closed rather than moved:
+
+- **Procedural town:** cut (Michael, Dec 20). The entry as it stood:
+
+  - **Procedural town:** blocks, buildings and roads generated per case. [deferred, Nov 8]
+    Tabled (Michael, Nov 18; deferred since Nov 8).
+
+- **A false "their readings agree with what I know":** closed. The honest version is good enough
+  (Michael, Dec 20). The entry as it stood:
+
+  - **A false "their readings agree with what I know".** (Michael, Nov 19) An evil NPC says it of
+    a teammate with no such confirmation behind it, to save them at a vote. It would be a lie
+    logged with its reason ("cover a teammate"), through `evil_override`. Waits until the honest
+    version is built and played. Owner Beadle.
+    Tabled (Michael, Nov 19).
+
+- **From BACKLOG_POLISH.md:** closed as covered (Michael, Dec 20). Headline flair came with the paper-cloud
+  headlines (#1133) and the phase sounds. The 1-trace performance item moved to BACKLOG_EXPLORATION.md.
+  The entries as they stood:
+
+  - **Headline flair.** (user, Oct 26) The text-only headline notices (Codex batch 3) get more flair:
+    animation, icons, sound, per-event treatment. [decided: later]
+  - **Card zoom and text extension.** Settle card sizing, clipping and zoom/detail
+    transitions before extending rich text onto board cards, pinned cases, the
+    tray and Card List. The shared formatter, log and profiles are built (steps 1–3);
+    steps 4–5 are deferred. Card List/working-set rows are wrapping Godot Trees with
+    one colour per row; richer rows still need custom cells or replacement controls.
+    See [the handoff](docs/archive/text_system_handoff.md) for hooks, issues and alternatives.
+    [decided: extension deferred; renderer approach open]
+  - **"Stayed home" vs "none of your business"** on the sightings/claims boards. [watch]
+
+- **From BACKLOG_WATCH.md:** cleared (Michael, Dec 20). Four items moved to BACKLOG_EXPLORATION.md,
+  "Succession breaks earlier clears" moved to BACKLOG.md (check first), and the Revenant's daily
+  totem folded into "NPCs search for totems". The rest, as they stood:
+
+  - **Offer trust** (+0.03 offer, +0.06 kept, −0.15 broken): first guesses, tune from play.
+    [watch]
+  - **Fewer trust penalties for presenting evidence.** Reserve most trust loss for
+    nominations, votes and other direct offences rather than merely offering evidence; keep
+    consequences for intrusive pressure and betrayed confidences. (Oct 21) [knob]
+  - **Martyr urgency.** Lower the Martyr's commitment threshold (0.62) from Day 3 on, with a
+    floor, keeping candidate preferences and the option to refuse when everyone looks deeply
+    suspicious. Decrement and floor open. [tentative]
+    Michael (Nov 18): in his playtests the Martyr acts early, maybe too early; watch, possibly
+    the other way. **[watch]**
+  - **Late-game meeting and presenting cost.** Budget (user's machine): meeting entry and
+    presenting about 2 s or less, nominations under 1 s. The connections model costs more
+    per refresh than the earlier one, and its per-listener cache (#151) only halves it.
+    Lantern's profile of playtests 44542 and 97626 (Nov 14): late presentations 4–7 s,
+    nights 11–21 s. What remains is sets judged for the first time (new cards, and
+    everything at dawn), at 9–25 ms each with no single dominant part. Ideas, not built:
+    judge single cards for all listeners from one world table a day; spread dawn's refreshes
+    over the night screen; skip core tests whose cards and seed didn't change.
+    `tools/replay_log.gd --time` and `--profile` show what each command cost. A background
+    thread would
+    need a thread-safety pass over the solver's static caches first. Port
+    `workshop/reason_attribution.gd` to C# (slice C4) only if profiling shows attribution
+    above about 150 ms in late meetings. [open]
+  - **The "No new info" note's limits** (triage 5.2, #154): a bigger case on a later day
+    that replaces an earlier one gets no note even if its extra cards add little; "Adds no
+    new belief, but still presses X" shows only from 0.15 pressure; the "settled" note has
+    no test (the fixture has no settled person). **[watch]**
+  - **Whole reversals against the earlier model's beliefs.** Greta on Odette (seed 929,
+    0.88 → 0.04) is traced: the earlier model's attention left out the two cards that clear
+    Odette. The others, and day 3 of the same game going the other way, aren't. **[watch]**
+  - **NPC nominators' cases:** no faster fade or cap. Revisit if up to nine live cases per
+    listener shows up as a problem in play (Nov 11). **[watch]**
+  - **Reading challenges and further gift adapters.** Misled and lying modifiers, Surveyor
+    skepticism, alibi support and the Clerk, Archivist and Seer adapters are built. Dated
+    outcomes, nested relays and conversion histories are still unsupported. See
+    [docs/archive/CASE_WORKSHOP_FINDINGS.md](docs/archive/CASE_WORKSHOP_FINDINGS.md) for the
+    expansion checkpoints. [watch; broader adapters open]
+
+    > **Moved here Nov 20 (Michael).**
+
 ## Built, Dec 19, 2026 (recorded by Claude-Vicar, for Michael)
 
 - **Smarter evil, the decided pieces** (Priority 1), all built (Beadle):

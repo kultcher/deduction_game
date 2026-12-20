@@ -297,6 +297,7 @@ static func _has_own_reason(w, s, d, ctx: Dictionary) -> bool:
 ## Say it, apply it, and re-read the room for the next offer.
 static func _speak(w, s, d, choice: Dictionary, ctx: Dictionary, out: Dictionary) -> void:
 	var lines: Array = []
+	var bare_against: bool = false  # spoke against d with no reason (the log only)
 	var facts: Array = []
 	match choice.get("move", ""):
 		"counter_claim":
@@ -378,6 +379,7 @@ static func _speak(w, s, d, choice: Dictionary, ctx: Dictionary, out: Dictionary
 			else:
 				# A present unease, not lifelong distrust: the Demon took its host only recently (Michael, Dec 10).
 				lines.append(_mind().say_voiced(s, "support_vibes_against", "Something about %s doesn't sit right with me." % d.name, {"target": d.name}))
+				bare_against = true
 				facts.append({"kind": "opinion", "subject": [d.id], "source": s.id, "stance": "against", "day": w.day, "phase": w.phase, "text": "%s distrusts %s." % [s.name, d.name]})
 				_stance_against(w, s, d)
 	var side: String = choice.get("side", "")
@@ -390,7 +392,9 @@ static func _speak(w, s, d, choice: Dictionary, ctx: Dictionary, out: Dictionary
 	out.facts.append_array(facts)
 	out.speakers.append({"id": s.id, "move": choice.get("move", ""), "side": side, "how": choice.get("how", "")})
 	w.meeting["pending"]["case_facts"] = w.meeting.get("pending", {}).get("case_facts", []) + facts
-	w.dlog.add("supporter", s.id, d.id, {"move": choice.get("move", ""), "side": side, "how": choice.get("how", "")},
+	# `bare`: spoke against them with no reason at all, for the sweep's bare-accusation count
+	# (Michael, Dec 20). Log only.
+	w.dlog.add("supporter", s.id, d.id, {"move": choice.get("move", ""), "side": side, "how": choice.get("how", ""), "bare": bare_against, "evil": s.is_evil()},
 		"%s speaks %s %s (%s)." % [s.name, "for" if side == "for" else "against", d.name, choice.get("move", "")])
 	_mind().flush_beliefs(w)
 

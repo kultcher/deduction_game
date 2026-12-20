@@ -10,6 +10,8 @@ const BreathStats = preload("res://tools/breath_stats.gd")
 const EvidenceStats = preload("res://tools/evidence_stats.gd")
 const Evil = preload("res://sim/evil.gd")
 const VoteAttribution = preload("res://tools/vote_attribution.gd")
+const CaseLift = preload("res://game/case_lift.gd")
+const WP = preload("res://game/workshop_presentation.gd")
 const SweepTaps = preload("res://tools/sweep_taps.gd")
 const ValueTally = preload("res://sim/value_tally.gd")
 
@@ -444,7 +446,299 @@ static func _watch(w) -> Dictionary:
 	c.vouches_caught = caught.size()
 	c.confronts = c.confront_honest + c.confront_lies + c.confront_admissions
 	out["counts"] = c
+	out.merge(_watch_dec20(w, turns))
+	out.merge(_evidence_watch(w))
 	return out
+
+## Michael's Dec 20 additions to the watch list, read from the log and the finished game only (no
+## draws, no decisions):
+## - `kill_switch`: per kill choice (the Demon's `kill_choice` think, whose scores carry each
+##   candidate's parts), whether taking out one part would have changed the pick: `proof` (what the
+##   kill would prove: it would lend credence to a reading against the Demon, Evil._weigh_kill_proof)
+##   and `frame` (sparing the Demon frame, `keep_demon_frame`). An unpredictable choice (`zag`)
+##   is counted apart, not tested.
+## - `lie_rework`: every made-up reading in an evil soul's log at the end, by its last vet outcome
+##   (FabricationCheck: ok, slipped, reworked, held, truth); `unvetted` never went through the check.
+## - `cant_follow`: listeners hearing a presented case afresh (`argument_stance`, not a repeat), and
+##   how many answered "I lost the thread" (`present_lost_thread`); "that doesn't square with what I
+##   know" (`present_clashes_own`) is counted apart (Quill).
+## - `block_pref`: good voters' ballots (the `vote` think, with its parts, total and need) carrying
+##   the "rather hang the one on the block" part, and the no votes it turned from a yes.
+static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
+	var ks := {"choices": 0, "zag": 0, "proof": 0, "frame": 0}
+	var bp := {"votes": 0, "with_pref": 0, "withheld": 0}
+	var cf := {"heard": 0, "lost_thread": 0, "clashes_own": 0}
+	# Alignment as the log goes: a curse at a hanging turns its victim only after that vote (Codex on #1145).
+	var evil_now: Dictionary = {}
+	for id in w.initial_evil_ids:
+		evil_now[id] = true
+	for e in w.dlog.entries:
+		var data: Dictionary = e.get("data", {})
+		if e["type"] in ["turned", "freed"]:
+			evil_now[str(e.get("target", ""))] = e["type"] == "turned"
+			continue
+		if e["type"] == "argument_stance":
+			# One listener hearing one case (Quill): a fresh hearing, not a repeat. An evil listener
+			# counts only when it voiced its good self's reply, the only replies that carry a key
+			# (Quill on #1145: evil's own override can never lose the thread).
+			if bool(data.get("repeat", false)) or (bool(data.get("evil", false)) and str(data.get("reply_key", "")) == ""):
+				continue
+			cf.heard += 1
+			match str(data.get("reply_key", "")):
+				"present_lost_thread":
+					cf.lost_thread += 1
+				"present_clashes_own":
+					cf.clashes_own += 1
+			continue
+		if e["type"] != "think":
+			continue
+		match str(data.get("topic", "")):
+			"kill_choice":
+				var scores: Dictionary = data.get("scores", {})
+				if scores.is_empty():
+					continue
+				ks.choices += 1
+				if bool(data.get("zag", false)):
+					ks.zag += 1
+					continue
+				# The logged picks where the record has them (Codex on #1145): the proof weighing changed
+				# the pick when the two differ. Sparing the Demon frame changed it when, with that part
+				# taken out of the logged totals, someone strictly beats the actual pick (a tie keeps it;
+				# this ignores how the proof weighing would then treat the new leader).
+				var pick: String = str(data.get("pick", _best_without(scores, "")))
+				var before: String = str(data.get("pick_before_proof", _best_without(scores, "what_it_proves")))
+				if before != pick:
+					ks.proof += 1
+				if _beaten_without(scores, "keep_demon_frame", pick):
+					ks.frame += 1
+			"vote":
+				if bool(evil_now.get(str(e.get("actor", "")), false)):
+					continue
+				# Every good ballot counts, an early no (the nominee itself, or holding for a Martyr)
+				# too, though only a scored one can carry the preference (Codex on #1145).
+				bp.votes += 1
+				if not data.has("prefers_block") or not data.has("total") or not data.has("need"):
+					continue
+				bp.with_pref += 1
+				# The unrounded margin where the record has it (Codex on #1145), the rounded one before.
+				var margin: float = float(data.get("exact_margin", float(data.total) - float(data.need)))
+				if margin < 0.0 and margin - float(data.prefers_block) >= 0.0:
+					bp.withheld += 1
+	# Bare accusations (#1106's target: evil at about 1.5x good's rate per living NPC-evening). A
+	# meeting accusation's kind (`accusation_line`) and a floor speaker's unease (`supporter` with
+	# `bare`), by the speaker's alignment then; evil's borrowed reasons and held tongues.
+	var ba := {"evil_bare": 0, "good_bare": 0, "evil_accusations": 0, "good_accusations": 0,
+		"evil_evenings": 0, "good_evenings": 0, "borrowed": 0, "held": 0}
+	for e in w.dlog.entries:
+		var data: Dictionary = e.get("data", {})
+		var side: String = ""
+		var bare: bool = false
+		match str(e["type"]):
+			"accusation_line":
+				bare = str(data.get("kind", "")) == "bare"
+				side = "evil" if bool(data.get("evil", false)) else "good"
+			"supporter":
+				# A pile-on's accusation is already its `accusation_line` (Codex on #1145).
+				if str(data.get("side", "")) != "against" or not data.has("bare") or str(data.get("move", "")) == "pile_on":
+					continue
+				bare = bool(data.get("bare", false))
+				side = "evil" if bool(data.get("evil", false)) else "good"
+			"think":
+				match str(data.get("use", "")):
+					"borrowed_reason":
+						ba.borrowed += 1
+					"bare_accuse_held":
+						ba.held += 1
+				continue
+			_:
+				continue
+		ba[side + "_accusations"] += 1
+		if bare:
+			ba[side + "_bare"] += 1
+	# Each day's alignment at the meeting, from the log in order (Codex on #1145, twice): frozen at the
+	# day's hanging, since a Revenant's curse turns its victim only after it, while a totem burned
+	# earlier that day has already freed them; a day with no hanging keeps its last state.
+	var at_meeting: Dictionary = {}
+	var cur: Dictionary = {}
+	for id in w.initial_evil_ids:
+		cur[id] = true
+	for e in w.dlog.entries:
+		var ed: int = int(e.get("day", -1))
+		if e["type"] == "execution" and not at_meeting.has(ed):
+			at_meeting[ed] = cur.duplicate()
+		elif e["type"] in ["turned", "freed"]:
+			cur[str(e.get("target", ""))] = e["type"] == "turned"
+		if not at_meeting.has(ed):
+			at_meeting["last:%d" % ed] = cur.duplicate()
+	var last_day: int = w.day - 1 if w.day > w.max_days else w.day
+	for d in range(1, last_day + 1):
+		var snap: Dictionary = at_meeting.get(d, at_meeting.get("last:%d" % d, {}))
+		for n in w.npcs:
+			if n.alive or n.death_day >= d:
+				var evil_then: bool = bool(snap.get(n.id, n.id in w.initial_evil_ids)) if not snap.is_empty() else _evil_at(w, turns, n.id, d, C.EVENING - 1)
+				ba["evil_evenings" if evil_then else "good_evenings"] += 1
+	# The Revenant as evil's Minion frame (#1107): dealt, switched to (`revenant_frame_on`), hanged,
+	# hanged with its curse ready (a `turned` entry the day it hanged), and evil's win.
+	var rv := {"dealt": 0, "frame_on": 0, "hanged": 0, "hanged_cursed": 0, "evil_won": 0}
+	var rv_ids: Array = w.npcs.filter(func(n): return n.id in w.initial_evil_ids and str(n.role) == "revenant").map(func(n): return n.id)
+	if not rv_ids.is_empty():
+		rv.dealt = 1
+		rv.frame_on = 1 if w.dlog.entries.any(func(e): return e["type"] == "think" and str(e.get("data", {}).get("use", "")) == "revenant_frame_on") else 0
+		for ex in w.executions:
+			if str(ex.get("id", "")) in rv_ids:
+				rv.hanged = 1
+				var hd: int = int(ex.get("day", -1))
+				if w.dlog.entries.any(func(e): return e["type"] == "turned" and int(e.get("day", -1)) == hd):
+					rv.hanged_cursed = 1
+		rv.evil_won = 1 if str(w.winner) == "evil" else 0
+	var lr := {"readings": 0, "unvetted": 0, "ok": 0, "slipped": 0, "reworked": 0, "held": 0, "truth": 0}
+	for n in w.npcs:
+		for entry in n.info_log:
+			if not entry.get("fake", false):
+				continue
+			lr.readings += 1
+			var o: String = str(entry.get("vet", {}).get("outcome", ""))
+			if lr.has(o) and o != "readings" and o != "unvetted":
+				lr[o] += 1
+			else:
+				lr.unvetted += 1
+	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf, "bare_accuse": ba, "revenant_frame": rv}
+
+## Whether taking `part` out of a `kill_choice` think's totals lets someone strictly beat the actual
+## `pick`: a candidate must carry the part, and a tie keeps the pick (Codex on #1145).
+static func _beaten_without(scores: Dictionary, part: String, pick: String) -> bool:
+	if not scores.has(pick) or not scores.values().any(func(sc): return float(sc.get("parts", {}).get(part, 0.0)) != 0.0):
+		return false
+	var without := func(id) -> float: return float(scores[id].get("total", 0.0)) - float(scores[id].get("parts", {}).get(part, 0.0))
+	var bar: float = without.call(pick)
+	return scores.keys().any(func(id): return id != pick and without.call(id) > bar)
+
+## The candidate with the highest total in a `kill_choice` think's scores once `part` is taken out
+## ("" for none): the first strictly higher in the scores' own order, as the Demon's first pass chooses.
+static func _best_without(scores: Dictionary, part: String) -> String:
+	var best: String = ""
+	var best_s: float = -INF
+	for id in scores.keys():
+		var t: float = float(scores[id].get("total", 0.0)) - float(scores[id].get("parts", {}).get(part, 0.0))
+		if t > best_s:
+			best_s = t
+			best = id
+	return best
+
+
+
+## The evidence side's watch counters (Michael, Dec 20; Quill). Read the log and the badge cache;
+## no solver or judge calls.
+##   case_reach    each listener's first hearing of a presented case (repeats left out), by the
+##                 badge the player saw ("ungraded" when none): hearings; the voiced accept, partial
+##                 and reject; move_sum, the summed belief move toward the claim; moved_against, the
+##                 hearings whose belief moved against the claim by more than
+##                 WorkshopPresentation.STANCE_SLIP; push_n and push_against, the hearings with a
+##                 stored case push and those whose push on the target points against the claim
+##                 (Lantern's "read backwards": what the cards themselves say to that listener); and
+##                 the near-line stand-in (no dry votes): voted, the hearings followed by that
+##                 listener's vote on the target the same day, voted_yes, and close, those votes
+##                 within VoteAttribution.CLOSE of the line
+##   nomination_grades  NPC nominations by the grade case_lift gave their cited cards ("none": bare,
+##                 or never graded): [nominations, yes votes drawn]
+##   fake_truth    evil's made-up readings, the latest version of each, by gift: [judged, true,
+##                 summed chance a random answer is true, readings with such a chance]
+static func _evidence_watch(w) -> Dictionary:
+	var reach := {}
+	var fakes := {}
+	var votes := {}
+	for vr in VoteAttribution.rows(w):
+		votes["%d|%s|%s" % [int(vr.day), str(vr.voter), str(vr.nominee)]] = vr
+	# Where each day's ballot on a nominee sits in the log: a hearing counts toward the vote only
+	# if it came first (a case presented after the ballot didn't carry it; Codex on #1148).
+	var tally_at := {}
+	for i in range(w.dlog.entries.size()):
+		var te: Dictionary = w.dlog.entries[i]
+		if te["type"] == "vote_tally":
+			var tk: String = "%d|%s" % [int(te.get("day", -1)), str(te.get("data", {}).get("nominee", ""))]
+			if not tally_at.has(tk):
+				tally_at[tk] = i
+	var noms: Array = []
+	var yes_by := {}
+	# Listener|case pairs already counted: `repeat` only says the assessment was reused, so a case
+	# re-presented after the listener's beliefs moved logs repeat false again (Codex on #1148).
+	var heard := {}
+	for i in range(w.dlog.entries.size()):
+		var e: Dictionary = w.dlog.entries[i]
+		var d: Dictionary = e.get("data", {}) if e.get("data") is Dictionary else {}
+		match e["type"]:
+			"argument_stance":
+				if bool(d.get("repeat", false)) or not d.has("belief_before"):
+					continue
+				var hk: String = str(e.get("actor", "")) + "|" + str(d.get("key", ""))
+				if heard.has(hk):
+					continue
+				heard[hk] = true
+				var badge: String = str(d.get("badge", ""))
+				badge = badge if badge != "" else "ungraded"
+				if not reach.has(badge):
+					reach[badge] = {"hearings": 0, "accept": 0, "partial": 0, "reject": 0, "move_sum": 0.0, "moved_against": 0,
+						"push_n": 0, "push_against": 0, "voted": 0, "voted_yes": 0, "close": 0}
+				var row: Dictionary = reach[badge]
+				row.hearings += 1
+				var st: String = str(d.get("stance", ""))
+				row[st if st in ["accept", "partial"] else "reject"] += 1
+				var sign: float = -1.0 if str(d.get("claim", "")) in ["good", "marked"] else 1.0
+				var toward: float = sign * (float(d.belief_after) - float(d.belief_before))
+				row.move_sum += toward
+				if toward < -WP.STANCE_SLIP:
+					row.moved_against += 1
+				if d.has("case_push"):
+					row.push_n += 1
+					if sign * float(d.case_push) < 0.0:
+						row.push_against += 1
+				var vr: Dictionary = votes.get("%d|%s|%s" % [int(e.get("day", -1)), str(e.get("actor", "")), str(e.get("target", ""))], {})
+				if not vr.is_empty() and int(tally_at.get("%d|%s" % [int(e.get("day", -1)), str(e.get("target", ""))], -1)) > i:
+					row.voted += 1
+					row.voted_yes += int(bool(vr.yes))
+					row.close += int(bool(vr.close))
+			"nomination":
+				if str(e.get("actor", "")) != "player":
+					noms.append([str(e.get("actor", "")), str(e.get("target", "")), int(e.get("day", -1))])
+			"vote_tally":
+				# `count` holds every yes, the player's ballot included; `yes` leaves the player out
+				# (World.vote_pending; Codex on #1148).
+				yes_by["%s:%s:%d" % [str(d.get("by", "")), str(d.get("nominee", "")), int(e.get("day", -1))]] = int(d.get("count", d.get("yes", []).size()))
+			"fake_truth":
+				# Each reading keeps the verdict it had when evil first made it. Told later and
+				# unchanged, it isn't judged again: its night's walkers are gone, and a Revenant turn
+				# since may have changed who is evil now. Only a rework, which changes what it
+				# says, replaces the verdict (Codex on #1148, twice).
+				var fk: String = "%s:%s:%d" % [str(e.get("actor", "")), str(d.get("role", "")), int(d.get("night", -1))]
+				if not fakes.has(fk) or str(d.get("kind", "")) == "fake_info_reworked":
+					fakes[fk] = d
+	var grades := {}
+	var cache: Dictionary = CaseLift._cache
+	for nm in noms:
+		var prefix: String = "n:nomination:%s:%s:%d:" % [nm[0], nm[1], nm[2]]
+		var cat: String = "none"
+		for k in cache:
+			if str(k).begins_with(prefix) and cache[k] is Dictionary and str(cache[k].get("cat", "")) != "":
+				cat = str(cache[k].cat)
+		if not grades.has(cat):
+			grades[cat] = [0, 0]
+		grades[cat][0] += 1
+		grades[cat][1] += int(yes_by.get("%s:%s:%d" % nm, 0))
+	var truth := {}
+	for k in fakes:
+		var d: Dictionary = fakes[k]
+		if d.get("truth") == null:
+			continue
+		var role: String = str(d.get("role", ""))
+		if not truth.has(role):
+			truth[role] = [0, 0, 0.0, 0]
+		truth[role][0] += 1
+		truth[role][1] += int(bool(d.truth))
+		if float(d.get("chance", -1.0)) >= 0.0:
+			truth[role][2] += float(d.chance)
+			truth[role][3] += 1
+	return {"case_reach": reach, "nomination_grades": grades, "fake_truth": truth}
+
 
 ## Claims that answer something that named the claimer (Burdens.claim's `why`): a reading, a
 ## nomination, the town turning on them, or a sighting that caught them out.

@@ -786,7 +786,7 @@ told only once a walking gift that explains them has been claimed (Beadle, follo
 
 ### Firsthand means only what the NPC itself read, saw or did (Michael, Nov 21)
 
-*Built: it landed on main with Burdens (#547).* From the BACKLOG_POLISH item "Being lied about can pull in evidence that clears the liar".
+*Built: it landed on main with Burdens (#547).* From the former BACKLOG_POLISH item "Being lied about can pull in evidence that clears the liar".
 - **The rule:** firsthand means only what the NPC itself read, saw or did. Anything someone else said is secondhand.
 - **The change:** someone else's sighting of the NPC, on a night the NPC knows it was home, no longer seeds its core. That was the core's only secondhand seed.
   - The sighting still counts fully against its teller, because the NPC's own knowledge that it was home contradicts it.
