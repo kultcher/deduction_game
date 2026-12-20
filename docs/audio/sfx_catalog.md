@@ -2,7 +2,7 @@
 
 Herald, Dec 7, at Michael's request. A working list of every sound the game needs, with ideas for
 the less obvious ones. Built so far (Dec 19): the five interface sounds of §2, the six
-priority-1 case board sounds of §3, §5's phase bells and the ward, §6's meeting sounds, and §7's execution and night reveal, in `ui/sfx.gd` on a "UI" bus, with clips Michael chose (see
+priority-1 case board sounds of §3, §5's phase bells and the ward, §6's meeting sounds, and §7's execution, night reveal, endings and grimoire, in `ui/sfx.gd` on a "UI" bus, with clips Michael chose (see
 "as built" at the end of each section).
 The music is two tracks (`ui/soundtrack.gd`, the "Music" bus).
 
@@ -309,6 +309,19 @@ on Limner's animation (#1131: paper tears and the pitchfork).
 | The toll | 59535 Bell2 (juskiddink, CC-BY 4.0) | The line below the torn portrait; the nightfall that follows doesn't ring again |
 
 Michael dropped the drums from the hanging, and one tear that "sounds a bit like a fold".
+
+### Endings and the grimoire as built (Dec 20)
+
+| Moment | Clip | Plays when |
+|---|---|---|
+| The case is won | 76405 Old Church Bell (dsp9000, CC0) rung twice through, over 863035 Small Audience Cheer (Robo9418, CC0) | The "Victory" headline |
+| The case is lost | 504620 Graveyard (NeoSpica, CC0) wind, a crow's caw (536732, CC0), and Bell2 (juskiddink, CC-BY) muffled and far off | The "Defeat" headline |
+| The grimoire opens | A staff's thump (536789 Thumps, CC0) | The reveal starts |
+| Each person | The second half of a page turn from Old_book.ogg (public domain) | Each new person's card |
+| Each card dealt | 571576 card deal (el_boss, CC0), quiet | RevealCard's `card_dealt` |
+| The seal | 470710 traditional stamp (I.fekry, CC0) | RevealCard's `landed` (the seal stamps as the card settles) |
+
+Voices (§8) are on the backlog for later (Michael, Dec 20).
 
 ## 8. Character voices
 

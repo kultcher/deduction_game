@@ -184,6 +184,23 @@ func _initialize() -> void:
 	check(sfx.played.is_empty(), "and nothing more until another lands")
 	scene.g.board.pop_back()
 	scene.g.board.pop_back()
+	# The grimoire (catalog §7; Michael, Dec 20): thumped open, a page for the first person, their
+	# role cards dealt and the seal stamped, a page for the next. The reveal is built from this
+	# case as it stands; only its sounds are checked here (test_grim_reveal checks its content).
+	const RevealOverlay = preload("res://ui/reveal/reveal_overlay.gd")
+	gap.call()
+	sfx.played.clear()
+	var rv = RevealOverlay.open(host, scene.g, preload("res://ui/daily_guess.gd").verdict(scene.g))
+	check(sfx.played.slice(0, 2) == ["grim_open", "grim_page"], "the grimoire thumps open, then turns the first page (%s)" % str(sfx.played))
+	gap.call()
+	sfx.played.clear()
+	rv.card.skip_to_end()
+	check(sfx.played.has("grim_deal") and sfx.played.has("grim_stamp"), "the role cards are dealt and the seal stamps (%s)" % str(sfx.played))
+	gap.call()
+	sfx.played.clear()
+	rv.next()
+	check(sfx.played == ["grim_page"], "the next person turns a page (%s)" % str(sfx.played))
+	rv.queue_free()
 	# The crowd stops when an execution's sequence takes the screen (Codex on #1132).
 	Sfx.set_loop(host, "crowd", true)
 	scene.pacing_open = true
@@ -338,6 +355,12 @@ func _initialize() -> void:
 	gap.call()
 	sfx.play("nightfall")
 	check(sfx.played.back() == "nightfall", "an ordinary nightfall still rings")
+
+	# The end of a case (catalog §7; Michael, Dec 20).
+	check(Headlines.bell_for({"kind": "ending", "text": "Victory"}) == "won", "Victory rings the bell over the cheer")
+	check(Headlines.bell_for({"kind": "ending", "text": "Defeat"}) == "lost", "Defeat plays the wind, the crow and the far bell")
+	for kind in ["won", "lost", "grim_open", "grim_page", "grim_deal", "grim_stamp"]:
+		check(Sfx.STREAMS.has(kind), "the ending has a %s sound" % kind)
 
 	# Muted: nothing plays.
 	gap.call()

@@ -150,6 +150,8 @@ static func bell_for(event: Dictionary) -> String:
 		return kind
 	# The meeting's staff (catalog §6; Michael, Dec 20): one strike for a nomination, two quick
 	# ones for someone going on the block.
+	if kind == "ending":   # "Victory" or "Defeat" (game_screens.gd)
+		return "won" if str(event.get("text", "")) == "Victory" else "lost"
 	if kind == "nomination":
 		return "nominate"
 	if kind == "block":
