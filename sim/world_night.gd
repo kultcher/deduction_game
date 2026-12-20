@@ -102,6 +102,7 @@ func resolve_night() -> void:
 			dlog.add("poison_suppressed", poisoner.id, poison_t, {}, "The Poisoner targets %s, but their ability is suppressed by the church bell." % by_id[poison_t].name)
 		else:
 			by_id[poison_t].poisoned = true
+			Evil.note_poisoned(self, poison_t)
 			dlog.add("poison", poisoner.id, poison_t, {}, "%s's gift will fail until next night." % by_id[poison_t].name)
 
 	var protected = {}

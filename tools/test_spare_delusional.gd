@@ -1,0 +1,133 @@
+## Smarter evil 3.1, Spare the Delusional (Michael, Dec 20; docs/design/smarter_evil.md): evil
+## takes a good soul to be Delusional when a shared reading evil knows is false has no other
+## explanation (Evil.inferred_delusional), and the Demon's kill spares it
+## (KILL_INFERRED_DELUSIONAL). Checks the reasoning steps:
+##   - a false shared reading, unexplained: inferred, and the kill part is there;
+##   - an unshared one, or a true one: not;
+##   - one its own Poisoner broke that night (Evil.note_poisoned), or from the night a claimed
+##     Ill-Omened soul was hanged: not;
+##   - once a good soul has claimed a burden (the one burden in play is theirs), or the reading's
+##     error is explained by a soul who has claimed the Mark: not; an evil soul's bluffed burden
+##     claim changes nothing;
+##   - a script without the Delusional: not.
+##   godot --headless --path . --script res://tools/test_spare_delusional.gd
+extends SceneTree
+
+const Evil = preload("res://sim/evil.gd")
+const Burdens = preload("res://sim/burdens.gd")
+const Tuning = preload("res://sim/tuning.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+
+var checks := 0
+var fails := 0
+
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		fails += 1
+	print(("PASS: " if ok else "FAIL: ") + label)
+
+
+func _init() -> void:
+	_run()
+	print("Spare the Delusional: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails > 0 else 0)
+
+
+## A 10-soul deal (setup only) with a good Delusional Seer, a living Demon, a living Minion and at
+## least two other living good souls besides.
+func _deal() -> Dictionary:
+	return FixtureSeeds.search_deal(func(g):
+		var w = g.w
+		if w.demon() == null or not w.living().any(func(x): return x.is_evil() and x != w.demon()):
+			return {}
+		for n in w.living_good():
+			if n.role == "seer" and n.secret_mod == "delusional" and w.living_good().size() >= 4:
+				return {"ok": true, "holder": n.id}
+		return {}, 10, FixtureSeeds.SEEDS_FROM, 400)
+
+
+func _kill_parts(w, id: String) -> Dictionary:
+	Evil.choose_kill_target(w)
+	for i in range(w.dlog.entries.size() - 1, -1, -1):
+		var e: Dictionary = w.dlog.entries[i]
+		if e.get("type", "") == "think" and e.get("data", {}).get("topic", "") == "kill_choice":
+			return e["data"]["scores"].get(id, {}).get("parts", {})
+	return {}
+
+
+## A Seer reading as the holder's broken gift could give it: a "yes" on two good souls (a false one),
+## or a "no" on them (a true one). Injected into its log rather than waiting for the storyteller's
+## draw to give one, so the check doesn't depend on that draw.
+func _reading(w, n, yes: bool, night: int, shared: bool) -> Dictionary:
+	var others: Array = w.living_good().filter(func(x): return x != n).map(func(x): return x.id)
+	var e := {"role": "seer", "day": night, "data": {"pair": [others[0], others[1]], "yes": yes},
+		"text": "", "shared": shared, "true": not yes, "why": "delusional"}
+	n.info_log.append(e)
+	return e
+
+
+func _run() -> void:
+	var found: Dictionary = _deal()
+	if found.is_empty():
+		check(false, "a deal with a good Delusional Seer, a living Demon and Minion")
+		return
+	var g = found["g"]
+	var w = g.w
+	var n = w.by_id[found["holder"]]
+	check("delusional" in w.case_script.secrets and int(w.case_script.secrets_in_play) == 1, "the script holds the Delusional, one burden in play")
+	check(not Evil.inferred_delusional(w, n), "no readings yet: nothing to infer from")
+
+	var e: Dictionary = _reading(w, n, false, 1, true)
+	check(not Evil.inferred_delusional(w, n), "a true shared reading: not taken for Delusional")
+	n.info_log.erase(e)
+
+	e = _reading(w, n, true, 1, false)
+	check(not Evil.inferred_delusional(w, n), "a false reading never shared: evil hasn't heard it")
+	e["shared"] = true
+	check(Evil.inferred_delusional(w, n), "a false shared reading, nothing else to explain it: taken for Delusional")
+	var parts: Dictionary = _kill_parts(w, n.id)
+	check(is_equal_approx(float(parts.get("inferred_delusional", 0.0)), Tuning.Evil.KILL_INFERRED_DELUSIONAL), "the Demon's kill spares it: %s" % str(parts))
+
+	# Its own Poisoner broke that night's reading: no inference.
+	Evil.note_poisoned(w, n.id)  # tonight, w.day
+	e["day"] = w.day
+	check(not Evil.inferred_delusional(w, n), "a false reading from a night its own Poisoner poisoned them: explained")
+	e["day"] = w.day + 2
+	check(Evil.inferred_delusional(w, n), "the poison was another night: still unexplained")
+
+	# A claimed Ill-Omened soul hanged that day: every good gift may have failed that night.
+	var omen := {"day": w.day + 2, "kind": "omen_hanged", "subjects": ["x"], "by": "world"}
+	w.public_log.append(omen)
+	check(not Evil.inferred_delusional(w, n), "a false reading from the night after a claimed Ill-Omened hanging: explained")
+	w.public_log.erase(omen)
+
+	# An evil soul's bluffed burden doesn't settle which burden is in play.
+	var minion = w.living().filter(func(x): return x.is_evil() and x != w.demon())[0]
+	Burdens.claim(w, minion, "marked", true, "test: an evil bluff of the Mark")
+	check(Evil.inferred_delusional(w, n), "an evil soul's bluffed Mark explains nothing: still taken for Delusional")
+
+	# The Mark, claimed by a good soul in the pair, explains a false "yes" (and, with one burden in
+	# play, also says the burden dealt isn't the Delusional). In a real deal only the Marked holder
+	# claims it; this soul isn't, which the check doesn't need (injected for the test).
+	var pair_soul = w.by_id[e["data"]["pair"][0]]
+	Burdens.claim(w, pair_soul, "marked", true, "test: the Mark, claimed")
+	check(not Evil.inferred_delusional(w, n), "a good soul in the reading has claimed the Mark: explained, back to a normal kill priority")
+	parts = _kill_parts(w, n.id)
+	check(not parts.has("inferred_delusional"), "the spare is gone from the kill choice")
+
+	# With two burdens in play, one claimed Mark outside the reading no longer rules the Delusional
+	# out; the Mark explains only readings it sits in. (A script setting; no ready script has two yet.)
+	w.case_script.secrets_in_play = 2
+	check(not Evil.inferred_delusional(w, n), "two burdens in play: the Mark in the pair still explains the false yes")
+	e["data"]["pair"] = w.living_good().filter(func(x): return x != n and x != pair_soul).slice(0, 2).map(func(x): return x.id)
+	check(Evil.inferred_delusional(w, n), "two burdens in play, the Mark outside the reading: taken for Delusional")
+	w.case_script.secrets_in_play = 1
+	check(not Evil.inferred_delusional(w, n), "one burden in play, a good soul has claimed it: no one is Delusional")
+
+	# A script without the Delusional: nothing to infer (changed for the test).
+	w.burden_claims.clear()
+	check(Evil.inferred_delusional(w, n), "claims cleared: taken for Delusional again")
+	w.case_script.secrets.erase("delusional")
+	check(not Evil.inferred_delusional(w, n), "no Delusional on the script: never inferred")

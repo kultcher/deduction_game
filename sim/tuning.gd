@@ -1366,6 +1366,13 @@ class Evil:
 	## no change: a trusted gift-holder stays a target. Values approved by Michael (Dec 7); he
 	## finds -3.0 a bit strong, so it is one to watch.
 	const KILL_BETTER_HANGED = -3.0
+	## Spare the Delusional (Michael, Dec 20; smarter evil 3.1): a good soul evil takes to be
+	## Delusional (a shared reading evil knows is false, that nothing else explains;
+	## Evil.inferred_delusional) is worth this much less to the Demon's kill, whatever the town thinks
+	## of it, since its readings mislead the town while it lives. About a claimed identifier's whole
+	## worth, so a Delusional Seer falls to an ordinary soul's priority. A flat spare, not the
+	## better-hanged rule's heat gate (Michael chose it, Dec 20); the value is proposed, awaiting his approval.
+	const KILL_INFERRED_DELUSIONAL = -3.0
 	const KILL_BETTER_HANGED_MIN_HEAT = 0.35
 	const KILL_VETERAN_SPENT = 0.3
 	const KILL_VETERAN_WITH_POISON = 0.6

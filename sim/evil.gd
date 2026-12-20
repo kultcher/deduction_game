@@ -8,6 +8,7 @@ const C = preload("res://sim/content.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const Gifts = preload("res://sim/gifts.gd")
 const FabricationCheck = preload("res://sim/fabrication_check.gd")
+const Burdens = preload("res://sim/burdens.gd")
 const EvilFrames = preload("res://sim/evil_frames.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
 const Presentations = preload("res://sim/dialogue_presentations.gd")
@@ -95,6 +96,7 @@ static func make_plan(w) -> Dictionary:
 		"vet_suspects": [],    # failed kills nobody visibly explained: maybe a Veteran
 		"warden_suspects": [], # glimpsed at a door when a kill failed
 		"poison_for_kill": "", # tonight's kill target the Poisoner should poison (Veteran combo)
+		"poisoned": {},        # id -> the nights its own Poisoner poisoned them (Michael, Dec 20)
 	}
 	w.evil_plan = plan
 	_pick_scapegoat(w, "initial plan")
@@ -1121,6 +1123,92 @@ static func _hangable_lead(w, n) -> bool:
 				return true
 	return false
 
+## Evil's own record of whom its Poisoner poisoned, by night (Michael, Dec 20: smarter evil 3.1 and
+## 3.2). A poisoned gift fails that night and the day after, so a reading from either is one evil
+## knows it broke.
+static func note_poisoned(w, id: String) -> void:
+	if w.evil_plan.is_empty():
+		return
+	var rec: Dictionary = w.evil_plan.get("poisoned", {})
+	if not rec.has(id):
+		rec[id] = []
+	if not (w.day in rec[id]):
+		rec[id].append(w.day)
+	w.evil_plan["poisoned"] = rec
+
+## Whether evil knows its own Poisoner broke this reading: poisoned the night it was taken (a day
+## gift's reading, the day after that night).
+static func evil_poisoned_reading(w, holder_id: String, e: Dictionary) -> bool:
+	var nights: Array = w.evil_plan.get("poisoned", {}).get(holder_id, [])
+	var day: int = int(e.get("day", -1))
+	return day in nights or (e.has("phase") and (day - 1) in nights)
+
+## Whether a reading fell while a claimed Ill-Omened soul's hanging might have broken every good
+## gift (the night of the hanging and the day after): evil can't tell whether that omen was real, so
+## it can't blame the reader.
+static func _omen_may_have_broken(w, e: Dictionary) -> bool:
+	var day: int = int(e.get("day", -1))
+	for pe in w.public_log:
+		if str(pe.get("kind", "")) != "omen_hanged":
+			continue
+		var od: int = int(pe.get("day", -99))
+		if day == od or (day == od + 1 and e.has("phase")):
+			return true
+	return false
+
+## Whether a reading evil knows to be false erred toward evil, as a Marked soul among its subjects
+## would make it (the Marked reads evil): a Seer's "yes", a Dowser's count too high.
+static func _false_toward_evil(w, e: Dictionary) -> bool:
+	var d: Dictionary = e.get("data", {})
+	match str(e.get("role", "")):
+		"seer":
+			return bool(d.get("yes", false))
+		"dowser":
+			var evil_there: int = d.get("group", []).filter(func(id): return w.by_id.has(str(id)) and w.by_id[str(id)].is_evil()).size()
+			return int(d.get("count", 0)) > evil_there
+	return false
+
+## Smarter evil 3.1, Spare the Delusional (Michael, Dec 20): whether evil takes a good soul to be
+## Delusional. Evil knows its team, so it can tell a shared reading that is false
+## (FabricationCheck.believed_true: the Seer, Dowser, Archivist, Magistrate; sightings never count,
+## so its own Changeling's borrowed face can't mislead it). It blames the reader's mind when nothing
+## else explains the error:
+## 1. Not once good souls have claimed as many burdens as are in play: the burden dealt is theirs, so
+##    no one is Delusional (one per script today; ScriptDef.secrets_in_play).
+## 2. Not a reading its own Poisoner broke that night, nor one from the night or day after a claimed
+##    Ill-Omened soul was hanged (evil can't tell whether that omen was real).
+## 3. Not an error toward evil with a soul among its subjects who has claimed the Mark: the Mark
+##    explains it, and the reader goes back to a normal kill priority.
+static func inferred_delusional(w, n) -> bool:
+	if n.is_evil() or w.case_script == null:
+		return false
+	var sc = w.case_script
+	if not ("delusional" in sc.secrets) or int(sc.secrets_in_play) <= 0:
+		return false
+	# The claims evil has heard: the public ones, and any told privately to the Demon.
+	var d = w.demon()
+	var claimed: Array = []
+	for k in w.burden_claims:
+		if str(k).ends_with(":public") or str(k) == "delusional":
+			continue
+		for id in (Burdens.known_claimants(w, d, str(k)) if d != null else Burdens.public_claimants(w, str(k))):
+			if w.by_id.has(id) and not w.by_id[id].is_evil() and not (id in claimed):
+				claimed.append(id)
+	if claimed.size() >= int(sc.secrets_in_play):
+		return false
+	var marked: Array = w.burden_claims.get("marked:public", [])
+	for e in n.info_log:
+		if not bool(e.get("shared", false)) or bool(e.get("fake", false)):
+			continue
+		if FabricationCheck.believed_true(w, e) != 0:
+			continue
+		if evil_poisoned_reading(w, n.id, e) or _omen_may_have_broken(w, e):
+			continue
+		if _false_toward_evil(w, e) and Gifts.subjects(e).any(func(id): return id in marked):
+			continue
+		return true
+	return false
+
 ## What a public claim is worth to the Demon, before the first-night drop: KILL_INFO_CLAIM
 ## for an info gift, or its KILL_CLAIM_BY_ROLE entry; nothing once a one-shot is spent, or
 ## for a Sexton whose bell evil has heard of (Michael, Nov 20).
@@ -1243,6 +1331,10 @@ static func choose_kill_target(w) -> String:
 			var heat: float = room_heat(w, n)
 			if heat >= Tuning.Evil.KILL_BETTER_HANGED_MIN_HEAT:
 				parts["better_hanged"] = snappedf(Tuning.Evil.KILL_BETTER_HANGED * heat, 0.01)
+		if inferred_delusional(w, n):
+			# A Delusional soul's readings mislead the town while it lives: spare it, whatever the town
+			# thinks of it (Michael, Dec 20: a flat spare, not the heat-gated better-hanged rule; smarter evil 3.1).
+			parts["inferred_delusional"] = Tuning.Evil.KILL_INFERRED_DELUSIONAL
 		var fails: int = plan["failed"].filter(func(x): return x == n.id).size()
 		var vet = believed_veteran(w, n)
 		var poisoner_up = w.living_with_role("poisoner") != null

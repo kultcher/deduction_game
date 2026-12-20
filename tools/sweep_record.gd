@@ -466,6 +466,10 @@ static func _watch(w) -> Dictionary:
 ##   the "rather hang the one on the block" part, and the no votes it turned from a yes.
 static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 	var ks := {"choices": 0, "zag": 0, "proof": 0, "frame": 0}
+	# Spare the Delusional (Michael, Dec 20; smarter evil 3.1): per kill choice, each candidate evil
+	# took to be Delusional, by whether it really is; the real Delusional it didn't; picks the spare
+	# changed (as `frame` above); and inferred souls killed all the same.
+	var sd := {"inferred_real": 0, "inferred_wrong": 0, "missed_real": 0, "changed_pick": 0, "killed_inferred": 0}
 	var bp := {"votes": 0, "with_pref": 0, "withheld": 0}
 	var cf := {"heard": 0, "lost_thread": 0, "clashes_own": 0}
 	# Alignment as the log goes: a curse at a hanging turns its victim only after that vote (Codex on #1145).
@@ -511,6 +515,16 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 					ks.proof += 1
 				if _beaten_without(scores, "keep_demon_frame", pick):
 					ks.frame += 1
+				for id in scores:
+					var real: bool = w.by_id.has(id) and str(w.by_id[id].secret_mod) == "delusional"
+					if scores[id].get("parts", {}).has("inferred_delusional"):
+						sd["inferred_real" if real else "inferred_wrong"] += 1
+						if id == pick:
+							sd.killed_inferred += 1
+					elif real:
+						sd.missed_real += 1
+				if _beaten_without(scores, "inferred_delusional", pick):
+					sd.changed_pick += 1
 			"vote":
 				if bool(evil_now.get(str(e.get("actor", "")), false)):
 					continue
@@ -602,7 +616,7 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 				lr[o] += 1
 			else:
 				lr.unvetted += 1
-	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf, "bare_accuse": ba, "revenant_frame": rv}
+	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf, "bare_accuse": ba, "revenant_frame": rv, "spare_delusional": sd}
 
 ## Whether taking `part` out of a `kill_choice` think's totals lets someone strictly beat the actual
 ## `pick`: a candidate must carry the part, and a tie keeps the pick (Codex on #1145).
