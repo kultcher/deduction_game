@@ -51,7 +51,7 @@ nothing.
 
 ## What I measured, on what
 
-- **Golden:** moves on seed 42 only. Re-baselined to `baseline_c04aa9b`, two captures identical.
+- **Golden:** moves on seed 42 only. Re-baselined to `baseline_024befb`, two captures identical.
   Evil drew for Nisha and declined. The draw shifts the random stream, which changes Merrin's
   night-2 reading and the beliefs after it. Nobody is hanged either way, and the game still runs to
   day 4.

@@ -68,9 +68,9 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 20, evil keeps a strong gift poisoned rather than killed): `baseline_c04aa9b`
+### Current baseline (Dec 20, evil keeps a strong gift poisoned rather than killed): `baseline_024befb`
 
-`tools/golden/baseline_c04aa9b/` is a local Linux capture of `claude/beadle-poison-keep` at `c04aa9b` (main `d509d7e` with #1180, Spare the Delusional, which moved nothing), captured twice and identical at `--tol 0`. It is `baseline_2246dbe` plus smarter evil 3.2 (Michael, Dec 20): the first night a claimant's shared readings show a case for it (a wrong reading from a night its own Poisoner poisoned them, or only true clears), evil draws once whether to keep them poisoned rather than kill them. That draw takes a value from the world's random stream, so a game where a case comes up shifts from there even when evil declines.
+`tools/golden/baseline_024befb/` is a local Linux capture of `claude/beadle-poison-keep` at `024befb` (main `32ae343`, after #1180, Spare the Delusional, which moved nothing), captured twice and identical at `--tol 0`. It is `baseline_2246dbe` plus smarter evil 3.2 (Michael, Dec 20): the first night a claimant's shared readings show a case for it (a wrong reading from a night its own Poisoner poisoned them, or only true clears), evil draws once whether to keep them poisoned rather than kill them. That draw takes a value from the world's random stream, so a game where a case comes up shifts from there even when evil declines.
 - **54875, 692, 900 and 98933 are identical.**
 - **42 (7 NPCs):** diverges at refresh #72 (day 2): evil drew for Nisha (a wrong reading from a poisoned night) and declined, and the shifted stream changes Merrin's night-2 Seer reading and the beliefs after it. Still nobody hanged; still running on day 4, as before.
 
