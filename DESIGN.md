@@ -1614,7 +1614,8 @@ current balance results. **[watch]**
   comparison keeps actual nominations and the player's ballot and retains evidence
   with an independent source. It omits unsupported comparisons and doesn't replay a
   town without the player. A changed vote isn't necessarily a changed execution.
-  This is not yet a visible report or a new score. See
+  The reveal's final screen now shows it as the "Your hand in it" report beside the
+  truth grid (#1109); it isn't a new score. See
   [player influence](docs/design/player_influence.md).
 - **Private theory:** profile guesses form a timestamped revision history, with copies
   frozen before votes, executions and nights. The latest pre-outcome copy is scored at the
