@@ -1,12 +1,12 @@
 ## A Demon victim's cottage on the town map carries a mark at its top left (ui/map_view.gd,
 ## Michael, Dec 20): a question mark while its trace is still to be found, a checkmark once the
-## player has searched it. Plays a real case passively to its first murder, then searches it.
+## player has searched it. Stages the Demon's kill on a real deal, then searches the scene.
 ## Headless: checks the choice of mark and its placement, not pixels.
 ##   godot --headless --path . --script res://tools/test_map_scene_marks.gd
 extends SceneTree
 
 const MapView = preload("res://ui/map_view.gd")
-const Game = preload("res://game/game.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var _checks: int = 0
 var _fails: int = 0
@@ -18,33 +18,25 @@ func _check(ok: bool, label: String) -> void:
 		_fails += 1
 		push_error("FAIL: " + label)
 
-func _passive(g) -> String:
-	match g.state:
-		"approach": return "decline"
-		"talk": return "bye"
-		"meeting": return "done" if g.town_quiet else "wait"
-		"nomination": return "vote no" if g.w.meeting.pending.get("proceeded", false) else "hear"
-		"night": return "sleep"
-	return "wait"
-
 func _initialize() -> void:
 	_check(ResourceLoader.exists("res://assets/ui/map_markers/scene_unsearched.png")
 		and ResourceLoader.exists("res://assets/ui/map_markers/scene_searched.png"), "both marks have their art")
 
-	# Any deal will do: play passively until the Demon's first murder leaves a scene by day.
-	var g = Game.new()
-	g.detailed_logging = false
-	g.new_case(7, 10)
-	var steps := 0
-	while steps < 200 and not g.w.game_over and not (g.state == "day" and not g.w.scenes.is_empty()):
-		g.command(_passive(g))
-		steps += 1
-	_check(not g.w.scenes.is_empty() and g.state == "day", "a murder leaves a crime scene by day")
-	if g.w.scenes.is_empty():
+	# The murder is a controlled input, not an outcome to wait for (Codex on #1184; CLAUDE.md's
+	# fixture rule): a bounded, setup-only deal search finds a cast with a living good soul, and
+	# the Demon's own kill path (World._kill, as the night does) leaves the scene on that soul.
+	var found: Dictionary = FixtureSeeds.search_deal(func(g):
+		var goods: Array = g.w.living().filter(func(n): return not n.is_evil())
+		return {"victim": goods[0]} if not goods.is_empty() and g.state == "day" else {}, 10)
+	_check(not found.is_empty(), "a deal with a good soul to lose is found")
+	if found.is_empty():
 		print("%d checks, %d failed" % [_checks, _fails])
 		quit(1)
 		return
-	var sid: String = g.w.scenes.keys()[0]
+	var g = found.g
+	g.w._kill(found.victim)
+	_check(g.w.scenes.has("scene_" + found.victim.id), "the Demon's kill leaves a crime scene")
+	var sid: String = "scene_" + found.victim.id
 	var sc: Dictionary = g.w.scenes[sid]
 	_check(MapView.scene_mark(sc) == "ui/map_markers/scene_unsearched", "an unsearched scene shows the question mark")
 	g.command("go " + sid)
