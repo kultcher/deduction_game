@@ -135,6 +135,18 @@ func _run() -> void:
 	rec = w.evil_plan["poison_keep"].get(n.id, {})
 	check(rec.get("why", "") == "wrong" and bool(rec.get("on", false)), "a false reading from a poisoned night: the wrong case, committed: %s" % str(rec))
 
+	# Committed, then a false reading from an unpoisoned night is shared: evil takes them for
+	# Delusional (3.1) and breaks off, since poison would change nothing (Codex on #1187).
+	var unp: Dictionary = _reading(w, n, w.day, false, true)  # a 'no' on the Demon: false
+	_next(w)
+	Evil.update_poison_keep(w)
+	rec = w.evil_plan["poison_keep"].get(n.id, {})
+	check(not bool(rec.get("on", true)) and str(rec.get("broken", "")).contains("Delusional"), "taken for Delusional since committing: broken off (%s)" % str(rec.get("broken", "")))
+	n.info_log.erase(unp)
+	rec["on"] = true
+	rec.erase("broken")
+	rec.erase("broken_day")
+
 	# The Poisoner dead: no one to keep them poisoned, so the Demon's spare lifts too.
 	var p = w.living_with_role("poisoner")
 	p.alive = false
@@ -144,7 +156,7 @@ func _run() -> void:
 	# A false reading from an unpoisoned night: evil takes them for Delusional (3.1) and leaves them be.
 	n.info_log.clear()
 	w.evil_plan["poison_keep"].erase(n.id)
-	_reading(w, n, w.day, true)
+	_reading(w, n, w.day, false, true)  # a 'no' on the Demon: false
 	_next(w)
 	Evil.update_poison_keep(w)
-	check(not w.evil_plan["poison_keep"].has(n.id), "taken for Delusional: no case, poison would change nothing")
+	check(Evil.inferred_delusional(w, n) and not w.evil_plan["poison_keep"].has(n.id), "taken for Delusional: no case, poison would change nothing")
