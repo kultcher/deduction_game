@@ -212,7 +212,14 @@ func click() -> void:
 		_go_on()
 		return
 	if _busy != null and is_instance_valid(_busy) and _busy.has_method("skip_to_end"):
+		# Its sounds hear the jump to the end before it's let go: the strike still sounds (the
+		# first tick hooks its signals, even on a click in its first frame) and the tears still
+		# due sound as one (Codex on #1136).
+		if _sounds != null:
+			_sounds.tick(_busy)
 		_busy.skip_to_end()
+		if _sounds != null:
+			_sounds.tick(_busy)
 		_busy = null
 		return
 	for t in _tweens:

@@ -74,10 +74,13 @@ func _tick_wheel(wh) -> void:
 			var u: float = clampf((wh.t - float(plan.spin[0])) / (float(plan.spin[1]) - float(plan.spin[0])), 0.0, 1.0)
 			_play_pitched("wheel_click", 1.0 - CLICK_DROP * u)
 		_slice = slice
+	# The whoosh leads into the strike; a click that jumps past the strike skips it, so it never
+	# comes after the blow.
 	var windup = plan.get("windup", plan.get("bump", null))
 	if windup != null and not _whooshed and wh.t >= float(windup[0]):
 		_whooshed = true
-		Sfx.cue(_host, "whoosh")
+		if wh.t < float(plan.get("strike", INF)):
+			Sfx.cue(_host, "whoosh")
 
 
 ## A tear sound as each tear across the portrait begins to run.

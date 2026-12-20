@@ -312,6 +312,20 @@ func _initialize() -> void:
 		ts._tick_tear(tearing)
 	check(sfx.played == ["tear_fast", "tear_fast", "tear_fast"], "tears 30 ms apart each sound; two due at once sound as one (%s)" % str(sfx.played))
 	tearing.queue_free()
+	# A click that skips the wheel still sounds the strike and the remaining tears, once each,
+	# and no whoosh after the blow (Codex on #1136). Real portraits, so the kill tears.
+	const PacingOverlay = preload("res://ui/pacing/pacing_overlay.gd")
+	var cast: Array = []
+	for id in ["agnes", "bart", "constance", "dorian", "edda"]:
+		cast.append({"id": id, "name": id.capitalize()})
+	var ov = PacingOverlay.open(host, null, [{"type": "wheel", "people": cast, "victim": "constance", "kill": true}], false)
+	await process_frame
+	gap.call()
+	sfx.played.clear()
+	ov.click()
+	check(sfx.played.has("kill") and sfx.played.count("tear_fast") == 1, "skipping the wheel plays the strike and one tear for the rest (%s)" % str(sfx.played))
+	check(not sfx.played.has("whoosh"), "and no whoosh after the blow")
+	ov.finish()
 	# The toll stands in for the nightfall bell that follows an execution.
 	gap.call()
 	sfx.played.clear()
