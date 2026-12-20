@@ -286,6 +286,20 @@ static func repeat_variant(n, key: String, options: Array, slots: Dictionary) ->
 		t = t.replace("{%s}" % k, str(slots[k]))
 	return t
 
+## Shown a sighting of them and answering with a home alibi, they acknowledge the sighting first
+## (key press_first_account_seen; Michael, Dec 20, via Herald: "make sure it fires"; playtest 58715,
+## note 5: pressed with the card, Isolde and Jory only repeated their alibis). `line` is the alibi.
+static func seen_but_home(n, line: Dictionary) -> Dictionary:
+	var lead: String = repeat_variant(n, "press_first_account_seen", ["Whoever says they saw me is mistaken.", "Then someone's eyes deceived them.", "I don't know who you've been listening to, but"], {})
+	var lc := func(t: String) -> String: return t if t.length() == 0 or t.begins_with("I ") or t.begins_with("I'") else t.substr(0, 1).to_lower() + t.substr(1)
+	var tail_s: String = str(line.get("statement", ""))
+	var tail_t: String = str(line.get("text", tail_s))
+	if lead.ends_with("but"):
+		tail_s = lc.call(tail_s)
+		tail_t = lc.call(tail_t)
+	var out: Dictionary = say_voiced(n, "press_first_account_seen", "%s %s" % [lead, tail_s], {"alibi": tail_t})
+	return out
+
 ## The secret said again for another night, as a line (key night_account_same_secret).
 static func same_secret_line(n) -> Dictionary:
 	var me: String = n.secret.get("me", n.secret["text"])

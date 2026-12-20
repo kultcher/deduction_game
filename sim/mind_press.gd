@@ -183,7 +183,7 @@ static func press(w, n, card: Dictionary, known_haunts: Dictionary = {}) -> Dict
 			caught["lines"].append_array(reb_after.call())
 			caught["dialogue_exchange"] = {"action": "challenge_night", "subject": n.id}
 			return caught
-		var r = _answer_pressed_night(w, n, night)
+		var r = _answer_pressed_night(w, n, night, kind == "sighting")
 		# Caught out on gift business, they explain rather than defend what they saw: the
 		# "you doubt my account" opener only fits a restated sighting or alibi.
 		var reveal: bool = r["facts"].any(func(f): return f.get("kind", "") == "claim" and f.get("source", "") == n.id)
@@ -577,7 +577,8 @@ static func _own_night_account(_w, n, nd: int, block: String) -> void:
 		"text": "%s says they were out on %s on night %d." % [n.name, C.block_name(block), nd]}
 	n.dialogue_memory["night_accounts"] = accounts
 
-static func _answer_pressed_night(w, n, night: int) -> Dictionary:
+## `seen`: pressed with a sighting of them, so a home alibi acknowledges it (playtest 58715, note 5).
+static func _answer_pressed_night(w, n, night: int, seen: bool = false) -> Dictionary:
 	if not n.claim_public and n.max_tier < 3 and (_gift_outing(w, n, night) or _bluff_outing(w, n, night)):
 		var soft: Dictionary = _soft_tier(w, n, night)
 		if not soft.is_empty():
@@ -615,6 +616,12 @@ static func _answer_pressed_night(w, n, night: int) -> Dictionary:
 					if line is Dictionary and line.get("speaker", "") == n.id:
 						text = str(line.get("text", ""))
 						break
+				# Pressed with a sighting, a first account acknowledges it too (Michael, Dec 20, via
+				# Herald: "make sure it fires"; playtest 58715, note 5).
+				if seen:
+					var seen_line: Dictionary = _answers().seen_but_home(n, {"statement": statement, "text": text})
+					statement = str(seen_line.statement)
+					text = str(seen_line.text)
 				break
 			statement = ("That sighting doesn't change where I was: at home %s." if alternate else "I was at home %s. I stand by that account.") % when
 			text = Dialogue.apply_tics(n.id, Dialogue.voice_line(n.id, "pressed_home_stand_alt" if alternate else "pressed_home_stand", statement, {"when": when}), n.dialogue_memory)

@@ -416,6 +416,12 @@ static func card_category(w, d, card: Dictionary) -> String:
 		var nd: int = int(card.get("day", -1))
 		if int(card.get("phase", -1)) != C.NIGHT or nd < 0 or nd >= w.day:
 			return ""
+		# An empty lookout on the nominee's own block bears on a nominee who claims a gift that walks
+		# by night: nobody went out from there, so their claimed rounds are in question (playtest
+		# 58715, note 6: Odette claimed she watched the Docks on a night the Docks lookout saw nobody).
+		if kind == "vigil" and subj.is_empty() and src != d.id and str(card.get("block", "")) == d.home_block \
+				and d.claim_public and C.ROLES.get(str(d.claimed_role), {}).get("night_walk", false):
+			return "night"
 		return "night" if src != d.id and d.id in subj else ""
 	if kind in ["info", "report"]:
 		if src == d.id:
@@ -477,6 +483,13 @@ static func press_card(w, d, card: Dictionary, grounds: bool) -> Dictionary:
 				var s_eid: String = ("info:%s:%d:nightwatch" % [str(card.get("source", "")), nd]) if is_nw else ("sighting:%s:%s:%d:%s" % [str(card.get("source", "")), d.id, nd, blk])
 				defence.hear_rebuttal(w, d, defence.rebuttal_scope(reb, s_eid))
 				r["rebuttal"] = reb
+			elif not r.facts.is_empty() and str(r.facts[0].get("kind", "")) == "alibi" and bool(r.facts[0].get("home", false)) and str(r.facts[0].get("source", "")) == d.id:
+				# No death record to point to: a home alibi still answers the card, not just the
+				# night (playtest 58715, note 5; Michael, Dec 20, via Herald).
+				for i in range(r.lines.size()):
+					if r.lines[i] is Dictionary and str(r.lines[i].get("speaker", "")) == d.id:
+						r.lines[i] = load("res://sim/mind_answers.gd").seen_but_home(d, r.lines[i])
+						break
 		return r
 	# A reading or anything else about them presses on their gift.
 	var r2: Dictionary = press_readings(w, d) if d.claim_public else press_role(w, d, grounds)

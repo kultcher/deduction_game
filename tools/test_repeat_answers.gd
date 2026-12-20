@@ -4,6 +4,8 @@
 ##   before, I'm afraid: ...".
 ## - A confession that answers for a night keeps the night in its card's words, so two nights are
 ##   two cards (Merrin's Night 3 confession rejoined her Night 2 card in 58715).
+## - Pressed with a sighting, a home alibi acknowledges it first; an empty lookout on a night-walking
+##   claimant's home block can be pressed (58715, notes 5 and 6).
 ##   godot --headless --path . --script res://tools/test_repeat_answers.gd
 ## The deal (an Unrequited good soul with its errand) is found with FixtureSeeds, setup only.
 extends SceneTree
@@ -12,6 +14,7 @@ const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const MindAnswers = preload("res://sim/mind_answers.gd")
 const Burdens = preload("res://sim/burdens.gd")
 const C = preload("res://sim/content.gd")
+const MindPodium = preload("res://sim/mind_podium.gd")
 
 var checks = 0
 var fails = 0
@@ -58,6 +61,32 @@ func _init() -> void:
 	_check(str(c2.text) != str(c3.text) and str(c3.text).contains("night 3"), "two nights' confessions are two cards (%s / %s)" % [c2.text, c3.text])
 	var undated: Dictionary = Burdens.with_errand(w, n, {"kind": "secret", "subject": [n.id], "owner": n.id, "source": n.id, "text": "x"})
 	_check(not str(undated.text).contains("night"), "a confession for no night keeps the plain words (%s)" % undated.text)
+
+	# Shown a sighting, a home alibi acknowledges it first (playtest 58715, note 5).
+	var alibi: Dictionary = {"speaker": n.id, "name": n.name, "text": "I was home last night.", "statement": "I was home last night."}
+	var seen: Dictionary = MindAnswers.seen_but_home(n, alibi)
+	_check(str(seen.statement).ends_with("I was home last night.") and str(seen.statement).length() > str(alibi.statement).length() + 10, "pressed with a sighting, the alibi acknowledges it (%s)" % seen.statement)
+
+	# An empty lookout on the nominee's home block presses one who claims a gift that walks by night
+	# (playtest 58715, note 6). The claimant is evil, bluffing the Night Watch as Odette did; the
+	# lookout card is the one the game files when the player's watch saw nobody.
+	var ev = null
+	for m in w.living():
+		if m.is_evil():
+			ev = m
+			break
+	_check(ev != null, "an evil soul to bluff the Night Watch")
+	if ev != null:
+		FixtureSeeds.inject_claim(ev, "nightwatch", true, "evil bluffs the Night Watch, as Odette did in 58715")
+		w.day = 3
+		var empty_look: Dictionary = {"kind": "vigil", "subject": [], "block": ev.home_block, "source": "player", "day": 2, "phase": C.NIGHT,
+			"text": "Night 2 lookout on %s: nobody stirred." % C.block_name(ev.home_block)}
+		_check(MindPodium.card_category(w, ev, empty_look) == "night", "an empty lookout on their block presses a night-walking claimant")
+		var other_block: Dictionary = empty_look.duplicate(true)
+		other_block["block"] = "nowhere"
+		_check(MindPodium.card_category(w, ev, other_block) == "", "but not one on another block")
+		FixtureSeeds.inject_claim(ev, "", false, "reset")
+		_check(MindPodium.card_category(w, ev, empty_look) == "", "nor for someone who claims no walking gift")
 	_done()
 
 func _done() -> void:
