@@ -61,18 +61,11 @@ static func _factors_dispatch(view: Dictionary, cards: Array, value: Dictionary)
 	# movement cards alone, a hit could return the other order's factor, and beliefs then
 	# depended on whether CaseEval's own cache had run this compile before (seed 692, Beadle's
 	# #662: Agnes on Bart moved ~1e-17 with CaseEval.cache_enabled; Lantern, Nov 30).
-	var has_struct_trace: bool = cards.any(func(x): return x.kind == "trace" and x.get("data", {}).has("family"))
-	var has_hex_day: bool = day_demon_share(view) > 0.0
-	var order_ids: Array = []
-	for c in cards:
-		var ck: String = str(c.get("kind", ""))
-		var keep: bool = c.has("relay_source") or ck in ["sighting", "trace", "coverage", "alibi", "secret_claim", "claim"] or is_night_refusal(c) \
-			or (ck == "report" and str(c.get("role", "")) in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "sexton", "confessor"]) \
-			or (has_struct_trace and ((ck == "context" and c.get("context_kind", "") in ["home", "work", "haunt", "bond"]) or ck == "location")) \
-			or (has_hex_day and ck in ["context", "location", "evening", "watch_log"])
-		if keep:
-			order_ids.append(str(c.get("id", "")))
-	input.append(order_ids)
+	# Every card, in order (Lantern, Dec 20, on #1175): the build packs every card
+	# (_pack_activity_cards: reports of any gift, refusals and claims set walk rates) and reads
+	# context cards for relationships(), so a filtered list let two listeners whose cards differed
+	# only in, say, a Dowser report share one factor (seed 54875, record 280).
+	input.append(cards.map(func(c): return str(c.get("id", ""))))
 	var key: String = SolverBackend.cache_key(input)
 	if cache.has(key):
 		var hit: Array = cache[key]
