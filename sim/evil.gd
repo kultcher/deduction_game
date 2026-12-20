@@ -1285,6 +1285,7 @@ static func choose_kill_target(w) -> String:
 		if total > best_s:
 			best_s = total
 			best = n.id
+	var pick_before_proof: String = best  # for the log only (the sweep's kill-switch count)
 	best = _weigh_kill_proof(w, scores, observed, best)
 	if best != "":
 		best_s = scores[best]["total"]
@@ -1292,6 +1293,7 @@ static func choose_kill_target(w) -> String:
 	# Now and then the demon does something nobody would predict: it passes over its top
 	# three and takes someone else.
 	var zag = false
+	var weighed_pick: String = best  # for the log only
 	if w.decision_roll(d, "unpredictable_kill", Tuning.Evil.KILL_UNPREDICTABLE_CHANCE) and scores.size() > 3:
 		var order: Array = scores.keys()
 		order.sort_custom(func(x, y): return scores[x]["total"] > scores[y]["total"])
@@ -1300,7 +1302,10 @@ static func choose_kill_target(w) -> String:
 			best = w.decision_pick(d, "unpredictable_kill_target", rest)
 			best_s = scores[best]["total"]
 			zag = true
-	w.dlog.think(d.id, "kill_choice", "Demon targets %s (score %.2f)%s." % [best, best_s, " (an unpredictable choice: skipped its top three)" if zag else ""], {"scores": scores, "caution": plan.get("caution", 0.0), "zag": zag})
+	w.dlog.think(d.id, "kill_choice", "Demon targets %s (score %.2f)%s." % [best, best_s, " (an unpredictable choice: skipped its top three)" if zag else ""], {"scores": scores, "caution": plan.get("caution", 0.0), "zag": zag,
+		# The picks before and after weighing what the kill would prove, for the sweep (Codex on #1145;
+		# Michael, Dec 20). Log only.
+		"pick_before_proof": pick_before_proof, "pick": weighed_pick})
 	plan["poison_for_kill"] = ""
 	if best != "" and believed_veteran(w, w.by_id[best]) and w.living_with_role("poisoner") != null and best_s > -5.0 \
 			and not (best in plan["failed"]):

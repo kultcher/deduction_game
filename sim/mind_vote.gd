@@ -113,6 +113,9 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 		"reluctance_rounding": "martyr contribution retains existing two-decimal rounding"}, nominee, trace_id)
 	parts["total"] = snappedf(s, 0.01)
 	parts["need"] = snappedf(need, 0.01)
+	# The unrounded margin, so the sweep can tell which close no votes the block preference turned
+	# (Codex on #1145; Michael, Dec 20). Log only.
+	parts["exact_margin"] = s - need
 	w.dlog.think(v.id, "vote", "%s on %s (score %.2f vs %.2f)." % ["YES" if yes else "no", nominee, s, need], parts)
 	# The parts behind the vote, for the resistance lines (M2d). An evil voter's are its
 	# good self's: the shadow runs this same path under the same id.
