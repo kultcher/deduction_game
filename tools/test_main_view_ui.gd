@@ -50,13 +50,12 @@ func _run() -> void:
 	g.state = was_state
 	preload("res://ui/main_actions.gd").refresh(scene)
 
-	# --- 4. Profile panel: full-size from the first paint, dropdown-only while empty.
+	# --- 4. Profile panel: full-size from the first paint, with the first person chosen.
 	var prof = scene.profile
-	check(prof.current() == "", "nobody is chosen at game start")
-	check(prof.person_opt.text == "Choose someone", "the empty panel keeps its dropdown-only look")
+	check(prof.current() == g.w.living()[0].id, "the first person in town is chosen at game start (Michael, Dec 20)")
 	var empty_min: Vector2 = prof.get_combined_minimum_size()
 	var empty_size: Vector2 = prof.size
-	check(empty_min == Vector2(580, 721), "the empty panel already reserves the filled footprint (%s)" % empty_min)
+	check(empty_min == Vector2(580, 721), "the panel reserves the filled footprint from the first paint (%s)" % empty_min)
 	var first = g.w.living()[0]
 	scene._select_person(first.id)
 	await _frames()

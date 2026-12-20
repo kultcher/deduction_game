@@ -731,6 +731,12 @@ func _queue_selection_marks() -> void:
 		if C.LOCATIONS.has(l):
 			_ui_commands.append({"kind": "rect_outline", "rect": _r(_loc_rect(l)).grow(3), "color": Color(col.r, col.g, col.b, 0.45), "width": maxf(1.5, 2.0 * _scale)})
 
+## How far below the top of the standee's box each bubble is anchored, as a share of the
+## standee's height (Michael, Dec 20: the free bubble floated too far above the head, as the
+## art leaves room over it, and the busy bubble sat low enough to hide the talkers).
+const FREE_DROP = 0.10
+const BUSY_DROP = 0.08
+
 ## Where a speech bubble sits: the busy bubble centred on `anchor` (between the two
 ## talkers), the free bubble centred over `anchor` (the top of one person's standee).
 ## Sized from the standee height, capped so a zoomed-in map doesn't grow giant bubbles.
@@ -883,7 +889,7 @@ func _draw_people(font) -> void:
 				if person.busy_with != "" and placed_people.has(person.busy_with):
 					var partner: Dictionary = placed_people[person.busy_with]
 					var anchor := Vector2((here.foot.x + partner.foot.x) / 2.0,
-						minf(here.rect.position.y, partner.rect.position.y) + hh * 0.30)
+						minf(here.rect.position.y, partner.rect.position.y) + BUSY_DROP * hh)
 					_queue_speech_icon(true, person.id, person.busy_with,
 						speech_icon_rect(anchor, hh, true),
 						"%s and %s" % [person.name, partner.n.name],
@@ -892,12 +898,12 @@ func _draw_people(font) -> void:
 					bubbled[person.busy_with] = true
 				elif person.busy_with != "":
 					_queue_speech_icon(true, person.id, person.busy_with,
-						speech_icon_rect(Vector2(here.foot.x, here.rect.position.y + hh * 0.30), hh, true),
+						speech_icon_rect(Vector2(here.foot.x, here.rect.position.y + BUSY_DROP * hh), hh, true),
 						person.name, "busy talking")
 					bubbled[person.id] = true
 				elif person.available() and not person.silenced:
 					_queue_speech_icon(false, person.id, "",
-						speech_icon_rect(Vector2(here.foot.x, here.rect.position.y), hh, false),
+						speech_icon_rect(Vector2(here.foot.x, here.rect.position.y + FREE_DROP * hh), hh, false),
 						"%s the %s" % [person.name, person.occupation], "free to talk")
 					bubbled[person.id] = true
 

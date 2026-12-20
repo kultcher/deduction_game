@@ -237,7 +237,13 @@ static func build(m) -> void:
 	# _hold_panel_size() in profile_panel.gd keeps it held (and grows it) from there.
 	# With Pirata One's name two steps smaller (Michael, Dec 19) it measures 720; 721 is kept.
 	m.profile.custom_minimum_size = Vector2(580, 721)
-	m.profile.person_changed.connect(func(id): m.case_view.show_profile(id))
+	m.profile.person_changed.connect(func(id):
+		m.case_view.show_profile(id)
+		# Choosing from the name list counts as a pick, so the person action (Find, then
+		# Talk; Michael, Dec 20) follows the profile at once (Codex on #1137).
+		m._day_pick = id
+		if m.g != null and m.g.state == "day":
+			m.Actions.refresh(m))
 	m.profile.changed.connect(func(): m.cast_list.refresh())
 	m.profile.card_clicked.connect(func(n):
 		m._open_case_view()

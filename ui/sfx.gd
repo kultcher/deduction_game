@@ -31,6 +31,10 @@
 ##   vote      each vote to execute as the count goes round: a coin's clink
 ##   clemency  Clemency invoked: a bell
 ##   crowd     the gathered town's murmur, looping very quietly while the meeting is on screen
+## And the execution and the night's reveal (catalog §7; Michael, Dec 20), cued by
+## ui/pacing/cutscene_sounds.gd: wheel_click, wheel_stop, whoosh, kill, nokill, tear (a pool),
+## hang_drop (the rope pulling tight and the trapdoor) and toll (the execution's bell, which
+## stands in for the nightfall bell that follows it, so the deep stroke isn't heard twice).
 ## The bells ring long, so they play on a player of their own and a click never cuts them off.
 ## Hooks itself onto every button and window as they enter the tree, so call sites only say
 ## which kind a button is when it isn't a tap: `Sfx.mark(button, "commit")`, or mark a container
@@ -64,13 +68,27 @@ const STREAMS := {
 	"vote": "res://assets/audio/sfx/meet_vote.wav",
 	"clemency": "res://assets/audio/sfx/meet_clemency.wav",
 	"crowd": "res://assets/audio/sfx/meet_crowd_loop.ogg",
+	"wheel_click": "res://assets/audio/sfx/cut_wheel_click.wav",
+	"wheel_stop": "res://assets/audio/sfx/cut_wheel_click.wav",
+	"whoosh": "res://assets/audio/sfx/cut_whoosh.wav",
+	"kill": "res://assets/audio/sfx/cut_kill.wav",
+	"nokill": "res://assets/audio/sfx/cut_nokill.wav",
+	"hang_drop": "res://assets/audio/sfx/cut_hang_drop.wav",
+	"toll": "res://assets/audio/sfx/phase_nightfall.ogg",
+	# A pool: each tear draws one of five (Michael dropped one that "sounds a bit like a fold").
+	"tear": ["res://assets/audio/sfx/cut_tear_1.wav", "res://assets/audio/sfx/cut_tear_2.wav",
+		"res://assets/audio/sfx/cut_tear_3.wav", "res://assets/audio/sfx/cut_tear_4.wav",
+		"res://assets/audio/sfx/cut_tear_5.wav"],
 }
+## The Demon's kill rips the portrait seven times in a flurry, overlapping, so its tears draw
+## from the same pool, played softer.
+const ALIASES := {"tear_fast": "tear"}
 ## The kinds that loop until stopped (set_loop), on the loop player.
 const LOOPS := ["crowd"]
 ## Seconds a loop takes to fade in and out.
 const LOOP_FADE := 1.5
 ## The kinds that ring for seconds: each takes the bell player, which a later bell replaces.
-const BELLS := ["dawn", "meeting", "nightfall", "afternoon", "evening"]
+const BELLS := ["dawn", "meeting", "nightfall", "afternoon", "evening", "toll", "hang_drop", "kill"]
 ## Each clip is stored peaking at -3 dB; these set how loud each kind sits against the others.
 ## The catalog's rule: quiet by default, the weightier sounds a little louder, and a close
 ## quieter than its open (Michael, Dec 19: "page_2 needs to be toned down a little").
@@ -83,7 +101,10 @@ const GAIN_DB := {"tap": -6.0, "choose": -4.0, "commit": -2.0, "refuse": -5.0, "
 	# than some of the other sounds"): about as loud as the nightfall bell.
 	"afternoon": -10.0, "evening": -7.0,
 	# The crowd is "very subtle and low volume" (Michael, Dec 20).
-	"staff": -4.0, "nominate": -4.0, "block": -3.0, "vote": -6.0, "clemency": -6.0, "crowd": -26.0}
+	"staff": -4.0, "nominate": -4.0, "block": -3.0, "vote": -6.0, "clemency": -6.0, "crowd": -26.0,
+	# The wheel ticks quietly and lands its last click hard (catalog §7).
+	"wheel_click": -12.0, "wheel_stop": -4.0, "whoosh": -6.0, "kill": -2.0, "nokill": -5.0,
+	"tear": -4.0, "tear_fast": -10.0, "hang_drop": -3.0, "toll": -3.0}
 const BUS := "UI"
 const SETTINGS_PATH := "user://settings.cfg"
 const DEFAULT_VOLUME_DB := -6.0
@@ -111,12 +132,15 @@ var _last_ms := {}   # kind -> Time.get_ticks_msec() of its last play
 var _last_press := {"ms": -100000, "player": null, "kind": ""}
 var _last_open_ms := -100000
 var _card_drag := false
+var _tolled := false
+## COOLDOWN_MS, unless a test sets it to 0 to play frames faster than real time.
+var cooldown_ms: int = COOLDOWN_MS
 var _bell: AudioStreamPlayer
 var _loop: AudioStreamPlayer
 var _loop_kind := ""
 var _loop_tween: Tween
 var _rng := RandomNumberGenerator.new()
-## Every kind played, in order, for tests (tools/test_ui_sfx.gd); kept to the last few.
+## Every kind played, in order, for tests (tools/test_ui_sfx.gd); kept to the last 64.
 var played: Array[String] = []
 
 
@@ -134,12 +158,12 @@ static func mark_children(node: Node, kind: String) -> Node:
 
 ## Plays `kind` from anywhere in the tree (the board and the Workshop cue their own sounds).
 ## Silent when the player isn't running (headless, or no UISounds autoload).
-static func cue(from: Node, kind: String) -> void:
+static func cue(from: Node, kind: String, pitch: float = 1.0, scheduled: bool = false) -> void:
 	if from == null or not from.is_inside_tree():
 		return
 	var player: Node = from.get_tree().root.get_node_or_null("UISounds")
 	if player != null:
-		player.play(kind)
+		player.play(kind, pitch, scheduled)
 
 
 ## Starts or stops a loop from anywhere in the tree (the meeting's crowd). Silent without the
@@ -190,6 +214,15 @@ func _ready() -> void:
 ## Loads the clips and hooks the tree. Runs at launch outside headless; a test calls it itself.
 func arm() -> void:
 	for kind in STREAMS:
+		if STREAMS[kind] is Array:
+			var pool: Array = []
+			for path in STREAMS[kind]:
+				var ps := load(path) as AudioStream
+				if ps != null:
+					pool.append(ps)
+			if not pool.is_empty():
+				_streams[kind] = pool
+			continue
 		var s := load(STREAMS[kind]) as AudioStream
 		if s != null:
 			_streams[kind] = s
@@ -288,20 +321,31 @@ func _press(kind: String, pitch: float = 1.0) -> void:
 
 
 ## Plays one kind now; returns the player, or null when silent (off, unknown, in cooldown).
-func play(kind: String, pitch: float = 1.0) -> AudioStreamPlayer:
-	if not enabled or kind == "none" or not _streams.has(kind) or _players.is_empty():
+## `scheduled`: an animation's own beat (a tear, a wheel's tick), which skips the double-click
+## cooldown, since its timing is the animation's and close beats are meant (Codex on #1136).
+func play(kind: String, pitch: float = 1.0, scheduled: bool = false) -> AudioStreamPlayer:
+	if not enabled or kind == "none" or not _streams.has(ALIASES.get(kind, kind)) or _players.is_empty():
 		return null
 	var now := Time.get_ticks_msec()
-	if now - int(_last_ms.get(kind, -100000)) < COOLDOWN_MS:
+	if not scheduled and now - int(_last_ms.get(kind, -100000)) < cooldown_ms:
 		return null
+	# The execution's toll is the deep stroke; the nightfall that follows it doesn't ring again.
+	if kind == "toll":
+		_tolled = true
+	elif kind == "nightfall" and _tolled:
+		_tolled = false
+		return null
+	elif kind in ["dawn", "meeting", "afternoon", "evening"]:
+		_tolled = false
 	_last_ms[kind] = now
 	played.append(kind)
-	if played.size() > 16:
+	if played.size() > 64:
 		played.pop_front()
+	var stream = _streams[ALIASES.get(kind, kind)]
 	var p := _bell if kind in BELLS and _bell != null else _players[_next]
 	if p != _bell:
 		_next = (_next + 1) % _players.size()
-	p.stream = _streams[kind]
+	p.stream = stream.pick_random() if stream is Array else stream
 	p.volume_db = float(GAIN_DB.get(kind, 0.0))
 	p.pitch_scale = pitch if p == _bell else pitch * (1.0 + _rng.randf_range(-PITCH_JITTER, PITCH_JITTER))
 	p.play()

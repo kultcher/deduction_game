@@ -25,7 +25,7 @@ const STEPS = [
 	# ask on Hollis.
 	{"id": "d1_morning", "spotlight": "map",
 		"allow": ["go agnes", "go hill", "go chapel", "talk agnes"],
-		"buttons": ["Talk to Agnes"], "until": {"talk_with": "agnes"}},
+		"buttons": ["Find Agnes", "Talk to Agnes"], "until": {"talk_with": "agnes"}},   # find, then talk (Michael, Dec 20)
 	{"id": "d1_talk",
 		"allow": ["ask gift"], "forbid": ["bye", "leave", "done"],
 		"buttons": ["Ask about Agnes's gift", "Ask about their readings"],
@@ -66,7 +66,7 @@ const STEPS = [
 	{"id": "d2_records", "allow": [], "buttons": [], "until": {"ack": true, "reading_closed": true}},
 	# Afternoon, forced: find Hollis at the tavern, and ask about last night first.
 	{"id": "d2_afternoon", "allow": ["go tavern", "go square", "talk hollis"],
-		"buttons": ["Talk to Hollis"], "until": {"talk_with": "hollis"}},
+		"buttons": ["Find Hollis", "Talk to Hollis"], "until": {"talk_with": "hollis"}},   # find, then talk (Michael, Dec 20)
 	{"id": "d2_talk",
 		"allow": ["ask night"], "forbid": ["bye", "leave", "done"],
 		"buttons": ["Ask where they were"],
