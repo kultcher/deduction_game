@@ -66,7 +66,7 @@ static func _factors_dispatch(view: Dictionary, cards: Array, value: Dictionary)
 	var order_ids: Array = []
 	for c in cards:
 		var ck: String = str(c.get("kind", ""))
-		var keep: bool = c.has("relay_source") or ck in ["sighting", "trace", "coverage", "alibi", "secret_claim"] or is_night_refusal(c) \
+		var keep: bool = c.has("relay_source") or ck in ["sighting", "trace", "coverage", "alibi", "secret_claim", "claim"] or is_night_refusal(c) \
 			or (ck == "report" and str(c.get("role", "")) in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "sexton", "confessor"]) \
 			or (has_struct_trace and ((ck == "context" and c.get("context_kind", "") in ["home", "work", "haunt", "bond"]) or ck == "location")) \
 			or (has_hex_day and ck in ["context", "location", "evening", "watch_log"])
