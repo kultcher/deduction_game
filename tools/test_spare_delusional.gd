@@ -126,6 +126,21 @@ func _run() -> void:
 	w.case_script.secrets_in_play = 1
 	check(not Evil.inferred_delusional(w, n), "one burden in play, a good soul has claimed it: no one is Delusional")
 
+	# A reading true when taken stays true when one it read is turned later (seed 54875: a Dowser's
+	# empty crowd, one of whom the Revenant's curse turned two days on). A bare Dowser entry, judged
+	# alone; the turning is set by hand, as turn_evil would leave it.
+	var FabricationCheck = load("res://sim/fabrication_check.gd")
+	var crowd: Array = w.living_good().filter(func(x): return x != n).slice(0, 3)
+	var dz := {"role": "dowser", "day": 1, "data": {"group": crowd.map(func(x): return x.id), "count": 0}}
+	var tv = crowd[0]
+	tv.alignment = "evil"
+	tv.turned = true
+	tv.turned_day = 2
+	check(FabricationCheck.believed_true(w, dz) == 0 and FabricationCheck.believed_true(w, dz, true) == 1, "a soul turned since the reading: false by today's alignment, true as taken")
+	tv.alignment = "good"
+	tv.turned = false
+	tv.turned_day = -1
+
 	# A script without the Delusional: nothing to infer (changed for the test).
 	w.burden_claims.clear()
 	check(Evil.inferred_delusional(w, n), "claims cleared: taken for Delusional again")

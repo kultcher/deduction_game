@@ -317,9 +317,17 @@ const TRUTH_NOTE: String = "the lie would have gained it little, so it told the 
 ## Whether evil, knowing its own team, takes a reading to be true: 1 true, 0 false, -1 can't say. Only
 ## for gifts that read alignment, which evil knows (Seer, Dowser, Archivist, Magistrate); a Marked or
 ## Delusional soul's quirks it doesn't know are ignored, as evil would.
-static func believed_true(w, entry: Dictionary) -> int:
+## `as_taken`: judge by alignment on the night the reading was taken, as evil, knowing when its team
+## grew, can: a soul the Revenant's curse turned since then was good when read (smarter evil 3.1;
+## seed 54875 had a true Dowser reading taken for a Delusional one).
+static func believed_true(w, entry: Dictionary, as_taken: bool = false) -> int:
 	var d: Dictionary = entry.get("data", {})
-	var ev: Callable = func(id: String) -> bool: return w.by_id.has(id) and w.by_id[id].is_evil()
+	var night: int = int(entry.get("day", -1))
+	var ev: Callable = func(id: String) -> bool:
+		if not w.by_id.has(id) or not w.by_id[id].is_evil():
+			return false
+		var o = w.by_id[id]
+		return not (as_taken and bool(o.turned) and int(o.turned_day) >= night)
 	match str(entry.get("role", "")):
 		"seer":
 			if not d.has("yes"):

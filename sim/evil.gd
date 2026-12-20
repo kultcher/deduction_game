@@ -1164,7 +1164,8 @@ static func _false_toward_evil(w, e: Dictionary) -> bool:
 		"seer":
 			return bool(d.get("yes", false))
 		"dowser":
-			var evil_there: int = d.get("group", []).filter(func(id): return w.by_id.has(str(id)) and w.by_id[str(id)].is_evil()).size()
+			var night: int = int(e.get("day", -1))
+			var evil_there: int = d.get("group", []).filter(func(id): return w.by_id.has(str(id)) and w.by_id[str(id)].is_evil() and not (bool(w.by_id[str(id)].turned) and int(w.by_id[str(id)].turned_day) >= night)).size()
 			return int(d.get("count", 0)) > evil_there
 	return false
 
@@ -1200,7 +1201,7 @@ static func inferred_delusional(w, n) -> bool:
 	for e in n.info_log:
 		if not bool(e.get("shared", false)) or bool(e.get("fake", false)):
 			continue
-		if FabricationCheck.believed_true(w, e) != 0:
+		if FabricationCheck.believed_true(w, e, true) != 0:
 			continue
 		if evil_poisoned_reading(w, n.id, e) or _omen_may_have_broken(w, e):
 			continue
