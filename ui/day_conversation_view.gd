@@ -368,6 +368,7 @@ func show_item(title: String, texture: Texture2D, text: String) -> void:
 	name_rule.visible = title != ""
 	speaker.add_theme_color_override("font_color", UITheme.color("ink"))
 	lines = [text]
+	line_cards.clear()   # an item page files no card; don't carry the last line's (Codex on #1160)
 	_render()
 
 func _portrait_frame(frame: Array) -> void:

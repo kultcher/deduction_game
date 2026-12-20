@@ -125,6 +125,12 @@ func _run() -> void:
 	view.consume([{"k": "speech", "speaker": n.id, "text": "Nothing more."}])
 	view.reveal_all()
 	_check(not view.card_tag.visible, "a line that files nothing shows no card")
+	# Codex on #1160: an item page (a trace, the records) after a line that filed a card shows none.
+	view.consume([{"k": "speech", "speaker": n.id, "text": "Take this."}, {"k": "card", "n": int(real.n)}])
+	view.reveal_all()
+	view.show_item("Records", null, "The parish records.")
+	view.reveal_all()
+	_check(not view.card_tag.visible, "an item page doesn't carry the last line's card")
 	view.begin(n.id, n.name)
 	# Curated cues follow spoken delivery, including through the real event boundary.
 	var speaker_data = {"id": "isolde", "name": "Isolde"}
