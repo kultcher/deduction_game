@@ -1155,6 +1155,14 @@ func _cue_town(cmd: String) -> void:
 	elif verb == "sleep":
 		Sfx.cue(self, "sleep")
 
+## A board card by its number, or {} (for the card tag in a conversation).
+func card_by_number(n: int) -> Dictionary:
+	if g == null:
+		return {}
+	for c in g.board:
+		if int(c.get("n", -1)) == n:
+			return c
+	return {}
 ## A card pinned when new evidence lands on the board (sfx catalog §3; Michael, Dec 19): once
 ## for each refresh that brings new cards, however many, as the screen catches up. A new case
 ## starts the count afresh, so dealing one is silent.

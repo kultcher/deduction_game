@@ -163,6 +163,7 @@ static func build(m) -> void:
 	m.conversation_view.visible = false
 	m.map_stage.add_child(m.conversation_view)
 	m.conversation_view.speech.manual_requested.connect(m.open_field_manual)
+	m.conversation_view.card_info = m.card_by_number   # for the card a line files (Michael, Dec 20)
 	m.travel_button = Button.new()
 	m.travel_button.name = "TravelButton"
 	m.travel_button.visible = false
