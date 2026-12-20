@@ -466,6 +466,13 @@ static func build(m) -> void:
 	m.headlines = preload("res://ui/headline_overlay.gd").new()
 	m.headlines.center_rect_provider = func():
 		return m.map_stage.get_global_rect() if m.map_stage.visible and m.map_stage.is_visible_in_tree() and not m.case_view.visible else Rect2()
+	# The clouds only over an uncovered map (Michael, Dec 20, from his playtest): never over an NPC
+	# approaching, a conversation, the case board, a cutscene or the suspicions window.
+	m.headlines.clouds_allowed = func():
+		return m.map_stage.visible and m.map_stage.is_visible_in_tree() and not m.case_view.visible \
+			and not m.conversation_view.visible and not m.pacing_open and not m.daily_guess_open \
+			and (m.g == null or m.g.state != "approach") \
+			and (m.new_case_screen == null or not m.new_case_screen.visible)
 	headline_layer.add_child(m.headlines)
 	m.headlines.reduced_motion = m.reduced_motion
 	m.new_case_screen = NewCaseScreen.new()

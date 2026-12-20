@@ -11,6 +11,7 @@ const PuppetPortrait = preload("res://ui/puppet_portrait.gd")
 const CardList = preload("res://ui/card_list.gd")
 const CardFiling = preload("res://ui/fx/card_filing.gd")
 const GameSettings = preload("res://ui/game_settings.gd")
+const GameScript = preload("res://game/game.gd")
 const EXPRESSIONS = VNPortraits.EXPRESSIONS
 const FADE_SECONDS = 0.15
 const PORTRAIT_FRAME = [0.01, 0.02, 0.48, 1.0]   # anchors: left, top, right, bottom
@@ -455,7 +456,7 @@ func consume(events: Array) -> void:
 		if event.get("k") == "card":
 			cards.append(int(event.get("n", 0)))
 		if event.get("k") == "speech" and event.get("speaker") == person_id:
-			spoken.append(str(event.get("text", "")))
+			spoken.append(str(event.get("text", "")) + GameScript.burden_tag(event))
 			var cue: String = event.get("expression", "")
 			var cue_strength = int(event.get("expression_strength", 1))
 			if cue in EXPRESSIONS and cue != "neutral" and cue_strength > 0 and cue_strength >= strength:
