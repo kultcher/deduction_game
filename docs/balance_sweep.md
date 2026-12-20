@@ -254,8 +254,9 @@ One JSON object per game. Flat fields:
       yes, judged on the think's unrounded `exact_margin`, logged from Dec 20). The report also counts games with any.
     - `bare_accuse`: `evil_bare`, `good_bare`, `evil_accusations`, `good_accusations` (meeting
       accusations, from the `accusation_line` entry's `kind`, and floor speakers against a nominee,
-      from `supporter`'s `bare`; both carry the speaker's `evil`), `evil_evenings` and
-      `good_evenings` (living NPC-days by alignment then), `borrowed` and `held` (evil's
+      from `supporter`'s `bare`, a pile-on counted once; both carry the speaker's `evil`),
+      `evil_evenings` and `good_evenings` (living NPC-days, by alignment before that evening's
+      meeting), `borrowed` and `held` (evil's
       `borrowed_reason` and `bare_accuse_held` thinks). `accusation_line` and the two `supporter`
       fields are written from Dec 20 (log only).
     - `revenant_frame`: `dealt` (1 when a Revenant was dealt evil), `frame_on` (evil switched to it:

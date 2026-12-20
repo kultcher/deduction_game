@@ -526,7 +526,8 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 				bare = str(data.get("kind", "")) == "bare"
 				side = "evil" if bool(data.get("evil", false)) else "good"
 			"supporter":
-				if str(data.get("side", "")) != "against" or not data.has("bare"):
+				# A pile-on's accusation is already its `accusation_line` (Codex on #1145).
+				if str(data.get("side", "")) != "against" or not data.has("bare") or str(data.get("move", "")) == "pile_on":
 					continue
 				bare = bool(data.get("bare", false))
 				side = "evil" if bool(data.get("evil", false)) else "good"
@@ -546,7 +547,9 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 	for d in range(1, last_day + 1):
 		for n in w.npcs:
 			if n.alive or n.death_day >= d:
-				ba["evil_evenings" if _evil_at(w, turns, n.id, d, C.EVENING) else "good_evenings"] += 1
+				# Alignment before the evening's meeting: a curse at that hanging turns its victim only
+				# after the accusations (Codex on #1145).
+				ba["evil_evenings" if _evil_at(w, turns, n.id, d, C.EVENING - 1) else "good_evenings"] += 1
 	# The Revenant as evil's Minion frame (#1107): dealt, switched to (`revenant_frame_on`), hanged,
 	# hanged with its curse ready (a `turned` entry the day it hanged), and evil's win.
 	var rv := {"dealt": 0, "frame_on": 0, "hanged": 0, "hanged_cursed": 0, "evil_won": 0}
