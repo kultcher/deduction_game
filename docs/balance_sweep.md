@@ -51,6 +51,25 @@ after Bailiff's check of main `fd2f0f5`). Read the sections as follows:
 - The Demon bluffing the only walking gift in the pool (the grimoire's dealt pool and the Demon's
   opening bluff): target about 65% (#966). The bluff table also counts each bluff's Demon picks.
 
+**The evidence side** (Michael, Dec 20; Quill, with Lantern's "cases the town reads backwards")
+- **Case reach by badge** (bot cells; `watch.case_reach`): each listener's first hearing of a
+  presented case, by the badge the player saw. Columns:
+  - the voiced accept / partial / reject;
+  - the mean belief move toward the claim, and how often the belief moved against it;
+  - how often the case's own push on its target points against the claim. This is what the cards
+    themselves say to that listener, apart from the refresh's other terms (Lantern).
+  - Near-the-line carry, as a stand-in with no dry votes: of the listeners who voted on the case's
+    target that day, how many voted yes and how many sat within 0.05 of the line. It shows who was
+    carried, not a before and after.
+- **NPC nominations by grade** (`watch.nomination_grades`): the badge `case_lift` gave each NPC
+  nomination's cited cards ("none" means bare or never graded), and the yes votes each grade drew.
+- **Evil's made-up readings that come out true** (`watch.fake_truth`): per faked gift, the latest
+  version of each reading, judged against the world when evil logged it ("true by chance or on
+  purpose"; Beadle's `lie_rework.truth` counts the readings told true on purpose). Reference
+  (40 passive games, Dec 18): Gravedigger 50%, Dowser 37%, Lamplighter 35%, Seer 12%, Night Watch
+  6%, 22% overall. Gifts without a plain truth test (Medium, Psychologist, Rumormonger, Sexton)
+  aren't judged.
+
 ## Running it
 
 Actions ▸ **Balance sweep** ▸ Run workflow (or `gh api
