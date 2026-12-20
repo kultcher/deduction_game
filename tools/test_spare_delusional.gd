@@ -153,6 +153,7 @@ func _run() -> void:
 	check(FabricationCheck.believed_true(w, dz1, true) == 1, "a soul cursed then freed: evil while the curse held, so the count of one was true as taken")
 	# A Magistrate reads at the day's nomination, before that day's hanging turned anyone (Codex on #1180).
 	tv.turned_day = 2
+	tv.freed_day = -1
 	check(not FabricationCheck.evil_as_taken(tv, {"role": "magistrate", "day": 2}) and FabricationCheck.evil_as_taken(tv, {"role": "seer", "day": 2}),
 		"turned at the day-2 hanging: good at that day's nomination, evil for that night's reading")
 	tv.turned_day = -1
