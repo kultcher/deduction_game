@@ -48,7 +48,14 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 20, playtest 58715 fixes: repeated answers and the pair rebuttal): `baseline_60754c1`
+### Current baseline (Dec 20, vote explanations said once a meeting): `baseline_f4881f1`
+
+`tools/golden/baseline_f4881f1/` is a local Linux capture of `claude/vote-line-variety` at `f4881f1` (main `e22126c` merged in, after Beadle's #1168), captured twice in parallel and identical at `--tol 0`. It is `baseline_60754c1` plus what voters say after a ballot (playtest 58715; Michael, Dec 20): each vote explanation is given once per meeting, by its first speaker; a close yes ("Aye, though it was a close thing") is voiced only when the vote carried; voice variants are picked by speaker as well as by line; and a voter kept quiet files no "readings agree" card (Codex on #1164).
+- **Behaviour is identical on all five seeds.** Ignoring reply text, the meeting's new `said` record and the held-back cards (`--ignore engine,reply,said,board,resistance_facts`), every record matches `baseline_60754c1` at `--tol 0`: every refresh, random-stream state, nomination, vote, hanging and outcome.
+- **What diverged (text, one stored record, two cards):** the meeting gains `said` entries for vote lines (`vote:<key>`). Replies change where a variant pick moved or a line is now held back: 42 (record 75), 54875 (101), 692 (32), 900 (57) and 98933 (88). In 98933 Merrin's "Aye, though…" no longer follows Agnes's failed nomination. In 42, two "readings agree" cards from voters who stayed quiet are gone (day 3).
+- **Outcomes, unchanged** from `baseline_60754c1` (below).
+
+### Previous baseline (Dec 20, playtest 58715 fixes: repeated answers and the pair rebuttal): `baseline_60754c1` (replaced Dec 20)
 
 `tools/golden/baseline_60754c1/` is a local Linux capture of `claude/beadle-repeat-answers` at `60754c1` (main `f284f17` merged in), captured twice and identical at `--tol 0`. It is `baseline_4e01b03` plus Beadle's playtest 58715 fixes. A pair reading is rebutted once per accuser, partner and proof, not once per reading. Repeated night answers are said as repeats. A night confession's card keeps its night. The podium stands by an earlier home account. A first home account pressed with a sighting acknowledges it. An empty lookout on a night-walking claimant's block can be pressed. Unrequited lines carry their burden.
 - **42, 54875, 692 and 98933 are identical.**

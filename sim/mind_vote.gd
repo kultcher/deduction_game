@@ -412,6 +412,25 @@ static func catches_home_lie(view: Dictionary, ids: Array, target: String) -> bo
 				return true
 	return false
 
+## Vote explanations the town hears once a meeting (Michael, Dec 20; playtest 58715: two speakers
+## gave the same reason word for word, back to back). Every explanation is said at most once per
+## meeting (the voting sequence), by its first speaker; a later voter with the same reason keeps
+## quiet, and the next voter with a reason of their own may speak instead. The hyper-specific ones
+## below are held to one per sequence for good; the general ones get a second speaker only once a
+## second wording exists for them (their alternates, awaiting Michael's wording).
+const VOTE_LINES_ONCE = ["vote_no_revenant_curse", "vote_no_prefers_block", "vote_no_lie_not_rope",
+	"vote_resist_readings_agree", "vote_no_distrust_nominator", "vote_yes_doubtful_friend"]
+
+
+## Whether `v` may give the explanation `key` at this meeting; if so, it's marked as said.
+static func _vote_line_fresh(w, v, key: String) -> bool:
+	var said_key: String = "vote:" + key
+	if w.meeting.get("said", {}).has(said_key):
+		return false
+	_meeting()._note_said(w, v, said_key)
+	return true
+
+
 ## Step 6 (meeting plan M2d): after the tally, at most MAX_VOTE_RESISTANCE_SPEAKERS voters
 ## say why they voted as they did. First, anyone who accepted the Demonologist's public case
 ## against the nominee today (or granted that it caught them in a home lie) and still voted
@@ -451,6 +470,8 @@ static func vote_resistance_lines(w, res: Dictionary) -> Array:
 		var curse_cost: float = -float(vp.get("parts", {}).get("revenant_curse", 0.0))
 		var curse: bool = curse_cost > 0.0 and float(vp.get("margin", -INF)) + curse_cost >= 0.0
 		if curse:
+			if not _vote_line_fresh(w, v, "vote_no_revenant_curse"):
+				continue   # once a sequence (Michael, Dec 20)
 			out.append(_resistance_line(w, v, t, "vote_no_revenant_curse", res))
 			picked.append(vid)
 			continue
@@ -461,15 +482,19 @@ static func vote_resistance_lines(w, res: Dictionary) -> Array:
 		# generic ones; a card for the player (res.resistance_facts).
 		if not agree.is_empty() and key in ["", "vote_no_reluctant", "vote_no_short_of_rope"]:
 			key = "vote_resist_readings_agree"
+		if key == "" or not _vote_line_fresh(w, v, key):
+			continue
+		# The card only for a voter who says it: a silent one discloses nothing (Codex on #1164).
+		if key == "vote_resist_readings_agree":
 			var rf: Array = res.get("resistance_facts", [])
 			rf.append(load("res://sim/social.gd").readings_agree_fact(v, t, agree))
 			res["resistance_facts"] = rf
-		if key == "":
-			continue
 		out.append(_resistance_line(w, v, t, key, res))
 		picked.append(vid)
 	# A friend who voted to hang them, only just (Michael, Nov 22): at most one, said to them.
 	var reluctant = _reluctant_friend_yes(w, res, parts_map)
+	if reluctant != null and not _vote_line_fresh(w, reluctant, "vote_yes_doubtful_friend"):
+		reluctant = null
 	if reluctant != null:
 		out.append(say_voiced(reluctant, "vote_yes_doubtful_friend", "Forgive me, %s. I've known you a long time... but I can't look away from this." % t.name, {"nominee": t.name}))
 	# An uncertain yes is voiced at most once a ballot (Michael, Dec 18): the friend's reluctant
@@ -487,7 +512,8 @@ static func vote_resistance_lines(w, res: Dictionary) -> Array:
 				var skey: String = swing[1]
 				if skey == "yes":
 					var why: String = _meeting().citable_reason(w, sv, nominee)
-					if why != "":
+					var swing_key: String = "vote_yes_swing_close" if not hedged and _close_yes(parts_map.get(sv.id, {})) else "vote_yes_swing"
+					if why != "" and _vote_line_fresh(w, sv, swing_key + ":" + why):
 						yes_swing_spoke = true
 						# Only just over the line: the reason, and that it was close (Michael, Dec 18).
 						if not hedged and _close_yes(parts_map.get(sv.id, {})):
@@ -495,12 +521,14 @@ static func vote_resistance_lines(w, res: Dictionary) -> Array:
 							out.append(say_voiced(sv, "vote_yes_swing_close", "I voted to hang %s, though only just: %s." % [t.name, why], {"nominee": t.name, "reason": why}))
 						else:
 							out.append(say_voiced(sv, "vote_yes_swing", "I voted to hang %s: %s." % [t.name, why], {"nominee": t.name, "reason": why}))
-				else:
+				elif _vote_line_fresh(w, sv, skey):
 					out.append(_resistance_line(w, sv, t, skey, res))
 	# No yes was explained: the closest yes only just over the line says so (Michael, Dec 18).
-	if not hedged and not yes_swing_spoke:
+	# Only when the vote carried: "Aye! Just about." after a failed vote reads as the count, not
+	# the voter (playtest 58715; Michael, Dec 20).
+	if not hedged and not yes_swing_spoke and str(res.get("outcome", "")) == "on_block":
 		var close = _closest_close_yes(w, res, parts_map)
-		if close != null:
+		if close != null and _vote_line_fresh(w, close, "vote_yes_close"):
 			out.append(say_voiced(close, "vote_yes_close", "Aye, though it was a close thing for me.", {"nominee": t.name}))
 	return out
 
