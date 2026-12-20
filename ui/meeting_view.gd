@@ -84,6 +84,14 @@ func stage_busy() -> bool:
 ## The town is gathering: a beat on the full ring before anyone speaks.
 func arrive() -> void:
 	stage.hold_for(DUSK_ARRIVAL)
+	# The staff opens the meeting once the town has gathered, after the bell's double ring
+	# (sfx catalog §6; Michael, Dec 20). Here, so every way into the meeting plays it (Codex on
+	# #1132: a meeting reached from a conversation or a reading arrives by another path).
+	get_tree().create_timer(DUSK_ARRIVAL).timeout.connect(_open_staff)
+
+func _open_staff() -> void:
+	if is_inside_tree():
+		Sfx.cue(self, "staff")
 
 ## A command's events: speech goes to the stage; anything said after the tally waits for
 ## the count to finish.

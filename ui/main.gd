@@ -783,12 +783,6 @@ func _capture_meeting(previous_state: String) -> void:
 	var was: bool = previous_state in ["meeting", "nomination"]
 	if g.state in ["meeting", "nomination"] and not was:
 		meeting_view.arrive()
-		# The staff opens the meeting once the town has gathered, after the bell's double ring
-		# (sfx catalog §6; Michael, Dec 20).
-		var me: WeakRef = weakref(self)
-		get_tree().create_timer(meeting_view.DUSK_ARRIVAL).timeout.connect(func():
-			if me.get_ref() != null:
-				Sfx.cue(me.get_ref(), "staff"))
 	elif was and not g.state in ["meeting", "nomination"]:
 		Sfx.cue(self, "staff")   # and closes it
 	if was or g.state in ["meeting", "nomination"]:
@@ -1047,6 +1041,7 @@ func _refresh_all() -> void:
 		map_stage.visible = true
 		conversation_view.visible = true
 		meeting_view.visible = false
+		Sfx.set_loop(self, "crowd", false)
 		input.editable = false
 		return
 	if pacing_open:
@@ -1054,6 +1049,8 @@ func _refresh_all() -> void:
 		# night-kill cutscene is queued/playing (Michael, Nov 25). If the condemned's
 		# last words are still on the courtroom stage, let the stage finish first.
 		var last_words_now: bool = meeting_view != null and meeting_view.presenting()
+		# The meeting is over by now: its crowd fades as the sequence begins (Codex on #1132).
+		Sfx.set_loop(self, "crowd", false)
 		if last_words_now:
 			Actions.refresh(self)
 			map_stage.visible = false

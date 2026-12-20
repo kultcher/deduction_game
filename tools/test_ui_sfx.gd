@@ -183,6 +183,12 @@ func _initialize() -> void:
 	check(sfx.played.is_empty(), "and nothing more until another lands")
 	scene.g.board.pop_back()
 	scene.g.board.pop_back()
+	# The crowd stops when an execution's sequence takes the screen (Codex on #1132).
+	Sfx.set_loop(host, "crowd", true)
+	scene.pacing_open = true
+	scene._refresh_all()
+	check(sfx._loop_kind == "", "the crowd fades when the execution's sequence begins")
+	scene.pacing_open = false
 	scene.queue_free()
 	await process_frame
 
@@ -236,6 +242,15 @@ func _initialize() -> void:
 	sfx.set_enabled(false)
 	check(not sfx._loop.playing, "muting stops it at once")
 	sfx.set_enabled(true)
+	# Every way into the meeting strikes the staff once the town has gathered (Codex on #1132).
+	var mv = preload("res://ui/meeting_view.gd").new()
+	host.add_child(mv)
+	gap.call()
+	sfx.played.clear()
+	mv.arrive()
+	await create_timer(mv.DUSK_ARRIVAL + 0.2).timeout
+	check(sfx.played == ["staff"], "arriving at the meeting strikes the staff after the gathering (%s)" % str(sfx.played))
+	mv.queue_free()
 
 	# Muted: nothing plays.
 	gap.call()
