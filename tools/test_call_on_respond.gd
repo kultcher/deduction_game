@@ -167,6 +167,20 @@ func _init() -> void:
 	var r5: Dictionary = MindCallOn.respond(w5, ev)
 	_check(r5["outcome"] == "shared" or (r5["outcome"] == "nothing" and r5["lie"]), "evil holding a bluff back says it has nothing, and it's logged as a lie (%s)" % r5["outcome"])
 	_check(r5["outcome"] != "nothing" or w5.dlog.entries.any(func(x): return x["type"] == "think" and x["actor"] == ev.id and x.get("data", {}).get("lie", false)), "with its reason")
+	# Having told the town nothing, it deflects, and its logged reason says so (Herald on #1143).
+	# Held deterministically: it has promised the Demonologist first (protect_lock), which keeps
+	# any claim back, so the call-on reaches evil's "nothing" with its bluff unshared.
+	var w8 = _world()
+	var ev8 = w8.npcs.filter(func(m): return m.alive and m.is_evil() and not C.is_demon(m.role))[0]
+	_hold_back(ev8)
+	ev8.claim_public = false
+	ev8.protect_lock = true
+	ev8.info_log.append({"role": "seer", "day": 1, "data": {"pair": [w8.living_good()[0].id, w8.living_good()[1].id], "yes": false}, "text": "x", "fake": true, "shared": false})
+	var told8: bool = MindCallOn.told_town(ev8)
+	var r8: Dictionary = MindCallOn.respond(w8, ev8)
+	_check(r8["outcome"] == "nothing" and r8["lie"] and not told8, "evil holding its bluff back, having told the town nothing, says nothing more (%s)" % r8["outcome"])
+	var lie_text: Array = w8.dlog.entries.filter(func(x): return x["type"] == "think" and x["actor"] == ev8.id and x.get("data", {}).get("outcome", "") == "nothing").map(func(x): return str(x.get("reason", "")))
+	_check(lie_text.size() == 1 and "deflects" in lie_text[0] and not ("told all it knows" in lie_text[0]), "the lie's logged reason names the deflection it spoke (%s)" % str(lie_text))
 	# The push is light: it appears in the claim decision as "called_on".
 	var c6: Array = _holder_case()
 	var w6 = c6[0]

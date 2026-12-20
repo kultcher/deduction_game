@@ -106,7 +106,10 @@ static func respond(w, n, asker_id: String = "player") -> Dictionary:
 			"outcome": "nothing", "reason": "", "lie": false}
 	if n.is_evil():
 		var why: String = "keeps its %s bluff back for now" % str(w.evil_plan.get("bluffs", {}).get(n.id, "gift"))
-		w.dlog.think(n.id, "lie", "Called on by %s: says it has told all it knows, though it %s." % [by, why], {"lie": true, "why": why, "outcome": "nothing", "asker": asker_id})
+		# The logged reason follows what it says: from one that has told the town nothing, the
+		# deflection, not "told all it knows" (Herald on #1143; the reveal reads these logs).
+		var said: String = "says it has told all it knows" if told_town(n) else "deflects"
+		w.dlog.think(n.id, "lie", "Called on by %s: %s, though it %s." % [by, said, why], {"lie": true, "why": why, "outcome": "nothing", "asker": asker_id})
 		return {"lines": [_nothing_line(n)], "facts": [],
 			"outcome": "nothing", "reason": "", "lie": true}
 	var reason: String = _defer_reason(w, n, still + still_late, still_seen, asker_id)
