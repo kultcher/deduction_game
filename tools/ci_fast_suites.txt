@@ -90,6 +90,7 @@ test_gravedigger_bluff
 test_gravedigger_lean
 test_group_defence
 test_haunt_learning
+test_headline_clouds
 test_hint_cards
 test_hint_families
 test_home_refusals
