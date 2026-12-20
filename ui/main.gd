@@ -376,7 +376,7 @@ func _open_case_view() -> void:
 	case_view.refresh()
 	case_view.visible = true
 
-enum MoreItem { SIDEBAR, NEW_CASE, SUSPICIONS, EXIT, SETTINGS, SAVE_LOG, MANUAL, MAIN_MENU }
+enum MoreItem { SIDEBAR, NEW_CASE, SUSPICIONS, EXIT, SETTINGS, SAVE_LOG, MANUAL, MAIN_MENU, CREDITS }
 ## The More menu's last entry (Michael, Nov 22).
 const EXIT_GAME = "Exit Game"
 const MAIN_MENU = "Main Menu"   # DRAFT (Michael, Dec 6)
@@ -393,6 +393,8 @@ func _on_more(i: int) -> void:
 			open_field_manual()
 		MoreItem.SETTINGS:
 			_open_settings()
+		MoreItem.CREDITS:
+			open_credits()
 		MoreItem.SAVE_LOG:
 			_save_tester_log()
 		MoreItem.EXIT:
@@ -409,6 +411,10 @@ func _set_reduced_motion(on: bool) -> void:
 		conversation_view.set_reduced_motion(on)   # a paper puppet showing now (Codex on #784)
 	if headlines != null:
 		headlines.reduced_motion = on   # the headline clouds fade in place
+
+## The credits and licences (release readiness, Dec 19), from the title screen or More.
+func open_credits() -> void:
+	preload("res://ui/credits_panel.gd").open(self)
 
 func _open_settings() -> void:
 	SettingsPanel.open(self, _set_reduced_motion)
@@ -1391,7 +1397,7 @@ func _refresh_side() -> void:
 		else:
 			col = CardList.tint_for(c)
 		var dbg = g.debug_card_text(c) if g.debug_overlay else ""
-		side_list.add("%s%s" % [CardList.line_for(c), ("\n      ⟨" + dbg + "⟩") if dbg != "" else ""], c["n"], c["text"], CardList.color_for(c, col))
+		side_list.add("%s%s" % [CardList.line_for(c, g.w), ("\n      ⟨" + dbg + "⟩") if dbg != "" else ""], c["n"], c["text"], CardList.color_for(c, col))
 	_refresh_profile()
 func _refresh_profile() -> void:
 	if g != null:

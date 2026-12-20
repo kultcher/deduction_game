@@ -436,9 +436,11 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
   - **Status (Dec 20):**
     - **Version:** it shows in More and on the title screen (#624, #629). The label stays
       "Playtest build 0.1 (sha)" (Michael, Dec 19).
-    - **The credits screen** is built on `claude/credits-screen`, and unheld (Michael, Dec 20).
-      Michael is credited as "Michael Smith" (Dec 20).
-    - **Michael still owes:** the art and music sources, the AI tools, and the inspiration line.
+    - **The credits screen:** built (#1149), unheld (Michael, Dec 20). It's opened from the title
+      screen and More ▸ Credits, credits Michael as "Michael Smith", and lists the fonts and the
+      four CC-BY sounds, with every licence in full.
+    - **Michael still owes:** the art and music sources, whether to credit AI tools, and the
+      inspiration line. These are marked PLACEHOLDER on the screen until he gives them.
     - **Fonts:** done. The licences ship with the build (#649). Almendra replaced Dumbledor on the
       case-board cards (#1119), and Pirata One replaced Elementary Gothic Bookhand for headlines
       (#1123).
