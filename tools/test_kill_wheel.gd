@@ -18,6 +18,7 @@ extends SceneTree
 const KillWheel = preload("res://ui/fx/kill_wheel.gd")
 const ExecutionMark = preload("res://ui/fx/execution_mark.gd")
 const PortraitFx = preload("res://ui/portrait_fx.gd")
+const PaperTear = preload("res://ui/fx/paper_tear.gd")
 
 const TOWN = ["agnes", "bart", "constance", "dorian", "edda", "fenwick", "greta", "kiran", "lian", "odette"]
 
@@ -203,6 +204,25 @@ func _run() -> void:
 	# multiplying again gave every portrait a deep red cast (Michael, Nov 28).
 	var code: String = PortraitFx.material(true).shader.code
 	_check(not code.contains("texture(TEXTURE, UV) * COLOR") and code.contains("vec4 c = COLOR;"), "the portrait shader doesn't apply the texture twice")
+
+	# The Demon's tears keep their spacing after they're kept inside the portrait, for many
+	# seeds, so no strip folds over on itself when the tears open (Codex on #1131).
+	var squeezed := 0
+	for sd in range(40):
+		var pt = PaperTear.new()
+		pt.mode = "demon"
+		pt.tear_seed = sd
+		var rng := RandomNumberGenerator.new()
+		rng.seed = sd
+		var tears: Array = pt._make_tears(rng)
+		for i in range(1, tears.size()):
+			for j in range(PaperTear.STEPS):
+				var y0: float = tears[i - 1].pts[j].y
+				var y1: float = tears[i].pts[j].y
+				if y1 - y0 < PaperTear.SPACING - 0.0001 or y1 > 0.98 + 0.0001 or tears[0].pts[j].y < 0.02 - 0.0001:
+					squeezed += 1
+		pt.free()
+	_check(squeezed == 0, "Demon tears stay apart and inside the portrait (%d squeezed points, 40 seeds)" % squeezed)
 
 	# The execution mark: grey, then three clean tears (Michael, Dec 20; it was a blue X).
 	var face = TextureRect.new()

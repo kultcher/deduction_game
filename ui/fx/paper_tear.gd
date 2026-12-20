@@ -20,6 +20,9 @@ const FIBRE = Color(0.97, 0.95, 0.90)
 const FIBRE_RED = Color(0.90, 0.50, 0.47)
 const SHADOW = Color(0.22, 0.14, 0.10)
 const STEPS = 72          # points along each tear
+## The least room between two Demon tears, as a share of the portrait's height: well over
+## the opened gap (3%), so neighbouring strips never cross when the tears open.
+const SPACING = 0.06
 
 const FIBRE_SHADER = """shader_type canvas_item;
 uniform sampler2D grain : repeat_enable, filter_linear;
@@ -209,19 +212,28 @@ func _make_tears(rng: RandomNumberGenerator) -> Array:
 			var dur := rng.randf_range(0.09, 0.15)
 			out.append({"pts": _tear_line(rng, base, slope, 0.03, 1.6), "dir": dir, "from": start, "to": start + dur})
 			start += rng.randf_range(0.05, 0.1)
-		# Top to bottom, and never crossing: each line keeps a little below the one above.
+		# Top to bottom, never crossing, and inside the portrait, all together: a pass down
+		# keeps each line at least SPACING below the one above (and below the top), then a
+		# pass up keeps it at least SPACING above the one below (and above the bottom), so
+		# clamping to the edges never squeezes two lines together (Codex on #1131).
 		out.sort_custom(func(a, b): return a.pts[STEPS / 2].y < b.pts[STEPS / 2].y)
-		for i in range(1, out.size()):
-			var prev: PackedVector2Array = out[i - 1].pts
-			var cur: PackedVector2Array = out[i].pts
-			for j in range(cur.size()):
-				cur[j].y = maxf(cur[j].y, prev[j].y + 0.06)
-			out[i].pts = cur
-		for o in out:
-			var cur: PackedVector2Array = o.pts
-			for j in range(cur.size()):
-				cur[j].y = clampf(cur[j].y, 0.02, 0.98)
-			o.pts = cur
+		var lines: Array = out.map(func(o): return o.pts)   # copies, written back below
+		for j in range(STEPS):
+			var ys: Array = lines.map(func(l): return l[j].y)
+			var above := 0.02 - SPACING
+			for i in range(ys.size()):
+				ys[i] = maxf(ys[i], above + SPACING)
+				above = ys[i]
+			var below := 0.98 + SPACING
+			for i in range(ys.size() - 1, -1, -1):
+				ys[i] = minf(ys[i], below - SPACING)
+				below = ys[i]
+			for i in range(ys.size()):
+				var l: PackedVector2Array = lines[i]
+				l[j] = Vector2(l[j].x, ys[i])
+				lines[i] = l
+		for i in range(out.size()):
+			out[i].pts = lines[i]
 	# The strips lie between neighbouring tears, so keep them top to bottom (each keeps its
 	# own timing and direction).
 	out.sort_custom(func(a, b): return a.pts[STEPS / 2].y < b.pts[STEPS / 2].y)
