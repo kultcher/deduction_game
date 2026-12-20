@@ -103,6 +103,15 @@ func _run() -> void:
 	await process_frame
 	labels = _labels(scene)
 	check(labels.has("Vote to execute") and labels.has("Vote to spare") and not labels.has("Present a case about them…") and not labels.has("Proceed"), "pressing with a case on the nomination auto-Proceeds to the vote-only step")
+	# Playtest 58715: a click that arrives just as the vote row is rebuilt is swallowed, so a
+	# second click meant for Proceed can't cast a vote or spend Clemency.
+	var spare: Button = _button(scene, "Vote to spare")
+	spare.pressed.emit()
+	check(g.state == "nomination", "a click on the rebuilt vote row at once is ignored")
+	scene._vote_row_built_ms = Time.get_ticks_msec() - MainActions.VOTE_SETTLE_MS - 1
+	var hit := [false]
+	MainActions.settled(scene, func(): hit[0] = true).call()
+	check(hit[0], "a deliberate click, once the row has settled, goes through")
 	g.command("vote no")
 	check(g.state == "meeting", "and the vote resolves the nomination")
 

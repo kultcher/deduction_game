@@ -97,6 +97,8 @@ var _panel_moved: bool = false
 var _dragging: bool = false
 var _drag_offset: Vector2 = Vector2.ZERO
 var _spotlight_time: float = 0.0
+## The buttons that lead to the tavern's gossip on the first evening, in the order they appear.
+const EVENING_ROUTE = ["Examine the Square", "Visit the Square", "Travel to the Square", "Listen to the gossip"]
 var _vp_connected: Viewport = null
 var _board_bound = null
 var overlay: Control          # the yellow-orange highlight round a spotlight
@@ -856,6 +858,15 @@ func spotlight_rects() -> Array[Rect2]:
 			for b in cv2.view_tabs:
 				if b is Control and b.is_visible_in_tree() and str(b.get_meta("view", "")) == want_view:
 					out.append(b.get_global_rect().grow(6))
+		return out
+	# The evening's trip to the tavern, whichever way is showing (playtest 58715: the playtester
+	# clicked the Tavern and the greyed "Visit the Square", and only the map's "Travel to the
+	# Square" moved on). Every visible step of the way is ringed and live.
+	if key == "evening_route":
+		for label in EVENING_ROUTE:
+			var b: Control = target("button:" + label)
+			if b != null:
+				out.append(b.get_global_rect().grow(6))
 		return out
 	if key == "board_cards:hollis_n1":
 		var cv3 = m.get("case_view") if m != null else null
