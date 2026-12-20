@@ -28,6 +28,8 @@ The map is JSON, the model's file name to a part:
      "schleras.png": {"split": ["left_eye", "right_eye"]},
      "ear.png": {"part": "right_ear", "order_after": "face_base"},
      "hair_right.png": null}                      # null: leave this file out
+A layer on another canvas that the script can't place can be placed by hand with
+"place": [scale, x, y] (where its canvas's top-left lands, in the common canvas's pixels).
 A part may also carry "pivot": [x, y] in the final canvas's pixels, and "group": "body" or "head"
 (an accessory_<name> piece moves with the head unless its entry says "body").
 
@@ -120,10 +122,13 @@ def register(layer, ref_img, scales=np.arange(0.4, 2.61, 0.04)):
         best = None
         for s in scale_list:
             w, h = int(round(crop.width * s / f)), int(round(crop.height * s / f))
-            if w < 8 or h < 8 or w >= ref.shape[1] or h >= ref.shape[0]:
+            # Thin pieces (a lash line) are searched down to 2 px (Codex on #1183)
+            if w < 2 or h < 2 or w >= ref.shape[1] or h >= ref.shape[0]:
                 continue
             t = np.asarray(crop.resize((w, h)), np.float64) / 255
             m = (t[..., 3] > 0.8).astype(np.float64)
+            if m.sum() < 4:
+                continue
             e = masked_sse(ref, t, m)
             if around is not None:   # stay near the coarse answer
                 x0, y0 = around
@@ -137,10 +142,13 @@ def register(layer, ref_img, scales=np.arange(0.4, 2.61, 0.04)):
                 best = (e[y, x], s, x * f, y * f)
         return best
 
-    coarse = search(4, scales)
+    # A thin piece (a lash line) is searched at a finer size, so it isn't lost when shrunk
+    thin = min(crop.size)
+    fc = 4 if thin >= 64 else (2 if thin >= 16 else 1)
+    coarse = search(fc, scales)
     if coarse is None:
         return None
-    fine = search(2, np.arange(coarse[1] - 0.04, coarse[1] + 0.041, 0.01), (coarse[2], coarse[3])) or coarse
+    fine = search(max(1, fc // 2), np.arange(coarse[1] - 0.04, coarse[1] + 0.041, 0.01), (coarse[2], coarse[3])) or coarse
     err, s, x, y = fine
     return s, int(round(x - box[0] * s)), int(round(y - box[1] * s)), float(err)
 
@@ -187,16 +195,18 @@ def coarse_islands(a):
     """Islands on a small mask (any opaque pixel in each LABEL_SCALE block), for speed."""
     f = LABEL_SCALE
     H, W = a.shape
-    small = a[:H - H % f, :W - W % f].reshape(H // f, f, W // f, f).max(axis=(1, 3)) > 0
+    # Pad to whole blocks, so the last rows and columns of an odd-sized canvas are kept (Codex on #1183)
+    ph, pw = -H % f, -W % f
+    if ph or pw:
+        a = np.pad(a, ((0, ph), (0, pw)))
+    small = a.reshape(a.shape[0] // f, f, a.shape[1] // f, f).max(axis=(1, 3)) > 0
     return islands(small)
 
 
 def upscale_mask(m, shape):
     f = LABEL_SCALE
     big = np.repeat(np.repeat(m, f, 0), f, 1)
-    out = np.zeros(shape, bool)
-    out[:big.shape[0], :big.shape[1]] = big
-    return out
+    return big[:shape[0], :shape[1]]
 
 
 def despeckle(im):
@@ -312,9 +322,20 @@ def main(argv=None):
         for f in fitted:
             ref.alpha_composite(fitted[f])
         for f in odd:
+            spec = mapping[f] if isinstance(mapping[f], dict) else {}
+            if spec.get("place"):   # placed by hand: [scale, x, y]
+                s, x, y = spec["place"]
+                fitted[f] = place(files[f], float(s), int(x), int(y), base)
+                report.append(f"{f}: placed by hand at scale {s}, ({x}, {y})")
+                continue
+            if files[f].getchannel("A").getbbox() is None:
+                report.append(f"{f}: EMPTY, left out")
+                continue
             r = register(files[f], ref)
             if r is None:
-                report.append(f"{f}: EMPTY, left out")
+                # Never dropped quietly: it has art, it just couldn't be matched (Codex on #1183)
+                report.append(f"{f}: CHECK: couldn't be placed automatically, so it's left out; "
+                              f"give it \"place\": [scale, x, y] in the map (canvas px)")
                 continue
             s, x, y, err = r
             fitted[f] = place(files[f], s, x, y, base)
