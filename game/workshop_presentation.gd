@@ -441,8 +441,11 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		"quoted": state.get("quoted", []), "trust_before": trust_before, "trust_after": n.trust,
 		"pressure_delta": n.pressure - pressure_before, "requested": state.requested,
 		"circumstantial_requested": state.get("circumstantial_requested", {})}, "One assessment controls supported presentation and shared belief ownership.")
+	# The badge the player saw and the claim's type, for the sweep's case-reach counter (Michael,
+	# Dec 20: case reach by badge, with Lantern's "read backwards"). Log only; nothing reads it back.
 	var stance_data: Dictionary = {"key": signature, "stance": voiced_stance, "scoped_stance": assessment.stance,
-		"evil": false, "repeat": repeated, "model": "shared"}
+		"evil": false, "repeat": repeated, "model": "shared", "badge": str(snapshot.get("lift_cat", "")),
+		"claim": str(root.conclusion.get("type", ""))}
 	if stance_after >= 0.0:
 		# The values the voiced stance was read from, before later refreshes in this command (the
 		# trust cost, a smear's backlash) move the belief again: the I2 probe's reject_reason reads

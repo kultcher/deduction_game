@@ -10,6 +10,8 @@ const BreathStats = preload("res://tools/breath_stats.gd")
 const EvidenceStats = preload("res://tools/evidence_stats.gd")
 const Evil = preload("res://sim/evil.gd")
 const VoteAttribution = preload("res://tools/vote_attribution.gd")
+const CaseLift = preload("res://game/case_lift.gd")
+const WP = preload("res://game/workshop_presentation.gd")
 
 const SCHEMA = "sweep_v1"
 
@@ -435,7 +437,78 @@ static func _watch(w) -> Dictionary:
 	c.vouches_caught = caught.size()
 	c.confronts = c.confront_honest + c.confront_lies + c.confront_admissions
 	out["counts"] = c
+	out.merge(_evidence_watch(w))
 	return out
+
+
+## The evidence side's watch counters (Michael, Dec 20; Quill). Read the log and the badge cache;
+## no solver or judge calls.
+##   case_reach    each listener's first hearing of a presented case (repeats left out), by the
+##                 badge the player saw: [hearings, accept, partial, reject, summed move toward the
+##                 claim, read backwards (moved against the claim by more than WorkshopPresentation.STANCE_SLIP)]
+##   nomination_grades  NPC nominations by the grade case_lift gave their cited cards ("none": bare,
+##                 or never graded): [nominations, yes votes drawn]
+##   fake_truth    evil's made-up readings, the latest version of each, by gift: [judged, true,
+##                 summed chance a random answer is true, readings with such a chance]
+static func _evidence_watch(w) -> Dictionary:
+	var reach := {}
+	var fakes := {}
+	var noms: Array = []
+	var yes_by := {}
+	for e in w.dlog.entries:
+		var d: Dictionary = e.get("data", {}) if e.get("data") is Dictionary else {}
+		match e["type"]:
+			"argument_stance":
+				if bool(d.get("repeat", false)) or not d.has("belief_before"):
+					continue
+				var badge: String = str(d.get("badge", ""))
+				badge = badge if badge != "" else "ungraded"
+				if not reach.has(badge):
+					reach[badge] = [0, 0, 0, 0, 0.0, 0]
+				var row: Array = reach[badge]
+				row[0] += 1
+				var st: String = str(d.get("stance", ""))
+				row[1 if st == "accept" else (2 if st == "partial" else 3)] += 1
+				var toward: float = float(d.belief_after) - float(d.belief_before)
+				if str(d.get("claim", "")) in ["good", "marked"]:
+					toward = -toward
+				row[4] += toward
+				if toward < -WP.STANCE_SLIP:
+					row[5] += 1
+			"nomination":
+				if str(e.get("actor", "")) != "player":
+					noms.append([str(e.get("actor", "")), str(e.get("target", "")), int(e.get("day", -1))])
+			"vote_tally":
+				yes_by["%s:%s:%d" % [str(d.get("by", "")), str(d.get("nominee", "")), int(e.get("day", -1))]] = d.get("yes", []).size()
+			"fake_truth":
+				fakes["%s:%s:%d" % [str(e.get("actor", "")), str(d.get("role", "")), int(d.get("night", -1))]] = d
+	var grades := {}
+	var cache: Dictionary = CaseLift._cache
+	for nm in noms:
+		var prefix: String = "n:nomination:%s:%s:%d:" % [nm[0], nm[1], nm[2]]
+		var cat: String = "none"
+		for k in cache:
+			if str(k).begins_with(prefix) and cache[k] is Dictionary and str(cache[k].get("cat", "")) != "":
+				cat = str(cache[k].cat)
+		if not grades.has(cat):
+			grades[cat] = [0, 0]
+		grades[cat][0] += 1
+		grades[cat][1] += int(yes_by.get("%s:%s:%d" % nm, 0))
+	var truth := {}
+	for k in fakes:
+		var d: Dictionary = fakes[k]
+		if d.get("truth") == null:
+			continue
+		var role: String = str(d.get("role", ""))
+		if not truth.has(role):
+			truth[role] = [0, 0, 0.0, 0]
+		truth[role][0] += 1
+		truth[role][1] += int(bool(d.truth))
+		if float(d.get("chance", -1.0)) >= 0.0:
+			truth[role][2] += float(d.chance)
+			truth[role][3] += 1
+	return {"case_reach": reach, "nomination_grades": grades, "fake_truth": truth}
+
 
 ## Claims that answer something that named the claimer (Burdens.claim's `why`): a reading, a
 ## nomination, the town turning on them, or a sighting that caught them out.
