@@ -364,7 +364,7 @@ static func trapped_explanation(w, n, nd: int) -> Dictionary:
 	var block: String = where.substr(6)
 	_own_night_account(w, n, nd, block)
 	n.secret_known = true
-	var line: Dictionary = say_voiced(n, "confess_secret_private", "...I wasn't home. I %s. Please, keep it quiet." % n.secret.get("me", n.secret["text"]), {"secret": n.secret.get("me", n.secret["text"])})
+	var line: Dictionary = _answers().private_secret_line(n, nd)
 	var fact: Dictionary = Burdens.with_errand(w, n, {"kind": "secret", "subject": [n.id], "owner": n.id, "block": block, "day": nd, "phase": C.NIGHT, "source": n.id,
 		"secret_kind": n.secret.get("kind", ""), "text": "%s confessed they were out on %s on night %d: %s %s." % [n.name, C.block_name(block), nd, n.name, n.secret["text"]]})
 	w.dlog.think(n.id, "admit_out", "Caught out of a home alibi: owns the night and explains it (secret: %s)." % n.secret.get("kind", "?"))
@@ -621,6 +621,12 @@ static func _answer_pressed_night(w, n, night: int) -> Dictionary:
 			break
 		if fact.get("kind", "") == "secret" and fact.get("owner", "") == n.id:
 			var sec_me: String = n.secret.get("me", n.secret["text"])
+			if not alternate and _answers().confessed_secret_before(n, night):
+				# The same secret, confessed for another night before: said as a repeat (Michael, Dec 20,
+				# via Herald; playtest 58715). DRAFT wording.
+				statement = "Again, I %s. Please, keep it quiet." % sec_me
+				text = Dialogue.apply_tics(n.id, Dialogue.voice_line(n.id, "night_account_same_as_before", statement, {"secret": sec_me}), n.dialogue_memory)
+				break
 			statement = ("I wasn't there on evil business. I %s. Keep that between us." if alternate else "All right: I %s. That's why I was out; please keep it quiet.") % sec_me
 			text = Dialogue.apply_tics(n.id, Dialogue.voice_line(n.id, "confess_secret_private_alt" if alternate else "confess_secret_private", statement, {"secret": sec_me}), n.dialogue_memory)
 			break
