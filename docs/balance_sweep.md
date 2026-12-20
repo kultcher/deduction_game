@@ -57,7 +57,9 @@ after Bailiff's check of main `fd2f0f5`). Read the sections as follows:
   - the voiced accept / partial / reject;
   - the mean belief move toward the claim, and how often the belief moved against it;
   - how often the case's own push on its target points against the claim. This is what the cards
-    themselves say to that listener, apart from the refresh's other terms (Lantern).
+    themselves say to that listener, apart from the refresh's other terms (Lantern). Two caveats:
+    when a case merges with the listener's own core, its push is what its cards add on top of their
+    own readings; and the badge lift isn't part of the push.
   - Near-the-line carry, as a stand-in with no dry votes: of the listeners who voted on the case's
     target that day, how many voted yes and how many sat within 0.05 of the line. It shows who was
     carried, not a before and after.
