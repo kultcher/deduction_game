@@ -77,6 +77,7 @@ const ScriptDef = preload("res://sim/script_def.gd")
 const ScriptBuilder = preload("res://sim/script_builder.gd")
 const Declaration = preload("res://game/demon_declaration.gd")
 const SweepRecord = preload("res://tools/sweep_record.gd")
+const SweepTaps = preload("res://tools/sweep_taps.gd")
 const ValueTally = preload("res://sim/value_tally.gd")
 const Storyteller = preload("res://sim/storyteller.gd")
 const VoteShape = preload("res://tools/vote_shape.gd")
@@ -141,6 +142,7 @@ var m4 = true
 var _demon_key = ""
 var _demon_guess = ""
 var last_commands: int = 0
+var sweep_taps: bool = false  # --results-jsonl: the read-only belief-model taps (tools/sweep_taps.gd)
 var last_guard: int = 0
 ## The Marked watch (tools/sweep_record.gd): the good town's mean evil chance for each person,
 ## sampled at each dawn and after each meeting. Reads only.
@@ -192,6 +194,7 @@ func _init() -> void:
 			quit(1)
 			return
 		jsonl.seek_end()
+		sweep_taps = true
 		ValueTally.on = true  # the source tracker for rapport, credibility and NPC trust (log-only)
 	# Agency probes (tools/probes/probe_out.gd; Michael, Dec 14): read-only hooks around each command.
 	if args.has("probe"):
@@ -311,6 +314,8 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 			case_script.minions.append(force_minion)
 		case_script.forced = case_script.forced + [force_minion]
 	_out(g.new_case(seed_v, npc_count, case_script))
+	if sweep_taps:
+		SweepTaps.attach(g)
 	ValueTally.reset()  # after the deal: its social seeding (starting confides and bonds) is the starting state
 	if echo:
 		g.w.dlog.echo = true

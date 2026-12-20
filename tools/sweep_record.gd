@@ -10,6 +10,7 @@ const BreathStats = preload("res://tools/breath_stats.gd")
 const EvidenceStats = preload("res://tools/evidence_stats.gd")
 const Evil = preload("res://sim/evil.gd")
 const VoteAttribution = preload("res://tools/vote_attribution.gd")
+const SweepTaps = preload("res://tools/sweep_taps.gd")
 const ValueTally = preload("res://sim/value_tally.gd")
 
 const SCHEMA = "sweep_v1"
@@ -231,6 +232,10 @@ static func build(g, ctx: Dictionary) -> Dictionary:
 	rec["watch"] = _watch(w)
 	# ---- how each good vote was decided (tools/vote_attribution.gd; narrowing plan I3, Dec 14).
 	rec["vote_attribution"] = VoteAttribution.summary(w)
+	# ---- the belief model at the vote and the killer's traces (tools/sweep_taps.gd; Michael, Dec 20).
+	# Acting value against the judge's on each good voter's nominee, from the refresh the vote read.
+	rec["vote_gap"] = SweepTaps.vote_gap(SweepTaps.vote_gap_rows(g))
+	rec["killer_traces"] = SweepTaps.killer_traces(g)
 	# ---- where rapport, credibility and NPC trust came from (sim/value_tally.gd; Michael, Dec 20):
 	# kind -> source -> [times, sum of changes, sum of absolute changes], this game only.
 	rec["value_sources"] = ValueTally.rows.duplicate(true) if ValueTally.on else {}

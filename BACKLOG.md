@@ -598,10 +598,11 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
   - **Status (Dec 19):**
     - **Version:** it shows in More and on the title screen (#624, #629). The label stays
       "Playtest build 0.1 (sha)" (Michael, Dec 19).
-    - **The credits screen** is built on `claude/credits-screen`, and held until the sounds are
-      semi-finalized.
-    - **Michael still owes:** his name as credited, the art and music sources, the AI tools, and the
-      inspiration line.
+    - **The credits screen** (Dec 20): unheld and in a PR from `claude/credits-screen`. It's opened
+      from the title screen and More ▸ Credits, credits Michael as "Michael Smith", and lists the
+      fonts and the four CC-BY sounds, with every licence in full.
+    - **Michael still owes:** the art and music sources, whether to credit AI tools, and the
+      inspiration line. These are marked PLACEHOLDER on the screen until he gives them.
     - **Fonts:** the licences ship with the build (#649).
       - Dumbledor, which has a licence problem, gives way to Almendra on the case-board cards (in
         progress, #1119).
