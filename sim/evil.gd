@@ -918,7 +918,7 @@ static func gather_night_intel(w) -> void:
 		for b in m.beliefs:
 			if b["kind"] == "saw" and b["phase"] == C.NIGHT and b["day"] == w.day and not w.by_id[b["who"]].is_evil():
 				add_intel(w, m, "walker", b["who"], 0.0, "saw them out on %s on night %d" % [C.block_name(b["block"]), w.day],
-					{"block": b["block"], "night": w.day})
+					{"block": b["block"], "night": w.day, "seen": not b.has("really")})
 				# A glimpse of its own Changeling saw no one who could have seen them; the real
 				# person out that night still counts (Michael and Codex, PR 896 review). The walker
 				# note stays, as it's a sighting evil can frame with (playtest 73881).
@@ -1324,6 +1324,74 @@ static func _implicates_then(w, holder_id: String, e: Dictionary) -> bool:
 static func kept_poisoned(w, id: String) -> bool:
 	return bool(w.evil_plan.get("poison_keep", {}).get(id, {}).get("on", false)) and w.living_with_role("poisoner") != null
 
+## Smarter evil 3.5, Reading an unclaimed walker (Michael, Dec 20): a good soul evil has seen out at
+## night (its own glimpse, not its Changeling's borrowed face, nor hearsay) who hasn't claimed a gift
+## is likely one of the gifts that walk. Evil weighs it at the average worth of those it could be, as
+## public_claim_value scores a claim tonight: the walking good gifts on the script, less evil's bluffs
+## (not in play), gifts good souls have claimed, and gifts already spent; plus the Unrequited, the
+## burden that walks, worth nothing to a kill and weighed by how likely it is the burden in play. No
+## scale-down and no seen-twice rule (Michael, Dec 20: the Night Watch is that dangerous, and games
+## are too short to wait for a second sighting). Returns {"value", "gifts"}; value 0 when none fit.
+static func walker_gift_value(w, n) -> Dictionary:
+	var sc = w.case_script
+	if sc == null:
+		return {"value": 0.0, "gifts": []}
+	var d = w.demon()
+	if n.id in (Burdens.known_claimants(w, d, "unrequited") if d != null else Burdens.public_claimants(w, "unrequited")):
+		return {"value": 0.0, "gifts": []}  # it has said why it walks
+	var claimed: Array = []
+	for pc in w.public_claims:
+		if pc["who"] != n.id and w.by_id.has(pc["who"]) and not w.by_id[pc["who"]].is_evil():
+			claimed.append(str(pc["role"]))
+	var gifts: Array = []
+	var total: float = 0.0
+	for r in sc.town:
+		var rdef = C.role_def(r)
+		if rdef == null or not rdef.night_walk or str(C.ROLES.get(r, {}).get("align", "")) != "good":
+			continue
+		if r in w.bluffs or r in claimed or rdef.public_claim_spent(w.day):
+			continue
+		gifts.append(r)
+		total += public_claim_value(r, w.day)
+	var weight: float = float(gifts.size())
+	var p_unreq: float = _unrequited_chance(w)
+	if p_unreq > 0.0:
+		gifts.append("unrequited")
+		weight += p_unreq  # worth nothing to a kill: it only dilutes the average
+	return {"value": snappedf(total / weight, 0.01) if weight > 0.0 else 0.0, "gifts": gifts}
+
+## How likely the burden in play is the Unrequited, as evil can tell: one of the script's burdens
+## nobody good has claimed, each as likely; 0 once good souls have claimed every burden in play, or
+## the Unrequited isn't on the script.
+static func _unrequited_chance(w) -> float:
+	var sc = w.case_script
+	if not ("unrequited" in sc.secrets) or int(sc.secrets_in_play) <= 0:
+		return 0.0
+	var d = w.demon()
+	var claimed_kinds: Array = []
+	var claimers: Array = []  # good souls who've claimed a burden evil has heard of
+	for k in w.burden_claims:
+		if str(k).ends_with(":public"):
+			continue
+		for id in (Burdens.known_claimants(w, d, str(k)) if d != null else Burdens.public_claimants(w, str(k))):
+			if w.by_id.has(id) and not w.by_id[id].is_evil():
+				if not (str(k) in claimed_kinds):
+					claimed_kinds.append(str(k))
+				if not (id in claimers):
+					claimers.append(id)
+	if claimers.size() >= int(sc.secrets_in_play):
+		return 0.0  # the burdens in play are all claimed: an Unrequited claimer's walks are explained, and no one else's are
+	var open: Array = sc.secrets.filter(func(k): return not (k in claimed_kinds))
+	return 1.0 / float(open.size()) if "unrequited" in open else 0.0
+
+## Whether evil has seen n out at night with its own eyes (gather_night_intel's walker notes).
+static func seen_walking(m, id: String) -> bool:
+	for k in m.intel:
+		var it: Dictionary = m.intel[k]
+		if it.get("kind", "") == "walker" and it.get("about", "") == id and bool(it.get("seen", false)):
+			return true
+	return false
+
 ## What a public claim is worth to the Demon, before the first-night drop: KILL_INFO_CLAIM
 ## for an info gift, or its KILL_CLAIM_BY_ROLE entry; nothing once a one-shot is spent, or
 ## for a Sexton whose bell evil has heard of (Michael, Nov 20).
@@ -1447,6 +1515,11 @@ static func choose_kill_target(w) -> String:
 			var heat: float = room_heat(w, n)
 			if heat >= Tuning.Evil.KILL_BETTER_HANGED_MIN_HEAT:
 				parts["better_hanged"] = snappedf(Tuning.Evil.KILL_BETTER_HANGED * heat, 0.01)
+		if not n.claim_public and seen_walking(d, n.id):
+			# An unclaimed soul seen out at night: likely a walking gift (Michael, Dec 20; smarter evil 3.5).
+			var wv: Dictionary = walker_gift_value(w, n)
+			if float(wv["value"]) > 0.0:
+				parts["unclaimed_walker"] = float(wv["value"])
 		if kept_poisoned(w, n.id):
 			# Kept poisoned: worth more to evil alive and misleading (Michael, Dec 20; smarter evil 3.2).
 			parts["kept_poisoned"] = Tuning.Evil.KILL_KEEP_POISONED
