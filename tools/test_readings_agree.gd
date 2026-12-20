@@ -90,14 +90,14 @@ func _vote() -> void:
 	var t = goods[1]
 	v.workshop_state["confirmed_readings"] = {t.id: _rec("known")}
 	var res: Dictionary = {"nominee": t.id, "no": [v.id], "yes": [], "voter_parts": {}, "threshold": 6, "count": 0, "by": goods[2].id}
-	var lines: Array = MindVote.vote_resistance_lines(w, res)
+	var lines: Array = _fresh_lines(w, res)
 	var said: String = " ".join(PackedStringArray(lines.map(func(x): return str(x.get("statement", x.get("text", ""))))))
 	_check("readings agree with what I know" in said, "after a vote, a no-voter whose record confirms the nominee says so (%s)" % said)
 	_check(res.get("resistance_facts", []).size() == 1, "with a card for the player")
 	var v2 = goods[3]
 	var res2: Dictionary = {"nominee": t.id, "no": [v2.id], "yes": [], "voter_parts": {}, "threshold": 6, "count": 0, "by": goods[2].id}
 	v2.workshop_state["confirmed_readings"] = {}
-	_check(MindVote.vote_resistance_lines(w, res2).filter(func(x): return "readings agree" in str(x.get("statement", ""))).is_empty(), "no record, nothing said")
+	_check(_fresh_lines(w, res2).filter(func(x): return "readings agree" in str(x.get("statement", ""))).is_empty(), "no record, nothing said")
 
 ## Playtest 51795 (Coroner): whoever is on the block doesn't voice resistance to the
 ## counter-nomination, a reading naming only me isn't cited for its reader, and a claimant who
@@ -109,9 +109,9 @@ func _playtest_51795() -> void:
 	var t = goods[1]
 	blk.workshop_state["confirmed_readings"] = {t.id: _rec("known")}
 	var res: Dictionary = {"nominee": t.id, "no": [blk.id], "yes": [], "voter_parts": {}, "threshold": 6, "count": 0, "by": goods[2].id, "prev_block": blk.id}
-	var said: Array = MindVote.vote_resistance_lines(w, res)
+	var said: Array = _fresh_lines(w, res)
 	res.erase("prev_block")
-	var control: Array = MindVote.vote_resistance_lines(w, res)
+	var control: Array = _fresh_lines(w, res)
 	_check(said.is_empty() and not control.is_empty(), "the one on the block doesn't speak against the counter-nomination (it would otherwise)")
 	# A reading about only the listener confirms what it knows of itself, but isn't kept to cite.
 	var l = goods[3]
@@ -183,8 +183,9 @@ func _reluctant_yes() -> void:
 	if not (t.id in f.friends):
 		f.friends.append(t.id)
 	var said := func(margin: float) -> String:
-		var res: Dictionary = {"nominee": t.id, "no": [], "yes": [f.id], "voter_parts": {f.id: {"parts": {}, "margin": margin, "yes": true}}, "threshold": 6, "count": 1, "by": goods[2].id}
-		return " ".join(PackedStringArray(MindVote.vote_resistance_lines(w, res).map(func(x): return str(x.get("statement", x.get("text", ""))))))
+		# A vote that carried: a close yes is voiced only then (playtest 58715; Michael, Dec 20).
+		var res: Dictionary = {"nominee": t.id, "no": [], "yes": [f.id], "voter_parts": {f.id: {"parts": {}, "margin": margin, "yes": true}}, "threshold": 6, "count": 6, "outcome": "on_block", "by": goods[2].id}
+		return " ".join(PackedStringArray(_fresh_lines(w, res).map(func(x): return str(x.get("statement", x.get("text", ""))))))
 	_check("Forgive me" in said.call(0.05) or t.name in said.call(0.05), "a friend whose yes was close speaks to them (%s)" % said.call(0.05))
 	_check(said.call(0.6) == "", "not one whose yes was firm")
 	f.friends.erase(t.id)
@@ -215,3 +216,10 @@ func _trust_damp() -> void:
 	var expect: float = -Tuning.Meeting.VOTE_TRUST_DAMP_MAX * 0.8 * social
 	_check(high.has("trusts_nominee") and is_equal_approx(float(high["trusts_nominee"]), expect), "at trust 0.95, the town's pressure and the player's yes count for less (%.3f)" % float(high.get("trusts_nominee", 0.0)))
 	_check(is_equal_approx(float(high.get("suspicion", 0.0)), float(low.get("suspicion", 0.0))), "suspicion from evidence isn't damped")
+
+
+## Each case here is its own meeting: the town's once-a-meeting record of vote explanations
+## (MindVote.VOTE_LINES_ONCE; Michael, Dec 20) starts empty for it.
+func _fresh_lines(w, res: Dictionary) -> Array:
+	w.meeting.erase("said")
+	return MindVote.vote_resistance_lines(w, res)
