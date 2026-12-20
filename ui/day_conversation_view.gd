@@ -9,6 +9,8 @@ const FormattedLabel = preload("res://ui/formatted_text_label.gd")
 const VNPortraits = preload("res://ui/vn_portraits.gd")
 const PuppetPortrait = preload("res://ui/puppet_portrait.gd")
 const CardList = preload("res://ui/card_list.gd")
+const CardFiling = preload("res://ui/fx/card_filing.gd")
+const GameSettings = preload("res://ui/game_settings.gd")
 const EXPRESSIONS = VNPortraits.EXPRESSIONS
 const FADE_SECONDS = 0.15
 const PORTRAIT_FRAME = [0.01, 0.02, 0.48, 1.0]   # anchors: left, top, right, bottom
@@ -71,6 +73,9 @@ var lines: Array = []
 ## The cards the shown line filed, newest last, and how to look one up by number (set by main).
 var line_cards: Array = []
 var card_info: Callable
+## Where a filed card flies: returns the Case board button (or null to fade in place).
+var file_target: Callable
+var _flight_layer: CanvasLayer   # the filed card flies here, above the conversation
 var card_tag: Control
 ## The room the talk happens in (Nov 8): a papercraft interior behind the portrait for the
 ## town's buildings, softened and dimmed so the portrait reads first. Homes, crime scenes and
@@ -228,6 +233,18 @@ func _build_card_tag() -> void:
 	card_tag.hide()
 	add_child(card_tag)
 	var paper = UITheme.tex("ui/cards/card_04")
+	# A soft shadow under the stack, down and to the right, so the card sits on the paper rather
+	# than printed on it (Limner). The paper's own shape, darkened: no shader.
+	var shadow = TextureRect.new()
+	shadow.name = "Shadow"
+	shadow.texture = paper
+	shadow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shadow.stretch_mode = TextureRect.STRETCH_SCALE
+	shadow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shadow.position = Vector2(4.0, 6.0)
+	shadow.modulate = Color(0.08, 0.05, 0.04, 0.38)
+	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card_tag.add_child(shadow)
 	for i in range(CARD_TAG_FAN - 1, -1, -1):
 		var sheet = TextureRect.new()
 		sheet.name = "Sheet%d" % i
@@ -274,7 +291,36 @@ func _show_card_tag() -> void:
 	card_tag.tooltip_text = "\n".join(PackedStringArray(line_cards.map(func(k):
 		var ck: Dictionary = card_info.call(int(k)) if card_info.is_valid() else {}
 		return CardList.line_for(ck) if not ck.is_empty() else "#%d" % int(k))))
+	var was_shown: bool = card_tag.visible
 	card_tag.show()
+	if not was_shown:
+		CardFiling.land(card_tag, _reduced())
+
+
+## The card goes to the case board as the line moves on, or the conversation closes (Michael,
+## Dec 20; ui/fx/card_filing.gd): a copy flies to the Case board button, and the tag hides.
+func _file_card_tag() -> void:
+	if card_tag == null or not card_tag.visible:
+		return
+	if _flight_layer == null:
+		_flight_layer = CanvasLayer.new()
+		_flight_layer.name = "CardFlight"
+		_flight_layer.layer = 25   # above the conversation and the sidebar, below the headlines (30)
+		add_child(_flight_layer)
+	var target = file_target.call() if file_target.is_valid() else null
+	CardFiling.file(card_tag, target as Control, _flight_layer, _reduced())
+	card_tag.hide()
+
+
+## Reduced motion as set, or the saved setting before anything set it (as the puppet reads it).
+func _reduced() -> bool:
+	return GameSettings.reduced_motion() if reduced_motion == null else bool(reduced_motion)
+
+
+func _notification(what: int) -> void:
+	# The conversation closing files the card still showing.
+	if what == NOTIFICATION_VISIBILITY_CHANGED and not visible:
+		_file_card_tag()
 
 
 func set_action_hint(text: String) -> void:
@@ -430,8 +476,7 @@ func _render() -> void:
 		"surface": "paper", "speaker_id": person_id, "font_size": 20, "icon_size": 20}))
 	reveal_total = speech.get_total_character_count()
 	reveal_position = 0.0
-	if card_tag != null:
-		card_tag.hide()   # it lands once the line is all shown
+	_file_card_tag()   # the last line's card goes to the board; the new one lands once shown
 	if lines.is_empty():
 		reveal_all()
 	else:

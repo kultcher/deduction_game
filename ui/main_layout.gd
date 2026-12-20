@@ -56,7 +56,7 @@ static func build(m) -> void:
 	var town_tab = m._button(top, "Town", func(): pass)
 	town_tab.toggle_mode = true
 	town_tab.button_pressed = true
-	m._button(top, "Case board", m._open_case_view)
+	m.case_board_button = m._button(top, "Case board", m._open_case_view)
 	m._button(top, Toolkit.TITLE, func(): Toolkit.toggle(m))   # the player's own abilities (Michael, Dec 6)
 	m._button(top, "Notes", m._toggle_notes)
 	m._button(top, "Roles", func(): Roles.toggle(m))
@@ -160,6 +160,7 @@ static func build(m) -> void:
 	m.map_stage.add_child(m.conversation_view)
 	m.conversation_view.speech.manual_requested.connect(m.open_field_manual)
 	m.conversation_view.card_info = m.card_by_number   # for the card a line files (Michael, Dec 20)
+	m.conversation_view.file_target = func(): return m.case_board_button   # where a filed card flies (Michael, Dec 20)
 	m.travel_button = Button.new()
 	m.travel_button.name = "TravelButton"
 	m.travel_button.visible = false
