@@ -2,7 +2,7 @@
 
 Claude-Herald, Dec 20, 2026. Base: main at 638c9cde. Status: PR open. Next actor: Beadle (review),
 Codex, then Bailiff. Belief lane (sim/). It moves golden, so it re-baselines in this PR
-(`baseline_1962669`).
+(`baseline_0429c60`).
 
 ## What changed
 
