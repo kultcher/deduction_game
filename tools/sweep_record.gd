@@ -474,6 +474,9 @@ static func _evidence_watch(w) -> Dictionary:
 				tally_at[tk] = i
 	var noms: Array = []
 	var yes_by := {}
+	# Listener|case pairs already counted: `repeat` only says the assessment was reused, so a case
+	# re-presented after the listener's beliefs moved logs repeat false again (Codex on #1148).
+	var heard := {}
 	for i in range(w.dlog.entries.size()):
 		var e: Dictionary = w.dlog.entries[i]
 		var d: Dictionary = e.get("data", {}) if e.get("data") is Dictionary else {}
@@ -481,6 +484,10 @@ static func _evidence_watch(w) -> Dictionary:
 			"argument_stance":
 				if bool(d.get("repeat", false)) or not d.has("belief_before"):
 					continue
+				var hk: String = str(e.get("actor", "")) + "|" + str(d.get("key", ""))
+				if heard.has(hk):
+					continue
+				heard[hk] = true
 				var badge: String = str(d.get("badge", ""))
 				badge = badge if badge != "" else "ungraded"
 				if not reach.has(badge):
