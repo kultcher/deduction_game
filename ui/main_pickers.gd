@@ -409,10 +409,15 @@ static func reacts_to(n, c: Dictionary) -> bool:
 	if c.get("tavern_gossip", false) or not c.get("pressable", true) or not c.get("workshop_usable", true):
 		return false
 	var kind: String = str(c.get("kind", ""))
-	# Deductions, and a ward or scorched-sigil receipt, which has its own effect when shown
+	# Deductions, and a ward receipt, which has its own effect when shown
 	# (GamePresentation._show_ward_context; Codex on #807).
-	if kind in ["deduction", "ward", "scorched_sigil"]:
+	if kind in ["deduction", "ward"]:
 		return true
+	# Not the scorched sigil of a ward that held: the warded one announces it at the meeting, and
+	# shown in a talk it drew a blank answer (playtest 58715; Michael, Dec 20; "a ward is announced,
+	# not shown", Nov 29).
+	if kind == "scorched_sigil":
+		return false
 	var subj: Array = c.get("subject", [])
 	match kind:
 		"sighting", "secret":
