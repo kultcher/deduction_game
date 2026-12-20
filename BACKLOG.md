@@ -67,13 +67,15 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   12. Reasoning styles `[open]`
 - [Release readiness](#release-readiness)
   1. Platforms and resolution `[decided: direction]`
-  2. Credits, licences and a visible version `[decided: direction]`
-  3. Mid-case save and resume `[decided: direction]`
-  4. Basic UI sound effects `[decided: direction]`
-  5. A "case history" module `[open]`
-  6. Shrinking the assets `[decided: direction]`
-  7. Sharp UI plaques at 1440p and 4K `[decided: direction]`
-  8. Architecture cleanup `[decided: direction]`
+  2. Conversation option buttons overflow at 1280×800 `[held]`
+  3. Credits, licences and a visible version `[decided: direction]`
+  4. Mid-case save and resume `[decided: direction]`
+  5. Remaining sound effects `[decided: direction]`
+  6. Character voice sounds `[tentative]`
+  7. A "case history" module `[open]`
+  8. Shrinking the assets `[decided: direction]`
+  9. Sharp UI plaques at 1440p and 4K `[decided: direction]`
+  10. Architecture cleanup `[decided: direction]`
 - [5. From the Nov 13 playtest triage (moved Nov 16)](#5-from-the-nov-13-playtest-triage-moved-nov-16)
   1. An NPC defender's challenge isn't stored as a case `[deferred, Michael, Nov 13]`
   2. The Test juror reporting a condition separately `[later]`
@@ -481,6 +483,11 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
     "Breathstealer integration and support", Dec 18). On a script with more than one Demon type,
     the evil team coordinates not only whom to scapegoat but whether to hide which kind of Demon
     theirs is. Owner: **Beadle**.
+  - **The Breathstealer and the "near the murder" tag** (Michael, Dec 20). Limner is building a
+    presentation-only tag on sighting cards whose block is the murder block on the same night. It
+    uses the public death night. With the Breathstealer's delayed death, the visit happens on an
+    earlier night (`scene.trace_day`), so the tag can miss the sighting that matters. The
+    Breathstealer-specific handling is built with this item. Owner: **Limner**, with **Herald**.
 
   `[open]`
 
@@ -577,18 +584,25 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
     - a first run on a screen 800 px tall or less starts at 125% UI scale (#1118);
     - Settings shows the scale as "100% (Standard)" (in progress, #1120).
 
-    **Left:** the check on Windows itself.
+    **Left:** the check on Windows itself. See also "Conversation option buttons overflow at
+    1280×800", the next item.
 
   [decided: direction]
+- **Conversation option buttons overflow at 1280×800** (Michael accepted, Dec 19). On the Steam
+  Deck's resolution, the conversation's option buttons ("Offer…", "Present a card…") run past the
+  right edge of the panel. It's already like that on main; Limner spotted it while building #1126.
+  **Held:** Michael is thinking of reworking the button formatting anyway, and wants to see whether
+  that changes it first. Related: "Platforms and resolution", above. Owner **Herald**. `[held]`
 - **Credits, licences and a visible version** (audit P1 item 9). Owners Herald, and Bailiff for
   the version. [decided: direction]
   - **Status (Dec 19):**
     - **Version:** it shows in More and on the title screen (#624, #629). The label stays
       "Playtest build 0.1 (sha)" (Michael, Dec 19).
-    - **The credits screen** is built on `claude/credits-screen`, and held until the sounds are
-      semi-finalized.
-    - **Michael still owes:** his name as credited, the art and music sources, the AI tools, and the
-      inspiration line.
+    - **The credits screen** (Dec 20): unheld and in a PR from `claude/credits-screen`. It's opened
+      from the title screen and More ▸ Credits, credits Michael as "Michael Smith", and lists the
+      fonts and the four CC-BY sounds, with every licence in full.
+    - **Michael still owes:** the art and music sources, whether to credit AI tools, and the
+      inspiration line. These are marked PLACEHOLDER on the screen until he gives them.
     - **Fonts:** the licences ship with the build (#649).
       - Dumbledor, which has a licence problem, gives way to Almendra on the case-board cards (in
         progress, #1119).
@@ -597,8 +611,23 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
       - Comparison sheets: `mock/card-font-comparison`, and Limner's two pages.
 - **Mid-case save and resume** (audit P1 item 6). A large item: Herald for the UI, and the sim
   state needs Lantern and Beadle. [decided: direction]
-- **Basic UI sound effects** (audit P0 item 4). Owners Herald, and Limner for sourcing. Michael
-  has sound effects ready for when Herald reaches it (Dec 19). [decided: direction]
+- **Remaining sound effects** (Michael, Dec 20, via Herald). Everything the sfx catalog still
+  needs beyond what's built, apart from the voices (their own item, below). Details, priorities and
+  sources: [docs/audio/remaining_sounds.md](docs/audio/remaining_sounds.md). The largest piece is the
+  ambience, tabled Dec 20: the morning and night beds, the wind after the nightfall bell, and the
+  nine buildings. Then the priority-2 moments (meeting outcomes, the Field Manual as a book, the
+  case board's smaller actions), polish, and the engine work (music ducking, the crowd dipping under
+  speech, ambience and voice sliders). Owner **Herald**, with Michael shortlisting the recordings.
+  `[decided: direction]`
+- **Character voice sounds** (Michael, Dec 20, via Herald). Voice sets from the sfx catalog §8 for
+  the 15 characters, in three batches:
+  1. Neutral, Warm, Harsh, Concerned and Sorrowful;
+  2. then Surprised, Thinking and Agree;
+  3. then Laugh and Nervous.
+
+  It needs a plan first: how many voice sets the cast shares, what composure does to them, and how
+  music ducks under voices. For later: "it'll be a while before we get to them" (Michael). Owner
+  **Herald**. `[tentative]`
 - **A "case history" module** (Michael's idea, Nov 27): a post-game breakdown, possibly built on
   the logging (above). It's to shape with Vicar. Related: "A case archive" (section 4) and the
   grim reveal. The player's influence in the end-of-case breakdown is designed in

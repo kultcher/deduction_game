@@ -1,44 +1,44 @@
-## The execution mark (Michael, Nov 22): the condemned person's portrait greys out, then a
-## blue X smashes down over it with a little shake.
+## The execution mark (Michael, Nov 22): the condemned person's portrait greys out, then is
+## torn like paper in three clean tears, top third, bottom third, then the middle, and its
+## strips drop away almost straight down (PaperTear, Michael, Dec 19-20; it was a blue X
+## smashing down). Clean, clinical, a little somber.
 ##   ExecutionMark.play(portrait)  # any Control showing the portrait; returns the mark
-## The mark is a child laid over the portrait, and it stays once it has landed. The portrait
-## greys through PortraitFx's shader when it has that material (or none, in which case it
-## gets one); otherwise its modulate is dimmed instead. The shake is a small rotation and
-## scale jolt of the portrait, so it never fights a container's layout.
-## Reduced motion: the portrait greys and the X fades in, with no smash or shake.
+## The mark is a child laid over the portrait. The portrait greys through PortraitFx's shader
+## when it has that material (or none, in which case it gets one); otherwise its modulate is
+## dimmed instead. Once the tearing starts the portrait itself is hidden (its self_modulate,
+## so the mark, its child, still shows) and the torn copy takes its place. `landed` comes
+## when the first tear has run across.
+## Reduced motion: the portrait greys, the tears appear in turn, and the strips fade.
 ## Every frame is a pure function of `t`, as in KillWheel.
 ## Presentation only. Cost: one Control drawn with draw_* calls.
 extends Control
 
 const PortraitFx = preload("res://ui/portrait_fx.gd")
-const CrossMark = preload("res://ui/fx/cross_mark.gd")
+const PaperTear = preload("res://ui/fx/paper_tear.gd")
 
 signal landed
 signal finished
 
-const BLUE = Color(0.18, 0.36, 0.78)
-## The X's size as a share of the portrait's smaller side.
-const SIZE = 0.9
+## When the tearing starts, after the grey.
+const TEAR_AT = 0.45
 
 var reduced_motion: bool = false
 var playing: bool = false
 var t: float = 0.0
 var target: Control
-var cross: Control
+var tear: Control
 var _plan: Dictionary = {}
 var _emitted: Dictionary = {}
 var _uses_shader: bool = false
 var _base_modulate: Color = Color(1, 1, 1)
-var _base_scale: Vector2 = Vector2.ONE
-var _base_rotation: float = 0.0
-var _jolting: bool = false
+var _base_self_alpha: float = 1.0
 
 
 ## Marks `portrait`: adds the mark over it and starts. Replaces any mark already there.
 static func play(portrait: Control, reduced: bool = false) -> Control:
 	var old = portrait.get_node_or_null("ExecutionMark")
 	if old != null:
-		old.restore_transform()   # mid-jolt, the portrait gets its own scale and turn back first (Codex)
+		old.restore_portrait()   # the old tear hid the portrait: show it again first
 		portrait.remove_child(old)
 		old.queue_free()
 	var m = load("res://ui/fx/execution_mark.gd").new()
@@ -51,11 +51,6 @@ static func play(portrait: Control, reduced: bool = false) -> Control:
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cross = CrossMark.new()
-	cross.name = "Cross"
-	cross.color = BLUE
-	cross.width_frac = 0.16
-	add_child(cross)
 
 
 func start(portrait: Control) -> void:
@@ -65,22 +60,36 @@ func start(portrait: Control) -> void:
 		target.material = PortraitFx.material(false)
 	_uses_shader = target.material is ShaderMaterial and target.material.shader != null and "grey" in target.material.shader.code
 	_base_modulate = target.modulate
-	_base_scale = target.scale
-	_base_rotation = target.rotation
-	_plan = {"grey": [0.0, 0.3], "landed": 0.3, "fade": [0.3, 0.6], "end": 0.8} if reduced_motion else \
-		{"grey": [0.0, 0.35], "smash": [0.35, 0.47], "landed": 0.47, "shake": [0.47, 0.8], "end": 0.95}
+	_base_self_alpha = target.self_modulate.a
+	tear = PaperTear.new()
+	tear.name = "Tear"
+	tear.mode = "execution"
+	tear.reduced_motion = reduced_motion
+	tear.grey = 1.0
+	tear.texture = target.texture if "texture" in target else null
+	tear.tear_seed = hash(str(target.texture.resource_path if tear.texture != null else "")) & 0x7fffffff
+	tear.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tear.visible = false
+	add_child(tear)
+	var at: float = 0.3 if reduced_motion else TEAR_AT
+	var torn: float = 0.0
+	var first: float = 0.0
+	if tear.texture != null and target.size.x > 0.0 and target.size.y > 0.0:
+		tear.size = target.size
+		tear.build()
+		torn = tear.ends_at()
+		first = tear.first_tear_at()
+	_plan = {"grey": [0.0, at - 0.1 if not reduced_motion else at], "tear": at, "landed": at + first, "end": at + torn}
 	_emitted = {}
 	t = 0.0
 	playing = true
 	_apply()
 
 
-## Puts back the portrait's own scale and rotation if the jolt has them changed.
-func restore_transform() -> void:
-	if _jolting and target != null:
-		target.rotation = _base_rotation
-		target.scale = _base_scale
-		_jolting = false
+## Shows the portrait again: the tear hid it.
+func restore_portrait() -> void:
+	if target != null:
+		target.self_modulate.a = _base_self_alpha
 
 
 func ends_at() -> float:
@@ -140,30 +149,10 @@ func _apply() -> void:
 		PortraitFx.set_grey_amount(target, g)
 	else:
 		target.modulate = _base_modulate.lerp(Color(0.55, 0.55, 0.58, _base_modulate.a), g)
-	var side: float = minf(target.size.x, target.size.y) * SIZE
-	cross.size = Vector2.ONE * side
-	cross.pivot_offset = cross.size / 2.0
-	cross.position = target.size / 2.0 - cross.size / 2.0
-	if reduced_motion:
-		var f: float = _u(t, _plan.fade)
-		cross.visible = f > 0.0
-		cross.modulate.a = f
-		cross.scale = Vector2.ONE
-		return
-	# The smash: the X drops in from large and faint to its size, hard, then the jolt.
-	var s: float = _u(t, _plan.smash)
-	cross.visible = s > 0.0
-	cross.modulate.a = clampf(s * 2.5, 0.0, 1.0)
-	cross.scale = Vector2.ONE * lerpf(2.2, 1.0, s * s)
-	var sh: float = _u(t, _plan.shake)
-	target.pivot_offset = target.size / 2.0
-	if sh > 0.0 and sh < 1.0:
-		var k: float = 1.0 - sh
-		target.rotation = _base_rotation + deg_to_rad(3.0) * sin(sh * 38.0) * k
-		target.scale = _base_scale * (1.0 + 0.06 * k * k)
-		_jolting = true
-	elif _jolting:
-		# Only ever put back what the jolt changed, so a hover lift or the like survives.
-		target.rotation = _base_rotation
-		target.scale = _base_scale
-		_jolting = false
+	# The tear: the portrait hides and its torn copy takes over.
+	var torn_now: bool = tear != null and tear.texture != null and t >= _plan.tear
+	target.self_modulate.a = 0.0 if torn_now else _base_self_alpha
+	if tear != null:
+		tear.visible = torn_now
+		if torn_now:
+			tear.set_t(t - _plan.tear)   # it rebuilds itself if the portrait was resized

@@ -7,7 +7,7 @@
 ##   portrait  {"id"}                              the condemned's portrait, centred
 ##   headline  {"text", "pos": "above"|"below", "colour"}   BBCode allowed (a name in colour)
 ##   beat      {"secs"}                            a pause
-##   mark      {"id"}                              grey the portrait, smash a blue X (Limner's ExecutionMark)
+##   mark      {"id"}                              grey the portrait and tear it apart (Limner's ExecutionMark)
 ##   wheel     {"people", "victim", "kill"}        Limner's KillWheel, then the screen shakes on the strike
 ##   panel     {"text"}                            the night's result, in a VN-style panel
 ##   continue  {}                                  wait for the player
@@ -77,7 +77,9 @@ static func night(w, result: String, living_before: Array, ward_target: String =
 	if kills.is_empty():
 		var warded: bool = ward_target in alive
 		var landing: String = ward_target if warded else _fakeout(w, alive)
-		out.append({"type": "wheel", "people": _people(w, alive), "victim": landing, "kill": false})
+		# `warded`: the strike rings off the ward (a glass rebuff) rather than a plain bump; the
+		# line below says so at once, so the sound tells nothing the screen doesn't (Michael, Dec 20).
+		out.append({"type": "wheel", "people": _people(w, alive), "victim": landing, "kill": false, "warded": warded})
 		out.append({"type": "headline", "text": (WARD_BELOW % _named(w, ward_target)) if warded else QUIET_BELOW, "pos": "below", "colour": BLUE})
 		out.append({"type": "continue"})
 		return out

@@ -71,6 +71,14 @@ static func reduced_motion() -> bool:
 static func set_reduced_motion(on: bool) -> void:
 	_write("motion", "reduced_motion", on)
 
+## Whether the "Your suspicions" question opens after each meeting (Settings; Michael, Dec 20).
+## The question's own "Don't ask again this case" still turns it off for one case.
+static func ask_suspicions() -> bool:
+	return bool(_read("prompts", "suspicions", true))
+
+static func set_ask_suspicions(on: bool) -> void:
+	_write("prompts", "suspicions", on)
+
 static func normalize_resolution_key(key: String) -> String:
 	for entry in RESOLUTIONS:
 		if str(entry.key) == key:

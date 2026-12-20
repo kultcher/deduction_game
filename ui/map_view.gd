@@ -202,7 +202,30 @@ func set_phase_lighting(phase: int, animate: bool = true) -> void:
 func set_lighting_deferred(hold: bool) -> void:
 	_lighting.set_hold(hold, not reduced_motion)
 
+## How a crowd of `count` at a spot `spot_w` map units wide fits at map scale `scale`: how many
+## stand in a row, and how far they shrink (1 = full size). A crowd spreads a little wider
+## than its building and shrinks to fit one row before it takes a second.
+static func crowd_fit(spot_w: float, count: int, scale: float) -> Dictionary:
+	var h: float = clampf(62.0 * scale, 25.0, 138.0)
+	var hh: float = h
+	var avail: float = maxf(spot_w * scale * 1.5, h * 1.8)
+	if count * hh * 0.78 > avail:
+		hh = maxf(h * 0.55, avail / (count * 0.78))
+	return {"per_row": maxi(1, int(avail / (hh * 0.78))), "shrink": hh / h}
+
+## The map's scale for a view rect, as _fit works it out.
+func _scale_at(view: Rect2) -> float:
+	return minf(size.x / view.size.x, size.y / view.size.y)
+
+## Whether the zoom is animating now.
+func _zooming() -> bool:
+	return _zoom_tween != null and _zoom_tween.is_valid() and _zoom_tween.is_running()
+
 func zoom_to(block: String, animate: bool = true) -> void:
+	if block == "":
+		# Back out to the town: the block chosen at night is let go, outline and all
+		# (Michael, Dec 20: the orange box stayed after zooming out).
+		selected_block = ""
 	if zoom_block == block:
 		return
 	if block != "":
@@ -731,6 +754,12 @@ func _queue_selection_marks() -> void:
 		if C.LOCATIONS.has(l):
 			_ui_commands.append({"kind": "rect_outline", "rect": _r(_loc_rect(l)).grow(3), "color": Color(col.r, col.g, col.b, 0.45), "width": maxf(1.5, 2.0 * _scale)})
 
+## How far below the top of the standee's box each bubble is anchored, as a share of the
+## standee's height (Michael, Dec 20: the free bubble floated too far above the head, as the
+## art leaves room over it, and the busy bubble sat low enough to hide the talkers).
+const FREE_DROP = 0.10
+const BUSY_DROP = 0.08
+
 ## Where a speech bubble sits: the busy bubble centred on `anchor` (between the two
 ## talkers), the free bubble centred over `anchor` (the top of one person's standee).
 ## Sized from the standee height, capped so a zoomed-in map doesn't grow giant bubbles.
@@ -809,14 +838,14 @@ func _draw_people(font) -> void:
 		var rect: Rect2 = rects[key]
 		var members: Array = groups[key]
 		var sr: Rect2 = _r(rect)
-		# A crowd at one spot spreads a little wider than the building and shrinks to fit in
-		# one row, rather than stacking standees on top of each other.
-		var hh = h
-		var avail = maxf(sr.size.x * 1.5, h * 1.8)
-		if members.size() * hh * 0.78 > avail:
-			hh = maxf(h * 0.55, avail / (members.size() * 0.78))
+		# A crowd at one spot spreads a little wider than the building and shrinks to fit;
+		# while the zoom animates it already takes the rows it will have when the zoom ends:
+		# the standees' height is capped while the map scales freely, so working the rows out
+		# each frame moved people between rows mid-zoom (Michael, Dec 20: standees "jitter").
+		var fit: Dictionary = crowd_fit(rect.size.x, members.size(), _scale_at(_view_rect()) if _zooming() else _scale)
+		var hh = h * fit.shrink
+		var per_row: int = fit.per_row
 		var step = hh * 0.78
-		var per_row = maxi(1, int(avail / step))
 		var placements: Array = []
 		var rows: Array = people_rows(members, per_row)
 		for row_index in range(rows.size()):
@@ -883,7 +912,7 @@ func _draw_people(font) -> void:
 				if person.busy_with != "" and placed_people.has(person.busy_with):
 					var partner: Dictionary = placed_people[person.busy_with]
 					var anchor := Vector2((here.foot.x + partner.foot.x) / 2.0,
-						minf(here.rect.position.y, partner.rect.position.y) + hh * 0.30)
+						minf(here.rect.position.y, partner.rect.position.y) + BUSY_DROP * hh)
 					_queue_speech_icon(true, person.id, person.busy_with,
 						speech_icon_rect(anchor, hh, true),
 						"%s and %s" % [person.name, partner.n.name],
@@ -892,12 +921,12 @@ func _draw_people(font) -> void:
 					bubbled[person.busy_with] = true
 				elif person.busy_with != "":
 					_queue_speech_icon(true, person.id, person.busy_with,
-						speech_icon_rect(Vector2(here.foot.x, here.rect.position.y + hh * 0.30), hh, true),
+						speech_icon_rect(Vector2(here.foot.x, here.rect.position.y + BUSY_DROP * hh), hh, true),
 						person.name, "busy talking")
 					bubbled[person.id] = true
 				elif person.available() and not person.silenced:
 					_queue_speech_icon(false, person.id, "",
-						speech_icon_rect(Vector2(here.foot.x, here.rect.position.y), hh, false),
+						speech_icon_rect(Vector2(here.foot.x, here.rect.position.y + FREE_DROP * hh), hh, false),
 						"%s the %s" % [person.name, person.occupation], "free to talk")
 					bubbled[person.id] = true
 

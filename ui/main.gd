@@ -6,6 +6,7 @@ extends Control
 
 ## The Town Hall refusal (Michael, Dec 6; approved Dec 7), reused on the greyed button and marker.
 const TOWN_HALL_READ_TODAY = "You have already been through the Town Hall's records today. Come back tomorrow."
+const Sfx = preload("res://ui/sfx.gd")
 const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
@@ -96,7 +97,6 @@ var popup: PopupPanel
 var mono: SystemFont
 var history: Array = []
 var hist_i = 0
-var theory_label: Label
 var roll_window
 var roll_button: Button
 var debug_check: CheckBox
@@ -376,7 +376,7 @@ func _open_case_view() -> void:
 	case_view.refresh()
 	case_view.visible = true
 
-enum MoreItem { SIDEBAR, LOG, WORKSHOP, NEW_CASE, SUSPICIONS, REDUCED_MOTION, EXIT, SETTINGS, SAVE_LOG, VERSION, MANUAL, TUTORIAL, MAIN_MENU, CREDITS }
+enum MoreItem { SIDEBAR, NEW_CASE, SUSPICIONS, EXIT, SETTINGS, SAVE_LOG, MANUAL, MAIN_MENU, CREDITS }
 ## The More menu's last entry (Michael, Nov 22).
 const EXIT_GAME = "Exit Game"
 const MAIN_MENU = "Main Menu"   # DRAFT (Michael, Dec 6)
@@ -385,21 +385,12 @@ func _on_more(i: int) -> void:
 	match i:
 		MoreItem.SIDEBAR:
 			side.visible = not side.visible
-		MoreItem.LOG:
-			_run("log")
-		MoreItem.WORKSHOP:
-			_open_live_workshop()
 		MoreItem.NEW_CASE:
 			_open_new_case_screen()
 		MoreItem.SUSPICIONS:
 			open_daily_guess(Callable())
-		MoreItem.REDUCED_MOTION:
-			_set_reduced_motion(not reduced_motion)
-			GameSettings.set_reduced_motion(reduced_motion)
 		MoreItem.MANUAL:
 			open_field_manual()
-		MoreItem.TUTORIAL:
-			start_tutorial()
 		MoreItem.SETTINGS:
 			_open_settings()
 		MoreItem.CREDITS:
@@ -418,8 +409,8 @@ func _set_reduced_motion(on: bool) -> void:
 		map.reduced_motion = on
 	if conversation_view != null:
 		conversation_view.set_reduced_motion(on)   # a paper puppet showing now (Codex on #784)
-	if more_popup != null:
-		more_popup.set_item_checked(more_popup.get_item_index(MoreItem.REDUCED_MOTION), on)
+	if headlines != null:
+		headlines.reduced_motion = on   # the headline clouds fade in place
 
 ## The credits and licences (release readiness, Dec 19), from the title screen or More.
 func open_credits() -> void:
@@ -437,7 +428,8 @@ func open_field_manual(page_id: String = "") -> bool:
 	if g != null and g.w.case_script != null:
 		var sheet = g.w.case_script
 		script_roles = sheet.town + sheet.minions + sheet.demons
-	return FieldManual.open(self, script_roles, page_id, not GameSettings.release_ui())
+	# Its contents page offers the tutorial again (Michael, Dec 20; it was in More).
+	return FieldManual.open(self, script_roles, page_id, not GameSettings.release_ui(), start_tutorial.bind([]))
 
 ## Back to the title screen (Michael, Dec 6). Mid-case it asks first, as leaving does; the case
 ## stays behind the title until a new one is dealt, and any tutorial ends.
@@ -453,6 +445,7 @@ func _request_main_menu() -> void:
 
 func show_main_menu() -> void:
 	_end_tutorial()
+	Sfx.set_loop(self, "crowd", false)
 	# The case's own windows (the script, Case notes, any picker or popup) close, so none sits
 	# over the title or its New Case screen (Codex on #809).
 	for win in find_children("*", "Window", true, false):
@@ -508,7 +501,8 @@ func open_reveal() -> void:
 
 ## Closing the meeting: the daily guess comes first, unless it's off for this case.
 func close_meeting() -> void:
-	if daily_guess_off_for == g:
+	# Off for this case, or off in Settings (Michael, Dec 20).
+	if daily_guess_off_for == g or not GameSettings.ask_suspicions():
 		_run("done")
 		return
 	open_daily_guess(func(_confirmed): _run("done"))
@@ -694,6 +688,7 @@ func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = 0.0, t
 	return result
 
 func _after_run(cmd: String, previous_state: String, phase_before: Array, out: String) -> void:
+	_cue_town(cmd)
 	if tutorial != null and await tutorial.after_command(cmd):
 		return   # a failure sent the tutorial back to its checkpoint
 	# A conversation that ran out of questions ended the phase too: what comes after it (the
@@ -788,6 +783,8 @@ func _capture_meeting(previous_state: String) -> void:
 	var was: bool = previous_state in ["meeting", "nomination"]
 	if g.state in ["meeting", "nomination"] and not was:
 		meeting_view.arrive()
+	elif was and not g.state in ["meeting", "nomination"]:
+		Sfx.cue(self, "staff")   # and closes it
 	if was or g.state in ["meeting", "nomination"]:
 		meeting_view.consume(g.last_events)
 func _capture_conversation(previous_state: String, cmd: String) -> void:
@@ -1044,6 +1041,7 @@ func _refresh_all() -> void:
 		map_stage.visible = true
 		conversation_view.visible = true
 		meeting_view.visible = false
+		Sfx.set_loop(self, "crowd", false)
 		input.editable = false
 		return
 	if pacing_open:
@@ -1051,6 +1049,8 @@ func _refresh_all() -> void:
 		# night-kill cutscene is queued/playing (Michael, Nov 25). If the condemned's
 		# last words are still on the courtroom stage, let the stage finish first.
 		var last_words_now: bool = meeting_view != null and meeting_view.presenting()
+		# The meeting is over by now: its crowd fades as the sequence begins (Codex on #1132).
+		Sfx.set_loop(self, "crowd", false)
 		if last_words_now:
 			Actions.refresh(self)
 			map_stage.visible = false
@@ -1090,6 +1090,8 @@ func _refresh_all() -> void:
 	map_stage.visible = conversation_finished or reading or (not meeting and not last_words) or meeting_show_map
 	conversation_view.visible = conversation_finished or (g.state == "talk" and not conversation_show_map) or reading or (g.state == "approach" and approach_stage != "")
 	meeting_view.visible = (meeting or last_words) and not meeting_show_map and not conversation_finished and not reading
+	# The gathered town murmurs, very quietly, while the meeting is on screen (Michael, Dec 20).
+	Sfx.set_loop(self, "crowd", meeting and meeting_view.visible)
 	input.editable = not conversation_finished and not _presenting()
 	if meeting:
 		meeting_view.refresh()
@@ -1105,6 +1107,36 @@ func _refresh_all() -> void:
 	day_label.text = "Day %d\n%s" % [g.w.day, phase_name]
 	if case_view.visible:
 		case_view.refresh()
+	_cue_new_cards()
+
+## The town's sounds after a command (sfx catalog §4; Michael, Dec 20): footsteps on the ground of
+## the block a walk arrives in, and rummaging when a search goes ahead. A walk-then-talk sequence
+## runs each command through here too, so its walk is heard; a refused command plays nothing.
+func _cue_town(cmd: String) -> void:
+	if g.last_events.any(func(e): return str(e.get("k", "")) == "error"):
+		return
+	var verb: String = cmd.strip_edges().get_slice(" ", 0).to_lower()
+	if verb == "go":
+		Sfx.cue(self, str(Sfx.GROUND.get(g.w.loc_block(str(g.loc)), "walk_dirt")))
+	elif verb in ["search", "s"]:
+		Sfx.cue(self, "search")
+	elif verb == "lookout":
+		Sfx.cue(self, "lookout")   # the night's choices, like the ward's chalk (Michael, Dec 20)
+	elif verb == "sleep":
+		Sfx.cue(self, "sleep")
+
+## A card pinned when new evidence lands on the board (sfx catalog §3; Michael, Dec 19): once
+## for each refresh that brings new cards, however many, as the screen catches up. A new case
+## starts the count afresh, so dealing one is silent.
+var _cards_heard := -1
+var _cards_game = null
+func _cue_new_cards() -> void:
+	var n: int = g.board.filter(func(c): return c.get("kind", "") != "deduction").size()
+	if _cards_game != g:
+		_cards_game = g
+	elif n > _cards_heard:
+		Sfx.cue(self, "pin")
+	_cards_heard = n
 ## The Day/Phase plaque on every screen (Michael, Nov 27): top centre of the map (and of a
 ## conversation over it), the meeting circle's top-left corner, or beside the Case board's
 ## "Back to town".
@@ -1350,9 +1382,6 @@ func _day_sightings_check(refill: Callable) -> CheckBox:
 func _refresh_side() -> void:
 	if g == null or side_list == null:
 		return
-	theory_label.text = g.theory_status()
-	if not g.w.game_over:
-		theory_label.text += " — Record your demon guess before voting; it costs no time."
 	side_list.reset()
 	side_list.context_numbers = EvidenceContext.numbers(g)
 	var cards: Array = g.filter_cards(side_filter.text)

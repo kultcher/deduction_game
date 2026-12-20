@@ -3,6 +3,7 @@
 ## back a case. `m` is the main control.
 extends RefCounted
 
+const Sfx = preload("res://ui/sfx.gd")
 const LiveWorkshopFields = preload("res://ui/live_workshop_fields.gd")
 const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
@@ -35,6 +36,7 @@ static func show(m, content: Control, anchor: Control) -> void:
 	bar.add_child(sp)
 	var x = Button.new()
 	x.text = "✕ Close"
+	Sfx.mark(x, "none")   # the menu's closing page is the sound
 	x.pressed.connect(func():
 		m.popup.hide()
 		m._popup_anchor = null)
@@ -62,6 +64,7 @@ static func nomination_menu(m, anchor: Control, id: String) -> void:
 		var go = m._button(v, "Nominate on case #%d: %s" % [deck.n, deck.text], func():
 			m.popup.hide()
 			m._run("nominate %s #%d" % [id, deck.n]))
+		Sfx.mark(go, "none")   # the nomination's staff strike carries it (sfx catalog §6; Michael, Dec 20)
 		if m.g.already_public(deck):
 			go.tooltip_text = public_tip
 		m._button(v, "Update case #%d in the Workshop first" % deck.n, func():
@@ -80,6 +83,7 @@ static func nomination_menu(m, anchor: Control, id: String) -> void:
 	var raw = m._button(v, "Nominate without a case", func():
 		m.popup.hide()
 		m._run("nominate %s raw" % id))
+	Sfx.mark(raw, "none")
 	raw.tooltip_text = "Rests on your word alone: the town will want more, and a wrong call costs your credibility."
 	show(m, v, anchor)
 
@@ -152,6 +156,7 @@ static func can_take_back(g, c: Dictionary) -> bool:
 
 static func confirm_withdraw(m, num: int) -> ConfirmationDialog:
 	var dialog = ConfirmationDialog.new()
+	Sfx.mark(dialog.get_ok_button(), "commit")
 	dialog.dialog_text = "Take back case #%d in public? If the town still thinks it was wrong at dawn, it may cost you some of their trust." % num
 	m.add_child(dialog)
 	dialog.confirmed.connect(func():
@@ -163,9 +168,11 @@ static func confirm_withdraw(m, num: int) -> ConfirmationDialog:
 
 static func confirm_ward(m, id: String) -> ConfirmationDialog:
 	var dialog = ConfirmationDialog.new()
+	Sfx.mark(dialog.get_ok_button(), "none")   # the chalk plays instead (sfx catalog §5; Michael, Dec 19)
 	dialog.dialog_text = "This spends your only ward. Ward %s?" % m.g.w.by_id[id].name
 	m.add_child(dialog)
 	dialog.confirmed.connect(func():
+		Sfx.cue(m, "ward")
 		m._run("ward " + id)
 		dialog.queue_free(), CONNECT_ONE_SHOT)
 	dialog.canceled.connect(dialog.queue_free, CONNECT_ONE_SHOT)

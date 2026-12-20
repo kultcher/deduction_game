@@ -23,6 +23,7 @@ config/version="0.1"
 [autoload]
 
 Soundtrack="*res://ui/soundtrack.gd"
+UISounds="*res://ui/sfx.gd"
 ReleaseSmoke="*res://game/release_smoke.gd"
 
 [editor_plugins]

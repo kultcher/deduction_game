@@ -91,6 +91,7 @@ test_gravedigger_bluff
 test_gravedigger_lean
 test_group_defence
 test_haunt_learning
+test_headline_clouds
 test_hint_cards
 test_hint_families
 test_home_refusals
@@ -100,6 +101,7 @@ test_influence_attribution
 test_influence_cases
 test_influence_evidence
 test_influence_record
+test_influence_reveal
 test_judge_for_profile
 test_judgement_boost
 test_juror_claims
@@ -138,6 +140,7 @@ test_meeting_ring_widest
 test_meeting_stage
 test_mistake_signpost
 test_monitor_nobody_contest
+test_more_menu
 test_movement_cache_order
 test_nav_crumbs
 test_new_case_memory
@@ -265,6 +268,7 @@ test_tutorial_case
 test_tutorial_controller
 test_tutorial_kit
 test_ui_nov30
+test_ui_sfx
 test_uncertain_yes
 test_unrequited_counterclaim
 test_veteran_home_block

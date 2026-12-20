@@ -6,20 +6,24 @@ extends RefCounted
 
 const UITheme = preload("res://ui/theme.gd")
 
-## Each line of the credits proper: [heading, text]. DRAFT: the wording and the people are
-## Michael's (player-facing text); these hold the places until he gives them.
+## Each line of the credits proper: [heading, text]. The wording and the people are Michael's
+## (player-facing text). PLACEHOLDER lines hold the places he still owes (Michael, Dec 20, via
+## Seneschal): the art and music sources, whether to credit AI tools, and the inspiration line.
+## They're shown as they are so a missing line can't slip through; nothing here is invented.
+const PLACEHOLDER := "PLACEHOLDER"
 const LINES = [
 	["", "No Saints at Sundown"],
-	["", "DRAFT: A game by Michael"],
-	["Art", "DRAFT: to come"],
-	["Music", "DRAFT: to come"],
-	# The tack (266894), the dawn bell (863045), the nightfall bell (59535) and the lookout's exhale
-	# (718615) are CC-BY 4.0 and
-	# must be credited; the
-	# other sounds are CC0 or public domain. DRAFT wording; more sounds to come (Michael, Dec 19).
-	["Sounds", "DRAFT: Tacking paper to a cork board, by pfranzen\nChurch Bell, by freekit\nBell2, by juskiddink\nInhale and Exhale, by Metris\n(freesound.org, CC BY 4.0)"],
+	["", "A game by Michael Smith"],   # Michael, Dec 20
+	["Art", PLACEHOLDER + ": art sources to come from Michael"],
+	["Music", PLACEHOLDER + ": music sources to come from Michael"],
+	# The CC-BY 4.0 sounds, which must be credited: the tack (266894), the dawn bell (863045), the
+	# nightfall bell and toll (59535) and the lookout's exhale (718615). The other sounds are CC0
+	# or public domain (docs/audio/remaining_sounds.md keeps this list current).
+	["Sounds", "Tacking paper to a cork board, by pfranzen\nChurch Bell, by freekit\nBell2, by juskiddink\nInhale and Exhale, by Metris\n(freesound.org, CC BY 4.0)"],
 	["Fonts", "Berenika, by Bill Roach\nAlmendra, by Ana Sanfelippo\nPirata One, by Rodrigo Fuenzalida and Nicolas Massi"],
 	["Engine", "Made with the Godot Engine"],
+	["AI tools", PLACEHOLDER + ": whether and how to credit AI tools, to come from Michael"],
+	["", PLACEHOLDER + ": the inspiration line, to come from Michael"],
 ]
 
 ## The licences shown in full, in order: [title, path or "godot"].

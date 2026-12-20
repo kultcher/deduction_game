@@ -26,6 +26,13 @@ func _run() -> void:
 	scene._new_case()
 	scene.roles_win.hide()
 	await process_frame
+	# The speaker's name: centred, in the header face, over a short gold rule; no rule when
+	# there's no name, as for an approach's opening line (Michael, Dec 19).
+	var cv0 = scene.conversation_view
+	cv0.begin("greta", "Greta")
+	_check(cv0.speaker.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER and cv0.speaker.get_theme_font("font") == preload("res://ui/theme.gd").headline_font() and cv0.name_rule.visible, "the name is centred in the header face, with its rule")
+	cv0.show_item("", null, "Someone wants a word.")
+	_check(not cv0.name_rule.visible, "no rule under an empty name")
 	# Every playable townsperson resolves to their own large portrait.
 	for cast_member in C.CAST:
 		var id: String = cast_member.id
@@ -38,6 +45,12 @@ func _run() -> void:
 			texture = scene.conversation_view._expression_texture(id, "neutral")
 		_check(texture != null and texture.get_size() == Vector2(1024, 1536), "line 21")
 		_check(texture == scene.conversation_view._expression_texture(id, "neutral"), "line 22")
+		# The portrait stands on the bottom edge, flush with the window below (Michael, Dec 19).
+		var v = scene.conversation_view
+		var pr: Rect2 = v.portrait.get_rect()
+		var shown: Texture2D = v.portrait.texture
+		var art_h: float = shown.get_size().y * minf(pr.size.x / shown.get_size().x, (v.size.y * (1.0 - v.PORTRAIT_FRAME[1])) / shown.get_size().y)
+		_check(v.size.y <= 0.0 or (is_equal_approx(pr.end.y, v.size.y) and absf(pr.size.y - art_h) < 1.0), "%s's portrait fills its box and stands on the bottom edge (%s in %s)" % [id, str(pr), str(v.size)])
 		for expression in ["warm", "harsh", "concerned", "sorrowful"]:
 			var variant: Texture2D = scene.conversation_view._expression_texture(id, expression)
 			_check(variant == texture, "line 25 (expression switching disconnected)")

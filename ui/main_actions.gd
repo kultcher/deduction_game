@@ -3,6 +3,7 @@
 ## Every button becomes the same text command the CLI uses. `m` is the main control.
 extends RefCounted
 
+const Sfx = preload("res://ui/sfx.gd")
 const GameDayNight = preload("res://game/game_day_night.gd")
 const C = preload("res://sim/content.gd")
 const Mind = preload("res://sim/mind.gd")
@@ -184,8 +185,9 @@ static func _build(m) -> void:
 			m.action_title.text = "Vote on %s" % w.by_id[nm["nominee"]].name
 			if nm.get("proceeded", false):
 				# After Proceed (or Present, or auto-Proceed): the vote, and Clemency.
-				m._button(m.actions, "Vote to execute", func(): m._run("vote yes"))
-				m._button(m.actions, "Vote to spare", func(): m._run("vote no"))
+				# A vote, like Clemency below, is spent at once: the weightier commit sound (sfx catalog §2).
+				Sfx.mark(m._button(m.actions, "Vote to execute", func(): m._run("vote yes")), "commit")
+				Sfx.mark(m._button(m.actions, "Vote to spare", func(): m._run("vote no")), "commit")
 			else:
 				# Phase 1 (Dec 1 rework): Present, Press and Proceed from the start; the
 				# vote buttons wait until Proceed. Present is always shown but disabled
@@ -213,7 +215,7 @@ static func _build(m) -> void:
 			# From the start of the nomination, as the prompt says (Michael, Nov 27); it waited for
 			# Proceed (playtest, Nov 30).
 			if w.tools["clemency"] > 0 and nm["by"] != "player":
-				m._button(m.actions, "Invoke Clemency (once per case)", func(): m._run("clemency"))
+				Sfx.mark(m._button(m.actions, "Invoke Clemency (once per case)", func(): m._run("clemency")), "clemency")   # a bell (Michael, Dec 20)
 		"night":
 			m.action_title.text = "Night %d: your night work" % w.day
 			# Ward and Lookout exclude each other (Michael, Dec 7).
@@ -242,7 +244,6 @@ static func _build(m) -> void:
 				var wd = m._button(m.actions, "Ward someone… (%s)" % Pickers.ward_remaining(m), func(): pass)
 				wd.pressed.connect(func(): Pickers.people(m, wd, "Ward whom?", func(id): Pickers.confirm_ward(m, id), func(n): return n.alive))
 			m._button(m.actions, "Sleep", func(): m._run("sleep"))
-			hint(m, "Tip: click a block or a person on the map to pick them.")
 		"over":
 			m.action_title.text = "The case is closed."
 			if m.reveal_seen_for != m.g:
@@ -269,12 +270,23 @@ static func talk_to_person(m, id: String) -> void:
 static func day(m, w) -> void:
 	if not m.g.moved:
 		m.action_title.text = "Day %d, %s: where will you go?" % [w.day, C.PHASES[w.phase].to_lower()]
-		var picked = w.by_id.get(m._day_pick)
+		# The person chosen: the one clicked this phase, or whoever the profile shows (the
+		# first in town by default; Michael, Dec 20).
+		var picked = w.by_id.get(m._day_pick if m._day_pick != "" else m.profile.current())
 		if picked != null and picked.alive and m.g.can_see_ui(picked):
-			# It walks you to their block, so it asks first (Michael, Nov 29).
-			var talk = m._button(m.actions, "Talk to %s" % picked.name, func():
-				preload("res://ui/talk_confirm.gd").request(m, m.g, picked.id, func(): talk_to_person(m, picked.id)), C.npc_color(picked.id))
-			talk.disabled = picked.busy_with != ""
+			# Find, then talk (Michael, Dec 20): from the town, "Find <name> at <block>" only
+			# looks closer at their block, committing nothing; there, "Talk to <name>" walks you
+			# over, asking first as before (Michael, Nov 29).
+			var their_block: String = preload("res://ui/talk_confirm.gd").destination_block(m.g, picked.id)
+			if their_block != "" and m.map.zoom_block != their_block:
+				m._button(m.actions, "Find %s at %s" % [picked.name, C.block_name(their_block)], func():
+					m.map.zoom_to(their_block)
+					m.map.refresh()
+					refresh(m), C.npc_color(picked.id))
+			else:
+				var talk = m._button(m.actions, "Talk to %s" % picked.name, func():
+					preload("res://ui/talk_confirm.gd").request(m, m.g, picked.id, func(): talk_to_person(m, picked.id)), C.npc_color(picked.id))
+				talk.disabled = picked.busy_with != ""
 		if m.map.zoom_block != "" and C.BLOCKS.has(m.map.zoom_block):
 			# Zoomed in on a block: go there (its busiest spot; the other is a free step away),
 			# to its crime scene, or back out.

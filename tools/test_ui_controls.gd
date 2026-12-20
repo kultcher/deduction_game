@@ -151,7 +151,7 @@ func headlines():
 	check(overlay.current.text == "0" and overlay.pending.size() == 4, "notices play one at a time in order")
 	var left = overlay.remaining
 	overlay._process(0.25)
-	check(is_equal_approx(left - overlay.remaining, 0.25 * minf(2.0, overlay.styles.dawn.duration / 3.0)), "more than two waiting notices shorten display time")
+	check(is_equal_approx(left - overlay.remaining, 0.25 * minf(2.0, maxf(1.0, overlay.styles.dawn.duration / 3.0))), "a crowded queue hurries only notices longer than three seconds (the 2.6 s cloud headlines play whole)")
 	var motion = InputEventMouseMotion.new()
 	motion.position = Vector2(30, 30)
 	motion.global_position = motion.position
@@ -167,7 +167,14 @@ func headlines():
 	click.pressed = false
 	Input.parse_input_event(click)
 	await process_frame
-	check(clicks[0] == 1 and overlay.current.text == "1", "a click skips a notice and still activates its ordinary target")
+	check(clicks[0] == 1 and overlay.current.text == "0" and is_equal_approx(overlay.elapsed, overlay.part_at() - overlay.TEXT_OUT), "a click fast-forwards a notice to its clouds parting, and still activates its ordinary target (Michael, Dec 20)")
+	click.pressed = true
+	Input.parse_input_event(click)
+	await process_frame
+	click.pressed = false
+	Input.parse_input_event(click)
+	await process_frame
+	check(clicks[0] == 2 and overlay.current.text == "1", "a second click moves on to the next notice")
 	check(overlay.mouse_filter == Control.MOUSE_FILTER_IGNORE and overlay.title.mouse_filter == Control.MOUSE_FILTER_IGNORE, "overlay and text cannot intercept input")
 	var cfg = ConfigFile.new()
 	cfg.set_value("headline.dawn", "size", 51)
@@ -399,6 +406,7 @@ func inspect_then_talk():
 	scene._on_town_person_clicked(n.id)
 	scene._on_town_person_clicked(n.id)
 	check(g.state == "day" and not g.moved and g.w.rng.state == rng, "cast portrait selection also stays informational")
+	await _press_find(scene, n.name)
 	var buttons = scene.actions.get_children().filter(func(b): return b is Button and not b.is_queued_for_deletion() and b.text == "Talk to " + n.name)
 	check(buttons.size() == 1, "selected visible person offers an explicit Talk button")
 	buttons[0].pressed.emit()
@@ -753,7 +761,7 @@ func playtest_followups__headlines():
 	root.add_child(overlay)
 	overlay.set_process(false)
 	overlay.load_styles("user://no-such-headline-settings.cfg")
-	check(overlay.styles.dawn.duration == 5.0 and overlay.styles.phase.duration == 3.0 and overlay.styles.ending.duration == 7.0, "headline defaults use approved longer durations")
+	check(overlay.styles.dawn.duration == 2.6 and overlay.styles.phase.duration == 2.6 and overlay.styles.ending.duration == 7.0, "headlines last the cloud animation's 2.6 s, the ending its 7 s (Michael, Dec 20)")
 	for extent in [Vector2i(1280, 720), Vector2i(640, 480)]:
 		root.size = extent
 		root.content_scale_size = extent
@@ -764,10 +772,10 @@ func playtest_followups__headlines():
 		check(combined.get_center().distance_to(Vector2(extent) / 2.0) <= 1.0, "wrapped title and subtitle are centered together in both dimensions")
 	overlay.clear()
 	for i in range(5): overlay.enqueue({"kind": "dawn", "text": str(i)})
-	overlay._process(2.9)
-	check(overlay.current.text == "0", "a crowded queue gives each ordinary notice at least three seconds")
+	overlay._process(2.5)
+	check(overlay.current.text == "0", "a crowded queue still plays each cloud headline whole")
 	overlay._process(0.11)
-	check(overlay.current.text == "1", "crowded notices still advance faster than five seconds")
+	check(overlay.current.text == "1", "and moves on when its 2.6 s are up")
 	overlay.clear()
 	overlay.enqueue({"kind": "phase", "text": "Afternoon"})
 	await settle()
@@ -813,6 +821,14 @@ func _approach_ui_visibility() -> void:
 	_check(not g.can_see(n) and g.can_see_ui(n), "approaching NPC is visible in UI without breaking simulation can_see")
 	g.command("decline")
 	_check(g.state == "day" and g.can_see_ui(n), "declined approach NPC remains visible at their stated location for that phase")
+
+## Find, then talk (Michael, Dec 20): from the town, "Find <name> at <block>" looks closer at
+## their block first; there, "Talk to <name>" appears.
+func _press_find(scene, who: String) -> void:
+	for b in scene.actions.get_children():
+		if b is Button and not b.is_queued_for_deletion() and b.text.begins_with("Find %s at " % who):
+			b.pressed.emit()
+	await process_frame
 
 ## "Talk to" from the profile asks first when it walks you (Michael, Nov 29): say Talk.
 func _confirm_talk(scene) -> void:

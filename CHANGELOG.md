@@ -23,6 +23,43 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   lies. Its teammates vote to hang it, and no lie names it as the Revenant. The scapegoat is pushed
   again once the curse stops being ready. Not in the tutorial. Golden re-baselined. #1107
 
+### Sound (Herald)
+- **The game has sound,** from clips Michael chose on Dec 19:
+  - **Interface (#1124):** a wooden tap for buttons, a card slide for choices, a thud for a
+    committing act (a vote, a nomination, filing a case), a swish for a greyed-out button, and page
+    turns for windows opening and closing.
+  - **Case board (#1127):** pinning a card, picking it up, dropping it, sliding it into the
+    Workshop, linking and filing.
+  - **Phase bells (#1129):** a rooster and a bell at dawn, two strokes when the meeting is called,
+    one deep stroke at nightfall, and chalk on a board for a ward.
+  - **Ambience (#1130):** birdsong in the afternoon, crickets and a crow in the evening.
+
+  #1124, #1127, #1129, #1130
+
+### The look and the words (Herald, Limner)
+- **New faces:**
+  - Almendra replaces Dumbledor on the case board's cards, since Dumbledor's licence barred any
+    product use. Its long-s ligature is turned off (#1119).
+  - Pirata One replaces Elementary Gothic Bookhand for headlines, and the profile name is two steps
+    smaller (#1123).
+- **Engraved trait scales and a centred speaker name:** profile traits are ruled scales with an
+  inked diamond, not white boxes, and the conversation shows the speaker's name centred in Pirata
+  One. This is Michael's option B, to try in play. #1126
+- **Visual tweaks:** the conversation portrait stands flush on the edge below, the cast icons sit
+  clear of the plaque, the script preview names the town size, the theory banner is gone, and a
+  dropdown can be re-clicked. #1125
+- **A first run on a short screen starts at 125%:** for the Steam Deck or 720p, since body text
+  was about 11 px at 100%. Settings now calls 100% "Standard". #1118, #1120
+- **Gossip becomes Discretion, turned over:** the trait reads "Discretion: how reluctant they are
+  to share information they've heard from and about others." A busybody now scores low. Every game
+  plays out exactly as before; golden re-baselined for the name only. #1114, #1120
+
+### The reveal (Astra)
+- **"Your hand in it" on the final reveal:** the town tab pairs the truth grid with the votes the
+  player likely swayed, how many people's suspicion changed, up to three highlights, daily charts
+  and an expandable ledger. It's an estimate, and the wording is a draft for Michael's review.
+  #1109
+
 ### Tests and CI (Beadle, Lantern)
 - **Main's red run after the bare-accusation change, fixed:** three suites had landed on new deals.
   They now read the right moment (#1112), ask what the town can know (#1113), and ask each speaker

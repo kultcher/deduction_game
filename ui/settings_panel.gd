@@ -1,10 +1,13 @@
-## The Settings panel (playtest release, Michael, Nov 29): fullscreen, music volume and mute,
-## and reduced motion. Opened from the title screen and from More ▸ Settings…. Each change
+## The Settings panel (playtest release, Michael, Nov 29): fullscreen, music and sound-effect volume and mute,
+## reduced motion (moved here from More, Michael, Dec 20), and the questions a player can turn
+## off from the question itself, so they can be turned back on (Michael, Dec 20). Opened from the title screen and from More ▸ Settings…. Each change
 ## applies and saves at once.
 extends RefCounted
 
 const UITheme = preload("res://ui/theme.gd")
 const GameSettings = preload("res://ui/game_settings.gd")
+const TravelConfirm = preload("res://ui/travel_confirm.gd")
+const TalkConfirm = preload("res://ui/talk_confirm.gd")
 const MIN_DB := -40.0
 const MAX_DB := 0.0
 
@@ -104,6 +107,39 @@ static func open(host: Control, on_motion: Callable = Callable()) -> PopupPanel:
 	mute.add_theme_font_size_override("font_size", 20)
 	box.add_child(mute)
 
+	# The interface sounds (ui/sfx.gd), set like the music. Wording is a DRAFT for Michael.
+	var sfx: Node = host.get_node_or_null("/root/UISounds")
+	var sfx_row := HBoxContainer.new()
+	sfx_row.add_theme_constant_override("separation", 10)
+	box.add_child(sfx_row)
+	var sfx_lbl := Label.new()
+	sfx_lbl.text = "Sound effects volume"
+	sfx_lbl.add_theme_font_size_override("font_size", 20)
+	sfx_row.add_child(sfx_lbl)
+	var sfx_vol := HSlider.new()
+	sfx_vol.name = "SfxVolume"
+	sfx_vol.min_value = 0.0
+	sfx_vol.max_value = 100.0
+	sfx_vol.step = 1.0
+	sfx_vol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sfx_vol.custom_minimum_size.x = 220
+	sfx_vol.value = db_to_percent(float(sfx.volume_db) if sfx != null else -6.0)
+	sfx_vol.value_changed.connect(func(v):
+		if sfx != null:
+			sfx.set_volume_db(percent_to_db(v)))
+	sfx_row.add_child(sfx_vol)
+	var sfx_mute := CheckBox.new()
+	sfx_mute.name = "MuteSfx"
+	sfx_mute.text = "Mute sound effects"
+	sfx_mute.button_pressed = sfx != null and not bool(sfx.enabled)
+	sfx_mute.toggled.connect(func(on):
+		sfx_vol.editable = not on
+		if sfx != null:
+			sfx.set_enabled(not on))
+	sfx_vol.editable = not sfx_mute.button_pressed
+	sfx_mute.add_theme_font_size_override("font_size", 20)
+	box.add_child(sfx_mute)
+
 	var motion := CheckBox.new()
 	motion.name = "ReducedMotion"
 	motion.text = "Reduced motion"
@@ -114,6 +150,28 @@ static func open(host: Control, on_motion: Callable = Callable()) -> PopupPanel:
 			on_motion.call(on))
 	motion.add_theme_font_size_override("font_size", 20)
 	box.add_child(motion)
+
+	# The questions you can skip, ticked while they're asked. Wording approved (Michael, Dec 20).
+	var questions := Label.new()
+	questions.text = "Ask me"
+	questions.add_theme_color_override("font_color", UITheme.color("accent"))
+	questions.add_theme_font_size_override("font_size", 20)
+	box.add_child(questions)
+	for q in [
+			["AskTravel", "Before travelling to a block", not TravelConfirm.skip_confirm(), func(on): TravelConfirm.set_skip_confirm(not on)],
+			["AskTalk", "Before walking over to talk to someone", not TalkConfirm.skip_confirm(), func(on): TalkConfirm.set_skip_confirm(not on)],
+			["AskSuspicions", "For my suspicions after each meeting", GameSettings.ask_suspicions() and not _suspicions_off_this_case(host), func(on):
+				GameSettings.set_ask_suspicions(on)
+				# Ticking it also undoes the question's own "Don't ask again this case" (Codex on #1138).
+				if on and _suspicions_off_this_case(host):
+					host.set("daily_guess_off_for", null)]]:
+		var tick := CheckBox.new()
+		tick.name = q[0]
+		tick.text = q[1]
+		tick.button_pressed = q[2]
+		tick.toggled.connect(q[3])
+		tick.add_theme_font_size_override("font_size", 18)
+		box.add_child(tick)
 
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_END
@@ -128,6 +186,11 @@ static func open(host: Control, on_motion: Callable = Callable()) -> PopupPanel:
 	popup.popup_centered()
 	close.grab_focus()
 	return popup
+
+## Whether the case in play has the suspicions question off ("Don't ask again this case").
+static func _suspicions_off_this_case(host: Object) -> bool:
+	var off = host.get("daily_guess_off_for")
+	return off != null and off == host.get("g")
 
 ## The slider runs 0–100; the bus, in decibels. 0 is the quietest step, not silence (Mute is).
 static func percent_to_db(p: float) -> float:

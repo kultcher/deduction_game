@@ -9,6 +9,7 @@ extends Control
 signal start_requested(count: int, script_def, case_seed: int)
 signal cancelled
 
+const Sfx = preload("res://ui/sfx.gd")
 const C = preload("res://sim/content.gd")
 const UITheme = preload("res://ui/theme.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
@@ -187,6 +188,7 @@ func _init() -> void:
 	foot.add_child(cancel_btn)
 	start_btn = Button.new()
 	start_btn.text = "Start"
+	Sfx.mark(start_btn, "commit")   # deals the case (sfx catalog §2)
 	start_btn.custom_minimum_size.x = 120
 	start_btn.pressed.connect(func():
 		hide()
@@ -491,8 +493,19 @@ func _fill_preview() -> void:
 		ch.queue_free()
 	var minions: int = int(C.SETUPS.get(count, {"minions": 1}).minions)
 	Roles.build_sheet(preview_box, chosen, count, minions, null, false)
+	var title = preview_box.find_child("ScriptName", true, false)
+	if title != null:
+		title.text = preview_title(str(chosen.name), case_seed, count)
 	reroll_btn.visible = preview_dynamic
 	preview_play.disabled = start_btn.disabled
+
+
+## The preview's heading: the script, the case number and the town size, as in "The Usual
+## Sinners #13809 (10 townsfolk)" (Michael, Dec 19). A dynamic script's name already
+## carries its number.
+static func preview_title(script_name: String, case_seed: int, town: int) -> String:
+	var numbered: String = script_name if "#" in script_name else "%s #%d" % [script_name, case_seed]
+	return "%s (%d townsfolk)" % [numbered, town]
 
 
 func _play_preview() -> void:

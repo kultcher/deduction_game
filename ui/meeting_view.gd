@@ -14,6 +14,7 @@ extends Control
 signal person_clicked(id)
 signal settled        # nothing left to show: the stage is empty and no count is running
 
+const Sfx = preload("res://ui/sfx.gd")
 const C = preload("res://sim/content.gd")
 const UITheme = preload("res://ui/theme.gd")
 const CourtroomStage = preload("res://ui/courtroom_stage.gd")
@@ -83,6 +84,14 @@ func stage_busy() -> bool:
 ## The town is gathering: a beat on the full ring before anyone speaks.
 func arrive() -> void:
 	stage.hold_for(DUSK_ARRIVAL)
+	# The staff opens the meeting once the town has gathered, after the bell's double ring
+	# (sfx catalog §6; Michael, Dec 20). Here, so every way into the meeting plays it (Codex on
+	# #1132: a meeting reached from a conversation or a reading arrives by another path).
+	get_tree().create_timer(DUSK_ARRIVAL).timeout.connect(_open_staff)
+
+func _open_staff() -> void:
+	if is_inside_tree():
+		Sfx.cue(self, "staff")
 
 ## A command's events: speech goes to the stage; anything said after the tally waits for
 ## the count to finish.
@@ -222,6 +231,8 @@ func _count_next() -> void:
 	_counted += 1
 	var yes = _res["player_yes"] if id == "player" else id in _res["yes"]
 	_target[id] = 1.0 if yes else -1.0
+	if yes:
+		Sfx.cue(self, "vote")   # a token into the pot, so the count is heard (Michael, Dec 7; coin, Dec 20)
 
 func _process(delta: float) -> void:
 	if _t >= 0.0:

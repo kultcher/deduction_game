@@ -112,5 +112,15 @@ func _run() -> void:
 		_check(under.get("kind", "") == "block" and not got.is_empty() and got[0][0] == "block" and got[0][1] == under.get("id", ""),
 			"clicking the bubble picks its block, not the bubble (%s)" % str(got))
 	map.free()
+	# A crowd's rows during a zoom (Michael, Dec 20: standees "jittered" as they re-sorted).
+	# Worked out at each frame's scale, three at one spot change rows partway through a zoom;
+	# the map takes the zoom's end scale while it animates, so the rows hold.
+	var rows_seen: Dictionary = {}
+	for i in range(21):
+		var sc: float = lerpf(0.4, 4.0, i / 20.0)
+		rows_seen[MapView.crowd_fit(60.0, 3, sc).per_row] = true
+	_check(rows_seen.size() > 1, "frame by frame, a crowd's rows would change during a zoom (%s)" % str(rows_seen.keys()))
+	var held: Dictionary = MapView.crowd_fit(60.0, 3, 4.0)
+	_check(held.per_row >= 1 and held.shrink > 0.0 and held.shrink <= 1.0, "the end scale gives one fit to hold through the zoom (%s)" % str(held))
 	print("%d checks, %d failed" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)

@@ -1,7 +1,7 @@
 # Your hand in it: the player's influence in the end-of-case breakdown
 
-**Michael, Dec 18.** Astra owns delivery. The recorder and ballot estimates are in place.
-Highlight selection and the player-facing screen remain planned. Nothing here feeds NPC decisions, the bot or the dice.
+**Michael, Dec 18.** The recorder, ballot estimates and first reveal panel are in place.
+The remaining tally and longer-term highlights are in section 6. Nothing here feeds NPC decisions, the bot or the dice.
 
 The grim reveal (`docs/design/grim_reveal.md`) shows what everyone was. This adds what the player did
 about it: how far the town listened, which votes the player actually moved, and how the town's view of
@@ -190,3 +190,27 @@ independent can still understate the player's influence. For example, a listener
 on your case explicitly retains its origin. Someone repeating a sighting as ordinary
 hearsay can lose that link. We keep the sighting when the route is ambiguous.
 This is a local estimate.
+
+
+## 9. The town tab (stage 3)
+
+The final reveal builds a fresh read-only report from the influence record, frozen
+predictions and successful wards. See ui/reveal/influence_report.gd for selection
+and ui/reveal/influence_panel.gd for display. At normal width the report sits beside
+the truth grid. It moves below the grid when the columns need more room.
+
+- Lead with the estimates for good voters and the number of distinct people whose
+  suspicion moved. Show excluded votes. If there were no supported comparisons, say
+  so instead of reporting zero votes swayed.
+- Show up to three moments. A decisive change leads. Favor a case that reached several
+  listeners, a Demon theory, successful wards and Clemency. A vote against the
+  player's own hand can also feature. A Scion succession suppresses the deduction
+  milestone when the final Demon was previously observed in a different role.
+- The two plots share a day selection. A point uses the meeting close before execution,
+  falling back to the last available sample. Hover for the other phases. Day details
+  identify the leading innocent, rank living evils, mark public presentations and deaths
+  at the gallows, and list observers lost since the previous point. A broken series has
+  no observation. An observer change can move the average on its own.
+- Expand the ledger for the individual estimates, changes of mind, saves, and counts
+  of questions answered, explicitly declined or implicitly passed over. The broader
+  tally in section 5 remains P1. All player-facing wording here is draft copy.

@@ -28,6 +28,15 @@ func _run() -> void:
 		check(CreditsPanel.licence_text(lic[1]).length() > 200, "%s: the licence is there in full" % lic[0])
 	check("MIT" in Engine.get_license_text() or "Permission is hereby granted" in Engine.get_license_text(), "Godot's licence is its MIT notice")
 	check("FreeType" in CreditsPanel.godot_parts_text(), "the engine's components are credited (FreeType among them)")
+	# Michael, Dec 20: credited by name; the lines he still owes are marked, not invented.
+	var all_lines: String = "\n".join(PackedStringArray(CreditsPanel.LINES.map(func(l): return str(l[1]))))
+	check("A game by Michael Smith" in all_lines, "Michael is credited by name")
+	check(not "DRAFT" in all_lines, "no draft lines are left")
+	for owed in ["art sources", "music sources", "AI tools", "inspiration line"]:
+		check(CreditsPanel.LINES.any(func(l): return str(l[1]).begins_with(CreditsPanel.PLACEHOLDER) and owed in str(l[1])), "the %s still owed are marked as a placeholder" % owed)
+	# Every CC-BY sound in the build is credited.
+	for who in ["pfranzen", "freekit", "juskiddink", "Metris"]:
+		check(who in all_lines, "%s's CC-BY sound is credited" % who)
 	var body: Node = popup.find_child("Body", true, false)
 	check(body != null and body.find_child("Licence_GodotEngine", true, false) != null, "the licences are shown, not only read")
 	# Every font licence shown ships: the export filter carries fonts/*.txt.

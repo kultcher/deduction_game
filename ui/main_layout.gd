@@ -3,6 +3,7 @@
 ## Built once by main's _ready; `m` is the main control, which keeps every widget and the state.
 extends RefCounted
 
+const Sfx = preload("res://ui/sfx.gd")
 const CaseView = preload("res://ui/case_view.gd")
 const CardList = preload("res://ui/card_list.gd")
 const MapView = preload("res://ui/map_view.gd")
@@ -85,28 +86,20 @@ static func build(m) -> void:
 	more.flat = false
 	var mp: PopupMenu = more.get_popup()
 	# Ids are fixed per entry so reordering the menu never changes what an id does.
-	for it in [["New case…", m.MoreItem.NEW_CASE],
-			["Card list sidebar", m.MoreItem.SIDEBAR], ["Case Workshop", m.MoreItem.WORKSHOP], [m.DailyGuess.MENU_ENTRY, m.MoreItem.SUSPICIONS]]:
+	# Reworked (Michael, Dec 20): the Case Workshop lives on the case board, reduced motion
+	# in Settings, the tutorial on the Diabologue's contents page; the dev log was the same
+	# files as "Save my case log"; the build is a footnote, not an entry.
+	for it in [["New case…", m.MoreItem.NEW_CASE], ["Card list sidebar", m.MoreItem.SIDEBAR],
+			[m.DailyGuess.MENU_ENTRY, m.MoreItem.SUSPICIONS], ["Diabologue", m.MoreItem.MANUAL],
+			["Settings…", m.MoreItem.SETTINGS], ["Credits", m.MoreItem.CREDITS]]:   # Credits: release readiness (Dec 19)
 		mp.add_item(it[0], it[1])
-	mp.add_check_item("Reduced motion", m.MoreItem.REDUCED_MOTION)
-	mp.set_item_checked(mp.get_item_index(m.MoreItem.REDUCED_MOTION), m.reduced_motion)
-	mp.add_item("Diabologue", m.MoreItem.MANUAL)
-	mp.add_item("Replay tutorial", m.MoreItem.TUTORIAL)   # tutorial_beats.md §1
-	mp.add_item("Settings…", m.MoreItem.SETTINGS)
-	mp.add_item("Credits", m.MoreItem.CREDITS)   # release readiness (Dec 19)
-	# The dev tool and leaving sit apart from the everyday entries (Limner, Nov 28). A release
-	# build hides the dev log (playtest release, Nov 29); testers save theirs instead.
+	# Saving the log and leaving sit apart from the everyday entries (Limner, Nov 28).
 	mp.add_separator()
 	mp.add_item("Save my case log", m.MoreItem.SAVE_LOG)
-	if not GameSettings.release_ui():
-		mp.add_item("Write dev log", m.MoreItem.LOG)
-	# The build, greyed out, just above leaving: Exit Game stays the last entry (Michael, Nov 22).
-	if GameSettings.version_label() != "":
-		mp.add_item(GameSettings.version_label(), m.MoreItem.VERSION)
-		mp.set_item_disabled(mp.get_item_index(m.MoreItem.VERSION), true)
 	mp.add_separator()
 	mp.add_item(m.MAIN_MENU, m.MoreItem.MAIN_MENU)   # Michael, Dec 6
-	mp.add_item(m.EXIT_GAME, m.MoreItem.EXIT)
+	mp.add_item(m.EXIT_GAME, m.MoreItem.EXIT)   # the last entry (Michael, Nov 22)
+	mp.set_meta("column_footnote", GameSettings.version_label())
 	m.more_popup = mp
 	mp.id_pressed.connect(func(i):
 		m._on_more(i))
@@ -141,10 +134,8 @@ static func build(m) -> void:
 			m.roll_window._refresh()
 			m.roll_window.popup_centered())
 	top.add_child(m.roll_button)
-	m.theory_label = Label.new()
-	m.theory_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	m.theory_label.add_theme_color_override("font_color", UITheme.color("muted"))
-	root.add_child(m.theory_label)
+	# No "Your private theory" line above the map (Michael, Dec 19): the profile and the
+	# case board carry the guesses.
 
 	# Top: the map, the townsfolk, the profile. Bottom: what you can do, beside the log.
 	var body = VSplitContainer.new()
@@ -246,10 +237,14 @@ static func build(m) -> void:
 	# _hold_panel_size() in profile_panel.gd keeps it held (and grows it) from there.
 	# With Pirata One's name two steps smaller (Michael, Dec 19) it measures 720; 721 is kept.
 	m.profile.custom_minimum_size = Vector2(580, 721)
-	m.profile.person_changed.connect(func(id): m.case_view.show_profile(id))
-	m.profile.changed.connect(func():
-		m.theory_label.text = m.g.theory_status()
-		m.cast_list.refresh())
+	m.profile.person_changed.connect(func(id):
+		m.case_view.show_profile(id)
+		# Choosing from the name list counts as a pick, so the person action (Find, then
+		# Talk; Michael, Dec 20) follows the profile at once (Codex on #1137).
+		m._day_pick = id
+		if m.g != null and m.g.state == "day":
+			m.Actions.refresh(m))
+	m.profile.changed.connect(func(): m.cast_list.refresh())
 	m.profile.card_clicked.connect(func(n):
 		m._open_case_view()
 		m.case_view.reveal(n)
@@ -352,7 +347,7 @@ static func build(m) -> void:
 	st.text = "Case board (newest first)"
 	m.side.add_child(st)
 	m.side_filter = LineEdit.new()
-	m.side_filter.placeholder_text = "filter: person, place, kind, d2, n1, text; join with + (greta+night)"
+	m.side_filter.placeholder_text = "Search by keyword..."   # Michael, Dec 20
 	m.side_filter.text_changed.connect(func(_t): m._refresh_side())
 	m.side.add_child(m.side_filter)
 	m.side_sightings_check = m._day_sightings_check(func(): m._refresh_side())
@@ -411,6 +406,7 @@ static func build(m) -> void:
 	m.roles_scroll_cue = ScrollCue.wrap(rsc)   # more above or below (Michael, Nov 29)
 
 	m.popup = PopupPanel.new()
+	Sfx.mark_children(m.popup, "choose")   # picking from a menu (sfx catalog §2; Michael, Dec 19)
 	m.popup.add_theme_stylebox_override("panel", UITheme.panel("popup"))
 	m.add_child(m.popup)
 
@@ -469,6 +465,7 @@ static func build(m) -> void:
 	m.headlines.center_rect_provider = func():
 		return m.map_stage.get_global_rect() if m.map_stage.visible and m.map_stage.is_visible_in_tree() and not m.case_view.visible else Rect2()
 	headline_layer.add_child(m.headlines)
+	m.headlines.reduced_motion = m.reduced_motion
 	m.new_case_screen = NewCaseScreen.new()
 	m.new_case_screen.hide()
 	m.new_case_screen.start_requested.connect(m._on_new_case_start)
