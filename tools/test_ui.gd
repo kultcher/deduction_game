@@ -220,6 +220,23 @@ func _init() -> void:
 	scene._on_town_person_clicked(t.id)
 	await process_frame
 	_check(g.state == "day" and not g.moved and g.w.phase == inspected_phase and scene.profile.current() == t.id, "clicking a person inspects without moving or spending the phase")
+	# Choosing someone else from the profile's name list moves the Find action to them (Codex on #1137).
+	var other = null
+	for n in g.w.living():
+		if n != t and g.can_see_ui(n):
+			other = n
+			break
+	if other != null:
+		var opt: OptionButton = scene.profile.person_opt
+		for i in range(opt.item_count):
+			if opt.get_item_metadata(i) == other.id:
+				opt.select(i)
+				opt.item_selected.emit(i)
+		await process_frame
+		_check(scene.actions.get_children().any(func(b): return b is Button and not b.is_queued_for_deletion() and b.text.begins_with("Find %s at " % other.name)),
+			"choosing %s from the name list moves Find to them" % other.name)
+		scene._on_town_person_clicked(t.id)
+		await process_frame
 	await _press_find(scene, t.name)
 	_check(not g.moved and scene.map.zoom_block == g.w.loc_block(t.loc), "Find looks closer at their block without moving (Michael, Dec 20)")
 	var talk_button = scene.actions.get_children().filter(func(b): return b is Button and not b.is_queued_for_deletion() and b.text == "Talk to " + t.name)
