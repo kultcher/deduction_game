@@ -1124,7 +1124,7 @@ static func _hangable_lead(w, n) -> bool:
 	return false
 
 ## Evil's own record of whom its Poisoner poisoned, by night (Michael, Dec 20: smarter evil 3.1 and
-## 3.2). A poisoned gift fails that night and the day after, so a reading from either is one evil
+## 3.2). A poisoned gift fails that night and the next day, so a reading from either is one evil
 ## knows it broke.
 static func note_poisoned(w, id: String) -> void:
 	if w.evil_plan.is_empty():
@@ -1137,11 +1137,13 @@ static func note_poisoned(w, id: String) -> void:
 	w.evil_plan["poisoned"] = rec
 
 ## Whether evil knows its own Poisoner broke this reading: poisoned the night it was taken (a day
-## gift's reading, the day after that night).
+## gift's reading, the night before).
 static func evil_poisoned_reading(w, holder_id: String, e: Dictionary) -> bool:
 	var nights: Array = w.evil_plan.get("poisoned", {}).get(holder_id, [])
 	var day: int = int(e.get("day", -1))
-	return day in nights or (e.has("phase") and (day - 1) in nights)
+	# Day D comes before night D: a day reading on day D falls under the night before's poison only
+	# (Codex on #1180).
+	return ((day - 1) in nights) if e.has("phase") else (day in nights)
 
 ## Whether a reading fell while a claimed Ill-Omened soul's hanging might have broken every good
 ## gift (the night of the hanging and the day after): evil can't tell whether that omen was real, so
@@ -1152,7 +1154,8 @@ static func _omen_may_have_broken(w, e: Dictionary) -> bool:
 		if str(pe.get("kind", "")) != "omen_hanged":
 			continue
 		var od: int = int(pe.get("day", -99))
-		if day == od or (day == od + 1 and e.has("phase")):
+		# The hanging is by day: that night and the next day, not a reading earlier that day (Codex on #1180).
+		if (day == od and not e.has("phase")) or (day == od + 1 and e.has("phase")):
 			return true
 	return false
 
@@ -1164,8 +1167,7 @@ static func _false_toward_evil(w, e: Dictionary) -> bool:
 		"seer":
 			return bool(d.get("yes", false))
 		"dowser":
-			var night: int = int(e.get("day", -1))
-			var evil_there: int = d.get("group", []).filter(func(id): return w.by_id.has(str(id)) and w.by_id[str(id)].is_evil() and not (bool(w.by_id[str(id)].turned) and int(w.by_id[str(id)].turned_day) >= night)).size()
+			var evil_there: int = d.get("group", []).filter(func(id): return w.by_id.has(str(id)) and FabricationCheck.evil_as_taken(w.by_id[str(id)], e)).size()
 			return int(d.get("count", 0)) > evil_there
 	return false
 

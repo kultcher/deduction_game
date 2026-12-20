@@ -322,12 +322,10 @@ const TRUTH_NOTE: String = "the lie would have gained it little, so it told the 
 ## seed 54875 had a true Dowser reading taken for a Delusional one).
 static func believed_true(w, entry: Dictionary, as_taken: bool = false) -> int:
 	var d: Dictionary = entry.get("data", {})
-	var night: int = int(entry.get("day", -1))
 	var ev: Callable = func(id: String) -> bool:
-		if not w.by_id.has(id) or not w.by_id[id].is_evil():
+		if not w.by_id.has(id):
 			return false
-		var o = w.by_id[id]
-		return not (as_taken and bool(o.turned) and int(o.turned_day) >= night)
+		return evil_as_taken(w.by_id[id], entry) if as_taken else w.by_id[id].is_evil()
 	match str(entry.get("role", "")):
 		"seer":
 			if not d.has("yes"):
@@ -352,6 +350,21 @@ static func believed_true(w, entry: Dictionary, as_taken: bool = false) -> int:
 			return 1 if bool(d["same"]) == (ev.call(a) == ev.call(b)) else 0
 	return -1
 
+
+## Whether o was evil when the reading e was taken, as evil, knowing when its team grew and shrank,
+## can tell: a soul the Revenant's curse turned at a hanging on day T is evil from night T (a day
+## reading on day T came before the hanging), until the curse lifts at the day-F meeting (good again
+## from night F). Anyone else, as now (smarter evil 3.1; seed 54875; Codex on #1180).
+static func evil_as_taken(o, e: Dictionary) -> bool:
+	var t: int = int(o.turned_day)
+	if t < 0:
+		return o.is_evil()
+	var n: int = int(e.get("day", -1))
+	var by_day: bool = e.has("phase")
+	var began: bool = (t < n) if by_day else (t <= n)
+	var f: int = int(o.freed_day)
+	var ended: bool = f >= 0 and ((f < n) if by_day else (f <= n))
+	return began and not ended
 
 static func _name(w, id: String) -> String:
 	return w.by_id[id].name if w.by_id.has(id) else id

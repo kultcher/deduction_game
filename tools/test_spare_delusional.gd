@@ -140,6 +140,30 @@ func _run() -> void:
 	tv.alignment = "good"
 	tv.turned = false
 	tv.turned_day = -1
+	# Turned at the day-1 hanging, so evil for that night's reading, then freed at the day-2 meeting
+	# (Codex on #1180): a Dowser count of one in that crowd was true as taken.
+	var dz1 := {"role": "dowser", "day": 1, "data": {"group": crowd.map(func(x): return x.id), "count": 1}}
+	tv.turned_day = 1
+	tv.freed_day = 2
+	check(FabricationCheck.believed_true(w, dz1, true) == 1, "a soul cursed then freed: evil while the curse held, so the count of one was true as taken")
+	tv.turned_day = -1
+	tv.freed_day = -1
+
+	# Day D comes before night D (Codex on #1180): a day reading on day 3 is broken by the night-2
+	# poison, not by poison laid on night 3 after it.
+	var day_read := {"role": "magistrate", "day": 3, "phase": 1}
+	w.evil_plan["poisoned"][n.id] = [3]
+	check(not Evil.evil_poisoned_reading(w, n.id, day_read), "a day reading, then that night's poison: not explained by it")
+	w.evil_plan["poisoned"][n.id] = [2]
+	check(Evil.evil_poisoned_reading(w, n.id, day_read), "a day reading after the night-2 poison: explained")
+	w.evil_plan["poisoned"].erase(n.id)
+
+	# A claimed Ill-Omened soul hanged on day 3 can't explain a day reading taken earlier that day.
+	var omen3 := {"day": 3, "kind": "omen_hanged", "subjects": ["x"], "by": "world"}
+	w.public_log.append(omen3)
+	check(not Evil._omen_may_have_broken(w, day_read), "a day reading before that day's omen hanging: not explained")
+	check(Evil._omen_may_have_broken(w, {"day": 3}) and Evil._omen_may_have_broken(w, {"day": 4, "phase": 1}), "that night and the next day: explained")
+	w.public_log.erase(omen3)
 
 	# A script without the Delusional: nothing to infer (changed for the test).
 	w.burden_claims.clear()
