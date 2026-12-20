@@ -22,7 +22,21 @@ JSON line per:
 Default seeds: 900 and 42 (7 NPCs), 54875, 692 and 98933 (10 NPCs). RNG states are
 strings (they are 64-bit); doubles are written at full precision.
 
-## The baseline
+## Finding a capture
+
+The checkout keeps only the five logs named by the current baseline directory
+in `.github/workflows/ci.yml`. Earlier entries below describe historical captures.
+To recover an old directory, find its last deletion and extract the preceding
+version into a scratch directory outside the checkout. For example, from the repo root
+in Bash, using a new directory named `../golden-history`:
+
+```bash
+path=tools/golden/baseline_3bd51ea
+removed=$(git log -1 --diff-filter=D --format=%H -- "$path")
+mkdir ../golden-history && git archive "$removed^" "$path" | tar -x -C ../golden-history
+```
+
+## Historical migration baselines
 
 `tools/golden/baseline_3bd51ea/` holds the capture from main at `3bd51ea` (purge 2b
 plus the dialogue pass, Nov 2), gzipped. It was recorded twice in parallel and the two
@@ -31,8 +45,8 @@ captures were identical at zero tolerance, so the game is deterministic under ca
 ### Post-purge baseline (the C# oracle)
 
 `tools/golden/baseline_82faa5b/` is the capture from `claude/purge-2c-3` at `82faa5b`:
-legacy purge 2c and 3 plus the tuning literal hoist, Nov 2. **This is the reference
-the C# migration diffs against** (`--tol 0`). Recorded twice in parallel, identical.
+legacy purge 2c and 3 plus the tuning literal hoist, Nov 2. This was the reference
+the C# migration used (`--tol 0`). Recorded twice in parallel, identical.
 
 Against `baseline_3bd51ea` (with `--ignore engine,discounted,honesty,effects,applied,eff,enabled`,
 the fields the purge retired) seeds 42, 54875 and 900 are identical; 692 and 98933 differ
@@ -2315,7 +2329,8 @@ running when a script fails to compile, and the capture then records the broken 
 
 ```
 godot --headless --path . --script res://tools/golden_capture.gd -- --out /abs/candidate
-python3 tools/golden_diff.py tools/golden/baseline_db5b24e /abs/candidate
+baseline=$(awk '/^  BASELINE: / {print $2}' .github/workflows/ci.yml)
+python3 tools/golden_diff.py "$baseline" /abs/candidate --tol 0
 ```
 
 Options: `--seeds 900:7,54875:10` and `--day N` on the capture (a subset only diffs
