@@ -75,6 +75,13 @@ func set_game(game) -> void:
 	queue_redraw()
 
 ## The hand is going round, or a vote is waiting on the stage to count.
+## A vote count running, or one received and still waiting to start (consume() queues what follows
+## the tally; refresh() starts the hands going round). The main screen holds a ballot's result
+## until it ends (main.after_count; Codex on #1167).
+func counting() -> bool:
+	return animating() or not _after_count.is_empty()
+
+
 func animating() -> bool:
 	return _t >= 0.0 or not _deferred.is_empty()
 

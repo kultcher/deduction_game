@@ -8,7 +8,8 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. Reading confirmations (section 2,
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. A listener's own burden
+(section 4): 20 December 2026, against `638c9cde`. Reading confirmations (section 2,
 “Memory that persists”) and the Confessor's summons (section 4): 10 December 2026, against `main`
 at `4810f503`. The stolen face (section 4): 10 December 2026, against `4810f503`. Evil's frame
 memory: 12 December 2026, against `5676c2d3` (two frames). Lies caught about someone else, with
@@ -361,6 +362,11 @@ not NPC memory of the answer as a fact.
   announced ward attacks, and other public events in the timeline.
 - The listener's own alignment, gift, readings, outings, and proven knowledge. A Martyr
   substitution also gives a public known role.
+- **The listener's own burden**, unless it's hidden from its holder (the Delusional): a holder
+  rules out every other burden, and anyone else holding its own. An evil soul's good self (the
+  cover mind it reasons with) knows the burden its real self holds. Before Dec 20 that cover read
+  as holding none, so a Marked soul the curse turned would weigh someone else being Marked
+  (playtest 58715, note 8). Anchor: `WorkshopBridge.own_burden`.
 - **Latest public role claims, only when a case is put to a juror.** They are background on
   both sides of the case, read by the role check and movement model. Citing the same claim
   does not double-count it. An older superseded claim is not background. A public claim is
@@ -460,6 +466,14 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   `BACKLOG.md`. It would need new juror machinery.
 
 ## Change log
+
+- **2026-12-20 (own burden for a turned soul's good self, playtest 58715 note 8):** An evil soul's
+  cover mind passed the judge an empty burden, so a Marked or Unrequited soul turned by the
+  Revenant's curse "knew" it held none. That ruled it out as the holder and left the burden free
+  for someone else; Dorian, turned, claimed the only Mark and then weighed Isolde being Marked. →
+  The cover mind now carries its real self's known burden. Verified with
+  `test_own_burden_knowledge` against `main` at `638c9cde`. Golden moves only on seed 54875, where
+  the turned Unrequited Dorian's good self now reasons with his burden; the outcome is unchanged.
 
 - **2026-12-18 (#1077, readings told out of order):** An NPC told the player its readings only
   from the front, so "told" meant everything before a count. → An answer that names someone can
