@@ -354,7 +354,7 @@ static func build(m) -> void:
 	st.text = "Case board (newest first)"
 	m.side.add_child(st)
 	m.side_filter = LineEdit.new()
-	m.side_filter.placeholder_text = "filter: person, place, kind, d2, n1, text; join with + (greta+night)"
+	m.side_filter.placeholder_text = "Search by keyword..."   # Michael, Dec 20
 	m.side_filter.text_changed.connect(func(_t): m._refresh_side())
 	m.side.add_child(m.side_filter)
 	m.side_sightings_check = m._day_sightings_check(func(): m._refresh_side())
