@@ -123,7 +123,8 @@ static func claim(w, n, kind: String, public: bool, why: String, audience: Strin
 		var me: String = ("was at the graveyard, at %s's grave. I loved them, and now they'll never know" % bl.name) if grave else ("went to %s's door. I've cared for them a long while, and they've no idea" % bl.name)
 		# Michael's Nov 21 lines (Herald): the door, or the grave once the beloved is dead.
 		line = _mind().say_voiced(n, "burden_unrequited_grave" if grave else "burden_unrequited_reveal", "...I wasn't home. I %s. Please, keep it quiet." % me, {"secret": me, "beloved": bl.name})
-		text = "%s admitted they have an unrequited love for %s." % [n.name, bl.name]
+		line["burden"] = "unrequited"  # shown beside the words as the burden's name (Herald, #1166; Michael, Dec 20)
+		text = "%s admitted they have an Unrequited love for %s." % [n.name, bl.name]
 	elif not rival.is_empty() and not n.is_evil():
 		# The real holder answers a claim already made: one of them is lying.
 		var r = w.by_id[rival[0]]
@@ -210,7 +211,8 @@ static func _unrequited_counterclaim(w, n, others: Array) -> Dictionary:
 	res["line"] = _mind().say_voiced(n, "burden_unrequited_counterclaim",
 		"%s is lying. The unrequited love is mine: I've cared for %s a long while, and they've no idea." % [r.name, b.name],
 		{"claimant": r.name, "beloved": b.name})
-	res["fact"]["text"] = "%s says they, not %s, have an unrequited love: for %s." % [n.name, r.name, b.name]
+	res["line"]["burden"] = "unrequited"
+	res["fact"]["text"] = "%s says they, not %s, have an Unrequited love: for %s." % [n.name, r.name, b.name]
 	reveal_cost(w, n, w.living())
 	w.dlog.think(n.id, "counterclaim", "%s claimed my burden: I come out with my love for %s before the town." % [r.name, b.name], {"burden": "unrequited", "rival": r.id, "beloved": b.id})
 	return res
@@ -486,7 +488,7 @@ static func setup_unrequited(w) -> void:
 			continue
 		var b = w.by_id[n.beloved]
 		n.secret = {"kind": "unrequited", "burden": true, "beloved": b.id, "dest": b.home_block,
-			"text": "has an unrequited love for %s" % b.name,
+			"text": "has an Unrequited love for %s" % b.name,
 			"me": "went to %s's door. I've cared for them a long while, and they've no idea" % b.name}
 		n.npc_trust[b.id] = 1.0 - Tuning.Setup.INITIAL_TRUST_JITTER
 		n.suspicion[b.id] = minf(float(n.suspicion.get(b.id, Tuning.Setup.INITIAL_SUSPICION_BASE)), Tuning.Setup.INITIAL_SUSPICION_BASE + Tuning.Setup.INITIAL_SUSPICION_FRIEND)
@@ -515,7 +517,8 @@ static func unrequited_visit(w, n) -> String:
 	return b.home_block
 
 ## What any Unrequited confession or gossip adds to its fact: the beloved, the burden flag,
-## the date and the card's words ("X admitted they have an unrequited love for Y", §9 item 11).
+## the date and the card's words ("X admitted they have an Unrequited love for Y", §9 item 11; the
+## burden's name capitalised, so the card carries its styling: Herald, Michael, Dec 20).
 ## Empty for any other secret.
 static func errand_extras(w, o) -> Dictionary:
 	if str(o.secret.get("kind", "")) != "unrequited":
@@ -524,10 +527,16 @@ static func errand_extras(w, o) -> Dictionary:
 	if b == null:
 		return {}
 	return {"secret_kind": "unrequited", "mod": "unrequited", "burden": true, "beloved": b.id,
-		"observed_at": told_at(w), "text": "%s admitted they have an unrequited love for %s." % [o.name, b.name]}
+		"observed_at": told_at(w), "text": "%s admitted they have an Unrequited love for %s." % [o.name, b.name]}
 
 static func with_errand(w, o, fact: Dictionary) -> Dictionary:
+	var nd: int = int(fact.get("day", -1)) if int(fact.get("phase", -1)) == C.NIGHT else -1
 	fact.merge(errand_extras(w, o), true)
+	# A confession that answers for a night keeps the night in its card's words, so the same love
+	# confessed for two nights is two cards, not one card told twice (playtest 58715: Merrin's
+	# Night 3 confession rejoined her Night 2 card; Michael, Dec 20, via Herald). DRAFT wording.
+	if nd >= 0 and fact.get("burden", false):
+		fact["text"] = str(fact["text"]).trim_suffix(".") + (" (out on night %d)." % nd)
 	return fact
 
 ## Defending within reason (§9 item 13): a reading it would volunteer that implicates the
@@ -702,6 +711,7 @@ static func spell_breaks(w, n) -> Dictionary:
 	n.secret_public = true
 	w.dlog.think(n.id, "spell_breaks", "Can't keep believing %s is good: suspicion %.2f. Gives up the burden." % [b.name, float(n.suspicion[b.id])], {"burden": "unrequited", "beloved": b.id, "day": w.day})
 	var line: Dictionary = _mind().say_voiced(n, "burden_unrequited_spell_breaks", "I kept telling myself %s was good. I can't keep telling myself that, not after this." % b.name, {"beloved": b.name})
+	line["burden"] = "unrequited"
 	var fact: Dictionary = with_errand(w, n, {"kind": "secret", "subject": [n.id], "owner": n.id, "source": n.id, "public": true})
 	fact["spell_broken"] = true
 	reveal_cost(w, n, w.living())

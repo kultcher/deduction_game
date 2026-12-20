@@ -1,7 +1,7 @@
 ## Burdens prototype, stage 2: Unrequited (docs/design/burdens.md §2 and §9 items 11-14). The
 ## holder trusts the beloved near the maximum, visits their door on some nights (their grave
 ## once they're dead), holds back a reading that strongly implicates them unless it's itself
-## nominated, and a confession names the love: "X admitted they have an unrequited love for Y".
+## nominated, and a confession names the love: "X admitted they have an Unrequited love for Y".
 extends SceneTree
 const Game = preload("res://game/game.gd")
 const Burdens = preload("res://sim/burdens.gd")
@@ -84,7 +84,7 @@ func _init() -> void:
 	w.meeting["pending"] = {}
 	# The reveal's card.
 	var fact: Dictionary = Burdens.with_errand(w, o, {"kind": "secret", "subject": [o.id], "owner": o.id, "source": o.id, "secret_kind": "unrequited", "text": "old"})
-	_check(fact["beloved"] == b.id and fact["burden"] and fact["text"] == "%s admitted they have an unrequited love for %s." % [o.name, b.name], "a confession names the love, and carries the beloved")
+	_check(fact["beloved"] == b.id and fact["burden"] and fact["text"] == "%s admitted they have an Unrequited love for %s." % [o.name, b.name], "a confession names the love, and carries the beloved")
 	_check(fact.has("observed_at"), "and is dated")
 	# The reveal's cost: a listener trusts the Unrequited less, once.
 	var l = goods[3]
@@ -145,7 +145,7 @@ func _evil_bluff() -> void:
 	var target = w.living_good().filter(func(m): return m.home_block != e.home_block)[0]
 	var ub: Dictionary = Burdens.evil_unrequited_bluff(w, e, 1, target.home_block)
 	_check(not ub.is_empty() and w.by_id[ub["fact"]["beloved"]].home_block == target.home_block, "a sighting on a block where someone lives: evil claims to love someone who lives there")
-	_check(ub["fact"].get("secret_kind", "") == "unrequited" and "unrequited love" in str(ub["fact"].get("text", "")), "with the same card the real one gives")
+	_check(ub["fact"].get("secret_kind", "") == "unrequited" and "Unrequited love" in str(ub["fact"].get("text", "")), "with the same card the real one gives")
 	var far: String = ""
 	for blk in C.BLOCKS.keys():
 		if blk != target.home_block and blk != e.home_block and blk != "hill":

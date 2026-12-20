@@ -398,7 +398,10 @@ static func _queue_pair_rebuttals(w, st: Dictionary) -> void:
 				proof = "cleared"
 			if proof == "":
 				continue
-			var key: String = "rebutted_pair:%s:%s:%s" % [src, str(ident.get("role", "")), str(ident.get("made", pe.get("day", -1)))]
+			# Once per accuser, partner and proof, not once per reading: a reader who names the same pair
+			# night after night (an evil Seer bluff does) draws one answer, not one each (playtest 58715,
+			# note 3: Isolde rebutted Merrin's three identical pairs in a row).
+			var key: String = "rebutted_pair:%s:%s:%s" % [src, other, proof]
 			if l.dialogue_memory.get(key, false):
 				continue
 			if not st.has("rebut"):
