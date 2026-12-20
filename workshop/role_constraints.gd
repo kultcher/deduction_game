@@ -603,6 +603,66 @@ static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_ha
 		return SolverBackend._bridge().RoleFitsWeightsMemoByHandle(memo_slot, u_handle, sub_indices, fallback_worlds, packed.header, packed.pub_roles, packed.forced_lamp, packed.card_ints)
 	return SolverBackend._bridge().RoleFitsWeightsByHandle(u_handle, sub_indices, fallback_worlds, packed.header, packed.pub_roles, packed.forced_lamp, packed.card_ints)
 
+## Which of `swap_card_ids` fits_weights_batch can take exactly (Lantern, Dec 20, on #1175).
+## The batch reads one set of routes (okay and forced_lamp, from the unswapped cards) for every
+## swap and for its declaration-only tables, where _fits_over routes each card set afresh: the
+## swapped cards, neutral and personal, and their all-claims declaration set. Turning a route
+## report (a Night Watch, Sexton, Medium...) into a claim can change those routes, so a swap
+## joins the batch only when every route it would read in _fits_over matches the one the batch
+## uses. Returns 1 per swap that matches, 0 per swap that must take the old path (all 0 when
+## the declaration routes differ, since every swap reads those).
+static func batch_routes_match(view: Dictionary, cards: Array, personal: Dictionary, swap_card_ids: Array) -> PackedByteArray:
+	var out := PackedByteArray()
+	out.resize(swap_card_ids.size())
+	out.fill(1)
+	if swap_card_ids.is_empty() or not Activity.available(view):
+		return out
+	var has_personal: bool = not personal.is_empty()
+	# What the batch uses: the neutral routes of the unswapped cards (as _pack_eval_inputs with
+	# no knowledge and bluffs on), and the personal okay with the neutral forced_lamp.
+	var base_n: Dictionary = Activity.routes(view, _routing_cards(_live_cards(cards)), {}, {}, false)
+	var base_ok: bool = bool(base_n.get("okay", false))
+	var base_fl: Array = base_n.get("forced_lamp", []) if base_ok else []
+	var pers_ok: bool = base_ok
+	if has_personal:
+		pers_ok = bool(Activity.routes(view, _routing_cards(_live_cards(cards)), {}, personal, false).get("okay", false))
+	var used_n: Array = [base_ok, base_fl]
+	var used_p: Array = [pers_ok, base_fl if pers_ok else []]
+	var same := func(r: Dictionary, used: Array) -> bool:
+		var ok: bool = bool(r.get("okay", false))
+		return [ok, r.get("forced_lamp", []) if ok else []] == used
+	# The declaration-only set (_fits_over): every report a claim with no content. It is the
+	# same for every swap, since the swapped card is already a claim there.
+	var decl: Array = []
+	for c in cards:
+		var cl: Dictionary = c
+		if c.get("kind", "") == "report":
+			cl = c.duplicate()
+			cl.kind = "claim"
+			cl.data = {}
+		decl.append(cl)
+	var decl_routing: Array = _routing_cards(_live_cards(decl))
+	if not same.call(Activity.routes(view, decl_routing, {}, {}, false), used_n) \
+		or (has_personal and not same.call(Activity.routes(view, decl_routing, {}, personal, false), used_p)):
+		out.fill(0)
+		return out
+	for s in range(swap_card_ids.size()):
+		var sid: String = str(swap_card_ids[s])
+		var swapped: Array = []
+		for c in cards:
+			if str(c.get("id", "")) != sid:
+				swapped.append(c)
+				continue
+			var cl: Dictionary = c.duplicate()
+			cl.kind = "claim"
+			cl.data = {}
+			swapped.append(cl)
+		var s_routing: Array = _routing_cards(_live_cards(swapped))
+		if not same.call(Activity.routes(view, s_routing, {}, {}, false), used_n) \
+			or (has_personal and not same.call(Activity.routes(view, s_routing, {}, personal, false), used_p)):
+			out[s] = 0
+	return out
+
 ## Evaluates N single-report-to-claim swaps over `u_handle` in one C# call (case 58715 part 2).
 static func fits_weights_batch(view: Dictionary, u_handle: int, cards: Array, personal: Dictionary, swap_card_ids: Array, default_err: float, w_all: PackedFloat64Array, rs_weights: PackedFloat64Array = PackedFloat64Array(), mc_weights: PackedFloat64Array = PackedFloat64Array(), cf_weights: PackedFloat64Array = PackedFloat64Array()) -> PackedFloat64Array:
 	var ids: Array = view.people.map(func(p): return p.id)
