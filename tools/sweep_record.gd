@@ -551,13 +551,28 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 		ba[side + "_accusations"] += 1
 		if bare:
 			ba[side + "_bare"] += 1
+	# Each day's alignment at the meeting, from the log in order (Codex on #1145, twice): frozen at the
+	# day's hanging, since a Revenant's curse turns its victim only after it, while a totem burned
+	# earlier that day has already freed them; a day with no hanging keeps its last state.
+	var at_meeting: Dictionary = {}
+	var cur: Dictionary = {}
+	for id in w.initial_evil_ids:
+		cur[id] = true
+	for e in w.dlog.entries:
+		var ed: int = int(e.get("day", -1))
+		if e["type"] == "execution" and not at_meeting.has(ed):
+			at_meeting[ed] = cur.duplicate()
+		elif e["type"] in ["turned", "freed"]:
+			cur[str(e.get("target", ""))] = e["type"] == "turned"
+		if not at_meeting.has(ed):
+			at_meeting["last:%d" % ed] = cur.duplicate()
 	var last_day: int = w.day - 1 if w.day > w.max_days else w.day
 	for d in range(1, last_day + 1):
+		var snap: Dictionary = at_meeting.get(d, at_meeting.get("last:%d" % d, {}))
 		for n in w.npcs:
 			if n.alive or n.death_day >= d:
-				# Alignment before the evening's meeting: a curse at that hanging turns its victim only
-				# after the accusations (Codex on #1145).
-				ba["evil_evenings" if _evil_at(w, turns, n.id, d, C.EVENING - 1) else "good_evenings"] += 1
+				var evil_then: bool = bool(snap.get(n.id, n.id in w.initial_evil_ids)) if not snap.is_empty() else _evil_at(w, turns, n.id, d, C.EVENING - 1)
+				ba["evil_evenings" if evil_then else "good_evenings"] += 1
 	# The Revenant as evil's Minion frame (#1107): dealt, switched to (`revenant_frame_on`), hanged,
 	# hanged with its curse ready (a `turned` entry the day it hanged), and evil's win.
 	var rv := {"dealt": 0, "frame_on": 0, "hanged": 0, "hanged_cursed": 0, "evil_won": 0}

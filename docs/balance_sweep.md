@@ -276,8 +276,8 @@ One JSON object per game. Flat fields:
     - `bare_accuse`: `evil_bare`, `good_bare`, `evil_accusations`, `good_accusations` (meeting
       accusations, from the `accusation_line` entry's `kind`, and floor speakers against a nominee,
       from `supporter`'s `bare`, a pile-on counted once; both carry the speaker's `evil`),
-      `evil_evenings` and `good_evenings` (living NPC-days, by alignment before that evening's
-      meeting), `borrowed` and `held` (evil's
+      `evil_evenings` and `good_evenings` (living NPC-days, by alignment at that day's meeting:
+      the log's turns and frees up to its hanging), `borrowed` and `held` (evil's
       `borrowed_reason` and `bare_accuse_held` thinks). `accusation_line` and the two `supporter`
       fields are written from Dec 20 (log only).
     - `revenant_frame`: `dealt` (1 when a Revenant was dealt evil), `frame_on` (evil switched to it:
