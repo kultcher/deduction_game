@@ -553,10 +553,17 @@ static func _town_sighting_key(n, b: Dictionary) -> String:
 
 ## A reading the dead told them privately, brought to the town (Nov 5): it would be lost
 ## otherwise. Named, since there's no one left to protect. At most one per speaker per
-## meeting; the more they trusted the dead, the likelier. Good minds only for now (evil
-## inventing a dead person's reading is a follow-up).
+## meeting; the more they trusted the dead, the likelier. An evil speaker may instead bring a
+## reading the dead never gave (Evil.dead_invention; Michael, Dec 20), told the same way: the same
+## decision, line, card and weighting, so nothing the player sees sets it apart.
 static func _late_relay(w, n, lines: Array, facts: Array) -> void:
-	if n.is_evil() or n.silenced:
+	if n.silenced:
+		return
+	if n.is_evil():
+		var rec: Dictionary = Evil.dead_invention(w, n)
+		if rec.is_empty() or not w.by_id.has(str(rec["dead"])):
+			return
+		_offer_late(w, n, w.by_id[str(rec["dead"])], rec["entry"], lines, facts, str(rec.get("why", "")))
 		return
 	for src_id in n.known_claims:
 		if not w.by_id.has(src_id) or w.by_id[src_id].alive or src_id == n.id:
@@ -565,37 +572,54 @@ static func _late_relay(w, n, lines: Array, facts: Array) -> void:
 		for e in n.known_claims[src_id].get("readings", []):
 			if not e is Dictionary or _reading_public(w, src, e) or Burdens.relay_against_beloved(w, n, e):
 				continue
-			var key: String = "town|late:%s:%d:%s" % [src_id, int(e.get("day", -1)), str(e.get("role", ""))]
-			if n.told_to.has(key):
-				continue
-			var parts = {"base": Tuning.Meeting.LATE_RELAY_BASE,
-				"trust_in_dead": (n.npc_trust.get(src_id, 0.5) - 0.5) * Tuning.Meeting.LATE_RELAY_TRUST_SLOPE,
-				"openness": (0.5 - trait_of(n, "privacy")) * Tuning.Meeting.LATE_RELAY_OPENNESS_SLOPE}
-			if not decide(w, n, "late_relay", parts, "Tell the town what %s told them before dying (%s, day %d)?" % [src_id, str(e.get("role", "")), int(e.get("day", -1))]):
-				continue # they may yet, at a later meeting
-			n.told_to[key] = true
-			MindWithheld.note_shared(w, n, e, "public")  # a late reading held back from a Call on, now told (Codex on #588)
-			var rn: String = C.role_name(e["role"])
-			# Say when, relative to today, once: a "night N" inside the reading's own text (the
-			# Veteran's, the Medium's) is dropped if it's that night, or said as a person would.
-			var rday: int = int(e.get("day", w.day))
-			var said: String = "%s %s" % [C.spoken_when(rday, w.day), C.third_person(relay_body(reading_body(e["text"]), rday, w.day))]
-			lines.append(say_voiced(n, "meeting_late_relay", "Before %s died, they told me they were the %s, and that %s." % [src.name, rn, said],
-				{"dead": src.name, "role": rn, "reading": said}))
-			var f: Dictionary = info_fact(w, src, e)
-			f["via"] = n.id
-			f["public"] = true
-			f["text"] = "%s says the late %s (as %s, night %d) told them: %s." % [n.name, src.name, rn, int(e.get("day", -1)), said]
-			facts.append(f)
-			# Told before the town: public grounds for every mind, the teller's own copy
-			# included (Codex review of PR #77). The source's own statement stays private.
-			for l in w.living():
-				if l != n:
-					apply_info(w, l, src, e, C.RELAY_WEIGHT * heard_weight(l, n), n.id, false, true)
-			apply_info(w, n, src, e, Tuning.Meeting.LATE_RELAY_TELLER_MARK, "", false, true)
-			w.public_event("reading", Gifts.implicated(e), n.id, {"reading": Gifts.identity(src_id, e)})
-			w.dlog.think(n.id, "relay", "Tells the town %s's private %s reading, heard before they died." % [src_id, e["role"]], {"src": src_id})
-			return
+			if _offer_late(w, n, src, e, lines, facts):
+				return
+
+## Offer one late relay of src's reading e; true once told. `lie_why`: evil's reason, for a reading
+## the dead never gave.
+static func _offer_late(w, n, src, e: Dictionary, lines: Array, facts: Array, lie_why: String = "") -> bool:
+	var src_id: String = src.id
+	var key: String = "town|late:%s:%d:%s" % [src_id, int(e.get("day", -1)), str(e.get("role", ""))]
+	if n.told_to.has(key):
+		return false
+	var parts = {"base": Tuning.Meeting.LATE_RELAY_BASE,
+		"trust_in_dead": (n.npc_trust.get(src_id, 0.5) - 0.5) * Tuning.Meeting.LATE_RELAY_TRUST_SLOPE,
+		"openness": (0.5 - trait_of(n, "privacy")) * Tuning.Meeting.LATE_RELAY_OPENNESS_SLOPE}
+	if not decide(w, n, "late_relay", parts, "Tell the town what %s told them before dying (%s, day %d)?" % [src_id, str(e.get("role", "")), int(e.get("day", -1))]):
+		return false # they may yet, at a later meeting
+	n.told_to[key] = true
+	if lie_why == "":
+		MindWithheld.note_shared(w, n, e, "public")  # a late reading held back from a Call on, now told (Codex on #588)
+	var rn: String = C.role_name(e["role"])
+	# Say when, relative to today, once: a "night N" inside the reading's own text (the
+	# Veteran's, the Medium's) is dropped if it's that night, or said as a person would.
+	var rday: int = int(e.get("day", w.day))
+	var said: String = "%s %s" % [C.spoken_when(rday, w.day), C.third_person(relay_body(reading_body(e["text"]), rday, w.day))]
+	lines.append(say_voiced(n, "meeting_late_relay", "Before %s died, they told me they were the %s, and that %s." % [src.name, rn, said],
+		{"dead": src.name, "role": rn, "reading": said}))
+	var f: Dictionary = info_fact(w, src, e)
+	f["via"] = n.id
+	f["public"] = true
+	f["text"] = "%s says the late %s (as %s, night %d) told them: %s." % [n.name, src.name, rn, int(e.get("day", -1)), said]
+	facts.append(f)
+	# Told before the town: public grounds for every mind, the teller's own copy
+	# included (Codex review of PR #77). The source's own statement stays private.
+	# A listener the dead told otherwise notices the swap and doesn't take it (Michael, Dec 20).
+	var Social = load("res://sim/social.gd")
+	for l in w.living():
+		if l != n and not Social.dead_reading_swap(w, l, n.id, src, e):
+			apply_info(w, l, src, e, C.RELAY_WEIGHT * heard_weight(l, n), n.id, false, true)
+	if lie_why == "":
+		apply_info(w, n, src, e, Tuning.Meeting.LATE_RELAY_TELLER_MARK, "", false, true)  # evil knows its invention false
+	for own in src.info_log:
+		if int(own.get("day", -1)) == rday and str(own.get("role", "")) == str(e.get("role", "")):
+			own["told_town"] = true  # the town has now heard that night's reading, true or not
+	w.public_event("reading", Gifts.implicated(e), n.id, {"reading": Gifts.identity(src_id, e)})
+	if lie_why != "":
+		w.dlog.think(n.id, "lie", "Told the town the late %s's %s reading, which they never gave: %s." % [src.name, rn, lie_why], {"lie": true, "use": "dead_invention", "route": "meeting", "dead": src_id})
+	else:
+		w.dlog.think(n.id, "relay", "Tells the town %s's private %s reading, heard before they died." % [src_id, e["role"]], {"src": src_id})
+	return true
 
 ## Has this reading of src already been told to the whole town?
 static func _reading_public(w, src, e: Dictionary) -> bool:
@@ -1156,6 +1180,7 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 					Evil.blames_turned_gift(w, n, e)
 				w.dlog.think(n.id, "lie", "Told the made-up %s reading it would rather have left unsaid, since %s." % [C.role_name(str(e.get("role", ""))), "it was asked for" if asked else "a claim without its readings would look worse"], {"lie": true})
 			e["shared"] = true
+			e["told_town"] = true  # what evil knows the town heard (Evil.dead_invention; Michael, Dec 20)
 			MindWithheld.note_shared(w, n, e, "public")
 			var weights = {}
 			for x in implicated(e):
