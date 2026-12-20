@@ -1162,7 +1162,7 @@ static func _omen_may_have_broken(w, e: Dictionary) -> bool:
 ## Whether a reading evil knows to be false erred toward evil, as a Marked soul among its subjects
 ## would make it (the Marked reads evil): a Seer's "yes", a Dowser's count too high, a Magistrate's
 ## answer either way.
-static func _false_toward_evil(w, e: Dictionary) -> bool:
+static func _false_toward_evil(w, e: Dictionary, holder_id: String = "") -> bool:
 	var d: Dictionary = e.get("data", {})
 	match str(e.get("role", "")):
 		"seer":
@@ -1170,8 +1170,8 @@ static func _false_toward_evil(w, e: Dictionary) -> bool:
 		"magistrate":
 			return true  # a Marked soul in the pair could have tipped "same" or "different" either way
 		"dowser":
-			var then: Array = e.get("team_then", {}).get("evil", [])
-			var evil_there: int = d.get("group", []).filter(func(id): return (str(id) in then) if e.has("team_then") else (w.by_id.has(str(id)) and FabricationCheck.evil_as_taken(w.by_id[str(id)], e))).size()
+			var then: Dictionary = FabricationCheck.team_then(w, holder_id, e)
+			var evil_there: int = d.get("group", []).filter(func(id): return (str(id) in then.get("evil", [])) if not then.is_empty() else (w.by_id.has(str(id)) and FabricationCheck.evil_as_taken(w.by_id[str(id)], e))).size()
 			return int(d.get("count", 0)) > evil_there
 	return false
 
@@ -1208,7 +1208,7 @@ static func inferred_delusional(w, n) -> bool:
 	for e in n.info_log:
 		if not bool(e.get("shared", false)) or bool(e.get("fake", false)):
 			continue
-		if FabricationCheck.believed_true(w, e, true) != 0:
+		if FabricationCheck.believed_true(w, e, true, n.id) != 0:
 			continue
 		# A Seer's false "yes" may be its red herring, a good soul that reads as the Demon to a
 		# healthy Seer, whom evil can't know: only a false "no" gives it away (Codex on #1180).
@@ -1216,7 +1216,7 @@ static func inferred_delusional(w, n) -> bool:
 			continue
 		if evil_poisoned_reading(w, n.id, e) or _omen_may_have_broken(w, e):
 			continue
-		if _false_toward_evil(w, e) and Gifts.subjects(e).any(func(id): return id in marked):
+		if _false_toward_evil(w, e, n.id) and Gifts.subjects(e).any(func(id): return id in marked):
 			continue
 		return true
 	return false

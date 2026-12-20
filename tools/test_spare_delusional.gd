@@ -178,16 +178,17 @@ func _run() -> void:
 	# Evil's team as it stood when the reading was taken, noted with it (Codex on #1180: a curse
 	# lifted by day, a Scion become the Demon): judged by that, not by today's team.
 	var snap := {"role": "dowser", "day": 1, "data": {"group": crowd.map(func(x): return x.id), "count": 0}}
-	w._note_team_then(snap)
-	check(snap.has("team_then") and snap["team_then"]["evil"].is_empty(), "a reading notes evil's team among its subjects as it stood: %s" % str(snap.get("team_then", {})))
+	w._note_team_then(n, snap)
+	var noted: Dictionary = FabricationCheck.team_then(w, n.id, snap)
+	check(not noted.is_empty() and noted["evil"].is_empty() and not snap.has("team_then"), "evil notes its team among a reading's subjects as it stood, in its plan, not on the reading: %s" % str(noted))
 	crowd[0].alignment = "evil"  # turned or promoted since (set by hand for the check)
-	check(FabricationCheck.believed_true(w, snap) == 0 and FabricationCheck.believed_true(w, snap, true) == 1, "judged as taken by the noted team, not today's")
+	check(FabricationCheck.believed_true(w, snap) == 0 and FabricationCheck.believed_true(w, snap, true, n.id) == 1, "judged as taken by the noted team, not today's")
 	crowd[0].alignment = "good"
 	var arch := {"role": "archivist", "day": 0, "data": {"pair": [crowd[1].id, crowd[2].id], "role": str(crowd[1].role)}}
-	w._note_team_then(arch)
+	w._note_team_then(n, arch)
 	var was_role: String = str(crowd[1].role)
 	crowd[1].role = "demon"  # as a Scion's promotion would change it (set by hand)
-	check(FabricationCheck.believed_true(w, arch) == 0 and FabricationCheck.believed_true(w, arch, true) == 1, "an Archivist reading judged by the gifts as they stood")
+	check(FabricationCheck.believed_true(w, arch) == 0 and FabricationCheck.believed_true(w, arch, true, n.id) == 1, "an Archivist reading judged by the gifts as they stood")
 	crowd[1].role = was_role
 
 	# A script without the Delusional: nothing to infer (changed for the test).
