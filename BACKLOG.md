@@ -71,10 +71,11 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   3. Credits, licences and a visible version `[decided: direction]`
   4. Mid-case save and resume `[decided: direction]`
   5. Basic UI sound effects `[decided: direction]`
-  6. A "case history" module `[open]`
-  7. Shrinking the assets `[decided: direction]`
-  8. Sharp UI plaques at 1440p and 4K `[decided: direction]`
-  9. Architecture cleanup `[decided: direction]`
+  6. Character voice sounds `[tentative]`
+  7. A "case history" module `[open]`
+  8. Shrinking the assets `[decided: direction]`
+  9. Sharp UI plaques at 1440p and 4K `[decided: direction]`
+  10. Architecture cleanup `[decided: direction]`
 - [5. From the Nov 13 playtest triage (moved Nov 16)](#5-from-the-nov-13-playtest-triage-moved-nov-16)
   1. An NPC defender's challenge isn't stored as a case `[deferred, Michael, Nov 13]`
   2. The Test juror reporting a condition separately `[later]`
@@ -606,6 +607,22 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
   state needs Lantern and Beadle. [decided: direction]
 - **Basic UI sound effects** (audit P0 item 4). Owners Herald, and Limner for sourcing. Michael
   has sound effects ready for when Herald reaches it (Dec 19). [decided: direction]
+  - **Status (Dec 20):** from Michael's picks in the sfx catalog, these batches are built:
+    - interface sounds (#1124);
+    - case board sounds (#1127);
+    - phase bells and the ward (#1129);
+    - afternoon and evening ambience (#1130).
+
+    The meeting sounds are in a PR (#1132), and so are the cutscene sounds. The endings are next.
+- **Character voice sounds** (Michael, Dec 20, via Herald). Voice sets from the sfx catalog §8 for
+  the 15 characters, in three batches:
+  1. Neutral, Warm, Harsh, Concerned and Sorrowful;
+  2. then Surprised, Thinking and Agree;
+  3. then Laugh and Nervous.
+
+  It needs a plan first: how many voice sets the cast shares, what composure does to them, and how
+  music ducks under voices. For later: "it'll be a while before we get to them" (Michael). Owner
+  **Herald**. `[tentative]`
 - **A "case history" module** (Michael's idea, Nov 27): a post-game breakdown, possibly built on
   the logging (above). It's to shape with Vicar. Related: "A case archive" (section 4) and the
   grim reveal. The player's influence in the end-of-case breakdown is designed in
