@@ -322,15 +322,25 @@ const TRUTH_NOTE: String = "the lie would have gained it little, so it told the 
 ## seed 54875 had a true Dowser reading taken for a Delusional one).
 static func believed_true(w, entry: Dictionary, as_taken: bool = false) -> int:
 	var d: Dictionary = entry.get("data", {})
+	# As taken: evil's team as it stood then, noted with the reading (World._note_team_then), else
+	# the curse's dates (evil_as_taken).
+	var then: Dictionary = entry.get("team_then", {}) if as_taken else {}
 	var ev: Callable = func(id: String) -> bool:
+		if not then.is_empty():
+			return id in then.get("evil", [])
 		if not w.by_id.has(id):
 			return false
 		return evil_as_taken(w.by_id[id], entry) if as_taken else w.by_id[id].is_evil()
+	var role_of: Callable = func(id: String) -> String:
+		if then.get("roles", {}).has(id):
+			return str(then["roles"][id])
+		return str(w.by_id[id].role) if w.by_id.has(id) else ""
+	var demon_now: String = str(then.get("demon", w.demon_id))
 	match str(entry.get("role", "")):
 		"seer":
 			if not d.has("yes"):
 				return -1
-			var has_demon: bool = d.get("pair", []).any(func(id): return str(id) == w.demon_id or (w.by_id.has(str(id)) and C.is_demon(str(w.by_id[str(id)].role))))
+			var has_demon: bool = d.get("pair", []).any(func(id): return str(id) == demon_now or C.is_demon(role_of.call(str(id))))
 			return 1 if bool(d["yes"]) == has_demon else 0
 		"dowser":
 			if not d.has("count"):
@@ -339,7 +349,7 @@ static func believed_true(w, entry: Dictionary, as_taken: bool = false) -> int:
 		"archivist":
 			if not d.has("role"):
 				return -1
-			return 1 if d.get("pair", []).any(func(id): return w.by_id.has(str(id)) and str(w.by_id[str(id)].role) == str(d["role"])) else 0
+			return 1 if d.get("pair", []).any(func(id): return role_of.call(str(id)) == str(d["role"])) else 0
 		"magistrate":
 			if not d.has("same"):
 				return -1

@@ -1170,7 +1170,8 @@ static func _false_toward_evil(w, e: Dictionary) -> bool:
 		"magistrate":
 			return true  # a Marked soul in the pair could have tipped "same" or "different" either way
 		"dowser":
-			var evil_there: int = d.get("group", []).filter(func(id): return w.by_id.has(str(id)) and FabricationCheck.evil_as_taken(w.by_id[str(id)], e)).size()
+			var then: Array = e.get("team_then", {}).get("evil", [])
+			var evil_there: int = d.get("group", []).filter(func(id): return (str(id) in then) if e.has("team_then") else (w.by_id.has(str(id)) and FabricationCheck.evil_as_taken(w.by_id[str(id)], e))).size()
 			return int(d.get("count", 0)) > evil_there
 	return false
 
