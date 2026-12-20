@@ -471,6 +471,42 @@ def vote_attribution_section(label, va, out):
     out.append("")
 
 
+def belief_taps_stats(games):
+    """Sum each game's `vote_gap` and `killer_traces` (tools/sweep_taps.gd) over a cell."""
+    vg = defaultdict(float)
+    side = {"on_evil": defaultdict(float), "on_good": defaultdict(float)}
+    kt = defaultdict(int)
+    for r in games:
+        g = r.get("vote_gap", {})
+        for f in ["n", "abs_gap_sum", "gap_sum", "split", "split_acting_higher"]:
+            vg[f] += g.get(f, 0)
+        for s in side:
+            for f in ["n", "judge_sum", "acting_sum"]:
+                side[s][f] += g.get(s, {}).get(f, 0)
+        for f in ["searched", "seen", "unseen", "no_fit"]:
+            kt[f] += r.get("killer_traces", {}).get(f, 0)
+    return {"games": len(games), "vote_gap": dict(vg), "on_evil": dict(side["on_evil"]), "on_good": dict(side["on_good"]), "killer_traces": dict(kt)}
+
+
+def belief_taps_section(label, bt, out):
+    vg = bt["vote_gap"]
+    n = int(vg.get("n", 0))
+    frac = lambda a, b: "%d (%s)" % (a, pct(a / b)) if b else "–"
+    out.append("### %s (n=%d games, %d good ballots read)\n" % (label, bt["games"], n))
+    if n:
+        out.append("- Acting value minus the judge's on the nominee: mean %+.3f, mean size %.3f. On opposite sides of even odds: %s, the acting value the higher in %d." % (
+            vg["gap_sum"] / n, vg["abs_gap_sum"] / n, frac(int(vg["split"]), n), int(vg["split_acting_higher"])))
+        for s, name in [("on_evil", "evil"), ("on_good", "good")]:
+            d = bt[s]
+            if d.get("n", 0):
+                out.append("- On %s nominees (%d ballots): judge %.3f, acting %.3f." % (name, int(d["n"]), d["judge_sum"] / d["n"], d["acting_sum"] / d["n"]))
+    kt = bt["killer_traces"]
+    if kt.get("searched", 0):
+        out.append("- Searched killer place-traces: %d. The killer's match visible to the town: %s; only through a haunt no card shows: %s; no match at all: %s." % (
+            kt["searched"], frac(kt["seen"], kt["searched"]), frac(kt["unseen"], kt["searched"]), frac(kt["no_fit"], kt["searched"])))
+    out.append("")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("jsonl")
@@ -688,6 +724,18 @@ def main():
             va = vote_attribution_stats([r for r in by_cell[k] if "vote_attribution" in r])
             summary["vote_attribution"][cell_label(k)] = va
             vote_attribution_section(cell_label(k), va, out)
+    tapped = [k for k in cells if any("vote_gap" in r for r in by_cell[k])]
+    if tapped:
+        out.append("## The belief model at the vote, and the killer's traces\n")
+        out.append("For each good voter's ballot, the voter's chance that the nominee is evil as the judge weighs it and as the voter acts on it "
+                   "(after the acting squash, the badge lift and the player's words), from the refresh the vote read (tools/sweep_taps.gd). "
+                   "Killer traces: each searched kill scene's place-trace left by the killer, and whether the town could see that the killer fits it "
+                   "(their work, or a haunt card on the board at the end).\n")
+        summary["belief_taps"] = {}
+        for k in tapped:
+            bt = belief_taps_stats([r for r in by_cell[k] if "vote_gap" in r])
+            summary["belief_taps"][cell_label(k)] = bt
+            belief_taps_section(cell_label(k), bt, out)
     # ---------------- the Marked watch
     mw = marked_watch(games)
     summary["marked_watch"] = mw

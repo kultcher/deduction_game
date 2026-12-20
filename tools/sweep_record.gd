@@ -10,6 +10,7 @@ const BreathStats = preload("res://tools/breath_stats.gd")
 const EvidenceStats = preload("res://tools/evidence_stats.gd")
 const Evil = preload("res://sim/evil.gd")
 const VoteAttribution = preload("res://tools/vote_attribution.gd")
+const SweepTaps = preload("res://tools/sweep_taps.gd")
 
 const SCHEMA = "sweep_v1"
 
@@ -230,6 +231,10 @@ static func build(g, ctx: Dictionary) -> Dictionary:
 	rec["watch"] = _watch(w)
 	# ---- how each good vote was decided (tools/vote_attribution.gd; narrowing plan I3, Dec 14).
 	rec["vote_attribution"] = VoteAttribution.summary(w)
+	# ---- the belief model at the vote and the killer's traces (tools/sweep_taps.gd; Michael, Dec 20).
+	# Acting value against the judge's on each good voter's nominee, from the refresh the vote read.
+	rec["vote_gap"] = SweepTaps.vote_gap(SweepTaps.vote_gap_rows(g))
+	rec["killer_traces"] = SweepTaps.killer_traces(g)
 	# ---- health
 	rec["wall_s"] = ctx.get("wall_s", 0.0)
 	rec["guard"] = ctx.get("guard", 0)
