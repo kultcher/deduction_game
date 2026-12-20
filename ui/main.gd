@@ -202,7 +202,7 @@ const AFTER_COUNT_HEADLINES = ["block"]
 ## count is running. A ballot's result (the "on the block" headline, its tally card in the
 ## sidebar and the pin) showed while the hands were still going round (playtest 58715).
 func after_count(cb: Callable) -> void:
-	if meeting_view != null and meeting_view.animating():
+	if meeting_view != null and meeting_view.counting():
 		var game = g
 		meeting_view.settled.connect(func():
 			if g == game:   # not into the next case, if one starts before the count ends
@@ -1100,7 +1100,7 @@ func _refresh_all() -> void:
 		_day_pick = ""
 	if g.state in ["day", "talk", "approach"] and g.moved:
 		map.zoom_to(g.w.loc_block(g.loc))
-	if meeting_view != null and meeting_view.animating():
+	if meeting_view != null and meeting_view.counting():
 		if not _side_after_count:
 			_side_after_count = true
 			after_count(func():
