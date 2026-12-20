@@ -6,6 +6,7 @@
 ## the detail views as tabs, and Watch again. Presentation only.
 extends Control
 
+const Sfx = preload("res://ui/sfx.gd")
 const InfluencePanel = preload("res://ui/reveal/influence_panel.gd")
 const RevealPlan = preload("res://ui/reveal/reveal_plan.gd")
 const RevealCard = preload("res://ui/reveal/reveal_card.gd")
@@ -115,6 +116,10 @@ func _build() -> void:
 	card.reduced_motion = reduced_motion
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	card.finished.connect(_on_card_finished)
+	# Each role card dealt off the deck flicks, and the seal stamps as the true card settles
+	# (sfx catalog §7; Michael, Dec 20).
+	card.card_dealt.connect(func(): Sfx.cue(self, "grim_deal"))
+	card.landed.connect(func(): Sfx.cue(self, "grim_stamp"))
 	_stage.add_child(card)
 	_moments = Label.new()
 	_moments.name = "Moments"
@@ -181,6 +186,7 @@ func start() -> void:
 		_final = null
 	_stage.visible = true
 	_lead.text = plan.lead.text
+	Sfx.cue(self, "grim_open")   # the grimoire thumped open
 	next()
 
 ## Next: while a card is still playing, land it at once; otherwise go to the next person.
@@ -193,6 +199,7 @@ func next() -> void:
 		show_final()
 		return
 	var s: Dictionary = plan.steps[index].duplicate()
+	Sfx.cue(self, "grim_page")   # a page for each person
 	s["portrait"] = _portrait(s.npc)
 	_moments.text = "\n".join(PackedStringArray(s.get("moments", [])))
 	_moments.modulate.a = 0.0

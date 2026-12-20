@@ -345,7 +345,7 @@ test_tutorial_walkthrough 19.6
 test_ui 13.3
 test_ui_controls 13.8
 test_ui_nov30 8.2
-test_ui_sfx 14.0
+test_ui_sfx 16.0
 test_uncertain_yes 7.0
 test_unrequited_counterclaim 6.1
 test_unrequited_no_accuse 18.4

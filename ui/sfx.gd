@@ -35,6 +35,13 @@
 ## ui/pacing/cutscene_sounds.gd: wheel_click, wheel_stop, whoosh, kill, nokill, tear (a pool),
 ## hang_drop (the rope pulling tight and the trapdoor) and toll (the execution's bell, which
 ## stands in for the nightfall bell that follows it, so the deep stroke isn't heard twice).
+## And the end of a case (catalog §7; Michael, Dec 20):
+##   won / lost  the "Victory" / "Defeat" headline: the quick bell rung twice through over a small
+##               crowd's cheer; or wind and crows, one crow's call, and the deep bell far away
+##   grim_open   the grimoire reveal opens: a book thumped open (a staff's thump)
+##   grim_page   each person's page turned
+##   grim_deal   each role card dealt off the deck
+##   grim_stamp  each alignment seal stamped down
 ## The bells ring long, so they play on a player of their own and a click never cuts them off.
 ## Hooks itself onto every button and window as they enter the tree, so call sites only say
 ## which kind a button is when it isn't a tap: `Sfx.mark(button, "commit")`, or mark a container
@@ -75,6 +82,12 @@ const STREAMS := {
 	"nokill": "res://assets/audio/sfx/cut_nokill.wav",
 	"hang_drop": "res://assets/audio/sfx/cut_hang_drop.wav",
 	"toll": "res://assets/audio/sfx/phase_nightfall.ogg",
+	"won": "res://assets/audio/sfx/end_won.ogg",
+	"lost": "res://assets/audio/sfx/end_lost.ogg",
+	"grim_open": "res://assets/audio/sfx/grim_open.wav",
+	"grim_page": "res://assets/audio/sfx/grim_page.wav",
+	"grim_deal": "res://assets/audio/sfx/grim_deal.wav",
+	"grim_stamp": "res://assets/audio/sfx/grim_stamp.wav",
 	# A pool: each tear draws one of five (Michael dropped one that "sounds a bit like a fold").
 	"tear": ["res://assets/audio/sfx/cut_tear_1.wav", "res://assets/audio/sfx/cut_tear_2.wav",
 		"res://assets/audio/sfx/cut_tear_3.wav", "res://assets/audio/sfx/cut_tear_4.wav",
@@ -88,7 +101,7 @@ const LOOPS := ["crowd"]
 ## Seconds a loop takes to fade in and out.
 const LOOP_FADE := 1.5
 ## The kinds that ring for seconds: each takes the bell player, which a later bell replaces.
-const BELLS := ["dawn", "meeting", "nightfall", "afternoon", "evening", "toll", "hang_drop", "kill"]
+const BELLS := ["dawn", "meeting", "nightfall", "afternoon", "evening", "toll", "hang_drop", "kill", "won", "lost"]
 ## Each clip is stored peaking at -3 dB; these set how loud each kind sits against the others.
 ## The catalog's rule: quiet by default, the weightier sounds a little louder, and a close
 ## quieter than its open (Michael, Dec 19: "page_2 needs to be toned down a little").
@@ -104,7 +117,8 @@ const GAIN_DB := {"tap": -6.0, "choose": -4.0, "commit": -2.0, "refuse": -5.0, "
 	"staff": -4.0, "nominate": -4.0, "block": -3.0, "vote": -6.0, "clemency": -6.0, "crowd": -26.0,
 	# The wheel ticks quietly and lands its last click hard (catalog §7).
 	"wheel_click": -12.0, "wheel_stop": -4.0, "whoosh": -6.0, "kill": -2.0, "nokill": -5.0,
-	"tear": -4.0, "tear_fast": -10.0, "hang_drop": -3.0, "toll": -3.0}
+	"tear": -4.0, "tear_fast": -10.0, "hang_drop": -3.0, "toll": -3.0,
+	"won": -3.0, "lost": -3.0, "grim_open": -4.0, "grim_page": -4.0, "grim_deal": -12.0, "grim_stamp": -3.0}
 const BUS := "UI"
 const SETTINGS_PATH := "user://settings.cfg"
 const DEFAULT_VOLUME_DB := -6.0
