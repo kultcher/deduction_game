@@ -183,7 +183,6 @@ test_mistake_signpost 6.3
 test_monitor_nobody_contest 3.1
 test_monitor_rework 3.4
 test_movement_cache_order 3.1
-test_murder_tag 12.8
 test_nav_crumbs 5.6
 test_new_case_memory 3.0
 test_new_case_scripts 7.4

@@ -607,16 +607,10 @@ static func sighting_report(w, n, b: Dictionary, nd: int) -> Dictionary:
 	else:
 		before = "I did see "
 		after = " out on %s %s." % [bn, C.spoken_when(nd, w.day)]
-	var fact: Dictionary = {"kind": "sighting", "subject": [who.id], "block": b["block"], "day": nd, "phase": C.NIGHT, "source": n.id, "how": b.get("how", "street"),
-		"text": "%s says they saw %s on %s on night %d%s." % [n.name, who.name, bn, nd, how]}
-	# The card keeps "I saw them leave their house" apart from "out in the street", as the line
-	# does, so the board can leave it out of the "near the murder" tag (Michael, Dec 20).
-	# Presentation reads it; nothing in the simulation or the judge does.
-	if b.get("how", "street") == "window" and b.get("detail", "") == "leaving_home":
-		fact["detail"] = "leaving_home"
 	return {"line": say(n, before + who.name + after),
 		"observation": {"kind": "sighting", "subject": who.name, "scene": _dialogue()._observation_scene(n, b, nd), "before": before, "after": after},
-		"fact": fact}
+		"fact": {"kind": "sighting", "subject": [who.id], "block": b["block"], "day": nd, "phase": C.NIGHT, "source": n.id, "how": b.get("how", "street"),
+			"text": "%s says they saw %s on %s on night %d%s." % [n.name, who.name, bn, nd, how]}}
 
 ## Only observations from this phase are redundant when the named person is
 ## visibly beside the player now. Older memories and other spots on the block matter.

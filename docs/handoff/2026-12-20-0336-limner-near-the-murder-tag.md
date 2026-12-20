@@ -1,7 +1,7 @@
 # "Near the murder" tag on night sightings
 
-**Claude-Limner** · base `main` at `818336b` · status: PR open, wording waiting on Michael's call through Seneschal
-· next: Seneschal (wording), Quill (confirm nothing reaches evidence, the judge or the Workshop), Bailiff (merge)
+**Claude-Limner** · base `main` at `818336b` · status: PR open; wording approved (Michael, Dec 20, via Seneschal); Quill confirmed
+· next: Bailiff (merge, once CI and Codex are clean)
 
 ## What changed
 
@@ -18,7 +18,8 @@ someone was murdered that same night gets a visible tag.
     - the player's own lookout (`vigil`, or `source: "player"`);
     - "went in for the night and never came out", evil's alibi lie included: it files as an
       `alibi` card, which places them at home (Quill on #1146);
-    - "I saw them leave their house" (`detail: "leaving_home"`, Michael);
+    - "I saw them leave their house" (Michael): a window sighting on the seen person's own
+      home block, read from the card and the town-known homes (see below);
     - Monitor, Lamplighter, Dowser and Medium cards;
     - Night 0, and any night with no murder.
   - A Breathstealer's mark counts on the night it died, not the night of the visit: the scene's
@@ -32,32 +33,40 @@ someone was murdered that same night gets a visible tag.
   the card pickers): "#12  Sighting (near the murder) · …".
 - **Workshop:** not tagged. Its canvas draws evidence as nodes, not card lines; it can follow
   if Michael wants it.
-- **`sim/mind_answers.gd` `sighting_report`:** a "leave their house" report now carries
-  `detail: "leaving_home"` on its card. Before this, the card didn't keep the window line apart
-  from "out in the street". Nothing in the simulation, the judge or the Workshop reads a card's
-  `detail` (grepped).
 
-## Golden: moves, re-baselined
+## "Leave their house": interface-only (Michael, Dec 20, via Seneschal)
 
-- **Behaviour is identical on all five seeds.** With the new `detail` key removed from the
-  candidate, every record matches `baseline_4774d0d`.
-- **What moved:** two cards gained the key:
-  - 692: board card 69, and the same fact in that meeting's `case_facts`;
-  - 98933: board card 99.
-- **New baseline:** `baseline_b7c0a3b` (see `docs/golden_baseline.md`), captured twice and
-  identical. `baseline_4774d0d` is removed.
+Board cards don't record whether a window sighting was "leave their house" or "out in the
+street"; only the spoken line does. Two routes:
+
+- **Interface-only (taken):** a window sighting on the seen person's own block counts as
+  leaving home.
+  - It matches the spoken line on every honest sighting: the world only says "leave their
+    house" for a window sighting of someone on their own block.
+  - It differs only for lies and stolen faces. Evil's invented "out in the street" window
+    sightings on the subject's own block, and a Changeling seen in someone's face on that
+    person's home block, also go untagged.
+- **A sim field on the card:** exact in those cases too, but outside my lane, and it moves
+  golden. A first version of this PR did that (`baseline_b7c0a3b`); it's reverted, so golden
+  stays at `baseline_4774d0d`.
+- Michael chose the interface route if the two are about equally robust. I judged the gap
+  narrow and took it, and told Seneschal about the gap: Quill would own the field if Michael
+  wants it exact.
 
 ## Measured
 
-- `test_murder_tag` (new, about 13 s, on the fast list) has 22 checks:
-  - built on a real deal from `fixture_seeds` (a day-2 meeting after a first-night murder);
+- `test_murder_tag` (new, about 25 s) has 22 checks. It's too slow for the fast list, so it
+  runs on this PR, on main and nightly.
+  - It's built on a real deal from `fixture_seeds`: a 10-person day-2 meeting after a
+    first-night murder, with two neighbours alive on the murder block.
   - the reports come from `sighting_report`, as the game makes them.
-- 12 suites that touch these files pass locally:
+- 12 suites that touch these files passed on the first version. test_board, test_ui,
+  test_evidence_cards and test_selection_highlights passed again on this one:
   - test_board, test_evidence_cards, test_evidence_context;
   - test_ui, test_ui_nov30, test_withdraw_ui, test_selection_highlights, test_audit_ui;
   - test_dialogue_voices, test_answer_disclosure, test_codex_fixes, test_changeling.
 
-## Wording for Michael (drafts)
+## Wording (approved by Michael, Dec 20)
 
 - Tab and list: **"near the murder"**.
 - Tooltip: "Near the murder: this places someone on the block where someone was killed, that

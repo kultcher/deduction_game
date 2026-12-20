@@ -36,7 +36,7 @@ static func murder_blocks(w) -> Dictionary:
 ## tavern rumour), or a Night Watch reading.
 ## Not the player's own lookout, not "I saw them leave their house" (they were at home, not
 ## out near it: Michael, Dec 20), and not the Monitor, Lamplighter, Dowser or a Medium's relay.
-static func placement(card: Dictionary) -> Dictionary:
+static func placement(w, card: Dictionary) -> Dictionary:
 	var k: String = str(card.get("kind", ""))
 	if k == "sighting":
 		if int(card.get("phase", -1)) != C.NIGHT or card.get("vigil", false) or str(card.get("source", "")) == "player":
@@ -45,12 +45,17 @@ static func placement(card: Dictionary) -> Dictionary:
 		# places them out on that block like a street sighting (Codex on #1146).
 		if not (str(card.get("how", "")) in ["window", "street", ""]):
 			return {}
-		if str(card.get("detail", "")) == "leaving_home":
-			return {}
 		var b: String = str(card.get("block", ""))
 		if b == "" and str(card.get("loc", "")) != "":
 			b = C.loc_block(str(card["loc"]))
 		if b == "":
+			return {}
+		# Seen from a window on their own block: "I saw them leave their house", which puts them
+		# at home, not out near the scene (Michael, Dec 20). Read from the card and the town-known
+		# homes alone, kept in the interface (Michael, Dec 20, via Seneschal: no sim field). Honest
+		# sightings always agree with the spoken line; a lie or a stolen face that says "out in the
+		# street" on the person's own block goes untagged too.
+		if str(card.get("how", "")) == "window" and _home_block(w, card) == b:
 			return {}
 		return {"block": b, "night": int(card.get("day", -1))}
 	if k == "info" and str(card.get("role", "")) == "nightwatch":
@@ -64,8 +69,16 @@ static func placement(card: Dictionary) -> Dictionary:
 ## True when the card places someone on a murder block on the night of that murder. Every death
 ## that night counts: there can be more than one.
 static func near_murder(w, card: Dictionary, blocks = null) -> bool:
-	var p: Dictionary = placement(card)
+	var p: Dictionary = placement(w, card)
 	if p.is_empty() or int(p["night"]) < 1:
 		return false
 	var by_night: Dictionary = blocks if blocks is Dictionary else murder_blocks(w)
 	return str(p["block"]) in by_night.get(int(p["night"]), [])
+
+## The home block of the person a card is about, as the town knows it (everyone's home is
+## public), or "".
+static func _home_block(w, card: Dictionary) -> String:
+	var subj: Array = card.get("subject", [])
+	if w == null or subj.size() != 1 or not w.by_id.has(str(subj[0])):
+		return ""
+	return str(w.by_id[str(subj[0])].home_block)

@@ -24,25 +24,25 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 
-## A day-2 meeting after a murder on the first night, with a living neighbour of the victim's
-## block (who could see the street from their window) and someone else alive for them to see.
+## A day-2 meeting after a murder on the first night, with two living neighbours on the
+## victim's block (one watches from a window, the other is seen leaving their house) and
+## someone alive who lives elsewhere, for them to see out in the street.
 func _pick(g) -> Dictionary:
 	for sid in g.w.scenes:
 		var sc: Dictionary = g.w.scenes[sid]
 		if int(sc.get("day", -1)) != 1:
 			continue
 		var b: String = str(sc["block"])
-		for wit in g.w.npcs:
-			if not wit.alive or str(wit.home_block) != b:
-				continue
-			for s in g.w.npcs:
-				if s.alive and s != wit:
-					var other: String = ""
-					for ob in C.BLOCKS:
-						if ob != b:
-							other = ob
-							break
-					return {"block": b, "wit": wit, "subject": s, "other": other}
+		var on_block: Array = g.w.npcs.filter(func(m): return m.alive and str(m.home_block) == b)
+		var elsewhere: Array = g.w.npcs.filter(func(m): return m.alive and str(m.home_block) != b)
+		if on_block.size() < 2 or elsewhere.is_empty():
+			continue
+		var other: String = ""
+		for ob in C.BLOCKS:
+			if ob != b:
+				other = ob
+				break
+		return {"block": b, "wit": on_block[0], "neighbour": on_block[1], "subject": elsewhere[0], "other": other}
 	return {}
 
 
@@ -53,8 +53,8 @@ func _report(w, wit, s, block: String, night: int, how: String, detail: String) 
 
 
 func _run() -> void:
-	var found: Dictionary = FixtureSeeds.search(2, _pick)
-	_check(not found.is_empty(), "a game with a first-night murder and a neighbour on its block")
+	var found: Dictionary = FixtureSeeds.search(2, _pick, 10)
+	_check(not found.is_empty(), "a 10-person game with a first-night murder and two neighbours alive on its block")
 	if found.is_empty():
 		quit(1)
 		return
@@ -65,14 +65,14 @@ func _run() -> void:
 	var s = found.subject
 	print("seed %d, murder block %s" % [found.seed, b])
 	_check(b in MurderTag.murder_blocks(w).get(1, []), "the first night's murder block is known")
+	var nb = found.neighbour
 
 	var street: Dictionary = _report(w, wit, s, b, 1, "street", "street")
 	var window: Dictionary = _report(w, wit, s, b, 1, "window", "street")
-	var leaving: Dictionary = _report(w, wit, s, b, 1, "window", "leaving_home")
+	var leaving: Dictionary = _report(w, wit, nb, b, 1, "window", "leaving_home")
 	_check(MurderTag.near_murder(w, street), "a street sighting on the murder block that night is tagged")
 	_check(MurderTag.near_murder(w, window), "a window sighting of someone out in the street there is tagged")
-	_check(leaving.get("detail", "") == "leaving_home" and not window.has("detail") and not street.has("detail"),
-		"only a 'leave their house' report carries the detail on its card")
+	_check(not leaving.has("detail"), "nothing new is stored on the card: the interface reads the town-known homes")
 	_check(not MurderTag.near_murder(w, leaving), "seeing someone leave their house there isn't tagged (Michael, Dec 20)")
 	_check(not MurderTag.near_murder(w, _report(w, wit, s, b, 2, "street", "street")), "the same block on another night isn't tagged")
 	_check(not MurderTag.near_murder(w, _report(w, wit, s, found.other, 1, "street", "street")), "another block that night isn't tagged")
