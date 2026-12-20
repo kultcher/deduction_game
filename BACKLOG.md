@@ -55,20 +55,19 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   5. The "words matter" script
   6. Learning resources: Diabologue polish and later tutorials
   7. Player toolbox
-  8. A case archive
+  8. A case archive and case history
   9. Scoring system
   10. Storyteller/director and solvability check
 - [Release readiness](#release-readiness)
   1. Platforms and resolution
   2. Conversation option buttons overflow at 1280×800
-  3. Credits, licences and a visible version
+  3. Music licences: check before release
   4. Mid-case save and resume
   5. Remaining sound effects
   6. Character voice sounds
-  7. A "case history" module
-  8. Shrinking the assets
-  9. Sharp UI plaques at 1440p and 4K
-  10. Architecture cleanup
+  7. Shrinking the assets
+  8. Sharp UI plaques at 1440p and 4K
+  9. Architecture cleanup
 - [5. From the Nov 13 playtest triage (moved Nov 16)](#5-from-the-nov-13-playtest-triage-moved-nov-16)
   1. An NPC defender's challenge isn't stored as a case
 - [6. The connections model: open items](#6-the-connections-model-open-items)
@@ -192,21 +191,23 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   night. If a hanging with 5+ alive (so a Scion could rise) falls between two readings,
   "X became the Demon afterwards" must stay an explanation. NPC reasoning and the bot
   should apply the same limit to old clears. Check the shared model handles this.
-  (Astra, 55774) **Check first** (Michael, Dec 20: moved back from BACKLOG_WATCH). Owner **Lantern**. `[decided: check]`
+  (Astra, 55774) **Check first** (Michael, Dec 20: moved back from BACKLOG_WATCH). Owner **Lantern**. `[decided: check]` * With Lantern, as a quick check and fix (Dec 20).
 
 
 ## 2. Small features and tuning (a day or so each)
 
 ### Interface
 
-- **Ensure most buttons have tooltips** (Michael, Dec 20). Owner **Herald**. `[decided]`
+- **Ensure most buttons have tooltips** (Michael, Dec 20). Owner **Herald**. `[decided]` * With
+  Herald (Dec 20).
 
 - **Move the block headers on the map** (Michael, Dec 20): the Square, Chapel Hill and the Market
-  headers go below their blocks; the Docks header stays above. Owner **Herald**. `[decided]`
+  headers go below their blocks; the Docks header stays above. Owner **Herald**. `[decided]` *
+  With Herald, mock-up first (Dec 20).
 
 - **A card icon in the VN dialogue window** (Michael, Dec 20), with an animation of the card being
   "filed away" when the player gains one. Owners **Herald**, with **Limner** for the animation.
-  `[decided]`
+  `[decided]` * With Herald, mock-up first (Dec 20).
 
 ### NPC behaviour
 
@@ -382,11 +383,17 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
     which unlock characters, roles, tools, perks and challenges. Two tool slots, and tools
     generate cards. Tool and perk pitches are listed, all with placeholder names.
 
-- **A case archive** (Michael, Nov 21). Past cases are kept per profile, with lifetime
-  stats (Demons named, lies caught and so on), and each one can be replayed through the grim
-  reveal. It's part of progression and shares the end screen with the reveal and scoring
-  ([grim_reveal.md](docs/design/grim_reveal.md)). The details wait for the progression
-  design note. Owner Herald. [decided: direction]
+- **A case archive and case history** (merged by Michael, Dec 20).
+  - **The archive** (Michael, Nov 21): past cases are kept per profile, with lifetime stats (Demons
+    named, lies caught and so on), and each one can be replayed through the grim reveal. It's part
+    of progression and shares the end screen with the reveal and scoring
+    ([grim_reveal.md](docs/design/grim_reveal.md)). The details wait for the progression design note.
+  - **The case history** (Michael's idea, Nov 27): a post-game breakdown, possibly built on the
+    logging. The player's influence in it is designed in
+    [docs/design/player_influence.md](docs/design/player_influence.md) (#1069), and its first
+    screen, "Your hand in it" on the reveal, is built (#1081, #1083, #1086, #1109).
+
+  Owner **Herald**. [decided: direction]
 - **Scoring system:** identification credit (separating evil alignment, the exact minion
   gift and a useful execution), accuracy of guesses with confidence, and why the player
   lost (wrong read / missed / never available / failed to persuade). Absorbs the removed
@@ -431,19 +438,10 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
   right edge of the panel. It's already like that on main; Limner spotted it while building #1126.
   **Held:** Michael is thinking of reworking the button formatting anyway, and wants to see whether
   that changes it first. Related: "Platforms and resolution", above. Owner **Herald**. `[held]`
-- **Credits, licences and a visible version** (audit P1 item 9). Owners Herald, and Bailiff for
-  the version. [decided: direction]
-  - **Status (Dec 20):**
-    - **Version:** it shows in More and on the title screen (#624, #629). The label stays
-      "Playtest build 0.1 (sha)" (Michael, Dec 19).
-    - **The credits screen:** built (#1149), unheld (Michael, Dec 20). It's opened from the title
-      screen and More ▸ Credits, credits Michael as "Michael Smith", and lists the fonts and the
-      four CC-BY sounds, with every licence in full.
-    - **Michael still owes:** the art and music sources, whether to credit AI tools, and the
-      inspiration line. These are marked PLACEHOLDER on the screen until he gives them.
-    - **Fonts:** done. The licences ship with the build (#649). Almendra replaced Dumbledor on the
-      case-board cards (#1119), and Pirata One replaced Elementary Gothic Bookhand for headlines
-      (#1123).
+- **Music licences: check before release** (left from "Credits, licences and a visible version",
+  closed Dec 20). The credits are finished (#1149, #1152), but the music licences (Scott Buckley,
+  Alexander Nakarada, and the Google Flow track) weren't checked: the artists' sites are blocked
+  from the cloud sessions. Owner **Herald**, with Michael. [decided]
 - **Mid-case save and resume** (audit P1 item 6). A large item: Herald for the UI, and the sim
   state needs Lantern and Beadle. [decided: direction]
 - **Remaining sound effects** (Michael, Dec 20, via Herald). Everything the sfx catalog still
@@ -463,11 +461,6 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
   It needs a plan first: how many voice sets the cast shares, what composure does to them, and how
   music ducks under voices. For later: "it'll be a while before we get to them" (Michael). Owner
   **Herald**. `[tentative]`
-- **A "case history" module** (Michael's idea, Nov 27): a post-game breakdown, possibly built on
-  the logging (above). It's to shape with Vicar. Related: "A case archive" (section 4) and the
-  grim reveal. The player's influence in the end-of-case breakdown is designed in
-  [docs/design/player_influence.md](docs/design/player_influence.md) (#1069; Michael, Dec 17).
-  [open]
 - **Shrinking the assets** (audit P2 item 10). Compress and prune about 380 MB of lossless PNGs
   and unused prototype folders, likely much of it redundant. Do it late, and show Michael samples
   before any lossy step. It belongs to the final phases. Owner Limner. [decided: direction]

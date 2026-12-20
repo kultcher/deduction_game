@@ -27,6 +27,40 @@ session notes are kept for the record; code pointers may have moved since.
     choices with a held ward's rebuff (this PR). What's left is "Remaining sound effects" in
     BACKLOG.md, detailed in docs/audio/remaining_sounds.md.
 
+## Built, Dec 20, 2026 (recorded by Claude-Vicar)
+
+- **Credits, licences and a visible version** (Release readiness) is done:
+  - the version label "Playtest build 0.1 (sha)" (#624, #629);
+  - the fonts and their licences (#649, #1119, #1123);
+  - the credits screen (#1149), finished with Michael's Dec 20 details (#1152). Michael is credited
+    as "Michael Smith"; the AI models are named; there's no inspiration line; no placeholders are
+    left.
+
+  Left over: checking the music licences, now its own Release readiness item. The entry as it stood:
+
+  - **Credits, licences and a visible version** (audit P1 item 9). Owners Herald, and Bailiff for
+    the version. [decided: direction]
+    - **Status (Dec 20):**
+      - **Version:** it shows in More and on the title screen (#624, #629). The label stays
+        "Playtest build 0.1 (sha)" (Michael, Dec 19).
+      - **The credits screen:** built (#1149), unheld (Michael, Dec 20). It's opened from the title
+        screen and More ▸ Credits, credits Michael as "Michael Smith", and lists the fonts and the
+        four CC-BY sounds, with every licence in full.
+      - **Michael still owes:** the art and music sources, whether to credit AI tools, and the
+        inspiration line. These are marked PLACEHOLDER on the screen until he gives them.
+      - **Fonts:** done. The licences ship with the build (#649). Almendra replaced Dumbledor on the
+        case-board cards (#1119), and Pirata One replaced Elementary Gothic Bookhand for headlines
+        (#1123).
+
+- **A "case history" module** merged into "A case archive and case history" (section 4; Michael,
+  Dec 20). The entry as it stood:
+
+  - **A "case history" module** (Michael's idea, Nov 27): a post-game breakdown, possibly built on
+    the logging (above). It's to shape with Vicar. Related: "A case archive" (section 4) and the
+    grim reveal. The player's influence in the end-of-case breakdown is designed in
+    [docs/design/player_influence.md](docs/design/player_influence.md) (#1069; Michael, Dec 17).
+    [open]
+
 ## Closed, Dec 20, 2026 (Michael; recorded by Claude-Vicar): the backlog restructure
 
 Michael split the backlog in two on Dec 20: BACKLOG.md for core and decided work, and a new
