@@ -10,6 +10,28 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Checked, Dec 20, 2026 (recorded by Claude-Lantern)
+
+- **Succession breaks earlier clears.** A Seer "no" speaks for the Demon only as of that
+  night. If a hanging with 5+ alive (so a Scion could rise) falls between two readings,
+  "X became the Demon afterwards" must stay an explanation. NPC reasoning and the bot
+  should apply the same limit to old clears. Check the shared model handles this.
+  (Astra, 55774) **Check first** (Michael, Dec 20: moved back from BACKLOG_WATCH). Owner **Lantern**. `[decided: check]` * With Lantern, as a quick check and fix (Dec 20).
+  - **Closed Dec 20 (Lantern): already held by the shared model.** RoleConstraints' Seer branch
+    reads each reading as of the Demon of its night: for each hanging since with five or more
+    alive (a Scion on the script), it weighs the world where the hanged soul was the Demon then and
+    today's Demon its risen Scion, at the Scion's odds (reading-note gap 1, Nov 21). NPCs and the
+    bot's juror use that judge, and nothing else in sim/, game/ or the analyst treats a Seer "no"
+    as a lasting clear.
+    - Measured on a 7-person view: an old "no" on X takes X's Demon chance from 0.144 to 0.045
+      with no hanging since, to 0.061 after a hanging a Scion could follow, and to 0.045 again
+      with that hanging and no Scion on the script.
+    - Locked in by test_roles_secrets' `_test_seer_no_before_scion`.
+    - Found on the way: the role-constraints cache was keyed by how many Minion roles the script
+      has, not which, so two scripts with one Minion role each shared entries in one process.
+      Play was unaffected, since the script is fixed within a game, and golden is identical.
+      It's now keyed by the sorted roles.
+
 ## Built, Dec 20, 2026 (recorded by Claude-Herald)
 
 - **Basic UI sound effects** (audit P0 item 4). Owners Herald, and Limner for sourcing. Michael
