@@ -515,7 +515,8 @@ They keep their gift and keep claiming it; from then on their readings are fabri
 way evil bluffs are. They know the team and the team knows them. When the totem burns
 they're good again, remember nothing of who else was evil, and disown what they said while
 turned. Other NPCs still hold what they heard; nobody knows who was turned. A freed soul's
-standing is restored.
+standing is restored. While turned, their cover mind still knows any Burden they
+knew before the curse; it doesn't start reasoning as if they had no Burden.
 
 ### How the town reads the special events
 
@@ -752,6 +753,12 @@ The meeting's `present` is the same act in public.
   nodes are added from buttons.
 - **Filed cases** wait in a fold-up tray under the grid and pin to the board where
   dropped.
+- **Near the murder (#1146, #1151):** the board flags night sightings and non-empty
+  Night Watch readings that place someone on a known murder block that night.
+  A window account must put them out in the street, not merely leaving home.
+  The player's Lookout is not tagged. A planted or relayed sighting can qualify;
+  the marker describes what the card says, not whether it's true. It adds no
+  evidence or weight to the judge or Workshop.
 - Conflicts are never auto-marked (space for an optional hint system later).
 - Code: `game/card_model.gd` (times, views, rows, markers), `game/board_model.gd` (layout
   as data), `ui/case_state.gd` (shared view, filters, selection), `ui/board_view.gd`,
@@ -780,7 +787,7 @@ and Nov 3 (`docs/archive/legacy_retirement_plan.md`): there are no link template
 
 ### Building a case: the Case Workshop
 
-The red-string board (**More > Case Workshop**; `ui/live_case_workshop.gd`):
+The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd`):
 - **Premise:** a conclusion about a person or a piece of evidence. Supported types
   (`LiveAssessment.CONCLUSIONS`): evil, good, the Demon, not the Demon, Marked,
   suspicious, a modifier holder, doesn't hold their claimed gift (off the menu; saved
@@ -1501,7 +1508,9 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
      firmly on the block, defence reveals and confessions are damped. Evil uses its bluff
      and has no secret.
    - **Podium press:** ask the nominee one public question about their role/readings, a
-     night or a specific card, or pass. A silenced nominee can't answer.
+     night or a specific card, or pass. A silenced nominee can't answer. An empty
+     Lookout can press an already-stated walking-gift outing on the nominee's own
+     block that night; it doesn't prove they stayed home.
    - **Supporters:** bystanders can speak before the player's case or vote. They weigh what
      they know, what they risk exposing, and whether the nominee is in immediate danger.
      A Minion won't speak against its own Demon in this floor exchange, even if its
@@ -1560,8 +1569,10 @@ current balance results. **[watch]**
   breadcrumbs and linked entries for the loop, evidence, gifts, Burdens and evil. Keep the
   relevant page aligned when a player-facing rule changes.
 - **Title bar:** sun or moon, day and phase, Town / Case board / Notes / Roles / Help, case
-  seed, New case, More ▾ (card sidebar, dev log), Debug (and Rolls,
-  the live decision inspector).
+  seed, More ▾ (New Case, Card List, suspicions, Diabologue, Settings, case-log export
+  and exit actions), Debug (and Rolls, the live decision inspector). Settings can
+  restore skipped travel, walk-to-talk and post-meeting suspicion prompts. Replay
+  Tutorial lives in the Diabologue.
 - **Town screen:** the painted map (top left), the townsfolk list (portrait, colour, claim
   icon, your pencilled guess, "at <location>" when visible; dead greyed), the compact
   profile; actions with a context line beside the log at the bottom. Every menu has a
@@ -1575,7 +1586,8 @@ current balance results. **[watch]**
   lots and cottage spots live in the editable scene `ui/map_layout/map_layout.tscn`.
 - **Daytime conversations** (`ui/day_conversation_view.gd`): a visual-novel view with the
   speaker's portrait in five expressions (neutral, warm, harsh, concerned, sorrowful) and
-  paced lines. Talks and searches in a building or the Town Hall sit in its interior; homes and
+  paced lines. When a line files evidence, a small numbered card marks it and points
+  to the board. Talks and searches in a building or the Town Hall sit in its interior; homes and
   crime scenes keep the blurred map.
 - **Headline notices** (`ui/headline_overlay.gd`): dawn, nightfall, deaths, nominations,
   executions, curses, burned totems and the end of the case, shown one at a time over the
@@ -1593,6 +1605,12 @@ current balance results. **[watch]**
   blue, evil a reserved red, ink variants on parchment), role icons and tooltips inline,
   light-ink icon variants on dark surfaces. Built for the log and profiles; cards are
   deferred (above).
+- **Music and sound:** separate title, in-case and reveal music moods crossfade.
+  The title loops *A Dragon's Lullaby*, a shuffled playlist runs through the case,
+  and the grimoire reveal loops *Katabasis I*. UI and case-board cues mark actions
+  and outcomes (e.g. a link or a successful filing); travel has surface-specific
+  footsteps, with distinct phase, meeting and reveal cues. See the
+  [SFX catalogue](docs/audio/sfx_catalog.md) and in-game Credits.
 - **Papercraft skin** through one theme (`ui/theme.gd`): navy board, cream plaques, gold
   edges, framed paper, serif type; art sliced by `tools/slice_sheets.py`.
 - **Dialogue composer** (`sim/dialogue.gd`, `sim/dialogue_voices.gd`,
@@ -1780,7 +1798,7 @@ In order (Michael, Dec 16):
 4. NPC questions.
 5. Good NPCs' lies.
 6. Full Storyteller integration.
-7. Adding sound.
+7. Adding sound (core interface, town, meeting and ending audio now shipped; see the live queue for what's left).
 8. Portrait animations.
 
 `BACKLOG.md` and its companion files are the live queue, not this overview. The previous
