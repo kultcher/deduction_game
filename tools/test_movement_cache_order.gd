@@ -58,5 +58,17 @@ func _init() -> void:
 		"what the cache returns for the reordered cards is what a fresh build gives, to the bit")
 	var again: Array = LiveActivity.factors(view, reordered, {})
 	check(var_to_bytes(again) == var_to_bytes(fresh), "a repeat of the same order still hits and matches")
+	# Every card is in the key, not only the movement kinds: the build packs every card and reads
+	# context cards (relationships(): bonds, homes), so lists that differ only by such a card must
+	# not share an entry. A filtered key let them (seed 54875 on #1175, record 280; Lantern, Dec 20).
+	var bond: Dictionary = {"id": "bd1", "fact_id": "bd1", "kind": "context", "context_kind": "bond", "subjects": [x.id, z.id],
+		"data": {"kind": "bond", "subjects": [x.id, z.id]}, "text": "B1"}
+	LiveActivity.cache.clear()
+	LiveActivity.factors(view, reordered, {})
+	var with_b: Array = LiveActivity.factors(view, reordered + [bond], {})
+	check(LiveActivity.cache.size() == 2, "a list with one more bond card takes its own cache entry (%d)" % LiveActivity.cache.size())
+	LiveActivity.cache.clear()
+	var fresh_b: Array = LiveActivity.factors(view, reordered + [bond], {})
+	check(var_to_bytes(with_b) == var_to_bytes(fresh_b), "and what it returns is what a fresh build of that list gives, to the bit")
 	print("Movement cache order: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)

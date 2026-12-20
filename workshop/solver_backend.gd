@@ -20,11 +20,11 @@ static var _boundary_pack_usec: Dictionary = {}
 
 static var _cache_hasher: HashingContext = null
 
-## Compact 256-bit digest for memo cache keys so entries don't retain 100 KB+ deep copies of inputs.
+## Compact 128-bit digest for memo cache keys so entries don't retain 100 KB+ deep copies of inputs.
 static func cache_key(val) -> String:
 	if _cache_hasher == null:
 		_cache_hasher = HashingContext.new()
-	_cache_hasher.start(HashingContext.HASH_SHA256)
+	_cache_hasher.start(HashingContext.HASH_MD5)
 	_cache_hasher.update(var_to_bytes(val))
 	return Marshalls.raw_to_base64(_cache_hasher.finish())
 

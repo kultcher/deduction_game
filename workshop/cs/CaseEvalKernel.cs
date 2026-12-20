@@ -1389,7 +1389,7 @@ internal static class CaseEvalKernel
         double[] brokenPartShares,
         double[] postFitsMult)
     {
-        // evalInts layout (9 ints):
+        // evalInts layout (9 ints, plus optional curse knowledge masks at [9..10]):
         //  [0] ns (own states count)
         //  [1] ko (own reports count)
         //  [2] hasBias (0/1)
@@ -1399,6 +1399,8 @@ internal static class CaseEvalKernel
         //  [6] computePivotal (0/1)
         //  [7] needExpandedPost (0/1)
         //  [8] fallbackNc (unused when ccHandle >= 0)
+        //  [9] curseEvilMask (optional: rule out classes where world.evil matches)
+        // [10] curseConvMask (optional: rule out classes where world.converted matches)
         // tuningDoubles layout (4 doubles):
         //  [0] DEFAULT_ERR
         //  [1] LR_WEAK
@@ -1446,6 +1448,8 @@ internal static class CaseEvalKernel
         bool biasConvEvil = evalInts[5] != 0;
         bool computePivotal = evalInts[6] != 0;
         bool needExpandedPost = evalInts[7] != 0;
+        int curseEvilMask = evalInts.Length > 9 ? evalInts[9] : 0;
+        int curseConvMask = evalInts.Length > 10 ? evalInts[10] : 0;
 
         double defaultErr = tuningDoubles[0];
         double lrWeak = tuningDoubles[1];
@@ -1565,7 +1569,8 @@ internal static class CaseEvalKernel
         }
 
         double[] activeFits = fits;
-        if (brokenPartIndices.Length > 0 || postFitsMult.Length == nc)
+        bool hasCurseMask = curseEvilMask != 0 || curseConvMask != 0;
+        if (brokenPartIndices.Length > 0 || postFitsMult.Length == nc || hasCurseMask)
         {
             double[] adjFits = (double[])fits.Clone();
             if (brokenPartIndices.Length > 0)
@@ -1609,6 +1614,28 @@ internal static class CaseEvalKernel
             else if (postFitsMult.Length != 0)
             {
                 throw new ArgumentException($"CaseEvalKernel.EvaluatePosterior: postFitsMult length mismatch (nc={nc}, len={postFitsMult.Length})");
+            }
+            if (hasCurseMask)
+            {
+                // Replace GDScript TimeModel.evil_at per-class loop with packed bitmask check (case 58715).
+                long[] curseWorlds = SolverContext.ResolveWorlds(
+                    universeHandle >= 0 ? universeHandle : cc.UniverseHandle,
+                    Array.Empty<int>(),
+                    fallbackWorlds);
+                int[] curseRep = cc.Rep;
+                for (int x = 0; x < nc; x++)
+                {
+                    if (adjFits[x] == 0.0)
+                    {
+                        continue;
+                    }
+                    var we = new WorldEntry(curseWorlds[curseRep[x]]);
+                    int conv = we.ConvertedOrMinusOne;
+                    if (((we.Evil & curseEvilMask) != 0) || (conv >= 0 && ((curseConvMask & (1 << conv)) != 0)))
+                    {
+                        adjFits[x] = 0.0;
+                    }
+                }
             }
             activeFits = adjFits;
         }
@@ -1939,5 +1966,50 @@ internal static class CaseEvalKernel
             }
         }
         return result;
+    }
+
+    public static double[] CombineFits(
+        int nc,
+        int[] which,
+        double[] t,
+        byte[] declarations,
+        double defaultErr,
+        double[] rsWeights,
+        double[] mcWeights,
+        double[] cfWeights,
+        double[] wAll,
+        double[] weights)
+    {
+        double[] outFits = new double[nc];
+        bool hasDecl = declarations.Length > 0;
+        bool hasRs = rsWeights.Length > 0;
+        bool hasMc = mcWeights.Length > 0;
+        bool hasCf = cfWeights.Length > 0;
+        bool hasWAll = wAll.Length > 0;
+        bool hasWeights = weights.Length > 0;
+        for (int x = 0; x < which.Length; x++)
+        {
+            double content = t[x];
+            if (content == 0.0 && hasDecl && declarations[x] != 0)
+            {
+                content = defaultErr;
+            }
+            if (content > 0.0 && hasRs)
+            {
+                content *= rsWeights[x];
+            }
+            if (content > 0.0 && hasMc)
+            {
+                content *= mcWeights[x];
+            }
+            if (content > 0.0 && hasCf)
+            {
+                content *= cfWeights[x];
+            }
+            int cls = which[x];
+            double wMult = hasWAll ? wAll[cls] : (hasWeights ? weights[x] : 1.0);
+            outFits[cls] = content * wMult;
+        }
+        return outFits;
     }
 }
