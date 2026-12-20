@@ -125,7 +125,6 @@ static func respond(w, n, asker_id: String = "player") -> Dictionary:
 	_withheld().record_refusal(w, asker_id, n, claim, "meeting", outcome, reason)
 	return {"lines": [line], "facts": [], "outcome": outcome, "reason": reason, "lie": false}
 
-## The spoken refusal for a reason ("" for a plain deflection), to `asker_name`.
 ## Whether n has told the town anything: a gift claimed in public, a reading shared, or a
 ## sighting, alibi or late reader's reading put before the town.
 static func told_town(n) -> bool:
@@ -146,6 +145,7 @@ static func _nothing_line(n) -> Dictionary:
 		return _mind().say_voiced(n, "call_on_nothing", "I've told the town all I know.")
 	return _mind().say_voiced(n, "withheld_deflect", "Why single me out? Ask someone else.")
 
+## The spoken refusal for a reason ("" for a plain deflection), to `asker_name`.
 static func refusal_line(n, reason: String, asker_name: String = "Demonologist") -> Dictionary:
 	match reason:
 		"burden":
