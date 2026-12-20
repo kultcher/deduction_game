@@ -88,5 +88,28 @@ func _run() -> void:
 	_check(node.current == -1, "a mood change headless plays nothing")
 	node.queue_free()
 
+	# Codex on #1152: title → play → title inside one crossfade reuses the title's player while
+	# its fade-out is still running; that old fade must not turn the new title track down or stop it.
+	# Headless makes no players, so this gives a node two by hand.
+	var m: Node = Soundtrack.new()
+	root.add_child(m)
+	await process_frame
+	for i in 2:
+		var pl := AudioStreamPlayer.new()
+		m.add_child(pl)
+		m.players.append(pl)
+	m.mood_now = "title"
+	m._next_in_mood(0.05)
+	var title_player: int = m.current
+	for step in ["play", "title"]:
+		m.set_mood(step)
+		await process_frame
+	await create_timer(Soundtrack.MOOD_FADE + 0.5).timeout
+	_check(m.current == title_player, "the title comes back on the player it left")
+	var back: AudioStreamPlayer = m.players[m.current]
+	_check(back.stream != null and back.stream.resource_path == Soundtrack.TITLE_TRACK, "that player holds the title track")
+	_check(back.volume_db > -30.0, "the old fade-out didn't turn the returning title down (%.1f dB)" % back.volume_db)
+	m.queue_free()
+
 	print("%d checks, %d failed" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)

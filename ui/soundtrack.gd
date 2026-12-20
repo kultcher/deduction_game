@@ -62,6 +62,9 @@ var track: int = -1     # index into TRACKS of the leading playlist track (-1 fo
 var mood_now: String = ""
 var _order: Array = []  # the shuffled playlist still to play
 var _wanted: String = ""  # a mood asked for this frame, applied at its end
+## Each player's running fade, so reusing a player cancels a fade-out (and its stop) still running
+## on it; otherwise a quick title → play → title would stop the new title track (Codex on #1152).
+var _fades: Array = [null, null]
 var _rng := RandomNumberGenerator.new()   # presentation only; never the game's
 
 
@@ -152,9 +155,19 @@ func _fade_out_current() -> void:
 		return
 	var p := players[current]
 	if p.playing:
-		var tw := create_tween()
+		var tw := _fade(current)
 		tw.tween_property(p, "volume_db", -60.0, MOOD_FADE)
 		tw.tween_callback(p.stop)
+
+
+## A fresh fade for player `i`, cancelling the one already running on it.
+func _fade(i: int) -> Tween:
+	var old: Tween = _fades[i]
+	if old != null and old.is_valid():
+		old.kill()
+	var tw := create_tween()
+	_fades[i] = tw
+	return tw
 
 
 func _start_playlist(fade: float) -> void:
@@ -200,8 +213,8 @@ func _start(path: String, playlist_index: int, fade: float) -> void:
 	p.stream = stream
 	var level := level_db(path)
 	p.volume_db = -60.0
+	var tw := _fade(current)   # cancels a fade-out still running on this player
 	p.play()  # the other player, if still going, plays out its fade or its tail
-	var tw := create_tween()
 	tw.tween_property(p, "volume_db", level, fade)
 
 
