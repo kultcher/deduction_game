@@ -14,6 +14,7 @@ signal tutorial_requested
 
 const UITheme = preload("res://ui/theme.gd")
 const GameSettings = preload("res://ui/game_settings.gd")
+const Soundtrack = preload("res://ui/soundtrack.gd")
 const LOGO := "res://assets/ui/title_logo.webp"
 ## The background: warm near-black at the edges, a touch of ember light behind the logo.
 const BG_EDGE := Color(0.035, 0.02, 0.02)
@@ -142,6 +143,12 @@ func open() -> void:
 	_wrap_focus()
 	var first: Button = buttons.get_child(0)
 	first.grab_focus()
+
+
+## The title has its own music, and leaving it returns to the case's playlist (Michael, Dec 20).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and is_inside_tree():
+		Soundtrack.mood(self, "title" if visible else "play")
 
 
 ## Tab and the arrow keys cycle through the title's own buttons, so focus never reaches the
