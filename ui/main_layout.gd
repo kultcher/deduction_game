@@ -466,6 +466,7 @@ static func build(m) -> void:
 	m.headlines.center_rect_provider = func():
 		return m.map_stage.get_global_rect() if m.map_stage.visible and m.map_stage.is_visible_in_tree() and not m.case_view.visible else Rect2()
 	headline_layer.add_child(m.headlines)
+	m.headlines.reduced_motion = m.reduced_motion
 	m.new_case_screen = NewCaseScreen.new()
 	m.new_case_screen.hide()
 	m.new_case_screen.start_requested.connect(m._on_new_case_start)
