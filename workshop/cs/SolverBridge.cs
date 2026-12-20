@@ -383,6 +383,33 @@ public partial class SolverBridge : RefCounted
             SolverContext.ResolveWorlds(universeHandle, subsetIndices, fallbackWorlds),
             headerInts, publicRolesInts, forcedLampIndices, cardInts, memoSlot);
 
+    public static double[] RoleFitsWeightsBatch(
+        int universeHandle,
+        int[] subsetIndices,
+        long[] fallbackWorlds,
+        int[] baseHeader,
+        int[] basePubRoles,
+        int[] forcedLampIndices,
+        int[] baseCardInts,
+        int hasPersonal,
+        int[] persHeader,
+        int[] persPubRoles,
+        int[] reportCardIndices,
+        int[] reportForbidden,
+        int[] swapCardIndices,
+        int[] swapForbidden,
+        double defaultErr,
+        double[] wAll,
+        double[] rsWeights,
+        double[] mcWeights,
+        double[] cfWeights) =>
+        RoleConstraintsKernel.FitsWeightsBatch(
+            SolverContext.ResolveWorlds(universeHandle, subsetIndices, fallbackWorlds),
+            baseHeader, basePubRoles, forcedLampIndices, baseCardInts,
+            hasPersonal, persHeader, persPubRoles,
+            reportCardIndices, reportForbidden, swapCardIndices, swapForbidden,
+            defaultErr, wAll, rsWeights, mcWeights, cfWeights);
+
     public static byte[] RoleFitsTable(
         long[] packedWorlds,
         int[] headerInts,

@@ -1151,12 +1151,25 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 	var cc_h: int = _handle_for(cc)
 	var nc: int = fits.size()
 	if cc_h >= 0:
-		var alone_brokens := PackedFloat64Array()
-		var content_ps := PackedFloat64Array()
-		var r_indices := PackedInt32Array()
-		var flat_alts := PackedFloat64Array()
-		var card_ids: Array = []
-		for e in doubted:
+		var live_r: bool = Domain.live(view)
+		var role_cards_b: Array = cards.filter(_is_role_card) if (cache_enabled and live_r and not cards.is_empty()) else cards
+		var self_id_b: String = str(knowledge.get("self", ""))
+		var counting_b: Array = role_cards_b.filter(func(card): return Solver.marked_counts(card)) if (live_r and Solver.marked_count_weighting) else []
+		var forgot_b: Array = role_cards_b.filter(func(card): return _is_forgot_place(card)) if live_r else []
+		var batch_view_ok: bool = live_r and not role_cards_b.is_empty() \
+			and not counting_b.any(func(c): return str(c.get("source", "")) == self_id_b) \
+			and not forgot_b.any(func(c): return str(c.get("source", "")) == self_id_b)
+		var role_card_ids: Dictionary = {}
+		if batch_view_ok:
+			for rc in role_cards_b:
+				role_card_ids[str(rc.get("id", ""))] = true
+		var alts_by_d: Array = []
+		alts_by_d.resize(doubted.size())
+		var batch_swap_ids: Array = []
+		var batch_swap_d: Array = []
+		var alone_list: Array = []
+		for d_i in range(doubted.size()):
+			var e = doubted[d_i]
 			var card: Dictionary = e[0]
 			var doubt: float = e[1]
 			var alone_broken: float = doubt
@@ -1164,9 +1177,80 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 				if o[0].id != card.id:
 					alone_broken *= 1.0 - float(o[1])
 			total += alone_broken
+			alone_list.append(alone_broken)
+			var c_role: String = str(card.get("role", ""))
+			var indiv_excl: bool = c_role == "lamplighter" or Solver.marked_counts(card) or _is_forgot_place(card) \
+				or (card.get("kind", "") == "report" and c_role == "seer" and bool(card.get("testimony_only", false)) and not bool(card.get("quoted", false)))
+			if live_r and not _report_content_affects_fits(card, cards):
+				alts_by_d[d_i] = fits
+			elif batch_view_ok and not indiv_excl and role_card_ids.has(str(card.get("id", ""))) and not bool(card.get("testimony_only", false)):
+				var sole_route: bool = false
+				if c_role in ["nightwatch", "warden", "medium", "monitor", "confessor"]:
+					var ng: int = int(card.get("night", -1))
+					if ng >= 0:
+						var cov: bool = false
+						var cid_s: String = str(card.get("id", ""))
+						for rc2 in role_cards_b:
+							if str(rc2.get("id", "")) == cid_s or bool(rc2.get("quoted", false)):
+								continue
+							if int(rc2.get("night", -1)) != ng:
+								continue
+							var rk2: String = str(rc2.get("kind", ""))
+							if rk2 in ["sighting", "coverage", "alibi"] or Movement.Live.is_night_refusal(rc2) or (rk2 == "report" and str(rc2.get("role", "")) in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]):
+								cov = true
+								break
+						sole_route = not cov
+				if not sole_route:
+					batch_swap_ids.append(str(card.get("id", "")))
+					batch_swap_d.append(d_i)
+		if batch_swap_ids.size() >= 2:
+			var u_key_b: String = Solver._universe_key(view)
+			var universe_b: Array = Solver.universe(view)
+			var cc_reps_h: int = _cc_reps_handle(u_key_b, universe_b, cc.rep)
+			if cc_reps_h >= 0:
+				var personal_b: Dictionary = {"self": knowledge.get("self", ""), "own_role": knowledge.get("own_role", ""), "own_outings": knowledge.get("own_outings", {})}
+				if not knowledge.get("public_roles", {}).is_empty():
+					personal_b["public_roles"] = knowledge.public_roles
+				if personal_b.own_role == "" and personal_b.own_outings.is_empty() and personal_b.get("public_roles", {}).is_empty():
+					personal_b = {}
+				var w_all_b := PackedFloat64Array()
+				if _has_bluff_card(role_cards_b):
+					w_all_b = Solver.Roles.bluff_weights(view, [], role_cards_b, cc_reps_h, PackedInt32Array())
+				var relayed_seers_b: Array = role_cards_b.filter(func(card): return card.kind == "report" and card.get("role", "") == "seer" and card.get("testimony_only", false) and not card.get("quoted", false))
+				var rs_w_b: PackedFloat64Array = _relayed_seer_weights_cs(view, [], relayed_seers_b, cc_reps_h, PackedInt32Array()) if not relayed_seers_b.is_empty() else PackedFloat64Array()
+				var mc_w_b: PackedFloat64Array = _marked_count_weights_cs(view, [], counting_b, self_id_b, live_r, cc_reps_h, PackedInt32Array()) if not counting_b.is_empty() else PackedFloat64Array()
+				var cf_w_b: PackedFloat64Array = _confessor_forgot_weights_cs(view, [], forgot_b, self_id_b, live_r, cc_reps_h, PackedInt32Array()) if not forgot_b.is_empty() else PackedFloat64Array()
+				var batch_flat: PackedFloat64Array = Solver.Roles.fits_weights_batch(view, cc_reps_h, role_cards_b, personal_b, batch_swap_ids, DEFAULT_ERR, w_all_b, rs_w_b, mc_w_b, cf_w_b)
+				if batch_flat.size() == batch_swap_ids.size() * nc:
+					var in_case_ids: Dictionary = {}
+					for c in cards:
+						in_case_ids[str(c.get("id", ""))] = true
+					var own_forgot_b: Array = []
+					for oid in knowledge.get("own_reports", []):
+						var os: String = str(oid)
+						if in_case_ids.has(os):
+							continue
+						var oc: Dictionary = Solver.card_by_id(view, os)
+						if not oc.is_empty() and _is_forgot_place(oc):
+							own_forgot_b.append(oc)
+					var own_cf_b: PackedFloat64Array = _confessor_forgot_weights_cs(view, [], own_forgot_b, self_id_b, live_r, cc_reps_h, PackedInt32Array()) if not own_forgot_b.is_empty() else PackedFloat64Array()
+					for bi in range(batch_swap_ids.size()):
+						var alt_slice: PackedFloat64Array = batch_flat.slice(bi * nc, (bi + 1) * nc)
+						if not own_cf_b.is_empty():
+							for x in range(alt_slice.size()):
+								if alt_slice[x] > 0.0:
+									alt_slice[x] *= own_cf_b[x]
+						alts_by_d[batch_swap_d[bi]] = alt_slice
+		var alone_brokens := PackedFloat64Array()
+		var content_ps := PackedFloat64Array()
+		var r_indices := PackedInt32Array()
+		var flat_alts := PackedFloat64Array()
+		var card_ids: Array = []
+		for d_i in range(doubted.size()):
+			var card: Dictionary = doubted[d_i][0]
 			var alt: PackedFloat64Array
-			if Domain.live(view) and not _report_content_affects_fits(card, cards):
-				alt = fits
+			if alts_by_d[d_i] is PackedFloat64Array:
+				alt = alts_by_d[d_i]
 			else:
 				var claimed: Dictionary = card.duplicate()
 				claimed.kind = "claim"
@@ -1185,7 +1269,7 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 						r_idx = ri
 						break
 			card_ids.append(card.id)
-			alone_brokens.append(alone_broken)
+			alone_brokens.append(alone_list[d_i])
 			content_ps.append(content_p)
 			r_indices.append(r_idx)
 			flat_alts.append_array(alt)

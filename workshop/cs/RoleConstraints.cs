@@ -2444,4 +2444,226 @@ internal static class RoleConstraintsKernel
         }
         return outWeights;
     }
+
+    private static void PatchReportToClaim(int[] cardInts, int cardIdx, int forbiddenBurdens)
+    {
+        int off = cardIdx * CardStride;
+        cardInts[off] = KindClaim;
+        cardInts[off + 1] &= FlagQuoted | FlagInferred | FlagHasRelaySource | FlagRelayAliveAtNight | FlagContentOnly | FlagOmenWindow;
+        cardInts[off + 10] = -1;
+        cardInts[off + 11] = 0;
+        cardInts[off + 13] = forbiddenBurdens;
+        for (int j = 14; j < CardStride; j++)
+        {
+            cardInts[off + j] = 0;
+        }
+    }
+
+    private static byte[] EvalDeclTable(
+        long[] packedWorlds,
+        long[] coarseMasks,
+        int[] headerInts,
+        int[] publicRolesInts,
+        int[] forcedLampIndices,
+        int[] declCardInts,
+        int baseCardCount,
+        int[] relayMediumSourceIndices,
+        int[] declForbidden,
+        bool live,
+        bool viewIsEmpty,
+        bool hasCurse,
+        int curseFrom,
+        int curseUntil)
+    {
+        int uLen = packedWorlds.Length;
+        byte[] outDecl = new byte[uLen];
+        bool hasForbidden = declForbidden.Length > 0;
+        var memo = new Dictionary<long, double>(Math.Min(uLen, 256));
+        for (int i = 0; i < uLen; i++)
+        {
+            var world = new WorldEntry(packedWorlds[i]);
+            if (hasForbidden && HasForbiddenPair(world, declForbidden, live, viewIsEmpty, hasCurse, curseFrom, curseUntil))
+            {
+                outDecl[i] = 0;
+                continue;
+            }
+            long mask = coarseMasks[i];
+            if (!memo.TryGetValue(mask, out double w))
+            {
+                w = FitsViewSingle(world, headerInts, publicRolesInts, forcedLampIndices, declCardInts, baseCardCount, relayMediumSourceIndices);
+                memo[mask] = w;
+            }
+            outDecl[i] = w > 0.0 ? (byte)1 : (byte)0;
+        }
+        return outDecl;
+    }
+
+    /// <summary>
+    /// Evaluates N single-report-to-claim swaps over the same packed world subset in one call,
+    /// sharing CoarseMask computation and declaration-only fallback tables across all swaps
+    /// (case 58715 part 2; zero drift). Matches CaseEval._doubted_role_fits + _personal_fits + _fits_over.
+    /// </summary>
+    public static double[] FitsWeightsBatch(
+        long[] packedWorlds,
+        int[] baseHeader,
+        int[] basePubRoles,
+        int[] forcedLampIndices,
+        int[] baseCardInts,
+        int hasPersonal,
+        int[] persHeader,
+        int[] persPubRoles,
+        int[] reportCardIndices,
+        int[] reportForbidden,
+        int[] swapCardIndices,
+        int[] swapForbidden,
+        double defaultErr,
+        double[] wAll,
+        double[] rsWeights,
+        double[] mcWeights,
+        double[] cfWeights)
+    {
+        int uLen = packedWorlds.Length;
+        int nSwaps = swapCardIndices.Length;
+        double[] outFlat = new double[nSwaps * uLen];
+        if (uLen == 0 || nSwaps == 0)
+        {
+            return outFlat;
+        }
+
+        int peopleCount = baseHeader[0];
+        bool live = baseHeader[1] != 0;
+        bool viewIsEmpty = baseHeader[2] != 0;
+        bool hasCurse = baseHeader[3] != 0;
+        int curseFrom = baseHeader[5];
+        int curseUntil = baseHeader[6];
+        int markedMask = baseHeader[12];
+        int mediumsMask = baseHeader[13];
+        int baseCardCount = baseCardInts.Length / CardStride;
+        bool hasWAll = wAll.Length == uLen;
+        bool hasRs = rsWeights.Length == uLen;
+        bool hasMc = mcWeights.Length == uLen;
+        bool hasCf = cfWeights.Length == uLen;
+        bool doPersonal = hasPersonal != 0;
+
+        var relayList = new List<int>(4);
+        for (int c = 0; c < baseCardCount; c++)
+        {
+            int flags = baseCardInts[c * CardStride + 1];
+            if ((flags & FlagHasRelaySource) != 0 && (flags & FlagQuoted) == 0)
+            {
+                relayList.Add(baseCardInts[c * CardStride + 6]);
+            }
+        }
+        int[] relayMediumSourceIndices = relayList.Count > 0 ? relayList.ToArray() : Array.Empty<int>();
+
+        long[] coarseMasks = new long[uLen];
+        for (int i = 0; i < uLen; i++)
+        {
+            coarseMasks[i] = CoarseMask(peopleCount, new WorldEntry(packedWorlds[i]), markedMask, mediumsMask);
+        }
+
+        byte[]? declNeutral = null;
+        byte[]? declPers = null;
+        if (live && reportCardIndices.Length > 0)
+        {
+            int[] declCardInts = (int[])baseCardInts.Clone();
+            for (int r = 0; r < reportCardIndices.Length; r++)
+            {
+                PatchReportToClaim(declCardInts, reportCardIndices[r], reportForbidden[r]);
+            }
+            int[] declForbidden = ExtractForbiddenSpecs(declCardInts, baseCardCount);
+            declNeutral = EvalDeclTable(
+                packedWorlds, coarseMasks, baseHeader, basePubRoles, forcedLampIndices,
+                declCardInts, baseCardCount, relayMediumSourceIndices, declForbidden,
+                live, viewIsEmpty, hasCurse, curseFrom, curseUntil);
+            if (doPersonal)
+            {
+                declPers = EvalDeclTable(
+                    packedWorlds, coarseMasks, persHeader, persPubRoles, forcedLampIndices,
+                    declCardInts, baseCardCount, relayMediumSourceIndices, declForbidden,
+                    live, viewIsEmpty, hasCurse, curseFrom, curseUntil);
+            }
+        }
+
+        void EvalSwap(int s)
+        {
+            int[] sCards = (int[])baseCardInts.Clone();
+            int swapIdx = swapCardIndices[s];
+            PatchReportToClaim(sCards, swapIdx, swapForbidden[s]);
+            int[] sForbidden = ExtractForbiddenSpecs(sCards, baseCardCount);
+            bool hasForbidden = sForbidden.Length > 0;
+            bool swapHasReport = reportCardIndices.Length > 1
+                || (reportCardIndices.Length == 1 && reportCardIndices[0] != swapIdx);
+            int dstOff = s * uLen;
+
+            var nMemo = new Dictionary<long, double>(Math.Min(uLen, 256));
+            var pMemo = doPersonal ? new Dictionary<long, double>(Math.Min(uLen, 256)) : null;
+            for (int i = 0; i < uLen; i++)
+            {
+                var world = new WorldEntry(packedWorlds[i]);
+                double w;
+                if (hasForbidden && HasForbiddenPair(world, sForbidden, live, viewIsEmpty, hasCurse, curseFrom, curseUntil))
+                {
+                    w = 0.0;
+                }
+                else
+                {
+                    long mask = coarseMasks[i];
+                    if (!nMemo.TryGetValue(mask, out w))
+                    {
+                        w = FitsViewSingle(world, baseHeader, basePubRoles, forcedLampIndices, sCards, baseCardCount, relayMediumSourceIndices);
+                        nMemo[mask] = w;
+                    }
+                }
+                if (w == 0.0 && swapHasReport && declNeutral != null && declNeutral[i] != 0)
+                {
+                    w = defaultErr;
+                }
+                if (w > 0.0 && hasRs) w *= rsWeights[i];
+                if (w > 0.0 && hasMc) w *= mcWeights[i];
+                if (w > 0.0 && hasCf) w *= cfWeights[i];
+                double wMult = hasWAll ? wAll[i] : 1.0;
+                double neutralVal = w * wMult;
+                if (!doPersonal)
+                {
+                    outFlat[dstOff + i] = neutralVal;
+                }
+                else if (neutralVal > 0.0)
+                {
+                    double pw;
+                    if (hasForbidden && HasForbiddenPair(world, sForbidden, live, viewIsEmpty, hasCurse, curseFrom, curseUntil))
+                    {
+                        pw = 0.0;
+                    }
+                    else
+                    {
+                        long mask = coarseMasks[i];
+                        if (!pMemo!.TryGetValue(mask, out pw))
+                        {
+                            pw = FitsViewSingle(world, persHeader, persPubRoles, forcedLampIndices, sCards, baseCardCount, relayMediumSourceIndices);
+                            pMemo[mask] = pw;
+                        }
+                    }
+                    if (pw == 0.0 && swapHasReport && declPers != null && declPers[i] != 0)
+                    {
+                        pw = defaultErr;
+                    }
+                    if (pw > 0.0 && hasRs) pw *= rsWeights[i];
+                    if (pw > 0.0 && hasMc) pw *= mcWeights[i];
+                    if (pw > 0.0 && hasCf) pw *= cfWeights[i];
+                    outFlat[dstOff + i] = pw * wMult;
+                }
+            }
+        }
+
+        if (nSwaps >= 2)
+        {
+            System.Threading.Tasks.Parallel.For(0, nSwaps, EvalSwap);
+        }
+        else
+        {
+            EvalSwap(0);
+        }
+        return outFlat;
+    }
 }

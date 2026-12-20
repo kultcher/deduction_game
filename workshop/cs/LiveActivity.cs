@@ -1678,7 +1678,7 @@ internal static class LiveActivityKernel
 
         var reportsByNight = BuildReportsByNight(nights, relevantIndices, cardInts);
 
-        for (int p = 0; p < nPeople; p++)
+        void EvalPerson(int p)
         {
             int b = p * stride;
             outBuf[b] = ComputePersonLikelihoodCore(
@@ -1695,6 +1695,18 @@ internal static class LiveActivityKernel
                 outBuf[b + 3] = ComputePersonLikelihoodCore(
                     p, AlignConverted, nights, reportsByNight, personHomes, personDeathBeforeNight,
                     demonAttackEvents, hasCurse, curseFrom, curseUntil, cardInts, cardDoubles, cardCount);
+            }
+        }
+
+        if (nPeople >= 4 && relevantIndices.Count >= 8)
+        {
+            System.Threading.Tasks.Parallel.For(0, nPeople, EvalPerson);
+        }
+        else
+        {
+            for (int p = 0; p < nPeople; p++)
+            {
+                EvalPerson(p);
             }
         }
 
