@@ -112,6 +112,19 @@ func _run() -> void:
 	_check(view.speech.visible_characters == 0 and view.reveal_hint.visible, "line 82")
 	view._process(10.0)
 	_check(view.speech.visible_characters == view.reveal_total and not view.reveal_hint.visible, "line 84")
+	# The card a line files sits on the paper's corner once the line is all shown (Michael, Dec 20,
+	# option A). The card is a real one from the deal's board; the game emits {"k": "card"} beside
+	# the line that filed it (GameBoard._facts), which this pairs by hand.
+	var real: Dictionary = g.board.filter(func(c): return c.get("kind", "") != "deduction")[0]
+	view.consume([{"k": "speech", "speaker": n.id, "text": "That I will tell you, and no more."}, {"k": "card", "n": int(real.n)}])
+	_check(not view.card_tag.visible, "the card waits while the line is revealed")
+	view._process(10.0)
+	_check(view.card_tag.visible and view.card_tag.find_child("Number", true, false).text == "#%d" % int(real.n), "then shows on the paper with its number (#%d)" % int(real.n))
+	_check(view.card_tag.find_child("Kind", true, false).text != "" and view.card_tag.tooltip_text.contains(str(real.get("text", "")).left(12)), "its kind, and the card's own line as its tooltip")
+	_check(view.card_tag.get_node("Sheet0").visible and not view.card_tag.get_node("Sheet1").visible, "one card, no fan")
+	view.consume([{"k": "speech", "speaker": n.id, "text": "Nothing more."}])
+	view.reveal_all()
+	_check(not view.card_tag.visible, "a line that files nothing shows no card")
 	view.begin(n.id, n.name)
 	# Curated cues follow spoken delivery, including through the real event boundary.
 	var speaker_data = {"id": "isolde", "name": "Isolde"}
