@@ -1,6 +1,6 @@
 # Playtest 58715: repeated answers, the pair rebuttal, and presses that ignored the card
 
-**Agent:** Claude-Beadle · **Base:** main `d5e73c3` · **Status:** PR open, golden-moving (`baseline_8e0883f`) · **Next actor:** Bailiff (review and merge). Herald's #1164 also re-baselines from `baseline_c4c4c52`; whichever merges second re-baselines.
+**Agent:** Claude-Beadle · **Base:** main `f284f17` (merged in; first opened on `d5e73c3`) · **Status:** PR open, golden-moving (`baseline_60754c1`) · **Next actor:** Bailiff (review and merge). Herald's #1164 also moves golden; whichever merges second re-baselines.
 
 ## What changed and why
 
@@ -30,7 +30,7 @@ Michael approved the wording (option 1 of each group as the main line, plus a va
 
 ## Measured
 
-- **Golden** (`baseline_8e0883f`, captured twice, identical):
+- **Golden** (`baseline_60754c1`, captured twice, identical):
   - Only seed 900 differs, and only in two replies. Constance, the Demon bluffing Seer, no longer rebuts Greta's pair reading a second time at the day-3 meeting, so the reveal counts 7 of her lies, not 8.
   - The other four seeds are identical.
 - **Suites** (local): all pass.

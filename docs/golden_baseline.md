@@ -48,13 +48,19 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 20, a turned soul's good self knows its own burden): `baseline_4e01b03`
+### Current baseline (Dec 20, playtest 58715 fixes: repeated answers and the pair rebuttal): `baseline_60754c1`
+
+`tools/golden/baseline_60754c1/` is a local Linux capture of `claude/beadle-repeat-answers` at `60754c1` (main `f284f17` merged in), captured twice and identical at `--tol 0`. It is `baseline_4e01b03` plus Beadle's playtest 58715 fixes. A pair reading is rebutted once per accuser, partner and proof, not once per reading. Repeated night answers are said as repeats. A night confession's card keeps its night. The podium stands by an earlier home account. A first home account pressed with a sighting acknowledges it. An empty lookout on a night-walking claimant's block can be pressed. Unrequited lines carry their burden.
+- **42, 54875, 692 and 98933 are identical.**
+- **900 (7 NPCs):** behaviour is identical; only two replies differ. At the day-3 meeting, Constance (the Demon, bluffing Seer) no longer rebuts Greta's pair reading a second time, having already rebutted that pair. The reveal therefore counts 7 of her lies, not 8. Constance still hangs on day 3, nominated by Jory, and good wins on day 3.
+
+### Previous baseline (Dec 20, a turned soul's good self knows its own burden): `baseline_4e01b03` (replaced Dec 20)
 
 `tools/golden/baseline_4e01b03/` is a local Linux capture of `claude/lantern-own-burden-shadow` at `4e01b03` (main `638c9cd`), captured twice in parallel and identical at `--tol 0`. It is `baseline_c4c4c52` plus one fix (playtest 58715, note 8): an evil soul's cover mind now passes the judge its real self's known burden. Before, it passed none, so a burdened soul turned by the Revenant's curse ruled itself out as the holder.
 - **42, 692, 900 and 98933 are identical.**
 - **54875 (10 NPCs):** diverges at refresh #152 (day 2, Dorian's cover). Dorian, a good Unrequited holder, is turned when Agnes (the Revenant) hangs on day 2, and his good self now reasons with his burden. The only change in play: on day 3, at Constance's nomination, Dorian rises to say "I don't think it's Constance". After that, board card numbers shift by one. Hangings, the night kill, votes and the random stream's final state are unchanged. Still running on day 4.
 
-### Previous baseline (Dec 20, a window sighting's card says what its line said): `baseline_c4c4c52` (replaced Dec 20)
+### Earlier baseline (Dec 20, a window sighting's card says what its line said): `baseline_c4c4c52` (replaced Dec 20)
 
 `tools/golden/baseline_c4c4c52/` is a local Linux capture of `claude/sighting-detail-field` at `c4c4c52` (Limner's #1146 at `3f60e3f`, main `e08ac80` merged in), captured twice and identical at `--tol 0`. It is `baseline_4774d0d` plus one stored field: a window sighting's card now carries `detail` ("leaving_home" or "street"), the words its line already spoke, for the interface's "near the murder" tag (Michael, Dec 20, via Seneschal). Nothing in the sim, the judge or the Workshop reads it, and it isn't in the fact id.
 - **Behaviour is identical on all five seeds.** With `detail` removed from sighting cards, every record matches `baseline_4774d0d` at `--tol 0`.
