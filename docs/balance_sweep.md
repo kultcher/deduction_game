@@ -233,8 +233,9 @@ One JSON object per game. Flat fields:
     counted.
   - Michael's Dec 20 additions (read-only; golden identical):
     - `kill_switch`: `choices` (the Demon's `kill_choice` thinks), `zag` (unpredictable choices, not
-      tested), `proof` and `frame`: choices whose pick would have been someone else with
-      `what_it_proves` or `keep_demon_frame` taken out of the logged scores.
+      tested), `proof` (the think's logged `pick_before_proof` and `pick` differ, from Dec 20) and
+      `frame` (taking `keep_demon_frame` out of the logged totals picks someone else, chosen as the
+      Demon's first pass does; this ignores how the proof weighing would then treat the new leader).
     - `lie_rework`: `readings` (made-up readings in any soul's log at the end), `unvetted`, and the
       last fabrication-check outcome of the rest: `ok`, `slipped`, `reworked`, `held`, `truth`
       (`truth`: told true on purpose, when the lie gained little, #1111). "On purpose" is by evil's
@@ -246,7 +247,8 @@ One JSON object per game. Flat fields:
       case; an evil listener's only when it voiced its good self's reply, Quill), `lost_thread`
       (reply key `present_lost_thread`) and `clashes_own` (`present_clashes_own`, apart). The rows
       carry `reply_key` from Dec 20.
-    - `block_pref`: `votes` (every good voter's `vote` think, an early no included), `with_pref`
+    - `block_pref`: `votes` (every good voter's `vote` think, an early no included; alignment as
+      the log goes, so a curse at that hanging doesn't reclassify the vote before it), `with_pref`
       (scored, carrying `prefers_block`) and `withheld` (a no that the preference turned from a
       yes, judged on the think's unrounded `exact_margin`, logged from Dec 20). The report also counts games with any.
     - `bare_accuse`: `evil_bare`, `good_bare`, `evil_accusations`, `good_accusations` (meeting

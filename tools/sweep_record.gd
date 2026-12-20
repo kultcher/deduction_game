@@ -456,8 +456,15 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 	var ks := {"choices": 0, "zag": 0, "proof": 0, "frame": 0}
 	var bp := {"votes": 0, "with_pref": 0, "withheld": 0}
 	var cf := {"heard": 0, "lost_thread": 0, "clashes_own": 0}
+	# Alignment as the log goes: a curse at a hanging turns its victim only after that vote (Codex on #1145).
+	var evil_now: Dictionary = {}
+	for id in w.initial_evil_ids:
+		evil_now[id] = true
 	for e in w.dlog.entries:
 		var data: Dictionary = e.get("data", {})
+		if e["type"] in ["turned", "freed"]:
+			evil_now[str(e.get("target", ""))] = e["type"] == "turned"
+			continue
 		if e["type"] == "argument_stance":
 			# One listener hearing one case (Quill): a fresh hearing, not a repeat. An evil listener
 			# counts only when it voiced its good self's reply, the only replies that carry a key
@@ -482,15 +489,19 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 				if bool(data.get("zag", false)):
 					ks.zag += 1
 					continue
-				var pick: String = _best_without(scores, "")
-				if _best_without(scores, "what_it_proves") != pick:
+				# The logged picks where the record has them (Codex on #1145): the proof weighing changed
+				# the pick when the two differ. Sparing the Demon frame is tested by taking its part out
+				# of the logged totals and choosing as the Demon's first pass does (the first strictly
+				# higher, in the scores' order); that pass ignores how the proof weighing would then treat
+				# the new leader.
+				var pick: String = str(data.get("pick", _best_without(scores, "")))
+				var before: String = str(data.get("pick_before_proof", _best_without(scores, "what_it_proves")))
+				if before != pick:
 					ks.proof += 1
 				if _best_without(scores, "keep_demon_frame") != pick:
 					ks.frame += 1
 			"vote":
-				var day: int = int(e.get("day", -1))
-				var ph: int = maxi(0, C.PHASES.find(str(e.get("phase", ""))))
-				if _evil_at(w, turns, str(e.get("actor", "")), day, ph):
+				if bool(evil_now.get(str(e.get("actor", "")), false)):
 					continue
 				# Every good ballot counts, an early no (the nominee itself, or holding for a Martyr)
 				# too, though only a scored one can carry the preference (Codex on #1145).
@@ -565,13 +576,11 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf, "bare_accuse": ba, "revenant_frame": rv}
 
 ## The candidate with the highest total in a `kill_choice` think's scores once `part` is taken out
-## ("" for none); ties go to the lower id, as the choice's own order does for the proof weighing.
+## ("" for none): the first strictly higher in the scores' own order, as the Demon's first pass chooses.
 static func _best_without(scores: Dictionary, part: String) -> String:
 	var best: String = ""
 	var best_s: float = -INF
-	var ids: Array = scores.keys()
-	ids.sort()
-	for id in ids:
+	for id in scores.keys():
 		var t: float = float(scores[id].get("total", 0.0)) - float(scores[id].get("parts", {}).get(part, 0.0))
 		if t > best_s:
 			best_s = t
