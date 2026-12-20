@@ -42,6 +42,11 @@
 ##   grim_page   each person's page turned
 ##   grim_deal   each role card dealt off the deck
 ##   grim_stamp  each alignment seal stamped down
+## And the town (catalog §4; Michael, Dec 20):
+##   walk_dirt / walk_wood / walk_stone  five footsteps, fading, as you arrive somewhere: dirt for
+##               Chapel Hill and the Market, wood for the Docks, stone for the Square
+##   search      rummaging, as you search a place. A found trace has no sound of its own yet: the
+##               coin and the marble "don't fit a lot of the traces" (Michael, Dec 20)
 ## The bells ring long, so they play on a player of their own and a click never cuts them off.
 ## Hooks itself onto every button and window as they enter the tree, so call sites only say
 ## which kind a button is when it isn't a tap: `Sfx.mark(button, "commit")`, or mark a container
@@ -88,6 +93,10 @@ const STREAMS := {
 	"grim_page": "res://assets/audio/sfx/grim_page.wav",
 	"grim_deal": "res://assets/audio/sfx/grim_deal.wav",
 	"grim_stamp": "res://assets/audio/sfx/grim_stamp.wav",
+	"walk_dirt": "res://assets/audio/sfx/town_walk_dirt.wav",
+	"walk_wood": "res://assets/audio/sfx/town_walk_wood.wav",
+	"walk_stone": "res://assets/audio/sfx/town_walk_stone.wav",
+	"search": "res://assets/audio/sfx/town_search.wav",
 	# A pool: each tear draws one of five (Michael dropped one that "sounds a bit like a fold").
 	"tear": ["res://assets/audio/sfx/cut_tear_1.wav", "res://assets/audio/sfx/cut_tear_2.wav",
 		"res://assets/audio/sfx/cut_tear_3.wav", "res://assets/audio/sfx/cut_tear_4.wav",
@@ -118,7 +127,10 @@ const GAIN_DB := {"tap": -6.0, "choose": -4.0, "commit": -2.0, "refuse": -5.0, "
 	# The wheel ticks quietly and lands its last click hard (catalog §7).
 	"wheel_click": -12.0, "wheel_stop": -4.0, "whoosh": -6.0, "kill": -2.0, "nokill": -5.0,
 	"tear": -4.0, "tear_fast": -10.0, "hang_drop": -3.0, "toll": -3.0,
-	"won": -3.0, "lost": -3.0, "grim_open": -4.0, "grim_page": -4.0, "grim_deal": -12.0, "grim_stamp": -3.0}
+	"won": -3.0, "lost": -3.0, "grim_open": -4.0, "grim_page": -4.0, "grim_deal": -12.0, "grim_stamp": -3.0,
+	"walk_dirt": -8.0, "walk_wood": -8.0, "walk_stone": -8.0, "search": -6.0}
+## The ground underfoot in each block (Michael, Dec 20).
+const GROUND := {"square": "walk_stone", "market": "walk_dirt", "hill": "walk_dirt", "docks": "walk_wood"}
 const BUS := "UI"
 const SETTINGS_PATH := "user://settings.cfg"
 const DEFAULT_VOLUME_DB := -6.0

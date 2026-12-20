@@ -2,7 +2,7 @@
 
 Herald, Dec 7, at Michael's request. A working list of every sound the game needs, with ideas for
 the less obvious ones. Built so far (Dec 19): the five interface sounds of §2, the six
-priority-1 case board sounds of §3, §5's phase bells and the ward, §6's meeting sounds, and §7's execution, night reveal, endings and grimoire, in `ui/sfx.gd` on a "UI" bus, with clips Michael chose (see
+priority-1 case board sounds of §3, §5's phase bells and the ward, §6's meeting sounds, §7's execution, night reveal, endings and grimoire, and §4's walking and searching, in `ui/sfx.gd` on a "UI" bus, with clips Michael chose (see
 "as built" at the end of each section).
 The music is two tracks (`ui/soundtrack.gd`, the "Music" bus).
 
@@ -188,6 +188,14 @@ the death is announced, and it lets the town's losses be heard.
 | 2 | Town Hall record shown | one | A ledger opened, a finger on the page |
 
 ---
+
+### Town sounds as built (Dec 20)
+
+| Sound | Clip | Plays when |
+|---|---|---|
+| Walk to a block | Five footsteps, re-spaced to one even pace (0.56 s) and fading through the last two: dirt (750794, simonjeffery13) for Chapel Hill and the Market, wood (273365, sturmankin) for the Docks, stone (521590, Fission9) for the Square; all CC0 | Any "go" that succeeds, including the walk in "talk to someone" (Michael: it "counts as a go") |
+| Search a place | Rummaging through wooden things (271379, OverlookHotelRecords, CC0) | A search that goes ahead |
+| A trace found | None yet: the coin and marble "don't fit a lot of the traces" (Michael, Dec 20) | |
 
 ## 5. Phases, time and ambience
 
