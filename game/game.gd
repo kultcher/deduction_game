@@ -163,14 +163,6 @@ var last_events: Array = []
 
 # ---------------------------------------------------------------- events
 
-## A line a burden drives carries its name beside it, "  [Unrequited]", so the player can tell
-## it's the burden talking and not just a personal reason (playtest 58715; Michael, Dec 20). The
-## name is the burden's own, which the text styles as a burden. "" for any other line.
-static func burden_tag(e: Dictionary) -> String:
-	var b: String = str(e.get("burden", ""))
-	return "  [%s]" % C.SECRET_MODS[b]["name"] if C.SECRET_MODS.has(b) else ""
-
-
 func _ev(e: Dictionary) -> void:
 	if e.has("text"):
 		e["text"] = C.natural_nights(e["text"])
@@ -212,7 +204,7 @@ func _line(x) -> void:
 			event["expression_strength"] = x.get("expression_strength", 1)
 		# A summarised meeting answer (Michael, Nov 19): a full answer carries the room strip;
 		# the others' own words go to the log only.
-		for key in ["room", "room_hold", "bundled", "burden"]:
+		for key in ["room", "room_hold", "bundled"]:
 			if x.has(key):
 				event[key] = x[key]
 		_ev(event)
@@ -250,7 +242,7 @@ static func render(evs: Array) -> String:
 					lines.append("")
 				lines.append("=== %s ===" % e["text"])
 			"speech":
-				lines.append("%s: \"%s\"%s" % [e["name"], e["text"], burden_tag(e)])
+				lines.append("%s: \"%s\"" % [e["name"], e["text"]])
 			_:
 				lines.append(e["text"])
 	if not pending.is_empty():

@@ -322,14 +322,14 @@ const LINES = {
 	"anger_accused_my_friend": "You accused {subject} before the whole town. They matter to me.",
 	"anger_backed_hanging": "You backed hanging {subject}. I didn't want that.",
 	# Burdens (Michael, Nov 21): held for the Burdens build. The Ill-Omened warnings wait on his redraft.
-	"burden_marked_since_birth": "I've carried the mark since birth. Gifts read me wrong; that's what {reader} saw. Move on to someone who isn't.",
+	"burden_marked_since_birth": "I've been Marked since birth. Gifts read me wrong; that's what {reader} saw. Move on to someone who isn't.",
 	"burden_marked_counterclaim": "{claimant} isn't Marked. I am, and there's only one per town. Do the arithmetic.",
 	"burden_marked_private": "Keep this between us: I'm Marked. If a gift ever names me evil, that's the reason. Don't waste time on it.",
 	"burden_marked_public": "Plain fact, so nobody wastes a vote: I'm Marked. A gift may read me evil. It'll be wrong.",
-	"burden_unrequited_reveal": "Fine. I was out because I went to {beloved}'s door. I care for them. They don't know. That's the whole of it.",
+	"burden_unrequited_reveal": "Fine. I was out because I went to {beloved}'s door. My love for them is Unrequited. They don't know. That's the whole of it.",
 	"burden_unrequited_defend": "Not {beloved}. That's thin. Bring me something solid and I'll weigh it.",
-	"burden_unrequited_spell_breaks": "I've covered for {beloved} long enough. The facts won't let me any more.",
-	"burden_unrequited_grave": "I went to {beloved}'s grave. I cared for them, and they never knew. That's all.",
+	"burden_unrequited_spell_breaks": "An Unrequited love had me covering for {beloved}. The facts won't let me any more.",
+	"burden_unrequited_grave": "I went to {beloved}'s grave. My love for them was Unrequited, and they never knew. That's all.",
 	"burden_ill_omened_counterclaim": "{claimant} is lying. The omen is mine, and there's only one.",
 	"burden_denial": "I'm not {burden}. Whoever told you that is wrong. Check your source.",
 	"burden_double_claim": "{a} and {b} both claim {burden}. There's only one, so one of them is lying.",
@@ -350,7 +350,7 @@ const LINES = {
 	# A good night-walker seen off its gift's walk (Michael, Nov 29).
 	"defence_reveal_where": "Correction: not {seen}, {when}. My gift took me to {block}.",
 	# The real Unrequited, when another claims its burden (Michael, Nov 29).
-	"burden_unrequited_counterclaim": "Correction: {claimant}'s claim is false. The unrequited love is mine. I've cared for {beloved} a long while. They don't know.",
+	"burden_unrequited_counterclaim": "Correction: {claimant}'s claim is false. The Unrequited love is mine. I've cared for {beloved} a long while. They don't know.",
 	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
 	"ward_thanks": "Noted, with thanks: the Demonologist warded my door last night.",
 	"ward_thanks_quiet": "The Demon didn't come.",

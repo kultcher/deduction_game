@@ -322,14 +322,14 @@ const LINES = {
 	"anger_accused_my_friend": "You accused {subject} before the whole town. They're so dear to me.",
 	"anger_backed_hanging": "You backed hanging {subject}. I didn't want that, truly.",
 	# Burdens (Michael, Nov 21): held for the Burdens build. The Ill-Omened warnings wait on his redraft.
-	"burden_marked_since_birth": "Please, I've carried the mark since birth. Gifts read me wrong; that's all {reader} saw, truly.",
+	"burden_marked_since_birth": "Please, I've been Marked since birth. Gifts read me wrong; that's all {reader} saw, truly.",
 	"burden_marked_counterclaim": "I'm sorry, but {claimant} isn't Marked. I am, and there's only the one.",
 	"burden_marked_private": "Please keep this between us: I'm Marked. If a gift ever names me evil, that's why.",
 	"burden_marked_public": "Please, all of you, know that I'm Marked. A gift may read me as evil; it would be wrong.",
-	"burden_unrequited_reveal": "Please don't tell them... I went to {beloved}'s door. I care for them. They don't know.",
+	"burden_unrequited_reveal": "Please don't tell them... I went to {beloved}'s door. My love for them is Unrequited. They don't know.",
 	"burden_unrequited_defend": "Oh, I can't believe that of {beloved}. Please, you'll need more than that.",
-	"burden_unrequited_spell_breaks": "I've defended {beloved} for so long. I can't any more, heaven help me.",
-	"burden_unrequited_grave": "I went to {beloved}'s grave. I cared for them so, and they never knew.",
+	"burden_unrequited_spell_breaks": "My love for {beloved} was Unrequited, and I've defended them so long. I can't any more, heaven help me.",
+	"burden_unrequited_grave": "I went to {beloved}'s grave. My love for them was Unrequited, and they never knew.",
 	"burden_ill_omened_counterclaim": "I hate to say it, but {claimant} is lying. I'm the Ill-Omened, and there's only one.",
 	"burden_denial": "I'm not {burden}, truly. Whoever told you is mistaken.",
 	"burden_double_claim": "{a} and {b} both say they're {burden}. There's only one... so one of them is lying, I'm afraid.",
@@ -350,7 +350,7 @@ const LINES = {
 	# A good night-walker seen off its gift's walk (Michael, Nov 29).
 	"defence_reveal_where": "But I wasn't on {seen} {when}, I promise. My gift took me to {block}.",
 	# The real Unrequited, when another claims its burden (Michael, Nov 29).
-	"burden_unrequited_counterclaim": "Forgive me, but {claimant} is lying. It's mine. I've loved {beloved} for a long while, and they've no idea. I'm sorry, {beloved}.",
+	"burden_unrequited_counterclaim": "Forgive me, but {claimant} is lying. The Unrequited love is mine. I've loved {beloved} for a long while, and they've no idea. I'm sorry, {beloved}.",
 	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
 	"ward_thanks": "Forgive me, I must thank the Demonologist. They warded my door last night.",
 	"ward_thanks_quiet": "The Demon didn't come for me, thank heaven.",

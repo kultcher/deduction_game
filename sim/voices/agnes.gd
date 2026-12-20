@@ -323,14 +323,14 @@ const LINES = {
 	"anger_accused_my_friend": "You named {subject} in front of everyone. They're dear to me, and that stung.",
 	"anger_backed_hanging": "You pushed for {subject} to hang, and I didn't want it. I'm still sore about it.",
 	# Burdens (Michael, Nov 21): held for the Burdens build. The Ill-Omened warnings wait on his redraft.
-	"burden_marked_since_birth": "Oh, I know how that sounds. I've carried the mark since I was born, and gifts have always read me crooked. That's what {reader} saw, not wickedness.",
-	"burden_marked_counterclaim": "I'm sorry, but that's not so. The mark is mine, and there's only ever one of us. Whatever {claimant} carries, it isn't that.",
+	"burden_marked_since_birth": "Oh, I know how that sounds. I've been Marked since I was born, and gifts have always read me crooked. That's what {reader} saw, not wickedness.",
+	"burden_marked_counterclaim": "I'm sorry, but that's not so. I'm the one who's Marked, and there's only ever one of us. Whatever {claimant} carries, it isn't that.",
 	"burden_marked_private": "I'll trust you with this, love, and I'd ask you keep it close. I'm Marked. If some gift ever calls me evil, you'll know the reason.",
 	"burden_marked_public": "Better you hear it from me, neighbors: I'm Marked. Should a gift ever name me evil, please remember I told you first.",   # spelling matched to her usual "neighbors" (Michael, Dec 18)
-	"burden_unrequited_reveal": "If you must know... I went to {beloved}'s door. I've cared for them a long while, and they've no idea. That's all it was.",
+	"burden_unrequited_reveal": "If you must know... I went to {beloved}'s door. My love for them is Unrequited; I've cared for them a long while, and they've no idea. That's all it was.",
 	"burden_unrequited_defend": "No. Not {beloved}. I'll not hear it on so little. Bring me something sound and I'll listen.",
-	"burden_unrequited_spell_breaks": "I kept telling myself {beloved} was good. I can't keep telling myself that, not after this.",
-	"burden_unrequited_grave": "I was at the graveyard. At {beloved}'s grave. I loved them, and now they'll never know.",
+	"burden_unrequited_spell_breaks": "My love for {beloved} was Unrequited, and I kept telling myself they were good. I can't, not after this.",
+	"burden_unrequited_grave": "I was at the graveyard. At {beloved}'s grave. My love for them was Unrequited, and now they'll never know.",
 	"burden_ill_omened_counterclaim": "That isn't true of {claimant}, and I'm sorry to say it so plainly. The omen is mine. There's only one.",
 	"burden_denial": "Me, {burden}? No. Someone's told you wrong.",
 	"burden_double_claim": "Now {a} and {b} can't both be {burden}. There's only ever one. One of them isn't telling us the truth.",
@@ -351,7 +351,7 @@ const LINES = {
 	# A good night-walker seen off its gift's walk (Michael, Nov 29).
 	"defence_reveal_where": "But I wasn't on {seen}, dear, not {when}. My gift took me to {block}.",
 	# The real Unrequited, when another claims its burden (Michael, Nov 29).
-	"burden_unrequited_counterclaim": "{claimant} isn't telling the truth, dear. That love is mine. I've been fond of {beloved} for years, and they've never known.",
+	"burden_unrequited_counterclaim": "{claimant} isn't telling the truth, dear. The Unrequited love is mine. I've been fond of {beloved} for years, and they've never known.",
 	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
 	"ward_thanks": "I must thank the Demonologist, dear. There was a ward on my door last night.",
 	"ward_thanks_quiet": "The Demon kept away, thank goodness.",
