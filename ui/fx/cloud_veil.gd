@@ -12,12 +12,14 @@ extends Control
 
 ## [file, centre offset from the headline as a share of the width, width as a share,
 ##  the way it parts, depth (0 back, 1 front)]
+## Packed close and overlapping so they read as one mass, not separate clouds (Michael,
+## Dec 20: "more like one mass rather than 4 distinct pieces").
 const LAYERS = [
-	["wisp", Vector2(-0.06, -0.24), 0.80, Vector2(-1.0, -0.25), 0.0],
-	["layered", Vector2(0.22, -0.08), 0.50, Vector2(1.0, -0.15), 0.25],
-	["cluster", Vector2(-0.24, -0.04), 0.44, Vector2(-1.0, -0.05), 0.45],
-	["billow", Vector2(0.20, 0.13), 0.46, Vector2(1.0, 0.18), 0.75],
-	["strip", Vector2(-0.10, 0.19), 0.64, Vector2(-1.0, 0.22), 1.0],
+	["wisp", Vector2(-0.02, -0.15), 0.62, Vector2(-1.0, -0.25), 0.0],
+	["layered", Vector2(0.11, -0.06), 0.42, Vector2(1.0, -0.15), 0.25],
+	["cluster", Vector2(-0.12, -0.05), 0.38, Vector2(-1.0, -0.05), 0.45],
+	["billow", Vector2(0.08, 0.06), 0.44, Vector2(1.0, 0.18), 0.75],
+	["strip", Vector2(-0.06, 0.09), 0.56, Vector2(-1.0, 0.22), 1.0],
 ]
 const FADE_IN = 0.25        # seconds to appear
 const DRIFT = 0.012         # the slow drift while the headline shows, widths a second
