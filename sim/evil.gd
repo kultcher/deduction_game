@@ -590,6 +590,7 @@ static func plan_daily_frame(w) -> void:
 						le["data"] = bw.duplicate(true)
 						le["reason"] = "%s (evil, bluffing nightwatch) prepares: %s [plant a frame on the scapegoat]" % [best_m.name, bw["text"]]
 				w.dlog.add("fake_info_reworked", best_m.id, "", bw.duplicate(true), "%s (evil, bluffing nightwatch) reworks its untold report: %s [plant a frame on the scapegoat]" % [best_m.name, bw["text"]])
+				_note_fake_truth(w, "fake_info_reworked", best_m.id, bw, "nightwatch")
 		plan["daily_planter"] = best_m.id
 		plan["planter_sighting"] = best_sight.duplicate(true)
 		plan["fake_sightings"]["%s:%d" % [best_m.id, nd]] = best_sight.duplicate(true)
@@ -637,6 +638,7 @@ static func blend_clerk_readings(w) -> void:
 				le["data"] = e.duplicate(true)
 				le["reason"] = "%s (evil, bluffing clerk) prepares: %s [%s]" % [m.name, e["text"], str(e["why"]).trim_prefix("evil fabrication: ")]
 		w.dlog.add("fake_info_reworked", m.id, "", e, "%s (evil, bluffing clerk) reworks its untold reading: %s [%s]" % [m.name, e["text"], e["why"]])
+		_note_fake_truth(w, "fake_info_reworked", m.id, e, "clerk")
 
 ## A fake Medium reading at dd's hearth. Drawn from the same menu a real Medium's
 ## readings fall into, so no single kind of answer gives it away:
@@ -1503,6 +1505,7 @@ static func _make_fake_info_for_phase(w, day_only: bool) -> void:
 			n.info_log.append(fe)
 			_remember_frame(n, fe, s)
 			w.dlog.add("fake_info", n.id, "", fe, "%s (evil, bluffing %s) prepares: %s [%s]" % [n.name, bluff, fe.get("text", ""), fe["why"]])
+			_note_fake_truth(w, "fake_info", n.id, fe, "")
 			continue
 		var gen: Dictionary = bdef.generate_bluff_reading(w, n, plan, s, mate, asked)
 		if gen.is_empty():
@@ -1559,10 +1562,12 @@ static func _make_fake_info_for_phase(w, day_only: bool) -> void:
 			entry["unlisted"] = true
 			n.info_log.append(entry)
 			w.dlog.add("fake_info_held", n.id, "", entry.duplicate(true), "%s (evil, bluffing %s) prepares but holds back: %s [%s]" % [n.name, bluff, entry["text"], why])
+			_note_fake_truth(w, "fake_info_held", n.id, entry, "")
 			continue
 		n.info_log.append(entry)
 		_remember_frame(n, entry, s)
 		w.dlog.add("fake_info", n.id, "", entry, "%s (evil, bluffing %s) prepares: %s [%s]" % [n.name, bluff, entry["text"], why])
+		_note_fake_truth(w, "fake_info", n.id, entry, "")
 
 ## Readings made up and kept quiet since a day or more ago, that nobody has heard: looked at again,
 ## and if there's still no safe telling, a liar that has claimed the gift may drop one for the
@@ -1601,6 +1606,7 @@ static func _list_lie(w, n, e: Dictionary) -> void:
 	e.erase("unlisted")
 	_remember_frame(n, e, _told_frame(w, e, n.id))
 	w.dlog.add("fake_info", n.id, "", e.duplicate(true), "%s (evil) tells its held-back reading: %s [%s]" % [n.name, e.get("text", ""), e.get("why", "")])
+	_note_fake_truth(w, "fake_info", n.id, e, "")
 
 ## Made to tell a lie it was keeping quiet, with nothing better to say, a liar blames its gift half
 ## the time: "something might have turned my gift" (Michael, Dec 11). At most once a game, and only
@@ -1816,6 +1822,7 @@ static func _rework_untold(w, n, e: Dictionary, old_e: Dictionary, r: Dictionary
 			le["data"] = e.duplicate(true)
 			le["reason"] = "%s (evil, bluffing %s) prepares: %s [%s]" % [n.name, e["role"], e["text"], str(e["why"]).trim_prefix("evil fabrication: ")]
 	w.dlog.add("fake_info_reworked", n.id, "", e.duplicate(true), "%s (evil, bluffing %s) reworks its untold reading: %s [%s]" % [n.name, e["role"], e["text"], e["why"]])
+	_note_fake_truth(w, "fake_info_reworked", n.id, e, "")
 
 ## Whether someone could catch a change to n's made-up reading `i`: a person has heard it, it was
 ## the reason n hinted at for an accusation, or n has said where it walked that night.
@@ -2044,12 +2051,24 @@ static func backfill_start_reading(w, n, role: String) -> void:
 		entry["unlisted"] = true
 		n.info_log.append(entry)
 		w.dlog.add("fake_info_held", n.id, "", entry.duplicate(true), "%s (evil, now bluffing %s) prepares but holds back %s reading: %s [%s]" % [n.name, role, night_label, entry["text"], entry["why"]])
+		_note_fake_truth(w, "fake_info_held", n.id, entry, "")
 		return
 	n.info_log.append(entry)
 	_remember_frame(n, entry, s)
 	w.dlog.add("fake_info", n.id, "", entry, "%s (evil, now bluffing %s) prepares %s reading: %s [%s]" % [n.name, role, night_label, entry["text"], entry["why"]])
+	_note_fake_truth(w, "fake_info", n.id, entry, "")
 
 ## A fabricated reading as it will be told: its gift, its night (or day phase).
+## The sweep's watch counter (Michael, Dec 20): whether this made-up reading happens to be true,
+## logged beside it as a separate "fake_truth" event (sim/fake_truth.gd). Read-only: nothing in the
+## simulation reads it, it draws no roll, and the entry itself is left untouched.
+static func _note_fake_truth(w, kind: String, actor: String, entry: Dictionary, role: String = "") -> void:
+	var r: String = str(entry.get("role", role))
+	var night: int = int(entry.get("day", -1))
+	var v: Dictionary = preload("res://sim/fake_truth.gd").judge(w, r, entry.get("data", {}), actor, night)
+	w.dlog.add("fake_truth", actor, "", {"kind": kind, "role": r, "night": night,
+		"truth": v.get("truth", null), "chance": v.get("chance", -1.0)})
+
 static func _stamp_fake(w, entry: Dictionary, bluff: String, day_only: bool) -> Dictionary:
 	entry["day"] = w.day
 	if day_only and w.phase != C.NIGHT:

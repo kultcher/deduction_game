@@ -393,8 +393,63 @@ def watch_stats(games):
             lone[1] += 1 if bp.get("demon_bluff_walks") else 0
     for f in ["lies", "vigils", "vigils_seen", "vigils_demon", "exec_good"]:
         counts[f] = sum(r.get(f, 0) for r in games)
+    reach = defaultdict(lambda: defaultdict(float))
+    grades = defaultdict(lambda: [0, 0])
+    truth = defaultdict(lambda: [0, 0, 0.0, 0])
+    for r in games:
+        wt = r["watch"]
+        for b, row in wt.get("case_reach", {}).items():
+            for f, v in row.items():
+                reach[b][f] += v
+        for g, (k, y) in wt.get("nomination_grades", {}).items():
+            grades[g][0] += k
+            grades[g][1] += y
+        for role, row in wt.get("fake_truth", {}).items():
+            for i in range(4):
+                truth[role][i] += row[i]
     return {"games": n, "days": days, "kill_pick": dict(kp), "spared_frame": dict(spared), "wrongful_by_frame": dict(wrong),
-            "strong_claimants": strong, "demon_lone_walker": lone, "counts": dict(counts)}
+            "strong_claimants": strong, "demon_lone_walker": lone, "counts": dict(counts),
+            "case_reach": {b: dict(v) for b, v in reach.items()}, "nomination_grades": dict(grades), "fake_truth": dict(truth)}
+
+
+BADGES = ["strong", "damning", "moderate", "weak", "negligible", "contradicts", "ungraded", "none"]
+
+
+def evidence_watch_section(wt, out):
+    """The evidence side's watch counters (Michael, Dec 20; tools/sweep_record.gd _evidence_watch)."""
+    reach, grades, truth = wt.get("case_reach", {}), wt.get("nomination_grades", {}), wt.get("fake_truth", {})
+    order = lambda keys: sorted(keys, key=lambda b: BADGES.index(b) if b in BADGES else len(BADGES))
+    if reach:
+        out.append("**Case reach by badge** (each listener's first hearing of a presented case)\n")
+        out.append("| Badge | Hearings | Accept / partial / reject | Mean move toward the claim | Moved against | Cards push against | Voted on the target that day | Voted yes | Of those votes, near the line |")
+        out.append("|---|---|---|---|---|---|---|---|---|")
+        for b in order(reach):
+            r = reach[b]
+            h = int(r.get("hearings", 0))
+            if not h:
+                continue
+            pn, vt = int(r.get("push_n", 0)), int(r.get("voted", 0))
+            out.append("| %s | %d | %d / %d / %d | %+.3f | %s | %s | %d | %s | %s |" % (
+                b, h, r.get("accept", 0), r.get("partial", 0), r.get("reject", 0), r.get("move_sum", 0.0) / h,
+                pct(r.get("moved_against", 0) / h), pct(r.get("push_against", 0) / pn) if pn else "–",
+                vt, pct(r.get("voted_yes", 0) / vt) if vt else "–", pct(r.get("close", 0) / vt) if vt else "–"))
+        out.append("\nNear-the-line carry is a stand-in (no dry votes): of the listeners who voted on the case's target the same day, how many voted yes and how many sat within 0.05 of the line. It shows who was carried, not a before and after.\n")
+    if grades:
+        out.append("**NPC nominations by grade** (the badge their cited cards earn; none = bare or never graded)\n")
+        out.append("| Grade | Nominations | Yes votes drawn | Per nomination |")
+        out.append("|---|---|---|---|")
+        for g in order(grades):
+            k, y = grades[g]
+            out.append("| %s | %d | %d | %s |" % (g, k, y, ("%.2f" % (y / k)) if k else "–"))
+        out.append("")
+    if truth:
+        out.append("**Evil's made-up readings that come out true** (the latest version of each)\n")
+        out.append("| Faked gift | Judged | True | A random answer would be |")
+        out.append("|---|---|---|---|")
+        for role in sorted(truth, key=lambda x: -truth[x][0]):
+            j, t, cs, cn = truth[role]
+            out.append("| %s | %d | %s | %s |" % (role, j, pct(t / j) if j else "–", pct(cs / cn) if cn else "–"))
+        out.append("")
 
 
 def watch_section(label, wt, out):
@@ -437,6 +492,7 @@ def watch_section(label, wt, out):
     out.append("\n**Bluffs**\n")
     out.append("- The Demon bluffing the only walking gift in its pool: %s (target about 65%%, #966)." % frac(lone[1], lone[0]))
     out.append("")
+    evidence_watch_section(wt, out)
 
 
 def vote_attribution_stats(games):

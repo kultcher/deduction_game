@@ -668,7 +668,7 @@ func _refresh_cards() -> void:
 		if state.view != "all" and c["kind"] != "deduction" and first_evidence:
 			first_evidence = false
 			card_list.add_header("── %s ──" % CardModel.VIEW_NAMES[state.view], UITheme.color("muted"))
-		var line = ("[hidden] " if c.get("hidden", false) else "") + CardList.line_for(c)
+		var line = ("[hidden] " if c.get("hidden", false) else "") + CardList.line_for(c, g.w)
 		if g.debug_overlay:
 			var dbg: String = g.debug_card_text(c)
 			if dbg != "":
