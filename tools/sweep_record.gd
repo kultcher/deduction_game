@@ -512,12 +512,12 @@ static func _evidence_watch(w) -> Dictionary:
 				# (World.vote_pending; Codex on #1148).
 				yes_by["%s:%s:%d" % [str(d.get("by", "")), str(d.get("nominee", "")), int(e.get("day", -1))]] = int(d.get("count", d.get("yes", []).size()))
 			"fake_truth":
-				# The latest version of each reading. A held reading told unchanged after another
-				# night's movement can't be judged again (its walkers are gone), so it keeps the
-				# verdict it had; only a rework, which changes what it says, replaces a verdict
-				# with none (Codex on #1148).
+				# Each reading keeps the verdict it had when evil first made it. Told later and
+				# unchanged, it isn't judged again: its night's walkers are gone, and a Revenant turn
+				# since may have changed who is evil now. Only a rework, which changes what it
+				# says, replaces the verdict (Codex on #1148, twice).
 				var fk: String = "%s:%s:%d" % [str(e.get("actor", "")), str(d.get("role", "")), int(d.get("night", -1))]
-				if d.get("truth") != null or str(d.get("kind", "")) == "fake_info_reworked" or not fakes.has(fk):
+				if not fakes.has(fk) or str(d.get("kind", "")) == "fake_info_reworked":
 					fakes[fk] = d
 	var grades := {}
 	var cache: Dictionary = CaseLift._cache

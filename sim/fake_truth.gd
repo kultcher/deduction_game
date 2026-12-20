@@ -10,7 +10,9 @@ const C = preload("res://sim/content.gd")
 
 ## {"truth": true/false, "chance": a random answer's chance of being true (-1: none)} for a gift
 ## with a plain truth test, judged against the world now; {} for any other gift, or when the
-## reading's night is no longer the latest (the walkers it speaks of are gone).
+## reading's night is no longer the latest (the walkers it speaks of are gone). Alignments are
+## today's: the sweep counts the verdict from when evil first made the reading, the night itself
+## or the day after, so a later Revenant turn doesn't reach it (tools/sweep_record.gd).
 static func judge(w, role: String, d: Dictionary, actor: String, night: int) -> Dictionary:
 	match role:
 		"dowser":
