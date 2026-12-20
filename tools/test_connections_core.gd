@@ -161,6 +161,29 @@ func _tests_and_members() -> void:
 	check(Connections.candidates(item_list, ["own"], ["own", "n1"], all_known, 3).rebuilt, "so does a new firsthand card in a seed it already had")
 	var moving: Dictionary = Connections.candidates(item_list, ["movement", "own"], ["m1", "own"], {}, 3)
 	check("movement" not in moving.test and "day" not in moving.test, "a connection that seeds the core isn't tested against it")
+	# Incremental daily rebuild (Lantern & Michael, Dec 20): cards gained since the last full
+	# rebuild and items touching a status-changed person are re-tested; untouched items stay.
+	var inc_by_id: Dictionary = {
+		"m1": {"id": "m1", "kind": "sighting", "subject": "bart"},
+		"m2": {"id": "m2", "kind": "sighting", "subject": "bart"},
+		"own": {"id": "own", "kind": "report", "source": "dorian", "subject": "dorian"},
+		"a": {"id": "a", "kind": "report", "source": "jory", "subject": "bart"},
+		"n1": {"id": "n1", "kind": "sighting", "subject": "edda"},
+		"n2": {"id": "n2", "kind": "sighting", "subject": "edda"},
+		"b": {"id": "b", "kind": "report", "source": "edda", "subject": "isolde"},
+	}
+	var r_known: Dictionary = {"m1": true, "m2": true, "own": true, "a": true, "n1": true, "b": true}
+	var inc_mem: Dictionary = Connections.core_memory(3, ["own"], ["own"], ["a", "b"], ["m1", "m2", "own", "a", "n1", "n2", "b"], r_known)
+	var inc_next: Dictionary = Connections.candidates(item_list, ["own"], ["own"], inc_mem, 4, {
+		"enabled": true, "by_id": inc_by_id, "people": ["bart", "dorian", "edda", "isolde", "jory"], "changed_people": {"bart": true}})
+	check(inc_next.rebuilt and inc_next.incremental and inc_next.test == ["a", "night:1"] and inc_next.kept == ["b"],
+		"next day incremental: re-tests status-changed member (a) and card gained since full rebuild (night:1), keeps untouched member (b) (%s / %s)" % [str(inc_next.test), str(inc_next.kept)])
+	check(Connections.membership(item_list, inc_next.kept, {"a": 0.1, "night:1": 0.1}, 0.4) == ["b"],
+		"re-tested former member (a) leaves when its interaction drops below threshold")
+	var inc_quiet: Dictionary = Connections.candidates(item_list, ["own"], ["own"], inc_mem, 4, {
+		"enabled": true, "by_id": inc_by_id, "people": ["bart", "dorian", "edda", "isolde", "jory"], "changed_people": {}})
+	check(inc_quiet.incremental and inc_quiet.test == ["night:1"] and inc_quiet.kept == ["a", "b"],
+		"next day incremental with no status changes: still re-tests card gained since last full rebuild (n2 in night:1) (%s)" % str(inc_quiet.test))
 
 
 ## A stand-in for a refresh's working state: every judgement the core will ask for is

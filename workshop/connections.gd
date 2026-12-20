@@ -235,7 +235,17 @@ static func case_for(template_case: Dictionary, ids: Array) -> Dictionary:
 static var cache_enabled: bool = true
 static var cache_verify: bool = false
 static var cache_stats: Dictionary = {"hits": 0, "misses": 0, "wrong": 0}
+## Incremental daily core rebuild (Lantern & Michael, Dec 20): on a new day with unchanged
+## seed/firsthand cards, re-test only items with cards gained since the last full rebuild or
+## touching someone whose status changed (died, hanged, claimed, cleared, proven).
+## `core_verify` also runs the full rebuild and logs any member/lean difference.
+static var incremental_daily_core: bool = true
+static var core_verify: bool = false
+static var core_verify_stats: Dictionary = {"checked": 0, "member_diffs": 0, "lean_diffs": 0, "max_lean_diff": 0.0, "diffs": []}
 static var _kept: Dictionary = {}
+
+static func reset_core_verify_stats() -> void:
+	core_verify_stats = {"checked": 0, "member_diffs": 0, "lean_diffs": 0, "max_lean_diff": 0.0, "diffs": []}
 const KEPT_MAX: int = 6000
 const SOFT_EVENTS: Array = ["nomination", "meeting", "vote", "vote_yes", "accusation", "reading", "clear"]
 const SOFT_READERS: Array = ["magistrate"]
@@ -1095,28 +1105,112 @@ static func seed_keys(item_list: Array, firsthand_ids: Array) -> Array:
 	return out
 
 
-## Which items to test against the seed now: every candidate when the core is rebuilt (a
-## new day, a changed seed, or no memory), otherwise only those with a newly held card.
-## Always-on connections and the seed itself are never candidates.
-## memory: {"day", "seed", "firsthand", "members", "known"} or {}.
-## Returns {"rebuilt": bool, "test": [keys], "kept": [keys]}.
-static func candidates(item_list: Array, seeds: Array, firsthand_ids: Array, memory: Dictionary, day: int) -> Dictionary:
-	var rebuilt: bool = memory.is_empty() or int(memory.get("day", -99)) != day \
-		or memory.get("seed", []) != seeds or memory.get("firsthand", []) != firsthand_ids
+const _STATUS_EVENTS: Array = ["demon_death", "execution", "martyr", "martyr_declared", "clear", "omen_hanged"]
+
+
+## Comparable status snapshot per person for incremental daily core rebuilds
+## (Lantern & Michael, Dec 20): deaths, hangings, claims, clears, and proofs.
+static func _person_status(run: Dictionary, by_id: Dictionary, held: Array, proved: Dictionary) -> Dictionary:
+	var events_by_p: Dictionary = {}
+	var claims_by_p: Dictionary = {}
+	var people: Array = run.get("people", run.get("others", []))
+	for p in people:
+		events_by_p[p] = []
+		claims_by_p[p] = []
+	for e in run.get("view", {}).get("timeline", {}).get("events", []):
+		var kind: String = str(e.get("kind", ""))
+		if kind not in _STATUS_EVENTS:
+			continue
+		var day_i: int = int(e.get("at", {}).get("day", e.get("day", -1)))
+		var tag: String = "%s:%d" % [kind, day_i]
+		var who: Array = []
+		for s in e.get("subjects", []):
+			var ss: String = str(s)
+			if ss != "" and ss not in who:
+				who.append(ss)
+		var by_p: String = str(e.get("by", ""))
+		if by_p != "" and by_p not in who:
+			who.append(by_p)
+		var cond_p: String = str(e.get("data", {}).get("condemned", ""))
+		if cond_p != "" and cond_p not in who:
+			who.append(cond_p)
+		for p in who:
+			if events_by_p.has(p):
+				events_by_p[p].append(tag)
+	for id in held:
+		var c: Dictionary = by_id.get(id, {})
+		if c.is_empty():
+			continue
+		if str(c.get("kind", "")) in ["claim", "secret_claim"]:
+			var subj: String = str(c.get("subject", c.get("source", "")))
+			if claims_by_p.has(subj):
+				var role_s: String = str(c.get("role", c.get("data", {}).get("role", "")))
+				if role_s != "" and role_s not in claims_by_p[subj]:
+					claims_by_p[subj].append(role_s)
+	var pub_roles: Dictionary = run.listener.get("knowledge", {}).get("public_roles", {})
+	for p in pub_roles:
+		var ps: String = str(p)
+		var rs: String = str(pub_roles[p])
+		if claims_by_p.has(ps) and rs != "" and rs not in claims_by_p[ps]:
+			claims_by_p[ps].append(rs)
+	var out: Dictionary = {}
+	for p in people:
+		var evs: Array = events_by_p[p]
+		evs.sort()
+		var cls: Array = claims_by_p[p]
+		cls.sort()
+		var b_val: float = float(run.baseline.get(p, 0.5))
+		var b_state: String = "cleared" if b_val <= FIXED else ("proven" if b_val >= 1.0 - FIXED else "open")
+		var p_state: String = ""
+		if proved.has(p):
+			var pv: float = float(proved[p])
+			p_state = "cleared" if pv <= FIXED else ("proven" if pv >= 1.0 - FIXED else "")
+		out[p] = [evs, cls, b_state, p_state]
+	return out
+
+
+## Which items to test against the seed now: every candidate on a full rebuild (no memory,
+## changed seed/firsthand cards, or a new day without incremental state). On a new day with
+## `incremental_ctx.enabled`, re-tests only items with cards gained since the last full
+## rebuild or touching someone in `incremental_ctx.changed_people` (Lantern & Michael, Dec 20).
+## Same day: only items with a newly held card. Always-on connections and seeds are never tested.
+## memory: {"day", "seed", "firsthand", "members", "known", optional "rebuild_known", "rebuild_status"} or {}.
+## Returns {"rebuilt": bool, "incremental": bool, "test": [keys], "kept": [keys]}.
+static func candidates(item_list: Array, seeds: Array, firsthand_ids: Array, memory: Dictionary, day: int, incremental_ctx: Dictionary = {}) -> Dictionary:
+	var full_rebuild: bool = memory.is_empty() or memory.get("seed", []) != seeds or memory.get("firsthand", []) != firsthand_ids
+	var day_changed: bool = not full_rebuild and int(memory.get("day", -99)) != day
+	var use_incremental: bool = day_changed and bool(incremental_ctx.get("enabled", false)) and memory.has("rebuild_known")
+	var rebuilt: bool = full_rebuild or day_changed
 	var known: Dictionary = memory.get("known", {})
+	var r_known: Dictionary = memory.get("rebuild_known", {})
+	var changed_people: Dictionary = incremental_ctx.get("changed_people", {})
+	var by_id: Dictionary = incremental_ctx.get("by_id", {})
+	var people: Array = incremental_ctx.get("people", [])
 	var before: Array = memory.get("members", [])
 	var test: Array = []
 	var kept: Array = []
 	for it in item_list:
 		if it.kind in ALWAYS_ON or it.key in seeds:
 			continue
-		if rebuilt:
+		if full_rebuild or (day_changed and not use_incremental):
 			test.append(it.key)
+		elif use_incremental:
+			var is_new: bool = it.ids.any(func(id): return not r_known.has(id))
+			var touches_changed: bool = false
+			if not is_new and not changed_people.is_empty():
+				for p in _names(by_id, _union(it.ids, it.get("ctx", [])), people):
+					if changed_people.has(p):
+						touches_changed = true
+						break
+			if is_new or touches_changed:
+				test.append(it.key)
+			elif it.key in before:
+				kept.append(it.key)
 		elif it.key in before:
 			kept.append(it.key)
 		elif it.ids.any(func(id): return not known.has(id)):
 			test.append(it.key)
-	return {"rebuilt": rebuilt, "test": test, "kept": kept}
+	return {"rebuilt": rebuilt, "incremental": use_incremental, "test": test, "kept": kept}
 
 
 ## The core's members after a round of tests (item order), and the memory to keep.
@@ -1134,11 +1228,35 @@ static func membership(item_list: Array, kept: Array, tested: Dictionary, thresh
 	return out
 
 
-static func core_memory(day: int, seeds: Array, firsthand_ids: Array, members: Array, held: Array) -> Dictionary:
+static func core_memory(day: int, seeds: Array, firsthand_ids: Array, members: Array, held: Array, rebuild_known: Dictionary = {}, rebuild_status: Dictionary = {}) -> Dictionary:
 	var known: Dictionary = {}
 	for id in held:
 		known[id] = true
-	return {"day": day, "seed": seeds.duplicate(), "firsthand": firsthand_ids.duplicate(), "members": members.duplicate(), "known": known}
+	var out: Dictionary = {"day": day, "seed": seeds.duplicate(), "firsthand": firsthand_ids.duplicate(), "members": members.duplicate(), "known": known}
+	if not rebuild_known.is_empty():
+		out["rebuild_known"] = rebuild_known.duplicate()
+	if not rebuild_status.is_empty():
+		out["rebuild_status"] = rebuild_status.duplicate(true)
+	return out
+
+
+static func _core_lean_for(run: Dictionary, by_key: Dictionary, values: Dictionary, seeds: Array, members: Array) -> Dictionary:
+	var keys: Array = seeds + members
+	var all: Dictionary = pool(keys.map(func(k): return by_key[k]))
+	var out: Dictionary = {"cards": all.ids.size(), "lean": {}, "impossible": false}
+	if keys.size() < 2:
+		return out
+	var together: Dictionary = set_value(run, all.ids, all.ctx)
+	if together.impossible:
+		out.impossible = true
+		return out
+	for p in run.others:
+		var beyond: float = float(together.lean[p])
+		for k in keys:
+			beyond -= float(values[k].lean.get(p, 0.0))
+		if not is_zero_approx(beyond):
+			out.lean[p] = beyond
+	return out
 
 
 static func _no_core(seeds: Array, firsthand_ids: Array) -> Dictionary:
@@ -1176,7 +1294,19 @@ static func core(run: Dictionary, by_id: Dictionary, item_list: Array, values: D
 		# Its own knowledge doesn't fit together: nothing can be weighed against it.
 		out.impossible = true
 		return out
-	var plan: Dictionary = candidates(item_list, seeds, first, memory, day)
+	var cur_status: Dictionary = _person_status(run, by_id, held, out.proved)
+	var prev_status: Dictionary = memory.get("rebuild_status", {})
+	var changed_people: Dictionary = {}
+	if not prev_status.is_empty():
+		for p in cur_status:
+			if not prev_status.has(p) or cur_status[p] != prev_status[p]:
+				changed_people[p] = true
+	var plan: Dictionary = candidates(item_list, seeds, first, memory, day, {
+		"enabled": incremental_daily_core,
+		"by_id": by_id,
+		"people": run.get("people", run.get("others", [])),
+		"changed_people": changed_people,
+	})
 	out.rebuilt = plan.rebuilt
 	for key in plan.test:
 		var it: Dictionary = by_key[key]
@@ -1188,23 +1318,69 @@ static func core(run: Dictionary, by_id: Dictionary, item_list: Array, values: D
 		for p in run.others:
 			most = maxf(most, absf(float(joint.lean[p]) - float(seed_value.lean[p]) - float(values[key].lean.get(p, 0.0))))
 		out.tested[key] = most
-	out.members = membership(item_list, plan.kept, out.tested, join_bar(run.listener))
-	out.memory = core_memory(day, seeds, first, out.members, held)
-	var keys: Array = seeds + out.members
-	var all: Dictionary = pool(keys.map(func(k): return by_key[k]))
-	out.cards = all.ids.size()
-	if keys.size() < 2:
-		return out
-	var together: Dictionary = set_value(run, all.ids, all.ctx)
-	if together.impossible:
+	var bar: float = join_bar(run.listener)
+	out.members = membership(item_list, plan.kept, out.tested, bar)
+	var is_full_rebuild: bool = bool(plan.rebuilt) and not bool(plan.get("incremental", false))
+	var save_r_known: Dictionary = {}
+	var save_r_status: Dictionary = {}
+	if is_full_rebuild:
+		for id in held:
+			save_r_known[id] = true
+		save_r_status = cur_status
+	else:
+		save_r_known = memory.get("rebuild_known", {})
+		save_r_status = memory.get("rebuild_status", {})
+		if save_r_known.is_empty():
+			for id in held:
+				save_r_known[id] = true
+		if save_r_status.is_empty():
+			save_r_status = cur_status
+	out.memory = core_memory(day, seeds, first, out.members, held, save_r_known, save_r_status)
+	var solved: Dictionary = _core_lean_for(run, by_key, values, seeds, out.members)
+	out.cards = solved.cards
+	if solved.impossible:
 		out.impossible = true
 		return out
-	for p in run.others:
-		var beyond: float = float(together.lean[p])
-		for k in keys:
-			beyond -= float(values[k].lean.get(p, 0.0))
-		if not is_zero_approx(beyond):
-			out.lean[p] = beyond
+	out.lean = solved.lean
+	if core_verify and bool(plan.get("incremental", false)):
+		var ref_tested: Dictionary = {}
+		for it in item_list:
+			if it.kind in ALWAYS_ON or it.key in seeds:
+				continue
+			if out.tested.has(it.key):
+				ref_tested[it.key] = out.tested[it.key]
+				continue
+			var r_joint: Dictionary = set_value(run, _union(seed_set.ids, it.ids), _union(seed_set.ctx, it.ctx))
+			if r_joint.impossible or values[it.key].impossible:
+				continue
+			var r_most := 0.0
+			for p in run.others:
+				r_most = maxf(r_most, absf(float(r_joint.lean[p]) - float(seed_value.lean[p]) - float(values[it.key].lean.get(p, 0.0))))
+			ref_tested[it.key] = r_most
+		var ref_members: Array = membership(item_list, [], ref_tested, bar)
+		var ref_solved: Dictionary = _core_lean_for(run, by_key, values, seeds, ref_members)
+		var max_d: float = 0.0
+		for p in run.others:
+			max_d = maxf(max_d, absf(float(out.lean.get(p, 0.0)) - float(ref_solved.lean.get(p, 0.0))))
+		core_verify_stats.checked = int(core_verify_stats.checked) + 1
+		var members_differ: bool = out.members != ref_members
+		if members_differ:
+			core_verify_stats.member_diffs = int(core_verify_stats.member_diffs) + 1
+		if max_d > 1e-9:
+			core_verify_stats.lean_diffs = int(core_verify_stats.lean_diffs) + 1
+		if max_d > float(core_verify_stats.max_lean_diff):
+			core_verify_stats.max_lean_diff = max_d
+		if (members_differ or max_d > 1e-9) and core_verify_stats.diffs.size() < 50:
+			var added: Array = out.members.filter(func(k): return k not in ref_members)
+			var dropped: Array = ref_members.filter(func(k): return k not in out.members)
+			core_verify_stats.diffs.append({
+				"listener": str(run.listener.get("id", "")),
+				"day": day,
+				"added": added,
+				"dropped": dropped,
+				"max_lean_diff": max_d,
+				"changed_people": changed_people.keys(),
+			})
 	return out
 
 
