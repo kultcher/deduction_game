@@ -1282,13 +1282,13 @@ static func _poison_keep_case(w, n) -> String:
 	for e in n.info_log:
 		if not bool(e.get("shared", false)) or bool(e.get("fake", false)):
 			continue
-		var t: int = FabricationCheck.believed_true(w, e, true)
+		var t: int = FabricationCheck.believed_true(w, e, true, n.id)
 		if t == -1:
 			continue
 		if t == 0 and evil_poisoned_reading(w, n.id, e):
 			return "wrong"
 		judged += 1
-		if t != 1 or info_implicates(w, e):
+		if t != 1 or _implicates_then(w, n.id, e):
 			all_clear = false
 	return "clears" if all_clear and judged >= Tuning.Evil.POISON_KEEP_MIN_CLEARS else ""
 
@@ -1298,9 +1298,17 @@ static func _poison_keep_broken(w, n) -> String:
 	if not gift_live_tonight(w, n):
 		return "their gift is spent"
 	for e in n.info_log:
-		if bool(e.get("shared", false)) and evil_poisoned_reading(w, n.id, e) and FabricationCheck.believed_true(w, e, true) == 1 and info_implicates(w, e):
+		if bool(e.get("shared", false)) and evil_poisoned_reading(w, n.id, e) and FabricationCheck.believed_true(w, e, true, n.id) == 1 and _implicates_then(w, n.id, e):
 			return "a reading from a night they were poisoned still pointed at us"
 	return ""
+
+## Whether a reading pointed at evil as its team stood when it was taken (FabricationCheck.team_then),
+## else as it stands now.
+static func _implicates_then(w, holder_id: String, e: Dictionary) -> bool:
+	var then: Dictionary = FabricationCheck.team_then(w, holder_id, e)
+	if then.is_empty():
+		return info_implicates(w, e)
+	return Gifts.implicated(e).any(func(id): return id in then.get("evil", []))
 
 ## Whether evil is keeping n poisoned tonight: committed, and a Poisoner lives to do it.
 static func kept_poisoned(w, id: String) -> bool:
