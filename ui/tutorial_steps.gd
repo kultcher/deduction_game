@@ -44,8 +44,9 @@ const STEPS = [
 	# Afternoon, free (Hollis can be talked to now), but the Town Hall waits for day 2.
 	{"id": "d1_afternoon", "forbid": ["records"], "grey": ["Check the Town Hall"], "until": {"phase": C.EVENING}},
 	# Evening, forced: the tavern's gossip. The tavern is on the Square: only that trip.
-	{"id": "d1_evening", "allow": ["go tavern", "go square", "gossip"],
-		"buttons": ["Listen to the gossip"], "until": {"cmd": "gossip"}},
+	# Every button on the way is live and ringed (playtest 58715).
+	{"id": "d1_evening", "allow": ["go tavern", "go square", "gossip"], "spotlight": "evening_route",
+		"buttons": ["Examine the Square", "Visit the Square", "Travel to the Square", "Listen to the gossip"], "until": {"cmd": "gossip"}},
 	# The meeting: the town's two nominations come first, then the votes (a tie, scripted).
 	{"id": "d1_meeting", "allow": ["wait", "hear", "vote", "guess"],
 		"buttons": ["Let the town speak", "Proceed", "Vote to", "Close the meeting"], "until": {"state": "nomination"}},

@@ -112,6 +112,8 @@ var _popup_anchor = null
 var _case_seed = -1
 var show_script_at_start = true   # the script opens when a case begins
 var _last_state = ""
+var _side_after_count: bool = false   # the sidebar's refresh waits for the vote count (after_count)
+var _vote_row_built_ms: int = -100000   # when the nomination's vote row was last built (main_actions.settled)
 var _ward_target = ""       # choosing a night action does not own map highlighting
 var notes_win: Window
 var notes_edit: TextEdit
@@ -158,7 +160,10 @@ func _consume_headlines() -> void:
 		rest.append(event)
 	if plan.is_empty():
 		for event in rest:
-			headlines.enqueue(event)
+			if str(event.get("kind", "")) in AFTER_COUNT_HEADLINES:
+				after_count(func(): headlines.enqueue(event))
+			else:
+				headlines.enqueue(event)
 		return
 	pacing_open = true
 	if tutorial != null:
@@ -189,6 +194,21 @@ func _open_pacing_when_settled(plan: Array, rest: Array) -> void:
 			open_reveal())
 
 const PACED_HEADLINES = ["execution", "martyr", "death", "quiet"]
+## Headlines that give away a vote's result: they wait for the count (playtest 58715).
+const AFTER_COUNT_HEADLINES = ["block"]
+
+
+## Runs `cb` once the meeting's vote count has finished and the stage has emptied, or now if no
+## count is running. A ballot's result (the "on the block" headline, its tally card in the
+## sidebar and the pin) showed while the hands were still going round (playtest 58715).
+func after_count(cb: Callable) -> void:
+	if meeting_view != null and meeting_view.animating():
+		var game = g
+		meeting_view.settled.connect(func():
+			if g == game:   # not into the next case, if one starts before the count ends
+				cb.call(), CONNECT_ONE_SHOT)
+	else:
+		cb.call()
 ## Off for suites that drive the town with real mouse input and don't test the sequence.
 var pacing_enabled: bool = true
 var pacing_open: bool = false
@@ -307,6 +327,7 @@ func _new_case() -> void:
 			remove_child(node)
 			node.queue_free()
 	_reveal_after_pacing = false
+	_side_after_count = false   # a sidebar refresh waiting on the last case's count doesn't carry over
 	daily_guess_open = false
 	daily_guess_off_for = null
 	reveal_seen_for = null
@@ -1079,7 +1100,15 @@ func _refresh_all() -> void:
 		_day_pick = ""
 	if g.state in ["day", "talk", "approach"] and g.moved:
 		map.zoom_to(g.w.loc_block(g.loc))
-	_refresh_side()
+	if meeting_view != null and meeting_view.animating():
+		if not _side_after_count:
+			_side_after_count = true
+			after_count(func():
+				_side_after_count = false
+				_refresh_side()
+				_cue_new_cards())
+	else:
+		_refresh_side()
 	Actions.refresh(self)
 	var meeting = g.state in ["meeting", "nomination"]
 	if not meeting or (g.state == "nomination" and _last_state != "nomination") or (g.state == "meeting" and _last_state == "nomination") or meeting_view.presenting():
@@ -1107,7 +1136,8 @@ func _refresh_all() -> void:
 	day_label.text = "Day %d\n%s" % [g.w.day, phase_name]
 	if case_view.visible:
 		case_view.refresh()
-	_cue_new_cards()
+	if not _side_after_count:
+		_cue_new_cards()   # while a count runs, the pin comes with the sidebar, after it
 
 ## The town's sounds after a command (sfx catalog §4; Michael, Dec 20): footsteps on the ground of
 ## the block a walk arrives in, and rummaging when a search goes ahead. A walk-then-talk sequence
