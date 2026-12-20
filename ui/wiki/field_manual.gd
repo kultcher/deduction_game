@@ -21,9 +21,12 @@ var _landing: ScrollContainer
 var _landing_cards: Array[Button] = []
 var _syncing_topics := false
 var _back: Button
+## Starts the tutorial again, from the contents page (Michael, Dec 20; it was in More). Empty
+## where the tutorial can't start.
+var replay_tutorial: Callable = Callable()
 
 ## One entry point for Help and tutorial callers. An unknown ID leaves the screen alone.
-static func open(host: Control, script_roles: Array, page_id: String = "", include_drafts: bool = false) -> bool:
+static func open(host: Control, script_roles: Array, page_id: String = "", include_drafts: bool = false, replay_tutorial: Callable = Callable()) -> bool:
 	var manual = host.get_node_or_null("FieldManual")
 	if manual != null and not manual.is_queued_for_deletion():
 		return manual.show_page(page_id)
@@ -38,6 +41,7 @@ static func open(host: Control, script_roles: Array, page_id: String = "", inclu
 	manual.transient = true
 	manual.exclusive = true
 	manual._pages = pages
+	manual.replay_tutorial = replay_tutorial
 	host.add_child(manual)
 	manual.show_page(page_id)
 	## The embedded window uses the host's logical coordinates under canvas stretching.
@@ -161,6 +165,16 @@ func _make_landing() -> ScrollContainer:
 	heading.add_theme_font_size_override("font_size", 36)
 	heading.add_theme_color_override("font_color", UITheme.color("ink"))
 	stack.add_child(heading)
+	if replay_tutorial.is_valid():
+		var tutorial := Button.new()
+		tutorial.name = "ReplayTutorial"
+		tutorial.text = "Replay tutorial"
+		tutorial.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		tutorial.pressed.connect(func():
+			var start: Callable = replay_tutorial
+			queue_free()
+			start.call_deferred())
+		stack.add_child(tutorial)
 	var grid := GridContainer.new()
 	grid.columns = LANDING_COLUMNS
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL

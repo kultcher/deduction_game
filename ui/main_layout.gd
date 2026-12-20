@@ -86,27 +86,20 @@ static func build(m) -> void:
 	more.flat = false
 	var mp: PopupMenu = more.get_popup()
 	# Ids are fixed per entry so reordering the menu never changes what an id does.
-	for it in [["New case…", m.MoreItem.NEW_CASE],
-			["Card list sidebar", m.MoreItem.SIDEBAR], ["Case Workshop", m.MoreItem.WORKSHOP], [m.DailyGuess.MENU_ENTRY, m.MoreItem.SUSPICIONS]]:
+	# Reworked (Michael, Dec 20): the Case Workshop lives on the case board, reduced motion
+	# in Settings, the tutorial on the Diabologue's contents page; the dev log was the same
+	# files as "Save my case log"; the build is a footnote, not an entry.
+	for it in [["New case…", m.MoreItem.NEW_CASE], ["Card list sidebar", m.MoreItem.SIDEBAR],
+			[m.DailyGuess.MENU_ENTRY, m.MoreItem.SUSPICIONS], ["Diabologue", m.MoreItem.MANUAL],
+			["Settings…", m.MoreItem.SETTINGS]]:
 		mp.add_item(it[0], it[1])
-	mp.add_check_item("Reduced motion", m.MoreItem.REDUCED_MOTION)
-	mp.set_item_checked(mp.get_item_index(m.MoreItem.REDUCED_MOTION), m.reduced_motion)
-	mp.add_item("Diabologue", m.MoreItem.MANUAL)
-	mp.add_item("Replay tutorial", m.MoreItem.TUTORIAL)   # tutorial_beats.md §1
-	mp.add_item("Settings…", m.MoreItem.SETTINGS)
-	# The dev tool and leaving sit apart from the everyday entries (Limner, Nov 28). A release
-	# build hides the dev log (playtest release, Nov 29); testers save theirs instead.
+	# Saving the log and leaving sit apart from the everyday entries (Limner, Nov 28).
 	mp.add_separator()
 	mp.add_item("Save my case log", m.MoreItem.SAVE_LOG)
-	if not GameSettings.release_ui():
-		mp.add_item("Write dev log", m.MoreItem.LOG)
-	# The build, greyed out, just above leaving: Exit Game stays the last entry (Michael, Nov 22).
-	if GameSettings.version_label() != "":
-		mp.add_item(GameSettings.version_label(), m.MoreItem.VERSION)
-		mp.set_item_disabled(mp.get_item_index(m.MoreItem.VERSION), true)
 	mp.add_separator()
 	mp.add_item(m.MAIN_MENU, m.MoreItem.MAIN_MENU)   # Michael, Dec 6
-	mp.add_item(m.EXIT_GAME, m.MoreItem.EXIT)
+	mp.add_item(m.EXIT_GAME, m.MoreItem.EXIT)   # the last entry (Michael, Nov 22)
+	mp.set_meta("column_footnote", GameSettings.version_label())
 	m.more_popup = mp
 	mp.id_pressed.connect(func(i):
 		m._on_more(i))

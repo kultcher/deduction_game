@@ -376,7 +376,7 @@ func _open_case_view() -> void:
 	case_view.refresh()
 	case_view.visible = true
 
-enum MoreItem { SIDEBAR, LOG, WORKSHOP, NEW_CASE, SUSPICIONS, REDUCED_MOTION, EXIT, SETTINGS, SAVE_LOG, VERSION, MANUAL, TUTORIAL, MAIN_MENU }
+enum MoreItem { SIDEBAR, NEW_CASE, SUSPICIONS, EXIT, SETTINGS, SAVE_LOG, MANUAL, MAIN_MENU }
 ## The More menu's last entry (Michael, Nov 22).
 const EXIT_GAME = "Exit Game"
 const MAIN_MENU = "Main Menu"   # DRAFT (Michael, Dec 6)
@@ -385,21 +385,12 @@ func _on_more(i: int) -> void:
 	match i:
 		MoreItem.SIDEBAR:
 			side.visible = not side.visible
-		MoreItem.LOG:
-			_run("log")
-		MoreItem.WORKSHOP:
-			_open_live_workshop()
 		MoreItem.NEW_CASE:
 			_open_new_case_screen()
 		MoreItem.SUSPICIONS:
 			open_daily_guess(Callable())
-		MoreItem.REDUCED_MOTION:
-			_set_reduced_motion(not reduced_motion)
-			GameSettings.set_reduced_motion(reduced_motion)
 		MoreItem.MANUAL:
 			open_field_manual()
-		MoreItem.TUTORIAL:
-			start_tutorial()
 		MoreItem.SETTINGS:
 			_open_settings()
 		MoreItem.SAVE_LOG:
@@ -418,8 +409,6 @@ func _set_reduced_motion(on: bool) -> void:
 		conversation_view.set_reduced_motion(on)   # a paper puppet showing now (Codex on #784)
 	if headlines != null:
 		headlines.reduced_motion = on   # the headline clouds fade in place
-	if more_popup != null:
-		more_popup.set_item_checked(more_popup.get_item_index(MoreItem.REDUCED_MOTION), on)
 
 func _open_settings() -> void:
 	SettingsPanel.open(self, _set_reduced_motion)
@@ -433,7 +422,8 @@ func open_field_manual(page_id: String = "") -> bool:
 	if g != null and g.w.case_script != null:
 		var sheet = g.w.case_script
 		script_roles = sheet.town + sheet.minions + sheet.demons
-	return FieldManual.open(self, script_roles, page_id, not GameSettings.release_ui())
+	# Its contents page offers the tutorial again (Michael, Dec 20; it was in More).
+	return FieldManual.open(self, script_roles, page_id, not GameSettings.release_ui(), start_tutorial.bind([]))
 
 ## Back to the title screen (Michael, Dec 6). Mid-case it asks first, as leaving does; the case
 ## stays behind the title until a new one is dealt, and any tutorial ends.
@@ -505,7 +495,8 @@ func open_reveal() -> void:
 
 ## Closing the meeting: the daily guess comes first, unless it's off for this case.
 func close_meeting() -> void:
-	if daily_guess_off_for == g:
+	# Off for this case, or off in Settings (Michael, Dec 20).
+	if daily_guess_off_for == g or not GameSettings.ask_suspicions():
 		_run("done")
 		return
 	open_daily_guess(func(_confirmed): _run("done"))

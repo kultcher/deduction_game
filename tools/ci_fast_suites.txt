@@ -139,6 +139,7 @@ test_meeting_ring_widest
 test_meeting_stage
 test_mistake_signpost
 test_monitor_nobody_contest
+test_more_menu
 test_movement_cache_order
 test_nav_crumbs
 test_new_case_memory

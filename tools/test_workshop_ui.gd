@@ -13,13 +13,13 @@ func _run() -> void:
 	await process_frame
 	var original_world = main.g.w
 	var original_day: int = main.g.w.day
-	main._on_more(main.MoreItem.WORKSHOP)
+	main._open_live_workshop()
 	await process_frame
-	check(main.case_view.visible and not main.case_view.workshop.is_collapsed(), "More > Case Workshop opens the case board with the Workshop sheet out")
+	check(main.case_view.visible and not main.case_view.workshop.is_collapsed(), "opening the Case Workshop shows the case board with the Workshop sheet out")
 	check(main.g.w == original_world and main.g.w.day == original_day, "opening Workshop preserves the running game's world")
 	var editor = main.case_view.workshop.editor
 	main.case_view.workshop.collapse()
-	main._on_more(main.MoreItem.WORKSHOP)
+	main._open_live_workshop()
 	check(main.case_view.workshop.editor == editor, "reopening reuses the Workshop and preserves its draft")
 	main.queue_free()
 	await process_frame
