@@ -16,6 +16,12 @@
 ##   workshop  a card put into the Workshop (a paper slide Michael cut from Old_book)
 ##   link      two Workshop cards linked (a knot tied, boosted: Michael, "very quiet")
 ##   file      a case filed (the wax seal pressed)
+## And the phase bells (catalog §5; Michael, Dec 19), played as their headline appears:
+##   dawn      "Day N Dawns": a distant rooster, a pause, then one stroke of the church bell
+##   meeting   the town meeting called: the church bell's first stroke, a double ring, fading
+##   nightfall "Night N Falls": one deep stroke, the only single deep stroke in the game
+##   ward      a door warded at night (chalk on wood: Michael picked the chalk on a board)
+## The bells ring long, so they play on a player of their own and a click never cuts them off.
 ## Hooks itself onto every button and window as they enter the tree, so call sites only say
 ## which kind a button is when it isn't a tap: `Sfx.mark(button, "commit")`, or mark a container
 ## so that every button inside it is that kind (`Sfx.mark_children(popup, "choose")`).
@@ -36,14 +42,21 @@ const STREAMS := {
 	"workshop": "res://assets/audio/sfx/board_workshop.wav",
 	"link": "res://assets/audio/sfx/board_link.wav",
 	"file": "res://assets/audio/sfx/board_file.wav",
+	"dawn": "res://assets/audio/sfx/phase_dawn.ogg",
+	"meeting": "res://assets/audio/sfx/phase_meeting.ogg",
+	"nightfall": "res://assets/audio/sfx/phase_nightfall.ogg",
+	"ward": "res://assets/audio/sfx/night_ward.wav",
 }
+## The kinds that ring for seconds: each takes the bell player, which a later bell replaces.
+const BELLS := ["dawn", "meeting", "nightfall"]
 ## Each clip is stored peaking at -3 dB; these set how loud each kind sits against the others.
 ## The catalog's rule: quiet by default, the weightier sounds a little louder, and a close
 ## quieter than its open (Michael, Dec 19: "page_2 needs to be toned down a little").
 const GAIN_DB := {"tap": -6.0, "choose": -4.0, "commit": -2.0, "refuse": -5.0, "open": -6.0, "close": -11.0,
 	# The drop is softer than the pin (catalog §3), and Michael found the card deal "a bit too
 	# strong" for it (Dec 19). The filed case's seal is the most satisfying commit.
-	"pin": -4.0, "pickup": -6.0, "drop": -10.0, "workshop": -5.0, "link": -4.0, "file": -1.0}
+	"pin": -4.0, "pickup": -6.0, "drop": -10.0, "workshop": -5.0, "link": -4.0, "file": -1.0,
+	"dawn": -4.0, "meeting": -4.0, "nightfall": -3.0, "ward": -5.0}
 const BUS := "UI"
 const SETTINGS_PATH := "user://settings.cfg"
 const DEFAULT_VOLUME_DB := -6.0
@@ -71,6 +84,7 @@ var _last_ms := {}   # kind -> Time.get_ticks_msec() of its last play
 var _last_press := {"ms": -100000, "player": null, "kind": ""}
 var _last_open_ms := -100000
 var _card_drag := false
+var _bell: AudioStreamPlayer
 var _rng := RandomNumberGenerator.new()
 ## Every kind played, in order, for tests (tools/test_ui_sfx.gd); kept to the last few.
 var played: Array[String] = []
@@ -144,6 +158,9 @@ func arm() -> void:
 		p.bus = BUS
 		add_child(p)
 		_players.append(p)
+	_bell = AudioStreamPlayer.new()
+	_bell.bus = BUS
+	add_child(_bell)
 	get_tree().node_added.connect(_hook)
 	for n in get_tree().root.find_children("*", "", true, false):
 		_hook(n)
@@ -235,11 +252,12 @@ func play(kind: String, pitch: float = 1.0) -> AudioStreamPlayer:
 	played.append(kind)
 	if played.size() > 16:
 		played.pop_front()
-	var p := _players[_next]
-	_next = (_next + 1) % _players.size()
+	var p := _bell if kind in BELLS and _bell != null else _players[_next]
+	if p != _bell:
+		_next = (_next + 1) % _players.size()
 	p.stream = _streams[kind]
 	p.volume_db = float(GAIN_DB.get(kind, 0.0))
-	p.pitch_scale = pitch * (1.0 + _rng.randf_range(-PITCH_JITTER, PITCH_JITTER))
+	p.pitch_scale = pitch if p == _bell else pitch * (1.0 + _rng.randf_range(-PITCH_JITTER, PITCH_JITTER))
 	p.play()
 	return p
 
@@ -257,6 +275,8 @@ func set_enabled(on: bool) -> void:
 	if not on:
 		for p in _players:
 			p.stop()
+		if _bell != null:
+			_bell.stop()   # a ringing bell stops too (Codex on #1129)
 	_save_settings()
 
 
