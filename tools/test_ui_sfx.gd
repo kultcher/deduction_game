@@ -184,6 +184,49 @@ func _initialize() -> void:
 	check(sfx.played.is_empty(), "and nothing more until another lands")
 	scene.g.board.pop_back()
 	scene.g.board.pop_back()
+	# The town (catalog §4; Michael, Dec 20): footsteps on the block's own ground as you walk there.
+	check(Sfx.GROUND.square == "walk_stone" and Sfx.GROUND.docks == "walk_wood" and Sfx.GROUND.hill == "walk_dirt" and Sfx.GROUND.market == "walk_dirt", "stone for the Square, wood for the Docks, dirt for the Hill and the Market")
+	if scene.g.state == "approach":
+		scene._run("decline")
+	# Committing to talk to someone walks you to them first: that walk is heard too (Michael,
+	# Dec 20: "make sure the commit and talk to person flow counts as a go").
+	var who = null
+	for n in scene.g.w.npcs:
+		if n.alive and n.busy_with == "" and scene.g.can_see(n):
+			who = n
+			break
+	if who != null and not scene.g.moved and scene.g.state == "day":
+		gap.call()
+		sfx.played.clear()
+		preload("res://ui/main_actions.gd").talk_to_person(scene, who.id)
+		for i in 10:
+			await process_frame
+		var ground: String = Sfx.GROUND.get(scene.g.w.loc_block(str(scene.g.loc)), "")
+		check(ground != "" and sfx.played.has(ground), "talking to %s walks you there, and the walk is heard (%s)" % [who.name, str(sfx.played)])
+		if scene.g.state == "talk":
+			scene._run("bye")
+			for i in 5:
+				await process_frame
+	var here: String = scene.g.w.loc_block(str(scene.g.loc))
+	var there: String = "docks" if here != "docks" else "square"
+	# One walk a phase: the talk flow above took it, so a second walk is refused, and silent.
+	gap.call()
+	sfx.played.clear()
+	scene._run("go " + there)
+	for i in 5:
+		await process_frame
+	check(not sfx.played.has(Sfx.GROUND[there]), "a refused walk is silent (%s)" % str(sfx.played))
+	# The night's choices (Michael, Dec 20): a lookout's shutter and exhale, sleep's candle. Here
+	# the command is taken as accepted (no error in its events) to hear what plays after it.
+	var kept_events: Array = scene.g.last_events
+	scene.g.last_events = []
+	gap.call()
+	sfx.played.clear()
+	scene._cue_town("lookout square")
+	gap.call()
+	scene._cue_town("sleep")
+	check(sfx.played == ["lookout", "sleep"], "keeping a lookout and sleeping each have their sound (%s)" % str(sfx.played))
+	scene.g.last_events = kept_events
 	# The grimoire (catalog §7; Michael, Dec 20): thumped open, a page for the first person, their
 	# role cards dealt and the seal stamped, a page for the next. The reveal is built from this
 	# case as it stands; only its sounds are checked here (test_grim_reveal checks its content).
@@ -343,6 +386,20 @@ func _initialize() -> void:
 	check(sfx.played.has("kill") and sfx.played.count("tear_fast") == 1, "skipping the wheel plays the strike and one tear for the rest (%s)" % str(sfx.played))
 	check(not sfx.played.has("whoosh"), "and no whoosh after the blow")
 	ov.finish()
+	# A held ward rings glass off the strike; a quiet night keeps the plain bump (Michael, Dec 20).
+	for warded in [true, false]:
+		var wcs = CutsceneSounds.new(host, [])
+		wcs.beat({"type": "wheel", "kill": false, "warded": warded})
+		var nw = KillWheel.new()
+		nw.size = Vector2(400, 400)
+		host.add_child(nw)
+		nw.play({"people": folk, "victim": "p2", "kill": false})
+		wcs.tick(nw)
+		gap.call()
+		sfx.played.clear()
+		nw.skip_to_end()
+		check(sfx.played.has("rebuff" if warded else "nokill") and not sfx.played.has("nokill" if warded else "rebuff"), ("a held ward rings glass" if warded else "a quiet night bumps plainly") + " (%s)" % str(sfx.played))
+		nw.queue_free()
 	# The toll stands in for the nightfall bell that follows an execution.
 	gap.call()
 	sfx.played.clear()

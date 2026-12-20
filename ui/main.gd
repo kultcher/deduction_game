@@ -376,7 +376,7 @@ func _open_case_view() -> void:
 	case_view.refresh()
 	case_view.visible = true
 
-enum MoreItem { SIDEBAR, NEW_CASE, SUSPICIONS, EXIT, SETTINGS, SAVE_LOG, MANUAL, MAIN_MENU }
+enum MoreItem { SIDEBAR, NEW_CASE, SUSPICIONS, EXIT, SETTINGS, SAVE_LOG, MANUAL, MAIN_MENU, CREDITS }
 ## The More menu's last entry (Michael, Nov 22).
 const EXIT_GAME = "Exit Game"
 const MAIN_MENU = "Main Menu"   # DRAFT (Michael, Dec 6)
@@ -393,6 +393,8 @@ func _on_more(i: int) -> void:
 			open_field_manual()
 		MoreItem.SETTINGS:
 			_open_settings()
+		MoreItem.CREDITS:
+			open_credits()
 		MoreItem.SAVE_LOG:
 			_save_tester_log()
 		MoreItem.EXIT:
@@ -409,6 +411,10 @@ func _set_reduced_motion(on: bool) -> void:
 		conversation_view.set_reduced_motion(on)   # a paper puppet showing now (Codex on #784)
 	if headlines != null:
 		headlines.reduced_motion = on   # the headline clouds fade in place
+
+## The credits and licences (release readiness, Dec 19), from the title screen or More.
+func open_credits() -> void:
+	preload("res://ui/credits_panel.gd").open(self)
 
 func _open_settings() -> void:
 	SettingsPanel.open(self, _set_reduced_motion)
@@ -682,6 +688,7 @@ func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = 0.0, t
 	return result
 
 func _after_run(cmd: String, previous_state: String, phase_before: Array, out: String) -> void:
+	_cue_town(cmd)
 	if tutorial != null and await tutorial.after_command(cmd):
 		return   # a failure sent the tutorial back to its checkpoint
 	# A conversation that ran out of questions ended the phase too: what comes after it (the
@@ -1101,6 +1108,22 @@ func _refresh_all() -> void:
 	if case_view.visible:
 		case_view.refresh()
 	_cue_new_cards()
+
+## The town's sounds after a command (sfx catalog §4; Michael, Dec 20): footsteps on the ground of
+## the block a walk arrives in, and rummaging when a search goes ahead. A walk-then-talk sequence
+## runs each command through here too, so its walk is heard; a refused command plays nothing.
+func _cue_town(cmd: String) -> void:
+	if g.last_events.any(func(e): return str(e.get("k", "")) == "error"):
+		return
+	var verb: String = cmd.strip_edges().get_slice(" ", 0).to_lower()
+	if verb == "go":
+		Sfx.cue(self, str(Sfx.GROUND.get(g.w.loc_block(str(g.loc)), "walk_dirt")))
+	elif verb in ["search", "s"]:
+		Sfx.cue(self, "search")
+	elif verb == "lookout":
+		Sfx.cue(self, "lookout")   # the night's choices, like the ward's chalk (Michael, Dec 20)
+	elif verb == "sleep":
+		Sfx.cue(self, "sleep")
 
 ## A card pinned when new evidence lands on the board (sfx catalog §3; Michael, Dec 19): once
 ## for each refresh that brings new cards, however many, as the screen catches up. A new case
