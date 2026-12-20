@@ -92,3 +92,13 @@ func _turned_holder() -> void:
 	print("seed %d: %s's own burden %s while good, %s for the turned soul's good self" % [found.seed, v.id, str(before), str(after)])
 	check(str(before.get("kind", "")) == "marked", "seed %d: while good, it knows it's Marked" % found.seed)
 	check(str(after.get("self", "")) == v.id and str(after.get("kind", "")) == "marked", "seed %d: turned, its good self still knows it's Marked, so no one else can be" % found.seed)
+	# A soul evil from the start: its good self reasons from the gift it claims, so whether that
+	# gift could be the Delusional one is read from the cover's role, not its real evil gift
+	# (Codex on #1169).
+	var SourceDoubt = load("res://workshop/source_doubt.gd")
+	for e in g.w.npcs:
+		if e.id in g.w.initial_evil_ids and e.alive:
+			load("res://sim/mind.gd").shadow_run(g.w, e, func(_sh): pass)
+			var ob: Dictionary = Bridge.capture(g, [], e.id, "private", e.shadow).get("own_burden", {})
+			check(bool(ob.get("delusional_ok", false)) == SourceDoubt.could_hold_secret(str(e.shadow.role), "delusional") and str(ob.get("kind", "")) == "",
+				"seed %d: %s, evil from the start, keeps its cover's Delusion eligibility (%s as %s) and no burden" % [found.seed, e.id, str(ob.get("delusional_ok", "")), str(e.shadow.role)])
