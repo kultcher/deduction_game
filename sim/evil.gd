@@ -1160,12 +1160,15 @@ static func _omen_may_have_broken(w, e: Dictionary) -> bool:
 	return false
 
 ## Whether a reading evil knows to be false erred toward evil, as a Marked soul among its subjects
-## would make it (the Marked reads evil): a Seer's "yes", a Dowser's count too high.
+## would make it (the Marked reads evil): a Seer's "yes", a Dowser's count too high, a Magistrate's
+## answer either way.
 static func _false_toward_evil(w, e: Dictionary) -> bool:
 	var d: Dictionary = e.get("data", {})
 	match str(e.get("role", "")):
 		"seer":
 			return bool(d.get("yes", false))
+		"magistrate":
+			return true  # a Marked soul in the pair could have tipped "same" or "different" either way
 		"dowser":
 			var evil_there: int = d.get("group", []).filter(func(id): return w.by_id.has(str(id)) and FabricationCheck.evil_as_taken(w.by_id[str(id)], e)).size()
 			return int(d.get("count", 0)) > evil_there
@@ -1174,7 +1177,8 @@ static func _false_toward_evil(w, e: Dictionary) -> bool:
 ## Smarter evil 3.1, Spare the Delusional (Michael, Dec 20): whether evil takes a good soul to be
 ## Delusional. Evil knows its team, so it can tell a shared reading that is false
 ## (FabricationCheck.believed_true: the Seer, Dowser, Archivist, Magistrate; sightings never count,
-## so its own Changeling's borrowed face can't mislead it). It blames the reader's mind when nothing
+## so its own Changeling's borrowed face can't mislead it; a Seer's false "yes" never does either,
+## as its red herring may explain it). It blames the reader's mind when nothing
 ## else explains the error:
 ## 1. Not once good souls have claimed as many burdens as are in play: the burden dealt is theirs, so
 ##    no one is Delusional (one per script today; ScriptDef.secrets_in_play).
@@ -1204,6 +1208,10 @@ static func inferred_delusional(w, n) -> bool:
 		if not bool(e.get("shared", false)) or bool(e.get("fake", false)):
 			continue
 		if FabricationCheck.believed_true(w, e, true) != 0:
+			continue
+		# A Seer's false "yes" may be its red herring, a good soul that reads as the Demon to a
+		# healthy Seer, whom evil can't know: only a false "no" gives it away (Codex on #1180).
+		if str(e.get("role", "")) == "seer" and bool(e.get("data", {}).get("yes", false)):
 			continue
 		if evil_poisoned_reading(w, n.id, e) or _omen_may_have_broken(w, e):
 			continue

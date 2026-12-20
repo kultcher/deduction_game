@@ -57,13 +57,15 @@ func _kill_parts(w, id: String) -> Dictionary:
 	return {}
 
 
-## A Seer reading as the holder's broken gift could give it: a "yes" on two good souls (a false one),
-## or a "no" on them (a true one). Injected into its log rather than waiting for the storyteller's
-## draw to give one, so the check doesn't depend on that draw.
-func _reading(w, n, yes: bool, night: int, shared: bool) -> Dictionary:
+## A Seer reading as the holder's broken gift could give it: a "no" on the Demon and a good soul (a
+## false one), or a "no" on two good souls (a true one); or a "yes" on two good souls, false, but
+## what a healthy Seer's red herring could give too. Injected into its log rather than waiting for
+## the storyteller's draw to give one, so the check doesn't depend on that draw.
+func _reading(w, n, kind: String, night: int, shared: bool) -> Dictionary:
 	var others: Array = w.living_good().filter(func(x): return x != n).map(func(x): return x.id)
-	var e := {"role": "seer", "day": night, "data": {"pair": [others[0], others[1]], "yes": yes},
-		"text": "", "shared": shared, "true": not yes, "why": "delusional"}
+	var pair: Array = [w.demon_id, others[0]] if kind == "false_no" else [others[0], others[1]]
+	var e := {"role": "seer", "day": night, "data": {"pair": pair, "yes": kind == "false_yes"},
+		"text": "", "shared": shared, "true": kind == "true_no", "why": "delusional"}
 	n.info_log.append(e)
 	return e
 
@@ -79,11 +81,14 @@ func _run() -> void:
 	check("delusional" in w.case_script.secrets and int(w.case_script.secrets_in_play) == 1, "the script holds the Delusional, one burden in play")
 	check(not Evil.inferred_delusional(w, n), "no readings yet: nothing to infer from")
 
-	var e: Dictionary = _reading(w, n, false, 1, true)
+	var e: Dictionary = _reading(w, n, "true_no", 1, true)
 	check(not Evil.inferred_delusional(w, n), "a true shared reading: not taken for Delusional")
 	n.info_log.erase(e)
+	e = _reading(w, n, "false_yes", 1, true)
+	check(not Evil.inferred_delusional(w, n), "a false 'yes': its red herring may explain it (Codex on #1180)")
+	n.info_log.erase(e)
 
-	e = _reading(w, n, true, 1, false)
+	e = _reading(w, n, "false_no", 1, false)
 	check(not Evil.inferred_delusional(w, n), "a false reading never shared: evil hasn't heard it")
 	e["shared"] = true
 	check(Evil.inferred_delusional(w, n), "a false shared reading, nothing else to explain it: taken for Delusional")
@@ -108,23 +113,23 @@ func _run() -> void:
 	Burdens.claim(w, minion, "marked", true, "test: an evil bluff of the Mark")
 	check(Evil.inferred_delusional(w, n), "an evil soul's bluffed Mark explains nothing: still taken for Delusional")
 
-	# The Mark, claimed by a good soul in the pair, explains a false "yes" (and, with one burden in
-	# play, also says the burden dealt isn't the Delusional). In a real deal only the Marked holder
-	# claims it; this soul isn't, which the check doesn't need (injected for the test).
-	var pair_soul = w.by_id[e["data"]["pair"][0]]
-	Burdens.claim(w, pair_soul, "marked", true, "test: the Mark, claimed")
-	check(not Evil.inferred_delusional(w, n), "a good soul in the reading has claimed the Mark: explained, back to a normal kill priority")
+	# A good soul claims the Mark: with one burden in play, that's the burden dealt, so no one is
+	# Delusional. In a real deal only the Marked holder claims it; this soul isn't, which the check
+	# doesn't need (injected for the test).
+	var marked_soul = w.by_id[e["data"]["pair"][1]]
+	Burdens.claim(w, marked_soul, "marked", true, "test: the Mark, claimed")
+	check(not Evil.inferred_delusional(w, n), "a good soul has claimed the one burden in play: no one is Delusional")
 	parts = _kill_parts(w, n.id)
 	check(not parts.has("inferred_delusional"), "the spare is gone from the kill choice")
 
-	# With two burdens in play, one claimed Mark outside the reading no longer rules the Delusional
-	# out; the Mark explains only readings it sits in. (A script setting; no ready script has two yet.)
+	# With two burdens in play, the claimed Mark explains only an error toward evil with the Marked
+	# soul in it; this false "no" leans away from evil. (A script setting; no ready script has two yet.)
 	w.case_script.secrets_in_play = 2
-	check(not Evil.inferred_delusional(w, n), "two burdens in play: the Mark in the pair still explains the false yes")
-	e["data"]["pair"] = w.living_good().filter(func(x): return x != n and x != pair_soul).slice(0, 2).map(func(x): return x.id)
-	check(Evil.inferred_delusional(w, n), "two burdens in play, the Mark outside the reading: taken for Delusional")
+	check(Evil.inferred_delusional(w, n), "two burdens in play: a claimed Mark doesn't explain a false 'no'")
+	var crowd_m: Array = [marked_soul.id] + w.living_good().filter(func(x): return x != n and x != marked_soul).slice(0, 2).map(func(x): return x.id)
+	check(Evil._false_toward_evil(w, {"role": "dowser", "day": 1, "data": {"group": crowd_m, "count": 1}}), "a Dowser count too high leans toward evil: the Mark could explain it")
+	check(not Evil._false_toward_evil(w, e), "a Seer's false 'no' doesn't")
 	w.case_script.secrets_in_play = 1
-	check(not Evil.inferred_delusional(w, n), "one burden in play, a good soul has claimed it: no one is Delusional")
 
 	# A reading true when taken stays true when one it read is turned later (seed 54875: a Dowser's
 	# empty crowd, one of whom the Revenant's curse turned two days on). A bare Dowser entry, judged
@@ -146,6 +151,10 @@ func _run() -> void:
 	tv.turned_day = 1
 	tv.freed_day = 2
 	check(FabricationCheck.believed_true(w, dz1, true) == 1, "a soul cursed then freed: evil while the curse held, so the count of one was true as taken")
+	# A Magistrate reads at the day's nomination, before that day's hanging turned anyone (Codex on #1180).
+	tv.turned_day = 2
+	check(not FabricationCheck.evil_as_taken(tv, {"role": "magistrate", "day": 2}) and FabricationCheck.evil_as_taken(tv, {"role": "seer", "day": 2}),
+		"turned at the day-2 hanging: good at that day's nomination, evil for that night's reading")
 	tv.turned_day = -1
 	tv.freed_day = -1
 

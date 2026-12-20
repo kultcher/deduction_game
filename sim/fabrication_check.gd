@@ -360,7 +360,9 @@ static func evil_as_taken(o, e: Dictionary) -> bool:
 	if t < 0:
 		return o.is_evil()
 	var n: int = int(e.get("day", -1))
-	var by_day: bool = e.has("phase")
+	# A Magistrate reads alignment at the day's nomination, before that day's hanging, though it
+	# learns the answer that night (magistrate.gd _evil_at_nomination; Codex on #1180).
+	var by_day: bool = e.has("phase") or str(e.get("role", "")) == "magistrate"
 	var began: bool = (t < n) if by_day else (t <= n)
 	var f: int = int(o.freed_day)
 	var ended: bool = f >= 0 and ((f < n) if by_day else (f <= n))
