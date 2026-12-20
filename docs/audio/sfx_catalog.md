@@ -223,6 +223,16 @@ The day has a sound, and its changes are heard as much as seen. **Bells** are th
 
 ---
 
+### Night choices as built (Dec 20)
+
+| Sound | Clip | Plays when |
+|---|---|---|
+| Keep a lookout | 516740 oil lantern's shutter (ImAFoley, CC0), then the exhale from 718615 Inhale and Exhale (Metris, CC-BY 4.0: needs a credit) | A lookout is chosen |
+| Sleep | 656818 Candle blow (JacobEmanuelMadrid, CC0), its low pop filtered out | Sleep is chosen |
+| The kill fails (a ward held) | The pitchfork's wooden bump with glass_004 (Kenney Interface Sounds, CC0) ringing over it | The no-kill wheel's strike, when it lands on the warded door (`warded` on the wheel beat) |
+
+The rest of what's left is listed in `docs/audio/remaining_sounds.md`.
+
 ### Phase bells as built (Dec 19)
 
 | Sound | Clip | Plays when |

@@ -1114,6 +1114,10 @@ func _cue_town(cmd: String) -> void:
 		Sfx.cue(self, str(Sfx.GROUND.get(g.w.loc_block(str(g.loc)), "walk_dirt")))
 	elif verb in ["search", "s"]:
 		Sfx.cue(self, "search")
+	elif verb == "lookout":
+		Sfx.cue(self, "lookout")   # the night's choices, like the ward's chalk (Michael, Dec 20)
+	elif verb == "sleep":
+		Sfx.cue(self, "sleep")
 
 ## A card pinned when new evidence lands on the board (sfx catalog §3; Michael, Dec 19): once
 ## for each refresh that brings new cards, however many, as the screen catches up. A new case
