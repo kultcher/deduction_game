@@ -7,6 +7,7 @@
 extends Control
 
 const Sfx = preload("res://ui/sfx.gd")
+const Soundtrack = preload("res://ui/soundtrack.gd")
 const InfluencePanel = preload("res://ui/reveal/influence_panel.gd")
 const RevealPlan = preload("res://ui/reveal/reveal_plan.gd")
 const RevealCard = preload("res://ui/reveal/reveal_card.gd")
@@ -68,6 +69,17 @@ static func open(parent: Control, game, verdict: Dictionary, on_close: Callable 
 	v._build()
 	v.start()
 	return v
+
+## The reveal has its own music (Michael, Dec 20); leaving it goes back to the title's or the
+## playlist's, whichever screen is showing.
+func _enter_tree() -> void:
+	Soundtrack.mood(self, "end")
+
+
+func _exit_tree() -> void:
+	var title: Node = get_tree().root.find_child("TitleScreen", true, false)
+	Soundtrack.mood(self, "title" if title is CanvasItem and title.visible else "play")
+
 
 func _build() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
