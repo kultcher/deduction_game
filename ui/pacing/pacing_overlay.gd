@@ -5,14 +5,16 @@
 ## or "Skip", ends the whole sequence: the log already holds every line. Reduced motion has
 ## no shake, flash or spin, and halves the pauses (a small call on Michael's behalf).
 ##
-## The art and motion are Limner's: KillWheel and ExecutionMark (ui/fx/). Without them this
-## falls back to a plain portrait, a drawn X and a named slice, so the flow works either way.
+## The art and motion are Limner's: KillWheel and ExecutionMark (ui/fx/), which tear the
+## portrait like paper (Michael, Dec 20; the old drawn-X fallback is gone with the X).
 extends Control
 
 signal done
 
 const UITheme = preload("res://ui/theme.gd")
 const C = preload("res://sim/content.gd")
+const KillWheel = preload("res://ui/fx/kill_wheel.gd")
+const ExecutionMark = preload("res://ui/fx/execution_mark.gd")
 
 const CONTINUE = "Continue"
 const SKIP = "Skip"
@@ -283,27 +285,13 @@ func _show_panel(text: String) -> void:
 	panel.add_child(l)
 	_stage.add_child(panel)
 
-## Greys the condemned's portrait and smashes a blue X down (Limner's ExecutionMark).
+## Greys the condemned's portrait and tears it apart (Limner's ExecutionMark). No screen
+## shake: the execution is clean and somber (Michael, Dec 20).
 func _mark() -> void:
 	if _centre == null:
 		_left = 0.0
 		return
-	if ResourceLoader.exists("res://ui/fx/execution_mark.gd"):
-		var m = load("res://ui/fx/execution_mark.gd").play(_centre, reduced_motion)
-		_busy = m
-		if not reduced_motion:
-			_shake(0.5)
-		return
-	# Fallback: grey it and draw the X.
-	_centre.modulate = Color(0.5, 0.5, 0.5)
-	var x = _CrossX.new()
-	x.colour = BLUE_X
-	x.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_centre.add_child(x)
-	_left = _secs(0.6)
-
-const BLUE_X = Color("5d8fe0")
-const RED_X = Color("d0322e")
+	_busy = ExecutionMark.play(_centre, reduced_motion)
 
 ## One spin of Limner's KillWheel, then the screen shakes on the strike.
 func _wheel(b: Dictionary) -> void:
@@ -325,50 +313,22 @@ func _wheel(b: Dictionary) -> void:
 	holder.offset_bottom = side / 2.0
 	_stage.add_child(holder)
 	_centre = holder
-	if ResourceLoader.exists("res://ui/fx/kill_wheel.gd"):
-		var wheel = load("res://ui/fx/kill_wheel.gd").new()
-		wheel.name = "KillWheel"
-		wheel.reduced_motion = reduced_motion
-		wheel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		holder.add_child(wheel)
-		if bool(b.get("kill", true)) and not reduced_motion:
-			wheel.struck.connect(func(): _shake(1.0))
-		var step: Dictionary = {"people": people, "victim": str(b.get("victim", "")), "kill": bool(b.get("kill", true))}
-		if not is_nan(_last_angle):
-			step["start_angle"] = _last_angle   # a second kill spins on from where the first stopped
-		wheel.play(step)
-		wheel.finished.connect(func():
-			if wheel.has_method("end_angle"):
-				_last_angle = wheel.end_angle())
-		_busy = wheel
-		return
-	# Fallback: the victim's portrait, marked red for a kill.
-	var p = TextureRect.new()
-	p.texture = UITheme.tex("art/portraits/" + str(b.get("victim", "")), 0.5)
-	p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	p.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	p.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	holder.add_child(p)
-	if bool(b.get("kill", true)):
-		var x = _CrossX.new()
-		x.colour = RED_X
-		x.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		p.add_child(x)
-	_left = _secs(1.0)
+	var wheel = KillWheel.new()
+	wheel.name = "KillWheel"
+	wheel.reduced_motion = reduced_motion
+	wheel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.add_child(wheel)
+	if bool(b.get("kill", true)) and not reduced_motion:
+		wheel.struck.connect(func(): _shake(1.0))
+	var step: Dictionary = {"people": people, "victim": str(b.get("victim", "")), "kill": bool(b.get("kill", true))}
+	if not is_nan(_last_angle):
+		step["start_angle"] = _last_angle   # a second kill spins on from where the first stopped
+	wheel.play(step)
+	wheel.finished.connect(func(): _last_angle = wheel.end_angle())
+	_busy = wheel
 
 func _shake(strength: float) -> void:
 	if reduced_motion:
 		return
 	_shake_left = SHAKE_SECS * strength
 
-## A plain X for the fallback, when Limner's components aren't there.
-class _CrossX extends Control:
-	var colour: Color = Color.WHITE
-	func _init() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-	func _draw() -> void:
-		var s: Vector2 = size
-		var m: float = minf(s.x, s.y) * 0.2
-		var wdt: float = maxf(4.0, minf(s.x, s.y) * 0.08)
-		draw_line(Vector2(m, m), s - Vector2(m, m), colour, wdt, true)
-		draw_line(Vector2(s.x - m, m), Vector2(m, s.y - m), colour, wdt, true)
