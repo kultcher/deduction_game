@@ -395,7 +395,7 @@ def watch_stats(games):
         counts[f] = sum(r.get(f, 0) for r in games)
     # Michael's Dec 20 additions: summed tallies, and the games that carry them (older records don't).
     dec20 = {}
-    for key in ["kill_switch", "lie_rework", "block_pref", "cant_follow"]:
+    for key in ["kill_switch", "lie_rework", "block_pref", "cant_follow", "bare_accuse", "revenant_frame"]:
         rows = [r["watch"][key] for r in games if key in r["watch"]]
         tot = defaultdict(int)
         for row in rows:
@@ -475,6 +475,22 @@ def dec20_section(d, frac, out):
                        % (frac(t.get("lost_thread", 0), t.get("heard", 0)), t.get("clashes_own", 0)))
         else:
             out.append("- \"I lost the thread\": no presented cases heard in this cell.")
+    ba = d.get("bare_accuse", {})
+    if ba.get("games"):
+        t = ba["tally"]
+        ee, ge = t.get("evil_evenings", 0), t.get("good_evenings", 0)
+        er = t.get("evil_bare", 0) / ee if ee else None
+        gr = t.get("good_bare", 0) / ge if ge else None
+        ratio = ("%.2f×" % (er / gr)) if er is not None and gr else "–"
+        out.append("- Bare accusations (\"something's off\", no reason) per living NPC-evening: evil %s, good %s, evil/good %s (target about 1.5×, #1106). Of all accusations: evil %s, good %s. Evil borrowed the town's reason: %d; held its tongue: %d."
+                   % (("%.3f" % er) if er is not None else "–", ("%.3f" % gr) if gr is not None else "–", ratio,
+                      frac(t.get("evil_bare", 0), t.get("evil_accusations", 0)), frac(t.get("good_bare", 0), t.get("good_accusations", 0)),
+                      t.get("borrowed", 0), t.get("held", 0)))
+    rv = d.get("revenant_frame", {})
+    if rv.get("games"):
+        t = rv["tally"]
+        out.append("- The Revenant as evil's frame (#1107): dealt in %d game(s); evil switched to it in %s; hanged in %d, with its curse ready in %d; evil won %d of those games (reference: switched in 10 of 10, hanged with the curse in 3 of 10, Dec 19)."
+                   % (t.get("dealt", 0), frac(t.get("frame_on", 0), t.get("dealt", 0)), t.get("hanged", 0), t.get("hanged_cursed", 0), t.get("evil_won", 0)))
     bp = d.get("block_pref", {})
     if bp.get("games"):
         t = bp["tally"]

@@ -1,4 +1,4 @@
-# Sweep watch list: four more counters (Michael, Dec 20)
+# Sweep watch list: six more counters (Michael, Dec 20)
 
 **Agent:** Claude-Beadle · **Base:** main `818336b` · **Status:** PR open, read-only (golden identical) · **Next actor:** Bailiff (merge)
 
@@ -20,9 +20,22 @@ Michael (Dec 20, via Seneschal) asked for four more items on the sweep's watch l
    - Each good voter's `vote` think carries its parts, total and need.
    - A no counts as withheld when the "rather hang the one on the block" part (`prefers_block`) turned it from a yes.
 
+**Also approved by Michael (Dec 20), my pitches, folded in:**
+
+5. **Bare accusations against the 1.5× target** (`bare_accuse`): evil's and good's "something's off" accusations with no reason, per living NPC-evening, plus evil's borrowed reasons and held tongues (#1106).
+   - Nothing logged the accusation's kind, so the meeting accusation writes an `accusation_line` entry with its `kind` and the speaker's `evil`.
+   - A floor speaker's `supporter` entry gains `bare` and `evil`.
+   - Both are log only.
+6. **The Revenant as the frame** (`revenant_frame`): dealt, switched to, hanged, hanged with its curse ready, and evil's win (#1107).
+7. Truth when the lie gains little (#1111) is already `lie_rework.truth`: told true on purpose. Quill's coming truth flag counts readings that are true by chance or on purpose, and we're agreeing one definition so the two line up.
+
+**Review fixes:**
+- **Codex:** the good-vote denominator now includes early ballots, from the nominee or someone holding for a Martyr.
+- **Quill:** an evil-mask hearing counts only when it carries the good shadow's reply key.
+
 ## Measured
 
-- **Golden:** a capture on this branch is identical to `baseline_4774d0d` at `--tol 0` on all five seeds. No decisions, draws or RNG changed; the only sim change is the `reply_key` log field.
+- **Golden:** a capture on this branch is identical to `baseline_4774d0d` at `--tol 0` on all five seeds. No decisions, draws or RNG changed. The only sim changes are log fields and one log entry: `reply_key`, `accusation_line`, and `supporter`'s `bare` and `evil`.
 - **Report:** a small local autoplay (seeds 100000–100003, 10 NPCs; 4 bot games and 4 passive games) prints the new block in both cells. Bot cell:
   - kill choice changed by the proof weighing in 1 of 11 choices, and to spare the Demon frame in 3 of 11;
   - made-up readings reworked 0 of 23;
@@ -30,6 +43,7 @@ Michael (Dec 20, via Seneschal) asked for four more items on the sweep's watch l
   - the block preference cost a yes in 6 of 123 good votes.
 
   These are far too few games to read anything from: they show that the counters fire.
-- **Suites:** test_evidence_stats, test_vote_attribution, test_meeting_m2b and test_workshop_live_activity pass locally.
+- **Speed** (Michael's condition): the same 4 passive games (seeds 100004–100007, 10 NPCs), run side by side on main `818336b` and on this branch, took 1,241 s and 1,216 s of game time. That's no measurable change: the counters run once per game, over the log. The same batch on the branch prints all six items. Its bare-accusation ratio, 1.03× over 4 games, is noise at that size, not a reading against the 1.5× target.
+- **Suites:** test_evidence_stats, test_vote_attribution, test_meeting_m2b, test_workshop_live_activity and test_evil_bare_accuse pass locally.
 
 Sweeps stay on hold until Michael says.

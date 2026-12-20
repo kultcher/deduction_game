@@ -1540,6 +1540,7 @@ static func _accusation_body(w, n, t, s2: float, why: String, lines: Array, fact
 	t.npc_trust[n.id] = clampf(t.npc_trust.get(n.id, 0.5) - Tuning.Social.TRUST_ACCUSED_ME, 0.0, 1.0)
 	load("res://sim/social.gd").backing_trust(w, t.id, n.id, "accused %s, whom I suspect too" % t.id)
 	var line: Dictionary
+	var kind: String = ""  # for the log only: bare, reason, echo, agree, hint or player_word
 	var reasoned: bool = false  # a reason actually said, new at this meeting (the silence check)
 	# Agreeing needs someone else to agree with (a speaker who interjects can come round again).
 	var others_earlier: Array = earlier.filter(func(a): return a.get("by", "") != n.id and w.by_id.has(a.get("by", "")))
@@ -1554,7 +1555,9 @@ static func _accusation_body(w, n, t, s2: float, why: String, lines: Array, fact
 		var canonical_agree = "I agree with %s about %s.%s" % [first.name, t.name, canonical_extra]
 		var voiced_agree = Dialogue.voice_line(n.id, "meeting_agree_accuse", "I agree with %s about %s." % [first.name, t.name], {"accuser": first.name, "target": t.name}) + voiced_extra
 		line = {"speaker": n.id, "name": n.name, "text": voiced_agree, "statement": canonical_agree}
+		kind = "agree"
 	elif hint:
+		kind = "hint"
 		line = say_voiced(n, "meeting_accuse_hint", "I have a reason to suspect %s, but I'm not ready to share it yet." % t.name, {"target": t.name})
 	else:
 		var reason_s: String = (why[0].to_upper() + why.substr(1)).trim_suffix(".") if why != "" else ""
@@ -1567,21 +1570,28 @@ static func _accusation_body(w, n, t, s2: float, why: String, lines: Array, fact
 				# Mid-sentence, the reason keeps its own first letter: lower-case as written, or a
 				# name's capital (Herald: "As Agnes said, bartholomew's reading").
 				var lc: String = why.trim_suffix(".")
+				kind = "echo"
 				line = say_voiced(n, "meeting_accuse_reason_echo", "I don't trust %s either. As %s said, %s." % [t.name, w.by_id[echo_of].name, lc],
 					{"target": t.name, "speaker": w.by_id[echo_of].name, "reason": lc})
 			else:
+				kind = "reason"
 				line = say_voiced(n, "meeting_accuse_reason", canonical_accuse, {"target": t.name, "reason": reason_s})
 				reasoned = true
 			_note_said(w, n, "reason:" + reason_s)
 		elif not PlayerWords.citable(w, n, t.id, "evil").is_empty():
 			# No reason of its own to give, but the Demonologist told it the same: it says so before the
 			# town, and the player's word is on everyone's record (NPC questions stage 3; Michael, Dec 17).
+			kind = "player_word"
 			line = say_voiced(n, "meeting_accuse_player_word", "I don't trust %s. The Demonologist told me as much, in private." % t.name, {"target": t.name})
 			PlayerWords.cited(w, n, t.id, "evil")
 		else:
+			kind = "bare"
 			line = say_voiced(n, "meeting_accuse_vibes", canonical_accuse, {"target": t.name})
 	if w.meeting.has("accusations"):
 		w.meeting["accusations"].append({"by": n.id, "target": t.id})
+	# The kind of accusation said, for the sweep's bare-accusation count (Michael, Dec 20; #1106's
+	# 1.5x target). Log only.
+	w.dlog.add("accusation_line", n.id, t.id, {"kind": kind, "evil": n.is_evil()})
 	var text = ("%s publicly accused %s, hinting at a private reason they won't share yet." if hint else "%s publicly accused %s.") % [n.name, t.name]
 	return {"line": line, "reasoned": reasoned,
 		"fact": {"kind": "accusation", "subject": [t.id], "source": n.id, "text": text, "hint": hint}}

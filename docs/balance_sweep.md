@@ -60,6 +60,12 @@ figures yet]
   made-up reading, with the readings kept, slipped through, held back and told true instead.
 - "I lost the thread": a listener answering a presented case that way, per fresh hearing.
 - The "rather hang the one on the block" preference costing a yes, per good vote and per game.
+- Bare accusations ("something's off", no reason) per living NPC-evening, evil against good:
+  target about 1.5× (#1106; 1.52 in Beadle's Dec 18 run), with evil's borrowed reasons and held
+  tongues.
+- The Revenant as evil's frame (#1107): games dealt, switched to, hanged, hanged with its curse
+  ready, and evil's wins. Reference: switched in 10 of 10 Revenant games, hanged with the curse in
+  3 of 10 (Beadle's Dec 19 run).
 
 ## Running it
 
@@ -230,14 +236,28 @@ One JSON object per game. Flat fields:
       tested), `proof` and `frame`: choices whose pick would have been someone else with
       `what_it_proves` or `keep_demon_frame` taken out of the logged scores.
     - `lie_rework`: `readings` (made-up readings in any soul's log at the end), `unvetted`, and the
-      last fabrication-check outcome of the rest: `ok`, `slipped`, `reworked`, `held`, `truth`.
+      last fabrication-check outcome of the rest: `ok`, `slipped`, `reworked`, `held`, `truth`
+      (`truth`: told true on purpose, when the lie gained little, #1111). "On purpose" is by evil's
+      belief (FabricationCheck.believed_true). Quill's fake_info truth flag counts readings true by
+      the game's rules, by chance or on purpose, so a swap can be untrue by that flag through a
+      Marked soul or a Delusional quirk evil doesn't know about. Such a case is worth seeing
+      (agreed with Quill, Dec 20).
     - `cant_follow`: `heard` (`argument_stance` rows that aren't repeats: one listener hearing one
-      case), `lost_thread` (reply key `present_lost_thread`) and `clashes_own`
-      (`present_clashes_own`, apart). The rows carry `reply_key` from Dec 20; an evil listener's
-      carries its good self's key when it voiced that reply.
-    - `block_pref`: `votes` (good voters' `vote` thinks), `with_pref` (carrying `prefers_block`)
-      and `withheld` (a no that the preference turned from a yes). The report also counts games
-      with any.
+      case; an evil listener's only when it voiced its good self's reply, Quill), `lost_thread`
+      (reply key `present_lost_thread`) and `clashes_own` (`present_clashes_own`, apart). The rows
+      carry `reply_key` from Dec 20.
+    - `block_pref`: `votes` (every good voter's `vote` think, an early no included), `with_pref`
+      (scored, carrying `prefers_block`) and `withheld` (a no that the preference turned from a
+      yes). The report also counts games with any.
+    - `bare_accuse`: `evil_bare`, `good_bare`, `evil_accusations`, `good_accusations` (meeting
+      accusations, from the `accusation_line` entry's `kind`, and floor speakers against a nominee,
+      from `supporter`'s `bare`; both carry the speaker's `evil`), `evil_evenings` and
+      `good_evenings` (living NPC-days by alignment then), `borrowed` and `held` (evil's
+      `borrowed_reason` and `bare_accuse_held` thinks). `accusation_line` and the two `supporter`
+      fields are written from Dec 20 (log only).
+    - `revenant_frame`: `dealt` (1 when a Revenant was dealt evil), `frame_on` (evil switched to it:
+      a `revenant_frame_on` think), `hanged`, `hanged_cursed` (a `turned` entry the day it hanged)
+      and `evil_won`.
 - **How good votes were decided** (`tools/vote_attribution.gd`, read-only; the narrowing and agency
   plan, I3, Michael, Dec 14): `vote_attribution`, raw tallies over every good vote actually cast, read
   from each `vote_tally`'s own `voter_parts`. `votes`, `yes`, `close` (within 0.05 of the line),

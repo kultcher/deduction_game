@@ -459,9 +459,10 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 	for e in w.dlog.entries:
 		var data: Dictionary = e.get("data", {})
 		if e["type"] == "argument_stance":
-			# One listener hearing one case (Quill): a fresh hearing, not a repeat. An evil listener's
-			# row carries its good self's reply key when it voiced that reply.
-			if bool(data.get("repeat", false)):
+			# One listener hearing one case (Quill): a fresh hearing, not a repeat. An evil listener
+			# counts only when it voiced its good self's reply, the only replies that carry a key
+			# (Quill on #1145: evil's own override can never lose the thread).
+			if bool(data.get("repeat", false)) or (bool(data.get("evil", false)) and str(data.get("reply_key", "")) == ""):
 				continue
 			cf.heard += 1
 			match str(data.get("reply_key", "")):
@@ -487,20 +488,69 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 				if _best_without(scores, "keep_demon_frame") != pick:
 					ks.frame += 1
 			"vote":
-				if not data.has("total") or not data.has("need"):
-					continue
 				var day: int = int(e.get("day", -1))
 				var ph: int = maxi(0, C.PHASES.find(str(e.get("phase", ""))))
 				if _evil_at(w, turns, str(e.get("actor", "")), day, ph):
 					continue
+				# Every good ballot counts, an early no (the nominee itself, or holding for a Martyr)
+				# too, though only a scored one can carry the preference (Codex on #1145).
 				bp.votes += 1
-				if not data.has("prefers_block"):
+				if not data.has("prefers_block") or not data.has("total") or not data.has("need"):
 					continue
 				bp.with_pref += 1
 				var total: float = float(data.total)
 				var need: float = float(data.need)
 				if total < need and total - float(data.prefers_block) >= need:
 					bp.withheld += 1
+	# Bare accusations (#1106's target: evil at about 1.5x good's rate per living NPC-evening). A
+	# meeting accusation's kind (`accusation_line`) and a floor speaker's unease (`supporter` with
+	# `bare`), by the speaker's alignment then; evil's borrowed reasons and held tongues.
+	var ba := {"evil_bare": 0, "good_bare": 0, "evil_accusations": 0, "good_accusations": 0,
+		"evil_evenings": 0, "good_evenings": 0, "borrowed": 0, "held": 0}
+	for e in w.dlog.entries:
+		var data: Dictionary = e.get("data", {})
+		var side: String = ""
+		var bare: bool = false
+		match str(e["type"]):
+			"accusation_line":
+				bare = str(data.get("kind", "")) == "bare"
+				side = "evil" if bool(data.get("evil", false)) else "good"
+			"supporter":
+				if str(data.get("side", "")) != "against" or not data.has("bare"):
+					continue
+				bare = bool(data.get("bare", false))
+				side = "evil" if bool(data.get("evil", false)) else "good"
+			"think":
+				match str(data.get("use", "")):
+					"borrowed_reason":
+						ba.borrowed += 1
+					"bare_accuse_held":
+						ba.held += 1
+				continue
+			_:
+				continue
+		ba[side + "_accusations"] += 1
+		if bare:
+			ba[side + "_bare"] += 1
+	var last_day: int = w.day - 1 if w.day > w.max_days else w.day
+	for d in range(1, last_day + 1):
+		for n in w.npcs:
+			if n.alive or n.death_day >= d:
+				ba["evil_evenings" if _evil_at(w, turns, n.id, d, C.EVENING) else "good_evenings"] += 1
+	# The Revenant as evil's Minion frame (#1107): dealt, switched to (`revenant_frame_on`), hanged,
+	# hanged with its curse ready (a `turned` entry the day it hanged), and evil's win.
+	var rv := {"dealt": 0, "frame_on": 0, "hanged": 0, "hanged_cursed": 0, "evil_won": 0}
+	var rv_ids: Array = w.npcs.filter(func(n): return n.id in w.initial_evil_ids and str(n.role) == "revenant").map(func(n): return n.id)
+	if not rv_ids.is_empty():
+		rv.dealt = 1
+		rv.frame_on = 1 if w.dlog.entries.any(func(e): return e["type"] == "think" and str(e.get("data", {}).get("use", "")) == "revenant_frame_on") else 0
+		for ex in w.executions:
+			if str(ex.get("id", "")) in rv_ids:
+				rv.hanged = 1
+				var hd: int = int(ex.get("day", -1))
+				if w.dlog.entries.any(func(e): return e["type"] == "turned" and int(e.get("day", -1)) == hd):
+					rv.hanged_cursed = 1
+		rv.evil_won = 1 if str(w.winner) == "evil" else 0
 	var lr := {"readings": 0, "unvetted": 0, "ok": 0, "slipped": 0, "reworked": 0, "held": 0, "truth": 0}
 	for n in w.npcs:
 		for entry in n.info_log:
@@ -512,7 +562,7 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 				lr[o] += 1
 			else:
 				lr.unvetted += 1
-	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf}
+	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf, "bare_accuse": ba, "revenant_frame": rv}
 
 ## The candidate with the highest total in a `kill_choice` think's scores once `part` is taken out
 ## ("" for none); ties go to the lower id, as the choice's own order does for the proof weighing.
