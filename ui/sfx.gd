@@ -21,6 +21,8 @@
 ##   meeting   the town meeting called: the church bell's first stroke, a double ring, fading
 ##   nightfall "Night N Falls": one deep stroke, the only single deep stroke in the game
 ##   ward      a door warded at night (chalk on wood: Michael picked the chalk on a board)
+##   afternoon "Day N, Afternoon": town birdsong swelling in and away (Michael, Dec 19)
+##   evening   "Day N, Evening": crickets underneath, a crow calling two seconds in
 ## The bells ring long, so they play on a player of their own and a click never cuts them off.
 ## Hooks itself onto every button and window as they enter the tree, so call sites only say
 ## which kind a button is when it isn't a tap: `Sfx.mark(button, "commit")`, or mark a container
@@ -46,9 +48,11 @@ const STREAMS := {
 	"meeting": "res://assets/audio/sfx/phase_meeting.ogg",
 	"nightfall": "res://assets/audio/sfx/phase_nightfall.ogg",
 	"ward": "res://assets/audio/sfx/night_ward.wav",
+	"afternoon": "res://assets/audio/sfx/phase_afternoon.ogg",
+	"evening": "res://assets/audio/sfx/phase_evening.ogg",
 }
 ## The kinds that ring for seconds: each takes the bell player, which a later bell replaces.
-const BELLS := ["dawn", "meeting", "nightfall"]
+const BELLS := ["dawn", "meeting", "nightfall", "afternoon", "evening"]
 ## Each clip is stored peaking at -3 dB; these set how loud each kind sits against the others.
 ## The catalog's rule: quiet by default, the weightier sounds a little louder, and a close
 ## quieter than its open (Michael, Dec 19: "page_2 needs to be toned down a little").
@@ -56,7 +60,10 @@ const GAIN_DB := {"tap": -6.0, "choose": -4.0, "commit": -2.0, "refuse": -5.0, "
 	# The drop is softer than the pin (catalog §3), and Michael found the card deal "a bit too
 	# strong" for it (Dec 19). The filed case's seal is the most satisfying commit.
 	"pin": -4.0, "pickup": -6.0, "drop": -10.0, "workshop": -5.0, "link": -4.0, "file": -1.0,
-	"dawn": -4.0, "meeting": -4.0, "nightfall": -3.0, "ward": -5.0}
+	"dawn": -4.0, "meeting": -4.0, "nightfall": -3.0, "ward": -5.0,
+	# The birdsong is dense, so it sits well under the bells (Michael, Dec 19: "a lot louder
+	# than some of the other sounds"): about as loud as the nightfall bell.
+	"afternoon": -10.0, "evening": -7.0}
 const BUS := "UI"
 const SETTINGS_PATH := "user://settings.cfg"
 const DEFAULT_VOLUME_DB := -6.0

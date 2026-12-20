@@ -113,14 +113,20 @@ func skip() -> void:
 	if bell != "":
 		Sfx.cue(self, bell)
 
-## The bell a headline rings as it appears (sfx catalog §5; Michael, Dec 19): Dawn, Nightfall,
-## and the town meeting being called (game_meeting.gd heads it "Day N: the town meeting").
+## The bell or ambience a headline plays as it appears (sfx catalog §5; Michael, Dec 19): Dawn,
+## Afternoon, Evening, Nightfall, and the town meeting being called (game_meeting.gd heads it "Day N: the town meeting").
 static func bell_for(event: Dictionary) -> String:
 	var kind: String = str(event.get("kind", ""))
 	if kind in ["dawn", "nightfall"]:
 		return kind
 	if kind == "phase" and str(event.get("text", "")).ends_with("the town meeting"):
 		return "meeting"
+	# The day's other phases are headed "Day N, Afternoon" / "Day N, Evening" (game_conversation.gd):
+	# birdsong and crickets mark them (Michael, Dec 19).
+	if kind == "phase" and str(event.get("text", "")).ends_with(", Afternoon"):
+		return "afternoon"
+	if kind == "phase" and str(event.get("text", "")).ends_with(", Evening"):
+		return "evening"
 	return ""
 
 func _process(delta: float) -> void:

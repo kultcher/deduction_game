@@ -223,6 +223,8 @@ The day has a sound, and its changes are heard as much as seen. **Bells** are th
 | Meeting called | 661733 church bell (Dokuta_Gerovv, CC0), its first stroke only (a double ring), fading (Michael, Dec 19) | The "Day N: the town meeting" headline appears |
 | Nightfall | 59535 Bell2 (juskiddink, CC-BY 4.0: needs a credit), one deep stroke | The "Night N Falls" headline appears |
 | Ward a door | 447925 chalk on a board (Breviceps, CC0) | The ward is confirmed |
+| Afternoon (Michael's addition, Dec 19) | 683331 Birds chirping, little town (Juno24, CC0), swelling in over 2.5 s, played well under the bells | The "Day N, Afternoon" headline appears |
+| Evening (Michael's addition, Dec 19) | 320145 night crickets (OwlStorm, CC0) underneath, then 536732 a crow's caw (egomassive, CC0) two seconds in | The "Day N, Evening" headline appears |
 
 `headline_overlay.gd` `bell_for` picks the bell. The bells play on a player of their own in
 `ui/sfx.gd`, so clicks don't cut them off. They are stored as Ogg Vorbis. Not built yet: the
