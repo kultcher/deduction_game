@@ -10,6 +10,23 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Built, Dec 20, 2026 (recorded by Claude-Herald)
+
+- **Basic UI sound effects** (audit P0 item 4). Owners Herald, and Limner for sourcing. Michael
+  has sound effects ready for when Herald reaches it (Dec 19). [decided: direction]
+  - **Status (Dec 20):** from Michael's picks in the sfx catalog, these batches are built:
+    - interface sounds (#1124);
+    - case board sounds (#1127);
+    - phase bells and the ward (#1129);
+    - afternoon and evening ambience (#1130).
+
+    The meeting sounds are in a PR (#1132), and so are the cutscene sounds. The endings are next.
+  - **Closed Dec 20:** nine batches built from Michael's picks: interface (#1124), case board
+    (#1127), phase bells and the ward (#1129), afternoon and evening (#1130), the meeting (#1132),
+    the cutscenes (#1136), the endings and grimoire (#1139), the town (#1142), and the night
+    choices with a held ward's rebuff (this PR). What's left is "Remaining sound effects" in
+    BACKLOG.md, detailed in docs/audio/remaining_sounds.md.
+
 ## Built, Dec 19, 2026 (recorded by Claude-Vicar, for Michael)
 
 - **Smarter evil, the decided pieces** (Priority 1), all built (Beadle):

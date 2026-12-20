@@ -216,6 +216,17 @@ func _initialize() -> void:
 	for i in 5:
 		await process_frame
 	check(not sfx.played.has(Sfx.GROUND[there]), "a refused walk is silent (%s)" % str(sfx.played))
+	# The night's choices (Michael, Dec 20): a lookout's shutter and exhale, sleep's candle. Here
+	# the command is taken as accepted (no error in its events) to hear what plays after it.
+	var kept_events: Array = scene.g.last_events
+	scene.g.last_events = []
+	gap.call()
+	sfx.played.clear()
+	scene._cue_town("lookout square")
+	gap.call()
+	scene._cue_town("sleep")
+	check(sfx.played == ["lookout", "sleep"], "keeping a lookout and sleeping each have their sound (%s)" % str(sfx.played))
+	scene.g.last_events = kept_events
 	# The grimoire (catalog §7; Michael, Dec 20): thumped open, a page for the first person, their
 	# role cards dealt and the seal stamped, a page for the next. The reveal is built from this
 	# case as it stands; only its sounds are checked here (test_grim_reveal checks its content).
@@ -375,6 +386,20 @@ func _initialize() -> void:
 	check(sfx.played.has("kill") and sfx.played.count("tear_fast") == 1, "skipping the wheel plays the strike and one tear for the rest (%s)" % str(sfx.played))
 	check(not sfx.played.has("whoosh"), "and no whoosh after the blow")
 	ov.finish()
+	# A held ward rings glass off the strike; a quiet night keeps the plain bump (Michael, Dec 20).
+	for warded in [true, false]:
+		var wcs = CutsceneSounds.new(host, [])
+		wcs.beat({"type": "wheel", "kill": false, "warded": warded})
+		var nw = KillWheel.new()
+		nw.size = Vector2(400, 400)
+		host.add_child(nw)
+		nw.play({"people": folk, "victim": "p2", "kill": false})
+		wcs.tick(nw)
+		gap.call()
+		sfx.played.clear()
+		nw.skip_to_end()
+		check(sfx.played.has("rebuff" if warded else "nokill") and not sfx.played.has("nokill" if warded else "rebuff"), ("a held ward rings glass" if warded else "a quiet night bumps plainly") + " (%s)" % str(sfx.played))
+		nw.queue_free()
 	# The toll stands in for the nightfall bell that follows an execution.
 	gap.call()
 	sfx.played.clear()
