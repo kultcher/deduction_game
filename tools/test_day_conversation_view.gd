@@ -1,4 +1,6 @@
 extends SceneTree
+
+const GameScript = preload("res://game/game.gd")
 const MainActions = preload("res://ui/main_actions.gd")
 const C = preload("res://sim/content.gd")
 const Mind = preload("res://sim/mind.gd")
@@ -131,6 +133,19 @@ func _run() -> void:
 	view.show_item("Records", null, "The parish records.")
 	view.reveal_all()
 	_check(not view.card_tag.visible, "an item page doesn't carry the last line's card")
+	view.begin(n.id, n.name)   # back to the conversation
+	# Playtest 58715 (Michael, Dec 20): a line a burden drives names it beside the words, in the log
+	# and on the paper. The line is spoken through the game as the Unrequited confession is; the
+	# burden field is the one the sim sets on it.
+	var mark_from: int = g.events.size()
+	g._line({"speaker": n.id, "name": n.name, "text": "I wasn't home. Please, keep it quiet.", "statement": "I wasn't home.", "burden": "unrequited"})
+	var marked: Array = g.events.slice(mark_from)
+	_check(marked.size() == 1 and marked[0].get("burden", "") == "unrequited", "the burden rides on the spoken event")
+	_check(GameScript.render(marked).ends_with("keep it quiet.\"  [Unrequited]"), "the log names the burden beside the line (%s)" % GameScript.render(marked))
+	view.consume(marked)
+	view.reveal_all()
+	_check(view.lines.size() == 1 and view.lines[0].ends_with("[Unrequited]"), "and so does the conversation")
+	_check(GameScript.render([{"k": "speech", "name": n.name, "text": "Plain."}]) == "%s: \"Plain.\"" % n.name, "a line no burden drives has no tag")
 	view.begin(n.id, n.name)
 	# Curated cues follow spoken delivery, including through the real event boundary.
 	var speaker_data = {"id": "isolde", "name": "Isolde"}
