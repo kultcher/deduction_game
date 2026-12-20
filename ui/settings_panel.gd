@@ -160,7 +160,11 @@ static func open(host: Control, on_motion: Callable = Callable()) -> PopupPanel:
 	for q in [
 			["AskTravel", "Before travelling to a block", not TravelConfirm.skip_confirm(), func(on): TravelConfirm.set_skip_confirm(not on)],
 			["AskTalk", "Before walking over to talk to someone", not TalkConfirm.skip_confirm(), func(on): TalkConfirm.set_skip_confirm(not on)],
-			["AskSuspicions", "For my suspicions after each meeting", GameSettings.ask_suspicions(), func(on): GameSettings.set_ask_suspicions(on)]]:
+			["AskSuspicions", "For my suspicions after each meeting", GameSettings.ask_suspicions() and not _suspicions_off_this_case(host), func(on):
+				GameSettings.set_ask_suspicions(on)
+				# Ticking it also undoes the question's own "Don't ask again this case" (Codex on #1138).
+				if on and _suspicions_off_this_case(host):
+					host.set("daily_guess_off_for", null)]]:
 		var tick := CheckBox.new()
 		tick.name = q[0]
 		tick.text = q[1]
@@ -182,6 +186,11 @@ static func open(host: Control, on_motion: Callable = Callable()) -> PopupPanel:
 	popup.popup_centered()
 	close.grab_focus()
 	return popup
+
+## Whether the case in play has the suspicions question off ("Don't ask again this case").
+static func _suspicions_off_this_case(host: Object) -> bool:
+	var off = host.get("daily_guess_off_for")
+	return off != null and off == host.get("g")
 
 ## The slider runs 0–100; the bus, in decibels. 0 is the quietest step, not silence (Mute is).
 static func percent_to_db(p: float) -> float:
