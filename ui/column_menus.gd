@@ -106,9 +106,11 @@ static func show_columns(menu: PopupMenu) -> void:
 	var scroll = ScrollContainer.new()
 	scroll.follow_focus = true
 	popup.add_child(scroll)
+	var content = VBoxContainer.new()
+	scroll.add_child(content)
 	var row = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
-	scroll.add_child(row)
+	content.add_child(row)
 	var columns: Array = []
 	var all: Array = []
 	var section_rows = {}
@@ -180,7 +182,16 @@ static func show_columns(menu: PopupMenu) -> void:
 	popup.window_input.connect(func(event):
 		if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 			popup.hide())
-	_fit_popup(popup, scroll, row, at)
+	# A footnote under the entries, at the bottom right (the build, in More; Michael, Dec 20).
+	if menu.has_meta("column_footnote") and str(menu.get_meta("column_footnote")) != "":
+		var note := Label.new()
+		note.name = "Footnote"
+		note.text = str(menu.get_meta("column_footnote"))
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		note.add_theme_font_size_override("font_size", 13)
+		note.add_theme_color_override("font_color", UITheme.color("muted"))
+		content.add_child(note)
+	_fit_popup(popup, scroll, content, at)
 	for button in all:
 		if button.get_meta("menu_index") == focused:
 			button.grab_focus()

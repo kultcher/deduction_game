@@ -118,7 +118,10 @@ func _run() -> void:
 		items.append(mp.get_item_text(i))
 	check("Settings…" in items and "Save my case log" in items and "Diabologue" in items,
 		"More offers Settings, Save my case log and the Diabologue")
-	check(("Write dev log" in items) == not GameSettings.release_ui(), "the dev log entry shows only in a debug build")
+	check(not ("Write dev log" in items) and not ("Case Workshop" in items) and not ("Replay tutorial" in items) and not ("Reduced motion" in items),
+		"More no longer offers the dev log, the Workshop, the tutorial or reduced motion (Michael, Dec 20)")
+	check(mp.get_meta("column_footnote", "") == GameSettings.version_label() and not (GameSettings.version_label() in items) if GameSettings.version_label() != "" else true,
+		"the build is a footnote, not an entry")
 	check(scene.debug_check.visible == not GameSettings.release_ui(), "so does the Debug toggle")
 	check(scene.input.is_visible_in_tree() == not GameSettings.release_ui(), "and the command line")
 
@@ -192,8 +195,8 @@ func _run() -> void:
 	var was: bool = scene.reduced_motion
 	panel.hide()
 	scene._set_reduced_motion(not was)
-	check(scene.reduced_motion != was and scene.map.reduced_motion != was and mp.is_item_checked(mp.get_item_index(scene.MoreItem.REDUCED_MOTION)) != was,
-		"reduced motion reaches the map and the More menu's tick")
+	check(scene.reduced_motion != was and scene.map.reduced_motion != was and scene.headlines.reduced_motion != was,
+		"reduced motion reaches the map and the headlines")
 	scene._set_reduced_motion(was)
 	check(motion != null, "the reduced-motion box is there")
 
@@ -285,7 +288,7 @@ func _run() -> void:
 	var vl: String = GameSettings.version_label()
 	var sha: String = preload("res://sim/build_info.gd").short_commit()
 	check(vl.begins_with("Playtest build 0.1") and (sha == "" or vl.ends_with("(%s)" % sha)), "the version label names the build (%s)" % vl)
-	check(title.version_label.text == vl and items.has(vl), "on the title screen and in More")
+	check(title.version_label.text == vl and mp.get_meta("column_footnote", "") == vl, "on the title screen, and as More's footnote (Michael, Dec 20)")
 
 	# Plaque menus size each entry to its text (Michael, Nov 29: "7 townsfolk (5 gifts" was cut).
 	var cm = preload("res://ui/column_menus.gd")

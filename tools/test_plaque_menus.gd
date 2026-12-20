@@ -45,8 +45,10 @@ func _run() -> void:
 		if not mp.is_item_separator(i):
 			entries += 1
 	check(_buttons(mp).size() == entries, "one button per entry (%d of %d)" % [_buttons(mp).size(), entries])
-	var reduced: Array = _buttons(mp).filter(func(b): return "Reduced motion" in b.text)
-	check(not reduced.is_empty() and reduced[0].toggle_mode and reduced[0].button_pressed == scene.reduced_motion, "a tick entry shows its state as a pressed plaque")
+	# The build is a small footnote at the bottom right, not a greyed entry (Michael, Dec 20).
+	var note: Label = panel.find_child("Footnote", true, false) if is_instance_valid(panel) else null
+	var label: String = preload("res://ui/game_settings.gd").version_label()
+	check(label == "" or (note != null and note.text == label and note.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT), "the build sits as a footnote under More's entries (%s)" % label)
 	# Clicking More again while its panel is open closes it, not a flicker closed and open
 	# again (Michael, Dec 19). The click lands on the button: the panel closes on the press
 	# outside it, then the button's own press arrives.

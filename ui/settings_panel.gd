@@ -1,10 +1,13 @@
 ## The Settings panel (playtest release, Michael, Nov 29): fullscreen, music and sound-effect volume and mute,
-## and reduced motion. Opened from the title screen and from More ▸ Settings…. Each change
+## reduced motion (moved here from More, Michael, Dec 20), and the questions a player can turn
+## off from the question itself, so they can be turned back on (Michael, Dec 20). Opened from the title screen and from More ▸ Settings…. Each change
 ## applies and saves at once.
 extends RefCounted
 
 const UITheme = preload("res://ui/theme.gd")
 const GameSettings = preload("res://ui/game_settings.gd")
+const TravelConfirm = preload("res://ui/travel_confirm.gd")
+const TalkConfirm = preload("res://ui/talk_confirm.gd")
 const MIN_DB := -40.0
 const MAX_DB := 0.0
 
@@ -147,6 +150,24 @@ static func open(host: Control, on_motion: Callable = Callable()) -> PopupPanel:
 			on_motion.call(on))
 	motion.add_theme_font_size_override("font_size", 20)
 	box.add_child(motion)
+
+	# The questions you can skip, ticked while they're asked. Wording is a DRAFT for Michael.
+	var questions := Label.new()
+	questions.text = "Ask me"
+	questions.add_theme_color_override("font_color", UITheme.color("accent"))
+	questions.add_theme_font_size_override("font_size", 20)
+	box.add_child(questions)
+	for q in [
+			["AskTravel", "Before travelling to a block", not TravelConfirm.skip_confirm(), func(on): TravelConfirm.set_skip_confirm(not on)],
+			["AskTalk", "Before walking over to talk to someone", not TalkConfirm.skip_confirm(), func(on): TalkConfirm.set_skip_confirm(not on)],
+			["AskSuspicions", "For my suspicions after each meeting", GameSettings.ask_suspicions(), func(on): GameSettings.set_ask_suspicions(on)]]:
+		var tick := CheckBox.new()
+		tick.name = q[0]
+		tick.text = q[1]
+		tick.button_pressed = q[2]
+		tick.toggled.connect(q[3])
+		tick.add_theme_font_size_override("font_size", 18)
+		box.add_child(tick)
 
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_END

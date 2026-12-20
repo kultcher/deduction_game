@@ -288,7 +288,7 @@ func _main_ui() -> void:
 	await process_frame
 	await process_frame
 	main.roles_win.hide()
-	main._on_more(main.MoreItem.WORKSHOP)
+	main._open_live_workshop()
 	await process_frame
 	var editor = main.case_view.workshop.editor
 	# A fresh Workshop starts blank; these checks argue the old preset premise.
