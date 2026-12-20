@@ -13,10 +13,11 @@ const LINES = [
 	["", "DRAFT: A game by Michael"],
 	["Art", "DRAFT: to come"],
 	["Music", "DRAFT: to come"],
-	# The tack (266894), the dawn bell (863045) and the nightfall bell (59535) are CC-BY 4.0 and
+	# The tack (266894), the dawn bell (863045), the nightfall bell (59535) and the lookout's exhale
+	# (718615) are CC-BY 4.0 and
 	# must be credited; the
 	# other sounds are CC0 or public domain. DRAFT wording; more sounds to come (Michael, Dec 19).
-	["Sounds", "DRAFT: Tacking paper to a cork board, by pfranzen\nChurch Bell, by freekit\nBell2, by juskiddink\n(freesound.org, CC BY 4.0)"],
+	["Sounds", "DRAFT: Tacking paper to a cork board, by pfranzen\nChurch Bell, by freekit\nBell2, by juskiddink\nInhale and Exhale, by Metris\n(freesound.org, CC BY 4.0)"],
 	["Fonts", "Berenika, by Bill Roach\nAlmendra, by Ana Sanfelippo\nPirata One, by Rodrigo Fuenzalida and Nicolas Massi"],
 	["Engine", "Made with the Godot Engine"],
 ]
