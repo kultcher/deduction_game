@@ -103,6 +103,8 @@ func _run() -> void:
 	_check(MurderTag.near_murder(w, watch), "a Night Watch reading of the murder block that night is tagged")
 	var watch_other: Dictionary = {"kind": "info", "role": "nightwatch", "source": wit.id, "day": 1, "data": {"block": found.other, "seen": [s.id]}, "text": ""}
 	_check(not MurderTag.near_murder(w, watch_other), "a Night Watch reading of another block isn't")
+	var watch_none: Dictionary = {"kind": "info", "role": "nightwatch", "source": wit.id, "day": 1, "data": {"block": b, "seen": []}, "text": ""}
+	_check(not MurderTag.near_murder(w, watch_none), "a Night Watch report that nobody stirred on the murder block isn't tagged (Codex on #1146)")
 	var dowse: Dictionary = {"kind": "info", "role": "dowser", "source": wit.id, "day": 1, "data": {"block": b}, "text": ""}
 	_check(not MurderTag.near_murder(w, dowse), "a Dowser reading isn't tagged")
 	var medium: Dictionary = {"kind": "info", "role": "medium", "source": wit.id, "day": 1, "data": {"block": b}, "text": ""}

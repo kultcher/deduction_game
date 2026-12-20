@@ -60,7 +60,8 @@ static func placement(w, card: Dictionary) -> Dictionary:
 		return {"block": b, "night": int(card.get("day", -1))}
 	if k == "info" and str(card.get("role", "")) == "nightwatch":
 		var d = card.get("data", {})
-		if not (d is Dictionary) or str(d.get("block", "")) == "":
+		# "Nobody stirred" places no one, so it isn't tagged (Codex on #1146).
+		if not (d is Dictionary) or str(d.get("block", "")) == "" or d.get("seen", []).is_empty():
 			return {}
 		var t: Dictionary = CardModel.when(card, -1, -1)
 		return {"block": str(d["block"]), "night": int(t.get("day", -1))}
