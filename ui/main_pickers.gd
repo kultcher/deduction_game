@@ -64,7 +64,7 @@ static func nomination_menu(m, anchor: Control, id: String) -> void:
 		var go = m._button(v, "Nominate on case #%d: %s" % [deck.n, deck.text], func():
 			m.popup.hide()
 			m._run("nominate %s #%d" % [id, deck.n]))
-		Sfx.mark(go, "commit")   # nominating can't be taken back (sfx catalog §2)
+		Sfx.mark(go, "none")   # the nomination's staff strike carries it (sfx catalog §6; Michael, Dec 20)
 		if m.g.already_public(deck):
 			go.tooltip_text = public_tip
 		m._button(v, "Update case #%d in the Workshop first" % deck.n, func():
@@ -83,7 +83,7 @@ static func nomination_menu(m, anchor: Control, id: String) -> void:
 	var raw = m._button(v, "Nominate without a case", func():
 		m.popup.hide()
 		m._run("nominate %s raw" % id))
-	Sfx.mark(raw, "commit")
+	Sfx.mark(raw, "none")
 	raw.tooltip_text = "Rests on your word alone: the town will want more, and a wrong call costs your credibility."
 	show(m, v, anchor)
 

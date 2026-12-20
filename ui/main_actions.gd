@@ -215,7 +215,7 @@ static func _build(m) -> void:
 			# From the start of the nomination, as the prompt says (Michael, Nov 27); it waited for
 			# Proceed (playtest, Nov 30).
 			if w.tools["clemency"] > 0 and nm["by"] != "player":
-				Sfx.mark(m._button(m.actions, "Invoke Clemency (once per case)", func(): m._run("clemency")), "commit")
+				Sfx.mark(m._button(m.actions, "Invoke Clemency (once per case)", func(): m._run("clemency")), "clemency")   # a bell (Michael, Dec 20)
 		"night":
 			m.action_title.text = "Night %d: your night work" % w.day
 			# Ward and Lookout exclude each other (Michael, Dec 7).

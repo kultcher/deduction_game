@@ -148,6 +148,12 @@ static func bell_for(event: Dictionary) -> String:
 	var kind: String = str(event.get("kind", ""))
 	if kind in ["dawn", "nightfall"]:
 		return kind
+	# The meeting's staff (catalog §6; Michael, Dec 20): one strike for a nomination, two quick
+	# ones for someone going on the block.
+	if kind == "nomination":
+		return "nominate"
+	if kind == "block":
+		return "block"
 	if kind == "phase" and str(event.get("text", "")).ends_with("the town meeting"):
 		return "meeting"
 	# The day's other phases are headed "Day N, Afternoon" / "Day N, Evening" (game_conversation.gd):

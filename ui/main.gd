@@ -449,6 +449,7 @@ func _request_main_menu() -> void:
 
 func show_main_menu() -> void:
 	_end_tutorial()
+	Sfx.set_loop(self, "crowd", false)
 	# The case's own windows (the script, Case notes, any picker or popup) close, so none sits
 	# over the title or its New Case screen (Codex on #809).
 	for win in find_children("*", "Window", true, false):
@@ -784,6 +785,8 @@ func _capture_meeting(previous_state: String) -> void:
 	var was: bool = previous_state in ["meeting", "nomination"]
 	if g.state in ["meeting", "nomination"] and not was:
 		meeting_view.arrive()
+	elif was and not g.state in ["meeting", "nomination"]:
+		Sfx.cue(self, "staff")   # and closes it
 	if was or g.state in ["meeting", "nomination"]:
 		meeting_view.consume(g.last_events)
 func _capture_conversation(previous_state: String, cmd: String) -> void:
@@ -1040,6 +1043,7 @@ func _refresh_all() -> void:
 		map_stage.visible = true
 		conversation_view.visible = true
 		meeting_view.visible = false
+		Sfx.set_loop(self, "crowd", false)
 		input.editable = false
 		return
 	if pacing_open:
@@ -1047,6 +1051,8 @@ func _refresh_all() -> void:
 		# night-kill cutscene is queued/playing (Michael, Nov 25). If the condemned's
 		# last words are still on the courtroom stage, let the stage finish first.
 		var last_words_now: bool = meeting_view != null and meeting_view.presenting()
+		# The meeting is over by now: its crowd fades as the sequence begins (Codex on #1132).
+		Sfx.set_loop(self, "crowd", false)
 		if last_words_now:
 			Actions.refresh(self)
 			map_stage.visible = false
@@ -1086,6 +1092,8 @@ func _refresh_all() -> void:
 	map_stage.visible = conversation_finished or reading or (not meeting and not last_words) or meeting_show_map
 	conversation_view.visible = conversation_finished or (g.state == "talk" and not conversation_show_map) or reading or (g.state == "approach" and approach_stage != "")
 	meeting_view.visible = (meeting or last_words) and not meeting_show_map and not conversation_finished and not reading
+	# The gathered town murmurs, very quietly, while the meeting is on screen (Michael, Dec 20).
+	Sfx.set_loop(self, "crowd", meeting and meeting_view.visible)
 	input.editable = not conversation_finished and not _presenting()
 	if meeting:
 		meeting_view.refresh()

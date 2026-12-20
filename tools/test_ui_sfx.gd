@@ -183,6 +183,12 @@ func _initialize() -> void:
 	check(sfx.played.is_empty(), "and nothing more until another lands")
 	scene.g.board.pop_back()
 	scene.g.board.pop_back()
+	# The crowd stops when an execution's sequence takes the screen (Codex on #1132).
+	Sfx.set_loop(host, "crowd", true)
+	scene.pacing_open = true
+	scene._refresh_all()
+	check(sfx._loop_kind == "", "the crowd fades when the execution's sequence begins")
+	scene.pacing_open = false
 	scene.queue_free()
 	await process_frame
 
@@ -217,6 +223,34 @@ func _initialize() -> void:
 	sfx.played.clear()
 	Sfx.cue(host, "ward")
 	check(sfx.played == ["ward"], "warding a door plays the chalk (%s)" % str(sfx.played))
+
+	# The town meeting (catalog §6; Michael, Dec 20): the staff for a nomination and the block,
+	# a coin for each vote to execute, a bell for Clemency, and a crowd looping very quietly.
+	check(Headlines.bell_for({"kind": "nomination", "text": "Ada nominates Bram"}) == "nominate", "a nomination strikes the staff once")
+	check(Headlines.bell_for({"kind": "block", "text": "Bram is now on the block"}) == "block", "the block strikes it twice")
+	for kind in ["staff", "nominate", "block", "vote", "clemency", "crowd"]:
+		check(Sfx.STREAMS.has(kind), "the meeting has a %s sound" % kind)
+	check(float(Sfx.GAIN_DB.crowd) <= -20.0, "the crowd sits very low (Michael, Dec 20)")
+	gap.call()
+	sfx.played.clear()
+	Sfx.set_loop(host, "crowd", true)
+	Sfx.set_loop(host, "crowd", true)
+	check(sfx.played == ["crowd"] and sfx._loop.playing, "the crowd starts once, however often the meeting refreshes (%s)" % str(sfx.played))
+	check(sfx._streams.crowd.loop, "and it loops")
+	Sfx.set_loop(host, "crowd", false)
+	check(sfx._loop_kind == "", "leaving the meeting fades it out")
+	sfx.set_enabled(false)
+	check(not sfx._loop.playing, "muting stops it at once")
+	sfx.set_enabled(true)
+	# Every way into the meeting strikes the staff once the town has gathered (Codex on #1132).
+	var mv = preload("res://ui/meeting_view.gd").new()
+	host.add_child(mv)
+	gap.call()
+	sfx.played.clear()
+	mv.arrive()
+	await create_timer(mv.DUSK_ARRIVAL + 0.2).timeout
+	check(sfx.played == ["staff"], "arriving at the meeting strikes the staff after the gathering (%s)" % str(sfx.played))
+	mv.queue_free()
 
 	# Muted: nothing plays.
 	gap.call()
