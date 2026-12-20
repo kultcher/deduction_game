@@ -16,6 +16,7 @@ extends RefCounted
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Gifts = preload("res://sim/gifts.gd")
+const ValueTally = preload("res://sim/value_tally.gd")  # the sweep's source tracker (log-only)
 const EvilFrames = preload("res://sim/evil_frames.gd")
 
 static func _mind():
@@ -681,7 +682,7 @@ static func reveal_cost(w, o, listeners: Array) -> void:
 			continue
 		heard[l.id] = true
 		var before: float = float(l.npc_trust.get(o.id, 0.5))
-		l.npc_trust[o.id] = clampf(before - loss, 0.0, 1.0)
+		ValueTally.set_npc(l, o.id, clampf(before - loss, 0.0, 1.0), "hid an unrequited love")
 		w.dlog.add("npc_trust", l.id, o.id, {"from": snappedf(before, 0.01), "to": snappedf(l.npc_trust[o.id], 0.01), "why": "unrequited_reveal"},
 			"%s trusts %s less: they hid an unrequited love for %s." % [l.name, o.name, w.by_id[str(o.secret.get("beloved", ""))].name])
 	o.dialogue_memory["unrequited_reveal_heard"] = heard

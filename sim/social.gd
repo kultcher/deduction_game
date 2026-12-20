@@ -10,6 +10,7 @@
 extends "res://sim/social_tavern.gd"
 
 const PlayerWords = preload("res://sim/player_words.gd")
+const ValueTally = preload("res://sim/value_tally.gd")  # the sweep's source tracker (log-only)
 
 
 # ---------------------------------------------------------------- news (drives who seeks whom out)
@@ -598,8 +599,8 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 				if item.get("confide", false):
 					w.confides_made += 1
 					# Trusted with a secret, the listener warms to them; the confider a little too.
-					l.npc_trust[s.id] = clampf(l.npc_trust.get(s.id, 0.5) + Tuning.Social.CONFIDE_TRUST_LISTENER, 0.0, 1.0)
-					s.npc_trust[l.id] = clampf(s.npc_trust.get(l.id, 0.5) + Tuning.Social.CONFIDE_TRUST_TELLER, 0.0, 1.0)
+					ValueTally.set_npc(l, s.id, clampf(l.npc_trust.get(s.id, 0.5) + Tuning.Social.CONFIDE_TRUST_LISTENER, 0.0, 1.0), "confided in (listener)")
+					ValueTally.set_npc(s, l.id, clampf(s.npc_trust.get(l.id, 0.5) + Tuning.Social.CONFIDE_TRUST_TELLER, 0.0, 1.0), "confided in (teller)")
 					w.dlog.add("confide", s.id, l.id, {"role": item["role"], "lie": item.get("lie", false)}, "%s confides their gift to %s." % [s.name, l.name])
 		"opinion", "unease":
 			# Remember the conversation and teller, without turning their conclusion
@@ -647,7 +648,7 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 			elif str(item.get("burden", "")) != "":
 				Burdens.claim(w, s, str(item["burden"]), false, "trusting %s" % l.name, l.id)
 	if not public:
-		l.npc_trust[s.id] = clampf(l.npc_trust.get(s.id, 0.5) + gossip_bond(l, s, item), 0.0, 1.0)
+		ValueTally.set_npc(l, s.id, clampf(l.npc_trust.get(s.id, 0.5) + gossip_bond(l, s, item), 0.0, 1.0), "private share (gossip bond)")
 
 ## How a private share changes the listener's trust in the teller (Oct 30): a small gain
 ## when the listener believes them (they don't suspect the teller), nothing otherwise, and
@@ -808,7 +809,7 @@ static func caught_lying_about_other(w, l, teller_id: String, subject_id: String
 		var lied: Array = l.dialogue_memory.get("lied_about_other", [])
 		lied.append({"liar": teller_id, "subject": subject_id, "night": nd, "day": int(w.day), "claim_block": block, "seen_block": str(v.seen_block), "vouch": vouch})
 		l.dialogue_memory["lied_about_other"] = lied
-	l.npc_trust[teller_id] = clampf(after, 0.0, 1.0)
+	ValueTally.set_npc(l, teller_id, clampf(after, 0.0, 1.0), "caught lying about another")
 	w.dlog.add("npc_trust", l.id, teller_id, {"from": snappedf(before, 0.01), "to": snappedf(l.npc_trust[teller_id], 0.01), "why": "caught_lying_about_other",
 		"subject": subject_id, "night": nd, "guilt": snappedf(float(v.guilt), 0.001), "firsthand": firsthand, "vouch": vouch},
 		("%s trusts %s less: %s said %s stayed home on night %d, and %s saw them out by %s." % [l.name, w.by_id[teller_id].name, w.by_id[teller_id].name,
@@ -934,7 +935,7 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 	var after: float = before if upgrade else before - Tuning.Social.TRUST_ACCUSED_ME
 	if guilt > 0.0:
 		after = minf(after, before * (1.0 - Tuning.Social.TRUST_LIED_ABOUT_ME_SHARE * guilt))
-	target.npc_trust[teller_id] = clampf(after, 0.0, 1.0)
+	ValueTally.set_npc(target, teller_id, clampf(after, 0.0, 1.0), "accused me (%s)" % kind)
 	if guilt > 0.0:
 		# Remembered, to tell those it trusts (lied_about_me.md §4).
 		var lied: Array = target.dialogue_memory.get("lied_about_me", [])
@@ -983,7 +984,7 @@ static func _caught_reading_about_others(w, target, teller_id: String, e: Dictio
 		var lied: Array = target.dialogue_memory.get("lied_about_other", [])
 		lied.append({"liar": teller_id, "subjects": clash.duplicate(), "night": int(e.get("day", -1)), "day": int(w.day), "kind": "reading", "role": str(e.get("role", ""))})
 		target.dialogue_memory["lied_about_other"] = lied
-	target.npc_trust[teller_id] = clampf(after, 0.0, 1.0)
+	ValueTally.set_npc(target, teller_id, clampf(after, 0.0, 1.0), "reading about others clashed with mine")
 	var names: String = ", ".join(PackedStringArray(clash.map(func(x): return w.by_id[x].name if w.by_id.has(x) else str(x))))
 	w.dlog.add("npc_trust", target.id, teller_id, {"from": snappedf(before, 0.01), "to": snappedf(target.npc_trust[teller_id], 0.01), "why": "caught_lying_reading_other",
 		"subjects": clash, "guilt": snappedf(guilt, 0.001), "p_false": snappedf(float(rf.get("p_false", 0.0)), 0.001)},
@@ -1075,7 +1076,7 @@ static func agreement_trust(w, l, ally_id: String, why: String) -> void:
 		return
 	agreed[ally_id] = w.day
 	l.dialogue_memory["agreed_on_day"] = agreed
-	l.npc_trust[ally_id] = clampf(l.npc_trust.get(ally_id, 0.5) + Tuning.Trust.AGREEMENT_STEP, 0.0, 1.0)
+	ValueTally.set_npc(l, ally_id, clampf(l.npc_trust.get(ally_id, 0.5) + Tuning.Trust.AGREEMENT_STEP, 0.0, 1.0), "agreement")
 	w.dlog.add("npc_trust", l.id, ally_id, {"to": snappedf(l.npc_trust[ally_id], 0.001), "agreement": why}, "%s %s" % [ally_id, why])
 
 ## Someone nominated or accused `target_id` in front of the town: every good NPC who already
@@ -1166,7 +1167,7 @@ static func reading_confirm_trust(w, n, view: Dictionary, listener: Dictionary, 
 			continue
 		var was: float = n.npc_trust.get(src, 0.5)
 		var step: float = float(size[tier]) - float(size.get(before, 0.0))
-		n.npc_trust[src] = clampf(was + step, 0.0, 1.0)
+		ValueTally.set_npc(n, src, clampf(was + step, 0.0, 1.0), "reading confirmed (%s)" % tier)
 		moved = moved or not is_equal_approx(was, n.npc_trust[src])
 		w.dlog.add("npc_trust", n.id, src, {"to": snappedf(n.npc_trust[src], 0.001), "step": step, "confirmation": tier, "source": str(r.get("source", "")), "card": cid},
 			"%s's reading confirms what %s %s (%s)" % [src, n.id, "knows" if tier == "known" else "believes", tier])

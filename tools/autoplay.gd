@@ -78,6 +78,7 @@ const ScriptBuilder = preload("res://sim/script_builder.gd")
 const Declaration = preload("res://game/demon_declaration.gd")
 const SweepRecord = preload("res://tools/sweep_record.gd")
 const SweepTaps = preload("res://tools/sweep_taps.gd")
+const ValueTally = preload("res://sim/value_tally.gd")
 const Storyteller = preload("res://sim/storyteller.gd")
 const VoteShape = preload("res://tools/vote_shape.gd")
 const EvidenceStats = preload("res://tools/evidence_stats.gd")
@@ -194,6 +195,7 @@ func _init() -> void:
 			return
 		jsonl.seek_end()
 		sweep_taps = true
+		ValueTally.on = true  # the source tracker for rapport, credibility and NPC trust (log-only)
 	# Agency probes (tools/probes/probe_out.gd; Michael, Dec 14): read-only hooks around each command.
 	if args.has("probe"):
 		probe_specs = str(args["probe"])
@@ -314,6 +316,7 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 	_out(g.new_case(seed_v, npc_count, case_script))
 	if sweep_taps:
 		SweepTaps.attach(g)
+	ValueTally.reset()  # after the deal: its social seeding (starting confides and bonds) is the starting state
 	if echo:
 		g.w.dlog.echo = true
 	var guard = 0

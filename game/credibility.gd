@@ -14,6 +14,7 @@ const SourceDoubt = preload("res://workshop/source_doubt.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
 const Declaration = preload("res://game/demon_declaration.gd")
 const OwnGiftDoubt = preload("res://workshop/own_gift_doubt.gd")
+const ValueTally = preload("res://sim/value_tally.gd")  # the sweep's source tracker (log-only)
 
 const EVIL_LEANING = ["evil", "demon", "suspicious"]
 const GOOD_LEANING = ["good"]
@@ -33,7 +34,8 @@ static func players_word(eid: String) -> bool:
 ## `snapshot` false records no belief then, so the verdict counts in full (a scorched sigil).
 ## `then`, from beliefs_now, is the listener's belief from before the claim's own evidence was
 ## taken in (a presentation refreshes first), so being persuaded doesn't count as agreeing.
-static func record(n, type: String, target: String, day: int, weight: float = Tuning.Trust.CRED_WEIGHT_FORMAL, case_n: int = 0, snapshot: bool = true, then: Dictionary = {}) -> void:
+## `src` names the kind of claim for the sweep's source tracker (sim/value_tally.gd); log-only.
+static func record(n, type: String, target: String, day: int, weight: float = Tuning.Trust.CRED_WEIGHT_FORMAL, case_n: int = 0, snapshot: bool = true, then: Dictionary = {}, src: String = "") -> void:
 	if target == "" or target == n.id:
 		return
 	var direction: String = "evil" if type in EVIL_LEANING else ("good" if type in GOOD_LEANING else "")
@@ -46,6 +48,8 @@ static func record(n, type: String, target: String, day: int, weight: float = Tu
 	var entry: Dictionary = {"type": direction, "day": day, "weight": eff_weight}
 	if case_n > 0:
 		entry["case"] = case_n
+	if src != "":
+		entry["src"] = src
 	if str(prev.get("type", "")) == direction and prev.get("sigil", false):
 		entry["sigil"] = true  # a restated vouch keeps the sigil's proof
 	if snapshot:
@@ -64,7 +68,7 @@ static func record(n, type: String, target: String, day: int, weight: float = Tu
 ## whatever the listener believed then. Recording it again changes nothing, so a listener shown
 ## the sigil and then hearing the announcement counts it once.
 static func record_sigil(n, warded: String, day: int) -> void:
-	record(n, "good", warded, day, Tuning.Trust.CRED_WEIGHT_FORMAL, 0, false)
+	record(n, "good", warded, day, Tuning.Trust.CRED_WEIGHT_FORMAL, 0, false, {}, "scorched sigil")
 	# The sigil is its own proof: the dawn check counts it as proven right without needing the
 	# listener's evidence to show it, as when it was only shown in private (Codex on #959).
 	for mind in [n, n.shadow]:
@@ -137,7 +141,7 @@ static func retire_case(n, case_n: int, clear_now: bool) -> void:
 static func record_secret(n, target: String, mod: String, day: int, weight: float = Tuning.Trust.CRED_WEIGHT_FORMAL, case_n: int = 0) -> void:
 	if target == "" or mod == "" or target == n.id:
 		return
-	var entry: Dictionary = {"type": "secret", "target": target, "mod": mod, "day": day, "weight": clampf(weight, 0.05, 1.0)}
+	var entry: Dictionary = {"type": "secret", "target": target, "mod": mod, "day": day, "weight": clampf(weight, 0.05, 1.0), "src": "secret named in a case"}
 	if case_n > 0:
 		entry["case"] = case_n  # so withdrawing the case retires it (Codex on #262)
 	n.claim_record["secret:" + target] = entry
@@ -155,9 +159,9 @@ static func record_case_secrets(n, ded: Dictionary, day: int) -> void:
 			record_secret(n, str(c.get("a", c.get("target", ""))), mod_c, day, Tuning.Trust.CRED_WEIGHT_FORMAL, int(ded.get("n", 0)))
 
 ## Every living NPC everyone heard it from: nominations and public accusations.
-static func record_public(g, type: String, target: String, weight: float = Tuning.Trust.CRED_WEIGHT_FORMAL) -> void:
+static func record_public(g, type: String, target: String, weight: float = Tuning.Trust.CRED_WEIGHT_FORMAL, src: String = "") -> void:
 	for n in g.w.living():
-		record(n, type, target, g.w.day, weight)
+		record(n, type, target, g.w.day, weight, 0, true, {}, src)
 
 ## Dawn: move each NPC's credibility toward their track-record target.
 static func dawn(g) -> void:
@@ -165,7 +169,10 @@ static func dawn(g) -> void:
 		if n.claim_record.is_empty():
 			continue
 		var mind = n.shadow if n.is_evil() and n.shadow != null else n
-		var agreement = _agreement(g, mind)
+		# The sweep's source tracker (sim/value_tally.gd): each claim's share of the record, read
+		# from this same check. Log-only, and only while the sweep has it on.
+		var parts = {} if ValueTally.on else null
+		var agreement = _agreement(g, mind, parts)
 		if agreement == null:
 			continue
 		var target: float = 0.5 + Tuning.Trust.CRED_SPAN * float(agreement) - Declaration.dawn_offset(g.w)
@@ -181,6 +188,8 @@ static func dawn(g) -> void:
 				"agreement": snappedf(float(agreement), 0.01),
 				"claims": mind.claim_record.size(),
 			}, "Track record: the player's claims against my own evidence")
+		if parts != null:
+			_note_dawn(g, parts, old_cred, value)
 		mind.credibility = value
 		n.credibility = value
 	# A withdrawn case's claims were judged this once; now they leave the record.
@@ -194,7 +203,36 @@ static func dawn(g) -> void:
 
 ## Mean agreement in [-1, 1] between the player's recorded claims and the NPC's own view,
 ## or null when the view can't be prepared.
-static func _agreement(g, n):
+## The dawn move split by source, for the sweep's tracker: value - old is STEP x (0.5 + SPAN x
+## agreement - offset - old) before the clamp, and agreement is a weighted sum over claims, so
+## each claim kind's share is exact; the pull toward the middle, the declaration offset and the
+## clamp make up the rest.
+static func _note_dawn(g, parts: Dictionary, old: float, value: float) -> void:
+	var den: float = float(parts.get("_den", 0.0))
+	var acc := 0.0
+	if den > 0.0:
+		for k in parts:
+			if k == "_den":
+				continue
+			var d: float = Tuning.Trust.CRED_STEP * Tuning.Trust.CRED_SPAN * float(parts[k]) / den
+			ValueTally.note("credibility", "track record: " + str(k), d)
+			acc += d
+	var mid: float = Tuning.Trust.CRED_STEP * (0.5 - old)
+	var off: float = -Tuning.Trust.CRED_STEP * Declaration.dawn_offset(g.w)
+	ValueTally.note("credibility", "pull toward the middle", mid)
+	ValueTally.note("credibility", "demon-type declaration offset", off)
+	ValueTally.note("credibility", "clamp", (value - old) - acc - mid - off)
+
+
+static func _part(parts, claim: Dictionary, fallback: String, term: float) -> void:
+	if parts == null:
+		return
+	var k: String = str(claim.get("src", fallback))
+	parts[k] = float(parts.get(k, 0.0)) + term
+
+
+## `parts`, when given (the sweep's tracker), gathers each claim kind's term of the sum.
+static func _agreement(g, n, parts = null):
 	var st: Dictionary = n.workshop_state
 	var outside: Dictionary = st.get("outside", n.suspicion).duplicate(true)
 	var input = Bridge.capture(g, [], n.id, "private", n)
@@ -240,6 +278,7 @@ static func _agreement(g, n):
 			var sigil_w: float = clampf(float(n.claim_record[target].get("weight", Tuning.Trust.CRED_WEIGHT_FORMAL)), 0.05, 1.0)
 			total += sigil_w
 			weight_sum += sigil_w
+			_part(parts, n.claim_record[target], "scorched sigil", sigil_w)
 			continue
 		if not effects.has(target):
 			continue
@@ -257,8 +296,10 @@ static func _agreement(g, n):
 		var claim_w: float = clampf(float(n.claim_record[target].get("weight", Tuning.Trust.CRED_WEIGHT_FORMAL)), 0.05, 1.0)
 		# The listener's disagreement then scales the verdict, not the claim's share of the
 		# record, so a claim it shared still counts toward the average (Muse #6).
-		total += claim_w * disagreement_factor(n.claim_record[target]) * signed_a
+		var term: float = claim_w * disagreement_factor(n.claim_record[target]) * signed_a
+		total += term
 		weight_sum += claim_w
+		_part(parts, n.claim_record[target], "claim (untagged)", term)
 	# Secret claims (premises step 2): how far the NPC's own evidence moved the chance that
 	# the person holds the named secret. Abstain while it hasn't moved.
 	for key in n.claim_record:
@@ -272,6 +313,10 @@ static func _agreement(g, n):
 		if ev.is_empty() or ev.get("impossible", false) or absf(float(ev.posterior) - float(ev.prior)) < Tuning.Trust.CRED_CORROBORATION_MIN:
 			continue
 		var w_s: float = clampf(float(claim.get("weight", Tuning.Trust.CRED_WEIGHT_FORMAL)), 0.05, 1.0)
-		total += w_s * CaseEval.shift(float(ev.prior), float(ev.posterior))
+		var s_term: float = w_s * CaseEval.shift(float(ev.prior), float(ev.posterior))
+		total += s_term
 		weight_sum += w_s
+		_part(parts, claim, "secret named in a case", s_term)
+	if parts != null:
+		parts["_den"] = weight_sum + Tuning.Trust.CRED_PRIOR_WEIGHT
 	return total / (weight_sum + Tuning.Trust.CRED_PRIOR_WEIGHT) if weight_sum > 0.0 else null

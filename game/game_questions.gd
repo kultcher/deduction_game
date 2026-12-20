@@ -179,7 +179,7 @@ static func answer(g, n, rq: Dictionary, verb: String, rest: String) -> bool:
 	# On the player's track record, as a statement, checked against later proof (game/credibility.gd).
 	for cl in r["claims"]:
 		if str(cl[1]) != "" and str(cl[1]) != n.id:
-			Credibility.record(n, str(cl[0]), str(cl[1]), g.w.day, Tuning.Trust.CRED_WEIGHT_STATEMENT, 0, true, then_beliefs)
+			Credibility.record(n, str(cl[0]), str(cl[1]), g.w.day, Tuning.Trust.CRED_WEIGHT_STATEMENT, 0, true, then_beliefs, "answered a question")
 	var prom_target: String = str(r.get("promise", ""))
 	if prom_target != "":
 		# Key per (asker, target) so a second promise the same day doesn't overwrite the first (Codex on #1068).

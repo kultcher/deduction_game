@@ -11,6 +11,7 @@ extends RefCounted
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Mind = preload("res://sim/mind.gd")
+const ValueTally = preload("res://sim/value_tally.gd")  # the sweep's source tracker (log-only)
 
 const TYPES = ["walker", "hexer"]
 const LABEL = {"walker": "a walking Demon", "hexer": "a Hexer"}
@@ -83,7 +84,9 @@ static func declare(g, rest: String) -> String:
 
 static func _penalise(n) -> void:
 	var p: float = Tuning.Trust.CRED_DECLARATION_CHANGE
+	var was: float = n.credibility
 	n.credibility = clampf(n.credibility - p, Tuning.Trust.CRED_MIN, Tuning.Trust.CRED_MAX)
+	ValueTally.note("credibility", "changed the Demon-type declaration", n.credibility - was)  # log-only
 	if n.shadow != null:
 		n.shadow.credibility = clampf(n.shadow.credibility - p, Tuning.Trust.CRED_MIN, Tuning.Trust.CRED_MAX)
 

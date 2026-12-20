@@ -8,6 +8,7 @@
 extends "res://sim/mind_meeting_base.gd"
 
 const PlayerWords = preload("res://sim/player_words.gd")
+const ValueTally = preload("res://sim/value_tally.gd")  # the sweep's source tracker (log-only)
 
 
 # ---------------------------------------------------------------- town meeting
@@ -1537,7 +1538,7 @@ static func _accusation_body(w, n, t, s2: float, why: String, lines: Array, fact
 	t.pressure += Tuning.Meeting.ACCUSE_PRESSURE_BASE * pow(Tuning.Meeting.ACCUSE_PRESSURE_DECAY, earlier.size())
 	w.public_event("accusation", [t.id], n.id)
 	# Being accused in front of the town costs the accuser some of the target's trust (Oct 30).
-	t.npc_trust[n.id] = clampf(t.npc_trust.get(n.id, 0.5) - Tuning.Social.TRUST_ACCUSED_ME, 0.0, 1.0)
+	ValueTally.set_npc(t, n.id, clampf(t.npc_trust.get(n.id, 0.5) - Tuning.Social.TRUST_ACCUSED_ME, 0.0, 1.0), "accused me")
 	load("res://sim/social.gd").backing_trust(w, t.id, n.id, "accused %s, whom I suspect too" % t.id)
 	var line: Dictionary
 	var kind: String = ""  # for the log only: bare, reason, echo, agree, hint or player_word

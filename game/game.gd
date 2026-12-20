@@ -359,7 +359,7 @@ func _attach_workshop_world() -> void:
 		if game != null and game.w == weak_world.get_ref():
 			WorkshopOwnership.reasons_for(game, n)
 	w.player_statement = func(n, direction: String, target: String, day: int, weight: float):
-		Credibility.record(n, direction, target, day, weight)
+		Credibility.record(n, direction, target, day, weight, 0, true, {}, "said in conversation")
 	w.workshop_roots = func(card):
 		var game = weak_game.get_ref()
 		if game == null or game.w != weak_world.get_ref():

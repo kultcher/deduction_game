@@ -317,6 +317,30 @@ One JSON object per game. Flat fields:
     `unseen` trace reads as "unknown" for the killer. It lifts whoever's places do fit (seed
     100008, #1113).
   - It's read at the end, so a haunt learned after the search counts as seen.
+- **Where rapport, credibility and NPC trust come from** (`sim/value_tally.gd`, log-only; Lantern,
+  Michael, Dec 20): `value_sources`, kind → source → `[times, sum of changes, sum of absolute
+  changes]` for this game. It's off unless autoplay runs under `--results-jsonl`, and it's reset
+  after the deal, so the deal's own social seeding (starting confides and bonds, trust jitter)
+  counts as the starting state.
+  - `rapport`: each NPC's trust in the player, noted in `Mind.set_trust`. The source is its reason
+    string with names, numbers and anything in parentheses dropped.
+  - `credibility`: noted at dawn, when it moves toward the track record's target.
+    - "track record: <kind>" is each kind of claim's exact share of that move. The kinds include
+      presented case, nomination, bare nomination, voted to hang, spoke for or against a nominee,
+      took stock at the meeting, answered a question, said in conversation, direct claim, doubted
+      reading's teller is good, scorched sigil, and secret named in a case.
+    - Beside those: "pull toward the middle", "demon-type declaration offset" and "clamp".
+    - Plus "changed the Demon-type declaration", the one-off penalty.
+  - `npc_trust`: one NPC's trust in another, at each write, by a named source. Examples: agreement,
+    accused me, voted to hang me or spare me, nominated me, a reading confirmed, a private share,
+    confided in, caught lying, grief, warden saves, and a hidden unrequited love.
+  - A shadow mind's copies aren't counted. A freed Revenant victim's restored values are noted as
+    "the curse lifted (restored)" under each value. `tools/test_value_tally.gd` checks that the
+    sources add up to each value's actual movement.
+  - The report's "Where rapport, credibility and NPC trust come from" section lists, per cell,
+    each source's share of the value's movement, times per game, mean change per event and net
+    per game. A share of 40% or more is flagged dominant, under 1% near zero. A passive player
+    does almost nothing, so passive cells show the town's own drift.
 - **Evidence impact** (`tools/evidence_stats.gd`, read-only): `evidence_kinds`, `evidence_combos`,
   and `evidence_cases`, sampled after each meeting across good living NPCs for leans `|lean| >= 0.05`
   (`n`, `sum_abs`, `max_abs`, `n_pos_evil`, `sum_pos_evil`, `n_pos_good`, `sum_pos_good`,
