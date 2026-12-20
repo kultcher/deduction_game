@@ -17,10 +17,9 @@ agreed, not built yet. **[tentative]** = a proposal awaiting design or tuning re
 **[knob]** = a lever kept for balancing, not planned.
 
 **Companion documents**
-- `BACKLOG.md`: the to-do list, by effort, plus the Workshop-gap list. The single place
-  for "what's next", with tabled items at its foot. `BACKLOG_POLISH.md` holds presentation-only
-  polish, `BACKLOG_WATCH.md` the items being watched and the knobs, and `BACKLOG_COMPLETED.md`
-  what's built, settled or closed.
+- `BACKLOG.md`: the to-do list for core and decided features and fixes, by effort.
+  `BACKLOG_EXPLORATION.md` holds open-ended, optional or unproven items and non-urgent balance
+  changes, and `BACKLOG_COMPLETED.md` what's built, settled or closed (Michael, Dec 20).
 - `TUNING_NARRATIVE.md`: a plain-English account of how the social and evidence systems
   interact. `tuning_catalogue.md`: the code-level companion (where each number lives).
   Shared gameplay tuning lives in `sim/tuning.gd`. The generated catalogue is a starting
@@ -1267,7 +1266,7 @@ accounts for, so neither the reveal nor the owned lie is a tell.
 
 **Social retuning** **[tentative]** (candidates for one unified retuning proposal; details
 in BACKLOG): Privacy without compounding trust penalties; evidence building NPC-to-NPC
-trust. Diminishing trust changes near the extremes and Martyr urgency are in BACKLOG_WATCH;
+trust. Diminishing trust changes near the extremes are in BACKLOG_EXPLORATION;
 opinion strength and shared origins, and Demon victims' earlier readings, were verified as
 covered and closed (Nov 18).
 
