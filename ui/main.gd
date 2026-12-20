@@ -447,6 +447,7 @@ func _request_main_menu() -> void:
 
 func show_main_menu() -> void:
 	_end_tutorial()
+	Sfx.set_loop(self, "crowd", false)
 	# The case's own windows (the script, Case notes, any picker or popup) close, so none sits
 	# over the title or its New Case screen (Codex on #809).
 	for win in find_children("*", "Window", true, false):
@@ -782,6 +783,14 @@ func _capture_meeting(previous_state: String) -> void:
 	var was: bool = previous_state in ["meeting", "nomination"]
 	if g.state in ["meeting", "nomination"] and not was:
 		meeting_view.arrive()
+		# The staff opens the meeting once the town has gathered, after the bell's double ring
+		# (sfx catalog §6; Michael, Dec 20).
+		var me: WeakRef = weakref(self)
+		get_tree().create_timer(meeting_view.DUSK_ARRIVAL).timeout.connect(func():
+			if me.get_ref() != null:
+				Sfx.cue(me.get_ref(), "staff"))
+	elif was and not g.state in ["meeting", "nomination"]:
+		Sfx.cue(self, "staff")   # and closes it
 	if was or g.state in ["meeting", "nomination"]:
 		meeting_view.consume(g.last_events)
 func _capture_conversation(previous_state: String, cmd: String) -> void:
@@ -1084,6 +1093,8 @@ func _refresh_all() -> void:
 	map_stage.visible = conversation_finished or reading or (not meeting and not last_words) or meeting_show_map
 	conversation_view.visible = conversation_finished or (g.state == "talk" and not conversation_show_map) or reading or (g.state == "approach" and approach_stage != "")
 	meeting_view.visible = (meeting or last_words) and not meeting_show_map and not conversation_finished and not reading
+	# The gathered town murmurs, very quietly, while the meeting is on screen (Michael, Dec 20).
+	Sfx.set_loop(self, "crowd", meeting and meeting_view.visible)
 	input.editable = not conversation_finished and not _presenting()
 	if meeting:
 		meeting_view.refresh()

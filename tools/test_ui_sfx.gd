@@ -218,6 +218,25 @@ func _initialize() -> void:
 	Sfx.cue(host, "ward")
 	check(sfx.played == ["ward"], "warding a door plays the chalk (%s)" % str(sfx.played))
 
+	# The town meeting (catalog §6; Michael, Dec 20): the staff for a nomination and the block,
+	# a coin for each vote to execute, a bell for Clemency, and a crowd looping very quietly.
+	check(Headlines.bell_for({"kind": "nomination", "text": "Ada nominates Bram"}) == "nominate", "a nomination strikes the staff once")
+	check(Headlines.bell_for({"kind": "block", "text": "Bram is now on the block"}) == "block", "the block strikes it twice")
+	for kind in ["staff", "nominate", "block", "vote", "clemency", "crowd"]:
+		check(Sfx.STREAMS.has(kind), "the meeting has a %s sound" % kind)
+	check(float(Sfx.GAIN_DB.crowd) <= -20.0, "the crowd sits very low (Michael, Dec 20)")
+	gap.call()
+	sfx.played.clear()
+	Sfx.set_loop(host, "crowd", true)
+	Sfx.set_loop(host, "crowd", true)
+	check(sfx.played == ["crowd"] and sfx._loop.playing, "the crowd starts once, however often the meeting refreshes (%s)" % str(sfx.played))
+	check(sfx._streams.crowd.loop, "and it loops")
+	Sfx.set_loop(host, "crowd", false)
+	check(sfx._loop_kind == "", "leaving the meeting fades it out")
+	sfx.set_enabled(false)
+	check(not sfx._loop.playing, "muting stops it at once")
+	sfx.set_enabled(true)
+
 	# Muted: nothing plays.
 	gap.call()
 	sfx.enabled = false

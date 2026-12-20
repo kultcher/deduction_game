@@ -14,6 +14,7 @@ extends Control
 signal person_clicked(id)
 signal settled        # nothing left to show: the stage is empty and no count is running
 
+const Sfx = preload("res://ui/sfx.gd")
 const C = preload("res://sim/content.gd")
 const UITheme = preload("res://ui/theme.gd")
 const CourtroomStage = preload("res://ui/courtroom_stage.gd")
@@ -222,6 +223,8 @@ func _count_next() -> void:
 	_counted += 1
 	var yes = _res["player_yes"] if id == "player" else id in _res["yes"]
 	_target[id] = 1.0 if yes else -1.0
+	if yes:
+		Sfx.cue(self, "vote")   # a token into the pot, so the count is heard (Michael, Dec 7; coin, Dec 20)
 
 func _process(delta: float) -> void:
 	if _t >= 0.0:

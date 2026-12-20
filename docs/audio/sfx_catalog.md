@@ -2,7 +2,7 @@
 
 Herald, Dec 7, at Michael's request. A working list of every sound the game needs, with ideas for
 the less obvious ones. Built so far (Dec 19): the five interface sounds of §2, the six
-priority-1 case board sounds of §3, and §5's phase bells and the ward, in `ui/sfx.gd` on a "UI" bus, with clips Michael chose (see
+priority-1 case board sounds of §3, §5's phase bells and the ward, and §6's meeting sounds, in `ui/sfx.gd` on a "UI" bus, with clips Michael chose (see
 "as built" at the end of each section).
 The music is two tracks (`ui/soundtrack.gd`, the "Music" bus).
 
@@ -252,6 +252,22 @@ comes after the cutscene, as before.
 | 3 | Last words | none | The crowd loop drops to near-silence; the words carry it |
 
 ---
+
+### Meeting sounds as built (Dec 20)
+
+Michael chose a staff struck on boards throughout (536789 Thumps, egomassive, CC0), and no gasps.
+
+| Sound | Clip | Plays when |
+|---|---|---|
+| Meeting opens / closes | Three slow staff strikes | The town has gathered (after the meeting bell's ring), and when the meeting ends |
+| A nomination | One staff strike | The nomination's headline appears; the Nominate buttons play nothing themselves |
+| On the block | Two quick staff strikes | The "on the block" headline appears |
+| A vote for | A coin's clink (458399 Coin sounds, Breviceps, CC0) | Each vote to execute as the count goes round |
+| Clemency granted | A bell (851614 bell, Sadiquecat, CC0) | Invoke Clemency is pressed |
+| Crowd gathered | 653920 Small Crowd Walla (IENBA, CC0), cut to an 18 s loop, very quiet | Loops while the meeting is on screen; fades in and out |
+
+Not built yet: the crowd dipping while someone speaks (it plays at one low level throughout),
+and the hanging's sequence (§7).
 
 ## 7. Cutscenes and big moments
 

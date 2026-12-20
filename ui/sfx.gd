@@ -23,6 +23,14 @@
 ##   ward      a door warded at night (chalk on wood: Michael picked the chalk on a board)
 ##   afternoon "Day N, Afternoon": town birdsong swelling in and away (Michael, Dec 19)
 ##   evening   "Day N, Evening": crickets underneath, a crow calling two seconds in
+## And the town meeting (catalog §6; clips chosen by Michael, Dec 20): a staff struck on boards
+## rather than a gavel, and no gasps.
+##   staff     the meeting opens and closes: three slow strikes
+##   nominate  a nomination: one strike
+##   block     someone goes on the block: two quick strikes
+##   vote      each vote to execute as the count goes round: a coin's clink
+##   clemency  Clemency invoked: a bell
+##   crowd     the gathered town's murmur, looping very quietly while the meeting is on screen
 ## The bells ring long, so they play on a player of their own and a click never cuts them off.
 ## Hooks itself onto every button and window as they enter the tree, so call sites only say
 ## which kind a button is when it isn't a tap: `Sfx.mark(button, "commit")`, or mark a container
@@ -50,7 +58,17 @@ const STREAMS := {
 	"ward": "res://assets/audio/sfx/night_ward.wav",
 	"afternoon": "res://assets/audio/sfx/phase_afternoon.ogg",
 	"evening": "res://assets/audio/sfx/phase_evening.ogg",
+	"staff": "res://assets/audio/sfx/meet_staff_open.wav",
+	"nominate": "res://assets/audio/sfx/meet_nominate.wav",
+	"block": "res://assets/audio/sfx/meet_block.wav",
+	"vote": "res://assets/audio/sfx/meet_vote.wav",
+	"clemency": "res://assets/audio/sfx/meet_clemency.wav",
+	"crowd": "res://assets/audio/sfx/meet_crowd_loop.ogg",
 }
+## The kinds that loop until stopped (set_loop), on the loop player.
+const LOOPS := ["crowd"]
+## Seconds a loop takes to fade in and out.
+const LOOP_FADE := 1.5
 ## The kinds that ring for seconds: each takes the bell player, which a later bell replaces.
 const BELLS := ["dawn", "meeting", "nightfall", "afternoon", "evening"]
 ## Each clip is stored peaking at -3 dB; these set how loud each kind sits against the others.
@@ -63,7 +81,9 @@ const GAIN_DB := {"tap": -6.0, "choose": -4.0, "commit": -2.0, "refuse": -5.0, "
 	"dawn": -4.0, "meeting": -4.0, "nightfall": -3.0, "ward": -5.0,
 	# The birdsong is dense, so it sits well under the bells (Michael, Dec 19: "a lot louder
 	# than some of the other sounds"): about as loud as the nightfall bell.
-	"afternoon": -10.0, "evening": -7.0}
+	"afternoon": -10.0, "evening": -7.0,
+	# The crowd is "very subtle and low volume" (Michael, Dec 20).
+	"staff": -4.0, "nominate": -4.0, "block": -3.0, "vote": -6.0, "clemency": -6.0, "crowd": -26.0}
 const BUS := "UI"
 const SETTINGS_PATH := "user://settings.cfg"
 const DEFAULT_VOLUME_DB := -6.0
@@ -92,6 +112,9 @@ var _last_press := {"ms": -100000, "player": null, "kind": ""}
 var _last_open_ms := -100000
 var _card_drag := false
 var _bell: AudioStreamPlayer
+var _loop: AudioStreamPlayer
+var _loop_kind := ""
+var _loop_tween: Tween
 var _rng := RandomNumberGenerator.new()
 ## Every kind played, in order, for tests (tools/test_ui_sfx.gd); kept to the last few.
 var played: Array[String] = []
@@ -117,6 +140,16 @@ static func cue(from: Node, kind: String) -> void:
 	var player: Node = from.get_tree().root.get_node_or_null("UISounds")
 	if player != null:
 		player.play(kind)
+
+
+## Starts or stops a loop from anywhere in the tree (the meeting's crowd). Silent without the
+## player, like cue.
+static func set_loop(from: Node, kind: String, on: bool) -> void:
+	if from == null or not from.is_inside_tree():
+		return
+	var player: Node = from.get_tree().root.get_node_or_null("UISounds")
+	if player != null:
+		player.loop(kind, on)
 
 
 ## Whether a drag carries board cards: the case board, the card lists and the deduction tray
@@ -168,6 +201,12 @@ func arm() -> void:
 	_bell = AudioStreamPlayer.new()
 	_bell.bus = BUS
 	add_child(_bell)
+	_loop = AudioStreamPlayer.new()
+	_loop.bus = BUS
+	add_child(_loop)
+	for kind in LOOPS:
+		if _streams.has(kind) and "loop" in _streams[kind]:
+			_streams[kind].loop = true
 	get_tree().node_added.connect(_hook)
 	for n in get_tree().root.find_children("*", "", true, false):
 		_hook(n)
@@ -269,6 +308,30 @@ func play(kind: String, pitch: float = 1.0) -> AudioStreamPlayer:
 	return p
 
 
+## A loop fades in when turned on and out when turned off. Turning on the one already playing
+## changes nothing, so a caller can say so on every refresh.
+func loop(kind: String, on: bool) -> void:
+	if _loop == null:
+		return
+	var wanted: bool = on and enabled and _streams.has(kind)
+	if wanted == (_loop_kind == kind):
+		return
+	if _loop_tween != null and _loop_tween.is_valid():
+		_loop_tween.kill()
+	_loop_tween = create_tween()
+	if wanted:
+		_loop_kind = kind
+		_loop.stream = _streams[kind]
+		_loop.volume_db = -60.0
+		_loop.play()
+		_loop_tween.tween_property(_loop, "volume_db", float(GAIN_DB.get(kind, 0.0)), LOOP_FADE)
+		played.append(kind)
+	else:
+		_loop_kind = ""
+		_loop_tween.tween_property(_loop, "volume_db", -60.0, LOOP_FADE)
+		_loop_tween.tween_callback(_loop.stop)
+
+
 func set_volume_db(db: float) -> void:
 	volume_db = db
 	var idx := AudioServer.get_bus_index(BUS)
@@ -284,6 +347,9 @@ func set_enabled(on: bool) -> void:
 			p.stop()
 		if _bell != null:
 			_bell.stop()   # a ringing bell stops too (Codex on #1129)
+		if _loop != null:
+			_loop.stop()
+			_loop_kind = ""
 	_save_settings()
 
 
