@@ -50,6 +50,7 @@ test_contextual_option_badge
 test_control_flow
 test_conversation_nights
 test_credibility_disagreement
+test_credits_panel
 test_cs_tuning_parity
 test_csharp_slice_c0
 test_daily_guess
@@ -74,6 +75,7 @@ test_double_claim
 test_evidence_context
 test_evidence_honesty
 test_evidence_stats
+test_evidence_watch
 test_evil_frames
 test_evil_owned_lie
 test_execution_aftermath

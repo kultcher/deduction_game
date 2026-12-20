@@ -359,7 +359,10 @@ What matters for play:
   partial replies where the vote is still short, a dry vote can distinguish being close
   from needing much more. It does not cast a ballot or advance the random stream. An
   evil listener speaking through cover can say the same things, from its good self's vote;
-  the line is not an alignment tell or a promise about evil's real ballot.
+  the line is not an alignment tell or a promise about evil's real ballot. When a
+  public response group includes someone whose dry vote changed, the summary
+  prefers one of those listeners as its full speaker. Evil is read through cover
+  here as well; this changes whose reaction you hear, not the vote.
 - **The premise doesn't steer the belief.** If your case says "Isolde is evil" but the
   cards point at Dorian, Dorian rises, because it reads the evidence, not your framing.
   People the case doesn't touch don't move at all. The preview's collateral warning ("this
@@ -453,6 +456,17 @@ innocent can nudge the asker's acting suspicion of that person and put the stanc
 your credibility record. Giving a count moves rapport only, based on how close it is
 to the asker's own range; it doesn't name anyone. Saying you're unsure takes no side.
 
+A recent named suspicion, clear or verdict on a hanging can travel as weaker,
+attributed hearsay without replacing a direct answer. A villager may cite your
+word at the meeting if they lack a reason of their own. Evil passes on only
+misleading stances. Contradicting an earlier answer, or nominating or voting to hang
+someone you vouched for, can cost rapport and leave a grievance.
+
+An answer that names someone can also draw out something the asker already holds.
+Openness still gates disclosure, a reading requires an already disclosed gift, and
+the asker doesn't repeat evidence you or the town already have. Evil can share
+something misleading it already holds, not invent evidence in response.
+
 ### Night accounts
 
 Asked where they were at night:
@@ -475,7 +489,8 @@ Asked where they were at night:
 Asked their opinion of someone, everyone answers: there's no hard Discretion cutoff on a
 direct question any more. How much they add (haunts, recent sightings, second-hand gift
 talk) scales with indiscretion (the reverse of Discretion) and rapport. Daytime memory is short for the dull (about 2 people
-remembered plus up to 4 more with Insight).
+remembered plus up to 4 more with Insight). A successful relationship disclosure
+names one tie, not a list; another question can uncover a different tie.
 
 ---
 
@@ -510,8 +525,9 @@ Proved good stays clear. Evil can blend with the town's public view, call a hang
 innocent evil to lull the town, or call a hanged teammate innocent to sow doubt. Its
 stated view of a person holds for the day.
 
-After yesterday's hanging, from the second execution on, the meeting can take stock
-in a separate beat after testimony. NPC listeners warm to speakers whose view they
+After yesterday's hanging, from the second execution on, a seeded daily draw can
+open a separate stocktaking beat after testimony. It plays at most once per case
+and a day without eligible speakers doesn't use it up. NPC listeners warm to speakers whose view they
 share. Your public stance goes on the credibility record, and each listener's rapport
 responds to their own view, not to whether you secretly got it right. Unlike the
 private answer about a person, this public response doesn't directly nudge acting
@@ -586,7 +602,9 @@ They vote yes if the total reaches their **need**:
 | High Confidence | 0.48 | 0.29 |
 
 A nominator always backs their own nomination (unless they'd rather keep someone else on
-the block). The nominee needs half the voters, rounded up, you included.
+the block). The nominee needs half the voters, rounded up, you included. A close yes
+can be voiced with a hedge; that is an uncertain yes, not an abstention or a
+different threshold.
 
 **Revenant fear is a cost, not a veto.** A good mind that takes someone for a
 Revenant subtracts 0.30 when weighing the nomination or vote while the curse is feared.
@@ -686,6 +704,13 @@ Minion scapegoat from the Demon frame when choosing whom to keep alive; a surviv
 claimant may be especially useful as the Demon frame. Evil rides the town's own mistakes,
 so misdirecting the town can matter.
 
+While its Revenant's hidden totem is ready to curse, evil can substitute that
+teammate for the Minion frame, press the case without the normal frame brakes and
+vote to hang them. The Revenant doesn't push itself; the team still has a separate
+Demon frame and keeps the innocent Minion frame in reserve. Some lies that name a
+specific role, and some replies that cannot name teammates, still use the innocent.
+Scripted cases do not make this substitution.
+
 One evil NPC a day may act as a **planter**, whispering to a gossip-prone NPC who trusts
 them (at most 2 direct plants a day). Fake sightings are cached, not rerolled, so evil's
 story stays consistent. A sighting at the kill that someone could tell comes before one of the
@@ -710,7 +735,20 @@ lie that would turn the town on its own side 30% of the time at the lowest Insig
 the highest, and the roll is made once for each lie that turns bad, not each time the record
 moves: whoever misses it tells it, and whoever notices doesn't volunteer that one later. Asked for it,
 a liar still answers by the usual disclosure rules, and half the time adds that its gift may have
-been turned.
+been turned. An evil bluffer keeps that doubt quiet if a teammate walked to its
+home block on a night of a reading it hasn't disowned; evil doesn't need to know
+who saw the walk.
+
+If a fresh fake Seer, Dowser, Archivist or Magistrate reading would barely help
+the frame, evil may give a reading of that gift it knows is true. It chooses a
+safe one that helps the town least, doesn't point straight at a teammate and
+doesn't clear someone implicated by the earlier story. The reveal still identifies
+it as a bluffed reading and can explain why its content was true.
+
+In testimony, evil can borrow a reason already known to the town when it has no team
+lie to cite. If it still has nothing behind an accusation or hint, it may keep
+quiet rather than repeat a bare line. This brake doesn't suppress agreement with an
+accusation already made at that meeting.
 
 ### The night
 

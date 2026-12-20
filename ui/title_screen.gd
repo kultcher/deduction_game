@@ -5,6 +5,7 @@ extends Control
 
 signal new_case_requested
 signal settings_requested
+signal credits_requested
 signal quit_requested
 ## How to play: the main scene opens the Diabologue (ui/wiki).
 signal how_to_play_requested
@@ -69,6 +70,7 @@ func _init() -> void:
 	_button("How to play", func(): how_to_play_requested.emit())
 	tutorial_button = _button(TUTORIAL_LABEL, func(): tutorial_requested.emit())
 	_button("Settings", func(): settings_requested.emit())
+	_button("Credits", func(): credits_requested.emit())   # release readiness (Dec 19)
 	_button("Quit", func(): quit_requested.emit())
 
 	version_label = Label.new()

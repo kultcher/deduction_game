@@ -10,6 +10,9 @@ const BreathStats = preload("res://tools/breath_stats.gd")
 const EvidenceStats = preload("res://tools/evidence_stats.gd")
 const Evil = preload("res://sim/evil.gd")
 const VoteAttribution = preload("res://tools/vote_attribution.gd")
+const CaseLift = preload("res://game/case_lift.gd")
+const WP = preload("res://game/workshop_presentation.gd")
+const SweepTaps = preload("res://tools/sweep_taps.gd")
 
 const SCHEMA = "sweep_v1"
 
@@ -230,6 +233,10 @@ static func build(g, ctx: Dictionary) -> Dictionary:
 	rec["watch"] = _watch(w)
 	# ---- how each good vote was decided (tools/vote_attribution.gd; narrowing plan I3, Dec 14).
 	rec["vote_attribution"] = VoteAttribution.summary(w)
+	# ---- the belief model at the vote and the killer's traces (tools/sweep_taps.gd; Michael, Dec 20).
+	# Acting value against the judge's on each good voter's nominee, from the refresh the vote read.
+	rec["vote_gap"] = SweepTaps.vote_gap(SweepTaps.vote_gap_rows(g))
+	rec["killer_traces"] = SweepTaps.killer_traces(g)
 	# ---- health
 	rec["wall_s"] = ctx.get("wall_s", 0.0)
 	rec["guard"] = ctx.get("guard", 0)
@@ -436,6 +443,7 @@ static func _watch(w) -> Dictionary:
 	c.confronts = c.confront_honest + c.confront_lies + c.confront_admissions
 	out["counts"] = c
 	out.merge(_watch_dec20(w, turns))
+	out.merge(_evidence_watch(w))
 	return out
 
 ## Michael's Dec 20 additions to the watch list, read from the log and the finished game only (no
@@ -597,6 +605,121 @@ static func _best_without(scores: Dictionary, part: String) -> String:
 			best_s = t
 			best = id
 	return best
+
+
+
+## The evidence side's watch counters (Michael, Dec 20; Quill). Read the log and the badge cache;
+## no solver or judge calls.
+##   case_reach    each listener's first hearing of a presented case (repeats left out), by the
+##                 badge the player saw ("ungraded" when none): hearings; the voiced accept, partial
+##                 and reject; move_sum, the summed belief move toward the claim; moved_against, the
+##                 hearings whose belief moved against the claim by more than
+##                 WorkshopPresentation.STANCE_SLIP; push_n and push_against, the hearings with a
+##                 stored case push and those whose push on the target points against the claim
+##                 (Lantern's "read backwards": what the cards themselves say to that listener); and
+##                 the near-line stand-in (no dry votes): voted, the hearings followed by that
+##                 listener's vote on the target the same day, voted_yes, and close, those votes
+##                 within VoteAttribution.CLOSE of the line
+##   nomination_grades  NPC nominations by the grade case_lift gave their cited cards ("none": bare,
+##                 or never graded): [nominations, yes votes drawn]
+##   fake_truth    evil's made-up readings, the latest version of each, by gift: [judged, true,
+##                 summed chance a random answer is true, readings with such a chance]
+static func _evidence_watch(w) -> Dictionary:
+	var reach := {}
+	var fakes := {}
+	var votes := {}
+	for vr in VoteAttribution.rows(w):
+		votes["%d|%s|%s" % [int(vr.day), str(vr.voter), str(vr.nominee)]] = vr
+	# Where each day's ballot on a nominee sits in the log: a hearing counts toward the vote only
+	# if it came first (a case presented after the ballot didn't carry it; Codex on #1148).
+	var tally_at := {}
+	for i in range(w.dlog.entries.size()):
+		var te: Dictionary = w.dlog.entries[i]
+		if te["type"] == "vote_tally":
+			var tk: String = "%d|%s" % [int(te.get("day", -1)), str(te.get("data", {}).get("nominee", ""))]
+			if not tally_at.has(tk):
+				tally_at[tk] = i
+	var noms: Array = []
+	var yes_by := {}
+	# Listener|case pairs already counted: `repeat` only says the assessment was reused, so a case
+	# re-presented after the listener's beliefs moved logs repeat false again (Codex on #1148).
+	var heard := {}
+	for i in range(w.dlog.entries.size()):
+		var e: Dictionary = w.dlog.entries[i]
+		var d: Dictionary = e.get("data", {}) if e.get("data") is Dictionary else {}
+		match e["type"]:
+			"argument_stance":
+				if bool(d.get("repeat", false)) or not d.has("belief_before"):
+					continue
+				var hk: String = str(e.get("actor", "")) + "|" + str(d.get("key", ""))
+				if heard.has(hk):
+					continue
+				heard[hk] = true
+				var badge: String = str(d.get("badge", ""))
+				badge = badge if badge != "" else "ungraded"
+				if not reach.has(badge):
+					reach[badge] = {"hearings": 0, "accept": 0, "partial": 0, "reject": 0, "move_sum": 0.0, "moved_against": 0,
+						"push_n": 0, "push_against": 0, "voted": 0, "voted_yes": 0, "close": 0}
+				var row: Dictionary = reach[badge]
+				row.hearings += 1
+				var st: String = str(d.get("stance", ""))
+				row[st if st in ["accept", "partial"] else "reject"] += 1
+				var sign: float = -1.0 if str(d.get("claim", "")) in ["good", "marked"] else 1.0
+				var toward: float = sign * (float(d.belief_after) - float(d.belief_before))
+				row.move_sum += toward
+				if toward < -WP.STANCE_SLIP:
+					row.moved_against += 1
+				if d.has("case_push"):
+					row.push_n += 1
+					if sign * float(d.case_push) < 0.0:
+						row.push_against += 1
+				var vr: Dictionary = votes.get("%d|%s|%s" % [int(e.get("day", -1)), str(e.get("actor", "")), str(e.get("target", ""))], {})
+				if not vr.is_empty() and int(tally_at.get("%d|%s" % [int(e.get("day", -1)), str(e.get("target", ""))], -1)) > i:
+					row.voted += 1
+					row.voted_yes += int(bool(vr.yes))
+					row.close += int(bool(vr.close))
+			"nomination":
+				if str(e.get("actor", "")) != "player":
+					noms.append([str(e.get("actor", "")), str(e.get("target", "")), int(e.get("day", -1))])
+			"vote_tally":
+				# `count` holds every yes, the player's ballot included; `yes` leaves the player out
+				# (World.vote_pending; Codex on #1148).
+				yes_by["%s:%s:%d" % [str(d.get("by", "")), str(d.get("nominee", "")), int(e.get("day", -1))]] = int(d.get("count", d.get("yes", []).size()))
+			"fake_truth":
+				# Each reading keeps the verdict it had when evil first made it. Told later and
+				# unchanged, it isn't judged again: its night's walkers are gone, and a Revenant turn
+				# since may have changed who is evil now. Only a rework, which changes what it
+				# says, replaces the verdict (Codex on #1148, twice).
+				var fk: String = "%s:%s:%d" % [str(e.get("actor", "")), str(d.get("role", "")), int(d.get("night", -1))]
+				if not fakes.has(fk) or str(d.get("kind", "")) == "fake_info_reworked":
+					fakes[fk] = d
+	var grades := {}
+	var cache: Dictionary = CaseLift._cache
+	for nm in noms:
+		var prefix: String = "n:nomination:%s:%s:%d:" % [nm[0], nm[1], nm[2]]
+		var cat: String = "none"
+		for k in cache:
+			if str(k).begins_with(prefix) and cache[k] is Dictionary and str(cache[k].get("cat", "")) != "":
+				cat = str(cache[k].cat)
+		if not grades.has(cat):
+			grades[cat] = [0, 0]
+		grades[cat][0] += 1
+		grades[cat][1] += int(yes_by.get("%s:%s:%d" % nm, 0))
+	var truth := {}
+	for k in fakes:
+		var d: Dictionary = fakes[k]
+		if d.get("truth") == null:
+			continue
+		var role: String = str(d.get("role", ""))
+		if not truth.has(role):
+			truth[role] = [0, 0, 0.0, 0]
+		truth[role][0] += 1
+		truth[role][1] += int(bool(d.truth))
+		if float(d.get("chance", -1.0)) >= 0.0:
+			truth[role][2] += float(d.chance)
+			truth[role][3] += 1
+	return {"case_reach": reach, "nomination_grades": grades, "fake_truth": truth}
+
 
 ## Claims that answer something that named the claimer (Burdens.claim's `why`): a reading, a
 ## nomination, the town turning on them, or a sighting that caught them out.

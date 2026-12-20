@@ -244,7 +244,6 @@ static func _build(m) -> void:
 				var wd = m._button(m.actions, "Ward someone… (%s)" % Pickers.ward_remaining(m), func(): pass)
 				wd.pressed.connect(func(): Pickers.people(m, wd, "Ward whom?", func(id): Pickers.confirm_ward(m, id), func(n): return n.alive))
 			m._button(m.actions, "Sleep", func(): m._run("sleep"))
-			hint(m, "Tip: click a block or a person on the map to pick them.")
 		"over":
 			m.action_title.text = "The case is closed."
 			if m.reveal_seen_for != m.g:

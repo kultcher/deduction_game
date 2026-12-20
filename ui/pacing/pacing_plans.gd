@@ -77,7 +77,9 @@ static func night(w, result: String, living_before: Array, ward_target: String =
 	if kills.is_empty():
 		var warded: bool = ward_target in alive
 		var landing: String = ward_target if warded else _fakeout(w, alive)
-		out.append({"type": "wheel", "people": _people(w, alive), "victim": landing, "kill": false})
+		# `warded`: the strike rings off the ward (a glass rebuff) rather than a plain bump; the
+		# line below says so at once, so the sound tells nothing the screen doesn't (Michael, Dec 20).
+		out.append({"type": "wheel", "people": _people(w, alive), "victim": landing, "kill": false, "warded": warded})
 		out.append({"type": "headline", "text": (WARD_BELOW % _named(w, ward_target)) if warded else QUIET_BELOW, "pos": "below", "colour": BLUE})
 		out.append({"type": "continue"})
 		return out

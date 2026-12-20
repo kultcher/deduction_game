@@ -206,6 +206,8 @@ func build(dont_ask: Callable) -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	_panel = PanelContainer.new()
+	# The gold edge the other dark popups wear (Michael, Dec 20: it had no border).
+	_panel.add_theme_stylebox_override("panel", UITheme.flat(UITheme.color("popup"), UITheme.color("accent").darkened(0.15), 2, 6, 16))
 	_panel.modulate.a = 0.0
 	center.add_child(_panel)
 	var box = VBoxContainer.new()

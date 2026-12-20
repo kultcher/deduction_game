@@ -403,8 +403,63 @@ def watch_stats(games):
                 tot[f] += c
         dec20[key] = {"games": len(rows), "tally": dict(tot)}
     dec20["block_pref"]["games_withheld"] = sum(1 for r in games if r["watch"].get("block_pref", {}).get("withheld", 0) > 0)
+    reach = defaultdict(lambda: defaultdict(float))
+    grades = defaultdict(lambda: [0, 0])
+    truth = defaultdict(lambda: [0, 0, 0.0, 0])
+    for r in games:
+        wt = r["watch"]
+        for b, row in wt.get("case_reach", {}).items():
+            for f, v in row.items():
+                reach[b][f] += v
+        for g, (k, y) in wt.get("nomination_grades", {}).items():
+            grades[g][0] += k
+            grades[g][1] += y
+        for role, row in wt.get("fake_truth", {}).items():
+            for i in range(4):
+                truth[role][i] += row[i]
     return {"games": n, "days": days, "kill_pick": dict(kp), "spared_frame": dict(spared), "wrongful_by_frame": dict(wrong),
-            "strong_claimants": strong, "demon_lone_walker": lone, "counts": dict(counts), "dec20": dec20}
+            "strong_claimants": strong, "demon_lone_walker": lone, "counts": dict(counts), "dec20": dec20,
+            "case_reach": {b: dict(v) for b, v in reach.items()}, "nomination_grades": dict(grades), "fake_truth": dict(truth)}
+
+
+BADGES = ["strong", "damning", "moderate", "weak", "negligible", "contradicts", "ungraded", "none"]
+
+
+def evidence_watch_section(wt, out):
+    """The evidence side's watch counters (Michael, Dec 20; tools/sweep_record.gd _evidence_watch)."""
+    reach, grades, truth = wt.get("case_reach", {}), wt.get("nomination_grades", {}), wt.get("fake_truth", {})
+    order = lambda keys: sorted(keys, key=lambda b: BADGES.index(b) if b in BADGES else len(BADGES))
+    if reach:
+        out.append("**Case reach by badge** (each listener's first hearing of a presented case)\n")
+        out.append("| Badge | Hearings | Accept / partial / reject | Mean move toward the claim | Moved against | Cards push against | Voted on the target that day | Voted yes | Of those votes, near the line |")
+        out.append("|---|---|---|---|---|---|---|---|---|")
+        for b in order(reach):
+            r = reach[b]
+            h = int(r.get("hearings", 0))
+            if not h:
+                continue
+            pn, vt = int(r.get("push_n", 0)), int(r.get("voted", 0))
+            out.append("| %s | %d | %d / %d / %d | %+.3f | %s | %s | %d | %s | %s |" % (
+                b, h, r.get("accept", 0), r.get("partial", 0), r.get("reject", 0), r.get("move_sum", 0.0) / h,
+                pct(r.get("moved_against", 0) / h), pct(r.get("push_against", 0) / pn) if pn else "–",
+                vt, pct(r.get("voted_yes", 0) / vt) if vt else "–", pct(r.get("close", 0) / vt) if vt else "–"))
+        out.append("\nNear-the-line carry is a stand-in (no dry votes): of the listeners who voted on the case's target the same day, how many voted yes and how many sat within 0.05 of the line. It shows who was carried, not a before and after.\n")
+    if grades:
+        out.append("**NPC nominations by grade** (the badge their cited cards earn; none = bare or never graded)\n")
+        out.append("| Grade | Nominations | Yes votes drawn | Per nomination |")
+        out.append("|---|---|---|---|")
+        for g in order(grades):
+            k, y = grades[g]
+            out.append("| %s | %d | %d | %s |" % (g, k, y, ("%.2f" % (y / k)) if k else "–"))
+        out.append("")
+    if truth:
+        out.append("**Evil's made-up readings that come out true** (the latest version of each)\n")
+        out.append("| Faked gift | Judged | True | A random answer would be |")
+        out.append("|---|---|---|---|")
+        for role in sorted(truth, key=lambda x: -truth[x][0]):
+            j, t, cs, cn = truth[role]
+            out.append("| %s | %d | %s | %s |" % (role, j, pct(t / j) if j else "–", pct(cs / cn) if cn else "–"))
+        out.append("")
 
 
 def watch_section(label, wt, out):
@@ -448,6 +503,7 @@ def watch_section(label, wt, out):
     out.append("- The Demon bluffing the only walking gift in its pool: %s (target about 65%%, #966)." % frac(lone[1], lone[0]))
     dec20_section(wt.get("dec20", {}), frac, out)
     out.append("")
+    evidence_watch_section(wt, out)
 
 
 def dec20_section(d, frac, out):
@@ -527,6 +583,42 @@ def vote_attribution_section(label, va, out):
         out.append("|---|---|---|")
         for term, c in sorted(va["flips_alone"].items(), key=lambda x: -x[1]):
             out.append("| %s | %d | %d |" % (term, c, va["pivotal_flips_alone"].get(term, 0)))
+    out.append("")
+
+
+def belief_taps_stats(games):
+    """Sum each game's `vote_gap` and `killer_traces` (tools/sweep_taps.gd) over a cell."""
+    vg = defaultdict(float)
+    side = {"on_evil": defaultdict(float), "on_good": defaultdict(float)}
+    kt = defaultdict(int)
+    for r in games:
+        g = r.get("vote_gap", {})
+        for f in ["n", "abs_gap_sum", "gap_sum", "split", "split_acting_higher"]:
+            vg[f] += g.get(f, 0)
+        for s in side:
+            for f in ["n", "judge_sum", "acting_sum"]:
+                side[s][f] += g.get(s, {}).get(f, 0)
+        for f in ["searched", "seen", "unseen", "no_fit"]:
+            kt[f] += r.get("killer_traces", {}).get(f, 0)
+    return {"games": len(games), "vote_gap": dict(vg), "on_evil": dict(side["on_evil"]), "on_good": dict(side["on_good"]), "killer_traces": dict(kt)}
+
+
+def belief_taps_section(label, bt, out):
+    vg = bt["vote_gap"]
+    n = int(vg.get("n", 0))
+    frac = lambda a, b: "%d (%s)" % (a, pct(a / b)) if b else "–"
+    out.append("### %s (n=%d games, %d good ballots read)\n" % (label, bt["games"], n))
+    if n:
+        out.append("- Acting value minus the judge's on the nominee: mean %+.3f, mean size %.3f. On opposite sides of even odds: %s, the acting value the higher in %d." % (
+            vg["gap_sum"] / n, vg["abs_gap_sum"] / n, frac(int(vg["split"]), n), int(vg["split_acting_higher"])))
+        for s, name in [("on_evil", "evil"), ("on_good", "good")]:
+            d = bt[s]
+            if d.get("n", 0):
+                out.append("- On %s nominees (%d ballots): judge %.3f, acting %.3f." % (name, int(d["n"]), d["judge_sum"] / d["n"], d["acting_sum"] / d["n"]))
+    kt = bt["killer_traces"]
+    if kt.get("searched", 0):
+        out.append("- Searched killer place-traces: %d. The killer's match visible to the town: %s; only through a haunt no card shows: %s; no match at all: %s." % (
+            kt["searched"], frac(kt["seen"], kt["searched"]), frac(kt["unseen"], kt["searched"]), frac(kt["no_fit"], kt["searched"])))
     out.append("")
 
 
@@ -747,6 +839,18 @@ def main():
             va = vote_attribution_stats([r for r in by_cell[k] if "vote_attribution" in r])
             summary["vote_attribution"][cell_label(k)] = va
             vote_attribution_section(cell_label(k), va, out)
+    tapped = [k for k in cells if any("vote_gap" in r for r in by_cell[k])]
+    if tapped:
+        out.append("## The belief model at the vote, and the killer's traces\n")
+        out.append("For each good voter's ballot, the voter's chance that the nominee is evil as the judge weighs it and as the voter acts on it "
+                   "(after the acting squash, the badge lift and the player's words), from the refresh the vote read (tools/sweep_taps.gd). "
+                   "Killer traces: each searched kill scene's place-trace left by the killer, and whether the town could see that the killer fits it "
+                   "(their work, or a haunt the player had learned by the end; a passing walker's trace is left out).\n")
+        summary["belief_taps"] = {}
+        for k in tapped:
+            bt = belief_taps_stats([r for r in by_cell[k] if "vote_gap" in r])
+            summary["belief_taps"][cell_label(k)] = bt
+            belief_taps_section(cell_label(k), bt, out)
     # ---------------- the Marked watch
     mw = marked_watch(games)
     summary["marked_watch"] = mw

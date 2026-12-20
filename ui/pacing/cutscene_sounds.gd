@@ -3,8 +3,9 @@
 ##   - the wheel: a ratchet click each time a slice passes the pitchfork, each a little lower as
 ##     the spin slows, and the last click harder;
 ##   - the pitchfork's wind-up: a low whoosh;
-##   - the strike: on a kill, a heavy thud and a bowed-saw wail ("kill_a"); with no kill (a
-##     ward held, or a quiet night), a wooden bump and a smaller one as the pitchfork falls;
+##   - the strike: on a kill, a heavy thud and a bowed-saw wail ("kill_a"); when a ward holds,
+##     the wooden bump with glass ringing over it (Kenney's glass_004, Michael, Dec 20); on a
+##     quiet night, the bump alone and a smaller one as the pitchfork falls;
 ##   - every tear across a portrait, the kill's and the execution's: one tear from a pool of
 ##     five, so no two sound alike (Michael: "use them in a pool for both kill and execution");
 ##     the kill's seven fast tears overlap, so they play softer;
@@ -28,6 +29,7 @@ var _slice := -1
 var _whooshed := false
 var _tear = null
 var _tears_heard := {}
+var _warded := false       # the wheel now spinning lands on a door a ward protects
 
 
 func _init(host: Node, beats: Array) -> void:
@@ -46,6 +48,8 @@ func beat(b: Dictionary) -> void:
 				Sfx.cue(_host, "toll")
 		"mark":
 			_marked = true
+		"wheel":
+			_warded = bool(b.get("warded", false))
 
 
 ## Each frame, with whatever is playing on the stage (a KillWheel, an ExecutionMark, or null).
@@ -65,7 +69,7 @@ func _tick_wheel(wh) -> void:
 		_slice = -1
 		_whooshed = false
 		wh.landed.connect(func(): Sfx.cue(_host, "wheel_stop"))
-		wh.struck.connect(func(): Sfx.cue(_host, "kill" if wh.kill else "nokill"))
+		wh.struck.connect(func(): Sfx.cue(_host, "kill" if wh.kill else ("rebuff" if _warded else "nokill")))
 	var plan: Dictionary = wh._plan
 	if plan.has("spin") and wh.t < float(plan.spin[1]):
 		var n: int = maxi(1, wh.people.size())
