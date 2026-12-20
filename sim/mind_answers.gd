@@ -300,11 +300,18 @@ static func seen_but_home(n, line: Dictionary) -> Dictionary:
 	var out: Dictionary = say_voiced(n, "press_first_account_seen", "%s %s" % [lead, tail_s], {"alibi": tail_t})
 	return out
 
+## An Unrequited soul's confession is tagged with its burden, shown beside the words (Herald, #1166;
+## Michael, Dec 20: the Unrequited burden made visible). Other secrets get no tag.
+static func tag_secret(n, line: Dictionary) -> Dictionary:
+	if str(n.secret.get("kind", "")) == "unrequited":
+		line["burden"] = "unrequited"
+	return line
+
 ## The secret said again for another night, as a line (key night_account_same_secret).
 static func same_secret_line(n) -> Dictionary:
 	var me: String = n.secret.get("me", n.secret["text"])
 	var fb: String = repeat_variant(n, "night_account_same_secret", ["Again, I {secret}. Please, keep it quiet.", "As before, I {secret}. I'd thank you to keep it quiet."], {"secret": me})
-	return say_voiced(n, "night_account_same_secret", fb, {"secret": me})
+	return tag_secret(n, say_voiced(n, "night_account_same_secret", fb, {"secret": me}))
 
 ## The private confession of the secret for night `nd`: the first one's words, or the repeat when it
 ## was confessed for another night before. Notes the night either way.
@@ -314,7 +321,7 @@ static func private_secret_line(n, nd: int) -> Dictionary:
 	note_secret_confessed(n, nd)
 	if again:
 		return same_secret_line(n)
-	return say_voiced(n, "confess_secret_private", "...I wasn't home. I %s. Please, keep it quiet." % me, {"secret": me})
+	return tag_secret(n, say_voiced(n, "confess_secret_private", "...I wasn't home. I %s. Please, keep it quiet." % me, {"secret": me}))
 
 ## A home alibi for a night whose night before it also answered for at home, prefixed as a repeat
 ## (key night_account_same_as_before). Only when that earlier account is one it gave.
@@ -413,7 +420,7 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 			n.secret_known = true
 			if confessed_before_town(n, nd):
 				# Told before the town already: no plea to keep it quiet, the podium's words again.
-				lines.append(say_voiced(n, "confess_secret_public", "I wasn't out for anything wicked. I %s." % n.secret.get("me", n.secret["text"]), {"secret": n.secret.get("me", n.secret["text"])}))
+				lines.append(tag_secret(n, say_voiced(n, "confess_secret_public", "I wasn't out for anything wicked. I %s." % n.secret.get("me", n.secret["text"]), {"secret": n.secret.get("me", n.secret["text"])})))
 			else:
 				lines.append(private_secret_line(n, nd))
 			vantage = block

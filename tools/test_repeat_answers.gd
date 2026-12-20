@@ -58,9 +58,12 @@ func _init() -> void:
 	# The night stays in the confession card's words.
 	var c2: Dictionary = Burdens.with_errand(w, n, {"kind": "secret", "subject": [n.id], "owner": n.id, "source": n.id, "day": 2, "phase": C.NIGHT, "text": "x"})
 	var c3: Dictionary = Burdens.with_errand(w, n, {"kind": "secret", "subject": [n.id], "owner": n.id, "source": n.id, "day": 3, "phase": C.NIGHT, "text": "x"})
-	_check(str(c2.text) != str(c3.text) and str(c3.text).contains("night 3"), "two nights' confessions are two cards (%s / %s)" % [c2.text, c3.text])
+	_check(str(c2.text) != str(c3.text) and str(c3.text).contains("night 3") and str(c3.text).contains("Unrequited love"), "two nights' confessions are two cards, with the burden's name (%s / %s)" % [c2.text, c3.text])
 	var undated: Dictionary = Burdens.with_errand(w, n, {"kind": "secret", "subject": [n.id], "owner": n.id, "source": n.id, "text": "x"})
 	_check(not str(undated.text).contains("night"), "a confession for no night keeps the plain words (%s)" % undated.text)
+
+	# An Unrequited confession carries its burden, shown beside the words (Herald, #1166).
+	_check(str(again.get("burden", "")) == "unrequited" and str(first.get("burden", "")) == "unrequited", "an Unrequited confession is tagged with its burden")
 
 	# Shown a sighting, a home alibi acknowledges it first (playtest 58715, note 5).
 	var alibi: Dictionary = {"speaker": n.id, "name": n.name, "text": "I was home last night.", "statement": "I was home last night."}
@@ -79,6 +82,10 @@ func _init() -> void:
 	if ev != null:
 		FixtureSeeds.inject_claim(ev, "nightwatch", true, "evil bluffs the Night Watch, as Odette did in 58715")
 		w.day = 3
+		var empty_look0: Dictionary = {"kind": "vigil", "subject": [], "block": ev.home_block, "source": "player", "day": 2, "phase": C.NIGHT, "text": "x"}
+		_check(MindPodium.card_category(w, ev, empty_look0) == "", "with no account of that night putting them out, the lookout agrees with them (Quill)")
+		# Injected: the made-up Night Watch reading for night 2 it told the town, as its bluff would.
+		ev.info_log.append({"role": "nightwatch", "day": 2, "shared": true, "fake": true, "data": {"block": ev.home_block, "seen": []}, "text": "kept watch over my block"})
 		var empty_look: Dictionary = {"kind": "vigil", "subject": [], "block": ev.home_block, "source": "player", "day": 2, "phase": C.NIGHT,
 			"text": "Night 2 lookout on %s: nobody stirred." % C.block_name(ev.home_block)}
 		_check(MindPodium.card_category(w, ev, empty_look) == "night", "an empty lookout on their block presses a night-walking claimant")
