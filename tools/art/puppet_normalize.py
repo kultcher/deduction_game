@@ -96,13 +96,21 @@ def corr(a, k):
     return np.fft.irfft2(F * K, (H, W))[h - 1:H, w - 1:W]
 
 
-def masked_sse(ref, t, m):
-    """Mean squared difference of template t (masked by m) at every position over ref."""
+def masked_sse(ref, t, m, cov=None):
+    """Mean squared difference of template t (masked by m) at every position over ref, counting
+    only where the reference has content (cov). A position with under half the template on
+    content scores infinity: the empty space around a portrait isn't something to match, though
+    a piece may reach past the other layers (Codex on #1183)."""
+    if cov is None:
+        cov = np.ones(ref.shape[:2])
     e = np.zeros((ref.shape[0] - t.shape[0] + 1, ref.shape[1] - t.shape[1] + 1))
     for c in range(3):
         T = t[..., c] * m
-        e += corr(ref[..., c] ** 2, m) - 2 * corr(ref[..., c], T) + (T * t[..., c]).sum()
-    return e / max(m.sum(), 1.0)
+        e += corr(ref[..., c] ** 2 * cov, m) - 2 * corr(ref[..., c] * cov, T) + corr(cov, T * t[..., c])
+    n = corr(cov, m)
+    e = e / np.maximum(n, 1.0)
+    e[n < 0.5 * m.sum()] = np.inf
+    return e
 
 
 def register(layer, ref_img, scales=np.arange(0.4, 2.61, 0.04)):
@@ -118,7 +126,11 @@ def register(layer, ref_img, scales=np.arange(0.4, 2.61, 0.04)):
     crop = layer.crop(box)
 
     def search(f, scale_list, around=None):
-        ref = np.asarray(ref_img.resize((ref_img.width // f, ref_img.height // f)), np.float64)[..., :3] / 255
+        small = np.asarray(ref_img.resize((ref_img.width // f, ref_img.height // f)), np.float64) / 255
+        ref = small[..., :3]
+        # Where the reference has content: only that is compared, so dark art (lashes, pupils)
+        # can't match the empty space around the portrait (Codex on #1183)
+        cov = (small[..., 3] >= 0.5).astype(np.float64)
         best = None
         for s in scale_list:
             w, h = int(round(crop.width * s / f)), int(round(crop.height * s / f))
@@ -129,7 +141,7 @@ def register(layer, ref_img, scales=np.arange(0.4, 2.61, 0.04)):
             m = (t[..., 3] > 0.8).astype(np.float64)
             if m.sum() < 4:
                 continue
-            e = masked_sse(ref, t, m)
+            e = masked_sse(ref, t, m, cov)
             if around is not None:   # stay near the coarse answer
                 x0, y0 = around
                 mask = np.full(e.shape, np.inf)
@@ -138,6 +150,8 @@ def register(layer, ref_img, scales=np.arange(0.4, 2.61, 0.04)):
                 mask[ya:yb, xa:xb] = 0
                 e = e + mask
             y, x = np.unravel_index(np.argmin(e), e.shape)
+            if not np.isfinite(e[y, x]):
+                continue
             if best is None or e[y, x] < best[0]:
                 best = (e[y, x], s, x * f, y * f)
         return best
@@ -310,7 +324,12 @@ def main(argv=None):
     # 1. one canvas
     fitted, odd = {}, []
     for f, im in files.items():
-        if im.size == base:
+        spec = mapping[f] if isinstance(mapping[f], dict) else {}
+        if spec.get("place"):   # placed by hand: [scale, x, y], before any automatic fitting (Codex on #1183)
+            sc, x, y = spec["place"]
+            fitted[f] = place(im, float(sc), int(x), int(y), base)
+            report.append(f"{f}: placed by hand at scale {sc}, ({x}, {y})")
+        elif im.size == base:
             fitted[f] = im
         elif same_aspect(im.size, base):
             fitted[f] = resize_premultiplied(im, base)
@@ -318,16 +337,10 @@ def main(argv=None):
         else:
             odd.append(f)
     if odd:
-        ref = Image.new("RGBA", base, (0, 0, 0, 255))
+        ref = Image.new("RGBA", base, (0, 0, 0, 0))   # clear where no layer is: see register()
         for f in fitted:
             ref.alpha_composite(fitted[f])
         for f in odd:
-            spec = mapping[f] if isinstance(mapping[f], dict) else {}
-            if spec.get("place"):   # placed by hand: [scale, x, y]
-                s, x, y = spec["place"]
-                fitted[f] = place(files[f], float(s), int(x), int(y), base)
-                report.append(f"{f}: placed by hand at scale {s}, ({x}, {y})")
-                continue
             if files[f].getchannel("A").getbbox() is None:
                 report.append(f"{f}: EMPTY, left out")
                 continue
