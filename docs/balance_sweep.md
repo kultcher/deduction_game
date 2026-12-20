@@ -234,8 +234,9 @@ One JSON object per game. Flat fields:
   - Michael's Dec 20 additions (read-only; golden identical):
     - `kill_switch`: `choices` (the Demon's `kill_choice` thinks), `zag` (unpredictable choices, not
       tested), `proof` (the think's logged `pick_before_proof` and `pick` differ, from Dec 20) and
-      `frame` (taking `keep_demon_frame` out of the logged totals picks someone else, chosen as the
-      Demon's first pass does; this ignores how the proof weighing would then treat the new leader).
+      `frame` (with `keep_demon_frame` taken out of the logged totals, someone strictly beats the
+      logged `pick`; a tie keeps it, and this ignores how the proof weighing would then treat the
+      new leader).
     - `lie_rework`: `readings` (made-up readings in any soul's log at the end), `unvetted`, and the
       last fabrication-check outcome of the rest: `ok`, `slipped`, `reworked`, `held`, `truth`
       (`truth`: told true on purpose, when the lie gained little, #1111). "On purpose" is by evil's

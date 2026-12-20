@@ -490,15 +490,14 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 					ks.zag += 1
 					continue
 				# The logged picks where the record has them (Codex on #1145): the proof weighing changed
-				# the pick when the two differ. Sparing the Demon frame is tested by taking its part out
-				# of the logged totals and choosing as the Demon's first pass does (the first strictly
-				# higher, in the scores' order); that pass ignores how the proof weighing would then treat
-				# the new leader.
+				# the pick when the two differ. Sparing the Demon frame changed it when, with that part
+				# taken out of the logged totals, someone strictly beats the actual pick (a tie keeps it;
+				# this ignores how the proof weighing would then treat the new leader).
 				var pick: String = str(data.get("pick", _best_without(scores, "")))
 				var before: String = str(data.get("pick_before_proof", _best_without(scores, "what_it_proves")))
 				if before != pick:
 					ks.proof += 1
-				if _best_without(scores, "keep_demon_frame") != pick:
+				if _beaten_without(scores, "keep_demon_frame", pick):
 					ks.frame += 1
 			"vote":
 				if bool(evil_now.get(str(e.get("actor", "")), false)):
@@ -574,6 +573,15 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 			else:
 				lr.unvetted += 1
 	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf, "bare_accuse": ba, "revenant_frame": rv}
+
+## Whether taking `part` out of a `kill_choice` think's totals lets someone strictly beat the actual
+## `pick`: a candidate must carry the part, and a tie keeps the pick (Codex on #1145).
+static func _beaten_without(scores: Dictionary, part: String, pick: String) -> bool:
+	if not scores.has(pick) or not scores.values().any(func(sc): return float(sc.get("parts", {}).get(part, 0.0)) != 0.0):
+		return false
+	var without := func(id) -> float: return float(scores[id].get("total", 0.0)) - float(scores[id].get("parts", {}).get(part, 0.0))
+	var bar: float = without.call(pick)
+	return scores.keys().any(func(id): return id != pick and without.call(id) > bar)
 
 ## The candidate with the highest total in a `kill_choice` think's scores once `part` is taken out
 ## ("" for none): the first strictly higher in the scores' own order, as the Demon's first pass chooses.
