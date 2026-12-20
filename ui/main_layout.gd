@@ -91,7 +91,7 @@ static func build(m) -> void:
 	# files as "Save my case log"; the build is a footnote, not an entry.
 	for it in [["New case…", m.MoreItem.NEW_CASE], ["Card list sidebar", m.MoreItem.SIDEBAR],
 			[m.DailyGuess.MENU_ENTRY, m.MoreItem.SUSPICIONS], ["Diabologue", m.MoreItem.MANUAL],
-			["Settings…", m.MoreItem.SETTINGS]]:
+			["Settings…", m.MoreItem.SETTINGS], ["Credits", m.MoreItem.CREDITS]]:   # Credits: release readiness (Dec 19)
 		mp.add_item(it[0], it[1])
 	# Saving the log and leaving sit apart from the everyday entries (Limner, Nov 28).
 	mp.add_separator()
@@ -347,7 +347,7 @@ static func build(m) -> void:
 	st.text = "Case board (newest first)"
 	m.side.add_child(st)
 	m.side_filter = LineEdit.new()
-	m.side_filter.placeholder_text = "filter: person, place, kind, d2, n1, text; join with + (greta+night)"
+	m.side_filter.placeholder_text = "Search by keyword..."   # Michael, Dec 20
 	m.side_filter.text_changed.connect(func(_t): m._refresh_side())
 	m.side.add_child(m.side_filter)
 	m.side_sightings_check = m._day_sightings_check(func(): m._refresh_side())
@@ -482,6 +482,7 @@ static func build(m) -> void:
 		m.new_case_screen.case_seed = m._next_case_seed()
 		m.new_case_screen.open(false, m.debug_check.button_pressed, true))
 	m.title_screen.settings_requested.connect(m._open_settings)
+	m.title_screen.credits_requested.connect(m.open_credits)
 	m.title_screen.how_to_play_requested.connect(func(): m.open_field_manual())
 	m.title_screen.tutorial_requested.connect(func():
 		m.title_screen.hide()

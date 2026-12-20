@@ -202,7 +202,30 @@ func set_phase_lighting(phase: int, animate: bool = true) -> void:
 func set_lighting_deferred(hold: bool) -> void:
 	_lighting.set_hold(hold, not reduced_motion)
 
+## How a crowd of `count` at a spot `spot_w` map units wide fits at map scale `scale`: how many
+## stand in a row, and how far they shrink (1 = full size). A crowd spreads a little wider
+## than its building and shrinks to fit one row before it takes a second.
+static func crowd_fit(spot_w: float, count: int, scale: float) -> Dictionary:
+	var h: float = clampf(62.0 * scale, 25.0, 138.0)
+	var hh: float = h
+	var avail: float = maxf(spot_w * scale * 1.5, h * 1.8)
+	if count * hh * 0.78 > avail:
+		hh = maxf(h * 0.55, avail / (count * 0.78))
+	return {"per_row": maxi(1, int(avail / (hh * 0.78))), "shrink": hh / h}
+
+## The map's scale for a view rect, as _fit works it out.
+func _scale_at(view: Rect2) -> float:
+	return minf(size.x / view.size.x, size.y / view.size.y)
+
+## Whether the zoom is animating now.
+func _zooming() -> bool:
+	return _zoom_tween != null and _zoom_tween.is_valid() and _zoom_tween.is_running()
+
 func zoom_to(block: String, animate: bool = true) -> void:
+	if block == "":
+		# Back out to the town: the block chosen at night is let go, outline and all
+		# (Michael, Dec 20: the orange box stayed after zooming out).
+		selected_block = ""
 	if zoom_block == block:
 		return
 	if block != "":
@@ -815,14 +838,14 @@ func _draw_people(font) -> void:
 		var rect: Rect2 = rects[key]
 		var members: Array = groups[key]
 		var sr: Rect2 = _r(rect)
-		# A crowd at one spot spreads a little wider than the building and shrinks to fit in
-		# one row, rather than stacking standees on top of each other.
-		var hh = h
-		var avail = maxf(sr.size.x * 1.5, h * 1.8)
-		if members.size() * hh * 0.78 > avail:
-			hh = maxf(h * 0.55, avail / (members.size() * 0.78))
+		# A crowd at one spot spreads a little wider than the building and shrinks to fit;
+		# while the zoom animates it already takes the rows it will have when the zoom ends:
+		# the standees' height is capped while the map scales freely, so working the rows out
+		# each frame moved people between rows mid-zoom (Michael, Dec 20: standees "jitter").
+		var fit: Dictionary = crowd_fit(rect.size.x, members.size(), _scale_at(_view_rect()) if _zooming() else _scale)
+		var hh = h * fit.shrink
+		var per_row: int = fit.per_row
 		var step = hh * 0.78
-		var per_row = maxi(1, int(avail / step))
 		var placements: Array = []
 		var rows: Array = people_rows(members, per_row)
 		for row_index in range(rows.size()):

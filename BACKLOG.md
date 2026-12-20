@@ -70,7 +70,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   2. Conversation option buttons overflow at 1280×800 `[held]`
   3. Credits, licences and a visible version `[decided: direction]`
   4. Mid-case save and resume `[decided: direction]`
-  5. Basic UI sound effects `[decided: direction]`
+  5. Remaining sound effects `[decided: direction]`
   6. Character voice sounds `[tentative]`
   7. A "case history" module `[open]`
   8. Shrinking the assets `[decided: direction]`
@@ -598,10 +598,11 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
   - **Status (Dec 19):**
     - **Version:** it shows in More and on the title screen (#624, #629). The label stays
       "Playtest build 0.1 (sha)" (Michael, Dec 19).
-    - **The credits screen** is built on `claude/credits-screen`, and held until the sounds are
-      semi-finalized.
-    - **Michael still owes:** his name as credited, the art and music sources, the AI tools, and the
-      inspiration line.
+    - **The credits screen** (Dec 20): unheld and in a PR from `claude/credits-screen`. It's opened
+      from the title screen and More ▸ Credits, credits Michael as "Michael Smith", and lists the
+      fonts and the four CC-BY sounds, with every licence in full.
+    - **Michael still owes:** the art and music sources, whether to credit AI tools, and the
+      inspiration line. These are marked PLACEHOLDER on the screen until he gives them.
     - **Fonts:** the licences ship with the build (#649).
       - Dumbledor, which has a licence problem, gives way to Almendra on the case-board cards (in
         progress, #1119).
@@ -610,15 +611,14 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
       - Comparison sheets: `mock/card-font-comparison`, and Limner's two pages.
 - **Mid-case save and resume** (audit P1 item 6). A large item: Herald for the UI, and the sim
   state needs Lantern and Beadle. [decided: direction]
-- **Basic UI sound effects** (audit P0 item 4). Owners Herald, and Limner for sourcing. Michael
-  has sound effects ready for when Herald reaches it (Dec 19). [decided: direction]
-  - **Status (Dec 20):** from Michael's picks in the sfx catalog, these batches are built:
-    - interface sounds (#1124);
-    - case board sounds (#1127);
-    - phase bells and the ward (#1129);
-    - afternoon and evening ambience (#1130).
-
-    The meeting sounds are in a PR (#1132), and so are the cutscene sounds. The endings are next.
+- **Remaining sound effects** (Michael, Dec 20, via Herald). Everything the sfx catalog still
+  needs beyond what's built, apart from the voices (their own item, below). Details, priorities and
+  sources: [docs/audio/remaining_sounds.md](docs/audio/remaining_sounds.md). The largest piece is the
+  ambience, tabled Dec 20: the morning and night beds, the wind after the nightfall bell, and the
+  nine buildings. Then the priority-2 moments (meeting outcomes, the Field Manual as a book, the
+  case board's smaller actions), polish, and the engine work (music ducking, the crowd dipping under
+  speech, ambience and voice sliders). Owner **Herald**, with Michael shortlisting the recordings.
+  `[decided: direction]`
 - **Character voice sounds** (Michael, Dec 20, via Herald). Voice sets from the sfx catalog §8 for
   the 15 characters, in three batches:
   1. Neutral, Warm, Harsh, Concerned and Sorrowful;
