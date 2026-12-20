@@ -61,6 +61,12 @@ only by two intended 2c fixes:
 **Re-baselining** (CLAUDE.md's rule): capture twice, identical; commit the capture as
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
+A speed-only PR no longer has to be identical at `--tol 0` (Michael, Dec 20). It may move
+private belief values by under 0.01 when nothing an NPC says or does changes, every
+nomination, vote, hanging, kill and outcome is the same, Lantern has confirmed the cause is
+harmless, and `Connections.cache_verify` is clean. It then re-baselines like any other change,
+and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
+to Argon".
 
 ### Current baseline (Dec 20, vote explanations said once a meeting): `baseline_f4881f1`
 

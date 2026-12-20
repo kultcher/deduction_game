@@ -55,8 +55,17 @@ take assigned work and coordinate with the listed owner when it crosses domains.
   is fine.
 - **Performance belongs to Argon** (Gemini, through Antigravity in VS Code). It works on
   `argon/<topic>` branches, follows this file like any agent, signs handoff entries
-  `Argon`, and Bailiff reviews and merges its PRs. Speed changes must be zero drift (golden
-  identical at `--tol 0`, `Connections.cache_verify` clean). Claude sessions stay off
+  `Argon`, and Bailiff reviews and merges its PRs.
+  **Speed changes must not change the game (Michael, Dec 20).** A speed-only PR passes when:
+  - its golden capture shows no change to anything an NPC says or does, or to any
+    nomination, vote, hanging, kill or outcome;
+  - any difference in private belief values is under 0.01;
+  - Lantern has traced the cause and confirmed it's harmless (rounding or the order sums
+    are done in, not a change in reasoning);
+  - `Connections.cache_verify` is clean.
+
+  A PR that drifts this way still re-baselines golden in the same PR, like any
+  golden-moving change, and merges one at a time. Claude sessions stay off
   performance work. Lantern reviews any Argon change that would alter what NPCs believe,
   not just how fast. When Argon and a lead touch the same files, a handoff entry says
   which PR merges first. The older route still works as a backup: a zip of full files plus
@@ -125,7 +134,10 @@ resolves `--godot` against the working directory, so a bare `godot` fails every 
   only strings, docs or tests needs no new review (Michael, Nov 19).
 - **How Bailiff checks a PR before merging (Michael, Nov 21; replaces the Nov 19 rule):**
   - **Zero-drift and text-only PRs:** Bailiff relies on CI, with no local re-run. CI's
-    golden diff and suites run on the PR merged with main.
+    golden diff and suites run on the PR merged with main. A speed PR that moves golden
+    within the speed rule above (Michael, Dec 20) is checked as a golden-moving PR, plus
+    a capture comparison showing every action and outcome unchanged and Lantern's
+    confirmation of the cause.
   - **Golden-moving PRs and changes to what NPCs believe (`sim/`, `workshop/`):** when
     CI's last run included every code merge to main since, Bailiff relies on CI's suites
     and runs only a quick local check on current main: a golden capture against the
