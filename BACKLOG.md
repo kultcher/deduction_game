@@ -483,6 +483,11 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
     "Breathstealer integration and support", Dec 18). On a script with more than one Demon type,
     the evil team coordinates not only whom to scapegoat but whether to hide which kind of Demon
     theirs is. Owner: **Beadle**.
+  - **The Breathstealer and the "near the murder" tag** (Michael, Dec 20). Limner is building a
+    presentation-only tag on sighting cards whose block is the murder block on the same night. It
+    uses the public death night. With the Breathstealer's delayed death, the visit happens on an
+    earlier night (`scene.trace_day`), so the tag can miss the sighting that matters. The
+    Breathstealer-specific handling is built with this item. Owner: **Limner**, with **Herald**.
 
   `[open]`
 
