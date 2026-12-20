@@ -50,6 +50,7 @@ test_contextual_option_badge
 test_control_flow
 test_conversation_nights
 test_credibility_disagreement
+test_credits_panel
 test_cs_tuning_parity
 test_csharp_slice_c0
 test_daily_guess

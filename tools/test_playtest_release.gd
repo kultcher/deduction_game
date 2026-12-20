@@ -44,7 +44,8 @@ func _run() -> void:
 	var title = scene.title_screen
 	check(title != null and not title.visible, "the title screen is built and stays hidden headless")
 	var names: Array = title.buttons.get_children().map(func(b): return b.text)
-	check(names == ["New case", "How to play", "Tutorial", "Settings", "Quit"], "it offers New case / How to play / Tutorial / Settings / Quit (%s)" % ", ".join(PackedStringArray(names)))
+	# Credits joined the list before Quit (release readiness, Dec 19).
+	check(names == ["New case", "How to play", "Tutorial", "Settings", "Credits", "Quit"], "it offers New case / How to play / Tutorial / Settings / Credits / Quit (%s)" % ", ".join(PackedStringArray(names)))
 	check(title.logo.texture != null, "the logo is loaded")
 	var vig = title.get_node_or_null("Vignette")
 	check(vig != null and vig.texture != null and title.BG_EDGE.get_luminance() < 0.05 and title.BG_EDGE.r > title.BG_EDGE.b,
