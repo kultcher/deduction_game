@@ -48,11 +48,12 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 20, vote explanations said once a meeting): `baseline_1962669`
+### Current baseline (Dec 20, vote explanations said once a meeting): `baseline_0429c60`
 
-`tools/golden/baseline_1962669/` is a local Linux capture of `claude/vote-line-variety` at `1962669` (main `638c9cde`), captured twice and identical at `--tol 0`. It is `baseline_c4c4c52` plus three changes to what voters say after a ballot (playtest 58715; Michael, Dec 20): each vote explanation is given once per meeting, by its first speaker; a close yes ("Aye, though it was a close thing") is voiced only when the vote carried; and voice variants are picked by speaker as well as by line.
+`tools/golden/baseline_0429c60/` is a local Linux capture of `claude/vote-line-variety` at `0429c60` (main `638c9cde`), captured twice and identical at `--tol 0`. It is `baseline_c4c4c52` plus three changes to what voters say after a ballot (playtest 58715; Michael, Dec 20): each vote explanation is given once per meeting, by its first speaker; a close yes ("Aye, though it was a close thing") is voiced only when the vote carried; and voice variants are picked by speaker as well as by line.
 - **Behaviour is identical on all five seeds.** Ignoring reply text and the meeting's new `said` record (`--ignore engine,reply,said`), every record matches `baseline_c4c4c52` at `--tol 0`: every refresh, random-stream state, nomination, vote, hanging and outcome.
 - **What diverged (text and one stored record):** the meeting gains `said` entries for vote lines (`vote:<key>`). Replies change where a variant pick moved or a line is now held back: 42 (record 75), 54875 (101), 692 (32), 900 (57) and 98933 (88). In 98933 Merrin's "Aye, though…" no longer follows Agnes's failed nomination.
+- **Codex on #1164:** a voter kept quiet by the once-a-meeting rule no longer files a "readings agree" card for a word they never said. In 42 (record 212, day 3) two such cards are gone; with `board`, `resistance_facts` and `reply` ignored too, every seed is identical to the first capture of this change.
 - **Outcomes, unchanged** from `baseline_919604d` (below).
 
 ### Previous baseline (Dec 20, a window sighting's card says what its line said): `baseline_c4c4c52` (replaced Dec 20)
