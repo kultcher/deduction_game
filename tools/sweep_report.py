@@ -395,7 +395,7 @@ def watch_stats(games):
         counts[f] = sum(r.get(f, 0) for r in games)
     # Michael's Dec 20 additions: summed tallies, and the games that carry them (older records don't).
     dec20 = {}
-    for key in ["kill_switch", "lie_rework", "block_pref", "cant_follow", "bare_accuse", "revenant_frame", "spare_delusional", "poison_keep"]:
+    for key in ["kill_switch", "lie_rework", "block_pref", "cant_follow", "bare_accuse", "revenant_frame", "spare_delusional", "poison_keep", "walker_read"]:
         rows = [r["watch"][key] for r in games if key in r["watch"]]
         tot = defaultdict(int)
         for row in rows:
@@ -544,6 +544,12 @@ def dec20_section(d, frac, out):
         out.append("- Poison rather than kill (smarter evil 3.2): evil committed to keeping %d claimants poisoned (%d after a wrong poisoned reading, %d after only true clears), declined %d, broke off %d. Kept poisoned %d nights; of the %d readings shared from them, %s misled. Killed all the same while kept: %d."
                    % (t.get("committed_wrong", 0) + t.get("committed_clears", 0), t.get("committed_wrong", 0), t.get("committed_clears", 0), t.get("declined", 0), t.get("broken", 0),
                       t.get("kept_nights", 0), t.get("readings_shared", 0), frac(t.get("readings_misled", 0), t.get("readings_shared", 0)), t.get("killed_while_kept", 0)))
+    uw = d.get("walker_read", {})
+    if uw.get("games"):
+        t = uw["tally"]
+        g = t.get("given", 0)
+        out.append("- Reading an unclaimed walker (smarter evil 3.5): %d kill candidacies carried the walker bonus. Really a walking gift: %s; the Unrequited: %d; anything else: %d. The bonus changed the pick %d times; %d of those candidates were killed."
+                   % (g, frac(t.get("real_gift", 0), g), t.get("real_unrequited", 0), t.get("other", 0), t.get("changed_pick", 0), t.get("killed", 0)))
     ba = d.get("bare_accuse", {})
     if ba.get("games"):
         t = ba["tally"]
