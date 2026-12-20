@@ -86,6 +86,7 @@ var conversation_finished = false
 ## no portrait over the phase change, "speaking" the approacher and your choices. The key
 ## tells a new approach from the one already on screen.
 var approach_stage = ""
+var case_board_button: Button   # the top bar's Case board: a filed card flies to it (ui/fx/card_filing.gd)
 var _approach_key = ""
 ## Crime-scene traces from the last search, shown one at a time in the conversation view.
 var inspect_pages: Array = []
