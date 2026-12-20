@@ -2,7 +2,7 @@
 
 Herald, Dec 7, at Michael's request. A working list of every sound the game needs, with ideas for
 the less obvious ones. Built so far (Dec 19): the five interface sounds of §2, the six
-priority-1 case board sounds of §3, §5's phase bells and the ward, and §6's meeting sounds, in `ui/sfx.gd` on a "UI" bus, with clips Michael chose (see
+priority-1 case board sounds of §3, §5's phase bells and the ward, §6's meeting sounds, and §7's execution and night reveal, in `ui/sfx.gd` on a "UI" bus, with clips Michael chose (see
 "as built" at the end of each section).
 The music is two tracks (`ui/soundtrack.gd`, the "Music" bus).
 
@@ -291,6 +291,24 @@ picture holds back, and the sound tells you what happened.
 | 2 | Daily guess sealed | Wax seal pressed | The Commit sound |
 
 ---
+
+### Execution and night reveal as built (Dec 20)
+
+Cued by `ui/pacing/cutscene_sounds.gd` from what the pacing overlay shows, so each sound lands
+on Limner's animation (#1131: paper tears and the pitchfork).
+
+| Moment | Clip | Plays when |
+|---|---|---|
+| The wheel spinning | 591528 ratchet (Rudmer_Rotteveel, CC0), one click | Each slice passing the pitchfork, each tick a little lower as the spin slows |
+| The wheel landing | The same click, louder | KillWheel's `landed` |
+| The wind-up | 422500 staff whoosh (Nightflame, CC0) | The pitchfork's wind-up (or its bump, with no kill) |
+| The Demon's kill ("kill_a") | 218888 Door Smash 3 (qubodup, CC0), then 846421 bowed saw (NikoletB, CC0) | The strike |
+| No kill (a ward held, a quiet night) | 449955 wooden thud, twice: the bump and the fall | The strike |
+| Each tear | One of five tears cut from 506874 Tearing Paper (taman21, CC0) | Each tear starts across a portrait; the kill's seven fast tears play softer |
+| The hanging | 254735 rope creak (jergonda), 137711 rope going tight (dansotak), 218888 trapdoor: all CC0 | The condemned's portrait comes up |
+| The toll | 59535 Bell2 (juskiddink, CC-BY 4.0) | The line below the torn portrait; the nightfall that follows doesn't ring again |
+
+Michael dropped the drums from the hanging, and one tear that "sounds a bit like a fold".
 
 ## 8. Character voices
 
