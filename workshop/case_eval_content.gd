@@ -138,6 +138,7 @@ static func chance_content(view: Dictionary, card: Dictionary) -> float:
 			card.get("night", -1), card.get("observed_at", {}), card.get("reported_at"),
 			card.get("data", {}), card.get("quoted", false), card.get("testimony_only", false),
 			card.get("duty_only", false), card.get("omen_claimants", []),
+			Solver.confessor_meet_mask(view, card) if role_id == "confessor" else 0,
 		])
 		if _chance_content_cache.has(cc_key):
 			var cc_hit: float = float(_chance_content_cache[cc_key])
