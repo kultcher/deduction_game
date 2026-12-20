@@ -837,7 +837,7 @@ func _draw_dot(it: Dictionary, row: String, col: String, k: int) -> void:
 			draw_string(_font, c + Vector2(-lw / 2, rad + 11 * zoom), lab, HORIZONTAL_ALIGNMENT_CENTER, lw, int(clampf(8 * zoom, 7, 16)), UITheme.color("text") * fade)
 	# Near the murder: a small dark-red pip on the dot's shoulder, as the card face has its
 	# tab (Michael, Dec 20; ui/murder_tag.gd).
-	if mark in ["solid", "hollow", "ability"] and MurderTag.near_murder(g.w, g.board[n - 1]):
+	if mark in ["solid", "hollow", "ability", "dotted"] and MurderTag.near_murder(g.w, g.board[n - 1]):
 		var pc: Vector2 = c + Vector2(rad, -rad) * 0.72
 		var pr: float = maxf(3.0, rad * 0.32)
 		draw_circle(pc, pr + maxf(1.0, 1.2 * zoom), UITheme.color("paper") * fade)
