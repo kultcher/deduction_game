@@ -444,8 +444,15 @@ static func _watch(w) -> Dictionary:
 ## The evidence side's watch counters (Michael, Dec 20; Quill). Read the log and the badge cache;
 ## no solver or judge calls.
 ##   case_reach    each listener's first hearing of a presented case (repeats left out), by the
-##                 badge the player saw: [hearings, accept, partial, reject, summed move toward the
-##                 claim, read backwards (moved against the claim by more than WorkshopPresentation.STANCE_SLIP)]
+##                 badge the player saw ("ungraded" when none): hearings; the voiced accept, partial
+##                 and reject; move_sum, the summed belief move toward the claim; moved_against, the
+##                 hearings whose belief moved against the claim by more than
+##                 WorkshopPresentation.STANCE_SLIP; push_n and push_against, the hearings with a
+##                 stored case push and those whose push on the target points against the claim
+##                 (Lantern's "read backwards": what the cards themselves say to that listener); and
+##                 the near-line stand-in (no dry votes): voted, the hearings followed by that
+##                 listener's vote on the target the same day, voted_yes, and close, those votes
+##                 within VoteAttribution.CLOSE of the line
 ##   nomination_grades  NPC nominations by the grade case_lift gave their cited cards ("none": bare,
 ##                 or never graded): [nominations, yes votes drawn]
 ##   fake_truth    evil's made-up readings, the latest version of each, by gift: [judged, true,
@@ -453,6 +460,9 @@ static func _watch(w) -> Dictionary:
 static func _evidence_watch(w) -> Dictionary:
 	var reach := {}
 	var fakes := {}
+	var votes := {}
+	for vr in VoteAttribution.rows(w):
+		votes["%d|%s|%s" % [int(vr.day), str(vr.voter), str(vr.nominee)]] = vr
 	var noms: Array = []
 	var yes_by := {}
 	for e in w.dlog.entries:
@@ -464,17 +474,26 @@ static func _evidence_watch(w) -> Dictionary:
 				var badge: String = str(d.get("badge", ""))
 				badge = badge if badge != "" else "ungraded"
 				if not reach.has(badge):
-					reach[badge] = [0, 0, 0, 0, 0.0, 0]
-				var row: Array = reach[badge]
-				row[0] += 1
+					reach[badge] = {"hearings": 0, "accept": 0, "partial": 0, "reject": 0, "move_sum": 0.0, "moved_against": 0,
+						"push_n": 0, "push_against": 0, "voted": 0, "voted_yes": 0, "close": 0}
+				var row: Dictionary = reach[badge]
+				row.hearings += 1
 				var st: String = str(d.get("stance", ""))
-				row[1 if st == "accept" else (2 if st == "partial" else 3)] += 1
-				var toward: float = float(d.belief_after) - float(d.belief_before)
-				if str(d.get("claim", "")) in ["good", "marked"]:
-					toward = -toward
-				row[4] += toward
+				row[st if st in ["accept", "partial"] else "reject"] += 1
+				var sign: float = -1.0 if str(d.get("claim", "")) in ["good", "marked"] else 1.0
+				var toward: float = sign * (float(d.belief_after) - float(d.belief_before))
+				row.move_sum += toward
 				if toward < -WP.STANCE_SLIP:
-					row[5] += 1
+					row.moved_against += 1
+				if d.has("case_push"):
+					row.push_n += 1
+					if sign * float(d.case_push) < 0.0:
+						row.push_against += 1
+				var vr: Dictionary = votes.get("%d|%s|%s" % [int(e.get("day", -1)), str(e.get("actor", "")), str(e.get("target", ""))], {})
+				if not vr.is_empty():
+					row.voted += 1
+					row.voted_yes += int(bool(vr.yes))
+					row.close += int(bool(vr.close))
 			"nomination":
 				if str(e.get("actor", "")) != "player":
 					noms.append([str(e.get("actor", "")), str(e.get("target", "")), int(e.get("day", -1))])

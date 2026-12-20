@@ -446,6 +446,12 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	var stance_data: Dictionary = {"key": signature, "stance": voiced_stance, "scoped_stance": assessment.stance,
 		"evil": false, "repeat": repeated, "model": "shared", "badge": str(snapshot.get("lift_cat", "")),
 		"claim": str(root.conclusion.get("type", ""))}
+	# The case's own stored push on its target, as this listener weighs its cards (Lantern, Dec 20:
+	# "cases the town reads backwards" — the cards' say, apart from the refresh's other terms). Log only.
+	var push_target: String = str(root.conclusion.get("a", root.conclusion.get("target", "")))
+	for ce in g._workshop_evaluations.get(listener_key, {}).get("proposal", {}).get("connections", {}).get("cases", {}).get("entries", []):
+		if str(ce.get("key", "")) == "case:" + str(key):
+			stance_data["case_push"] = float(ce.get("lean", {}).get(push_target, 0.0))
 	if stance_after >= 0.0:
 		# The values the voiced stance was read from, before later refreshes in this command (the
 		# trust cost, a smear's backlash) move the belief again: the I2 probe's reject_reason reads
