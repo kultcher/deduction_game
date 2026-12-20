@@ -102,12 +102,12 @@ static func respond(w, n, asker_id: String = "player") -> Dictionary:
 		return {"lines": lines, "facts": facts, "outcome": "shared", "reason": "", "lie": false}
 	if still.is_empty() and still_late.is_empty() and still_seen.is_empty():
 		w.dlog.think(n.id, "call_on", "Called on by %s: has nothing more to tell." % by, {"outcome": "nothing", "asker": asker_id})
-		return {"lines": [_mind().say_voiced(n, "call_on_nothing", "I've told the town all I know.")], "facts": [],
+		return {"lines": [_nothing_line(n)], "facts": [],
 			"outcome": "nothing", "reason": "", "lie": false}
 	if n.is_evil():
 		var why: String = "keeps its %s bluff back for now" % str(w.evil_plan.get("bluffs", {}).get(n.id, "gift"))
 		w.dlog.think(n.id, "lie", "Called on by %s: says it has told all it knows, though it %s." % [by, why], {"lie": true, "why": why, "outcome": "nothing", "asker": asker_id})
-		return {"lines": [_mind().say_voiced(n, "call_on_nothing", "I've told the town all I know.")], "facts": [],
+		return {"lines": [_nothing_line(n)], "facts": [],
 			"outcome": "nothing", "reason": "", "lie": true}
 	var reason: String = _defer_reason(w, n, still + still_late, still_seen, asker_id)
 	var line: Dictionary = refusal_line(n, reason, asker_name)
@@ -126,6 +126,26 @@ static func respond(w, n, asker_id: String = "player") -> Dictionary:
 	return {"lines": [line], "facts": [], "outcome": outcome, "reason": reason, "lie": false}
 
 ## The spoken refusal for a reason ("" for a plain deflection), to `asker_name`.
+## Whether n has told the town anything: a gift claimed in public, a reading shared, or a
+## sighting, alibi or late reader's reading put before the town.
+static func told_town(n) -> bool:
+	if n.claim_public:
+		return true
+	if n.info_log.any(func(e): return e.get("shared", false)):
+		return true
+	for k in n.told_to:
+		if str(k).begins_with("town|"):
+			return true
+	return false
+
+## Nothing more to say: "I've told the town all I know", or, from someone who has told the
+## town nothing at all, their plain deflection instead (Michael, Dec 20: "everything I know"
+## rang false from someone who hadn't said a word). The outcome is still "nothing".
+static func _nothing_line(n) -> Dictionary:
+	if told_town(n):
+		return _mind().say_voiced(n, "call_on_nothing", "I've told the town all I know.")
+	return _mind().say_voiced(n, "withheld_deflect", "Why single me out? Ask someone else.")
+
 static func refusal_line(n, reason: String, asker_name: String = "Demonologist") -> Dictionary:
 	match reason:
 		"burden":

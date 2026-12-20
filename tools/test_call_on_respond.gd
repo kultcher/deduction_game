@@ -60,7 +60,21 @@ func _init() -> void:
 	var q = w.living_good().filter(func(m): return m.info_log.is_empty() and m.beliefs.filter(func(b): return b.get("kind", "") == "saw").is_empty())
 	if not q.is_empty():
 		var r0: Dictionary = MindCallOn.respond(w, q[0])
-		_check(r0["outcome"] == "nothing" and not r0["lie"], "with nothing unshared, it says it has told the town all it knows")
+		_check(r0["outcome"] == "nothing" and not r0["lie"], "with nothing unshared, it has nothing more to tell")
+		# What it says depends on whether it has told the town anything (Michael, Dec 20): "all I
+		# know" only from someone who has; from someone who hasn't said a word, a deflection.
+		var mind = load("res://sim/mind.gd")
+		var p0 = q[0]
+		var was_public: bool = p0.claim_public
+		p0.claim_public = false
+		var quiet: Dictionary = MindCallOn.respond(w, p0)
+		var quiet_ok: bool = MindCallOn.told_town(p0) or _said(quiet) == _said({"lines": [mind.say_voiced(p0, "withheld_deflect", "Why single me out? Ask someone else.")]})
+		_check(quiet["outcome"] == "nothing" and quiet_ok, "having told the town nothing, it deflects (%s)" % _said(quiet))
+		p0.claim_public = true
+		var spoken: Dictionary = MindCallOn.respond(w, p0)
+		_check(spoken["outcome"] == "nothing" and _said(spoken) == _said({"lines": [mind.say_voiced(p0, "call_on_nothing", "I've told the town all I know.")]}),
+			"out with a gift before the town, it has told all it knows (%s)" % _said(spoken))
+		p0.claim_public = was_public
 	# Already out with the gift: it shares what's new.
 	var c1: Array = _holder_case()
 	var w1 = c1[0]
