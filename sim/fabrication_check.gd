@@ -317,14 +317,31 @@ const TRUTH_NOTE: String = "the lie would have gained it little, so it told the 
 ## Whether evil, knowing its own team, takes a reading to be true: 1 true, 0 false, -1 can't say. Only
 ## for gifts that read alignment, which evil knows (Seer, Dowser, Archivist, Magistrate); a Marked or
 ## Delusional soul's quirks it doesn't know are ignored, as evil would.
-static func believed_true(w, entry: Dictionary) -> int:
+## `as_taken`: judge by alignment on the night the reading was taken, as evil, knowing when its team
+## grew, can: a soul the Revenant's curse turned since then was good when read (smarter evil 3.1;
+## seed 54875 had a true Dowser reading taken for a Delusional one).
+## `holder_id`, with as_taken: whose reading it is, to find evil's note of its team then.
+static func believed_true(w, entry: Dictionary, as_taken: bool = false, holder_id: String = "") -> int:
 	var d: Dictionary = entry.get("data", {})
-	var ev: Callable = func(id: String) -> bool: return w.by_id.has(id) and w.by_id[id].is_evil()
+	# As taken: evil's team as it stood then, noted when the reading was taken (World._note_team_then),
+	# else the curse's dates (evil_as_taken).
+	var then: Dictionary = team_then(w, holder_id, entry) if as_taken else {}
+	var ev: Callable = func(id: String) -> bool:
+		if not then.is_empty():
+			return id in then.get("evil", [])
+		if not w.by_id.has(id):
+			return false
+		return evil_as_taken(w.by_id[id], entry) if as_taken else w.by_id[id].is_evil()
+	var role_of: Callable = func(id: String) -> String:
+		if then.get("roles", {}).has(id):
+			return str(then["roles"][id])
+		return str(w.by_id[id].role) if w.by_id.has(id) else ""
+	var demon_now: String = str(then.get("demon", w.demon_id))
 	match str(entry.get("role", "")):
 		"seer":
 			if not d.has("yes"):
 				return -1
-			var has_demon: bool = d.get("pair", []).any(func(id): return str(id) == w.demon_id or (w.by_id.has(str(id)) and C.is_demon(str(w.by_id[str(id)].role))))
+			var has_demon: bool = d.get("pair", []).any(func(id): return str(id) == demon_now or C.is_demon(role_of.call(str(id))))
 			return 1 if bool(d["yes"]) == has_demon else 0
 		"dowser":
 			if not d.has("count"):
@@ -333,7 +350,7 @@ static func believed_true(w, entry: Dictionary) -> int:
 		"archivist":
 			if not d.has("role"):
 				return -1
-			return 1 if d.get("pair", []).any(func(id): return w.by_id.has(str(id)) and str(w.by_id[str(id)].role) == str(d["role"])) else 0
+			return 1 if d.get("pair", []).any(func(id): return role_of.call(str(id)) == str(d["role"])) else 0
 		"magistrate":
 			if not d.has("same"):
 				return -1
@@ -344,6 +361,33 @@ static func believed_true(w, entry: Dictionary) -> int:
 			return 1 if bool(d["same"]) == (ev.call(a) == ev.call(b)) else 0
 	return -1
 
+
+## The key evil's note of its team then is kept under, for a holder's reading.
+static func team_key(holder_id: String, e: Dictionary) -> String:
+	return "%s:%d:%s:%s" % [holder_id, int(e.get("day", -1)), str(e.get("role", "")), "d" if e.has("phase") else "n"]
+
+## Evil's note of its team when holder's reading e was taken, or {}.
+static func team_then(w, holder_id: String, e: Dictionary) -> Dictionary:
+	if holder_id == "" or w.evil_plan.is_empty():
+		return {}
+	return w.evil_plan.get("team_then", {}).get(team_key(holder_id, e), {})
+
+## Whether o was evil when the reading e was taken, as evil, knowing when its team grew and shrank,
+## can tell: a soul the Revenant's curse turned at a hanging on day T is evil from night T (a day
+## reading on day T came before the hanging), until the curse lifts at the day-F meeting (good again
+## from night F). Anyone else, as now (smarter evil 3.1; seed 54875; Codex on #1180).
+static func evil_as_taken(o, e: Dictionary) -> bool:
+	var t: int = int(o.turned_day)
+	if t < 0:
+		return o.is_evil()
+	var n: int = int(e.get("day", -1))
+	# A Magistrate reads alignment at the day's nomination, before that day's hanging, though it
+	# learns the answer that night (magistrate.gd _evil_at_nomination; Codex on #1180).
+	var by_day: bool = e.has("phase") or str(e.get("role", "")) == "magistrate"
+	var began: bool = (t < n) if by_day else (t <= n)
+	var f: int = int(o.freed_day)
+	var ended: bool = f >= 0 and ((f < n) if by_day else (f <= n))
+	return began and not ended
 
 static func _name(w, id: String) -> String:
 	return w.by_id[id].name if w.by_id.has(id) else id

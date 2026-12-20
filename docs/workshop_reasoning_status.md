@@ -17,7 +17,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168.
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180.
 
 ## Keeping this current
 
@@ -289,6 +289,15 @@ Recency is attention-only (`sim/recency.gd`):
   under the same `caught_other:*` and `face_aside_other:*` keys, and answered on the spot
   (`MindSupport._vouch_caught`, `rebut_seen_out`).
 
+- **Evil's memory of its own Poisoner and its team** (`evil_plan.poisoned`, `evil_plan.team_then`;
+  Michael, Dec 20; smarter evil 3.1): evil remembers whom its Poisoner poisoned each night, and, when
+  a Seer, Dowser, Archivist or Magistrate reading is taken, who among its subjects was on evil's team,
+  who was the Demon and their gifts (`World._note_team_then`). It judges a good soul's shared readings
+  by that (`FabricationCheck.believed_true`, as taken). A false one that nothing explains (its own
+  poison that night, a claimed Ill-Omened hanging, a good soul's claimed Mark leaning it toward evil,
+  a Seer's red herring for a false "yes", or a good soul's claim of the one burden in play) makes evil
+  take the reader for Delusional and spare it at the kill (`Evil.inferred_delusional`,
+  `KILL_INFERRED_DELUSIONAL`). Evil's choices only: no good mind's beliefs change.
 - **A made-up alibi for the Demon** (`Evil.alibi_lies`; Michael, Dec 12): a Minion home on its
   Demon's block, on a night the Demon went out, may hold a `stayed_in` belief about the Demon that
   never happened (`fake: true`, a window glimpse), on a roll of its Insight times the pressure on the
@@ -484,6 +493,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-20 (evil's memory of its Poisoner and its team; smarter evil 3.1, #1180):** Evil kept
+  no record of whom its Poisoner had poisoned, and judged readings only by today's alignments. →
+  It remembers both, judges a reading by its team as it stood then, and spares a reader it takes for
+  Delusional. Verified with `test_spare_delusional`; golden unchanged.
 - **2026-12-20 (own burden for a turned soul's good self, playtest 58715 note 8):** An evil soul's
   cover mind passed the judge an empty burden, so a Marked or Unrequited soul turned by the
   Revenant's curse "knew" it held none. That ruled it out as the holder and left the burden free
