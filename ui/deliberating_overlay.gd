@@ -64,7 +64,17 @@ func _init() -> void:
 	pct_label.add_theme_font_size_override("font_size", 15)
 	box.add_child(pct_label)
 
+func show_indeterminate() -> void:
+	progress = 0.0
+	ring.ratio = 0.0
+	ring.visible = false
+	pct_label.text = ""
+	pct_label.visible = false
+	visible = true
+
 func show_progress(ratio: float = 0.0) -> void:
+	ring.visible = true
+	pct_label.visible = true
 	progress = clampf(ratio, 0.0, 1.0)
 	ring.ratio = progress
 	pct_label.text = "%d%%" % roundi(progress * 100.0)
@@ -75,4 +85,6 @@ func finish() -> void:
 	visible = false
 	progress = 0.0
 	ring.ratio = 0.0
+	ring.visible = true
 	pct_label.text = "0%"
+	pct_label.visible = true
