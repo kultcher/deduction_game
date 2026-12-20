@@ -322,14 +322,14 @@ const LINES = {
 	"anger_accused_my_friend": "You accused {subject} before the whole town. They're dear to me.",
 	"anger_backed_hanging": "You backed hanging {subject}. I didn't want that.",
 	# Burdens (Michael, Nov 21): held for the Burdens build. The Ill-Omened warnings wait on his redraft.
-	"burden_marked_since_birth": "I've carried the mark since birth, Demonologist. Gifts read me crooked; that's all {reader} saw.",
+	"burden_marked_since_birth": "I've been Marked since birth, Demonologist. Gifts read me crooked; that's all {reader} saw.",
 	"burden_marked_counterclaim": "A bold bluff, but {claimant} isn't Marked. I am, and there's only the one.",
 	"burden_marked_private": "Between us, Demonologist: I'm Marked. If a gift ever names me evil, that's why.",
 	"burden_marked_public": "A card face-up for all of you: I'm Marked. A gift may read me as evil; it would be wrong.",
-	"burden_unrequited_reveal": "No scandal, I'm afraid. I went to {beloved}'s door. I care for them. They don't know.",
+	"burden_unrequited_reveal": "No scandal, I'm afraid. I went to {beloved}'s door. An Unrequited love. They don't know.",
 	"burden_unrequited_defend": "{beloved}? I'm not buying it. You'll need a better hand than that.",
-	"burden_unrequited_spell_breaks": "I've backed {beloved} long enough. I can't any more.",
-	"burden_unrequited_grave": "No game this time. I went to {beloved}'s grave. I cared for them, and they never knew.",
+	"burden_unrequited_spell_breaks": "I've backed {beloved} long enough on an Unrequited love. I can't any more.",
+	"burden_unrequited_grave": "No game this time. I went to {beloved}'s grave. My love for them was Unrequited, and they never knew.",
 	"burden_ill_omened_counterclaim": "{claimant} is bluffing. I'm the Ill-Omened, and there's only one.",
 	"burden_denial": "Me, {burden}? Hardly. Whoever sold you that was cheating you.",
 	"burden_double_claim": "{a} and {b} both say they're {burden}. There's only one; one of them is bluffing.",
@@ -350,7 +350,7 @@ const LINES = {
 	# A good night-walker seen off its gift's walk (Michael, Nov 29).
 	"defence_reveal_where": "Not on {seen}, though. My gift dealt me {block}, {when}.",
 	# The real Unrequited, when another claims its burden (Michael, Nov 29).
-	"burden_unrequited_counterclaim": "{claimant}'s bluffing. That card's mine: I've carried a torch for {beloved} a long while, and they've never seen it.",
+	"burden_unrequited_counterclaim": "{claimant}'s bluffing. That card's mine: an Unrequited torch I've carried for {beloved} a long while, and they've never seen it.",
 	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
 	"ward_thanks": "My thanks to the Demonologist, who warded my door last night.",
 	"ward_thanks_quiet": "The Demon never sat down at my table.",

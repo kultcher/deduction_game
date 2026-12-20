@@ -590,6 +590,10 @@ func _draw() -> void:
 			elif not n.alive:
 				draw_line(hd.position, hd.end, Color(0.2, 0.55, 0.95), 3.0)
 				draw_line(hd.position + Vector2(hd.size.x, 0), hd.position + Vector2(0, hd.size.y), Color(0.2, 0.55, 0.95), 3.0)
+			if w.scenes.has(sid):
+				var mark_tex = UITheme.tex(scene_mark(w.scenes[sid]))
+				if mark_tex != null:
+					_ui_commands.append({"kind": "scene_mark", "tex": mark_tex, "rect": scene_mark_rect(hd)})
 			if zoom_block != "":
 				if (_hover.get("kind", "") == "home" and _hover.get("id", "") == n.id) or (_hover.get("kind", "") == "scene" and _hover.get("id", "") == sid):
 					_ui_commands.append({"kind": "hover_box", "rect": hd.grow(3), "radius": 7, "bw": 2})
@@ -682,7 +686,7 @@ func _draw_ui_overlay() -> void:
 					var pill: Rect2 = cmd["pill"]
 					canvas.draw_style_box(UITheme.flat(UITheme.color("paper"), UITheme.color("border"), 1, 8, 0), pill)
 					canvas.draw_string(font, pill.position + Vector2(5, cmd["pill_fs"] + 1), cmd["pill_txt"], HORIZONTAL_ALIGNMENT_LEFT, -1, cmd["pill_fs"], UITheme.color("ink"))
-			"speech_icon":
+			"speech_icon", "scene_mark":
 				canvas.draw_texture_rect(cmd["tex"], cmd["rect"], false, Color.WHITE)
 			"unseen_badge":
 				var bc: Vector2 = cmd["center"]
@@ -769,6 +773,17 @@ static func speech_icon_rect(anchor: Vector2, standee_h: float, busy: bool) -> R
 	if busy:
 		return Rect2(anchor - Vector2(w, h) / 2.0, Vector2(w, h))
 	return Rect2(Vector2(anchor.x - w / 2.0, anchor.y - h - 2.0), Vector2(w, h))
+
+## A Demon victim's cottage carries a mark at its top left: a question mark while its trace is
+## still to be found, a checkmark once the player has searched it (Michael, Dec 20).
+static func scene_mark(scene: Dictionary) -> String:
+	return "ui/map_markers/scene_searched" if bool(scene.get("searched", false)) else "ui/map_markers/scene_unsearched"
+
+## The mark sits over the cottage art's top-left corner, sized from the cottage and capped
+## so it stays a small badge at every zoom.
+static func scene_mark_rect(cottage: Rect2) -> Rect2:
+	var s: float = clampf(cottage.size.x * 0.3, 14.0, 34.0)
+	return Rect2(cottage.position - Vector2(s, s) * 0.2, Vector2(s, s))
 
 ## Queue one busy/free speech bubble and its hover tooltip. The hit is tooltip-only
 ## (kind "speech"): clicking it changes nothing, so the whole-town view still exposes

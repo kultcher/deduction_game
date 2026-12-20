@@ -30,16 +30,20 @@ func _run() -> void:
 	check(ov.title_label.text == "Deliberating...", "title says Deliberating...")
 	check(ov.pct_label.text == "0%", "initial percentage is 0%")
 
+	ov.show_indeterminate()
+	check(ov.visible and not ov.ring.visible and not ov.pct_label.visible,
+		"show_indeterminate() shows overlay without frozen ring or 0%% label")
+
 	ov.show_progress(0.75)
-	check(ov.visible and ov.pct_label.text == "75%" and absf(ov.ring.ratio - 0.75) < 1e-6,
+	check(ov.visible and ov.ring.visible and ov.pct_label.visible and ov.pct_label.text == "75%" and absf(ov.ring.ratio - 0.75) < 1e-6,
 		"show_progress(0.75) reveals overlay with circular ring at 75%% (%s)" % ov.pct_label.text)
 
 	ov.finish()
-	check(not ov.visible and ov.progress == 0.0 and ov.pct_label.text == "0%",
+	check(not ov.visible and ov.progress == 0.0 and ov.pct_label.text == "0%" and ov.ring.visible and ov.pct_label.visible,
 		"finish() hides and resets overlay")
 	ov.free()
 
-	# 2. Main UI main-thread deferred overlay, input blocker, placement above log panel, and state parity.
+	# 2. Main UI main-thread deferred overlay, per-bucket gating, input blocker, placement above log panel, and state parity.
 	var scene = load("res://ui/main.tscn").instantiate()
 	scene.show_script_at_start = false
 	scene.pacing_enabled = false
@@ -59,15 +63,32 @@ func _run() -> void:
 	if scene.g.state == "approach":
 		scene._run("decline")
 	scene.defer_deliberating = true
-	scene._est_deliberation_sec = 0.2
+	scene._est_deliberation_sec = {"light": 0.2, "case": 0.2, "dawn": 0.2}
 	check(not scene._should_show_deliberating("go kitchen"), "non-deliberation command stays immediate")
-	check(not scene._should_show_deliberating("wait"), "fast estimate (< 1.5 s) does not flash overlay")
+	check(not scene._should_show_deliberating("wait"), "fast light estimate (< 1.5 s) does not flash overlay")
+	check(scene._deliberation_bucket("press card 1") == "case", "press command is tracked in case bucket")
+	check(not scene._should_show_deliberating("press card 1"), "fast case estimate (< 1.5 s) does not flash overlay")
+	scene._est_deliberation_sec["case"] = 2.5
+	check(scene._should_show_deliberating("press card 1"), "slow case estimate (>= 1.5 s) triggers overlay for press")
+	check(not scene._should_show_deliberating("wait"), "slow case estimate does not trigger overlay for light commands")
 
-	scene._est_deliberation_sec = 2.0
-	check(scene._should_show_deliberating("wait"), "slow estimate (>= 1.5 s) activates overlay before command runs")
+	var orig_day: int = scene.g.w.day
+	scene.g.w.day = 2
+	scene._est_deliberation_sec = {"light": 0.1, "case": 0.1, "dawn": 0.1}
+	check(scene._should_show_deliberating("lookout square"), "Day 2+ dawn always shows even when light/dawn estimates are fast")
+	check(scene._should_show_deliberating("ward jory"), "Day 2+ ward always shows")
+	check(scene._should_show_deliberating("sleep"), "Day 2+ sleep always shows")
+	scene._est_deliberation_sec["dawn"] = 25.0
+	check(not scene._should_show_deliberating("bye"), "slow dawn estimate (25 s) does not flash overlay on bye")
+	check(not scene._should_show_deliberating("gossip"), "slow dawn estimate (25 s) does not flash overlay on gossip")
+	check(not scene._should_show_deliberating("wait"), "slow dawn estimate (25 s) does not flash overlay on wait")
+	scene.g.w.day = orig_day
+
+	scene._est_deliberation_sec = {"light": 2.0}
+	check(scene._should_show_deliberating("wait"), "slow light estimate (>= 1.5 s) activates overlay before command runs")
 	scene._run("wait")
-	check(scene._cmd_busy and scene.cmd_blocker.visible and scene.deliberating.visible,
-		"while waiting a frame, _cmd_busy, cmd_blocker, and deliberating overlay are all active")
+	check(scene._cmd_busy and scene.cmd_blocker.visible and scene.deliberating.visible and not scene.deliberating.ring.visible and not scene.deliberating.pct_label.visible,
+		"while waiting frames, _cmd_busy, cmd_blocker, and indeterminate deliberating overlay are all active")
 
 	# Verify placement centred above the text log while visible.
 	scene._place_deliberating()
@@ -82,7 +103,7 @@ func _run() -> void:
 	scene._run("sleep")
 	check(scene.g.w.day == prev_day and scene.g.w.phase == prev_phase, "re-entrant command is ignored while _cmd_busy")
 
-	await _frames(3)
+	await _frames(4)
 	check(not scene._cmd_busy and not scene.cmd_blocker.visible and not scene.deliberating.visible,
 		"overlay and input blocker clear once main-thread command finishes")
 	check(scene.g.w.day == ref.w.day and scene.g.w.phase == ref.w.phase and scene.g.state == ref.state,
