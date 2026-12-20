@@ -298,6 +298,20 @@ func _initialize() -> void:
 	check(heard.count("wheel_click") >= 12, "a tick for most slices passing: 8 people, three turns (%d)" % heard.count("wheel_click"))
 	wheel.queue_free()
 	sfx.cooldown_ms = Sfx.COOLDOWN_MS
+	# Tears close together each sound, with the cooldown in force (Codex on #1136: reduced
+	# motion halves the kill's gaps to 25-50 ms); several due in one frame sound as one.
+	var tearing = preload("res://ui/fx/paper_tear.gd").new()
+	tearing.mode = "demon"
+	tearing._tears = [{"from": 0.10}, {"from": 0.13}, {"from": 0.16}, {"from": 0.16}]
+	host.add_child(tearing)
+	var ts = CutsceneSounds.new(host, [])
+	gap.call()
+	sfx.played.clear()
+	for at in [0.10, 0.13, 0.16]:
+		tearing.t = at
+		ts._tick_tear(tearing)
+	check(sfx.played == ["tear_fast", "tear_fast", "tear_fast"], "tears 30 ms apart each sound; two due at once sound as one (%s)" % str(sfx.played))
+	tearing.queue_free()
 	# The toll stands in for the nightfall bell that follows an execution.
 	gap.call()
 	sfx.played.clear()

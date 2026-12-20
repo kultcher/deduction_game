@@ -158,12 +158,12 @@ static func mark_children(node: Node, kind: String) -> Node:
 
 ## Plays `kind` from anywhere in the tree (the board and the Workshop cue their own sounds).
 ## Silent when the player isn't running (headless, or no UISounds autoload).
-static func cue(from: Node, kind: String) -> void:
+static func cue(from: Node, kind: String, pitch: float = 1.0, scheduled: bool = false) -> void:
 	if from == null or not from.is_inside_tree():
 		return
 	var player: Node = from.get_tree().root.get_node_or_null("UISounds")
 	if player != null:
-		player.play(kind)
+		player.play(kind, pitch, scheduled)
 
 
 ## Starts or stops a loop from anywhere in the tree (the meeting's crowd). Silent without the
@@ -321,11 +321,13 @@ func _press(kind: String, pitch: float = 1.0) -> void:
 
 
 ## Plays one kind now; returns the player, or null when silent (off, unknown, in cooldown).
-func play(kind: String, pitch: float = 1.0) -> AudioStreamPlayer:
+## `scheduled`: an animation's own beat (a tear, a wheel's tick), which skips the double-click
+## cooldown, since its timing is the animation's and close beats are meant (Codex on #1136).
+func play(kind: String, pitch: float = 1.0, scheduled: bool = false) -> AudioStreamPlayer:
 	if not enabled or kind == "none" or not _streams.has(ALIASES.get(kind, kind)) or _players.is_empty():
 		return null
 	var now := Time.get_ticks_msec()
-	if now - int(_last_ms.get(kind, -100000)) < cooldown_ms:
+	if not scheduled and now - int(_last_ms.get(kind, -100000)) < cooldown_ms:
 		return null
 	# The execution's toll is the deep stroke; the nightfall that follows it doesn't ring again.
 	if kind == "toll":

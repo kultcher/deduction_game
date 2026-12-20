@@ -87,16 +87,17 @@ func _tick_tear(tr) -> void:
 	if tr != _tear:
 		_tear = tr
 		_tears_heard = {}
+	# Each tear plays as it starts, however close together (they skip the click cooldown: Codex
+	# on #1136). Several due in one frame (a click jumping to the end) sound as one.
+	var due := 0
 	for i in tr._tears.size():
 		if not _tears_heard.has(i) and tr.t >= float(tr._tears[i].from):
 			_tears_heard[i] = true
-			# The execution's three slow tears play full; the kill's flurry of seven, softer.
-			Sfx.cue(_host, "tear" if tr.mode == "execution" else "tear_fast")
+			due += 1
+	if due > 0:
+		# The execution's three slow tears play full; the kill's flurry of seven, softer.
+		Sfx.cue(_host, "tear" if tr.mode == "execution" else "tear_fast", 1.0, true)
 
 
 func _play_pitched(kind: String, pitch: float) -> void:
-	if _host == null or not _host.is_inside_tree():
-		return
-	var player: Node = _host.get_tree().root.get_node_or_null("UISounds")
-	if player != null:
-		player.play(kind, pitch)
+	Sfx.cue(_host, kind, pitch, true)
