@@ -72,8 +72,19 @@ func _run() -> void:
 	var leaving: Dictionary = _report(w, wit, nb, b, 1, "window", "leaving_home")
 	_check(MurderTag.near_murder(w, street), "a street sighting on the murder block that night is tagged")
 	_check(MurderTag.near_murder(w, window), "a window sighting of someone out in the street there is tagged")
-	_check(not leaving.has("detail"), "nothing new is stored on the card: the interface reads the town-known homes")
+	_check(str(leaving.get("detail", "")) == "leaving_home" and str(window.get("detail", "")) == "street" and not street.has("detail"),
+		"a window card carries what its line said; a street card has no detail")
 	_check(not MurderTag.near_murder(w, leaving), "seeing someone leave their house there isn't tagged (Michael, Dec 20)")
+	# "Out in the street" on the person's own block: evil's invented window sighting or one
+	# from its made-up watch (sim/evil.gd), or a Changeling wearing a neighbour's face
+	# (sim/world_night.gd), all filed by the same report. The tag follows the line
+	# (Michael, Dec 20, via Seneschal).
+	var own_street: Dictionary = MindAnswers.sighting_report(w, wit, {"kind": "saw", "who": nb.id, "loc": "", "block": b, "day": 1, "phase": C.NIGHT, "how": "window", "detail": "street"}, 1)
+	_check(str(own_street["observation"]["after"]).contains("out in the street") and MurderTag.near_murder(w, own_street["fact"]),
+		"a window line of a neighbour out in the street on their own block is tagged")
+	var old_card: Dictionary = leaving.duplicate()
+	old_card.erase("detail")
+	_check(not MurderTag.near_murder(w, old_card), "a window card without a detail falls back to the town-known home")
 	_check(not MurderTag.near_murder(w, _report(w, wit, s, b, 2, "street", "street")), "the same block on another night isn't tagged")
 	_check(not MurderTag.near_murder(w, _report(w, wit, s, found.other, 1, "street", "street")), "another block that night isn't tagged")
 

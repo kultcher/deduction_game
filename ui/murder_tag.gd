@@ -50,13 +50,15 @@ static func placement(w, card: Dictionary) -> Dictionary:
 			b = C.loc_block(str(card["loc"]))
 		if b == "":
 			return {}
-		# Seen from a window on their own block: "I saw them leave their house", which puts them
-		# at home, not out near the scene (Michael, Dec 20). Read from the card and the town-known
-		# homes alone, kept in the interface (Michael, Dec 20, via Seneschal: no sim field). Honest
-		# sightings always agree with the spoken line; a lie or a stolen face that says "out in the
-		# street" on the person's own block goes untagged too.
-		if str(card.get("how", "")) == "window" and _home_block(w, card) == b:
-			return {}
+		# Seen from a window leaving their house: that puts them at home, not out near the scene
+		# (Michael, Dec 20). Read from the card's `detail`, what the spoken line said, so a lie or a
+		# stolen face that says "out in the street" on the person's own block is tagged like the
+		# line reads (Michael, Dec 20, via Seneschal). A window card without one (none the game
+		# makes now) falls back to the town-known home.
+		if str(card.get("how", "")) == "window":
+			var det: String = str(card.get("detail", ""))
+			if det == "leaving_home" or (det == "" and _home_block(w, card) == b):
+				return {}
 		return {"block": b, "night": int(card.get("day", -1))}
 	if k == "info" and str(card.get("role", "")) == "nightwatch":
 		var d = card.get("data", {})
