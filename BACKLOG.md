@@ -8,7 +8,7 @@ places being shaped live in role_exploration.md. Built, settled and closed items
 and removed on Dec 20.
 
 **Priority (Michael, Dec 11):** the items in the [Priority section](#priority-michael-dec-11)
-come first. What's left: smarter evil's undesigned ideas and follow-ups (Beadle on hold, Dec 19)
+come first. What's left: smarter evil's undesigned ideas and follow-ups (no new backlog work for Beadle, Dec 20)
 and the Brute (held).
 
 **Priorities (Michael, Nov 20 reprioritization):** clear section 2 (small features and
@@ -96,8 +96,8 @@ Brute, held.
 
 1. **Smarter evil** (merged by Michael, Dec 11). Design note, with every ruling:
    [docs/design/smarter_evil.md](docs/design/smarter_evil.md). The decided pieces are built and
-   closed (BACKLOG_COMPLETED.md, "Built, Dec 19"). **Beadle is on hold: no new work until Michael
-   says (Dec 19).** What's left:
+   closed (BACKLOG_COMPLETED.md, "Built, Dec 19"). **Beadle takes no new backlog work until Michael
+   says (Dec 19); since Dec 20 he's off hold only for the playtest 58715 fixes and reviews.** What's left:
 
    - **More ideas (Michael, Dec 18).** Awaiting design.
      - **Spare the Delusional.** When evil works out that someone is likely Delusional, it avoids
