@@ -55,31 +55,36 @@ func _init() -> void:
 	var res := {"nominee": t.id, "by": "player", "yes": [a.id, b.id], "no": [], "count": 9, "threshold": 4,
 		"prev_block": "", "prev_block_count": 0, "outcome": "on_block",
 		"voter_parts": {a.id: {"margin": far, "yes": true, "parts": {}}, b.id: {"margin": close, "yes": true, "parts": {}}}}
-	var lines: Array = MindVote.vote_resistance_lines(w, res)
+	var lines: Array = _fresh_lines(w, res)
 	var want: String = Dialogue.voice_line(b.id, "vote_yes_close", "Aye, though it was a close thing for me.", {"nominee": t.name})
 	check(lines.size() == 1 and lines[0].speaker == b.id and want.substr(0, 10) in str(lines[0].text), "the yes only just over the line says it was close (%s)" % str(lines))
 
+	# Playtest 58715 (Michael, Dec 20): no "Aye! Just about." after a vote that failed.
+	res.outcome = "fails"
+	check(_fresh_lines(w, res).is_empty(), "a close yes isn't voiced when the vote failed")
+	res.outcome = "on_block"
+
 	# Nobody close: nothing is said.
 	res.voter_parts[b.id].margin = far
-	check(MindVote.vote_resistance_lines(w, res).is_empty(), "with every yes comfortable, no yes speaks")
+	check(_fresh_lines(w, res).is_empty(), "with every yes comfortable, no yes speaks")
 
 	# The closest of two close voters speaks, and only one.
 	res.voter_parts[a.id].margin = close
 	res.voter_parts[b.id].margin = close * 0.5
-	lines = MindVote.vote_resistance_lines(w, res)
+	lines = _fresh_lines(w, res)
 	check(lines.size() == 1 and lines[0].speaker == b.id, "of two close yeses, only the closest speaks")
 
 	# An evil voter only just over the line, by its good self's weighing, hedges like anyone.
 	res.yes = [e.id]
 	res.voter_parts = {e.id: {"margin": close, "yes": true, "parts": {}}}
-	lines = MindVote.vote_resistance_lines(w, res)
+	lines = _fresh_lines(w, res)
 	check(lines.size() == 1 and lines[0].speaker == e.id, "an evil voter close by its good self's weighing hedges as its cover would")
 
 	# The nominator and the nominee never hedge.
 	res.yes = [a.id]
 	res.by = a.id
 	res.voter_parts = {a.id: {"margin": close, "yes": true, "parts": {}}}
-	check(MindVote.vote_resistance_lines(w, res).is_empty(), "the nominator doesn't hedge their own nomination")
+	check(_fresh_lines(w, res).is_empty(), "the nominator doesn't hedge their own nomination")
 
 	# A friend's reluctant yes is the ballot's one hedge.
 	res.by = "player"
@@ -88,7 +93,7 @@ func _init() -> void:
 		var f = w.by_id[friend_ids[0]]
 		res.yes = [f.id, b.id]
 		res.voter_parts = {f.id: {"margin": close, "yes": true, "parts": {}}, b.id: {"margin": close * 0.5, "yes": true, "parts": {}}}
-		lines = MindVote.vote_resistance_lines(w, res)
+		lines = _fresh_lines(w, res)
 		check(lines.size() == 1 and lines[0].speaker == f.id, "a friend's reluctant yes is the one hedge; no second close yes speaks")
 	else:
 		print("SKIP the friend case: this deal's nominee has no living good friend")
@@ -97,3 +102,10 @@ func _init() -> void:
 func _finish() -> void:
 	print("\n%d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
+
+
+## Each case here is its own meeting: the town's once-a-meeting record of vote explanations
+## (MindVote.VOTE_LINES_ONCE; Michael, Dec 20) starts empty for it.
+func _fresh_lines(w, res: Dictionary) -> Array:
+	w.meeting.erase("said")
+	return MindVote.vote_resistance_lines(w, res)

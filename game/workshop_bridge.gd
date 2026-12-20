@@ -233,7 +233,11 @@ static func _listener(input: Dictionary, n, now: Dictionary, w = null) -> void:
 		input["regular_haunts"] = known_haunts(w, n)
 		input["own_home"] = own_home(w, n, input.listener.own_outings)
 		if not n.is_evil():
-			input["own_burden"] = own_burden(n)
+			# An evil NPC's good self (its shadow) knows the burden its real self holds: the shadow
+			# carries no burden fields, so it read as holding none, ruling itself out as the Marked
+			# and leaving the Mark free for someone else (playtest 58715, note 8: Dorian, turned by
+			# the curse, claimed the only Mark and then weighed Isolde being Marked).
+			input["own_burden"] = own_burden(n, w.by_id.get(n.id, n) if n.is_shadow else n)
 			input.listener["withheld"] = withheld_seen(w, n)
 		# The Demon's kill nights as the town saw them, for spared suspicion (Connections.spared;
 		# Michael, Dec 13): public deaths and public claims only, the same for every listener.
@@ -317,11 +321,15 @@ static func _reading(source: String, e: Dictionary) -> Dictionary:
 ## Seneschal): {"self", "kind"}. A burden is known to its holder unless it's hidden
 ## (ScriptDef.HIDDEN_SECRETS: the Delusional), so "kind" is the burden it holds and knows,
 ## or "" for none it would know of. An evil NPC passes none: its view is its good self's.
-static func own_burden(n) -> Dictionary:
-	var held: String = str(n.secret_mod)
+## `holder`: whose burden it is, the real self for a cover mind (playtest 58715, note 8); the
+## Delusion eligibility stays the mind's own gift, a cover's being the gift it claims (Codex on
+## #1169: an evil soul's real gift isn't what its good self reasons from).
+static func own_burden(n, holder = null) -> Dictionary:
+	var h = holder if holder != null else n
+	var held: String = str(h.secret_mod)
 	# delusional_ok: whether its gift could be the Delusional one (the deal's placement rules),
 	# for its own Delusion prior (CaseEval.own_delusion_prior; shared Delusion doubt, Nov 22).
-	return {"self": n.id, "kind": held if held != "" and bool(n.burden_self_known) and held not in ScriptDef.HIDDEN_SECRETS else "",
+	return {"self": n.id, "kind": held if held != "" and bool(h.burden_self_known) and held not in ScriptDef.HIDDEN_SECRETS else "",
 		"delusional_ok": preload("res://workshop/source_doubt.gd").could_hold_secret(str(n.role), "delusional")}
 
 ## The nights an NPC knows it spent at home, for its movement model (view.own_home):

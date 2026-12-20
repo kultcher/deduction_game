@@ -679,3 +679,15 @@ Relayed by Seneschal; the wording follows his message closely.
   keeps full weight. Argon's probe (10 NPCs, seeds 1, 3 and 4): 0.70 sits between 0.65, where the
   player's word barely helps a real Marked, and 0.75.
 
+
+## 18. A confessed secret names its night (Michael, Dec 20)
+
+From playtest 58715 (the Coroner's review, note 4). Merrin explained her nights out with the same
+Unrequited card (#114) for Night 2, Night 3 and her defences. Each press logged a new claim for that
+night, but neither the line nor the card said which night it answered.
+
+**Decided (Michael, Dec 20):**
+- the night goes into the confessed secret's card;
+- an answer matching an earlier night's gets a "same as before" prefix.
+
+Beadle and Herald are building it.

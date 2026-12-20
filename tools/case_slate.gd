@@ -344,7 +344,7 @@ func _one(sd: int, name: String, before_only: bool = false) -> Dictionary:
 					return {}
 			cited.append(_add(g, _sight(wit, s, b.home_block, 1)))
 			cited.append(_add(g, {"kind": "secret", "source": s.id, "subject": [s.id], "owner": s.id, "secret_kind": "unrequited", "beloved": named.id,
-				"day": 1 if real_love else 2, "phase": 1, "text": "%s admitted they have an unrequited love for %s." % [s.name, named.name]}))
+				"day": 1 if real_love else 2, "phase": 1, "text": "%s admitted they have an Unrequited love for %s." % [s.name, named.name]}))
 			sources += [wit] if real_love else [wit, b]
 		"lie_seer", "lie_seer_reversed", "lie_gravedigger":
 			# Word against word: the Minion bluffs the gift, the real holder reads, the player

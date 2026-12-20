@@ -483,6 +483,11 @@ Asked where they were at night:
 - Direct questions about who they saw at night get an answer 95% of the time.
 - Caught out by a sighting, a good walker owns the earlier "home" story ("So yes: I was
   out…"). Evil can bluff an Unrequited visit. The old Sleepwalker excuse is retired.
+- An empty Lookout can challenge a stated walking-gift outing on the person's home
+  block for that night. It opens a press; it doesn't prove the speaker stayed home.
+  A challenged home account is acknowledged or stood by instead
+  of recited as new, and a confession about the same secret on another night
+  keeps its own date.
 
 ### Opinions and gossip about others
 

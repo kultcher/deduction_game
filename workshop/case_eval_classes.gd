@@ -1047,6 +1047,8 @@ static var _doubted_fits_cache: Dictionary = {}
 ## When true (or under Connections.cache_verify), _doubted_role_fits still computes the swapped
 ## _class_fits on skipped cards and logs an error if it differs from fits (Lantern on #1174).
 static var verify_shortcuts: bool = false
+static var shortcut_mismatches: int = 0
+const _ROUTE_REPORT_ROLES: Array = ["sexton", "lamplighter", "nightwatch", "warden", "medium", "monitor", "veteran", "confessor"]
 
 static func _report_content_affects_fits(card: Dictionary, cards: Array) -> bool:
 	var r: String = str(card.get("role", ""))
@@ -1160,7 +1162,10 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 		var self_id_b: String = str(knowledge.get("self", ""))
 		var counting_b: Array = role_cards_b.filter(func(card): return Solver.marked_counts(card)) if (live_r and Solver.marked_count_weighting) else []
 		var forgot_b: Array = role_cards_b.filter(func(card): return _is_forgot_place(card)) if live_r else []
-		var batch_view_ok: bool = live_r and not role_cards_b.is_empty() \
+		# Option (b) (Lantern / Codex on #1175): only batch when no unquoted report in role_cards_b
+		# is read by Activity.routes, so declaration-only and swap routes match _fits_over verbatim.
+		var has_route_report: bool = role_cards_b.any(func(rc): return rc.get("kind", "") == "report" and not bool(rc.get("quoted", false)) and str(rc.get("role", "")) in _ROUTE_REPORT_ROLES)
+		var batch_view_ok: bool = live_r and not role_cards_b.is_empty() and not has_route_report \
 			and not counting_b.any(func(c): return str(c.get("source", "")) == self_id_b) \
 			and not forgot_b.any(func(c): return str(c.get("source", "")) == self_id_b)
 		var role_card_ids: Dictionary = {}
@@ -1200,7 +1205,8 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 								diff = true
 								break
 					if diff:
-						push_error("CaseEval: _report_content_affects_fits skipped card %s (role=%s) whose swapped fits differ" % [str(card.get("id", "")), str(card.get("role", ""))])
+						shortcut_mismatches += 1
+						push_error("FAIL CaseEval: _report_content_affects_fits skipped card %s (role=%s) whose swapped fits differ" % [str(card.get("id", "")), str(card.get("role", ""))])
 			elif batch_view_ok and not indiv_excl and role_card_ids.has(str(card.get("id", ""))) and not bool(card.get("testimony_only", false)):
 				var sole_route: bool = false
 				if c_role in ["nightwatch", "warden", "medium", "monitor", "confessor"]:

@@ -157,10 +157,16 @@ func _test_meeting(scene) -> void:
 	scene._run("vote no")
 	var res: Dictionary = g.w.meeting["results"].back()
 	_check(mv.stage_busy() == (not mv._deferred.is_empty()) and mv.animating(), "the vote waits for the speakers before it, and counts as animating")
+	# Playtest 58715 (Codex on #1167): through the ordinary command, the ballot's result waits for
+	# the count: the sidebar's new tally card (and its pin) is held while the hands go round.
+	_check(mv.counting() and scene._side_after_count, "the sidebar holds the tally card while the count runs")
 	mv.finish()
 	_check(not mv.animating() and mv._target.size() == res["order"].size(), "finishing skips to the full count")
 	_check(mv._after_count.is_empty(), "what was said after the tally comes forward once the count is done")
 	mv.stage.clear()
+	if mv.stage.busy() or scene._side_after_count:
+		mv.settled.emit()   # what follows the count, heard out
+	_check(not scene._side_after_count, "once the count and what follows it are done, the sidebar catches up")
 	# Synthetic: a vote waiting on the stage starts the moment the stage clears.
 	mv._seen_results = 0
 	mv.stage.push([_speech(t.id, t.name, "Spare me.")])

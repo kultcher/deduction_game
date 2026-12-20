@@ -146,6 +146,8 @@ static func decide(w, n, topic: String, parts: Dictionary, why: String, target: 
 static func set_trust(w, n, value: float, why: String) -> void:
 	var old: float = n.trust
 	n.trust = clampf(value, 0.0, n.trust_cap)
+	if ValueTally.on and not n.is_shadow:
+		ValueTally.note("rapport", ValueTally.reason_key(w, why), n.trust - old)  # log-only (the sweep's source tracker)
 	var action = _trust_action(w, why)
 	var loss: float = old - n.trust
 	if action != "" and loss > float(n.distrust_memory.get("loss", 0.0)):
@@ -689,7 +691,7 @@ static func tell_save(w, warden, protectee, night: int, belief: float) -> void:
 	w.defer_beliefs = was_defer
 	flush_beliefs(w, protectee)
 	if susp(protectee, warden.id) < Tuning.Social.GOSSIP_BELIEVED_BELOW:
-		protectee.npc_trust[warden.id] = clampf(protectee.npc_trust.get(warden.id, 0.5) + Tuning.Roles.WARDEN_SAVE_TRUST * belief, 0.0, 1.0)
+		ValueTally.set_npc(protectee, warden.id, clampf(protectee.npc_trust.get(warden.id, 0.5) + Tuning.Roles.WARDEN_SAVE_TRUST * belief, 0.0, 1.0), "warden save (saved)")
 
 static func warden_target(w, n) -> String:
 	return C.role_def("warden").pick_targets(w, n, _mind())

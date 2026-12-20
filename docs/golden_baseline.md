@@ -22,7 +22,21 @@ JSON line per:
 Default seeds: 900 and 42 (7 NPCs), 54875, 692 and 98933 (10 NPCs). RNG states are
 strings (they are 64-bit); doubles are written at full precision.
 
-## The baseline
+## Finding a capture
+
+The checkout keeps only the five logs named by the current baseline directory
+in `.github/workflows/ci.yml`. Earlier entries below describe historical captures.
+To recover an old directory, find its last deletion and extract the preceding
+version into a scratch directory outside the checkout. For example, from the repo root
+in Bash, using a new directory named `../golden-history`:
+
+```bash
+path=tools/golden/baseline_3bd51ea
+removed=$(git log -1 --diff-filter=D --format=%H -- "$path")
+mkdir ../golden-history && git archive "$removed^" "$path" | tar -x -C ../golden-history
+```
+
+## Historical migration baselines
 
 `tools/golden/baseline_3bd51ea/` holds the capture from main at `3bd51ea` (purge 2b
 plus the dialogue pass, Nov 2), gzipped. It was recorded twice in parallel and the two
@@ -31,8 +45,8 @@ captures were identical at zero tolerance, so the game is deterministic under ca
 ### Post-purge baseline (the C# oracle)
 
 `tools/golden/baseline_82faa5b/` is the capture from `claude/purge-2c-3` at `82faa5b`:
-legacy purge 2c and 3 plus the tuning literal hoist, Nov 2. **This is the reference
-the C# migration diffs against** (`--tol 0`). Recorded twice in parallel, identical.
+legacy purge 2c and 3 plus the tuning literal hoist, Nov 2. This was the reference
+the C# migration used (`--tol 0`). Recorded twice in parallel, identical.
 
 Against `baseline_3bd51ea` (with `--ignore engine,discounted,honesty,effects,applied,eff,enabled`,
 the fields the purge retired) seeds 42, 54875 and 900 are identical; 692 and 98933 differ
@@ -48,7 +62,33 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 19, Gossip renamed Discretion, inverted): `baseline_4774d0d`
+### Current baseline (Dec 20, vote explanations said once a meeting): `baseline_f4881f1`
+
+`tools/golden/baseline_f4881f1/` is a local Linux capture of `claude/vote-line-variety` at `f4881f1` (main `e22126c` merged in, after Beadle's #1168), captured twice in parallel and identical at `--tol 0`. It is `baseline_60754c1` plus what voters say after a ballot (playtest 58715; Michael, Dec 20): each vote explanation is given once per meeting, by its first speaker; a close yes ("Aye, though it was a close thing") is voiced only when the vote carried; voice variants are picked by speaker as well as by line; and a voter kept quiet files no "readings agree" card (Codex on #1164).
+- **Behaviour is identical on all five seeds.** Ignoring reply text, the meeting's new `said` record and the held-back cards (`--ignore engine,reply,said,board,resistance_facts`), every record matches `baseline_60754c1` at `--tol 0`: every refresh, random-stream state, nomination, vote, hanging and outcome.
+- **What diverged (text, one stored record, two cards):** the meeting gains `said` entries for vote lines (`vote:<key>`). Replies change where a variant pick moved or a line is now held back: 42 (record 75), 54875 (101), 692 (32), 900 (57) and 98933 (88). In 98933 Merrin's "Aye, though…" no longer follows Agnes's failed nomination. In 42, two "readings agree" cards from voters who stayed quiet are gone (day 3).
+- **Outcomes, unchanged** from `baseline_60754c1` (below).
+
+### Previous baseline (Dec 20, playtest 58715 fixes: repeated answers and the pair rebuttal): `baseline_60754c1` (replaced Dec 20)
+
+`tools/golden/baseline_60754c1/` is a local Linux capture of `claude/beadle-repeat-answers` at `60754c1` (main `f284f17` merged in), captured twice and identical at `--tol 0`. It is `baseline_4e01b03` plus Beadle's playtest 58715 fixes. A pair reading is rebutted once per accuser, partner and proof, not once per reading. Repeated night answers are said as repeats. A night confession's card keeps its night. The podium stands by an earlier home account. A first home account pressed with a sighting acknowledges it. An empty lookout on a night-walking claimant's block can be pressed. Unrequited lines carry their burden.
+- **42, 54875, 692 and 98933 are identical.**
+- **900 (7 NPCs):** behaviour is identical; only two replies differ. At the day-3 meeting, Constance (the Demon, bluffing Seer) no longer rebuts Greta's pair reading a second time, having already rebutted that pair. The reveal therefore counts 7 of her lies, not 8. Constance still hangs on day 3, nominated by Jory, and good wins on day 3.
+
+### Previous baseline (Dec 20, a turned soul's good self knows its own burden): `baseline_4e01b03` (replaced Dec 20)
+
+`tools/golden/baseline_4e01b03/` is a local Linux capture of `claude/lantern-own-burden-shadow` at `4e01b03` (main `638c9cd`), captured twice in parallel and identical at `--tol 0`. It is `baseline_c4c4c52` plus one fix (playtest 58715, note 8): an evil soul's cover mind now passes the judge its real self's known burden. Before, it passed none, so a burdened soul turned by the Revenant's curse ruled itself out as the holder.
+- **42, 692, 900 and 98933 are identical.**
+- **54875 (10 NPCs):** diverges at refresh #152 (day 2, Dorian's cover). Dorian, a good Unrequited holder, is turned when Agnes (the Revenant) hangs on day 2, and his good self now reasons with his burden. The only change in play: on day 3, at Constance's nomination, Dorian rises to say "I don't think it's Constance". After that, board card numbers shift by one. Hangings, the night kill, votes and the random stream's final state are unchanged. Still running on day 4.
+
+### Earlier baseline (Dec 20, a window sighting's card says what its line said): `baseline_c4c4c52` (replaced Dec 20)
+
+`tools/golden/baseline_c4c4c52/` is a local Linux capture of `claude/sighting-detail-field` at `c4c4c52` (Limner's #1146 at `3f60e3f`, main `e08ac80` merged in), captured twice and identical at `--tol 0`. It is `baseline_4774d0d` plus one stored field: a window sighting's card now carries `detail` ("leaving_home" or "street"), the words its line already spoke, for the interface's "near the murder" tag (Michael, Dec 20, via Seneschal). Nothing in the sim, the judge or the Workshop reads it, and it isn't in the fact id.
+- **Behaviour is identical on all five seeds.** With `detail` removed from sighting cards, every record matches `baseline_4774d0d` at `--tol 0`.
+- **What diverged (stored field only):** board cards and pending meeting case facts for window sightings gain `detail` (first at record 22 in 42, 74 in 54875, 184 in 692, 17 in 900 and 69 in 98933).
+- **Outcomes, unchanged** from `baseline_919604d` (below).
+
+### Previous baseline (Dec 19, Gossip renamed Discretion, inverted): `baseline_4774d0d` (replaced Dec 20)
 
 `tools/golden/baseline_4774d0d/` is a local Linux capture of `claude/discretion-trait` at `4774d0d` (main `0bc6ed2`), captured twice and identical at `--tol 0`. It is `baseline_919604d` with the Gossip trait renamed Discretion and turned over (Michael, Dec 18): the same draw, stored the other way up, and every formula reads it turned back on the deal's 0.01 grid.
 - **Behaviour is identical on all five seeds.** With the capture mapped back to the old form (the `discretion` keys read as `gossip`, values as 1 − d, tiers low and high swapped), every record matches `baseline_919604d`: every refresh and suspicion, every random-stream state, nomination, vote, hanging and outcome, and every reply but the lines below. Over 10,000 deals (seeds 1–5000, 7 and 10 townsfolk), each townsperson's talkativeness is bit-for-bit the old Gossip value and the deal's random stream ends in the same state.
@@ -2289,7 +2329,8 @@ running when a script fails to compile, and the capture then records the broken 
 
 ```
 godot --headless --path . --script res://tools/golden_capture.gd -- --out /abs/candidate
-python3 tools/golden_diff.py tools/golden/baseline_db5b24e /abs/candidate
+baseline=$(awk '/^  BASELINE: / {print $2}' .github/workflows/ci.yml)
+python3 tools/golden_diff.py "$baseline" /abs/candidate --tol 0
 ```
 
 Options: `--seeds 900:7,54875:10` and `--day N` on the capture (a subset only diffs

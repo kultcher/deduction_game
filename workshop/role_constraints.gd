@@ -81,6 +81,15 @@ static func _role_cache_card_tuples(cards: Array) -> Array:
 		]
 	return out
 
+## The script's Minion roles, sorted, for the cache key: which roles are on it, not only how many,
+## since a Scion on the script decides whether a Seer reading can predate a succession
+## (_seer_later_hangings). Two scripts with one Minion role each shared entries before (Dec 20).
+static func _sorted_minions(view: Dictionary) -> Array:
+	var m: Array = Array(view.get("script_minions", [])).duplicate()
+	m.sort()
+	return m
+
+
 static func _get_cache_entry(view: Dictionary, ids: Array, cards: Array, knowledge: Dictionary, answers: Dictionary, bluffs: bool) -> Dictionary:
 	var bridge = SolverBackend._bridge()
 	var ep: int = int(bridge.GetContextEpoch())
@@ -89,7 +98,7 @@ static func _get_cache_entry(view: Dictionary, ids: Array, cards: Array, knowled
 		_bluff_weights_cache.clear()
 		cache_epoch = ep
 	var key_cards: Array = _role_cache_card_tuples(cards)
-	var input = [view.people, _hard_timeline(view), view.get("chronology", {}), view.get("live_activity", false), key_cards, knowledge.get("self"), knowledge.get("own_role"), knowledge.get("own_outings", {}), answers, knowledge.get("public_roles", {}), bluffs, view.get("script_minions", []).size(), Activity.changeling_share(view) > 0.0]
+	var input = [view.people, _hard_timeline(view), view.get("chronology", {}), view.get("live_activity", false), key_cards, knowledge.get("self"), knowledge.get("own_role"), knowledge.get("own_outings", {}), answers, knowledge.get("public_roles", {}), bluffs, _sorted_minions(view), Activity.changeling_share(view) > 0.0]
 	# A missed forced trigger reads nominations, which the hard timeline leaves out.
 	input.append(missed_triggers(view, cards))
 	input.append(_non_curse_executed_mask(view, ids))

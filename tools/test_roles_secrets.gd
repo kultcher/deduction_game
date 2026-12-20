@@ -2,6 +2,8 @@
 ## Merged from: test_chunk4_psychologist_muddler, test_roster.
 extends SceneTree
 
+const Caches = preload("res://workshop/caches.gd")
+
 const Game = preload("res://game/game.gd")
 const World = preload("res://sim/world.gd")
 const C = preload("res://sim/content.gd")
@@ -66,6 +68,7 @@ func _run_chunk4_psychologist_mudd() -> void:
 	_test_secret_domain_and_premise()
 	_test_burden_claim()
 	_test_seer_before_scion()
+	_test_seer_no_before_scion()
 	_test_marked_count_weight()
 	_test_omen_window()
 	_test_retired_secret_in_saved_script()
@@ -319,6 +322,54 @@ func _test_seer_before_scion() -> void:
 	# (Nov 22: 0.360 against 0.310; it was 0.39 against 0.30 when the hanged was taken as the
 	# Demon outright).
 	_check(hanged_yes > other_yes + 0.03 and other_yes - other_claim < 0.03, "an early yes on a Demon later hanged, the Scion risen, points at the hanged Demon, not the other person (%.3f against %.3f)" % [hanged_yes, other_yes])
+
+## The same limit on an old clear (BACKLOG "Succession breaks earlier clears", Astra, playtest
+## 55774; checked Dec 20, already held by RoleConstraints' Seer branch): a Seer "no" speaks for
+## the Demon of its night only. With a hanging of five or more alive since (a Scion could have
+## risen), "X became the Demon afterwards" stays an explanation, so the old "no" rules X out as
+## the Demon now less than the same "no" with no hanging since; it still counts for something.
+func _test_seer_no_before_scion() -> void:
+	var people: Array = []
+	for i in range(7):
+		people.append({"id": C.CAST[i].id, "name": C.CAST[i].name, "home": C.BLOCKS.keys()[i % 4], "alive": true})
+	var hanged: String = people[1].id
+	var x: String = people[2].id
+	var base_view: Dictionary = {
+		"people": people, "evil_count": 2, "alignment_epoch": "Original alignment", "script_minions": ["scion"],
+		"world_options": {"modifiers": ["delusional", "marked"], "roles": true, "identities": true, "bluffs": true},
+		"timeline": {"events": [], "deaths": {}, "death_ticks": {}, "executions": {}},
+	}
+	var hung_people: Array = people.map(func(p): return p.merged({"alive": p.id != hanged}, true))
+	var hung_view: Dictionary = base_view.duplicate(true)
+	hung_view["people"] = hung_people
+	hung_view["timeline"] = {"events": [], "deaths": {hanged: 2}, "death_ticks": {hanged: 2 * 4 + 2}, "executions": {"2": [hanged]}}
+	var claim: Dictionary = {"id": "sc0", "fact_id": "sc0", "kind": "claim", "source": people[4].id, "subject": people[4].id, "role": "seer",
+		"observed_at": {"day": 1, "phase": "morning"}, "text": "claims Seer"}
+	var no: Dictionary = {"id": "sn0", "fact_id": "sn0", "kind": "report", "role": "seer", "source": people[4].id,
+		"observed_at": {"day": 0, "phase": "night"}, "reported_at": {"day": 1, "phase": "morning"}, "night": 0,
+		"data": {"pair": [x, people[3].id], "yes": false}, "text": "Seer no on two, before any hanging"}
+	var demon = func(view: Dictionary, cards: Array) -> float:
+		var cs = Solver.empty_case()
+		cs.conclusion = {"type": "demon", "target": x, "at": "Original alignment"}
+		cs.cards = cards.map(func(c): return c.id)
+		var v: Dictionary = view.duplicate(true)
+		v["cards"] = cards
+		return float(CaseEval.evaluate(v, cs).posterior)
+	var plain_claim: float = demon.call(base_view, [claim])
+	var plain_no: float = demon.call(base_view, [claim, no])
+	var hung_claim: float = demon.call(hung_view, [claim])
+	var hung_no: float = demon.call(hung_view, [claim, no])
+	# The control: the same hanging with no Scion on the script, so no succession could follow it.
+	var no_scion_view: Dictionary = hung_view.duplicate(true)
+	no_scion_view["script_minions"] = ["poisoner"]
+	Caches.clear_all()  # a fresh judge for another script, as at a new case
+	var ns_claim: float = demon.call(no_scion_view, [claim])
+	var ns_no: float = demon.call(no_scion_view, [claim, no])
+	print("Seer no on night 0 for %s: Demon now %.3f -> %.3f with no hanging since; %.3f -> %.3f with %s hanged on day 2 (a Scion could have risen); %.3f -> %.3f with that hanging and no Scion on the script" % [x, plain_claim, plain_no, hung_claim, hung_no, hanged, ns_claim, ns_no])
+	_check(hung_no / maxf(hung_claim, 1e-9) > ns_no / maxf(ns_claim, 1e-9) + 0.05, "it's the Scion that limits the clear: with no Scion on the script the same hanging leaves it whole (kept %.2f against %.2f)" % [hung_no / maxf(hung_claim, 1e-9), ns_no / maxf(ns_claim, 1e-9)])
+	_check(plain_no < plain_claim - 0.03, "with no hanging since, the no rules %s out as the Demon (%.3f -> %.3f)" % [x, plain_claim, plain_no])
+	_check(hung_no / maxf(hung_claim, 1e-9) > plain_no / maxf(plain_claim, 1e-9) + 0.05, "after a hanging a Scion could follow, the old no clears %s less (kept %.2f of the chance against %.2f)" % [x, hung_no / maxf(hung_claim, 1e-9), plain_no / maxf(plain_claim, 1e-9)])
+	_check(hung_no < hung_claim, "and still counts for something (%.3f -> %.3f)" % [hung_claim, hung_no])
 
 func _test_omen_window() -> void:
 	var people: Array = []

@@ -265,6 +265,79 @@ static func _home_refuses(w, n, nd: int) -> bool:
 	return w.decision_roll(n, "home_refusal", p, {"privacy": privacy})
 
 
+## Repeated answers marked as such (Michael, Dec 20, via Herald; playtest 58715; the wording approved
+## Dec 20, option 1 the main line). The secret confessed again for another night: "Again, I ..."
+## rather than the first confession's words; a home alibi after a home night: "The same as the night
+## before, I'm afraid: ...". Herald adds per-voice lines under these keys.
+static func confessed_secret_before(n, nd: int) -> bool:
+	return n.dialogue_memory.get("secret_confessed_nights", []).any(func(x): return int(x) != nd)
+
+static func note_secret_confessed(n, nd: int) -> void:
+	var nights: Array = n.dialogue_memory.get("secret_confessed_nights", [])
+	if not (nd in nights):
+		nights.append(nd)
+	n.dialogue_memory["secret_confessed_nights"] = nights
+
+## One of several approved wordings, picked by speaker, key and slots: deterministic, no draw. The
+## pick is Dialogue.variant's, so every generic line with variants chooses the same way.
+static func repeat_variant(n, key: String, options: Array, slots: Dictionary) -> String:
+	var t: String = load("res://sim/dialogue.gd").variant(n.id, key, options, slots)
+	for k in slots:
+		t = t.replace("{%s}" % k, str(slots[k]))
+	return t
+
+## Shown a sighting of them and answering with a home alibi, they acknowledge the sighting first
+## (key press_first_account_seen; Michael, Dec 20, via Herald: "make sure it fires"; playtest 58715,
+## note 5: pressed with the card, Isolde and Jory only repeated their alibis). `line` is the alibi.
+static func seen_but_home(n, line: Dictionary) -> Dictionary:
+	var lead: String = repeat_variant(n, "press_first_account_seen", ["Whoever says they saw me is mistaken.", "Then someone's eyes deceived them.", "I don't know who you've been listening to, but"], {})
+	var lc := func(t: String) -> String: return t if t.length() == 0 or t.begins_with("I ") or t.begins_with("I'") else t.substr(0, 1).to_lower() + t.substr(1)
+	var tail_s: String = str(line.get("statement", ""))
+	var tail_t: String = str(line.get("text", tail_s))
+	if lead.ends_with("but"):
+		tail_s = lc.call(tail_s)
+		tail_t = lc.call(tail_t)
+	var out: Dictionary = say_voiced(n, "press_first_account_seen", "%s %s" % [lead, tail_s], {"alibi": tail_t})
+	return out
+
+## An Unrequited soul's confession is tagged with its burden, shown beside the words (Herald, #1166;
+## Michael, Dec 20: the Unrequited burden made visible). Other secrets get no tag.
+static func tag_secret(n, line: Dictionary) -> Dictionary:
+	if str(n.secret.get("kind", "")) == "unrequited":
+		line["burden"] = "unrequited"
+	return line
+
+## The secret said again for another night, as a line (key night_account_same_secret).
+static func same_secret_line(n) -> Dictionary:
+	var me: String = n.secret.get("me", n.secret["text"])
+	var fb: String = repeat_variant(n, "night_account_same_secret", ["Again, I {secret}. Please, keep it quiet.", "As before, I {secret}. I'd thank you to keep it quiet."], {"secret": me})
+	return tag_secret(n, say_voiced(n, "night_account_same_secret", fb, {"secret": me}))
+
+## The private confession of the secret for night `nd`: the first one's words, or the repeat when it
+## was confessed for another night before. Notes the night either way.
+static func private_secret_line(n, nd: int) -> Dictionary:
+	var me: String = n.secret.get("me", n.secret["text"])
+	var again: bool = confessed_secret_before(n, nd)
+	note_secret_confessed(n, nd)
+	if again:
+		return same_secret_line(n)
+	return tag_secret(n, say_voiced(n, "confess_secret_private", "...I wasn't home. I %s. Please, keep it quiet." % me, {"secret": me}))
+
+## A home alibi for a night whose night before it also answered for at home, prefixed as a repeat
+## (key night_account_same_as_before). Only when that earlier account is one it gave.
+static func same_home_as_before(n, nd: int, line: Dictionary) -> Dictionary:
+	var prior: Dictionary = n.dialogue_memory.get("night_accounts", {}).get(str(nd - 1), {})
+	if not (str(prior.get("kind", "")) == "alibi" and bool(prior.get("home", false)) and str(prior.get("source", n.id)) == n.id):
+		return line
+	var inner_s: String = str(line.get("statement", ""))
+	var inner_t: String = str(line.get("text", inner_s))
+	# Mid-sentence, the answer keeps "I" and names as written; anything else starts lower-case.
+	var lc := func(t: String) -> String: return t if t.length() == 0 or t.begins_with("I ") or t.begins_with("I'") else t.substr(0, 1).to_lower() + t.substr(1)
+	var slots: Dictionary = {"earlier": C.ordinal_night(nd - 1)}
+	var prefix: String = repeat_variant(n, "night_account_same_as_before", ["The same as the night before, I'm afraid:", "No different from {earlier}:"], slots)
+	slots["answer"] = lc.call(inner_t)
+	return say_voiced(n, "night_account_same_as_before", "%s %s" % [prefix, lc.call(inner_s)], slots)
+
 static func answer_night(w, n, night: int = -1) -> Dictionary:
 	_dialogue().on_question(w, n)
 	var lines: Array = []
@@ -300,7 +373,7 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 		how = duty_res["how"]
 		duty_role = n.claimed_role
 	elif not was_out:
-		lines.append(home_alibi(w, n, nd))
+		lines.append(same_home_as_before(n, nd, home_alibi(w, n, nd)))
 		facts.append(_alibi_home(n, nd))
 		vantage = n.home_block
 	elif _honest_outing(w, n, nd) == "reveal":
@@ -347,9 +420,9 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 			n.secret_known = true
 			if confessed_before_town(n, nd):
 				# Told before the town already: no plea to keep it quiet, the podium's words again.
-				lines.append(say_voiced(n, "confess_secret_public", "I wasn't out for anything wicked. I %s." % n.secret.get("me", n.secret["text"]), {"secret": n.secret.get("me", n.secret["text"])}))
+				lines.append(tag_secret(n, say_voiced(n, "confess_secret_public", "I wasn't out for anything wicked. I %s." % n.secret.get("me", n.secret["text"]), {"secret": n.secret.get("me", n.secret["text"])})))
 			else:
-				lines.append(say_voiced(n, "confess_secret_private", "...I wasn't home. I %s. Please, keep it quiet." % n.secret.get("me", n.secret["text"]), {"secret": n.secret.get("me", n.secret["text"])}))
+				lines.append(private_secret_line(n, nd))
 			vantage = block
 			how = "street"
 			facts.append(Burdens.with_errand(w, n, {"kind": "secret", "subject": [n.id], "owner": n.id, "block": block, "day": nd, "phase": C.NIGHT, "source": n.id,
@@ -607,10 +680,17 @@ static func sighting_report(w, n, b: Dictionary, nd: int) -> Dictionary:
 	else:
 		before = "I did see "
 		after = " out on %s %s." % [bn, C.spoken_when(nd, w.day)]
+	var fact: Dictionary = {"kind": "sighting", "subject": [who.id], "block": b["block"], "day": nd, "phase": C.NIGHT, "source": n.id, "how": b.get("how", "street"),
+		"text": "%s says they saw %s on %s on night %d%s." % [n.name, who.name, bn, nd, how]}
+	if how != "":
+		# What the window line says: "leave their house" or "out in the street". Kept for the
+		# interface's "near the murder" tag, which must follow the line even when it's a lie or a
+		# stolen face (Michael, Dec 20, via Seneschal). Not in LiveEvidence.FIELDS, and nothing in
+		# the sim, the judge or the Workshop reads it.
+		fact["detail"] = "leaving_home" if b.get("detail", "") == "leaving_home" else "street"
 	return {"line": say(n, before + who.name + after),
 		"observation": {"kind": "sighting", "subject": who.name, "scene": _dialogue()._observation_scene(n, b, nd), "before": before, "after": after},
-		"fact": {"kind": "sighting", "subject": [who.id], "block": b["block"], "day": nd, "phase": C.NIGHT, "source": n.id, "how": b.get("how", "street"),
-			"text": "%s says they saw %s on %s on night %d%s." % [n.name, who.name, bn, nd, how]}}
+		"fact": fact}
 
 ## Only observations from this phase are redundant when the named person is
 ## visibly beside the player now. Older memories and other spots on the block matter.

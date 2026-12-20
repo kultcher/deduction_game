@@ -65,16 +65,18 @@ static func nomination_menu(m, anchor: Control, id: String) -> void:
 			m.popup.hide()
 			m._run("nominate %s #%d" % [id, deck.n]))
 		Sfx.mark(go, "none")   # the nomination's staff strike carries it (sfx catalog §6; Michael, Dec 20)
-		if m.g.already_public(deck):
-			go.tooltip_text = public_tip
+		# Not the general Nominate line: this button names its case (Michael, Dec 20, tooltip catalog;
+		# its own wording waits on his breakdown).
+		go.tooltip_text = public_tip if m.g.already_public(deck) else ""
 		m._button(v, "Update case #%d in the Workshop first" % deck.n, func():
 			m.popup.hide()
 			m._open_live_workshop(deck.n))
 	var others: Array = m.g.cases_naming(id).filter(func(c): return deck.is_empty() or c.n != deck.n).map(func(c): return c.n)
 	if not others.is_empty():
-		m._button(v, "Nominate on another case…", func():
+		var other = m._button(v, "Nominate on another case…", func():
 			m.popup.hide()
 			card(m, "Nominate %s on which case?" % who.name, func(c): return c.n in others, func(num, _x): m._run("nominate %s #%d" % [id, num]), false))
+		other.tooltip_text = ""   # as above: not the general Nominate line (Michael, Dec 20)
 	if deck.is_empty():
 		m._button(v, "File a case against %s in the Workshop" % who.name, func():
 			m.popup.hide()
@@ -409,10 +411,15 @@ static func reacts_to(n, c: Dictionary) -> bool:
 	if c.get("tavern_gossip", false) or not c.get("pressable", true) or not c.get("workshop_usable", true):
 		return false
 	var kind: String = str(c.get("kind", ""))
-	# Deductions, and a ward or scorched-sigil receipt, which has its own effect when shown
+	# Deductions, and a ward receipt, which has its own effect when shown
 	# (GamePresentation._show_ward_context; Codex on #807).
-	if kind in ["deduction", "ward", "scorched_sigil"]:
+	if kind in ["deduction", "ward"]:
 		return true
+	# Not the scorched sigil of a ward that held: the warded one announces it at the meeting, and
+	# shown in a talk it drew a blank answer (playtest 58715; Michael, Dec 20; "a ward is announced,
+	# not shown", Nov 29).
+	if kind == "scorched_sigil":
+		return false
 	var subj: Array = c.get("subject", [])
 	match kind:
 		"sighting", "secret":

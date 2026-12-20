@@ -11,6 +11,11 @@ const Declaration = preload("res://game/demon_declaration.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
 ## Draft wording (Michael, Dec 9).
 const NO_CASE_NOTE = "You have no cases naming this person. File one in the Case Workshop."
+## The vote row ignores clicks this soon after it's built (playtest 58715, the playtester's top
+## issue): "hear" runs without a busy overlay, so a second click on Proceed was handled after the
+## row was rebuilt and landed on whatever took Proceed's place, spending the once-per-case
+## Clemency. Long enough to swallow that queued click, too short for a deliberate one.
+const VOTE_SETTLE_MS = 450
 const Pickers = preload("res://ui/main_pickers.gd")
 const OptionBadge = preload("res://ui/option_badge.gd")
 ## A Lookout request on a suspect: agree or decline (Michael, Nov 29, approved).
@@ -183,11 +188,12 @@ static func _build(m) -> void:
 		"nomination":
 			var nm: Dictionary = w.meeting["pending"]
 			m.action_title.text = "Vote on %s" % w.by_id[nm["nominee"]].name
+			m._vote_row_built_ms = Time.get_ticks_msec()
 			if nm.get("proceeded", false):
 				# After Proceed (or Present, or auto-Proceed): the vote, and Clemency.
 				# A vote, like Clemency below, is spent at once: the weightier commit sound (sfx catalog §2).
-				Sfx.mark(m._button(m.actions, "Vote to execute", func(): m._run("vote yes")), "commit")
-				Sfx.mark(m._button(m.actions, "Vote to spare", func(): m._run("vote no")), "commit")
+				Sfx.mark(m._button(m.actions, "Vote to execute", settled(m, func(): m._run("vote yes"))), "commit")
+				Sfx.mark(m._button(m.actions, "Vote to spare", settled(m, func(): m._run("vote no"))), "commit")
 			else:
 				# Phase 1 (Dec 1 rework): Present, Press and Proceed from the start; the
 				# vote buttons wait until Proceed. Present is always shown but disabled
@@ -215,7 +221,7 @@ static func _build(m) -> void:
 			# From the start of the nomination, as the prompt says (Michael, Nov 27); it waited for
 			# Proceed (playtest, Nov 30).
 			if w.tools["clemency"] > 0 and nm["by"] != "player":
-				Sfx.mark(m._button(m.actions, "Invoke Clemency (once per case)", func(): m._run("clemency")), "clemency")   # a bell (Michael, Dec 20)
+				Sfx.mark(m._button(m.actions, "Invoke Clemency (once per case)", settled(m, func(): m._run("clemency"))), "clemency")   # a bell (Michael, Dec 20)
 		"night":
 			m.action_title.text = "Night %d: your night work" % w.day
 			# Ward and Lookout exclude each other (Michael, Dec 7).
@@ -450,3 +456,11 @@ static func hint(m, t: String) -> void:
 	l.add_theme_color_override("font_color", Color(0.65, 0.65, 0.7))
 	m.actions.add_child(l)
 
+
+## `cb`, unless the vote row was built under VOTE_SETTLE_MS ago: a click queued before the row was
+## rebuilt can't land on a vote or on Clemency (playtest 58715).
+static func settled(m, cb: Callable) -> Callable:
+	return func():
+		if Time.get_ticks_msec() - int(m._vote_row_built_ms) < VOTE_SETTLE_MS:
+			return
+		cb.call()

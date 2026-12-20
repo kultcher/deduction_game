@@ -51,6 +51,22 @@ after Bailiff's check of main `fd2f0f5`). Read the sections as follows:
 - The Demon bluffing the only walking gift in the pool (the grimoire's dealt pool and the Demon's
   opening bluff): target about 65% (#966). The bluff table also counts each bluff's Demon picks.
 
+**Evil's second thoughts, lost threads and the block (Michael, Dec 20)** [recorded; no reference
+figures yet]
+- The Demon changing its kill choice, per kill choice, counted for each reason apart: the kill would
+  lend credence to a reading against it (`what_it_proves`), or would cost it its Demon frame
+  (`keep_demon_frame`).
+- Evil reworking a made-up reading that would be bad for the team (the fabrication check), per
+  made-up reading, with the readings kept, slipped through, held back and told true instead.
+- "I lost the thread": a listener answering a presented case that way, per fresh hearing.
+- The "rather hang the one on the block" preference costing a yes, per good vote and per game.
+- Bare accusations ("something's off", no reason) per living NPC-evening, evil against good:
+  target about 1.5× (#1106; 1.52 in Beadle's Dec 18 run), with evil's borrowed reasons and held
+  tongues.
+- The Revenant as evil's frame (#1107): games dealt, switched to, hanged, hanged with its curse
+  ready, and evil's wins. Reference: switched in 10 of 10 Revenant games, hanged with the curse in
+  3 of 10 (Beadle's Dec 19 run).
+
 **The evidence side** (Michael, Dec 20; Quill, with Lantern's "cases the town reads backwards")
 - **Case reach by badge** (bot cells; `watch.case_reach`): each listener's first hearing of a
   presented case, by the badge the player saw. Columns:
@@ -236,6 +252,37 @@ One JSON object per game. Flat fields:
     `confront_lies` (evil's denials, also in `lies`) and `confront_admissions` (the Mark owned to the
     player, real or bluffed). A sighting answered with the older "the witness is lying" isn't
     counted.
+  - Michael's Dec 20 additions (read-only; golden identical):
+    - `kill_switch`: `choices` (the Demon's `kill_choice` thinks), `zag` (unpredictable choices, not
+      tested), `proof` (the think's logged `pick_before_proof` and `pick` differ, from Dec 20) and
+      `frame` (with `keep_demon_frame` taken out of the logged totals, someone strictly beats the
+      logged `pick`; a tie keeps it, and this ignores how the proof weighing would then treat the
+      new leader).
+    - `lie_rework`: `readings` (made-up readings in any soul's log at the end), `unvetted`, and the
+      last fabrication-check outcome of the rest: `ok`, `slipped`, `reworked`, `held`, `truth`
+      (`truth`: told true on purpose, when the lie gained little, #1111). "On purpose" is by evil's
+      belief (FabricationCheck.believed_true). Quill's fake_info truth flag counts readings true by
+      the game's rules, by chance or on purpose, so a swap can be untrue by that flag through a
+      Marked soul or a Delusional quirk evil doesn't know about. Such a case is worth seeing
+      (agreed with Quill, Dec 20).
+    - `cant_follow`: `heard` (`argument_stance` rows that aren't repeats: one listener hearing one
+      case; an evil listener's only when it voiced its good self's reply, Quill), `lost_thread`
+      (reply key `present_lost_thread`) and `clashes_own` (`present_clashes_own`, apart). The rows
+      carry `reply_key` from Dec 20.
+    - `block_pref`: `votes` (every good voter's `vote` think, an early no included; alignment as
+      the log goes, so a curse at that hanging doesn't reclassify the vote before it), `with_pref`
+      (scored, carrying `prefers_block`) and `withheld` (a no that the preference turned from a
+      yes, judged on the think's unrounded `exact_margin`, logged from Dec 20). The report also counts games with any.
+    - `bare_accuse`: `evil_bare`, `good_bare`, `evil_accusations`, `good_accusations` (meeting
+      accusations, from the `accusation_line` entry's `kind`, and floor speakers against a nominee,
+      from `supporter`'s `bare`, a pile-on counted once; both carry the speaker's `evil`),
+      `evil_evenings` and `good_evenings` (living NPC-days, by alignment at that day's meeting:
+      the log's turns and frees up to its hanging), `borrowed` and `held` (evil's
+      `borrowed_reason` and `bare_accuse_held` thinks). `accusation_line` and the two `supporter`
+      fields are written from Dec 20 (log only).
+    - `revenant_frame`: `dealt` (1 when a Revenant was dealt evil), `frame_on` (evil switched to it:
+      a `revenant_frame_on` think), `hanged`, `hanged_cursed` (a `turned` entry the day it hanged)
+      and `evil_won`.
 - **How good votes were decided** (`tools/vote_attribution.gd`, read-only; the narrowing and agency
   plan, I3, Michael, Dec 14): `vote_attribution`, raw tallies over every good vote actually cast, read
   from each `vote_tally`'s own `voter_parts`. `votes`, `yes`, `close` (within 0.05 of the line),
@@ -270,6 +317,36 @@ One JSON object per game. Flat fields:
     `unseen` trace reads as "unknown" for the killer. It lifts whoever's places do fit (seed
     100008, #1113).
   - It's read at the end, so a haunt learned after the search counts as seen.
+- **Where rapport, credibility and NPC trust come from** (`sim/value_tally.gd`, log-only; Lantern,
+  Michael, Dec 20): `value_sources`, kind → source → `[times, sum of changes, sum of absolute
+  changes]` for this game. It's off unless autoplay runs under `--results-jsonl`, and it's reset
+  after the deal, so the deal's own social seeding (starting confides and bonds, trust jitter)
+  counts as the starting state.
+  - `rapport`: each NPC's trust in the player, noted in `Mind.set_trust`. The source is its reason
+    string with names, numbers and anything in parentheses dropped.
+  - `credibility`: noted at dawn, when it moves toward the track record's target.
+    - "track record: <kind>" is each kind of claim's exact share of that move. The kinds include
+      presented case, nomination, bare nomination, voted to hang, spoke for or against a nominee,
+      took stock at the meeting, answered a question, said in conversation, direct claim, doubted
+      reading's teller is good, scorched sigil, and secret named in a case.
+    - Beside those: "pull toward the middle", "demon-type declaration offset" and "clamp".
+    - Plus "changed the Demon-type declaration", the one-off penalty.
+  - `npc_trust`: one NPC's trust in another, at each write, by a named source. Examples: agreement,
+    accused me, voted to hang me or spare me, nominated me, a reading confirmed, a private share,
+    confided in, caught lying, grief, warden saves, and a hidden unrequited love.
+  - A shadow mind's copies aren't counted. A freed Revenant victim's restored values are noted as
+    "the curse lifted (restored)" under each value. `tools/test_value_tally.gd` checks that the
+    sources add up to each value's actual movement.
+  - The report's "Where rapport, credibility and NPC trust come from" section lists, per cell,
+    each source's share of the value's movement, times per game, mean change per event and net
+    per game. A share of 40% or more is flagged dominant, under 1% near zero. A passive player
+    does almost nothing, so passive cells show the town's own drift.
+  - **Passive cells' rapport is one rule, not drift.** The player must vote yes or no on every
+    ballot; there's no abstaining. The passive player votes no every time, and a nominee warms by
+    `VOTED_NO_ON_ME_RISE` (0.04) to a player who votes no on them, unless the player nominated them
+    (Michael, Nov 19). So "the Demonologist voted to spare me" is the passive cells' only rapport
+    source, once per ballot: about 10.8 a game and +0.43 a game at 10 NPCs in the Dec 20 Balanced
+    sweep (run 50592318395). Read rapport's sources from the bot cells.
 - **Evidence impact** (`tools/evidence_stats.gd`, read-only): `evidence_kinds`, `evidence_combos`,
   and `evidence_cases`, sampled after each meeting across good living NPCs for leans `|lean| >= 0.05`
   (`n`, `sum_abs`, `max_abs`, `n_pos_evil`, `sum_pos_evil`, `n_pos_good`, `sum_pos_good`,

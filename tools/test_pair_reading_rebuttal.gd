@@ -47,7 +47,13 @@ func _init() -> void:
 	check(lines.size() == 1 and t.name in str(lines[0].get("statement", "")) and p.name in str(lines[0].get("statement", "")), "it answers before the town (%s)" % (str(lines[0].get("statement", "")) if not lines.is_empty() else ""))
 	var st2: Dictionary = {}
 	MindMeeting._queue_pair_rebuttals(w, st2)
-	check(not st2.get("rebut", {}).has(l.id), "once per reading, at later meetings too")
+	check(not st2.get("rebut", {}).has(l.id), "once, at later meetings too")
+	# The same reader naming the same pair again: still one answer (playtest 58715, note 3: Isolde
+	# answered each of Merrin's three identical pairs).
+	w.public_event("reading", [l.id, p.id], t.id, {"reading": {"role": "seer", "src": t.id, "made": 2, "against": [l.id, p.id]}})
+	var st_again: Dictionary = {}
+	MindMeeting._queue_pair_rebuttals(w, st_again)
+	check(not st_again.get("rebut", {}).has(l.id), "a second reading of the same pair draws no second answer")
 	# Proven innocent: a stopped attack announced.
 	w.public_event("reading", [q.id, goods[4].id], t.id, {"reading": {"role": "seer", "src": t.id, "made": 2, "against": [q.id, goods[4].id]}})
 	w.public_event("ward_announced", [goods[4].id], goods[4].id)
@@ -60,7 +66,7 @@ func _init() -> void:
 	w.public_event("reading", [g3[0].id, g3[1].id, p.id], t.id, {"reading": {"role": "dowser", "src": t.id, "made": 3, "against": [g3[0].id, g3[1].id, p.id]}})
 	var st4: Dictionary = {}
 	MindMeeting._queue_pair_rebuttals(w, st4)
-	check(not st4.get("rebut", {}).has(g3[0].id) or st4.rebut[g3[0].id].all(func(r): return not str(r.key).contains(":dowser:")), "a group of three: no automatic denial")
+	check(not st4.get("rebut", {}).has(g3[0].id) or st4.rebut[g3[0].id].all(func(r): return str(r.other) != p.id), "a group of three: no automatic denial")
 	# Evil never answers a teammate's reading.
 	var evils: Array = w.evil_team().filter(func(m): return m.alive)
 	if evils.size() >= 2:

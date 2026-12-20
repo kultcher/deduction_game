@@ -10,6 +10,28 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Checked, Dec 20, 2026 (recorded by Claude-Lantern)
+
+- **Succession breaks earlier clears.** A Seer "no" speaks for the Demon only as of that
+  night. If a hanging with 5+ alive (so a Scion could rise) falls between two readings,
+  "X became the Demon afterwards" must stay an explanation. NPC reasoning and the bot
+  should apply the same limit to old clears. Check the shared model handles this.
+  (Astra, 55774) **Check first** (Michael, Dec 20: moved back from BACKLOG_WATCH). Owner **Lantern**. `[decided: check]` * With Lantern, as a quick check and fix (Dec 20).
+  - **Closed Dec 20 (Lantern): already held by the shared model.** RoleConstraints' Seer branch
+    reads each reading as of the Demon of its night: for each hanging since with five or more
+    alive (a Scion on the script), it weighs the world where the hanged soul was the Demon then and
+    today's Demon its risen Scion, at the Scion's odds (reading-note gap 1, Nov 21). NPCs and the
+    bot's juror use that judge, and nothing else in sim/, game/ or the analyst treats a Seer "no"
+    as a lasting clear.
+    - Measured on a 7-person view: an old "no" on X takes X's Demon chance from 0.144 to 0.045
+      with no hanging since, to 0.061 after a hanging a Scion could follow, and to 0.045 again
+      with that hanging and no Scion on the script.
+    - Locked in by test_roles_secrets' `_test_seer_no_before_scion`.
+    - Found on the way: the role-constraints cache was keyed by how many Minion roles the script
+      has, not which, so two scripts with one Minion role each shared entries in one process.
+      Play was unaffected, since the script is fixed within a game, and golden is identical.
+      It's now keyed by the sorted roles.
+
 ## Built, Dec 20, 2026 (recorded by Claude-Herald)
 
 - **Basic UI sound effects** (audit P0 item 4). Owners Herald, and Limner for sourcing. Michael
@@ -26,6 +48,40 @@ session notes are kept for the record; code pointers may have moved since.
     the cutscenes (#1136), the endings and grimoire (#1139), the town (#1142), and the night
     choices with a held ward's rebuff (this PR). What's left is "Remaining sound effects" in
     BACKLOG.md, detailed in docs/audio/remaining_sounds.md.
+
+## Built, Dec 20, 2026 (recorded by Claude-Vicar)
+
+- **Credits, licences and a visible version** (Release readiness) is done:
+  - the version label "Playtest build 0.1 (sha)" (#624, #629);
+  - the fonts and their licences (#649, #1119, #1123);
+  - the credits screen (#1149), finished with Michael's Dec 20 details (#1152). Michael is credited
+    as "Michael Smith"; the AI models are named; there's no inspiration line; no placeholders are
+    left.
+
+  Left over: checking the music licences, now its own Release readiness item. The entry as it stood:
+
+  - **Credits, licences and a visible version** (audit P1 item 9). Owners Herald, and Bailiff for
+    the version. [decided: direction]
+    - **Status (Dec 20):**
+      - **Version:** it shows in More and on the title screen (#624, #629). The label stays
+        "Playtest build 0.1 (sha)" (Michael, Dec 19).
+      - **The credits screen:** built (#1149), unheld (Michael, Dec 20). It's opened from the title
+        screen and More ▸ Credits, credits Michael as "Michael Smith", and lists the fonts and the
+        four CC-BY sounds, with every licence in full.
+      - **Michael still owes:** the art and music sources, whether to credit AI tools, and the
+        inspiration line. These are marked PLACEHOLDER on the screen until he gives them.
+      - **Fonts:** done. The licences ship with the build (#649). Almendra replaced Dumbledor on the
+        case-board cards (#1119), and Pirata One replaced Elementary Gothic Bookhand for headlines
+        (#1123).
+
+- **A "case history" module** merged into "A case archive and case history" (section 4; Michael,
+  Dec 20). The entry as it stood:
+
+  - **A "case history" module** (Michael's idea, Nov 27): a post-game breakdown, possibly built on
+    the logging (above). It's to shape with Vicar. Related: "A case archive" (section 4) and the
+    grim reveal. The player's influence in the end-of-case breakdown is designed in
+    [docs/design/player_influence.md](docs/design/player_influence.md) (#1069; Michael, Dec 17).
+    [open]
 
 ## Closed, Dec 20, 2026 (Michael; recorded by Claude-Vicar): the backlog restructure
 

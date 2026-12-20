@@ -154,6 +154,13 @@ func _run() -> void:
 	if scene.g.state == "approach":
 		check(act("decline") != "" and scene.g.state == "day", "an approach can always be waved off")
 	check(act("go market").begins_with("REFUSED"), "the evening refuses other trips")
+	# Playtest 58715: every button on the way to the gossip is live, and the way is ringed.
+	scene._refresh_all()
+	t.sync_visibility()
+	await process_frame
+	var route: Array = Tutorial.EVENING_ROUTE.map(func(l): return t.target("button:" + l)).filter(func(b): return b != null)
+	check(not route.is_empty() and route.all(func(b): return not b.disabled), "the evening's way to the tavern is live (%s)" % str(route.map(func(b): return b.text)))
+	check(not t.spotlight_rects().is_empty(), "and ringed")
 	act("go tavern")
 	act("gossip")
 	check("tavern" in scene.g.known_haunts.get("hollis", []), "day 1 evening gossip notes Hollis's tavern haunt")

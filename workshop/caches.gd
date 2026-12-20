@@ -34,6 +34,7 @@ static func clear_all() -> void:
 	CaseEval._cc_handles_epoch = -1
 	CaseEval._cc_movement_epoch = -1
 	CaseEval._cc_generation += 1
+	CaseEval.shortcut_mismatches = 0
 	CaseEval._coarse_cache.clear()
 	CaseEval._own_cache.clear()
 	CaseEval._own_checked_cache.clear()

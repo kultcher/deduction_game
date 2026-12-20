@@ -973,5 +973,10 @@ func approach_fatigue():
 	var divulged = GameConversation._maybe_divulge(g)
 	check(divulged and n.pressed_today == 0, "promised free disclosure itself resets fatigue before its opening answer (delivered %s, fatigue %d)" % [divulged, n.pressed_today])
 	check(n.trust >= before, "promised disclosure adds no old question-fatigue trust penalty")
+	# Codex on #1160: the cards the disclosure files travel with its saved events, so the
+	# conversation's card tag can show them.
+	var board_cards: Array = g.events.filter(func(e): return e.get("k", "") == "card").map(func(e): return int(e.n))
+	var saved_cards: Array = g.approach.get("events", []).filter(func(e): return e.get("k", "") == "card").map(func(e): return int(e.n))
+	check(saved_cards.all(func(k): return k in board_cards) and (board_cards.is_empty() or not saved_cards.is_empty()), "the disclosure's saved events carry the cards it filed (%s)" % str(saved_cards))
 	GameConversation._approach_command(g, "accept", "")
 	check(g.questions_left == 3 and n.pressed_today == 0, "continuing a promised disclosure has a playtest_followups__fresh question allowance")

@@ -2,7 +2,9 @@
 ##   - the clouds fade in clustered and drift only slowly while the text shows;
 ##   - the text fades in, holds about a second, and fades before the clouds part;
 ##   - the clouds then speed apart and fade before they've gone far; 2-3 s in all;
-##   - reduced motion: the clouds fade where they are.
+##   - reduced motion: the clouds fade where they are;
+##   - only time transitions get clouds; the rest are the plain headline (Michael, Dec 20, playtest);
+##   - the clouds hold back while another layer covers the map (Michael, Dec 20, playtest).
 ##   godot --headless --path . --script res://tools/test_headline_clouds.gd
 extends SceneTree
 
@@ -65,6 +67,35 @@ func _run() -> void:
 	var still: Array = _centres(o)
 	o._process(1.8)
 	check(_spread(still, _centres(o)) < 0.5, "reduced motion: the clouds fade where they are")
+
+	# Time transitions only (Michael, Dec 20, from his playtest).
+	o.clear()
+	o.reduced_motion = false
+	check(Overlay.clouded({"kind": "dawn"}) and Overlay.clouded({"kind": "nightfall"}) and Overlay.clouded({"kind": "phase", "text": "Day 2, Afternoon"}),
+		"dawn, nightfall and the day's phases come in on clouds")
+	for kind in ["block", "nomination", "death", "quiet", "execution", "ending"]:
+		check(not Overlay.clouded({"kind": kind}), "a %s headline doesn't" % kind)
+	o.enqueue({"kind": "block", "text": "Agnes is now on the block"})
+	o._process(0.05)
+	check(o.box.modulate.a > 0.99 and not o.veil.visible, "a plain headline shows its text at once, with no clouds")
+	check(is_equal_approx(o.styles.block.duration, 5.0), "and holds its plain 5 s (%.1f)" % o.styles.block.duration)
+	o._process(3.0)
+	check(o.box.modulate.a > 0.99 and not o.veil.visible and not o.current.is_empty(), "still showing at 3 s, still no clouds")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	o._input(click)
+	check(o.current.is_empty(), "a click moves a plain headline on at once")
+
+	# Something else over the map: the clouds hold back, the text still shows.
+	var covered := [true]
+	o.clouds_allowed = func(): return not covered[0]
+	o.enqueue({"kind": "dawn", "text": "Day 4 Dawns"})
+	o._process(0.4)
+	check(not o.veil.visible and o.box.modulate.a > 0.99, "with the map covered (an NPC approaching), the text shows without clouds")
+	covered[0] = false
+	o._process(0.1)
+	check(o.veil.visible, "and once the map is clear again, the clouds come back for the rest of it")
 	o.free()
 	print("Headline clouds: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

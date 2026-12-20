@@ -1,4 +1,6 @@
 extends SceneTree
+
+const GameScript = preload("res://game/game.gd")
 const MainActions = preload("res://ui/main_actions.gd")
 const C = preload("res://sim/content.gd")
 const Mind = preload("res://sim/mind.gd")
@@ -112,6 +114,38 @@ func _run() -> void:
 	_check(view.speech.visible_characters == 0 and view.reveal_hint.visible, "line 82")
 	view._process(10.0)
 	_check(view.speech.visible_characters == view.reveal_total and not view.reveal_hint.visible, "line 84")
+	# The card a line files sits on the paper's corner once the line is all shown (Michael, Dec 20,
+	# option A). The card is a real one from the deal's board; the game emits {"k": "card"} beside
+	# the line that filed it (GameBoard._facts), which this pairs by hand.
+	var real: Dictionary = g.board.filter(func(c): return c.get("kind", "") != "deduction")[0]
+	view.consume([{"k": "speech", "speaker": n.id, "text": "That I will tell you, and no more."}, {"k": "card", "n": int(real.n)}])
+	_check(not view.card_tag.visible, "the card waits while the line is revealed")
+	view._process(10.0)
+	_check(view.card_tag.visible and view.card_tag.find_child("Number", true, false).text == "#%d" % int(real.n), "then shows on the paper with its number (#%d)" % int(real.n))
+	_check(view.card_tag.find_child("Kind", true, false).text != "" and view.card_tag.tooltip_text.contains(str(real.get("text", "")).left(12)), "its kind, and the card's own line as its tooltip")
+	_check(view.card_tag.get_node("Sheet0").visible and not view.card_tag.get_node("Sheet1").visible, "one card, no fan")
+	view.consume([{"k": "speech", "speaker": n.id, "text": "Nothing more."}])
+	view.reveal_all()
+	_check(not view.card_tag.visible, "a line that files nothing shows no card")
+	# Codex on #1160: an item page (a trace, the records) after a line that filed a card shows none.
+	view.consume([{"k": "speech", "speaker": n.id, "text": "Take this."}, {"k": "card", "n": int(real.n)}])
+	view.reveal_all()
+	view.show_item("Records", null, "The parish records.")
+	view.reveal_all()
+	_check(not view.card_tag.visible, "an item page doesn't carry the last line's card")
+	view.begin(n.id, n.name)   # back to the conversation
+	# Playtest 58715 (Michael, Dec 20): a line a burden drives names it beside the words, in the log
+	# and on the paper. The line is spoken through the game as the Unrequited confession is; the
+	# burden field is the one the sim sets on it.
+	var mark_from: int = g.events.size()
+	g._line({"speaker": n.id, "name": n.name, "text": "I wasn't home. Please, keep it quiet.", "statement": "I wasn't home.", "burden": "unrequited"})
+	var marked: Array = g.events.slice(mark_from)
+	_check(marked.size() == 1 and marked[0].get("burden", "") == "unrequited", "the burden rides on the spoken event")
+	_check(GameScript.render(marked).ends_with("keep it quiet.\"  [Unrequited]"), "the log names the burden beside the line (%s)" % GameScript.render(marked))
+	view.consume(marked)
+	view.reveal_all()
+	_check(view.lines.size() == 1 and view.lines[0].ends_with("[Unrequited]"), "and so does the conversation")
+	_check(GameScript.render([{"k": "speech", "name": n.name, "text": "Plain."}]) == "%s: \"Plain.\"" % n.name, "a line no burden drives has no tag")
 	view.begin(n.id, n.name)
 	# Curated cues follow spoken delivery, including through the real event boundary.
 	var speaker_data = {"id": "isolde", "name": "Isolde"}

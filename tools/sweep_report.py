@@ -393,6 +393,16 @@ def watch_stats(games):
             lone[1] += 1 if bp.get("demon_bluff_walks") else 0
     for f in ["lies", "vigils", "vigils_seen", "vigils_demon", "exec_good"]:
         counts[f] = sum(r.get(f, 0) for r in games)
+    # Michael's Dec 20 additions: summed tallies, and the games that carry them (older records don't).
+    dec20 = {}
+    for key in ["kill_switch", "lie_rework", "block_pref", "cant_follow", "bare_accuse", "revenant_frame"]:
+        rows = [r["watch"][key] for r in games if key in r["watch"]]
+        tot = defaultdict(int)
+        for row in rows:
+            for f, c in row.items():
+                tot[f] += c
+        dec20[key] = {"games": len(rows), "tally": dict(tot)}
+    dec20["block_pref"]["games_withheld"] = sum(1 for r in games if r["watch"].get("block_pref", {}).get("withheld", 0) > 0)
     reach = defaultdict(lambda: defaultdict(float))
     grades = defaultdict(lambda: [0, 0])
     truth = defaultdict(lambda: [0, 0, 0.0, 0])
@@ -408,7 +418,7 @@ def watch_stats(games):
             for i in range(4):
                 truth[role][i] += row[i]
     return {"games": n, "days": days, "kill_pick": dict(kp), "spared_frame": dict(spared), "wrongful_by_frame": dict(wrong),
-            "strong_claimants": strong, "demon_lone_walker": lone, "counts": dict(counts),
+            "strong_claimants": strong, "demon_lone_walker": lone, "counts": dict(counts), "dec20": dec20,
             "case_reach": {b: dict(v) for b, v in reach.items()}, "nomination_grades": dict(grades), "fake_truth": dict(truth)}
 
 
@@ -491,8 +501,57 @@ def watch_section(label, wt, out):
     lone = wt["demon_lone_walker"]
     out.append("\n**Bluffs**\n")
     out.append("- The Demon bluffing the only walking gift in its pool: %s (target about 65%%, #966)." % frac(lone[1], lone[0]))
+    dec20_section(wt.get("dec20", {}), frac, out)
     out.append("")
     evidence_watch_section(wt, out)
+
+
+def dec20_section(d, frac, out):
+    """Michael's Dec 20 watch items (tools/sweep_record.gd _watch_dec20). No reference figures yet."""
+    if not any(v.get("games") for v in d.values()):
+        return
+    out.append("\n**Evil's second thoughts, lost threads and the block (Michael, Dec 20)**\n")
+    ks = d.get("kill_switch", {})
+    if ks.get("games"):
+        t = ks["tally"]
+        tested = t.get("choices", 0) - t.get("zag", 0)
+        out.append("- The Demon changing its kill: of %d kill choices (%d unpredictable, not tested), the pick changed because the kill would lend credence to a reading against it in %s, and to spare its Demon frame in %s."
+                   % (t.get("choices", 0), t.get("zag", 0), frac(t.get("proof", 0), tested), frac(t.get("frame", 0), tested)))
+    lr = d.get("lie_rework", {})
+    if lr.get("games"):
+        t = lr["tally"]
+        vetted = t.get("readings", 0) - t.get("unvetted", 0)
+        out.append("- Evil reworking a made-up reading: %s of the checked readings (%d made up, %d never checked). Of the rest: kept %d, slipped through unnoticed %d, held back %d, told true instead %d."
+                   % (frac(t.get("reworked", 0), vetted), t.get("readings", 0), t.get("unvetted", 0), t.get("ok", 0), t.get("slipped", 0), t.get("held", 0), t.get("truth", 0)))
+    cf = d.get("cant_follow", {})
+    if cf.get("games"):
+        t = cf["tally"]
+        if t.get("heard", 0):
+            out.append("- \"I lost the thread\" in answer to a presented case: %s of fresh hearings (\"that doesn't square with what I know\": %d, apart)."
+                       % (frac(t.get("lost_thread", 0), t.get("heard", 0)), t.get("clashes_own", 0)))
+        else:
+            out.append("- \"I lost the thread\": no presented cases heard in this cell.")
+    ba = d.get("bare_accuse", {})
+    if ba.get("games"):
+        t = ba["tally"]
+        ee, ge = t.get("evil_evenings", 0), t.get("good_evenings", 0)
+        er = t.get("evil_bare", 0) / ee if ee else None
+        gr = t.get("good_bare", 0) / ge if ge else None
+        ratio = ("%.2f×" % (er / gr)) if er is not None and gr else "–"
+        out.append("- Bare accusations (\"something's off\", no reason) per living NPC-evening: evil %s, good %s, evil/good %s (target about 1.5×, #1106). Of all accusations: evil %s, good %s. Evil borrowed the town's reason: %d; held its tongue: %d."
+                   % (("%.3f" % er) if er is not None else "–", ("%.3f" % gr) if gr is not None else "–", ratio,
+                      frac(t.get("evil_bare", 0), t.get("evil_accusations", 0)), frac(t.get("good_bare", 0), t.get("good_accusations", 0)),
+                      t.get("borrowed", 0), t.get("held", 0)))
+    rv = d.get("revenant_frame", {})
+    if rv.get("games"):
+        t = rv["tally"]
+        out.append("- The Revenant as evil's frame (#1107): dealt in %d game(s); evil switched to it in %s; hanged in %d, with its curse ready in %d; evil won %d of those games (reference: switched in 10 of 10, hanged with the curse in 3 of 10, Dec 19)."
+                   % (t.get("dealt", 0), frac(t.get("frame_on", 0), t.get("dealt", 0)), t.get("hanged", 0), t.get("hanged_cursed", 0), t.get("evil_won", 0)))
+    bp = d.get("block_pref", {})
+    if bp.get("games"):
+        t = bp["tally"]
+        out.append("- The block preference costing a yes: %s of good votes (%d carried the preference); in %s."
+                   % (frac(t.get("withheld", 0), t.get("votes", 0)), t.get("with_pref", 0), frac(bp.get("games_withheld", 0), bp["games"]) + " games"))
 
 
 def vote_attribution_stats(games):
@@ -561,6 +620,45 @@ def belief_taps_section(label, bt, out):
         out.append("- Searched killer place-traces: %d. The killer's match visible to the town: %s; only through a haunt no card shows: %s; no match at all: %s." % (
             kt["searched"], frac(kt["seen"], kt["searched"]), frac(kt["unseen"], kt["searched"]), frac(kt["no_fit"], kt["searched"])))
     out.append("")
+VALUE_KINDS = [("rapport", "Rapport (NPCs' trust in the player)"), ("credibility", "Credibility (the player's track record)"),
+               ("npc_trust", "NPCs' trust in each other")]
+DOMINANT = 0.40   # a source with this share of a value's movement or more is flagged
+NEGLIGIBLE = 0.01  # under this share, flagged as near zero
+
+
+def value_source_stats(games):
+    """Sum each game's `value_sources` (sim/value_tally.gd) over a cell: kind -> source -> totals."""
+    out = {}
+    for kind, _ in VALUE_KINDS:
+        srcs = defaultdict(lambda: [0, 0.0, 0.0])
+        for r in games:
+            for src, row in r.get("value_sources", {}).get(kind, {}).items():
+                t = srcs[src]
+                t[0] += row[0]
+                t[1] += row[1]
+                t[2] += row[2]
+        out[kind] = {k: list(v) for k, v in srcs.items()}
+    return {"games": len(games), "kinds": out}
+
+
+def value_source_section(label, vs, out):
+    n = vs["games"]
+    out.append("### %s (n=%d games)\n" % (label, n))
+    for kind, title in VALUE_KINDS:
+        rows = vs["kinds"].get(kind, {})
+        moved = sum(v[2] for v in rows.values())
+        net = sum(v[1] for v in rows.values())
+        if not rows or not n:
+            out.append("**%s:** no changes recorded.\n" % title)
+            continue
+        out.append("**%s:** per game, net %+.3f, total movement %.3f.\n" % (title, net / n, moved / n))
+        out.append("| Source | Share of movement | Times per game | Mean change per event | Net change per game | |")
+        out.append("|---|---|---|---|---|---|")
+        for src, (k, s, a) in sorted(rows.items(), key=lambda x: -x[1][2]):
+            share = a / moved if moved else 0.0
+            flag = "dominant" if share >= DOMINANT else ("near zero" if share < NEGLIGIBLE else "")
+            out.append("| %s | %s | %.2f | %+.4f | %+.4f | %s |" % (src, pct(share), k / n, s / k if k else 0.0, s / n, flag))
+        out.append("")
 
 
 def main():
@@ -792,6 +890,20 @@ def main():
             bt = belief_taps_stats([r for r in by_cell[k] if "vote_gap" in r])
             summary["belief_taps"][cell_label(k)] = bt
             belief_taps_section(cell_label(k), bt, out)
+    sourced = [k for k in cells if any("value_sources" in r for r in by_cell[k])]
+    if sourced:
+        out.append("## Where rapport, credibility and NPC trust come from\n")
+        out.append("Every change to the three values, by the event that made it (sim/value_tally.gd). Share of movement is the source's "
+                   "absolute change over the value's total; a source at %d%% or more is flagged dominant, under %d%% near zero. "
+                   "Bot and passive cells are separate: a passive player does almost nothing, so its rapport and credibility "
+                   "rows show the town's own drift, not \"no effect\". Credibility moves only at dawn, toward the track record's "
+                   "target; \"track record: <kind>\" is each kind of claim's exact share of that move, beside the pull toward the "
+                   "middle, the declaration offset and the clamp.\n" % (int(DOMINANT * 100), int(NEGLIGIBLE * 100)))
+        summary["value_sources"] = {}
+        for k in sourced:
+            vs = value_source_stats([r for r in by_cell[k] if "value_sources" in r])
+            summary["value_sources"][cell_label(k)] = vs
+            value_source_section(cell_label(k), vs, out)
     # ---------------- the Marked watch
     mw = marked_watch(games)
     summary["marked_watch"] = mw

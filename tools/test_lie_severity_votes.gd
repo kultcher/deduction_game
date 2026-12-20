@@ -88,33 +88,33 @@ func _voter_says_lie_not_rope() -> void:
 	var blk = good[2]
 	var near: Dictionary = {"parts": {}, "margin": -0.1, "yes": false}
 	var far: Dictionary = {"parts": {}, "margin": -1.5, "yes": false}
-	var lines: Array = MindVote.vote_resistance_lines(g.w, _res(g, v, t, near, true))
+	var lines: Array = _fresh_lines(g.w, _res(g, v, t, near, true))
 	check(lines.size() == 1 and "wasn't home that night" in _said(lines) and t.name in _said(lines),
 		"accepted a case that caught a home lie, voted no: says they believe the lie but won't hang (%s)" % _said(lines))
-	lines = MindVote.vote_resistance_lines(g.w, _res(g, v, t, far, true))
+	lines = _fresh_lines(g.w, _res(g, v, t, far, true))
 	check(lines.size() == 1 and "wasn't home that night" in _said(lines), "said even when the miss wasn't close")
-	lines = MindVote.vote_resistance_lines(g.w, _res(g, v, t, near, false))
+	lines = _fresh_lines(g.w, _res(g, v, t, near, false))
 	check(lines.size() == 1 and not ("lied about" in _said(lines)), "a case with no caught lie keeps the usual line (%s)" % _said(lines))
-	lines = MindVote.vote_resistance_lines(g.w, _res(g, v, t, far, false))
+	lines = _fresh_lines(g.w, _res(g, v, t, far, false))
 	check(lines.is_empty(), "no caught lie and no close miss: still unexplained")
-	lines = MindVote.vote_resistance_lines(g.w, _res(g, v, t, {"parts": {"prefers_block": -0.4}, "margin": -0.2, "yes": false}, true, blk.id))
+	lines = _fresh_lines(g.w, _res(g, v, t, {"parts": {"prefers_block": -0.4}, "margin": -0.2, "yes": false}, true, blk.id))
 	check(lines.size() == 1 and blk.name in _said(lines), "preferring the one on the block still comes first")
 	# Granted the lie (took the case partly) but didn't accept the case: still says so.
 	v.dialogue_memory["accepted_cases"] = {}
 	v.dialogue_memory["granted_lies"] = {t.id: {"day": g.w.day}}
 	var only_lie: Dictionary = {"nominee": t.id, "by": "player", "yes": [], "no": [v.id], "count": 1, "threshold": 4,
 		"outcome": "fails", "prev_block": "", "prev_block_count": 0, "voter_parts": {v.id: far}}
-	lines = MindVote.vote_resistance_lines(g.w, only_lie)
+	lines = _fresh_lines(g.w, only_lie)
 	check(lines.size() == 1 and "wasn't home that night" in _said(lines), "granted the lie without accepting the case: still says it")
 	v.dialogue_memory["granted_lies"] = {t.id: {"day": g.w.day - 1}}
-	check(MindVote.vote_resistance_lines(g.w, only_lie).is_empty(), "a lie granted on an earlier day doesn't count")
+	check(_fresh_lines(g.w, only_lie).is_empty(), "a lie granted on an earlier day doesn't count")
 	# The player withdrew the case that caught the lie: the grant goes with it (Codex P2).
 	v.dialogue_memory["granted_lies"] = {t.id: {"day": g.w.day, "key": "lie-case"}}
 	v.workshop_state["withdrawn"] = {"lie-case": true}
-	check(MindVote.vote_resistance_lines(g.w, only_lie).is_empty(), "a withdrawn case takes the granted lie with it")
+	check(_fresh_lines(g.w, only_lie).is_empty(), "a withdrawn case takes the granted lie with it")
 	v.workshop_state["withdrawn"] = {}
 	# Michael's wording (Nov 17, via Herald).
-	lines = MindVote.vote_resistance_lines(g.w, only_lie)
+	lines = _fresh_lines(g.w, only_lie)
 	check(_said(lines) == "I'll grant %s wasn't home that night, whatever they've told us. But there's many a reason to be abroad at night that isn't the Demon's work, and I won't hang them for it." % t.name, "the agreed line (%s)" % _said(lines))
 	# A report the listener's own knowledge rejected isn't weighed (Codex P2).
 	var Presentation = load("res://game/workshop_presentation.gd")
@@ -178,3 +178,10 @@ func _presented_case_records_the_lie() -> void:
 	check(counts.has(true) and counts[true][0] > 0, "some listener grants the caught-lie case")
 	check(counts.has(true) and counts[true][1] == counts[true][0], "every listener who grants it records the home lie")
 	check(counts.has(false) and counts[false][1] == 0, "a sighting with no 'home' records no lie")
+
+
+## Each case here is its own meeting: the town's once-a-meeting record of vote explanations
+## (MindVote.VOTE_LINES_ONCE; Michael, Dec 20) starts empty for it.
+func _fresh_lines(w, res: Dictionary) -> Array:
+	w.meeting.erase("said")
+	return MindVote.vote_resistance_lines(w, res)

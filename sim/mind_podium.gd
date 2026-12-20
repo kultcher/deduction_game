@@ -188,6 +188,7 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 	var block: String = where.substr(where.find(":") + 1)
 	var vantage: String = ""
 	var how: String = "window"
+	var had_account: bool = false  # a home account of this night given before (the home branch)
 	var duty_def = C.role_def(d.claimed_role) if d.claim_public and C.has_role_def(d.claimed_role) else null
 	if duty_def != null and duty_def.uses_night_duty_alibi(w, d, nd, was_out):
 		var duty: Dictionary = duty_def.night_duty_alibi(w, d, nd, was_out, block, _mind(), C.block_name)
@@ -199,15 +200,26 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 		if not d.is_evil():
 			duty_def.on_public_duty_account(w, d, nd)
 	elif not was_out:
-		lines.append(_home_alibi(w, d, nd))
-		facts.append(_alibi_home(d, nd))
-		vantage = d.home_block
-		outcome = "home"
 		# Truly home and pressed again about it before the town: it stands by its account and
 		# trusts the Demonologist less, as in private. One count for both venues: the private
 		# ladder's `pressed_nights` (MindPress._answer_pressed_night), so switching venues doesn't
 		# reset it (Codex on #580).
 		var home_presses: int = int(d.dialogue_memory.get("pressed_nights", {}).get(str(nd), 0))
+		var prior_home: Dictionary = d.dialogue_memory.get("night_accounts", {}).get(str(nd), {})
+		had_account = str(prior_home.get("kind", "")) == "alibi" and bool(prior_home.get("home", false))
+		if pressed and had_account:
+			# Pressed about a night it has already answered for: it stands by that account, in the
+			# private press's words, rather than replaying the stored account (playtest 58715, notes
+			# 5 and 9: Isolde and Jory repeated their alibis verbatim; Michael, Dec 20, via Herald).
+			var when_h: String = C.spoken_when(nd, w.day)
+			var alt_h: bool = home_presses % 2 == 1
+			var stand: String = ("That sighting doesn't change where I was: at home %s." if alt_h else "I was at home %s. I stand by that account.") % when_h
+			lines.append(_say(d, "pressed_home_stand_alt" if alt_h else "pressed_home_stand", stand, {"when": when_h}))
+		else:
+			lines.append(_home_alibi(w, d, nd))
+		facts.append(_alibi_home(d, nd))
+		vantage = d.home_block
+		outcome = "home"
 		if pressed:
 			var pn: Dictionary = d.dialogue_memory.get("pressed_nights", {})
 			pn[str(nd)] = home_presses + 1
@@ -270,7 +282,7 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 				d.secret_known = true
 				d.secret_public = true
 				var me: String = d.secret.get("me", d.secret.get("text", ""))
-				lines.append(_say(d, "confess_secret_public", "I wasn't out for anything wicked. I %s." % me, {"secret": me}))
+				lines.append(load("res://sim/mind_answers.gd").tag_secret(d, _say(d, "confess_secret_public", "I wasn't out for anything wicked. I %s." % me, {"secret": me})))
 				load("res://sim/burdens.gd").reveal_cost(w, d, w.living())
 				facts.append(load("res://sim/burdens.gd").with_errand(w, d, {"kind": "secret", "subject": [d.id], "owner": d.id, "block": block, "day": nd, "phase": C.NIGHT, "source": d.id,
 					"secret_kind": d.secret.get("kind", ""), "public": true,
@@ -324,7 +336,7 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 	_town_hears(w, d, facts)
 	if pressed:
 		Press.note_press(d, nd)
-	return {"lines": lines, "facts": facts, "outcome": outcome, "night": nd, "presses": presses}
+	return {"lines": lines, "facts": facts, "outcome": outcome, "night": nd, "presses": presses, "had_account": had_account}
 
 ## What weighs on admitting a night out on a hidden gift, on top of the stakes. Privacy is in the
 ## stakes already as openness, so it isn't counted again from the reveal's cost: that spreads the
@@ -416,6 +428,8 @@ static func card_category(w, d, card: Dictionary) -> String:
 		var nd: int = int(card.get("day", -1))
 		if int(card.get("phase", -1)) != C.NIGHT or nd < 0 or nd >= w.day:
 			return ""
+		if empty_lookout_bears(w, d, card, false):
+			return "night"
 		return "night" if src != d.id and d.id in subj else ""
 	if kind in ["info", "report"]:
 		if src == d.id:
@@ -430,6 +444,29 @@ static func card_category(w, d, card: Dictionary) -> String:
 		return "gift" if options(w, d).gift != "" else ""
 	return ""
 
+
+## Whether an empty lookout card bears on `d` (playtest 58715, note 6: Odette claimed she watched the
+## Docks on a night the Docks lookout saw nobody). A lookout sees only the watched block's residents
+## leave home (C.vigil_sees_path), so an empty one says nobody living there went out that night: it
+## contradicts `d` only when `d` lives there and its own account of that very night has it out (a
+## shared reading of its claimed walking gift for that night, or an account of being out). Anyone
+## else it agrees with. Venue-free (Quill, Dec 20): `private_ok` counts a gift claimed to the player
+## in private, for the private press.
+static func empty_lookout_bears(w, d, card: Dictionary, private_ok: bool) -> bool:
+	if str(card.get("kind", "")) != "vigil" or not card.get("subject", []).is_empty():
+		return false
+	var nd: int = int(card.get("day", -1))
+	if int(card.get("phase", -1)) != C.NIGHT or nd < 0 or nd >= w.day:
+		return false
+	if str(card.get("source", "")) == d.id or str(card.get("block", "")) != d.home_block or not d.alive:
+		return false
+	var role: String = str(d.claimed_role)
+	if role == "" or not (d.claim_public or private_ok) or not C.ROLES.get(role, {}).get("night_walk", false):
+		return false
+	var account: Dictionary = d.dialogue_memory.get("night_accounts", {}).get(str(nd), {})
+	if str(account.get("kind", "")) == "alibi" and not bool(account.get("home", true)):
+		return true
+	return d.info_log.any(func(e): return int(e.get("day", -1)) == nd and str(e.get("role", "")) == role and bool(e.get("shared", false)))
 
 ## Which board cards make sense to press this nominee with (the picker's filter).
 static func card_fits(w, d, card: Dictionary) -> bool:
@@ -477,6 +514,14 @@ static func press_card(w, d, card: Dictionary, grounds: bool) -> Dictionary:
 				var s_eid: String = ("info:%s:%d:nightwatch" % [str(card.get("source", "")), nd]) if is_nw else ("sighting:%s:%s:%d:%s" % [str(card.get("source", "")), d.id, nd, blk])
 				defence.hear_rebuttal(w, d, defence.rebuttal_scope(reb, s_eid))
 				r["rebuttal"] = reb
+			elif str(r.get("outcome", "")) in ["home", "lie"] and not bool(r.get("had_account", false)) and not r.facts.is_empty() and str(r.facts[0].get("kind", "")) == "alibi" and bool(r.facts[0].get("home", false)) and str(r.facts[0].get("source", "")) == d.id:
+				# No death record to point to: a first home account still answers the card, not just
+				# the night (playtest 58715, note 5; Michael, Dec 20, via Herald). One given before
+				# stands by that account instead (press_night).
+				for i in range(r.lines.size()):
+					if r.lines[i] is Dictionary and str(r.lines[i].get("speaker", "")) == d.id:
+						r.lines[i] = load("res://sim/mind_answers.gd").seen_but_home(d, r.lines[i])
+						break
 		return r
 	# A reading or anything else about them presses on their gift.
 	var r2: Dictionary = press_readings(w, d) if d.claim_public else press_role(w, d, grounds)
