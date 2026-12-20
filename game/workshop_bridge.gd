@@ -233,7 +233,11 @@ static func _listener(input: Dictionary, n, now: Dictionary, w = null) -> void:
 		input["regular_haunts"] = known_haunts(w, n)
 		input["own_home"] = own_home(w, n, input.listener.own_outings)
 		if not n.is_evil():
-			input["own_burden"] = own_burden(n)
+			# An evil NPC's good self (its shadow) knows the burden its real self holds: the shadow
+			# carries no burden fields, so it read as holding none, ruling itself out as the Marked
+			# and leaving the Mark free for someone else (playtest 58715, note 8: Dorian, turned by
+			# the curse, claimed the only Mark and then weighed Isolde being Marked).
+			input["own_burden"] = own_burden(w.by_id.get(n.id, n) if n.is_shadow else n)
 			input.listener["withheld"] = withheld_seen(w, n)
 		# The Demon's kill nights as the town saw them, for spared suspicion (Connections.spared;
 		# Michael, Dec 13): public deaths and public claims only, the same for every listener.
