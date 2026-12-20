@@ -266,8 +266,9 @@ One JSON object per game. Flat fields:
   - `npc_trust`: one NPC's trust in another, at each write, by a named source. Examples: agreement,
     accused me, voted to hang me or spare me, nominated me, a reading confirmed, a private share,
     confided in, caught lying, grief, warden saves, and a hidden unrequited love.
-  - A shadow mind's copies aren't counted. `tools/test_value_tally.gd` checks that the sources add
-    up to each value's actual movement.
+  - A shadow mind's copies aren't counted. A freed Revenant victim's restored values are noted as
+    "the curse lifted (restored)" under each value. `tools/test_value_tally.gd` checks that the
+    sources add up to each value's actual movement.
   - The report's "Where rapport, credibility and NPC trust come from" section lists, per cell,
     each source's share of the value's movement, times per game, mean change per event and net
     per game. A share of 40% or more is flagged dominant, under 1% near zero. A passive player

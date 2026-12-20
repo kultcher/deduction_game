@@ -12,8 +12,6 @@
 ## `Mind.<fn>` is unchanged for callers.
 extends "res://sim/mind_ledger.gd"
 
-const ValueTally = preload("res://sim/value_tally.gd")  # the sweep's source tracker (log-only)
-
 
 # ---------------------------------------------------------------- utilities
 

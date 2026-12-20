@@ -2,6 +2,8 @@
 ## cover (split from `sim/mind.gd`; part of Mind's inheritance chain).
 extends "res://sim/mind_base.gd"
 
+const ValueTally = preload("res://sim/value_tally.gd")  # the sweep's source tracker (log-only)
+
 
 # ---------------------------------------------------------------- shadow self
 
@@ -232,6 +234,11 @@ static func capture_pre_turn_snapshot(w, n) -> Dictionary:
 static func restore_pre_turn_snapshot(w, n) -> void:
 	var snap: Dictionary = n.pre_turn_snapshot if n.pre_turn_snapshot is Dictionary else {}
 	var turned_shadow = n.shadow
+	# The sweep's source tracker (sim/value_tally.gd; Codex on #1150): what the restore gives back
+	# is noted as the curse lifting, so the sources still add up to how far each value moved.
+	var tally_before: Dictionary = {}
+	if ValueTally.on and not n.is_shadow and not snap.is_empty():
+		tally_before = {"trust": n.trust, "credibility": n.credibility, "npc_trust": n.npc_trust.duplicate()}
 	if not snap.is_empty():
 		var fields: Dictionary = snap.get("fields", {})
 		for f in fields:
@@ -246,6 +253,16 @@ static func restore_pre_turn_snapshot(w, n) -> void:
 		n.claim_public = bool(snap.get("claim_public", n.claim_public))
 		n.max_tier = int(snap.get("max_tier", n.max_tier))
 		n.told_readings = int(snap.get("told_readings", n.told_readings))
+	if not tally_before.is_empty():
+		ValueTally.note("rapport", "the curse lifted (restored)", n.trust - float(tally_before.trust))
+		ValueTally.note("credibility", "the curse lifted (restored)", n.credibility - float(tally_before.credibility))
+		var keys: Dictionary = {}
+		for k in n.npc_trust:
+			keys[k] = true
+		for k in tally_before.npc_trust:
+			keys[k] = true
+		for k in keys:
+			ValueTally.note("npc_trust", "the curse lifted (restored)", float(n.npc_trust.get(k, 0.5)) - float(tally_before.npc_trust.get(k, 0.5)))
 	# Public hearings from the turned period (meeting testimony, volunteered sightings,
 	# defences) were heard by the good-self shadow; carry those forward, nothing private.
 	if turned_shadow != null:

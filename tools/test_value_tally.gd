@@ -7,6 +7,7 @@ extends SceneTree
 const ValueTally = preload("res://sim/value_tally.gd")
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const Game = preload("res://game/game.gd")
+const Tuning = preload("res://sim/tuning.gd")
 
 const NPCS = 7
 const DAY = 4
@@ -105,5 +106,59 @@ func _played() -> void:
 	check(absf(_sum("rapport") - d_trust) < 1e-6, "seed %d: rapport's sources add up to its movement" % seed_v)
 	check(absf(_sum("credibility") - d_cred) < 1e-6, "seed %d: credibility's sources add up to its movement" % seed_v)
 	check(absf(_sum("npc_trust") - d_npc) < 1e-6, "seed %d: NPC trust's sources add up to its movement" % seed_v)
-	check(not ValueTally.rows.get("npc_trust", {}).is_empty(), "seed %d: NPC trust moved and was noted" % seed_v)
-	check(ValueTally.rows.get("credibility", {}).keys().any(func(k): return str(k).begins_with("track record: voted to hang")), "seed %d: credibility's move is split by claim kind" % seed_v)
+	_controlled(g)
+
+
+## Each attribution checked through controlled inputs on the played game's own people, not on what
+## this deal happened to do (Codex on #1150).
+func _controlled(g) -> void:
+	var w = g.w
+	var good: Array = w.living_good()
+	check(good.size() >= 2, "two living good souls to work with")
+	if good.size() < 2:
+		return
+	var l = good[0]
+	var o = good[1]
+	# NPC trust: a real agreement (Social.agreement_trust) is noted at its actual change.
+	ValueTally.reset()
+	var was: float = float(l.npc_trust.get(o.id, 0.5))
+	l.dialogue_memory.erase("agreed_on_day")
+	load("res://sim/social.gd").agreement_trust(w, l, o.id, "test")
+	var rows: Dictionary = ValueTally.rows.get("npc_trust", {})
+	check(rows.has("agreement") and is_equal_approx(float(rows.agreement[1]), float(l.npc_trust[o.id]) - was), "an agreement is noted at its actual change")
+	# Credibility: a scorched sigil counts in full whatever the listener's evidence
+	# (Credibility.record_sigil), so the track record has a term. The check's parts add up to its
+	# agreement, and the dawn split adds up to the move it makes.
+	var Credibility = load("res://game/credibility.gd")
+	Credibility.record_sigil(l, o.id, w.day)
+	var parts: Dictionary = {}
+	var agr = Credibility._agreement(g, l, parts)
+	check(agr != null and parts.has("scorched sigil"), "a sigil gives the track record a term")
+	if agr != null:
+		var sum := 0.0
+		for k in parts:
+			if k != "_den":
+				sum += float(parts[k])
+		check(absf(sum / float(parts._den) - float(agr)) < 1e-9, "the parts add up to the agreement")
+		var old: float = l.credibility
+		var target: float = 0.5 + Tuning.Trust.CRED_SPAN * float(agr) - load("res://game/demon_declaration.gd").dawn_offset(w)
+		var value: float = clampf(old + (target - old) * Tuning.Trust.CRED_STEP, Tuning.Trust.CRED_MIN, Tuning.Trust.CRED_MAX)
+		ValueTally.reset()
+		Credibility._note_dawn(g, parts, old, value)
+		check(absf(_sum("credibility") - (value - old)) < 1e-9 and ValueTally.rows.credibility.has("track record: scorched sigil"), "the dawn split adds up to the move, by claim kind")
+	# The curse lifting: a freed soul's restored values are noted (Codex on #1150). Inorganic: the
+	# snapshot a Revenant turn takes is taken here and the values moved by hand, since this deal
+	# has no Revenant; only the restore's attribution is tested.
+	var Mind = load("res://sim/mind.gd")
+	l.pre_turn_snapshot = Mind.capture_pre_turn_snapshot(w, l)
+	var snap_trust: float = l.trust
+	var snap_npc: float = float(l.npc_trust.get(o.id, 0.5))
+	l.trust = clampf(l.trust - 0.1, 0.0, 1.0)
+	l.npc_trust[o.id] = clampf(snap_npc - 0.2, 0.0, 1.0)
+	var moved_trust: float = l.trust - snap_trust
+	var moved_npc: float = float(l.npc_trust[o.id]) - snap_npc
+	ValueTally.reset()
+	Mind.restore_pre_turn_snapshot(w, l)
+	var lifted_r: Array = ValueTally.rows.get("rapport", {}).get("the curse lifted (restored)", [0, 0.0, 0.0])
+	var lifted_n: Array = ValueTally.rows.get("npc_trust", {}).get("the curse lifted (restored)", [0, 0.0, 0.0])
+	check(is_equal_approx(float(lifted_r[1]), -moved_trust) and is_equal_approx(float(lifted_n[1]), -moved_npc), "the curse lifting is noted at what it restores")
