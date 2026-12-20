@@ -657,9 +657,13 @@ static func _slim(ev: Dictionary) -> Dictionary:
 
 static func _judge(view: Dictionary, template_case: Dictionary, listener: Dictionary, ids: Array, hex: bool = false) -> Dictionary:
 	var was: bool = LiveActivity.hex_factor_enabled
+	var was_verify: bool = CaseEval.verify_shortcuts
 	LiveActivity.hex_factor_enabled = hex
+	if cache_verify:
+		CaseEval.verify_shortcuts = true
 	var ev: Dictionary = CaseEval.evaluate(view, case_for(template_case, ids), listener)
 	LiveActivity.hex_factor_enabled = was
+	CaseEval.verify_shortcuts = was_verify
 	return ev
 
 

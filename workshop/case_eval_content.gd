@@ -132,14 +132,18 @@ static func chance_content(view: Dictionary, card: Dictionary) -> float:
 	if rdef != null and rdef.shape == "SECRET_PAIR":
 		return _chance_rumormonger(view, card.get("data", {}))
 	if card.get("kind", "") == "report":
-		var cc_key: String = SolverBackend.cache_key([
-			Solver._universe_key(view), view.get("timeline", {}), view.get("chronology", {}),
-			card.get("id", ""), card.get("role", ""), card.get("source", ""),
-			card.get("night", -1), card.get("observed_at", {}), card.get("reported_at"),
-			card.get("data", {}), card.get("quoted", false), card.get("testimony_only", false),
-			card.get("duty_only", false), card.get("omen_claimants", []),
-			Solver.confessor_meet_mask(view, card) if role_id == "confessor" else 0,
-		])
+		var cc_ref: Array = [
+			Solver._universe_key(view), view.people, view.get("timeline", {}), view.get("chronology", {}),
+			card.get("kind", ""), card.get("event", ""), card.get("id", ""), card.get("role", ""),
+			card.get("source", ""), card.get("night", -1), card.get("observed_at", {}),
+			card.get("reported_at"), card.get("data", {}), card.get("quoted", false),
+			card.get("testimony_only", false), card.get("duty_only", false), card.get("omen_claimants", []),
+		]
+		if role_id == "confessor" and bool(card.get("data", {}).get("forgot", false)):
+			cc_ref.append(Solver.confessor_meet_mask(view, card))
+		if role_id in ["clerk", "archivist", "gravedigger", "executor", "registrar"]:
+			cc_ref.append([view.get("script_town", []), view.get("script_minions", []), view.get("script_demons", [])])
+		var cc_key: String = SolverBackend.cache_key(cc_ref)
 		if _chance_content_cache.has(cc_key):
 			var cc_hit: float = float(_chance_content_cache[cc_key])
 			SolverBackend.lru_touch(_chance_content_cache, cc_key, cc_hit)

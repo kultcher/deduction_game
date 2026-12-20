@@ -82,7 +82,11 @@ static func town_chance(w, id: String) -> float:
 		_town_cache.clear()
 	var RA = load("res://workshop/reason_attribution.gd")
 	# Cache every NPC's posterior from one neutral evaluation per public record (case 58715).
-	var all_ids: Array = w.npcs.map(func(p): return p.id)
+	# Put requested id first (in case ids[0] matters as conclusion target), then the rest.
+	var all_ids: Array = [id]
+	for p in w.npcs:
+		if p.id != id:
+			all_ids.append(p.id)
 	var post: Dictionary = FC._posteriors(RA.public_view_from_world(w), heard_cards(w), all_ids)
 	_town_cache[base_key] = post
 	return float(post.get(id, -1.0)) if not post.is_empty() else -1.0
