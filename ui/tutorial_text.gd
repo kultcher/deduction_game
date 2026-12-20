@@ -14,7 +14,7 @@ const END_TUTORIAL_LABEL := "Hide note"   # hides the note; the tutorial carries
 const DEFAULT_REASON := "DRAFT: Not yet: the tutorial will come to it."
 ## On buttons and commands turned off for the whole tutorial: the ward, Clemency, searching a
 ## place and the daily guess (tutorial_beats.md §1).
-const OFF_REASON := "DRAFT: Not in this first case. You'll meet it later."
+const OFF_REASON := "Not in this first case. You'll meet it later."   # DRAFT prefix dropped (Michael, Dec 20)
 
 const COACH := {
 	# ---- Before day 1: the script ---------------------------------------------------------

@@ -44,7 +44,8 @@ func beat(b: Dictionary) -> void:
 			if _execution and not _marked:
 				Sfx.cue(_host, "hang_drop")
 		"headline":
-			if _execution and _marked and str(b.get("pos", "")) == "below":
+			# No toll under a winning hanging: the victory bell rings next (Michael, Dec 20).
+			if _execution and _marked and str(b.get("pos", "")) == "below" and not b.get("won", false):
 				Sfx.cue(_host, "toll")
 		"mark":
 			_marked = true

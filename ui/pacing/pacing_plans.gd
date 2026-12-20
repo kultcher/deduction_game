@@ -19,6 +19,9 @@ const C = preload("res://sim/content.gd")
 ## Wording (Michael, Nov 22: approved as written).
 const EXEC_ABOVE = "%s was condemned and hanged at dusk..."
 const EXEC_BELOW = "... but evil still lurks in Hollowmere."
+## When the hanging wins the case: "evil still lurks" is false there, just before Victory says the
+## town is saved (playtest 58715; Michael, Dec 20). DRAFT wording, awaiting Michael.
+const EXEC_WON_BELOW = "... and with them died the Demon. Hollowmere is saved."
 const MARTYR_ABOVE = "%s died at the gallows in %s's place..."
 ## A Martyr declared and the condemned hanged anyway (Michael, Dec 7: approved as written).
 ## The same whether it was a bluff, a failed gift, or the condemned was evil.
@@ -57,9 +60,17 @@ static func execution(w, executed: String, martyr: Dictionary = {}, failed_by: S
 		{"type": "beat", "secs": BEAT},
 		{"type": "mark", "id": dead},
 		{"type": "beat", "secs": BEAT},
-		{"type": "headline", "text": EXEC_BELOW, "pos": "below", "colour": WHITE},
+		_below(w),
 		{"type": "continue"},
 	]
+
+
+## The line under the torn portrait: the town saved when this hanging ended the case for good, else
+## evil still at large. A win carries "won" so the toll gives way to the victory bell that follows.
+static func _below(w) -> Dictionary:
+	if w.game_over and w.winner == "good":
+		return {"type": "headline", "text": EXEC_WON_BELOW, "pos": "below", "colour": WHITE, "won": true}
+	return {"type": "headline", "text": EXEC_BELOW, "pos": "below", "colour": WHITE}
 
 ## The night's reveal at dawn: the night's own result (`result`, already said in the log),
 ## then one wheel per Demon kill, or the fakeout when the Demon killed nobody.
