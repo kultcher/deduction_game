@@ -15,6 +15,7 @@ const UITheme = preload("res://ui/theme.gd")
 const C = preload("res://sim/content.gd")
 const KillWheel = preload("res://ui/fx/kill_wheel.gd")
 const ExecutionMark = preload("res://ui/fx/execution_mark.gd")
+const CutsceneSounds = preload("res://ui/pacing/cutscene_sounds.gd")
 
 const CONTINUE = "Continue"
 const SKIP = "Skip"
@@ -40,6 +41,7 @@ var _waiting: bool = false      # waiting on Continue
 var _tweens: Array = []
 var _shake_left: float = 0.0
 var _last_angle: float = NAN    # where the last wheel stopped, for the next spin
+var _sounds                     # the sequence's sounds, cued on its beats (ui/pacing/cutscene_sounds.gd)
 
 ## Opens over `parent` and plays `beats`. Calls `then` when it ends, however it ends.
 static func open(parent: Control, world, beat_list: Array, reduced: bool = false, then: Callable = Callable()) -> Control:
@@ -52,6 +54,7 @@ static func open(parent: Control, world, beat_list: Array, reduced: bool = false
 	parent.add_child(o)
 	if then.is_valid():
 		o.done.connect(then, CONNECT_ONE_SHOT)
+	o._sounds = CutsceneSounds.new(o, beat_list)
 	o._build()
 	o._next()
 	return o
@@ -124,6 +127,8 @@ func _next() -> void:
 		finish()
 		return
 	var b: Dictionary = beats[index]
+	if _sounds != null:
+		_sounds.beat(b)
 	match str(b.get("type", "")):
 		"fade":
 			_tween(_shade, "color:a", float(b.get("to", 1.0)), FADE_SECS)
@@ -174,6 +179,8 @@ func _process(delta: float) -> void:
 		position = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * SHAKE_PX * k
 		if _shake_left <= 0.0:
 			position = Vector2.ZERO
+	if _sounds != null:
+		_sounds.tick(_busy)
 	if index < 0 or index >= beats.size() or _waiting:
 		return
 	if _busy != null:

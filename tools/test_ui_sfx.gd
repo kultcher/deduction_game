@@ -18,7 +18,8 @@ func check(ok: bool, what: String) -> void:
 
 func _initialize() -> void:
 	for kind in Sfx.STREAMS:
-		check(ResourceLoader.exists(Sfx.STREAMS[kind]), "the %s clip is in the project" % kind)
+		var paths: Array = Sfx.STREAMS[kind] if Sfx.STREAMS[kind] is Array else [Sfx.STREAMS[kind]]
+		check(paths.all(func(pth): return ResourceLoader.exists(pth)), "the %s clip is in the project" % kind)
 	check(float(Sfx.GAIN_DB.close) < float(Sfx.GAIN_DB.open), "the closing page is quieter than the opening one (Michael, Dec 19)")
 	check(ProjectSettings.get_setting("autoload/UISounds", "") == "*res://ui/sfx.gd", "the player is an autoload, so every scene gets it")
 
@@ -251,6 +252,64 @@ func _initialize() -> void:
 	await create_timer(mv.DUSK_ARRIVAL + 0.2).timeout
 	check(sfx.played == ["staff"], "arriving at the meeting strikes the staff after the gathering (%s)" % str(sfx.played))
 	mv.queue_free()
+
+	# The execution and the night's reveal (catalog §7; Michael, Dec 20).
+	const CutsceneSounds = preload("res://ui/pacing/cutscene_sounds.gd")
+	check(sfx._streams.tear is Array and sfx._streams.tear.size() == 5, "the tears are a pool of five")
+	# The execution: the rope and trapdoor as the portrait comes up, the toll at the closing line.
+	var exec_beats: Array = [{"type": "fade"}, {"type": "portrait", "id": "x"}, {"type": "headline", "pos": "above"},
+		{"type": "mark", "id": "x"}, {"type": "headline", "pos": "below"}]
+	var cs = CutsceneSounds.new(host, exec_beats)
+	gap.call()
+	sfx.played.clear()
+	for b in exec_beats:
+		cs.beat(b)
+	check(sfx.played == ["hang_drop", "toll"], "the hanging plays the drop, then the toll after the tear (%s)" % str(sfx.played))
+	# The night's reveal has no rope and no toll.
+	var night = CutsceneSounds.new(host, [{"type": "fade"}, {"type": "headline", "pos": "above"}, {"type": "wheel"}, {"type": "headline", "pos": "below"}])
+	gap.call()
+	sfx.played.clear()
+	for b in [{"type": "headline", "pos": "above"}, {"type": "wheel"}, {"type": "headline", "pos": "below"}]:
+		night.beat(b)
+	check(sfx.played.is_empty(), "the night's beats alone play nothing (%s)" % str(sfx.played))
+	# A real wheel: ticks as slices pass, the whoosh at the wind-up, the kill at the strike, and
+	# one tear per tear across the portrait.
+	const KillWheel = preload("res://ui/fx/kill_wheel.gd")
+	var wheel = KillWheel.new()
+	wheel.size = Vector2(600, 600)
+	host.add_child(wheel)
+	var folk: Array = []
+	for i in 8:
+		folk.append({"id": "p%d" % i, "name": "P%d" % i, "portrait": null})
+	wheel.play({"people": folk, "victim": "p3", "kill": true})
+	sfx.played.clear()
+	sfx.cooldown_ms = 0   # frames run faster than real time here: let every tick through
+	var ticks := 0
+	while wheel.playing:
+		wheel.advance(1.0 / 60.0)
+		night.tick(wheel)
+		ticks += 1
+		if ticks > 1200:
+			break
+	var heard: Array = sfx.played
+	check(heard.count("wheel_click") >= 5, "the wheel ticks as it spins (%d ticks heard)" % heard.count("wheel_click"))
+	check(heard.has("wheel_stop") and heard.has("whoosh") and heard.has("kill"), "then it lands, the pitchfork winds up and strikes (%s)" % str(heard.filter(func(k): return k != "wheel_click")))
+	check(heard.find("whoosh") < heard.find("kill"), "the whoosh comes before the strike")
+	check(heard.count("wheel_click") >= 12, "a tick for most slices passing: 8 people, three turns (%d)" % heard.count("wheel_click"))
+	wheel.queue_free()
+	sfx.cooldown_ms = Sfx.COOLDOWN_MS
+	# The toll stands in for the nightfall bell that follows an execution.
+	gap.call()
+	sfx.played.clear()
+	sfx.play("toll")
+	gap.call()
+	sfx.play("nightfall")
+	check(sfx.played == ["toll"], "after the toll, nightfall doesn't ring the same bell again (%s)" % str(sfx.played))
+	gap.call()
+	sfx.play("dawn")
+	gap.call()
+	sfx.play("nightfall")
+	check(sfx.played.back() == "nightfall", "an ordinary nightfall still rings")
 
 	# Muted: nothing plays.
 	gap.call()
