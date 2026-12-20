@@ -280,6 +280,18 @@ def iou(a, b):
     return (ma & mb).sum() / u if u else 0.0
 
 
+def stack_rank(spec, mapping_specs=None):
+    """Where a map entry's layer stacks, back to front: its part's place in the rig's list (the
+    first of a split pair), just after its "order_after" part if it gives one. Unknown parts go
+    in front."""
+    index = {p: i for i, (p, _) in enumerate(PARTS)}
+    spec = {"part": spec} if isinstance(spec, str) else dict(spec)
+    if spec.get("order_after") in index:
+        return index[spec["order_after"]] + 0.5
+    name = spec["split"][0] if spec.get("split") else spec.get("part", "")
+    return index.get(name, len(PARTS))
+
+
 def default_map(folder):
     """The map for files named as the skill asks: a part's own name, or a pair's (eyes.png)."""
     m = {}
@@ -338,7 +350,9 @@ def main(argv=None):
             odd.append(f)
     if odd:
         ref = Image.new("RGBA", base, (0, 0, 0, 0))   # clear where no layer is: see register()
-        for f in fitted:
+        # stacked as the output will be, so a front piece isn't hidden behind the face or the
+        # hair top while it's matched (Codex on #1183)
+        for f in sorted(fitted, key=lambda k: stack_rank(mapping[k])):
             ref.alpha_composite(fitted[f])
         for f in odd:
             if files[f].getchannel("A").getbbox() is None:
