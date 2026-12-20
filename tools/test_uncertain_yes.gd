@@ -59,6 +59,11 @@ func _init() -> void:
 	var want: String = Dialogue.voice_line(b.id, "vote_yes_close", "Aye, though it was a close thing for me.", {"nominee": t.name})
 	check(lines.size() == 1 and lines[0].speaker == b.id and want.substr(0, 10) in str(lines[0].text), "the yes only just over the line says it was close (%s)" % str(lines))
 
+	# Michael, Dec 20 evening: a second close yes at the same meeting says it in the second wording,
+	# and a third keeps quiet (the record carries over from the call above: the same meeting).
+	var second: Array = MindVote.vote_resistance_lines(w, res)
+	check(second.size() == 1 and str(second[0].get("statement", "")) == "Aye, though I wavered.", "a second close yes at the meeting: \"Aye, though I wavered.\" (%s)" % str(second))
+	check(MindVote.vote_resistance_lines(w, res).is_empty(), "a third keeps quiet")
 	# Playtest 58715 (Michael, Dec 20): no "Aye! Just about." after a vote that failed.
 	res.outcome = "fails"
 	check(_fresh_lines(w, res).is_empty(), "a close yes isn't voiced when the vote failed")
