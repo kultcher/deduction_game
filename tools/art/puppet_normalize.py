@@ -28,7 +28,8 @@ The map is JSON, the model's file name to a part:
      "schleras.png": {"split": ["left_eye", "right_eye"]},
      "ear.png": {"part": "right_ear", "order_after": "face_base"},
      "hair_right.png": null}                      # null: leave this file out
-A part may also carry "pivot": [x, y] in the final canvas's pixels.
+A part may also carry "pivot": [x, y] in the final canvas's pixels, and "group": "body" or "head"
+(an accessory_<name> piece moves with the head unless its entry says "body").
 
 Presentation art only; nothing in the game reads this script. Needs numpy and Pillow.
 """
@@ -147,7 +148,13 @@ def register(layer, ref_img, scales=np.arange(0.4, 2.61, 0.04)):
 def place(layer, s, x, y, size):
     im = resize_premultiplied(layer, (round(layer.width * s), round(layer.height * s)))
     out = Image.new("RGBA", size, (0, 0, 0, 0))
-    out.paste(im, (x, y), im)   # onto a clear canvas, so pasting is compositing
+    # Composite at the offset, cropping whatever falls off the canvas. (A masked paste would
+    # blend the colour and alpha of soft edges against clear black: Codex on #1183.)
+    sx, sy = max(0, -x), max(0, -y)
+    dx, dy = max(0, x), max(0, y)
+    w, h = min(im.width - sx, size[0] - dx), min(im.height - sy, size[1] - dy)
+    if w > 0 and h > 0:
+        out.alpha_composite(im, (dx, dy), (sx, sy, sx + w, sy + h))
     return out
 
 
@@ -260,7 +267,8 @@ def default_map(folder):
             m[f] = {"split": PAIRS[stem]}
         elif stem == "mouth":
             m[f] = "mouth_0"
-        elif stem in GROUP:
+        elif stem in GROUP or stem.startswith("accessory_"):
+            # The skill's accessory_<name> pieces too (Codex on #1183)
             m[f] = stem
         else:
             print(f"left out (not a rig part name; give a --map to use it): {f}")
@@ -314,7 +322,7 @@ def main(argv=None):
             report.append(f"{f}: {files[f].size[0]}x{files[f].size[1]}, placed at scale {s:.2f}, ({x}, {y}), match error {err:.4f}{flag}")
 
     # 2-4. clean, split, scale, name
-    parts, after, pivots = {}, {}, {}
+    parts, after, pivots, group_of = {}, {}, {}, {}
     for f, v in mapping.items():
         if v is None or f not in fitted:
             continue
@@ -333,7 +341,11 @@ def main(argv=None):
         else:
             pieces = [(spec["part"], im)]
         for name, piece in pieces:
-            if name not in GROUP:
+            if spec.get("group"):
+                group_of[name] = spec["group"]
+            elif name.startswith("accessory_"):
+                report.append(f"{f}: {name} goes in front, moving with the head; give a map entry with \"group\": \"body\" (and \"order_after\") for one worn on the body")
+            elif name not in GROUP:
                 report.append(f"{f}: CHECK: '{name}' isn't a rig part name")
             if name in parts:
                 report.append(f"{f}: CHECK: '{name}' given twice; the later file wins")
@@ -354,7 +366,7 @@ def main(argv=None):
     manifest = {"character": character, "canvas": list(target), "head_pivot": None, "layers": []}
     for i, name in enumerate(order, 1):
         parts[name].save(os.path.join(args.out, name + ".png"))
-        manifest["layers"].append({"file": name + ".png", "group": GROUP.get(name, "head"), "order": i,
+        manifest["layers"].append({"file": name + ".png", "group": group_of.get(name, GROUP.get(name, "head")), "order": i,
                                    "pivot": pivots.get(name), "empty": False, "note": ""})
     json.dump(manifest, open(os.path.join(args.out, "manifest.json"), "w"), indent=2)
 
