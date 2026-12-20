@@ -183,7 +183,7 @@ static func press(w, n, card: Dictionary, known_haunts: Dictionary = {}) -> Dict
 			caught["lines"].append_array(reb_after.call())
 			caught["dialogue_exchange"] = {"action": "challenge_night", "subject": n.id}
 			return caught
-		var r = _answer_pressed_night(w, n, night)
+		var r = _answer_pressed_night(w, n, night, kind == "sighting")
 		# Caught out on gift business, they explain rather than defend what they saw: the
 		# "you doubt my account" opener only fits a restated sighting or alibi.
 		var reveal: bool = r["facts"].any(func(f): return f.get("kind", "") == "claim" and f.get("source", "") == n.id)
@@ -364,7 +364,7 @@ static func trapped_explanation(w, n, nd: int) -> Dictionary:
 	var block: String = where.substr(6)
 	_own_night_account(w, n, nd, block)
 	n.secret_known = true
-	var line: Dictionary = say_voiced(n, "confess_secret_private", "...I wasn't home. I %s. Please, keep it quiet." % n.secret.get("me", n.secret["text"]), {"secret": n.secret.get("me", n.secret["text"])})
+	var line: Dictionary = _answers().private_secret_line(n, nd)
 	var fact: Dictionary = Burdens.with_errand(w, n, {"kind": "secret", "subject": [n.id], "owner": n.id, "block": block, "day": nd, "phase": C.NIGHT, "source": n.id,
 		"secret_kind": n.secret.get("kind", ""), "text": "%s confessed they were out on %s on night %d: %s %s." % [n.name, C.block_name(block), nd, n.name, n.secret["text"]]})
 	w.dlog.think(n.id, "admit_out", "Caught out of a home alibi: owns the night and explains it (secret: %s)." % n.secret.get("kind", "?"))
@@ -577,7 +577,8 @@ static func _own_night_account(_w, n, nd: int, block: String) -> void:
 		"text": "%s says they were out on %s on night %d." % [n.name, C.block_name(block), nd]}
 	n.dialogue_memory["night_accounts"] = accounts
 
-static func _answer_pressed_night(w, n, night: int) -> Dictionary:
+## `seen`: pressed with a sighting of them, so a home alibi acknowledges it (playtest 58715, note 5).
+static func _answer_pressed_night(w, n, night: int, seen: bool = false) -> Dictionary:
 	if not n.claim_public and n.max_tier < 3 and (_gift_outing(w, n, night) or _bluff_outing(w, n, night)):
 		var soft: Dictionary = _soft_tier(w, n, night)
 		if not soft.is_empty():
@@ -615,12 +616,25 @@ static func _answer_pressed_night(w, n, night: int) -> Dictionary:
 					if line is Dictionary and line.get("speaker", "") == n.id:
 						text = str(line.get("text", ""))
 						break
+				# Pressed with a sighting, a first account acknowledges it too (Michael, Dec 20, via
+				# Herald: "make sure it fires"; playtest 58715, note 5).
+				if seen:
+					var seen_line: Dictionary = _answers().seen_but_home(n, {"statement": statement, "text": text})
+					statement = str(seen_line.statement)
+					text = str(seen_line.text)
 				break
 			statement = ("That sighting doesn't change where I was: at home %s." if alternate else "I was at home %s. I stand by that account.") % when
 			text = Dialogue.apply_tics(n.id, Dialogue.voice_line(n.id, "pressed_home_stand_alt" if alternate else "pressed_home_stand", statement, {"when": when}), n.dialogue_memory)
 			break
 		if fact.get("kind", "") == "secret" and fact.get("owner", "") == n.id:
 			var sec_me: String = n.secret.get("me", n.secret["text"])
+			if not alternate and _answers().confessed_secret_before(n, night):
+				# The same secret, confessed for another night before: said as a repeat (Michael, Dec 20,
+				# via Herald; playtest 58715).
+				var again_line: Dictionary = _answers().same_secret_line(n)
+				statement = str(again_line.get("statement", ""))
+				text = str(again_line.get("text", statement))
+				break
 			statement = ("I wasn't there on evil business. I %s. Keep that between us." if alternate else "All right: I %s. That's why I was out; please keep it quiet.") % sec_me
 			text = Dialogue.apply_tics(n.id, Dialogue.voice_line(n.id, "confess_secret_private_alt" if alternate else "confess_secret_private", statement, {"secret": sec_me}), n.dialogue_memory)
 			break
