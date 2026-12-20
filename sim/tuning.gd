@@ -1189,8 +1189,10 @@ class Evil:
 	const EVIL_HINT_CHANCE = 0.3
 	## With no lie of its own to cite and no reason borrowed from the town's talk, the chance an evil
 	## soul holds its tongue rather than accuse its frame on nothing (Michael, Dec 18: evil at about 1.5
-	## times good's rate of bare accusations; MindMeeting._public_accusation).
-	const BARE_ACCUSE_HOLD = 0.4
+	## times good's rate of bare accusations; MindMeeting._public_accusation). 0.40 → 0.55 (Michael, Dec 20:
+	## the Dec 20 Balanced sweep had evil at 1.66–1.94 times good's rate; a fixed 24-game cohort fell
+	## from 2.12 to 1.70 times, about 1.5 at 10 NPCs once scaled to the sweep).
+	const BARE_ACCUSE_HOLD = 0.55
 	## A crowd this size (the Dowser's "4+" row in its bluff guideline) is cover enough for a
 	## bluffing Augur to tell the truth about the Demon on its street (#264; Michael approved
 	## it Nov 18; moved here from sim/roles/augur.gd, Steward Nov 19).
