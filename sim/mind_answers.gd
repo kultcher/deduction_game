@@ -607,10 +607,17 @@ static func sighting_report(w, n, b: Dictionary, nd: int) -> Dictionary:
 	else:
 		before = "I did see "
 		after = " out on %s %s." % [bn, C.spoken_when(nd, w.day)]
+	var fact: Dictionary = {"kind": "sighting", "subject": [who.id], "block": b["block"], "day": nd, "phase": C.NIGHT, "source": n.id, "how": b.get("how", "street"),
+		"text": "%s says they saw %s on %s on night %d%s." % [n.name, who.name, bn, nd, how]}
+	if how != "":
+		# What the window line says: "leave their house" or "out in the street". Kept for the
+		# interface's "near the murder" tag, which must follow the line even when it's a lie or a
+		# stolen face (Michael, Dec 20, via Seneschal). Not in LiveEvidence.FIELDS, and nothing in
+		# the sim, the judge or the Workshop reads it.
+		fact["detail"] = "leaving_home" if b.get("detail", "") == "leaving_home" else "street"
 	return {"line": say(n, before + who.name + after),
 		"observation": {"kind": "sighting", "subject": who.name, "scene": _dialogue()._observation_scene(n, b, nd), "before": before, "after": after},
-		"fact": {"kind": "sighting", "subject": [who.id], "block": b["block"], "day": nd, "phase": C.NIGHT, "source": n.id, "how": b.get("how", "street"),
-			"text": "%s says they saw %s on %s on night %d%s." % [n.name, who.name, bn, nd, how]}}
+		"fact": fact}
 
 ## Only observations from this phase are redundant when the named person is
 ## visibly beside the player now. Older memories and other spots on the block matter.

@@ -48,7 +48,14 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 19, Gossip renamed Discretion, inverted): `baseline_4774d0d`
+### Current baseline (Dec 20, a window sighting's card says what its line said): `baseline_c4c4c52`
+
+`tools/golden/baseline_c4c4c52/` is a local Linux capture of `claude/sighting-detail-field` at `c4c4c52` (Limner's #1146 at `3f60e3f`, main `e08ac80` merged in), captured twice and identical at `--tol 0`. It is `baseline_4774d0d` plus one stored field: a window sighting's card now carries `detail` ("leaving_home" or "street"), the words its line already spoke, for the interface's "near the murder" tag (Michael, Dec 20, via Seneschal). Nothing in the sim, the judge or the Workshop reads it, and it isn't in the fact id.
+- **Behaviour is identical on all five seeds.** With `detail` removed from sighting cards, every record matches `baseline_4774d0d` at `--tol 0`.
+- **What diverged (stored field only):** board cards and pending meeting case facts for window sightings gain `detail` (first at record 22 in 42, 74 in 54875, 184 in 692, 17 in 900 and 69 in 98933).
+- **Outcomes, unchanged** from `baseline_919604d` (below).
+
+### Previous baseline (Dec 19, Gossip renamed Discretion, inverted): `baseline_4774d0d` (replaced Dec 20)
 
 `tools/golden/baseline_4774d0d/` is a local Linux capture of `claude/discretion-trait` at `4774d0d` (main `0bc6ed2`), captured twice and identical at `--tol 0`. It is `baseline_919604d` with the Gossip trait renamed Discretion and turned over (Michael, Dec 18): the same draw, stored the other way up, and every formula reads it turned back on the deal's 0.01 grid.
 - **Behaviour is identical on all five seeds.** With the capture mapped back to the old form (the `discretion` keys read as `gossip`, values as 1 − d, tiers low and high swapped), every record matches `baseline_919604d`: every refresh and suspicion, every random-stream state, nomination, vote, hanging and outcome, and every reply but the lines below. Over 10,000 deals (seeds 1–5000, 7 and 10 townsfolk), each townsperson's talkativeness is bit-for-bit the old Gossip value and the deal's random stream ends in the same state.
