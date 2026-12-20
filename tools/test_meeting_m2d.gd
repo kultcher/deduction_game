@@ -119,8 +119,11 @@ func _test_resistance() -> void:
 		n.dialogue_memory["accepted_cases"] = {t.id: {"day": g.w.day, "key": "test"}}
 		many.no.append(n.id)
 		many.voter_parts[n.id] = {"parts": {}, "margin": -0.1, "yes": false}
-	# All three short of the rope: one reason, said once (playtest 58715; Michael, Dec 20).
-	_check(_fresh_lines(g.w, many).size() == 1, "three voters with the same reason: only the first gives it")
+	# All three short of the rope: the first gives it, the second in its other wording, and no one
+	# repeats either (playtest 58715; Michael, Dec 20 evening: second wordings approved).
+	var alike: Array = _fresh_lines(g.w, many)
+	_check(alike.size() == 2 and str(alike[0].get("statement", "")) != str(alike[1].get("statement", "")), "three voters with the same general reason: two give it, in two wordings")
+	_check("wondering isn't hanging" in str(alike[1].get("statement", "")), "the second in the approved second wording (%s)" % str(alike[1].get("statement", "")) if alike.size() > 1 else "the second in the approved second wording")
 	# Three reasons of their own (two alike): the cap still holds.
 	many.voter_parts[good[3].id] = {"parts": {"martyr_reluctance": -0.5}, "margin": -0.6, "yes": false}
 	many.voter_parts[good[4].id] = {"parts": {"martyr_reluctance": -0.5}, "margin": -0.6, "yes": false}
