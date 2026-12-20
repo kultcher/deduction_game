@@ -724,6 +724,61 @@ static func _fake_medium_item(w, n, dd, s: String, raw: bool = false) -> Diction
 		w.evil_plan["medium_frames"] = frames + 1
 	return pick
 
+## Smarter evil 3.3, A reading invented for the dead (Michael, Dec 20): an evil soul that really
+## talked with a dead good soul after that soul's last reading may pass on a reading the dead "told
+## it" in their publicly claimed gift (_fake_dead_reading), by the same two routes good souls use:
+## private gossip (Social, readings from the dead) and the meeting's late relay
+## (MindMeeting._late_relay). It must look exactly like good's version; only the log's lie and its
+## reason differ. Conditions:
+##   - the dead soul is good, publicly claimed a gift with readings, and the evil soul talked with
+##     it on or after the night of the reading (its last night, or the first for a start gift);
+##   - it can't contradict what the dead told the town: not a night whose reading in that gift they
+##     told the town (`told_town`), nor one they told this evil soul itself;
+##   - not with both frames braked, when it points at the good (as the Medium's relays).
+## The first time they hold for an evil soul and a dead soul, it draws once (DEAD_INVENTION_CHANCE;
+## Michael set 0.5) and remembers: committed, every telling carries the same invented reading.
+## Returns the record ({dead, entry, why, night}) to tell, or {}.
+static func dead_invention(w, n) -> Dictionary:
+	if not n.is_evil() or w.evil_plan.is_empty():
+		return {}
+	var plan: Dictionary = w.evil_plan
+	if not plan.has("dead_inventions"):
+		plan["dead_inventions"] = {}
+	var recs: Dictionary = plan["dead_inventions"]
+	for dd in w.npcs:
+		if dd.alive or dd.is_evil() or dd == n or not dd.claim_public or not C.has_readings(str(dd.claimed_role)):
+			continue
+		var key: String = "%s:%s" % [n.id, dd.id]
+		if recs.has(key):
+			if bool(recs[key].get("on", false)):
+				return recs[key]
+			continue
+		var role: String = str(dd.claimed_role)
+		var night: int = 0 if role in C.START_ROLES else (int(dd.death_day) - 1 if str(dd.death_cause) == "demon" else int(dd.death_day))
+		var talked: int = int(n.talked_with.get(dd.id, -1))
+		if night < 0 or talked < night or talked > int(dd.death_day):
+			continue
+		if dd.info_log.any(func(e): return str(e.get("role", "")) == role and int(e.get("day", -1)) == night and bool(e.get("told_town", false))):
+			continue
+		if n.known_claims.get(dd.id, {}).get("readings", []).any(func(e): return e is Dictionary and str(e.get("role", "")) == role and int(e.get("day", -1)) == night):
+			continue
+		var s_read: String = EvilFrames.bluff_target(w, role, false, n.id)
+		if s_read == "":
+			s_read = str(plan.get("scapegoat", ""))
+		if s_read == "" or not w.by_id.has(s_read):
+			continue
+		var r: Dictionary = _fake_dead_reading(w, n, dd, role, s_read, night, true)
+		if r.is_empty() or (bool(r.get("frames", false)) and EvilFrames.all_braked(w, n.id)):
+			continue
+		var rec := {"dead": dd.id, "entry": r["entry"], "why": str(r.get("why", "")), "night": night, "drawn": w.day,
+			"on": w.decision_roll(n, "dead_invention", Tuning.Evil.DEAD_INVENTION_CHANCE, {"dead": dd.id}, dd.id)}
+		recs[key] = rec
+		w.dlog.think(n.id, "dead_invention", ("Will pass on a reading the late %s never gave: %s." if rec["on"] else "Could pass on a reading the late %s never gave (%s), but won't.") % [dd.name, rec["why"]],
+			{"dead": dd.id, "on": rec["on"], "night": night})
+		if rec["on"]:
+			return rec
+	return {}
+
 ## Whether the demon has been named by any public reading (so clearing it is worth a lie).
 static func _demon_implicated(w) -> bool:
 	return w.public_log.any(func(e): return e["kind"] == "reading" and w.demon_id in e["subjects"])
@@ -732,12 +787,14 @@ static func _demon_implicated(w) -> bool:
 ## (or the first night, for gifts that only read then). {} if none fits: the gift has no
 ## readings, they already shared that night's, or there's nobody to name.
 ## Returns {entry, why, frames} (frames: it points at the good).
-static func _fake_dead_reading(w, n, dd, role: String, s: String, night: int) -> Dictionary:
+## `own_guard`: the caller has already checked what evil knows the dead told (a reading invented
+## for the dead, dead_invention), so this skips its check of every reading they shared.
+static func _fake_dead_reading(w, n, dd, role: String, s: String, night: int, own_guard: bool = false) -> Dictionary:
 	if not C.has_readings(role):
 		return {}
 	if role in C.START_ROLES:
 		night = 0
-	if dd.info_log.any(func(e): return e.get("shared", false) and e.get("role", "") == role and e.get("day", -1) == night):
+	if not own_guard and dd.info_log.any(func(e): return e.get("shared", false) and e.get("role", "") == role and e.get("day", -1) == night):
 		return {}
 	var sg = w.by_id[s]
 	var goods: Array = w.living_good().filter(func(x): return x != dd)

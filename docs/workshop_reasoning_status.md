@@ -17,7 +17,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180.
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. A dead soul's reading, swapped (section 2, memory): 20 December 2026, against `main` at `1dffa3d` with the smarter-evil branches.
 
 ## Keeping this current
 
@@ -298,6 +298,14 @@ Recency is attention-only (`sim/recency.gd`):
   a Seer's red herring for a false "yes", or a good soul's claim of the one burden in play) makes evil
   take the reader for Delusional and spare it at the kill (`Evil.inferred_delusional`,
   `KILL_INFERRED_DELUSIONAL`). Evil's choices only: no good mind's beliefs change.
+- **A dead soul's reading, swapped** (`Social.dead_reading_swap`; Michael, Dec 20; smarter evil 3.3):
+  a dead soul's reading passed on, by gossip or at the meeting's late relay, is checked against the
+  one that soul told this listener itself (its firsthand hearsay, same night and gift). If they
+  differ, the listener keeps its own, takes nothing from the relay, and trusts the teller less, by
+  the caught-lying amounts. Once per teller and reading. It applies to every relay, so an honest
+  teller passing on a version that clashes is doubted too. Evil uses it: an evil soul that talked
+  with a dead claimant may invent a reading in its gift (`Evil.dead_invention`), and only a listener
+  the dead told otherwise can catch it.
 - **A made-up alibi for the Demon** (`Evil.alibi_lies`; Michael, Dec 12): a Minion home on its
   Demon's block, on a night the Demon went out, may hold a `stayed_in` belief about the Demon that
   never happened (`fake: true`, a window glimpse), on a roll of its Insight times the pressure on the
@@ -493,6 +501,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-20 (a dead soul's reading, swapped; smarter evil 3.3):** Nothing compared a dead soul's
+  relayed reading with what that soul had told the listener itself, so a relay always landed. → A
+  listener the dead told a different reading for that night notices the swap, doesn't take it, and
+  trusts the teller less. Built with evil's invented readings for the dead (Michael, Dec 20).
+  Verified with `test_dead_invention`.
 - **2026-12-20 (evil's memory of its Poisoner and its team; smarter evil 3.1, #1180):** Evil kept
   no record of whom its Poisoner had poisoned, and judged readings only by today's alignments. →
   It remembers both, judges a reading by its team as it stood then, and spares a reader it takes for
