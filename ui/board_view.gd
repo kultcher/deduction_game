@@ -26,6 +26,7 @@ const PortraitBadge = preload("res://ui/portrait_badge.gd")
 const EvidenceContext = preload("res://ui/evidence_context.gd")
 const TraceArt = preload("res://ui/trace_art.gd")
 const TraceTooltip = preload("res://ui/trace_tooltip.gd")
+const MurderTag = preload("res://ui/murder_tag.gd")
 
 const HEAD_W = 132.0     # row labels (screen pixels, not zoomed)
 const HEAD_H = 34.0      # time labels
@@ -544,6 +545,9 @@ func _badges(card: Dictionary, n: int) -> Array:
 				out.append(["private", Color(0.25, 0.42, 0.62)])
 			_:
 				out.append(["in confidence", UITheme.color("red").darkened(0.15)])
+	# A night sighting on a murder block that night (Michael, Dec 20; ui/murder_tag.gd).
+	if MurderTag.near_murder(g.w, card):
+		out.append([MurderTag.LABEL, UITheme.color("red").darkened(0.35)])
 	if context_numbers.has(n):
 		out.append(["context", Color(0.42, 0.40, 0.36)])
 	if card.get("withdrawn", false):
@@ -831,6 +835,13 @@ func _draw_dot(it: Dictionary, row: String, col: String, k: int) -> void:
 				lab = "home"
 			var lw = (DOT + 6.0) * zoom
 			draw_string(_font, c + Vector2(-lw / 2, rad + 11 * zoom), lab, HORIZONTAL_ALIGNMENT_CENTER, lw, int(clampf(8 * zoom, 7, 16)), UITheme.color("text") * fade)
+	# Near the murder: a small dark-red pip on the dot's shoulder, as the card face has its
+	# tab (Michael, Dec 20; ui/murder_tag.gd).
+	if mark in ["solid", "hollow", "ability"] and MurderTag.near_murder(g.w, g.board[n - 1]):
+		var pc: Vector2 = c + Vector2(rad, -rad) * 0.72
+		var pr: float = maxf(3.0, rad * 0.32)
+		draw_circle(pc, pr + maxf(1.0, 1.2 * zoom), UITheme.color("paper") * fade)
+		draw_circle(pc, pr, UITheme.color("red").darkened(0.35) * fade)
 	if n == state.selected_card or n == _hover:
 		draw_arc(c, rad + 4 * zoom, 0, TAU, 28, UITheme.color("string") if n == state.selected_card else UITheme.color("accent"), 2.0)
 
@@ -1074,6 +1085,8 @@ func _get_tooltip(at: Vector2) -> String:
 	var card: Dictionary = g.board[h["n"] - 1]
 	_tip_card = card if card.get("kind", "") == "trace" else {}
 	var t = "#%d  %s" % [card["n"], card.get("text", "")]
+	if MurderTag.near_murder(g.w, card):
+		t += "\n" + MurderTag.TIP
 	if card.get("kind", "") == "omen":
 		# The marker's tooltip is the burden's rules text (Michael, Nov 21).
 		t += "\n%s: %s" % [C.secret_name("ill_omened"), C.SECRET_MODS["ill_omened"]["desc"]]

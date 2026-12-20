@@ -1374,7 +1374,7 @@ func _refresh_side() -> void:
 		else:
 			col = CardList.tint_for(c)
 		var dbg = g.debug_card_text(c) if g.debug_overlay else ""
-		side_list.add("%s%s" % [CardList.line_for(c), ("\n      ⟨" + dbg + "⟩") if dbg != "" else ""], c["n"], c["text"], CardList.color_for(c, col))
+		side_list.add("%s%s" % [CardList.line_for(c, g.w), ("\n      ⟨" + dbg + "⟩") if dbg != "" else ""], c["n"], c["text"], CardList.color_for(c, col))
 	_refresh_profile()
 func _refresh_profile() -> void:
 	if g != null:
