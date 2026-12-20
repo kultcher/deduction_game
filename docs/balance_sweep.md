@@ -341,6 +341,12 @@ One JSON object per game. Flat fields:
     each source's share of the value's movement, times per game, mean change per event and net
     per game. A share of 40% or more is flagged dominant, under 1% near zero. A passive player
     does almost nothing, so passive cells show the town's own drift.
+  - **Passive cells' rapport is one rule, not drift.** The player must vote yes or no on every
+    ballot; there's no abstaining. The passive player votes no every time, and a nominee warms by
+    `VOTED_NO_ON_ME_RISE` (0.04) to a player who votes no on them, unless the player nominated them
+    (Michael, Nov 19). So "the Demonologist voted to spare me" is the passive cells' only rapport
+    source, once per ballot: about 10.8 a game and +0.43 a game at 10 NPCs in the Dec 20 Balanced
+    sweep (run 50592318395). Read rapport's sources from the bot cells.
 - **Evidence impact** (`tools/evidence_stats.gd`, read-only): `evidence_kinds`, `evidence_combos`,
   and `evidence_cases`, sampled after each meeting across good living NPCs for leans `|lean| >= 0.05`
   (`n`, `sum_abs`, `max_abs`, `n_pos_evil`, `sum_pos_evil`, `n_pos_good`, `sum_pos_good`,
