@@ -160,8 +160,8 @@ needed; **[deferred]** = held for bigger design work.
 - **NPCs accuse the player of lying** (Michael, Dec 20, from playtest 58715). NPCs accuse the player
   of lying as they do each other, when the player's claims or reports conflict with what an NPC
   knows or believes. In Michael's words: "we may also want to let NPCs accuse the player of lying
-  as they do others." A new mechanic, so design first. Owner **Beadle** (on hold for new work, Dec
-  19), with **Herald** for the wording. `[open]`
+  as they do others." A new mechanic, so design first. Owner **Beadle** (no new backlog work for now: since Dec 20 he takes only the
+  playtest 58715 fixes and reviews), with **Herald** for the wording. `[open]`
 
 - **A generic support statement** (Michael, Dec 20): the inverse of an accusation, an NPC
   speaking up for someone without a specific defence. `[open]`
