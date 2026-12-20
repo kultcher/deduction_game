@@ -1204,7 +1204,8 @@ static func inferred_delusional(w, n) -> bool:
 				claimed.append(id)
 	if claimed.size() >= int(sc.secrets_in_play):
 		return false
-	var marked: Array = w.burden_claims.get("marked:public", [])
+	# Only a good soul's claimed Mark: a teammate's is a bluff evil knows (Codex on #1180).
+	var marked: Array = w.burden_claims.get("marked:public", []).filter(func(id): return w.by_id.has(id) and not w.by_id[id].is_evil())
 	for e in n.info_log:
 		if not bool(e.get("shared", false)) or bool(e.get("fake", false)):
 			continue
