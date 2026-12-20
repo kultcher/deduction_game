@@ -1044,6 +1044,10 @@ static var _doubted_fits_cache: Dictionary = {}
 ## parts, when given, is filled with each doubted reading's own "alone broken" share of the
 ## result ([card id, PackedFloat64Array], after normalising): what CaseEval rescores as saying
 ## nothing (_said_nothing_at_chance).
+## When true (or under Connections.cache_verify), _doubted_role_fits still computes the swapped
+## _class_fits on skipped cards and logs an error if it differs from fits (Lantern on #1174).
+static var verify_shortcuts: bool = false
+
 static func _report_content_affects_fits(card: Dictionary, cards: Array) -> bool:
 	var r: String = str(card.get("role", ""))
 	if r in ["seer", "gravedigger", "executor", "registrar", "martyr", "sexton", "veteran", "lamplighter", "magistrate"]:
@@ -1167,6 +1171,20 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 			var alt: PackedFloat64Array
 			if Domain.live(view) and not _report_content_affects_fits(card, cards):
 				alt = fits
+				if verify_shortcuts:
+					var v_claimed: Dictionary = card.duplicate()
+					v_claimed.kind = "claim"
+					v_claimed.data = {}
+					var v_swapped: Array = cards.map(func(c): return v_claimed if c.id == card.id else c)
+					var check_alt: PackedFloat64Array = _class_fits(view, cc, v_swapped, knowledge)
+					var diff: bool = check_alt.size() != alt.size()
+					if not diff:
+						for vi in range(alt.size()):
+							if absf(alt[vi] - check_alt[vi]) > 1e-12:
+								diff = true
+								break
+					if diff:
+						push_error("CaseEval: _report_content_affects_fits skipped card %s (role=%s) whose swapped fits differ" % [str(card.get("id", "")), str(card.get("role", ""))])
 			else:
 				var claimed: Dictionary = card.duplicate()
 				claimed.kind = "claim"
