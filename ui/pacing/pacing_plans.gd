@@ -20,7 +20,7 @@ const C = preload("res://sim/content.gd")
 const EXEC_ABOVE = "%s was condemned and hanged at dusk..."
 const EXEC_BELOW = "... but evil still lurks in Hollowmere."
 ## When the hanging wins the case: "evil still lurks" is false there, just before Victory says the
-## town is saved (playtest 58715; Michael, Dec 20). DRAFT wording, awaiting Michael.
+## town is saved (playtest 58715; Michael, Dec 20: approved as written).
 const EXEC_WON_BELOW = "... and with them died the Demon. Hollowmere is saved."
 const MARTYR_ABOVE = "%s died at the gallows in %s's place..."
 ## A Martyr declared and the condemned hanged anyway (Michael, Dec 7: approved as written).

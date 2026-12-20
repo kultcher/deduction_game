@@ -19,8 +19,8 @@ Michael's Dec 20 decisions, relayed by Seneschal.
   - Held: the two Workshop tooltips written in code values. Rewording them is Michael's call.
 - **Winning hanging** (playtest 58715): when the hanging ends the case for good, the line under the
   torn portrait no longer says "... but evil still lurks in Hollowmere." just before Victory says the
-  town is saved. It now reads "... and with them died the Demon. Hollowmere is saved." That line is
-  DRAFT wording for Michael, marked in `pacing_plans.gd`. The toll doesn't ring under it, since the
+  town is saved. It now reads "... and with them died the Demon. Hollowmere is saved." Michael approved it
+  as written (Dec 20). The toll doesn't ring under it, since the
   victory bell follows (small call). Lost cases and ongoing ones are unchanged.
 
 ## Measured
