@@ -498,9 +498,17 @@ static func _evidence_watch(w) -> Dictionary:
 				if str(e.get("actor", "")) != "player":
 					noms.append([str(e.get("actor", "")), str(e.get("target", "")), int(e.get("day", -1))])
 			"vote_tally":
-				yes_by["%s:%s:%d" % [str(d.get("by", "")), str(d.get("nominee", "")), int(e.get("day", -1))]] = d.get("yes", []).size()
+				# `count` holds every yes, the player's ballot included; `yes` leaves the player out
+				# (World.vote_pending; Codex on #1148).
+				yes_by["%s:%s:%d" % [str(d.get("by", "")), str(d.get("nominee", "")), int(e.get("day", -1))]] = int(d.get("count", d.get("yes", []).size()))
 			"fake_truth":
-				fakes["%s:%s:%d" % [str(e.get("actor", "")), str(d.get("role", "")), int(d.get("night", -1))]] = d
+				# The latest version of each reading. A held reading told unchanged after another
+				# night's movement can't be judged again (its walkers are gone), so it keeps the
+				# verdict it had; only a rework, which changes what it says, replaces a verdict
+				# with none (Codex on #1148).
+				var fk: String = "%s:%s:%d" % [str(e.get("actor", "")), str(d.get("role", "")), int(d.get("night", -1))]
+				if d.get("truth") != null or str(d.get("kind", "")) == "fake_info_reworked" or not fakes.has(fk):
+					fakes[fk] = d
 	var grades := {}
 	var cache: Dictionary = CaseLift._cache
 	for nm in noms:
