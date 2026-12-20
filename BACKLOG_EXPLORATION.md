@@ -1,0 +1,295 @@
+# Demonologist backlog: exploration
+
+Items that are open-ended, optional, or of unclear value, and non-urgent balance changes (Michael,
+Dec 20). The core and decided work is in [BACKLOG.md](BACKLOG.md); an item that gets decided and
+worth building moves back there with its tag. New roles and places being shaped stay in
+role_exploration.md. Each item keeps its original wording, tags and history.
+
+Created Dec 20 from BACKLOG.md, with the items Michael kept from BACKLOG_WATCH.md and
+BACKLOG_POLISH.md (both removed).
+
+Tags as in BACKLOG.md: **[open]** = path not chosen; **[tentative]** = a proposal for later;
+**[watch]** = no change, keep an eye on it; **[knob]** = a balancing tool to reach for only if
+needed; **[deferred]** = held for bigger design work.
+
+## Cases and the Workshop
+
+- **A case-strength helper that names what would firm the case up** (Michael, Nov 27, via
+  Seneschal; he discussed it with Argon earlier). When a case rests on several unverified
+  claims or on people taken as good, the Workshop says which ones, and what kind of evidence
+  would strengthen it. For example: "your case rests on Constance and Greta being good; a
+  Confessor's yes or a Dowser clear on either would strengthen it."
+  - **Owner:** Quill for what's computed: which premises, answers and people the case's
+    strength leans on (the judge's pivotal cards and the case's assumptions), and which gifts
+    or evidence kinds could settle each.
+  - **Herald** owns how it's shown and worded.
+  - **Not yet decided:** where it shows (the badge's words, a hover, the Why readout), how
+    many items it names, and whether it names only gifts on the script.
+  - **Not started, and stays on the backlog** (Michael, Nov 28).
+
+  [decided: direction]
+
+- **"Spam all the evidence": does a kitchen-sink case solve the game for the player?**
+  (Michael, Dec 7, via Seneschal.)
+  - **The worry (Michael):** a player throws every card into one case and lets the town solve
+    it, without knowing what they're proving.
+  - **Defences already built:**
+    - premise centring B (#246): a case brings full weight to its subject and a third to
+      everyone else;
+    - the trust cost when evidence argues against the premise;
+    - listener attention.
+  - **The bigger leak:** with every card in one case, the player can swap the premise from
+    person to person until the Test juror reads "strongly".
+  - **Step 1, measure first:**
+    - compare how far a kitchen-sink case moves the town with a tight case on the same premise;
+    - check whether swapping premises against the Test juror finds the Demon reliably.
+
+    Nothing is built until this shows the strategy actually achieves something.
+  - **Two fixes flagged, if it does:**
+    1. unrelated or barely-moving cards make a case read as padded: lower agreement, or a small
+       trust cost;
+    2. coarser or limited Test juror feedback, such as reacting only to the card just added, or
+       showing exact strength only after filing.
+  - **Considered, not flagged:** a cap on cards per case, and a time cost for testing.
+  - Michael is holding it until there's time to measure properly.
+
+  Owner: **Quill** (cases, the Test juror), with **Lantern** measuring.
+
+  [tentative]
+
+## NPC behaviour
+
+- **Legwork that shapes the meeting** (Michael, Nov 22). Today, who the player talks to during
+  the day barely changes what's said at the meeting, so a day can feel anticlimactic when
+  what NPCs told you comes out at the meeting anyway. The aim isn't to withhold more at
+  meetings: hearing things early already helps the player plan and steer. The aim is for some
+  of the player's legwork to go public *through* them. Three options, not yet chosen:
+  1. **Headlines at the meeting, details from legwork.** Claims, readings and accusations still
+     come out at the meeting. Small things (an incidental sighting, a remark, who someone spent
+     the afternoon with) surface mostly when asked in private, as the connective tissue of a
+     case. Some of this may already be how volunteered sightings work, so check first.
+  2. **"You tell them": the confidant hands it to the player.** An NPC that trusts the player a
+     lot may leave a private reveal for the player to raise. The player raises it and gets the
+     credit, times it, or keeps the source hidden (it ties in with a hidden Seer seeding its
+     readings through someone it trusts). The safeguard: if the player stays silent, the NPC
+     speaks near the meeting's end ("Well, if you won't say it, I will…"). It's rare by design.
+     Vicar's recommendation.
+  3. **Private conversations shift what they push for:** an NPC the player has just shown a
+     case to raises it itself, or backs the player's nomination.
+
+  Owners when chosen: Beadle, with Herald for the lines. [open]
+
+- **Evil seeds made-up information through a trusted townsperson** (Michael, Nov 28). The evil
+  mirror of deliberate seeding: an evil NPC passes a made-up reading through a good person who
+  trusts it, so the lie spreads with the source hidden. A possibility for later. Owner Beadle.
+  [tentative]
+
+- **Pointing the player to who knows more** (Michael, Nov 29). When the player asks an NPC
+  about someone, the NPC can point to who would know more: "{friend} would know more about
+  them." It builds on the friendship reports NPCs already give, and pairs with friends knowing
+  each other's haunts (Lantern's `known_haunts` extension). Michael expects it to be mostly
+  wording. Owners Beadle (when it's said) and Herald (the wording, for Michael). [decided]
+  **Moved to exploration (Michael, Dec 20):** it's built (#686, held), but he's not sure it's
+  necessary, useful or worth keeping.
+  **Built and held:** Beadle's PR #686 (open since Nov 30) builds it; Michael has deliberately held
+  that PR. (Corrected Dec 16: the "not started" note of #1050 was wrong.)
+
+- **Augur bluff tuning** (Michael, Dec 2, from sweep `#46827664616`). Augur bluffers were
+  executed at roughly half the rate of other bluffs (`34.6%` bot / `31.6%` passive vs. `60–76%`
+  for most roles) because `Augur.generate_bluff_reading` computes `true_level` from the
+  bluffer's real daytime location (only altering it when softening a small-crowd Demon `hot`
+  or framing the scapegoat) and skips `me` when the Demon bluffs Augur. Decide whether to make
+  evil Augur bluffs fabricate more actively (covering teammates or steering toward good
+  crowds), steer the Demon away from taking Augur, or leave the lower execution rate as an
+  intended trade-off. Owner: **Beadle**.
+
+  [open]
+
+- **Augur chime-ins** (Michael, Dec 4, via Seneschal; the reviewed design, recorded so it isn't
+  lost). When an Augur's reading is told, people it touches may speak up:
+  - **Every speaker needs a reason.** A Hot reading's suspects clear themselves. Witnesses use
+    the existing day-sighting volunteering, bumped when the reading names their place and phase.
+  - **Nobody speaks** just for being elsewhere on the block.
+  - **Evil** never invents a chime-in, and stays quiet when the truth implicates it.
+  - **The judge** enters chime-ins as the speaker's own testimony under the alibi lie model.
+  - **Proposed constants:** `AUGUR_CHIME_BUMP` 0.3, `AUGUR_CHIME_MAX` 2.
+
+  Owner: **Beadle**, with **Lantern** for the belief weight.
+
+  [open]
+
+- **A "your story changed" press at the podium** (Michael accepted, Dec 11; from the review of
+  #891). The nominee told something different in private, a claim or an account of a night,
+  from what it says publicly. Today no podium press answers that contradiction: the press card
+  routes only to a night press, a gift press or a counter-claim. Owner: **Beadle**. [open]
+
+## Numbers
+
+- **Window sightings rise as the town grows watchful** (Michael, Dec 6, via Seneschal; from the
+  Storyteller Phase 2 discussion). The chance of a window sighting rises night by night, for
+  example 5% on night 0, 10% on night 1 and 15% from night 2. Street sightings don't change.
+  - **A fixed rule of the world, not a Storyteller lean.** It applies the same way whoever is
+    ahead, so the judge needs no work.
+  - **First, a probe:** what share of glimpses come from windows today. That tells us how much
+    the change can move.
+  - **Size:** about half a day, plus a sweep.
+  - **Expected effect:** fewer early sightings, which likely lowers good's passive win rate (43.8%
+    on the latest sweep).
+  - **Watch:** that days 1 and 2 don't feel empty, since early sightings also feed the player's
+    vigils and legwork.
+
+  Owner: **Beadle**.
+
+  [tentative]
+
+- **Revisit the Storyteller's good-lean trigger** (Michael, Dec 6, via Seneschal). As set
+  (lean good when no evil is in the top half of the town's suspects), a good lean almost never
+  fires: none of about 140 early nights in Quill's test games. So the Storyteller leans evil or
+  stays neutral, and there's no self-balancing.
+  - **Left as is for now,** since good's win rates are high enough that it needs no help.
+  - **Quill's proposed alternative:** lean good when no evil is among the town's top three.
+  - Recorded in [docs/design/storyteller.md](docs/design/storyteller.md).
+
+  Owner: **Quill**.
+
+  [tentative]
+
+## Medium features
+
+- **Expanded dialogue and trust management** (Oct 20; design candidates; reworded Nov 18).
+  [tentative]
+  - **Built:** apologising for a specific incident, and the NPC-asked confidentiality
+    promise (verified Nov 18).
+  - **General requests spread through town chats:** "Someone should check Nisha" or
+    "Someone should watch the Wharf", without outing a gift-holder. Hearing a request
+    isn't volunteering or completing it.
+  - **NPC credit for completing tasks:** a meaningful accepted task earns a small,
+    non-repeatable rapport gain; later credit depends on what the NPC believes was
+    accomplished. Don't reward incriminating results by default; prevent request spam.
+  - **Responsibility and remorse after a bad hanging:** an NPC may feel guilt when their
+    information helps execute someone who later looks innocent, based on perceived
+    responsibility and known outcomes. (Oct 21)
+  - **Ask what would change their mind:** expose friendship, conflicting information,
+    distrust of the player, or preference for another execution as actionable
+    resistance.
+  - **Explain an execution's purpose:** propose an information-seeking execution (for a
+    Gravedigger read) without asserting the target is the Demon.
+
+## Major structural work
+
+- **How NPCs reason: Insight, reasoning styles and a working theory** (merged by Michael, Dec 20,
+  from three items). What Insight does now, NPCs who approach the facts differently, and a
+  committed listener reading new evidence through its theory. The three entries, as they stood:
+
+  - **What does Insight do now?** (Michael, Nov 20, deferred) A general pass on what Insight
+    does. It bundles two items. Owners Lantern and Beadle.
+
+    - **Insight helps an NPC notice its own readings don't fit** (what's left of "NPCs voice
+      doubt about their own readings", Beadle, Nov 20). The doubt and the line are built (#320,
+      #316). Lantern says the judge's clash signal already catches a repeated pair flipping yes
+      and no. The trigger is a flat 30% for everyone, though, and the item asked for higher
+      Insight to notice a mismatch sooner. **Kept, low priority** (Michael, Nov 20). Owners Beadle
+      and Lantern. [decided; triggers open]
+
+    - **Higher-Insight NPCs weigh more broken-reading combinations** (Michael, Nov 19, with the
+      Steward A3 fix). When a case holds several readings the listener doubts, the role check
+      now weighs them symmetrically: all genuine, or exactly one broken
+      (`CaseEval._doubted_role_fits`). The exact fix also weighs two or more broken at once,
+      at 2^k role checks instead of k. The idea: sharper NPCs take the exact fix, duller ones the
+      symmetric approximation. In 2 ten-NPC games (Nov 19), 43% of the role checks holding any
+      doubted reading held two or more, up to four. Owner Lantern. **[tentative]**
+
+    [deferred]
+
+  - **Reasoning styles** (Michael, Dec 14). Let different NPCs approach the facts differently, beyond
+    Insight. The core example is intuitive against analytical:
+    - **Intuitive:** Occam's razor and simple pattern matching ("this person's name keeps coming up in
+      evil reads").
+    - **Analytical:** weighs all the data, including some narrowing by elimination.
+
+    It relates to the narrowing and player-agency review
+    (`docs/design/npc_reasoning_player_agency_astra.md`, Astra, Dec 14), which suggests reasoning
+    styles by character wait until the shared behaviour is understood, and to the narrowing and
+    agency work (built in #1059; closed Dec 18). Owner: **Lantern** (the judge), with **Beadle** (how a style
+    shows in what NPCs say and vote). `[open]`
+
+  - **Persistence Confidence: a working theory that colours new evidence** (connections purge,
+    Nov 17; Michael asked for it to be kept on the backlog). An experiment for live NPCs: a
+    listener committed to a theory about someone (high Confidence) read new evidence through
+    it, so moderate contrary evidence left the theory standing while a low-Confidence listener
+    revised it. Tunnel vision of this kind fits "simulate a human mind". The connections
+    refresh never read through a theory and live play didn't use it by default, so it is
+    deleted with the purge. Revisit for the connections model. The code survives on the
+    branch `archive/legacy-belief-final`. **[tentative]**
+
+## From the Nov 13 playtest triage
+
+- **The Test juror reporting a condition separately** (triage 5.1, the full version). #159
+  built the cheap version: a premise → card link means "this card's line runs through that
+  premise", labelled "given <premise>". The full version would have the juror say "if
+  Fenwick is good, this is strong; Fenwick is good is moderate", which needs new juror
+  machinery. **[later]**
+
+## The connections model
+
+- **"Not being seen out" as evidence** (Michael, Nov 21). Today nothing clears someone for not
+  having been seen out at night: the judge ignores the chance of being spotted, and only a
+  complete watch list or coverage says someone wasn't out. It goes under the circumstantial
+  hub, since it's hard to confirm and subject to chance. From
+  [reading_interpretation.md](docs/design/reading_interpretation.md) section 1.3. Owner
+  Lantern. **[deferred, Michael, Nov 28]**
+
+## Social and exploration knobs (from BACKLOG_WATCH)
+
+- **Occasional free arrival search.** Sometimes grant a free ordinary search when moving
+  to a new location. Exclude evidence searches; limit per location and phase so
+  revisiting can't farm free actions. (Oct 21) [knob]
+
+- **Diminishing trust changes near extremes.** Keep a normal band of 0.30–0.70; soften
+  further losses below 0.30 and further gains above 0.70, with recovery toward the middle
+  at normal strength. Review permanent grief and confidence caps separately. [knob]
+
+- **Larger towns (12–15):** only after the core loop works at 7/10. [watch]
+
+- **Dead NPCs:** no ghost votes for now; keep the door open (a final-day Séance vote).
+  [watch]
+
+## Performance (from BACKLOG_POLISH)
+
+- **Decouple 1-trace murder scenes from the joint movement factor** (Audit Item 10). Normal
+  1-trace scenes multiply each world by a single `w1[demon]` weight with zero crossing math or
+  trust discounting, yet still spin up the full movement-factor pipeline; split them into a
+  lightweight factor (respecting Scion succession when on script) and bundle trace items
+  uniformly across scripts. Owners: **Lantern** + **Argon** (needs Lantern sign-off on
+  `Connections` item grouping). `[open]`
+
+## Formerly tabled
+
+- **NPC-to-NPC credibility.** The player now has two numbers with each NPC (rapport and
+  credibility). Split NPC-to-NPC trust the same way, so liking someone and believing
+  their word can differ; source doubt is the natural place it plugs in. (Nov 1) [open]
+
+  > **Tabled Nov 18 (Michael):** the interpersonal side of NPC relationships is already a bit
+  > hard to read, and a second NPC-to-NPC number would dilute it further.
+
+- **Medium relays: later social consequences.** Relays keep both sources, the original
+  and visit times and the original's health. Still open: who gains or loses trust, or is
+  blamed, when a relay is challenged. (Oct 23) [open]
+  - **Trust dynamics around sources.** A relayer may name their source outright, at the
+    cost of that person's trust; evil may try to trace an unnamed source ("the Seer told
+    me") back to a person, to kill or frame them. (Oct 19)
+  Bundled and tabled (Michael, Nov 18).
+
+- **Role hints from workplaces and haunts.** Occasionally reward searching an NPC's
+  workplace or haunt with an attributed hint about their claimed or possible gift.
+  Searches shouldn't become guaranteed hidden-role checks. (Oct 21) [open]
+  Tabled (Michael, Nov 18).
+
+- **Situational credence modifiers** still to settle: early disclosure, a quiet night as a
+  credence boost, admission against interest, consistency over time, role-specific
+  confirmations. [open]
+  Tabled (Michael, Nov 18).
+
+- **Talking to a group:** 3 questions per phase, split among anyone at the spot. [open]
+  Tabled (Michael, Nov 18).
+
