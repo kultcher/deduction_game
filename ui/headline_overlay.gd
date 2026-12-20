@@ -1,30 +1,39 @@
 ## Nonmodal presentation only. Settings overrides: [headline.dawn], size=44,
 ## colour=Color(1, .8, .3, 1), duration=2.6 (and the same keys for every kind).
-## Each headline comes in on paper clouds (Michael, Dec 20; ui/fx/cloud_veil.gd): the clouds
-## fade in clustered and drifting slowly, the text fades in, holds about a second and fades,
-## then the clouds part and fade as they go. About 2.6 s in all (Michael: "2-3 seconds"); a
-## click fast-forwards to the parting, and a second click moves on.
+## A time transition (dawn, afternoon, evening, the town meeting, nightfall) comes in on paper
+## clouds (Michael, Dec 20; ui/fx/cloud_veil.gd): the clouds fade in clustered and drifting
+## slowly, the text fades in, holds about a second and fades, then the clouds part and fade as
+## they go. About 2.6 s in all (Michael: "2-3 seconds"); a click fast-forwards to the parting,
+## and a second click moves on.
+## Every other headline (a death, a nomination, someone on the block, ...) is the plain one: its
+## text at once, for its own time, and a click moves on (Michael, Dec 20, from his playtest:
+## clouds for time transitions only, for now).
+## The clouds hold back while anything else covers the map, an NPC approaching say: see
+## `clouds_allowed` (Michael, Dec 20, from his playtest). The text still shows.
 extends Control
 const Sfx = preload("res://ui/sfx.gd")
 const CloudVeil = preload("res://ui/fx/cloud_veil.gd")
 const TEXT_IN = [0.1, 0.35]   # the text fades in, just after the clouds start
 const TEXT_OUT = 0.25         # the text fades out over this, just before the clouds part
 const PART = 0.9              # the clouds part and fade over the headline's last stretch
+## The headlines that come in on clouds: the time transitions. "phase" heads the afternoon, the
+## evening and the town meeting (game.gd, game_meeting.gd).
+const CLOUDED = ["dawn", "nightfall", "phase"]
 const DEFAULT_STYLES = {
-	# 2.6 s each, the cloud animation's length (Michael, Dec 20, replacing the 5 s and 3 s of
-	# before); the ending keeps its long 7 s hold.
+	# The time transitions run 2.6 s, the cloud animation's length (Michael, Dec 20). The rest are
+	# back to their plain 5 s (Michael, Dec 20, from his playtest); the ending keeps its 7 s hold.
 	"dawn": {"size": 44, "colour": Color("e9bc55"), "duration": 2.6},
 	"nightfall": {"size": 44, "colour": Color("8dbaf1"), "duration": 2.6},
 	"phase": {"size": 26, "colour": Color("e9bc55"), "duration": 2.6},
-	"death": {"size": 36, "colour": Color("ec7373"), "duration": 2.6},
-	"quiet": {"size": 36, "colour": Color("91cfa4"), "duration": 2.6},
-	"nomination": {"size": 32, "colour": Color("eeb55d"), "duration": 2.6},
-	"block": {"size": 32, "colour": Color("eeb55d"), "duration": 2.6},
-	"execution": {"size": 40, "colour": Color("e65065"), "duration": 2.6},
-	"martyr": {"size": 40, "colour": Color("e9bc55"), "duration": 2.6},
-	"curse": {"size": 40, "colour": Color("c493eb"), "duration": 2.6},
-	"totem": {"size": 36, "colour": Color("91cfa4"), "duration": 2.6},
-	"ward": {"size": 36, "colour": Color("91cfa4"), "duration": 2.6},
+	"death": {"size": 36, "colour": Color("ec7373"), "duration": 5.0},
+	"quiet": {"size": 36, "colour": Color("91cfa4"), "duration": 5.0},
+	"nomination": {"size": 32, "colour": Color("eeb55d"), "duration": 5.0},
+	"block": {"size": 32, "colour": Color("eeb55d"), "duration": 5.0},
+	"execution": {"size": 40, "colour": Color("e65065"), "duration": 5.0},
+	"martyr": {"size": 40, "colour": Color("e9bc55"), "duration": 5.0},
+	"curse": {"size": 40, "colour": Color("c493eb"), "duration": 5.0},
+	"totem": {"size": 36, "colour": Color("91cfa4"), "duration": 5.0},
+	"ward": {"size": 36, "colour": Color("91cfa4"), "duration": 5.0},
 	"ending": {"size": 44, "colour": Color("e9bc55"), "duration": 7.0}}
 var styles: Dictionary = DEFAULT_STYLES.duplicate(true)
 var pending: Array = []
@@ -44,6 +53,13 @@ var box: VBoxContainer
 ## Headlines centre on this rect (the map) when the provider returns one; with no rect
 ## (the map is not showing) they stay centred on the screen.
 var center_rect_provider: Callable
+## Returns false while another layer covers the map (an NPC approaching, a conversation, the case
+## board, a cutscene): the clouds hold back then, and only the text shows. Unset: always allowed.
+var clouds_allowed: Callable
+
+## Whether this headline comes in on clouds: a time transition (Michael, Dec 20).
+static func clouded(event: Dictionary) -> bool:
+	return str(event.get("kind", "")) in CLOUDED
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -190,10 +206,18 @@ func part_at() -> float:
 func _pose() -> void:
 	if current.is_empty():
 		return
+	if not clouded(current):
+		# The plain headline: its text at once, no clouds.
+		box.modulate.a = 1.0
+		veil.visible = false
+		return
 	var parting: float = part_at()
 	var t_in: float = clampf((elapsed - TEXT_IN[0]) / (TEXT_IN[1] - TEXT_IN[0]), 0.0, 1.0)
 	var t_out: float = clampf((elapsed - (parting - TEXT_OUT)) / TEXT_OUT, 0.0, 1.0)
 	box.modulate.a = t_in * (1.0 - t_out)
+	if clouds_allowed.is_valid() and not clouds_allowed.call():
+		veil.visible = false
+		return
 	veil.layout(_rect.get_center(), minf(_rect.size.x, 1100.0) * 0.9)
 	veil.set_t(elapsed, parting)
 
@@ -202,8 +226,9 @@ func _input(event: InputEvent) -> void:
 		# A click fast-forwards: to the text fading and the clouds parting, then, if they are
 		# already parting, on to the next headline (Michael, Dec 20). Never accept the event:
 		# its ordinary target still receives the click.
+		# A plain headline just moves on, as it always did.
 		var fade_from: float = part_at() - TEXT_OUT
-		if elapsed < fade_from:
+		if clouded(current) and elapsed < fade_from:
 			var duration: float = styles.get(current.get("kind", "phase"), styles.phase).duration
 			elapsed = fade_from
 			remaining = duration - elapsed

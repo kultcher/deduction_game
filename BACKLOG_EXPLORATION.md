@@ -25,10 +25,11 @@ needed; **[deferred]** = held for bigger design work.
   2. Evil seeds made-up information through a trusted townsperson
   3. Pointing the player to who knows more
   4. A "your story changed" press at the podium
-  5. A generic support statement
-  6. Expanded tells and slips
-  7. Ask people to corroborate gossip
-  8. The Augur
+  5. NPCs accuse the player of lying
+  6. A generic support statement
+  7. Expanded tells and slips
+  8. Ask people to corroborate gossip
+  9. The Augur
 - [Numbers](#numbers)
   1. Window sightings rise as the town grows watchful
   2. Revisit the Storyteller's good-lean trigger
@@ -155,6 +156,12 @@ needed; **[deferred]** = held for bigger design work.
   #891). The nominee told something different in private, a claim or an account of a night,
   from what it says publicly. Today no podium press answers that contradiction: the press card
   routes only to a night press, a gift press or a counter-claim. Owner: **Beadle**. [open]
+
+- **NPCs accuse the player of lying** (Michael, Dec 20, from playtest 58715). NPCs accuse the player
+  of lying as they do each other, when the player's claims or reports conflict with what an NPC
+  knows or believes. In Michael's words: "we may also want to let NPCs accuse the player of lying
+  as they do others." A new mechanic, so design first. Owner **Beadle** (no new backlog work for now: since Dec 20 he takes only the
+  playtest 58715 fixes and reviews), with **Herald** for the wording. `[open]`
 
 - **A generic support statement** (Michael, Dec 20): the inverse of an accusation, an NPC
   speaking up for someone without a specific defence. `[open]`

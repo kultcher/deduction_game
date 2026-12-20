@@ -42,6 +42,16 @@ func _run() -> void:
 	check(_types(ex) == ["fade", "portrait", "headline", "beat", "mark", "beat", "headline", "continue"], "a hanging: fade, portrait, headline, beat, the mark, beat, headline, Continue")
 	check((PacingPlans.EXEC_ABOVE % PacingPlans._named(w, a.id)) in _texts(ex) and PacingPlans.EXEC_BELOW in _texts(ex), "in Michael's words, the name in its colour")
 	check(PacingPlans.execution(w, "").is_empty(), "no hanging, no sequence")
+	# Playtest 58715: a hanging that wins the case doesn't say evil still lurks. The game ends with
+	# exactly this state when the Demon's host is hanged (world_meeting._finish); it's set directly
+	# here because the plan only reads it, and it's put back at once.
+	w.game_over = true
+	w.winner = "good"
+	var won: Array = PacingPlans.execution(w, a.id)
+	w.game_over = false
+	w.winner = ""
+	check(PacingPlans.EXEC_WON_BELOW in _texts(won) and not PacingPlans.EXEC_BELOW in _texts(won), "a winning hanging says the town is saved, not that evil still lurks")
+	check(won.any(func(x): return x.get("won", false)), "and marks its line, so no toll rings under it")
 	var mt: Array = PacingPlans.execution(w, b.id, {"martyr": a.id, "saved": b.id})
 	check(mt.filter(func(x): return x.type == "portrait")[0].id == a.id and (PacingPlans.MARTYR_ABOVE % [PacingPlans._named(w, a.id), PacingPlans._named(w, b.id)]) in _texts(mt), "a Martyr: their own portrait, dying in the saved one's place")
 
