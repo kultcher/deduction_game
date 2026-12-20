@@ -140,8 +140,10 @@ static func _maybe_divulge(g, skip_id: String = "") -> bool:
 		n.pressed_today = 0  # They initiated this free disclosure, not another interrogation.
 		var r: Dictionary = Mind.keep_request(g.w, n, 4 if n.trust >= 0.6 else 3)
 		g._lines(r["lines"])
-		g.approach["events"] = g.events.slice(from)
 		GameBoard._facts(g, r["facts"])
+		# After the facts are filed, so the cards they file reach the conversation's card tag
+		# (Codex on #1160).
+		g.approach["events"] = g.events.slice(from)
 		g._prompt("(That cost you nothing.) 'accept' to keep talking (uses this phase's action) or 'decline'.")
 		return true
 	return false
