@@ -1282,7 +1282,7 @@ static func _poison_keep_case(w, n) -> String:
 	for e in n.info_log:
 		if not bool(e.get("shared", false)) or bool(e.get("fake", false)):
 			continue
-		var t: int = FabricationCheck.believed_true(w, e)
+		var t: int = FabricationCheck.believed_true(w, e, true)
 		if t == -1:
 			continue
 		if t == 0 and evil_poisoned_reading(w, n.id, e):
@@ -1298,7 +1298,7 @@ static func _poison_keep_broken(w, n) -> String:
 	if not gift_live_tonight(w, n):
 		return "their gift is spent"
 	for e in n.info_log:
-		if bool(e.get("shared", false)) and evil_poisoned_reading(w, n.id, e) and FabricationCheck.believed_true(w, e) == 1 and info_implicates(w, e):
+		if bool(e.get("shared", false)) and evil_poisoned_reading(w, n.id, e) and FabricationCheck.believed_true(w, e, true) == 1 and info_implicates(w, e):
 			return "a reading from a night they were poisoned still pointed at us"
 	return ""
 
