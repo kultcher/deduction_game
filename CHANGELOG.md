@@ -8,6 +8,54 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 20, 2026
+
+### Playtest 58715 fixes (Herald, Lantern, Beadle)
+- **The Coroner's review of playtest 58715:** evil won on night 6. Merrin, the Demon, survived two
+  lookouts of her going out behind an Unrequited bluff. #1165
+- **Clemency no longer misfires:** a second click on Proceed had spent the once-a-case Clemency. The
+  vote row now ignores clicks briefly after it's rebuilt. The vote result also waits for the count
+  to finish, and the tutorial's evening is fixed. #1167
+- **A turned soul's good self knows its own Burden:** Dorian, the real Mark holder, turned by the
+  Revenant's curse, had claimed the only Mark and then wondered whether Isolde was Marked. Golden
+  re-baselined. Lantern. #1169
+- **A Burden's lines carry its name beside the words,** so a confession like Merrin's "at Kiran's
+  grave" reads as the Unrequited speaking (#1166, groundwork). **A held ward's scorched sigil** is no
+  longer offered as a card to present in conversation (#1162). #1162, #1166
+
+### What the player sees (Herald, Limner)
+- **"Near the murder":** a night sighting that puts someone on that night's murder block now carries
+  a dark-red tag on its card and a pip on the case board's places. The wording is approved, and the
+  tag follows what a window sighting's line actually said. Golden re-baselined. #1146, #1151
+- **A card icon in the conversation:** when a line files a card, a small card shows its number and
+  kind on the dialogue paper (Michael's option A). #1160
+- **Tooltip fixes:** the role "Warden" no longer shows the Ward tooltip, and smaller fixes; "evil
+  still lurks" no longer shows under a winning hanging. #1158
+- **Headline clouds only for the time of day:** dawn, nightfall and the phase changes, and never over
+  another layer. Other headlines are plain again. #1159
+- **Music:** "A Dragon's Lullaby" on the title, a shuffled playlist of seven tracks during a case,
+  and "Katabasis I" at the grimoire reveal. Moods crossfade. The credits are finished: no
+  placeholders left. #1152
+
+### Belief (Lantern)
+- **Succession breaks earlier clears, checked:** the shared model already treats an old Seer "no" as
+  speaking only for the Demon of its night, so a Scion's rise stays an explanation. A test locks it
+  in, and a cache key fix came with it. Zero drift. #1157
+
+### Sweeps and docs (Beadle, Lantern, Quill, Dot)
+- **New sweep counters and trackers** (Michael, Dec 20), all read-only:
+  - the acting value against the judge's at each good vote, and killer traces the town can't match
+    (#1147);
+  - case reach by badge, NPC nominations by grade, and evil's made-up readings that come out true
+    (#1148);
+  - six more watch items: the Demon's kill-choice switches, the lie rework, lost threads, the block
+    preference, bare accusations and the Revenant frame (#1145);
+  - where rapport, credibility and NPC trust come from (#1150).
+- **Docs:** Dot documented the shipped NPC behaviour and influence estimates in DESIGN.md (#1117),
+  with the reveal's report noted as shown (#1155).
+
+  #1117, #1145, #1147, #1148, #1150, #1155
+
 ## Dec 19, 2026
 
 ### Smarter evil (Beadle)
@@ -35,6 +83,19 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   - **Ambience (#1130):** birdsong in the afternoon, crickets and a crow in the evening.
 
   #1124, #1127, #1129, #1130
+- **More sound the same evening, from Michael's Dec 20 picks:**
+  - **The meeting (#1132):** a staff struck on boards to open and close it, a coin for each vote,
+    a bell for Clemency, and a quiet crowd.
+  - **The cutscenes (#1136):** the kill wheel's ratchet, the pitchfork, the paper tearing, the
+    hanging and its toll.
+  - **The endings (#1139):** a bell and a small cheer for victory; wind, crows and a muffled bell
+    for defeat; and the grimoire's book, pages, cards and seals.
+  - **The town (#1142):** footsteps by block as you walk (dirt, wood or stone), and rummaging as you
+    search.
+  - **The night (#1144):** a lantern shutter for a lookout, a candle blown out for sleep, and a ward
+    holding. A doc lists the sounds still to come.
+
+  #1132, #1136, #1139, #1142, #1144
 
 ### The look and the words (Herald, Limner)
 - **New faces:**
@@ -53,6 +114,24 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Gossip becomes Discretion, turned over:** the trait reads "Discretion: how reluctant they are
   to share information they've heard from and about others." A busybody now scores low. Every game
   plays out exactly as before; golden re-baselined for the name only. #1114, #1120
+
+- **Paper and clouds:** a death now tears the portrait like paper instead of crossing it out,
+  and the kill wheel has Michael's pitchfork in place of the dagger (#1131). Headlines come in on
+  paper clouds that part and fade (#1133). #1131, #1133
+- **Find, then talk:** the first person in town is chosen at the start of a case, the town view
+  offers "Find <name>" before you commit to a conversation, and speech bubbles sit closer. The
+  first step towards one flow for every interaction. #1137
+- **The More menu reworked:** it holds New case, the card list, your suspicions, the Diabologue,
+  Settings, saving the case log, the main menu and Exit. Settings now asks about every skippable
+  question, and reduced motion moved there. #1138
+- **UI cleanups:** the night tip is gone, the card panel searches by keyword, the night map
+  highlights better, and smaller fixes. #1140
+- **The credits screen:** "A game by Michael Smith", the art and music, the CC-BY sounds, the
+  fonts and the engine, then every licence in full. Opened from the title and More. #1149
+
+### What NPCs say (Herald)
+- **Called on at the meeting,** someone who has told the town nothing no longer says "I've told the
+  town everything I know"; they defer instead (Michael, Dec 20). #1143
 
 ### The reveal (Astra)
 - **"Your hand in it" on the final reveal:** the town tab pairs the truth grid with the votes the
