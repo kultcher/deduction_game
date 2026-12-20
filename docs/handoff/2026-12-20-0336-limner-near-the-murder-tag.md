@@ -12,9 +12,12 @@ someone was murdered that same night gets a visible tag.
   or its place's block, and the night) and checks it against the murder scenes the town knows:
   each scene's block and its public death night. Every murder that night counts.
   - **Tagged:** a passer-by's window sighting of someone out in the street; a street sighting;
-    a Night Watch reading (`data.block`). Relays of these are tagged too.
+    a Night Watch reading (`data.block`). Relays, anonymous relays and tavern rumours, which
+    carry no `how` and are spoken as "was out on …", are tagged too (Codex on #1146).
   - **Not tagged:**
     - the player's own lookout (`vigil`, or `source: "player"`);
+    - "went in for the night and never came out", evil's alibi lie included: it files as an
+      `alibi` card, which places them at home (Quill on #1146);
     - "I saw them leave their house" (`detail: "leaving_home"`, Michael);
     - Monitor, Lamplighter, Dowser and Medium cards;
     - Night 0, and any night with no murder.
@@ -46,7 +49,7 @@ someone was murdered that same night gets a visible tag.
 
 ## Measured
 
-- `test_murder_tag` (new, about 13 s, on the fast list) has 18 checks:
+- `test_murder_tag` (new, about 13 s, on the fast list) has 22 checks:
   - built on a real deal from `fixture_seeds` (a day-2 meeting after a first-night murder);
   - the reports come from `sighting_report`, as the game makes them.
 - 12 suites that touch these files pass locally:

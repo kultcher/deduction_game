@@ -32,7 +32,8 @@ static func murder_blocks(w) -> Dictionary:
 	return out
 
 ## The block and night a card places someone at, or {} when it isn't a card the tag covers:
-## a passer-by's window sighting or a street sighting at night, or a Night Watch reading.
+## a passer-by's window sighting or a street sighting at night (told firsthand, relayed, or a
+## tavern rumour), or a Night Watch reading.
 ## Not the player's own lookout, not "I saw them leave their house" (they were at home, not
 ## out near it: Michael, Dec 20), and not the Monitor, Lamplighter, Dowser or a Medium's relay.
 static func placement(card: Dictionary) -> Dictionary:
@@ -40,7 +41,9 @@ static func placement(card: Dictionary) -> Dictionary:
 	if k == "sighting":
 		if int(card.get("phase", -1)) != C.NIGHT or card.get("vigil", false) or str(card.get("source", "")) == "player":
 			return {}
-		if not (str(card.get("how", "")) in ["window", "street"]):
+		# A relay or a tavern rumour carries no "how": it is spoken as "was out on …", so it
+		# places them out on that block like a street sighting (Codex on #1146).
+		if not (str(card.get("how", "")) in ["window", "street", ""]):
 			return {}
 		if str(card.get("detail", "")) == "leaving_home":
 			return {}

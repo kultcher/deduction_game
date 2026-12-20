@@ -77,6 +77,21 @@ func _run() -> void:
 	_check(not MurderTag.near_murder(w, _report(w, wit, s, b, 2, "street", "street")), "the same block on another night isn't tagged")
 	_check(not MurderTag.near_murder(w, _report(w, wit, s, found.other, 1, "street", "street")), "another block that night isn't tagged")
 
+	# Relays and tavern rumours, as sim/social_approaches.gd and sim/social_tavern.gd file them:
+	# no "how", spoken as "was out on …" (Codex on #1146).
+	var relay: Dictionary = {"kind": "sighting", "subject": [s.id], "block": b, "day": 1, "phase": C.NIGHT, "source": wit.id, "via": s.id, "text": ""}
+	var anon: Dictionary = {"kind": "sighting", "subject": [s.id], "block": b, "day": 1, "phase": C.NIGHT, "source": "", "anonymous": true, "via": wit.id, "text": ""}
+	var rumour: Dictionary = {"kind": "sighting", "subject": [s.id], "block": b, "day": 1, "phase": C.NIGHT, "source": "rumour", "tavern_gossip": true, "text": ""}
+	_check(MurderTag.near_murder(w, relay) and MurderTag.near_murder(w, anon) and MurderTag.near_murder(w, rumour),
+		"relayed, anonymous and tavern sightings on the murder block that night are tagged")
+	var relay_other: Dictionary = relay.duplicate()
+	relay_other["block"] = found.other
+	_check(not MurderTag.near_murder(w, relay_other), "a relayed sighting of another block isn't")
+	# A "stayed in" report (evil's alibi lie among them) files as an alibi: it places them at
+	# home, not out, so it isn't tagged (Quill on #1146).
+	var stayed: Dictionary = MindAnswers.sighting_report(w, wit, {"kind": "stayed_in", "who": s.id, "loc": "", "block": b, "day": 1, "phase": C.NIGHT, "how": "window"}, 1)["fact"]
+	_check(stayed.get("kind", "") == "alibi" and not MurderTag.near_murder(w, stayed), "a 'went in and never came out' report isn't tagged")
+
 	# The player's own lookout, as game_day_night.gd files it.
 	var vigil: Dictionary = {"kind": "sighting", "subject": [s.id], "block": b, "source": "player", "day": 1, "phase": C.NIGHT, "vigil": true, "text": ""}
 	_check(not MurderTag.near_murder(w, vigil), "the player's lookout isn't tagged")
