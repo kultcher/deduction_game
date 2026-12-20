@@ -15,9 +15,10 @@ has searched it.
   `scene_mark_rect(cottage)` puts it over the cottage art's top-left corner, sized from the
   cottage (14 to 34 px). It is drawn on the UI overlay, above the standees, at every zoom. The
   red cross on a crime scene stays as it was.
-- `tools/test_map_scene_marks.gd` (new, fast list, about 6 s): plays a real case passively to
-  its first murder (now: stages the Demon's kill on a real deal found by a bounded search), checks the question mark, searches the scene, checks the checkmark, and
-  checks the mark's placement and size.
+- `tools/test_map_scene_marks.gd` (new, fast list, about 6 s): a bounded, setup-only deal search
+  finds a cast with a good soul, the Demon's kill is staged on them through `World._kill` (Codex
+  on #1184: a controlled input, not a game waited on), then it checks the question mark, searches
+  the scene, checks the checkmark, and checks the mark's placement and size.
 
 ## Measured
 
