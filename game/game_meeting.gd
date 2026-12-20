@@ -153,7 +153,7 @@ static func _stock_answer(g, agree: bool) -> void:
 	var direction: String = "evil" if agree else "good"
 	var Q = Tuning.Questions
 	for l in g.w.living():
-		Credibility.record(l, direction, t.id, g.w.day, Tuning.Trust.CRED_WEIGHT_STATEMENT)
+		Credibility.record(l, direction, t.id, g.w.day, Tuning.Trust.CRED_WEIGHT_STATEMENT, 0, true, {}, "took stock at the meeting")
 		var b: String = str(Stock.stated(g.w, l, t).band)
 		var theirs: String = "evil" if Stock.is_evil_band(b) else ("good" if Stock.is_good_band(b) else "")
 		if theirs == direction:
@@ -274,7 +274,7 @@ static func _player_nomination(g, rest: String, progress: Callable = Callable())
 		return
 	g.w.open_nomination("player", n.id)
 	g.influence.nomination(g.w, "player", n.id, [], [], int(card.get("n", 0)))
-	Credibility.record_public(g, "evil", n.id, Tuning.Trust.CRED_WEIGHT_FORMAL if not card.is_empty() else Tuning.Trust.CRED_WEIGHT_BARE_NOMINATION)
+	Credibility.record_public(g, "evil", n.id, Tuning.Trust.CRED_WEIGHT_FORMAL if not card.is_empty() else Tuning.Trust.CRED_WEIGHT_BARE_NOMINATION, "nomination" if not card.is_empty() else "bare nomination")
 	_held_to_word(g, n.id, "nominated")
 	g.town_quiet = false
 	if card.is_empty():
@@ -500,7 +500,7 @@ static func _nomination_command(g, verb: String, rest: String, progress: Callabl
 				note_already_public(g, true, true)
 			g.public_presentations[int(card.n)] = int(g.w.day)
 			var direction: String = case_direction(card, t.id)
-			Credibility.record_public(g, "evil" if direction == "accuse" else "good", t.id, Tuning.Trust.CRED_WEIGHT_FORMAL)
+			Credibility.record_public(g, "evil" if direction == "accuse" else "good", t.id, Tuning.Trust.CRED_WEIGHT_FORMAL, "spoke for or against a nominee")
 			g._narr("You lay case #%d before the town: %s" % [card["n"], card["text"]])
 			GameBoard._break_confidences(g, [card["n"]] + Array(card.get("supports", [])))
 			GamePresentation._secrets_used(g, card)
@@ -566,7 +566,7 @@ static func _nomination_command(g, verb: String, rest: String, progress: Callabl
 			# A yes is a weak public claim that the nominee is evil, for the track record (Michael,
 			# Nov 19). A no claims nothing: it's the default. Your own nominee is already on record.
 			if res["player_yes"] and res["by"] != "player":
-				Credibility.record_public(g, "evil", t.id, Tuning.Trust.CRED_WEIGHT_STATEMENT)
+				Credibility.record_public(g, "evil", t.id, Tuning.Trust.CRED_WEIGHT_STATEMENT, "voted to hang")
 				_held_to_word(g, t.id, "voted to hang")
 			# Promises to vote to hang them, made when someone asked (docs/design/npc_questions.md).
 			preload("res://game/game_questions.gd").settle_vote(g, t.id, res["player_yes"])

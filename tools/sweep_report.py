@@ -471,6 +471,47 @@ def vote_attribution_section(label, va, out):
     out.append("")
 
 
+VALUE_KINDS = [("rapport", "Rapport (NPCs' trust in the player)"), ("credibility", "Credibility (the player's track record)"),
+               ("npc_trust", "NPCs' trust in each other")]
+DOMINANT = 0.40   # a source with this share of a value's movement or more is flagged
+NEGLIGIBLE = 0.01  # under this share, flagged as near zero
+
+
+def value_source_stats(games):
+    """Sum each game's `value_sources` (sim/value_tally.gd) over a cell: kind -> source -> totals."""
+    out = {}
+    for kind, _ in VALUE_KINDS:
+        srcs = defaultdict(lambda: [0, 0.0, 0.0])
+        for r in games:
+            for src, row in r.get("value_sources", {}).get(kind, {}).items():
+                t = srcs[src]
+                t[0] += row[0]
+                t[1] += row[1]
+                t[2] += row[2]
+        out[kind] = {k: list(v) for k, v in srcs.items()}
+    return {"games": len(games), "kinds": out}
+
+
+def value_source_section(label, vs, out):
+    n = vs["games"]
+    out.append("### %s (n=%d games)\n" % (label, n))
+    for kind, title in VALUE_KINDS:
+        rows = vs["kinds"].get(kind, {})
+        moved = sum(v[2] for v in rows.values())
+        net = sum(v[1] for v in rows.values())
+        if not rows or not n:
+            out.append("**%s:** no changes recorded.\n" % title)
+            continue
+        out.append("**%s:** per game, net %+.3f, total movement %.3f.\n" % (title, net / n, moved / n))
+        out.append("| Source | Share of movement | Times per game | Mean change per event | Net change per game | |")
+        out.append("|---|---|---|---|---|---|")
+        for src, (k, s, a) in sorted(rows.items(), key=lambda x: -x[1][2]):
+            share = a / moved if moved else 0.0
+            flag = "dominant" if share >= DOMINANT else ("near zero" if share < NEGLIGIBLE else "")
+            out.append("| %s | %s | %.2f | %+.4f | %+.4f | %s |" % (src, pct(share), k / n, s / k if k else 0.0, s / n, flag))
+        out.append("")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("jsonl")
@@ -688,6 +729,20 @@ def main():
             va = vote_attribution_stats([r for r in by_cell[k] if "vote_attribution" in r])
             summary["vote_attribution"][cell_label(k)] = va
             vote_attribution_section(cell_label(k), va, out)
+    sourced = [k for k in cells if any("value_sources" in r for r in by_cell[k])]
+    if sourced:
+        out.append("## Where rapport, credibility and NPC trust come from\n")
+        out.append("Every change to the three values, by the event that made it (sim/value_tally.gd). Share of movement is the source's "
+                   "absolute change over the value's total; a source at %d%% or more is flagged dominant, under %d%% near zero. "
+                   "Bot and passive cells are separate: a passive player does almost nothing, so its rapport and credibility "
+                   "rows show the town's own drift, not \"no effect\". Credibility moves only at dawn, toward the track record's "
+                   "target; \"track record: <kind>\" is each kind of claim's exact share of that move, beside the pull toward the "
+                   "middle, the declaration offset and the clamp.\n" % (int(DOMINANT * 100), int(NEGLIGIBLE * 100)))
+        summary["value_sources"] = {}
+        for k in sourced:
+            vs = value_source_stats([r for r in by_cell[k] if "value_sources" in r])
+            summary["value_sources"][cell_label(k)] = vs
+            value_source_section(cell_label(k), vs, out)
     # ---------------- the Marked watch
     mw = marked_watch(games)
     summary["marked_watch"] = mw

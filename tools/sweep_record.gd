@@ -10,6 +10,7 @@ const BreathStats = preload("res://tools/breath_stats.gd")
 const EvidenceStats = preload("res://tools/evidence_stats.gd")
 const Evil = preload("res://sim/evil.gd")
 const VoteAttribution = preload("res://tools/vote_attribution.gd")
+const ValueTally = preload("res://sim/value_tally.gd")
 
 const SCHEMA = "sweep_v1"
 
@@ -230,6 +231,9 @@ static func build(g, ctx: Dictionary) -> Dictionary:
 	rec["watch"] = _watch(w)
 	# ---- how each good vote was decided (tools/vote_attribution.gd; narrowing plan I3, Dec 14).
 	rec["vote_attribution"] = VoteAttribution.summary(w)
+	# ---- where rapport, credibility and NPC trust came from (sim/value_tally.gd; Michael, Dec 20):
+	# kind -> source -> [times, sum of changes, sum of absolute changes], this game only.
+	rec["value_sources"] = ValueTally.rows.duplicate(true) if ValueTally.on else {}
 	# ---- health
 	rec["wall_s"] = ctx.get("wall_s", 0.0)
 	rec["guard"] = ctx.get("guard", 0)

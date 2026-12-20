@@ -201,7 +201,7 @@ static func _evaluate_deduction(g, n, ded: Dictionary, scale: float, speak: bool
 	var span = WorkshopProfiler.open("listener", n.id)
 	# The player argued this to them: it joins their track record (game/credibility.gd).
 	var said: Dictionary = ded.get("conclusion", {})
-	preload("res://game/credibility.gd").record(n, str(said.get("type", "")), str(said.get("a", "")), g.w.day, Tuning.Trust.CRED_WEIGHT_FORMAL, int(ded.get("n", 0)))
+	preload("res://game/credibility.gd").record(n, str(said.get("type", "")), str(said.get("a", "")), g.w.day, Tuning.Trust.CRED_WEIGHT_FORMAL, int(ded.get("n", 0)), true, {}, "presented case")
 	preload("res://game/credibility.gd").record_case_secrets(n, ded, g.w.day)
 	var result: Dictionary = _evaluate_deduction_inner(g, n, ded, scale, speak, venue)
 	WorkshopProfiler.close(span)

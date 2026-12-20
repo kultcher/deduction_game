@@ -246,7 +246,7 @@ func reweigh_warden_credit_for_ward(warden, night: int, card_kind: String, ward_
 	if card_kind == "scorched_sigil" and ward_target != "" and ward_target != prot_id:
 		warden.warden_saves.erase(str(night))
 		if by_id.has(prot_id):
-			warden.npc_trust[prot_id] = clampf(warden.npc_trust.get(prot_id, 0.5) - Tuning.Roles.WARDEN_SAVE_TRUST * old_belief, 0.0, 1.0)
+			ValueTally.set_npc(warden, prot_id, clampf(warden.npc_trust.get(prot_id, 0.5) - Tuning.Roles.WARDEN_SAVE_TRUST * old_belief, 0.0, 1.0), "warden save (withdrawn)")
 		return
 	var alternatives: int = public_claims.filter(func(pc): return pc["role"] == "veteran" and pc["who"] != warden.id and by_id[pc["who"]].alive).size()
 	if warden_knows_ward(warden, night):
@@ -255,7 +255,7 @@ func reweigh_warden_credit_for_ward(warden, night: int, card_kind: String, ward_
 	if new_belief >= old_belief:
 		return
 	if by_id.has(prot_id):
-		warden.npc_trust[prot_id] = clampf(warden.npc_trust.get(prot_id, 0.5) + Tuning.Roles.WARDEN_SAVE_TRUST * (new_belief - old_belief), 0.0, 1.0)
+		ValueTally.set_npc(warden, prot_id, clampf(warden.npc_trust.get(prot_id, 0.5) + Tuning.Roles.WARDEN_SAVE_TRUST * (new_belief - old_belief), 0.0, 1.0), "warden save (doubted)")
 	if new_belief < Tuning.Roles.WARDEN_SAVE_BELIEF_MIN:
 		warden.warden_saves.erase(str(night))
 	else:
@@ -299,7 +299,7 @@ func _warden_credit(warden, target: String, night: int = -1) -> void:
 		return
 	var protectee = by_id[target]
 	warden.warden_saves[str(night)] = {"target": target, "belief": belief, "quiet": day}
-	warden.npc_trust[target] = clampf(warden.npc_trust.get(target, 0.5) + Tuning.Roles.WARDEN_SAVE_TRUST * belief, 0.0, 1.0)
+	ValueTally.set_npc(warden, target, clampf(warden.npc_trust.get(target, 0.5) + Tuning.Roles.WARDEN_SAVE_TRUST * belief, 0.0, 1.0), "warden save (warden)")
 	dlog.add("warden_save_belief", warden.id, target, {"night": night, "belief": belief, "alternatives": alternatives},
 		"%s believes their watch turned the Demon from %s's door." % [warden.name, protectee.name])
 	if warden.npc_trust.get(target, 0.5) >= Tuning.Roles.WARDEN_TELL_TRUST:
