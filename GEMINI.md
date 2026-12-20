@@ -45,8 +45,12 @@ review breaks their workflow.
 | **Steward** (scheduled) | Maintenance sweeps on Monday mornings (`docs/maintenance/<date>.md`; Michael, Dec 16: the Thursday run is off). | Flags doc/code hygiene issues. |
 
 - **Argon's lane:** performance work belongs to Argon (`argon/<topic>` branches); Claude
-  sessions stay off performance work. Speed changes must be **zero drift** (golden
-  identical at `--tol 0`, `Connections.cache_verify` clean).
+  sessions stay off performance work. **Speed changes must not change the game (Michael,
+  Dec 20):** no change to anything an NPC says or does, or to any nomination, vote,
+  hanging, kill or outcome; any difference in private belief values under 0.01; Lantern
+  has traced the cause and confirmed it's harmless (rounding or summation order, not a
+  change in reasoning); and `Connections.cache_verify` clean. A PR that drifts this way
+  re-baselines golden in the same PR and merges one at a time. CLAUDE.md has the full rule.
 - **Overlapping files:** when Argon and a Claude lead touch the same files, state which PR
   merges first in your handoff entry.
 - **New backlog items are proposed, never added.** Don't edit `BACKLOG.md` to add an item,
