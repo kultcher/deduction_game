@@ -285,8 +285,14 @@ func setup(game, st) -> void:
 		person_opt.add_item(n.name)
 		person_opt.set_item_metadata(person_opt.item_count - 1, n.id)
 		person_opt.set_item_icon(person_opt.item_count - 1, _swatch(C.npc_color(n.id)))
-	# Nobody is chosen at the start of a case: the pane waits for a click (Nov 29).
-	person_opt.select(-1)
+	# The first person in town is chosen at the start of a case (Michael, Dec 20, undoing
+	# Nov 29's empty pane), the first living one if the first has died.
+	var first: int = 0
+	for i in range(g.w.npcs.size()):
+		if g.w.npcs[i].alive:
+			first = i
+			break
+	person_opt.select(first if person_opt.item_count > 0 else -1)
 	_setting = false
 	refresh()
 

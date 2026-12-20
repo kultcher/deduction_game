@@ -406,6 +406,7 @@ func inspect_then_talk():
 	scene._on_town_person_clicked(n.id)
 	scene._on_town_person_clicked(n.id)
 	check(g.state == "day" and not g.moved and g.w.rng.state == rng, "cast portrait selection also stays informational")
+	await _press_find(scene, n.name)
 	var buttons = scene.actions.get_children().filter(func(b): return b is Button and not b.is_queued_for_deletion() and b.text == "Talk to " + n.name)
 	check(buttons.size() == 1, "selected visible person offers an explicit Talk button")
 	buttons[0].pressed.emit()
@@ -820,6 +821,14 @@ func _approach_ui_visibility() -> void:
 	_check(not g.can_see(n) and g.can_see_ui(n), "approaching NPC is visible in UI without breaking simulation can_see")
 	g.command("decline")
 	_check(g.state == "day" and g.can_see_ui(n), "declined approach NPC remains visible at their stated location for that phase")
+
+## Find, then talk (Michael, Dec 20): from the town, "Find <name> at <block>" looks closer at
+## their block first; there, "Talk to <name>" appears.
+func _press_find(scene, who: String) -> void:
+	for b in scene.actions.get_children():
+		if b is Button and not b.is_queued_for_deletion() and b.text.begins_with("Find %s at " % who):
+			b.pressed.emit()
+	await process_frame
 
 ## "Talk to" from the profile asks first when it walks you (Michael, Nov 29): say Talk.
 func _confirm_talk(scene) -> void:
