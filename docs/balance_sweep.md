@@ -222,6 +222,33 @@ One JSON object per game. Flat fields:
   `after_case` and `after_case_yes` (the voter heard a case about that nominee the same day), and
   `flips_alone` / `pivotal_flips_alone`: per score term, the votes it flips on its own when removed.
   The report's "How good votes were decided" section sums them per cell.
+- **The belief model at the vote** (`tools/sweep_taps.gd`, read-only; Lantern, Michael, Dec 20):
+  `vote_gap`, over each good voter's ballot. The influence recorder's `compare()` already runs
+  right after each good voter's own pre-vote refresh, so a recorder subclass reads that refresh's
+  stored result: the judge's chance that the nominee is evil, and the acting one (after the
+  acting squash, the badge lift and the player's words), which the vote read. It adds no
+  refresh and no solver call, and it's attached only under `--results-jsonl`.
+  - `n`: ballots read.
+  - `gap_sum`, `abs_gap_sum`: acting minus judge, signed and absolute.
+  - `split`: ballots where the two values sit on opposite sides of even odds;
+    `split_acting_higher`: those where the acting value is the higher.
+  - `on_evil` and `on_good` (`n`, `judge_sum`, `acting_sum`): split by the nominee's alignment.
+  - The report reads it per cell, so by Insight. The acting layer pulls each value toward the
+    voter's prior, and nominees are usually suspected, so the acting value mostly sits below the
+    judge's. In 4 passive games (seeds 100000–100003) it sat 0.04 lower on average, and on 7% of
+    ballots on the other side of even odds, always the lower.
+- **Killer traces the town can't match** (`tools/sweep_taps.gd`, read-only; at game end, with no
+  solver call): `killer_traces`, over each searched kill scene's "locations" trace left by the
+  Demon who killed there (the scene's own killer trace; a passing night-walker's is left out).
+  - `searched`: traces counted.
+  - `seen`: the killer's work is among the trace's places, or a haunt of theirs the player has
+    learned (a board card, a profile receipt, `known_haunts`) names one.
+  - `unseen`: the killer fits the trace only through haunts the player hasn't learned.
+  - `no_fit`: the killer frequents none of the trace's places.
+  - Why it matters: listeners weigh a place-trace only against the places they know, so an
+    `unseen` trace reads as "unknown" for the killer. It lifts whoever's places do fit (seed
+    100008, #1113).
+  - It's read at the end, so a haunt learned after the search counts as seen.
 - **Evidence impact** (`tools/evidence_stats.gd`, read-only): `evidence_kinds`, `evidence_combos`,
   and `evidence_cases`, sampled after each meeting across good living NPCs for leans `|lean| >= 0.05`
   (`n`, `sum_abs`, `max_abs`, `n_pos_evil`, `sum_pos_evil`, `n_pos_good`, `sum_pos_good`,
