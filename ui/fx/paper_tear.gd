@@ -149,11 +149,13 @@ func _make_tears(rng: RandomNumberGenerator) -> Array:
 			out.append({"pts": _tear_line(rng, s[0], 0.0, s[2], 0.7), "dir": s[1], "from": s[3], "to": s[4]})
 	else:
 		# Seven uneven, diagonal, jagged tears, fast and overlapping (Michael, Dec 19).
-		# The tears lean together, like a hand ripping across, each a little off the others;
-		# the gaps between them are uneven.
+		# The tears lean every which way, like a hand ripping again and again: the angle swings
+		# from tear to tear (fanning across the stack, with a wild one or two), and the gaps
+		# between them are uneven (Michael, Dec 20: less uniform than the first mock-up).
 		var n := 7
 		var start := 0.15
-		var lean := rng.randf_range(0.28, 0.42) * (-1.0 if rng.randf() < 0.5 else 1.0)
+		var lean := rng.randf_range(-0.3, 0.3)
+		var fan := rng.randf_range(0.5, 0.9) * (-1.0 if rng.randf() < 0.5 else 1.0)
 		var bases: Array = []
 		var y := 0.0
 		for i in range(n):
@@ -162,7 +164,9 @@ func _make_tears(rng: RandomNumberGenerator) -> Array:
 		y += rng.randf_range(0.6, 1.5)
 		for i in range(n):
 			var base: float = lerpf(0.08, 0.92, bases[i] / y)
-			var slope := lean + rng.randf_range(-0.08, 0.08)
+			var slope := lean + fan * (float(i) / (n - 1) - 0.5) + rng.randf_range(-0.22, 0.22)
+			if rng.randf() < 0.25:
+				slope = -slope * rng.randf_range(0.8, 1.3)   # now and then one rips against the rest
 			var dir := 1 if rng.randf() < 0.5 else -1
 			var dur := rng.randf_range(0.09, 0.15)
 			out.append({"pts": _tear_line(rng, base, slope, 0.03, 1.6), "dir": dir, "from": start, "to": start + dur})
