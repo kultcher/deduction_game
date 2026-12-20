@@ -57,6 +57,16 @@ func _run() -> void:
 	check(rows[0].room.people[0].own == by["bart"], "hovering a small portrait shows what they said")
 	check(out.any(func(s): return s is Dictionary and s.has("facts") and not s.has("speaker")), "a chime-in's fact still goes on the board")
 
+	# A listener whose vote the case changed speaks for their group, even over a stronger agreer
+	# (Michael, Dec 18): Bart, not Agnes, for the accepting side; Fenwick, not Dorian, for the rest.
+	var changed: Array = entries.map(func(e): return e.duplicate(true))
+	changed[1]["vote_changed"] = true
+	changed[5]["vote_changed"] = true
+	var ch_rows: Array = Bundles.arrange(changed, "hollis").filter(func(s): return s is Dictionary and s.has("speaker") and not s.get("bundled", false))
+	var ch_speakers: Array = ch_rows.map(func(s): return s.speaker)
+	check(ch_speakers.size() == 3 and ch_speakers[0] == "bart" and ch_speakers[1] == "fenwick" and ch_speakers.back() == "hollis", "changed minds speak for their groups (%s)" % str(ch_speakers))
+	# With no one changed, the strongest agreer still speaks (unchanged from Dec 6).
+	check(speakers[0] == "agnes", "and with no vote changed, the strongest agreer speaks as before")
 	# Someone unconvinced says whom they suspect instead, whoever the speaker named (Greta,
 	# playtest 73881: named by the speaker she sat under, she'd said she agreed).
 	var alt: Array = [

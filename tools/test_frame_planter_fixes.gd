@@ -62,8 +62,8 @@ func _kill_first() -> void:
 		for m in team:
 			w.evil_plan["bluffs"][m.id] = "clerk"
 			m.alive = m in pair
-		pair[0].traits["gossip"] = 0.0
-		pair[1].traits["gossip"] = 1.0
+		pair[0].traits.discretion = 1.0
+		pair[1].traits.discretion = 0.0
 		Evil.plan_daily_frame(w)
 		if str(w.evil_plan.get("scapegoat", "")) != sgs[0].id or str(w.evil_plan.get("daily_planter", "")) == "":
 			continue

@@ -53,6 +53,8 @@ const LINES = {
 	"support_exonerate_recall": "Sorry, I know I've said this already, but my gift told me this: {reading}.",
 	"support_doubt_for": "I've known {target} forever, and they would never—I mean, they wouldn't. Would they? No. Probably not.",
 	"vote_yes_doubtful_friend": "I'm sorry, {nominee}—I really am. I kept hoping I'd talk myself out of it, and I couldn't.",
+	"vote_yes_swing_close": "I voted to hang {nominee}, but only just, honestly: {reason}.",   # Michael, Dec 18
+	"vote_yes_close": "Aye. I think. It was very close for me.",   # Michael, Dec 18
 	"call_on_share": "Right—since you ask, there's something I haven't actually said yet:",
 	"call_on_nothing": "I've told the town everything. Honestly. I know that's what someone hiding something would say.",
 	"withheld_defer_friend": "There's more, but it involves someone I care about, so—let me be sure first. Sorry.",

@@ -10,6 +10,217 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Built, Dec 19, 2026 (recorded by Claude-Vicar, for Michael)
+
+- **Smarter evil, the decided pieces** (Priority 1), all built (Beadle):
+  - **Fake self-doubt, avoid only** (#1097): evil keeps its "my gift may have been turned" quiet on
+    a night a teammate walked to its block.
+  - **Bare accusations** (#1106): evil borrows the town's reason for its frame. Otherwise it holds
+    its tongue 40% of the time (`BARE_ACCUSE_HOLD`). Measured over 24 bot games, evil's bare rate
+    went from 2.2 to 1.5 times good's. Evil's own rate fell only about an eighth, though, because good
+    accused more.
+  - **The Revenant as the Minion frame** (#1107): while its curse is ready, evil pushes its own
+    Revenant every time, and no lie names it as the Revenant. In the 10 of 24 bot games with a
+    Revenant, it was hanged with its curse 3 times, against 1 before. Beadle's small calls are
+    listed in the PR.
+  - **Truth when the lie gains little** (#1111; `LIE_GAINS_LITTLE` 0.02): it swapped in a true
+    reading 3 times in 23 bot games. The reveal line "the lie would have gained it little, so it
+    told the truth" is approved (Michael, Dec 19).
+  - **The test fixes after #1106:** #1112, #1113 and #1115.
+  - **The surveys and rulings:** #1098 and #1104. The bus and the Minion's private doubt are
+    left as is. The Clerk stays at 0.35. Evil coordinating the Demon's type moved to
+    "Multi-demon script buildout".
+
+  What's left stays in Priority 1. The entry as it stood:
+
+  1. **Smarter evil, with the Demon's type and the Changeling wearing the Demon's face** (merged by Michael, Dec 11, from section 4, and section 2's NPC behaviour items 7 and 11). **Design note, with Michael's Dec 18 rulings and ideas in one place:** [docs/design/smarter_evil.md](docs/design/smarter_evil.md). **Overlaps the two-frames build:** [docs/design/two_frames.md](docs/design/two_frames.md) decided the Changeling wears the Demon frame's face (Dec 11), so the face rule below is settled there in part.
+
+     - **Smarter evil** (Michael, Nov 20: three items folded into one, deferred with the bigger
+       design features). Options note: [docs/design/evil_truth_timing.md](docs/design/evil_truth_timing.md).
+
+       - **Evil sometimes tells the truth (start by faking it).** (user + Claude, Oct 25) A
+         reading from a source who is evil in a world is uninformative there, so a reading that
+         checks out is near-proof its source is good. Make it partial: an evil source's content
+         is true with probability t, noise otherwise. Correct readings then exonerate less;
+         false readings still implicate strongly. Same cost. Set t from the simulation (how often
+         fake readings happen to be true in a bot run), not by hand, and re-measure whenever
+         evil's reading strategy changes. Quill (Nov 18, 40 bot games): fakes are true 38% of the
+         time against 45% by chance, so the judge's side changes nothing today. Michael (Nov 18)
+         wants evil smarter about *when* it lies; options in
+         [docs/design/evil_truth_timing.md](docs/design/evil_truth_timing.md), awaiting his call.
+         **Michael, Dec 18:** this likely exists reasonably well already; check what's built and
+         report the gaps. Surveyed (#1098). **Michael, Dec 18, after the survey:** build "tell the
+         truth when the lie gains little" (option C). Considered and not chosen: weighing whether a
+         counter-claimer could check the lie, and "earn trust first, lie later". The Clerk's evil
+         blend stays at a fixed 0.35 (Michael, Nov 18 on #264; kept Dec 18, reversing an earlier
+         Dec 18 call to use `blend_chance`). [decided]
+
+       - **Throw a teammate under the bus:** a pressured minion distances themselves from the
+         Demon; the Demon goes along with town conclusions to build trust. Michael (Nov 17):
+         decided, but survey what's already built first (he believes a fair amount exists: a
+         Minion distancing itself under pressure, the Demon going along with the town even
+         against a Minion), and report what happens and what's missing before building the gaps.
+         **Michael, Dec 18:** some of this is already built; run the survey and check for gaps.
+         Surveyed (#1098). **Michael, Dec 18:** a Minion voicing doubt about its own Demon in private
+         is left as is: it isn't naming its Demon, and needs no guard. Whether a bus should earn evil
+         trust is left for now: Lantern's sweep found it buys almost none. Revisit after Lantern's
+         bot-game half and a playtest (Michael, Dec 18). Owner Beadle. [decided]
+
+       - **Revenant seeks execution** (draws suspicion on purpose) and **NPCs search for
+         totems**. The Revenant is often invisible. (55774) **Michael, Dec 18:** the simple way in
+         is for the evil team to be able to pick the Revenant as its Minion frame
+         ([two_frames.md](docs/design/two_frames.md)); it will still need plenty of its own logic.
+         **Michael, Dec 18 (later), Beadle building:**
+         - while the curse is ready, evil switches its Minion frame to the Revenant outright, every
+           time, with no new constant;
+         - no lie names it as the Revenant, and neither does the Archivist bluff;
+         - the Revenant behaves as now, still defending itself and giving alibis. "Stops defending"
+           and "provokes" aren't chosen yet, pending how the frame plays.
+         [decided] *
+
+       - **Evil's fake self-doubt and the Poisoner nudge** (Beadle's proposal; Michael, Nov 20).
+         Since "A reader's self-doubt points at the Poisoner", evil's fake gift self-doubt also
+         nudges Poisoner suspicion toward whoever was seen on its block, its own teammate
+         included. **Michael, Dec 18: avoid only.** Evil stays quiet about its fake doubt on a night
+         a teammate was seen on its block, so the doubt never points the town at its own side. It
+         doesn't time the doubt to frame an innocent. Owner Beadle. [decided]
+
+       - **Fewer bare accusations** (Michael, Nov 22): evil should make roughly 10% fewer accusations
+         with no evidence behind them, since they still read a little obvious. Measured (#1098): evil
+         makes bare accusations about 2.2 times as often as good (42% of its accusations against 28%).
+         **Michael, Dec 18:** evil first borrows a reason from the town's talk about its frame;
+         otherwise it accuses less, aiming for about 1.5 times good's rate. This replaces the Nov 22
+         "about 10% fewer". [decided]
+
+       [deferred]
+
+     - **More ideas (Michael, Dec 18).** Not yet designed in detail; held with the rest of this item.
+       - **Spare the Delusional.** When evil works out that someone is likely Delusional, it avoids
+         killing them. This is usually noticeable on gifts that track evil, since evil knows who else is
+         evil. Today evil already spares a soul who has *publicly claimed* a Burden, Delusional
+         included (`Evil._hangable_lead`, Michael, Dec 6); this extends it to Delusion evil infers.
+       - **Poison rather than kill a strong ongoing gift.** With a Poisoner in play and a good soul who
+         has revealed a strong ongoing gift, evil leans toward poisoning them night after night
+         instead of killing them. Today the Poisoner already poisons a suspected Warden when the Demon
+         goes for someone prominent, and can poison a claimed Veteran first so the kill lands.
+       - **A reading invented for the dead.** When someone dies without having shared one or more of
+         their readings, evil has a small chance to invent a reading it could plausibly have heard
+         from them. It must really have talked with that person when they would have had the reading.
+         This overlaps with, and needs checking against, the Medium's relays of the dead.
+       - **A faked quiet night, behind a Warden or Veteran bluff.** When an evil soul is bluffing the
+         Warden or the Veteran, the Demon has a small chance to fake a quiet night, as in Clocktower:
+         it still uses its ability, so it still leaves home, chooses someone and visits their block,
+         but "kills" someone already dead. A Veteran bluffer can then claim the save and point toward
+         the Demon frame's block; a Warden bluffer can claim whom they guarded. Optional:
+         - the visit leaves an extra trace at that place, if it needs no major restructuring (held
+           otherwise);
+         - a Warden bluffer also names the Demon frame as a night sighting. A walker is seen by
+           someone out on its route about half the time, so this fits only when the guarded door is
+           on the frame's plausible route.
+       - **Reading an unclaimed walker.** When evil sees an unclaimed, non-evil soul out at night (a
+         street or window sighting), it narrows their likely gift (at least a Lamplighter, possibly a
+         Night Watch, Confessor or Medium) and adjusts its kill and poison priorities to match.
+
+       Owner: **Beadle**.
+
+     - **Mixed Demon scripts: evil coordinates the Demon's type:** moved to its own item,
+       "Multi-demon script buildout" (section 4; Michael, Dec 18).
+
+     - **The Changeling wears the Demon's face on purpose** (Michael, Dec 6, via Seneschal; from the
+       #769 review). Today `Changeling.pick_face()` (`sim/roles/changeling.gd`) picks the living
+       scapegoat or the most-suspected good soul and explicitly skips `o.is_evil()`. A deliberate
+       strategy would sometimes wear the Demon's face: when the Demon is under suspicion, being "seen"
+       far from the kill block muddies the case against it, at the cost of drawing eyes to the Demon.
+       It needs a rule for when that pays, and a logged reason. The rest of the Changeling's work is
+       built and closed (Dec 18); this piece folded into smarter evil (Michael, Dec 18).
+
+       Owner: **Beadle**.
+
+       [tentative] (Michael, Dec 18)
+
+     **Michael, Dec 12:** the two-frames answers (evil's plants never clear the Demon frame, which is
+     used opportunistically; the Demon frame a real claimed walker where possible; a known
+     Ill-Omened a normal candidate; frame constants approved; frames on the reveal) are recorded in
+     [two_frames.md](docs/design/two_frames.md).
+
+     **Michael, Dec 12 (part 3):** Beadle's rule that nothing evil plants or the Storyteller breaks
+     clears the Demon frame, and the preference for a claimed walker as the Demon frame, are approved
+     (two_frames.md).
+
+     **Built (Dec 11–15):** the two frames, steps 0–3 (#939, #941, #955, #972, #974); no broken
+     reading clears the Demon frame (#953, #970, #987); frames and the Changeling's faces on the reveal
+     (#992); a surviving strong claimant as the Demon frame (#1014); evil's alibi lie (#1004). On
+     bussing (Michael, Dec 15): a Demon naming its own Minion in a reply is fine; a Minion never names
+     its own Demon (#1045). **The hold is lifted (Michael, Dec 18):** Beadle's surveys are done
+     (`docs/notes/smarter_evil_surveys.md`, #1098), so the `[decided]` pieces are being built, by
+     **Beadle** with **Lantern** and **Quill**. The Dec 18 ideas and the `[tentative]` Changeling
+     face are not yet designed.
+
+- **NPC questions, after the close (Dec 18):**
+  - **The meeting's taking-stock beat** now happens on a 50% draw on each eligible day, at most once
+    a game (Michael, Dec 18; #1103). It went from about 2 games in 5 to 1 in 4 or 5.
+  - **Wording tweaks** to Jory and Agnes (#1088).
+
+- **Herald's Dec 18 batch** (presentation and dialogue):
+  - **A badge on contextual dialogue options** (#1095).
+  - **Case reactions put changed minds first** (#1102).
+  - **Hedge lines for an uncertain yes** (#1096, options A plus B1). Fenwick's line was a small
+    call.
+  - **One relationship per question** (#1094). `SHARE_RELATIONSHIPS_ALL_SHARE` and `MAX_BONDS_TOLD`
+    are removed (Michael, Dec 18).
+  - **The tutorial run:** the suites pass. A hand play-through is still open, under "Learning
+    resources".
+
+- **Rename the Gossip trait to Discretion, and invert it** (section 3) is built: #1114, zero drift,
+  golden re-baselined for the name only. Michael approved the Discretion wording on Dec 19: "How
+  reluctant they are to share information they've heard from and about others." It's in #1120,
+  still open. The entry as it stood:
+
+  - **Rename the Gossip trait to Discretion, and invert it** (Michael, Dec 18). The trait becomes
+    "discretion" everywhere:
+    - the data key and the deal distributions;
+    - every formula that reads it (about 40 reads across `game/game_conversation.gd`,
+      `sim/social.gd`, `sim/social_approaches.gd`, `sim/social_tavern.gd` and `sim/evil.gd`);
+    - the tuning constants named after it;
+    - the UI, the glossary and the wiki;
+    - the tests.
+
+    The poles flip, so a busybody now scores low. Do it as a zero-drift refactor: the same random
+    draw, storing the flipped value, so every game plays out the same. At most a text-only
+    re-baseline, if the trait's name shows up in logs. The tavern action "Listen to the gossip" keeps
+    its name.
+    - **Timing:** after Beadle's first smarter-evil PRs land, since it touches the same files.
+    - **Rejected:** a display-only flip, which would leave the internal value and the inspectors
+      reading the reverse of the UI (Michael).
+
+    Owner: **Herald**, coordinating with **Beadle** on the sim files. `[decided]`
+
+- **Larger UI scales: a layout that shrinks or scrolls** (Release readiness) is done. #948 offers
+  110% and 125%, and #1108 checked the new-case screen, the tutorial and the reveal and fixed the
+  reveal's Skip link. The entry as it stood:
+
+  - **Larger UI scales: a layout that shrinks or scrolls** (Michael, Dec 11). The UI-scale setting
+    (#902) is capped at 100% because the main screen has a fixed minimum height: the profile panel
+    (721 px) and the log (160 px) don't give way, so at 110% or 125% the layout no longer fits a
+    1920×1080 logical screen. The scope:
+    - let the profile panel and the log shrink or scroll when the logical screen is shorter;
+    - then offer 110% and 125%;
+    - check it at 1280×800 and 720p.
+
+    Until it's built, the scale stays at 80–100%. It's the route to the 720p and Deck readability in
+    the item above. Build after the Vagabond PRs (#907, #912) clear. Owner Herald. [decided]
+    - **Status (Dec 12):** built in the Herald PR on `claude/ui-scale-layout`. Settings now offers
+      110% and 125%. The town profile scrolls only when the screen is short. A pinned script panel
+      that doesn't fit becomes its window. The script, Notes and Apparatus windows shrink to fit.
+      Checked at 1280×800 and 720p. The new-case screen, the reveal and the tutorial at 125% aren't
+      checked yet.
+    - **Status (Dec 19):** checked. The new-case screen and its script preview, the tutorial and its
+      coach panel, and the reveal and its final screen all fit at 110% and 125%, on 1920×1080 and
+      1280×800 (Herald, `claude/ui-scale-leftovers`). The one fix was the reveal's Skip link, which
+      was hard to read at any scale.
+
+- **Process:** the Judge Inspector is in the Coroner's checks (#1093).
+
 ## Closed, Dec 18, 2026 (Michael; recorded by Claude-Vicar)
 
 - **NPC questions: the town asks back** (Priority 1) is built. All the planned stages merged:

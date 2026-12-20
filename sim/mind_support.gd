@@ -185,14 +185,14 @@ static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 		if _mind().decide(w, s, "support_pile_on", p_parts, "Add my own reason against %s?" % d.id):
 			return {"move": "pile_on", "side": "against"}
 	# 4. Vibes: plain liking or distrust.
-	var gossip: float = MindMeeting.trait_of(s, "gossip")
+	var indisc: float = MindMeeting.indiscretion(s)   # Discretion turned over (Michael, Dec 18)
 	if trust >= Tuning.Meeting.VIBES_TRUST_MIN and sus < Tuning.Meeting.VOUCH_MAX_SUSP:
-		var f_parts: Dictionary = {"base": Tuning.Meeting.VIBES_BASE, "trust": (trust - Tuning.Meeting.VIBES_TRUST_MIN) * 4.0 * dang, "gossip": (gossip - 0.5)}
+		var f_parts: Dictionary = {"base": Tuning.Meeting.VIBES_BASE, "trust": (trust - Tuning.Meeting.VIBES_TRUST_MIN) * 4.0 * dang, "indiscretion": (indisc - 0.5)}
 		if _mind().decide(w, s, "support_vibes", f_parts, "Speak up for %s?" % d.id, d.id, "for"):
 			return {"move": "vibes", "side": "for"}
 	# Having accused them at this meeting already, "I don't trust them" adds nothing (Michael, Dec 10).
 	elif sus >= Tuning.Meeting.VIBES_SUSP_MIN and not holds_tongue and not MindMeeting.already_accused(w, s, d.id):
-		var g_parts: Dictionary = {"base": Tuning.Meeting.VIBES_BASE, "suspicion": (sus - Tuning.Meeting.VIBES_SUSP_MIN) * 3.0, "gossip": (gossip - 0.5),
+		var g_parts: Dictionary = {"base": Tuning.Meeting.VIBES_BASE, "suspicion": (sus - Tuning.Meeting.VIBES_SUSP_MIN) * 3.0, "indiscretion": (indisc - 0.5),
 			"heard_against": -0.3 * int(ctx.get("accused", 0))}
 		if _mind().decide(w, s, "support_vibes", g_parts, "Say I don't trust %s?" % d.id, d.id, "against"):
 			return {"move": "vibes", "side": "against"}

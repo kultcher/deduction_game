@@ -270,7 +270,7 @@ func _test_fake_watch_story() -> void:
 		w.evil_plan["fake_watch"]["1"] = "hill"
 		m.info_log.append({"day": 1, "role": "nightwatch", "fake": true, "shared": false, "true": false,
 			"data": {"block": "hill", "seen": [goods[0].id]}, "text": "I watched Chapel Hill: I saw %s out" % goods[0].name})
-		m.traits["gossip"] = 0.9
+		m.traits.discretion = 0.1
 		# No privacy, so it doesn't decline to say it was home (the home-refusal roll, Dec 4):
 		# the willing answer is what's checked.
 		m.traits["privacy"] = 0.0
@@ -305,7 +305,7 @@ func _test_ask_seen() -> void:
 	w.player_loc = "tavern"
 	x.loc = "tavern"
 	y.loc = "smithy"
-	n.traits["gossip"] = 1.0
+	n.traits.discretion = 0.0
 	w.phase = 1
 	n.beliefs = [
 		{"kind": "saw", "who": x.id, "loc": "tavern", "block": "square", "day": 1, "phase": 1, "with": ""},

@@ -13,6 +13,11 @@ const FADE_SECONDS = 0.15
 const PORTRAIT_FRAME = [0.01, 0.02, 0.48, 1.0]   # anchors: left, top, right, bottom
 const ITEM_FRAME = [0.07, 0.12, 0.42, 0.72]      # an object sits level with the speech bubble
 const REVEAL_PER_SECOND = 90.0
+## The speaker's name: its size, as a serif size the headline face matches (UITheme.headline_size),
+## and the rule under it (Michael, Dec 19).
+const NAME_SIZE = 28
+const NAME_RULE_SIZE = Vector2(180, 2)
+const NAME_RULE_COLOR = Color("bd8748")
 ## A light blur (about 2 px at 1080p), dimmed and warmed, darker towards the edges.
 const SCENERY_SHADER = """shader_type canvas_item;
 uniform float blur = 1.6;
@@ -45,6 +50,7 @@ var puppet_host: Node
 ## Reduced motion, once main has told the view (null until then: the saved setting decides).
 var reduced_motion = null
 var speaker: Label
+var name_rule: ColorRect   # the short gold rule under the speaker's name
 var speech: FormattedLabel
 var reveal_hint: Label
 var reveal_position = 0.0
@@ -61,6 +67,7 @@ var map_blur: ColorRect
 var location = ""
 
 var _built: bool = false
+var _frame: Array = PORTRAIT_FRAME
 
 func _ready() -> void:
 	_build()
@@ -124,6 +131,7 @@ void fragment() {
 	previous_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	previous_portrait.hide()
 	add_child(previous_portrait)
+	resized.connect(_seat_portrait)
 	var bubble = PanelContainer.new()
 	bubble.anchor_left = 0.47
 	bubble.anchor_top = 0.12
@@ -141,9 +149,18 @@ void fragment() {
 	var content = VBoxContainer.new()
 	content.add_theme_constant_override("separation", 8)
 	bubble.add_child(content)
+	# The speaker's name centred in the header face, a step larger, over a short gold rule,
+	# like a title on a card (Michael, Dec 19, option B of Limner's mock-up).
 	speaker = Label.new()
-	speaker.add_theme_font_size_override("font_size", 24)
+	speaker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UITheme.set_headline(speaker, NAME_SIZE)
 	content.add_child(speaker)
+	name_rule = ColorRect.new()
+	name_rule.color = NAME_RULE_COLOR
+	name_rule.custom_minimum_size = NAME_RULE_SIZE
+	name_rule.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	name_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(name_rule)
 	speech = FormattedLabel.new()
 	speech.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	speech.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -191,7 +208,9 @@ func begin(id: String, name: String) -> void:
 	_portrait_frame(PORTRAIT_FRAME)
 	_set_puppet(id)
 	portrait.texture = puppet_host.texture() if puppet_host != null else _expression_texture(id, "neutral")
+	_seat_portrait()
 	speaker.text = name
+	name_rule.visible = name != ""
 	speaker.add_theme_color_override("font_color", UITheme.ink_of(C.npc_color(id)))
 	_render()
 
@@ -217,11 +236,13 @@ func show_item(title: String, texture: Texture2D, text: String) -> void:
 	_portrait_frame(ITEM_FRAME)
 	portrait.texture = texture
 	speaker.text = title
+	name_rule.visible = title != ""
 	speaker.add_theme_color_override("font_color", UITheme.color("ink"))
 	lines = [text]
 	_render()
 
 func _portrait_frame(frame: Array) -> void:
+	_frame = frame
 	for r in [portrait, previous_portrait]:
 		if r == null:
 			continue
@@ -229,6 +250,24 @@ func _portrait_frame(frame: Array) -> void:
 		r.anchor_top = frame[1]
 		r.anchor_right = frame[2]
 		r.anchor_bottom = frame[3]
+	_seat_portrait()
+
+## Seat a speaker's portrait on the bottom edge, flush with the window below (Michael,
+## Dec 19). The portrait box is wider than tall art fills, and the art centred in it hung a
+## few pixels above the edge; the box's top comes down to the art's height instead, so it
+## fills the box and stands on the bottom. An item keeps its centred frame.
+func _seat_portrait() -> void:
+	for r in [portrait, previous_portrait]:
+		if r == null:
+			continue
+		r.offset_top = 0.0
+		if _frame != PORTRAIT_FRAME or r.texture == null:
+			continue
+		var art: Vector2 = r.texture.get_size()
+		var box := Vector2((_frame[2] - _frame[0]) * size.x, (_frame[3] - _frame[1]) * size.y)
+		if art.x <= 0.0 or art.y <= 0.0 or box.x <= 0.0 or box.y <= 0.0:
+			continue
+		r.offset_top = box.y - art.y * minf(box.x / art.x, box.y / art.y)
 
 ## The speaker's puppet, made or kept; none for an item or a character without a rig.
 func _set_puppet(id: String) -> void:
@@ -261,6 +300,7 @@ func set_expression(expression: String) -> void:
 	_stop_portrait_fade()
 	previous_portrait.texture = portrait.texture
 	portrait.texture = texture
+	_seat_portrait()
 	if not is_visible_in_tree() or previous_portrait.texture == null:
 		return
 	previous_portrait.modulate.a = 1.0

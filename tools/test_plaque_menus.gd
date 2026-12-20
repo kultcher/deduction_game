@@ -47,8 +47,19 @@ func _run() -> void:
 	check(_buttons(mp).size() == entries, "one button per entry (%d of %d)" % [_buttons(mp).size(), entries])
 	var reduced: Array = _buttons(mp).filter(func(b): return "Reduced motion" in b.text)
 	check(not reduced.is_empty() and reduced[0].toggle_mode and reduced[0].button_pressed == scene.reduced_motion, "a tick entry shows its state as a pressed plaque")
+	# Clicking More again while its panel is open closes it, not a flicker closed and open
+	# again (Michael, Dec 19). The click lands on the button: the panel closes on the press
+	# outside it, then the button's own press arrives.
 	if is_instance_valid(panel):
 		panel.hide()
+	more.show_popup()
+	await _frames()
+	check(not ColumnMenus.is_open(mp), "clicking More while it's open closes it, rather than reopening it")
+	await create_timer(ColumnMenus.RECLICK_MS / 1000.0 + 0.1).timeout
+	more.show_popup()
+	await _frames()
+	check(ColumnMenus.is_open(mp), "and a later click opens it again")
+	ColumnMenus.close(mp)
 	await _frames()
 
 	scene._open_case_view()

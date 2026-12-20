@@ -1,4 +1,4 @@
-## The Settings panel (playtest release, Michael, Nov 29): fullscreen, music volume and mute,
+## The Settings panel (playtest release, Michael, Nov 29): fullscreen, music and sound-effect volume and mute,
 ## and reduced motion. Opened from the title screen and from More ▸ Settings…. Each change
 ## applies and saves at once.
 extends RefCounted
@@ -103,6 +103,39 @@ static func open(host: Control, on_motion: Callable = Callable()) -> PopupPanel:
 	vol.editable = not mute.button_pressed
 	mute.add_theme_font_size_override("font_size", 20)
 	box.add_child(mute)
+
+	# The interface sounds (ui/sfx.gd), set like the music. Wording is a DRAFT for Michael.
+	var sfx: Node = host.get_node_or_null("/root/UISounds")
+	var sfx_row := HBoxContainer.new()
+	sfx_row.add_theme_constant_override("separation", 10)
+	box.add_child(sfx_row)
+	var sfx_lbl := Label.new()
+	sfx_lbl.text = "Sound effects volume"
+	sfx_lbl.add_theme_font_size_override("font_size", 20)
+	sfx_row.add_child(sfx_lbl)
+	var sfx_vol := HSlider.new()
+	sfx_vol.name = "SfxVolume"
+	sfx_vol.min_value = 0.0
+	sfx_vol.max_value = 100.0
+	sfx_vol.step = 1.0
+	sfx_vol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sfx_vol.custom_minimum_size.x = 220
+	sfx_vol.value = db_to_percent(float(sfx.volume_db) if sfx != null else -6.0)
+	sfx_vol.value_changed.connect(func(v):
+		if sfx != null:
+			sfx.set_volume_db(percent_to_db(v)))
+	sfx_row.add_child(sfx_vol)
+	var sfx_mute := CheckBox.new()
+	sfx_mute.name = "MuteSfx"
+	sfx_mute.text = "Mute sound effects"
+	sfx_mute.button_pressed = sfx != null and not bool(sfx.enabled)
+	sfx_mute.toggled.connect(func(on):
+		sfx_vol.editable = not on
+		if sfx != null:
+			sfx.set_enabled(not on))
+	sfx_vol.editable = not sfx_mute.button_pressed
+	sfx_mute.add_theme_font_size_override("font_size", 20)
+	box.add_child(sfx_mute)
 
 	var motion := CheckBox.new()
 	motion.name = "ReducedMotion"

@@ -40,6 +40,7 @@ test_cache_clear_all 2.9
 test_call_on 20.4
 test_call_on_respond 114.6
 test_canvas_card_text 4.0
+test_card_font 4.0
 test_card_wording_fixes 2.5
 test_carried_answers 3.5
 test_case_eval 2.8
@@ -175,6 +176,7 @@ test_meeting_m2b 144.0
 test_meeting_m2c 27.5
 test_meeting_m2d 8.4
 test_meeting_reasons 18.3
+test_meeting_ring_widest 4.0
 test_meeting_stage 10.1
 test_meeting_stream 40.6
 test_mistake_signpost 6.3
@@ -343,6 +345,8 @@ test_tutorial_walkthrough 19.6
 test_ui 13.3
 test_ui_controls 13.8
 test_ui_nov30 8.2
+test_ui_sfx 9.0
+test_uncertain_yes 7.0
 test_unrequited_counterclaim 6.1
 test_unrequited_no_accuse 18.4
 test_unrequited_withhold 74.4

@@ -118,6 +118,12 @@ Settled before stage 1 was built. Where these differ from the sections below, th
 - **When:** at the meeting, after the testimony and before the floor opens, from the second hanging
   on, about yesterday's hanging only (`TakingStock.beat_target`). An earlier hanging isn't raised
   again; nothing is said after a single hanging.
+- **Once a game, by chance (Michael, Dec 18: less scripted):** on each day the beat could happen, it
+  does with a chance of `TakingStock.BEAT_CHANCE` (0.5), from a seeded town draw for that day
+  (`beat_draw`, steerable in tests as topic "stock_beat"), and once it has happened it doesn't happen
+  again that game (`w.stock_beat_day`). A day with no speakers doesn't use it up. Every reader (the
+  room strip, the agreement trust, the player's agree/disagree prompt, the autoplay bot) goes through
+  `beat_target`, so they all follow the same gate.
 - **Who speaks** (`beat_speakers`): the clearest view first (ties by a fixed draw), then the clearest
   who reads it the other way, then one more only if near certain; three at most. Those who can't say
   don't speak, nor do the silenced. Each says what they make of the hanged and the count; the first

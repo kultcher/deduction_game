@@ -1,0 +1,233 @@
+## The interface sounds (ui/sfx.gd; sfx catalog §2, clips chosen by Michael, Dec 19): which kind
+## each control plays, that a window's page replaces the tick of the button that opened it, that
+## a choice closing its menu is heard once, that a greyed-out button refuses, and the settings.
+## Runs headless, so it arms the player itself; the audio driver is the dummy one.
+extends SceneTree
+
+const Sfx = preload("res://ui/sfx.gd")
+const SettingsPanel = preload("res://ui/settings_panel.gd")
+
+var fails := 0
+
+func check(ok: bool, what: String) -> void:
+	if ok:
+		print("PASS: ", what)
+	else:
+		fails += 1
+		print("FAIL: ", what)
+
+func _initialize() -> void:
+	for kind in Sfx.STREAMS:
+		check(ResourceLoader.exists(Sfx.STREAMS[kind]), "the %s clip is in the project" % kind)
+	check(float(Sfx.GAIN_DB.close) < float(Sfx.GAIN_DB.open), "the closing page is quieter than the opening one (Michael, Dec 19)")
+	check(ProjectSettings.get_setting("autoload/UISounds", "") == "*res://ui/sfx.gd", "the player is an autoload, so every scene gets it")
+
+	var host := Control.new()
+	root.add_child(host)
+	await process_frame
+	# The autoload, when the run has one (its headless _ready leaves it unarmed), so that
+	# Sfx.cue finds the player under its own name; otherwise one made here under that name.
+	var sfx: Node = root.get_node_or_null("UISounds")
+	if sfx == null:
+		sfx = Sfx.new()
+		sfx.name = "UISounds"
+		root.add_child(sfx)
+		await process_frame
+	sfx.arm()
+	# Each case below waits out the cooldown and the overlap window first.
+	var gap := func(): OS.delay_msec(Sfx.OVERLAP_MS + 20)
+
+	# Kinds: a plain button taps, a marked one plays its mark, a button inside a marked
+	# container plays the container's, and its own mark still wins.
+	var plain := Button.new()
+	host.add_child(plain)
+	check(Sfx.kind_for(plain) == "tap", "an ordinary button taps")
+	var box := VBoxContainer.new()
+	Sfx.mark_children(box, "choose")
+	host.add_child(box)
+	var inner := Button.new()
+	box.add_child(inner)
+	var commit := Sfx.mark(Button.new(), "commit")
+	box.add_child(commit)
+	check(Sfx.kind_for(inner) == "choose", "a button in a picker chooses")
+	check(Sfx.kind_for(commit) == "commit", "a marked button keeps its own kind inside it")
+	sfx.played.clear()
+	plain.pressed.emit()
+	check(sfx.played == ["tap"], "pressing it plays the tap (%s)" % str(sfx.played))
+	gap.call()
+	sfx.played.clear()
+	commit.pressed.emit()
+	check(sfx.played == ["commit"], "pressing a commit plays the commit (%s)" % str(sfx.played))
+
+	# Cooldown: a double press plays once.
+	gap.call()
+	sfx.played.clear()
+	plain.pressed.emit()
+	plain.pressed.emit()
+	check(sfx.played == ["tap"], "a double press plays once (%s)" % str(sfx.played))
+
+	# Refuse: a greyed-out button's click.
+	gap.call()
+	sfx.played.clear()
+	var off := Button.new()
+	off.disabled = true
+	host.add_child(off)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	off.gui_input.emit(click)
+	check(sfx.played == ["refuse"], "clicking a greyed-out button refuses (%s)" % str(sfx.played))
+
+	# A window: opening it from a button plays the page, not tick-and-page, whichever handler
+	# runs first; a choice that closes it is heard once; closing it alone plays the closing page.
+	var popup := PopupPanel.new()
+	Sfx.mark_children(popup, "choose")
+	host.add_child(popup)
+	var item := Button.new()
+	popup.add_child(item)
+	var opener := Button.new()
+	opener.pressed.connect(func(): popup.popup_centered())   # connected before the hook, as call sites do
+	host.add_child(opener)
+	await process_frame
+	gap.call()
+	sfx.played.clear()
+	opener.pressed.emit()
+	await process_frame
+	check(sfx.played == ["open"], "opening a window from a button plays only the page (%s)" % str(sfx.played))
+	gap.call()
+	sfx.played.clear()
+	item.pressed.connect(func(): popup.hide())
+	item.pressed.emit()
+	await process_frame
+	await process_frame
+	check(sfx.played == ["choose"], "a choice that closes its menu is heard once (%s)" % str(sfx.played))
+	gap.call()
+	popup.popup_centered()
+	await process_frame
+	gap.call()
+	sfx.played.clear()
+	popup.hide()
+	await process_frame
+	await process_frame
+	check(sfx.played == ["close"], "closing a window alone plays the closing page (%s)" % str(sfx.played))
+
+	# Dropdown menus and silenced windows don't play pages; tooltips never do.
+	check(not Sfx.window_sounds(PopupMenu.new()), "a dropdown menu plays no page")
+	var quiet := PopupPanel.new()
+	quiet.set_meta(Sfx.META_WINDOW, "none")
+	check(not Sfx.window_sounds(quiet), "a window marked silent plays no page")
+	check(Sfx.window_sounds(PopupPanel.new()), "an ordinary popup does")
+	# The panel that stands in for a populated dropdown (ui/column_menus.gd) is a dropdown too
+	# (Codex on #1124).
+	var opt := OptionButton.new()
+	for i in 3:
+		opt.add_item("Choice %d" % i)
+	host.add_child(opt)
+	await process_frame
+	preload("res://ui/column_menus.gd").show_columns(opt.get_popup())
+	var stand_in = opt.get_popup().get_meta("column_popup", null)
+	check(stand_in is PopupPanel and not Sfx.window_sounds(stand_in), "the panel standing in for a dropdown plays no page")
+	if stand_in is Window:
+		stand_in.hide()
+
+	# The case board (catalog §3; Michael, Dec 19): the board and the Workshop cue their sounds
+	# by name; a card dragged plays the pick-up and, let go, the drop, unless the Workshop's
+	# slide has just played for it.
+	for kind in ["pin", "pickup", "drop", "workshop", "link", "file"]:
+		check(Sfx.STREAMS.has(kind), "the board has a %s sound" % kind)
+	check(float(Sfx.GAIN_DB.drop) < float(Sfx.GAIN_DB.pin), "the drop is softer than the pin")
+	gap.call()
+	sfx.played.clear()
+	Sfx.cue(host, "link")
+	check(sfx.played == ["link"], "a cue from anywhere in the tree plays (%s)" % str(sfx.played))
+	check(Sfx.is_card_drag({"cards": [3]}) and Sfx.is_card_drag({"pin": 4}) and not Sfx.is_card_drag({"text": "x"}), "board cards and pinned deductions count as card drags; other drags don't")
+	gap.call()
+	sfx.played.clear()
+	var preview := Label.new()
+	host.force_drag({"cards": [1]}, preview)
+	await process_frame
+	check(sfx.played == ["pickup"], "picking up a card plays the pick-up (%s)" % str(sfx.played))
+	gap.call()
+	sfx.played.clear()
+	sfx._notification(Node.NOTIFICATION_DRAG_END)
+	check(sfx.played == ["drop"], "letting it go plays the drop (%s)" % str(sfx.played))
+	gap.call()
+	sfx._card_drag = true
+	sfx.played.clear()
+	Sfx.cue(host, "workshop")
+	sfx._notification(Node.NOTIFICATION_DRAG_END)
+	check(sfx.played == ["workshop"], "dropped into the Workshop, only its slide plays (%s)" % str(sfx.played))
+
+	# New evidence on the board plays the pin once per refresh that brings it, and dealing a
+	# case is silent. The main screen deals a real case; the extra card is appended by hand
+	# (the game adds cards as play goes on, which a test can't schedule cheaply), and only the
+	# count is read, so its contents don't matter.
+	var scene = load("res://ui/main.tscn").instantiate()
+	scene.show_script_at_start = false
+	scene.pacing_enabled = false
+	root.add_child(scene)
+	for i in 4:
+		await process_frame
+	scene._refresh_all()
+	gap.call()
+	sfx.played.clear()
+	scene._cue_new_cards()
+	check(not sfx.played.has("pin"), "a dealt case's opening cards play no pin (%s)" % str(sfx.played))
+	scene.g.board.append({"n": scene.g.board.size() + 1, "kind": "info", "text": "(test card)"})
+	scene.g.board.append({"n": scene.g.board.size() + 1, "kind": "info", "text": "(test card 2)"})
+	scene._cue_new_cards()
+	check(sfx.played == ["pin"], "two new cards play one pin (%s)" % str(sfx.played))
+	gap.call()
+	sfx.played.clear()
+	scene._cue_new_cards()
+	check(sfx.played.is_empty(), "and nothing more until another lands")
+	scene.g.board.pop_back()
+	scene.g.board.pop_back()
+	scene.queue_free()
+	await process_frame
+
+	# The phase bells (catalog §5; Michael, Dec 19) ring as their headline appears, on a player
+	# of their own, so the clicks that follow don't cut them off.
+	const Headlines = preload("res://ui/headline_overlay.gd")
+	check(Headlines.bell_for({"kind": "dawn", "text": "Day 2 Dawns"}) == "dawn", "Dawn's headline rings the dawn bell")
+	check(Headlines.bell_for({"kind": "nightfall", "text": "Night 2 Falls"}) == "nightfall", "Nightfall's rings the night bell")
+	check(Headlines.bell_for({"kind": "phase", "text": "Day 2: the town meeting"}) == "meeting", "the town meeting's rings the meeting bell")
+	check(Headlines.bell_for({"kind": "phase", "text": "Day 2, Afternoon"}) == "", "another phase rings nothing")
+	check(Headlines.bell_for({"kind": "death", "text": "Ada was found dead"}) == "", "nor does other news")
+	gap.call()
+	sfx.played.clear()
+	var overlay = Headlines.new()
+	host.add_child(overlay)
+	overlay.enqueue({"kind": "nightfall", "text": "Night 1 Falls"})
+	check(sfx.played == ["nightfall"], "showing Nightfall's headline rings it (%s)" % str(sfx.played))
+	for i in 6:
+		gap.call()
+		plain.pressed.emit()
+	check(sfx._bell.stream == sfx._streams.nightfall, "six clicks later the bell's player still holds the bell")
+	overlay.queue_free()
+	# Muting mid-bell stops the bell at once (Codex on #1129).
+	sfx.play("dawn")
+	sfx.set_enabled(false)
+	check(not sfx._bell.playing, "muting sound effects stops a ringing bell")
+	sfx.set_enabled(true)
+	gap.call()
+	sfx.played.clear()
+	Sfx.cue(host, "ward")
+	check(sfx.played == ["ward"], "warding a door plays the chalk (%s)" % str(sfx.played))
+
+	# Muted: nothing plays.
+	gap.call()
+	sfx.enabled = false
+	sfx.played.clear()
+	plain.pressed.emit()
+	check(sfx.played.is_empty(), "muted, a press is silent")
+	sfx.enabled = true
+
+	# The Settings panel carries the sound-effect volume and mute beside the music's.
+	var panel = SettingsPanel.open(host)
+	check(panel.find_child("SfxVolume", true, false) is HSlider, "Settings has a sound-effects volume slider")
+	check(panel.find_child("MuteSfx", true, false) is CheckBox, "and a mute for them")
+	panel.hide()
+
+	print("%d failures" % fails)
+	quit(1 if fails > 0 else 0)

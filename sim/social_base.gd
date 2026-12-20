@@ -17,6 +17,10 @@ const SocialSeed = preload("res://sim/social_seed.gd")
 static func trait_of(n, t: String) -> float:
 	return n.traits.get(t, 0.5)
 
+## Discretion turned over, on the deal's grid (Mind.indiscretion).
+static func indiscretion(n) -> float:
+	return snappedf(1.0 - trait_of(n, "discretion"), 0.01)
+
 static func _told(s, l, key: String) -> bool:
 	return s.told_to.has(l.id + "|" + key)
 

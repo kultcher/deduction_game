@@ -264,7 +264,7 @@ func first_person_notes():
 	var n = w.living_good()[0]
 	var t = w.living_good()[1]
 	var other = w.living_good()[2]
-	n.traits.gossip = 1.0
+	n.traits.discretion = 0.0
 	n.trust = 1.0
 	var probe = RandomNumberGenerator.new()
 	var reveal_state: int = 0
@@ -301,7 +301,7 @@ func first_person_notes():
 	n.pressure = 1.0 # Allow self-trait replies even when exercising low gossip.
 	for key in g.OBSERVABLE_TRAITS:
 		for tier in [0.0, 0.5, 1.0]:
-			n.traits.gossip = 1.0
+			n.traits.discretion = 0.0
 			n.traits[key] = tier
 			n.revealed_traits = {}
 			for known in C.TRAITS:
@@ -424,7 +424,7 @@ func _test_spoken_when_and_sighting_dedup() -> void:
 	n.claimed_role = "nightwatch"
 	n.claim_public = true
 	w.public_claims.append({"day": 2, "who": n.id, "role": "nightwatch"})
-	n.traits["gossip"] = 1.0
+	n.traits.discretion = 0.0
 	n.traits["confidence"] = 1.0
 	n.traits["insight"] = 1.0
 	n.pressure = 2.0
@@ -510,7 +510,7 @@ func _test_support_lines() -> void:
 func _test_voice_pack_completeness_and_symmetry() -> void:
 	var ref_keys: Array = Voices.VOICES["agnes"].keys()
 	ref_keys.sort()
-	_check(ref_keys.size() == 408, "Agnes voice pack contains all 408 keys (got %d; +9 meeting beat, citations and answer disclosures (Michael, Dec 17), +17 taking stock (Michael, Dec 17), +15 NPC questions (Michael, Dec 17), +1 nominate_withheld_revenant (Michael, Dec 15), +3 present_partial_short/near/far (Michael, Dec 15), -1 role_query_not_me_leadin (unread since #990), +7 confront, +2 rebut_seen_out, +4 rebut_reading, +2 rebut_seen_elsewhere, +1 anger_broke_lookout, +1 sighting_borrowed_face, -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes, +9 support)" % ref_keys.size())
+	_check(ref_keys.size() == 410, "Agnes voice pack contains all 410 keys (got %d; +2 vote_yes_swing_close and vote_yes_close (Michael, Dec 18), +9 meeting beat, citations and answer disclosures (Michael, Dec 17), +17 taking stock (Michael, Dec 17), +15 NPC questions (Michael, Dec 17), +1 nominate_withheld_revenant (Michael, Dec 15), +3 present_partial_short/near/far (Michael, Dec 15), -1 role_query_not_me_leadin (unread since #990), +7 confront, +2 rebut_seen_out, +4 rebut_reading, +2 rebut_seen_elsewhere, +1 anger_broke_lookout, +1 sighting_borrowed_face, -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes, +9 support)" % ref_keys.size())
 	for id in CAST_IDS:
 		var ks: Array = Voices.VOICES[id].keys().filter(func(k): return k != "target_epithets")
 		ks.sort()
@@ -863,7 +863,7 @@ func _test_batch7_conversations_press_roles_and_meetings() -> void:
 	speaker.claim_public = true
 	speaker.max_tier = 4
 	speaker.trust = 0.95
-	speaker.traits["gossip"] = 0.95
+	speaker.traits.discretion = 0.05
 	other.claim_public = false
 	speaker.known_claims[other.id] = {
 		"role": "seer",

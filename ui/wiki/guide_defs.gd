@@ -40,7 +40,7 @@ const CONTENTS = [
 	]},
 	{"page": "guide:people", "thumb": "res://assets/ui/roles/rumormonger.png", "children": [
 		"guide:the_cast",
-		{"page": "guide:traits", "children": ["mechanic:trait_privacy", "mechanic:trait_gossip",
+		{"page": "guide:traits", "children": ["mechanic:trait_privacy", "mechanic:trait_discretion",
 			"mechanic:trait_confidence", "mechanic:trait_insight", "mechanic:trait_composure"]},
 		"guide:good_evil_behaviors", "guide:how_evil_plays", "guide:how_they_reason",
 		"guide:conversation", "guide:standing", "guide:friends_rivals", "guide:workplaces_haunts",

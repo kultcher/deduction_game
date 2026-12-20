@@ -29,6 +29,7 @@ test_burden_unrequited_walk
 test_burdens_ui
 test_cache_clear_all
 test_canvas_card_text
+test_card_font
 test_card_wording_fixes
 test_carried_answers
 test_case_eval
@@ -133,6 +134,7 @@ test_medium_relay_challenge
 test_meeting_gossip
 test_meeting_m2a
 test_meeting_m2d
+test_meeting_ring_widest
 test_meeting_stage
 test_mistake_signpost
 test_monitor_nobody_contest
@@ -263,6 +265,8 @@ test_tutorial_case
 test_tutorial_controller
 test_tutorial_kit
 test_ui_nov30
+test_ui_sfx
+test_uncertain_yes
 test_unrequited_counterclaim
 test_veteran_home_block
 test_vote_shape

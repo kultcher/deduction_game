@@ -114,6 +114,9 @@ func generate_bluff_reading(w, n, plan: Dictionary, _s: String, mate, _asked: Ar
 	# townsperson who claimed early. Nobody has claimed yet on the first night, so it is told
 	# as a cover now and changed, if still untold, once a good townsperson has claimed
 	# (Evil.blend_clerk_readings). Its telling isn't held back for it.
+	# It rolls BLUFF_BLEND_PROB as the exception, not Evil.blend_chance: a Demon or Scion's Clerk leans
+	# toward covering a teammate and confirms an early claimer only 35% of the time, where other gifts'
+	# blend leans the other way on a first reading (Michael, Nov 18, on #264; kept Dec 18).
 	if load("res://sim/evil.gd").blends_in(w, n) and w.chance(Tuning.Evil.BLUFF_BLEND_PROB):
 		plan["clerk_blend_" + n.id] = true
 	var other = w.pick(w.living_good())

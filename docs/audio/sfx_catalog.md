@@ -1,8 +1,10 @@
 # Sound effects: catalog and direction
 
 Herald, Dec 7, at Michael's request. A working list of every sound the game needs, with ideas for
-the less obvious ones. Nothing here is built yet: today the game plays two music tracks
-(`ui/soundtrack.gd`, the "Music" bus) and nothing else.
+the less obvious ones. Built so far (Dec 19): the five interface sounds of §2, the six
+priority-1 case board sounds of §3, and §5's phase bells and the ward, in `ui/sfx.gd` on a "UI" bus, with clips Michael chose (see
+"as built" at the end of each section).
+The music is two tracks (`ui/soundtrack.gd`, the "Music" bus).
 
 How to read the tables:
 
@@ -77,6 +79,29 @@ Rules for wiring:
 | 3 | Toggle on / off | pitched Tap | |
 | 3 | Slider tick | one | |
 
+### Interface sounds as built (Dec 19)
+
+Michael picked one clip per kind from his shortlist. Each is trimmed and stored in
+`assets/audio/sfx/` peaking at -3 dB, and `GAIN_DB` in `ui/sfx.gd` sets how loud each sits.
+
+| Kind | Clip (Freesound ID, file) | Notes |
+|---|---|---|
+| Tap | 406275 hit-wooden-07 | A light wooden tick. The thuds were too heavy for every click |
+| Choose | 571574 playing-card-slide-left | To judge in game |
+| Commit | 449955 wooden-thud-mono | Vote, Clemency, Nominate, Start, File / update case, a confirmation's OK |
+| Refuse | 369198 swoosh-swish, one swish cut out | Michael's pick over the creak, though §1 says no swooshes |
+| Open | 656546 page-turn, the first turn | |
+| Close | 656546 page-turn, the second turn | Quieter than the open, at Michael's request |
+
+How it's wired: every button taps unless marked. `Sfx.mark(button, kind)` marks one;
+`Sfx.mark_children(container, kind)` marks every button inside (the action pane's picker
+chooses). A window's page replaces the tick of the button that opened it, and a choice that
+closes its menu is heard once. Dropdown menus tick only for the item chosen. Not built yet:
+the slider tick, a refuse for a typed command the game rejects, the Field Manual's book.
+Licences (checked on freesound.org, Dec 19): all five recordings are CC0 (public domain), so
+none needs credit or limits commercial use. Authors, for a courtesy credit: Anthousai (406275),
+el_boss (571574), Breviceps (449955), Mrthenoronha (369198), IENBA (656546).
+
 ---
 
 ## 3. The case board and Workshop (paper)
@@ -102,6 +127,20 @@ This is where the player spends the most time, so it gets the most care, and the
 | 3 | Case notes: a page turn when opened | one | |
 
 ---
+
+### Case board sounds as built (Dec 19)
+
+| Sound | Clip | Cued from |
+|---|---|---|
+| New card pinned | 571576 card deal, then 266894 tack (CC-BY 4.0, pfranzen: needs a credit) | `main.gd` `_cue_new_cards`: once per refresh that brings new cards; dealing a case is silent |
+| Pick up a card | 817549 PickupCard03 | Any card drag starting (`sfx.gd`, the drag notifications) |
+| Drop a card | 571576 card deal, played softer (Michael: "a bit too strong") | The drag ending, unless the card went into the Workshop |
+| Card into the Workshop | A paper slide Michael cut from Old_book.ogg | `workshop_drawer.gd` `add_card` and a multi-card drop |
+| Link two cards | 288932 knot-tieing (toefur), boosted | `case_workshop_canvas.gd`, when a link is made; a refused link plays Refuse |
+| File a case | 759526 wax seal, the press only | `live_case_workshop.gd` `_file()`; a refused filing plays Refuse |
+
+Licences: all CC0 or public domain (Old_book.ogg, per Michael, Dec 19) except the tack, which is
+CC-BY 4.0 and needs a credit to pfranzen.
 
 ## 4. The town map, movement and the buildings
 
@@ -175,6 +214,21 @@ The day has a sound, and its changes are heard as much as seen. **Bells** are th
 | 2 | Keeping a promise (a ward or lookout you promised) | layered | The same sound, with a soft chime from the Commit family under it |
 
 ---
+
+### Phase bells as built (Dec 19)
+
+| Sound | Clip | Plays when |
+|---|---|---|
+| Dawn | 391313 rooster (cabled_mess, CC0), far off, a half-second pause after the crow (Michael: the overlap stepped on it), then one stroke of 863045 church bell (freekit, CC-BY 4.0: needs a credit), cut by Michael | The "Day N Dawns" headline appears |
+| Meeting called | 661733 church bell (Dokuta_Gerovv, CC0), its first stroke only (a double ring), fading (Michael, Dec 19) | The "Day N: the town meeting" headline appears |
+| Nightfall | 59535 Bell2 (juskiddink, CC-BY 4.0: needs a credit), one deep stroke | The "Night N Falls" headline appears |
+| Ward a door | 447925 chalk on a board (Breviceps, CC0) | The ward is confirmed |
+
+`headline_overlay.gd` `bell_for` picks the bell. The bells play on a player of their own in
+`ui/sfx.gd`, so clicks don't cut them off. They are stored as Ogg Vorbis. Not built yet: the
+wind after the nightfall bell (the ambience batch), the ward's faint hum, Keep a lookout, Sleep,
+and the morning and night beds. With a death cutscene, the dawn headline (and its bell) still
+comes after the cutscene, as before.
 
 ## 6. The meeting
 

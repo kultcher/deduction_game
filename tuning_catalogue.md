@@ -282,7 +282,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `NEWS_BONUS_GOOD` | `0.5` |  | `sim/social.gd` |
 | `GOOD_NEWS_TRUST_MIN` | `0.6` |  | `sim/social.gd`, `sim/social_base.gd` |
 | `PLANTER_WHISPER_BONUS` | `0.65` |  | `sim/social.gd` |
-| `PLANTER_TARGET_GOSSIP_MIN` | `0.45` |  | `sim/social.gd` |
+| `PLANTER_TARGET_INDISCRETION_MIN` | `0.45` |  | `sim/social.gd` |
 | `PLANTER_TARGET_TRUST_MIN` | `0.48` |  | `sim/social.gd` |
 | `MURDER_RELAY_BONUS` | `0.35` |  | `sim/social.gd` |
 | `IDLE_CHAT_WEIGHT` | `0.18` | was 0.30 (meeting plan M1: more leads, less weather) | `sim/mind_withheld.gd`, `sim/social.gd` |
@@ -310,16 +310,16 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SHARE_SECRET_BOND_FLOOR` | `0.6` |  | `sim/social.gd` |
 | `SHARE_SECRET_SLOPE` | `3.0` |  | `sim/social.gd` |
 | `SHARE_OPINION_MIN_SUSP` | `0.5` |  | `sim/social.gd` |
-| `SHARE_OPINION_GOSSIP_SCALE` | `0.6` |  | `sim/social.gd` |
+| `SHARE_OPINION_INDISCRETION_SCALE` | `0.6` |  | `sim/social.gd` |
 | `SHARE_OPINION_CONF_SCALE` | `0.4` |  | `sim/social.gd` |
-| `SHARE_CASE_GOSSIP_SCALE` | `0.5` |  | `sim/player_words.gd`, `sim/social.gd` |
-| `SHARE_SIGHTING_GOSSIP_SCALE` | `0.8` |  | `sim/social.gd` |
+| `SHARE_CASE_INDISCRETION_SCALE` | `0.5` |  | `sim/player_words.gd`, `sim/social.gd` |
+| `SHARE_SIGHTING_INDISCRETION_SCALE` | `0.8` |  | `sim/social.gd` |
 | `SHARE_SIGHTING_SCENE_BONUS` | `0.4` |  | `sim/social.gd` |
 | `SHARE_ALIBI_WEIGHT` | `0.22` |  | `sim/social.gd` |
 | `SHARE_ROLE_HINT_BOND_MIN` | `0.45` | was 0.55 (Nov 5: acquaintances, not only friends) | **Removal candidate:** no tracked call site in the audit |
 | `SHARE_ROLE_HINT_OPENNESS_SCALE` | `0.9` |  | **Removal candidate:** no tracked call site in the audit |
 | `SHARE_ROLE_HINT_BOND_OFFSET` | `0.15` |  | **Removal candidate:** no tracked call site in the audit |
-| `SHARE_ROLE_HINT_GOSSIP_SCALE` | `0.35` | was 0.2 (Nov 8: 2-3 hints a game) | **Removal candidate:** no tracked call site in the audit |
+| `SHARE_ROLE_HINT_INDISCRETION_SCALE` | `0.35` | was 0.2 (Nov 8: 2-3 hints a game) | **Removal candidate:** no tracked call site in the audit |
 | `SHARE_ROLE_CLAIM_BOND_MIN` | `0.58` | was 0.68 (Nov 5) | **Removal candidate:** no tracked call site in the audit |
 | `SHARE_ROLE_CLAIM_PRESSURED_BOND_MIN` | `0.5` | was 0.55 (Nov 5) | **Removal candidate:** no tracked call site in the audit |
 | `SHARE_ROLE_CLAIM_PRESSURE_MIN` | `0.55` |  | **Removal candidate:** no tracked call site in the audit |
@@ -330,7 +330,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `CONFIDE_MAX_PER_GAME` | `2` |  | `sim/social.gd` |
 | `SHARE_GIFT_TOPIC_BASE` | `0.3` | The gift topic in NPC talk (Social._gift_disclosure, Nov 8): how often it comes up, and the roll's spread (the Demonologist's version uses a daily mood of +-OPENNESS_JITTER). | `sim/social.gd` |
 | `SHARE_GIFT_TOPIC_OPENNESS` | `0.5` |  | `sim/social.gd` |
-| `SHARE_GIFT_TOPIC_GOSSIP` | `0.2` |  | `sim/social.gd` |
+| `SHARE_GIFT_TOPIC_INDISCRETION` | `0.2` |  | `sim/social.gd` |
 | `SHARE_GIFT_JITTER` | `0.2` |  | `sim/social.gd` |
 | `SHARE_GIFT_PEER_OFFSET` | `-0.1` | a touch more guarded with a neighbour than with the Demonologist | `sim/social.gd` |
 | `SHARE_UNCLAIMED_DAY_BOOST` | `0.15` | Private sharing grows over the days (Michael, Nov 19): an NPC who hasn't claimed a gift publicly brings up its gift, and its readings, more often in private talk each day past day 1. The weight is multiplied by 1 + this x (day - 1). NPC-to-NPC only; evil's bluffed gift and readings get the same, so it isn't a tell. Michael approved 0.15 (Nov 19). | `sim/social.gd` |
@@ -339,8 +339,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `ROLE_NEWS_LAST_DAY` | `2` | Good NPCs with an untold gift count as having news on these early days. | `sim/social.gd` |
 | `EVIL_ROLE_HINT_THREAT` | `0.5` | What an evil listener makes of a peer's role hint / claim (a target worth watching). | `sim/evil.gd` |
 | `EVIL_ROLE_CLAIM_THREAT` | `1.5` |  | `sim/evil.gd` |
-| `SHARE_RELAY_GOSSIP_SCALE` | `0.45` |  | `sim/social.gd` |
-| `SHARE_RELAY_SECRET_GOSSIP_SCALE` | `0.4` |  | `sim/social.gd` |
+| `SHARE_RELAY_INDISCRETION_SCALE` | `0.45` |  | `sim/social.gd` |
+| `SHARE_RELAY_SECRET_INDISCRETION_SCALE` | `0.4` |  | `sim/social.gd` |
 | `SHARE_RELAY_SECRET_COMPOSURE_BASE` | `1.3` |  | `sim/social.gd` |
 | `TAVERN_WHISPER_MIN_CROWD` | `4` |  | `sim/social.gd` |
 | `TAVERN_WHISPER_CHANCE` | `0.5` |  | `sim/social.gd` |
@@ -369,21 +369,21 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `APPROACH_NOISE` | `0.2` |  | `sim/social_approaches.gd` |
 | `APPROACH_NEWS_MIN_TRUST` | `0.5` |  | `sim/social_approaches.gd` |
 | `APPROACH_NEWS_OFFSET` | `0.6` |  | `sim/social_approaches.gd` |
-| `APPROACH_GOSSIP_MIN` | `0.6` |  | `sim/social_approaches.gd` |
-| `APPROACH_GOSSIP_OFFSET` | `0.3` |  | `sim/social_approaches.gd` |
+| `APPROACH_GOSSIP_INDISCRETION_MIN` | `0.6` |  | `sim/social_approaches.gd` |
+| `APPROACH_GOSSIP_INDISCRETION_OFFSET` | `0.3` |  | `sim/social_approaches.gd` |
 | `APPROACH_PROTECT_COMPOSURE_SCALE` | `0.5` |  | `sim/social_approaches.gd` |
 | `APPROACH_PROTECT_OFFSET` | `0.4` |  | `sim/social_approaches.gd` |
 | `APPROACH_SECRET_DIRECT_BASE` | `0.5` |  | `sim/social_approaches.gd` |
-| `APPROACH_SECRET_DIRECT_GOSSIP_SCALE` | `0.3` |  | `sim/social_approaches.gd` |
+| `APPROACH_SECRET_DIRECT_INDISCRETION_SCALE` | `0.3` |  | `sim/social_approaches.gd` |
 | `PROTECTION_MIN_TRUST` | `0.45` |  | `sim/social_approaches.gd` |
 | `ROLE_OWN_UP_BASE` | `0.15` |  | `sim/social_approaches.gd` |
 | `ROLE_OWN_UP_TRUST_SCALE` | `0.2` |  | `sim/social_approaches.gd` |
-| `ROLE_WILLING_GOSSIP_SCALE` | `0.7` |  | `sim/social_approaches.gd` |
+| `ROLE_WILLING_INDISCRETION_SCALE` | `0.7` |  | `sim/social_approaches.gd` |
 | `ROLE_WILLING_TRUST_SCALE` | `0.5` |  | `sim/social_approaches.gd` |
 | `ROLE_WILLING_PRESSURE_SCALE` | `0.3` |  | `sim/social_approaches.gd` |
 | `ROLE_WILLING_THRESHOLD` | `0.55` |  | `sim/social_approaches.gd` |
 | `EVIL_RELAY_SURFACE` | `0.25` | Passing on hides the source (Michael, Nov 28). Asked about a gift, an evil NPC passes on a reading of it that it heard from others (its reader unnamed) only this often, and never one pointing at the Demon; a good NPC always does. | `sim/mind_dialogue.gd`, `sim/social_approaches.gd` |
-| `RELAY_TIER_SOURCE` | `0.80` | Asked "have you heard of a <gift>?", what an NPC passes on of what others told it goes by tiers of the same openness score as ROLE_WILLING_* (Gossip x 0.7 + trust in the Demonologist x 0.5 + pressure x 0.3; Michael, Nov 28): above ROLE_WILLING_THRESHOLD the reading with its reader unnamed; above RELAY_TIER_SOURCE who, without the reading; above RELAY_TIER_BOTH both. Below, having heard something, only "I've heard of them". | `sim/social_approaches.gd` |
+| `RELAY_TIER_SOURCE` | `0.80` | Asked "have you heard of a <gift>?", what an NPC passes on of what others told it goes by tiers of the same openness score as ROLE_WILLING_* (indiscretion, the reverse of Discretion, x 0.7 + trust in the Demonologist x 0.5 + pressure x 0.3; Michael, Nov 28): above ROLE_WILLING_THRESHOLD the reading with its reader unnamed; above RELAY_TIER_SOURCE who, without the reading; above RELAY_TIER_BOTH both. Below, having heard something, only "I've heard of them". | `sim/social_approaches.gd` |
 | `RELAY_TIER_BOTH` | `1.00` |  | `sim/social_approaches.gd` |
 | `CORRECT_ROLE_GUESS_BONUS_PROB` | `0.6` | was 0.5 (Michael, Nov 27: a right first guess a little likelier to open them up; no lasting pressure) | `sim/social_approaches.gd` |
 
@@ -596,14 +596,13 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `DAY_MEMORY_INSIGHT_SCALE` | `4.0` |  | `sim/mind_answers.gd` |
 | `WORD_DOUBT_BELOW` | `0.75` |  | `sim/mind_dialogue_base.gd` |
 | `SHARE_HAUNTS_BASE` | `0.15` |  | `game/game_conversation.gd` |
-| `SHARE_HAUNTS_GOSSIP_SCALE` | `0.55` |  | `game/game_conversation.gd` |
+| `SHARE_HAUNTS_INDISCRETION_SCALE` | `0.55` |  | `game/game_conversation.gd` |
 | `SHARE_HAUNTS_TRUST_SCALE` | `0.5` |  | `game/game_conversation.gd` |
 | `SHARE_HAUNTS_CAP` | `0.9` |  | `game/game_conversation.gd` |
 | `SHARE_HAUNTS_ALL_SHARE` | `0.0` |  | `game/game_conversation.gd` |
-| `SHARE_RELATIONSHIPS_ALL_SHARE` | `0.4` | (relationships kept the old share) | `game/game_conversation.gd` |
 | `SHARE_HAUNTS_NONE_KNOWN_BONUS` | `0.2` | Added to the haunt roll when you know none of that person's haunts yet (Nov 10). | `game/game_conversation.gd` |
 | `SHARE_TRAIT_BASE` | `0.1` |  | `game/game_conversation.gd` |
-| `SHARE_TRAIT_GOSSIP_SCALE` | `0.35` |  | `game/game_conversation.gd` |
+| `SHARE_TRAIT_INDISCRETION_SCALE` | `0.35` |  | `game/game_conversation.gd` |
 | `SHARE_TRAIT_TRUST_SCALE` | `0.3` |  | `game/game_conversation.gd` |
 | `SHARE_TRAIT_FRIEND_BONUS` | `0.15` |  | `game/game_conversation.gd` |
 | `SHARE_TRAIT_CAP` | `0.6` |  | `game/game_conversation.gd` |
@@ -640,12 +639,14 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `GOOD` | `0.3` |  | (only inside `sim/tuning.gd`) |
 | `SURE_GOOD` | `0.15` |  | (only inside `sim/tuning.gd`) |
 | `WORD_STOCK` | `0.35` | "Do you think we got that right?" / "Was X one of them?": how far the answer pushes the asker's view of the hanged, in log-odds at full credibility in the player, as the stage-1 answers do. | `sim/npc_questions.gd`, `sim/player_words.gd` |
+| `BEAT_CHANCE` | `0.5` | The meeting's stock-taking beat (2b) happens at most once a game: on each day it could (the day after the second or a later hanging), it does with this chance, until it has (Michael, Dec 18: less scripted than every such meeting). | (no indexed use) |
 
 ## Evil
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
 | `EVIL_HINT_CHANCE` | `0.3` |  | `sim/content.gd`, `sim/mind_meeting.gd` |
+| `BARE_ACCUSE_HOLD` | `0.4` | With no lie of its own to cite and no reason borrowed from the town's talk, the chance an evil soul holds its tongue rather than accuse its frame on nothing (Michael, Dec 18: evil at about 1.5 times good's rate of bare accusations; MindMeeting._public_accusation). | `sim/mind_meeting.gd` |
 | `AUGUR_DEMON_CROWD` | `4` | A crowd this size (the Dowser's "4+" row in its bluff guideline) is cover enough for a bluffing Augur to tell the truth about the Demon on its street (#264; Michael approved it Nov 18; moved here from sim/roles/augur.gd, Steward Nov 19). | `sim/roles/augur.gd` |
 | `MEDIUM_USELESS_CHANCE` | `0.15` |  | `sim/content.gd`, `sim/evil.gd` |
 | `EVIL_CAUTION_DEMON` | `0.8` |  | `sim/content.gd`, `sim/evil.gd` |
@@ -690,7 +691,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SCAPEGOAT_KEEP_BASE` | `0.25` |  | `sim/evil.gd` |
 | `SCAPEGOAT_KEEP_PER_ACCUSATION` | `0.15` |  | `sim/evil.gd` |
 | `PLANTER_MINION_BONUS` | `1.0` |  | `sim/evil.gd` |
-| `PLANTER_GOSSIP_WEIGHT` | `0.8` |  | `sim/evil.gd` |
+| `PLANTER_INDISCRETION_WEIGHT` | `0.8` |  | `sim/evil.gd` |
 | `PLANTER_EXPOSURE_PENALTY` | `0.6` |  | `sim/evil.gd` |
 | `PLANTER_OPENNESS_TIEBREAK` | `0.01` |  | `sim/evil.gd` |
 | `EVIL_NOMINATION_BASE_HEAT` | `0.42` |  | `sim/evil.gd`, `sim/mind_meeting.gd` |
@@ -702,6 +703,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `FAKE_SIGHTING_INVENT_PROB` | `0.5` |  | `sim/evil.gd` |
 | `LOOSE_FRAME_NIGHTS` | `2` |  | `sim/evil.gd` |
 | `FABRICATION_CHECK_MARGIN` | `0.10` |  | `sim/fabrication_check.gd` |
+| `LIE_GAINS_LITTLE` | `0.02` | Truth when the lie gains little (Michael, Dec 18): a fresh made-up reading that would lift the town's chance that evil's frame is evil by less than this is swapped for a true reading of its gift, when evil knows one that's safe for its team (FabricationCheck._truth_instead). | `sim/fabrication_check.gd` |
 | `FABRICATION_NOTICE_BASE` | `0.3` |  | `sim/evil_frames.gd`, `sim/fabrication_check.gd` |
 | `FABRICATION_NOTICE_INSIGHT` | `0.6` |  | `sim/evil_frames.gd`, `sim/fabrication_check.gd` |
 | `QUIET_LIE_BLAME_GIFT` | `0.5` | Asked for a made-up reading it was keeping quiet, with nothing better to tell, the chance a liar tells it and says its gift may have been turned (Michael, Dec 11: "like a 50/50 chance"). | `sim/evil.gd` |

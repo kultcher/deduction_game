@@ -103,6 +103,12 @@ static func _challenged(n, response: Dictionary, card: Dictionary) -> Dictionary
 static func trait_of(n, t: String) -> float:
 	return n.traits.get(t, 0.5)
 
+## How readily someone passes things on: Discretion turned over (Michael, Dec 18: the Gossip trait
+## became Discretion, inverted). Taken back to the deal's 0.01 grid, so it is exactly the value the
+## old Gossip held and every roll that reads it comes out as before.
+static func indiscretion(n) -> float:
+	return snappedf(1.0 - trait_of(n, "discretion"), 0.01)
+
 ## Effective paranoia (rises with the dead; composure dampens).
 static func paranoia(w, n) -> float:
 	var dead = w.npcs.filter(func(m): return not m.alive).size()

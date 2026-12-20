@@ -188,7 +188,11 @@ func _reluctant_yes() -> void:
 	_check("Forgive me" in said.call(0.05) or t.name in said.call(0.05), "a friend whose yes was close speaks to them (%s)" % said.call(0.05))
 	_check(said.call(0.6) == "", "not one whose yes was firm")
 	f.friends.erase(t.id)
-	_check(said.call(0.05) == "", "nor someone who isn't their friend")
+	# Someone who isn't their friend doesn't apologise to them, but still says the yes was close
+	# (Michael, Dec 18: vote_yes_close).
+	var hedge: String = load("res://sim/dialogue.gd").voice_line(f.id, "vote_yes_close", "Aye, though it was a close thing for me.", {"nominee": t.name})
+	var stranger: String = said.call(0.05)
+	_check(stranger == hedge or stranger.begins_with(hedge.substr(0, 8)), "someone who isn't their friend doesn't apologise to them, only says it was close (%s)" % stranger)
 
 ## Strong trust in the nominee blunts the town's pressure and the player's yes (Michael, Nov 22).
 func _trust_damp() -> void:
