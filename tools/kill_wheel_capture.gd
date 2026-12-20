@@ -55,13 +55,12 @@ func _run() -> void:
 			await _frame()
 	wheel.visible = false
 
-	# The execution: a portrait card greys and is struck through.
+	# The execution: the condemned's portrait, as the cutscene shows it, greys and is torn.
 	var face = TextureRect.new()
-	face.texture = PortraitFx.square(UITheme.tex("art/portraits/dorian", 0.25))
+	face.texture = UITheme.tex("art/portraits/dorian", 0.5)
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	face.stretch_mode = TextureRect.STRETCH_SCALE
-	face.material = PortraitFx.material(true)
-	face.size = Vector2(360, 360)
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	face.size = Vector2(SIZE.x * 0.3, SIZE.y * 0.64)   # the pacing overlay's portrait box
 	face.position = (Vector2(SIZE) - face.size) / 2.0
 	root.add_child(face)
 	for i in range(int(0.4 * FPS)):

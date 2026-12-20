@@ -7,7 +7,7 @@
 ##   portrait  {"id"}                              the condemned's portrait, centred
 ##   headline  {"text", "pos": "above"|"below", "colour"}   BBCode allowed (a name in colour)
 ##   beat      {"secs"}                            a pause
-##   mark      {"id"}                              grey the portrait, smash a blue X (Limner's ExecutionMark)
+##   mark      {"id"}                              grey the portrait and tear it apart (Limner's ExecutionMark)
 ##   wheel     {"people", "victim", "kill"}        Limner's KillWheel, then the screen shakes on the strike
 ##   panel     {"text"}                            the night's result, in a VN-style panel
 ##   continue  {}                                  wait for the player
