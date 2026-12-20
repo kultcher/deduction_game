@@ -133,7 +133,7 @@ func _run() -> void:
 	view.show_item("Records", null, "The parish records.")
 	view.reveal_all()
 	_check(not view.card_tag.visible, "an item page doesn't carry the last line's card")
-	view.begin(n.id, n.name)   # back to the conversation for the checks below
+	view.begin(n.id, n.name)   # back to the conversation
 	# Playtest 58715 (Michael, Dec 20): a line a burden drives names it beside the words, in the log
 	# and on the paper. The line is spoken through the game as the Unrequited confession is; the
 	# burden field is the one the sim sets on it.
