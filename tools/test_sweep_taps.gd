@@ -102,41 +102,46 @@ func _played() -> void:
 func _traces(g) -> void:
 	var w = g.w
 	var expect := {"searched": 0, "seen": 0, "unseen": 0, "no_fit": 0}
+	var passers := 0
 	for sid in w.scenes:
 		var sc: Dictionary = w.scenes[sid]
 		var victim = w.by_id.get(str(sc.get("victim", "")))
 		if victim == null or str(victim.death_cause) != "demon":
 			continue
 		sc["searched"] = true
+		var killer_id: String = str(sc.get("trace", {}).get("actor", ""))
 		for tr in sc.get("traces", []):
-			var killer = w.by_id.get(str(tr.get("actor", "")))
-			if str(tr.get("trace_family", "")) != "locations" or killer == null:
+			if str(tr.get("trace_family", "")) != "locations":
 				continue
+			if str(tr.get("actor", "")) != killer_id:
+				passers += 1  # a passing night-walker's: not the killer's, not counted
+				continue
+			var killer = w.by_id[killer_id]
 			expect.searched += 1
 			var locs: Array = tr.locs
 			if killer.work in locs:
 				expect.seen += 1
 			elif killer.haunts.any(func(l): return l in locs):
-				expect.unseen += 1  # no haunt cards on a passive player's board: checked below
+				expect.unseen += 1  # before any learned haunt: checked below
 			else:
 				expect.no_fit += 1
 	var got: Dictionary = SweepTaps.killer_traces(g)
-	var haunt_cards: int = g.board.filter(func(c): return str(c.get("kind", "")) == "haunt").size()
-	print("  killer traces: %s (expected without haunt cards %s; %d haunt cards on the board)" % [str(got), str(expect), haunt_cards])
+	var learned: int = g.known_haunts.size()
+	print("  killer traces: %s (expected before learned haunts %s; %d passer traces left out; %d people with learned haunts)" % [str(got), str(expect), passers, learned])
 	check(got.searched == expect.searched and got.seen + got.unseen + got.no_fit == got.searched, "every searched killer trace is classed once")
 	check(got.no_fit == expect.no_fit and got.seen >= expect.seen and got.seen + got.unseen == expect.seen + expect.unseen,
 		"work matches are seen, no-fits agree, and haunt cards only move unseen to seen")
-	# A haunt card for an unseen killer moves that trace to seen. Inorganic: a card shaped as the
-	# board keeps one (kind "haunt", sim/deduction.gd) is appended, since a passive player's board
-	# gets none; what's tested is only that the count reads it.
+	# A learned haunt for an unseen killer moves that trace to seen. Inorganic: a receipt shaped as
+	# the game's own (game_day_night.gd: kind "haunt", "subject": [id]) is added to the profile
+	# receipts, since a passive player learns none; what's tested is only that the count reads it.
 	for sid in w.scenes:
 		for tr in w.scenes[sid].get("traces", []):
 			var killer = w.by_id.get(str(tr.get("actor", "")))
-			if str(tr.get("trace_family", "")) == "locations" and killer != null and w.scenes[sid].get("searched", false) \
+			if str(tr.get("trace_family", "")) == "locations" and killer != null and w.scenes[sid].get("searched", false) and str(tr.get("actor", "")) == str(w.scenes[sid].get("trace", {}).get("actor", "")) \
 					and not (killer.work in tr.locs) and killer.haunts.any(func(l): return l in tr.locs):
 				var hl: String = killer.haunts.filter(func(l): return l in tr.locs)[0]
-				g.board.append({"n": g.board.size() + 1, "kind": "haunt", "subjects": [killer.id], "locs": [hl], "text": "test"})
+				g.profile_receipts.append({"kind": "haunt", "subject": [killer.id], "source": "town", "loc": hl, "locs": [hl], "text": "test"})
 				var after: Dictionary = SweepTaps.killer_traces(g)
-				check(after.seen > got.seen and after.unseen < got.unseen and after.searched == got.searched, "a haunt card on the board moves an unseen trace to seen")
-				g.board.pop_back()
+				check(after.seen > got.seen and after.unseen < got.unseen and after.searched == got.searched, "a learned haunt moves an unseen trace to seen")
+				g.profile_receipts.pop_back()
 				return

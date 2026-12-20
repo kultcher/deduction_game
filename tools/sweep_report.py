@@ -730,7 +730,7 @@ def main():
         out.append("For each good voter's ballot, the voter's chance that the nominee is evil as the judge weighs it and as the voter acts on it "
                    "(after the acting squash, the badge lift and the player's words), from the refresh the vote read (tools/sweep_taps.gd). "
                    "Killer traces: each searched kill scene's place-trace left by the killer, and whether the town could see that the killer fits it "
-                   "(their work, or a haunt card on the board at the end).\n")
+                   "(their work, or a haunt the player had learned by the end; a passing walker's trace is left out).\n")
         summary["belief_taps"] = {}
         for k in tapped:
             bt = belief_taps_stats([r for r in by_cell[k] if "vote_gap" in r])

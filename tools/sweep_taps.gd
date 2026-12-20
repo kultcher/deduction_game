@@ -6,6 +6,7 @@ extends RefCounted
 
 const InfluenceRecord = preload("res://game/influence_record.gd")
 const C = preload("res://sim/content.gd")
+const GameBoard = preload("res://game/game_board.gd")
 
 
 ## The influence recorder with one addition: at each good voter's ballot (the world's observe
@@ -62,18 +63,22 @@ static func vote_gap(rows: Array) -> Dictionary:
 ## Killer traces the town can't match (held pitch; built because it's free: one pass over the
 ## scenes and the board at game end, no solver). For each searched kill scene's "locations"
 ## trace left by the Demon who killed there: "seen" when the killer's work is among its places or
-## a haunt card of the killer's on the board names one of them; "unseen" when the killer fits it
-## only through haunts no board card shows; "no_fit" when the killer frequents none of them.
-## The board is read at game end, so a haunt card found after the search still counts as seen.
+## a haunt the player has learned (a board card or profile receipt) names one of them; "unseen"
+## when the killer fits it only through haunts the player hasn't learned; "no_fit" when the
+## killer frequents none of them. Read at game end, so a haunt learned after the search counts.
 static func killer_traces(g) -> Dictionary:
 	var w = g.w
 	var out := {"searched": 0, "seen": 0, "unseen": 0, "no_fit": 0}
+	# The haunts the player has learned (Codex on #1147): profile receipts (tavern rumour, a talk,
+	# an observation) as well as board cards, whose subject is a list; and the player's known_haunts.
 	var haunt_cards: Dictionary = {}  # id -> [loc]
-	# Haunt cards on the player's board (kind "haunt", as sim/deduction.gd reads them).
-	for c in g.board:
+	for who in g.known_haunts:
+		haunt_cards[who] = Array(g.known_haunts[who]).duplicate()
+	for c in GameBoard.all_receipts(g):
 		if c.get("deleted", false) or str(c.get("kind", "")) != "haunt":
 			continue
-		for who in c.get("subjects", []):
+		var subj = c.get("subject", c.get("subjects", []))
+		for who in (subj if subj is Array else [subj]):
 			if not haunt_cards.has(who):
 				haunt_cards[who] = []
 			for l in c.get("locs", [c.get("loc", "")]):
@@ -86,10 +91,13 @@ static func killer_traces(g) -> Dictionary:
 		var victim = w.by_id.get(str(sc.get("victim", "")))
 		if victim == null or str(victim.death_cause) != "demon":
 			continue
+		# Only the killer's traces (Codex on #1147): a passing night-walker can leave one too; a
+		# Brute can leave two of its own.
+		var killer_id: String = str(sc.get("trace", {}).get("actor", ""))
 		for tr in sc.get("traces", []):
-			if str(tr.get("trace_family", "")) != "locations":
+			if str(tr.get("trace_family", "")) != "locations" or str(tr.get("actor", "")) != killer_id:
 				continue
-			var killer = w.by_id.get(str(tr.get("actor", "")))
+			var killer = w.by_id.get(killer_id)
 			if killer == null:
 				continue
 			out.searched += 1

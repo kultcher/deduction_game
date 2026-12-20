@@ -16,8 +16,10 @@ don't noticeably slow sweeps.
     - Autoplay attaches it only under `--results-jsonl`.
   - **Killer traces the town can't match (`killer_traces`).** At game end, for each searched kill
     scene's place-trace left by the killer:
-    - `seen`: the killer's work, or a haunt card of theirs on the board, names one of its places;
-    - `unseen`: the killer matches only through a haunt with no card;
+    - `seen`: the killer's work, or a haunt of theirs the player has learned, names one of its
+      places;
+    - `unseen`: the killer matches only through a haunt the player hasn't learned;
+    - only the scene's own killer trace counts, not a passing night-walker's (Codex on #1147);
     - `no_fit`: no match at all.
     - It takes one pass over the scenes and the board, with no solver call. The held pitch said to
       build it only if nearly free; it is.
@@ -58,8 +60,8 @@ main.
   - The two were on opposite sides of even odds on 9 ballots (7%), always with acting the lower.
   - On evil nominees: judge 0.634, acting 0.584. On good nominees: judge 0.492, acting 0.467.
   - Passive players don't search, so there are no trace counts yet; the bot cells will have them.
-    The suite's deal (seed 100000, 7 NPCs, scenes marked searched) had 2 of 4 killer traces
-    matchable only through a haunt with no card.
+    The suite's deal (seed 100000, 7 NPCs, scenes marked searched) had 2 killer traces, 1 of
+    them matchable only through an unlearned haunt, plus 2 passer traces left out.
 - **Not run:** a bot-cell timing. Bot games take about 20 minutes each here. The taps' cost is per
   ballot and per game, not per bot decision.
 - **Zero drift:** the changes are tools only and golden doesn't use autoplay. CI's golden diff

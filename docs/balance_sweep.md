@@ -239,16 +239,16 @@ One JSON object per game. Flat fields:
     ballots on the other side of even odds, always the lower.
 - **Killer traces the town can't match** (`tools/sweep_taps.gd`, read-only; at game end, with no
   solver call): `killer_traces`, over each searched kill scene's "locations" trace left by the
-  Demon who killed there.
+  Demon who killed there (the scene's own killer trace; a passing night-walker's is left out).
   - `searched`: traces counted.
-  - `seen`: the killer's work is among the trace's places, or a haunt card of theirs on the board
-    names one.
-  - `unseen`: the killer fits the trace only through haunts no board card shows.
+  - `seen`: the killer's work is among the trace's places, or a haunt of theirs the player has
+    learned (a board card, a profile receipt, `known_haunts`) names one.
+  - `unseen`: the killer fits the trace only through haunts the player hasn't learned.
   - `no_fit`: the killer frequents none of the trace's places.
   - Why it matters: listeners weigh a place-trace only against the places they know, so an
     `unseen` trace reads as "unknown" for the killer. It lifts whoever's places do fit (seed
     100008, #1113).
-  - The board is read at the end, so a haunt card found after the search counts as seen.
+  - It's read at the end, so a haunt learned after the search counts as seen.
 - **Evidence impact** (`tools/evidence_stats.gd`, read-only): `evidence_kinds`, `evidence_combos`,
   and `evidence_cases`, sampled after each meeting across good living NPCs for leans `|lean| >= 0.05`
   (`n`, `sum_abs`, `max_abs`, `n_pos_evil`, `sum_pos_evil`, `n_pos_good`, `sum_pos_good`,
