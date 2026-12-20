@@ -498,9 +498,9 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 				if not data.has("prefers_block") or not data.has("total") or not data.has("need"):
 					continue
 				bp.with_pref += 1
-				var total: float = float(data.total)
-				var need: float = float(data.need)
-				if total < need and total - float(data.prefers_block) >= need:
+				# The unrounded margin where the record has it (Codex on #1145), the rounded one before.
+				var margin: float = float(data.get("exact_margin", float(data.total) - float(data.need)))
+				if margin < 0.0 and margin - float(data.prefers_block) >= 0.0:
 					bp.withheld += 1
 	# Bare accusations (#1106's target: evil at about 1.5x good's rate per living NPC-evening). A
 	# meeting accusation's kind (`accusation_line`) and a floor speaker's unease (`supporter` with

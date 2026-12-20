@@ -248,7 +248,7 @@ One JSON object per game. Flat fields:
       carry `reply_key` from Dec 20.
     - `block_pref`: `votes` (every good voter's `vote` think, an early no included), `with_pref`
       (scored, carrying `prefers_block`) and `withheld` (a no that the preference turned from a
-      yes). The report also counts games with any.
+      yes, judged on the think's unrounded `exact_margin`, logged from Dec 20). The report also counts games with any.
     - `bare_accuse`: `evil_bare`, `good_bare`, `evil_accusations`, `good_accusations` (meeting
       accusations, from the `accusation_line` entry's `kind`, and floor speakers against a nominee,
       from `supporter`'s `bare`; both carry the speaker's `evil`), `evil_evenings` and

@@ -30,12 +30,12 @@ Michael (Dec 20, via Seneschal) asked for four more items on the sweep's watch l
 7. Truth when the lie gains little (#1111) is already `lie_rework.truth`: told true on purpose. Quill's coming truth flag counts readings that are true by chance or on purpose, and we're agreeing one definition so the two line up.
 
 **Review fixes:**
-- **Codex:** the good-vote denominator now includes early ballots, from the nominee or someone holding for a Martyr.
+- **Codex:** the good-vote denominator now includes early ballots, from the nominee or someone holding for a Martyr. The withheld test uses the vote's unrounded margin: a new `exact_margin` log field on the `vote` think.
 - **Quill:** an evil-mask hearing counts only when it carries the good shadow's reply key.
 
 ## Measured
 
-- **Golden:** a capture on this branch is identical to `baseline_4774d0d` at `--tol 0` on all five seeds. No decisions, draws or RNG changed. The only sim changes are log fields and one log entry: `reply_key`, `accusation_line`, and `supporter`'s `bare` and `evil`.
+- **Golden:** a capture on this branch is identical to `baseline_4774d0d` at `--tol 0` on all five seeds. No decisions, draws or RNG changed. The only sim changes are log fields and one log entry: `reply_key`, `accusation_line`, `supporter`'s `bare` and `evil`, and the `vote` think's `exact_margin`.
 - **Report:** a small local autoplay (seeds 100000–100003, 10 NPCs; 4 bot games and 4 passive games) prints the new block in both cells. Bot cell:
   - kill choice changed by the proof weighing in 1 of 11 choices, and to spare the Demon frame in 3 of 11;
   - made-up readings reworked 0 of 23;
