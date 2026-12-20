@@ -1,0 +1,91 @@
+# No Saints at Sundown — playtest notes
+
+Date: 20 December 2026 | Build: Godot debug, playtest build 0.1 (2659c18) | Tutorial case #63373
+
+## Scope
+I launched the project with F5 and played one tutorial run to victory on Day 3. The final reveal identified Dorian as the Demon and Hollis as the Poisoner. These impressions are not a balance review.
+
+
+
+
+
+## Initial playthrough
+Agnes claimed Archivist and said one of Hollis or Nisha was the Poisoner. I asked about both and promised to watch the Market for Hollis. In the afternoon Nisha refused to name her gift; presenting Agnes's reading produced a denial and a response that I had treated her guilt as settled. I stopped at the evening tavern step, before the promised watch.
+
+## What worked
+The illustrated map, portraits and parchment give the village a strong identity. The uncertain reading and Nisha's reaction make deduction feel social rather than mechanical. Automatically captured case-board cards and profile links helped me follow the evidence; the three-question limit makes interviews feel consequential.
+
+## Friction and suggestions
+- Tutorial navigation: At the evening "go and listen" step, I could inspect the block, but repeated clicks on the Tavern did not obviously advance the guide. Highlight the exact target and explain gated actions; retest this step.
+- Dialogue: Agnes first described Hollis as dear and not wicked, then said she did not trust him. That may be intentional ambivalence, but the abrupt shift confused me. A bridge between affection and suspicion would make it clearer.
+- Readability and pacing: Small, dense text and the type-on effect slowed scanning. A larger text option and an obvious reveal-all affordance would help.
+
+## Continuation: Tavern through Day 2
+Scope update: I followed the map-view travel button into the Square, listened at the Tavern, played the first town meeting and night, and reached Day 2 evening with a filed case. This supersedes the earlier stopping point; I still did not reach an ending.
+
+- Navigation correction: the Square preview's "Travel to the Square" button in the map view was the route forward; clicking the building or the disabled lower "Visit the Square" control had misled me. The tutorial could explicitly name and highlight that map button, distinguishing preview from spending the phase.
+- The loop became compelling: conflicting nominations tied at four votes each, clearing the block. The promised Market lookout then saw Hollis go out; he later insisted he stayed home all night and maintained it when shown the sighting. That contradiction gave me something concrete to investigate.
+- The workshop made the contradiction tangible: I linked the lookout and home-alibi cards to "Hollis is evil" and filed it. The test juror rated it moderate but said "several lines of evidence agree"; explain that the conflict between these cards is what supports the premise.
+
+## Continuation: Statements and Day 2 meeting
+Scope update: Clicking Statements advanced the tutorial. I returned to town, let the evening pass, nominated Hollis on case #46, pressed him with the lookout card, and voted to execute. Hollis went on the block with 4 of 7 votes; his counter-nomination of Nisha failed with 1 of 7. The meeting closed and Hollis was hanged. I reached Night 2, not an ending.
+
+- The case-to-nomination flow was satisfying: the lookout, claimed role, public defence and counter-nomination connected the earlier investigation to a social decision. The tutorial's distinction between a Night Watch who walks and a Clerk who stays home made the deduction clearer.
+- Statements showed an empty visible grid despite a 13-of-46 counter. It was unclear if cards were offscreen, filtered, or missing. An empty-state explanation or jump-to-cards control would help.
+- Pressing Hollis with the lookout card elicited another home alibi, but no explicit acknowledgement of the sighting. Referencing the conflict would make the press feel more consequential.
+- In the first vote, the "on the block" banner and case-board result appeared before the visible count reached four, spoiling the tally. Consider revealing them after the animation.
+
+## Continuation: Night 2 through victory
+At Chapel Hill the lookout reported nobody stirred; Nisha was killed. On Day 3 I searched her cottage, questioned Dorian, recorded a private Demon guess, and filed and presented case #86. Dorian's account of Constance being out conflicted with her testimony and the lookout. Dorian drew four votes; his counter-nomination of Agnes failed 1-4. He was hanged, and victory followed.
+
+- The social deduction paid off: conflicting testimony and a compromised reading made the decision uncertain. The postmortem revealed roles and the earlier poisoned Seer reading, and reported four minds shifted toward truth but zero votes swayed. That distinction was useful.
+- Workshop friction: I needed to double-click evidence into the working set before linking it to the premise. A clearer in-context instruction and less overlapping node controls would help.
+- Ending: the execution screen said "evil still lurks in Hollowmere" just before victory said the Demon was dead and the town saved. Use outcome-specific copy. The last tutorial card also displayed "DRAFT".
+
+## New game: 10 NPCs, The Usual Sinners, Balanced (case #58715)
+Scope: played through the Day 2 meeting and selected a Night 2 Square lookout; the outcome was not yet visible when these notes were written. Balanced was selected before the script preview. This is a separate run from the tutorial victory above.
+
+- Nisha said she saw Merrin out on Night 1; Merrin denied it and claimed Seer. A trace at Kiran's scene pointed to the graveyard or mill. Merrin works at the mill, but the solver also found other possible fits. The competing accounts made a compelling, uncertain case.
+- Dorian's Archivist reading named Edda or Hollis as Revenant. Shown that reading, Hollis said Dorian was correct and claimed the Mark explained it. The Marked description says evil or Demon, not a specific minion. Clarify this interaction or check the response template; the hidden truth is unknown.
+- Hollis and Merrin nominations each failed 4/10. Nisha and Edda then gave the exact same line about not hanging a possible Revenant while its totem might remain. That immediate duplication weakened the character voices.
+- Night 2 / Day 3: My Square lookout saw Merrin go out. Nisha was killed, and her cottage trace pointed toward the graveyard, tavern or well. Merrin initially claimed to be home, but when shown my sighting admitted visiting Kiran's grave for a personal reason. This was a satisfying non-evil possible explanation for a lie, not proof of innocence.
+- Day 3: Merrin reported Isolde out; Isolde denied it and suggested something wore her face. Merrin's Seer reading again implicated Bartholomew or Isolde. These accounts supported a case but were not proof that Isolde was evil. Dorian publicly claimed to be the sole Marked, while Isolde's Rumormonger reading named Bartholomew or Dorian. Hollis challenged Nisha's readings and pointed to Edda as Revenant.
+- Merrin nominated Hollis; 5 of 9 votes put Hollis on the block despite the stated Revenant risk. I filed case #129, "Isolde is evil", linking Merrin's third Seer reading and the sighting/alibi contradiction. The case workshop identified three disconnected cards as scratch work, a useful distinction, though small overlapping controls and the obscured Return button made it awkward to navigate. The Return button was obscured by the control overlay.
+- Public press on Merrin's sighting #113 elicited another home alibi from Isolde, without addressing the sighting. Dorian's case response entertained Isolde being Marked after claiming the sole Mark himself; that may be dissembling, but reads as a continuity gap.
+- Isolde's nomination failed 2/9; Hollis remained on the block. Edda and Bartholomew immediately gave the same explanation, word for word, for preferring Hollis.
+- Hollis was hanged despite Jory's Martyr offer; the game announced that a curse turned one voter and that evil still lurks. Hollis maintained the Psychologist claim and pointed to Edda. The run remains open at Night 3.
+- Night 3: selecting a Square lookout left the block-choice menu on screen for over 10 seconds with no visible progress indicator. The same apparent delay occurred on Night 2; a clearer resolving state would reduce uncertainty about whether the click registered.
+- Night 3 / Day 4: the Square lookout again saw Merrin out; Bartholomew was killed. His cottage held a reed-and-hemp cord linked to the well or wharf. Merrin again claimed to be home, then repeated the identical Kiran's-grave explanation when shown the new sighting; the game reused card #114 from the prior night. Merrin's new Seer claim put the Demon between Edda and Isolde.
+- Day 4 meeting: Odette claimed Night Watch and saw Isolde on Chapel Hill on the night Bartholomew died; Isolde denied it. Edda denied Odette's earlier sighting of Edda, yet cited Odette against Isolde. Isolde's opening denial of the murder appeared three times consecutively in both the dialogue card and log.
+- I cleared the cluttered Workshop using Shift-drag box selection and right-click > Remove selected; the original evidence stayed on the board. This shortcut worked well, but was not obvious to me without guidance. New case #165 combined Odette's Night Watch sighting #158, Isolde's Night 3 home alibi #153, and Merrin's Edda/Isolde Seer reading #149. The contradiction and independent report made the nomination feel more grounded, though the claims could still be wrong.
+- On presenting #165, Jory and Merrin both said they lost the reasoning trail but leaned toward Isolde; Odette, Dorian and Edda agreed. Isolde denied it. On nomination, Isolde specifically argued Odette's gift could have been turned; that was a useful alternative explanation, even though the case also included Merrin's reading.
+- Day 4 vote: Isolde was put on the block 6/7; the result banner and card appeared while the count animation was still at 1, spoiling the tally. Isolde nominated Edda, but that failed 2/7. Odette used the identical "closer thing than I'd like" line after both votes, despite their very different margins.
+- Closing the meeting: Confirm on the suspicion screen did not visibly advance with a blank second minion, so I used Skip; it is unclear whether the blank field blocked confirmation or the game was just slow. Isolde was executed, maintained her Rumormonger claim, and warned about Edda. The cinematic said evil still lurks, so the case against her did not end the game. Five townsfolk remain for Night 4.
+- Night 4 / Day 5: A Docks lookout reported nobody stirring, yet Edda was killed at home there. The search found a curved iron sack-stitching needle linked to the mill or wharf; Merrin works at the mill. The lookout took about 46 seconds to resolve with no progress indicator.
+- Town Hall records: One consultation narrowed the gifts to either Sexton or Gravedigger, not both (#183); Edda had claimed Gravedigger. It consumed the afternoon and left two consultations. The Trace Solver let me select one trace per night as a tentative same-killer chain. With all four selected, every living candidate remained possible rather than confirmed; only one of three spots was known for each. Merrin fits the Night 4 needle via the mill, but missing haunts and possible passers or a handoff limit the inference.
+- Day 5 Tavern: gossip supplied several relationships and one haunt, but Nisha's town-well habit concerned a dead player. It also reported that townsfolk were wary of my judgment. The evening was spent.
+- Day 5 meeting: Odette said she watched the Docks on Night 4 and saw Jory out (#185); Jory denied it and claimed home (#187-188). My Docks lookout had reported nobody stirred (#173), an apparent conflict, though the game's sighting rules or hidden effects may matter. Merrin's Seer claim named Dorian or Jory as Demon (#189) and she accused Jory (#190); Dorian claimed to be Marked, so the pair alone does not settle it.
+- I filed a new Merrin-is-evil case (#191) with my Night 2 and Night 3 sightings (#95, #135) linked to her corresponding home alibis (#111, #148). The workshop confirmed zero disconnected evidence cards. This supports suspicion but does not prove she is the Demon: she later gave a grave explanation. I presented the case and waited for the meeting's response.
+- Day 5 nominations: The filed Merrin case nudged some opinions, but her nomination failed 2/5 (#192): Jory and I for; Odette, Dorian and Merrin against. Publicly pressing the Night 3 sighting repeated the same Kiran's-grave explanation (#114) that Merrin used for Night 2 and again in her nomination defense. It did not clarify the different nights.
+- Dorian nominated Jory on Merrin's reading. I meant to hear the town before voting, but two Proceed clicks about two seconds apart landed across a delayed interface change: the first heard the town and the second invoked the once-per-case Clemency, striking the nomination (#193). That spared Jory, as intended, but consumed Clemency rather than recording a no vote. The unchanged controls during processing make repeat clicks hazardous; a busy state or input lock would help.
+- Merrin then nominated Odette on a vague reference to reports. Pressing Odette about Night 4 yielded #194: she said she was keeping watch on the Docks. My lookout reported nobody stirred there; the claims appear in tension, but stationary watches or other mechanics could explain it. The card-press option said no board card gave Odette something specific to answer, even though the lookout report seemed relevant. I voted to spare her; the vote failed 2/5 (#195). Jory's post-count line, "Aye! Just about," sounded incongruous with the failed vote.
+- Jory nominated Dorian on Merrin's Dorian/Jory reading. Dorian reiterated his Marked defense and said he was home alone on the Market (#197). I voted to spare him; only Jory voted yes, 1/5 (#198). No one was on the block, so Day 5 ended without an execution. The vote result card again appeared before the counting animation finished. The split votes and uncertain claims kept the meeting tense, even when some reactions felt templated.
+- Night 5: I chose to ward Jory. The confirmation dialog remained onscreen after OK, including more than a minute after the first click and 46 seconds after a retry; a later Cancel click did not immediately dismiss it. No ward outcome or transition was visible. This may be a stalled interaction or an unusually long operation without feedback, so the result is unconfirmed.
+- Follow-up: the ward eventually resolved after over two minutes from the first OK. The Demon targeted Jory, but the sigil held and no one died (#200-201). A satisfying save, though the long silent wait made the outcome look stuck.
+- Day 6: A repeat visit revealed the Drowned Lamb as Merrin's off-work haunt (#204). Town Hall narrowed the gifts to Veteran or Dowser, not both (#205). Jory doubted Merrin over her Night 3 alibi and sighting (#209), claimed home all Night 5 and saw nobody (#210). Showing him the scorched sigil ended the conversation without a verbal response, but at the meeting he publicly thanked me and said the Demon came for him.
+- Odette repeated that Jory was out on the Docks on Nights 4 and 5 (#214, #217), conflicting with his home claims and the Night 4 no-stir vigil. Her gift may be mistaken or turned, so this is not proof of lying. She said she did not think Merrin wicked.
+- Day 6 meeting: Jory publicly thanked me for the ward and said the Demon came for him. Merrin again claimed a Dorian/Jory Seer pair (#218) and favored Jory; Odette repeated her Night 5 sighting (#214), which Jory denied (#210).
+- I re-presented #191: the town recognized it as old, repeating earlier reactions. Merrin again used the Kiran's-grave defense (#114), then declined to say where she was on Night 5 (#220). Her nomination failed 2/5 (#221): Jory and I for; Odette, Dorian and Merrin against.
+- Jory nominated Odette; the card-press option was disabled again. Dorian was nervous without a specific reason (#222). She went on the block 3/5 despite my no (#223). Odette then nominated Jory: pressing #217 reused his home alibi #210, including an outdated question about his block despite his public ward announcement.
+- Jory's vote failed 1/5, only Odette for (#224). Dorian said Jory's readings matched what he knew (#225). No further nominations; Odette was hanged (#226), claimed Night Watch in last words, and evil still lurked. Night 6: chose a Square lookout on Merrin's home block.
+- Night 6: the Square lookout saw Merrin out again. The Demon killed Jory; with only two townsfolk left and the Demon still walking, the town lost.
+- Reveal: Merrin was the Demon (Seer claim false); Odette was the Scion (Night Watch claim false); Hollis was the Revenant. Dorian was a Marked Archivist turned evil by the Revenant's curse on Day 3.
+- Good roles: Kiran Dowser, Nisha Lamplighter, Bartholomew Medium, Isolde Rumormonger, Edda Gravedigger and Jory Martyr. Several were framed by evil; Isolde was innocent despite the case against her.
+- Retrospective: the lie log confirms Odette fabricated the Night 3 Isolde and Night 4-5 Jory sightings, and Merrin lied about being home on Night 3. Their accusations were not independent corroboration.
+- The two 2/5 votes on Merrin had the three surviving evils against. The recap credits two of four evil guesses, says case #129 led three townsfolk toward innocent Isolde, and highlights the ward saving Jory.
+
+## Final thoughts
+- The two 2-5 Merrin votes were locked by three evil voters, with Jory as the only good NPC remaining. The decisive mistake was earlier: I trusted the Isolde case over Merrin's repeated movement/alibi contradictions. The lie and turn made a compelling trap.
+- Top fix: show processing and block repeat clicks. A delayed retry accidentally used Clemency.
+- Reveal results after the vote count, not during it, and reduce repeated, stale dialogue.
+- The postmortem is excellent for understanding where things went wrong.
