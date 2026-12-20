@@ -39,6 +39,13 @@ func _run() -> void:
 	scene._refresh_all()
 	await _frames()
 
+	# The Town tab marks where you are and stays pressed when clicked (Michael, Dec 20).
+	var town_tab: Button = scene.find_child("TownTab", true, false)
+	check(town_tab != null and town_tab.button_pressed, "the Town tab shows pressed")
+	if town_tab != null:
+		town_tab.button_pressed = false   # what a click on a pressed toggle does
+		check(town_tab.button_pressed, "and a click doesn't unpress it")
+
 	# At night, a heading says Ward and Lookout exclude each other (Michael, Dec 7).
 	var was_state: String = g.state
 	g.state = "night"
