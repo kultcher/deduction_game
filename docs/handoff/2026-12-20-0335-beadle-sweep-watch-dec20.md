@@ -1,0 +1,35 @@
+# Sweep watch list: four more counters (Michael, Dec 20)
+
+**Agent:** Claude-Beadle · **Base:** main `818336b` · **Status:** PR open, read-only (golden identical) · **Next actor:** Bailiff (merge)
+
+## What changed and why
+
+Michael (Dec 20, via Seneschal) asked for four more items on the sweep's watch list, recorded the way the Dec 13 ones are. Each is a raw tally in each game's `watch` record (`tools/sweep_record.gd` `_watch_dec20`). The report prints them in a new block of its "Watch list" section ("Evil's second thoughts, lost threads and the block"), and `docs/balance_sweep.md` lists them, with their schema.
+
+1. **The Demon changing its kill choice** (`kill_switch`), per kill choice, with each reason counted apart.
+   - The Demon's `kill_choice` think already logs every candidate's score parts.
+   - A choice counts as changed when taking out `what_it_proves` (the kill would lend credence to a reading against it, `Evil._weigh_kill_proof`) or `keep_demon_frame` (sparing the Demon frame) would have picked someone else.
+   - Unpredictable choices (`zag`) are counted but not tested.
+2. **Evil reworking a made-up reading** (`lie_rework`), per made-up reading.
+   - Every fake reading in a soul's log at game end is counted by its last fabrication-check outcome: kept, slipped through, reworked, held back, told true instead, or never checked.
+3. **"I lost the thread"** (`cant_follow`), per fresh hearing of a presented case (an `argument_stance` row that isn't a repeat).
+   - The reply key is `present_lost_thread`. Quill showed me where it's decided (`Presentations.render_workshop_reply`).
+   - "That doesn't square with what I know" (`present_clashes_own`) is counted apart.
+   - Nothing logged the reply before, so both `argument_stance` writers now add `reply_key`. This is a log field only. An evil listener's row carries its good self's key when it voiced that reply.
+4. **The block preference costing a yes** (`block_pref`), per good vote and per game.
+   - Each good voter's `vote` think carries its parts, total and need.
+   - A no counts as withheld when the "rather hang the one on the block" part (`prefers_block`) turned it from a yes.
+
+## Measured
+
+- **Golden:** a capture on this branch is identical to `baseline_4774d0d` at `--tol 0` on all five seeds. No decisions, draws or RNG changed; the only sim change is the `reply_key` log field.
+- **Report:** a small local autoplay (seeds 100000–100003, 10 NPCs; 4 bot games and 4 passive games) prints the new block in both cells. Bot cell:
+  - kill choice changed by the proof weighing in 1 of 11 choices, and to spare the Demon frame in 3 of 11;
+  - made-up readings reworked 0 of 23;
+  - "I lost the thread" 3 of 128 fresh hearings;
+  - the block preference cost a yes in 6 of 123 good votes.
+
+  These are far too few games to read anything from: they show that the counters fire.
+- **Suites:** test_evidence_stats, test_vote_attribution, test_meeting_m2b and test_workshop_live_activity pass locally.
+
+Sweeps stay on hold until Michael says.

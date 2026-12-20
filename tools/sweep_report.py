@@ -393,8 +393,18 @@ def watch_stats(games):
             lone[1] += 1 if bp.get("demon_bluff_walks") else 0
     for f in ["lies", "vigils", "vigils_seen", "vigils_demon", "exec_good"]:
         counts[f] = sum(r.get(f, 0) for r in games)
+    # Michael's Dec 20 additions: summed tallies, and the games that carry them (older records don't).
+    dec20 = {}
+    for key in ["kill_switch", "lie_rework", "block_pref", "cant_follow"]:
+        rows = [r["watch"][key] for r in games if key in r["watch"]]
+        tot = defaultdict(int)
+        for row in rows:
+            for f, c in row.items():
+                tot[f] += c
+        dec20[key] = {"games": len(rows), "tally": dict(tot)}
+    dec20["block_pref"]["games_withheld"] = sum(1 for r in games if r["watch"].get("block_pref", {}).get("withheld", 0) > 0)
     return {"games": n, "days": days, "kill_pick": dict(kp), "spared_frame": dict(spared), "wrongful_by_frame": dict(wrong),
-            "strong_claimants": strong, "demon_lone_walker": lone, "counts": dict(counts)}
+            "strong_claimants": strong, "demon_lone_walker": lone, "counts": dict(counts), "dec20": dec20}
 
 
 def watch_section(label, wt, out):
@@ -436,7 +446,40 @@ def watch_section(label, wt, out):
     lone = wt["demon_lone_walker"]
     out.append("\n**Bluffs**\n")
     out.append("- The Demon bluffing the only walking gift in its pool: %s (target about 65%%, #966)." % frac(lone[1], lone[0]))
+    dec20_section(wt.get("dec20", {}), frac, out)
     out.append("")
+
+
+def dec20_section(d, frac, out):
+    """Michael's Dec 20 watch items (tools/sweep_record.gd _watch_dec20). No reference figures yet."""
+    if not any(v.get("games") for v in d.values()):
+        return
+    out.append("\n**Evil's second thoughts, lost threads and the block (Michael, Dec 20)**\n")
+    ks = d.get("kill_switch", {})
+    if ks.get("games"):
+        t = ks["tally"]
+        tested = t.get("choices", 0) - t.get("zag", 0)
+        out.append("- The Demon changing its kill: of %d kill choices (%d unpredictable, not tested), the pick changed because the kill would lend credence to a reading against it in %s, and to spare its Demon frame in %s."
+                   % (t.get("choices", 0), t.get("zag", 0), frac(t.get("proof", 0), tested), frac(t.get("frame", 0), tested)))
+    lr = d.get("lie_rework", {})
+    if lr.get("games"):
+        t = lr["tally"]
+        vetted = t.get("readings", 0) - t.get("unvetted", 0)
+        out.append("- Evil reworking a made-up reading: %s of the checked readings (%d made up, %d never checked). Of the rest: kept %d, slipped through unnoticed %d, held back %d, told true instead %d."
+                   % (frac(t.get("reworked", 0), vetted), t.get("readings", 0), t.get("unvetted", 0), t.get("ok", 0), t.get("slipped", 0), t.get("held", 0), t.get("truth", 0)))
+    cf = d.get("cant_follow", {})
+    if cf.get("games"):
+        t = cf["tally"]
+        if t.get("heard", 0):
+            out.append("- \"I lost the thread\" in answer to a presented case: %s of fresh hearings (\"that doesn't square with what I know\": %d, apart)."
+                       % (frac(t.get("lost_thread", 0), t.get("heard", 0)), t.get("clashes_own", 0)))
+        else:
+            out.append("- \"I lost the thread\": no presented cases heard in this cell.")
+    bp = d.get("block_pref", {})
+    if bp.get("games"):
+        t = bp["tally"]
+        out.append("- The block preference costing a yes: %s of good votes (%d carried the preference); in %s."
+                   % (frac(t.get("withheld", 0), t.get("votes", 0)), t.get("with_pref", 0), frac(bp.get("games_withheld", 0), bp["games"]) + " games"))
 
 
 def vote_attribution_stats(games):

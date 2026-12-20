@@ -435,7 +435,98 @@ static func _watch(w) -> Dictionary:
 	c.vouches_caught = caught.size()
 	c.confronts = c.confront_honest + c.confront_lies + c.confront_admissions
 	out["counts"] = c
+	out.merge(_watch_dec20(w, turns))
 	return out
+
+## Michael's Dec 20 additions to the watch list, read from the log and the finished game only (no
+## draws, no decisions):
+## - `kill_switch`: per kill choice (the Demon's `kill_choice` think, whose scores carry each
+##   candidate's parts), whether taking out one part would have changed the pick: `proof` (what the
+##   kill would prove: it would lend credence to a reading against the Demon, Evil._weigh_kill_proof)
+##   and `frame` (sparing the Demon frame, `keep_demon_frame`). An unpredictable choice (`zag`)
+##   is counted apart, not tested.
+## - `lie_rework`: every made-up reading in an evil soul's log at the end, by its last vet outcome
+##   (FabricationCheck: ok, slipped, reworked, held, truth); `unvetted` never went through the check.
+## - `cant_follow`: listeners hearing a presented case afresh (`argument_stance`, not a repeat), and
+##   how many answered "I lost the thread" (`present_lost_thread`); "that doesn't square with what I
+##   know" (`present_clashes_own`) is counted apart (Quill).
+## - `block_pref`: good voters' ballots (the `vote` think, with its parts, total and need) carrying
+##   the "rather hang the one on the block" part, and the no votes it turned from a yes.
+static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
+	var ks := {"choices": 0, "zag": 0, "proof": 0, "frame": 0}
+	var bp := {"votes": 0, "with_pref": 0, "withheld": 0}
+	var cf := {"heard": 0, "lost_thread": 0, "clashes_own": 0}
+	for e in w.dlog.entries:
+		var data: Dictionary = e.get("data", {})
+		if e["type"] == "argument_stance":
+			# One listener hearing one case (Quill): a fresh hearing, not a repeat. An evil listener's
+			# row carries its good self's reply key when it voiced that reply.
+			if bool(data.get("repeat", false)):
+				continue
+			cf.heard += 1
+			match str(data.get("reply_key", "")):
+				"present_lost_thread":
+					cf.lost_thread += 1
+				"present_clashes_own":
+					cf.clashes_own += 1
+			continue
+		if e["type"] != "think":
+			continue
+		match str(data.get("topic", "")):
+			"kill_choice":
+				var scores: Dictionary = data.get("scores", {})
+				if scores.is_empty():
+					continue
+				ks.choices += 1
+				if bool(data.get("zag", false)):
+					ks.zag += 1
+					continue
+				var pick: String = _best_without(scores, "")
+				if _best_without(scores, "what_it_proves") != pick:
+					ks.proof += 1
+				if _best_without(scores, "keep_demon_frame") != pick:
+					ks.frame += 1
+			"vote":
+				if not data.has("total") or not data.has("need"):
+					continue
+				var day: int = int(e.get("day", -1))
+				var ph: int = maxi(0, C.PHASES.find(str(e.get("phase", ""))))
+				if _evil_at(w, turns, str(e.get("actor", "")), day, ph):
+					continue
+				bp.votes += 1
+				if not data.has("prefers_block"):
+					continue
+				bp.with_pref += 1
+				var total: float = float(data.total)
+				var need: float = float(data.need)
+				if total < need and total - float(data.prefers_block) >= need:
+					bp.withheld += 1
+	var lr := {"readings": 0, "unvetted": 0, "ok": 0, "slipped": 0, "reworked": 0, "held": 0, "truth": 0}
+	for n in w.npcs:
+		for entry in n.info_log:
+			if not entry.get("fake", false):
+				continue
+			lr.readings += 1
+			var o: String = str(entry.get("vet", {}).get("outcome", ""))
+			if lr.has(o) and o != "readings" and o != "unvetted":
+				lr[o] += 1
+			else:
+				lr.unvetted += 1
+	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf}
+
+## The candidate with the highest total in a `kill_choice` think's scores once `part` is taken out
+## ("" for none); ties go to the lower id, as the choice's own order does for the proof weighing.
+static func _best_without(scores: Dictionary, part: String) -> String:
+	var best: String = ""
+	var best_s: float = -INF
+	var ids: Array = scores.keys()
+	ids.sort()
+	for id in ids:
+		var t: float = float(scores[id].get("total", 0.0)) - float(scores[id].get("parts", {}).get(part, 0.0))
+		if t > best_s:
+			best_s = t
+			best = id
+	return best
 
 ## Claims that answer something that named the claimer (Burdens.claim's `why`): a reading, a
 ## nomination, the town turning on them, or a sighting that caught them out.

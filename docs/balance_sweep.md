@@ -51,6 +51,16 @@ after Bailiff's check of main `fd2f0f5`). Read the sections as follows:
 - The Demon bluffing the only walking gift in the pool (the grimoire's dealt pool and the Demon's
   opening bluff): target about 65% (#966). The bluff table also counts each bluff's Demon picks.
 
+**Evil's second thoughts, lost threads and the block (Michael, Dec 20)** [recorded; no reference
+figures yet]
+- The Demon changing its kill choice, per kill choice, counted for each reason apart: the kill would
+  lend credence to a reading against it (`what_it_proves`), or would cost it its Demon frame
+  (`keep_demon_frame`).
+- Evil reworking a made-up reading that would be bad for the team (the fabrication check), per
+  made-up reading, with the readings kept, slipped through, held back and told true instead.
+- "I lost the thread": a listener answering a presented case that way, per fresh hearing.
+- The "rather hang the one on the block" preference costing a yes, per good vote and per game.
+
 ## Running it
 
 Actions ▸ **Balance sweep** ▸ Run workflow (or `gh api
@@ -215,6 +225,19 @@ One JSON object per game. Flat fields:
     `confront_lies` (evil's denials, also in `lies`) and `confront_admissions` (the Mark owned to the
     player, real or bluffed). A sighting answered with the older "the witness is lying" isn't
     counted.
+  - Michael's Dec 20 additions (read-only; golden identical):
+    - `kill_switch`: `choices` (the Demon's `kill_choice` thinks), `zag` (unpredictable choices, not
+      tested), `proof` and `frame`: choices whose pick would have been someone else with
+      `what_it_proves` or `keep_demon_frame` taken out of the logged scores.
+    - `lie_rework`: `readings` (made-up readings in any soul's log at the end), `unvetted`, and the
+      last fabrication-check outcome of the rest: `ok`, `slipped`, `reworked`, `held`, `truth`.
+    - `cant_follow`: `heard` (`argument_stance` rows that aren't repeats: one listener hearing one
+      case), `lost_thread` (reply key `present_lost_thread`) and `clashes_own`
+      (`present_clashes_own`, apart). The rows carry `reply_key` from Dec 20; an evil listener's
+      carries its good self's key when it voiced that reply.
+    - `block_pref`: `votes` (good voters' `vote` thinks), `with_pref` (carrying `prefers_block`)
+      and `withheld` (a no that the preference turned from a yes). The report also counts games
+      with any.
 - **How good votes were decided** (`tools/vote_attribution.gd`, read-only; the narrowing and agency
   plan, I3, Michael, Dec 14): `vote_attribution`, raw tallies over every good vote actually cast, read
   from each `vote_tally`'s own `voter_parts`. `votes`, `yes`, `close` (within 0.05 of the line),

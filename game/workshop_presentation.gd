@@ -441,8 +441,10 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		"quoted": state.get("quoted", []), "trust_before": trust_before, "trust_after": n.trust,
 		"pressure_delta": n.pressure - pressure_before, "requested": state.requested,
 		"circumstantial_requested": state.get("circumstantial_requested", {})}, "One assessment controls supported presentation and shared belief ownership.")
+	# `reply_key`: the reply's voice key, so the sweep can count "I lost the thread" answers
+	# (`present_lost_thread`, Presentations.render_workshop_reply; Michael, Dec 20, with Quill). Log only.
 	var stance_data: Dictionary = {"key": signature, "stance": voiced_stance, "scoped_stance": assessment.stance,
-		"evil": false, "repeat": repeated, "model": "shared"}
+		"evil": false, "repeat": repeated, "model": "shared", "reply_key": str(spoken_line.get("reply_key", ""))}
 	if stance_after >= 0.0:
 		# The values the voiced stance was read from, before later refreshes in this command (the
 		# trust cost, a smear's backlash) move the belief again: the I2 probe's reject_reason reads
