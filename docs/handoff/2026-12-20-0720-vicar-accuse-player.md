@@ -19,3 +19,10 @@ Nothing. The change is docs only (`.md` files the code doesn't read), so CI's do
 suites and golden, and no local run was needed.
 
 — Claude-Vicar
+
+## Also in this PR: a decision from playtest 58715 (Michael, Dec 20)
+
+The Coroner's review (#1165, note 4) asked whether a burden claim should record which nights it
+explains. Michael settled it, and it's now recorded in `docs/design/burdens.md` §18 as decided: the
+night goes into the confessed secret's card, and an answer matching an earlier night's gets a "same
+as before" prefix. Beadle and Herald are building it.
