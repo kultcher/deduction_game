@@ -94,6 +94,12 @@ func _vote() -> void:
 	var said: String = " ".join(PackedStringArray(lines.map(func(x): return str(x.get("statement", x.get("text", ""))))))
 	_check("readings agree with what I know" in said, "after a vote, a no-voter whose record confirms the nominee says so (%s)" % said)
 	_check(res.get("resistance_facts", []).size() == 1, "with a card for the player")
+	# Codex on #1164: a second voter with the same confirmation at the same meeting keeps quiet,
+	# and hands the player no card for a word they never said.
+	var v3 = goods[4]
+	v3.workshop_state["confirmed_readings"] = {t.id: _rec("known")}
+	var res3: Dictionary = {"nominee": t.id, "no": [v3.id], "yes": [], "voter_parts": {}, "threshold": 6, "count": 0, "by": goods[2].id}
+	_check(MindVote.vote_resistance_lines(w, res3).is_empty() and res3.get("resistance_facts", []).is_empty(), "a second voter with the same confirmation, same meeting: no line and no card")
 	var v2 = goods[3]
 	var res2: Dictionary = {"nominee": t.id, "no": [v2.id], "yes": [], "voter_parts": {}, "threshold": 6, "count": 0, "by": goods[2].id}
 	v2.workshop_state["confirmed_readings"] = {}

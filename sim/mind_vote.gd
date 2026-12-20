@@ -482,11 +482,13 @@ static func vote_resistance_lines(w, res: Dictionary) -> Array:
 		# generic ones; a card for the player (res.resistance_facts).
 		if not agree.is_empty() and key in ["", "vote_no_reluctant", "vote_no_short_of_rope"]:
 			key = "vote_resist_readings_agree"
+		if key == "" or not _vote_line_fresh(w, v, key):
+			continue
+		# The card only for a voter who says it: a silent one discloses nothing (Codex on #1164).
+		if key == "vote_resist_readings_agree":
 			var rf: Array = res.get("resistance_facts", [])
 			rf.append(load("res://sim/social.gd").readings_agree_fact(v, t, agree))
 			res["resistance_facts"] = rf
-		if key == "" or not _vote_line_fresh(w, v, key):
-			continue
 		out.append(_resistance_line(w, v, t, key, res))
 		picked.append(vid)
 	# A friend who voted to hang them, only just (Michael, Nov 22): at most one, said to them.
