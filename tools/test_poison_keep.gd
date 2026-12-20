@@ -147,6 +147,18 @@ func _run() -> void:
 	rec.erase("broken")
 	rec.erase("broken_day")
 
+	# A wrong poisoned reading alongside a poisoned one that still named the Demon truly: the evidence
+	# that poison fails is already in, so no commitment (Codex on #1187).
+	var keep_was: Dictionary = w.evil_plan["poison_keep"].get(n.id, {}).duplicate()
+	w.evil_plan["poison_keep"].erase(n.id)
+	Evil.note_poisoned(w, n.id)
+	var hurt: Dictionary = _reading(w, n, w.day, true, true)
+	_next(w)
+	Evil.update_poison_keep(w)
+	check(not w.evil_plan["poison_keep"].has(n.id), "a poisoned reading already named the Demon truly: no commitment drawn")
+	n.info_log.erase(hurt)
+	w.evil_plan["poison_keep"][n.id] = keep_was
+
 	# The Poisoner dead: no one to keep them poisoned, so the Demon's spare lifts too.
 	var p = w.living_with_role("poisoner")
 	p.alive = false

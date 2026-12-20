@@ -1278,6 +1278,9 @@ static func update_poison_keep(w) -> void:
 static func _poison_keep_case(w, n) -> String:
 	if not gift_live_tonight(w, n) or inferred_delusional(w, n):
 		return ""
+	# Evidence it would break off on already in hand: no commitment to break tomorrow (Codex on #1187).
+	if _poison_keep_broken(w, n) != "":
+		return ""
 	var judged: int = 0
 	var all_clear: bool = true
 	for e in n.info_log:
