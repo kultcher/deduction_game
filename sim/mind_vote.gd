@@ -412,23 +412,53 @@ static func catches_home_lie(view: Dictionary, ids: Array, target: String) -> bo
 				return true
 	return false
 
-## Vote explanations the town hears once a meeting (Michael, Dec 20; playtest 58715: two speakers
-## gave the same reason word for word, back to back). Every explanation is said at most once per
-## meeting (the voting sequence), by its first speaker; a later voter with the same reason keeps
-## quiet, and the next voter with a reason of their own may speak instead. The hyper-specific ones
-## below are held to one per sequence for good; the general ones get a second speaker only once a
-## second wording exists for them (their alternates, awaiting Michael's wording).
+## Vote explanations at a meeting (Michael, Dec 20; playtest 58715: two speakers gave the same
+## reason word for word, back to back). No one repeats a wording already heard at the meeting (the
+## voting sequence). The hyper-specific explanations below are said once a sequence, by their first
+## speaker, and a later voter with the same reason keeps quiet. The general ones have a second
+## wording (VOTE_LINE_ALTS; Michael, Dec 20 evening: approved as templates), so a second voter
+## with that reason gives it in the other words; a third keeps quiet.
 const VOTE_LINES_ONCE = ["vote_no_revenant_curse", "vote_no_prefers_block", "vote_no_lie_not_rope",
 	"vote_resist_readings_agree", "vote_no_distrust_nominator", "vote_yes_doubtful_friend"]
+## The general explanations' second wordings: {nominee}, {nominator} and {reason} are filled in.
+## Voices may give their own under "<key>_alt"; until then every voice says these.
+const VOTE_LINE_ALTS = {
+	"vote_no_reluctant": "I've heard it all, and still my hand won't rise against {nominee}. Not tonight.",
+	"vote_no_short_of_rope": "You've given me reason to wonder about {nominee}, Demonologist, but wondering isn't hanging.",
+	"vote_no_short_of_rope_town": "{nominator} may be onto something with {nominee}, but I need more before a rope.",
+	"vote_yes_swing": "My hand went up against {nominee}, and here's why: {reason}.",
+	"vote_yes_swing_close": "It was a near thing, but I voted to hang {nominee}: {reason}.",
+	"vote_yes_close": "Aye, though I wavered.",
+}
 
 
-## Whether `v` may give the explanation `key` at this meeting; if so, it's marked as said.
+## Which wording `v` may give the explanation `base` in at this meeting, marking it said: 0 the
+## first, 1 the second (VOTE_LINE_ALTS), or -1 when it's spent. `said_key` names the explanation
+## in the meeting's record ("vote:" + said_key); it defaults to `base`.
+static func _vote_line_use(w, v, base: String, said_key: String = "") -> int:
+	var k: String = "vote:" + (said_key if said_key != "" else base)
+	var said: Dictionary = w.meeting.get("said", {})
+	if not said.has(k):
+		_meeting()._note_said(w, v, k)
+		return 0
+	if base in VOTE_LINES_ONCE or not VOTE_LINE_ALTS.has(base) or said.has(k + "#2"):
+		return -1
+	_meeting()._note_said(w, v, k + "#2")
+	return 1
+
+
+## Whether `v` may give the explanation `key` at this meeting in its first wording (the
+## hyper-specific ones, which have only the one).
 static func _vote_line_fresh(w, v, key: String) -> bool:
-	var said_key: String = "vote:" + key
-	if w.meeting.get("said", {}).has(said_key):
-		return false
-	_meeting()._note_said(w, v, said_key)
-	return true
+	return _vote_line_use(w, v, key) == 0
+
+
+## A general explanation in its second wording, in `v`'s own voice where it has one.
+static func _alt_line(v, key: String, slots: Dictionary) -> Dictionary:
+	var text: String = str(VOTE_LINE_ALTS.get(key, ""))
+	for s in slots:
+		text = text.replace("{%s}" % s, str(slots[s]))
+	return say_voiced(v, key + "_alt", text, slots)
 
 
 ## Step 6 (meeting plan M2d): after the tally, at most MAX_VOTE_RESISTANCE_SPEAKERS voters
@@ -482,14 +512,15 @@ static func vote_resistance_lines(w, res: Dictionary) -> Array:
 		# generic ones; a card for the player (res.resistance_facts).
 		if not agree.is_empty() and key in ["", "vote_no_reluctant", "vote_no_short_of_rope"]:
 			key = "vote_resist_readings_agree"
-		if key == "" or not _vote_line_fresh(w, v, key):
+		var use: int = _vote_line_use(w, v, key) if key != "" else -1
+		if use < 0:
 			continue
 		# The card only for a voter who says it: a silent one discloses nothing (Codex on #1164).
 		if key == "vote_resist_readings_agree":
 			var rf: Array = res.get("resistance_facts", [])
 			rf.append(load("res://sim/social.gd").readings_agree_fact(v, t, agree))
 			res["resistance_facts"] = rf
-		out.append(_resistance_line(w, v, t, key, res))
+		out.append(_resistance_line(w, v, t, key, res, use == 1))
 		picked.append(vid)
 	# A friend who voted to hang them, only just (Michael, Nov 22): at most one, said to them.
 	var reluctant = _reluctant_friend_yes(w, res, parts_map)
@@ -513,22 +544,32 @@ static func vote_resistance_lines(w, res: Dictionary) -> Array:
 				if skey == "yes":
 					var why: String = _meeting().citable_reason(w, sv, nominee)
 					var swing_key: String = "vote_yes_swing_close" if not hedged and _close_yes(parts_map.get(sv.id, {})) else "vote_yes_swing"
-					if why != "" and _vote_line_fresh(w, sv, swing_key + ":" + why):
+					var swing_use: int = _vote_line_use(w, sv, swing_key, swing_key + ":" + why) if why != "" else -1
+					if swing_use >= 0:
 						yes_swing_spoke = true
+						var slots: Dictionary = {"nominee": t.name, "reason": why}
 						# Only just over the line: the reason, and that it was close (Michael, Dec 18).
-						if not hedged and _close_yes(parts_map.get(sv.id, {})):
+						if swing_key == "vote_yes_swing_close":
 							hedged = true
-							out.append(say_voiced(sv, "vote_yes_swing_close", "I voted to hang %s, though only just: %s." % [t.name, why], {"nominee": t.name, "reason": why}))
+						if swing_use == 1:
+							out.append(_alt_line(sv, swing_key, slots))
+						elif swing_key == "vote_yes_swing_close":
+							out.append(say_voiced(sv, "vote_yes_swing_close", "I voted to hang %s, though only just: %s." % [t.name, why], slots))
 						else:
-							out.append(say_voiced(sv, "vote_yes_swing", "I voted to hang %s: %s." % [t.name, why], {"nominee": t.name, "reason": why}))
-				elif _vote_line_fresh(w, sv, skey):
-					out.append(_resistance_line(w, sv, t, skey, res))
+							out.append(say_voiced(sv, "vote_yes_swing", "I voted to hang %s: %s." % [t.name, why], slots))
+				else:
+					var no_use: int = _vote_line_use(w, sv, skey)
+					if no_use >= 0:
+						out.append(_resistance_line(w, sv, t, skey, res, no_use == 1))
 	# No yes was explained: the closest yes only just over the line says so (Michael, Dec 18).
 	# Only when the vote carried: "Aye! Just about." after a failed vote reads as the count, not
 	# the voter (playtest 58715; Michael, Dec 20).
 	if not hedged and not yes_swing_spoke and str(res.get("outcome", "")) == "on_block":
 		var close = _closest_close_yes(w, res, parts_map)
-		if close != null and _vote_line_fresh(w, close, "vote_yes_close"):
+		var close_use: int = _vote_line_use(w, close, "vote_yes_close") if close != null else -1
+		if close_use == 1:
+			out.append(_alt_line(close, "vote_yes_close", {"nominee": t.name}))
+		elif close_use == 0:
 			out.append(say_voiced(close, "vote_yes_close", "Aye, though it was a close thing for me.", {"nominee": t.name}))
 	return out
 
@@ -606,7 +647,7 @@ static func _resistance_key(w, v, vp: Dictionary, res: Dictionary, granted_lie: 
 	return ""
 
 
-static func _resistance_line(w, v, t, key: String, res: Dictionary) -> Dictionary:
+static func _resistance_line(w, v, t, key: String, res: Dictionary, alt: bool = false) -> Dictionary:
 	var block_id: String = str(res.get("prev_block", ""))
 	var block_name: String = w.by_id[block_id].name if w.by_id.has(block_id) else ""
 	var nom_id: String = str(res.get("by", ""))
@@ -621,6 +662,8 @@ static func _resistance_line(w, v, t, key: String, res: Dictionary) -> Dictionar
 			return say_voiced(v, key, "I take your point about %s, truly, but %s is already on the block and I'd sooner hang %s tonight." % [t.name, block_name, block_name],
 				{"nominee": t.name, "block": block_name})
 		"vote_no_reluctant":
+			if alt:
+				return _alt_line(v, key, {"nominee": t.name})
 			return say_voiced(v, key, "Even with what you laid out, I'm not ready to put a rope on %s tonight." % t.name, {"nominee": t.name})
 		"vote_no_lie_not_rope":
 			return say_voiced(v, key, "I'll grant %s wasn't home that night, whatever they've told us. But there's many a reason to be abroad at night that isn't the Demon's work, and I won't hang them for it." % t.name,
@@ -630,8 +673,12 @@ static func _resistance_line(w, v, t, key: String, res: Dictionary) -> Dictionar
 				{"nominee": t.name, "nominator": nom_name})
 	if nom_id != "player":
 		# Not the Demonologist's nomination: don't hand them a case they never made.
+		if alt:
+			return _alt_line(v, "vote_no_short_of_rope_town", {"nominee": t.name, "nominator": nom_name if nom_name != "" else "the accuser"})
 		return say_voiced(v, "vote_no_short_of_rope_town", "There's something in what %s says about %s, but not enough to hang them today." % [nom_name if nom_name != "" else "the accuser", t.name],
 			{"nominee": t.name, "nominator": nom_name})
+	if alt:
+		return _alt_line(v, "vote_no_short_of_rope", {"nominee": t.name})
 	return say_voiced(v, "vote_no_short_of_rope", "Your case against %s has merit, Demonologist, just not enough to hang them today." % t.name, {"nominee": t.name})
 
 

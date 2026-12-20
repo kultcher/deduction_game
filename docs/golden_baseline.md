@@ -61,21 +61,34 @@ only by two intended 2c fixes:
 **Re-baselining** (CLAUDE.md's rule): capture twice, identical; commit the capture as
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
+A speed-only PR no longer has to be identical at `--tol 0` (Michael, Dec 20). It may move
+private belief values by under 0.01 when nothing an NPC says or does changes, every
+nomination, vote, hanging, kill and outcome is the same, Lantern has confirmed the cause is
+harmless, and `Connections.cache_verify` is clean. It then re-baselines like any other change,
+and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
+to Argon".
 
-### Current baseline (Dec 20, vote explanations said once a meeting): `baseline_f4881f1`
+### Current baseline (Dec 20, fewer bare accusations from evil): `baseline_2246dbe`
+
+`tools/golden/baseline_2246dbe/` is a local Linux capture of `claude/beadle-bare-accuse-tune` at `2246dbe` (main `1dffa3d`), captured twice and identical at `--tol 0`. It is `baseline_f4881f1` with `BARE_ACCUSE_HOLD` 0.40 → 0.55. With nothing to cite or borrow against its frame, evil now holds its tongue a little over half the time rather than accuse on "something's off" alone (Michael, Dec 20; the Dec 20 sweep).
+- **42, 692 and 900 are identical.**
+- **54875 (10 NPCs):** diverges at refresh #52 (day 2). The same two souls hang, in the other order: Isolde (the Changeling) on day 2, nominated by Odette, then Agnes (the Revenant) on day 3, nominated by Dorian. Before, Agnes hanged on day 2 and Isolde on day 3. Still running on day 4.
+- **98933 (10 NPCs):** diverges at refresh #48 (day 2); beliefs move. Agnes still hangs on day 3, nominated by Merrin; still running on day 4.
+
+### Previous baseline (Dec 20, vote explanations said once a meeting): `baseline_f4881f1` (replaced Dec 20)
 
 `tools/golden/baseline_f4881f1/` is a local Linux capture of `claude/vote-line-variety` at `f4881f1` (main `e22126c` merged in, after Beadle's #1168), captured twice in parallel and identical at `--tol 0`. It is `baseline_60754c1` plus what voters say after a ballot (playtest 58715; Michael, Dec 20): each vote explanation is given once per meeting, by its first speaker; a close yes ("Aye, though it was a close thing") is voiced only when the vote carried; voice variants are picked by speaker as well as by line; and a voter kept quiet files no "readings agree" card (Codex on #1164).
 - **Behaviour is identical on all five seeds.** Ignoring reply text, the meeting's new `said` record and the held-back cards (`--ignore engine,reply,said,board,resistance_facts`), every record matches `baseline_60754c1` at `--tol 0`: every refresh, random-stream state, nomination, vote, hanging and outcome.
 - **What diverged (text, one stored record, two cards):** the meeting gains `said` entries for vote lines (`vote:<key>`). Replies change where a variant pick moved or a line is now held back: 42 (record 75), 54875 (101), 692 (32), 900 (57) and 98933 (88). In 98933 Merrin's "Aye, though…" no longer follows Agnes's failed nomination. In 42, two "readings agree" cards from voters who stayed quiet are gone (day 3).
 - **Outcomes, unchanged** from `baseline_60754c1` (below).
 
-### Previous baseline (Dec 20, playtest 58715 fixes: repeated answers and the pair rebuttal): `baseline_60754c1` (replaced Dec 20)
+### Earlier baseline (Dec 20, playtest 58715 fixes: repeated answers and the pair rebuttal): `baseline_60754c1` (replaced Dec 20)
 
 `tools/golden/baseline_60754c1/` is a local Linux capture of `claude/beadle-repeat-answers` at `60754c1` (main `f284f17` merged in), captured twice and identical at `--tol 0`. It is `baseline_4e01b03` plus Beadle's playtest 58715 fixes. A pair reading is rebutted once per accuser, partner and proof, not once per reading. Repeated night answers are said as repeats. A night confession's card keeps its night. The podium stands by an earlier home account. A first home account pressed with a sighting acknowledges it. An empty lookout on a night-walking claimant's block can be pressed. Unrequited lines carry their burden.
 - **42, 54875, 692 and 98933 are identical.**
 - **900 (7 NPCs):** behaviour is identical; only two replies differ. At the day-3 meeting, Constance (the Demon, bluffing Seer) no longer rebuts Greta's pair reading a second time, having already rebutted that pair. The reveal therefore counts 7 of her lies, not 8. Constance still hangs on day 3, nominated by Jory, and good wins on day 3.
 
-### Previous baseline (Dec 20, a turned soul's good self knows its own burden): `baseline_4e01b03` (replaced Dec 20)
+### Earlier baseline (Dec 20, a turned soul's good self knows its own burden): `baseline_4e01b03` (replaced Dec 20)
 
 `tools/golden/baseline_4e01b03/` is a local Linux capture of `claude/lantern-own-burden-shadow` at `4e01b03` (main `638c9cd`), captured twice in parallel and identical at `--tol 0`. It is `baseline_c4c4c52` plus one fix (playtest 58715, note 8): an evil soul's cover mind now passes the judge its real self's known burden. Before, it passed none, so a burdened soul turned by the Revenant's curse ruled itself out as the holder.
 - **42, 692, 900 and 98933 are identical.**
