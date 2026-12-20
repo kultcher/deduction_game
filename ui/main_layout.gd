@@ -54,8 +54,12 @@ static func build(m) -> void:
 	left_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(left_spacer)
 	var town_tab = m._button(top, "Town", func(): pass)
+	town_tab.name = "TownTab"
 	town_tab.toggle_mode = true
 	town_tab.button_pressed = true
+	# It marks where you are and stays pressed: the case board covers this bar, so the tab is only
+	# ever clicked from the town, where a click used to unpress it and do nothing (Michael, Dec 20).
+	town_tab.toggled.connect(func(_on: bool): town_tab.set_pressed_no_signal(true))
 	m._button(top, "Case board", m._open_case_view)
 	m._button(top, Toolkit.TITLE, func(): Toolkit.toggle(m))   # the player's own abilities (Michael, Dec 6)
 	m._button(top, "Notes", m._toggle_notes)
