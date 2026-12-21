@@ -116,6 +116,7 @@ func _broken_count(w, n, truth: int, top: int, st) -> int:
 ## bluff walks. So it drops as claimed walkers die. Then an offset of -1, 0 or +1, its direction
 ## chosen once and kept (bluff_offset).
 func generate_bluff_reading(w, n, plan: Dictionary, _s: String, _mate, _asked: Array) -> Dictionary:
+	w.pick([-1, 0, 1])  # the old count's draw, still taken so the world's stream doesn't shift (as Warden.first_guard_night's pick)
 	var base: int = claim_baseline(w, n, plan)
 	var off: Dictionary = bluff_offset(w, n, plan)
 	var cnt: int = clampi(base + int(off["offset"]), 0, maxi(0, w.living().size() - 1))
