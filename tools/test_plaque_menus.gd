@@ -75,6 +75,9 @@ func _run() -> void:
 	more.show_popup()
 	await _frames()
 	check(ColumnMenus.is_open(mp), "and the next click opens it")
+	# Escape with the pointer resting on the button isn't a click (Codex on #1212): with no mouse
+	# button held, the close isn't the button's, so the next click opens it.
+	check(not ColumnMenus.mouse_down() and not ColumnMenus.closed_on_button(mp), "with no mouse button held, a close isn't the button's click")
 	ColumnMenus.close(mp)
 	await _frames()
 

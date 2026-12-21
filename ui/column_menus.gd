@@ -217,7 +217,14 @@ static func closed_on_button(menu: PopupMenu) -> bool:
 	var button = menu.get_parent()
 	if not (button is Control) or not button.is_visible_in_tree():
 		return false
+	# A click closed it, not Escape with the pointer resting on the button (Codex on #1212).
+	if not mouse_down():
+		return false
 	return button.get_global_rect().has_point(button.get_global_mouse_position())
+
+## Whether a mouse button is held as the panel closes: the close came from a click.
+static func mouse_down() -> bool:
+	return Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
 
 static func _owned_by_button(menu: PopupMenu) -> bool:
 	var button = menu.get_parent()
