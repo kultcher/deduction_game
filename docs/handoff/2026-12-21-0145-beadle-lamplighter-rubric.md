@@ -48,7 +48,8 @@ shift. Precedent: the Warden's night-0 pick.
 
 ## What I measured, on what
 
-- **Golden:** re-baselined to `baseline_f5d2ca1`, two captures identical. Outcomes are identical on
+- **Golden:** re-baselined to `baseline_387f48b` after main moved to `baseline_ff8386a` (first
+  `baseline_f5d2ca1`), two captures identical. Outcomes are identical on
   all five seeds (hangings, winners, days). Only the Lamplighter counts and their reasons differ, on
   seeds 54875, 692, 900 and 42.
 - **Suites:** all pass.
