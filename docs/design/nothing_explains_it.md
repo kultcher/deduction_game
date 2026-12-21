@@ -67,17 +67,18 @@ weight left on worlds where the claimant lied. No role gets a special case, and 
 covers every claim of a gift that keeps its holder home, Gravedigger included.
 
 The excuses that are left are all real ones, and each comes with its script and its odds.
-(Correction, Dec 21: the first version listed "a night secret" and the Sleepwalker separately.
-On current scripts the Unrequited is the only Burden that walks. The Sleepwalker is retired and
-flavour secrets are benched (DESIGN, Burdens), so the judge's "night secret" profile is the
-Unrequited.)
+(Correction, Dec 21: the first version listed "a night secret" and the Sleepwalker as
+excuses. Night secrets were an early idea, dropped for strictly mechanical explanations
+(Michael, Dec 21); the judge's generic secret errand is switched off (`SecretErrand = false`,
+retired Nov 21), and the Sleepwalker is retired. On current scripts the Unrequited is the only
+Burden that walks.)
 
 | Excuse for a stay-at-home claimant seen out | Real when |
 |---|---|
 | The sighter lied (evil sighter) | always; sighter contests already weigh it (#135) |
 | A Changeling wore her face | a Changeling is on the script and wasn't seen elsewhere |
 | A Confessor's summon | a Confessor is on the script and someone could hold it |
-| The Unrequited's visit | that Burden is on the script and could be hers (about 55% out) |
+| The Unrequited's visit | that Burden is on the script and could be hers |
 | She lied about her gift | always: the residual |
 
 ## 3. Options
@@ -85,14 +86,14 @@ Unrequited.)
 These options stack. A is the root, B and C tidy up after it, and D is the voice.
 
 ### A. Match the innocent-walk allowance to the game (recommended)
-Drop the 1-in-20 for a good soul with no walking gift and no night secret to what the sim
+Drop the 1-in-20 for a good soul with no walking gift and no Unrequited claim to what the sim
 produces, which is effectively nothing. Keep a small floor so no single sighting is ever
 absolute. Sightings already carry the sighter's own doubt, so the floor can be tiny.
 - **Effect in game terms:** for a stay-at-home claimant seen out with no excuse on the script,
   "she's lying or the sighter is" becomes most of the explanation. How much most is depends on
   trust in the sighter. Excuses that are on the script keep their full weight.
-- **Cost:** it moves golden, and it's a judge change for Lantern. Night secrets and
-  walking-gift claims are untouched.
+- **Cost:** it moves golden, and it's a judge change for Lantern. Walking-gift and
+  Unrequited claims are untouched.
 - **It is a new value, not a tuning change.** The 0.05 is an inline literal, not a
   `sim/tuning.gd` constant. Making it one, or setting it near zero, is Michael's call.
 
@@ -185,15 +186,20 @@ grades the pair as strong). Their answers are below.
   good NPCs lying tactically (which in theory would allow good and evil to change their
   claims), which would allow evil to back into a night-walking claim (still often risky but
   better than nothing)." Recorded as a concern, not a build.
-- **What evil can say today (checked against `main` `edcca191`):** Michael's reading holds.
-  On a script with the Unrequited, evil pressed about an unexplained sighting of itself can
-  already bluff the Burden, naming a beloved whose home fits every block it was seen on
-  (`Burdens.evil_unrequited_bluff`, Michael, Nov 23). That's the one real answer, and it
-  exists. Without the Unrequited on the script, as in 35941, evil has no mechanical
-  explanation, only stonewalling, a counter-accusation or casting doubt on the sighter. My
-  first version suggested "the Demon admitting a night secret". That is the same Unrequited
-  bluff, not a separate route, since evil holds no real secret ("evil uses its bluff and has no
-  secret", DESIGN's defence step).
+- **So, as he put it:** until good NPCs can lie tactically, evil seen out can only stonewall,
+  or claim the Unrequited where it's on the script. (The Unrequited bluff exists:
+  `Burdens.evil_unrequited_bluff`.) My first version suggested "the Demon admitting a night
+  secret". That's withdrawn: night secrets aren't part of the game.
+- **Stale leftovers for the purge audit (Dec 21):** docs that still describe night secrets as
+  live:
+  - `DESIGN.md` line 189, "How night sightings count": "about 55% with a night secret".
+  - `DESIGN.md` line 1191, "Reasons NPCs lie", item 2: "a good NPC out at night for a secret
+    lies about where they were". It may now mean only the Unrequited's visit; it needs checking
+    against `sim/`.
+  - `README.md` line 229: "maybe confess a secret". Probably the Unrequited confession; needs
+    checking.
+  - `docs/workshop_reasoning_status.md` doesn't mention them, but `LiveActivity.cs` still carries
+    the switched-off `SecretErrand` and the `ProfSecret` profile slot.
 - **Real doubt survives.** A Poisoner's false readings, an evil sighter, a Changeling's face, a
   summon and an Unrequited visit all keep their weight. Storyteller-plus-Poisoner misdirection still
   works on everything it can actually touch.
