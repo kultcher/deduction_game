@@ -1,0 +1,208 @@
+## Contesting a relayed dead reading (Michael, Dec 21; sim/relay_contest.gd, MindMeeting._answer_relay).
+## Checks:
+##   - good: a living good soul the dead told a different reading answers the late relay before the
+##     town, with no lie logged; it doubts the teller; the answer is logged with how the town sided;
+##   - a listener the dead told nothing sides with the teller it trusts more;
+##   - evil: an evil soul that talked with the dead may answer a true relay that points at evil, one
+##     draw per soul, dead soul and night, remembered; the lie is logged with its reason, and the good
+##     teller, told otherwise, doubts it;
+##   - both answers read alike: the same line and the same card fields.
+##   godot --headless --path . --script res://tools/test_relay_contest.gd
+extends SceneTree
+
+const Evil = preload("res://sim/evil.gd")
+const C = preload("res://sim/content.gd")
+const MindMeeting = preload("res://sim/mind_meeting.gd")
+const Social = preload("res://sim/social.gd")
+const RelayContest = preload("res://sim/relay_contest.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+
+var checks := 0
+var fails := 0
+var contest_draw := 0.0
+
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		fails += 1
+	print(("PASS: " if ok else "FAIL: ") + label)
+
+
+func _init() -> void:
+	var good_card: Dictionary = _good_contest()
+	_evil_contest(good_card)
+	print("Contesting a relayed dead reading: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails > 0 else 0)
+
+
+static func _last_night(dd) -> int:
+	return 0 if str(dd.claimed_role) in C.START_ROLES else (int(dd.death_day) - 1 if str(dd.death_cause) == "demon" else int(dd.death_day))
+
+
+func _override(w) -> void:
+	# The scoped decision draws (#1016): the invention's, the late relay's decision to speak, and
+	# evil's draw to answer.
+	w.decision_draw_override = func(_day, _phase, _who, topic, _target, _event, draw, _size):
+		if topic in ["dead_invention", "late_relay"]:
+			return 0.0
+		if topic == "relay_contest":
+			return contest_draw
+		return draw
+
+
+## The day-3 cast of test_dead_invention: a living evil soul that talked with a dead good claimant
+## after its last reading, and at least two other living good souls. The search starts where it first
+## matched when written (100004, Dec 21), so it stays quick; a play change only lengthens it.
+func _find_invention() -> Dictionary:
+	return FixtureSeeds.search(3, func(g):
+		var w = g.w
+		for n in w.living().filter(func(x): return x.is_evil()):
+			for dd in w.npcs:
+				if dd.alive or dd.is_evil() or not dd.claim_public or not C.has_readings(str(dd.claimed_role)):
+					continue
+				var night: int = _last_night(dd)
+				var talked: int = int(n.talked_with.get(dd.id, -1))
+				if night < 0 or talked < night or talked > int(dd.death_day):
+					continue
+				if dd.info_log.any(func(e): return int(e.get("day", -1)) == night and bool(e.get("told_town", false))):
+					continue
+				if w.living_good().size() >= 3:
+					return {"ok": true, "evil": n.id, "dead": dd.id}
+		return {}, 10, 100004, 40)
+
+
+## Good answers evil's invented relay. Returns the answer's card.
+func _good_contest() -> Dictionary:
+	var found: Dictionary = _find_invention()
+	if found.is_empty():
+		check(false, "a day-3 game with an evil soul that talked with a dead good claimant after its last reading")
+		return {}
+	var w = found["g"].w
+	_override(w)
+	var n = w.by_id[found["evil"]]
+	var dd = w.by_id[found["dead"]]
+	if w.evil_plan.has("dead_inventions"):
+		w.evil_plan["dead_inventions"].erase("%s:%s" % [n.id, dd.id])  # play may have drawn already; drawn afresh
+	var rec: Dictionary = Evil.dead_invention(w, n)
+	if rec.is_empty() or str(rec.get("dead", "")) != dd.id:
+		check(false, "an invention for the dead to tell (none fit: %s)" % str(rec))
+		return {}
+	var e: Dictionary = rec["entry"]
+	var night: int = int(e.get("day", -1))
+	var goods: Array = w.living_good().filter(func(x): return x != n)
+	var knows = goods[0]
+	var fresh = goods[1]
+	var real: Dictionary = e.duplicate(true)
+	real.erase("fake")
+	real["data"] = {"told_by_the_dead": true}  # any data other than the invention's
+	real["text"] = "a reading of its own"
+	# Injected: the dead telling it privately before dying, through the gossip delivery itself.
+	Social._deliver(w, dd, knows, {"kind": "reading", "entry": real, "about": "", "from": dd.id, "key": "reading:%d:%s" % [night, str(real["role"])]})
+	# The fresh listener trusts the teller more than the answer (set for the test: the siding rule).
+	fresh.npc_trust[n.id] = 0.9
+	fresh.npc_trust[knows.id] = 0.3
+	var trust_before: float = float(knows.npc_trust.get(n.id, 0.5))
+	n.told_to.erase("town|late:%s:%d:%s" % [dd.id, night, str(e.get("role", ""))])
+	n.silenced = false
+	knows.silenced = false
+	var lines: Array = []
+	var facts: Array = []
+	var mark: int = w.dlog.entries.size()
+	MindMeeting._late_relay(w, n, lines, facts)
+	check(lines.size() == 2, "the relay and an answer: %d lines" % lines.size())
+	if lines.size() < 2 or facts.size() < 2:
+		return {}
+	check(str(lines[1].get("text", "")).find("That isn't what %s told me" % dd.name) >= 0, "the good listener answers: %s" % str(lines[1].get("text", "")))
+	var f: Dictionary = facts[1]
+	check(str(f.get("via", "")) == knows.id and str(f.get("contests", "")) == n.id and bool(f.get("public", false)), "the answer's card: its via the answerer, contesting the teller, before the town")
+	var log: Array = w.dlog.entries.slice(mark)
+	check(not log.any(func(x): return x.get("type", "") == "think" and x.get("actor", "") == knows.id and bool(x.get("data", {}).get("lie", false))), "no lie logged for the good answer")
+	var rc: Array = log.filter(func(x): return x.get("type", "") == "relay_contest")
+	check(rc.size() == 1 and not bool(rc[0].data.contester_evil) and not bool(rc[0].data.relay_true), "logged: a good answer to a false relay")
+	check(float(knows.npc_trust.get(n.id, 0.5)) < trust_before, "the answerer doubts the teller (%.2f -> %.2f)" % [trust_before, float(knows.npc_trust.get(n.id, 0.5))])
+	if rc.size() == 1:
+		check(int(rc[0].data.sided.teller) >= 1, "a listener that trusts the teller more sides with the teller: %s" % str(rc[0].data.sided))
+	check(RelayContest.weigh(w, fresh, n, knows, dd, e, real) == "teller", "the fresh listener sides with the teller it trusts more")
+	fresh.npc_trust[n.id] = 0.3
+	fresh.npc_trust[knows.id] = 0.9
+	check(RelayContest.weigh(w, fresh, n, knows, dd, e, real) == "contester", "trusting the answerer more, it sides with the answer")
+	fresh.npc_trust[knows.id] = 0.3
+	check(RelayContest.weigh(w, fresh, n, knows, dd, e, real) == "neither", "trusting both alike, it takes neither")
+	check(RelayContest.weigh(w, knows, n, w.living().filter(func(x): return x != knows and x != n)[0], dd, e, real) == "contester", "told that night's reading itself, it takes the version that matches")
+	return f
+
+
+## A cast for evil's answer: a living evil soul that talked with a dead good claimant on or after a
+## night whose reading (in the dead's own info log) pointed at evil, and a living good soul to tell it.
+## The search starts where it first matched when written (100015, Dec 21).
+func _find_true_relay() -> Dictionary:
+	return FixtureSeeds.search(3, func(g):
+		var w = g.w
+		for dd in w.npcs:
+			if dd.alive or dd.is_evil() or not dd.claim_public or not C.has_readings(str(dd.claimed_role)):
+				continue
+			for e in dd.info_log:
+				if str(e.get("role", "")) != str(dd.claimed_role) or bool(e.get("told_town", false)) or not Evil.info_implicates(w, e):
+					continue
+				var night: int = int(e.get("day", -1))
+				for m in w.living().filter(func(x): return x.is_evil()):
+					var talked: int = int(m.talked_with.get(dd.id, -1))
+					if talked >= night and talked <= int(dd.death_day) and w.living_good().size() >= 2:
+						return {"ok": true, "evil": m.id, "dead": dd.id, "night": night}
+		return {}, 10, 100015, 40)
+
+
+func _evil_contest(good_card: Dictionary) -> void:
+	var found: Dictionary = _find_true_relay()
+	if found.is_empty():
+		check(false, "a day-3 game with a dead claimant's reading against evil and an evil soul that talked with it")
+		return
+	var w = found["g"].w
+	_override(w)
+	var m = w.by_id[found["evil"]]
+	var dd = w.by_id[found["dead"]]
+	var night: int = int(found["night"])
+	var e: Dictionary = dd.info_log.filter(func(x): return int(x.get("day", -1)) == night and str(x.get("role", "")) == str(dd.claimed_role))[0]
+	var teller = w.living_good()[0]
+	# Injected: the dead telling the teller its true reading privately before dying (the gossip delivery).
+	Social._deliver(w, dd, teller, {"kind": "reading", "entry": e, "about": "", "from": dd.id, "key": "reading:%d:%s" % [night, str(e["role"])]})
+	# No good soul the dead told otherwise, so good doesn't answer first (cleared for the test).
+	for l in w.living():
+		if l != teller and not l.is_evil():
+			l.hearsay = l.hearsay.filter(func(h): return not (str(h.get("from", "")) == dd.id and str(h.get("via", "")) == dd.id))
+	if w.evil_plan.has("relay_contests"):
+		w.evil_plan.erase("relay_contests")
+	m.silenced = false
+	contest_draw = 0.99
+	var c0: Dictionary = RelayContest.find(w, teller, dd, e, true)
+	check(c0.is_empty() or str(c0.get("who", "")) != m.id, "the draw says no: evil doesn't answer")
+	check(w.evil_plan.get("relay_contests", {}).keys().any(func(k): return str(k).begins_with("%s:%s:" % [m.id, dd.id])), "the 'no' is remembered")
+	contest_draw = 0.0
+	c0 = RelayContest.find(w, teller, dd, e, true)
+	check(c0.is_empty() or str(c0.get("who", "")) != m.id, "never drawn again for that soul and night")
+	w.evil_plan.erase("relay_contests")
+	var trust_before: float = float(teller.npc_trust.get(m.id, 0.5))
+	var lines: Array = []
+	var facts: Array = []
+	var mark: int = w.dlog.entries.size()
+	teller.told_to.erase("town|late:%s:%d:%s" % [dd.id, night, str(e.get("role", ""))])
+	var told: bool = MindMeeting._offer_late(w, teller, dd, e, lines, facts)
+	check(told and lines.size() == 2, "the true relay, and evil's answer: %d lines" % lines.size())
+	if lines.size() < 2 or facts.size() < 2:
+		return
+	check(str(lines[1].get("text", "")).find("That isn't what %s told me" % dd.name) >= 0, "evil answers in good's words: %s" % str(lines[1].get("text", "")))
+	var f: Dictionary = facts[1]
+	check(str(f.get("via", "")) == m.id and str(f.get("contests", "")) == teller.id, "the answer's card names the evil answerer as its via")
+	if not good_card.is_empty():
+		var ka: Array = good_card.keys()
+		var kb: Array = f.keys()
+		ka.sort()
+		kb.sort()
+		check(ka == kb, "good's and evil's answer cards carry the same fields: %s vs %s" % [str(ka), str(kb)])
+	check(not f.has("fake") and not f.has("lie"), "nothing on the card marks the lie")
+	var log: Array = w.dlog.entries.slice(mark)
+	check(log.any(func(x): return x.get("type", "") == "think" and x.get("actor", "") == m.id and x.get("data", {}).get("use", "") == "relay_contest" and str(x.get("reason", "")).contains(dd.name)), "the lie is logged, with its reason")
+	var rc: Array = log.filter(func(x): return x.get("type", "") == "relay_contest")
+	check(rc.size() == 1 and bool(rc[0].data.contester_evil) and bool(rc[0].data.relay_true), "logged: an evil answer to a true relay")
+	check(float(teller.npc_trust.get(m.id, 0.5)) < trust_before, "the teller, told otherwise by the dead, doubts the answer (%.2f -> %.2f)" % [trust_before, float(teller.npc_trust.get(m.id, 0.5))])

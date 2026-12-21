@@ -606,9 +606,16 @@ static func _offer_late(w, n, src, e: Dictionary, lines: Array, facts: Array, li
 	# included (Codex review of PR #77). The source's own statement stays private.
 	# A listener the dead told otherwise notices the swap and doesn't take it (Michael, Dec 20).
 	var Social = load("res://sim/social.gd")
-	for l in w.living():
-		if l != n and not Social.dead_reading_swap(w, l, n.id, src, e):
-			apply_info(w, l, src, e, C.RELAY_WEIGHT * heard_weight(l, n), n.id, false, true)
+	# Someone the dead told otherwise may answer before the town, and then each listener weighs the
+	# two accounts (Michael, Dec 21; RelayContest).
+	var RelayContest = load("res://sim/relay_contest.gd")
+	var contest: Dictionary = RelayContest.find(w, n, src, e, lie_why == "")
+	if contest.is_empty():
+		for l in w.living():
+			if l != n and not Social.dead_reading_swap(w, l, n.id, src, e):
+				apply_info(w, l, src, e, C.RELAY_WEIGHT * heard_weight(l, n), n.id, false, true)
+	else:
+		_answer_relay(w, n, src, e, contest, lines, facts, lie_why == "")
 	if lie_why == "":
 		apply_info(w, n, src, e, Tuning.Meeting.LATE_RELAY_TELLER_MARK, "", false, true)  # evil knows its invention false
 	Evil.note_told_town(w, src_id, e)  # the town has now heard that night's reading, true or not
@@ -618,6 +625,46 @@ static func _offer_late(w, n, src, e: Dictionary, lines: Array, facts: Array, li
 	else:
 		w.dlog.think(n.id, "relay", "Tells the town %s's private %s reading, heard before they died." % [src_id, e["role"]], {"src": src_id})
 	return true
+
+## A living soul answers a late relay before the town: "That isn't what they told me" (Michael,
+## Dec 21; RelayContest). Good's honest answer and evil's invented one share this line, card and
+## weighing. Then every other listener weighs the two accounts (RelayContest.weigh).
+static func _answer_relay(w, n, src, e: Dictionary, contest: Dictionary, lines: Array, facts: Array, relay_true: bool) -> void:
+	var c = w.by_id[str(contest["who"])]
+	var alt: Dictionary = contest["entry"]
+	var rn: String = C.role_name(str(alt.get("role", "")))
+	var rday: int = int(alt.get("day", w.day))
+	var said: String = "%s %s" % [C.spoken_when(rday, w.day), C.third_person(relay_body(reading_body(str(alt.get("text", ""))), rday, w.day))]
+	# Draft wording; Herald writes the voiced lines and Michael approves (Dec 21).
+	lines.append(say_voiced(c, "meeting_relay_contest", "That isn't what %s told me. They told me that %s." % [src.name, said],
+		{"dead": src.name, "teller": n.name, "role": rn, "reading": said}))
+	var f: Dictionary = info_fact(w, src, alt)
+	f["via"] = c.id
+	f["public"] = true
+	f["contests"] = n.id
+	f["text"] = "%s says the late %s (as %s, night %d) told them otherwise: %s." % [c.name, src.name, rn, rday, said]
+	facts.append(f)
+	c.told_to["town|late:%s:%d:%s" % [src.id, rday, str(alt.get("role", ""))]] = true
+	var RelayContest = load("res://sim/relay_contest.gd")
+	var Social = load("res://sim/social.gd")
+	var tally := {"teller": 0, "contester": 0, "neither": 0}
+	for l in w.living():
+		if l == n or l == c:
+			continue
+		tally[RelayContest.weigh(w, l, n, c, src, e, alt)] += 1
+	if not c.is_evil():
+		Social.dead_reading_swap(w, c, n.id, src, e)  # it keeps its own and doubts the teller
+	if not n.is_evil():
+		Social.dead_reading_swap(w, n, c.id, src, alt)  # the teller, told otherwise, doubts the answer
+	w.public_event("reading", Gifts.implicated(alt), c.id, {"reading": Gifts.identity(src.id, alt)})
+	if bool(contest.get("evil", false)):
+		w.dlog.think(c.id, "lie", "Answered %s before the town with a reading the late %s never gave: %s." % [n.name, src.name, str(contest.get("why", ""))],
+			{"lie": true, "use": "relay_contest", "dead": src.id, "teller": n.id})
+	else:
+		w.dlog.think(c.id, "relay", "Told the town the late %s told them otherwise than %s says." % [src.name, n.name], {"src": src.id, "contests": n.id})
+	w.dlog.add("relay_contest", c.id, n.id, {"dead": src.id, "night": rday, "role": str(alt.get("role", "")), "contester_evil": c.is_evil(),
+		"relay_true": relay_true, "sided": tally},
+		"%s answered %s's telling of the late %s's reading; the town sided with %s %d, with %s %d, with neither %d." % [c.name, n.name, src.name, n.name, tally["teller"], c.name, tally["contester"], tally["neither"]])
 
 ## Has this reading of src already been told to the whole town?
 static func _reading_public(w, src, e: Dictionary) -> bool:
