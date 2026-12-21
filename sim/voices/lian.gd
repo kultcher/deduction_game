@@ -426,4 +426,5 @@ const LINES = {
 	"question_held_to_word": "You said otherwise before.",
 	"answer_evidence_backs": "There's a reason.",
 	"answer_evidence_against": "Still. One thing you should know.",
+	"meeting_relay_contest": "Correction: {dead} told me otherwise. {Pronoun} told me that {reading}.",   # Michael, Dec 21
 }

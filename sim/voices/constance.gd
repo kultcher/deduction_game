@@ -426,4 +426,5 @@ const LINES = {
 	"question_held_to_word": "That is not what you told me before.",
 	"answer_evidence_backs": "And I have grounds for it.",
 	"answer_evidence_against": "Nonetheless, there is something you should know.",
+	"meeting_relay_contest": "I must correct you, {teller}. {dead} told me plainly that {reading}.",   # Michael, Dec 21
 }

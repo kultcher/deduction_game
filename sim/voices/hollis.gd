@@ -426,4 +426,5 @@ const LINES = {
 	"question_held_to_word": "That contradicts what you told me before.",
 	"answer_evidence_backs": "And I can give you my grounds.",
 	"answer_evidence_against": "That said, there is something you should know.",
+	"meeting_relay_contest": "My account of {dead}'s words differs, {teller}. {Pronoun} told me that {reading}.",   # Michael, Dec 21
 }

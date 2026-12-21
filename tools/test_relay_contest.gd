@@ -118,7 +118,7 @@ func _good_contest() -> Dictionary:
 	check(lines.size() == 2, "the relay and an answer: %d lines" % lines.size())
 	if lines.size() < 2 or facts.size() < 2:
 		return {}
-	check(str(lines[1].get("text", "")).find("That isn't what %s told me" % dd.name) >= 0, "the good listener answers: %s" % str(lines[1].get("text", "")))
+	check(dd.name in str(lines[1].get("text", "")) and "told me" in str(lines[1].get("text", "")), "the good listener answers: %s" % str(lines[1].get("text", "")))
 	var f: Dictionary = facts[1]
 	check(str(f.get("via", "")) == knows.id and str(f.get("contests", "")) == n.id and bool(f.get("public", false)), "the answer's card: its via the answerer, contesting the teller, before the town")
 	var log: Array = w.dlog.entries.slice(mark)
@@ -209,7 +209,7 @@ func _evil_contest(good_card: Dictionary) -> void:
 	check(told and lines.size() == 2, "the true relay, and evil's answer: %d lines" % lines.size())
 	if lines.size() < 2 or facts.size() < 2:
 		return
-	check(str(lines[1].get("text", "")).find("That isn't what %s told me" % dd.name) >= 0, "evil answers in good's words: %s" % str(lines[1].get("text", "")))
+	check(dd.name in str(lines[1].get("text", "")) and "told me" in str(lines[1].get("text", "")), "evil answers in good's words: %s" % str(lines[1].get("text", "")))
 	var f: Dictionary = facts[1]
 	check(str(f.get("via", "")) == m.id and str(f.get("contests", "")) == teller.id, "the answer's card names the evil answerer as its via")
 	if not good_card.is_empty():

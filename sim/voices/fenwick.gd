@@ -445,4 +445,5 @@ const LINES = {
 	"question_held_to_word": "Ha! That's not the tune you sang before!",
 	"answer_evidence_backs": "And there's a tale behind it!",
 	"answer_evidence_against": "And yet, a twist you ought to hear!",
+	"meeting_relay_contest": "Ah, but the tale {dead} told me ran otherwise! {Pronoun} swore to me that {reading}.",   # Michael, Dec 21
 }

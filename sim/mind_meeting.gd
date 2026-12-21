@@ -635,9 +635,11 @@ static func _answer_relay(w, n, src, e: Dictionary, contest: Dictionary, lines: 
 	var rn: String = C.role_name(str(alt.get("role", "")))
 	var rday: int = int(alt.get("day", w.day))
 	var said: String = "%s %s" % [C.spoken_when(rday, w.day), C.third_person(relay_body(reading_body(str(alt.get("text", ""))), rday, w.day))]
-	# Draft wording; Herald writes the voiced lines and Michael approves (Dec 21).
-	lines.append(say_voiced(c, "meeting_relay_contest", "That isn't what %s told me. They told me that %s." % [src.name, said],
-		{"dead": src.name, "teller": n.name, "role": rn, "reading": said, "pronoun": str(src.pron) if str(src.pron) in ["she", "he"] else "they"}))
+	# Wording approved, the dead soul's own pronouns in the voices (Michael, Dec 21).
+	var pron: String = str(src.pron) if str(src.pron) in ["she", "he"] else "they"
+	lines.append(say_voiced(c, "meeting_relay_contest", "That isn't what %s told me, %s. %s told me that %s." % [src.name, n.name, src.name, said],
+		{"dead": src.name, "teller": n.name, "role": rn, "reading": said, "pronoun": pron, "Pronoun": pron.capitalize(),
+		"them": {"she": "her", "he": "him"}.get(pron, "them")}))
 	var f: Dictionary = info_fact(w, src, alt)
 	f["via"] = c.id
 	f["public"] = true

@@ -426,4 +426,5 @@ const LINES = {
 	"question_held_to_word": "Wait—that's not what you told me before. Is it? No, it isn't.",
 	"answer_evidence_backs": "And it's not just a feeling, I promise.",
 	"answer_evidence_against": "But—sorry—there's something you should probably know.",
+	"meeting_relay_contest": "That's—no, that's not what {dead} said to me. {Pronoun} told me that {reading}. I'm sure of it.",   # Michael, Dec 21
 }

@@ -426,4 +426,5 @@ const LINES = {
 	"question_held_to_word": "Not what you said before.",
 	"answer_evidence_backs": "Here's why.",
 	"answer_evidence_against": "Still. You should know something.",
+	"meeting_relay_contest": "Not what {dead} told me. {Pronoun} told me that {reading}.",   # Michael, Dec 21
 }
