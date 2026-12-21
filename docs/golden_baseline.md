@@ -68,12 +68,11 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 21, playtest 73956 wording): `baseline_f8e1c73`
+### Current baseline (Dec 21, evil keeps a strong gift poisoned rather than killed): `baseline_4b63662`
 
-`tools/golden/baseline_f8e1c73/` is a local Linux capture of `claude/73956-wording` at `f8e1c73` (main `25814d0` merged in, after Beadle's #1191), captured twice and identical at `--tol 0`. It is `baseline_7305322` with Michael's approved wording from playtest 73956 (Dec 21): four close-vote lines say the closeness was the voter's own, the one on the block no longer names themself as the town's choice, and every Red Herring defence keeps to one lane ("I'm the one the Seer misreads: the Red Herring") without the modern words.
-- **Behaviour is identical on all five seeds.** Ignoring reply text, the meeting's `said` record and the board (`--ignore engine,reply,said,board`), every record matches `baseline_7305322` at `--tol 0`.
-- **What diverged (two replies):** 692 (record 348, day 3): Odette's Red Herring defence. 900 (record 116, day 3): Jory's Red Herring defence. 42, 54875 and 98933 are identical.
-- **Outcomes, unchanged** from `baseline_7305322` (below).
+`tools/golden/baseline_4b63662/` is a local Linux capture of `claude/beadle-poison-keep` at `4b63662` (main `baseline_7305322` merged in, after #1191), captured twice and identical at `--tol 0`. It is `baseline_7305322` plus smarter evil 3.2 (Michael, Dec 20): the first night a claimant's shared readings show a case for it (a wrong reading from a night its own Poisoner poisoned them, or only true clears), evil draws once whether to keep them poisoned rather than kill them. That draw takes a value from the world's random stream, so a game where a case comes up shifts from there even when evil declines.
+- **54875, 692, 900 and 98933 are identical.**
+- **42 (7 NPCs):** diverges at refresh #72 (day 2): evil drew for Nisha (a wrong reading from a poisoned night) and declined, and the shifted stream changes Merrin's night-2 Seer reading and the beliefs after it. Still nobody hanged; still running on day 4, as before. (The same divergence #1187 showed on `baseline_2246dbe`, as `baseline_024befb`, before #1191 merged.)
 
 ### Previous baseline (Dec 21, NPCs don't pass on a conversation the town view showed): `baseline_7305322` (replaced Dec 21)
 
@@ -81,7 +80,7 @@ to Argon".
 - **Behaviour is identical on all five seeds.** With `--ignore engine,after`, every record matches `baseline_2246dbe` at `--tol 0`; the passive golden player never asks the questions the fix touches.
 - **What diverged (data only):** the new `after` key on meeting beliefs and on meeting gossip in NPCs' hearsay, from day 1 on 54875, 692, 900 and 98933; 42 is identical.
 
-### Previous baseline (Dec 20, fewer bare accusations from evil): `baseline_2246dbe` (replaced Dec 21)
+### Earlier baseline (Dec 20, fewer bare accusations from evil): `baseline_2246dbe` (replaced Dec 21)
 
 `tools/golden/baseline_2246dbe/` is a local Linux capture of `claude/beadle-bare-accuse-tune` at `2246dbe` (main `1dffa3d`), captured twice and identical at `--tol 0`. It is `baseline_f4881f1` with `BARE_ACCUSE_HOLD` 0.40 → 0.55. With nothing to cite or borrow against its frame, evil now holds its tongue a little over half the time rather than accuse on "something's off" alone (Michael, Dec 20; the Dec 20 sweep).
 - **42, 692 and 900 are identical.**

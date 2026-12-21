@@ -505,7 +505,8 @@ func _render_entries(cards: Array, id: String) -> void:
 		if not cb.is_empty():
 			heard.append("also seen by " + ", ".join(PackedStringArray(cb.map(func(x): return "you" if x == "player" else (g.w.by_id[x].name if g.w.by_id.has(x) else x)))))
 		var opacity = UITheme.HIDDEN_CARD_ALPHA if c.get("hidden", false) else 1.0
-		_append_profile("\n%s " % CardModel.time_label(t), {"base_color": Color("8a7a5a"), "opacity": opacity})
+		# One bullet per entry, so each card reads as its own item (playtest 73956; Michael, Dec 21).
+		_append_profile("\n• %s " % CardModel.time_label(t), {"base_color": Color("8a7a5a"), "opacity": opacity})
 		body.push_meta("card:%d" % c["n"])
 		_append_profile("#%d %s" % [c["n"], c.get("text", "")], {"base_color": Color("7a1f1a") if c.get("kind", "") == "deduction" else UITheme.color("ink"),
 			"opacity": opacity, "role_context": c.get("kind", "") == "claim"}, c["n"])
