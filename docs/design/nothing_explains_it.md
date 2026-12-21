@@ -307,17 +307,19 @@ Lantern's corrected re-test (relayed by Seneschal, Dec 21):
 1. **V1:** the player's sightings heard in full. Waiting on Lantern's batch.
 2. **V2:** a witness's doubted share moved onto worlds where the witness lies (the batch measures
    the approximation described above).
-3. **V3, a human suspicion multiplier (Michael's idea, Dec 21):** "in real BotC games, people
-   tend to doubt each other more than pure probability would suggest. So depending on the
-   numbers, some kind of base (failed reading + base lying chance) × raw human suspicion
-   multiplier could work?"
-   - **As Seneschal reads it,** this is the honest replacement for today's fade. Doubt stays
-     larger than the true odds, but it sits on worlds where the reading broke or the teller lied,
-     not on "said nothing", and one multiplier scales it.
-   - It fits the guardrail that NPCs model a person's uncertainty, not a perfect reasoner. Wrong
-     doubts held for understandable reasons stay possible, but a doubt always names a real
-     alternative.
-   - **Open question:** does it apply to the player's own cards? Those are always true. Doubting
-     them would be a human reaction to the player's word, not a broken-reading world.
-   - Lantern is assessing and measuring it.
+3. **V3, a human suspicion multiplier: withdrawn in that form (Michael, Dec 21).** He had asked
+   whether "some kind of base (failed reading + base lying chance) × raw human suspicion
+   multiplier could work", since in real games people doubt each other more than pure
+   probability suggests. Lantern read that as doubt placed on "honest mistake" worlds. Michael
+   says that's not it:
+   - Human doubt is mostly "they might be lying", not "they're mistaken or tampered with".
+     "Our game has no non-mechanical mistaken readings or reports. So the core of all doubt
+     should be 'their reading was broken or they are lying.'"
+   - Both are already modelled separately, so "it might be that natural listener doubt already
+     gives us what we need."
+   - **His core worry** is a single sighting or reading being too damning on its own: "it may be
+     that the night movement and how it's read needs to change."
+   - **Next (Lantern, measuring; Michael waits on it):** how damning one card is in each arm, and
+     whether lying-witness worlds plus the chance of a broken reading leave enough doubt without
+     the fade.
 
