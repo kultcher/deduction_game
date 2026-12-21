@@ -104,21 +104,32 @@ func _run() -> void:
 		_scene(w, a.home_block, sg, w.day - 1)
 		Evil.plan_daily_frame(w)
 		var held: bool = str(w.evil_plan.get("daily_planter", "")) == ""
-		# Nor an on-demand one: the same draws with and without the denial (A/B on one world).
+		# Nor an on-demand one: the same draws with and without the denial (A/B on one world). The
+		# invention's draw (FAKE_SIGHTING_INVENT_PROB, a plain world draw, not a scoped one) is set
+		# by choosing the stream: the first of a few stream seeds under which, with no denial, it
+		# invents a sighting of the frame; then the same stream with the denial (Codex on #1226).
 		var plan: Dictionary = w.evil_plan
-		var rng_state = w.rng.state
 		var cache: Dictionary = plan["fake_sightings"].duplicate(true)
 		var denied: int = int(plan["plant_denied"][sg.id])
 		plan["plant_denied"].erase(sg.id)
-		var ctrl = Evil.fake_night_sighting(w, a, w.day - 1)
-		if ctrl != null and str(ctrl.get("who", "")) == sg.id:
+		var stream: int = -1
+		for k in range(32):
+			plan["fake_sightings"] = cache.duplicate(true)
+			w.rng.seed = 7000 + k
+			var ctrl = Evil.fake_night_sighting(w, a, w.day - 1)
+			if ctrl != null and str(ctrl.get("who", "")) == sg.id:
+				stream = 7000 + k
+				break
+		if stream >= 0:
 			ctrl_hits += 1
+			plan["fake_sightings"] = cache.duplicate(true)
+			w.rng.seed = stream
+			plan["plant_denied"][sg.id] = denied
+			var cool = Evil.fake_night_sighting(w, a, w.day - 1)
+			if cool != null and str(cool.get("who", "")) == sg.id:
+				cool_hits += 1
 		plan["fake_sightings"] = cache
-		w.rng.state = rng_state
 		plan["plant_denied"][sg.id] = denied
-		var cool = Evil.fake_night_sighting(w, a, w.day - 1)
-		if cool != null and str(cool.get("who", "")) == sg.id:
-			cool_hits += 1
 		# The morning after: plants again.
 		w.day += 1
 		_scene(w, a.home_block, sg, w.day - 1)
@@ -127,10 +138,11 @@ func _run() -> void:
 		var again: bool = str(w.evil_plan.get("daily_planter", "")) != ""
 		if held and again:
 			cool_ok += 1
-	print("%d deals: lean %d to the murder-block resident (%d the Demon); rebuttal noted %d; cooldown %d; on-demand sighting of the frame %d without the denial, %d with it" % [cases, lean_ok, demon_resident, rebut_ok, cool_ok, ctrl_hits, cool_hits])
+	print("%d deals: lean %d to the murder-block resident (%d the Demon); rebuttal noted %d; cooldown %d; on-demand sighting of the frame %d without the denial, %d with it (same draws)" % [cases, lean_ok, demon_resident, rebut_ok, cool_ok, ctrl_hits, cool_hits])
 	_check(cases == 6, "six deals with the cast (setup only)")
 	_check(lean_ok == cases, "among sightings at the kill, the murder block's evil resident tells it over a chattier Minion")
 	_check(demon_resident >= 1, "the Demon can be that planter (Michael: Demons can still plant)")
 	_check(rebut_ok == cases, "a frame's rebuttal of an evil liar is noted for evil")
 	_check(cool_ok == cases, "denied before the town, the frame gets no plant the next day, and can the day after")
-	_check(ctrl_hits >= 1 and cool_hits == 0, "nor an on-demand made-up sighting of them that day (%d of %d without the denial)" % [ctrl_hits, cases])
+	_check(ctrl_hits == cases, "(control) with the invention's draw set, and no denial, evil makes up a sighting of the frame on demand (%d of %d)" % [ctrl_hits, cases])
+	_check(cool_hits == 0, "with the denial, on the same draws, it makes up none (%d of %d)" % [cool_hits, ctrl_hits])

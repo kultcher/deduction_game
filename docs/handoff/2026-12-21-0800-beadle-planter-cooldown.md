@@ -34,14 +34,15 @@ frame there.
 
 ## Measured
 
-- `test_planter_cooldown` (new, 6 checks), passing. Six deals found by setup alone
+- `test_planter_cooldown` (new, 7 checks), passing. Six deals found by setup alone
   (`FixtureSeeds.search_deal`, Codex on #1226), every one asserted:
   - the murder block's resident is chosen over a chattier Minion with a Night Watch sighting at
     the kill in 6 of 6 (all 6 were the Demon);
   - the rebuttal is noted;
   - no plant the next day, and planting resumes the day after;
-  - on the cooldown day, the same draws with and without the denial: an on-demand made-up
-    sighting of the frame in 3 of 6 without it, 0 with it (fails without the fix: 3 with it).
+  - on the cooldown day, with the invention's draw set by choosing the stream and the same draws
+    with and without the denial: an on-demand made-up sighting of the frame in 6 of 6 without it,
+    0 with it (fails without the fix: 6 with it).
 - `test_frame_planter_fixes`, `test_evil_play`, `test_night0_fake_sightings`: pass locally (frame planter and night-0 re-run after merging #1209).
 - Golden: re-baselined to `baseline_4544f3a` on top of #1209, two captures identical. Only seed 900 moves: on day 3 the cooldown holds back a planted sighting of Jory, so Constance's nomination cites only her night-0 window sighting. Same outcome (no hanging through day 4). A capture with the murder-block lean off diverges at the same record, so the cooldown is the cause.
 
