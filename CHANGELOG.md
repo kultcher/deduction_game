@@ -33,11 +33,20 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   if you'd accused them. #1221
 - **A Veteran never doubts its own gift** (surviving the attack can't be faked), and the stance log
   shows real suspicion beside the number clamped at zero. Lantern. #1220
+- **A relayed dead reading can be contested:** when someone tells the town a reading a dead soul
+  supposedly gave them, a living soul the dead told otherwise answers ("That isn't what they told
+  me"), and each listener keeps one version. Evil answers only for a night before its own talk
+  with the dead. Beadle. #1234
 - **Evil waits a day before planting another sighting on someone who publicly denied one,** and the
   plant leans to the evil soul living on the murder block. In 35941 Lian planted sightings of Odette
   on days 4 and 5, and she denied each. Golden re-baselined. Beadle. #1226
 
-### Smarter evil (Beadle)
+### Smarter evil and balance (Beadle)
+- **A weaker pile-on ("lowest", Michael):** each voice already against a nominee pushes the other
+  voters toward yes by two-thirds as much as before, up to a lower cap (`CONSENSUS_BASE`
+  0.09 → 0.06, cap 0.22 → 0.15). In Beadle's 10-game test, hangings that needed the pile-on fell
+  from 1 in 3 to 1 in 5, and unanimous votes by about a third, with no stalling. Golden
+  re-baselined. #1230
 - **The Demon reads an unclaimed walker as a likely walking gift (3.5):** a good soul it saw out
   with its own eyes, who hasn't claimed, is weighed as a kill target at the average worth of the
   walking gifts it could be. No scale-down and no seen-twice rule (Michael). #1206
@@ -57,6 +66,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Night secrets are gone from the judge** (Michael: abandoned for strictly mechanical
   explanations). A good soul is out only on a walking gift, the Unrequited's visit or a
   Confessor's summons. No change in play; golden moved only by float rounding. #1229
+- **A cache fix:** the judgement cache now judges on the same timeline its key describes. It had
+  blocked #1230. No change in play. #1233
 - **Faster dawns:** the daily belief rebuild re-tests only what could have moved (Argon's work,
   finished by Lantern). A day-4 dawn on 58715 runs about 18% faster, with nothing an NPC says or
   does changed (Michael accepted option (b), the small approximation that buys it). #1186
@@ -73,9 +84,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   item, evil corroborating a teammate's walking claim (#1222).
 
 ### Decided, not yet built
-- **The bandwagon set to "lowest":** in Beadle's 10-game test, hangings that needed the pile-on fell
-  from 1 in 3 to 1 in 5, and unanimous votes by about a third, with no stalling.
-- **Trust from a confirming reading cut by about a third,** with Lantern's Gravedigger echo fix.
+- **Trust from a confirming reading cut by about a third,** and no credit for a reading that just
+  repeats a hanging (#1224, open).
+- **The Confessor fix, approved to measure:** the summons excuse fades once no one can still be
+  the Confessor (to revisit when good NPCs can lie).
 - **The innocent-walk allowance cut to about 1 in 100,** test first (Lantern), and excuses that need
   a holder priced (B). The bigger lever, the hearing fade, waits on Michael.
 - **Log hiding and unhiding a card** (Herald, `[open]`).

@@ -110,6 +110,10 @@ world needs a good soul's false claim. The game doesn't produce that (Delusion a
 world should cost about what it costs in play.
 - Lantern should check first whether the judge already prices a good soul's false gift claim.
   If it does, this is a narrow bug fix rather than a new rule.
+- **Approved to measure (Michael, Dec 21):** the Confessor fix, in which the summons excuse
+  fades once no one can still be the Confessor. His note: "we may need to revisit this when we
+  add good NPCs that can lie." Once good souls can lie about their gift, a false claim is no
+  longer near-impossible, and this pricing has to follow it.
 
 ### C. No extra cap on poison and Delusion
 I considered capping how much one poisoned or Delusional reading can absorb, and recommend
@@ -259,6 +263,13 @@ only shows a strong case once the fade question is settled. See §7.
    to smarter_evil.md as §3.7, `[tentative]`.
 
 ## 7. The hearing fade (follow-up, Dec 21; waiting on Michael)
+
+**Where it stands (Michael, Dec 21):**
+- **V1, the player's sightings heard in full: waiting.** Lantern runs a batch first: as played,
+  A + V1, and A + V2 (the doubted share moved onto worlds where the witness lies, Lantern's
+  suggestion below). Michael decides after it.
+- **Lantern's other investigations go ahead, findings first:** the clash-lift, the other
+  allowances listed below, and Dorian's response to A.
 
 Lantern's corrected re-test (relayed by Seneschal, Dec 21):
 - **The player's vigil is heard at about two-thirds strength.** That comes from listeners'
