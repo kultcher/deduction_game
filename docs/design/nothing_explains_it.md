@@ -323,3 +323,38 @@ Lantern's corrected re-test (relayed by Seneschal, Dec 21):
      whether lying-witness worlds plus the chance of a broken reading leave enough doubt without
      the fade.
 
+
+### Lantern's batch results (Dec 21; findings only, Michael hasn't decided)
+
+**What one sighting does on its own,** beside the claims alone, as the share of listeners it leaves
+at 80% or more on its subject:
+
+| Whose sighting | Setting | Listeners at 80%+ |
+|---|---|---|
+| The player's | As played | 9 of 48 (19%) |
+| The player's | A + V1 (the 1-in-100 walk, the player heard in full) | 21 of 64 (33%) |
+| The player's | A + V1 and the three allowance changes | 50 of 62 (81%) |
+| An NPC's | As played | 6 of 107 (6%) |
+| An NPC's | A + V2 (everyone heard in full) | 2 of 167 (1%) |
+
+The three allowance changes are: no 8% floor on watch lists, the "I was home" allowance for walkers
+only, and honest claims followed in full.
+
+- **For NPC witnesses, "they might be lying" already supplies enough doubt without the fade.** That
+  bears out Michael's guess that natural listener doubt may be enough.
+- **For the player it doesn't,** because the judge has no world where the player lies. The more
+  excuses are removed, the closer one player sighting gets to proof, which is Michael's core
+  worry.
+- **A correction to the 35941 reading above:** the fade isn't the only lever. The excuses matter most
+  once the fade is gone, which supports option A as part of a package, not alone.
+- **Out-deduction:** among people named in a held card, day-3 beliefs at 80% or more rise from 19 of
+  156 to 28 of 154 with A + V1. None were about good souls.
+- **Option B, the Confessor fix:** Lantern's corrected version changes no hanging or winner in 6
+  Confessor games. The summons must stay at full strength once anyone has claimed or reported as
+  the Confessor, or summoned innocents get hanged.
+- **Limits:** 6 ten-NPC games per setting, so win counts aren't evidence. The bot watches people it
+  already suspects, so these games understate how often a real player's lookout would catch an
+  innocent walker. Every setting was run before #1224.
+
+**The question this leaves for Michael:** what should supply doubt in the player's own sightings, if
+not the fade, when the judge can't imagine the player lying?
