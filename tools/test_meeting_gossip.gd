@@ -35,8 +35,10 @@ func _world():
 	g.w.phase = C.MORNING
 	return g.w
 
+## A meeting seen after the player's choice, as World._witness_meeting notes it (`after`: the town view
+## never showed it, so it's news to the player; Michael, Dec 21; playtest 73956).
 func _meeting_belief(w, a, b) -> Dictionary:
-	return {"kind": "saw", "who": a.id, "loc": "mill", "block": w.loc_block("mill"), "day": w.day, "phase": w.phase, "with": b.id}
+	return {"kind": "saw", "who": a.id, "loc": "mill", "block": w.loc_block("mill"), "day": w.day, "phase": w.phase, "with": b.id, "after": true}
 
 func _witnesses() -> void:
 	var w = _world()
@@ -105,7 +107,7 @@ func _asked() -> void:
 	witness.beliefs = [_meeting_belief(w, a, b)]
 	hearer.beliefs = []
 	hearer.hearsay = [{"kind": "meeting", "about": a.id, "with": b.id, "loc": "mill", "block": w.loc_block("mill"), "day": w.day, "phase": w.phase,
-		"from": witness.id, "witness": witness.id, "via": witness.id, "key": "meeting:x"}]
+		"from": witness.id, "witness": witness.id, "via": witness.id, "key": "meeting:x", "after": true}]
 	var r1: Dictionary = MindDialogue.answer_opinion(w, witness, a)
 	var conv1: Array = r1.facts.filter(func(f): return f.get("kind", "") == "conversation")
 	_check(conv1.size() == 1 and str(conv1[0].source) == witness.id and not conv1[0].has("via"), "asked about one of them, a witness says it first hand")
@@ -125,6 +127,16 @@ func _asked() -> void:
 	var convd: Array = rd.facts.filter(func(f): return f.get("kind", "") == "conversation")
 	_check(convd.size() == 1 and str(convd[0].source) == witness.id and str(convd[0].get("via", "")) == hearer.id, "a dead witness's meeting, passed on, names them")
 	witness.alive = true
+	# Not a meeting the town view showed (before the player's choice): the player has its card
+	# already (Michael, Dec 21; playtest 73956).
+	var wv = _world()
+	var gv: Array = wv.living_good()
+	wv.player_loc = "tavern"
+	var seen_b: Dictionary = _meeting_belief(wv, gv[2], gv[3])
+	seen_b.erase("after")
+	gv[0].beliefs = [seen_b]
+	var rv: Dictionary = MindDialogue.answer_opinion(wv, gv[0], gv[2])
+	_check(rv.facts.filter(func(f): return f.get("kind", "") == "conversation").is_empty(), "not a meeting the town view showed: the player has it already")
 	# Not a meeting the player is looking at.
 	var w2 = _world()
 	var g2: Array = w2.living_good()
@@ -141,7 +153,7 @@ func _asked() -> void:
 	old_b.day = 1
 	g4[0].beliefs = [old_b]
 	g4[0].hearsay = [{"kind": "meeting", "about": g4[2].id, "with": g4[4].id, "loc": "wharf", "block": w4.loc_block("wharf"), "day": 2, "phase": C.MORNING,
-		"from": g4[1].id, "witness": g4[1].id, "via": g4[1].id, "key": "meeting:y"}]
+		"from": g4[1].id, "witness": g4[1].id, "via": g4[1].id, "key": "meeting:y", "after": true}]
 	var r4: Dictionary = MindDialogue.answer_opinion(w4, g4[0], g4[2])
 	var c4: Array = r4.facts.filter(func(f): return f.get("kind", "") == "conversation")
 	_check(c4.size() == 1 and g4[4].id in c4[0].subject, "the latest meeting is told first, even when an older one was seen first hand")

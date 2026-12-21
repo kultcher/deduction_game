@@ -15,8 +15,10 @@ needed; **[deferred]** = held for bigger design work.
 **Contents**
 
 - [Interface](#interface)
-  1. A button overhaul
-  2. "?" buttons for targeted help
+  1. A case-board cue when two of the player's cards contradict each other
+  2. A prompt at the meeting for an unpresented case
+  3. A button overhaul
+  4. "?" buttons for targeted help
 - [Cases and the Workshop](#cases-and-the-workshop)
   1. A case-strength helper that names what would firm the case up
   2. "Spam all the evidence": does a kitchen-sink case solve the game for the player?
@@ -62,6 +64,17 @@ needed; **[deferred]** = held for bigger design work.
   5. Talking to a group
 
 ## Interface
+
+- **A case-board cue when two of the player's cards contradict each other** (Michael, Dec 21,
+  from playtest 73956, #1189). In 73956 the player's lookouts and a Town Hall record contradicted
+  Jory's claim, and nothing flagged it. Owners **Herald**, with **Quill**. `[open]`
+
+- **A prompt at the meeting for an unpresented case** (Michael, Dec 21, from playtest 73956, #1189):
+  when the player has a filed case they haven't presented. In 73956 the player filed the right case
+  and never presented it or nominated all game. Owner **Herald**. `[open]`
+  The same playtest's lookout could have spoken for Merrin at her nomination. Defending a nominee
+  is already possible, by presenting an "X is good" case, so no new mechanic is needed (Michael,
+  Dec 21). If players don't find it, that belongs with this prompt and onboarding.
 
 - **A button overhaul** (Michael, Dec 20): larger buttons with icons directly on the map, possibly
   moving away from the bottom-left button layout. Related: the held "Conversation option buttons
