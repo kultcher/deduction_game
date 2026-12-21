@@ -672,12 +672,31 @@ static func _judge(view: Dictionary, template_case: Dictionary, listener: Dictio
 	LiveActivity.hex_factor_enabled = hex
 	if cache_verify:
 		CaseEval.verify_shortcuts = true
-	var ev: Dictionary = CaseEval.evaluate(view, case_for(template_case, ids), listener)
+	var ev: Dictionary = CaseEval.evaluate(_without_soft_events(view, listener, ids), case_for(template_case, ids), listener)
 	if cache_verify and CaseEval.shortcut_mismatches > mm_before:
 		cache_stats.wrong += CaseEval.shortcut_mismatches - mm_before
 	LiveActivity.hex_factor_enabled = was
 	CaseEval.verify_shortcuts = was_verify
 	return ev
+
+
+## The view a judgement reads: without the soft events (votes, nominations, accusations, said
+## readings) unless a judged card reads them, as `judge_key` keys it. A kept answer and a fresh
+## one then always see the same timeline (Lantern, Dec 21, on #1230: a yes vote, left out of
+## the key, still moved a fresh judgement in its last digits, so cache on and off parted).
+static func _without_soft_events(view: Dictionary, listener: Dictionary, ids: Array) -> Dictionary:
+	var timeline: Dictionary = view.get("timeline", {})
+	if not timeline.has("events"):
+		return view
+	var own: Array = listener.get("knowledge", {}).get("own_reports", [])
+	for c in view.get("cards", []):
+		if (c.id in ids or c.id in own) and str(c.get("role", "")) in SOFT_READERS:
+			return view
+	var out: Dictionary = view.duplicate(false)
+	var tl: Dictionary = timeline.duplicate(false)
+	tl["events"] = timeline.events.filter(func(e): return str(e.get("kind", "")) not in SOFT_EVENTS)
+	out["timeline"] = tl
+	return out
 
 
 static func logit(p: float, clip: float = CLIP) -> float:
