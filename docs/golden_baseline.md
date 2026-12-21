@@ -68,13 +68,19 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 21, NPCs don't pass on a conversation the town view showed): `baseline_7305322`
+### Current baseline (Dec 21, Lamplighter counts from a claim baseline): `baseline_90cb265`
+
+`tools/golden/baseline_90cb265/` is a local Linux capture of `claude/beadle-lamplighter-rubric` at `90cb265` (main after #1191), captured twice and identical at `--tol 0`. It is `baseline_7305322` plus Michael's Lamplighter rubric (Dec 21; playtest 73956): an evil Lamplighter bluff counts the walkers evil can vouch for (claimed good walkers, the Demon once it walks, walking bluffs) with a kept offset of -1, 0 or +1, and the Storyteller's broken count reads the same baseline (Quill). The old count's draw is still taken, so the world's stream is unchanged.
+- **Outcomes are identical on all five seeds** (hangings, winners, days).
+- **What diverged:** the Lamplighter counts and their reasons. 54875 and 900: the bluffer's first count and its reason (baseline 0, +1 to suggest a walking Minion that isn't there). 692: Hollis's first bluff count, 2 to 1. 42: Dorian's broken night-2 count (the Storyteller's). 98933 is identical.
+
+### Previous baseline (Dec 21, NPCs don't pass on a conversation the town view showed): `baseline_7305322` (replaced Dec 21)
 
 `tools/golden/baseline_7305322/` is a local Linux capture of `claude/beadle-public-conversations` at `7305322` (main `60df944`), captured twice and identical at `--tol 0`. It is `baseline_2246dbe` plus playtest 73956's fix (Michael, Dec 21): a meeting someone saw after the player's choice is marked `after` on the witness's belief and on the gossip that carries it, and only those are passed on to the player (the town view already showed the rest).
 - **Behaviour is identical on all five seeds.** With `--ignore engine,after`, every record matches `baseline_2246dbe` at `--tol 0`; the passive golden player never asks the questions the fix touches.
 - **What diverged (data only):** the new `after` key on meeting beliefs and on meeting gossip in NPCs' hearsay, from day 1 on 54875, 692, 900 and 98933; 42 is identical.
 
-### Previous baseline (Dec 20, fewer bare accusations from evil): `baseline_2246dbe` (replaced Dec 21)
+### Earlier baseline (Dec 20, fewer bare accusations from evil): `baseline_2246dbe` (replaced Dec 21)
 
 `tools/golden/baseline_2246dbe/` is a local Linux capture of `claude/beadle-bare-accuse-tune` at `2246dbe` (main `1dffa3d`), captured twice and identical at `--tol 0`. It is `baseline_f4881f1` with `BARE_ACCUSE_HOLD` 0.40 → 0.55. With nothing to cite or borrow against its frame, evil now holds its tongue a little over half the time rather than accuse on "something's off" alone (Michael, Dec 20; the Dec 20 sweep).
 - **42, 692 and 900 are identical.**
