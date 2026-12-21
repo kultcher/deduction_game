@@ -769,6 +769,11 @@ static func dead_invention(w, n) -> Dictionary:
 			night = invention_night(dd, talked, role)
 			if night < 0:
 				continue
+			# Not before the gift begins (a Confessor, Monitor or Psychologist starts on the second
+			# night; Codex on #1209): the dead couldn't have had that reading.
+			var gdef = C.role_def(role)
+			if gdef == null or night < int(gdef.min_gift_day) or (gdef.first_night and night != 0):
+				continue
 			var s_read: String = EvilFrames.bluff_target(w, role, false, n.id)
 			if s_read == "" or not w.by_id.has(s_read):
 				continue

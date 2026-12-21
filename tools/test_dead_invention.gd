@@ -121,6 +121,8 @@ func _run() -> void:
 	var night: int = int(e.get("day", -1))
 	var fits: Array = Evil.fitting_dead_gifts(w, n)
 	check(not ("gravedigger" in fits) and not ("executor" in fits), "no gift whose reading is about a hanging or a death, which may postdate the talk (Codex on #1209)")
+	var e_def = C.role_def(str(e.get("role", "")))
+	check(e_def != null and night >= int(e_def.min_gift_day), "the reading's night isn't before its gift begins (Codex on #1209)")
 	check(str(e.get("role", "")) in fits and night == Evil.invention_night(dd, int(dd.death_day), str(e.get("role", ""))), "drawn yes: a reading in a gift that fits (%s, of %s), for a night the dead could have told: %s" % [str(e.get("role", "")), str(fits), str(e.get("text", ""))])
 
 	# Two good listeners: one the dead told its own reading of that night (a different one), before it
