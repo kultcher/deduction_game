@@ -30,6 +30,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   1. Smarter evil
   2. The Brute, merged
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
+  1. Log hiding and unhiding a card
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [Interface](#interface)
     1. Ensure most buttons have tooltips
@@ -189,8 +190,11 @@ from an older compile (#192); an evil Medium's relay about the first victim nami
 listener (#273), both Lantern's; defenders weighing secrets the game can't deal (#432,
 Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829, Lantern).
 
-Nothing open here now; the last item (Succession breaks earlier clears) was checked and closed
-Dec 20 (Lantern): the shared model already held it (BACKLOG_COMPLETED.md).
+The last item before Dec 21, Succession breaks earlier clears, was checked and closed Dec 20
+(Lantern): the shared model already held it (BACKLOG_COMPLETED.md).
+
+- **Log hiding and unhiding a card** (Michael, Dec 21, from playtest 35941), so a playtest review can
+  tell when a case was hidden. Owner **Herald**. `[open]`
 
 ## 2. Small features and tuning (a day or so each)
 

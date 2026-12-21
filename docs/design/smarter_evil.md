@@ -158,6 +158,17 @@ Night Watch, Confessor or Medium.
 
 ---
 
+## 3a. Rulings from playtest 35941 (Michael, Dec 21)
+
+- **Being built now, outside the backlog: the planter's cooldown** (Beadle). Evil waits at least a
+  day before planting another sighting on someone who publicly denied the last one. The Demon can
+  still plant. When an evil soul lives on the night's murder block, evil leans toward it doing the
+  planting.
+- **Declined:** Gravedigger frames choosing the Revenant less often. It stays possible; in 35941,
+  Lian had a good chance to avoid that lie.
+- **Not pursued for now:** making the "they must be Delusional" excuse wear thin when false readings
+  keep helping evil. Telling in the moment what helps evil is too hard.
+
 ## 4. Before any build
 
 - **Done:** the two surveys and the bare-accusation measurement (#1098), with Michael's rulings
