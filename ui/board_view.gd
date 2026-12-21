@@ -306,11 +306,20 @@ func _draw() -> void:
 			var slot: int = 0
 			var drawn: Dictionary = {}   # who -> dot centre (world), first dot per person
 			var convos: Array = []
+			var dots: Array = []
 			for k in range(idxs.size()):
 				var it: Dictionary = lay["items"][idxs[k]]
 				if it["mark"] == "convo":
 					convos.append(it)
-					continue
+				else:
+					dots.append(it)
+			# Two people seen talking sit side by side on one line, so the conversation's node
+			# lands between them rather than between two lines (playtest 73956).
+			var pairs: Array = []
+			for cv in convos:
+				pairs.append(g.board[cv["card"] - 1].get("subject", []))
+			for di in dot_order(dots.map(func(d): return d["who"]), pairs, _per_line()):
+				var it: Dictionary = dots[di]
 				_draw_dot(it, row, col, slot)
 				if it["who"] != "" and not drawn.has(it["who"]):
 					drawn[it["who"]] = _dot_center(row, col, slot)
@@ -324,8 +333,12 @@ func _draw() -> void:
 				var subj: Array = g.board[it2["card"] - 1].get("subject", [])
 				var anchors: Array = subj.filter(func(p): return drawn.has(p)).map(func(p): return drawn[p])
 				var at: Vector2
-				if anchors.size() >= 2:
+				if anchors.size() >= 2 and is_equal_approx(anchors[0].y, anchors[1].y):
 					at = (anchors[0] + anchors[1]) / 2.0 - Vector2(0, DOT * 0.5)
+				elif anchors.size() >= 2:
+					# Still split over two lines (a crowded cell): mark the upper one's shoulder.
+					var upper: Vector2 = anchors[0] if anchors[0].y < anchors[1].y else anchors[1]
+					at = upper + Vector2(DOT * 0.42, -DOT * 0.42)
 				elif anchors.size() == 1:
 					at = anchors[0] + Vector2(DOT * 0.42, -DOT * 0.42)
 				else:
@@ -727,8 +740,49 @@ static func extras_tip(count: int) -> String:
 		return "1 additional person was there; you don't know who."
 	return "%d additional people were there; you don't know who." % count
 
+static func _per_line() -> int:
+	return maxi(1, int((COL_W - 8.0) / (DOT + 6.0)))
+
+## The order to draw a cell's dots in, as indices into `whos` (each dot's person, "" for none):
+## talking pairs first (the first dots of the two people in one of `pairs`, a conversation's
+## subject), each pair side by side, then everyone else in the given order. A pair that would
+## straddle a line break waits behind an unpaired dot when there is one (playtest 73956).
+static func dot_order(whos: Array, pairs: Array, per_line: int) -> Array:
+	var first: Dictionary = {}   # who -> index of their first dot
+	for i in range(whos.size()):
+		if whos[i] != "" and not first.has(whos[i]):
+			first[whos[i]] = i
+	var partner: Dictionary = {}   # index -> partner's index
+	for p in pairs:
+		if p.size() >= 2 and first.has(p[0]) and first.has(p[1]) and p[0] != p[1]:
+			var a: int = first[p[0]]
+			var b: int = first[p[1]]
+			if not partner.has(a) and not partner.has(b):
+				partner[a] = b
+				partner[b] = a
+	var out: Array = []
+	var placed: Dictionary = {}
+	var singles: Array = range(whos.size()).filter(func(k): return not partner.has(k))
+	for i in range(whos.size()):
+		if not partner.has(i) or placed.has(i):
+			continue
+		if per_line > 1 and out.size() % per_line == per_line - 1:
+			for k in singles:
+				if not placed.has(k):
+					out.append(k)
+					placed[k] = true
+					break
+		out.append(i)
+		out.append(partner[i])
+		placed[i] = true
+		placed[partner[i]] = true
+	for k in singles:
+		if not placed.has(k):
+			out.append(k)
+	return out
+
 func _dot_center(row: String, col: String, k: int) -> Vector2:
-	var per_line = maxi(1, int((COL_W - 8.0) / (DOT + 6.0)))
+	var per_line = _per_line()
 	return Vector2(col_x[col] + 4.0 + (k % per_line) * (DOT + 6.0) + DOT / 2.0 + 2.0, row_y[row] + ROW_PAD / 2.0 + (k / per_line) * (DOT + 18.0) + DOT / 2.0)
 
 ## A conversation you saw or were told of: a small node between the two people's dots
