@@ -377,8 +377,10 @@ func _witness_meeting(a, b) -> void:
 		if x == a or x == b or x.at_home() or x.loc != a.loc:
 			continue
 		for pr in [[a, b], [b, a]]:
+			# `after`: talked after the player's choice, so the town view never showed it; only these are
+			# news to the player (Michael, Dec 21; playtest 73956).
 			x.beliefs.append({"kind": "saw", "who": pr[0].id, "loc": a.loc, "block": loc_block(a.loc),
-				"day": day, "phase": phase, "with": pr[1].id})
+				"day": day, "phase": phase, "with": pr[1].id, "after": true})
 
 ## After the player's action: remaining idlers on the same location may pair off.
 func _post_pair(talked_id: String) -> void:

@@ -11,10 +11,16 @@
 ##   - A kill: after a beat the pitchfork stabs in, the wheel shakes, the screen flashes red,
 ##     and the portrait is torn apart like paper, jagged and red at the tear, its strips flung
 ##     away (PaperTear, Michael, Dec 19-20; it was a red X).
-##   - No kill (the fakeout): the wheel lands on someone harmless; the pitchfork bumps them,
+##   - The player's ward held: the wheel lands on the warded door; the pitchfork bumps it,
 ##     bounces off and tumbles off screen.
+##   - Any other night without a kill (`collapse`): the wheel lands on no one. As it slows to
+##     half its top speed the pitchfork goes limp and falls away, and the wheel keeps turning,
+##     slower and slower to a lazy idle, until the player moves on. A bounce off a face would
+##     point at whoever a Warden saved, which the player mustn't learn from a save that isn't
+##     theirs (Michael, Dec 21; playtest 73956).
 ##   - Reduced motion: no spin and no shake. The slice and pitchfork fade in at the centre,
-##     then the tears appear and the strips fade (or the pitchfork fades away).
+##     then the tears appear and the strips fade (or the pitchfork fades away). A collapse
+##     shows the still wheel, and the pitchfork fades.
 ## Every frame is a pure function of one clock (`t`), so a skip, a test or a capture can
 ## jump to any moment. Herald places it and owns the flow around it; it shakes only its own
 ## stage, and `struck` is the hook for a sound or a wider shake.
@@ -47,6 +53,11 @@ const PORTRAIT_AT = 0.6
 ## How much larger the isolated slice grows.
 const FOCUS_SCALE = 1.5
 const TURNS = 3
+## The collapse (Michael, Dec 21): the wheel starts at the kill spin's top speed, slows toward a
+## lazy idle, and the pitchfork gives out as it passes half its top speed.
+const COLLAPSE_IDLE = 0.9       # radians a second the wheel keeps turning at, at last
+const COLLAPSE_EASE = 0.7       # how quickly it slows (per second)
+const COLLAPSE_FALL = 1.0       # seconds the pitchfork takes to sag and fall away
 ## On the strike the victim's face pops forward to this size before it tears, so the rips
 ## read (the isolated face alone is only a few dozen pixels across).
 const TEAR_POP = 2.2
@@ -55,6 +66,7 @@ var reduced_motion: bool = false
 var playing: bool = false
 var t: float = 0.0
 var kill: bool = true
+var collapse: bool = false   # no landing: the pitchfork gives out and the wheel spins on (see above)
 var people: Array = []
 var victim_index: int = 0
 ## The wheel's turn when the spin starts (NAN: a turn of its own choosing).
@@ -98,6 +110,7 @@ func _init() -> void:
 func play(step: Dictionary) -> void:
 	people = step.get("people", [])
 	kill = bool(step.get("kill", true))
+	collapse = not kill and bool(step.get("collapse", false))
 	start_angle = float(step.get("start_angle", NAN))
 	victim_index = maxi(0, people.map(func(p): return str(p.get("id", ""))).find(str(step.get("victim", ""))))
 	_build()
@@ -122,14 +135,25 @@ func ends_at() -> float:
 func skip_to_end() -> void:
 	if _plan.is_empty():
 		return
-	t = _plan.end
+	t = maxf(t, _plan.end)
 	_apply()
 	# Stopped before the signals go out: a `finished` handler may start the next one (Codex).
+	# A collapse's wheel keeps turning past its end all the same (see advance()).
 	playing = false
 	_emit_due()
 
 
 func advance(delta: float) -> void:
+	if collapse and not _plan.is_empty():
+		# The wheel never stops. Its beat ends as usual (`playing` goes false and `finished` goes
+		# out, so the overlay moves on to the line below), but it keeps turning until the player
+		# moves on and the overlay clears it.
+		t += delta
+		_apply()
+		if playing and t >= _plan.end:
+			playing = false
+		_emit_due()
+		return
 	if not playing:
 		return
 	t = minf(t + delta, _plan.end)
@@ -152,7 +176,7 @@ func _notification(what: int) -> void:
 func _emit_due() -> void:
 	var plan: Dictionary = _plan
 	for k in ["landed", "strike", "end"]:
-		if t >= _plan[k] and not _emitted.has(k):
+		if _plan.has(k) and t >= _plan[k] and not _emitted.has(k):   # a collapse never lands
 			_emitted[k] = true
 			match k:
 				"landed": landed.emit()
@@ -194,7 +218,7 @@ func _build() -> void:
 		slices.append(s)
 	stage.add_child(frame)
 	# The victim's slice draws above the frame, so it can leave the wheel cleanly.
-	if not slices.is_empty():
+	if not slices.is_empty() and not collapse:   # a collapse has no victim to lift
 		stage.move_child(slices[victim_index], -1)
 	stage.add_child(pitchfork)
 	tear = null
@@ -271,6 +295,13 @@ static func _face_disc(face: Texture2D, fill: Color, side: int) -> Texture2D:
 func _make_plan() -> Dictionary:
 	var torn: float = tear.ends_at() if tear != null else 0.0
 	var falls: float = tear.collapse_at() if tear != null else 0.0
+	if collapse:
+		if reduced_motion:
+			return {"appear": [0.0, 0.4], "strike": 0.8, "fall": [0.8, 1.2], "end": 1.4}
+		var gone: float = 0.3 + collapse_after()
+		# `spin` is where the ratchet clicks while it slows; the wheel turns on past it.
+		return {"appear": [0.0, 0.3], "spin": [0.3, gone + 0.9], "strike": gone,
+			"fall": [gone, gone + COLLAPSE_FALL], "end": gone + COLLAPSE_FALL + 0.2}
 	if reduced_motion:
 		var rp = {"appear": [0.0, 0.4], "landed": 0.4, "strike": 1.1, "end": 2.0}
 		if kill:
@@ -305,9 +336,32 @@ static func _smooth(u: float) -> float:
 	return u * u * (3.0 - 2.0 * u)
 
 
+## The kill spin's top speed (radians a second), at its start: the collapse starts there too.
+func top_speed() -> float:
+	var n: int = maxi(1, people.size())
+	return 4.0 * (TAU * TURNS + TAU / n * 0.5 + 0.7) / 2.2
+
+## Seconds into a collapse's spin until it has slowed to half its top speed.
+func collapse_after() -> float:
+	var w0: float = top_speed()
+	return log((w0 - COLLAPSE_IDLE) / (0.5 * w0 - COLLAPSE_IDLE)) / COLLAPSE_EASE
+
+## The wheel's turn speed at time `tt` (radians a second), for a collapse.
+func collapse_speed(tt: float) -> float:
+	var dt: float = maxf(0.0, tt - 0.3)
+	return COLLAPSE_IDLE + (top_speed() - COLLAPSE_IDLE) * exp(-COLLAPSE_EASE * dt)
+
 ## The wheel's rotation at time `tt`: several turns, slowing to a stop with the victim's
-## slice (its middle) under the pitchfork, on the right.
+## slice (its middle) under the pitchfork, on the right. A collapse slows toward its idle and
+## never stops.
 func wheel_rotation(tt: float) -> float:
+	if collapse:
+		var base: float = 0.0 if is_nan(start_angle) else start_angle
+		if reduced_motion:
+			return base
+		var dt: float = maxf(0.0, tt - 0.3)
+		var w0: float = top_speed()
+		return base - (COLLAPSE_IDLE * dt + (w0 - COLLAPSE_IDLE) / COLLAPSE_EASE * (1.0 - exp(-COLLAPSE_EASE * dt)))
 	var n: int = maxi(1, people.size())
 	var step: float = TAU / n
 	var rest: float = -victim_index * step
@@ -323,6 +377,8 @@ func wheel_rotation(tt: float) -> float:
 
 ## The wheel's turn once it has stopped: pass it as the next spin's `start_angle`.
 func end_angle() -> float:
+	if collapse:
+		return fposmod(wheel_rotation(t), TAU)
 	var n: int = maxi(1, people.size())
 	return fposmod(-victim_index * TAU / n, TAU)
 
@@ -338,6 +394,9 @@ func _apply() -> void:
 	var n: int = maxi(1, people.size())
 	var step: float = TAU / n
 	var appear: float = _smooth(_u(t, _plan.appear))
+	if collapse:
+		_apply_collapse(c, r, rot, step, appear)
+		return
 	var iso: float = 1.0 if reduced_motion else _smooth(_u(t, _plan.isolate))
 
 	# The wheel and the other slices.
@@ -444,6 +503,51 @@ func _apply() -> void:
 			var amp: float = _geo.d * 0.022 * (1.0 - sh)
 			shake = Vector2(sin(t * 97.0), cos(t * 83.0)) * amp
 	stage.position = shake
+
+
+## A collapse: the whole wheel turning, no slice isolated, and the pitchfork at the rim going limp
+## as the wheel passes half speed: it sags tines-down, slips off the rim and fades as it falls.
+## With reduced motion the wheel stands still and the pitchfork just fades.
+func _apply_collapse(c: Vector2, r: float, rot: float, step: float, appear: float) -> void:
+	var sc: float = lerpf(0.92, 1.0, appear)
+	frame.position = c
+	frame.rotation = rot
+	frame.scale = Vector2.ONE * sc
+	frame.modulate.a = appear
+	for i in range(slices.size()):
+		var s = slices[i]
+		s.position = c
+		s.rotation = rot + i * step
+		s.scale = frame.scale
+		s.modulate.a = appear
+		s.face.visible = true
+	var rest_tip: Vector2 = c + Vector2(r * 0.93, 0.0) * sc
+	var tip: Vector2 = rest_tip
+	var d_rot: float = 0.0
+	var d_alpha: float = appear
+	var f: float = _u(t, _plan.fall)
+	if reduced_motion:
+		d_alpha *= 1.0 - _smooth(f)
+	elif f > 0.0:
+		# Limp: it droops from near the end of its handle, as if the hand holding it went slack, so
+		# the tines swing down, away from the wheel; then it drops and fades before it's gone far.
+		var grip: Vector2 = rest_tip + Vector2((pitchfork as Pitchfork).length * sc * 0.85, 0.0)
+		var sag: float = clampf(f / 0.5, 0.0, 1.0)
+		sag = sag * sag * (3.0 - 2.0 * sag)
+		d_rot = -1.2 * sag
+		tip = grip + (rest_tip - grip).rotated(d_rot)
+		var drop: float = maxf(0.0, f - 0.4) / 0.6
+		tip += Vector2(r * 0.04 * drop, r * 0.6 * drop * drop)
+		d_alpha *= 1.0 - _smooth(clampf((f - 0.55) / 0.45, 0.0, 1.0))
+	pitchfork.position = tip
+	pitchfork.rotation = d_rot
+	pitchfork.scale = Vector2.ONE * sc
+	pitchfork.modulate.a = d_alpha
+	pitchfork.visible = d_alpha > 0.001
+	flash.color.a = 0.0
+	stage.position = Vector2.ZERO
+	if tear != null:
+		tear.visible = false
 
 
 ## The current isolated portrait's centre on screen (for Herald's captions).

@@ -74,6 +74,7 @@ var confessor_visited: Array = []  # Confessor: people already visited (they vis
 var confessor_last: String = ""     # Confessor: whom it summoned last night (never two nights running)
 var summoned_nights: Dictionary = {} # night -> block: taken out by the Confessor's summons, in a trance (it believes it stayed home)
 var turned_day = -1
+var freed_day = -1            # the day a curse on them lifted (the totem found), or -1
 
 ## Suspicion of each other NPC id (0 = trusting, 1+ = convinced evil).
 ## Unclamped totals; use Mind.susp / Mind.suspicion_view when reading beliefs.

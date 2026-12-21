@@ -35,6 +35,7 @@ static func clear_all() -> void:
 	CaseEval._cc_movement_epoch = -1
 	CaseEval._cc_generation += 1
 	CaseEval.shortcut_mismatches = 0
+	CaseEval.batch_swaps = {"batched": 0, "routed_out": 0, "with_route_reports": 0}
 	CaseEval._coarse_cache.clear()
 	CaseEval._own_cache.clear()
 	CaseEval._own_checked_cache.clear()

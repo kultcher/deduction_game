@@ -395,7 +395,7 @@ def watch_stats(games):
         counts[f] = sum(r.get(f, 0) for r in games)
     # Michael's Dec 20 additions: summed tallies, and the games that carry them (older records don't).
     dec20 = {}
-    for key in ["kill_switch", "lie_rework", "block_pref", "cant_follow", "bare_accuse", "revenant_frame"]:
+    for key in ["kill_switch", "lie_rework", "block_pref", "cant_follow", "bare_accuse", "revenant_frame", "spare_delusional"]:
         rows = [r["watch"][key] for r in games if key in r["watch"]]
         tot = defaultdict(int)
         for row in rows:
@@ -531,6 +531,13 @@ def dec20_section(d, frac, out):
                        % (frac(t.get("lost_thread", 0), t.get("heard", 0)), t.get("clashes_own", 0)))
         else:
             out.append("- \"I lost the thread\": no presented cases heard in this cell.")
+    sd = d.get("spare_delusional", {})
+    if sd.get("games"):
+        t = sd["tally"]
+        inf = t.get("inferred_real", 0) + t.get("inferred_wrong", 0)
+        real = t.get("inferred_real", 0) + t.get("missed_real", 0)
+        out.append("- Spare the Delusional (smarter evil 3.1): evil took %d kill candidates to be Delusional, %s of them rightly; it saw through %s of the real Delusional's candidacies. The spare changed the pick %d times; %d taken for Delusional were killed all the same."
+                   % (inf, frac(t.get("inferred_real", 0), inf), frac(t.get("inferred_real", 0), real), t.get("changed_pick", 0), t.get("killed_inferred", 0)))
     ba = d.get("bare_accuse", {})
     if ba.get("games"):
         t = ba["tally"]

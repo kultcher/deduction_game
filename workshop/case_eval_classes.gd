@@ -1048,7 +1048,11 @@ static var _doubted_fits_cache: Dictionary = {}
 ## _class_fits on skipped cards and logs an error if it differs from fits (Lantern on #1174).
 static var verify_shortcuts: bool = false
 static var shortcut_mismatches: int = 0
-const _ROUTE_REPORT_ROLES: Array = ["sexton", "lamplighter", "nightwatch", "warden", "medium", "monitor", "veteran", "confessor"]
+## Doubted-reading swaps taken by the batch, and those the exact route guard sent down the old
+## path (RoleConstraints.batch_routes_match), since the caches were last cleared;
+## with_route_reports counts the batched swaps whose cards hold a route report (the blanket bar
+## before Dec 20 kept those out).
+static var batch_swaps: Dictionary = {"batched": 0, "routed_out": 0, "with_route_reports": 0}
 
 static func _report_content_affects_fits(card: Dictionary, cards: Array) -> bool:
 	var r: String = str(card.get("role", ""))
@@ -1162,10 +1166,9 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 		var self_id_b: String = str(knowledge.get("self", ""))
 		var counting_b: Array = role_cards_b.filter(func(card): return Solver.marked_counts(card)) if (live_r and Solver.marked_count_weighting) else []
 		var forgot_b: Array = role_cards_b.filter(func(card): return _is_forgot_place(card)) if live_r else []
-		# Option (b) (Lantern / Codex on #1175): only batch when no unquoted report in role_cards_b
-		# is read by Activity.routes, so declaration-only and swap routes match _fits_over verbatim.
-		var has_route_report: bool = role_cards_b.any(func(rc): return rc.get("kind", "") == "report" and not bool(rc.get("quoted", false)) and str(rc.get("role", "")) in _ROUTE_REPORT_ROLES)
-		var batch_view_ok: bool = live_r and not role_cards_b.is_empty() and not has_route_report \
+		# Route reports no longer bar the batch outright (Lantern, Dec 20, on #1175): each swap's
+		# routes are checked exactly below (RoleConstraints.batch_routes_match).
+		var batch_view_ok: bool = live_r and not role_cards_b.is_empty() \
 			and not counting_b.any(func(c): return str(c.get("source", "")) == self_id_b) \
 			and not forgot_b.any(func(c): return str(c.get("source", "")) == self_id_b)
 		var role_card_ids: Dictionary = {}
@@ -1208,35 +1211,34 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 						shortcut_mismatches += 1
 						push_error("FAIL CaseEval: _report_content_affects_fits skipped card %s (role=%s) whose swapped fits differ" % [str(card.get("id", "")), str(card.get("role", ""))])
 			elif batch_view_ok and not indiv_excl and role_card_ids.has(str(card.get("id", ""))) and not bool(card.get("testimony_only", false)):
-				var sole_route: bool = false
-				if c_role in ["nightwatch", "warden", "medium", "monitor", "confessor"]:
-					var ng: int = int(card.get("night", -1))
-					if ng >= 0:
-						var cov: bool = false
-						var cid_s: String = str(card.get("id", ""))
-						for rc2 in role_cards_b:
-							if str(rc2.get("id", "")) == cid_s or bool(rc2.get("quoted", false)):
-								continue
-							if int(rc2.get("night", -1)) != ng:
-								continue
-							var rk2: String = str(rc2.get("kind", ""))
-							if rk2 in ["sighting", "coverage", "alibi"] or Movement.Live.is_night_refusal(rc2) or (rk2 == "report" and str(rc2.get("role", "")) in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]):
-								cov = true
-								break
-						sole_route = not cov
-				if not sole_route:
-					batch_swap_ids.append(str(card.get("id", "")))
-					batch_swap_d.append(d_i)
+				batch_swap_ids.append(str(card.get("id", "")))
+				batch_swap_d.append(d_i)
+		var personal_b: Dictionary = {}
+		if batch_swap_ids.size() >= 2:
+			personal_b = {"self": knowledge.get("self", ""), "own_role": knowledge.get("own_role", ""), "own_outings": knowledge.get("own_outings", {})}
+			if not knowledge.get("public_roles", {}).is_empty():
+				personal_b["public_roles"] = knowledge.public_roles
+			if personal_b.own_role == "" and personal_b.own_outings.is_empty() and personal_b.get("public_roles", {}).is_empty():
+				personal_b = {}
+			# The exact route guard (Lantern, Dec 20, on #1175): a swap whose own routes, neutral or
+			# personal, or whose declaration routes differ from the ones the batch reads takes the
+			# old path instead. This replaces the blanket bar on route reports and the sole-route
+			# heuristic.
+			var route_ok: PackedByteArray = Solver.Roles.batch_routes_match(view, role_cards_b, personal_b, batch_swap_ids)
+			var kept_ids: Array = []
+			var kept_d: Array = []
+			for bi in range(batch_swap_ids.size()):
+				if route_ok[bi] != 0:
+					kept_ids.append(batch_swap_ids[bi])
+					kept_d.append(batch_swap_d[bi])
+			batch_swaps.routed_out += batch_swap_ids.size() - kept_ids.size()
+			batch_swap_ids = kept_ids
+			batch_swap_d = kept_d
 		if batch_swap_ids.size() >= 2:
 			var u_key_b: String = Solver._universe_key(view)
 			var universe_b: Array = Solver.universe(view)
 			var cc_reps_h: int = _cc_reps_handle(u_key_b, universe_b, cc.rep)
 			if cc_reps_h >= 0:
-				var personal_b: Dictionary = {"self": knowledge.get("self", ""), "own_role": knowledge.get("own_role", ""), "own_outings": knowledge.get("own_outings", {})}
-				if not knowledge.get("public_roles", {}).is_empty():
-					personal_b["public_roles"] = knowledge.public_roles
-				if personal_b.own_role == "" and personal_b.own_outings.is_empty() and personal_b.get("public_roles", {}).is_empty():
-					personal_b = {}
 				var w_all_b := PackedFloat64Array()
 				if _has_bluff_card(role_cards_b):
 					w_all_b = Solver.Roles.bluff_weights(view, [], role_cards_b, cc_reps_h, PackedInt32Array())
@@ -1246,6 +1248,9 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 				var cf_w_b: PackedFloat64Array = _confessor_forgot_weights_cs(view, [], forgot_b, self_id_b, live_r, cc_reps_h, PackedInt32Array()) if not forgot_b.is_empty() else PackedFloat64Array()
 				var batch_flat: PackedFloat64Array = Solver.Roles.fits_weights_batch(view, cc_reps_h, role_cards_b, personal_b, batch_swap_ids, DEFAULT_ERR, w_all_b, rs_w_b, mc_w_b, cf_w_b)
 				if batch_flat.size() == batch_swap_ids.size() * nc:
+					batch_swaps.batched += batch_swap_ids.size()
+					if role_cards_b.any(func(rc): return rc.get("kind", "") == "report" and not bool(rc.get("quoted", false)) and str(rc.get("role", "")) in ["sexton", "lamplighter", "nightwatch", "warden", "medium", "monitor", "veteran", "confessor"]):
+						batch_swaps.with_route_reports += batch_swap_ids.size()
 					var in_case_ids: Dictionary = {}
 					for c in cards:
 						in_case_ids[str(c.get("id", ""))] = true
@@ -1265,6 +1270,23 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 								if alt_slice[x] > 0.0:
 									alt_slice[x] *= own_cf_b[x]
 						alts_by_d[batch_swap_d[bi]] = alt_slice
+						# cache_verify checks each batched swap against the old path (Lantern, Dec 20).
+						if verify_shortcuts:
+							var b_card: Dictionary = doubted[batch_swap_d[bi]][0]
+							var b_claimed: Dictionary = b_card.duplicate()
+							b_claimed.kind = "claim"
+							b_claimed.data = {}
+							var b_swapped: Array = cards.map(func(c): return b_claimed if c.id == b_card.id else c)
+							var b_check: PackedFloat64Array = _class_fits(view, cc, b_swapped, knowledge)
+							var b_diff: bool = b_check.size() != alt_slice.size()
+							if not b_diff:
+								for vi in range(alt_slice.size()):
+									if alt_slice[vi] != b_check[vi]:
+										b_diff = true
+										break
+							if b_diff:
+								shortcut_mismatches += 1
+								push_error("FAIL CaseEval: the batched doubted fit for card %s (role=%s) differs from the old path" % [str(b_card.get("id", "")), str(b_card.get("role", ""))])
 		var alone_brokens := PackedFloat64Array()
 		var content_ps := PackedFloat64Array()
 		var r_indices := PackedInt32Array()

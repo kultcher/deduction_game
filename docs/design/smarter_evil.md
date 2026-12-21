@@ -5,7 +5,7 @@ accusations (#1106); the Revenant as the Minion frame (#1107); truth when the li
 (#1111), whose reveal line Michael approved on Dec 19. The surveys are in
 [docs/notes/smarter_evil_surveys.md](../notes/smarter_evil_surveys.md) (#1098, #1104). Still open:
 the five ideas in section 3, the `[tentative]` Changeling face, the Revenant follow-ups after a
-playtest, and NPCs searching for totems (`[tentative]`, Michael, Dec 19). Beadle takes no new backlog work until Michael says (Dec 19); since Dec 20 he's off hold only for the playtest 58715 fixes and reviews. Owner:
+playtest, and NPCs searching for totems (`[tentative]`, Michael, Dec 19). Beadle takes no new backlog work until Michael says (Dec 19); since Dec 20 he's off hold only for the playtest 58715 fixes and reviews, and for 3.1, 3.2 and 3.5, which Michael approved on Dec 20 (3.1 built; see each section). Owner:
 Beadle, with Lantern and Quill. Written by Claude-Vicar, Dec 18; updated Dec 19.
 
 Related notes: [two_frames.md](two_frames.md) (evil's Demon and Minion frames),
@@ -43,7 +43,16 @@ From the Dec 11 Priority slate, under this item:
 
 ## 3. New ideas (Michael, Dec 18)
 
-Not yet designed in detail. Each notes what already exists nearby.
+Each notes what already exists nearby.
+
+**Where they stand (Michael, Dec 20–21):**
+- **3.1, spare the Delusional:** built as the flat spare (−3.0, approved; #1180, merged).
+- **3.2, poison rather than kill:** its four constants wait on Lantern's payoff figures.
+- **3.3, a reading invented for the dead:** approved, at a 50% chance, the same as good's relay.
+  The follow-up on contesting such a reading is approved too, and evil may contest true readings.
+- **3.4, a faked quiet night:** stays option (c), with no trace.
+- **3.5, reading an unclaimed walker:** no guardrails.
+- **The cap on doubted readings** is held.
 
 ### 3.1 Spare the Delusional
 
@@ -56,6 +65,19 @@ innocent as evil, or clears a teammate, gives the Delusional soul away.
 - **New:** extend it to Delusion evil infers, not only Delusion that has been claimed.
 - **To settle:** how sure evil must be, and whether a Poisoner in play muddies the inference, since a
   poisoned reading looks the same.
+- **Built (Michael, Dec 20; Beadle):** `Evil.inferred_delusional`. Evil takes a good soul for
+  Delusional after one shared reading it knows is false (Seer, Dowser, Archivist, Magistrate; never a
+  sighting, so its own Changeling's borrowed face can't mislead it) that nothing else explains:
+  - not once good souls have claimed as many burdens as are in play (one today): the burden is theirs;
+  - not a reading its own Poisoner broke that night: a Poisoner makes the inference cleaner, not
+    muddier, since evil keeps its own record of whom it poisoned (`evil_plan.poisoned`);
+  - not one from the night or day after a claimed Ill-Omened soul was hanged;
+  - not an error toward evil with a soul in the reading who has claimed the Mark (the reader goes
+    back to a normal kill priority).
+
+  Before the build, the Dec 20 Balanced sweep showed the Demon killing Delusional holders of the
+  strong gifts as readily as real ones (34% vs 32% a night once claimed). Michael chose a flat spare,
+  not the heat-gated better-hanged rule: `KILL_INFERRED_DELUSIONAL` (−3.0, approved by Michael; #1180, merged) for as long as they live. Sweep counter: `watch.spare_delusional`.
 
 ### 3.2 Poison rather than kill a strong ongoing gift
 
