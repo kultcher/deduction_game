@@ -68,9 +68,9 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 21, the town's pile-on weakened): `baseline_d0d17e2`
+### Current baseline (Dec 21, the town's pile-on weakened): `baseline_5cb3aec`
 
-`tools/golden/baseline_d0d17e2/` is a local Linux capture of `claude/beadle-bandwagon-lowest` at `d0d17e2` (main merged in after #1226), captured twice and identical at `--tol 0`. It is `baseline_4544f3a` with `CONSENSUS_BASE` 0.09 → 0.06 and `CONSENSUS_CAP` 0.22 → 0.15 (Michael, Dec 21: "lowest" from Beadle's 10-game test). Every voter's push from the town changes, so every seed diverges at its first meeting.
+`tools/golden/baseline_5cb3aec/` is a local Linux capture of `claude/beadle-bandwagon-lowest` at `5cb3aec` (main merged in after #1229), captured twice and identical at `--tol 0`, and matching this PR's first capture (`baseline_d0d17e2`, on #1226) at `--tol 1e-9`. It is `baseline_6f73c18` with `CONSENSUS_BASE` 0.09 → 0.06 and `CONSENSUS_CAP` 0.22 → 0.15 (Michael, Dec 21: "lowest" from Beadle's 10-game test). Every voter's push from the town changes, so every seed diverges at its first meeting.
 - **42 (7 NPCs):** diverges at record 55 (day 2). Outcome unchanged: no hanging through day 4, still running.
 - **54875 (10 NPCs):** diverges at record 25 (day 1). Isolde (evil, Changeling) is still hanged on day 2. On day 3 the town now hangs Jory (the Demon, 5 votes) instead of Agnes (evil, Revenant, 6 votes), and good wins on day 3. Before: still running at day 4.
 - **692 (10 NPCs):** diverges at record 20 (day 1). On day 3 the town now hangs Odette (good, Sexton, 6 votes) instead of Hollis (the Demon, 5 votes). Still running at day 4.

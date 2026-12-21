@@ -40,7 +40,7 @@ Suites touching the vote and the push pass locally: `test_martyr_declare`, `test
 `test_nomination_and_evil_tuning`, `test_readings_agree`, `test_roles_registry`, `test_social`,
 `test_social_evidence_boundary`, `test_vote_attribution`.
 
-Golden: re-baselined to `baseline_d0d17e2` on top of #1226, two captures identical. Every seed diverges at its first meeting (the push changes every voter). Outcomes: 54875 now hangs the Demon on day 3 instead of the Revenant, and good wins; 692 now hangs a good Sexton on day 3 instead of the Demon; 42, 900 and 98933 end as before.
+Golden: re-baselined to `baseline_5cb3aec` on top of #1229 (first taken as `baseline_d0d17e2` on #1226; the two match at `--tol 1e-9`, #1229's drift being rounding), two captures identical. Every seed diverges at its first meeting (the push changes every voter). Outcomes: 54875 now hangs the Demon on day 3 instead of the Revenant, and good wins; 692 now hangs a good Sexton on day 3 instead of the Demon; 42, 900 and 98933 end as before.
 
 ## Proposed for the backlog
 
