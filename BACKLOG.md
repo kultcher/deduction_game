@@ -143,6 +143,12 @@ Brute, held.
 
      [tentative] (Michael, Dec 18)
 
+   - **Evil corroborates a teammate's walking claim with a made-up sighting** (Michael, Dec 21). For
+     example, a Demon bluffing the Night Watch says it watched the Square while really killing on the
+     Docks, and a Minion who lives on the Square says "yes, I saw them on the Square". **Test first**
+     whether this ever helps the bluff, or only makes the Demon look more suspicious; build it only
+     if it helps. Owner **Beadle**. `[decided: test first]`
+
    - **The Revenant frame's follow-ups,** after a playtest: the Revenant that "stops defending"
      itself, or "provokes". Not chosen yet (Michael, Dec 18). Owner: **Beadle**.
 

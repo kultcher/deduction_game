@@ -158,6 +158,17 @@ Night Watch, Confessor or Medium.
 
 ---
 
+### 3.6 Corroborating a teammate's walking claim (Michael, Dec 21)
+
+Evil backs a teammate's walking bluff with a made-up sighting. For example, a Demon bluffing the
+Night Watch says it watched the Square while really killing on the Docks, and a Minion who lives on
+the Square says "yes, I saw them on the Square".
+
+- **Test first:** does this ever help the bluff, or does it only make the Demon look more
+  suspicious? Build it only if it helps. `[decided: test first]`
+- **Nearby today:** evil's alibi lie (#1004), where a Minion on its Demon's block may say it saw the
+  Demon stay in, and the existing catches for a sighting a listener can contradict.
+
 ## 3a. Rulings from playtest 35941 (Michael, Dec 21)
 
 - **Being built now, outside the backlog: the planter's cooldown** (Beadle). Evil waits at least a
