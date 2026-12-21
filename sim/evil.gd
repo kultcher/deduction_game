@@ -564,7 +564,11 @@ static func plan_daily_frame(w) -> void:
 				if w.living().any(func(p): return p != m and p.home_block == death_block):
 					cand = {"kind": "saw", "who": sg_id, "loc": "", "block": death_block, "day": nd, "phase": C.NIGHT, "how": "street", "detail": "street"}
 			else:
-				cand = {"kind": "saw", "who": sg_id, "loc": "", "block": death_block, "day": nd, "phase": C.NIGHT, "how": "street", "detail": "street"}
+				# A lamp count of none out can't also have seen the scapegoat out (Michael, Dec 21;
+				# playtest 73956, seq 1061 and 1072: Bartholomew planted Merrin out after counting no one).
+				var lamp: Dictionary = _own_fake_reading(m, nd, "lamplighter")
+				if lamp.is_empty() or int(lamp.get("data", {}).get("count", 1)) > 0:
+					cand = {"kind": "saw", "who": sg_id, "loc": "", "block": death_block, "day": nd, "phase": C.NIGHT, "how": "street", "detail": "street"}
 		elif m.home_block == sg.home_block and watch.is_empty() and not no_window:
 			cand = {"kind": "saw", "who": sg_id, "loc": "", "block": m.home_block, "day": nd, "phase": C.NIGHT, "how": "window", "detail": "leaving_home"}
 		if cand.is_empty():
@@ -1534,8 +1538,10 @@ static func choose_kill_target(w) -> String:
 			parts["veteran_with_poison"] = Tuning.Evil.KILL_VETERAN_WITH_POISON
 		elif vet:
 			parts["veteran_first_attack_wasted"] = Tuning.Evil.KILL_VETERAN_UNPOISONED
-		elif fails > 0:
+		elif fails > 0 and failed_kill_explained(w, n):
 			parts["failed_before"] = Tuning.Evil.KILL_FAILED_PENALTY * fails
+		elif fails > 0:
+			parts["failed_explained_away"] = 0.0  # whoever saved them is gone (Michael, Dec 21; playtest 73956)
 		if n.id in plan["spared"] and w.living().size() > 4:
 			parts["spared_keep_to_frame"] = Tuning.Evil.KILL_SPARED_KEEP
 		if warden_claimed and n.claim_public and n.claimed_role in C.INFO_ROLES:
@@ -1585,7 +1591,7 @@ static func choose_kill_target(w) -> String:
 	w.dlog.think(d.id, "kill_choice", "Demon targets %s (score %.2f)%s." % [best, best_s, " (an unpredictable choice: skipped its top three)" if zag else ""], {"scores": scores, "caution": plan.get("caution", 0.0), "zag": zag,
 		# The picks before and after weighing what the kill would prove, for the sweep (Codex on #1145;
 		# Michael, Dec 20). Log only.
-		"pick_before_proof": pick_before_proof, "pick": weighed_pick})
+		"pick_before_proof": pick_before_proof, "pick": weighed_pick, "chosen": best})  # chosen: after any unpredictable choice (Codex on #1199)
 	plan["poison_for_kill"] = ""
 	if best != "" and believed_veteran(w, w.by_id[best]) and w.living_with_role("poisoner") != null and best_s > -5.0 \
 			and not (best in plan["failed"]):
@@ -1653,7 +1659,44 @@ static func believed_veteran(w, n) -> bool:
 	for pc in w.public_claims:
 		if pc["who"] == n.id and pc["role"] == "veteran":
 			return true
+	# Another soul outside evil's team has claimed the Veteran: there's only one, so a failed kill on
+	# this one wasn't that (Michael, Dec 21; playtest 73956).
+	for pc in w.public_claims:
+		if pc["role"] == "veteran" and pc["who"] != n.id and w.by_id.has(pc["who"]) and not w.by_id[pc["who"]].is_evil():
+			return false
 	return n.id in w.evil_plan.get("vet_suspects", [])
+
+## Whether a failed kill on n still has a protector who could save them again (Michael, Dec 21;
+## playtest 73956: the Demon held its failed-kill penalty against Agnes all game, after the claimed
+## Warden died and another soul claimed the Veteran). Evil reasons from what it knows:
+## - a living soul glimpsed at a failed kill's door (warden_suspects), or a living soul outside its
+##   team who has claimed the Warden: yes;
+## - else, room for one nobody has claimed: the Warden on the script, not among evil's bluffs (not
+##   in play), and no soul outside evil's team has claimed it, living or dead: yes;
+## - else no: whoever saved them is gone, and the penalty lifts.
+## A Veteran is weighed apart (believed_veteran), and the player's ward is single-use and never
+## counted as a failure.
+static func failed_kill_explained(w, n) -> bool:
+	for id in w.evil_plan.get("warden_suspects", []):
+		if id != n.id and w.by_id.has(id) and w.by_id[id].alive:
+			return true
+	# The gifts that stop a night kill at someone else's door: the Warden (the Martyr and Sexton
+	# protect from the noose and the bell, not the Demon).
+	var protect_roles: Array = ["warden"]
+	for r in protect_roles:
+		for pc in w.public_claims:
+			if pc["role"] == r and pc["who"] != n.id and w.by_id.has(pc["who"]) and not w.by_id[pc["who"]].is_evil() and w.by_id[pc["who"]].alive:
+				return true
+	var sc = w.case_script
+	for r in protect_roles:
+		if sc != null and not (r in sc.town):
+			continue
+		if r in w.bluffs:
+			continue
+		if w.public_claims.any(func(pc): return pc["role"] == r and w.by_id.has(pc["who"]) and not w.by_id[pc["who"]].is_evil()):
+			continue
+		return true
+	return false
 
 ## Whether poisoning this person tonight would stop anything. Gifts of the first night only
 ## are spent after it; the Gravedigger only works after an execution; the Veteran only

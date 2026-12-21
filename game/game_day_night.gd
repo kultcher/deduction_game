@@ -595,6 +595,10 @@ static func _resolve_night(g) -> void:
 	var vig: String = g.w.player_vigil
 	# Who lives on the watched block as the night begins: the lookout watches their doors.
 	var watched: Array = g.w.living().filter(func(n): return n.home_block == vig).map(func(n): return n.id) if vig != "" else []
+	var refresh_total := 0
+	for n in g.w.living():
+		refresh_total += 2 if n.shadow != null else 1
+	g.reset_progress(refresh_total)
 	g.w.resolve_night()
 	for e in g.w.public_log:
 		if e["kind"] == "knell" and e["day"] == g.w.day:
