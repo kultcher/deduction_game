@@ -330,6 +330,8 @@ static func build(m) -> void:
 			m.case_state.select_card(int(link.substr(5)))
 			m.case_view.board.fit_selection())
 	logpanel.add_child(m.out)
+	# "Scroll to bottom", once scrolled back about two pages (playtest 35941, U6).
+	m.log_jump = preload("res://ui/log_jump.gd").attach(m.out)
 	var bottom = HBoxContainer.new()
 	logbox.add_child(bottom)
 	m.input = LineEdit.new()
@@ -468,8 +470,16 @@ static func build(m) -> void:
 	headline_layer.layer = 30
 	m.add_child(headline_layer)
 	m.headlines = preload("res://ui/headline_overlay.gd").new()
+	# Headlines centre on the main view: the map, or the meeting circle when it holds the stage
+	# (playtest 35941, U9: the meeting's announcements were centred on the whole screen).
 	m.headlines.center_rect_provider = func():
-		return m.map_stage.get_global_rect() if m.map_stage.visible and m.map_stage.is_visible_in_tree() and not m.case_view.visible else Rect2()
+		if m.case_view.visible:
+			return Rect2()
+		if m.map_stage.visible and m.map_stage.is_visible_in_tree():
+			return m.map_stage.get_global_rect()
+		if m.meeting_view.visible and m.meeting_view.is_visible_in_tree():
+			return m.meeting_view.get_global_rect()
+		return Rect2()
 	# The clouds only over an uncovered map (Michael, Dec 20, from his playtest): never over an NPC
 	# approaching, a conversation, the case board, a cutscene or the suspicions window.
 	m.headlines.clouds_allowed = func():

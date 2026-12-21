@@ -39,6 +39,7 @@ var tutorial = null
 var _case_override: Dictionary = {}   # the tutorial's fixed case, while one runs
 var out: RichTextLabel
 var log_panel: PanelContainer
+var log_jump: Button   # the log's "Scroll to bottom" (ui/log_jump.gd)
 var cmd_blocker: Control
 var deliberating
 var defer_deliberating: bool = true
