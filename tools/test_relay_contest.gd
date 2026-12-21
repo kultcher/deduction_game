@@ -37,7 +37,7 @@ func _init() -> void:
 
 
 static func _last_night(dd) -> int:
-	return 0 if str(dd.claimed_role) in C.START_ROLES else (int(dd.death_day) - 1 if str(dd.death_cause) == "demon" else int(dd.death_day))
+	return Evil.last_reading_night(dd)
 
 
 func _override(w) -> void:
@@ -65,8 +65,10 @@ func _find_invention() -> Dictionary:
 				var night: int = _last_night(dd)
 				if night < 0 or Evil.told_town(w, dd.id, night, str(dd.claimed_role)):
 					continue
-				if n.known_claims.get(dd.id, {}).get("readings", []).any(func(e): return e is Dictionary and int(e.get("day", -1)) == night):
+				if Evil.heard_from(n, dd.id, str(dd.claimed_role), night):
 					continue
+				if not dd.info_log.any(func(e): return str(e.get("role", "")) == str(dd.claimed_role) and int(e.get("day", -1)) == night):
+					continue  # it had no reading that night, so nothing to replace
 				if w.living_good().size() >= 2:
 					return {"ok": true, "evil": n.id, "dead": dd.id}
 		return {}, 7, FixtureSeeds.SEEDS_FROM, 40)
