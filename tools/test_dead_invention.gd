@@ -52,7 +52,7 @@ func _find() -> Dictionary:
 				var talked: int = int(n.talked_with.get(dd.id, -1))
 				if night < 0 or talked < night or talked > int(dd.death_day):
 					continue
-				if dd.info_log.any(func(e): return int(e.get("day", -1)) == night and bool(e.get("told_town", false))):
+				if Evil.told_town(w, dd.id, night, str(dd.claimed_role)):
 					continue
 				if w.living_good().size() >= 2:
 					return {"ok": true, "evil": n.id, "dead": dd.id}
@@ -91,11 +91,13 @@ func _run() -> void:
 	w.evil_plan["dead_inventions"].erase(key)
 	# The town heard that night's reading: no invention can contradict it.
 	var night: int = _last_night(dd)
-	var told: Dictionary = {"role": str(dd.claimed_role), "day": night, "data": {}, "text": "", "shared": true, "told_town": true}
-	dd.info_log.append(told)  # injected: as if the dead had told the town that night's reading
+	var told_key: String = "%s:%d:%s" % [dd.id, night, str(dd.claimed_role)]
+	var had: bool = w.evil_plan.get("told_town", {}).has(told_key)
+	Evil.note_told_town(w, dd.id, {"role": str(dd.claimed_role), "day": night})  # injected: as if the dead had told the town that night's reading
 	rec = Evil.dead_invention(w, n)
 	check(rec.is_empty() or str(rec.get("dead", "")) != dd.id, "a night whose reading the dead told the town: not invented")
-	dd.info_log.erase(told)
+	if not had:
+		w.evil_plan["told_town"].erase(told_key)
 	w.evil_plan["dead_inventions"].erase(key)
 
 	rec = Evil.dead_invention(w, n)

@@ -733,7 +733,7 @@ static func _fake_medium_item(w, n, dd, s: String, raw: bool = false) -> Diction
 ##   - the dead soul is good, publicly claimed a gift with readings, and the evil soul talked with
 ##     it on or after the night of the reading (its last night, or the first for a start gift);
 ##   - it can't contradict what the dead told the town: not a night whose reading in that gift they
-##     told the town (`told_town`), nor one they told this evil soul itself;
+##     told the town (`told_town`, noted by note_told_town), nor one they told this evil soul itself;
 ##   - not with both frames braked, when it points at the good (as the Medium's relays).
 ## The first time they hold for an evil soul and a dead soul, it draws once (DEAD_INVENTION_CHANCE;
 ## Michael set 0.5) and remembers: committed, every telling carries the same invented reading.
@@ -758,7 +758,7 @@ static func dead_invention(w, n) -> Dictionary:
 		var talked: int = int(n.talked_with.get(dd.id, -1))
 		if night < 0 or talked < night or talked > int(dd.death_day):
 			continue
-		if dd.info_log.any(func(e): return str(e.get("role", "")) == role and int(e.get("day", -1)) == night and bool(e.get("told_town", false))):
+		if told_town(w, dd.id, night, role):
 			continue
 		if n.known_claims.get(dd.id, {}).get("readings", []).any(func(e): return e is Dictionary and str(e.get("role", "")) == role and int(e.get("day", -1)) == night):
 			continue
@@ -778,6 +778,18 @@ static func dead_invention(w, n) -> Dictionary:
 		if rec["on"]:
 			return rec
 	return {}
+
+## The town has heard holder's reading for that night in that gift, told by holder or relayed for the
+## dead (true or not). Kept in evil's plan, not on the reading, so it stays evil's knowledge alone.
+static func note_told_town(w, holder_id: String, e: Dictionary) -> void:
+	if w.evil_plan.is_empty():
+		return
+	if not w.evil_plan.has("told_town"):
+		w.evil_plan["told_town"] = {}
+	w.evil_plan["told_town"]["%s:%d:%s" % [holder_id, int(e.get("day", -1)), str(e.get("role", ""))]] = true
+
+static func told_town(w, holder_id: String, night: int, role: String) -> bool:
+	return w.evil_plan.get("told_town", {}).has("%s:%d:%s" % [holder_id, night, role])
 
 ## Whether the demon has been named by any public reading (so clearing it is worth a lie).
 static func _demon_implicated(w) -> bool:

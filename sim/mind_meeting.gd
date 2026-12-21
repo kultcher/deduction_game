@@ -611,9 +611,7 @@ static func _offer_late(w, n, src, e: Dictionary, lines: Array, facts: Array, li
 			apply_info(w, l, src, e, C.RELAY_WEIGHT * heard_weight(l, n), n.id, false, true)
 	if lie_why == "":
 		apply_info(w, n, src, e, Tuning.Meeting.LATE_RELAY_TELLER_MARK, "", false, true)  # evil knows its invention false
-	for own in src.info_log:
-		if int(own.get("day", -1)) == rday and str(own.get("role", "")) == str(e.get("role", "")):
-			own["told_town"] = true  # the town has now heard that night's reading, true or not
+	Evil.note_told_town(w, src_id, e)  # the town has now heard that night's reading, true or not
 	w.public_event("reading", Gifts.implicated(e), n.id, {"reading": Gifts.identity(src_id, e)})
 	if lie_why != "":
 		w.dlog.think(n.id, "lie", "Told the town the late %s's %s reading, which they never gave: %s." % [src.name, rn, lie_why], {"lie": true, "use": "dead_invention", "route": "meeting", "dead": src_id})
@@ -1180,7 +1178,7 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 					Evil.blames_turned_gift(w, n, e)
 				w.dlog.think(n.id, "lie", "Told the made-up %s reading it would rather have left unsaid, since %s." % [C.role_name(str(e.get("role", ""))), "it was asked for" if asked else "a claim without its readings would look worse"], {"lie": true})
 			e["shared"] = true
-			e["told_town"] = true  # what evil knows the town heard (Evil.dead_invention; Michael, Dec 20)
+			Evil.note_told_town(w, n.id, e)  # what evil knows the town heard (Evil.dead_invention; Michael, Dec 20)
 			MindWithheld.note_shared(w, n, e, "public")
 			var weights = {}
 			for x in implicated(e):
