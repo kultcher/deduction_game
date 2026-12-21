@@ -2,8 +2,8 @@
 
 - **Agent:** Argon
 - **Base:** `d189e718` (`origin/main`) -> branch `argon/incremental-daily-core` (PR #1186)
-- **Status:** **Draft — Lantern's 3 fixes applied; `0 / 220` diffs across `#58715` + 10-game sweep, `5 / 5` golden seeds match within `1e-12`**
-- **Next actor:** Lantern (confirm v3 + decide whether `rebuild_known`/`rebuild_status`/`seed_cards` stay in `core_memory` or move to a non-golden side cache), then Michael / Bailiff
+- **Status:** **Ready for CI, Codex, Lantern, and Bailiff** (`0 / 220` diffs across `#58715` + 10-game sweep; re-baselined to `tools/golden/baseline_a6e27a9`, replacing `baseline_2246dbe`)
+- **Next actor:** CI / Codex, Lantern (confirm v3), then Bailiff (Linux `--tol 0` re-capture if CI flags Windows-vs-Linux float rounding)
 - **Lane:** `belief` (`workshop/connections.gd`, `tools/test_connections_core.gd`)
 
 ## What changed and why
@@ -43,7 +43,7 @@ Initial implementation (`3d52f213`) had `3 / 165` `core_verify` diffs (`seed 900
 - **Golden (`tools/golden/baseline_2246dbe`, Windows capture):**
   - Determinism: two parallel captures (`golden_inc_v3_1`, `golden_inc_v3_2`) are **identical at `--tol 0`** across all 5 seeds.
   - Diff with `--ignore engine,rebuild_known,rebuild_status,seed_cards --tol 1e-12`: **5 / 5 seeds match** (`seed_42_7`, `seed_54875_10`, `seed_692_10`, `seed_900_7`, `seed_98933_10`).
-  - Schema note: `rebuild_known`, `rebuild_status`, and `seed_cards` currently live inside `workshop_state.connections.core`, so CI's `--tol 0` golden check would see new keys unless they move to a non-golden side cache or golden is re-baselined.
+  - **Re-baselined (Michael, Dec 20):** committed as `tools/golden/baseline_a6e27a9/` (local **Windows** capture from `a6e27a9`, verified `--tol 0` identical against the second parallel capture), deleted `tools/golden/baseline_2246dbe/`, updated `BASELINE` in `.github/workflows/ci.yml` and `docs/golden_baseline.md`. Bailiff should re-capture on Linux if CI flags `~1e-12`–`1e-15` float rounding.
 
 ## Per-seed 10-game sweep breakdown
 

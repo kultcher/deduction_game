@@ -68,7 +68,14 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 20, fewer bare accusations from evil): `baseline_2246dbe`
+### Current baseline (Dec 20, incremental daily Connections.core rebuild): `baseline_a6e27a9`
+
+`tools/golden/baseline_a6e27a9/` is a local **Windows** capture of `argon/incremental-daily-core` at `a6e27a9` (main `d189e71`), captured twice in parallel and identical at `--tol 0`. It is `baseline_2246dbe` plus Lantern's #2 incremental daily `Connections.core` rebuild with all three trace fixes (PR #1186).
+- **Behaviour is identical on all five seeds.** Ignoring the three new `core_memory` keys (`--ignore engine,rebuild_known,rebuild_status,seed_cards`), every seed matches `baseline_2246dbe` within `1e-12` (Windows-vs-Linux float rounding): every refresh, nomination, vote, hanging and outcome is unchanged.
+- **Outcomes, unchanged** from `baseline_2246dbe` (below).
+- **Platform note for Bailiff:** captured on Windows. If Linux CI flags `~1e-12`–`1e-15` last-digit float rounding at `--tol 0`, Bailiff should re-capture the Linux baseline in place.
+
+### Previous baseline (Dec 20, fewer bare accusations from evil): `baseline_2246dbe` (replaced Dec 20)
 
 `tools/golden/baseline_2246dbe/` is a local Linux capture of `claude/beadle-bare-accuse-tune` at `2246dbe` (main `1dffa3d`), captured twice and identical at `--tol 0`. It is `baseline_f4881f1` with `BARE_ACCUSE_HOLD` 0.40 → 0.55. With nothing to cite or borrow against its frame, evil now holds its tongue a little over half the time rather than accuse on "something's off" alone (Michael, Dec 20; the Dec 20 sweep).
 - **42, 692 and 900 are identical.**
