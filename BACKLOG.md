@@ -227,7 +227,8 @@ The last item before Dec 21, Succession breaks earlier clears, was checked and c
   generalise. Owner Beadle. [decided: direction]
 
 - **Good NPCs lie tactically.** (Nov 3 plan v8, zone 17; reframed Nov 18, Michael) Hiding a
-  secret errand already exists (Beadle verified, Nov 18). Two cases are open:
+  walk (a hidden walking gift, or the Unrequited's visit) already exists (Beadle verified,
+  Nov 18; night secrets are abandoned, Michael, Dec 21). Two cases are open:
   - **Shielding a friend:** not built. A good NPC bends the truth to cover someone it trusts.
   - **Lying about one's role:** may a good NPC lie about their gift, for example a Veteran
     falsely claiming another gift to draw the Demon's attack? Michael (Nov 18): yes, with a
@@ -235,7 +236,12 @@ The last item before Dec 21, Succession breaks earlier clears, was checked and c
     Confidence. It doesn't volunteer the lie and picks the most harmless one available.
     Part of the secrets rework (`docs/design/secrets_rework.md`, sections 2 and 10.1).
   - **Retracting a public claim** to back into another gift, for good and evil, belongs here
-    (Michael, Nov 19; see "More rebuttals after a caught lie").
+    (Michael, Nov 19; see "More rebuttals after a caught lie"). It would also let evil seen out
+    at night back into a walking claim, its only answer today besides stonewalling or the
+    Unrequited (Michael, Dec 21; `docs/design/nothing_explains_it.md` §4).
+  - **When this is built, revisit the judge's excuse pricing** (Michael, Dec 21): the Confessor
+    fix fades the summons excuse once no one can still be the Confessor. That assumes good souls
+    don't claim gifts they don't hold (`docs/design/nothing_explains_it.md`, option B).
   - **Gift-hiding fear should follow the gift's value to the Demon** (Beadle's idea, folded
     in Nov 20). How much a good NPC fears revealing its gift should follow the per-role
     kill-score table, not be the same for every info gift.

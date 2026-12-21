@@ -110,6 +110,10 @@ world needs a good soul's false claim. The game doesn't produce that (Delusion a
 world should cost about what it costs in play.
 - Lantern should check first whether the judge already prices a good soul's false gift claim.
   If it does, this is a narrow bug fix rather than a new rule.
+- **Approved to measure (Michael, Dec 21):** the Confessor fix, in which the summons excuse
+  fades once no one can still be the Confessor. His note: "we may need to revisit this when we
+  add good NPCs that can lie." Once good souls can lie about their gift, a false claim is no
+  longer near-impossible, and this pricing has to follow it.
 
 ### C. No extra cap on poison and Delusion
 I considered capping how much one poisoned or Delusional reading can absorb, and recommend
@@ -260,6 +264,17 @@ only shows a strong case once the fade question is settled. See §7.
 
 ## 7. The hearing fade (follow-up, Dec 21; waiting on Michael)
 
+**Where it stands (Michael, Dec 21):**
+- **V1, the player's sightings heard in full: waiting.** Lantern runs a batch first: as played,
+  A + V1, and A + V2. Michael decides after it.
+- **V2, in two forms.** The real V2 moves a witness's doubted share onto worlds where the
+  witness lies (Lantern's suggestion below), so doubt means "the witness lied", not "the
+  witness said nothing". That needs a change to the judge's kernel. The batch measures an
+  approximation: every witness's sighting is heard at full weight, and doubt is left only to
+  the existing lying-witness contests. The batch's V2 approximates the real one.
+- **Lantern's other investigations go ahead, findings first:** the clash-lift, the other
+  allowances listed below, and Dorian's response to A.
+
 Lantern's corrected re-test (relayed by Seneschal, Dec 21):
 - **The player's vigil is heard at about two-thirds strength.** That comes from listeners'
   credibility in the player, about 0.47. The judge reads the missing third as "the vigil said
@@ -274,12 +289,37 @@ Lantern's corrected re-test (relayed by Seneschal, Dec 21):
   share on worlds where the witness lies, or where a modelled excuse applies, rather than on
   "no evidence". Then doubting a witness means "the witness lied", a real alternative, not "the
   witness said nothing". How the player's own word should be treated is a design question.
-- **Other allowances the game may not produce,** pending Lantern's checks:
-  - an 8% error rate on healthy Night Watch and Monitor reports;
-  - a good soul's "I was home" treated as a lie 20% of the time;
-  - claims heard at half weight possibly pulling a stay-at-home claimant toward the 15%
-    unclaimed walking profile;
-  - the Confessor summons (B).
+- **Other allowances the game may not produce,** with where each stands (Michael, Dec 21):
+  - **An 8% error rate on healthy Night Watch and Monitor reports**
+    (`NIGHTWATCH_REPORT_ERROR`). Lantern traced it to Michael's Oct 31 "phase 2 bug sweep"
+    patch. It kept one poisoned list from zeroing out the Demon's world, back before poison was
+    modelled separately. It now acts as a floor on every list's doubt. Michael: "likely should
+    be changed, as long as the base chance of a broken reading + chance of that person lying
+    leaves enough room for reasonable doubt."
+  - **A good soul's "I was home" treated as a lie 20% of the time:** it stays for walkers
+    (Michael). A restriction for stay-at-home claimants is being measured.
+  - **Claims heard at half weight** possibly pulling a stay-at-home claimant toward the 15%
+    unclaimed walking profile: being measured.
+  - **The Confessor summons (B):** approved to measure (see B).
 
-Michael's answer on the fade, and what follows from it, will be added here.
+### The options for the fade
+
+1. **V1:** the player's sightings heard in full. Waiting on Lantern's batch.
+2. **V2:** a witness's doubted share moved onto worlds where the witness lies (the batch measures
+   the approximation described above).
+3. **V3, a human suspicion multiplier: withdrawn in that form (Michael, Dec 21).** He had asked
+   whether "some kind of base (failed reading + base lying chance) × raw human suspicion
+   multiplier could work", since in real games people doubt each other more than pure
+   probability suggests. Lantern read that as doubt placed on "honest mistake" worlds. Michael
+   says that's not it:
+   - Human doubt is mostly "they might be lying", not "they're mistaken or tampered with".
+     "Our game has no non-mechanical mistaken readings or reports. So the core of all doubt
+     should be 'their reading was broken or they are lying.'"
+   - Both are already modelled separately, so "it might be that natural listener doubt already
+     gives us what we need."
+   - **His core worry** is a single sighting or reading being too damning on its own: "it may be
+     that the night movement and how it's read needs to change."
+   - **Next (Lantern, measuring; Michael waits on it):** how damning one card is in each arm, and
+     whether lying-witness worlds plus the chance of a broken reading leave enough doubt without
+     the fade.
 
