@@ -56,7 +56,8 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   7. Player toolbox
   8. A case archive and case history
   9. Scoring system
-  10. Storyteller/director and solvability check
+  10. Storyteller: tailored evil bluff selection
+  11. Storyteller/director and solvability check
 - [Release readiness](#release-readiness)
   1. Platforms and resolution
   2. Conversation option buttons overflow at 1280×800
@@ -272,6 +273,9 @@ Dec 20 (Lantern): the shared model already held it (BACKLOG_COMPLETED.md).
   - Make clear when, and whether, selecting things on cards matters.
   - Include built-in assumptions as cards automatically. For example, when a case cites evidence
     from someone the Demon killed, add their death card, to show it's being weighed.
+  - Remove "Test juror" and other systems-level wording from what the player reads (Michael,
+    Dec 21).
+  - Remove the answer/inspect option on cards, with its plumbing (Michael, Dec 21).
 
   Owners **Quill** (the Workshop and the Test juror), with **Herald** (the UI). `[decided: direction]`
 
@@ -394,6 +398,10 @@ Dec 20 (Lantern): the shared model already held it (BACKLOG_COMPLETED.md).
   lost (wrong read / missed / never available / failed to persuade). Absorbs the removed
   voting prompt and the Scion credit rule. (61251: Jory identified as evil but guessed
   Breathstealer; executing the Revenant turned the last good NPC.) [open]
+
+- **Storyteller: tailored evil bluff selection** (Michael, Dec 21). The Storyteller chooses evil's
+  bluffs to suit the case, instead of leaving them to the deal's draw. Design first. Owner
+  **Beadle** (evil's bluffs), with **Lantern** (the Storyteller's choices). `[decided: direction]`
 
 - **Storyteller/director and solvability check:** Phase 1 gentle deal curation (`#732`–`#751`) and
   Phase 2 Friendly/Balanced/Spiteful director (`#843`–`#860`) are built. Still open: checking that a
