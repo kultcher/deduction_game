@@ -29,6 +29,12 @@ Michael approved both on Dec 21, from playtest 35941 (relayed by Seneschal), as 
   the listener's belief) to small (0.83, its content alone)), `test_reading_trust`,
   `test_readings_agree`, `test_credibility_disagreement`, `test_codex_fixes`:
   all pass.
+- `test_reading_lie` (Beadle's): the trust cut moved its deal search onto seed 100001, where its
+  control was a claimed teller's reading and was scored after a proven-false delivery. Beadle fixed
+  it with Michael's approval (Dec 21; Beadle and Lantern had each made two attempts): an unclaimed
+  control teller, the control delivered before the proven-false reading, the Seer line checked
+  against its base rate. `test_sighting_false_share` (Lantern's): the search now needs the seen soul
+  to have a walking gift, on a night it works, so no stolen face leaves the vouch honest.
 - Golden: captured twice, identical; every seed diverges early (see `docs/golden_baseline.md`).
   Seed 42 now hangs Kiran (good) on day 2 and Isolde (the Poisoner) on day 3, where before nobody
   was hanged through day 4. The other four keep their hangings.
