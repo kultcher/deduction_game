@@ -11,6 +11,7 @@ const PuppetPortrait = preload("res://ui/puppet_portrait.gd")
 const CardList = preload("res://ui/card_list.gd")
 const CardFiling = preload("res://ui/fx/card_filing.gd")
 const GameSettings = preload("res://ui/game_settings.gd")
+const HintCaption = preload("res://ui/hint_caption.gd")
 const EXPRESSIONS = VNPortraits.EXPRESSIONS
 const FADE_SECONDS = 0.15
 const PORTRAIT_FRAME = [0.01, 0.02, 0.48, 1.0]   # anchors: left, top, right, bottom
@@ -73,6 +74,7 @@ var lines: Array = []
 ## The cards the shown line filed, newest last, and how to look one up by number (set by main).
 var line_cards: Array = []
 var card_info: Callable
+var case_script: Callable   # -> the case's script, for the hint caption's gifts on it
 ## Where a filed card flies: returns the Case board button (or null to fade in place).
 var file_target: Callable
 var _flight_layer: CanvasLayer   # the filed card flies here, above the conversation
@@ -485,6 +487,14 @@ func _render() -> void:
 	var text = "\n\n".join(PackedStringArray(lines))
 	renderer.append_to(speech, formatter.format_text(text, {
 		"surface": "paper", "speaker_id": person_id, "font_size": 20, "icon_size": 20}))
+	# A role hint's family, as a small grey caption under the line, unspoken (Michael, Dec 21;
+	# playtest 35941, U3; ui/hint_caption.gd).
+	var cap: String = HintCaption.for_numbers(line_cards, card_info, case_script.call() if case_script.is_valid() else null)
+	if cap != "":
+		speech.add_text("\n")
+		speech.push_italics()
+		renderer.append_to(speech, formatter.format_text(cap, {"surface": "paper", "font_size": 15, "icon_size": 15, "base_color": Color("7d7468")}))
+		speech.pop()
 	reveal_total = speech.get_total_character_count()
 	reveal_position = 0.0
 	_file_card_tag()   # the last line's card goes to the board; the new one lands once shown

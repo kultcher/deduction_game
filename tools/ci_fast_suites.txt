@@ -95,6 +95,7 @@ test_gravedigger_lean
 test_group_defence
 test_haunt_learning
 test_headline_clouds
+test_hint_caption
 test_hint_cards
 test_hint_families
 test_home_refusals
@@ -144,6 +145,7 @@ test_medium_relay_challenge
 test_meeting_gossip
 test_meeting_m2a
 test_meeting_m2d
+test_meeting_pickers_35941
 test_meeting_ring_widest
 test_meeting_stage
 test_mistake_signpost

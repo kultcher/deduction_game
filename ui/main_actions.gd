@@ -9,8 +9,12 @@ const C = preload("res://sim/content.gd")
 const Mind = preload("res://sim/mind.gd")
 const Declaration = preload("res://game/demon_declaration.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
-## Draft wording (Michael, Dec 9).
-const NO_CASE_NOTE = "You have no cases naming this person. File one in the Case Workshop."
+# Says what to do next, and the picker carries a button to the Workshop (Michael, Dec 21;
+# playtest 35941, U10).
+const NO_CASE_NOTE = "No case names %s yet. Build one in the Case Workshop, then present it here."   # approved (Michael, Dec 21)
+# The floor's picker with nothing filed at all: the note showed only at a nomination (Michael,
+# Dec 21; playtest 35941, U10).
+const NO_CASES_NOTE = "You haven't filed a case yet. Build one in the Case Workshop, then present it here."
 ## The vote row ignores clicks this soon after it's built (playtest 58715, the playtester's top
 ## issue): "hear" runs without a busy overlay, so a second click on Proceed was handled after the
 ## row was rebuilt and landed on whatever took Proceed's place, spending the once-per-case
@@ -152,10 +156,15 @@ static func _build(m) -> void:
 				var hanged: String = w.by_id[str(m.g.stock_beat["target"])].name
 				m._button(m.actions, "Say %s was one of them" % hanged, func(): m._run("agree"))
 				m._button(m.actions, "Say %s was innocent" % hanged, func(): m._run("disagree"))
+				# While the town takes stock, only the answers and keeping quiet show: the meeting's
+				# other options wait (playtest 35941, U7; as an NPC's private question, #1196).
+				m._button(m.actions, "Let the town speak (wait)", func(): m._run("wait"))
+				return
 			m._button(m.actions, "Let the town speak (wait)", func(): m._run("wait"))
 			if not m.g.presented_today:
 				m._button(m.actions, "Present a case…", func(): Pickers.card(m, "Present a case…",
-					func(c): return c["kind"] == "deduction", func(num, _x): m._run("present %d" % num), false))
+					func(c): return c["kind"] == "deduction", func(num, _x): m._run("present %d" % num), false,
+					false, "" if m.g.board.any(func(c): return c["kind"] == "deduction" and not c.get("deleted", false)) else NO_CASES_NOTE, true))
 			# Call on someone to share what they haven't said (withheld readings, Michael, Nov 22).
 			var call = m._button(m.actions, "Call on…", func(): pass)
 			call.disabled = GameMeeting.called_on_today(m.g)
@@ -207,12 +216,12 @@ static func _build(m) -> void:
 				var put = m._button(m.actions, "Present a case about them…", func():
 					Pickers.card(m, "Present a case about %s" % w.by_id[nominee].name,
 						func(c): return GameMeeting.nomination_case_rejection(m.g, c, nominee) == "", func(num, _x): m._run("case %d" % num), false,
-						false, NO_CASE_NOTE if cases.is_empty() else ""))
+						false, NO_CASE_NOTE % w.by_id[nominee].name if cases.is_empty() else "", true))
 				if m.g.statement_used:
 					put.disabled = true
 					put.tooltip_text = "You've already put a case on this nomination."
 				else:
-					put.tooltip_text = "Put one filed case about them to the town before the vote. It doesn't use your Present." if not cases.is_empty() else NO_CASE_NOTE
+					put.tooltip_text = "Put one filed case about them to the town before the vote. It doesn't use your Present." if not cases.is_empty() else NO_CASE_NOTE % w.by_id[nominee].name
 				if nm.get("press", "") == "open":
 					var pr = m._button(m.actions, "Press them before the town…", func(): pass)
 					pr.tooltip_text = "One public question before the town weighs in."
@@ -491,7 +500,9 @@ static func talk(m, w) -> void:
 			break
 	m._button(m.actions, "Present a card…", func(): Pickers.card(m, "Present a card to %s" % n.name,
 		func(c): return Pickers.reacts_to(n, c),
-		func(num, extra): m._run(("present %d" % num) + extra), false, true))
+		func(num, extra): m._run(("present %d" % num) + extra), false, true,
+		# In a talk too, the note and the Workshop button when no case is about them (playtest 35941, U10).
+		NO_CASE_NOTE % n.name if GameMeeting.nomination_cases(m.g, n.id).is_empty() else "", true))
 	m._button(m.actions, "Leave", func(): m._run("bye"))
 
 static func hint(m, t: String) -> void:
