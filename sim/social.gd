@@ -316,7 +316,7 @@ static func _pick_item(w, s, l):
 	else:
 		# Evil's version (Michael, Dec 20; smarter evil 3.3): a reading the dead never gave, offered
 		# exactly as a good soul offers one the dead did (Evil.dead_invention).
-		var inv: Dictionary = Evil.dead_invention(w, s)
+		var inv: Dictionary = Evil.dead_invention(w, s, func(r): return _told(s, l, "relay:reading:%d:%s" % [int(r["entry"].get("day", -1)), str(r["entry"].get("role", ""))]) or str(r["dead"]) == l.id)
 		if not inv.is_empty() and w.by_id.has(str(inv["dead"])) and str(inv["dead"]) != l.id:
 			var ie: Dictionary = inv["entry"]
 			var ikey: String = "relay:reading:%d:%s" % [int(ie.get("day", -1)), str(ie.get("role", ""))]
@@ -1021,6 +1021,22 @@ static func _caught_reading_about_others(w, target, teller_id: String, e: Dictio
 ## firsthand, takes nothing from this one, and trusts the teller less, as for a reading it knows is
 ## false (caught_lying's TRUST_ACCUSED_ME and TRUST_LIED_ABOUT_ME_SHARE). Once per teller and
 ## reading. Evil listeners know better and aren't fooled either way. Returns whether it noticed.
+## A reading's data as a comparable key, with unordered lists of names sorted: "one of A and B" and
+## "one of B and A" say the same (Codex on #1209).
+static func reading_data_key(d) -> String:
+	if not d is Dictionary:
+		return JSON.stringify(d, "", true)
+	var c: Dictionary = {}
+	for k in d:
+		var v = d[k]
+		if v is Array and v.all(func(x): return x is String):
+			var sv: Array = v.duplicate()
+			sv.sort()
+			c[k] = sv
+		else:
+			c[k] = v
+	return JSON.stringify(c, "", true)
+
 static func dead_reading_swap(w, l, teller_id: String, src, e: Dictionary) -> bool:
 	if l.is_evil() or src.alive or teller_id == src.id or l.id == src.id:
 		return false
@@ -1034,7 +1050,7 @@ static func dead_reading_swap(w, l, teller_id: String, src, e: Dictionary) -> bo
 		if int(o.get("day", -2)) == nd and str(o.get("role", "")) == role:
 			firsthand = o
 			break
-	if firsthand == null or JSON.stringify(firsthand.get("data", {}), "", true) == JSON.stringify(e.get("data", {}), "", true):
+	if firsthand == null or reading_data_key(firsthand.get("data", {})) == reading_data_key(e.get("data", {})):
 		return false
 	var key: String = "caught:%s:dead_swap:%s:%d:%s" % [teller_id, src.id, nd, role]
 	if l.dialogue_memory.has(key):

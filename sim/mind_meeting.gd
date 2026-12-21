@@ -560,7 +560,7 @@ static func _late_relay(w, n, lines: Array, facts: Array) -> void:
 	if n.silenced:
 		return
 	if n.is_evil():
-		var rec: Dictionary = Evil.dead_invention(w, n)
+		var rec: Dictionary = Evil.dead_invention(w, n, func(r): return n.told_to.has("town|late:%s:%d:%s" % [str(r["dead"]), int(r["entry"].get("day", -1)), str(r["entry"].get("role", ""))]))
 		if rec.is_empty() or not w.by_id.has(str(rec["dead"])):
 			return
 		_offer_late(w, n, w.by_id[str(rec["dead"])], rec["entry"], lines, facts, str(rec.get("why", "")))

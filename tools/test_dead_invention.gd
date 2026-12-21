@@ -121,6 +121,13 @@ func _run() -> void:
 	var night: int = int(e.get("day", -1))
 	var fits: Array = Evil.fitting_dead_gifts(w, n)
 	check(not ("gravedigger" in fits) and not ("executor" in fits), "no gift whose reading is about a hanging or a death, which may postdate the talk (Codex on #1209)")
+	# Told by its route, the committed record is passed over, so later dead souls keep their chance
+	# (Codex on #1209).
+	var passed_over: Dictionary = Evil.dead_invention(w, n, func(r): return str(r.get("dead", "")) == dd.id)
+	check(passed_over.is_empty() or str(passed_over.get("dead", "")) != dd.id, "once told by its route, the committed invention isn't offered again")
+	# The same pair in the other order says the same (Codex on #1209).
+	check(Social.reading_data_key({"pair": ["a", "b"], "yes": true}) == Social.reading_data_key({"pair": ["b", "a"], "yes": true}), "a pair named in either order is the same reading")
+	check(Social.reading_data_key({"pair": ["a", "b"], "yes": true}) != Social.reading_data_key({"pair": ["a", "b"], "yes": false}), "a different result isn't")
 	var e_def = C.role_def(str(e.get("role", "")))
 	check(e_def != null and night >= int(e_def.min_gift_day), "the reading's night isn't before its gift begins (Codex on #1209)")
 	check(str(e.get("role", "")) in fits and night == Evil.invention_night(dd, int(dd.death_day), str(e.get("role", ""))), "drawn yes: a reading in a gift that fits (%s, of %s), for a night the dead could have told: %s" % [str(e.get("role", "")), str(fits), str(e.get("text", ""))])

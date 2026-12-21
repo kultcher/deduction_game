@@ -745,7 +745,10 @@ static func _fake_medium_item(w, n, dd, s: String, raw: bool = false) -> Diction
 ## The first time they hold for an evil soul and a dead soul, it draws once (DEAD_INVENTION_CHANCE;
 ## Michael set 0.5) and remembers: committed, every telling carries the same invented reading.
 ## Returns the record ({dead, entry, why, night}) to tell, or {}.
-static func dead_invention(w, n) -> Dictionary:
+## `told`: the caller's check that a committed record has already gone out by its route (the meeting's
+## town|late key, a listener's gossip key); such a record is passed over so later dead souls still get
+## their chance (Codex on #1209).
+static func dead_invention(w, n, told: Callable = Callable()) -> Dictionary:
 	if not n.is_evil() or w.evil_plan.is_empty():
 		return {}
 	var plan: Dictionary = w.evil_plan
@@ -757,7 +760,7 @@ static func dead_invention(w, n) -> Dictionary:
 			continue
 		var key: String = "%s:%s" % [n.id, dd.id]
 		if recs.has(key):
-			if bool(recs[key].get("on", false)):
+			if bool(recs[key].get("on", false)) and not (told.is_valid() and bool(told.call(recs[key]))):
 				return recs[key]
 			continue
 		var talked: int = int(n.talked_with.get(dd.id, -1))
@@ -789,7 +792,7 @@ static func dead_invention(w, n) -> Dictionary:
 		recs[key] = rec
 		w.dlog.think(n.id, "dead_invention", ("Will say the late %s confided a %s reading they never gave: %s." if rec["on"] else "Could say the late %s confided a %s reading (%s), but won't.") % [dd.name, C.role_name(str(r["entry"].get("role", ""))), rec["why"]],
 			{"dead": dd.id, "on": rec["on"], "night": night, "role": str(r["entry"].get("role", ""))})
-		if rec["on"]:
+		if rec["on"] and not (told.is_valid() and bool(told.call(rec))):
 			return rec
 	return {}
 
