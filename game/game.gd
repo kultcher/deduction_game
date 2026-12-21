@@ -347,6 +347,29 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null, scripted: Di
 
 ## Where everyone lives is common knowledge: one card per resident, so arguments about
 ## where someone could have walked at night can cite it.
+## Thread-safe progress counter for long commands (e.g. dawn belief refreshes) polled by
+## the UI's DeliberatingOverlay while a command runs on a worker thread (Michael, Dec 20).
+var _progress_mutex := Mutex.new()
+var _progress_done: int = 0
+var _progress_total: int = 0
+
+func reset_progress(total: int = 0) -> void:
+	_progress_mutex.lock()
+	_progress_done = 0
+	_progress_total = total
+	_progress_mutex.unlock()
+
+func advance_progress() -> void:
+	_progress_mutex.lock()
+	_progress_done += 1
+	_progress_mutex.unlock()
+
+func read_progress() -> Vector2i:
+	_progress_mutex.lock()
+	var out := Vector2i(_progress_done, _progress_total)
+	_progress_mutex.unlock()
+	return out
+
 func _attach_workshop_world() -> void:
 	var weak_game = weakref(self)
 	var weak_world = weakref(w)
@@ -354,6 +377,7 @@ func _attach_workshop_world() -> void:
 		var game = weak_game.get_ref()
 		if game != null and game.w == weak_world.get_ref():
 			WorkshopOwnership.refresh(game, n)
+			game.advance_progress()
 	w.workshop_reasons = func(n):
 		var game = weak_game.get_ref()
 		if game != null and game.w == weak_world.get_ref():
@@ -398,6 +422,7 @@ func command(line: String) -> String:
 	if text == "":
 		return ""
 	_canvas_status_memo = {}
+	reset_progress(0)
 	events = []
 	if w != null:
 		w.set_log_time()
