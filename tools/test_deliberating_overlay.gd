@@ -31,15 +31,15 @@ func _run() -> void:
 	check(ov.pct_label.text == "0%", "initial percentage is 0%")
 
 	ov.show_indeterminate()
-	check(ov.visible and not ov.ring.visible and not ov.pct_label.visible,
-		"show_indeterminate() shows overlay without frozen ring or 0%% label")
+	check(ov.visible and ov.ring.visible and ov.ring.indeterminate and not ov.pct_label.visible,
+		"show_indeterminate() shows animated spinner ring without 0%% label")
 
 	ov.show_progress(0.75)
-	check(ov.visible and ov.ring.visible and ov.pct_label.visible and ov.pct_label.text == "75%" and absf(ov.ring.ratio - 0.75) < 1e-6,
+	check(ov.visible and ov.ring.visible and not ov.ring.indeterminate and ov.pct_label.visible and ov.pct_label.text == "75%" and absf(ov.ring.ratio - 0.75) < 1e-6,
 		"show_progress(0.75) reveals overlay with circular ring at 75%% (%s)" % ov.pct_label.text)
 
 	ov.finish()
-	check(not ov.visible and ov.progress == 0.0 and ov.pct_label.text == "0%" and ov.ring.visible and ov.pct_label.visible,
+	check(not ov.visible and ov.progress == 0.0 and ov.pct_label.text == "0%" and ov.ring.visible and not ov.ring.indeterminate and ov.pct_label.visible,
 		"finish() hides and resets overlay")
 	ov.free()
 
@@ -63,6 +63,7 @@ func _run() -> void:
 	if scene.g.state == "approach":
 		scene._run("decline")
 	scene.defer_deliberating = true
+	scene.use_worker_thread = false
 	scene._est_deliberation_sec = {"light": 0.2, "case": 0.2, "dawn": 0.2}
 	check(not scene._should_show_deliberating("go kitchen"), "non-deliberation command stays immediate")
 	check(not scene._should_show_deliberating("wait"), "fast light estimate (< 1.5 s) does not flash overlay")
@@ -87,8 +88,8 @@ func _run() -> void:
 	scene._est_deliberation_sec = {"light": 2.0}
 	check(scene._should_show_deliberating("wait"), "slow light estimate (>= 1.5 s) activates overlay before command runs")
 	scene._run("wait")
-	check(scene._cmd_busy and scene.cmd_blocker.visible and scene.deliberating.visible and not scene.deliberating.ring.visible and not scene.deliberating.pct_label.visible,
-		"while waiting frames, _cmd_busy, cmd_blocker, and indeterminate deliberating overlay are all active")
+	check(scene._cmd_busy and scene.cmd_blocker.visible and scene.deliberating.visible and scene.deliberating.ring.visible and scene.deliberating.ring.indeterminate and not scene.deliberating.pct_label.visible,
+		"while waiting frames, _cmd_busy, cmd_blocker, and animated indeterminate spinner are all active")
 
 	# Verify placement centred above the text log while visible.
 	scene._place_deliberating()
@@ -108,6 +109,53 @@ func _run() -> void:
 		"overlay and input blocker clear once main-thread command finishes")
 	check(scene.g.w.day == ref.w.day and scene.g.w.phase == ref.w.phase and scene.g.state == ref.state,
 		"main-thread deferred command matches synchronous day/phase/state (%d/%d/%s)" % [scene.g.w.day, scene.g.w.phase, scene.g.state])
+
+	# 3. Worker-thread execution path + live dawn progress counter (Michael, Dec 20).
+	var tref := Game.new()
+	tref.new_case(42, 7)
+	while tref.w.day < 2 and tref.state != "over":
+		if tref.meeting_streaming():
+			while tref.meeting_streaming():
+				tref.testimony_step()
+			continue
+		if tref.state == "approach": tref.command("decline")
+		elif tref.state == "talk": tref.command("bye")
+		elif tref.state == "meeting": tref.command("done" if tref.town_quiet else "wait")
+		elif tref.state == "nomination": tref.command("vote no" if tref.w.meeting.pending.get("proceeded", false) else "hear")
+		elif tref.state == "night": tref.command("sleep")
+		else: tref.command("wait")
+	var tprog: Vector2i = tref.read_progress()
+	check(tprog.y > 0 and tprog.x > 0, "dawn _resolve_night populates progress counter (%d/%d)" % [tprog.x, tprog.y])
+
+	scene.seed_box.value = 42
+	scene.size_opt.select(0)
+	scene._new_case()
+	await _frames()
+	scene.defer_deliberating = true
+	scene.use_worker_thread = true
+	var tguard := 0
+	while scene.g.w.day < 2 and scene.g.state != "over" and tguard < 60:
+		tguard += 1
+		if scene.g.meeting_streaming():
+			scene.finish_streaming()
+			continue
+		if scene._cmd_busy:
+			await _frames(2)
+			continue
+		var cmd: String = "wait"
+		if scene.g.state == "approach": cmd = "decline"
+		elif scene.g.state == "talk": cmd = "bye"
+		elif scene.g.state == "meeting": cmd = "done" if scene.g.town_quiet else "wait"
+		elif scene.g.state == "nomination": cmd = "vote no" if scene.g.w.meeting.pending.get("proceeded", false) else "hear"
+		elif scene.g.state == "night": cmd = "sleep"
+		scene._run(cmd)
+		await _frames(2)
+	while scene._cmd_busy:
+		await _frames(2)
+	check(scene._worker_thread == null and not scene.deliberating.visible and not scene.cmd_blocker.visible,
+		"worker thread cleans up cleanly and hides overlay/blocker")
+	check(scene.g.w.day == tref.w.day and scene.g.w.phase == tref.w.phase and scene.g.state == tref.state,
+		"worker-thread path matches synchronous day/phase/state through Day 2 dawn (%d/%d/%s)" % [scene.g.w.day, scene.g.w.phase, scene.g.state])
 
 	scene.queue_free()
 	await _frames(2)
