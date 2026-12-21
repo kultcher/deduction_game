@@ -14,7 +14,7 @@ then Bailiff. Presentation lane (`ui/`, `tools/test_*`).
   in the narrow actions column. The pick clears each phase.
 - **U5** (`ui/main_actions.gd`): "Search here" is "Search <place>" ("Search the town well"),
   Michael's wording. The tutorial's gating follows it (`ui/tutorial_steps.gd`, `ui/tutorial.gd`).
-- **Hint, DRAFT for Michael:** "Click a spot on the block to go straight there, ..." is no longer
+- **Hint (wording approved, Michael, Dec 21):** "Click a spot on the block to go straight there, ..." is no longer
   true, so it reads "Click a spot on the block for a shortcut there, or a person to inspect their
   profile."
 - `tools/test_map_shortcuts.gd` (new, fast list): picking the Town Hall commits nothing and shows

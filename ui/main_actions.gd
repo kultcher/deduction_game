@@ -298,8 +298,8 @@ static func day(m, w) -> void:
 			# Zoomed in on a block: go there (its busiest spot; the other is a free step away),
 			# to its crime scene, or back out.
 			var zb: String = m.map.zoom_block
-			# DRAFT wording (Michael to approve): a click on a spot now picks it for a shortcut
-			# rather than going straight there (playtest 35941, U4).
+			# A click on a spot now picks it for a shortcut
+			# rather than going straight there (playtest 35941, U4; wording Michael, Dec 21).
 			hint(m, "Click a spot on the block for a shortcut there, or a person to inspect their profile.")
 			var picked_loc: String = m._loc_pick if m._loc_pick != "" and w.loc_block(m._loc_pick) == zb else ""
 			var shortcut: Dictionary = place_shortcut(m, picked_loc)
