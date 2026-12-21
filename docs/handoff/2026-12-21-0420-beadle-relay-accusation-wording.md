@@ -31,7 +31,7 @@ happened with no new words. Herald may prefer to voice them.
 - `test_dialogue_fixes_accusations_votes`: 2 new checks (a passed-on Archivist reading and a
   passed-on Gravedigger reading), passing. `test_relay_lie_attribution`, `test_influence_attribution`
   pass.
-- Golden: see the PR (expected zero drift unless a seed hits this line).
+- Golden: identical at `--tol 0` to `baseline_4b63662` on all five seeds.
 
 Not covered: the cards are built by hand in the shape `testimony_card` returns, not from a played
 relay.
