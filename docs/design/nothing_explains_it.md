@@ -190,16 +190,13 @@ grades the pair as strong). Their answers are below.
   or claim the Unrequited where it's on the script. (The Unrequited bluff exists:
   `Burdens.evil_unrequited_bluff`.) My first version suggested "the Demon admitting a night
   secret". That's withdrawn: night secrets aren't part of the game.
-- **Stale leftovers for the purge audit (Dec 21):** docs that still describe night secrets as
-  live:
-  - `DESIGN.md` line 189, "How night sightings count": "about 55% with a night secret".
-  - `DESIGN.md` line 1191, "Reasons NPCs lie", item 2: "a good NPC out at night for a secret
-    lies about where they were". It may now mean only the Unrequited's visit; it needs checking
-    against `sim/`.
-  - `README.md` line 229: "maybe confess a secret". Probably the Unrequited confession; needs
-    checking.
-  - `docs/workshop_reasoning_status.md` doesn't mention them, but `LiveActivity.cs` still carries
-    the switched-off `SecretErrand` and the `ProfSecret` profile slot.
+- **Night secrets excised (Michael, Dec 21: night secrets abandoned for strictly mechanical
+  solutions).** Docs are handled in this note's follow-up PR: DESIGN.md (night movement,
+  Burdens, "Reasons NPCs lie"), TUNING_NARRATIVE.md, burdens.md, secrets_rework.md and
+  README.md. Lantern removes the code that's left (the switched-off `SecretErrand` and the
+  `ProfSecret` slot in `LiveActivity.cs`) and updates belief_model.md and
+  workshop_reasoning_status.md. History (the handoff log, dated playtest reviews, DESIGN's
+  dated results) is left alone.
 - **Real doubt survives.** A Poisoner's false readings, an evil sighter, a Changeling's face, a
   summon and an Unrequited visit all keep their weight. Storyteller-plus-Poisoner misdirection still
   works on everything it can actually touch.

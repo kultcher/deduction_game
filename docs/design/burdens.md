@@ -599,7 +599,8 @@ Relayed by Seneschal.
 - **The Unrequited's night visit:** 65% a night, with a walk at least every other night.
 - **The generic secret errand retires.** The judge's 10% per-person "secret errand" allowance
   goes, and the Unrequited is the only good burden holder who walks for a secret reason. This
-  settles the allowance questions in sections 6 and 9: no general allowance is left.
+  settles the allowance questions in sections 6 and 9: no general allowance is left. Night
+  secrets as a whole are abandoned (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions).
 - **When an Unrequited reveals,** good listeners lose trust in them by the same amount as
   when a secret is spread.
 - **When the spell breaks:** at the existing "truly suspects" level. Michael: "That feels a
