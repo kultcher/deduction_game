@@ -68,13 +68,13 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 21, incremental daily core, a speed change): `baseline_aede487`
+### Current baseline (Dec 21, incremental daily core, a speed change): `baseline_cbd02b5`
 
-`tools/golden/baseline_aede487/` is a local Linux capture of `argon/incremental-daily-core` at `aede487` (main `9836f7f` merged in, after #1198), captured twice and identical at `--tol 0`. It is `baseline_387f48b` with #1186, Argon's incremental daily `Connections.core` rebuild, finished by Lantern: on a new day with unchanged firsthand cards, only items that could have moved are re-tested against the seed. That means current members, items holding a card or context card new since the last full rebuild, and items touching someone whose status changed (residents of the block, for a reading that names no one). A seed that grew forces a full rebuild.
+`tools/golden/baseline_cbd02b5/` is a local Linux capture of `argon/incremental-daily-core` at `cbd02b5` (main `67dd6b3` merged in, after #1198, #1199 and #1208), captured three times and identical at `--tol 0`. It is `baseline_387f48b` with #1186, Argon's incremental daily `Connections.core` rebuild, finished by Lantern: on a new day with unchanged firsthand cards, only items that could have moved are re-tested against the seed. That means current members, items holding a card or context card new since the last full rebuild or now weighed differently (its hearing, doubt or reliability; `rebuild_known` keeps each card's fingerprint), and items touching someone whose status changed (residents of the block, for a reading that names no one). A seed that grew forces a full rebuild.
 - **A speed change under Michael's Dec 20 rule.** Ignoring the three new keys it keeps in core memory (`--ignore engine,rebuild_known,rebuild_status,seed_cards`), every record matches `baseline_387f48b` at `--tol 0`: no value, line, vote, hanging or outcome moves. The cause of the golden change is those state keys alone, not reasoning (Lantern).
 - **What diverged:** only the new keys, `rebuild_known`, `rebuild_status` and `seed_cards`, inside each mind's core memory, on every seed.
 - **Outcomes, unchanged** from `baseline_387f48b` (below).
-- It replaces the PR's earlier Windows capture `baseline_5e66504`, which differed from Linux by float rounding (largest 6.7e-16).
+- It replaces the PR's earlier captures: Argon's Windows `baseline_5e66504`, which differed from Linux by float rounding (largest 6.7e-16), and `baseline_aede487`, taken before `rebuild_known` held fingerprints.
 
 ### Previous baseline (Dec 21, Lamplighter counts from a claim baseline): `baseline_387f48b` (replaced Dec 21)
 

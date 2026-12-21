@@ -30,3 +30,19 @@
 - **Golden:** identical to `baseline_387f48b` at `--tol 0`, setting aside the three new
   core-memory keys (`rebuild_known`, `rebuild_status`, `seed_cards`).
 - **Suites, all pass:** `test_connections_core`, `test_connections_cache` and `test_connections`.
+
+## Follow-up: Codex's second review
+
+- **P2, reweighed cards:** `rebuild_known` now keeps each held card's judge-input fingerprint:
+  the card itself (hearing and every other field), its reading doubt, and its reliability under
+  every name `judge_key` reads. An item holding a card the listener now weighs differently is
+  re-tested, as when a teller voices self-doubt. There's no new key.
+  - core_verify still finds 0 differences: 196 rebuilds over 10 games to day 6, and 0 of 26 on
+    58715.
+  - Re-testing covers 33% of candidates in the sweep (unchanged) and 40% on 58715 (from 38%).
+  - 58715 day-4 dawn: 30.8 → 25.9 s (−16%), on main after #1199. The replay now diverges from
+    the log at seq 210 in both modes, so this isn't comparable with the earlier 28.8 → 23.8.
+- **P1, docs:** `docs/workshop_reasoning_status.md` describes the incremental core in section 2,
+  with a change log line and a "Last verified" note.
+- **Golden:** re-baselined as `baseline_cbd02b5`, on main `67dd6b3` (after #1208), from three
+  identical captures. Apart from the three keys, it matches `baseline_387f48b` at `--tol 0`.
