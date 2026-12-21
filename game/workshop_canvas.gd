@@ -502,6 +502,8 @@ static func listener_reading(g, value: Dictionary) -> Dictionary:
 	# "pressed": accepted (agreement at the bar): the town presses the teller as the liar;
 	# "draw": its grounds clash with the reading, but not enough (your word against theirs);
 	# "unestablished": grounds are cited, but they don't contradict the reading;
+	# "self": the teller's own statements clash, but not enough to press them as the liar
+	# (Michael, Dec 21; a grounds-free call takes the teller's other statements in the case);
 	# "bare": no grounds on the case. `witnesses`: the tellers of its grounds.
 	var by_card: Dictionary = {}
 	for f in pj.get("floors", []):
@@ -523,6 +525,9 @@ static func listener_reading(g, value: Dictionary) -> Dictionary:
 		var kind: String = "bare"
 		if float(f.get("agreement", 0.0)) >= Tuning.Workshop.JURY_CHALLENGE_LYING_MIN_AGR:
 			kind = "pressed"
+		elif bool(f.get("self_clash", false)):
+			# The teller's own statements clash, short of the bar (Michael, Dec 21; playtest 73956).
+			kind = "self"
 		elif not ch.get("supports", []).is_empty():
 			var clash: bool = float(f.get("accuracy_agreement", 0.0)) > 0.0 or str(f.get("note", "")).begins_with("The report conflicts")
 			kind = "draw" if clash else "unestablished"
@@ -548,6 +553,9 @@ static func lie_call_line(c: Dictionary, name_of: Callable) -> String:
 			return "Their word against %s's: some may be swayed by your assessment." % name
 		"unestablished":
 			return "Nothing you've cited shows the reading is wrong; the town will still believe it."
+		"self":
+			# Draft wording for Michael (Quill, Dec 21).
+			return "%s's own words don't agree, but the town isn't sure it was a lie." % name
 		_:
 			return "The town won't take this challenge on your word: nothing on the case shows why the reading is wrong."
 
