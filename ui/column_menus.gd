@@ -5,6 +5,9 @@ const UITheme = preload("res://ui/theme.gd")
 const LIMIT = 8
 ## How soon after its panel closes a press on the menu's button counts as the same click.
 const RECLICK_MS = 250
+## How long a close made by clicking the menu's own button waits for that click to arrive at
+## the button (a held click's release can come well after the panel closed).
+const RECLICK_HOLD_MS = 1500
 
 static func watch(node: Node) -> void:
 	var tree = node.get_tree()
@@ -24,8 +27,13 @@ static func bind(menu: PopupMenu) -> void:
 		# A click on the menu's own button while its panel is open closes the panel (the
 		# click outside it), then reaches the button, which opened it again: a flicker.
 		# That click now just closes it (Michael, Dec 19).
-		if _owned_by_button(menu) and Time.get_ticks_msec() - int(menu.get_meta("column_closed_at", -RECLICK_MS)) < RECLICK_MS:
+		# Not by timing alone: a slow or held click lands long after the panel closed, and
+		# reopened it (playtest 35941, U1/U2). If the closing click was on the button itself,
+		# that click only closes it, however long it took.
+		var closed_by_button: bool = Time.get_ticks_msec() - int(menu.get_meta("column_closed_on_button", -RECLICK_HOLD_MS)) < RECLICK_HOLD_MS
+		if _owned_by_button(menu) and (closed_by_button or Time.get_ticks_msec() - int(menu.get_meta("column_closed_at", -RECLICK_MS)) < RECLICK_MS):
 			menu.set_meta("column_closed_at", -RECLICK_MS)
+			menu.set_meta("column_closed_on_button", -RECLICK_HOLD_MS)
 			menu.hide.call_deferred()
 			return
 		var count = 0
@@ -98,7 +106,9 @@ static func show_columns(menu: PopupMenu) -> void:
 	popup.popup_hide.connect(popup.queue_free, CONNECT_ONE_SHOT)
 	popup.popup_hide.connect(func():
 		if is_instance_valid(menu) and _owned_by_button(menu):
-			menu.set_meta("column_closed_at", Time.get_ticks_msec()), CONNECT_ONE_SHOT)
+			menu.set_meta("column_closed_at", Time.get_ticks_msec())
+			if closed_on_button(menu):
+				menu.set_meta("column_closed_on_button", Time.get_ticks_msec()), CONNECT_ONE_SHOT)
 	var weak_popup = weakref(popup)
 	menu.tree_exiting.connect(func():
 		var window = weak_popup.get_ref()
@@ -201,6 +211,14 @@ static func show_columns(menu: PopupMenu) -> void:
 ## Whether a button opens the menu (a MenuButton or OptionButton). Only its press can open
 ## the menu right after the panel closes, and a click elsewhere closes the panel without one;
 ## a context menu, popped up from code at a new spot, isn't held back.
+## Whether the pointer is on the menu's own button as its panel closes: the click that closed
+## it is a click on the button, which would otherwise open it again.
+static func closed_on_button(menu: PopupMenu) -> bool:
+	var button = menu.get_parent()
+	if not (button is Control) or not button.is_visible_in_tree():
+		return false
+	return button.get_global_rect().has_point(button.get_global_mouse_position())
+
 static func _owned_by_button(menu: PopupMenu) -> bool:
 	var button = menu.get_parent()
 	return button is MenuButton or button is OptionButton

@@ -61,6 +61,20 @@ func _run() -> void:
 	more.show_popup()
 	await _frames()
 	check(ColumnMenus.is_open(mp), "and a later click opens it again")
+	# A slow or held click on the button (playtest 35941, U1/U2): the panel closes on the press,
+	# the button's press arrives well past the quick-reclick window, and it still only closes.
+	# Headless has no pointer to put on the button, so the close is marked as the button's own.
+	panel = mp.get_meta("column_popup") if mp.has_meta("column_popup") else null
+	if is_instance_valid(panel):
+		panel.hide()
+	mp.set_meta("column_closed_on_button", Time.get_ticks_msec())
+	await create_timer(ColumnMenus.RECLICK_MS / 1000.0 + 0.2).timeout
+	more.show_popup()
+	await _frames()
+	check(not ColumnMenus.is_open(mp), "a held click on the button while it's open still closes it")
+	more.show_popup()
+	await _frames()
+	check(ColumnMenus.is_open(mp), "and the next click opens it")
 	ColumnMenus.close(mp)
 	await _frames()
 
