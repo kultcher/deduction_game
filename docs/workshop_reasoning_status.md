@@ -745,7 +745,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   per accuser, partner and proof. New memory `secret_confessed_nights`: a secret confessed again for
   another night, and a home alibi after a home night, are said as repeats. The podium stands by an
   earlier home account instead of replaying it. Words only.
-- 2026-12-21, #PRNUM (playtest 35941; Michael, Dec 21): a reading naming as evil someone already
+- 2026-12-21, #1224 (playtest 35941; Michael, Dec 21): a reading naming as evil someone already
   hanged, or someone the listener voted to hang, earned confirmation trust from everyone who
   believed them evil, an impossible "Merrin was the Revenant" included; it now confirms only
   through its content. A confirmation's trust is cut by about a third (small 0.06 → 0.04,
