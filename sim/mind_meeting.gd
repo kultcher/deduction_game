@@ -580,12 +580,20 @@ static func _late_relay(w, n, lines: Array, facts: Array) -> void:
 			# Veteran's, the Medium's) is dropped if it's that night, or said as a person would.
 			var rday: int = int(e.get("day", w.day))
 			var said: String = "%s %s" % [C.spoken_when(rday, w.day), C.third_person(relay_body(reading_body(e["text"]), rday, w.day))]
-			lines.append(say_voiced(n, "meeting_late_relay", "Before %s died, they told me they were the %s, and that %s." % [src.name, rn, said],
-				{"dead": src.name, "role": rn, "reading": said}))
+			# Someone has already told the town this same reading: say so, as agreement, rather than
+			# repeat it (Michael, Dec 21; playtest 35941, B3: Isolde repeated Nisha's relay of Kiran's
+			# reading). It still lands as corroboration, from a second teller.
+			var echo_of: String = _late_relay_told_by(w, n, src, e)
+			if echo_of != "":
+				lines.append(say_voiced(n, "meeting_late_relay_same", "They told me the same thing.",
+					{"dead": src.name, "role": rn, "reading": said, "teller": w.by_id[echo_of].name}))
+			else:
+				lines.append(say_voiced(n, "meeting_late_relay", "Before %s died, they told me they were the %s, and that %s." % [src.name, rn, said],
+					{"dead": src.name, "role": rn, "reading": said}))
 			var f: Dictionary = info_fact(w, src, e)
 			f["via"] = n.id
 			f["public"] = true
-			f["text"] = "%s says the late %s (as %s, night %d) told them: %s." % [n.name, src.name, rn, int(e.get("day", -1)), said]
+			f["text"] = ("%s says the late %s (as %s, night %d) told them the same: %s." if echo_of != "" else "%s says the late %s (as %s, night %d) told them: %s.") % [n.name, src.name, rn, int(e.get("day", -1)), said]
 			facts.append(f)
 			# Told before the town: public grounds for every mind, the teller's own copy
 			# included (Codex review of PR #77). The source's own statement stays private.
@@ -596,6 +604,19 @@ static func _late_relay(w, n, lines: Array, facts: Array) -> void:
 			w.public_event("reading", Gifts.implicated(e), n.id, {"reading": Gifts.identity(src_id, e)})
 			w.dlog.think(n.id, "relay", "Tells the town %s's private %s reading, heard before they died." % [src_id, e["role"]], {"src": src_id})
 			return
+
+## Who has already told the town this same reading of the late src at a late relay (same night,
+## gift and content), or "": the earlier teller marked it told (town|late), and its own copy matches.
+static func _late_relay_told_by(w, n, src, e: Dictionary) -> String:
+	var key: String = "town|late:%s:%d:%s" % [src.id, int(e.get("day", -1)), str(e.get("role", ""))]
+	var mine: String = JSON.stringify(e.get("data", {}), "", true)
+	for m in w.npcs:
+		if m == n or not m.told_to.has(key):
+			continue
+		for o in m.known_claims.get(src.id, {}).get("readings", []):
+			if o is Dictionary and int(o.get("day", -2)) == int(e.get("day", -1)) and str(o.get("role", "")) == str(e.get("role", "")) and JSON.stringify(o.get("data", {}), "", true) == mine:
+				return m.id
+	return ""
 
 ## Has this reading of src already been told to the whole town?
 static func _reading_public(w, src, e: Dictionary) -> bool:
@@ -1307,6 +1328,9 @@ static func _say_gift_doubt(w, n, lines: Array, facts: Array, told_only: bool = 
 	var gd: Dictionary = n.gift_doubt
 	if gd.is_empty() or gd.has("said") or not n.claim_public or n.claimed_role != str(gd.get("role", "")):
 		return
+	var gd_def = C.role_def(str(gd.get("role", "")))
+	if gd_def != null and not gd_def.doubt_means_turned(n, -1):
+		return  # a gift nothing can turn (the Veteran's) is never doubted aloud (Michael, Dec 21; playtest 35941)
 	if told_only and (n.is_evil() or not _doubted_reading_told(n, int(gd.get("night", -1)))):
 		return
 	# Avoid only (Michael, Dec 18): a liar keeps its fake doubt to itself while a teammate walked to
@@ -1636,6 +1660,12 @@ static func _append_accusation_sighting(w, n, target, why: String, lines: Array,
 	else:
 		candidates = n.beliefs.filter(func(b): return b.get("kind", "") == "saw" and b.get("who", "") == target.id and b.get("phase", -1) == C.NIGHT)
 	candidates = candidates.filter(func(b): return (b.get("how", "street") == "window") if "window" in why else C.block_name(b.get("block", "")) in why)
+	# The night the spoken reason names, when it names one: the newest alone gave the town a
+	# different night from the one said aloud (playtest 35941, B2: Lian said "the third night",
+	# the card said the fourth, and Odette rebutted a night nobody had named).
+	var named_night: Array = candidates.filter(func(b): return C.night_name(int(b.get("day", -1))) in why or C.ordinal_night(int(b.get("day", -1))) in why)
+	if not named_night.is_empty():
+		candidates = named_night
 	candidates.sort_custom(func(a, b): return a["day"] > b["day"])
 	if candidates.is_empty():
 		return

@@ -20,6 +20,7 @@ func _check(ok: bool, label: String) -> void:
 
 func _init() -> void:
 	_cases()
+	_veteran()
 	print("Good gift doubt: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -85,3 +86,33 @@ func _cases() -> void:
 	e.set_meta("own_gift_doubt", {"result": {1: 0.9}})
 	MindMeeting._good_gift_doubt(g.w, e)
 	_check(e.gift_doubt.is_empty(), "an evil NPC never takes the good route")
+
+
+## A Veteran's "reading" is surviving the Demon: nothing poisons or deludes it, so however much doubt
+## is recorded, it never says its gift may have been turned (Michael, Dec 21; playtest 35941: Odette
+## announced 38%). A deal with a real Veteran, found setup-only; its claim set as the holder's.
+func _veteran() -> void:
+	var FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+	var found: Dictionary = FixtureSeeds.search_deal(func(g):
+		for m in g.w.living_good():
+			if m.role == "veteran":
+				return {"ok": true, "vet": m.id}
+		return {}, 10)
+	if found.is_empty():
+		_check(false, "a deal with a good Veteran")
+		return
+	var w = found["g"].w
+	w.day = 2
+	var v = w.by_id[found["vet"]]
+	FixtureSeeds.inject_claim(v, "veteran")
+	v.claim_public = true
+	v.gift_doubt = {}
+	v.set_meta("own_gift_doubt", {"result": {-1: 0.38, 1: 0.6}})
+	var lines: Array = []
+	MindMeeting._say_gift_doubt(w, v, lines, [])
+	_check(lines.is_empty() and v.gift_doubt.is_empty(), "a Veteran with 38-60%% doubt recorded never says its gift was turned (%s)" % str(lines))
+	# Even with a doubt already set (as an old save or another route might leave it), it isn't said.
+	v.gift_doubt = {"day": 2, "role": "veteran", "why": "test", "night": -1, "doubt": 0.38}
+	var lines2: Array = []
+	MindMeeting._say_gift_doubt(w, v, lines2, [])
+	_check(lines2.is_empty(), "and a planned doubt for the Veteran isn't spoken either")

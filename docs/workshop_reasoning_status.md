@@ -545,6 +545,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-21 (an evil soul's good self follows a rewritten report; playtest 35941, B2):** When the
+  daily planter rewrote an untold made-up Night Watch report, the evil soul's good self (the mind it
+  argues from) kept the first version. → It now holds the rewritten one, as the other rework route
+  already did, so a nomination no longer rests on a report its speaker never told. Verified with
+  `test_frame_planter_fixes`.
 - **2026-12-21 (#1186, incremental daily core):** The core was rebuilt from scratch every day. →
   With an unchanged seed, a day re-tests only the items that could have moved (see section 2,
   the core), and core memory keeps what the last full rebuild saw. Every judgement is the same:

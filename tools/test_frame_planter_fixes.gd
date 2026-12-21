@@ -37,6 +37,8 @@ func _scene(w, block: String, sg) -> void:
 func _watch(m, block: String) -> Dictionary:
 	var e: Dictionary = {"role": "nightwatch", "day": 1, "fake": true, "shared": false, "data": {"block": block, "seen": []}, "text": "I watched %s: no one passed" % C.block_name(block)}
 	m.info_log.append(e)
+	if m.shadow != null:
+		m.shadow.info_log.append(e.duplicate(true))  # its good self holds its own copy, as in play
 	return e
 
 ## A sighting at the kill comes before one of the scapegoat leaving home, even when the one who
@@ -120,7 +122,12 @@ func _init() -> void:
 		var loser_text: String = tb if chosen == a.id else ta
 		var logged: bool = w.dlog.entries.any(func(x): return x["type"] == "think" and x["actor"] == chosen and x.get("data", {}).get("rewrite", false))
 		var winner_rewritten: bool = sg.id in winner.get("data", {}).get("seen", [])
-		if str(loser["text"]) == loser_text and loser["data"]["seen"].is_empty() and (not winner_rewritten or logged):
+		# Its good self holds the rewritten report too (playtest 35941, B2: Hollis argued from the first).
+		var wm = w.by_id[chosen]
+		var shadow_ok: bool = wm.shadow == null or not winner_rewritten or wm.shadow.info_log.any(func(x): return x.get("fake", false) and str(x.get("role", "")) == "nightwatch" and int(x.get("day", -1)) == 1 and sg.id in x.get("data", {}).get("seen", []))
+		if not shadow_ok:
+			print("FAIL detail: the good self kept the first report: %s" % str(wm.shadow.info_log.filter(func(x): return str(x.get("role", "")) == "nightwatch")))
+		if str(loser["text"]) == loser_text and loser["data"]["seen"].is_empty() and (not winner_rewritten or logged) and shadow_ok:
 			rewrites_ok += 1
 		# A planted sighting: fetching it logs nothing (Codex on #569); told to the Demonologist,
 		# it's logged as a lie once.
@@ -163,7 +170,7 @@ func _init() -> void:
 		if str(w.evil_plan.get("daily_planter", "")) == mon.id and str(ps.get("how", "")) == "window":
 			monitor_window += 1
 	print("rewrite cases %d (ok %d); planted %d (told %d; logged as often as told %d); Monitor cases %d (window %d)" % [cases, rewrites_ok, planted_cases, told_cases, planted_once, monitor_cases, monitor_window])
-	_check(cases >= 5 and rewrites_ok == cases, "only the chosen planter's untold watch report is rewritten, and the rewrite is logged as a lie")
+	_check(cases >= 5 and rewrites_ok == cases, "only the chosen planter's untold watch report is rewritten, the rewrite is logged as a lie, and its good self holds the rewritten one")
 	_check(not fetch_logged, "fetching a planted sighting logs no lie: it isn't told yet")
 	_check(planted_cases >= 3 and planted_once == planted_cases, "a planted street sighting held back (no walking gift claimed) is never logged as told")
 	# A window frame, told to the Demonologist twice: logged as a lie once.
