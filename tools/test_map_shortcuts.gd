@@ -56,6 +56,15 @@ func _run() -> void:
 		var bs: Array = _buttons(crumb)
 		_check(bs[0].text == "Visit %s" % C.block_name("square"), "first: visit the block (%s)" % bs[0].text)
 		_check(bs[1].text == "Check the Town Hall records", "then the shortcut (%s)" % bs[1].text)
+		# The tutorial greys the crumb's buttons too: a step that only allows visiting the block
+		# must grey the shortcut before its travel can run (Codex on #1215). A one-step tutorial
+		# stands in for a real step; the real ones need the tutorial's own deal.
+		var tut = preload("res://ui/tutorial.gd").new([{"text": "Visit the block.", "buttons": ["Visit "]}])
+		tut.m = main
+		tut.index = 0
+		tut.decorate(main)
+		_check(bs[1].disabled and not bs[0].disabled, "a tutorial step that allows only Visit greys the shortcut, not the visit")
+		tut.free()
 	# The shortcut's commands walk there and act; a crime scene's is its search.
 	var sc: Dictionary = MainActions.place_shortcut(main, "town_hall")
 	_check(sc.cmds == ["go town_hall", "records"], "the records shortcut goes, then reads")
