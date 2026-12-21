@@ -25,6 +25,12 @@ func gift_live_tonight(_w, _n) -> bool:
 	return false # only worth it as part of an attack (see poison_for_kill)
 
 
+## A Veteran's "reading" is surviving the Demon's attack: nothing poisons or deludes it, so it never
+## says its gift may have been turned (Michael, Dec 21; playtest 35941: Odette announced 38% doubt).
+func doubt_means_turned(_n, _night: int) -> bool:
+	return false
+
+
 func short_text(d: Dictionary, _src: String, _nm: Callable) -> String:
 	return "Attacked; came from %s" % content().block_name(d.get("block", ""))
 

@@ -586,8 +586,19 @@ static func plan_daily_frame(w) -> void:
 			var bw: Dictionary = _own_fake_reading(best_m, nd, "nightwatch")
 			if not bw.is_empty():
 				var was_text: String = str(bw.get("text", ""))
+				var old_bw: Dictionary = bw.duplicate(true)
 				bw["data"] = {"block": death_block, "seen": [sg_id]}
 				bw["text"] = "I watched %s: I saw %s out" % [C.block_name(death_block), sg.name]
+				# Its good self plays from its readings as its own: give it the rewritten one too, as
+				# _rework_untold does. Left alone, it kept the first version and argued from it
+				# (playtest 35941, B2: Hollis nominated Nisha on "my own watch saw them out", from a
+				# report he'd rewritten to Merrin before telling it).
+				if old_bw.get("quiet", false):
+					load("res://sim/mind.gd").shadow_hold_own_info(w, best_m, bw, true)
+				else:
+					load("res://sim/mind.gd").shadow_replace_own_info(w, best_m, old_bw, bw)
+					if best_m.shadow != null:
+						load("res://sim/mind.gd").flush_beliefs(w, best_m.shadow)
 				w.dlog.think(best_m.id, "lie", "Rewrites its untold night-%d watch report to frame %s on %s (was: %s)." % [nd, sg.name, C.block_name(death_block), was_text],
 					{"lie": true, "why": "plant a frame on the scapegoat", "rewrite": true, "day": nd})
 				# The reveal lists what was told: the night's "prepares" entry becomes the rewritten
@@ -2100,6 +2111,8 @@ static func blames_turned_gift(w, n, e: Dictionary) -> bool:
 	var role: String = str(e.get("role", ""))
 	if e.get("blame_rolled", false) or not n.gift_doubt.is_empty() or n.claimed_role != role or not gift_turn_possible(w):
 		return false
+	if C.role_def(role) != null and not C.role_def(role).doubt_means_turned(n, -1):
+		return false  # nothing can turn a Veteran's gift (Michael, Dec 21; playtest 35941)
 	e["blame_rolled"] = true  # one flip for the reading, however often it's asked for
 	if not w.decision_roll(n, "blame_turned_gift", Tuning.Evil.QUIET_LIE_BLAME_GIFT):
 		return false
@@ -2118,6 +2131,8 @@ static func _boxed_in_gift_doubt(w, m, entry: Dictionary) -> bool:
 	var role: String = str(entry.get("role", ""))
 	if not m.claim_public or m.claimed_role != role or not m.gift_doubt.is_empty() or not gift_turn_possible(w):
 		return false
+	if C.role_def(role) != null and not C.role_def(role).doubt_means_turned(m, -1):
+		return false  # nothing can turn a Veteran's gift (Michael, Dec 21; playtest 35941)
 	var why: String = "it had held back its made-up %s reading twice, and every way of telling it would have turned the town on itself or a fellow evil" % C.role_name(role)
 	# Whether the held-back reading was its first for this gift: then it speaks of "that reading",
 	# not "those readings" (Steward Nov 19; Michael approved the lines).
