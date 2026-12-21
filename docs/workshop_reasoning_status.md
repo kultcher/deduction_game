@@ -530,6 +530,14 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-21 (the judge's own reading keeps a lie-called card):** The Test juror's case set aside
+  every challenged reading, a lie call's too, so the judge's full-weight reading (the words around
+  the badge, and `shape_reading` in tests) lost the clash that showed the lie: 73956's case read
+  x1.42 there against x4.89 on the badge. → Only honest-failure calls (mistaken, impaired,
+  unlikely, Delusional) set their reading aside. A lie call keeps it at full weight, as the
+  listeners do. The badge itself (the listener reading) is unchanged. Verified with
+  `test_self_clash_challenge`. Golden doesn't move.
+
 - **2026-12-21 (evil reads an unclaimed walker; smarter evil 3.5):** Evil saw souls out at night
   but gave an unclaimed one no extra weight at the kill. → It weighs them at the average worth of the
   walking gifts they could hold. Verified with `test_walker_read`.
