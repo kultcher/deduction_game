@@ -147,7 +147,8 @@ Brute, held.
    - **NPCs search for totems** (from "Revenant seeks execution", playtest 55774). Not built. Kept
      on the backlog as tentative (Michael, Dec 19). Owner: **Beadle**. Folded in from BACKLOG_WATCH (Michael, Dec 20): the Revenant
      can hide a new totem each day, and the burned-totem notice warns of it; whether the totem
-     search can keep pace is a balance question (54875). [tentative]
+     search can keep pace is a balance question (54875). [tentative] A Revenant re-hiding its totem where the last
+     one was burned stays as is (Michael, Dec 21; playtest 73956).
 
    - **Should a bus earn evil trust:** left for now (Michael, Dec 18). Lantern's sweep, passive and
      bot halves, agrees: a bus buys at most a day's small cover, and the Demon voting against its

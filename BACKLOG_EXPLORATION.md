@@ -72,6 +72,9 @@ needed; **[deferred]** = held for bigger design work.
 - **A prompt at the meeting for an unpresented case** (Michael, Dec 21, from playtest 73956, #1189):
   when the player has a filed case they haven't presented. In 73956 the player filed the right case
   and never presented it or nominated all game. Owner **Herald**. `[open]`
+  The same playtest's lookout could have spoken for Merrin at her nomination. Defending a nominee
+  is already possible, by presenting an "X is good" case, so no new mechanic is needed (Michael,
+  Dec 21). If players don't find it, that belongs with this prompt and onboarding.
 
 - **A button overhaul** (Michael, Dec 20): larger buttons with icons directly on the map, possibly
   moving away from the bottom-left button layout. Related: the held "Conversation option buttons
