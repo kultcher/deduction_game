@@ -43,7 +43,16 @@ From the Dec 11 Priority slate, under this item:
 
 ## 3. New ideas (Michael, Dec 18)
 
-Not yet designed in detail. Each notes what already exists nearby.
+Each notes what already exists nearby.
+
+**Where they stand (Michael, Dec 20–21):**
+- **3.1, spare the Delusional:** built as the flat spare (−3.0, approved; #1180, merged).
+- **3.2, poison rather than kill:** its four constants wait on Lantern's payoff figures.
+- **3.3, a reading invented for the dead:** approved, at a 50% chance, the same as good's relay.
+  The follow-up on contesting such a reading is approved too, and evil may contest true readings.
+- **3.4, a faked quiet night:** stays option (c), with no trace.
+- **3.5, reading an unclaimed walker:** no guardrails.
+- **The cap on doubted readings** is held.
 
 ### 3.1 Spare the Delusional
 
@@ -68,8 +77,7 @@ innocent as evil, or clears a teammate, gives the Delusional soul away.
 
   Before the build, the Dec 20 Balanced sweep showed the Demon killing Delusional holders of the
   strong gifts as readily as real ones (34% vs 32% a night once claimed). Michael chose a flat spare,
-  not the heat-gated better-hanged rule: `KILL_INFERRED_DELUSIONAL` (proposed −3.0, awaiting his
-  approval) for as long as they live. Sweep counter: `watch.spare_delusional`.
+  not the heat-gated better-hanged rule: `KILL_INFERRED_DELUSIONAL` (−3.0, approved by Michael; #1180, merged) for as long as they live. Sweep counter: `watch.spare_delusional`.
 
 ### 3.2 Poison rather than kill a strong ongoing gift
 
