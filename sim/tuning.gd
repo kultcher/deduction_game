@@ -1423,6 +1423,10 @@ class Evil:
 	##   suspected Warden (POISON_WARDEN_INFO plus the Warden's own claim) on most nights, as the
 	##   priority asks.
 	## - KILL_KEEP_POISONED (the Demon's side, in the kill table above): as strong as sparing a frame.
+	## A reading invented for the dead (Michael, Dec 20; smarter evil 3.3; Evil.dead_invention): when an
+	## evil soul could pass on a reading a dead soul never gave, the chance it does, drawn once per evil
+	## soul and dead soul. Michael set 0.5 (Dec 20) and will tune it from the sweep's count.
+	const DEAD_INVENTION_CHANCE = 0.5
 	const POISON_KEEP_CHANCE = 0.5
 	const POISON_KEEP_MIN_CLEARS = 2
 	const POISON_KEEP_BONUS = 4.0

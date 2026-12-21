@@ -209,6 +209,10 @@ const LINES = {
 	"present_alt_accept_solo": "True, {demon} may yet be the fiend, yet even so, my view of {target} has darkened!",
 	"present_alt_partial_solo": "That shifts my dread a fraction toward {target}, though I still fear most that {demon} is the Demon!",
 	"present_alt_reject_solo": "No, my darkest suspicion still rests on {demon} as the Demon!",
+	# A defence case that doesn't fully persuade (Michael, Dec 21; playtest 35941, B1).
+	"present_defend_partial": "That lifts my dread of {target} a fraction, though I dare not call them good!",
+	"present_defend_reject": "Even laid out so, it cannot clear {target} in my eyes!",
+	"present_defend_open": "Perhaps, perhaps! But other tellings fit as darkly, and I'll not clear {target} on this!",
 	"present_alt_marked": "All the more if poor {marked} bears the dreadful Mark!",
 	"present_points_elsewhere": "No, those signs point away from your claim on {target} and turn my dread upon {rival}!",
 	"present_weighs_against": "No, those very signs point away from your claim upon {target}!",

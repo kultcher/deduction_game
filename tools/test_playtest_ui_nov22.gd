@@ -99,7 +99,16 @@ func _run() -> void:
 			await process_frame
 			check(not scene.case_view.visible, "it stays on the meeting, not the Workshop")
 			var note = scene.popup.find_child("PickerNote", true, false)
-			check(note != null and note.text == "You have no cases naming this person. File one in the Case Workshop.", "and the picker says to file one")
+			var nominee_name: String = g.w.by_id[g.w.meeting["pending"]["nominee"]].name
+			check(note != null and note.text == "No case names %s yet. Build one in the Case Workshop, then present it here." % nominee_name, "and the picker says to build one, naming them (playtest 35941, U10)")
+			# ...with a button straight to the Workshop (playtest 35941, U10).
+			var ws = scene.popup.find_child("PickerWorkshop", true, false)
+			check(ws != null, "the picker carries a button to the Case Workshop")
+			if ws != null:
+				ws.pressed.emit()
+				await process_frame
+				check(scene.case_view.visible, "which opens the Workshop")
+				scene.case_view.visible = false
 	else:
 		check(false, "the nomination opens (state %s)" % g.state)
 
