@@ -61,6 +61,10 @@ static func _factors_dispatch(view: Dictionary, cards: Array, value: Dictionary)
 	# movement cards alone, a hit could return the other order's factor, and beliefs then
 	# depended on whether CaseEval's own cache had run this compile before (seed 692, Beadle's
 	# #662: Agnes on Bart moved ~1e-17 with CaseEval.cache_enabled; Lantern, Nov 30).
+	# Every card, in order (Lantern, Dec 20, on #1175): the build packs every card
+	# (_pack_activity_cards: reports of any gift, refusals and claims set walk rates) and reads
+	# context cards for relationships(), so a filtered list let two listeners whose cards differed
+	# only in, say, a Dowser report share one factor (seed 54875, record 280).
 	input.append(cards.map(func(c): return str(c.get("id", ""))))
 	var key: String = SolverBackend.cache_key(input)
 	if cache.has(key):

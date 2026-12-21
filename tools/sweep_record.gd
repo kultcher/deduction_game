@@ -466,6 +466,10 @@ static func _watch(w) -> Dictionary:
 ##   the "rather hang the one on the block" part, and the no votes it turned from a yes.
 static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 	var ks := {"choices": 0, "zag": 0, "proof": 0, "frame": 0}
+	# Spare the Delusional (Michael, Dec 20; smarter evil 3.1): per kill choice, each candidate evil
+	# took to be Delusional, by whether it really is; the real Delusional it didn't; picks the spare
+	# changed (as `frame` above); and inferred souls killed all the same.
+	var sd := {"inferred_real": 0, "inferred_wrong": 0, "missed_real": 0, "changed_pick": 0, "killed_inferred": 0}
 	var bp := {"votes": 0, "with_pref": 0, "withheld": 0}
 	var cf := {"heard": 0, "lost_thread": 0, "clashes_own": 0}
 	# Alignment as the log goes: a curse at a hanging turns its victim only after that vote (Codex on #1145).
@@ -511,6 +515,16 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 					ks.proof += 1
 				if _beaten_without(scores, "keep_demon_frame", pick):
 					ks.frame += 1
+				for id in scores:
+					var real: bool = w.by_id.has(id) and str(w.by_id[id].secret_mod) == "delusional"
+					if scores[id].get("parts", {}).has("inferred_delusional"):
+						sd["inferred_real" if real else "inferred_wrong"] += 1
+						if id == pick:
+							sd.killed_inferred += 1
+					elif real:
+						sd.missed_real += 1
+				if _beaten_without(scores, "inferred_delusional", pick):
+					sd.changed_pick += 1
 			"vote":
 				if bool(evil_now.get(str(e.get("actor", "")), false)):
 					continue
@@ -602,7 +616,7 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 				lr[o] += 1
 			else:
 				lr.unvetted += 1
-	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf, "bare_accuse": ba, "revenant_frame": rv}
+	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf, "bare_accuse": ba, "revenant_frame": rv, "spare_delusional": sd, "poison_keep": _poison_keep_watch(w)}
 
 ## Whether taking `part` out of a `kill_choice` think's totals lets someone strictly beat the actual
 ## `pick`: a candidate must carry the part, and a tie keeps the pick (Codex on #1145).
@@ -797,3 +811,56 @@ static func _marked_watch(w, samples: Array) -> Dictionary:
 				"first_nominated_after": first_nom, "hanged": hanged, "survived": n.alive})
 	return {"burden_claims": claims, "claimer_suspicion": standing,
 		"after_holder": {"holder": holder, "holder_hanged_day": hanged_day, "evil_claimers": evil_claimers}}
+
+
+## Poison rather than kill (Michael, Dec 20; smarter evil 3.2), from evil's plan and the log: claimants
+## evil drew for (committed, by case, or declined), commitments broken off; nights a committed
+## claimant was really poisoned, the readings they shared from those nights and how many were
+## false; and committed claimants the Demon killed all the same.
+static func _poison_keep_watch(w) -> Dictionary:
+	var out := {"committed_wrong": 0, "committed_clears": 0, "declined": 0, "broken": 0, "kept_nights": 0,
+		"readings_shared": 0, "readings_misled": 0, "killed_while_kept": 0}
+	if w.evil_plan.is_empty():
+		return out
+	var keep: Dictionary = w.evil_plan.get("poison_keep", {})
+	var kept_on := func(id: String, night: int) -> bool:
+		var rec: Dictionary = keep.get(id, {})
+		var committed: bool = bool(rec.get("on", false)) or rec.has("broken")
+		return committed and night >= int(rec.get("drawn", 99)) and (not rec.has("broken_day") or night < int(rec["broken_day"]))
+	# A Poisoner alive on night `night`: hanged on day d, gone from night d (day d comes first); killed
+	# on night d, there for it.
+	var poisoner_alive := func(night: int) -> bool:
+		for p in w.npcs:
+			if str(p.role) != "poisoner":
+				continue
+			if p.alive or (str(p.death_cause) == "demon" and int(p.death_day) >= night) or (str(p.death_cause) != "demon" and int(p.death_day) > night):
+				return true
+		return false
+	for id in keep:
+		var rec: Dictionary = keep[id]
+		if bool(rec.get("on", false)) or rec.has("broken"):
+			out["committed_" + str(rec.get("why", "wrong"))] += 1
+		else:
+			out.declined += 1
+		if rec.has("broken"):
+			out.broken += 1
+		var n = w.by_id.get(id)
+		# Only while a Poisoner lived: without one the Demon's spare lifts and the plan is moot (Codex on #1187).
+		if n != null and str(n.death_cause) == "demon" and kept_on.call(id, int(n.death_day)) and poisoner_alive.call(int(n.death_day)):
+			out.killed_while_kept += 1
+	for e in w.dlog.entries:
+		if e["type"] != "poison" or not kept_on.call(str(e["target"]), int(e["day"])):
+			continue
+		out.kept_nights += 1
+		var n = w.by_id.get(str(e["target"]))
+		var night: int = int(e["day"])
+		for r in n.info_log:
+			var rd: int = int(r.get("day", -1))
+			# A night reading on that night; a day reading the day after (day D follows night D-1;
+			# as Evil.evil_poisoned_reading; Codex on #1187).
+			if not bool(r.get("shared", false)) or not ((rd == night + 1) if r.has("phase") else (rd == night)):
+				continue
+			out.readings_shared += 1
+			if not bool(r.get("true", true)):
+				out.readings_misled += 1
+	return out

@@ -737,6 +737,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `FRAME_READING_LEAN` | `0.3` | Two frames, step 2 (Michael, Dec 12): a reading the town has heard that could mean a good soul adds this much to their score for the frame its gift speaks to (a Seer "yes" the Demon frame, an Archivist pair the Minion frame, a Dowser's crowd either), fading as public clears do. Evil notices each such reading on an Insight roll each morning. | `sim/evil.gd` |
 | `FRAME_PLENTY` | `0.6` | Two frames, step 3, the brakes (Michael, Dec 12): once the town's chance that a frame is evil, read from the public record as FabricationCheck reads it, reaches this, evil's next lie goes to the other frame; with both this suspected, its lies and accusations spare everyone. Noticed on the Demon's Insight roll (FABRICATION_NOTICE_BASE + _INSIGHT x Insight) each day. | `sim/evil_frames.gd` |
 | `KILL_BETTER_HANGED` | `-3.0` | Better hanged than killed (Michael, Dec 6): someone who has claimed a burden before the town, or whom a shared Rumormonger reading names, is worth less to the Demon's kill the more the town suspects them: KILL_BETTER_HANGED x the town's heat on them (so -1.5 at heat 0.5, like a known Ill-Omened holder), from KILL_BETTER_HANGED_MIN_HEAT up. Below it, no change: a trusted gift-holder stays a target. Values approved by Michael (Dec 7); he finds -3.0 a bit strong, so it is one to watch. | `sim/evil.gd` |
+| `KILL_INFERRED_DELUSIONAL` | `-3.0` | Spare the Delusional (Michael, Dec 20; smarter evil 3.1): a good soul evil takes to be Delusional (a shared reading evil knows is false, that nothing else explains; Evil.inferred_delusional) is worth this much less to the Demon's kill, whatever the town thinks of it, since its readings mislead the town while it lives. About a claimed identifier's whole worth, so a Delusional Seer falls to an ordinary soul's priority. A flat spare, not the better-hanged rule's heat gate (Michael chose it, Dec 20); −3.0 approved by Michael (Dec 20). | `sim/evil.gd` |
+| `KILL_KEEP_POISONED` | `-4.0` | A claimant evil is keeping poisoned (smarter evil 3.2, Michael, Dec 20; POISON_KEEP_* below): spared like a frame, while a Poisoner lives. Proposed, awaiting Michael's approval. | `sim/evil.gd` |
 | `KILL_BETTER_HANGED_MIN_HEAT` | `0.35` |  | `sim/evil.gd` |
 | `KILL_VETERAN_SPENT` | `0.3` |  | `sim/evil.gd` |
 | `KILL_VETERAN_WITH_POISON` | `0.6` |  | `sim/evil.gd` |
@@ -760,6 +762,9 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `POISON_WARDEN_INFO` | `2.5` |  | `sim/evil.gd` |
 | `POISON_WARDEN_OTHER` | `1.2` |  | `sim/evil.gd` |
 | `POISON_NOISE` | `1.5` |  | `sim/evil.gd` |
+| `POISON_KEEP_CHANCE` | `0.5` | Poison rather than kill a strong ongoing gift (Michael, Dec 20; smarter evil 3.2; Evil.update_poison_keep). Values proposed, awaiting Michael's approval: - POISON_KEEP_CHANCE: the once-per-claimant draw to commit, the first night a case holds. Half the time, so the town can't read evil's plan from it. - POISON_KEEP_MIN_CLEARS: shared readings, all true clears, before the "only cleared good souls" case holds; a couple of true "no"s, as Michael put it. - POISON_KEEP_BONUS: the Poisoner's lean toward a committed claimant. Enough to beat a suspected Warden (POISON_WARDEN_INFO plus the Warden's own claim) on most nights, as the priority asks. - KILL_KEEP_POISONED (the Demon's side, in the kill table above): as strong as sparing a frame. | `sim/evil.gd` |
+| `POISON_KEEP_MIN_CLEARS` | `2` |  | `sim/evil.gd` |
+| `POISON_KEEP_BONUS` | `4.0` |  | `sim/evil.gd` |
 
 ## Burden
 

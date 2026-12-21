@@ -113,6 +113,8 @@ static func uses_table_chance_content(card: Dictionary) -> bool:
 		return false
 	return card.get("kind", "") == "report"
 
+static var _chance_content_cache: Dictionary = {}
+
 static func chance_content(view: Dictionary, card: Dictionary) -> float:
 	# The player's own word "X holds secret S" (SharedLedger._add_player_words) names X
 	# because the player is arguing about X, so when the player is wrong it still lands on
@@ -130,9 +132,26 @@ static func chance_content(view: Dictionary, card: Dictionary) -> float:
 	if rdef != null and rdef.shape == "SECRET_PAIR":
 		return _chance_rumormonger(view, card.get("data", {}))
 	if card.get("kind", "") == "report":
+		var cc_ref: Array = [
+			Solver._universe_key(view), view.people, view.get("timeline", {}), view.get("chronology", {}),
+			card.get("kind", ""), card.get("event", ""), card.get("id", ""), card.get("role", ""),
+			card.get("source", ""), card.get("night", -1), card.get("observed_at", {}),
+			card.get("reported_at"), card.get("data", {}), card.get("quoted", false),
+			card.get("testimony_only", false), card.get("duty_only", false), card.get("omen_claimants", []),
+		]
+		if role_id == "confessor" and bool(card.get("data", {}).get("forgot", false)):
+			cc_ref.append(Solver.confessor_meet_mask(view, card))
+		if role_id in ["clerk", "archivist", "gravedigger", "executor", "registrar"]:
+			cc_ref.append([view.get("script_town", []), view.get("script_minions", []), view.get("script_demons", [])])
+		var cc_key: String = SolverBackend.cache_key(cc_ref)
+		if _chance_content_cache.has(cc_key):
+			var cc_hit: float = float(_chance_content_cache[cc_key])
+			SolverBackend.lru_touch(_chance_content_cache, cc_key, cc_hit)
+			return cc_hit
 		# Among worlds where the source could read healthily (the table only holds there).
 		var tab: PackedByteArray = Solver.report_table(view, card)
 		var valid: PackedByteArray = _valid_table(view, card)
+		var cc_val: float
 		if not tab.is_empty() and valid.size() == tab.size():
 			var n_valid: int = valid.count(1)
 			if n_valid > 0:
@@ -140,7 +159,15 @@ static func chance_content(view: Dictionary, card: Dictionary) -> float:
 				for i in range(tab.size()):
 					if tab[i] == 1 and valid[i] == 1:
 						n_hold += 1
-				return clampf(float(n_hold) / float(n_valid), Tuning.Workshop.CHANCE_CONTENT_FLOOR, 1.0)
+				cc_val = clampf(float(n_hold) / float(n_valid), Tuning.Workshop.CHANCE_CONTENT_FLOOR, 1.0)
+			else:
+				cc_val = _chance_content_fixed(view, card)
+		else:
+			cc_val = _chance_content_fixed(view, card)
+		if _chance_content_cache.size() >= 512:
+			SolverBackend.evict_half(_chance_content_cache)
+		_chance_content_cache[cc_key] = cc_val
+		return cc_val
 	return _chance_content_fixed(view, card)
 
 ## The per-shape estimates used before Nov 5 (kept for cards without a report table).

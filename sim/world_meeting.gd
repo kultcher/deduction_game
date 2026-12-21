@@ -274,6 +274,7 @@ func free_turned() -> String:
 		return ""
 	v.alignment = "good"
 	v.turned = false
+	v.freed_day = day  # evil knows when its team shrank (FabricationCheck.evil_as_taken; Codex on #1180)
 	v.intel = {}
 	for e in v.info_log:
 		if e.get("fake", false):

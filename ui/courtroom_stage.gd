@@ -20,7 +20,6 @@ signal finished
 signal logged(events: Array)
 
 const C = preload("res://sim/content.gd")
-const GameScript = preload("res://game/game.gd")
 const UITheme = preload("res://ui/theme.gd")
 const VNPortraits = preload("res://ui/vn_portraits.gd")
 const Formatter = preload("res://ui/text_formatter.gd")
@@ -270,7 +269,7 @@ func push(events: Array) -> int:
 		var id: String = str(e.get("speaker", ""))
 		if id == "" or id == "player":
 			continue
-		var text: String = str(e.get("text", "")) + GameScript.burden_tag(e)   # Michael, Dec 20
+		var text: String = str(e.get("text", ""))
 		var expr: String = str(e.get("expression", "neutral")) if int(e.get("expression_strength", 1)) > 0 else "neutral"
 		var tail: Dictionary = queue.back() if not queue.is_empty() else {}
 		if not tail.is_empty() and tail.speaker == id and chunk.size() == 1 and not _silent(tail.text) and not _silent(text) \

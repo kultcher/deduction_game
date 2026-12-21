@@ -322,14 +322,14 @@ const LINES = {
 	"anger_accused_my_friend": "You accused {subject} before the whole town. They are dear to me.",
 	"anger_backed_hanging": "You argued for hanging {subject}. I did not wish it.",
 	# Burdens (Michael, Nov 21): held for the Burdens build. The Ill-Omened warnings wait on his redraft.
-	"burden_marked_since_birth": "I have carried the mark since birth. Gifts misread me; that, and nothing more, is what {reader} saw.",
+	"burden_marked_since_birth": "I have been Marked since birth. Gifts misread me; that, and nothing more, is what {reader} saw.",
 	"burden_marked_counterclaim": "{claimant} is not Marked. I am, and there is only the one.",
 	"burden_marked_private": "In strict confidence, if you please: I am Marked. Should a gift name me evil, that is the cause.",
 	"burden_marked_public": "Let the record show that I am Marked. A gift may read me as evil; it would be in error.",
-	"burden_unrequited_reveal": "I was abroad because I went to {beloved}'s door. I care for them. They do not know.",
+	"burden_unrequited_reveal": "I was abroad because I went to {beloved}'s door. I hold an Unrequited love for them. They do not know.",
 	"burden_unrequited_defend": "I cannot credit that of {beloved}. The case requires more than that.",
-	"burden_unrequited_spell_breaks": "I have defended {beloved} as long as reason allows. I can do so no longer.",
-	"burden_unrequited_grave": "I went to {beloved}'s grave. I cared for them, and they never knew.",
+	"burden_unrequited_spell_breaks": "An Unrequited regard made me defend {beloved} as long as reason allows. I can do so no longer.",
+	"burden_unrequited_grave": "I went to {beloved}'s grave. My regard for them was Unrequited, and they never knew.",
 	"burden_ill_omened_counterclaim": "{claimant} is lying. I am the Ill-Omened, and there is only one.",
 	"burden_denial": "I am not {burden}. Your informant is mistaken.",
 	"burden_double_claim": "{a} and {b} both profess to be {burden}. There is only one; one of them is lying.",
@@ -350,7 +350,7 @@ const LINES = {
 	# A good night-walker seen off its gift's walk (Michael, Nov 29).
 	"defence_reveal_where": "I must correct the record: my gift took me to {block} {when}, not to {seen}.",
 	# The real Unrequited, when another claims its burden (Michael, Nov 29).
-	"burden_unrequited_counterclaim": "{claimant}'s claim is false. The unrequited attachment is mine: I have held {beloved} in high regard for some time, without their knowledge.",
+	"burden_unrequited_counterclaim": "{claimant}'s claim is false. The Unrequited attachment is mine: I have held {beloved} in high regard for some time, without their knowledge.",
 	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
 	"ward_thanks": "Let it be recorded that the Demonologist placed a ward on my door last night, for which I am grateful.",
 	"ward_thanks_quiet": "The Demon did not, in the event, come for me.",

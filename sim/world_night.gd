@@ -1,6 +1,8 @@
 ## The night: kills, movement, sightings and traces, gifts and abilities, day gifts
 ## (split from `sim/world.gd`; part of World's inheritance chain).
 extends "res://sim/world_meeting.gd"
+const Gifts = preload("res://sim/gifts.gd")
+const FabricationCheck = preload("res://sim/fabrication_check.gd")
 
 
 # ---------------------------------------------------------------- night
@@ -102,6 +104,7 @@ func resolve_night() -> void:
 			dlog.add("poison_suppressed", poisoner.id, poison_t, {}, "The Poisoner targets %s, but their ability is suppressed by the church bell." % by_id[poison_t].name)
 		else:
 			by_id[poison_t].poisoned = true
+			Evil.note_poisoned(self, poison_t)
 			dlog.add("poison", poisoner.id, poison_t, {}, "%s's gift will fail until next night." % by_id[poison_t].name)
 
 	var protected = {}
@@ -757,6 +760,31 @@ func _kill(v, by = null, trace_night: int = -1) -> void:
 
 # ---------------------------------------------------------------- abilities
 
+## Evil's team as it stood when a reading was taken, among the souls it reads (smarter evil 3.1; Codex
+## on #1180): who was evil, who was the Demon, and their gifts. Evil knew its own team at that
+## moment, so it can judge the reading later by it, though a curse has since turned or freed someone
+## or a Scion has taken the Demon's place (FabricationCheck.believed_true, as_taken). A Magistrate
+## reads at the day's nomination, before that day's hanging turned anyone.
+func _note_team_then(n, entry: Dictionary) -> void:
+	if evil_plan.is_empty() or not (str(entry.get("role", "")) in ["seer", "dowser", "archivist", "magistrate"]):
+		return
+	var evil_ids: Array = []
+	var roles: Dictionary = {}
+	for id in Gifts.subjects(entry):
+		if not by_id.has(id):
+			continue
+		var o = by_id[id]
+		roles[id] = str(o.role)
+		var ev: bool = o.is_evil()
+		if ev and str(entry["role"]) == "magistrate" and bool(o.turned) and int(o.turned_day) >= day:
+			ev = false
+		if ev:
+			evil_ids.append(id)
+	# Kept in evil's plan, not on the reading: evil's knowledge, not the reader's.
+	if not evil_plan.has("team_then"):
+		evil_plan["team_then"] = {}
+	evil_plan["team_then"][FabricationCheck.team_key(n.id, entry)] = {"evil": evil_ids, "demon": demon_id, "roles": roles}
+
 ## Record a gift result in an NPC's info log (and the dev log). quiet: not a reading to
 ## pass on (the knell is public anyway).
 func _add_info(n, entry: Dictionary, quiet: bool = false) -> void:
@@ -771,6 +799,7 @@ func _add_info(n, entry: Dictionary, quiet: bool = false) -> void:
 		entry["why"] = false_reading_reason(entry)
 	if phase != C.NIGHT:
 		entry["phase"] = phase
+	_note_team_then(n, entry)
 	n.info_log.append(entry)
 	dlog.add("info", n.id, "", entry, "%s (%s) learns: %s%s" % [n.name, n.role, entry["text"],
 		"" if entry["true"] else "  [FALSE: %s]" % false_reading_reason(entry)])

@@ -43,7 +43,7 @@ var cmd_blocker: Control
 var deliberating
 var defer_deliberating: bool = true
 var _cmd_busy: bool = false
-var _est_deliberation_sec: float = 0.0
+var _est_deliberation_sec: Dictionary = {}
 var input: LineEdit
 var seed_box: SpinBox
 var tutorial_skip_button: Button
@@ -332,7 +332,7 @@ func _new_case() -> void:
 	daily_guess_open = false
 	daily_guess_off_for = null
 	reveal_seen_for = null
-	_est_deliberation_sec = 0.0
+	_est_deliberation_sec = {}
 	_deferred_meeting_events = []
 	meeting_show_map = false
 	approach_stage = ""
@@ -631,23 +631,47 @@ func _on_tutorial_skipped() -> void:
 func refresh_actions() -> void:
 	Actions.refresh(self)
 
-const DELIBERATION_VERBS = ["wait", "sleep", "ward", "lookout", "bye", "leave", "done", "gossip", "vote", "nominate", "call", "present", "accuse"]
+const DELIBERATION_DAWN_VERBS = ["sleep", "ward", "lookout"]
+const DELIBERATION_CASE_VERBS = ["present", "press", "done", "nominate", "call", "accuse"]
+const DELIBERATION_LIGHT_VERBS = ["wait", "bye", "leave", "gossip", "vote"]
+const DELIBERATION_VERBS = ["wait", "sleep", "ward", "lookout", "bye", "leave", "done", "gossip", "vote", "nominate", "call", "present", "press", "accuse"]
+
+func _deliberation_bucket(cmd: String) -> String:
+	var verb0: String = cmd.strip_edges().get_slice(" ", 0).to_lower()
+	if verb0 in DELIBERATION_DAWN_VERBS:
+		return "dawn"
+	if verb0 in DELIBERATION_CASE_VERBS:
+		return "case"
+	if verb0 in DELIBERATION_LIGHT_VERBS or verb0 in READING_VERBS:
+		return "light"
+	if g != null and g.state == "talk" and int(g.questions_left) <= 1:
+		return "light"
+	return ""
 
 func _is_deliberation_cmd(cmd: String) -> bool:
-	var verb0: String = cmd.strip_edges().get_slice(" ", 0).to_lower()
-	if verb0 in DELIBERATION_VERBS or verb0 in READING_VERBS:
-		return true
-	return g != null and g.state == "talk" and int(g.questions_left) <= 1
+	return _deliberation_bucket(cmd) != ""
 
 func _should_show_deliberating(cmd: String) -> bool:
-	if not _is_deliberation_cmd(cmd):
+	var bucket: String = _deliberation_bucket(cmd)
+	if bucket == "":
 		return false
-	if _est_deliberation_sec >= DeliberatingOverlay.SHOW_DELAY:
+	# Separate timing buckets and always show for Day 2+ dawns so fast daytime commands
+	# never hide a long dawn, and a slow dawn never flashes on "bye"/"vote" (Michael, Dec 20).
+	if bucket == "dawn" and g != null and g.w != null and g.w.day >= 2:
 		return true
-	return _est_deliberation_sec <= 0.0 and g != null and g.w != null and g.w.day >= 2 and g.w.living().size() >= 8
+	var est: float = float(_est_deliberation_sec.get(bucket, 0.0))
+	if est >= DeliberatingOverlay.SHOW_DELAY:
+		return true
+	return est <= 0.0 and bucket in ["dawn", "case"] and g != null and g.w != null and g.w.day >= 2 and g.w.living().size() >= 8
 
-func _record_deliberation_time(sec: float) -> void:
-	_est_deliberation_sec = sec if _est_deliberation_sec <= 0.0 else (0.6 * sec + 0.4 * _est_deliberation_sec)
+func _record_deliberation_bucket(bucket: String, sec: float) -> void:
+	if bucket == "":
+		return
+	var prev: float = float(_est_deliberation_sec.get(bucket, 0.0))
+	_est_deliberation_sec[bucket] = sec if prev <= 0.0 else (0.6 * sec + 0.4 * prev)
+
+func _record_deliberation_time(cmd: String, sec: float) -> void:
+	_record_deliberation_bucket(_deliberation_bucket(cmd), sec)
 
 func _run(cmd: String) -> void:
 	# While a finished conversation or a reading holds the old phase, nothing runs until the
@@ -669,44 +693,51 @@ func _run(cmd: String) -> void:
 	var t0: int = Time.get_ticks_msec()
 	var out: String = g.command(cmd)
 	if _is_deliberation_cmd(cmd):
-		_record_deliberation_time(float(Time.get_ticks_msec() - t0) / 1000.0)
+		_record_deliberation_time(cmd, float(Time.get_ticks_msec() - t0) / 1000.0)
 	await _after_run(cmd, previous_state, phase_before, out)
 
 func _run_deferred(cmd: String, previous_state: String, phase_before: Array) -> void:
 	var game = g
-	var raw = await _run_with_overlay(func(): return game.command(cmd) if game == g else "", true, 0.0, true)
+	var raw = await _run_with_overlay(func(): return game.command(cmd) if game == g else "", true, -1.0, cmd, false)
 	if game != g or not is_inside_tree() or raw == null:
 		return
 	await _after_run(cmd, previous_state, phase_before, str(raw))
 
-## Shows the overlay (waiting one frame so it draws) and blocks input while running `work`
-## synchronously on the main thread.
-func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = 0.0, track_time: bool = false) -> Variant:
+## Shows the overlay (waiting two frames so it lays out and presents before blocking) and
+## blocks input while running `work` synchronously on the main thread.
+func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = -1.0, track_cmd: String = "", keep_open: bool = false) -> Variant:
 	_cmd_busy = true
 	if input != null:
 		input.editable = false
 	if cmd_blocker != null:
 		cmd_blocker.visible = true
 	if show_overlay and deliberating != null:
-		deliberating.show_progress(ratio)
+		if ratio < 0.0:
+			deliberating.show_indeterminate()
+		else:
+			deliberating.show_progress(ratio)
 		_place_deliberating()
-		await get_tree().process_frame
-		if not is_inside_tree():
-			deliberating.finish()
-			if cmd_blocker != null:
-				cmd_blocker.visible = false
-			_cmd_busy = false
-			return null
+		# Wait two process frames (not frame_post_draw, which hangs in headless) so the newly
+		# shown card paints before the synchronous work blocks the main thread (Michael, Dec 20).
+		for _f in range(2):
+			await get_tree().process_frame
+			if not is_inside_tree():
+				deliberating.finish()
+				if cmd_blocker != null:
+					cmd_blocker.visible = false
+				_cmd_busy = false
+				return null
 	var t0: int = Time.get_ticks_msec()
 	var result = work.call()
 	var elapsed: float = float(Time.get_ticks_msec() - t0) / 1000.0
-	if track_time:
-		_record_deliberation_time(elapsed)
-	if deliberating != null:
-		deliberating.finish()
-	if cmd_blocker != null:
-		cmd_blocker.visible = false
-	_cmd_busy = false
+	if track_cmd != "":
+		_record_deliberation_time(track_cmd, elapsed)
+	if not keep_open:
+		if deliberating != null:
+			deliberating.finish()
+		if cmd_blocker != null:
+			cmd_blocker.visible = false
+		_cmd_busy = false
 	return result
 
 func _after_run(cmd: String, previous_state: String, phase_before: Array, out: String) -> void:
@@ -986,7 +1017,7 @@ func _run_seq_deferred(cmds: Array) -> void:
 			var t0: int = Time.get_ticks_msec()
 			var res: String = g.command(c)
 			if _is_deliberation_cmd(c):
-				_record_deliberation_time(float(Time.get_ticks_msec() - t0) / 1000.0)
+				_record_deliberation_time(c, float(Time.get_ticks_msec() - t0) / 1000.0)
 			await _after_run(c, before, phase_before, res)
 		if g.meeting_streaming() or g.state == "approach" or _presenting():
 			break
@@ -1012,17 +1043,19 @@ func _stream_meeting() -> void:
 				deliberating.finish()
 			if cmd_blocker != null:
 				cmd_blocker.visible = false
+			_cmd_busy = false
 			continue
-		var show_now: bool = defer_deliberating and (stream_elapsed >= DeliberatingOverlay.SHOW_DELAY or _est_deliberation_sec >= DeliberatingOverlay.SHOW_DELAY)
+		var show_now: bool = defer_deliberating and (stream_elapsed >= DeliberatingOverlay.SHOW_DELAY or float(_est_deliberation_sec.get("stream", 0.0)) >= DeliberatingOverlay.SHOW_DELAY)
 		var started: int = Time.get_ticks_msec()
 		if show_now:
 			var ratio: float = clampf(float(step_i) / float(total_est), 0.0, 0.99)
-			await _run_with_overlay(func(): if game == g: game.testimony_step(); return null, true, ratio, false)
+			await _run_with_overlay(func(): if game == g: game.testimony_step(); return null, true, ratio, "", true)
 			if game != g or not is_inside_tree():
 				break
 		else:
 			g.testimony_step()
 		var step_sec: float = float(Time.get_ticks_msec() - started) / 1000.0
+		_record_deliberation_bucket("stream", step_sec)
 		stream_elapsed += step_sec
 		step_i += 1
 		meeting_view.consume(g.last_events)

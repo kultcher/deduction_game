@@ -82,9 +82,21 @@ func _run() -> void:
 	_check(choice_buttons.size() >= 2, "line 49")
 	for button in choice_buttons:
 		_check(button.size.y < 100, "line 51")
+	# An NPC's question hides the conversation's other options until it's answered or declined
+	# (playtest 73956; Michael, Dec 21). The request is set by hand for the UI check, in the shape
+	# game/game_questions.gd gives a "vote" question.
+	var other = g.w.living().filter(func(x): return x != n)[0]
+	g.pending_request = {"kind": "question", "q": "vote", "answers": "yesno", "target": other.id}
+	MainActions.refresh(scene)
+	await process_frame
+	var q_labels: Array = choice_view.controls.get_children().filter(func(c): return c is Button and c.visible).map(func(c): return c.text)
+	_check(q_labels.size() == 4 and q_labels.back() == "I'd rather not say (free)", "an open question shows only its answers and decline (%s)" % str(q_labels))
+	_check(not q_labels.any(func(t): return t.begins_with("Leave") or t.begins_with("Offer") or t.begins_with("Present")), "no Leave, Offer or Present while the question is open")
+	_check(not choice_view.action_hint.visible, "no 'anything else counts as no' hint under a question")
 	g.pending_request = {}
 	MainActions.refresh(scene)
 	_check(not choice_view.action_hint.visible, "line 54")
+	_check(choice_view.controls.get_children().any(func(c): return c is Button and c.visible and c.text == "Leave"), "the other options come back once it's answered")
 	var view = scene.conversation_view
 	var neutral: Texture2D = view.portrait.texture
 	# Expression switching is temporarily disconnected (Michael, Dec 8): cues arrive, but
@@ -134,18 +146,21 @@ func _run() -> void:
 	view.reveal_all()
 	_check(not view.card_tag.visible, "an item page doesn't carry the last line's card")
 	view.begin(n.id, n.name)   # back to the conversation
-	# Playtest 58715 (Michael, Dec 20): a line a burden drives names it beside the words, in the log
-	# and on the paper. The line is spoken through the game as the Unrequited confession is; the
-	# burden field is the one the sim sets on it.
+	# Playtest 58715 (Michael, Dec 20): the burden's word sits inside the line itself, styled as the
+	# burden, not in a tag beside it. Every voice's Unrequited and Marked lines say it.
+	var Voices = load("res://sim/dialogue_voices.gd")
+	var lacking: Array = []
+	for vid in Voices.VOICES:
+		for key in ["burden_unrequited_reveal", "burden_unrequited_grave", "burden_unrequited_spell_breaks", "burden_unrequited_counterclaim"]:
+			if not "Unrequited" in str(Voices.VOICES[vid].get(key, "Unrequited")):
+				lacking.append("%s/%s" % [vid, key])
+		for key in ["burden_marked_since_birth", "burden_marked_counterclaim", "burden_marked_private", "burden_marked_public"]:
+			if not "Marked" in str(Voices.VOICES[vid].get(key, "Marked")):
+				lacking.append("%s/%s" % [vid, key])
+	_check(lacking.is_empty(), "every voice's Unrequited and Marked line names the burden (%s)" % str(lacking))
 	var mark_from: int = g.events.size()
-	g._line({"speaker": n.id, "name": n.name, "text": "I wasn't home. Please, keep it quiet.", "statement": "I wasn't home.", "burden": "unrequited"})
-	var marked: Array = g.events.slice(mark_from)
-	_check(marked.size() == 1 and marked[0].get("burden", "") == "unrequited", "the burden rides on the spoken event")
-	_check(GameScript.render(marked).ends_with("keep it quiet.\"  [Unrequited]"), "the log names the burden beside the line (%s)" % GameScript.render(marked))
-	view.consume(marked)
-	view.reveal_all()
-	_check(view.lines.size() == 1 and view.lines[0].ends_with("[Unrequited]"), "and so does the conversation")
-	_check(GameScript.render([{"k": "speech", "name": n.name, "text": "Plain."}]) == "%s: \"Plain.\"" % n.name, "a line no burden drives has no tag")
+	g._line({"speaker": n.id, "name": n.name, "text": "My love for them is Unrequited.", "statement": "x", "burden": "unrequited"})
+	_check(GameScript.render(g.events.slice(mark_from)) == "%s: \"My love for them is Unrequited.\"" % n.name, "and the log adds no tag beside it")
 	view.begin(n.id, n.name)
 	# Curated cues follow spoken delivery, including through the real event boundary.
 	var speaker_data = {"id": "isolde", "name": "Isolde"}

@@ -153,7 +153,8 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		var cc_hit: Dictionary = _compiled[key]
 		SolverBackend.lru_touch(_compiled, key, cc_hit)
 		return cc_hit
-	if _compiled.size() >= 768:
+	# A single 10-NPC dawn runs ~1,300 compiles; 768 wiped the working set mid-command (case 58715).
+	if _compiled.size() >= 2048:
 		_compiled.clear()
 		_cc_handles.clear()
 		_cc_generation += 1
@@ -428,7 +429,7 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_fp: Strin
 
 	var out = {"input": key_fp, "key": key, "reports": reports, "tables": tables, "valids": valids, "move": move,
 		"movement": movement.map(func(f): return f.label), "factors": movement, "tests": tests, "test_hold": test_hold, "group": group, "group_bits": group_bits, "movement_ok": movement_ok,
-		"q": q_arr, "q_dyn": q_dyn, "team": team, "rep": rep, "count": count,
+		"q": q_arr, "q_dyn": q_dyn, "team": team, "rep": rep, "_rep_key": SolverBackend.cache_key(rep), "count": count,
 		"premise": prem, "dead": is_dead, "states": states, "class_of": class_of, "k": k,
 		"cs_handle": cc_h, "cs_gen": _cc_generation}
 	for factor in movement:
@@ -1043,6 +1044,57 @@ static var _doubted_fits_cache: Dictionary = {}
 ## parts, when given, is filled with each doubted reading's own "alone broken" share of the
 ## result ([card id, PackedFloat64Array], after normalising): what CaseEval rescores as saying
 ## nothing (_said_nothing_at_chance).
+## When true (or under Connections.cache_verify), _doubted_role_fits still computes the swapped
+## _class_fits on skipped cards and logs an error if it differs from fits (Lantern on #1174).
+static var verify_shortcuts: bool = false
+static var shortcut_mismatches: int = 0
+## Doubted-reading swaps taken by the batch, and those the exact route guard sent down the old
+## path (RoleConstraints.batch_routes_match), since the caches were last cleared;
+## with_route_reports counts the batched swaps whose cards hold a route report (the blanket bar
+## before Dec 20 kept those out).
+static var batch_swaps: Dictionary = {"batched": 0, "routed_out": 0, "with_route_reports": 0}
+
+static func _report_content_affects_fits(card: Dictionary, cards: Array) -> bool:
+	var r: String = str(card.get("role", ""))
+	if r in ["seer", "gravedigger", "executor", "registrar", "martyr", "sexton", "veteran", "lamplighter", "magistrate"]:
+		return true
+	if r == "nightwatch":
+		var nw_seen = card.get("data", {}).get("seen", []) if card.get("data") is Dictionary else []
+		if nw_seen is Array:
+			var nw_u: Dictionary = {}
+			for nw_p in nw_seen:
+				nw_u[str(nw_p)] = true
+			if nw_u.size() < nw_seen.size():
+				return true
+	var rdef = Solver.C.role_def(r)
+	if rdef != null and rdef.shape == "ROLE_IN_GROUP":
+		return true
+	if Solver.marked_counts(card) or _is_forgot_place(card):
+		return true
+	var claimed: Dictionary = card.duplicate()
+	claimed.kind = "claim"
+	if Solver.Roles.forbidden_burdens(claimed) != 0:
+		return true
+	var cid: String = str(card.get("id", ""))
+	if not cards.any(func(c): return str(c.get("id", "")) != cid and c.get("kind", "") == "report"):
+		return true
+	if r in ["nightwatch", "warden", "medium", "monitor", "confessor"]:
+		var ng: int = int(card.get("night", -1))
+		if ng >= 0:
+			var covered: bool = false
+			for oc in cards:
+				if str(oc.get("id", "")) == cid or bool(oc.get("quoted", false)):
+					continue
+				if int(oc.get("night", -1)) != ng:
+					continue
+				var ok: String = str(oc.get("kind", ""))
+				if ok in ["sighting", "coverage", "alibi"] or Movement.Live.is_night_refusal(oc) or (ok == "report" and str(oc.get("role", "")) in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]):
+					covered = true
+					break
+			if not covered:
+				return true
+	return false
+
 static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary, fits: PackedFloat64Array, listener: Dictionary, parts: Array = []) -> PackedFloat64Array:
 	var doubts: Dictionary = listener.get("reading_doubt", {})
 	if not doubted_role_check or doubts.is_empty() or not view.get("world_options", {}).get("roles", false):
@@ -1083,7 +1135,7 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 		var needs_haunts: bool = not own_forgot_sig.is_empty() or cards.any(func(c): return _is_forgot_place(c))
 		var doubted_sig: Array = doubted.map(func(e): return [e[0].id, e[1]])
 		var drf_ref: Array = [
-			cc.key, cc.rep, cc.k,
+			cc.key, cc.get("_rep_key", cc.rep),
 			Solver._universe_key(view), view.people, drf_tl,
 			view.get("live_activity", false), live, view.get("world_options", {}),
 			view.get("regular_haunts", {}) if needs_haunts else {}, view.get("chronology", {}),
@@ -1109,12 +1161,27 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 	var cc_h: int = _handle_for(cc)
 	var nc: int = fits.size()
 	if cc_h >= 0:
-		var alone_brokens := PackedFloat64Array()
-		var content_ps := PackedFloat64Array()
-		var r_indices := PackedInt32Array()
-		var flat_alts := PackedFloat64Array()
-		var card_ids: Array = []
-		for e in doubted:
+		var live_r: bool = Domain.live(view)
+		var role_cards_b: Array = cards.filter(_is_role_card) if (cache_enabled and live_r and not cards.is_empty()) else cards
+		var self_id_b: String = str(knowledge.get("self", ""))
+		var counting_b: Array = role_cards_b.filter(func(card): return Solver.marked_counts(card)) if (live_r and Solver.marked_count_weighting) else []
+		var forgot_b: Array = role_cards_b.filter(func(card): return _is_forgot_place(card)) if live_r else []
+		# Route reports no longer bar the batch outright (Lantern, Dec 20, on #1175): each swap's
+		# routes are checked exactly below (RoleConstraints.batch_routes_match).
+		var batch_view_ok: bool = live_r and not role_cards_b.is_empty() \
+			and not counting_b.any(func(c): return str(c.get("source", "")) == self_id_b) \
+			and not forgot_b.any(func(c): return str(c.get("source", "")) == self_id_b)
+		var role_card_ids: Dictionary = {}
+		if batch_view_ok:
+			for rc in role_cards_b:
+				role_card_ids[str(rc.get("id", ""))] = true
+		var alts_by_d: Array = []
+		alts_by_d.resize(doubted.size())
+		var batch_swap_ids: Array = []
+		var batch_swap_d: Array = []
+		var alone_list: Array = []
+		for d_i in range(doubted.size()):
+			var e = doubted[d_i]
 			var card: Dictionary = e[0]
 			var doubt: float = e[1]
 			var alone_broken: float = doubt
@@ -1122,11 +1189,120 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 				if o[0].id != card.id:
 					alone_broken *= 1.0 - float(o[1])
 			total += alone_broken
-			var claimed: Dictionary = card.duplicate()
-			claimed.kind = "claim"
-			claimed.data = {}
-			var swapped: Array = cards.map(func(c): return claimed if c.id == card.id else c)
-			var alt: PackedFloat64Array = _class_fits(view, cc, swapped, knowledge)
+			alone_list.append(alone_broken)
+			var c_role: String = str(card.get("role", ""))
+			var indiv_excl: bool = c_role == "lamplighter" or Solver.marked_counts(card) or _is_forgot_place(card) \
+				or (card.get("kind", "") == "report" and c_role == "seer" and bool(card.get("testimony_only", false)) and not bool(card.get("quoted", false)))
+			if live_r and not _report_content_affects_fits(card, cards):
+				alts_by_d[d_i] = fits
+				if verify_shortcuts:
+					var v_claimed: Dictionary = card.duplicate()
+					v_claimed.kind = "claim"
+					v_claimed.data = {}
+					var v_swapped: Array = cards.map(func(c): return v_claimed if c.id == card.id else c)
+					var check_alt: PackedFloat64Array = _class_fits(view, cc, v_swapped, knowledge)
+					var diff: bool = check_alt.size() != fits.size()
+					if not diff:
+						for vi in range(fits.size()):
+							if absf(fits[vi] - check_alt[vi]) > 1e-12:
+								diff = true
+								break
+					if diff:
+						shortcut_mismatches += 1
+						push_error("FAIL CaseEval: _report_content_affects_fits skipped card %s (role=%s) whose swapped fits differ" % [str(card.get("id", "")), str(card.get("role", ""))])
+			elif batch_view_ok and not indiv_excl and role_card_ids.has(str(card.get("id", ""))) and not bool(card.get("testimony_only", false)):
+				batch_swap_ids.append(str(card.get("id", "")))
+				batch_swap_d.append(d_i)
+		var personal_b: Dictionary = {}
+		if batch_swap_ids.size() >= 2:
+			personal_b = {"self": knowledge.get("self", ""), "own_role": knowledge.get("own_role", ""), "own_outings": knowledge.get("own_outings", {})}
+			if not knowledge.get("public_roles", {}).is_empty():
+				personal_b["public_roles"] = knowledge.public_roles
+			if personal_b.own_role == "" and personal_b.own_outings.is_empty() and personal_b.get("public_roles", {}).is_empty():
+				personal_b = {}
+			# The exact route guard (Lantern, Dec 20, on #1175): a swap whose own routes, neutral or
+			# personal, or whose declaration routes differ from the ones the batch reads takes the
+			# old path instead. This replaces the blanket bar on route reports and the sole-route
+			# heuristic.
+			var route_ok: PackedByteArray = Solver.Roles.batch_routes_match(view, role_cards_b, personal_b, batch_swap_ids)
+			var kept_ids: Array = []
+			var kept_d: Array = []
+			for bi in range(batch_swap_ids.size()):
+				if route_ok[bi] != 0:
+					kept_ids.append(batch_swap_ids[bi])
+					kept_d.append(batch_swap_d[bi])
+			batch_swaps.routed_out += batch_swap_ids.size() - kept_ids.size()
+			batch_swap_ids = kept_ids
+			batch_swap_d = kept_d
+		if batch_swap_ids.size() >= 2:
+			var u_key_b: String = Solver._universe_key(view)
+			var universe_b: Array = Solver.universe(view)
+			var cc_reps_h: int = _cc_reps_handle(u_key_b, universe_b, cc.rep)
+			if cc_reps_h >= 0:
+				var w_all_b := PackedFloat64Array()
+				if _has_bluff_card(role_cards_b):
+					w_all_b = Solver.Roles.bluff_weights(view, [], role_cards_b, cc_reps_h, PackedInt32Array())
+				var relayed_seers_b: Array = role_cards_b.filter(func(card): return card.kind == "report" and card.get("role", "") == "seer" and card.get("testimony_only", false) and not card.get("quoted", false))
+				var rs_w_b: PackedFloat64Array = _relayed_seer_weights_cs(view, [], relayed_seers_b, cc_reps_h, PackedInt32Array()) if not relayed_seers_b.is_empty() else PackedFloat64Array()
+				var mc_w_b: PackedFloat64Array = _marked_count_weights_cs(view, [], counting_b, self_id_b, live_r, cc_reps_h, PackedInt32Array()) if not counting_b.is_empty() else PackedFloat64Array()
+				var cf_w_b: PackedFloat64Array = _confessor_forgot_weights_cs(view, [], forgot_b, self_id_b, live_r, cc_reps_h, PackedInt32Array()) if not forgot_b.is_empty() else PackedFloat64Array()
+				var batch_flat: PackedFloat64Array = Solver.Roles.fits_weights_batch(view, cc_reps_h, role_cards_b, personal_b, batch_swap_ids, DEFAULT_ERR, w_all_b, rs_w_b, mc_w_b, cf_w_b)
+				if batch_flat.size() == batch_swap_ids.size() * nc:
+					batch_swaps.batched += batch_swap_ids.size()
+					if role_cards_b.any(func(rc): return rc.get("kind", "") == "report" and not bool(rc.get("quoted", false)) and str(rc.get("role", "")) in ["sexton", "lamplighter", "nightwatch", "warden", "medium", "monitor", "veteran", "confessor"]):
+						batch_swaps.with_route_reports += batch_swap_ids.size()
+					var in_case_ids: Dictionary = {}
+					for c in cards:
+						in_case_ids[str(c.get("id", ""))] = true
+					var own_forgot_b: Array = []
+					for oid in knowledge.get("own_reports", []):
+						var os: String = str(oid)
+						if in_case_ids.has(os):
+							continue
+						var oc: Dictionary = Solver.card_by_id(view, os)
+						if not oc.is_empty() and _is_forgot_place(oc):
+							own_forgot_b.append(oc)
+					var own_cf_b: PackedFloat64Array = _confessor_forgot_weights_cs(view, [], own_forgot_b, self_id_b, live_r, cc_reps_h, PackedInt32Array()) if not own_forgot_b.is_empty() else PackedFloat64Array()
+					for bi in range(batch_swap_ids.size()):
+						var alt_slice: PackedFloat64Array = batch_flat.slice(bi * nc, (bi + 1) * nc)
+						if not own_cf_b.is_empty():
+							for x in range(alt_slice.size()):
+								if alt_slice[x] > 0.0:
+									alt_slice[x] *= own_cf_b[x]
+						alts_by_d[batch_swap_d[bi]] = alt_slice
+						# cache_verify checks each batched swap against the old path (Lantern, Dec 20).
+						if verify_shortcuts:
+							var b_card: Dictionary = doubted[batch_swap_d[bi]][0]
+							var b_claimed: Dictionary = b_card.duplicate()
+							b_claimed.kind = "claim"
+							b_claimed.data = {}
+							var b_swapped: Array = cards.map(func(c): return b_claimed if c.id == b_card.id else c)
+							var b_check: PackedFloat64Array = _class_fits(view, cc, b_swapped, knowledge)
+							var b_diff: bool = b_check.size() != alt_slice.size()
+							if not b_diff:
+								for vi in range(alt_slice.size()):
+									if alt_slice[vi] != b_check[vi]:
+										b_diff = true
+										break
+							if b_diff:
+								shortcut_mismatches += 1
+								push_error("FAIL CaseEval: the batched doubted fit for card %s (role=%s) differs from the old path" % [str(b_card.get("id", "")), str(b_card.get("role", ""))])
+		var alone_brokens := PackedFloat64Array()
+		var content_ps := PackedFloat64Array()
+		var r_indices := PackedInt32Array()
+		var flat_alts := PackedFloat64Array()
+		var card_ids: Array = []
+		for d_i in range(doubted.size()):
+			var card: Dictionary = doubted[d_i][0]
+			var alt: PackedFloat64Array
+			if alts_by_d[d_i] is PackedFloat64Array:
+				alt = alts_by_d[d_i]
+			else:
+				var claimed: Dictionary = card.duplicate()
+				claimed.kind = "claim"
+				claimed.data = {}
+				var swapped: Array = cards.map(func(c): return claimed if c.id == card.id else c)
+				alt = _class_fits(view, cc, swapped, knowledge)
 			# A broken reading says these words only by chance (CaseEval.chance_content).
 			var content_p: float = chance_content(view, card)
 			# If this reading's content is also checked by the report table (st == 1), case_like
@@ -1139,7 +1315,7 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 						r_idx = ri
 						break
 			card_ids.append(card.id)
-			alone_brokens.append(alone_broken)
+			alone_brokens.append(alone_list[d_i])
 			content_ps.append(content_p)
 			r_indices.append(r_idx)
 			flat_alts.append_array(alt)
@@ -1376,16 +1552,17 @@ static func _class_fits_base(view: Dictionary, cc: Dictionary, cards: Array, kno
 	var bare: bool = role_cards.is_empty() # the "before" side: no role-constraining case cards (see evaluate)
 	var u_key: String = Solver._universe_key(view)
 	var base_fit_ref: Array
+	var rep_key = cc.get("_rep_key", cc.rep)
 	if bare:
 		var route_tl: Dictionary = view.get("timeline", {}) if not live else {}
-		base_fit_ref = [u_key, view.people, route_tl, view.get("live_activity", false), live, cc.rep, "bare"]
+		base_fit_ref = [u_key, view.people, route_tl, view.get("live_activity", false), live, rep_key, "bare"]
 	else:
 		var tl: Dictionary = view.get("timeline", {})
 		if tl.has("events") and not role_cards.any(func(c): return str(c.get("role", "")) == "magistrate"):
 			tl = tl.duplicate(false)
 			tl["events"] = tl.events.filter(func(e): return str(e.get("kind", "")) not in SOFT_EVENTS)
 		# A claimed burden's weight reads the listener's other cards (its timing), so it keys too.
-		base_fit_ref = [u_key, view.people, tl, view.get("live_activity", false), live, cc.rep, role_cards,
+		base_fit_ref = [u_key, view.people, tl, view.get("live_activity", false), live, rep_key, role_cards,
 			Solver.Roles.burden_claim_factors(view, role_cards) if live else [],
 			Solver.Roles.missed_triggers(view, role_cards) if live else [],  # reads nominations, a soft event
 			Movement.Live.summon_reach(view)]  # the routes the role fit is built on (Codex on #914)
@@ -1530,7 +1707,6 @@ static func _fits_over(view: Dictionary, cc: Dictionary, cards: Array, knowledge
 	var has_weights: bool = not weights.is_empty()
 	var relayed_seers: Array = cards.filter(func(card): return card.kind == "report" and card.get("role", "") == "seer" and card.get("testimony_only", false) and not card.get("quoted", false))
 	var rs_weights: PackedFloat64Array = _relayed_seer_weights_cs(view, reps, relayed_seers, cc_reps_handle, sub_idx) if not relayed_seers.is_empty() else PackedFloat64Array()
-	var has_rs: bool = not rs_weights.is_empty()
 	# Counting readings a Marked person can sway (Solver.marked_counts): weighed in one
 	# vectorised C# pass over the class representatives (Argon, Nov 22).
 	var counting: Array = cards.filter(func(card): return Solver.marked_counts(card))
@@ -1538,28 +1714,15 @@ static func _fits_over(view: Dictionary, cc: Dictionary, cards: Array, knowledge
 	var mc_weights := PackedFloat64Array()
 	if not counting.is_empty() and Solver.marked_count_weighting:
 		mc_weights = _marked_count_weights_cs(view, reps, counting, self_id, live, cc_reps_handle, sub_idx)
-	var has_mc: bool = not mc_weights.is_empty()
 	# A forgotten Confessor reading names the place: worlds whose evil souls are tied to it fit
 	# better (Solver.confessor_forgot_weight; Michael, Nov 29). Vectorized in C# to avoid per-class GDScript loops.
 	var forgot_cards: Array = cards.filter(func(card): return _is_forgot_place(card))
 	var cf_weights: PackedFloat64Array = _confessor_forgot_weights_cs(view, reps, forgot_cards, self_id, live, cc_reps_handle, sub_idx) if not forgot_cards.is_empty() else PackedFloat64Array()
-	var has_cf: bool = not cf_weights.is_empty()
-	for x in range(which.size()):
-		var content: float = t[x]
-		if content == 0.0 and not declarations.is_empty() and declarations[x] != 0:
-			# A joint report-content contradiction can be an erroneous reading too.
-			# Identity/public constraints remain hard; never erase the whole view
-			# merely because several claimed Seer results share no exact Red Herring.
-			content = DEFAULT_ERR
-		if content > 0.0 and has_rs:
-			content *= rs_weights[x]
-		if content > 0.0 and has_mc:
-			content *= mc_weights[x]
-		if content > 0.0 and has_cf:
-			content *= cf_weights[x]
-		var w_mult: float = w_all[which[x]] if has_w_all else (weights[x] if has_weights else 1.0)
-		out[which[x]] = content * w_mult
-	return out
+	var which_packed := PackedInt32Array()
+	which_packed.resize(n_classes)
+	for k_i in range(n_classes):
+		which_packed[k_i] = int(which[k_i])
+	return SolverBackend._bridge().CaseEvalCombineFits(cc.team.size(), which_packed, t, declarations, DEFAULT_ERR, rs_weights, mc_weights, cf_weights, w_all, weights)
 
 ## Joint facts about the reports, for one listener:
 ##   consistent   every report could hold together in a world the listener allows
