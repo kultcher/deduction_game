@@ -68,7 +68,14 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 20, fewer bare accusations from evil): `baseline_2246dbe`
+### Current baseline (Dec 21, playtest 73956 wording): `baseline_255425f`
+
+`tools/golden/baseline_255425f/` is a local Linux capture of `claude/73956-wording` at `255425f` (main `176fe7c`), captured twice and identical at `--tol 0`. It is `baseline_2246dbe` with Michael's approved wording from playtest 73956 (Dec 21): four close-vote lines say the closeness was the voter's own, the one on the block no longer names themself as the town's choice, and every Red Herring defence keeps to one lane ("I'm the one the Seer misreads: the Red Herring") without the modern words.
+- **Behaviour is identical on all five seeds.** Ignoring reply text, the meeting's `said` record and the board (`--ignore engine,reply,said,board`), every record matches `baseline_2246dbe` at `--tol 0`.
+- **What diverged (two replies):** 692 (record 348, day 3): Odette's Red Herring defence. 900 (record 116, day 3): Jory's Red Herring defence. 42, 54875 and 98933 are identical.
+- **Outcomes, unchanged** from `baseline_2246dbe` (below).
+
+### Previous baseline (Dec 20, fewer bare accusations from evil): `baseline_2246dbe` (replaced Dec 21)
 
 `tools/golden/baseline_2246dbe/` is a local Linux capture of `claude/beadle-bare-accuse-tune` at `2246dbe` (main `1dffa3d`), captured twice and identical at `--tol 0`. It is `baseline_f4881f1` with `BARE_ACCUSE_HOLD` 0.40 → 0.55. With nothing to cite or borrow against its frame, evil now holds its tongue a little over half the time rather than accuse on "something's off" alone (Michael, Dec 20; the Dec 20 sweep).
 - **42, 692 and 900 are identical.**
