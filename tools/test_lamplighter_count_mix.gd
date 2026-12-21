@@ -96,8 +96,10 @@ func _impossible_count(f: Dictionary) -> void:
 	# so its own sighting that night is honest too. Not a quoted or relayed one, nor with faces.
 	check(LiveActivity.certain_for_count({"id": "s4", "kind": "sighting", "source": lamp.id}, "c1", "me", false, lamp.id)
 		and not LiveActivity.certain_for_count({"id": "s5", "kind": "sighting", "source": lamp.id, "quoted": true}, "c1", "me", false, lamp.id)
-		and not LiveActivity.certain_for_count({"id": "s6", "kind": "sighting", "source": lamp.id}, "c1", "me", true, lamp.id),
-		"the count's own teller's sighting can rule it out (not quoted, nor with a Changeling's stolen faces)")
+		and not LiveActivity.certain_for_count({"id": "s6", "kind": "sighting", "source": lamp.id}, "c1", "me", true, lamp.id)
+		and not LiveActivity.certain_for_count({"id": "s7", "kind": "sighting", "source": lamp.id, "testimony_only": true, "anonymous": true}, "c1", "me", false, lamp.id)
+		and not LiveActivity.own_glimpse_of_other({"id": "s8", "kind": "sighting", "source": lamp.id, "subjects": ["x"], "night": 1, "testimony_only": true, "anonymous": true}, "1", "me", lamp.id),
+		"the count's own teller's sighting can rule it out (not quoted, not one it only passed on unnamed, nor with a Changeling's stolen faces)")
 
 
 ## A true count of 1 (the Demon was out) against everyone else's "home", the Demon's a lie

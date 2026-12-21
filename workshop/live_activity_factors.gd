@@ -125,6 +125,10 @@ static func certain_for_count(c: Dictionary, count_id: String, me: String, faces
 		return false
 	match str(c.get("kind", "")):
 		"sighting":
+			# Passed on unnamed (LiveAssessment.anonymous_sighting_card), its source is only the
+			# one who repeated it, and the first teller may be the liar (Codex on #1200).
+			if bool(c.get("testimony_only", false)) or bool(c.get("anonymous", false)):
+				return false
 			# With a Changeling on the script, even what it saw itself may be a stolen face.
 			var src: String = str(c.get("source", ""))
 			return ((me != "" and src == me) or (teller != "" and src == teller)) and not faces
@@ -136,8 +140,9 @@ static func certain_for_count(c: Dictionary, count_id: String, me: String, faces
 ## someone other than its teller out on night night_key: an honest one proves someone was out,
 ## whatever face they wore (_list_mix, for a count of nobody).
 static func own_glimpse_of_other(c: Dictionary, night_key: String, me: String, teller: String) -> bool:
-	if str(c.get("kind", "")) != "sighting" or bool(c.get("quoted", false)) or c.has("relay_source"):
-		return false
+	if str(c.get("kind", "")) != "sighting" or bool(c.get("quoted", false)) or c.has("relay_source") \
+			or bool(c.get("testimony_only", false)) or bool(c.get("anonymous", false)):
+		return false  # an unnamed relay is no one's own glimpse (Codex on #1200)
 	if str(int(c.get("night", -1))) != night_key:
 		return false
 	var src: String = str(c.get("source", ""))
