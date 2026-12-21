@@ -57,6 +57,15 @@ func _test_surveyor_wording() -> void:
 	var bad: Dictionary = {"source": "b", "role": "archivist", "data": {"role": "scion", "pair": ["a", "s"]}}
 	var own: Array = ReasonAttribution._report_why_pair(view, bad, "b", "x")
 	_check("as I know them" in str(own[1]) and not "what we know" in str(own[1]), "an impossible report 'doesn't fit the facts as I know them' (%s)" % own[1])
+	# A reading passed on with its reader unnamed reaches the listener as the teller's own
+	# account (live_assessment_cards.testimony_card), but the teller never claimed the gift
+	# (playtest 73956, Coroner note 3). The card is shaped as testimony_card builds it.
+	var passed: Dictionary = {"source": "b", "kind": "report", "context_kind": "unattributed_report", "testimony_only": true, "role": "archivist", "data": {"role": "scion", "pair": ["a", "s"]}}
+	var relay: Array = ReasonAttribution._report_why_pair(view, passed, "b", "x")
+	_check("reading they passed on" in str(relay[0]) and not "their Archivist report" in str(relay[0]), "a passed-on reading says it was passed on, not 'their report' (%s)" % relay[0])
+	var gd_passed: Dictionary = {"source": "b", "kind": "report", "context_kind": "unattributed_report", "role": "gravedigger", "data": {"executed": "a", "role": "scion"}}
+	var gd_relay: Array = ReasonAttribution._report_why_pair(view, gd_passed, "b", "x")
+	_check("B passed on that A was the Scion" in str(gd_relay[0]), "a passed-on Gravedigger reading says it was passed on (%s)" % gd_relay[0])
 
 
 func _test_no_repeat_accusation() -> void:
