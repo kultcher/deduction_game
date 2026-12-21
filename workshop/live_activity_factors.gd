@@ -96,13 +96,6 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 		"key": "%s:%s:%s:%s:%s:%s:%s|%s|%s" % [list.id, b, log_scale, _told_cursed(view.get("chronology", {}).get("curse", {}), list), is_count, sound_zero, omen, sound.get("list_mix", {}).get("key", ""), broken.get("list_mix", {}).get("key", "")]}
 	return top
 
-## Whether a movement card is certain enough to rule a Lamplighter's count impossible (see
-## _list_mix): the count itself, the listener's (me) own nights and own sightings, or a trace
-## seen for itself, not someone's report of it. Anyone else's word can be a lie, except the
-## count's own teller's: the check decides the sound branch, a good teller's honest count, and
-## a good teller's own sighting that night is honest too. A count of nobody out beside the
-## teller's own sighting of someone out then leaves only "poisoned, or lying" (playtest 73956:
-## Bartholomew counted 0 others and saw Merrin out the same night, and nobody's beliefs moved).
 ## Whether `cards` (holding the count itself) rule out a Lamplighter count's sound branch for the
 ## listener `me`: no route of the evidence that can't be a lie fits it (certain_for_count), or a
 ## count of nobody beside an honest glimpse of someone else out that night. Also the reading
@@ -120,6 +113,13 @@ static func count_ruled_out(view: Dictionary, list: Dictionary, cards: Array, me
 		ruled_out = cards.any(func(c): return own_glimpse_of_other(c, night_key, me, str(list.get("source", ""))))
 	return ruled_out
 
+## Whether a movement card is certain enough to rule a Lamplighter's count impossible (see
+## _list_mix): the count itself, the listener's (me) own nights and own sightings, or a trace
+## seen for itself, not someone's report of it. Anyone else's word can be a lie, except the
+## count's own teller's: the check decides the sound branch, a good teller's honest count, and
+## a good teller's own sighting that night is honest too. A count of nobody out beside the
+## teller's own sighting of someone out then leaves only "poisoned, or lying" (playtest 73956:
+## Bartholomew counted 0 others and saw Merrin out the same night, and nobody's beliefs moved).
 static func certain_for_count(c: Dictionary, count_id: String, me: String, faces: bool = false, teller: String = "") -> bool:
 	if str(c.get("id", "")) == count_id:
 		return true
