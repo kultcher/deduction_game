@@ -86,18 +86,7 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 	# listener's own nights and sightings, and physical traces. Anyone else's word (an alibi,
 	# a sighting, coverage, a report, a claim, the player's included) could be the lie instead,
 	# and stays weighed world by world in the sound branch. Deaths and homes come from the view.
-	var sound_zero: bool = false
-	if is_count:
-		var night_key: String = str(int(list.get("night", list.get("observed_at", {}).get("day", -1))))
-		var me: String = str(view.get("own_home", {}).get("self", ""))
-		var certain: Array = cards.filter(func(c): return certain_for_count(c, str(list.id), me, changeling_share(view) > 0.0, str(list.get("source", ""))))
-		var routes: Dictionary = _routes_dispatch(view, certain, {}, {}, false)
-		sound_zero = routes.get("nights", {}).has(night_key) and int(routes.nights[night_key].get("compatible", 1)) == 0
-		if not sound_zero and int(list.get("data", {}).get("count", -1)) == 0:
-			# A count of nobody is ruled out by any honest glimpse of someone else out that night,
-			# stolen face or not: whoever wore the face was out (playtest 73956 had a Changeling on
-			# its script, which kept the teller's sighting out of the check above).
-			sound_zero = cards.any(func(c): return own_glimpse_of_other(c, night_key, me, str(list.get("source", ""))))
+	var sound_zero: bool = is_count and count_ruled_out(view, list, cards, str(view.get("own_home", {}).get("self", "")))
 	var top: Dictionary = sound.duplicate(false)
 	# Under a fallen omen, in a world where its claimant truly held Ill-Omened, a good teller's
 	# list or count was poisoned outright (the kernel takes the broken branch; Codex on #547).
@@ -114,6 +103,23 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 ## a good teller's own sighting that night is honest too. A count of nobody out beside the
 ## teller's own sighting of someone out then leaves only "poisoned, or lying" (playtest 73956:
 ## Bartholomew counted 0 others and saw Merrin out the same night, and nobody's beliefs moved).
+## Whether `cards` (holding the count itself) rule out a Lamplighter count's sound branch for the
+## listener `me`: no route of the evidence that can't be a lie fits it (certain_for_count), or a
+## count of nobody beside an honest glimpse of someone else out that night. Also the reading
+## challenges' clash test for a count (Quill, Dec 21: a lie call on one of a speaker's own
+## clashing statements).
+static func count_ruled_out(view: Dictionary, list: Dictionary, cards: Array, me: String) -> bool:
+	var night_key: String = str(int(list.get("night", list.get("observed_at", {}).get("day", -1))))
+	var certain: Array = cards.filter(func(c): return certain_for_count(c, str(list.id), me, changeling_share(view) > 0.0, str(list.get("source", ""))))
+	var routes: Dictionary = _routes_dispatch(view, certain, {}, {}, false)
+	var ruled_out: bool = routes.get("nights", {}).has(night_key) and int(routes.nights[night_key].get("compatible", 1)) == 0
+	if not ruled_out and int(list.get("data", {}).get("count", -1)) == 0:
+		# A count of nobody is ruled out by any honest glimpse of someone else out that night,
+		# stolen face or not: whoever wore the face was out (playtest 73956 had a Changeling on
+		# its script, which kept the teller's sighting out of the check above).
+		ruled_out = cards.any(func(c): return own_glimpse_of_other(c, night_key, me, str(list.get("source", ""))))
+	return ruled_out
+
 static func certain_for_count(c: Dictionary, count_id: String, me: String, faces: bool = false, teller: String = "") -> bool:
 	if str(c.get("id", "")) == count_id:
 		return true
