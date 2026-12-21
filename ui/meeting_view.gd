@@ -444,6 +444,8 @@ const CALLOUT_FS = 14
 const CALLOUT_W = 180.0
 const CALLOUT_TOP = 70.0   # clear of the breadcrumbs and the day plaque
 const CALLOUT_TAIL = 11.0  # every tail the same short length (Michael, Dec 21)
+const CALLOUT_TAIL_W = 7.0 # half the tail's width where it meets the bubble
+const CALLOUT_CORNER = 8   # the bubble's corner radius
 
 ## Where a bubble of size `bsz` goes beside the standee `head`: the first of a few spots around
 ## the head (above it, then beside it high, beside it low, on either side) that covers no other
@@ -490,6 +492,34 @@ func _callout_lines(text: String) -> Array:
 		lines.append(cur)
 	return lines
 
+## A tail as a triangle: its point `length` beyond `edge_pt` along `dir`, its base `inside` back
+## inside the bubble, `half_w` either side at the bubble's edge (wider still at the hidden base).
+static func tail_points(edge_pt: Vector2, dir: Vector2, length: float, half_w: float, inside: float) -> PackedVector2Array:
+	var side := Vector2(-dir.y, dir.x)
+	var tip: Vector2 = edge_pt + dir * length
+	var k: float = (length + inside) / length   # the sides run straight on, under the bubble
+	var b: Vector2 = edge_pt - dir * inside
+	return PackedVector2Array([b - side * half_w * k, b + side * half_w * k, tip])
+
+## The triangle `t` with each side moved `d` inward (the tail's paper inside its outline).
+static func inset_triangle(t: PackedVector2Array, d: float) -> PackedVector2Array:
+	var c: Vector2 = (t[0] + t[1] + t[2]) / 3.0
+	var lines: Array = []
+	for i in range(3):
+		var a: Vector2 = t[i]
+		var b: Vector2 = t[(i + 1) % 3]
+		var n := Vector2(-(b - a).y, (b - a).x).normalized()
+		if n.dot(c - a) < 0.0:
+			n = -n
+		lines.append([a + n * d, b - a])
+	var out := PackedVector2Array()
+	for i in range(3):
+		var l1: Array = lines[(i + 2) % 3]
+		var l2: Array = lines[i]
+		var p = Geometry2D.line_intersects_line(l1[0], l1[1], l2[0], l2[1])
+		out.append(p if p != null else t[i])
+	return out
+
 ## A voter's bubble, its tail to their head, edged red for a yes (the yes token's colour) and gold
 ## for a no (Michael, Dec 21). Returns where it went.
 func _draw_callout(id: String, head: Rect2, text: String, yes: bool, placed: Array) -> Rect2:
@@ -507,25 +537,29 @@ func _draw_callout(id: String, head: Rect2, text: String, yes: bool, placed: Arr
 	var bounds := Rect2(Vector2(4.0, CALLOUT_TOP), size - Vector2(8.0, CALLOUT_TOP + 4.0))
 	var r: Rect2 = place_callout(head, bsz, others, placed, bounds, head.get_center().x >= size.x / 2.0)
 	# The tail: short and always the same length, from the bubble's edge nearest the voter,
-	# pointing at the middle of their portrait (Michael, Dec 21).
+	# pointing at the middle of their portrait (Michael, Dec 21). It starts inside the bubble and
+	# is drawn behind it, so its outline runs under the bubble's edge and joins it flush; it
+	# stays off the rounded corners, where an edge curves away from it.
 	var target := Vector2(head.get_center().x, head.position.y + head.size.y * 0.3)
-	var base_c := Vector2(clampf(target.x, r.position.x + 8.0, r.end.x - 8.0), clampf(target.y, r.position.y + 8.0, r.end.y - 8.0))
-	# From inside the bubble, step out to its edge along the way to the target.
+	var mx: float = minf(CALLOUT_CORNER + CALLOUT_TAIL_W, r.size.x / 2.0)
+	var my: float = minf(CALLOUT_CORNER + CALLOUT_TAIL_W, r.size.y / 2.0)
+	var base_c := Vector2(clampf(target.x, r.position.x + mx, r.end.x - mx), clampf(target.y, r.position.y + my, r.end.y - my))
 	var dir: Vector2 = (target - base_c).normalized() if target.distance_to(base_c) > 0.5 else Vector2(0, 1)
 	var to_edge: float = INF
 	if absf(dir.x) > 0.001:
 		to_edge = minf(to_edge, ((r.end.x if dir.x > 0 else r.position.x) - base_c.x) / dir.x)
 	if absf(dir.y) > 0.001:
 		to_edge = minf(to_edge, ((r.end.y if dir.y > 0 else r.position.y) - base_c.y) / dir.y)
-	var edge_pt: Vector2 = base_c + dir * maxf(0.0, to_edge - 1.0)
-	var tip: Vector2 = edge_pt + dir * CALLOUT_TAIL
-	var side := Vector2(-dir.y, dir.x)
+	var edge_pt: Vector2 = base_c + dir * maxf(0.0, to_edge)
+	var outline: PackedVector2Array = tail_points(edge_pt, dir, CALLOUT_TAIL, CALLOUT_TAIL_W, 6.0)
 	var paper: Color = UITheme.color("paper")
 	var edge: Color = UITheme.color("red") if yes else UITheme.color("border")
 	draw_style_box(UITheme.flat(Color(0, 0, 0, 0.35), Color(0, 0, 0, 0), 0, 8, 0), Rect2(r.position + Vector2(2, 3), r.size))
-	draw_colored_polygon(PackedVector2Array([edge_pt - side * 7.0, edge_pt + side * 7.0, tip]), edge)
-	draw_style_box(UITheme.flat(paper, edge, 2, 8, 0), r)
-	draw_colored_polygon(PackedVector2Array([edge_pt - side * 5.0 - dir * 2.0, edge_pt + side * 5.0 - dir * 2.0, tip - dir * 3.5]), paper)
+	draw_colored_polygon(outline, edge)   # behind the bubble
+	draw_style_box(UITheme.flat(paper, edge, 2, CALLOUT_CORNER, 0), r)
+	# The mouth: the tail's paper inset by the border's width, over the bubble's edge, so the
+	# outline's two sides carry straight on into the bubble's border.
+	draw_colored_polygon(inset_triangle(outline, 2.0), paper)
 	for i in range(lines.size()):
 		draw_string(_font, Vector2(r.position.x + pad.x, r.position.y + pad.y + (i + 0.8) * lh), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, CALLOUT_FS, UITheme.color("ink"))
 	return r

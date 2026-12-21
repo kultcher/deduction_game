@@ -23,7 +23,9 @@ voters with a line get one, about three per vote, and a bubble mustn't cover a n
     bubble, keeping below the breadcrumbs. On the crowded sides of the ring this puts a bubble at
     a different height from its neighbour's.
   - Every tail is short and the same length, pointing at the middle of the voter's portrait,
-    however far the bubble sits (Michael, Dec 21).
+    however far the bubble sits (Michael, Dec 21). It starts inside the bubble and is drawn behind
+    it, off the rounded corners, with its paper inset over the bubble's edge, so its outline joins
+    the bubble's border flush (Michael, Dec 21, from a close-up).
   - After the count, vote lines go to the log only; anything else said then still comes to the
     stage, in order.
 - `tools/test_vote_callouts.gd` (new, fast list): the pick, the log routing and order, and the
