@@ -58,4 +58,4 @@ Passed as context to the owners of the items it touches:
   - The player's case on Dorian added nothing for good listeners, and its lookout card pushed Odette to hang Dorian.
 - B2 (Beadle): the likely cause of Hollis's off-target citation. After rewriting his Night Watch reports, his cover still cited the old cards naming Nisha.
 - U13 (Herald): the cause of Agnes's cut-off line. "on their last night" loses "last night" in the ordinal-night rewrite. Also new: a grammar glitch in Lian's podium defence, "Home all on the first night."
-- Not routed, for Michael: Odette, a Veteran who survived the Demon's attack, says "something's been tampering with my gift" (38% self-doubt). The wording reads oddly for a Veteran.
+- Routed to Beadle (Michael, Dec 21: never fire the self-doubt line for a Veteran): Odette, a Veteran who survived the Demon's attack, says "something's been tampering with my gift" (38% self-doubt). The wording reads oddly for a Veteran.
