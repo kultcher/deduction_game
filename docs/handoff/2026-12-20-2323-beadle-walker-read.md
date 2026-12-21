@@ -49,6 +49,19 @@ Michael will watch it in the next sweep.
 - `docs/workshop_reasoning_status.md`: an entry for the walker note's `seen` flag and the kill
   weighing (evil's choices only).
 
+## Two of Lantern's suites, on 3.5's new deals
+
+3.5 changes whom the Demon kills, so two searched-for deals moved (Lantern reviewed both changes, Dec 21):
+- `test_connections_core`: seed 100000 now has two evil souls framing Edda on the first night. The
+  "option off" comparison dropped only the sighter's sighting, so it now drops every wrong sighting
+  of her.
+- `test_relay_bluff_games`: seed 100004 now lands on Kiran and Edda (the Demon). Edda's invented
+  Gravedigger relay moves Kiran's suspicion of her from 0.79 to 0.44. Lantern traced it: not
+  laundering, since as the dead's own word it would be 0.26. The check now compares against that
+  laundered case (`readings_as_dead` in `Seeds.relay_effect`), and passes where the dead's own word
+  wouldn't clear them either. It passes on this branch and on main. The underlying limit (a lie
+  that echoes a public claim reads as a lucky hit) is Lantern's separate proposal.
+
 ## Proposed for the backlog
 
 None.
