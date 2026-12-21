@@ -1,8 +1,8 @@
 # Lantern: no confirmation credit for echoing a hanging; confirmation trust cut by a third
 
 **Agent:** Claude-Lantern
-**Base:** `main` after #1218 and #1220, merged into `claude/lantern-echo-trust` at `d50dd9e`.
-**Status:** PR open; golden re-baselined (`baseline_d50dd9e`). Moves golden, so it merges alone.
+**Base:** `main` after #1218 and #1220, merged into `claude/lantern-echo-trust` (re-captured at `183a82a` after #1226).
+**Status:** PR open; golden re-baselined (`baseline_183a82a`). Moves golden, so it merges alone.
 **Next actor:** Bailiff (review and merge); Beadle reviews the trust side (he owns the trust a confirmation earns).
 
 ## What changed and why
