@@ -1196,6 +1196,21 @@ static func _person_status(run: Dictionary, by_id: Dictionary, held: Array, prov
 	return out
 
 
+## What the judge reads of one held card for this listener, as a fingerprint: the card itself
+## (its hearing weight and every other field), its reading doubt (by id) and its reliability (by
+## each name judge_key keys it on). Kept per card at a full rebuild (rebuild_known), so a daily
+## rebuild re-tests an item whose card the listener now weighs differently, as when a teller
+## voices self-doubt about a reading (Codex on #1186).
+static func _card_print(by_id: Dictionary, listener: Dictionary, id: String) -> int:
+	var c: Dictionary = by_id.get(id, {})
+	var rel: Dictionary = listener.get("reading_reliability", {})
+	var rels: Array = []
+	for name in [c.get("accuracy_origin", ""), Solver.semantic_key(c) if not c.is_empty() else "", c.get("fact_id", ""), id]:
+		if str(name) != "":
+			rels.append(rel.get(name, null))
+	return hash([c, listener.get("reading_doubt", {}).get(id, null), rels])
+
+
 static func _block_residents(view: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
 	for p in view.get("people", []):
@@ -1265,7 +1280,8 @@ static func _touched_people(by_id: Dictionary, ids: Array, people: Array, block_
 ## members, items with cards gained since the last full rebuild, and items touching someone
 ## in `incremental_ctx.changed_people` (Lantern & Michael, Dec 20). Same day: only items
 ## with a newly held card. Always-on connections and seeds are never tested.
-## memory: {"day", "seed", "firsthand", "members", "known", optional "rebuild_known", "rebuild_status", "seed_cards"} or {}.
+## memory: {"day", "seed", "firsthand", "members", "known", optional "rebuild_known" ({card id: _card_print}),
+## "rebuild_status", "seed_cards"} or {}. Pass incremental_ctx.prints, the held cards' prints now.
 ## Returns {"rebuilt": bool, "incremental": bool, "test": [keys], "kept": [keys]}.
 static func candidates(item_list: Array, seeds: Array, firsthand_ids: Array, memory: Dictionary, day: int, incremental_ctx: Dictionary = {}) -> Dictionary:
 	var ctx_seed_cards: Array = incremental_ctx.get("seed_cards", [])
@@ -1297,7 +1313,10 @@ static func candidates(item_list: Array, seeds: Array, firsthand_ids: Array, mem
 				continue
 			# New in its context counts too: a confession, bond or home card can change how the
 			# item meets the seed without touching its own cards (Codex on #1186).
-			var is_new: bool = _union(it.ids, it.get("ctx", [])).any(func(id): return not r_known.has(id))
+			# New or reweighed: a card held since the last full rebuild whose judge inputs changed
+			# counts too (_card_print; Codex on #1186). An old memory without prints re-tests.
+			var prints: Dictionary = incremental_ctx.get("prints", {})
+			var is_new: bool = _union(it.ids, it.get("ctx", [])).any(func(id): return not r_known.has(id) or (prints.has(id) and r_known[id] != prints[id]))
 			var touches_changed: bool = false
 			if not is_new and not changed_people.is_empty():
 				for p in _touched_people(by_id, _union(it.ids, it.get("ctx", [])), people, block_residents):
@@ -1402,6 +1421,9 @@ static func core(run: Dictionary, by_id: Dictionary, item_list: Array, values: D
 	seed_ctx_sorted.sort()
 	var seed_cards: Array = [seed_ids_sorted, seed_ctx_sorted]
 	var cur_status: Dictionary = _person_status(run, by_id, held, out.proved)
+	var cur_prints: Dictionary = {}
+	for id in held:
+		cur_prints[id] = _card_print(by_id, run.listener, str(id))
 	var prev_status: Dictionary = memory.get("rebuild_status", {})
 	var changed_people: Dictionary = {}
 	if not prev_status.is_empty():
@@ -1415,6 +1437,7 @@ static func core(run: Dictionary, by_id: Dictionary, item_list: Array, values: D
 		"changed_people": changed_people,
 		"block_residents": _block_residents(run.get("view", {})),
 		"seed_cards": seed_cards,
+		"prints": cur_prints,
 	})
 	out.rebuilt = plan.rebuilt
 	for key in plan.test:
@@ -1434,8 +1457,7 @@ static func core(run: Dictionary, by_id: Dictionary, item_list: Array, values: D
 	var save_r_status: Dictionary = {}
 	var save_seed_cards: Array = []
 	if is_full_rebuild:
-		for id in held:
-			save_r_known[id] = true
+		save_r_known = cur_prints.duplicate()
 		save_r_status = cur_status
 		save_seed_cards = seed_cards
 	else:
@@ -1443,8 +1465,7 @@ static func core(run: Dictionary, by_id: Dictionary, item_list: Array, values: D
 		save_r_status = memory.get("rebuild_status", {})
 		save_seed_cards = memory.get("seed_cards", [])
 		if save_r_known.is_empty():
-			for id in held:
-				save_r_known[id] = true
+			save_r_known = cur_prints.duplicate()
 		if save_r_status.is_empty():
 			save_r_status = cur_status
 		if save_seed_cards.is_empty():

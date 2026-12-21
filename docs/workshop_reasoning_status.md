@@ -17,7 +17,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199.
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199.
 
 ## Keeping this current
 
@@ -122,6 +122,21 @@ Standing suspicion comes from `workshop/connections.gd`:
 - Each NPC has a **core**: its firsthand readings and sightings, plus items worth enough
   more beside that seed than apart from it. Insight sets the joining bar, from 0.8
   log-odds for the dullest NPC to 0.1 for the sharpest.
+- **The core is rebuilt in full only when its seed changes** (Dec 21, #1186, a speed change that
+  leaves every judgement the same). That means a new firsthand card, or a card joining the seed's
+  items. On any other new day, only the items that could have moved are re-tested against the
+  seed:
+  - current members;
+  - items holding a card new since the last full rebuild, in their own cards or their context;
+  - items holding a card the listener now weighs differently (its hearing, reading doubt or
+    reliability, as when a teller voices self-doubt);
+  - items touching someone whose status changed: a death, a hanging, a curse, a claim, a
+    confessed burden, a clear or a proof. A reading that names no one touches its block's
+    residents.
+
+  Everything else keeps yesterday's verdict. Core memory keeps what the last full rebuild saw:
+  `rebuild_known`, each card's judge-input fingerprint; `rebuild_status`, each person's status;
+  and `seed_cards`. Checked against full rebuilds with `Connections.core_verify`.
 - A presented case is stored as a connection. Its joint value is scaled by trust in the
   presenter, or the player's credibility for the player's cases. It fades by 0.5 to 0.9
   per day depending on buy-in, and stops counting below 0.05. Presenting it again restores
@@ -518,6 +533,12 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   `BACKLOG.md`. It would need new juror machinery.
 
 ## Change log
+
+- **2026-12-21 (#1186, incremental daily core):** The core was rebuilt from scratch every day. →
+  With an unchanged seed, a day re-tests only the items that could have moved (see section 2,
+  the core), and core memory keeps what the last full rebuild saw. Every judgement is the same:
+  0 differences from a full rebuild in core_verify, and golden matches its previous values at
+  `--tol 0` apart from the three memory keys. The 58715 day-4 dawn is about 18% faster.
 
 - **2026-12-21 (evil's memory of a failed kill; playtest 73956, #1199):** A failed kill kept its −10
   penalty all game, after the Warden who explained it was dead. → It lifts once no protector could
