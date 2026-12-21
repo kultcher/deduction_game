@@ -77,7 +77,13 @@ to Argon".
 - **900 (7 NPCs):** diverges at record 17 (day 1). Outcome unchanged: no hanging through day 4, still running.
 - **98933 (10 NPCs):** diverges at record 20 (day 1). Outcome unchanged: Agnes (evil, Poisoner) hanged on day 3 by 5 votes; still running at day 4.
 
-### Previous baseline (Dec 21, the planter waits after a public denial): `baseline_4544f3a` (replaced Dec 21)
+### Previous baseline (Dec 21, night secrets purged from the judge): `baseline_6f73c18` (replaced Dec 21)
+
+`tools/golden/baseline_6f73c18/` is a local Linux capture of `claude/lantern-night-secret-purge` at `6f73c18` (main `36c2467` merged in, after #1226), captured twice and identical at `--tol 0`. It is `baseline_4544f3a` with the judge's retired night-secret errand removed (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions). The profile had been off since Nov 21 with its share kept home; now that share is home by construction, and `WALKER_CLAIM_SECRET` folds into `WALKER_CLAIM_HOME` (0.03 + 0.02 = 0.05). (It replaces this PR's earlier `baseline_e54179f`, taken before #1226.)
+- **No behaviour change:** at `--tol 1e-9` every seed matches `baseline_4544f3a`, with the same record counts, words, votes, hangings and outcomes. At `--tol 0` values differ only in their last floating-point digits (about 1e-16), because two interpolated shares are now one.
+- **Outcomes, unchanged** from `baseline_4544f3a` (below).
+
+### Earlier baseline (Dec 21, the planter waits after a public denial): `baseline_4544f3a` (replaced Dec 21)
 
 `tools/golden/baseline_4544f3a/` is a local Linux capture of `claude/beadle-planter-cooldown` at `4544f3a` (main merged in after #1209), captured twice and identical at `--tol 0`. It is `baseline_5912c2c` plus the planter cooldown (Michael, Dec 21; playtest 35941): evil plants no sighting of a frame the day after that frame publicly denied one, and the planter leans to an evil soul living on the murder block.
 - **42, 54875, 692 and 98933 are identical** to `baseline_5912c2c`.

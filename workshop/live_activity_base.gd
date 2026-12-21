@@ -95,4 +95,3 @@ static func summon_blocks(view: Dictionary, person: Dictionary) -> Array:
 	return result
 const WALKER_CLAIM_GIFT = Tuning.Workshop.WALKER_CLAIM_GIFT
 const WALKER_CLAIM_HOME = Tuning.Workshop.WALKER_CLAIM_HOME
-const WALKER_CLAIM_SECRET = Tuning.Workshop.WALKER_CLAIM_SECRET
