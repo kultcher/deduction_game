@@ -578,25 +578,32 @@ func _defence_moves() -> void:
 	_check("pair_other" in df2["moves"], "named in a Seer's pair, they point at the other (%s)" % str(df2["moves"]))
 	var def_scopes: Array = lis.ledger.values().filter(func(e): return e.meta.get("kind") == "defence").map(func(e): return e.meta.get("scope", {}))
 	_check(def_scopes.any(func(sc): return sc.get("type") == "rival" and sc.get("other") == o.id), "rival defence scope records the other member of the pair")
-	# A reading naming the pair but accusing nobody (here the same Seer's "no"; a Rumormonger's
-	# "one of them is Delusional" alike): "it isn't me, look at the other" doesn't follow (Michael,
-	# Dec 21; playtest 35941, B2). Same hand-built town as above, a fresh game.
-	var g2b = _game(7360)
-	var w2b = g2b.w
-	var gsb: Array = w2b.living_good()
-	var seer_b = gsb[0]
-	var d2b = gsb[1]
-	var ob = gsb[2]
-	seer_b.role = "seer"
-	seer_b.claim_public = true
-	seer_b.claimed_role = "seer"
-	seer_b.info_log = [{"day": 0, "role": "seer", "data": {"pair": [d2b.id, ob.id], "yes": false}, "text": "I looked at them: neither reads as the demon", "shared": true, "true": true}]
-	seer_b.applied_info = 0
-	Mind.update_from_own_info(w2b)
-	d2b.suspicion[ob.id] = 0.6
-	d2b.suspicion[seer_b.id] = 0.1
-	var df2b = Mind.defend_self(w2b, d2b, seer_b.id)
-	_check(not ("pair_other" in df2b["moves"]), "named in a Seer's 'no', they don't point at the other (%s)" % str(df2b["moves"]))
+	# A reading naming the pair but accusing nobody (a Seer's "no"; a Rumormonger's "one of them is
+	# Delusional" alike): "it isn't me, look at the other" doesn't follow (Michael, Dec 21; playtest
+	# 35941, B2). A deal with a real good Seer, found setup-only (Codex on #1218); the reading is its
+	# own, claimed as its holder would.
+	var found_b: Dictionary = FixtureSeeds.search_deal(func(g):
+		var seers: Array = g.w.living_good().filter(func(x): return x.role == "seer")
+		if seers.is_empty() or g.w.living_good().size() < 3:
+			return {}
+		return {"ok": true, "seer": seers[0].id}, 10)
+	if found_b.is_empty():
+		_check(false, "a deal with a good Seer")
+	else:
+		var w2b = found_b["g"].w
+		var seer_b = w2b.by_id[found_b["seer"]]
+		var others_b: Array = w2b.living_good().filter(func(x): return x != seer_b)
+		var d2b = others_b[0]
+		var ob = others_b[1]
+		FixtureSeeds.inject_claim(seer_b, "seer")
+		seer_b.claim_public = true
+		seer_b.info_log = [{"day": 0, "role": "seer", "data": {"pair": [d2b.id, ob.id], "yes": false}, "text": "I looked at them: neither reads as the demon", "shared": true, "true": true}]
+		seer_b.applied_info = 0
+		Mind.update_from_own_info(w2b)
+		d2b.suspicion[ob.id] = 0.6
+		d2b.suspicion[seer_b.id] = 0.1
+		var df2b = Mind.defend_self(w2b, d2b, seer_b.id)
+		_check(not ("pair_other" in df2b["moves"]), "named in a Seer's 'no', they don't point at the other (%s)" % str(df2b["moves"]))
 	# Nothing to show: a plea, with almost no sway.
 	var g3 = _game(7370)
 	var w3 = g3.w

@@ -118,12 +118,12 @@ func _late_relay_at_meeting() -> void:
 	second.known_claims[dead.id] = {"role": "seer", "readings": [entry.duplicate(true)], "via": dead.id, "first_claimed_day": 0}
 	second.npc_trust[dead.id] = 1.0
 	second.traits["privacy"] = 0.0
+	# The scoped draw to speak is fixed (#1016; Codex on #1218): one invocation, no retries.
+	w.decision_draw_override = func(_day, _phase, _who, topic, _target, _event, draw, _size):
+		return 0.0 if topic == "late_relay" else draw
 	var l2: Array = []
 	var f2: Array = []
-	for i in range(20):
-		MindMeeting._late_relay(w, second, l2, f2)
-		if not f2.is_empty():
-			break
+	MindMeeting._late_relay(w, second, l2, f2)
 	_check(not l2.is_empty() and str(l2[0].get("statement", "")) == "They told me the same thing." or (not l2.is_empty() and str(l2[0].get("key", "")) == "meeting_late_relay_same"), "a second teller of the same reading agrees: %s" % (str(l2[0].get("statement", "")) if not l2.is_empty() else "(nothing)"))
 	_check(not f2.is_empty() and "told them the same" in str(f2[0].get("text", "")) and f2[0].get("via", "") == second.id, "its card says the same reading, via the second teller")
 	var third = goods[5]
@@ -135,10 +135,7 @@ func _late_relay_at_meeting() -> void:
 	third.traits["privacy"] = 0.0
 	var l3: Array = []
 	var f3: Array = []
-	for i in range(20):
-		MindMeeting._late_relay(w, third, l3, f3)
-		if not f3.is_empty():
-			break
+	MindMeeting._late_relay(w, third, l3, f3)
 	_check(not l3.is_empty() and "Before" in str(l3[0].get("statement", "")), "told a different reading, it tells it in full")
 
 func _no_self_agreement() -> void:
