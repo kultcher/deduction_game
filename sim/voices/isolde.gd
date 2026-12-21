@@ -209,6 +209,10 @@ const LINES = {
 	"present_alt_accept_solo": "I still fear {demon} could be the Demon, yet even so, what you've shown changes how I see {target}.",
 	"present_alt_partial_solo": "That moves me a little on {target}, forgive me, though I'm still more afraid {demon} is the Demon.",
 	"present_alt_reject_solo": "Forgive me, those same accounts still fit my fear that {demon} is the Demon.",
+	# A defence case that doesn't fully persuade (Michael, Dec 21; playtest 35941, B1).
+	"present_defend_partial": "That eases my mind about {target} a little, forgive me, but I can't call them good yet.",
+	"present_defend_reject": "I'd dearly like to, but this doesn't clear {target} for me.",
+	"present_defend_open": "It may be as you say, but other accounts fit too, and I daren't clear {target} on this alone.",
 	"present_alt_marked": "Especially if poor {marked} is Marked without knowing it.",
 	"present_points_elsewhere": "Forgive me, those accounts point away from that view of {target} and make me fear {rival} instead.",
 	"present_weighs_against": "Forgive me, those accounts actually point away from that view of {target}.",

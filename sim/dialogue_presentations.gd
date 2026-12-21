@@ -10,6 +10,15 @@ const Dialogue = preload("res://sim/dialogue.gd")
 const Solver = preload("res://workshop/solver.gd")
 
 const ACCUSING_TYPES = ["evil", "demon", "lied", "notrole", "suspicious", "unreliable"]
+## A case that clears someone ("X is good", "X isn't the Demon"). A listener it doesn't fully
+## persuade answers about clearing them, not with its own Demon suspect, which read as if the
+## player had accused them (Michael, Dec 21; playtest 35941, B1).
+const DEFEND_TYPES = ["good", "notdemon"]
+const DEFEND_LINES = {
+	"present_defend_partial": "You've eased my mind about {target} a little, but I'm not ready to call them good.",
+	"present_defend_reject": "That doesn't clear {target} for me.",
+	"present_defend_open": "It could be as you say, but other accounts fit too; I won't clear {target} on this alone.",
+}
 ## Premises the "seen elsewhere / the traces" movement notes can speak to: whether someone is
 ## on the killer's side. Role, secret, Marked and misled premises don't.
 const MOVEMENT_NOTE_TYPES = ["evil", "demon", "suspicious", "good", "notdemon"]
@@ -321,6 +330,10 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 		if believed_stance == "reject" and already_aligned:
 			primary_key = "present_already"
 			parts.append(Dialogue.voice_line(listener.id, primary_key, canonical, {"target": target_label}))
+		elif ctype in DEFEND_TYPES and believed_stance != "accept":
+			# A defence case: about clearing its subject (Michael, Dec 21; playtest 35941, B1).
+			primary_key = "present_defend_partial" if believed_stance == "partial" else ("present_defend_open" if demon_id == "" else "present_defend_reject")
+			parts.append(Dialogue.voice_line(listener.id, primary_key, DEFEND_LINES[primary_key].format({"target": target_label}), {"target": target_label}))
 		elif demon_id == "":
 			# Nobody stands out: the rival only shows the case isn't decisive.
 			primary_key = "present_accept_open" if believed_stance == "accept" else (_partial_key(ctype, targets, vote_gap) if believed_stance == "partial" else "present_alt_open")

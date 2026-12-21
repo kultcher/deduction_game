@@ -61,6 +61,7 @@ test_day_presence
 test_daytime_defence_lines
 test_decision_draw
 test_defence_repeats
+test_defend_replies
 test_deliberating_overlay
 test_delusional_reading
 test_demon_candidates
