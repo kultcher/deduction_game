@@ -475,7 +475,8 @@ Asked where they were at night:
   names the hearth only for a night when there was a dead person's hearth to visit.
 - A good NPC hiding a night-walking gift leans toward declining over lying
   (`HIDDEN_GIFT_DECLINE_BIAS` -0.4: about a 17% lie at neutral Confidence and Privacy).
-- A good NPC out for a secret either confesses, lies or stonewalls. Confessing gets likelier
+- A good Unrequited out on its visit, the only secret that takes a good soul out
+  (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions), either confesses, lies or stonewalls. Confessing gets likelier
   with rapport (around 0.6 and up), pressure and low Privacy; Confidence decides lying
   boldly versus stonewalling. The Unrequited can admit the visit and name the beloved.
 - A rattled NPC who claims home may let slip what they saw elsewhere (more likely at low

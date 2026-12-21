@@ -68,11 +68,11 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 21, night secrets purged from the judge): `baseline_e54179f`
+### Current baseline (Dec 21, the planter waits after a public denial): `baseline_4544f3a`
 
-`tools/golden/baseline_e54179f/` is a local Linux capture of `claude/lantern-night-secret-purge` at `e54179f` (on main `edcca191`), captured twice and identical at `--tol 0`. It is `baseline_5912c2c` with the judge's retired night-secret errand removed (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions). The profile had been off since Nov 21 with its share kept home; now that share is home by construction, and `WALKER_CLAIM_SECRET` folds into `WALKER_CLAIM_HOME` (0.03 + 0.02 = 0.05).
-- **No behaviour change:** at `--tol 1e-9` every seed matches `baseline_5912c2c`, with the same record counts, words, votes, hangings and outcomes. At `--tol 0` values differ only in their last floating-point digits (about 1e-16), because two interpolated shares are now one.
-- **Outcomes, unchanged** from `baseline_5912c2c` (below).
+`tools/golden/baseline_4544f3a/` is a local Linux capture of `claude/beadle-planter-cooldown` at `4544f3a` (main merged in after #1209), captured twice and identical at `--tol 0`. It is `baseline_5912c2c` plus the planter cooldown (Michael, Dec 21; playtest 35941): evil plants no sighting of a frame the day after that frame publicly denied one, and the planter leans to an evil soul living on the murder block.
+- **42, 54875, 692 and 98933 are identical** to `baseline_5912c2c`.
+- **900 (7 NPCs):** diverges at refresh #80 (day 3). The cooldown holds back the day-3 planted sighting of Jory, so Constance's nomination of Jory cites only her own window sighting from the night before the Demonologist arrived, and no first-night sighting goes on the board; Jory's defence answers that night. Beliefs shift slightly after it. A capture with the murder-block lean switched off diverges at the same record, so the cooldown is the cause. Outcome unchanged: no hanging through day 4, still running at the capture's end.
 
 ### Previous baseline (Dec 21, a reading invented for the dead, smarter evil 3.3): `baseline_5912c2c` (replaced Dec 21)
 
