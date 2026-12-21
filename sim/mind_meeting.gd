@@ -1319,6 +1319,9 @@ static func _say_gift_doubt(w, n, lines: Array, facts: Array, told_only: bool = 
 	var gd: Dictionary = n.gift_doubt
 	if gd.is_empty() or gd.has("said") or not n.claim_public or n.claimed_role != str(gd.get("role", "")):
 		return
+	var gd_def = C.role_def(str(gd.get("role", "")))
+	if gd_def != null and not gd_def.doubt_means_turned(n, -1):
+		return  # a gift nothing can turn (the Veteran's) is never doubted aloud (Michael, Dec 21; playtest 35941)
 	if told_only and (n.is_evil() or not _doubted_reading_told(n, int(gd.get("night", -1)))):
 		return
 	# Avoid only (Michael, Dec 18): a liar keeps its fake doubt to itself while a teammate walked to

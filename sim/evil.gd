@@ -1965,6 +1965,8 @@ static func blames_turned_gift(w, n, e: Dictionary) -> bool:
 	var role: String = str(e.get("role", ""))
 	if e.get("blame_rolled", false) or not n.gift_doubt.is_empty() or n.claimed_role != role or not gift_turn_possible(w):
 		return false
+	if C.role_def(role) != null and not C.role_def(role).doubt_means_turned(n, -1):
+		return false  # nothing can turn a Veteran's gift (Michael, Dec 21; playtest 35941)
 	e["blame_rolled"] = true  # one flip for the reading, however often it's asked for
 	if not w.decision_roll(n, "blame_turned_gift", Tuning.Evil.QUIET_LIE_BLAME_GIFT):
 		return false
@@ -1983,6 +1985,8 @@ static func _boxed_in_gift_doubt(w, m, entry: Dictionary) -> bool:
 	var role: String = str(entry.get("role", ""))
 	if not m.claim_public or m.claimed_role != role or not m.gift_doubt.is_empty() or not gift_turn_possible(w):
 		return false
+	if C.role_def(role) != null and not C.role_def(role).doubt_means_turned(m, -1):
+		return false  # nothing can turn a Veteran's gift (Michael, Dec 21; playtest 35941)
 	var why: String = "it had held back its made-up %s reading twice, and every way of telling it would have turned the town on itself or a fellow evil" % C.role_name(role)
 	# Whether the held-back reading was its first for this gift: then it speaks of "that reading",
 	# not "those readings" (Steward Nov 19; Michael approved the lines).
