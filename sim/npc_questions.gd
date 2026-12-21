@@ -174,7 +174,8 @@ static func choose(w, n, seen_cards: Array = [], asked_today: Array = []) -> Dic
 	if not seen_cards.is_empty():
 		options.append("seen")
 	var hanged: Array = _stock().executed(w)
-	var stock_pool: Array = hanged.filter(func(d): return not w.proven_good(d.id))
+	# Not a revealed Revenant either: known evil, nothing to ask (Michael, Dec 21; playtest 73956).
+	var stock_pool: Array = hanged.filter(func(d): return not w.proven_good(d.id) and not _stock().revealed_evil(w, d.id))
 	if not stock_pool.is_empty():
 		options.append("stock")
 	if hanged.size() >= 2:

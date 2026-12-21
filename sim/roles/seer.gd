@@ -96,7 +96,9 @@ func try_reading_defence(_w, d, src, src_id: String, rd: Dictionary, mind, works
 		return {
 			"handled": true,
 			"move": "red_herring",
-			"line": mind.say_voiced(d, "defence_red_herring", "%s keeps finding me because I'm the one the Seer always misreads. Look at who else they named." % src.name, {"source": src.name}),
+			# One lane: the move says the Seer is misled, so the line doesn't also point at the
+			# others named (Michael, Dec 21; playtest 73956).
+			"line": mind.say_voiced(d, "defence_red_herring", "%s keeps finding me because I'm the one soul the Seer always misreads: the Red Herring." % src.name, {"source": src.name}),
 			"hearing_scale": absf(float(Tuning.Roles.SEER.red_herring_defence_eff)),
 			"scope": {"type": "challenge", "mode": "misled", "reading": workshop_ledger.reading(src_id, rd).id},
 		}

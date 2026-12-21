@@ -277,7 +277,7 @@ const LINES = {
 	"role_query_reading": "Their logged reading was that {reading}.",
 	"role_already_claimed": "No. You already have my claim recorded: I'm the {role}.",
 	"role_already_claimed_none": "No, that slot isn't mine.",
-	"defence_red_herring": "{source}'s gift naming me again and again fits the Seer's Red Herring: one good soul it always reads wrongly. Look to the others in those pairs.",
+	"defence_red_herring": "{source}'s gift naming me again and again fits the Seer's Red Herring: one good soul it always reads wrongly. That's me.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "My record covers one guarded door per night: {doors}.",
 	"warden_saves_claim": "No kill resolved on the nights I guarded {saves}; the cleanest explanation is that the Demon targeted them and hit my protection.",
 	"meeting_relay_reading": "Passing along an unattributed reading from the {role}: {reading}.",

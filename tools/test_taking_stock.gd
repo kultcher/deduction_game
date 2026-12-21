@@ -359,4 +359,11 @@ func _beat_gate(g, t) -> void:
 		"once it has happened, a later hanging isn't taken stock of, whatever the draw")
 	g.w.stock_beat_day = -1
 	_check(Stock.beat_target(g.w) == u, "and that day was eligible: without the earlier beat it would have happened")
+	# A Revenant whose curse fell at its hanging is named before everyone: known evil, so neither
+	# the beat nor an NPC's question asks whether we hanged the right one (Michael, Dec 21; playtest
+	# 73956). Injected: the public curse event the Revenant's hanging leaves, on this hanged soul.
+	var curse_e := {"day": int(u.death_day), "kind": "curse", "subjects": [u.id], "by": u.id}
+	g.w.public_log.append(curse_e)
+	_check(Stock.revealed_evil(g.w, u.id) and Stock.beat_target(g.w) == null, "a revealed Revenant: no beat on its hanging")
+	g.w.public_log.erase(curse_e)
 	beat_draw = -1.0

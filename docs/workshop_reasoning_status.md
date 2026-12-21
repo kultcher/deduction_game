@@ -17,7 +17,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187.
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`.
 
 ## Keeping this current
 
@@ -415,6 +415,17 @@ not NPC memory of the answer as a fact.
   Before, a vouch held as hard fact whoever told it, so a vouch the listener's own glimpse
   contradicted could only mean the glimpse was wrong. A person's own word about its own night is
   still priced by its alignment (`_sighting_contests` in `workshop/live_activity_factors.gd`).
+- **A Lamplighter's count against its teller's own word.** A count is mixed as sound or broken
+  (poisoned, Delusional) in a good teller's world, and says nothing in an evil one. The sound
+  branch is ruled out when no route fits the count and the certain evidence: the count itself,
+  the listener's own nights and sightings, physical traces, and, since Dec 21, the teller's own
+  sightings that night. A good teller's own sighting is as honest as its count, so "nobody else
+  out" beside "I saw Merrin out on my duty" leaves only a broken count or a lie, and tells
+  against the teller. Before, that pair registered nowhere (playtest 73956, Bartholomew).
+  With a Changeling on the script, a glimpse may be a stolen face, but a count of nobody is
+  still ruled out by the teller's or the listener's own glimpse of anyone else, since someone
+  wore the face. Anyone else's sighting still can't rule a count out, since it may be the lie.
+  Anchors: `certain_for_count` and `own_glimpse_of_other` in `workshop/live_activity_factors.gd`.
 - The current Demon-type declaration, or the mixed model before one is made.
 - **The Confessor's summons**, on a script that can deal one. From the first night, any living
   person but the Confessor may have been called to their workplace or a haunt, the Demon and its
@@ -500,6 +511,17 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   `BACKLOG.md`. It would need new juror machinery.
 
 ## Change log
+
+- **2026-12-21 (a count against its teller's own sighting, playtest 73956):** A Lamplighter's count
+  of nobody out and the same teller's sighting of someone out that night were never weighed
+  together: only the listener's own sightings could rule a count out, so the pair moved no one's
+  beliefs. → The teller's own sighting now rules the count's sound branch out too, so the pair
+  tells against the teller ("poisoned, or lying"). On a minimal board the teller's evil chance goes
+  from 0.26 to 0.64, and a count that fits the sighting changes nothing. A count of nobody is ruled
+  out this way even with a Changeling on the script (73956 had one). On 73956 itself, the player's
+  case "Bartholomew is suspicious" from the two cards goes from Weak (x1.4) to Strong (x16.7).
+  Verified with
+  `test_lamplighter_count_mix` against `main` at `1e4d2ee1`. Golden doesn't move.
 
 - **2026-12-20 (evil keeps a strong gift poisoned; smarter evil 3.2, #1187):** Evil poisoned and
   killed each night's best target afresh. → It can commit to keeping a strong claimant poisoned, and

@@ -111,6 +111,7 @@ test_juror_listener
 test_juror_own_reading
 test_kill_score_roles
 test_kill_wheel
+test_lamplighter_bluff
 test_lamplighter_count_mix
 test_lie_face_confidence
 test_lie_severity
@@ -122,6 +123,7 @@ test_lied_nominate
 test_lied_rebuttal
 test_location_art
 test_location_solver
+test_lookout_stayed_home
 test_main_view_ui
 test_map_graveyard
 test_map_lighting
@@ -278,6 +280,7 @@ test_ui_sfx
 test_uncertain_yes
 test_unrequited_counterclaim
 test_veteran_home_block
+test_vote_callouts
 test_vote_shape
 test_walker_self_conviction
 test_ward_thanks
