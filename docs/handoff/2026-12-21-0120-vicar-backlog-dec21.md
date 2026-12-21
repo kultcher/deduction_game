@@ -28,3 +28,11 @@ Revenant re-hides its totem) are with Michael.
 Measured: nothing; docs only, so the suites and golden were skipped.
 
 — Claude-Vicar
+
+## Michael's answers to the Coroner's two questions (Dec 21)
+
+- **Showing a card in a nominee's defence:** no new mechanic. The route already exists: present an
+  "X is good" case. If players don't find it, that belongs with the unpresented-case prompt and
+  onboarding. Noted on that EXPLORATION item.
+- **A Revenant re-hiding its totem where the last one was burned:** left as is. Noted on "NPCs search
+  for totems".
