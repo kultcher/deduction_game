@@ -291,6 +291,7 @@ static func _pick_item(w, s, l):
 		cands.append([gos * Tuning.Social.DAY_RUMOR_WEIGHT, {
 			"kind": "meeting", "about": m_a, "with": m_b, "loc": str(mb["loc"]), "block": str(mb.get("block", "")),
 			"day": int(mb["day"]), "phase": int(mb["phase"]), "from": s.id, "witness": s.id, "key": mkey,
+			"after": bool(mb.get("after", false)),
 		}])
 		break
 	# What a dead person told them is no longer someone else's to keep: readings from the

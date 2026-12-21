@@ -492,13 +492,16 @@ static func _meeting_note(w, n, t, lines: Array, facts: Array) -> void:
 	for b in n.beliefs:
 		if b.get("kind", "") == "saw" and b.get("phase", C.NIGHT) != C.NIGHT and str(b.get("with", "")) != "" and str(b.get("loc", "")) != "" \
 				and t.id in [str(b.get("who", "")), str(b["with"])] and int(b.get("day", -1)) >= w.day - 1:
-			cands.append({"a": str(b["who"]), "b": str(b["with"]), "loc": str(b["loc"]), "block": str(b.get("block", "")), "day": int(b["day"]), "phase": int(b["phase"]), "witness": n.id})
+			cands.append({"a": str(b["who"]), "b": str(b["with"]), "loc": str(b["loc"]), "block": str(b.get("block", "")), "day": int(b["day"]), "phase": int(b["phase"]), "witness": n.id, "after": bool(b.get("after", false))})
 	for h in n.hearsay:
 		if str(h.get("kind", "")) == "meeting" and t.id in [str(h.get("about", "")), str(h.get("with", ""))] and int(h.get("day", -1)) >= w.day - 1 \
 				and w.by_id.has(str(h.get("witness", ""))):
-			cands.append({"a": str(h["about"]), "b": str(h["with"]), "loc": str(h["loc"]), "block": str(h.get("block", "")), "day": int(h["day"]), "phase": int(h["phase"]), "witness": str(h["witness"])})
+			cands.append({"a": str(h["about"]), "b": str(h["with"]), "loc": str(h["loc"]), "block": str(h.get("block", "")), "day": int(h["day"]), "phase": int(h["phase"]), "witness": str(h["witness"]), "after": bool(h.get("after", false))})
 	# Under the spell, not a meeting of its beloved's (Codex on #654).
 	cands = cands.filter(func(c): return not Burdens.withholds_info_on_beloved(w, n, [str(c["a"]), str(c["b"])], "a sighting"))
+	# Only a meeting after the player's choice: one the town view showed is the player's already
+	# (Michael, Dec 21; playtest 73956: Agnes reported Bartholomew and Greta's talk, a duplicate card).
+	cands = cands.filter(func(c): return bool(c["after"]))
 	var got: Dictionary = {}
 	var other_id: String = ""
 	var key: String = ""

@@ -37,6 +37,41 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   and "Katabasis I" at the grimoire reveal. Moods crossfade. The credits are finished: no
   placeholders left. #1152
 
+- **Repeated answers said as repeats** (playtest 58715): a pair reading is rebutted once per accuser,
+  partner and proof, not once per reading; pressed with a sighting, an NPC answers the card instead
+  of repeating its alibi; and an answer given before gets a "same as before" style prefix. Beadle.
+  #1168, #1171
+- **Vote explanations said once a meeting:** each reason is given at most once a meeting, with a
+  second wording for a second voter (Michael approved the templates) and silence for a third. No
+  close-yes line after a failed vote. Golden re-baselined. #1164, #1177
+- **Burden words inside the lines:** 75 voice lines now say "Unrequited" or "Marked" themselves,
+  instead of a bracketed tag after them. Michael approved the drafts. #1182
+- **The "Deliberating…" overlay** no longer vanishes on long dawns or flickers on fast commands.
+  Argon. #1181
+
+### Smarter evil and balance (Beadle)
+- **Spare the Delusional:** evil now spares a good soul it works out is Delusional, one whose shared
+  reading evil knows is false with nothing else to explain it, since its readings mislead the town.
+  A new setting, approved by Michael. Before, the Demon killed Delusional holders of strong gifts as
+  readily as real ones (34% of kill nights against 32%, in the Dec 20 sweep). #1180
+- **Fewer bare accusations:** evil holds its tongue more often when it has nothing to cite, 55% of
+  the time instead of 40%. The Dec 20 sweep had evil at about 1.9 times good's rate at 10 NPCs,
+  against a target of 1.5. #1176
+
+### What the player sees (Herald, Limner)
+- **The filed card's animation:** the conversation's card tag now has a shadow, settles, and files
+  away to the case board. #1163
+- **Search marks on a Demon victim's cottage:** a question mark until its trace is found, then a
+  checkmark, from Michael's icons. #1184
+
+### Speed (Argon, Lantern)
+- **Late-game stalls cut:** on playtest 58715's slowest commands, the eight watched commands now
+  take about half as long (84 s less), with lower peak memory. Zero drift. #1175, #1185
+- **The rule for speed changes, revised** (Michael, Dec 20): a speed change no longer has to be zero
+  drift, but it must not change the game. Nothing an NPC says or does, and no vote, hanging, kill
+  or outcome, may change; private belief values may differ by under 0.01, with Lantern confirming
+  the cause is harmless. #1179
+
 ### Belief (Lantern)
 - **Succession breaks earlier clears, checked:** the shared model already treats an old Seer "no" as
   speaking only for the Demon of its night, so a Scion's rise stays an explanation. A test locks it
@@ -55,6 +90,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   with the reveal's report noted as shown (#1155).
 
   #1117, #1145, #1147, #1148, #1150, #1155
+- **More docs and housekeeping:** Dot documented the shipped sound, the evidence UI and the night
+  accounts (#1172); a note explains why passive sweeps show only one source of rapport (#1173);
+  4.55 GB of superseded golden logs were removed from checkouts, with history kept (#1153). Tools
+  for decomposing portraits into puppet layers (#1183). #1153, #1172, #1173, #1183
 
 ## Dec 19, 2026
 
