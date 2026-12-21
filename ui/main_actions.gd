@@ -11,7 +11,10 @@ const Declaration = preload("res://game/demon_declaration.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
 # Was Dec 9 draft wording (Michael). DRAFT wording for Michael (playtest 35941, U10): says what to do next, and the picker
 # carries a button to the Workshop.
-const NO_CASE_NOTE = "No case names %s yet. Build one in the Case Workshop, then present it here."
+const NO_CASE_NOTE = "No case names %s yet. Build one in the Case Workshop, then present it here."   # approved (Michael, Dec 21)
+# The floor's picker with nothing filed at all (DRAFT for Michael, Dec 21: the note showed only at
+# a nomination; playtest 35941, U10).
+const NO_CASES_NOTE = "You haven't filed a case yet. Build one in the Case Workshop, then present it here."
 ## The vote row ignores clicks this soon after it's built (playtest 58715, the playtester's top
 ## issue): "hear" runs without a busy overlay, so a second click on Proceed was handled after the
 ## row was rebuilt and landed on whatever took Proceed's place, spending the once-per-case
@@ -160,7 +163,7 @@ static func _build(m) -> void:
 			if not m.g.presented_today:
 				m._button(m.actions, "Present a case…", func(): Pickers.card(m, "Present a case…",
 					func(c): return c["kind"] == "deduction", func(num, _x): m._run("present %d" % num), false,
-					false, "", true))
+					false, "" if m.g.board.any(func(c): return c["kind"] == "deduction" and not c.get("deleted", false)) else NO_CASES_NOTE, true))
 			# Call on someone to share what they haven't said (withheld readings, Michael, Nov 22).
 			var call = m._button(m.actions, "Call on…", func(): pass)
 			call.disabled = GameMeeting.called_on_today(m.g)
@@ -452,7 +455,9 @@ static func talk(m, w) -> void:
 			break
 	m._button(m.actions, "Present a card…", func(): Pickers.card(m, "Present a card to %s" % n.name,
 		func(c): return Pickers.reacts_to(n, c),
-		func(num, extra): m._run(("present %d" % num) + extra), false, true))
+		func(num, extra): m._run(("present %d" % num) + extra), false, true,
+		# In a talk too, the note and the Workshop button when no case is about them (playtest 35941, U10).
+		NO_CASE_NOTE % n.name if GameMeeting.nomination_cases(m.g, n.id).is_empty() else "", true))
 	m._button(m.actions, "Leave", func(): m._run("bye"))
 
 static func hint(m, t: String) -> void:

@@ -78,6 +78,16 @@ func _run() -> void:
 	labels = _labels(scene)
 	check(labels.has("Present a case…") and labels.has("Nominate…"), "once answered, the meeting's options come back")
 
+	# U10. With nothing filed, the floor's picker says to build a case, and offers the Workshop.
+	var empty_present: Button = _button(scene, "Present a case…")
+	if empty_present != null:
+		empty_present.pressed.emit()
+		await process_frame
+		var note = scene.popup.find_child("PickerNote", true, false)
+		check(note != null and note.text == MainActions.NO_CASES_NOTE, "with no case filed, the floor's picker says to build one")
+		check(scene.popup.find_child("PickerWorkshop", true, false) != null, "and offers the Workshop")
+		scene.popup.hide()
+
 	# U12. A hidden filed case stays in the case picker; a hidden card that isn't a case doesn't.
 	# Filed the way the Workshop files one, accusing someone the player could nominate.
 	var suspect = g.w.living()[1]
