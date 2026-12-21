@@ -241,11 +241,11 @@ static var cache_stats: Dictionary = {"hits": 0, "misses": 0, "wrong": 0}
 ## `core_verify` also runs the full rebuild and logs any member/lean difference.
 static var incremental_daily_core: bool = true
 static var core_verify: bool = false
-static var core_verify_stats: Dictionary = {"checked": 0, "member_diffs": 0, "lean_diffs": 0, "max_lean_diff": 0.0, "diffs": []}
+static var core_verify_stats: Dictionary = {"checked": 0, "member_diffs": 0, "lean_diffs": 0, "max_lean_diff": 0.0, "retested_items": 0, "total_candidates": 0, "diffs": []}
 static var _kept: Dictionary = {}
 
 static func reset_core_verify_stats() -> void:
-	core_verify_stats = {"checked": 0, "member_diffs": 0, "lean_diffs": 0, "max_lean_diff": 0.0, "diffs": []}
+	core_verify_stats = {"checked": 0, "member_diffs": 0, "lean_diffs": 0, "max_lean_diff": 0.0, "retested_items": 0, "total_candidates": 0, "diffs": []}
 const KEPT_MAX: int = 6000
 const SOFT_EVENTS: Array = ["nomination", "meeting", "vote", "vote_yes", "accusation", "reading", "clear"]
 const SOFT_READERS: Array = ["magistrate"]
@@ -1169,23 +1169,92 @@ static func _person_status(run: Dictionary, by_id: Dictionary, held: Array, prov
 	return out
 
 
+static func _block_residents(view: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for p in view.get("people", []):
+		if typeof(p) != TYPE_DICTIONARY:
+			continue
+		var home: String = str(p.get("home", ""))
+		var pid: String = str(p.get("id", ""))
+		if home == "" or pid == "":
+			continue
+		if not out.has(home):
+			out[home] = []
+		out[home].append(pid)
+	return out
+
+
+## Everyone a set of cards touches: named people, plus for any card naming nobody beyond
+## its own source (e.g. a Surveyor block reading or global count), the residents of the
+## block(s) it covers — or everyone if it names no block either (Lantern on #1186, Dec 20).
+static func _touched_people(by_id: Dictionary, ids: Array, people: Array, block_residents: Dictionary) -> Array:
+	var out: Array = []
+	for id in ids:
+		var c: Dictionary = by_id.get(id, {})
+		if c.is_empty():
+			continue
+		var names: Array = _names(by_id, [id], people)
+		for p in names:
+			if p not in out:
+				out.append(p)
+		var src: String = str(c.get("source", ""))
+		var non_src: bool = false
+		for p in names:
+			if p != src:
+				non_src = true
+				break
+		if non_src:
+			continue
+		var blocks: Array = []
+		var top_block: String = str(c.get("block", ""))
+		if top_block != "":
+			blocks.append(top_block)
+		var d = c.get("data", {})
+		if typeof(d) == TYPE_DICTIONARY:
+			var db: String = str(d.get("block", ""))
+			if db != "" and db not in blocks:
+				blocks.append(db)
+			var dbs = d.get("blocks", [])
+			if typeof(dbs) == TYPE_ARRAY:
+				for b in dbs:
+					var bs: String = str(b)
+					if bs != "" and bs not in blocks:
+						blocks.append(bs)
+		var covered: bool = false
+		for b in blocks:
+			if block_residents.has(b):
+				covered = true
+				for rp in block_residents[b]:
+					if rp not in out:
+						out.append(rp)
+		if not covered:
+			return people.duplicate()
+	return out
+
+
 ## Which items to test against the seed now: every candidate on a full rebuild (no memory,
-## changed seed/firsthand cards, or a new day without incremental state). On a new day with
-## `incremental_ctx.enabled`, re-tests only items with cards gained since the last full
-## rebuild or touching someone in `incremental_ctx.changed_people` (Lantern & Michael, Dec 20).
-## Same day: only items with a newly held card. Always-on connections and seeds are never tested.
-## memory: {"day", "seed", "firsthand", "members", "known", optional "rebuild_known", "rebuild_status"} or {}.
+## changed seed/firsthand cards, changed cards inside the seed items, or a new day without
+## incremental state). On a new day with `incremental_ctx.enabled`, re-tests current core
+## members, items with cards gained since the last full rebuild, and items touching someone
+## in `incremental_ctx.changed_people` (Lantern & Michael, Dec 20). Same day: only items
+## with a newly held card. Always-on connections and seeds are never tested.
+## memory: {"day", "seed", "firsthand", "members", "known", optional "rebuild_known", "rebuild_status", "seed_cards"} or {}.
 ## Returns {"rebuilt": bool, "incremental": bool, "test": [keys], "kept": [keys]}.
 static func candidates(item_list: Array, seeds: Array, firsthand_ids: Array, memory: Dictionary, day: int, incremental_ctx: Dictionary = {}) -> Dictionary:
+	var ctx_seed_cards: Array = incremental_ctx.get("seed_cards", [])
+	var seed_cards_changed: bool = not ctx_seed_cards.is_empty() and memory.has("seed_cards") and memory.get("seed_cards", []) != ctx_seed_cards
 	var full_rebuild: bool = memory.is_empty() or memory.get("seed", []) != seeds or memory.get("firsthand", []) != firsthand_ids
 	var day_changed: bool = not full_rebuild and int(memory.get("day", -99)) != day
-	var use_incremental: bool = day_changed and bool(incremental_ctx.get("enabled", false)) and memory.has("rebuild_known")
+	# Fix 1 (Lantern on #1186, Dec 20): only force a full rebuild for changed seed_cards on a
+	# new day so same-day refreshes keep their existing membership unchanged.
+	var use_incremental: bool = day_changed and not seed_cards_changed and bool(incremental_ctx.get("enabled", false)) and memory.has("rebuild_known")
 	var rebuilt: bool = full_rebuild or day_changed
 	var known: Dictionary = memory.get("known", {})
 	var r_known: Dictionary = memory.get("rebuild_known", {})
 	var changed_people: Dictionary = incremental_ctx.get("changed_people", {})
 	var by_id: Dictionary = incremental_ctx.get("by_id", {})
 	var people: Array = incremental_ctx.get("people", [])
+	var block_residents: Dictionary = incremental_ctx.get("block_residents", {})
 	var before: Array = memory.get("members", [])
 	var test: Array = []
 	var kept: Array = []
@@ -1195,17 +1264,19 @@ static func candidates(item_list: Array, seeds: Array, firsthand_ids: Array, mem
 		if full_rebuild or (day_changed and not use_incremental):
 			test.append(it.key)
 		elif use_incremental:
+			# Fix 3 (Lantern on #1186, Dec 20): always re-test current core members daily.
+			if it.key in before:
+				test.append(it.key)
+				continue
 			var is_new: bool = it.ids.any(func(id): return not r_known.has(id))
 			var touches_changed: bool = false
 			if not is_new and not changed_people.is_empty():
-				for p in _names(by_id, _union(it.ids, it.get("ctx", [])), people):
+				for p in _touched_people(by_id, _union(it.ids, it.get("ctx", [])), people, block_residents):
 					if changed_people.has(p):
 						touches_changed = true
 						break
 			if is_new or touches_changed:
 				test.append(it.key)
-			elif it.key in before:
-				kept.append(it.key)
 		elif it.key in before:
 			kept.append(it.key)
 		elif it.ids.any(func(id): return not known.has(id)):
@@ -1228,7 +1299,7 @@ static func membership(item_list: Array, kept: Array, tested: Dictionary, thresh
 	return out
 
 
-static func core_memory(day: int, seeds: Array, firsthand_ids: Array, members: Array, held: Array, rebuild_known: Dictionary = {}, rebuild_status: Dictionary = {}) -> Dictionary:
+static func core_memory(day: int, seeds: Array, firsthand_ids: Array, members: Array, held: Array, rebuild_known: Dictionary = {}, rebuild_status: Dictionary = {}, seed_cards: Array = []) -> Dictionary:
 	var known: Dictionary = {}
 	for id in held:
 		known[id] = true
@@ -1237,6 +1308,8 @@ static func core_memory(day: int, seeds: Array, firsthand_ids: Array, members: A
 		out["rebuild_known"] = rebuild_known.duplicate()
 	if not rebuild_status.is_empty():
 		out["rebuild_status"] = rebuild_status.duplicate(true)
+	if not seed_cards.is_empty():
+		out["seed_cards"] = seed_cards.duplicate(true)
 	return out
 
 
@@ -1294,6 +1367,11 @@ static func core(run: Dictionary, by_id: Dictionary, item_list: Array, values: D
 		# Its own knowledge doesn't fit together: nothing can be weighed against it.
 		out.impossible = true
 		return out
+	var seed_ids_sorted: Array = seed_set.ids.duplicate()
+	seed_ids_sorted.sort()
+	var seed_ctx_sorted: Array = seed_set.ctx.duplicate()
+	seed_ctx_sorted.sort()
+	var seed_cards: Array = [seed_ids_sorted, seed_ctx_sorted]
 	var cur_status: Dictionary = _person_status(run, by_id, held, out.proved)
 	var prev_status: Dictionary = memory.get("rebuild_status", {})
 	var changed_people: Dictionary = {}
@@ -1306,6 +1384,8 @@ static func core(run: Dictionary, by_id: Dictionary, item_list: Array, values: D
 		"by_id": by_id,
 		"people": run.get("people", run.get("others", [])),
 		"changed_people": changed_people,
+		"block_residents": _block_residents(run.get("view", {})),
+		"seed_cards": seed_cards,
 	})
 	out.rebuilt = plan.rebuilt
 	for key in plan.test:
@@ -1323,19 +1403,24 @@ static func core(run: Dictionary, by_id: Dictionary, item_list: Array, values: D
 	var is_full_rebuild: bool = bool(plan.rebuilt) and not bool(plan.get("incremental", false))
 	var save_r_known: Dictionary = {}
 	var save_r_status: Dictionary = {}
+	var save_seed_cards: Array = []
 	if is_full_rebuild:
 		for id in held:
 			save_r_known[id] = true
 		save_r_status = cur_status
+		save_seed_cards = seed_cards
 	else:
 		save_r_known = memory.get("rebuild_known", {})
 		save_r_status = memory.get("rebuild_status", {})
+		save_seed_cards = memory.get("seed_cards", [])
 		if save_r_known.is_empty():
 			for id in held:
 				save_r_known[id] = true
 		if save_r_status.is_empty():
 			save_r_status = cur_status
-	out.memory = core_memory(day, seeds, first, out.members, held, save_r_known, save_r_status)
+		if save_seed_cards.is_empty():
+			save_seed_cards = seed_cards
+	out.memory = core_memory(day, seeds, first, out.members, held, save_r_known, save_r_status, save_seed_cards)
 	var solved: Dictionary = _core_lean_for(run, by_key, values, seeds, out.members)
 	out.cards = solved.cards
 	if solved.impossible:
@@ -1344,9 +1429,11 @@ static func core(run: Dictionary, by_id: Dictionary, item_list: Array, values: D
 	out.lean = solved.lean
 	if core_verify and bool(plan.get("incremental", false)):
 		var ref_tested: Dictionary = {}
+		var cand_count: int = 0
 		for it in item_list:
 			if it.kind in ALWAYS_ON or it.key in seeds:
 				continue
+			cand_count += 1
 			if out.tested.has(it.key):
 				ref_tested[it.key] = out.tested[it.key]
 				continue
@@ -1363,6 +1450,8 @@ static func core(run: Dictionary, by_id: Dictionary, item_list: Array, values: D
 		for p in run.others:
 			max_d = maxf(max_d, absf(float(out.lean.get(p, 0.0)) - float(ref_solved.lean.get(p, 0.0))))
 		core_verify_stats.checked = int(core_verify_stats.checked) + 1
+		core_verify_stats.retested_items = int(core_verify_stats.retested_items) + plan.test.size()
+		core_verify_stats.total_candidates = int(core_verify_stats.total_candidates) + cand_count
 		var members_differ: bool = out.members != ref_members
 		if members_differ:
 			core_verify_stats.member_diffs = int(core_verify_stats.member_diffs) + 1

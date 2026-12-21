@@ -161,29 +161,44 @@ func _tests_and_members() -> void:
 	check(Connections.candidates(item_list, ["own"], ["own", "n1"], all_known, 3).rebuilt, "so does a new firsthand card in a seed it already had")
 	var moving: Dictionary = Connections.candidates(item_list, ["movement", "own"], ["m1", "own"], {}, 3)
 	check("movement" not in moving.test and "day" not in moving.test, "a connection that seeds the core isn't tested against it")
-	# Incremental daily rebuild (Lantern & Michael, Dec 20): cards gained since the last full
-	# rebuild and items touching a status-changed person are re-tested; untouched items stay.
+	# Incremental daily rebuild (Lantern & Michael, Dec 20): full rebuild if seed cards grew;
+	# otherwise re-test current members, cards gained since the last full rebuild, and items
+	# touching a status-changed person (including residents of a block reading naming nobody).
 	var inc_by_id: Dictionary = {
 		"m1": {"id": "m1", "kind": "sighting", "subject": "bart"},
 		"m2": {"id": "m2", "kind": "sighting", "subject": "bart"},
 		"own": {"id": "own", "kind": "report", "source": "dorian", "subject": "dorian"},
-		"a": {"id": "a", "kind": "report", "source": "jory", "subject": "bart"},
+		"a": {"id": "a", "kind": "report", "role": "surveyor", "source": "jory", "data": {"block": "hill"}},
 		"n1": {"id": "n1", "kind": "sighting", "subject": "edda"},
 		"n2": {"id": "n2", "kind": "sighting", "subject": "edda"},
 		"b": {"id": "b", "kind": "report", "source": "edda", "subject": "isolde"},
 	}
+	var inc_people: Array = ["bart", "dorian", "edda", "greta", "isolde", "jory"]
+	var inc_blocks: Dictionary = {"hill": ["edda", "greta"]}
 	var r_known: Dictionary = {"m1": true, "m2": true, "own": true, "a": true, "n1": true, "b": true}
-	var inc_mem: Dictionary = Connections.core_memory(3, ["own"], ["own"], ["a", "b"], ["m1", "m2", "own", "a", "n1", "n2", "b"], r_known)
+	var inc_mem: Dictionary = Connections.core_memory(3, ["own"], ["own"], ["b"], ["m1", "m2", "own", "a", "n1", "n2", "b"], r_known, {}, [["own"], []])
 	var inc_next: Dictionary = Connections.candidates(item_list, ["own"], ["own"], inc_mem, 4, {
-		"enabled": true, "by_id": inc_by_id, "people": ["bart", "dorian", "edda", "isolde", "jory"], "changed_people": {"bart": true}})
-	check(inc_next.rebuilt and inc_next.incremental and inc_next.test == ["a", "night:1"] and inc_next.kept == ["b"],
-		"next day incremental: re-tests status-changed member (a) and card gained since full rebuild (night:1), keeps untouched member (b) (%s / %s)" % [str(inc_next.test), str(inc_next.kept)])
-	check(Connections.membership(item_list, inc_next.kept, {"a": 0.1, "night:1": 0.1}, 0.4) == ["b"],
-		"re-tested former member (a) leaves when its interaction drops below threshold")
+		"enabled": true, "by_id": inc_by_id, "people": inc_people, "block_residents": inc_blocks,
+		"changed_people": {"greta": true}, "seed_cards": [["own"], []]})
+	check(inc_next.rebuilt and inc_next.incremental and inc_next.test == ["a", "night:1", "b"] and inc_next.kept.is_empty(),
+		"next day incremental: re-tests block-resident Surveyor card (a), card gained since full rebuild (night:1), and current member (b) (%s / %s)" % [str(inc_next.test), str(inc_next.kept)])
+	check(Connections.membership(item_list, inc_next.kept, {"a": 0.1, "night:1": 0.1, "b": 0.1}, 0.4).is_empty(),
+		"re-tested current member (b) leaves when its interaction drops below threshold")
 	var inc_quiet: Dictionary = Connections.candidates(item_list, ["own"], ["own"], inc_mem, 4, {
-		"enabled": true, "by_id": inc_by_id, "people": ["bart", "dorian", "edda", "isolde", "jory"], "changed_people": {}})
-	check(inc_quiet.incremental and inc_quiet.test == ["night:1"] and inc_quiet.kept == ["a", "b"],
-		"next day incremental with no status changes: still re-tests card gained since last full rebuild (n2 in night:1) (%s)" % str(inc_quiet.test))
+		"enabled": true, "by_id": inc_by_id, "people": inc_people, "block_residents": inc_blocks,
+		"changed_people": {}, "seed_cards": [["own"], []]})
+	check(inc_quiet.incremental and inc_quiet.test == ["night:1", "b"] and inc_quiet.kept.is_empty(),
+		"next day incremental with no status changes: skips untouched non-member (a), still re-tests new card (night:1) and member (b) (%s)" % str(inc_quiet.test))
+	var inc_seed_grew: Dictionary = Connections.candidates(item_list, ["own"], ["own"], inc_mem, 4, {
+		"enabled": true, "by_id": inc_by_id, "people": inc_people, "block_residents": inc_blocks,
+		"changed_people": {}, "seed_cards": [["own", "extra"], []]})
+	check(inc_seed_grew.rebuilt and not inc_seed_grew.incremental and inc_seed_grew.test == ["a", "night:1", "b"],
+		"next day seed card contents changing triggers a full rebuild even when seed key is unchanged (%s)" % str(inc_seed_grew.test))
+	var inc_same_day_seed: Dictionary = Connections.candidates(item_list, ["own"], ["own"], inc_mem, 3, {
+		"enabled": true, "by_id": inc_by_id, "people": inc_people, "block_residents": inc_blocks,
+		"changed_people": {}, "seed_cards": [["own", "extra"], []]})
+	check(not inc_same_day_seed.rebuilt and inc_same_day_seed.kept == ["b"] and inc_same_day_seed.test.is_empty(),
+		"same day seed card contents changing does not trigger a mid-day rebuild (%s / %s)" % [str(inc_same_day_seed.test), str(inc_same_day_seed.kept)])
 
 
 ## A stand-in for a refresh's working state: every judgement the core will ask for is
