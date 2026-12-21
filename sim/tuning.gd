@@ -548,9 +548,11 @@ class Trust:
 	## Trust from a reading that confirms what the listener knows or strongly believes (Michael,
 	## Nov 19, set R3): a good listener gains this much trust in the teller, once for each reading,
 	## judged on what it believed before hearing it (ReadingConfirm.assess's tier).
-	const READING_TRUST_SMALL = 0.06
-	const READING_TRUST_MODERATE = 0.12
-	const READING_TRUST_KNOWN = 0.20
+	## Cut by about a third (Michael, Dec 21; playtest 35941): 0.06 -> 0.04, 0.12 -> 0.08,
+	## 0.20 -> 0.15.
+	const READING_TRUST_SMALL = 0.04
+	const READING_TRUST_MODERATE = 0.08
+	const READING_TRUST_KNOWN = 0.15
 	## Backing a case (Michael, Nov 18; rebalanced Nov 19): a good NPC's trust step toward an ally
 	## who votes the same way, or nominates or accuses someone it already suspects. At most once a
 	## day for each ally.

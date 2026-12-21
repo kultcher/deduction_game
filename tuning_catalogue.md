@@ -257,9 +257,9 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `PRESENTATION_WRONG_AGREEMENT` | `-0.25` |  | `game/workshop_presentation.gd` |
 | `READING_CONFIRM_SMALL` | `0.70` | Trust from a reading that confirms what the listener knows or strongly believes (Michael, Nov 19; workshop/reading_confirm.gd): the listener's agreement with the reading, as a cutoff and tiers, not a scale. At least SMALL: a small trust step (about the shared-voting one); at least MODERATE: a moderate one; known outright from its own knowledge: a significant one. The trust steps themselves are Beadle's. | `workshop/reading_confirm.gd` |
 | `READING_CONFIRM_MODERATE` | `0.85` |  | `workshop/reading_confirm.gd` |
-| `READING_TRUST_SMALL` | `0.06` | Trust from a reading that confirms what the listener knows or strongly believes (Michael, Nov 19, set R3): a good listener gains this much trust in the teller, once for each reading, judged on what it believed before hearing it (ReadingConfirm.assess's tier). | `sim/social.gd` |
-| `READING_TRUST_MODERATE` | `0.12` |  | `sim/social.gd` |
-| `READING_TRUST_KNOWN` | `0.20` |  | `sim/social.gd` |
+| `READING_TRUST_SMALL` | `0.04` | Trust from a reading that confirms what the listener knows or strongly believes (Michael, Nov 19, set R3): a good listener gains this much trust in the teller, once for each reading, judged on what it believed before hearing it (ReadingConfirm.assess's tier). Cut by about a third (Michael, Dec 21; playtest 35941): 0.06 -> 0.04, 0.12 -> 0.08, 0.20 -> 0.15. | `sim/social.gd` |
+| `READING_TRUST_MODERATE` | `0.08` |  | `sim/social.gd` |
+| `READING_TRUST_KNOWN` | `0.15` |  | `sim/social.gd` |
 | `AGREEMENT_STEP` | `0.02` | Backing a case (Michael, Nov 18; rebalanced Nov 19): a good NPC's trust step toward an ally who votes the same way, or nominates or accuses someone it already suspects. At most once a day for each ally. | `sim/social.gd` |
 | `NOMINATED_PRESSURE` | `0.4` |  | `sim/world_meeting.gd` |
 | `NOMINATED_BY_PLAYER_DROP` | `0.15` |  | `sim/world_meeting.gd` |
