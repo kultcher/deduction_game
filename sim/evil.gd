@@ -495,6 +495,12 @@ static func frame_fits_kill(w, s: String, nd: int, block: String) -> bool:
 	var struck: String = strike_block(w, nd)
 	return struck == "" or block in [struck, strike_block(w, nd, true), w.by_id[s].home_block]
 
+## The frame publicly denied a planted sighting within the cooldown (PLANT_DENIAL_COOLDOWN_DAYS):
+## evil makes up no new sighting of them today, planted or on demand (Michael, Dec 21; playtest
+## 35941; Codex on #1226: the on-demand route too).
+static func plant_cooling(w, sid: String) -> bool:
+	return int(w.evil_plan.get("plant_denied", {}).get(sid, -99)) >= w.day - Tuning.Evil.PLANT_DENIAL_COOLDOWN_DAYS
+
 ## Phase 4.3: Select at most one daily_planter from Day 2 onward (day 1 for a delayed Demon) to seed a plausible
 ## murder-block sighting of the scapegoat into town whispers, using ONLY Evil's own intel
 ## and public log facts (never peeking at the player's private vigil or unshared Good info).
@@ -520,7 +526,7 @@ static func plan_daily_frame(w) -> void:
 		return
 	# They publicly denied the last plant: wait before planting on them again, so a frame isn't
 	# "seen out" day after day while denying each one (Michael, Dec 21; playtest 35941).
-	if int(plan.get("plant_denied", {}).get(sg_id, -99)) >= w.day - Tuning.Evil.PLANT_DENIAL_COOLDOWN_DAYS:
+	if plant_cooling(w, sg_id):
 		w.dlog.think(w.demon_id if w.by_id.has(w.demon_id) else "", "evil_plan", "No planted sighting of %s today: they denied the last one before the town on day %d." % [sg_id, int(plan["plant_denied"][sg_id])],
 			{"use": "plant_cooldown", "target": sg_id})
 		return
@@ -2720,7 +2726,7 @@ static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String
 				result = {"kind": "saw", "who": who, "loc": "", "block": vantage, "day": nd, "phase": C.NIGHT, "how": how, "detail": "street"}
 				w.dlog.think(n.id, "lie", "Told of seeing %s %s, from its made-up watch." % [w.by_id[who].name, C.spoken_when(nd, -1)], {"lie": true})
 			cache[key] = result if result != null else false
-		elif s != "" and s != n.id and w.by_id[s].alive and nd >= first_walk_night(w) and frame_fits_kill(w, s, nd, vantage) and w.chance(Tuning.Evil.FAKE_SIGHTING_INVENT_PROB):
+		elif s != "" and s != n.id and w.by_id[s].alive and not plant_cooling(w, s) and nd >= first_walk_night(w) and frame_fits_kill(w, s, nd, vantage) and w.chance(Tuning.Evil.FAKE_SIGHTING_INVENT_PROB):
 			var detail = "leaving_home" if (how == "window" and w.by_id[s].home_block == vantage and w.chance(0.5)) else "street"
 			result = {"kind": "saw", "who": s, "loc": "", "block": vantage, "day": nd, "phase": C.NIGHT, "how": how, "detail": detail}
 			w.dlog.think(n.id, "lie", "Made up seeing %s, evil's scapegoat, on %s at night, %s." % [w.by_id[s].name, C.block_name(vantage), "from their window" if how == "window" else "while out"], {"lie": true})

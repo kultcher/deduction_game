@@ -20,6 +20,9 @@ Demons can still plant. Lean toward the evil soul who lives on the murder block.
   (`MindMeeting._rebut_lies`, rebutting an evil liar), evil notes the day (`evil_plan.plant_denied`).
   The next morning it plants no sighting on them; the morning after, it may again. The skip is logged
   ("No planted sighting of X today: they denied the last one before the town").
+- **On demand too (Codex on #1226):** the made-up sighting evil tells when asked or whispering
+  (`Evil.fake_night_sighting`) invents none of them on that day either (`Evil.plant_cooling`).
+  Repeating a Night Watch report it already made up is unchanged.
 - **The lean:** an evil soul living on the murder block gets +2.0 in the planter choice. That's more
   than the Minion bonus plus the chattiest temperament (1.8), so among sightings at the kill, the
   resident tells it, Demon or Minion. Sightings at the kill already came first (Michael, Dec 10).
@@ -31,11 +34,14 @@ frame there.
 
 ## Measured
 
-- `test_planter_cooldown` (new, 4 checks), passing:
-  - in 6 of 6 cases the murder block's resident is chosen over a chattier Minion with a Night Watch
-    sighting at the kill (all 6 were the Demon);
+- `test_planter_cooldown` (new, 6 checks), passing. Six deals found by setup alone
+  (`FixtureSeeds.search_deal`, Codex on #1226), every one asserted:
+  - the murder block's resident is chosen over a chattier Minion with a Night Watch sighting at
+    the kill in 6 of 6 (all 6 were the Demon);
   - the rebuttal is noted;
-  - no plant the next day, and planting resumes the day after.
+  - no plant the next day, and planting resumes the day after;
+  - on the cooldown day, the same draws with and without the denial: an on-demand made-up
+    sighting of the frame in 3 of 6 without it, 0 with it (fails without the fix: 3 with it).
 - `test_frame_planter_fixes`, `test_evil_play`, `test_night0_fake_sightings`: pass locally (frame planter and night-0 re-run after merging #1209).
 - Golden: re-baselined to `baseline_4544f3a` on top of #1209, two captures identical. Only seed 900 moves: on day 3 the cooldown holds back a planted sighting of Jory, so Constance's nomination cites only her night-0 window sighting. Same outcome (no hanging through day 4). A capture with the murder-block lean off diverges at the same record, so the cooldown is the cause.
 
