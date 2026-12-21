@@ -207,7 +207,9 @@ func claim_baseline(w, n, plan: Dictionary) -> int:
 			c += 1
 	if d != null and d.alive and d != n:
 		var d_bluff: String = str(plan.get("bluffs", {}).get(d.id, ""))
-		if (w.day >= 1 and not C.is_day_demon(str(d.role))) or _walks(d_bluff):
+		# From the Demon's first walking night: night 0 for a delayed Demon (the Breathstealer picks
+		# its victim then), else night 1; never a day-killing Demon (Codex on #1198).
+		if (w.day >= load("res://sim/evil.gd").first_walk_night(w) and not C.is_day_demon(str(d.role))) or _walks(d_bluff):
 			c += 1
 	return c
 
