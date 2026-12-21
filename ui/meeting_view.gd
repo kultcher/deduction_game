@@ -43,6 +43,10 @@ var _offset = {}             # id -> current step (-1 back .. +1 in)
 var _target = {}
 var _hits: Array = []        # {rect, id}
 var _font: Font
+## MOCK (vote callouts, Michael Dec 21): id -> what they say as their vote is counted.
+var mock_callouts: Dictionary = {}
+var _callout_on: Dictionary = {}
+var _heads: Dictionary = {}
 var stage                    # the courtroom stage overlay
 var _deferred: Dictionary = {}   # a vote waiting for the speakers before it
 var _after_count: Array = []     # speech to show once the hand has gone round
@@ -238,6 +242,8 @@ func _count_next() -> void:
 	_counted += 1
 	var yes = _res["player_yes"] if id == "player" else id in _res["yes"]
 	_target[id] = 1.0 if yes else -1.0
+	if mock_callouts.has(id):
+		_callout_on[id] = true
 	if yes:
 		Sfx.cue(self, "vote")   # a token into the pot, so the count is heard (Michael, Dec 7; coin, Dec 20)
 
@@ -321,6 +327,9 @@ func _draw() -> void:
 	# The nominee in the middle.
 	_draw_center(c, nominee, nominator)
 	_draw_tally()
+	for cid in _callout_on:
+		if _heads.has(cid):
+			_draw_callout(_heads[cid], str(mock_callouts[cid]), _target.get(cid, 0.0) > 0)
 
 func _ellipse(c: Vector2, r: Vector2, col: Color, w: float) -> void:
 	var pts = PackedVector2Array()
@@ -380,7 +389,52 @@ func _draw_person(id: String, foot: Vector2, h: float, is_nominee: bool, is_nomi
 	_label(foot + Vector2(0, fs + 4), n.name, fs, yes, counted and not yes, C.npc_color(id))
 	if yes:
 		_token(rr.position + Vector2(rr.size.x / 2.0, -fs * 0.6), _yes_number(id), fs)
+	_heads[id] = rr
 	_hits.append({"rect": rr, "id": id})
+
+## MOCK: a small speech bubble beside a voter's standee, its tail to their head.
+func _draw_callout(head: Rect2, text: String, yes: bool) -> void:
+	var fs: int = 14
+	var max_w: float = 180.0
+	var tl := TextLine.new()
+	var lines: Array = []
+	var words: PackedStringArray = text.split(" ")
+	var cur: String = ""
+	for wd in words:
+		var tryl: String = wd if cur == "" else cur + " " + wd
+		if _font.get_string_size(tryl, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > max_w and cur != "":
+			lines.append(cur)
+			cur = wd
+		else:
+			cur = tryl
+	if cur != "":
+		lines.append(cur)
+	var w: float = 0.0
+	for l in lines:
+		w = maxf(w, _font.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+	var pad := Vector2(9, 6)
+	var lh: float = fs * 1.25
+	var bsz := Vector2(w + pad.x * 2.0, lines.size() * lh + pad.y * 2.0)
+	# Outward from the ring's centre, above the head.
+	var right: bool = head.get_center().x >= size.x / 2.0
+	var anchor := Vector2(head.get_center().x + (head.size.x * 0.25 if right else -head.size.x * 0.25), head.position.y + head.size.y * 0.12)
+	var pos := Vector2(anchor.x + (6.0 if right else -6.0 - bsz.x), anchor.y - bsz.y - 10.0)
+	if pos.y < 70.0:
+		# No room above (the back of the ring): beside the head instead, clear of the crumbs.
+		pos = Vector2(head.end.x + 6.0 if right else head.position.x - 6.0 - bsz.x, head.position.y + head.size.y * 0.15)
+		anchor = Vector2(head.end.x - head.size.x * 0.2 if right else head.position.x + head.size.x * 0.2, pos.y + bsz.y + 6.0)
+	pos.x = clampf(pos.x, 4.0, size.x - bsz.x - 4.0)
+	pos.y = maxf(pos.y, 70.0)
+	var r := Rect2(pos, bsz)
+	var paper: Color = UITheme.color("paper")
+	var edge: Color = UITheme.color("red") if yes else UITheme.color("border")
+	draw_style_box(UITheme.flat(Color(0, 0, 0, 0.35), Color(0, 0, 0, 0), 0, 8, 0), Rect2(r.position + Vector2(2, 3), r.size))
+	var tail_base: float = clampf(anchor.x, r.position.x + 12.0, r.end.x - 12.0)
+	draw_colored_polygon(PackedVector2Array([Vector2(tail_base - 7, r.end.y - 1), Vector2(tail_base + 7, r.end.y - 1), anchor]), paper)
+	draw_style_box(UITheme.flat(paper, edge, 2, 8, 0), r)
+	draw_colored_polygon(PackedVector2Array([Vector2(tail_base - 6, r.end.y - 3), Vector2(tail_base + 6, r.end.y - 3), anchor + Vector2(0, -3)]), paper)
+	for i in range(lines.size()):
+		draw_string(_font, Vector2(r.position.x + pad.x, r.position.y + pad.y + (i + 0.8) * lh), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UITheme.color("ink"))
 
 ## The order in which a yes vote was counted (1, 2, 3 ...), as BotC tallies go.
 func _yes_number(id: String) -> int:
