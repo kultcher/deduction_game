@@ -856,7 +856,9 @@ static func _poison_keep_watch(w) -> Dictionary:
 		var night: int = int(e["day"])
 		for r in n.info_log:
 			var rd: int = int(r.get("day", -1))
-			if not bool(r.get("shared", false)) or not (rd == night or (rd == night + 1 and r.has("phase"))):
+			# A night reading on that night; a day reading the day after (day D follows night D-1;
+			# as Evil.evil_poisoned_reading; Codex on #1187).
+			if not bool(r.get("shared", false)) or not ((rd == night + 1) if r.has("phase") else (rd == night)):
 				continue
 			out.readings_shared += 1
 			if not bool(r.get("true", true)):
