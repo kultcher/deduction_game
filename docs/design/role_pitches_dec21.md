@@ -74,7 +74,30 @@ many traits does this person share with my portrait model?"
 - **His example:** with a portrait of a Night Watch, choosing the Demon gives 2 (both night
   walkers, both ongoing), and choosing the Clerk gives 1 (learns people).
 - **His open question:** the solver's cost, and whether a cached lookup of trait overlaps would
-  save it. Seneschal is answering him on this; anything he settles gets added here.
+  save it. Nothing is settled yet.
+
+**Seneschal's rough read of the variant (Dec 21; nothing built or timed):**
+- **Solver:** looks workable. Shared-trait counts for every pair of roles fit in one small
+  precomputed table (Michael's lookup idea).
+  - **The hard part:** the judge tracks who is evil, the Demon and the burden. It mostly only
+    checks that roles *could* fit together, not how likely each is.
+  - **Simplification:** in each possible world, good claimants hold what they claim, evil souls
+    could hold any evil role on the script, and unclaimed souls any free role. Score the share of
+    those that give the Limner's number. Don't enumerate full role assignments.
+  - Judge all nights' readings of one portrait together, since the sitter's role is the same each
+    time.
+- **Rough count** (all six traits, Seneschal's own assignment of traits to the current roles, all
+  pairs weighted equally):
+  - A random evil bluff changes the count about 55% of the time, so about 45% slip past.
+  - Two good people share 0, 1 or 2 traits 46%, 42% and 12% of the time.
+  - A Night Watch portrait catches about 68% of bluffs, a Seer's about 43%.
+- **Watch:**
+  - Five of the eight evil roles share the same three traits (ongoing, night-walking, interferes),
+    and the Warden is the only good role with all three. So a Warden portrait reading 3 means evil.
+    Dropping "interferes" removes that, and lowers the catch rate to about 45%.
+  - Readings say little until sitter and target have claimed.
+  - Traits would have to be shown on each role.
+- **Next, when Michael returns to it:** choose four to six traits that good and evil share evenly.
 
 ## 4. The Vicar (gift; Vicar)
 
