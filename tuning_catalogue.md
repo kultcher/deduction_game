@@ -478,9 +478,9 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `LATE_RELAY_TRUST_SLOPE` | `2.0` |  | `sim/mind_meeting.gd` |
 | `LATE_RELAY_OPENNESS_SLOPE` | `0.8` |  | `sim/mind_meeting.gd` |
 | `RELAY_CORROBORATE` | `0.05` |  | `sim/content.gd`, `sim/mind_meeting.gd` |
-| `CONSENSUS_BASE` | `0.09` | Social consensus bandwagon pressure | `sim/mind_meeting_base.gd`, `tools/judge_inspector.gd` |
+| `CONSENSUS_BASE` | `0.06` | Social consensus bandwagon pressure | `sim/mind_meeting_base.gd`, `tools/judge_inspector.gd` |
 | `CONSENSUS_FADE` | `0.6` |  | `sim/mind_meeting_base.gd`, `tools/judge_inspector.gd` |
-| `CONSENSUS_CAP` | `0.22` |  | `sim/mind_meeting_base.gd`, `tools/judge_inspector.gd` |
+| `CONSENSUS_CAP` | `0.15` |  | `sim/mind_meeting_base.gd`, `tools/judge_inspector.gd` |
 | `CONSENSUS_HINT` | `1.15` |  | `sim/mind_meeting_base.gd`, `tools/judge_inspector.gd` |
 | `DEFENCE_ROPE` | `1.1` | Self-defence moves | `sim/confessor_excuse.gd`, `sim/content.gd`, `sim/mind_defence.gd` |
 | `DEFENCE_LIE_BLOWBACK` | `0.02` |  | `sim/content.gd`, `sim/mind_defence.gd` |
