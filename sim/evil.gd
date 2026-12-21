@@ -564,7 +564,11 @@ static func plan_daily_frame(w) -> void:
 				if w.living().any(func(p): return p != m and p.home_block == death_block):
 					cand = {"kind": "saw", "who": sg_id, "loc": "", "block": death_block, "day": nd, "phase": C.NIGHT, "how": "street", "detail": "street"}
 			else:
-				cand = {"kind": "saw", "who": sg_id, "loc": "", "block": death_block, "day": nd, "phase": C.NIGHT, "how": "street", "detail": "street"}
+				# A lamp count of none out can't also have seen the scapegoat out (Michael, Dec 21;
+				# playtest 73956, seq 1061 and 1072: Bartholomew planted Merrin out after counting no one).
+				var lamp: Dictionary = _own_fake_reading(m, nd, "lamplighter")
+				if lamp.is_empty() or int(lamp.get("data", {}).get("count", 1)) > 0:
+					cand = {"kind": "saw", "who": sg_id, "loc": "", "block": death_block, "day": nd, "phase": C.NIGHT, "how": "street", "detail": "street"}
 		elif m.home_block == sg.home_block and watch.is_empty() and not no_window:
 			cand = {"kind": "saw", "who": sg_id, "loc": "", "block": m.home_block, "day": nd, "phase": C.NIGHT, "how": "window", "detail": "leaving_home"}
 		if cand.is_empty():
