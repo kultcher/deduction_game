@@ -55,7 +55,7 @@ Don't add a new rule. **Let every excuse explain only what it can really explain
 already weighs each possible world by how likely that world makes each sighting. If the
 world-model matches what the game produces, "nothing explains this" falls out on its own as the
 weight left on worlds where the claimant lied. No role gets a special case, and the same fix
-covers every stay-at-home claim (Gravedigger, Clerk, Dowser and the rest).
+covers every claim of a gift that keeps its holder home, Gravedigger included.
 
 The excuses that are left are all real ones, and each comes with its script and its odds:
 
@@ -101,7 +101,7 @@ Michael wants kept.
 
 ### D. NPCs voice the inference
 An NPC who holds the inference says it, for example: "No gift of hers takes her out at night,
-and Odile saw her on the Docks. Either Odile's lying or she is." The draft wording is Herald's
+and yet she was seen on the Docks. Either the one who saw her is lying, or she is." The draft wording is Herald's
 to refine, and the final wording is Michael's to approve.
 - **Who says it:** only listeners who attended to both the claim and the sighting, gated by the
   existing attention and Insight, so it never comes from the whole town at once. A listener who
