@@ -68,13 +68,19 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 21, Lamplighter counts from a claim baseline): `baseline_387f48b`
+### Current baseline (Dec 21, a reading invented for the dead, smarter evil 3.3): `baseline_401a424`
+
+`tools/golden/baseline_401a424/` is a local Linux capture of `claude/beadle-dead-reading-main` at `401a424` (main `c570cbc` merged in, after #1206 and #1211), captured twice and identical at `--tol 0`. It is `baseline_387f48b` plus smarter evil 3.3 in Michael's scope (Dec 21, option 2): an evil soul that talked with a dead good soul who never claimed publicly may say it confided a gift that fits and a reading in it. Evil draws once per pair, which takes a value from the world's random stream whether or not it goes ahead.
+- **42, 54875, 692 and 98933 are identical.**
+- **900 (7 NPCs):** diverges at refresh #27 (day 2). Constance (evil) had the chance to say the late Lian confided an Archivist reading for the first night, and drew. The shifted stream changes the beliefs after it. Before: good won on day 3 by hanging Constance. Now: no hanging through day 4, still running at the capture's end.
+
+### Previous baseline (Dec 21, Lamplighter counts from a claim baseline): `baseline_387f48b` (replaced Dec 21)
 
 `tools/golden/baseline_387f48b/` is a local Linux capture of `claude/beadle-lamplighter-rubric` at `387f48b` (main `9fc7b24` merged in, after #1197, #1200, #1201 and #1205), captured twice and identical at `--tol 0`. It is `baseline_ff8386a` plus Michael's Lamplighter rubric (Dec 21; playtest 73956): an evil Lamplighter bluff counts the walkers evil can vouch for (claimed good walkers, the Demon once it walks, walking bluffs) with a kept offset of -1, 0 or +1, and the Storyteller's broken count reads the same baseline (Quill). The old count's draw is still taken, so the world's stream is unchanged. (It replaced this PR's earlier `baseline_f5d2ca1`, taken before main moved.)
 - **Outcomes are identical on all five seeds** (hangings, winners, days, and the record count of every seed).
 - **What diverged:** the Lamplighter counts and their reasons. 54875 and 900: the bluffer's first count's reason (baseline 0, +1 to suggest a walking Minion that isn't there). 692: Hollis's first bluff count, 2 to 1. 42: Dorian's broken night-2 count (the Storyteller's). 98933 is identical.
 
-### Previous baseline (Dec 21, playtest 73956 wording): `baseline_ff8386a` (replaced Dec 21)
+### Earlier baseline (Dec 21, playtest 73956 wording): `baseline_ff8386a` (replaced Dec 21)
 
 `tools/golden/baseline_ff8386a/` is a local Linux capture of `claude/73956-wording` at `ff8386a` (main `787543d` merged in, after Beadle's #1187), captured twice and identical at `--tol 0`. It is `baseline_4b63662` with Michael's approved wording from playtest 73956 (Dec 21): four close-vote lines say the closeness was the voter's own, the one on the block no longer names themself as the town's choice, and every Red Herring defence keeps to one lane ("I'm the one the Seer misreads: the Red Herring") without the modern words.
 - **Behaviour is identical on all five seeds.** Ignoring reply text, the meeting's `said` record and the board (`--ignore engine,reply,said,board`), every record matches `baseline_4b63662` at `--tol 0`.
