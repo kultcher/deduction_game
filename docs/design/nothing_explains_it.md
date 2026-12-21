@@ -153,7 +153,29 @@ together, as one "these cards don't fit" signal.
 **Consulted:** Quill (grading and the Test juror) and Lantern (whether, after A, the judge
 grades the pair as strong). Their answers are below.
 
-<!-- CONSULT -->
+**Quill (Dec 21): no new premise; a fair grade once A lands, not before.**
+- The Test juror already reads "X is evil" citing the sighting through the same night pairing
+  as the listeners. It hears public claims about the people the case names even when they
+  aren't cited (`WorkshopCanvas.public_claims_for`, triage 5.5), so the stay-at-home claim counts
+  either way. Citing it still helps the case read clearly. No "out on their gift" citation is
+  needed: that's the player offering an excuse, the opposite argument.
+- What caps the grade today is the 1-in-20 innocent walk itself. The 35941 jump from 13% to 18%
+  is the juror's math too. With A, the same two cards should grade much stronger, limited by
+  trust in the sighter and the script's real excuses. Not measured yet: Lantern's test-first
+  replay should report the Test juror's badge beside the listeners' beliefs.
+- **Precedent against a premise:** "holds their claimed gift" was merged into "is good" on
+  Nov 20 (Michael, #416; `RETIRED_PREMISES` in `canvas_model.gd`). A "no gift explains her walk"
+  premise would bring it back under another name, and would need its own answer rules for
+  something the world model already computes. Its "true" still wouldn't mean evil, since a lying
+  sighter or Delusion makes it a lie or a mistake.
+- **What a premise would add, the cue can carry:** the list of what's left, as a reason line on
+  the badge computed from the same worlds. For example: "No gift on the script takes her out at
+  night. What's left: the one who saw her lied, or an Unrequited visit." (Quill wrote "a night
+  secret", which on current scripts is the Unrequited.) It shows beside the badge's reason and
+  the contradicting-cards cue, only when the case cites, or the juror hears, a stay-at-home
+  claim plus a sighting of that person on a night no real excuse covers.
+
+<!-- CONSULT: Lantern -->
 
 ## 4. Fairness to evil
 
