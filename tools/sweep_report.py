@@ -395,7 +395,7 @@ def watch_stats(games):
         counts[f] = sum(r.get(f, 0) for r in games)
     # Michael's Dec 20 additions: summed tallies, and the games that carry them (older records don't).
     dec20 = {}
-    for key in ["kill_switch", "lie_rework", "block_pref", "cant_follow", "bare_accuse", "revenant_frame", "spare_delusional", "poison_keep", "dead_invention", "relay_contest"]:
+    for key in ["kill_switch", "lie_rework", "block_pref", "cant_follow", "bare_accuse", "revenant_frame", "spare_delusional", "poison_keep", "failed_kill", "dead_invention", "relay_contest"]:
         rows = [r["watch"][key] for r in games if key in r["watch"]]
         tot = defaultdict(int)
         for row in rows:
@@ -544,6 +544,11 @@ def dec20_section(d, frac, out):
         out.append("- Poison rather than kill (smarter evil 3.2): evil committed to keeping %d claimants poisoned (%d after a wrong poisoned reading, %d after only true clears), declined %d, broke off %d. Kept poisoned %d nights; of the %d readings shared from them, %s misled. Killed all the same while kept: %d."
                    % (t.get("committed_wrong", 0) + t.get("committed_clears", 0), t.get("committed_wrong", 0), t.get("committed_clears", 0), t.get("declined", 0), t.get("broken", 0),
                       t.get("kept_nights", 0), t.get("readings_shared", 0), frac(t.get("readings_misled", 0), t.get("readings_shared", 0)), t.get("killed_while_kept", 0)))
+    fkd = d.get("failed_kill", {})
+    if fkd.get("games"):
+        t = fkd["tally"]
+        out.append("- A failed kill's penalty lifted once its protector was gone: %d candidacies; the Demon went back for them %d times."
+                   % (t.get("lifted", 0), t.get("reattempted", 0)))
     di = d.get("dead_invention", {})
     if di.get("games"):
         t = di["tally"]

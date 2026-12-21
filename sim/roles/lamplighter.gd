@@ -78,26 +78,49 @@ func evil_count(w, n, truth: int, top: int) -> int:
 
 ## A broken lamp count: never the truth. Plausible is evil's count where it has one, else one off
 ## the truth; arbitrary the other counts the gift could give.
+##
+## Without an evil count, plausible is the claim baseline (claim_baseline) -1, 0 or +1, never the
+## truth, as an evil Lamplighter bluff counts (Michael, Dec 21; Quill). Its offset is drawn once per
+## broken Lamplighter and kept while it still gives a count that isn't the truth, so a broken gift
+## doesn't swing night to night where a bluffer wouldn't. The note keeps the baseline and offset.
 func _broken_count(w, n, truth: int, top: int, st) -> int:
 	var plausible: Array = []
 	var ec: int = evil_count(w, n, truth, top)
+	var base: int = claim_baseline(w, n, w.evil_plan)
 	if ec >= 0:
 		plausible.append(ec)
 	else:
-		for c in [truth + 1, truth - 1]:
-			if c >= 0 and c <= top:
+		var kept = st.lamp_offsets.get(n.id, null)
+		if kept != null and base + int(kept) != truth and base + int(kept) >= 0 and base + int(kept) <= top:
+			st.note(w, "lamplighter_count", {"reader": n.id, "baseline": base, "offset": int(kept), "truth": truth, "kept": true})
+			return base + int(kept)
+		for c in [base - 1, base, base + 1]:
+			if c != truth and c >= 0 and c <= top and not (c in plausible):
 				plausible.append(c)
 	var arbitrary: Array = []
 	for c in range(0, top + 1):
 		if c != truth and not (c in plausible):
 			arbitrary.append(c)
-	var picked = st.choose_mistaken(w, "lamplighter_broken", plausible, arbitrary, {"for": n.id, "truth": truth})
-	return int(picked) if picked != null else truth
+	var picked = st.choose_mistaken(w, "lamplighter_broken", plausible, arbitrary, {"for": n.id, "truth": truth, "baseline": base})
+	if picked == null:
+		return truth
+	if ec < 0 and absi(int(picked) - base) <= 1:
+		st.lamp_offsets[n.id] = int(picked) - base
+	st.note(w, "lamplighter_count", {"reader": n.id, "baseline": base, "offset": int(picked) - base, "truth": truth, "kept": false})
+	return int(picked)
 
 
-func generate_bluff_reading(w, _n, _plan: Dictionary, _s: String, _mate, _asked: Array) -> Dictionary:
-	var cnt: int = clampi(w.night_walkers.size() + w.pick([-1, 0, 1]), 0, w.living().size() - 1)
-	var why: String = "made up a plausible count of walkers"
+## An evil Lamplighter bluff's count (Michael, Dec 21; playtest 73956: Bartholomew's counts were all
+## over the place). The baseline is who evil can say was out: every living good soul with a
+## claimed walking gift or a claimed Unrequited, the Demon if it walked to kill, and teammates whose
+## bluff walks. So it drops as claimed walkers die. Then an offset of -1, 0 or +1, its direction
+## chosen once and kept (bluff_offset).
+func generate_bluff_reading(w, n, plan: Dictionary, _s: String, _mate, _asked: Array) -> Dictionary:
+	w.pick([-1, 0, 1])  # the old count's draw, still taken so the world's stream doesn't shift (as Warden.first_guard_night's pick)
+	var base: int = claim_baseline(w, n, plan)
+	var off: Dictionary = bluff_offset(w, n, plan)
+	var cnt: int = clampi(base + int(off["offset"]), 0, maxi(0, w.living().size() - 1))
+	var why: String = "counted the walkers evil can vouch for (%d)%s" % [base, ("" if int(off["offset"]) == 0 else ", %+d to %s" % [int(off["offset"]), str(off["why"])])]
 	var entry: Dictionary = {
 		"data": {"count": cnt},
 		"text": "walking the lamps, I counted %d other%s out" % [cnt, "" if cnt == 1 else "s"],
@@ -156,3 +179,78 @@ func bluff_alternatives(w, _n, _plan: Dictionary, _s: String, _mate, entry: Dict
 			continue
 		out.append({"entry": {"data": {"count": c}, "text": "walking the lamps, I counted %d other%s out" % [c, "" if c == 1 else "s"]}, "why": "counts %d out instead" % c})
 	return out
+
+
+## Who could be said to be out tonight, as evil's Lamplighter bluff and the Storyteller's broken count
+## both read it (Quill, Dec 21: one helper for both): living
+## good souls with a claimed walking gift or a claimed Unrequited, the Demon if it walked to kill
+## (not a day-killing Demon, nor before the first kill night), and teammates whose bluff walks.
+## The reader itself never counts.
+func claim_baseline(w, n, plan: Dictionary) -> int:
+	var C = content()
+	var Burdens = load("res://sim/burdens.gd")
+	var unrequited: Array = Burdens.public_claimants(w, "unrequited")
+	var c: int = 0
+	for m in w.living_good():
+		if m == n:
+			continue
+		if (m.claim_public and _walks(str(m.claimed_role))) or m.id in unrequited:
+			c += 1
+	var d = w.demon()
+	for e in w.evil_team():
+		if not e.alive or e == n or e == d:
+			continue
+		var bluff: String = str(plan.get("bluffs", {}).get(e.id, ""))
+		if bluff == "" and e.claim_public:
+			bluff = str(e.claimed_role)
+		if _walks(bluff):
+			c += 1
+	if d != null and d.alive and d != n:
+		var d_bluff: String = str(plan.get("bluffs", {}).get(d.id, ""))
+		# From the Demon's first walking night: night 0 for a delayed Demon (the Breathstealer picks
+		# its victim then), else night 1; never a day-killing Demon (Codex on #1198).
+		if (w.day >= load("res://sim/evil.gd").first_walk_night(w) and not C.is_day_demon(str(d.role))) or _walks(d_bluff):
+			c += 1
+	return c
+
+## The offset's direction, chosen once per bluffer and kept while its reason holds (Michael, Dec 21;
+## small calls Beadle's, listed in the PR):
+## - -1 to frame a claimed walker (a good soul whose claimed walking gift the count leaves short),
+##   or to hide a living Poisoner or Changeling on evil's team;
+## - +1 to imply a walking Minion the script lists but isn't in play (the Poisoner or the
+##   Changeling), or to back a teammate's Confessor bluff;
+## - 0 when none applies.
+## Framing comes first, then implying or backing a Confessor, then hiding a Minion.
+func bluff_offset(w, n, plan: Dictionary) -> Dictionary:
+	if not plan.has("lamp_offset"):
+		plan["lamp_offset"] = {}
+	var cur: Dictionary = plan["lamp_offset"].get(n.id, {})
+	if not cur.is_empty() and _offset_reason_holds(w, n, plan, str(cur.get("reason", ""))):
+		return cur
+	var pick: Dictionary = {"offset": 0, "why": "", "reason": ""}
+	for reason in ["frame", "imply", "confessor", "hide"]:
+		if _offset_reason_holds(w, n, plan, reason):
+			pick = {"offset": -1 if reason in ["frame", "hide"] else 1, "reason": reason,
+				"why": {"frame": "frame a claimed walker", "imply": "suggest a walking Minion that isn't there",
+					"confessor": "back a Confessor's outing", "hide": "hide our own walker"}[reason]}
+			break
+	plan["lamp_offset"][n.id] = pick
+	return pick
+
+func _offset_reason_holds(w, n, plan: Dictionary, reason: String) -> bool:
+	match reason:
+		"frame":
+			return w.living_good().any(func(m): return m != n and m.claim_public and _walks(str(m.claimed_role)))
+		"hide":
+			return w.evil_team().any(func(e): return e.alive and e != n and str(e.role) in ["poisoner", "changeling"])
+		"imply":
+			var sc = w.case_script
+			if sc == null:
+				return false
+			for r in ["poisoner", "changeling"]:
+				if r in sc.minions and not w.npcs.any(func(o): return str(o.role) == r):
+					return true
+			return false
+		"confessor":
+			return w.evil_team().any(func(e): return e.alive and e != n and str(plan.get("bluffs", {}).get(e.id, "")) == "confessor")
+	return false
