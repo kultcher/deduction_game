@@ -40,6 +40,9 @@ func _init() -> void:
 	_testimony_clash(_deal())
 	_listener_keyed(_deal())
 	_own_sighting(_deal())
+	# With a Changeling on the script, as in 73956: any glimpse may be a stolen face, but a count
+	# of nobody is still ruled out by the teller's own glimpse of anyone (someone wore the face).
+	_own_sighting(_deal(true), " (a Changeling on the script)")
 	_done()
 
 
@@ -147,7 +150,10 @@ func _listener_keyed(f: Dictionary) -> void:
 ## sound branch is impossible and the pair tells against its teller, as it didn't before. In play
 ## the pair comes from an evil bluffer; it's handed to the fixture's Lamplighter here because the
 ## judge reads only the cards, and a good holder's counts are true.
-func _own_sighting(f: Dictionary) -> void:
+func _own_sighting(f: Dictionary, tag: String = "") -> void:
+	if f.is_empty():
+		check(false, "(fixture) a deal for the own-sighting check%s" % tag)
+		return
 	var g = f.g
 	var lamp = f.lamp
 	var out_one = f.subject
@@ -160,9 +166,9 @@ func _own_sighting(f: Dictionary) -> void:
 	var clash: Dictionary = Live.shape_reading(g, _case(g, lamp.id, "evil", [seen, count0]))
 	var fits: Dictionary = Live.shape_reading(g, _case(g, lamp.id, "evil", [seen, count1]))
 	check(clash.get("ready", false) and fits.get("ready", false) and float(clash.lr) > 3.0 * float(fits.lr),
-		"a count of nobody beside the teller's own sighting of someone out tells against the teller (x%.2f; with a count that fits, x%.2f)" % [float(clash.get("lr", 0.0)), float(fits.get("lr", 0.0))])
+		"a count of nobody beside the teller's own sighting of someone out tells against the teller%s (x%.2f; with a count that fits, x%.2f)" % [tag, float(clash.get("lr", 0.0)), float(fits.get("lr", 0.0))])
 	check(fits.get("ready", false) and float(fits.lr) < 1.5,
-		"a count that fits the teller's own sighting doesn't (x%.2f)" % float(fits.get("lr", 0.0)))
+		"a count that fits the teller's own sighting doesn't%s (x%.2f)" % [tag, float(fits.get("lr", 0.0))])
 
 
 func _case(g, target: String, type: String, nums: Array) -> Dictionary:
@@ -180,15 +186,21 @@ func _case(g, target: String, type: String, nums: Array) -> Dictionary:
 
 
 ## A 10-NPC deal with a living good Lamplighter, a subject (the Demon) and a good witness.
-func _deal() -> Dictionary:
+## `changeling`: keep the Changeling on the script, and find a deal that dealt it.
+func _deal(changeling: bool = false) -> Dictionary:
 	for sd in range(1, 120):
 		var g = Game.new()
 		g.log_dir = "user://test_logs"
 		# Off the Changeling: the witness's own sighting could otherwise be its stolen face, so
 		# it would never rule the count out, which isn't what this suite is about.
 		var sc = load("res://sim/script_def.gd").default_script()
-		sc.minions.erase("changeling")
-		sc.forced = sc.forced.filter(func(r): return r != "changeling")
+		if changeling:
+			if not "changeling" in sc.minions:
+				sc.minions.append("changeling")
+			sc.forced = sc.forced + ["changeling"]
+		else:
+			sc.minions.erase("changeling")
+			sc.forced = sc.forced.filter(func(r): return r != "changeling")
 		g.new_case(sd, 10, sc)
 		var lamp = null
 		for n in g.w.living_good():

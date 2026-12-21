@@ -93,6 +93,11 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 		var certain: Array = cards.filter(func(c): return certain_for_count(c, str(list.id), me, changeling_share(view) > 0.0, str(list.get("source", ""))))
 		var routes: Dictionary = _routes_dispatch(view, certain, {}, {}, false)
 		sound_zero = routes.get("nights", {}).has(night_key) and int(routes.nights[night_key].get("compatible", 1)) == 0
+		if not sound_zero and int(list.get("data", {}).get("count", -1)) == 0:
+			# A count of nobody is ruled out by any honest glimpse of someone else out that night,
+			# stolen face or not: whoever wore the face was out (playtest 73956 had a Changeling on
+			# its script, which kept the teller's sighting out of the check above).
+			sound_zero = cards.any(func(c): return own_glimpse_of_other(c, night_key, me, str(list.get("source", ""))))
 	var top: Dictionary = sound.duplicate(false)
 	# Under a fallen omen, in a world where its claimant truly held Ill-Omened, a good teller's
 	# list or count was poisoned outright (the kernel takes the broken branch; Codex on #547).
@@ -126,6 +131,19 @@ static func certain_for_count(c: Dictionary, count_id: String, me: String, faces
 		"trace":
 			return true
 	return false
+
+## Whether c is the listener's (me) or the count's teller's own unquoted, unrelayed sighting of
+## someone other than its teller out on night night_key: an honest one proves someone was out,
+## whatever face they wore (_list_mix, for a count of nobody).
+static func own_glimpse_of_other(c: Dictionary, night_key: String, me: String, teller: String) -> bool:
+	if str(c.get("kind", "")) != "sighting" or bool(c.get("quoted", false)) or c.has("relay_source"):
+		return false
+	if str(int(c.get("night", -1))) != night_key:
+		return false
+	var src: String = str(c.get("source", ""))
+	if not ((me != "" and src == me) or (teller != "" and src == teller)):
+		return false
+	return c.get("subjects", [c.get("subject", "")]).any(func(p): return str(p) != "" and str(p) != src and str(p) != teller)
 
 ## Sum of log good profiles of a card list's plain profiles (no contests or guards: they don't
 ## touch the good column), with the outings it forces.

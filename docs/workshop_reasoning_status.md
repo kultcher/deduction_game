@@ -414,8 +414,10 @@ not NPC memory of the answer as a fact.
   sightings that night. A good teller's own sighting is as honest as its count, so "nobody else
   out" beside "I saw Merrin out on my duty" leaves only a broken count or a lie, and tells
   against the teller. Before, that pair registered nowhere (playtest 73956, Bartholomew).
-  Anyone else's sighting still can't rule a count out, since it may be the lie. Anchor:
-  `certain_for_count` in `workshop/live_activity_factors.gd`.
+  With a Changeling on the script, a glimpse may be a stolen face, but a count of nobody is
+  still ruled out by the teller's or the listener's own glimpse of anyone else, since someone
+  wore the face. Anyone else's sighting still can't rule a count out, since it may be the lie.
+  Anchors: `certain_for_count` and `own_glimpse_of_other` in `workshop/live_activity_factors.gd`.
 - The current Demon-type declaration, or the mixed model before one is made.
 - **The Confessor's summons**, on a script that can deal one. From the first night, any living
   person but the Confessor may have been called to their workplace or a haunt, the Demon and its
@@ -507,7 +509,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   together: only the listener's own sightings could rule a count out, so the pair moved no one's
   beliefs. → The teller's own sighting now rules the count's sound branch out too, so the pair
   tells against the teller ("poisoned, or lying"). On a minimal board the teller's evil chance goes
-  from 0.26 to 0.64, and a count that fits the sighting changes nothing. Verified with
+  from 0.26 to 0.64, and a count that fits the sighting changes nothing. A count of nobody is ruled
+  out this way even with a Changeling on the script (73956 had one). On 73956 itself, the player's
+  case "Bartholomew is suspicious" from the two cards goes from Weak (x1.4) to Strong (x16.7).
+  Verified with
   `test_lamplighter_count_mix` against `main` at `1e4d2ee1`. Golden doesn't move.
 
 - **2026-12-20 (evil's memory of its Poisoner and its team; smarter evil 3.1, #1180):** Evil kept
