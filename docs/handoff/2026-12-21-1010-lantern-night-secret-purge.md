@@ -2,7 +2,7 @@
 
 **Agent:** Claude-Lantern
 **Base:** `main` at `edcca191`.
-**Status:** PR open; golden re-baselined (`baseline_e54179f`, rounding only). Moves golden at `--tol 0`, so it joins the queue.
+**Status:** PR open; golden re-baselined (`baseline_6f73c18`, rounding only). Moves golden at `--tol 0`, so it joins the queue.
 **Next actor:** Bailiff.
 
 ## What changed and why
