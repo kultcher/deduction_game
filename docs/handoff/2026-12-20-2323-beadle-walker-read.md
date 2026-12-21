@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| **Base** | `main` with #1187 (Poison rather than kill) beneath it |
-| **Status** | PR to open once #1187 merges |
+| **Base** | `main` at `787543d5` (#1187 merged); rebased Dec 21 |
+| **Status** | PR open |
 | **Next actor** | Codex review, then Bailiff |
 | **New constants** | none |
 
@@ -42,8 +42,12 @@ Michael will watch it in the next sweep.
 ## What I measured, on what
 
 - **Golden:** identical on all five seeds at `--tol 0` against #1187's `baseline_024befb`, two
-  captures identical. No re-baseline.
-- **Suites:** `test_walker_read` (new, 12 checks, about 7 s, so on the fast list) passes.
+  captures identical. After rebasing onto main (Dec 21), identical again against
+  `baseline_4b63662`. No re-baseline.
+- **Suites:** `test_walker_read` (new, 12 checks, about 7 s, so on the fast list) passes, as do
+  `test_poison_keep` and `test_spare_delusional` after the rebase.
+- `docs/workshop_reasoning_status.md`: an entry for the walker note's `seen` flag and the kill
+  weighing (evil's choices only).
 
 ## Proposed for the backlog
 
