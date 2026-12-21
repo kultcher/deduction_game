@@ -42,6 +42,8 @@ var log_panel: PanelContainer
 var cmd_blocker: Control
 var deliberating
 var defer_deliberating: bool = true
+var use_worker_thread: bool = true
+var _worker_thread: Thread = null
 var _cmd_busy: bool = false
 var _est_deliberation_sec: Dictionary = {}
 var input: LineEdit
@@ -141,6 +143,7 @@ var headlines
 ## The screen is built in ui/main_layout.gd; this script keeps the state and the command flow.
 func _ready() -> void:
 	defer_deliberating = DisplayServer.get_name() != "headless"
+	use_worker_thread = DisplayServer.get_name() != "headless"
 	reduced_motion = GameSettings.reduced_motion()
 	if DisplayServer.get_name() != "headless":
 		get_tree().auto_accept_quit = false   # the window's close button asks first (Nov 29)
@@ -479,6 +482,11 @@ func show_main_menu() -> void:
 func _request_quit() -> void:
 	QuitConfirm.request(self, g != null and not g.w.game_over)
 
+func _exit_tree() -> void:
+	if _worker_thread != null and _worker_thread.is_started():
+		_worker_thread.wait_to_finish()
+		_worker_thread = null
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and DisplayServer.get_name() != "headless":
 		_request_quit()
@@ -687,8 +695,9 @@ func _run(cmd: String) -> void:
 		return
 	var phase_before: Array = [g.w.day, g.w.phase, g.state in ["meeting", "nomination"]]
 	cast_list.prime()
-	if defer_deliberating and _should_show_deliberating(cmd):
-		_run_deferred(cmd, previous_state, phase_before)
+	var show_now: bool = _should_show_deliberating(cmd)
+	if defer_deliberating and (show_now or (use_worker_thread and _is_deliberation_cmd(cmd))):
+		_run_deferred(cmd, previous_state, phase_before, show_now)
 		return
 	var t0: int = Time.get_ticks_msec()
 	var out: String = g.command(cmd)
@@ -696,21 +705,80 @@ func _run(cmd: String) -> void:
 		_record_deliberation_time(cmd, float(Time.get_ticks_msec() - t0) / 1000.0)
 	await _after_run(cmd, previous_state, phase_before, out)
 
-func _run_deferred(cmd: String, previous_state: String, phase_before: Array) -> void:
+func _run_deferred(cmd: String, previous_state: String, phase_before: Array, show_immediately: bool = true) -> void:
 	var game = g
-	var raw = await _run_with_overlay(func(): return game.command(cmd) if game == g else "", true, -1.0, cmd, false)
+	var raw = await _run_with_overlay(func(): return game.command(cmd) if game == g else "", show_immediately, -1.0, cmd, false)
 	if game != g or not is_inside_tree() or raw == null:
 		return
 	await _after_run(cmd, previous_state, phase_before, str(raw))
 
-## Shows the overlay (waiting two frames so it lays out and presents before blocking) and
-## blocks input while running `work` synchronously on the main thread.
+## Shows the overlay and blocks input while running `work`. When `use_worker_thread` is on
+## (windowed play), `work` runs on a background Thread so the UI stays responsive, the
+## indeterminate spinner animates, and dawn refreshes update live progress (Michael, Dec 20).
 func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = -1.0, track_cmd: String = "", keep_open: bool = false) -> Variant:
 	_cmd_busy = true
 	if input != null:
 		input.editable = false
 	if cmd_blocker != null:
 		cmd_blocker.visible = true
+	if use_worker_thread:
+		var t0: int = Time.get_ticks_msec()
+		var shown: bool = false
+		if show_overlay and deliberating != null:
+			if ratio < 0.0:
+				deliberating.show_indeterminate()
+			else:
+				deliberating.show_progress(ratio)
+			_place_deliberating()
+			shown = true
+		var box: Array = [null]
+		_worker_thread = Thread.new()
+		var err: int = _worker_thread.start(func():
+			box[0] = work.call()
+			return true)
+		if err != OK:
+			_worker_thread = null
+			box[0] = work.call()
+		else:
+			var left_tree: bool = false
+			while _worker_thread != null and _worker_thread.is_alive():
+				await get_tree().process_frame
+				if not is_inside_tree():
+					left_tree = true
+					break
+				var cur_elapsed: float = float(Time.get_ticks_msec() - t0) / 1000.0
+				if not shown and cur_elapsed >= DeliberatingOverlay.THREAD_SHOW_DELAY and deliberating != null:
+					if ratio < 0.0:
+						deliberating.show_indeterminate()
+					else:
+						deliberating.show_progress(ratio)
+					_place_deliberating()
+					shown = true
+				if shown and deliberating != null and ratio < 0.0 and g != null:
+					var prog: Vector2i = g.read_progress()
+					if prog.y > 0 and prog.x > 0:
+						deliberating.show_progress(clampf(float(prog.x) / float(prog.y), 0.02, 0.98))
+						_place_deliberating()
+			if _worker_thread != null:
+				_worker_thread.wait_to_finish()
+				_worker_thread = null
+			if left_tree:
+				if deliberating != null:
+					deliberating.finish()
+				if cmd_blocker != null:
+					cmd_blocker.visible = false
+				_cmd_busy = false
+				return null
+		var elapsed: float = float(Time.get_ticks_msec() - t0) / 1000.0
+		if track_cmd != "":
+			_record_deliberation_time(track_cmd, elapsed)
+		if not keep_open:
+			if deliberating != null:
+				deliberating.finish()
+			if cmd_blocker != null:
+				cmd_blocker.visible = false
+			_cmd_busy = false
+		return box[0]
 	if show_overlay and deliberating != null:
 		if ratio < 0.0:
 			deliberating.show_indeterminate()
@@ -1011,8 +1079,9 @@ func _run_seq_deferred(cmds: Array) -> void:
 			break
 		var phase_before: Array = [g.w.day, g.w.phase, g.state in ["meeting", "nomination"]]
 		cast_list.prime()
-		if _should_show_deliberating(c):
-			await _run_deferred(c, before, phase_before)
+		var show_now: bool = _should_show_deliberating(c)
+		if show_now or (use_worker_thread and _is_deliberation_cmd(c)):
+			await _run_deferred(c, before, phase_before, show_now)
 		else:
 			var t0: int = Time.get_ticks_msec()
 			var res: String = g.command(c)

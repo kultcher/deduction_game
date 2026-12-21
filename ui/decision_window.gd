@@ -42,7 +42,8 @@ func _init() -> void:
 	pause = CheckBox.new()
 	pause.text = "Pause scrolling"
 	pause.toggled.connect(func(on):
-		_frozen = feed.records.duplicate() if on and feed != null else []
+		# Read a locked copy so toggling pause during a worker-thread command is safe (Codex on #1207).
+		_frozen = feed.snapshot().records if on and feed != null else []
 		_dirty = true)
 	controls.add_child(pause)
 	mirror = CheckBox.new()
@@ -107,7 +108,7 @@ func _process(delta: float) -> void:
 	_elapsed += delta
 	if _elapsed < 0.1: return
 	_elapsed = 0.0
-	if _dirty or (not pause.button_pressed and _version != feed.version): _refresh()
+	if _dirty or (not pause.button_pressed and _version != feed.current_version()): _refresh()
 
 func _chosen(picker: OptionButton) -> String:
 	return str(picker.get_selected_metadata()) if picker.selected > 0 else ""
@@ -125,7 +126,8 @@ func _options(picker: OptionButton, values: Dictionary, all_text: String) -> voi
 
 func _refresh() -> void:
 	if feed == null: return
-	var data: Array = _frozen if pause.button_pressed else feed.records
+	var snap: Dictionary = feed.snapshot()
+	var data: Array = _frozen if pause.button_pressed else snap.records
 	var names = {}
 	var categories = {}
 	for event in data:
@@ -157,7 +159,7 @@ func _refresh() -> void:
 		if not pause.button_pressed: tree.scroll_to_item(selected)
 	else: detail.text = "No matching checks. Capture starts when Debug is enabled."
 	_show_detail()
-	_version = feed.version
+	_version = int(snap.version)
 	_dirty = false
 
 func _show_detail() -> void:
