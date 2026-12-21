@@ -18,7 +18,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199.
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186.
 
 ## Keeping this current
 
@@ -314,6 +314,11 @@ Recency is attention-only (`sim/recency.gd`):
   a Seer's red herring for a false "yes", or a good soul's claim of the one burden in play) makes evil
   take the reader for Delusional and spare it at the kill (`Evil.inferred_delusional`,
   `KILL_INFERRED_DELUSIONAL`). Evil's choices only: no good mind's beliefs change.
+- **Evil reading an unclaimed walker** (the walker note's `seen` flag; Michael, Dec 20; smarter evil
+  3.5): evil's night notes record whether it saw a soul out with its own eyes (not through its
+  Changeling's borrowed face, not by hearsay). An unclaimed good soul it saw is weighed at the kill
+  as the average worth of the walking gifts it could hold (`Evil.walker_gift_value`). A soul who has
+  claimed the Unrequited has its walks explained. Evil's choices only: no good mind's beliefs change.
 - **Evil's memory of a failed kill** (`evil_plan.failed`, `warden_suspects`, `vet_suspects`; Michael,
   Dec 21; playtest 73956): evil remembers whom it failed to kill and who was seen at the door. The
   failure keeps that soul off its list only while a protector could save them again: a living soul
@@ -545,6 +550,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   the core), and core memory keeps what the last full rebuild saw. Every judgement is the same:
   0 differences from a full rebuild in core_verify, and golden matches its previous values at
   `--tol 0` apart from the three memory keys. The 58715 day-4 dawn is about 18% faster.
+- **2026-12-21 (evil reads an unclaimed walker; smarter evil 3.5):** Evil saw souls out at night
+  but gave an unclaimed one no extra weight at the kill. → It weighs them at the average worth of the
+  walking gifts they could hold. Verified with `test_walker_read`.
 - **2026-12-21 (a lie call on a speaker's own clashing statements, playtest 73956):** Calling one of
   a speaker's two clashing statements a lie got no verdict: with no grounds cited it was "bare",
   and citing the speaker's other statement set the speaker's trust against itself, which cancelled
