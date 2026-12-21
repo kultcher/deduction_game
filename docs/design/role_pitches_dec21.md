@@ -20,7 +20,7 @@ Pitches are recorded as given, open questions included. Earlier role ideas are i
 | 5 | The Beadle | Gift | Beadle |
 | 6 | The Herald (now two: the Herald's decree and the Crier) | Gift | Herald |
 | 7 | The Bailiff | Gift (protect and info, day) | Bailiff |
-| 8 | The Seneschal (suggested: a minion) | Gift | Seneschal |
+| 8 | The Seneschal (now a minion) | Gift | Seneschal |
 
 ---
 
@@ -301,12 +301,24 @@ someone. If they are nominated, only good votes against them are counted."
 **6b. The announcement (Michael's version B; needs its own name, Vicar suggests the Crier).** "Each
 morning, you may announce a fact. If the announcement is false, you are silenced the next day." It
 needs a curated list of possible facts (Michael).
-- **Vicar's notes:**
+- **The royal seal (Michael, Dec 21):** instead of a list, make it Psychologist-adjacent. The Herald
+  picks someone else's public statement and essentially puts their royal seal on it, saying that
+  statement is true. If it's false, the Herald is silenced the next day, as before.
+- **Vicar's notes on the seal:**
+  - It replaces the curated list: the facts are whatever the town has said. The Psychologist already
+    has a set of statements that can be checked (gift readings, night sightings and "I was home"
+    alibis), so the seal could use the same set.
+  - Different from the Psychologist, who privately learns about a pair. This is public, about one
+    chosen statement, and costs the Herald a day of speech when it's false.
+  - Silence means the statement was a lie or a broken reading, not which one.
+  - Evil's bluff is to seal a teammate's lie and carry on talking.
+  - The player can suggest which statement to seal.
+- **Vicar's earlier notes:**
   - It's a yes-or-no question asked in public, and silence is the answer.
   - A true announcement and a false one by evil look the same, since a bluffer isn't silenced. Evil
     can also go quiet on purpose.
-  - Suggested rule for the list: facts about last night or a claim already made ("Edda left home last
-    night", "Hollis's last reading was sound"), never a direct "X is evil".
+  - The seal replaces Vicar's suggested rule for the list, and keeps its aim: it tests something
+    already said, never a direct "X is evil".
 
 ## 7. The Bailiff (gift, protect and info, day; Bailiff)
 
@@ -341,7 +353,7 @@ someone, it falls on the second instead. The Seneschal isn't told whether anythi
   once.
 - **Risk:** a death on the named person may be too damning, and the Seneschal may have caused it.
 
-### Refinement (Dec 21): perhaps a minion
+### Refinement (Dec 21): a minion
 
 **Michael's notes on the pitch:**
 - The bigger question is whether the person who gets swapped is told anything. A redirected Confessor
@@ -365,6 +377,8 @@ chooses whom they use their gift on that night. They believe the choice was thei
 - **Solver (reasoned, not measured):** likely cheap, because the readings stay true.
 - **Risk:** it needs enough gifts on the script that choose a target (the Seer, Warden, Night Watch,
   Registrar, Confessor). With few of them it does little.
-- **Open:** does it work every night, or a limited number of times? Can the steered person notice?
+- **Every night (Michael, Dec 21).** Broken promises are how it's caught, and a few uses might never
+  leave a pattern.
+- **Open:** can the steered person notice?
 - **Closest cousin:** the Witch in Town of Salem, who also picks someone's target. There, the victim is
   told.
