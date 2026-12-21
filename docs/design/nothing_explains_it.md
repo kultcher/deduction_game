@@ -289,12 +289,35 @@ Lantern's corrected re-test (relayed by Seneschal, Dec 21):
   share on worlds where the witness lies, or where a modelled excuse applies, rather than on
   "no evidence". Then doubting a witness means "the witness lied", a real alternative, not "the
   witness said nothing". How the player's own word should be treated is a design question.
-- **Other allowances the game may not produce,** pending Lantern's checks:
-  - an 8% error rate on healthy Night Watch and Monitor reports;
-  - a good soul's "I was home" treated as a lie 20% of the time;
-  - claims heard at half weight possibly pulling a stay-at-home claimant toward the 15%
-    unclaimed walking profile;
-  - the Confessor summons (B).
+- **Other allowances the game may not produce,** with where each stands (Michael, Dec 21):
+  - **An 8% error rate on healthy Night Watch and Monitor reports**
+    (`NIGHTWATCH_REPORT_ERROR`). Lantern traced it to Michael's Oct 31 "phase 2 bug sweep"
+    patch. It kept one poisoned list from zeroing out the Demon's world, back before poison was
+    modelled separately. It now acts as a floor on every list's doubt. Michael: "likely should
+    be changed, as long as the base chance of a broken reading + chance of that person lying
+    leaves enough room for reasonable doubt."
+  - **A good soul's "I was home" treated as a lie 20% of the time:** it stays for walkers
+    (Michael). A restriction for stay-at-home claimants is being measured.
+  - **Claims heard at half weight** possibly pulling a stay-at-home claimant toward the 15%
+    unclaimed walking profile: being measured.
+  - **The Confessor summons (B):** approved to measure (see B).
 
-Michael's answer on the fade, and what follows from it, will be added here.
+### The options for the fade
+
+1. **V1:** the player's sightings heard in full. Waiting on Lantern's batch.
+2. **V2:** a witness's doubted share moved onto worlds where the witness lies (the batch measures
+   the approximation described above).
+3. **V3, a human suspicion multiplier (Michael's idea, Dec 21):** "in real BotC games, people
+   tend to doubt each other more than pure probability would suggest. So depending on the
+   numbers, some kind of base (failed reading + base lying chance) × raw human suspicion
+   multiplier could work?"
+   - **As Seneschal reads it,** this is the honest replacement for today's fade. Doubt stays
+     larger than the true odds, but it sits on worlds where the reading broke or the teller lied,
+     not on "said nothing", and one multiplier scales it.
+   - It fits the guardrail that NPCs model a person's uncertainty, not a perfect reasoner. Wrong
+     doubts held for understandable reasons stay possible, but a doubt always names a real
+     alternative.
+   - **Open question:** does it apply to the player's own cards? Those are always true. Doubting
+     them would be a human reaction to the player's word, not a broken-reading world.
+   - Lantern is assessing and measuring it.
 
