@@ -266,8 +266,12 @@ only shows a strong case once the fade question is settled. See §7.
 
 **Where it stands (Michael, Dec 21):**
 - **V1, the player's sightings heard in full: waiting.** Lantern runs a batch first: as played,
-  A + V1, and A + V2 (the doubted share moved onto worlds where the witness lies, Lantern's
-  suggestion below). Michael decides after it.
+  A + V1, and A + V2. Michael decides after it.
+- **V2, in two forms.** The real V2 moves a witness's doubted share onto worlds where the
+  witness lies (Lantern's suggestion below), so doubt means "the witness lied", not "the
+  witness said nothing". That needs a change to the judge's kernel. The batch measures an
+  approximation: every witness's sighting is heard at full weight, and doubt is left only to
+  the existing lying-witness contests. The batch's V2 approximates the real one.
 - **Lantern's other investigations go ahead, findings first:** the clash-lift, the other
   allowances listed below, and Dorian's response to A.
 
