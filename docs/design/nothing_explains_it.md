@@ -1,0 +1,285 @@
+# "Nothing Explains This, So She's Lying" (Dec 21)
+
+**Status:** decided (Michael, Dec 21; see below). Nothing is built yet: A and B are with Lantern,
+test first. Written by Claude-Vicar, based on `main` `edcca191`, at Michael's request (Dec 21,
+from playtest 35941, relayed by Seneschal).
+
+> **Correction (Dec 21, Lantern's re-test of the 35941 replay):** the picture in §1 and §3 was
+> wrong about the main cause. Doubt in the player's word, the hearing fade, is the main reason
+> Lian's walk didn't count. The 1-in-20 allowance moves her only about a point per listener.
+> Option A stays decided, but it won't fix 35941 by itself. §7 covers the fade, once Michael has
+> answered it.
+
+## Decisions (Michael, Dec 21, relayed by Seneschal)
+1. **A: yes,** as written, with a floor of about one walk in a hundred, test first. Lantern has it.
+2. **B: yes,** as Lantern's check.
+3. **D: yes, but think through what building the case in the Workshop means.** Should "no gift
+   explains this" be its own premise, or sit under "X is evil" with NPCs doing the math from the
+   claim and sighting cards? Answered in §3a.
+4. **Evil answering being seen out: a concern, not a build.** No §3.7 in smarter_evil.md yet.
+   Michael's reasoning and what evil can say today are in §4.
+
+**Michael's direction (Dec 21):** "We may need some way for the game/NPCs to reason, 'there's
+nothing mechanical that can explain this, so they must be lying.' That's the main source of
+frustration here; if there was more uncertainty in play, the loss would feel more
+understandable."
+
+So the aim is narrow. When the town has doubt, that doubt should come from an excuse the game
+can really produce. Doubt that comes from an allowance the game never produces should go. The
+aim is not to make NPCs better solvers.
+
+---
+
+## 1. What happened in 35941
+
+- Lian (the Demon) claimed **Gravedigger**, a gift that keeps its holder at home. The player's
+  lookout then saw her out at night.
+- These excuses were checked and ruled out:
+  - **No Confessor** was on the script, so no summon could explain the trip.
+  - **No Unrequited:** the one Burden was Delusional, on Lian or Dorian.
+  - **No Changeling face:** the lookout saw the real Changeling leave its own home.
+  - **No Sleepwalker** was on the script either.
+- The player's case #131 convinced Nisha (91%) and Isolde (92%). Even so, belief that Lian was
+  evil rose only from 13% to 18% (Coroner, I2).
+
+Lantern traced why the sighting barely moved anyone. Three things soaked up its weight:
+
+1. **A flat 1-in-20 allowance for an innocent walk.** The shared judge lets any good soul with
+   no walking gift be out on 5% of nights (`workshop/cs/LiveActivity.cs`, the `_ => 0.05` arm;
+   DESIGN, "How night sightings count"). The simulation never sends such a soul out. So the
+   judge keeps alive an excuse, "maybe she just stepped out", that the game can't produce.
+2. **An unclaimed Confessor stays a live excuse after everyone has claimed** (on a Confessor
+   script). That world needs some claimant to have claimed a gift they don't hold, and good
+   souls don't do that, except honestly under Delusion.
+3. **A poisoned reading borrowed the walk's weight.** Hollis poisoned Isolde on the first night.
+   Her false reading said that one of Lian or Dorian was Delusional, and that world absorbed
+   about half of the walk's weight for her. **Delusion only gives false readings.** It never
+   puts its holder out at night (burdens.md). The Delusional world explained the walk only
+   because of item 1: in it Lian is good, so she gets the 5%.
+
+Coroner reads the poisoning as an understandable wrong belief, and it is one: it explains
+Lian's false readings. What it can't explain is the walk. Items 1 and 3 together let one excuse
+cover evidence it has no bearing on.
+
+Not traced yet: for three listeners the night cards counted *against* Lian being evil (35941
+notes). That goes to Lantern either way, and may share a cause with item 1.
+
+## 2. The general mechanic
+
+Don't add a new rule. **Let every excuse explain only what it can really explain.** The judge
+already weighs each possible world by how likely that world makes each sighting. If the
+world-model matches what the game produces, "nothing explains this" falls out on its own as the
+weight left on worlds where the claimant lied. No role gets a special case, and the same fix
+covers every claim of a gift that keeps its holder home, Gravedigger included.
+
+The excuses that are left are all real ones, and each comes with its script and its odds.
+(Correction, Dec 21: the first version listed "a night secret" and the Sleepwalker as
+excuses. Night secrets were an early idea, dropped for strictly mechanical explanations
+(Michael, Dec 21); the judge's generic secret errand is switched off (`SecretErrand = false`,
+retired Nov 21), and the Sleepwalker is retired. On current scripts the Unrequited is the only
+Burden that walks.)
+
+| Excuse for a stay-at-home claimant seen out | Real when |
+|---|---|
+| The sighter lied (evil sighter) | always; sighter contests already weigh it (#135) |
+| A Changeling wore her face | a Changeling is on the script and wasn't seen elsewhere |
+| A Confessor's summon | a Confessor is on the script and someone could hold it |
+| The Unrequited's visit | that Burden is on the script and could be hers |
+| She lied about her gift | always: the residual |
+
+## 3. Options
+
+These options stack. A is the root, B and C tidy up after it, and D is the voice.
+
+### A. Match the innocent-walk allowance to the game (recommended)
+Drop the 1-in-20 for a good soul with no walking gift and no Unrequited claim to what the sim
+produces, which is effectively nothing. Keep a small floor so no single sighting is ever
+absolute. Sightings already carry the sighter's own doubt, so the floor can be tiny.
+- **Effect in game terms:** for a stay-at-home claimant seen out with no excuse on the script,
+  "she's lying or the sighter is" becomes most of the explanation. How much most is depends on
+  trust in the sighter. Excuses that are on the script keep their full weight.
+- **Cost:** it moves golden, and it's a judge change for Lantern. Walking-gift and
+  Unrequited claims are untouched.
+- **It is a new value, not a tuning change.** The 0.05 is an inline literal, not a
+  `sim/tuning.gd` constant. Making it one, or setting it near zero, is Michael's call.
+
+### B. Excuses must have a holder
+A world that explains a sighting through a hidden role (a Confessor's summon, say) still has to
+pay for whoever would hold that role. If every candidate has claimed a different gift, that
+world needs a good soul's false claim. The game doesn't produce that (Delusion aside), so the
+world should cost about what it costs in play.
+- Lantern should check first whether the judge already prices a good soul's false gift claim.
+  If it does, this is a narrow bug fix rather than a new rule.
+
+### C. No extra cap on poison and Delusion
+I considered capping how much one poisoned or Delusional reading can absorb, and recommend
+against it. Once A lands, a Delusional world no longer explains a walk, so the absorption in
+item 3 goes away by itself. A cap would also blunt evil's real tool: a Poisoner who seeds "one
+of them is Delusional" should still muddy every *reading* Lian gave. That's the misdirection
+Michael wants kept.
+
+### D. NPCs voice the inference
+An NPC who holds the inference says it, for example: "No gift of hers takes her out at night,
+and yet she was seen on the Docks. Either the one who saw her is lying, or she is." The draft wording is Herald's
+to refine, and the final wording is Michael's to approve.
+- **Who says it:** only listeners who attended to both the claim and the sighting, gated by the
+  existing attention and Insight, so it never comes from the whole town at once. A listener who
+  missed the sighting doesn't reason it. That keeps NPCs short of out-deducing the player.
+- **The player's side:** the player should be able to make the same argument, ideally as a
+  pairing they build in the Workshop: the claim card, the sighting card, and the judge's answer
+  "no gift on the script explains this". This overlaps the contradicting-cards cue in
+  BACKLOG_EXPLORATION. My recommendation is to let the player's case carry it first, and let
+  NPCs voice it only when they reached it themselves.
+
+## 3a. Building the case in the Workshop (Michael's question on D)
+
+**Recommendation: no new premise.** The player argues it as "X is evil", citing the
+stay-at-home claim card and the sighting card. The judge does the math, and the Workshop shows
+why the case is strong. This keeps to general mechanics over special cases. A premise named "no
+gift explains this" would be a per-situation rule for something the movement model already
+weighs.
+
+Why it can work without one (workshop_reasoning_status, "What the solver assumes"):
+- The latest public role claims are background whenever a case is put to a juror, and the
+  movement model already prices a stay-at-home claim. An honest holder is out 1 night in 20
+  today, about 1 in 100 after A, against about 1 in 5 for someone with no claim.
+- Excuses don't need premising. The solver already weighs a summons, a Changeling's face, an
+  Unrequited visit and an evil or mistaken sighter. So the doubt left in the grade is exactly
+  the real doubt in §2's table.
+- NPCs then reach it the same way, from the cards they hold. The player gives them those cards
+  by presenting the case. D's spoken line is the NPC's version of the same judgement.
+
+What the player still needs is to **see** it. Grading alone would leave the argument
+invisible: the case would come back strong with no reason given. So add a cue in the case's
+answer or preview when a claim card and a sighting card in the case clash with nothing on the
+script to explain them: "No gift on the script takes Lian out at night." That's Herald's
+wording, and Michael approves the final text. It's the same family as the contradicting-cards
+cue in BACKLOG_EXPLORATION (Herald with Quill, `[open]`). The two should probably be built
+together, as one "these cards don't fit" signal.
+
+**Consulted:** Quill (grading and the Test juror) and Lantern (whether, after A, the judge
+grades the pair as strong). Their answers are below.
+
+**Quill (Dec 21): no new premise; a fair grade once A lands, not before.**
+- The Test juror already reads "X is evil" citing the sighting through the same night pairing
+  as the listeners. It hears public claims about the people the case names even when they
+  aren't cited (`WorkshopCanvas.public_claims_for`, triage 5.5), so the stay-at-home claim counts
+  either way. Citing it still helps the case read clearly. No "out on their gift" citation is
+  needed: that's the player offering an excuse, the opposite argument.
+- What caps the grade today is the 1-in-20 innocent walk itself. The 35941 jump from 13% to 18%
+  is the juror's math too. With A, the same two cards should grade much stronger, limited by
+  trust in the sighter and the script's real excuses. Not measured yet: Lantern's test-first
+  replay should report the Test juror's badge beside the listeners' beliefs.
+- **Precedent against a premise:** "holds their claimed gift" was merged into "is good" on
+  Nov 20 (Michael, #416; `RETIRED_PREMISES` in `canvas_model.gd`). A "no gift explains her walk"
+  premise would bring it back under another name, and would need its own answer rules for
+  something the world model already computes. Its "true" still wouldn't mean evil, since a lying
+  sighter or Delusion makes it a lie or a mistake.
+- **What a premise would add, the cue can carry:** the list of what's left, as a reason line on
+  the badge computed from the same worlds. For example: "No gift on the script takes her out at
+  night. What's left: the one who saw her lied, or an Unrequited visit." (Quill wrote "a night
+  secret", which on current scripts is the Unrequited.) It shows beside the badge's reason and
+  the contradicting-cards cue, only when the case cites, or the juror hears, a stay-at-home
+  claim plus a sighting of that person on a night no real excuse covers.
+
+**Lantern (Dec 21): yes, it sits under "X is evil" with no new premise, but A alone won't make
+it strong.** The judge already weighs the stay-at-home claim and the sighting together in the
+movement model, with the claim as background whenever a case is put. In the 35941 replay, cutting
+the innocent walk from 1 in 20 to 1 in 100 moved Lian by about one point per listener. What caps
+the sighting is the **hearing fade**: a heard sighting counts only at 0.35 + 0.65 × trust in
+the sighter, and the doubted rest reads as "the sighting said nothing" in every world. Heard in
+full, as from a trusted good lookout with nothing on the script, it's decisive:
+
+| Listener | Lian evil, as played | Vigil heard in full | Walk cut to 1 in 100 |
+|---|---|---|---|
+| Isolde | 0.10 | 0.78 (her own Delusional reading still covers part) | about 0.10 |
+| Dorian | 0.74 | 0.98 | 0.73 |
+| Odette | 0.20 | 0.97 | 0.19 |
+
+In Lantern's words: "strong when the witness is trusted, weak when the witness is doubted,
+because doubt currently means 'the sighting said nothing' rather than 'the witness lied'." A
+dedicated premise would matter only for attention: a listener reasons it only when it holds
+both cards, and in 35941 the movement cards were in every listener's core. This also corrects
+Quill's point above that the 1-in-20 is what caps the grade. The fade caps it.
+
+**Where that leaves §3a:** the recommendation stands (no new premise, plus a cue). But the cue
+only shows a strong case once the fade question is settled. See §7.
+
+## 4. Fairness to evil
+
+- **Michael on evil's room to answer (Dec 21):** "I don't know that there's really much wiggle
+  room for evil... Since night walking is strictly mechanical, evil can stonewall about it but
+  they can't explain it away except through Unrequited. At least that's true until we introduce
+  good NPCs lying tactically (which in theory would allow good and evil to change their
+  claims), which would allow evil to back into a night-walking claim (still often risky but
+  better than nothing)." Recorded as a concern, not a build.
+- **So, as he put it:** until good NPCs can lie tactically, evil seen out can only stonewall,
+  or claim the Unrequited where it's on the script. (The Unrequited bluff exists:
+  `Burdens.evil_unrequited_bluff`.) My first version suggested "the Demon admitting a night
+  secret". That's withdrawn: night secrets aren't part of the game.
+- **Night secrets excised (Michael, Dec 21: night secrets abandoned for strictly mechanical
+  solutions).** Docs are handled in this note's follow-up PR: DESIGN.md (night movement,
+  Burdens, "Reasons NPCs lie"), TUNING_NARRATIVE.md, burdens.md, secrets_rework.md and
+  README.md. Lantern removes the code that's left (the switched-off `SecretErrand` and the
+  `ProfSecret` slot in `LiveActivity.cs`) and updates belief_model.md and
+  workshop_reasoning_status.md. History (the handoff log, dated playtest reviews, DESIGN's
+  dated results) is left alone.
+- **Real doubt survives.** A Poisoner's false readings, an evil sighter, a Changeling's face, a
+  summon and an Unrequited visit all keep their weight. Storyteller-plus-Poisoner misdirection still
+  works on everything it can actually touch.
+- **Stay-at-home bluffs get riskier for a walking Demon.** The Demon walks every kill night, so
+  a Demon who bluffs a stay-at-home gift and is seen is in real trouble. That's honest
+  social-deduction logic, and it gives evil a choice worth making: bluff a walking gift (or a
+  Unrequited, where it's on the script), or risk being seen. Not a build for now (Michael,
+  Dec 21). If tactical lying by good NPCs is ever added, evil backing into a walking claim
+  comes with it.
+- **Balance:** this probably tilts toward good wherever lookouts are common. Measure it, but
+  don't tune toward a win rate (CLAUDE.md).
+
+## 5. Recommendation
+
+1. **A, test first.** Lantern replays 35941 at the build with the allowance near zero and
+   reports how far belief that Lian was evil moves for Nisha, Isolde and the rest. A small
+   cohort sweep (Tally) then shows how often a Demon is caught this way, and good's win rate,
+   for information only.
+2. **B** as Lantern's check, alongside A.
+3. **Not C.**
+4. **D** later, wording first: a Herald draft for Michael. Pair it with the player-side card
+   so the player builds the argument before NPCs voice it.
+5. Then the evil-side follow-up for Beadle, once A has landed and been measured.
+
+## 6. Questions for Michael (answered Dec 21; see Decisions at the top)
+
+1. Take A? If so, how big a floor: effectively zero (the sighter's doubt does the work) or a
+   small human "maybe she stepped out"? My recommendation: about one walk in a hundred. That
+   keeps a sliver of doubt without letting an unrelated excuse borrow the whole sighting.
+2. B as a check for Lantern: yes or no?
+3. D: should NPCs voice the inference, or should it stay the player's argument to make?
+4. Should evil learn to avoid or answer being seen out (Beadle, after A)? If yes, I'll add it
+   to smarter_evil.md as §3.7, `[tentative]`.
+
+## 7. The hearing fade (follow-up, Dec 21; waiting on Michael)
+
+Lantern's corrected re-test (relayed by Seneschal, Dec 21):
+- **The player's vigil is heard at about two-thirds strength.** That comes from listeners'
+  credibility in the player, about 0.47. The judge reads the missing third as "the vigil said
+  nothing" in every world, the honest one included. That, not the 1-in-20 walk, is how the
+  Delusional world borrowed the walk's weight. §1 item 3 overstated the walk's part.
+- **The same fade applies to all secondhand evidence.** A sighting counts at 0.35 + 0.65 ×
+  trust, and a reading at 0.5 + 0.5 × trust. The doubted share is "said nothing" in every world.
+  So a hard contradiction counts at most about 3–4× against an honest-looking liar, and an NPC
+  witness's distrust is counted twice: once as worlds where the witness is evil, and again as
+  "said nothing".
+- **Lantern's suggestion:** the natural home for "nothing explains it" is to put the doubted
+  share on worlds where the witness lies, or where a modelled excuse applies, rather than on
+  "no evidence". Then doubting a witness means "the witness lied", a real alternative, not "the
+  witness said nothing". How the player's own word should be treated is a design question.
+- **Other allowances the game may not produce,** pending Lantern's checks:
+  - an 8% error rate on healthy Night Watch and Monitor reports;
+  - a good soul's "I was home" treated as a lie 20% of the time;
+  - claims heard at half weight possibly pulling a stay-at-home claimant toward the 15%
+    unclaimed walking profile;
+  - the Confessor summons (B).
+
+Michael's answer on the fade, and what follows from it, will be added here.
+

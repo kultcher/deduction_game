@@ -185,8 +185,10 @@ it means the game must teach its own way of thinking and make evidence very read
   Evil's invented sightings follow the same rule.
 - **How night sightings count** (shared judge, `workshop/live_activity.gd`): a movement
   model gives each possible world a likelihood for every sighting and trace. Good people
-  are out about 5% of nights with no walking gift, always on a walking-gift duty, and
-  about 55% with a night secret; minions about 25%; the Demon goes to the victim's home on
+  are out about 5% of nights with no walking gift (to drop to about 1 in 100: Michael,
+  Dec 21, `docs/design/nothing_explains_it.md`, option A, not yet built), always on a
+  walking-gift duty, and on most nights as the Unrequited (its visit); no other secret takes
+  a good soul out (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions); minions about 25%; the Demon goes to the victim's home on
   kill nights by the direct way, never a detour (Michael, Nov 17: the live Demon never
   detours, so inference doesn't allow one). The one exception is a Confessor's summon,
   which can add a stop at a workplace or haunt on a Confessor script, so there an off-route
@@ -507,7 +509,11 @@ current Burdens (`sim/script_def.gd`, `sim/burdens.gd`):
 | Ill-Omened | Evil knows the real holder. If the holder restates the Burden at their nomination and is hanged that day, living good townsfolk are poisoned through the following day, until the next night begins. The hanging of a claimant is public; whether the poison landed is not. A bluffer's hanging poisons no one. |
 
 Secret Lovers and Sleepwalker 1.0 are retired, not dealt on current scripts. Their older
-behaviour belongs to historical notes, not the live movement or defence rules.
+behaviour belongs to historical notes, not the live movement or defence rules. **Night
+secrets** (a good soul out at night for a private reason no gift or Burden explains: the
+flavour secrets, the generic secret errand) are abandoned (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions). On current scripts the
+Unrequited is the only Burden that walks; a walking Burden such as Sleepwalker 2.0 is a
+mechanic, not a night secret.
 
 ### The turned (Revenant's curse)
 
@@ -1188,9 +1194,10 @@ Reasons NPCs lie, always recorded (`think`, topic `lie`):
 1. **Evil cover:** a bluff role whose readings come from that gift's bluff rule, framing
    the scapegoat and covering the team. Lies stay consistent and break only where the
    cover contradicts reality.
-2. **Personal secrets:** a good NPC out at night for a secret lies about where they were
-   (or confesses, or stonewalls: Privacy, rapport and pressure decide whether they
-   confess; Confidence whether they lie or stonewall).
+2. **The Unrequited's visit:** a good Unrequited out to visit its beloved lies about where
+   it was (or confesses, or stonewalls: Privacy, rapport and pressure decide whether they
+   confess; Confidence whether they lie or stonewall). It's the only secret that takes a
+   good soul out (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions).
 3. **Caution:** a good NPC with a high-value gift may hide it. Asked where they were, one
    hiding a night-walking gift usually declines rather than lies (lying stays possible, so
    declining isn't a tell for good).

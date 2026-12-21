@@ -250,7 +250,7 @@ patterns that can tip a close case but never carry one. Tavern rumours can't be 
 
 **Night.** Most people stay home. Evil goes out to act, and so does anyone whose gift
 chooses a place (Night Watch, the Warden at the door it guards, the Medium, the
-Lamplighter) or whose secret takes them out (Lovers, Sleepwalker). Every block is joined to
+Lamplighter) or whose Burden takes them out (the Unrequited's visit; night secrets are abandoned, Michael, Dec 21). Every block is joined to
 every other, so a walker is seen only on their own block (leaving home) or where they went;
 the Lamplighter walks every block. A vigil shows you who leaves home on its block, and no one
 else (not walkers arriving, nor the Lamplighter or Sexton on their tour). The town
