@@ -22,10 +22,12 @@ Michael approved both on Dec 21, from playtest 35941 (relayed by Seneschal), as 
 
 ## Checks
 
-- `test_reading_confirm` (33 checks, two new: a Gravedigger naming the hanged a Minion, against a
-  listener 92% sure they were evil, confirms nothing; a Dowser count on someone the listener voted
-  to hang confirms nothing, while the same reading without the vote is still "moderate"),
-  `test_reading_trust`, `test_readings_agree`, `test_credibility_disagreement`, `test_codex_fixes`:
+- `test_reading_confirm` (35 checks; the new ones on a deal found with `FixtureSeeds.search_deal`,
+  readings their tellers could give (Codex on #1224): an evil soul's Gravedigger bluff naming a
+  hanged good soul a Minion confirms nothing, against a listener 92% sure that soul was evil; a real
+  Registrar's true "yes" on the Poisoner, whom the listener voted to hang, falls from moderate (0.92,
+  the listener's belief) to small (0.83, its content alone)), `test_reading_trust`,
+  `test_readings_agree`, `test_credibility_disagreement`, `test_codex_fixes`:
   all pass.
 - Golden: captured twice, identical; every seed diverges early (see `docs/golden_baseline.md`).
   Seed 42 now hangs Kiran (good) on day 2 and Isolde (the Poisoner) on day 3, where before nobody
