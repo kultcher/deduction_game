@@ -827,6 +827,15 @@ static func _poison_keep_watch(w) -> Dictionary:
 		var rec: Dictionary = keep.get(id, {})
 		var committed: bool = bool(rec.get("on", false)) or rec.has("broken")
 		return committed and night >= int(rec.get("drawn", 99)) and (not rec.has("broken_day") or night < int(rec["broken_day"]))
+	# A Poisoner alive on night `night`: hanged on day d, gone from night d (day d comes first); killed
+	# on night d, there for it.
+	var poisoner_alive := func(night: int) -> bool:
+		for p in w.npcs:
+			if str(p.role) != "poisoner":
+				continue
+			if p.alive or (str(p.death_cause) == "demon" and int(p.death_day) >= night) or (str(p.death_cause) != "demon" and int(p.death_day) > night):
+				return true
+		return false
 	for id in keep:
 		var rec: Dictionary = keep[id]
 		if bool(rec.get("on", false)) or rec.has("broken"):
@@ -836,7 +845,8 @@ static func _poison_keep_watch(w) -> Dictionary:
 		if rec.has("broken"):
 			out.broken += 1
 		var n = w.by_id.get(id)
-		if n != null and str(n.death_cause) == "demon" and kept_on.call(id, int(n.death_day)):
+		# Only while a Poisoner lived: without one the Demon's spare lifts and the plan is moot (Codex on #1187).
+		if n != null and str(n.death_cause) == "demon" and kept_on.call(id, int(n.death_day)) and poisoner_alive.call(int(n.death_day)):
 			out.killed_while_kept += 1
 	for e in w.dlog.entries:
 		if e["type"] != "poison" or not kept_on.call(str(e["target"]), int(e["day"])):
