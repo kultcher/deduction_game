@@ -395,7 +395,7 @@ def watch_stats(games):
         counts[f] = sum(r.get(f, 0) for r in games)
     # Michael's Dec 20 additions: summed tallies, and the games that carry them (older records don't).
     dec20 = {}
-    for key in ["kill_switch", "lie_rework", "block_pref", "cant_follow", "bare_accuse", "revenant_frame", "spare_delusional", "poison_keep", "failed_kill"]:
+    for key in ["kill_switch", "lie_rework", "block_pref", "cant_follow", "bare_accuse", "revenant_frame", "spare_delusional", "poison_keep", "failed_kill", "walker_read"]:
         rows = [r["watch"][key] for r in games if key in r["watch"]]
         tot = defaultdict(int)
         for row in rows:
@@ -549,6 +549,12 @@ def dec20_section(d, frac, out):
         t = fkd["tally"]
         out.append("- A failed kill's penalty lifted once its protector was gone: %d candidacies; the Demon went back for them %d times."
                    % (t.get("lifted", 0), t.get("reattempted", 0)))
+    uw = d.get("walker_read", {})
+    if uw.get("games"):
+        t = uw["tally"]
+        g = t.get("given", 0)
+        out.append("- Reading an unclaimed walker (smarter evil 3.5): %d kill candidacies carried the walker bonus. Really a walking gift: %s; the Unrequited: %d; anything else: %d. The bonus changed the pick %d times; %d of those candidates were killed."
+                   % (g, frac(t.get("real_gift", 0), g), t.get("real_unrequited", 0), t.get("other", 0), t.get("changed_pick", 0), t.get("killed", 0)))
     ba = d.get("bare_accuse", {})
     if ba.get("games"):
         t = ba["tally"]

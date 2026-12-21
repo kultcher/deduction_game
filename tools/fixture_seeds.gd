@@ -284,13 +284,18 @@ static func relay_effect(g, listener_id: String, teller_id: String) -> Dictionar
 	if eff.is_empty():
 		return {}
 	var readings: Dictionary = cards_effect(g, listener_id, [teller_id], func(c): return is_relay.call(c) and str(c.get("kind", "")) != "sighting")
+	# The laundered case: the relayed readings weighed as the dead's own honest word (relay_source
+	# dropped), what the #265 bug did (Lantern, Dec 21, on #1206).
+	var is_rr = func(c): return is_relay.call(c) and str(c.get("kind", "")) != "sighting"
+	var laundered: Dictionary = cards_effect(g, listener_id, [teller_id], is_rr, func(c): c.erase("relay_source"); return c)
 	var counts := {"sightings": 0, "readings": 0}
 	var plan: Dictionary = g._workshop_plans.get(listener_id + ":good", {})
 	for c in plan.get("prepared", {}).get("view", {}).get("cards", []):
 		if is_relay.call(c):
 			counts["sightings" if str(c.get("kind", "")) == "sighting" else "readings"] += 1
 	return {"with": float(eff.with[teller_id]), "without": float(eff.without[teller_id]), "firsthand": float(eff.recast[teller_id]), "relayed": int(eff.dropped),
-		"readings_without": float(readings.get("without", {}).get(teller_id, -1.0)) if not readings.is_empty() else -1.0, "sightings": counts.sightings, "readings": counts.readings}
+		"readings_without": float(readings.get("without", {}).get(teller_id, -1.0)) if not readings.is_empty() else -1.0, "sightings": counts.sightings, "readings": counts.readings,
+		"readings_as_dead": float(laundered.recast[teller_id]) if not laundered.is_empty() else -1.0}
 
 
 ## What some of a listener's held cards do, under connections: {"with": {id: chance},
