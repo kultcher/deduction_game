@@ -451,9 +451,19 @@ func consume(events: Array) -> void:
 	var expression = "neutral"
 	var strength = 0
 	var cards: Array = []
+	# A card belongs to the line just before it, as the log tags it (Game.render): only cards
+	# filed right after this person spoke join their row. Cards from moving somewhere in the
+	# same command (the sightings on arriving at the Tavern) aren't theirs (playtest 35941, U11).
+	var after_mine: bool = false
 	for event in events:
-		if event.get("k") == "card":
-			cards.append(int(event.get("n", 0)))
+		var k: String = str(event.get("k", ""))
+		if k == "card":
+			if after_mine:
+				cards.append(int(event.get("n", 0)))
+			continue
+		if k == "headline":
+			continue   # a side channel, never between a line and its cards
+		after_mine = k == "speech" and event.get("speaker") == person_id
 		if event.get("k") == "speech" and event.get("speaker") == person_id:
 			spoken.append(str(event.get("text", "")))
 			var cue: String = event.get("expression", "")

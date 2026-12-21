@@ -44,5 +44,15 @@ func _init() -> void:
 	check("the second day" in said, "days later it still names the second day (%s)" % said)
 	var other: Dictionary = {"role": "dowser", "day": 2, "phase": C.EVENING, "data": {}, "text": "something"}
 	check(str(MindMeeting._info_intent(w, n, other).statement).begins_with("On the second day, in the evening"), "other readings keep their lead, the day spoken (Coroner, 51795)")
+	# The Medium's "home on their last night" is the dead soul's last night, not when it was
+	# read: the lead "Last night" mustn't cut it off at "their" (playtest 35941, U13). The text
+	# is the Medium's own (sim/roles/medium.gd).
+	var dead = w.living().filter(func(x): return x != n)[0]
+	var med_text: String = "communing with the dead at %s's hearth, I learned only that they were home on their last night" % dead.name
+	var med: Dictionary = {"role": "medium", "day": w.day - 1, "data": {}, "text": med_text}
+	var med_said: String = str(MindMeeting._info_intent(w, n, med).statement)
+	check(med_said.ends_with("home on their last night."), "the Medium's 'their last night' stays whole (%s)" % med_said)
+	var plain: Dictionary = {"role": "nightwatch", "day": w.day - 1, "data": {}, "text": "I saw %s out last night" % dead.name}
+	check(str(MindMeeting._info_intent(w, n, plain).statement).ends_with("out."), "a plain closing 'last night' still gives way to the lead")
 	print("Augur wording: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

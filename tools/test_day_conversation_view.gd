@@ -146,6 +146,17 @@ func _run() -> void:
 	view.reveal_all()
 	_check(not view.card_tag.visible, "an item page doesn't carry the last line's card")
 	view.begin(n.id, n.name)   # back to the conversation
+	# Playtest 35941 (U11): accepting an approach moved the player, and the sightings filed on
+	# arriving joined the speaker's row. Only cards right after their own line are theirs.
+	var other_card: Dictionary = g.board.filter(func(c): return c.get("kind", "") != "deduction")[-1]
+	view.consume([{"k": "speech", "speaker": n.id, "text": "Walk with me."}, {"k": "card", "n": int(real.n)},
+		{"k": "narration", "text": "You arrive at the Drowned Lamb."}, {"k": "card", "n": int(other_card.n)}])
+	view.reveal_all()
+	_check(view.card_tag.visible and view.card_tag.find_child("Number", true, false).text == "#%d" % int(real.n) and not view.card_tag.get_node("Sheet1").visible,
+		"a card filed after something else happened isn't pulled into the speaker's row")
+	view.consume([{"k": "narration", "text": "You arrive at the Drowned Lamb."}, {"k": "card", "n": int(other_card.n)}, {"k": "speech", "speaker": n.id, "text": "Here we are."}])
+	view.reveal_all()
+	_check(not view.card_tag.visible, "nor one filed before they spoke")
 	# Playtest 58715 (Michael, Dec 20): the burden's word sits inside the line itself, styled as the
 	# burden, not in a tag beside it. Every voice's Unrequited and Marked lines say it.
 	var Voices = load("res://sim/dialogue_voices.gd")
