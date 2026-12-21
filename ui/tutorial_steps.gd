@@ -10,7 +10,7 @@ const C = preload("res://sim/content.gd")
 ## Off for the whole tutorial (tutorial_beats.md §1): the ward, Clemency and searching a place.
 ## The daily guess is off too (main.start_tutorial). Command prefixes, then button-label prefixes.
 const OFF_COMMANDS := ["ward", "offer ward", "clemency", "search"]
-const OFF_BUTTONS := ["Ward ", "Keep your word: ward", "Invoke Clemency", "Search here"]
+const OFF_BUTTONS := ["Ward ", "Keep your word: ward", "Invoke Clemency", "Search "]   # "Search <place>" (playtest 35941, U5)
 
 const STEPS = [
 	# ---- Before day 1: the goal, winning and losing, the script ---------------------------
@@ -126,7 +126,7 @@ const STEPS = [
 		"grey": ["Wave them off"],
 		"until": {"talk_with": "greta"}},
 	{"id": "d3", "checkpoint": true, "reset_when": {"hanged_other_than": ["dorian"], "winner": "evil"},
-		"unlock_commands": ["search"], "unlock_buttons": ["Search here"], "dismiss": true,
+		"unlock_commands": ["search"], "unlock_buttons": ["Search "], "dismiss": true,
 		"until": {"state": "over"}},
 	{"id": "end", "until": {"ack": true}},
 ]

@@ -18,6 +18,7 @@ const NO_CASE_NOTE = "You have no cases naming this person. File one in the Case
 const VOTE_SETTLE_MS = 450
 const Pickers = preload("res://ui/main_pickers.gd")
 const OptionBadge = preload("res://ui/option_badge.gd")
+const UITheme = preload("res://ui/theme.gd")
 ## A Lookout request on a suspect: agree or decline (Michael, Nov 29, approved).
 const LOOKOUT_AGREE = "Watch %s tonight"
 const LOOKOUT_DECLINE = "Not tonight"
@@ -297,9 +298,31 @@ static func day(m, w) -> void:
 			# Zoomed in on a block: go there (its busiest spot; the other is a free step away),
 			# to its crime scene, or back out.
 			var zb: String = m.map.zoom_block
-			hint(m, "Click a spot on the block to go straight there, or a person to inspect their profile.")
-			m._button(m.actions, "Visit %s" % C.block_name(zb), func():
-				preload("res://ui/travel_confirm.gd").request(m, m.g, zb, func(): m._run("go " + zb)))
+			# DRAFT wording (Michael to approve): a click on a spot now picks it for a shortcut
+			# rather than going straight there (playtest 35941, U4).
+			hint(m, "Click a spot on the block for a shortcut there, or a person to inspect their profile.")
+			var picked_loc: String = m._loc_pick if m._loc_pick != "" and w.loc_block(m._loc_pick) == zb else ""
+			var shortcut: Dictionary = place_shortcut(m, picked_loc)
+			if shortcut.is_empty():
+				m._button(m.actions, "Visit %s" % C.block_name(zb), func():
+					preload("res://ui/travel_confirm.gd").request(m, m.g, zb, func(): m._run("go " + zb)))
+			else:
+				# A building picked on the block: [Visit the block] > [what you'd do there]. Both do
+				# what they say; the second walks there and does it in one go (playtest 35941, U4).
+				var crumb := HFlowContainer.new()   # wraps in a narrow column
+				crumb.add_theme_constant_override("h_separation", 6)
+				m.actions.add_child(crumb)
+				m._button(crumb, "Visit %s" % C.block_name(zb), func():
+					preload("res://ui/travel_confirm.gd").request(m, m.g, zb, func(): m._run("go " + zb)))
+				var sep := Label.new()
+				sep.text = "›"
+				sep.add_theme_color_override("font_color", UITheme.color("accent"))
+				crumb.add_child(sep)
+				var cmds: Array = shortcut["cmds"]
+				var sb = m._button(crumb, shortcut["label"], func():
+					preload("res://ui/travel_confirm.gd").request(m, m.g, zb, func(): m._run_seq(cmds)))
+				sb.disabled = bool(shortcut.get("disabled", false))
+				sb.tooltip_text = str(shortcut.get("tip", ""))
 			for sid in w.scenes:
 				if w.scenes[sid].get("block", "") == zb:
 					var scene_id: String = sid
@@ -337,7 +360,8 @@ static func day(m, w) -> void:
 			for n in who:
 				m._button(m.actions, "Talk to %s (at %s)" % [n.name, w.loc_name(l)], func(): m._run("talk " + n.id), C.npc_color(n.id))
 	if not m.g.loc.begins_with("home_") and not C.is_player_building(m.g.loc):
-		m._button(m.actions, "Search here", func(): m._run("search"))
+		# Named for the place (Michael, Dec 21; playtest 35941, U5).
+		m._button(m.actions, "Search %s" % w.loc_name(m.g.loc), func(): m._run("search"))
 	if m.g.loc == "town_hall":
 		var th_open: bool = w.phase in [C.MORNING, C.AFTERNOON]
 		var th_left: int = w.town_hall_uses_left
@@ -350,6 +374,27 @@ static func day(m, w) -> void:
 			th_btn.tooltip_text = m.TOWN_HALL_READ_TODAY
 	m._button(m.actions, "Wait", func(): m._run("wait"))
 	hint(m, "You can still step to the other spot on this block (click it on the map).")
+
+## The shortcut for a building picked on a zoomed block before committing to it (playtest 35941,
+## U4): what you'd do there, and the commands that walk there and do it. {} when nothing is
+## picked. The Town Hall's records, the tavern's gossip, a crime scene's search; elsewhere, going
+## to the spot.
+static func place_shortcut(m, loc: String) -> Dictionary:
+	if loc == "" or m.g == null:
+		return {}
+	var w = m.g.w
+	if w.scenes.has(loc):
+		return {"label": "Search %s" % w.scenes[loc]["name"], "cmds": ["go " + loc, "search"]}
+	match loc:
+		"town_hall":
+			var open: bool = w.phase in [C.MORNING, C.AFTERNOON] and w.town_hall_uses_left > 0 and w.town_hall_open_today()
+			return {"label": "Check the Town Hall records", "cmds": ["go town_hall", "records"], "disabled": not open,
+				"tip": "" if open else "The records are open mornings and afternoons, while visits are left."}
+		"tavern":
+			var evening: bool = w.phase == C.EVENING
+			return {"label": "Listen to the gossip", "cmds": ["go tavern", "gossip"], "disabled": not evening,
+				"tip": "" if evening else "The gossip is in the evening."}
+	return {"label": "Go to %s" % w.loc_name(loc), "cmds": ["go " + loc]}
 
 ## The answers to an NPC's question (docs/design/npc_questions.md; game/game_questions.gd). Wording
 ## drafted for Michael's approval (Dec 16).

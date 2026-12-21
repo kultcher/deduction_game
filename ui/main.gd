@@ -342,6 +342,7 @@ func _new_case() -> void:
 	_approach_key = ""
 	_deferred_log_events = []
 	_day_pick = ""
+	_loc_pick = ""
 	# No one carries over from the last case as chosen (Nov 29).
 	case_state.selected_person = ""
 	conversation_show_map = false
@@ -1152,6 +1153,7 @@ func finish_streaming() -> void:
 	_refresh_all()
 var _last_phase_key = ""
 var _day_pick: String = ""   # the person you clicked this phase (the profile panel's default doesn't count)
+var _loc_pick: String = ""   # a building picked on the zoomed block before committing to it (U4)
 
 func _refresh_all() -> void:
 	if conversation_finished or _phase_held:
@@ -1201,6 +1203,7 @@ func _refresh_all() -> void:
 		map.zoom_to("")
 		map.selected_block = ""
 		_day_pick = ""
+		_loc_pick = ""
 	if g.state in ["day", "talk", "approach"] and g.moved:
 		map.zoom_to(g.w.loc_block(g.loc))
 	if meeting_view != null and meeting_view.counting():
@@ -1435,6 +1438,12 @@ func _on_map_clicked(kind: String, id: String) -> void:
 				map.zoom_to(target_block)
 				Actions.refresh(self)
 				map.refresh()
+			elif not g.moved and map.zoom_block == target_block and kind in ["location", "scene"]:
+				# On the block you're looking at, a building is picked before committing to the
+				# block: the actions offer [Visit the block] > [what you'd do there], the second a
+				# shortcut (playtest 35941, U4).
+				_loc_pick = id
+				Actions.refresh(self)
 			return
 	if kind == "npc":
 		_day_pick = id

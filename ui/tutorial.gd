@@ -10,7 +10,7 @@
 ##   forbid     command prefixes refused even when nothing else is limited (["records"])
 ##   require_case  an npc id whose filed case a `nominate` command must cite (cannot be `raw`)
 ##   unlock_commands  `off_commands` prefixes re-enabled for this step (["search"])
-##   unlock_buttons   `off_buttons` prefixes re-enabled for this step (["Search here"])
+##   unlock_buttons   `off_buttons` prefixes re-enabled for this step (["Search "])
 ##   board_gate Case Board / Workshop gate during this step: "read", "add_hollis_n1",
 ##              "open_drawer", "workshop_premise", "workshop_link", "workshop_badge",
 ##              "workshop_file", or "tab_statements"
