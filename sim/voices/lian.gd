@@ -277,7 +277,7 @@ const LINES = {
 	"role_query_reading": "Their report says {reading}.",
 	"role_already_claimed": "No. Check your notes: I already told you I'm the {role}.",
 	"role_already_claimed_none": "No, check your notes.",
-	"defence_red_herring": "{source} naming me twice is the Seer's known flaw: one townsperson always reads wrongly. That townsperson is me, the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
+	"defence_red_herring": "{source} naming me again is the Seer's known flaw: one townsperson always reads wrongly. That townsperson is me, the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "I cover one door per night on watch: {doors}.",
 	"warden_saves_claim": "Zero kills on the nights I held {saves}'s door. That points straight to the Demon hitting my guard and bouncing off.",
 	"meeting_relay_reading": "Relayed word from the {role}, keeping the source protected: {reading}.",

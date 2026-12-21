@@ -68,12 +68,11 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 21, playtest 73956 wording): `baseline_255425f`
+### Current baseline (Dec 21, NPCs don't pass on a conversation the town view showed): `baseline_7305322`
 
-`tools/golden/baseline_255425f/` is a local Linux capture of `claude/73956-wording` at `255425f` (main `176fe7c`), captured twice and identical at `--tol 0`. It is `baseline_2246dbe` with Michael's approved wording from playtest 73956 (Dec 21): four close-vote lines say the closeness was the voter's own, the one on the block no longer names themself as the town's choice, and every Red Herring defence keeps to one lane ("I'm the one the Seer misreads: the Red Herring") without the modern words.
-- **Behaviour is identical on all five seeds.** Ignoring reply text, the meeting's `said` record and the board (`--ignore engine,reply,said,board`), every record matches `baseline_2246dbe` at `--tol 0`.
-- **What diverged (two replies):** 692 (record 348, day 3): Odette's Red Herring defence. 900 (record 116, day 3): Jory's Red Herring defence. 42, 54875 and 98933 are identical.
-- **Outcomes, unchanged** from `baseline_2246dbe` (below).
+`tools/golden/baseline_7305322/` is a local Linux capture of `claude/beadle-public-conversations` at `7305322` (main `60df944`), captured twice and identical at `--tol 0`. It is `baseline_2246dbe` plus playtest 73956's fix (Michael, Dec 21): a meeting someone saw after the player's choice is marked `after` on the witness's belief and on the gossip that carries it, and only those are passed on to the player (the town view already showed the rest).
+- **Behaviour is identical on all five seeds.** With `--ignore engine,after`, every record matches `baseline_2246dbe` at `--tol 0`; the passive golden player never asks the questions the fix touches.
+- **What diverged (data only):** the new `after` key on meeting beliefs and on meeting gossip in NPCs' hearsay, from day 1 on 54875, 692, 900 and 98933; 42 is identical.
 
 ### Previous baseline (Dec 20, fewer bare accusations from evil): `baseline_2246dbe` (replaced Dec 21)
 
@@ -82,7 +81,7 @@ to Argon".
 - **54875 (10 NPCs):** diverges at refresh #52 (day 2). The same two souls hang, in the other order: Isolde (the Changeling) on day 2, nominated by Odette, then Agnes (the Revenant) on day 3, nominated by Dorian. Before, Agnes hanged on day 2 and Isolde on day 3. Still running on day 4.
 - **98933 (10 NPCs):** diverges at refresh #48 (day 2); beliefs move. Agnes still hangs on day 3, nominated by Merrin; still running on day 4.
 
-### Previous baseline (Dec 20, vote explanations said once a meeting): `baseline_f4881f1` (replaced Dec 20)
+### Earlier baseline (Dec 20, vote explanations said once a meeting): `baseline_f4881f1` (replaced Dec 20)
 
 `tools/golden/baseline_f4881f1/` is a local Linux capture of `claude/vote-line-variety` at `f4881f1` (main `e22126c` merged in, after Beadle's #1168), captured twice in parallel and identical at `--tol 0`. It is `baseline_60754c1` plus what voters say after a ballot (playtest 58715; Michael, Dec 20): each vote explanation is given once per meeting, by its first speaker; a close yes ("Aye, though it was a close thing") is voiced only when the vote carried; voice variants are picked by speaker as well as by line; and a voter kept quiet files no "readings agree" card (Codex on #1164).
 - **Behaviour is identical on all five seeds.** Ignoring reply text, the meeting's new `said` record and the held-back cards (`--ignore engine,reply,said,board,resistance_facts`), every record matches `baseline_60754c1` at `--tol 0`: every refresh, random-stream state, nomination, vote, hanging and outcome.

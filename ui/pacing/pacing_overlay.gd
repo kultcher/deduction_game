@@ -334,7 +334,8 @@ func _wheel(b: Dictionary) -> void:
 	holder.add_child(wheel)
 	if bool(b.get("kill", true)) and not reduced_motion:
 		wheel.struck.connect(func(): _shake(1.0))
-	var step: Dictionary = {"people": people, "victim": str(b.get("victim", "")), "kill": bool(b.get("kill", true))}
+	var step: Dictionary = {"people": people, "victim": str(b.get("victim", "")), "kill": bool(b.get("kill", true)),
+		"collapse": bool(b.get("collapse", false))}
 	if not is_nan(_last_angle):
 		step["start_angle"] = _last_angle   # a second kill spins on from where the first stopped
 	wheel.play(step)
