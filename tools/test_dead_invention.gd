@@ -38,9 +38,10 @@ static func _last_night(dd) -> int:
 	return 0 if str(dd.claimed_role) in C.START_ROLES else (int(dd.death_day) - 1 if str(dd.death_cause) == "demon" else int(dd.death_day))
 
 
-## A passive 10-soul game at its day-3 meeting with the cast: a living evil soul, a dead good soul
-## that publicly claimed a gift with readings and that the evil soul talked with after its last
-## reading (and didn't tell that reading to the town or to it), and two other living good souls.
+## A passive 7-soul game at its day-3 meeting with the cast: a living evil soul, a dead good soul that
+## publicly claimed a gift with readings (and didn't tell its last reading to the town), and two other
+## living good souls. Whether the evil soul talked with the dead on its last day isn't searched for:
+## see _run.
 func _find() -> Dictionary:
 	return FixtureSeeds.search(3, func(g):
 		var w = g.w
@@ -49,25 +50,30 @@ func _find() -> Dictionary:
 				if dd.alive or dd.is_evil() or not dd.claim_public or not C.has_readings(str(dd.claimed_role)):
 					continue
 				var night: int = _last_night(dd)
-				var talked: int = int(n.talked_with.get(dd.id, -1))
-				if night < 0 or talked < night or talked > int(dd.death_day):
+				if night < 0 or Evil.told_town(w, dd.id, night, str(dd.claimed_role)):
 					continue
-				if Evil.told_town(w, dd.id, night, str(dd.claimed_role)):
+				if n.known_claims.get(dd.id, {}).get("readings", []).any(func(e): return e is Dictionary and int(e.get("day", -1)) == night):
 					continue
 				if w.living_good().size() >= 2:
 					return {"ok": true, "evil": n.id, "dead": dd.id}
-		return {}, 10, FixtureSeeds.SEEDS_FROM, 40)
+		return {}, 7, FixtureSeeds.SEEDS_FROM, 40)
 
 
 func _run() -> void:
 	var found: Dictionary = _find()
 	if found.is_empty():
-		check(false, "a day-3 game with an evil soul that talked with a dead good claimant after its last reading")
+		check(false, "a day-3 game with a living evil soul and a dead good claimant with readings")
 		return
 	var w = found["g"].w
 	var n = w.by_id[found["evil"]]
 	var dd = w.by_id[found["dead"]]
 	var key: String = "%s:%s" % [n.id, dd.id]
+	# Injected: the two talked on the dead's last day. Play produces it (the Dec 21 cohort: 3 times in
+	# 20 seven-soul games) but too rarely for a bounded search to find (none in seeds 100000-100029 at
+	# day 3, after main's Dec 21 merges).
+	var last: int = _last_night(dd)
+	if int(n.talked_with.get(dd.id, -1)) < last or int(n.talked_with.get(dd.id, -1)) > int(dd.death_day):
+		n.talked_with[dd.id] = last
 	# The draws come out as each check needs (the scoped decision draws, #1016): the invention's,
 	# and the late relay's decision to speak.
 	w.decision_draw_override = func(_day, _phase, _who, topic, _target, _event, draw, _size):

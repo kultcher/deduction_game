@@ -42,8 +42,10 @@ reading, so golden doesn't move (an earlier version wrote it onto every shared r
 ## What I measured, on what
 
 - **Golden:** identical at `--tol 0` to `baseline_ff8386a` on all five seeds (see the PR).
-- **Suites:** `test_dead_invention` (new, 14 checks) passes, with `test_poison_keep` and
-  `test_spare_delusional`.
+- **Suites:** `test_dead_invention` (new, 14 checks, about 35 s locally) passes, with `test_poison_keep`
+  and `test_spare_delusional`. It finds a 7-soul deal with a dead good claimant and a living evil soul,
+  and injects their talk on the dead's last day: after main's Dec 21 merges no seed in 100000-100029
+  had it at day 3, though play produces it (the cohort below). Too slow for the fast list.
 - **Cohort, 7 NPCs** (seeds 100000–100019, bot player, insight 1.0, on the branch before the rebase;
   the rebase changed nothing in 3.3): 20 games, 40 evil souls. 3 opportunities, all 3 taken (at a 0.5
   chance), 2 told at the meeting, none by gossip, 0 caught.
