@@ -131,6 +131,7 @@ test_map_graveyard
 test_map_lighting
 test_map_return
 test_map_scene_marks
+test_map_shortcuts
 test_marked_role_weight
 test_martyr_failed_save
 test_mechanics_claims
