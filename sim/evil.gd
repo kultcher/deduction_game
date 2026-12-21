@@ -586,8 +586,19 @@ static func plan_daily_frame(w) -> void:
 			var bw: Dictionary = _own_fake_reading(best_m, nd, "nightwatch")
 			if not bw.is_empty():
 				var was_text: String = str(bw.get("text", ""))
+				var old_bw: Dictionary = bw.duplicate(true)
 				bw["data"] = {"block": death_block, "seen": [sg_id]}
 				bw["text"] = "I watched %s: I saw %s out" % [C.block_name(death_block), sg.name]
+				# Its good self plays from its readings as its own: give it the rewritten one too, as
+				# _rework_untold does. Left alone, it kept the first version and argued from it
+				# (playtest 35941, B2: Hollis nominated Nisha on "my own watch saw them out", from a
+				# report he'd rewritten to Merrin before telling it).
+				if old_bw.get("quiet", false):
+					load("res://sim/mind.gd").shadow_hold_own_info(w, best_m, bw, true)
+				else:
+					load("res://sim/mind.gd").shadow_replace_own_info(w, best_m, old_bw, bw)
+					if best_m.shadow != null:
+						load("res://sim/mind.gd").flush_beliefs(w, best_m.shadow)
 				w.dlog.think(best_m.id, "lie", "Rewrites its untold night-%d watch report to frame %s on %s (was: %s)." % [nd, sg.name, C.block_name(death_block), was_text],
 					{"lie": true, "why": "plant a frame on the scapegoat", "rewrite": true, "day": nd})
 				# The reveal lists what was told: the night's "prepares" entry becomes the rewritten

@@ -647,7 +647,11 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 				move_strengths[mv_name] = 1.0
 				move_scales[mv_name] = float(custom_def.get("hearing_scale", 0.05))
 				defence_scopes[mv_name] = custom_def["scope"]
-			elif pair.size() == 2 and d.id in pair:
+			elif pair.size() == 2 and d.id in pair and d.id in Gifts.implicated(rd):
+				# Only a reading that points the pair toward evil (a Seer's "yes", an Archivist's
+				# Minion): a Rumormonger's "one of them is Delusional" or a Seer's "no" accuses
+				# nobody, so "it isn't me, look at the other" doesn't follow (Michael, Dec 21;
+				# playtest 35941, B2: Dorian answered Isolde's Delusional pair that way).
 				# One incident, one hearing: "it's the other one" accepts the reading, "the
 				# reading is wrong" rejects it, so never both. Point at the other only when
 				# that's what they believe (good: they suspect the other at least as much as

@@ -525,6 +525,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-21 (an evil soul's good self follows a rewritten report; playtest 35941, B2):** When the
+  daily planter rewrote an untold made-up Night Watch report, the evil soul's good self (the mind it
+  argues from) kept the first version. → It now holds the rewritten one, as the other rework route
+  already did, so a nomination no longer rests on a report its speaker never told. Verified with
+  `test_frame_planter_fixes`.
 - **2026-12-21 (a lie call on a speaker's own clashing statements, playtest 73956):** Calling one of
   a speaker's two clashing statements a lie got no verdict: with no grounds cited it was "bare",
   and citing the speaker's other statement set the speaker's trust against itself, which cancelled

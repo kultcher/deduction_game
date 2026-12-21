@@ -578,6 +578,25 @@ func _defence_moves() -> void:
 	_check("pair_other" in df2["moves"], "named in a Seer's pair, they point at the other (%s)" % str(df2["moves"]))
 	var def_scopes: Array = lis.ledger.values().filter(func(e): return e.meta.get("kind") == "defence").map(func(e): return e.meta.get("scope", {}))
 	_check(def_scopes.any(func(sc): return sc.get("type") == "rival" and sc.get("other") == o.id), "rival defence scope records the other member of the pair")
+	# A reading naming the pair but accusing nobody (here the same Seer's "no"; a Rumormonger's
+	# "one of them is Delusional" alike): "it isn't me, look at the other" doesn't follow (Michael,
+	# Dec 21; playtest 35941, B2). Same hand-built town as above, a fresh game.
+	var g2b = _game(7360)
+	var w2b = g2b.w
+	var gsb: Array = w2b.living_good()
+	var seer_b = gsb[0]
+	var d2b = gsb[1]
+	var ob = gsb[2]
+	seer_b.role = "seer"
+	seer_b.claim_public = true
+	seer_b.claimed_role = "seer"
+	seer_b.info_log = [{"day": 0, "role": "seer", "data": {"pair": [d2b.id, ob.id], "yes": false}, "text": "I looked at them: neither reads as the demon", "shared": true, "true": true}]
+	seer_b.applied_info = 0
+	Mind.update_from_own_info(w2b)
+	d2b.suspicion[ob.id] = 0.6
+	d2b.suspicion[seer_b.id] = 0.1
+	var df2b = Mind.defend_self(w2b, d2b, seer_b.id)
+	_check(not ("pair_other" in df2b["moves"]), "named in a Seer's 'no', they don't point at the other (%s)" % str(df2b["moves"]))
 	# Nothing to show: a plea, with almost no sway.
 	var g3 = _game(7370)
 	var w3 = g3.w
