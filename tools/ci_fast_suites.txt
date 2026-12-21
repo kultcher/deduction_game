@@ -229,6 +229,7 @@ test_roles_shelter
 test_script_editor_bluffs
 test_scroll_cue
 test_selection_highlights
+test_self_clash_challenge
 test_self_doubt_poisoner
 test_self_doubt_reveal
 test_sexton_fake_toll
