@@ -90,7 +90,7 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 	if is_count:
 		var night_key: String = str(int(list.get("night", list.get("observed_at", {}).get("day", -1))))
 		var me: String = str(view.get("own_home", {}).get("self", ""))
-		var certain: Array = cards.filter(func(c): return certain_for_count(c, str(list.id), me, changeling_share(view) > 0.0))
+		var certain: Array = cards.filter(func(c): return certain_for_count(c, str(list.id), me, changeling_share(view) > 0.0, str(list.get("source", ""))))
 		var routes: Dictionary = _routes_dispatch(view, certain, {}, {}, false)
 		sound_zero = routes.get("nights", {}).has(night_key) and int(routes.nights[night_key].get("compatible", 1)) == 0
 	var top: Dictionary = sound.duplicate(false)
@@ -104,8 +104,12 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 
 ## Whether a movement card is certain enough to rule a Lamplighter's count impossible (see
 ## _list_mix): the count itself, the listener's (me) own nights and own sightings, or a trace
-## seen for itself, not someone's report of it. Anyone else's word can be a lie.
-static func certain_for_count(c: Dictionary, count_id: String, me: String, faces: bool = false) -> bool:
+## seen for itself, not someone's report of it. Anyone else's word can be a lie, except the
+## count's own teller's: the check decides the sound branch, a good teller's honest count, and
+## a good teller's own sighting that night is honest too. A count of nobody out beside the
+## teller's own sighting of someone out then leaves only "poisoned, or lying" (playtest 73956:
+## Bartholomew counted 0 others and saw Merrin out the same night, and nobody's beliefs moved).
+static func certain_for_count(c: Dictionary, count_id: String, me: String, faces: bool = false, teller: String = "") -> bool:
 	if str(c.get("id", "")) == count_id:
 		return true
 	if bool(c.get("known_self", false)):
@@ -117,7 +121,8 @@ static func certain_for_count(c: Dictionary, count_id: String, me: String, faces
 	match str(c.get("kind", "")):
 		"sighting":
 			# With a Changeling on the script, even what it saw itself may be a stolen face.
-			return me != "" and str(c.get("source", "")) == me and not faces
+			var src: String = str(c.get("source", ""))
+			return ((me != "" and src == me) or (teller != "" and src == teller)) and not faces
 		"trace":
 			return true
 	return false

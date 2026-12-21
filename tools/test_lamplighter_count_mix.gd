@@ -3,7 +3,8 @@
 ## sound (the routes gate and the people it forces out) with chance 1 - b, or broken (it says
 ## nothing) with chance b, from its poison and Delusional priors; in a world where it is evil
 ## it says nothing at all. A count that no route mask of the certain evidence fits (the
-## listener's own nights and sightings, physical traces) makes the sound branch impossible, so
+## listener's own nights and sightings, the teller's own sightings, physical traces) makes the
+## sound branch impossible, so
 ## it tells against the Lamplighter. Night Watch lists are unchanged.
 ##   godot --headless --path . --script res://tools/test_lamplighter_count_mix.gd
 extends SceneTree
@@ -38,6 +39,7 @@ func _init() -> void:
 	_impossible_count(_deal())
 	_testimony_clash(_deal())
 	_listener_keyed(_deal())
+	_own_sighting(_deal())
 	_done()
 
 
@@ -87,6 +89,12 @@ func _impossible_count(f: Dictionary) -> void:
 		"but not a night it may have sleepwalked (a Sleepwalker script)")
 	check(LiveActivity.certain_for_count({"id": "t1", "kind": "trace"}, "c1", "me") and not LiveActivity.certain_for_count({"id": "t2", "kind": "trace", "quoted": true}, "c1", "me"),
 		"a trace seen for itself can, a report of one can't")
+	# The count's own teller's sighting (playtest 73956): in the sound branch the teller is good,
+	# so its own sighting that night is honest too. Not a quoted or relayed one, nor with faces.
+	check(LiveActivity.certain_for_count({"id": "s4", "kind": "sighting", "source": lamp.id}, "c1", "me", false, lamp.id)
+		and not LiveActivity.certain_for_count({"id": "s5", "kind": "sighting", "source": lamp.id, "quoted": true}, "c1", "me", false, lamp.id)
+		and not LiveActivity.certain_for_count({"id": "s6", "kind": "sighting", "source": lamp.id}, "c1", "me", true, lamp.id),
+		"the count's own teller's sighting can rule it out (not quoted, nor with a Changeling's stolen faces)")
 
 
 ## A true count of 1 (the Demon was out) against everyone else's "home", the Demon's a lie
@@ -131,6 +139,30 @@ func _listener_keyed(f: Dictionary) -> void:
 	var witness_again: bool = zero_for.call(f.witness.id)
 	check(cards.size() == 2 and witness_zero and not other_zero and witness_again,
 		"the witness's own sighting rules the count out for the witness only, cached or not (witness %s, other %s, witness again %s)" % [witness_zero, other_zero, witness_again])
+
+
+## A count of nobody out beside the same teller's sighting of someone out that night (playtest
+## 73956, Coroner's note 2 on #1189: Bartholomew, the Demon bluffing Lamplighter, counted 0 others
+## and then said he saw Merrin out on his duty). The two can't both be honest, so the count's
+## sound branch is impossible and the pair tells against its teller, as it didn't before. In play
+## the pair comes from an evil bluffer; it's handed to the fixture's Lamplighter here because the
+## judge reads only the cards, and a good holder's counts are true.
+func _own_sighting(f: Dictionary) -> void:
+	var g = f.g
+	var lamp = f.lamp
+	var out_one = f.subject
+	var block: String = "market" if out_one.home_block != "market" else "docks"
+	var seen: int = GameBoard.add_card(g, {"kind": "sighting", "subject": [out_one.id], "block": block, "source": lamp.id, "day": 1, "phase": C.NIGHT, "text": "L saw X out (own)"})
+	var count0: int = GameBoard.add_card(g, {"kind": "info", "source": lamp.id, "role": "lamplighter", "day": 1, "phase": C.NIGHT, "data": {"count": 0}, "text": "L: nobody out (own)"})
+	var count1: int = GameBoard.add_card(g, {"kind": "info", "source": lamp.id, "role": "lamplighter", "day": 1, "phase": C.NIGHT, "data": {"count": 1}, "text": "L: 1 other out (own)"})
+	# Measured against the same sighting with a count that fits it: the sighting alone reads high
+	# (it puts the teller out at night, and a count is what explains a Lamplighter's walk).
+	var clash: Dictionary = Live.shape_reading(g, _case(g, lamp.id, "evil", [seen, count0]))
+	var fits: Dictionary = Live.shape_reading(g, _case(g, lamp.id, "evil", [seen, count1]))
+	check(clash.get("ready", false) and fits.get("ready", false) and float(clash.lr) > 3.0 * float(fits.lr),
+		"a count of nobody beside the teller's own sighting of someone out tells against the teller (x%.2f; with a count that fits, x%.2f)" % [float(clash.get("lr", 0.0)), float(fits.get("lr", 0.0))])
+	check(fits.get("ready", false) and float(fits.lr) < 1.5,
+		"a count that fits the teller's own sighting doesn't (x%.2f)" % float(fits.get("lr", 0.0)))
 
 
 func _case(g, target: String, type: String, nums: Array) -> Dictionary:
