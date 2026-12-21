@@ -583,6 +583,10 @@ func _draw() -> void:
 				draw_rect(HR, Color(0.22, 0.2, 0.18))
 			if own == null:
 				draw_circle(Vector2(hd.get_center().x, hd.end.y - hd.size.y * 0.12), maxf(3.0, 5.0 * _scale), C.npc_color(n.id))
+			# MOCK (playtest 73956): who lives here, the case board's coloured initial, smaller,
+			# at the bottom middle of the cottage.
+			var rr: float = clampf(hd.size.x * 0.15, 8.0, 15.0)
+			_ui_commands.append({"kind": "resident", "center": Vector2(hd.get_center().x, hd.end.y - rr * 0.6), "r": rr, "color": C.npc_color(n.id), "initial": n.name.substr(0, 1), "alive": n.alive})
 			var sid = "scene_" + n.id
 			if w.scenes.has(sid):
 				draw_line(hd.position, hd.end, Color(0.85, 0.15, 0.15), 3.0)
@@ -686,6 +690,15 @@ func _draw_ui_overlay() -> void:
 					var pill: Rect2 = cmd["pill"]
 					canvas.draw_style_box(UITheme.flat(UITheme.color("paper"), UITheme.color("border"), 1, 8, 0), pill)
 					canvas.draw_string(font, pill.position + Vector2(5, cmd["pill_fs"] + 1), cmd["pill_txt"], HORIZONTAL_ALIGNMENT_LEFT, -1, cmd["pill_fs"], UITheme.color("ink"))
+			"resident":
+				var rc: Vector2 = cmd["center"]
+				var rrad: float = cmd["r"]
+				var fill: Color = cmd["color"] if cmd["alive"] else Color(cmd["color"], 0.45)
+				canvas.draw_circle(rc + Vector2(1.0, 1.5), rrad, Color(0, 0, 0, 0.4))
+				canvas.draw_circle(rc, rrad, fill)
+				canvas.draw_arc(rc, rrad, 0, TAU, 24, Color(0.08, 0.08, 0.1, 0.85), 1.5)
+				var rfs: int = int(rrad * 1.15)
+				canvas.draw_string(UITheme.serif(), rc + Vector2(-rrad, rfs * 0.36), cmd["initial"], HORIZONTAL_ALIGNMENT_CENTER, rrad * 2.0, rfs, UITheme.color("ink"))
 			"speech_icon", "scene_mark":
 				canvas.draw_texture_rect(cmd["tex"], cmd["rect"], false, Color.WHITE)
 			"unseen_badge":
