@@ -277,7 +277,7 @@ const LINES = {
 	"role_query_reading": "They also shared that {reading}.",
 	"role_already_claimed": "Oh, no; as I told you before, I'm the {role}.",
 	"role_already_claimed_none": "Oh, no.",
-	"defence_red_herring": "Please, {source} keeps finding me only because the Seer's gift misreads one innocent soul every time! Look at the others named beside me!",
+	"defence_red_herring": "Please, {source} keeps finding me only because I'm the one innocent soul the Seer's gift misreads every time. I'm the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "Each night I stand quiet watch at one neighbor's door: {doors}.",
 	"warden_saves_claim": "Everyone survived the nights I watched over {saves}; I believe in my heart the Demon came for them and my watch turned it away.",
 	"meeting_relay_reading": "Word reached me quietly from the {role}, neighbors: {reading}.",

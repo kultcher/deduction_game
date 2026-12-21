@@ -277,7 +277,7 @@ const LINES = {
 	"role_query_reading": "Along with that, they said {reading}.",
 	"role_already_claimed": "Short memory, Demonologist? No; I told you I'm the {role}.",
 	"role_already_claimed_none": "Afraid not.",
-	"defence_red_herring": "Flattering how often I turn up in {source}'s visions, except the Seer always misreads one honest citizen. Look at my company in those pings.",
+	"defence_red_herring": "Flattering how often I turn up in {source}'s visions, except I'm the one honest citizen the Seer always misreads: the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "One fortunate doorstep a night gets my company: {doors}.",
 	"warden_saves_claim": "Remarkably quiet mornings after I watched {saves}; ten to one the Demon came calling and my watch spoiled its plans.",
 	"meeting_relay_reading": "A little bird speaking for the {role} passed word my way: {reading}.",

@@ -54,7 +54,7 @@ const LINES = {
 	"support_doubt_for": "I've known {target} a long time. They wouldn't do this. I think.",
 	"vote_yes_doubtful_friend": "Sorry, {nominee}. Friendship doesn't change what I've seen.",
 	"vote_yes_swing_close": "I voted to hang {nominee}. Only just: {reason}.",   # Michael, Dec 18
-	"vote_yes_close": "Aye. It was close.",   # Michael, Dec 18
+	"vote_yes_close": "Aye. My own reckoning was close.",   # the closeness was the voter's own (Michael, Dec 21; playtest 73956)
 	"call_on_share": "Since you ask, here's something I haven't said:",
 	"call_on_nothing": "You've had everything I know.",
 	"withheld_defer_friend": "There's more, but it touches a friend. I'll confirm it first.",
@@ -277,7 +277,7 @@ const LINES = {
 	"role_query_reading": "Their report says {reading}.",
 	"role_already_claimed": "No. Check your notes: I already told you I'm the {role}.",
 	"role_already_claimed_none": "No, check your notes.",
-	"defence_red_herring": "{source} hitting my name twice is the textbook Seer false positive on one townsperson. Check the other names attached to those readings.",
+	"defence_red_herring": "{source} naming me twice is the Seer's known flaw: one townsperson always reads wrongly. That townsperson is me, the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "I cover one door per night on watch: {doors}.",
 	"warden_saves_claim": "Zero kills on the nights I held {saves}'s door. That points straight to the Demon hitting my guard and bouncing off.",
 	"meeting_relay_reading": "Relayed word from the {role}, keeping the source protected: {reading}.",
