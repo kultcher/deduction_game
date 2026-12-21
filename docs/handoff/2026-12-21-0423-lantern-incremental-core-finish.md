@@ -46,3 +46,15 @@
   with a change log line and a "Last verified" note.
 - **Golden:** re-baselined as `baseline_cbd02b5`, on main `67dd6b3` (after #1208), from three
   identical captures. Apart from the three keys, it matches `baseline_387f48b` at `--tol 0`.
+
+## Follow-up: Codex's third review (Michael's call, Dec 21)
+
+- **Sexton silence:** an untold Sexton claim weighs more each day from day 4 with no card
+  changing, so items holding a Sexton card are re-tested daily. It's cheap.
+- **A reweighed seed card** (same cards, a new weighting) doesn't force a full rebuild. The exact
+  fix halved the 58715 day-4 gain (−16% → −9%, with 9 of 26 incremental days becoming full) for
+  0 measured differences either way. Michael chose option (b): accepted as an approximation, in
+  line with his "no forced full rebuild" call. The decision is commented in `core()`. The exact
+  version was kept on `claude/lantern-1186-seed-hold` for reference.
+- **Golden** is still identical to `baseline_cbd02b5`, since this only adds re-tests, so there's
+  no re-baseline. `test_connections_core` passes (118 checks).
