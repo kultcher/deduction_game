@@ -9,7 +9,7 @@ This file tracks every item from Michael's notes and who has it. Seneschal keeps
 |---|---|---|---|
 | U1 | Clicking a dropdown's button while its options are open doesn't close the dropdown (thought fixed) | Herald | routed |
 | U2 | Button clicks inconsistent, most visible on the new-case population picker: a quick double click opens and closes, a slow one leaves it open | Herald | routed |
-| U3 | A role hint should name the roles it refers to in the VN layer and the text log (may reverse an earlier decision; check the cited comment and flag) | Herald | routed |
+| U3 | A role hint should name the roles it refers to in the VN layer and the text log (may reverse an earlier decision; check the cited comment and flag) | Herald | decided (a): caption under the line (Michael, Dec 21) |
 | U4 | Breadcrumb shortcut buttons from the zoomed view: e.g. [Visit the Square] > [Check the Town Hall Records]; also for searchable cottages | Herald | routed |
 | U5 | "Search here" becomes "Search <location>" (to trace a search flow issue next playtest) | Herald | routed |
 | U6 | "Scroll to bottom" button in the text log once scrolled back about two pages | Herald | routed |
