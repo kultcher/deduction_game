@@ -22,7 +22,7 @@ Michael approved both on Dec 21, from playtest 35941 (relayed by Seneschal), as 
 
 ## Checks
 
-- `test_reading_confirm` (35 checks, two new: a Gravedigger naming the hanged a Minion, against a
+- `test_reading_confirm` (33 checks, two new: a Gravedigger naming the hanged a Minion, against a
   listener 92% sure they were evil, confirms nothing; a Dowser count on someone the listener voted
   to hang confirms nothing, while the same reading without the vote is still "moderate"),
   `test_reading_trust`, `test_readings_agree`, `test_credibility_disagreement`, `test_codex_fixes`:
