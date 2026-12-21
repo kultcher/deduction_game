@@ -637,6 +637,8 @@ NPC with news for a friend they trust above 0.6), plus a nudge for gifts that se
 conversation (the Psychologist), capped at 2. The silenced barely pair at all. Some pairs
 form before you pick where to go (visible from anywhere), others after you act (seen only
 from their block, at 0.4 of the weight). Everyone has at most one NPC conversation a day.
+When you ask who someone spoke with, villagers don't relay a conversation the town
+view already showed you; NPC-to-NPC gossip still carries it (#1191).
 
 ### What gets passed on
 
@@ -720,7 +722,9 @@ Scripted cases do not make this substitution.
 One evil NPC a day may act as a **planter**, whispering to a gossip-prone NPC who trusts
 them (at most 2 direct plants a day). Fake sightings are cached, not rerolled, so evil's
 story stays consistent. A sighting at the kill that someone could tell comes before one of the
-scapegoat leaving home (Dec 10).
+scapegoat leaving home (Dec 10). Evil favors a teammate who lives on the murder block
+for a kill-site story. A frame's public denial pauses new plants and fresh on-demand
+fabrications against them the next day; it doesn't erase stories already told (#1226).
 
 Evil also makes up sightings when asked, half the time. For the first two nights they can be
 anywhere the liar could have been: being out at all looks bad while the town still hunts Minions.
@@ -756,6 +760,18 @@ lie to cite. If it still has nothing behind an accusation or hint, it may keep
 quiet rather than repeat a bare line. This brake doesn't suppress agreement with an
 accusation already made at that meeting.
 
+A fake Lamplighter builds its count from public walking-gift and Unrequited claims
+among living good villagers, teammates' walking bluffs, and the Demon when it
+walks or has a walking bluff. It leaves itself out and keeps the same small offset
+while the reason for it holds. Without an evil count to borrow, the Storyteller also
+uses that baseline to pick a plausible wrong count for a broken Lamplighter (#1198).
+
+Evil can relay an invented reading from an unclaimed dead good soul it really spoke
+with. The invented gift can't be publicly claimed or an evil bluff, and the reading
+must have been available by the last talk. A listener who got a conflicting reading
+for the same gift and night straight from the deceased keeps their own version and
+trusts the teller less (#1209).
+
 ### The night
 
 **The kill** scores each candidate: +3 for a public info claim (0 once a first-night gift is spent, and its shared readings
@@ -766,6 +782,22 @@ a penalty to keep the Demon frame alive while more than four live (half as large
 Minion scapegoat), −1.5 for someone spared by Clemency, −10 after a failed attempt on them, −0.8 for a likely warded door, and a penalty for a Ward **you promised** an evil NPC (the team shares it). A promised
 Lookout does not deter the Demon. Random noise only
 matters between close candidates, and 3% of nights the Demon skips its top three.
+The failed-kill penalty can lift once there is no living suspect at the door, no
+living Warden claimant, and no room for an unclaimed Warden. The Veteran's own
+spent escape doesn't keep the penalty in place (#1199).
+
+Evil can give a good reader lower kill priority after hearing a false reading with no
+known explanation besides Delusional. It checks the reading against who was evil
+when it was taken, and considers alternatives such as its own poison. While a Poisoner
+lives, it may instead commit to keeping an ongoing reader poisoned if their earlier
+poisoned information misled, or their shared readings have only cleared good people.
+The Demon then tends to spare them. A poisoned reading that still correctly exposes
+evil, or a gift that has run out, can end the plan (#1180, #1187).
+
+Seeing an unclaimed good villager walking firsthand can make the Demon take them for
+a threatening walking gift. It weighs the plausible unclaimed walking gifts rather
+than knowing their role. Hearsay and sightings through a Changeling's borrowed face
+don't count (#1206).
 
 A strong, public information claimant left alive through plausible kill opportunities can
 become more suspicious without anyone learning a new reading. That is soft survival
@@ -830,8 +862,10 @@ workplace or a haunt.
 Your Lookout sees **residents leaving home** on the chosen block, not people arriving
 or passing through. The Lamplighter and Sexton only count at their own homes; the
 Changeling is logged as the actual walker, not as the disguise a witness might see.
-It has no use cap but spends the night's action. An empty Lookout rules out a resident
-leaving home that night, not a visitor arriving from elsewhere.
+It has no use cap but spends the night's action. The result and card explicitly name
+which residents stayed home, even if a named resident was killed there overnight.
+They don't say who visited the block. The named list is a clearer result, not a new
+type of evidence card (#1201).
 
 ### Traces and drops
 

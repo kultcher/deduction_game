@@ -1426,6 +1426,18 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   possible.
   Evil's memory of who its story accuses lets go of anyone since proven innocent.
 
+- **Borrowing the dead's voice (#1209):** after actually talking with a good soul who
+  dies without a public gift claim, evil can invent a plausible private reading and pass
+  it on as theirs. It must fit an unclaimed script gift and the time of that last talk.
+  A listener who heard a conflicting reading directly keeps their own account and trusts
+  the relay less.
+- **Lamplighter bluff (#1198):** builds a count from known and claimed walkers, not the
+  true number out, and keeps a small adjustment while its justification holds. The
+  Storyteller also uses the claim-based count to choose plausible broken readings.
+- **Planted sightings (#1226):** a public denial stops fresh invented sightings against
+  that frame the following day. When a kill-site sighting is available, evil favors a
+  planter who lives on the murder block.
+
 ### Night choices
 
 - **Kill choice:** threat (public info claims, a Seer extra, readings implicating evil,
@@ -1438,9 +1450,16 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   three that are close enough to choose between, it marks down a death that would prove too much: the town trusts a murdered soul's
   readings, so each death is judged by how guilty it would leave evil looking, on the readings
   already shared (Michael, Dec 10; playtest 73881, note 8).
-- **After a failed kill** with no visible cause (Warden, Veteran), the demon avoids that
-  person and shies from high-profile targets for a couple of nights; anyone it glimpsed
-  at the door becomes a likely Warden.
+- **After a failed kill**, the Demon avoids trying the same door while a protector might
+  still save the target. A living person glimpsed there, a living Warden claimant, or
+  room on the script for an unclaimed Warden can keep the penalty in place. The Demon
+  can reconsider once those explanations no longer hold (#1199).
+- **Threats inferred from what evil knows (#1180, #1187, #1206):** the Demon gives less
+  priority to a good reader it suspects is Delusional after a shared false reading with
+  no known alternative explanation. If a living Poisoner can keep a strong ongoing gift
+  misleading the town, evil may prefer recurring poison to a kill. Conversely, seeing an
+  unclaimed good soul out firsthand can raise their kill priority as a possible walking
+  gift. Hearsay and sightings through a borrowed face don't trigger that inference.
 - **Poisoner sense:** skips gifts poisoning wouldn't stop tonight (judged from public
   claims); poisons a suspected Warden on nights the demon goes for someone prominent; can
   poison a claimed Veteran first so the kill lands.
@@ -1517,7 +1536,9 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
    - **Podium press:** ask the nominee one public question about their role/readings, a
      night or a specific card, or pass. A silenced nominee can't answer. An empty
      Lookout can press an already-stated walking-gift outing on the nominee's own
-     block that night; it doesn't prove they stayed home.
+     block that night. The Lookout result and card now name residents present at nightfall
+     who stayed home. The named list does not account for visitors arriving from another
+     block (#1201).
    - **Supporters:** bystanders can speak before the player's case or vote. They weigh what
      they know, what they risk exposing, and whether the nominee is in immediate danger.
      A Minion won't speak against its own Demon in this floor exchange, even if its
@@ -1526,8 +1547,9 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
      meeting's Present, and it's judged as a case at the podium), or Clemency. There is no
      bare statement for or against: speaking without a case only nudged the town (Michael,
      Nov 19).
-   - **The vote**, silent, in BotC order: clockwise from the seat after the nominee,
-     nominee last. Each voter compares suspicion + town pressure + execution priority +
+   - **The vote**, in BotC order: clockwise from the seat after the nominee, nominee
+     last. Up to three voters' explanations appear beside their standees as their votes
+     land, and all spoken explanations still go to the log (#1204). Each voter compares suspicion + town pressure + execution priority +
      the player's own vote (scaled by credibility) + modifiers (relationship, a suspected
      nominator, a spare preference, a preference for whoever is already on the block, role
      reluctance) to a need: a base, lower for the confident, higher on Day 1, lower with
