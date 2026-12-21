@@ -55,6 +55,7 @@ nothing.
   Evil drew for Nisha and declined. The draw shifts the random stream, which changes Merrin's
   night-2 reading and the beliefs after it. Nobody is hanged either way, and the game still runs to
   day 4.
+- **After merging main (#1185, Lantern's route guard):** golden captured again, still identical to `baseline_024befb` on all five seeds.
 - **Suites:** `test_poison_keep` (new, 15 checks, on the fast list) and `test_spare_delusional` pass.
 - **Payoff:** Lantern is measuring it: a claimant wrong on night 1, on nights 1 and 2, or on neither,
   then the weight of their later reading and the suspicion on them. Results go in the PR.
