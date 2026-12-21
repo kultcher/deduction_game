@@ -128,12 +128,23 @@ func _good_contest() -> Dictionary:
 	check(float(knows.npc_trust.get(n.id, 0.5)) < trust_before, "the answerer doubts the teller (%.2f -> %.2f)" % [trust_before, float(knows.npc_trust.get(n.id, 0.5))])
 	if rc.size() == 1:
 		check(int(rc[0].data.sided.teller) >= 1, "a listener that trusts the teller more sides with the teller: %s" % str(rc[0].data.sided))
-	check(RelayContest.weigh(w, fresh, n, knows, dd, e, real) == "teller", "the fresh listener sides with the teller it trusts more")
+	# The relay just landed on every listener, so the fresh one already holds a version: it keeps it.
+	var held_now: Array = RelayContest.held_versions(fresh, dd.id, night, str(e.get("role", "")))
+	check(RelayContest.version_key(dd.id, e) in held_now, "the fresh listener holds the teller's version (it trusted the teller more)")
 	fresh.npc_trust[n.id] = 0.3
 	fresh.npc_trust[knows.id] = 0.9
-	check(RelayContest.weigh(w, fresh, n, knows, dd, e, real) == "contester", "trusting the answerer more, it sides with the answer")
+	check(RelayContest.weigh(w, fresh, n, knows, dd, e, real) == "teller", "having taken the teller's version, it keeps it even trusting the answerer more now: first impressions stick (Lantern)")
+	check(RelayContest.held_versions(fresh, dd.id, night, str(e.get("role", ""))).size() == 1, "and it holds one version, never both")
+	# Forgotten (reset for the test), it weighs the two by trust alone.
+	for k in held_now:
+		fresh.ledger.erase(k)
+	check(RelayContest.weigh(w, fresh, n, knows, dd, e, real) == "contester", "holding neither, trusting the answerer more, it sides with the answer")
+	for k in RelayContest.held_versions(fresh, dd.id, night, str(e.get("role", ""))):
+		fresh.ledger.erase(k)
 	fresh.npc_trust[knows.id] = 0.3
 	check(RelayContest.weigh(w, fresh, n, knows, dd, e, real) == "neither", "trusting both alike, it takes neither")
+	fresh.npc_trust[n.id] = 0.9
+	check(RelayContest.weigh(w, fresh, n, knows, dd, e, real) == "teller", "trusting the teller more, it sides with the teller")
 	check(RelayContest.weigh(w, knows, n, w.living().filter(func(x): return x != knows and x != n)[0], dd, e, real) == "contester", "told that night's reading itself, it takes the version that matches")
 	return f
 

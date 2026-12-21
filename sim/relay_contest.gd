@@ -99,16 +99,29 @@ static func _evil_version(w, m, src, role: String, night: int) -> Dictionary:
 
 ## How listener l takes the two accounts, once the answer is given. Returns "teller", "contester"
 ## or "neither", and applies the version it takes at the weight a single late relay lands with.
-## PROPOSED, AWAITING LANTERN'S REVIEW (Dec 21): a listener the dead told that night's reading
-## itself keeps its own and takes the version that matches it, if any (Social.dead_reading_swap
-## doubts the teller whose version clashes). Otherwise it sides with the teller it trusts more,
-## and takes neither on a tie. Neither teller loses trust with it: it can't tell who lied.
+## Lantern's review (Dec 21): only one version per listener, since two from the same dead soul,
+## night and gift would read as the dead contradicting themselves.
+##   - A listener the dead told that night's reading itself keeps its own and takes the version that
+##     matches it, if any (Social.dead_reading_swap doubts the teller whose version clashes).
+##   - A listener that already holds a version, heard second-hand before, keeps it: first impressions
+##     stick (Lantern's option b). Nothing new is applied; it counts with the side it holds.
+##   - Otherwise it sides with the teller it trusts more, and takes neither on a tie.
+## Neither teller loses trust with it: it can't tell who lied (a new mechanic if ever wanted).
 static func weigh(w, l, teller, contester, src, e: Dictionary, alt: Dictionary) -> String:
 	var Social = load("res://sim/social.gd")
 	var Mind = load("res://sim/mind.gd")
 	var clash_teller: bool = Social.dead_reading_swap(w, l, teller.id, src, e)
 	var clash_contester: bool = Social.dead_reading_swap(w, l, contester.id, src, alt)
 	var side: String = "neither"
+	var held: Array = held_versions(l, src.id, int(e.get("day", -1)), str(e.get("role", "")))
+	if not (clash_teller or clash_contester) and not held.is_empty():
+		var ke: String = version_key(src.id, e)
+		var ka: String = version_key(src.id, alt)
+		if ke in held and not (ka in held):
+			return "teller"
+		if ka in held and not (ke in held):
+			return "contester"
+		return "neither"
 	if clash_teller or clash_contester:
 		if clash_teller and not clash_contester:
 			side = "contester"
@@ -123,3 +136,13 @@ static func weigh(w, l, teller, contester, src, e: Dictionary, alt: Dictionary) 
 	elif side == "contester":
 		Mind.apply_info(w, l, src, alt, C.RELAY_WEIGHT * Mind.heard_weight(l, contester), contester.id, false, true)
 	return side
+
+## The ledger keys of the versions of src's reading for that night in that gift that l already holds
+## (the key names the reading, not who told it: info:<source>:<night>:<gift>:<content>).
+static func held_versions(l, src_id: String, night: int, role: String) -> Array:
+	var prefix: String = "info:%s:%d:%s:" % [src_id, night, role]
+	return l.ledger.keys().filter(func(k): return str(k).begins_with(prefix))
+
+static func version_key(src_id: String, entry: Dictionary) -> String:
+	var Ledger = load("res://workshop/shared_ledger.gd")
+	return Ledger.reading_key(Ledger.reading(src_id, entry))
