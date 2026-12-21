@@ -43,6 +43,13 @@ var _offset = {}             # id -> current step (-1 back .. +1 in)
 var _target = {}
 var _hits: Array = []        # {rect, id}
 var _font: Font
+## Vote callouts (Michael, Dec 21; playtest 73956): what up to CALLOUT_MAX voters say as their
+## vote lands, in a small bubble by their standee, edged in their vote's colour. Each stays up
+## through the count; every vote line still goes to the conversation log.
+const CALLOUT_MAX = 3
+var _callouts: Dictionary = {}     # id -> what they say as their vote is counted
+var _callout_on: Dictionary = {}   # id -> true once their vote has landed
+var _heads: Dictionary = {}        # id -> their standee's rect this frame
 var stage                    # the courtroom stage overlay
 var _deferred: Dictionary = {}   # a vote waiting for the speakers before it
 var _after_count: Array = []     # speech to show once the hand has gone round
@@ -69,6 +76,8 @@ func set_game(game) -> void:
 	_target = {}
 	_deferred = {}
 	_after_count = []
+	_callouts = {}
+	_callout_on = {}
 	_explaining = false
 	stage.reset()
 	set_process(false)
@@ -103,6 +112,11 @@ func _open_staff() -> void:
 ## A command's events: speech goes to the stage; anything said after the tally waits for
 ## the count to finish.
 func consume(events: Array) -> void:
+	# A finished count's bubbles stay until whatever comes next (Michael, Dec 21: they stay up
+	# through the count; the last voter's would otherwise vanish as it lands).
+	if not counting():
+		_callout_on = {}
+		_callouts = {}
 	# A command that also opened the meeting (the evening's last question, say) carries the
 	# day's conversation before the meeting's header. That speech was already shown in the
 	# conversation view: only what's said from the meeting's opening on comes to the stage.
@@ -120,7 +134,10 @@ func consume(events: Array) -> void:
 		stage.push(events)
 	else:
 		stage.push(events.slice(0, cut))
-		_after_count.append_array(events.slice(cut))
+		var later: Array = events.slice(cut)
+		_callouts = pick_callouts(later)
+		_callout_on = {}
+		_after_count.append_array(later)
 
 func _on_stage_finished() -> void:
 	_explaining = false
@@ -144,10 +161,40 @@ func _count_done() -> void:
 	var later: Array = _after_count
 	_after_count = []
 	_explaining = true
-	stage.push(later)
+	_push_after_count(later)
 	if not stage.busy():   # nobody spoke after the tally: it was all for the log
 		_explaining = false
 		settled.emit()
+
+## What's said after a count: the vote lines were shown as bubbles (or, past the first few, not
+## at all: the rest just vote), so they go to the log only; anything else comes to the stage, in
+## order.
+func _push_after_count(events: Array) -> void:
+	var run: Array = []
+	var run_is_vote: bool = false
+	for e in events:
+		var is_vote: bool = e.get("k", "") == "speech" and bool(e.get("vote_line", false))
+		if not run.is_empty() and is_vote != run_is_vote:
+			stage.push_log(run) if run_is_vote else stage.push(run)
+			run = []
+		run.append(e)
+		run_is_vote = is_vote
+	if not run.is_empty():
+		stage.push_log(run) if run_is_vote else stage.push(run)
+
+## The voters who get a bubble and what it says: the first CALLOUT_MAX who explain their vote, in
+## the order the town says them, one line each (Michael, Dec 21: about three; the rest just vote).
+static func pick_callouts(events: Array) -> Dictionary:
+	var out: Dictionary = {}
+	for e in events:
+		if out.size() >= CALLOUT_MAX:
+			break
+		if e.get("k", "") != "speech" or not bool(e.get("vote_line", false)):
+			continue
+		var id: String = str(e.get("speaker", ""))
+		if id != "" and id != "player" and not out.has(id):
+			out[id] = str(e.get("text", ""))
+	return out
 
 ## The status pill for whoever is speaking: the phase, the block, what the vote needs.
 func _status_for(speaker: String) -> String:
@@ -238,6 +285,8 @@ func _count_next() -> void:
 	_counted += 1
 	var yes = _res["player_yes"] if id == "player" else id in _res["yes"]
 	_target[id] = 1.0 if yes else -1.0
+	if _callouts.has(id):
+		_callout_on[id] = true
 	if yes:
 		Sfx.cue(self, "vote")   # a token into the pot, so the count is heard (Michael, Dec 7; coin, Dec 20)
 
@@ -283,6 +332,7 @@ func _seat_pos(i: int, n: int, step: float) -> Vector2:
 
 func _draw() -> void:
 	_hits = []
+	_heads = {}
 	if g == null:
 		return
 	var rect = Rect2(Vector2.ZERO, size)
@@ -321,6 +371,11 @@ func _draw() -> void:
 	# The nominee in the middle.
 	_draw_center(c, nominee, nominator)
 	_draw_tally()
+	# Bubbles last, clear of the other standees and of each other.
+	var placed: Array = []
+	for cid in _res.get("order", []):
+		if _callout_on.has(cid) and _heads.has(cid):
+			placed.append(_draw_callout(cid, _heads[cid], str(_callouts[cid]), _target.get(cid, 0.0) > 0, placed))
 
 func _ellipse(c: Vector2, r: Vector2, col: Color, w: float) -> void:
 	var pts = PackedVector2Array()
@@ -380,7 +435,95 @@ func _draw_person(id: String, foot: Vector2, h: float, is_nominee: bool, is_nomi
 	_label(foot + Vector2(0, fs + 4), n.name, fs, yes, counted and not yes, C.npc_color(id))
 	if yes:
 		_token(rr.position + Vector2(rr.size.x / 2.0, -fs * 0.6), _yes_number(id), fs)
+	# A bubble keeps clear of the standee and its name plaque below it.
+	var plaque_w: float = _font.get_string_size(n.name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + fs * 1.2
+	_heads[id] = rr.merge(Rect2(foot.x - plaque_w / 2.0, foot.y, plaque_w, fs * 1.9))
 	_hits.append({"rect": rr, "id": id})
+
+const CALLOUT_FS = 14
+const CALLOUT_W = 180.0
+const CALLOUT_TOP = 70.0   # clear of the breadcrumbs and the day plaque
+
+## Where a bubble of size `bsz` goes beside the standee `head`: the first of a few spots around
+## the head (above it, then beside it high, beside it low, on either side) that covers no other
+## standee in `others` and no bubble already placed, else the one that covers least. Voters packed
+## close on the ring's sides get theirs at a different height from a neighbour's (Michael, Dec 21).
+static func place_callout(head: Rect2, bsz: Vector2, others: Array, placed: Array, bounds: Rect2, outward_right: bool) -> Rect2:
+	var sides: Array = [outward_right, not outward_right]
+	var cands: Array = []
+	for right in sides:
+		var ax: float = head.get_center().x + (head.size.x * 0.25 if right else -head.size.x * 0.25)
+		var x_above: float = ax + 6.0 if right else ax - 6.0 - bsz.x
+		var x_beside: float = head.end.x + 6.0 if right else head.position.x - 6.0 - bsz.x
+		cands.append(Rect2(Vector2(x_above, head.position.y + head.size.y * 0.12 - bsz.y - 10.0), bsz))
+		cands.append(Rect2(Vector2(x_beside, head.position.y + head.size.y * 0.05), bsz))
+		cands.append(Rect2(Vector2(x_beside, head.position.y + head.size.y * 0.5), bsz))
+	var best: Rect2 = cands[0]
+	var best_cost: float = INF
+	for r in cands:
+		var cost: float = 0.0
+		var inside: Rect2 = r.intersection(bounds)
+		cost += (r.get_area() - inside.get_area()) * 4.0   # off the stage counts double and more
+		for o in others:
+			cost += r.intersection(o.grow(-2.0)).get_area()
+		for p in placed:
+			cost += r.intersection(p).get_area() * 2.0
+		if cost < best_cost - 0.5:
+			best_cost = cost
+			best = r
+		if cost <= 0.5:
+			break
+	return best
+
+func _callout_lines(text: String) -> Array:
+	var lines: Array = []
+	var cur: String = ""
+	for wd in text.split(" "):
+		var tryl: String = wd if cur == "" else cur + " " + wd
+		if _font.get_string_size(tryl, HORIZONTAL_ALIGNMENT_LEFT, -1, CALLOUT_FS).x > CALLOUT_W and cur != "":
+			lines.append(cur)
+			cur = wd
+		else:
+			cur = tryl
+	if cur != "":
+		lines.append(cur)
+	return lines
+
+## A voter's bubble, its tail to their head, edged red for a yes (the yes token's colour) and gold
+## for a no (Michael, Dec 21). Returns where it went.
+func _draw_callout(id: String, head: Rect2, text: String, yes: bool, placed: Array) -> Rect2:
+	var lines: Array = _callout_lines(text)
+	var w: float = 0.0
+	for l in lines:
+		w = maxf(w, _font.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, CALLOUT_FS).x)
+	var pad := Vector2(9, 6)
+	var lh: float = CALLOUT_FS * 1.25
+	var bsz := Vector2(w + pad.x * 2.0, lines.size() * lh + pad.y * 2.0)
+	var others: Array = []
+	for oid in _heads:
+		if oid != id:
+			others.append(_heads[oid])
+	var bounds := Rect2(Vector2(4.0, CALLOUT_TOP), size - Vector2(8.0, CALLOUT_TOP + 4.0))
+	var r: Rect2 = place_callout(head, bsz, others, placed, bounds, head.get_center().x >= size.x / 2.0)
+	# The tail: from the bubble's edge nearest the head to a point on the head.
+	var tip := Vector2(clampf(r.get_center().x, head.position.x + head.size.x * 0.2, head.end.x - head.size.x * 0.2), head.position.y + head.size.y * 0.18)
+	var base_c: Vector2
+	if r.end.y <= tip.y:
+		base_c = Vector2(clampf(tip.x, r.position.x + 12.0, r.end.x - 12.0), r.end.y - 1.0)
+	elif r.position.x >= head.end.x - 2.0:
+		base_c = Vector2(r.position.x + 1.0, clampf(tip.y, r.position.y + 10.0, r.end.y - 10.0))
+	else:
+		base_c = Vector2(r.end.x - 1.0, clampf(tip.y, r.position.y + 10.0, r.end.y - 10.0))
+	var along: Vector2 = Vector2(1, 0) if absf(base_c.y - r.end.y) < 2.0 else Vector2(0, 1)
+	var paper: Color = UITheme.color("paper")
+	var edge: Color = UITheme.color("red") if yes else UITheme.color("border")
+	draw_style_box(UITheme.flat(Color(0, 0, 0, 0.35), Color(0, 0, 0, 0), 0, 8, 0), Rect2(r.position + Vector2(2, 3), r.size))
+	draw_colored_polygon(PackedVector2Array([base_c - along * 7.0, base_c + along * 7.0, tip]), edge)
+	draw_style_box(UITheme.flat(paper, edge, 2, 8, 0), r)
+	draw_colored_polygon(PackedVector2Array([base_c - along * 5.0, base_c + along * 5.0, tip.lerp(base_c, 0.25)]), paper)
+	for i in range(lines.size()):
+		draw_string(_font, Vector2(r.position.x + pad.x, r.position.y + pad.y + (i + 0.8) * lh), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, CALLOUT_FS, UITheme.color("ink"))
+	return r
 
 ## The order in which a yes vote was counted (1, 2, 3 ...), as BotC tallies go.
 func _yes_number(id: String) -> int:

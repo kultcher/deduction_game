@@ -591,7 +591,13 @@ static func _nomination_command(g, verb: String, rest: String, progress: Callabl
 				_:
 					g._narr("The nomination fails.")
 			# Step 6: a voter or two who might surprise you say why (meeting plan M2d).
-			g._lines(Mind.vote_resistance_lines(g.w, res))
+			# Tagged so the meeting view can bubble them by the voters as the count reaches them
+			# (Michael, Dec 21). The text and order are unchanged.
+			var vote_lines: Array = Mind.vote_resistance_lines(g.w, res)
+			for vl in vote_lines:
+				if vl is Dictionary:
+					vl["vote_line"] = true
+			g._lines(vote_lines)
 			GameBoard._facts(g, res.get("resistance_facts", []))  # "their readings agree with what I know" cards
 			_after_vote(g)
 		_:
