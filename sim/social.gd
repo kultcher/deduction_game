@@ -313,6 +313,18 @@ static func _pick_item(w, s, l):
 			dr["relay"] = true
 			dr["late"] = true
 			cands.append([gos * Tuning.Social.SHARE_RELAY_INDISCRETION_SCALE + Tuning.Social.SHARE_DEAD_RELAY_SLOPE * s.npc_trust.get(src.id, 0.5), dr])
+	else:
+		# Evil's version (Michael, Dec 20; smarter evil 3.3): a reading the dead never gave, offered
+		# exactly as a good soul offers one the dead did (Evil.dead_invention).
+		var inv: Dictionary = Evil.dead_invention(w, s, func(r): return _told(s, l, "relay:reading:%d:%s" % [int(r["entry"].get("day", -1)), str(r["entry"].get("role", ""))]) or str(r["dead"]) == l.id)
+		if not inv.is_empty() and w.by_id.has(str(inv["dead"])) and str(inv["dead"]) != l.id:
+			var ie: Dictionary = inv["entry"]
+			var ikey: String = "relay:reading:%d:%s" % [int(ie.get("day", -1)), str(ie.get("role", ""))]
+			if not _told(s, l, ikey):
+				var dsrc = w.by_id[str(inv["dead"])]
+				cands.append([gos * Tuning.Social.SHARE_RELAY_INDISCRETION_SCALE + Tuning.Social.SHARE_DEAD_RELAY_SLOPE * s.npc_trust.get(dsrc.id, 0.5),
+					{"kind": "reading", "entry": ie, "about": "", "from": dsrc.id, "key": ikey, "relay": true, "late": true, "lie": true,
+						"via": dsrc.id, "day_heard": int(inv.get("drawn", w.day)), "public": false}])
 	for h in s.hearsay.slice(-4):
 		if h.get("public", false) or h["from"] == l.id or h.get("about", "") in [s.id, l.id] or h["kind"] in ["secret", "day_sighting", "meeting", "unease", "role_hint", "role_claim"]:
 			continue
@@ -489,7 +501,14 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 			"relay": item.get("relay", false), "lie": lie, "relayed_lie": relayed_lie}, "%s tells %s: %s%s" % [s.name, l.name, desc, "  [LIE]" if lie else ""])
 	# A telling before the town is one lie, logged once by its caller, not once per hearer.
 	if lie and not public:
-		w.dlog.think(s.id, "lie", "Told %s %s." % [l.name, desc], {"lie": true})
+		var inv_why: String = ""
+		if relayed and item.get("late", false) and s.is_evil():
+			inv_why = str(w.evil_plan.get("dead_inventions", {}).get("%s:%s" % [s.id, str(item.get("from", ""))], {}).get("why", ""))
+		if inv_why != "":
+			w.dlog.think(s.id, "lie", "Told %s %s, which the late %s never gave: %s." % [l.name, desc, w.by_id[str(item["from"])].name, inv_why],
+				{"lie": true, "use": "dead_invention", "route": "gossip", "dead": str(item["from"])})
+		else:
+			w.dlog.think(s.id, "lie", "Told %s %s." % [l.name, desc], {"lie": true})
 		if not public and s.is_evil() and not l.is_evil() and item.get("kind", "") in ["sighting", "opinion"] and s.id == str(w.evil_plan.get("daily_planter", "")):
 			w.evil_plan["plants_today"] = int(w.evil_plan.get("plants_today", 0)) + 1
 	var trust_before: Dictionary = l.npc_trust.duplicate()
@@ -528,6 +547,10 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 		"reading":
 			var e: Dictionary = item["entry"]
 			var src = w.by_id[item["from"]]
+			# A dead soul's reading that clashes with what they told this listener themselves: it
+			# notices the swap and doesn't take it (Michael, Dec 20; smarter evil 3.3).
+			if relayed and not src.alive and dead_reading_swap(w, l, s.id, src, e):
+				return
 			# Passed on, it hides its source (Michael, Nov 28): the listener hears an unnamed
 			# account and learns nothing of who holds the gift. Not a dead reader's reading, nor
 			# one its reader has told the town: those stay named.
@@ -990,6 +1013,55 @@ static func _caught_reading_about_others(w, target, teller_id: String, e: Dictio
 	w.dlog.add("npc_trust", target.id, teller_id, {"from": snappedf(before, 0.01), "to": snappedf(target.npc_trust[teller_id], 0.01), "why": "caught_lying_reading_other",
 		"subjects": clash, "guilt": snappedf(guilt, 0.001), "p_false": snappedf(float(rf.get("p_false", 0.0)), 0.001)},
 		"%s trusts %s less: %s claimed a reading about %s that its own readings say is false." % [target.name, w.by_id[teller_id].name, w.by_id[teller_id].name, names])
+	return true
+
+## A dead soul's reading passed on (by gossip or the meeting's late relay) that clashes with the one
+## that soul told this listener itself, for the same night in the same gift: the listener notices
+## the swap (Michael, Dec 20; smarter evil 3.3; Quill's analysis). It keeps the version it heard
+## firsthand, takes nothing from this one, and trusts the teller less, as for a reading it knows is
+## false (caught_lying's TRUST_ACCUSED_ME and TRUST_LIED_ABOUT_ME_SHARE). Once per teller and
+## reading. Evil listeners know better and aren't fooled either way. Returns whether it noticed.
+## A reading's data as a comparable key, with unordered lists of names sorted: "one of A and B" and
+## "one of B and A" say the same (Codex on #1209).
+static func reading_data_key(d) -> String:
+	if not d is Dictionary:
+		return JSON.stringify(d, "", true)
+	var c: Dictionary = {}
+	for k in d:
+		var v = d[k]
+		if v is Array and v.all(func(x): return x is String):
+			var sv: Array = v.duplicate()
+			sv.sort()
+			c[k] = sv
+		else:
+			c[k] = v
+	return JSON.stringify(c, "", true)
+
+static func dead_reading_swap(w, l, teller_id: String, src, e: Dictionary) -> bool:
+	if l.is_evil() or src.alive or teller_id == src.id or l.id == src.id:
+		return false
+	var nd: int = int(e.get("day", -1))
+	var role: String = str(e.get("role", ""))
+	var firsthand = null
+	for h in l.hearsay:
+		if str(h.get("kind", "")) != "reading" or str(h.get("from", "")) != src.id or str(h.get("via", "")) != src.id or h.get("anon", false):
+			continue
+		var o: Dictionary = h.get("entry", {})
+		if int(o.get("day", -2)) == nd and str(o.get("role", "")) == role:
+			firsthand = o
+			break
+	if firsthand == null or reading_data_key(firsthand.get("data", {})) == reading_data_key(e.get("data", {})):
+		return false
+	var key: String = "caught:%s:dead_swap:%s:%d:%s" % [teller_id, src.id, nd, role]
+	if l.dialogue_memory.has(key):
+		return true
+	l.dialogue_memory[key] = true
+	var before: float = float(l.npc_trust.get(teller_id, 0.5))
+	var after: float = minf(before - Tuning.Social.TRUST_ACCUSED_ME, before * (1.0 - Tuning.Social.TRUST_LIED_ABOUT_ME_SHARE))
+	ValueTally.set_npc(l, teller_id, clampf(after, 0.0, 1.0), "passed on a dead soul's reading that clashed with what they told me")
+	w.dlog.add("npc_trust", l.id, teller_id, {"from": snappedf(before, 0.01), "to": snappedf(float(l.npc_trust[teller_id]), 0.01), "why": "caught_dead_reading_swap",
+		"dead": src.id, "night": nd, "role": role},
+		"%s trusts %s less: the late %s told %s otherwise about %s." % [l.name, w.by_id[teller_id].name, src.name, l.name, C.ordinal_night(nd)])
 	return true
 
 static func gossip_bond(l, s, item: Dictionary) -> float:

@@ -2,6 +2,7 @@ extends SceneTree
 
 const GameScript = preload("res://game/game.gd")
 const MainActions = preload("res://ui/main_actions.gd")
+const FreeTag = preload("res://ui/free_tag.gd")
 const C = preload("res://sim/content.gd")
 const Mind = preload("res://sim/mind.gd")
 const PuppetPortrait = preload("res://ui/puppet_portrait.gd")
@@ -90,7 +91,12 @@ func _run() -> void:
 	MainActions.refresh(scene)
 	await process_frame
 	var q_labels: Array = choice_view.controls.get_children().filter(func(c): return c is Button and c.visible).map(func(c): return c.text)
-	_check(q_labels.size() == 4 and q_labels.back() == "I'd rather not say (free)", "an open question shows only its answers and decline (%s)" % str(q_labels))
+	_check(q_labels.size() == 4 and q_labels.back() == "I'd rather not say", "an open question shows only its answers and decline (%s)" % str(q_labels))
+	# Each answer carries the "free" tag and its tooltip, not "(free)" in the label (Michael,
+	# Dec 21; playtest 35941, U8).
+	var q_buttons: Array = choice_view.controls.get_children().filter(func(c): return c is Button and c.visible)
+	_check(q_buttons.all(func(b): return FreeTag.tagged(b) and b.tooltip_text == FreeTag.TIP), "every answer carries the free tag and its tooltip")
+	_check(q_buttons.all(func(b): return b.get_node(FreeTag.NAME).get_global_rect().position.x >= b.get_global_rect().position.x + b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x), "and the tag sits clear of the words")
 	_check(not q_labels.any(func(t): return t.begins_with("Leave") or t.begins_with("Offer") or t.begins_with("Present")), "no Leave, Offer or Present while the question is open")
 	_check(not choice_view.action_hint.visible, "no 'anything else counts as no' hint under a question")
 	g.pending_request = {}
@@ -146,6 +152,17 @@ func _run() -> void:
 	view.reveal_all()
 	_check(not view.card_tag.visible, "an item page doesn't carry the last line's card")
 	view.begin(n.id, n.name)   # back to the conversation
+	# Playtest 35941 (U11): accepting an approach moved the player, and the sightings filed on
+	# arriving joined the speaker's row. Only cards right after their own line are theirs.
+	var other_card: Dictionary = g.board.filter(func(c): return c.get("kind", "") != "deduction")[-1]
+	view.consume([{"k": "speech", "speaker": n.id, "text": "Walk with me."}, {"k": "card", "n": int(real.n)},
+		{"k": "narration", "text": "You arrive at the Drowned Lamb."}, {"k": "card", "n": int(other_card.n)}])
+	view.reveal_all()
+	_check(view.card_tag.visible and view.card_tag.find_child("Number", true, false).text == "#%d" % int(real.n) and not view.card_tag.get_node("Sheet1").visible,
+		"a card filed after something else happened isn't pulled into the speaker's row")
+	view.consume([{"k": "narration", "text": "You arrive at the Drowned Lamb."}, {"k": "card", "n": int(other_card.n)}, {"k": "speech", "speaker": n.id, "text": "Here we are."}])
+	view.reveal_all()
+	_check(not view.card_tag.visible, "nor one filed before they spoke")
 	# Playtest 58715 (Michael, Dec 20): the burden's word sits inside the line itself, styled as the
 	# burden, not in a tag beside it. Every voice's Unrequited and Marked lines say it.
 	var Voices = load("res://sim/dialogue_voices.gd")

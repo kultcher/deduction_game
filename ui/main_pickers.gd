@@ -317,7 +317,9 @@ static func list(m, anchor: Control, title: String, items: Array) -> void:
 ## Pick a card from the board. allow_none: offer "without a card". with_target: offer the
 ## optional for/against override for 'present'.
 ## `note`: a line under the title, such as why the list is empty.
-static func card(m, title: String, keep: Callable, cb: Callable, allow_none: bool, with_target: bool = false, note: String = "") -> void:
+## `workshop` adds a button that opens the Case Workshop, for the case pickers: a case can be
+## built there and then presented from the picker (playtest 35941, U10).
+static func card(m, title: String, keep: Callable, cb: Callable, allow_none: bool, with_target: bool = false, note: String = "", workshop: bool = false) -> void:
 	var v = VBoxContainer.new()
 	v.custom_minimum_size = Vector2(560, 420)
 	var t = Label.new()
@@ -344,13 +346,22 @@ static func card(m, title: String, keep: Callable, cb: Callable, allow_none: boo
 	var fill = func():
 		lst.reset()
 		lst.context_numbers = EvidenceContext.numbers(m.g)
+		# Hiding tidies the board; it doesn't take a filed case back. Hidden cases stay in the
+		# pickers, marked as the case board marks them, while other hidden cards stay out
+		# (playtest 35941, U12: a hidden case was listed in the Workshop but missing here).
+		var was_showing: bool = m.g.show_hidden
+		m.g.show_hidden = true
 		var cs: Array = m.g.filter_cards(f.text)
+		m.g.show_hidden = was_showing
 		cs.reverse()  # newest first
 		for c in cs:
+			var hidden: bool = c.get("hidden", false)
+			if hidden and not was_showing and c["kind"] != "deduction":
+				continue
 			if with_target and not m.show_day_sightings and m.is_day_sighting(c):
 				continue
 			if keep.call(c):
-				lst.add(CardList.line_for(c, m.g.w), c["n"], c["text"], CardList.color_for(c, Color(0.95, 0.8, 0.45) if c["kind"] == "deduction" else CardList.tint_for(c)))
+				lst.add(("[hidden] " if hidden else "") + CardList.line_for(c, m.g.w), c["n"], c["text"], CardList.color_for(c, Color(0.95, 0.8, 0.45) if c["kind"] == "deduction" else CardList.tint_for(c)))
 	fill.call()
 	f.text_changed.connect(func(_x): fill.call())
 	if with_target:
@@ -392,6 +403,12 @@ static func card(m, title: String, keep: Callable, cb: Callable, allow_none: boo
 		m._button(row2, "Without a card", func():
 			m.popup.hide()
 			cb.call(0, ""))
+	if workshop:
+		# Wording approved (Michael, Dec 21; playtest 35941, U10).
+		var open_ws = m._button(row2, "Open the Case Workshop", func():
+			m.popup.hide()
+			m._open_live_workshop())
+		open_ws.name = "PickerWorkshop"
 	m._button(row2, "Cancel", func(): m.popup.hide())
 	show(m, v, null)
 

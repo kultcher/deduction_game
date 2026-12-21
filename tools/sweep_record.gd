@@ -650,7 +650,7 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 				lr[o] += 1
 			else:
 				lr.unvetted += 1
-	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf, "bare_accuse": ba, "revenant_frame": rv, "spare_delusional": sd, "poison_keep": _poison_keep_watch(w), "failed_kill": fk, "walker_read": uw}
+	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf, "bare_accuse": ba, "revenant_frame": rv, "spare_delusional": sd, "poison_keep": _poison_keep_watch(w), "failed_kill": fk, "walker_read": uw, "dead_invention": _dead_invention_watch(w)}
 
 ## Whether taking `part` out of a `kill_choice` think's totals lets someone strictly beat the actual
 ## `pick`: a candidate must carry the part, and a tie keeps the pick (Codex on #1145).
@@ -897,4 +897,27 @@ static func _poison_keep_watch(w) -> Dictionary:
 			out.readings_shared += 1
 			if not bool(r.get("true", true)):
 				out.readings_misled += 1
+	return out
+
+
+## A reading invented for the dead (Michael, Dec 20; smarter evil 3.3), from evil's plan and the log:
+## evil souls in the game; times an evil soul met the conditions for a dead soul (an opportunity,
+## drawn once each) and how many it took; tellings by gossip and at the meeting; and listeners who
+## noticed a swap, split by whether the teller was evil (an invention) or good (an honest relay that
+## clashed).
+static func _dead_invention_watch(w) -> Dictionary:
+	var out := {"evil_souls": w.initial_evil_ids.size(), "opportunities": 0, "fabricated": 0, "told_gossip": 0, "told_meeting": 0,
+		"caught_evil_teller": 0, "caught_good_teller": 0}
+	if not w.evil_plan.is_empty():
+		for k in w.evil_plan.get("dead_inventions", {}):
+			out.opportunities += 1
+			if bool(w.evil_plan["dead_inventions"][k].get("on", false)):
+				out.fabricated += 1
+	for e in w.dlog.entries:
+		var data: Dictionary = e.get("data", {})
+		if e["type"] == "think" and str(data.get("topic", "")) == "lie" and str(data.get("use", "")) == "dead_invention":
+			out["told_" + str(data.get("route", "gossip"))] += 1
+		elif e["type"] == "npc_trust" and str(data.get("why", "")) == "caught_dead_reading_swap":
+			var teller: String = str(e.get("target", ""))
+			out["caught_evil_teller" if teller in w.initial_evil_ids else "caught_good_teller"] += 1
 	return out

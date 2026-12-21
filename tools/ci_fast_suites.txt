@@ -61,6 +61,7 @@ test_day_presence
 test_daytime_defence_lines
 test_decision_draw
 test_defence_repeats
+test_defend_replies
 test_deliberating_overlay
 test_delusional_reading
 test_demon_candidates
@@ -95,6 +96,7 @@ test_gravedigger_lean
 test_group_defence
 test_haunt_learning
 test_headline_clouds
+test_hint_caption
 test_hint_cards
 test_hint_families
 test_home_refusals
@@ -131,6 +133,7 @@ test_map_graveyard
 test_map_lighting
 test_map_return
 test_map_scene_marks
+test_map_shortcuts
 test_marked_role_weight
 test_martyr_failed_save
 test_mechanics_claims
@@ -143,6 +146,7 @@ test_medium_relay_challenge
 test_meeting_gossip
 test_meeting_m2a
 test_meeting_m2d
+test_meeting_pickers_35941
 test_meeting_ring_widest
 test_meeting_stage
 test_mistake_signpost
