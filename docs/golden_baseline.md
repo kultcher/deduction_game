@@ -68,7 +68,14 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 21, NPCs don't pass on a conversation the town view showed): `baseline_7305322`
+### Current baseline (Dec 21, playtest 73956 wording): `baseline_f8e1c73`
+
+`tools/golden/baseline_f8e1c73/` is a local Linux capture of `claude/73956-wording` at `f8e1c73` (main `25814d0` merged in, after Beadle's #1191), captured twice and identical at `--tol 0`. It is `baseline_7305322` with Michael's approved wording from playtest 73956 (Dec 21): four close-vote lines say the closeness was the voter's own, the one on the block no longer names themself as the town's choice, and every Red Herring defence keeps to one lane ("I'm the one the Seer misreads: the Red Herring") without the modern words.
+- **Behaviour is identical on all five seeds.** Ignoring reply text, the meeting's `said` record and the board (`--ignore engine,reply,said,board`), every record matches `baseline_7305322` at `--tol 0`.
+- **What diverged (two replies):** 692 (record 348, day 3): Odette's Red Herring defence. 900 (record 116, day 3): Jory's Red Herring defence. 42, 54875 and 98933 are identical.
+- **Outcomes, unchanged** from `baseline_7305322` (below).
+
+### Previous baseline (Dec 21, NPCs don't pass on a conversation the town view showed): `baseline_7305322` (replaced Dec 21)
 
 `tools/golden/baseline_7305322/` is a local Linux capture of `claude/beadle-public-conversations` at `7305322` (main `60df944`), captured twice and identical at `--tol 0`. It is `baseline_2246dbe` plus playtest 73956's fix (Michael, Dec 21): a meeting someone saw after the player's choice is marked `after` on the witness's belief and on the gossip that carries it, and only those are passed on to the player (the town view already showed the rest).
 - **Behaviour is identical on all five seeds.** With `--ignore engine,after`, every record matches `baseline_2246dbe` at `--tol 0`; the passive golden player never asks the questions the fix touches.
