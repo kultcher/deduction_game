@@ -680,8 +680,8 @@ static func _judge(view: Dictionary, template_case: Dictionary, listener: Dictio
 	return ev
 
 
-## The view a judgement reads: without the soft events (votes, nominations, accusations, said
-## readings) unless a judged card reads them, as `judge_key` keys it. A kept answer and a fresh
+## The view a judgement reads: without the soft events (votes, accusations, said readings, the
+## meeting) unless a judged card reads them, as `judge_key` keys it; nominations stay (below). A kept answer and a fresh
 ## one then always see the same timeline (Lantern, Dec 21, on #1230: a yes vote, left out of
 ## the key, still moved a fresh judgement in its last digits, so cache on and off parted).
 static func _without_soft_events(view: Dictionary, listener: Dictionary, ids: Array) -> Dictionary:
@@ -694,7 +694,10 @@ static func _without_soft_events(view: Dictionary, listener: Dictionary, ids: Ar
 			return view
 	var out: Dictionary = view.duplicate(false)
 	var tl: Dictionary = timeline.duplicate(false)
-	tl["events"] = timeline.events.filter(func(e): return str(e.get("kind", "")) not in SOFT_EVENTS)
+	# Nominations stay: a burden claim made after an unsilenced nomination is a missed forced
+	# trigger (RoleConstraints.missed_forced_trigger; Michael, Nov 22), which the key carries
+	# itself through _mix_key's missed_triggers (Codex on #1233).
+	tl["events"] = timeline.events.filter(func(e): return str(e.get("kind", "")) not in SOFT_EVENTS or str(e.get("kind", "")) == "nomination")
 	out["timeline"] = tl
 	return out
 

@@ -20,7 +20,10 @@ the kept one. That last digit changed a state digest, so cache on and off parted
 trajectory merely reached that point; the bug was latent on main.
 
 Fix (`workshop/connections.gd`): `_judge` evaluates `_without_soft_events(view, ...)`, the same
-timeline the key describes (soft events dropped unless a judged card reads them). A kept answer
+timeline the key describes (soft events dropped unless a judged card reads them). Nominations
+stay (Codex on #1233): `RoleConstraints.missed_forced_trigger` reads them for a burden claim made
+after an unsilenced nomination (Michael, Nov 22), and the key already carries that result itself
+through `_mix_key`'s `missed_triggers`. A kept answer
 and a fresh one now always see the same inputs. I didn't pin down which lower reader the soft
 events reached at that last digit; every timeline loop I checked filters to hard kinds.
 
@@ -29,7 +32,9 @@ events reached at that last digit; every timeline loop I checked filters to hard
 - On #1230's branch (`2ef5b73`) with this fix: `test_connections_cache` 57 of 57 (3 failures
   without it).
 - On main with the fix: golden identical at `--tol 0` on all five seeds; `test_connections_cache`,
-  `test_connections_core`, `test_judge_for_profile`, `test_workshop_reasoning` pass.
+  `test_connections_core`, `test_judge_for_profile`, `test_workshop_reasoning` pass; with
+  nominations kept, golden still identical, and `test_roles_secrets`, `test_burden_ill_omened`,
+  `test_forced_bluffs`, `test_burden_corroboration` pass.
 - I tried a synthetic regression check (a yes vote added to a judged view, at the end or the
   front); it passes with and without the fix on these deals, so it isn't committed. The #1230
   trajectory is the reproduction.
