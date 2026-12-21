@@ -1,7 +1,7 @@
 # Role pitches from the leads (Dec 21, 2026)
 
-**Status:** raw pitches, being refined with Michael a couple at a time. Discussed so far: 1 to
-7; 8 (the Seneschal) is still to come. Each original pitch is kept, with the refinement under it.
+**Status:** raw pitches, being refined with Michael a couple at a time. All eight have
+had a first discussion. Each original pitch is kept, with the refinement under it.
 Suggested versions are Claude-Vicar's; Michael asked for them to be recorded but hasn't approved
 them as designs. Nothing is decided, nothing is to be built, and there are no
 backlog items. Michael (Dec 21): "Those are all solid cores of ideas. Have Vicar record them as
@@ -16,11 +16,11 @@ Pitches are recorded as given, open questions included. Earlier role ideas are i
 | 1 | The Poison Pen (refined) | Minion | Quill |
 | 2 | The Wrecker (refined: the Wisp, a Demon) | Minion | Lantern |
 | 3 | The Limner | Gift (info) | Limner |
-| 4 | The Vicar | Gift | Vicar |
+| 4 | The Vicar (now two: the Vicar and the Chaplain) | Gift | Vicar |
 | 5 | The Beadle | Gift | Beadle |
-| 6 | The Herald | Gift | Herald |
+| 6 | The Herald (now two: the Herald's decree and the Crier) | Gift | Herald |
 | 7 | The Bailiff | Gift (protect and info, day) | Bailiff |
-| 8 | The Seneschal | Gift | Seneschal |
+| 8 | The Seneschal (suggested: a minion) | Gift | Seneschal |
 
 ---
 
@@ -288,7 +288,9 @@ someone. If they are nominated, only good votes against them are counted."
 - **Vicar's notes:**
   - **The hole:** the count is public, so one dropped vote proves the Herald real and says exactly
     how many evil are among the hands raised.
-  - **Suggested fix:** a Marked soul's vote is sometimes dropped too, by the existing Marked rule.
+  - **The fix (Michael agreed, Dec 21):** a Marked soul's vote can be dropped too, at the usual Marked
+    rate and at the Storyteller's discretion: 65% under neutral, 80% leaning evil, 50% leaning good.
+    A missing vote then means "evil or Marked".
   - **Evil's answer** is to keep its hand down, so a decree also protects an innocent from evil
     piling on.
   - **Evil's bluff:** a false Herald's decree drops nothing, which reads as "no evil voted". A Herald
@@ -338,3 +340,31 @@ someone, it falls on the second instead. The Seneschal isn't told whether anythi
 - **How evil uses it:** after any death, "I sent Dorian to her door": a strong frame that works only
   once.
 - **Risk:** a death on the named person may be too damning, and the Seneschal may have caused it.
+
+### Refinement (Dec 21): perhaps a minion
+
+**Michael's notes on the pitch:**
+- The bigger question is whether the person who gets swapped is told anything. A redirected Confessor
+  would presumably learn their new target, which makes the Seneschal loud. If they learn a reading
+  about someone unnamed, that probably creates a big headache.
+- Being a video game can help: the Seneschal can have that control without the NPC knowing their
+  "mind was changed for them". But a good Seneschal later saying "Oh, I made you target someone else
+  against your will" creates some flavour tension.
+- **"Maybe a better fit as a minion?"**
+
+**Suggested version (Vicar): the Demon's steward.** "Each night, walks to one person's door and
+chooses whom they use their gift on that night. They believe the choice was their own."
+- **Not the Poisoner again:** every reading is true. Evil picks what the town looks at: the Seer checks
+  two harmless people, the Warden guards the wrong door, the Confessor calls a Marked soul.
+- **The question of what they're told goes away.** They get an ordinary, named result and think they
+  chose it, so nothing is loud.
+- **How it's caught:** the player can already ask a gift-holder to use their gift a certain way, and
+  they agree or refuse. A Seer who agreed to check Jory and checked Edda instead is the tell. The
+  minion also walks, so it can be seen.
+- **It can land on evil:** evil bluffing a gift can break a promise and blame the Seneschal.
+- **Solver (reasoned, not measured):** likely cheap, because the readings stay true.
+- **Risk:** it needs enough gifts on the script that choose a target (the Seer, Warden, Night Watch,
+  Registrar, Confessor). With few of them it does little.
+- **Open:** does it work every night, or a limited number of times? Can the steered person notice?
+- **Closest cousin:** the Witch in Town of Salem, who also picks someone's target. There, the victim is
+  told.
