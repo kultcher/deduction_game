@@ -466,6 +466,9 @@ static func _watch(w) -> Dictionary:
 ##   the "rather hang the one on the block" part, and the no votes it turned from a yes.
 static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 	var ks := {"choices": 0, "zag": 0, "proof": 0, "frame": 0}
+	# A failed kill's penalty lifted once its protector was gone (Michael, Dec 21; playtest 73956):
+	# candidates it was lifted for, per kill choice, and kills that went back for them.
+	var fk := {"lifted": 0, "reattempted": 0}
 	# Spare the Delusional (Michael, Dec 20; smarter evil 3.1): per kill choice, each candidate evil
 	# took to be Delusional, by whether it really is; the real Delusional it didn't; picks the spare
 	# changed (as `frame` above); and inferred souls killed all the same.
@@ -515,6 +518,11 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 					ks.proof += 1
 				if _beaten_without(scores, "keep_demon_frame", pick):
 					ks.frame += 1
+				for fid in scores:
+					if scores[fid].get("parts", {}).has("failed_explained_away"):
+						fk.lifted += 1
+						if fid == pick:
+							fk.reattempted += 1
 				for id in scores:
 					var real: bool = w.by_id.has(id) and str(w.by_id[id].secret_mod) == "delusional"
 					if scores[id].get("parts", {}).has("inferred_delusional"):
@@ -616,7 +624,7 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 				lr[o] += 1
 			else:
 				lr.unvetted += 1
-	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf, "bare_accuse": ba, "revenant_frame": rv, "spare_delusional": sd}
+	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf, "bare_accuse": ba, "revenant_frame": rv, "spare_delusional": sd, "failed_kill": fk}
 
 ## Whether taking `part` out of a `kill_choice` think's totals lets someone strictly beat the actual
 ## `pick`: a candidate must carry the part, and a tie keeps the pick (Codex on #1145).

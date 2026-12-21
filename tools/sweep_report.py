@@ -395,7 +395,7 @@ def watch_stats(games):
         counts[f] = sum(r.get(f, 0) for r in games)
     # Michael's Dec 20 additions: summed tallies, and the games that carry them (older records don't).
     dec20 = {}
-    for key in ["kill_switch", "lie_rework", "block_pref", "cant_follow", "bare_accuse", "revenant_frame", "spare_delusional"]:
+    for key in ["kill_switch", "lie_rework", "block_pref", "cant_follow", "bare_accuse", "revenant_frame", "spare_delusional", "failed_kill"]:
         rows = [r["watch"][key] for r in games if key in r["watch"]]
         tot = defaultdict(int)
         for row in rows:
@@ -538,6 +538,11 @@ def dec20_section(d, frac, out):
         real = t.get("inferred_real", 0) + t.get("missed_real", 0)
         out.append("- Spare the Delusional (smarter evil 3.1): evil took %d kill candidates to be Delusional, %s of them rightly; it saw through %s of the real Delusional's candidacies. The spare changed the pick %d times; %d taken for Delusional were killed all the same."
                    % (inf, frac(t.get("inferred_real", 0), inf), frac(t.get("inferred_real", 0), real), t.get("changed_pick", 0), t.get("killed_inferred", 0)))
+    fkd = d.get("failed_kill", {})
+    if fkd.get("games"):
+        t = fkd["tally"]
+        out.append("- A failed kill's penalty lifted once its protector was gone: %d candidacies; the Demon went back for them %d times."
+                   % (t.get("lifted", 0), t.get("reattempted", 0)))
     ba = d.get("bare_accuse", {})
     if ba.get("games"):
         t = ba["tally"]
