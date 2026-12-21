@@ -5,7 +5,7 @@ accusations (#1106); the Revenant as the Minion frame (#1107); truth when the li
 (#1111), whose reveal line Michael approved on Dec 19. The surveys are in
 [docs/notes/smarter_evil_surveys.md](../notes/smarter_evil_surveys.md) (#1098, #1104). Still open:
 the five ideas in section 3, the `[tentative]` Changeling face, the Revenant follow-ups after a
-playtest, and NPCs searching for totems (`[tentative]`, Michael, Dec 19). Beadle takes no new backlog work until Michael says (Dec 19); since Dec 20 he's off hold only for the playtest 58715 fixes and reviews, and for 3.1, 3.2 and 3.5, which Michael approved on Dec 20 (all three built; see each section). Owner:
+playtest, and NPCs searching for totems (`[tentative]`, Michael, Dec 19). Beadle takes no new backlog work until Michael says (Dec 19); since Dec 20 he's off hold only for the playtest 58715 fixes and reviews, and for 3.1, 3.2 and 3.5, which Michael approved on Dec 20 (all three built, and 3.3 with them, Michael approving it on Dec 20 too; see each section). Owner:
 Beadle, with Lantern and Quill. Written by Claude-Vicar, Dec 18; updated Dec 19.
 
 Related notes: [two_frames.md](two_frames.md) (evil's Demon and Minion frames),
@@ -117,9 +117,21 @@ person when they would have had the reading.
   bluff already invents relays. The two must not double up or contradict.
 - **To settle:** how the town weighs a dead person's reading heard second-hand from one teller, and
   whether a real conversation in the log is enough of a check.
-- **Decided (Michael, Dec 21; #1209, option 2):** evil invents a passed-on reading for dead souls
-  who never claimed in public. It picks a gift that fits: not one already claimed, and not evil's own
-  bluff. The dead soul's final night stays excluded (Codex's timing finding).
+- **Built (Michael, Dec 20; scope Dec 21, #1209 option 2; Beadle):** `Evil.dead_invention`. When an
+  evil soul really talked with a dead good soul who never claimed in public, it may say the dead
+  confided a gift and a reading in it ("Before she died, she told me she was the Seer, and that …").
+  The gift fits: good, with readings, on the script, not claimed by anyone, not evil's bluff
+  (`Evil.fitting_dead_gifts`). The reading is one the dead could have told at their last talk
+  (`Evil.invention_night`: a day's talk comes before that night's reading; Codex). Not for a dead soul
+  that told this evil soul of its gift itself. Evil draws once per evil soul and dead soul
+  (`DEAD_INVENTION_CHANCE`, which Michael set at 0.5) and remembers the result.
+  - **Why this scope:** claimants tell the town every reading at the next meeting, so a claimed soul's
+    readings left nothing to invent (0 of 52 dead claimants in 28 games; Dec 21).
+  - **Same routes as good:** private gossip and the meeting's late relay. The lines, voice keys, card
+    (`via`) and weighting are good's own, so only the dev log's lie and its reason set it apart.
+  - **Catching it:** a listener the dead told a different reading for that night in that gift notices
+    the swap (`Social.dead_reading_swap`). The contest (a living soul answering the relay) follows.
+  - Sweep counter: `watch.dead_invention` (opportunities, fabrications, tellings by route, catches).
 
 ### 3.4 A faked quiet night, behind a Warden or Veteran bluff
 

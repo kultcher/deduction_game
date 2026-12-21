@@ -1,0 +1,172 @@
+## Smarter evil 3.3, A reading invented for the dead (Michael, Dec 20; docs/design/smarter_evil.md;
+## Evil.dead_invention, MindMeeting._late_relay, Social.dead_reading_swap). Checks:
+##   - an evil soul that talked with a dead good soul who never claimed publicly may say it confided a
+##     gift that fits and a reading in it (Michael, Dec 21): one draw per pair, remembered;
+##   - not for a dead soul that claimed publicly, nor one that told this evil soul of its gift;
+##   - told at the meeting, it reads exactly as a good soul's late relay (the line, the card's via,
+##     no trace of the lie on the card), and the lie is logged with its reason;
+##   - a listener the dead told otherwise notices the swap, doesn't take it, and trusts the teller
+##     less; a listener the dead told nothing takes it as any late relay.
+##   godot --headless --path . --script res://tools/test_dead_invention.gd
+extends SceneTree
+
+const Evil = preload("res://sim/evil.gd")
+const C = preload("res://sim/content.gd")
+const MindMeeting = preload("res://sim/mind_meeting.gd")
+const Social = preload("res://sim/social.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+
+var checks := 0
+var fails := 0
+var draw_yes := true
+
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		fails += 1
+	print(("PASS: " if ok else "FAIL: ") + label)
+
+
+func _init() -> void:
+	_run()
+	print("A reading invented for the dead: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails > 0 else 0)
+
+
+## A passive 7-soul game at its day-3 meeting with the cast (Michael's scope, Dec 21): a living evil
+## soul, a dead good soul that never claimed publicly and told the evil soul nothing of its gift, a gift
+## that fits (good, with readings, on the script, unclaimed, not evil's bluff), and two other living
+## good souls. Whether the evil soul talked with the dead isn't searched for: see _run.
+func _find() -> Dictionary:
+	return FixtureSeeds.search(3, func(g):
+		var w = g.w
+		for n in w.living().filter(func(x): return x.is_evil()):
+			if Evil.fitting_dead_gifts(w, n).is_empty():
+				continue
+			for dd in w.npcs:
+				if dd.alive or dd.is_evil() or dd.claim_public or int(dd.death_day) < 1 or Evil.told_evil_of_gift(n, dd.id):
+					continue
+				if w.living_good().size() >= 2:
+					return {"ok": true, "evil": n.id, "dead": dd.id}
+		return {}, 7, FixtureSeeds.SEEDS_FROM, 40)
+
+
+func _run() -> void:
+	var found: Dictionary = _find()
+	if found.is_empty():
+		check(false, "a day-3 game with a living evil soul, a dead good soul that never claimed, and a gift that fits")
+		return
+	var w = found["g"].w
+	var n = w.by_id[found["evil"]]
+	var dd = w.by_id[found["dead"]]
+	var key: String = "%s:%s" % [n.id, dd.id]
+	# Injected: the two talked on the dead's last day. Play produces talks with the dead (the Dec 21
+	# cohort), but too rarely for a bounded search to find one on its last day.
+	n.talked_with[dd.id] = int(dd.death_day)
+	# The draws come out as each check needs (the scoped decision draws, #1016): the invention's,
+	# and the late relay's decision to speak.
+	w.decision_draw_override = func(_day, _phase, _who, topic, _target, _event, draw, _size):
+		if topic == "dead_invention":
+			return 0.0 if draw_yes else 0.99
+		if topic == "late_relay":
+			return 0.0
+		return draw
+	# Play may already have drawn for this pair; the checks draw afresh (reset for the test).
+	if w.evil_plan.has("dead_inventions"):
+		w.evil_plan["dead_inventions"].erase(key)
+
+	draw_yes = false
+	var rec: Dictionary = Evil.dead_invention(w, n)
+	check(rec.is_empty() or str(rec.get("dead", "")) != dd.id, "the draw says no: nothing to tell")
+	check(w.evil_plan["dead_inventions"].has(key) and not bool(w.evil_plan["dead_inventions"][key]["on"]), "the 'no' is remembered")
+	draw_yes = true
+	rec = Evil.dead_invention(w, n)
+	check(rec.is_empty() or str(rec.get("dead", "")) != dd.id, "never drawn again for that pair")
+	w.evil_plan["dead_inventions"].erase(key)
+
+	# A dead soul that claimed publicly: the town heard its gift and readings, so nothing (Michael, Dec 21).
+	dd.claim_public = true  # set for the check, then restored
+	rec = Evil.dead_invention(w, n)
+	check(rec.is_empty() or str(rec.get("dead", "")) != dd.id, "a dead soul that claimed publicly: nothing invented")
+	dd.claim_public = false
+	w.evil_plan["dead_inventions"].erase(key)
+
+	# The dead told this evil soul a reading itself, so evil knows its gift: nothing (evil keeps what it
+	# hears as heard_reading intel; Codex on #1209). Heard through note_heard, as Social._deliver files
+	# it; removed again for the checks below (reset for the test).
+	var told_n: Dictionary = {"role": str(dd.role), "day": 0, "data": {"test": true}, "text": "a reading told to evil"}
+	var before_keys: Array = n.intel.keys()
+	Evil.note_heard(w, n, dd, {"kind": "reading", "entry": told_n, "from": dd.id})
+	rec = Evil.dead_invention(w, n)
+	check(rec.is_empty() or str(rec.get("dead", "")) != dd.id, "the dead told this evil soul of its gift itself: nothing invented")
+	for k in n.intel.keys():
+		if not (k in before_keys):
+			n.intel.erase(k)
+	w.evil_plan["dead_inventions"].erase(key)
+	# The last reading of a soul the town hanged is the night before (that day's night came after).
+	var hanged_like = {"claimed_role": "seer", "death_day": 3, "death_cause": "executed"}
+	check(Evil.last_reading_night(hanged_like) == 2, "hanged on day 3: its last reading is the second night's, not the third's")
+	var killed_like = {"claimed_role": "seer", "death_day": 3, "death_cause": "demon"}
+	check(Evil.last_reading_night(killed_like) == 3, "taken by the Demon with death day 3: its last reading is the third night's, taken before the kill")
+	check(Evil.invention_night(killed_like, 3) == 2, "a talk on its last day comes before that night's reading: it could tell only the second night's (Codex on #1209)")
+	check(Evil.invention_night(killed_like, 1) == 0 and Evil.invention_night(killed_like, 0) == -1, "a talk on day 1 could tell the first night's; on day 0, nothing")
+	check(Evil.invention_night(killed_like, 4) == -1, "no talk after its death")
+
+	rec = Evil.dead_invention(w, n)
+	if rec.is_empty() or str(rec.get("dead", "")) != dd.id:
+		check(false, "drawn yes: an invention for the dead (none fit: %s)" % str(rec))
+		return
+	var e: Dictionary = rec["entry"]
+	var night: int = int(e.get("day", -1))
+	var fits: Array = Evil.fitting_dead_gifts(w, n)
+	check(not ("gravedigger" in fits) and not ("executor" in fits), "no gift whose reading is about a hanging or a death, which may postdate the talk (Codex on #1209)")
+	# Told by its route, the committed record is passed over, so later dead souls keep their chance
+	# (Codex on #1209).
+	var passed_over: Dictionary = Evil.dead_invention(w, n, func(r): return str(r.get("dead", "")) == dd.id)
+	check(passed_over.is_empty() or str(passed_over.get("dead", "")) != dd.id, "once told by its route, the committed invention isn't offered again")
+	# The same pair in the other order says the same (Codex on #1209).
+	check(Social.reading_data_key({"pair": ["a", "b"], "yes": true}) == Social.reading_data_key({"pair": ["b", "a"], "yes": true}), "a pair named in either order is the same reading")
+	check(Social.reading_data_key({"pair": ["a", "b"], "yes": true}) != Social.reading_data_key({"pair": ["a", "b"], "yes": false}), "a different result isn't")
+	var e_def = C.role_def(str(e.get("role", "")))
+	check(e_def != null and night >= int(e_def.min_gift_day), "the reading's night isn't before its gift begins (Codex on #1209)")
+	check(str(e.get("role", "")) in fits and night == Evil.invention_night(dd, int(dd.death_day), str(e.get("role", ""))), "drawn yes: a reading in a gift that fits (%s, of %s), for a night the dead could have told: %s" % [str(e.get("role", "")), str(fits), str(e.get("text", ""))])
+
+	# Two good listeners: one the dead told its own reading of that night (a different one), before it
+	# died; one it told nothing.
+	var goods: Array = w.living_good().filter(func(x): return x != n)
+	var knows = goods[0]
+	var fresh = goods[1]
+	var real: Dictionary = e.duplicate(true)
+	real.erase("fake")
+	real["data"] = {"told_by_the_dead": true}  # any data other than the invention's
+	real["text"] = "a reading of its own"
+	# Injected: the dead telling it privately before dying, through the gossip delivery itself. In this
+	# scope the dead would have to hold the gift evil names for that to happen; the check is of the swap
+	# rule itself (the contest, test_relay_contest, answers it in play).
+	Social._deliver(w, dd, knows, {"kind": "reading", "entry": real, "about": "", "from": dd.id, "key": "reading:%d:%s" % [night, str(real["role"])]})
+	var trust_before: float = float(knows.npc_trust.get(n.id, 0.5))
+
+	var lines: Array = []
+	var facts: Array = []
+	# Play may already have told it at an earlier meeting; this meeting tells it afresh (reset for the test).
+	n.told_to.erase("town|late:%s:%d:%s" % [dd.id, int(e.get("day", -1)), str(e.get("role", ""))])
+	n.silenced = false
+	var mark: int = w.dlog.entries.size()
+	MindMeeting._late_relay(w, n, lines, facts)
+	check(lines.size() == 1 and str(lines[0]).find("Before %s died, they told me they were the %s" % [dd.name, C.role_name(str(e["role"]))]) >= 0, "told at the meeting in good's own words: %s" % (str(lines[0]) if not lines.is_empty() else "(nothing)"))
+	if not facts.is_empty():
+		var f: Dictionary = facts[0]
+		check(str(f.get("via", "")) == n.id and bool(f.get("public", false)), "the card names the teller as its via, before the town")
+		check(not f.has("fake") and not f.has("lie") and not str(f.get("text", "")).contains("fake"), "nothing on the card marks the lie: %s" % str(f.keys()))
+	else:
+		check(false, "a card for the late relay")
+	var lie_logged: bool = w.dlog.entries.slice(mark).any(func(x): return x.get("type", "") == "think" and x.get("actor", "") == n.id and x.get("data", {}).get("use", "") == "dead_invention" and str(x.get("reason", "")).contains(dd.name))
+	check(lie_logged, "the lie is logged, with its reason")
+
+	var caught: bool = w.dlog.entries.slice(mark).any(func(x): return x.get("type", "") == "npc_trust" and x.get("actor", "") == knows.id and x.get("data", {}).get("why", "") == "caught_dead_reading_swap")
+	check(caught and float(knows.npc_trust.get(n.id, 0.5)) < trust_before, "the listener the dead told otherwise notices the swap and trusts the teller less (%.2f -> %.2f)" % [trust_before, float(knows.npc_trust.get(n.id, 0.5))])
+	var fresh_caught: bool = w.dlog.entries.any(func(x): return x.get("type", "") == "npc_trust" and x.get("actor", "") == fresh.id and x.get("data", {}).get("why", "") == "caught_dead_reading_swap")
+	check(not fresh_caught, "a listener the dead told nothing notices nothing")
+	check(Social.dead_reading_swap(w, knows, n.id, dd, e), "told again, it still doesn't take it")
+	check(not Social.dead_reading_swap(w, knows, n.id, dd, real), "the version the dead told it is no swap")
