@@ -1,7 +1,7 @@
 # Role pitches from the leads (Dec 21, 2026)
 
-**Status:** raw pitches, being refined with Michael a couple at a time. Refined so far: 1 (Poison
-Pen) and 2 (Wrecker, now the Wisp). Each original pitch is kept, with the refinement under it.
+**Status:** raw pitches, being refined with Michael a couple at a time. Discussed so far: 1 to
+7; 8 (the Seneschal) is still to come. Each original pitch is kept, with the refinement under it.
 Suggested versions are Claude-Vicar's; Michael asked for them to be recorded but hasn't approved
 them as designs. Nothing is decided, nothing is to be built, and there are no
 backlog items. Michael (Dec 21): "Those are all solid cores of ideas. Have Vicar record them as
@@ -165,6 +165,11 @@ many traits does this person share with my portrait model?"
   - Traits would have to be shown on each role.
 - **Next, when Michael returns to it:** choose four to six traits that good and evil share evenly.
 
+### Refinement (Dec 21)
+
+Michael: the shared-traits version is "certainly the more interesting angle if we can make it work."
+Nothing further yet.
+
 ## 4. The Vicar (gift; Vicar)
 
 A vicar holds a post in someone else's stead.
@@ -187,6 +192,50 @@ Vicar isn't told."
 - **Open:** does the Vicar choose, or simply take the first claimed post that falls vacant?
   Choosing is more fun, but it needs NPC judgement about the dead.
 
+### Refinement (Dec 21): two roles
+
+**Michael's notes on the pitch:** he likes it, but it's basically BotC's Pixie without the
+double-claim drawback, and stronger if it can choose whose ability to get. He offered two other
+directions and thinks both are worth exploring, one of them renamed.
+
+**4a. The Vicar (Michael's version 1).** "Once per game, names a role. If no player held that role
+this game, the Vicar gains that role's ability. Otherwise, they are drunk (poisoned)." The
+Storyteller deals information that mimics the named role.
+- **Michael's layers:**
+  - It can name a Demon's bluff to challenge that person, but can't know whether its information is
+    true and counters the bluff, or it's drunk and casting doubt on a good player's readings.
+  - It can name an out-of-play role and gain a new ability for the town.
+  - Evil can do just about anything when bluffing it.
+- **Vicar's notes:**
+  - It's a lie test disguised as a power. Name a claimed role, and if the claim is real the Vicar is
+    poisoned; if it's a bluff the Vicar has the real gift. If the two disagree, exactly one is
+    right, barring poison and Delusion.
+  - **Odds:** The Usual Sinners has 15 gifts and a 10-player town deals about 7, so a blind guess is
+    out of play about half the time. Later is safer, with fewer nights left to use it.
+  - The player can already ask a gift-holder to use a gift a certain way, so could suggest the role.
+  - Evil's bluff has to name the role and the night. After that its readings must fit that gift.
+  - Closest BotC cousin: the Philosopher, who makes the original holder drunk instead.
+
+**4b. The Chaplain (Michael's version 2; Vicar's suggested name).** "Each night, learns a piece of
+advice for another NPC that will help good win."
+- **Michael's notes:**
+  - The advice applies to how the other NPC can use its ability. The Chaplain also has a chance to
+    learn advice for the player, and seeks them out.
+  - The key is balance and leaving some uncertainty. A Warden might be told "Choose X or Y tonight",
+    both high-value Demon targets. The Chaplain wouldn't know the advice was meant for a Warden. A
+    Registrar could get the same words, with X and Y people it could confirm or disconfirm.
+  - A ton of leeway for evil.
+- **Two takes on advice and evil targets, both recorded at Michael's request:**
+  1. The advice only ever helps good, but the Chaplain is sometimes told to deliver it to evil.
+  2. The advice is tailored to help its target, whatever their alignment. The Chaplain has to decide
+     whether to pass it to someone they don't trust, or share it with the player, which may give the
+     player useful soft information.
+- **Vicar's notes:**
+  - Advice should say where to look or act, never what to conclude, so the case stays the player's.
+  - It could stay out of the judge: NPCs act on it without treating it as evidence, and the proof is
+    whatever they then learn.
+  - If advice only ever went to good people, receiving it would clear them. Both takes avoid that.
+
 ## 5. The Beadle (gift; Beadle)
 
 **Ability:** "Each night, chalks the doorstep of one person they spoke with that day. At dawn, learns
@@ -202,6 +251,18 @@ whether anyone crossed it, but not who, or which way."
 - **Open:** is having to have spoken that day enough of a limit, or add "never the same door
   twice"?
 
+### Refinement (Dec 21)
+
+**Michael:** might like it purely as written; "might be a little weak but I'm not sure. The concept is
+great though." He then agreed with Vicar's take:
+- **Keep it as written. It isn't weak:** the unbroken line is the strong half. The Demon walks on
+  every kill night and the Poisoner on every night it poisons, so an unbroken line on a kill night
+  nearly clears someone of being either.
+- **A broken line** on a stay-at-home claimant means they lied or had a visitor. Few roles visit a
+  living person's door: the Poisoner, the Warden, the Unrequited, and the Demon if the kill failed.
+- "Spoke with that day" is a good limit, and a Demon who avoids the Beadle becomes suspicious. Add
+  "never the same door twice" only if testing shows it clears people too easily.
+
 ## 6. The Herald (gift; Herald)
 
 **Ability:** "Each night, learns what one other living person's gift showed them that night, but not
@@ -212,6 +273,38 @@ whose gift it was. If that gift was poisoned or false, so is the message."
 - **How evil uses it:** "My message agrees with the Seer" props up a lie, and "I only carry it"
   excuses a wrong one. But each message needs a real sender.
 - **Risk:** double-counting one reading. It also needs enough nightly gifts on the script.
+
+### Refinement (Dec 21): two roles
+
+**Michael's notes on the pitch:** it's very much the existing Copycat idea, so go another way. A
+herald announces information or decrees.
+
+**6a. The decree (Michael's version A).** "You can't nominate. At the start of each meeting, choose
+someone. If they are nominated, only good votes against them are counted."
+- **Michael's notes:** new design territory, and there may be major holes. It makes an interesting
+  risk and reward for evil: if at least one good person votes, they can vote too, and if the count
+  differs you might cast some doubt on them. Risky as an evil bluff, since the count is always
+  correct. A calmer version: "If anyone evil votes, you learn this" (but not who).
+- **Vicar's notes:**
+  - **The hole:** the count is public, so one dropped vote proves the Herald real and says exactly
+    how many evil are among the hands raised.
+  - **Suggested fix:** a Marked soul's vote is sometimes dropped too, by the existing Marked rule.
+  - **Evil's answer** is to keep its hand down, so a decree also protects an innocent from evil
+    piling on.
+  - **Evil's bluff:** a false Herald's decree drops nothing, which reads as "no evil voted". A Herald
+    whose decrees never drop a vote grows suspect, but poison gives it an excuse.
+  - **The calmer version** is close to the Tallyman in words_script_keepers.md, which learns how many
+    evil voted yes on the day's execution.
+
+**6b. The announcement (Michael's version B; needs its own name, Vicar suggests the Crier).** "Each
+morning, you may announce a fact. If the announcement is false, you are silenced the next day." It
+needs a curated list of possible facts (Michael).
+- **Vicar's notes:**
+  - It's a yes-or-no question asked in public, and silence is the answer.
+  - A true announcement and a false one by evil look the same, since a bluffer isn't silenced. Evil
+    can also go quiet on purpose.
+  - Suggested rule for the list: facts about last night or a claim already made ("Edda left home last
+    night", "Hollis's last reading was sound"), never a direct "X is evil".
 
 ## 7. The Bailiff (gift, protect and info, day; Bailiff)
 
@@ -224,6 +317,15 @@ Bailiff learns whether anyone tried."
 - **How evil uses it:** a loud bluff, checkable once ("I held Greta; no one came").
 - **Risk:** silencing a key gift for a night may feel punishing. It overlaps the Warden, so
   ground-and-detect must carry it.
+
+### Refinement (Dec 21)
+
+**Michael:** probably stands as written. The biggest risk is jailing the Demon and preventing a kill.
+But a Demon that can fake a quiet night could also use that to frame whoever is held.
+- **Vicar's note:** the faked quiet night (smarter evil 3.4) is decided but not built, and as written
+  covers only nights when evil is bluffing the Warden or the Veteran. The Bailiff would need it to
+  cover a night when someone else is held, or a quiet night points strongly at the prisoner.
+
 
 ## 8. The Seneschal (gift; Seneschal)
 
