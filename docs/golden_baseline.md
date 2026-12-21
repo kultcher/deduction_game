@@ -68,13 +68,21 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 21, a reading invented for the dead, smarter evil 3.3): `baseline_5912c2c`
+### Current baseline (Dec 21, playtest 35941: no credit for echoing a hanging, smaller confirmation trust): `baseline_d50dd9e`
+
+`tools/golden/baseline_d50dd9e/` is a local Linux capture of `claude/lantern-echo-trust` at `d50dd9e` (main merged in, after #1218 and #1220), captured twice and identical at `--tol 0`. It is `baseline_5912c2c` plus two changes Michael approved (Dec 21; playtest 35941). First, a reading that names as evil someone already hanged, or someone the listener voted to hang, confirms only through its content, never by agreeing with what the listener believes, since the town (or the listener) already said it. Second, the trust a confirming reading earns is cut by about a third: small 0.06 to 0.04, moderate 0.12 to 0.08, known 0.20 to 0.15.
+- **Every seed diverges early** (day 1 or 2), from the smaller trust steps: trust feeds credibility, then beliefs.
+- **42 (7 NPCs):** before, no hanging through day 4. Now Kiran (Clerk, good) is hanged on day 2 and Isolde (Poisoner, evil) on day 3; still running on day 4.
+- **692:** the same hanging on day 3 (Hollis, evil), now nominated by Odette rather than Bart; 63 fewer records.
+- **54875, 900 and 98933:** the same hangings and the same end state on day 4 (54875: Isolde day 2, Agnes day 3; 900: none; 98933: Agnes day 3).
+
+### Previous baseline (Dec 21, a reading invented for the dead, smarter evil 3.3): `baseline_5912c2c` (replaced Dec 21)
 
 `tools/golden/baseline_5912c2c/` is a local Linux capture of `claude/beadle-dead-reading-main` at `5912c2c` (main merged in after #1218), captured twice and identical at `--tol 0`. It is `baseline_1faf729` plus smarter evil 3.3 in Michael's scope (Dec 21, option 2): an evil soul that talked with a dead good soul who never claimed publicly may say it confided a gift that fits and a reading in it. Evil draws once per pair, which takes a value from the world's random stream whether or not it goes ahead.
 - **42, 54875, 692 and 98933 are identical** to `baseline_1faf729`.
 - **900 (7 NPCs):** diverges at refresh #27 (day 2). Constance (evil) had the chance to say the late Lian confided an Archivist reading for the first night, and drew. The shifted stream changes the beliefs after it. Before: good won on day 3 by hanging Constance. Now: no hanging through day 4, still running at the capture's end. (The same divergence as this PR's earlier `baseline_401a424`, taken before #1186 and #1218.)
 
-### Previous baseline (Dec 21, playtest 35941: citations that fit the case): `baseline_1faf729` (replaced Dec 21)
+### Earlier baseline (Dec 21, playtest 35941: citations that fit the case): `baseline_1faf729` (replaced Dec 21)
 
 `tools/golden/baseline_1faf729/` is a local Linux capture of `claude/beadle-35941-fixes` at `1faf729` (main `8b6c8b4` merged in, after #1186), captured twice and identical at `--tol 0`. It is `baseline_cbd02b5` plus the playtest 35941 fixes (Michael, Dec 21): an evil soul's good self follows a rewritten untold report; "it isn't me, look at the other" only for a reading that points the pair toward evil; a cited sighting delivers the night spoken; a repeated late relay is said as agreement; the Veteran never says its gift may have been turned.
 - **Behaviour is identical on all five seeds.** Ignoring reply text, the board and the meeting's case and spoken facts (`--ignore engine,reply,board,case_facts,spoken_facts`), every record matches `baseline_cbd02b5` at `--tol 0`, with the same record counts and outcomes.
