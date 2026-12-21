@@ -391,7 +391,10 @@ static func _night_sightings(w, d, nd: int, vantage: String, how: String, lines:
 
 
 static func _home_alibi(w, d, nd: int) -> Dictionary:
-	var rendered: Dictionary = Dialogue.compose(d.id, Dialogue.alibi_intent("alibi:%d" % nd, C.spoken_when(nd, w.day)),
+	# The voices' alibis say "home all last night": the night goes in that place as a noun ("all
+	# the first night"), as the private answer does (Mind.home_alibi), never as an adverbial
+	# ("all on the first night"; playtest 35941, Argon's analysis).
+	var rendered: Dictionary = Dialogue.compose(d.id, Dialogue.alibi_intent("alibi:%d" % nd, C.spoken_night(nd, w.day)),
 		{"audience": "town", "speech_act": "answer", "trust": d.trust, "pressure": d.pressure}, d.dialogue_memory)
 	return _mind().say(d, rendered["text"])
 

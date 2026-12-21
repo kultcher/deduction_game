@@ -7,6 +7,7 @@ extends SceneTree
 
 const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
+const MindPodium = preload("res://sim/mind_podium.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 
 var checks = 0
@@ -54,5 +55,14 @@ func _init() -> void:
 	check(med_said.ends_with("home on their last night."), "the Medium's 'their last night' stays whole (%s)" % med_said)
 	var plain: Dictionary = {"role": "nightwatch", "day": w.day - 1, "data": {}, "text": "I saw %s out last night" % dead.name}
 	check(str(MindMeeting._info_intent(w, n, plain).statement).ends_with("out."), "a plain closing 'last night' still gives way to the lead")
+	# At the podium, an earlier night goes into "home all last night" as a noun: "all the first
+	# night", never "all on the first night" (playtest 35941, Argon's analysis; Lian's defence).
+	w.day = 4
+	var bad: Array = []
+	for who in w.living():
+		var alibi: String = str(MindPodium._home_alibi(w, who, 1).get("text", ""))
+		if " all on the " in alibi or alibi.begins_with("Home all on") or alibi.begins_with("At home all on"):
+			bad.append(alibi)
+	check(bad.is_empty(), "no podium alibi says 'all on the first night' (%s)" % str(bad))
 	print("Augur wording: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
