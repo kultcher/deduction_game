@@ -65,7 +65,7 @@ func _find_invention() -> Dictionary:
 				var talked: int = int(n.talked_with.get(dd.id, -1))
 				if night < 0 or talked < night or talked > int(dd.death_day):
 					continue
-				if dd.info_log.any(func(e): return int(e.get("day", -1)) == night and bool(e.get("told_town", false))):
+				if Evil.told_town(w, dd.id, night, str(dd.claimed_role)):
 					continue
 				if w.living_good().size() >= 3:
 					return {"ok": true, "evil": n.id, "dead": dd.id}
@@ -143,7 +143,7 @@ func _find_true_relay() -> Dictionary:
 			if dd.alive or dd.is_evil() or not dd.claim_public or not C.has_readings(str(dd.claimed_role)):
 				continue
 			for e in dd.info_log:
-				if str(e.get("role", "")) != str(dd.claimed_role) or bool(e.get("told_town", false)) or not Evil.info_implicates(w, e):
+				if str(e.get("role", "")) != str(dd.claimed_role) or Evil.told_town(w, dd.id, int(e.get("day", -1)), str(e.get("role", ""))) or not Evil.info_implicates(w, e):
 					continue
 				var night: int = int(e.get("day", -1))
 				for m in w.living().filter(func(x): return x.is_evil()):
