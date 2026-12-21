@@ -9,7 +9,7 @@
 extends SceneTree
 
 const GameBoard = preload("res://game/game_board.gd")
-const Game = preload("res://game/game.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const CanvasModel = preload("res://workshop/canvas_model.gd")
 const Solver = preload("res://workshop/solver.gd")
@@ -52,6 +52,10 @@ func _init() -> void:
 	# A count that fits the teller's sighting: nothing to clash with, so still no verdict.
 	var fits: Dictionary = _lie_call(g, lamp.id, [seen, count1], count1, [])
 	check(fits.get("kind", "") == "bare", "a grounds-free lie call on a count that fits the teller's own sighting finds nothing (%s)" % fits.get("kind", "?"))
+	# The teller's own sighting and another witness's cited together: the teller's own words still
+	# carry the clash (Codex on #1208).
+	var mixed: Dictionary = _lie_call(g, lamp.id, [seen, other, count0], count0, [seen, other])
+	check(mixed.get("kind", "") in ["pressed", "self"], "the teller's own sighting cited beside another witness's keeps the self-clash (%s)" % mixed.get("kind", "?"))
 	# Someone else's sighting as grounds isn't a self-clash: it could be the lie instead (Lantern
 	# on #346), so it's weighed as before.
 	var witness: Dictionary = _lie_call(g, lamp.id, [other, count0], count0, [other])
@@ -99,24 +103,21 @@ func _case(g, target: String, type: String, nums: Array) -> Dictionary:
 
 ## A 10-NPC deal with a living good Lamplighter, a subject (the Demon) and a good witness, off the
 ## Changeling (a glimpse could otherwise be a stolen face, which isn't what this suite is about).
+## Found with FixtureSeeds.search_deal: a setup-only search for the cast (CLAUDE.md, Tests).
 func _deal() -> Dictionary:
-	for sd in range(1, 120):
-		var g = Game.new()
-		g.log_dir = "user://test_logs"
+	var no_changeling := func():
 		var sc = load("res://sim/script_def.gd").default_script()
 		sc.minions.erase("changeling")
 		sc.forced = sc.forced.filter(func(r): return r != "changeling")
-		g.new_case(sd, 10, sc)
-		var lamp = null
-		for n in g.w.living_good():
-			if n.role == "lamplighter":
-				lamp = n
-		if lamp == null:
-			continue
-		var witness = g.w.living_good().filter(func(n): return n != lamp)[0]
-		g.w.day = 3
-		return {"g": g, "lamp": lamp, "subject": g.w.by_id[g.w.demon_id], "witness": witness}
-	return {}
+		return sc
+	var found: Dictionary = FixtureSeeds.search_deal(func(g) -> Dictionary:
+		var lamps: Array = g.w.living_good().filter(func(n): return n.role == "lamplighter")
+		if lamps.is_empty():
+			return {}
+		return {"lamp": lamps[0], "witness": g.w.living_good().filter(func(n): return n != lamps[0])[0], "subject": g.w.by_id[g.w.demon_id]}, 10, FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_COUNT, no_changeling)
+	if not found.is_empty():
+		found.g.w.day = 3
+	return found
 
 
 func _done() -> void:

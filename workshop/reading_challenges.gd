@@ -230,7 +230,9 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 		var counted = _fraction(view, report, listener.knowledge, reference)
 		var fraction: float = counted.fraction
 		var has_reference: bool = counted.possible
-		var grounds: Array = cards.filter(func(c): return c.id in challenge.get("supports", []) and c.id != id and not c.get("quoted", false) and quality(listener, c.source) >= Tuning.Workshop.CHALLENGE_GROUND_MIN_QUALITY)
+		# The teller's own statements are exempt from the trust floor on grounds, cited or not: they
+		# are weighed against the teller's own words (Michael, Dec 21; Codex on #1208).
+		var grounds: Array = cards.filter(func(c): return c.id in challenge.get("supports", []) and c.id != id and not c.get("quoted", false) and (quality(listener, c.source) >= Tuning.Workshop.CHALLENGE_GROUND_MIN_QUALITY or (challenge.mode == "lying" and str(c.get("source", "")) == teller)))
 		# A lie call with no grounds takes the speaker's own other statements in the case as its
 		# grounds (Michael, Dec 21; playtest 73956: "he lied about the count" beside his own
 		# sighting). Not an NPC's defence, which keeps its own grounds. The trust floor doesn't
@@ -285,7 +287,12 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 			elif not own.is_empty():
 				var own_alone = Solver.solve(view, own, {}, {}, listener.knowledge)
 				var own_with = Solver.solve(view, own + [report], {}, {}, listener.knowledge)
-				self_clash = not own_alone.worlds.is_empty() and own_alone.movement_ok and (own_with.worlds.is_empty() or not own_with.movement_ok)
+				var own_ok: bool = not own_alone.worlds.is_empty() and own_alone.movement_ok
+				self_clash = own_ok and (own_with.worlds.is_empty() or not own_with.movement_ok)
+				# A count's clash is soft, as above: the teller's own statements alone rule its
+				# sound branch out (Codex on #1208).
+				if not self_clash and own_ok and str(report.get("role", "")) == "lamplighter" and report.get("data", {}).has("count"):
+					self_clash = LiveFactors.count_ruled_out(view, report, own + [report], str(listener.get("id", "")))
 			if self_clash:
 				strength = 1.0
 		# The player's call itself adds weight to its grounds' side (Michael, Nov 19): the
