@@ -44,7 +44,6 @@ internal static class LiveActivityKernel
     private static double _vigilMiss = double.NaN;
     private static double _walkerClaimGift = double.NaN;
     private static double _walkerClaimHome = double.NaN;
-    private static double _walkerClaimSecret = double.NaN;
     private static double _monitorBrokenWalkedChance = double.NaN;
 
     private static double RequireTuning(double value, string name)
@@ -58,15 +57,14 @@ internal static class LiveActivityKernel
     public static double VigilMiss => RequireTuning(_vigilMiss, nameof(VigilMiss));
     public static double WalkerClaimGift => RequireTuning(_walkerClaimGift, nameof(WalkerClaimGift));
     public static double WalkerClaimHome => RequireTuning(_walkerClaimHome, nameof(WalkerClaimHome));
-    public static double WalkerClaimSecret => RequireTuning(_walkerClaimSecret, nameof(WalkerClaimSecret));
     public static double MonitorBrokenWalkedChance => RequireTuning(_monitorBrokenWalkedChance, nameof(MonitorBrokenWalkedChance));
 
     public static bool IsTuningConfigured =>
         !double.IsNaN(_vigilMiss) && !double.IsNaN(_walkerClaimGift)
-        && !double.IsNaN(_walkerClaimHome) && !double.IsNaN(_walkerClaimSecret)
+        && !double.IsNaN(_walkerClaimHome)
         && !double.IsNaN(_monitorBrokenWalkedChance);
 
-    public static void ConfigureTuning(double vigilMiss, double walkerClaimGift, double walkerClaimHome, double walkerClaimSecret, double monitorBrokenWalkedChance)
+    public static void ConfigureTuning(double vigilMiss, double walkerClaimGift, double walkerClaimHome, double monitorBrokenWalkedChance)
     {
         if (double.IsNaN(vigilMiss) || double.IsInfinity(vigilMiss))
             throw new ArgumentOutOfRangeException(nameof(vigilMiss), "VigilMiss must be finite.");
@@ -74,14 +72,11 @@ internal static class LiveActivityKernel
             throw new ArgumentOutOfRangeException(nameof(walkerClaimGift), "WalkerClaimGift must be finite.");
         if (double.IsNaN(walkerClaimHome) || double.IsInfinity(walkerClaimHome))
             throw new ArgumentOutOfRangeException(nameof(walkerClaimHome), "WalkerClaimHome must be finite.");
-        if (double.IsNaN(walkerClaimSecret) || double.IsInfinity(walkerClaimSecret))
-            throw new ArgumentOutOfRangeException(nameof(walkerClaimSecret), "WalkerClaimSecret must be finite.");
         if (double.IsNaN(monitorBrokenWalkedChance) || double.IsInfinity(monitorBrokenWalkedChance))
             throw new ArgumentOutOfRangeException(nameof(monitorBrokenWalkedChance), "MonitorBrokenWalkedChance must be finite.");
         _vigilMiss = vigilMiss;
         _walkerClaimGift = walkerClaimGift;
         _walkerClaimHome = walkerClaimHome;
-        _walkerClaimSecret = walkerClaimSecret;
         _monitorBrokenWalkedChance = monitorBrokenWalkedChance;
     }
 
@@ -90,7 +85,6 @@ internal static class LiveActivityKernel
         _vigilMiss = double.NaN;
         _walkerClaimGift = double.NaN;
         _walkerClaimHome = double.NaN;
-        _walkerClaimSecret = double.NaN;
         _monitorBrokenWalkedChance = double.NaN;
     }
     public const int KindAlibi = 5;
@@ -158,10 +152,6 @@ internal static class LiveActivityKernel
         (cardInts[off + 18] & personBit) != 0 ? cardInts[off + 19] * 1e-9 : cardDoubles[cardIdx * 2 + 1];
     private static double FaceClose() => _faceChance < 0.0 ? 1.0 : _faceChance + (1.0 - _faceChance) * _faceProd;
 
-    /// The generic secret errand (every good person ~10% likely to walk on an errand): retired
-    /// with the flavour secrets (Michael, Nov 21); the switch is for measuring it.
-    public static bool SecretErrand = false;
-
     // Movement role codes (slot 7):
     public const int MoveRoleEmpty = 0;
     public const int MoveRoleNightwatch = 1;
@@ -180,7 +170,6 @@ internal static class LiveActivityKernel
     // Profile kind codes:
     private const int ProfOrdinary = 0;
     private const int ProfGift = 1;
-    private const int ProfSecret = 2;
     private const int ProfMinion = 3;
     private const int ProfDemon = 4;
 
@@ -946,50 +935,32 @@ internal static class LiveActivityKernel
             }
         }
 
+        // A good person is home or out on a walking gift, nothing else: the generic "night secret"
+        // (a good soul out on an errand of their own) is gone, its share kept home (Michael, Dec 21:
+        // night secrets abandoned for strictly mechanical solutions). Only a burden that walks
+        // (Unrequited) explains a good walk now, in its own worlds and through a claim of it.
         if (roleCode != MoveRoleEmpty && hasSourceHw)
         {
             double strength = RoleHearing(personIdx, roleToken, roleCode, cardInts, cardDoubles, cardCount);
             outProfKinds[0] = ProfOrdinary;
-            outProfWeights[0] = SolverBridge.GodotLerpf(0.75, gift ? WalkerClaimHome : 0.9, strength);
+            outProfWeights[0] = SolverBridge.GodotLerpf(0.85, gift ? WalkerClaimHome : 1.0, strength);
             outProfKinds[1] = ProfGift;
             outProfWeights[1] = SolverBridge.GodotLerpf(0.15, gift ? WalkerClaimGift : 0.0, strength);
-            outProfKinds[2] = ProfSecret;
-            outProfWeights[2] = SolverBridge.GodotLerpf(0.1, gift ? WalkerClaimSecret : 0.1, strength);
-            profCount = 3;
+            profCount = 2;
         }
         else if (roleCode != MoveRoleEmpty && !gift)
         {
             outProfKinds[0] = ProfOrdinary;
-            outProfWeights[0] = 0.9;
-            outProfKinds[1] = ProfSecret;
-            outProfWeights[1] = 0.1;
-            profCount = 2;
+            outProfWeights[0] = 1.0;
+            profCount = 1;
         }
         else
         {
             outProfKinds[0] = ProfOrdinary;
-            outProfWeights[0] = gift ? WalkerClaimHome : 0.75;
+            outProfWeights[0] = gift ? WalkerClaimHome : 0.85;
             outProfKinds[1] = ProfGift;
             outProfWeights[1] = gift ? WalkerClaimGift : 0.15;
-            outProfKinds[2] = ProfSecret;
-            outProfWeights[2] = gift ? WalkerClaimSecret : 0.1;
-            profCount = 3;
-        }
-        if (!SecretErrand)
-        {
-            // Retired: the errand's share stays home. An Unrequited claim still raises its
-            // claimant's ordinary walk rate (FlagClaimWalks, in BuildProfilePaths).
-            for (int p = 0; p < profCount; p++)
-            {
-                if (outProfKinds[p] == ProfSecret)
-                {
-                    outProfWeights[0] += outProfWeights[p];
-                    outProfKinds[p] = outProfKinds[profCount - 1];
-                    outProfWeights[p] = outProfWeights[profCount - 1];
-                    profCount -= 1;
-                    break;
-                }
-            }
+            profCount = 2;
         }
     }
 
@@ -1046,7 +1017,6 @@ internal static class LiveActivityKernel
             // The Confessor (and the Warden, except against a delayed Demon) has no gift on night 0
             // (min_gift_day = 1), so a night-0 outing isn't their gift.
             ProfGift => night < 1 ? (roleCode == MoveRoleConfessor ? 0.0 : (roleCode == MoveRoleWarden ? delayedShare : 1.0)) : 1.0,
-            ProfSecret => 0.55,
             _ => 0.05
         };
 
@@ -1057,10 +1027,11 @@ internal static class LiveActivityKernel
                 int off = c * CardStride;
                 int flags = cardInts[off + 1];
                 if (cardInts[off] == KindSecretClaim && (flags & FlagQuoted) == 0
-                    && (SecretErrand || (flags & FlagClaimWalks) != 0)
+                    && (flags & FlagClaimWalks) != 0
                     && cardInts[off + 3] == personIdx
                     && night >= cardInts[off + 18] && night <= cardInts[off + 19])
                 {
+                    // A claimed Unrequited holder's visit rate, as far as the claim is believed.
                     double candRate = SolverBridge.GodotLerpf(0.05, 0.55, cardDoubles[c * 2]);
                     if (candRate > rate)
                     {
