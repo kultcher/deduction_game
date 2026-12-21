@@ -160,6 +160,11 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	# What they say follows what the case did to their belief (see _belief_stance_text).
 	var stance_subject: String = headline.conclusion.get("a", "")
 	var stance_before: float = bounded_suspicion(n, stance_subject)
+	# Log only: the stored suspicion before the 0 floor, and the chance it acts on, beside the
+	# bounded value the stance reads (Michael, Dec 21; playtest 35941: strong cases logged
+	# 0.000 -> 0.000 while the listener's chance moved 13% -> 18%, below the prior).
+	var raw_before: float = float(n.suspicion.get(stance_subject, 0.1))
+	var acting_before: float = _acting_chance(g, listener_key, stance_subject)
 	# What they believed before this case, for its claims' credibility snapshot (Muse #6; Codex on #959).
 	var beliefs_then: Dictionary = preload("res://game/credibility.gd").beliefs_now(n)
 	var initial_span = Profiler.open("initial_refresh")
@@ -458,7 +463,9 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		# The values the voiced stance was read from, before later refreshes in this command (the
 		# trust cost, a smear's backlash) move the belief again: the I2 probe's reject_reason reads
 		# them (Codex on #1036). Log only; nothing reads it back.
-		stance_data.merge({"belief_before": stance_before, "belief_after": stance_after, "nothing_new": fresh.is_empty()})
+		stance_data.merge({"belief_before": stance_before, "belief_after": stance_after, "nothing_new": fresh.is_empty(),
+			"stored_before": raw_before, "stored_after": float(n.suspicion.get(stance_subject, 0.1)),
+			"chance_before": acting_before, "chance_after": _acting_chance(g, listener_key, stance_subject)})
 	g.w.dlog.add("argument_stance", n.id, root.conclusion.get("a", ""), stance_data)
 	# A public case they said they accepted: if they then vote no on that person, they say
 	# why (meeting plan M2d, vote resistance lines).
@@ -622,6 +629,11 @@ static func held_back_chance(posterior: Dictionary, withheld: Dictionary, target
 ## would count as 6 points toward evil though the belief stayed at 0 (agency narrative check B5,
 ## Coroner, Dec 15). Unlike Mind.susp, a Workshop "public good" listener's view isn't zeroed here:
 ## the stance is about what the case did to their belief.
+## The listener's acting chance that `subject` is evil, from its last connections refresh
+## (proposal.connections.posterior), or -1 if it has none. Log only.
+static func _acting_chance(g, listener_key: String, subject: String) -> float:
+	return float(g._workshop_evaluations.get(listener_key, {}).get("proposal", {}).get("connections", {}).get("posterior", {}).get(subject, -1.0))
+
 static func bounded_suspicion(n, subject: String, missing: float = 0.1) -> float:
 	return clampf(float(n.suspicion.get(subject, missing)), 0.0, Tuning.Mind.MAX_SUSPICION)
 
