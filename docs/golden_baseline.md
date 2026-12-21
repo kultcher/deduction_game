@@ -68,13 +68,14 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 21, playtest 35941: no credit for echoing a hanging, smaller confirmation trust): `baseline_11bff9a`
+### Current baseline (Dec 21, the town's pile-on weakened): `baseline_5cb3aec`
 
-`tools/golden/baseline_11bff9a/` is a local Linux capture of `claude/lantern-echo-trust` at `11bff9a` (main `0e8f00b` merged in, after #1229), captured twice and identical at `--tol 0`. It is `baseline_6f73c18` plus two changes Michael approved (Dec 21; playtest 35941). First, a reading that names as evil someone already hanged, or someone the listener voted to hang, confirms only through its content, never by agreeing with what the listener believes, since the town (or the listener) already said it. Second, the trust a confirming reading earns is cut by about a third: small 0.06 to 0.04, moderate 0.12 to 0.08, known 0.20 to 0.15. It matches this PR's earlier `baseline_183a82a` (taken before #1229) at `--tol 1e-9`.
-- **Every seed diverges early** (day 1 or 2), from the smaller trust steps: trust feeds credibility, then beliefs.
-- **42 (7 NPCs):** before, no hanging through day 4. Now Kiran (Clerk, good) is hanged on day 2 and Isolde (Poisoner, evil) on day 3; still running on day 4.
-- **692:** the same hanging on day 3 (Hollis, evil), now nominated by Odette rather than Bart; 63 fewer records.
-- **54875, 900 and 98933:** the same hangings and the same end state on day 4 (54875: Isolde day 2, Agnes day 3; 900: none; 98933: Agnes day 3).
+`tools/golden/baseline_5cb3aec/` is a local Linux capture of `claude/beadle-bandwagon-lowest` at `5cb3aec` (main merged in after #1229), captured twice and identical at `--tol 0`, and matching this PR's first capture (`baseline_d0d17e2`, on #1226) at `--tol 1e-9`. It is `baseline_6f73c18` with `CONSENSUS_BASE` 0.09 → 0.06 and `CONSENSUS_CAP` 0.22 → 0.15 (Michael, Dec 21: "lowest" from Beadle's 10-game test). Every voter's push from the town changes, so every seed diverges at its first meeting.
+- **42 (7 NPCs):** diverges at record 55 (day 2). Outcome unchanged: no hanging through day 4, still running.
+- **54875 (10 NPCs):** diverges at record 25 (day 1). Isolde (evil, Changeling) is still hanged on day 2. On day 3 the town now hangs Jory (the Demon, 5 votes) instead of Agnes (evil, Revenant, 6 votes), and good wins on day 3. Before: still running at day 4.
+- **692 (10 NPCs):** diverges at record 20 (day 1). On day 3 the town now hangs Odette (good, Sexton, 6 votes) instead of Hollis (the Demon, 5 votes). Still running at day 4.
+- **900 (7 NPCs):** diverges at record 17 (day 1). Outcome unchanged: no hanging through day 4, still running.
+- **98933 (10 NPCs):** diverges at record 20 (day 1). Outcome unchanged: Agnes (evil, Poisoner) hanged on day 3 by 5 votes; still running at day 4.
 
 ### Previous baseline (Dec 21, night secrets purged from the judge): `baseline_6f73c18` (replaced Dec 21)
 

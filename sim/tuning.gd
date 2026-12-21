@@ -917,9 +917,14 @@ class Meeting:
 	const RELAY_CORROBORATE = 0.05
 
 	## Social consensus bandwagon pressure
-	const CONSENSUS_BASE = 0.09
+	# Each voice adds BASE x (0.5 + trust), each further voice half the one before, up to CAP.
+	# Weakened from 0.09 / 0.22 (Michael, Dec 21; Beadle's 10-game test, seeds 310000-310009,
+	# 10 passive 10-NPC games each): hangings that carried only because of the pile-on fell from
+	# about one in three to about one in five, and "everyone but the nominee" votes from 30 of
+	# 109 to 21 of 90, with the town hanging just as often.
+	const CONSENSUS_BASE = 0.06
 	const CONSENSUS_FADE = 0.6
-	const CONSENSUS_CAP = 0.22
+	const CONSENSUS_CAP = 0.15
 	const CONSENSUS_HINT = 1.15
 
 	## Self-defence moves
