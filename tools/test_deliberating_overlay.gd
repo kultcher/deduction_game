@@ -133,15 +133,18 @@ func _run() -> void:
 	await _frames()
 	scene.defer_deliberating = true
 	scene.use_worker_thread = true
+	# Count only issued commands in tguard; use a separate wall-clock deadline for worker waits
+	# so slower runners don't stop driving before Day 2 dawn (Codex on #1207).
 	var tguard := 0
-	while scene.g.w.day < 2 and scene.g.state != "over" and tguard < 60:
-		tguard += 1
+	var t_deadline: int = Time.get_ticks_msec() + 30000
+	while scene.g.w.day < 2 and scene.g.state != "over" and tguard < 60 and Time.get_ticks_msec() < t_deadline:
 		if scene.g.meeting_streaming():
 			scene.finish_streaming()
 			continue
 		if scene._cmd_busy:
 			await _frames(2)
 			continue
+		tguard += 1
 		var cmd: String = "wait"
 		if scene.g.state == "approach": cmd = "decline"
 		elif scene.g.state == "talk": cmd = "bye"
@@ -150,8 +153,9 @@ func _run() -> void:
 		elif scene.g.state == "night": cmd = "sleep"
 		scene._run(cmd)
 		await _frames(2)
-	while scene._cmd_busy:
+	while scene._cmd_busy and Time.get_ticks_msec() < t_deadline:
 		await _frames(2)
+	check(Time.get_ticks_msec() < t_deadline, "worker-thread loop completed before deadline")
 	check(scene._worker_thread == null and not scene.deliberating.visible and not scene.cmd_blocker.visible,
 		"worker thread cleans up cleanly and hides overlay/blocker")
 	check(scene.g.w.day == tref.w.day and scene.g.w.phase == tref.w.phase and scene.g.state == tref.state,
