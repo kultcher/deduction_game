@@ -1168,6 +1168,12 @@ static func _person_status(run: Dictionary, by_id: Dictionary, held: Array, prov
 				var role_s: String = str(c.get("role", c.get("data", {}).get("role", "")))
 				if role_s != "" and role_s not in claims_by_p[subj]:
 					claims_by_p[subj].append(role_s)
+				# A confessed burden keeps its kind in data.secret_kind, with no role
+				# (LiveAssessment.activity_card; Codex on #1186).
+				var d_c = c.get("data", {})
+				var burden_s: String = str(d_c.get("secret_kind", "")) if typeof(d_c) == TYPE_DICTIONARY else ""
+				if burden_s != "" and ("burden:" + burden_s) not in claims_by_p[subj]:
+					claims_by_p[subj].append("burden:" + burden_s)
 	var pub_roles: Dictionary = run.listener.get("knowledge", {}).get("public_roles", {})
 	for p in pub_roles:
 		var ps: String = str(p)
@@ -1289,7 +1295,9 @@ static func candidates(item_list: Array, seeds: Array, firsthand_ids: Array, mem
 			if it.key in before:
 				test.append(it.key)
 				continue
-			var is_new: bool = it.ids.any(func(id): return not r_known.has(id))
+			# New in its context counts too: a confession, bond or home card can change how the
+			# item meets the seed without touching its own cards (Codex on #1186).
+			var is_new: bool = _union(it.ids, it.get("ctx", [])).any(func(id): return not r_known.has(id))
 			var touches_changed: bool = false
 			if not is_new and not changed_people.is_empty():
 				for p in _touched_people(by_id, _union(it.ids, it.get("ctx", [])), people, block_residents):

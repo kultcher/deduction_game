@@ -194,6 +194,25 @@ func _tests_and_members() -> void:
 		"changed_people": {}, "seed_cards": [["own", "extra"], []]})
 	check(inc_seed_grew.rebuilt and not inc_seed_grew.incremental and inc_seed_grew.test == ["a", "night:1", "b"],
 		"next day seed card contents changing triggers a full rebuild even when seed key is unchanged (%s)" % str(inc_seed_grew.test))
+	# A context card gained since the last full rebuild (a confession, bond or home) re-tests the
+	# item it frames, though the item's own cards are old (Codex on #1186).
+	var ctx_list: Array = item_list.map(func(it): return it.duplicate(true))
+	for it in ctx_list:
+		if it.key == "a":
+			it.ctx = ["conf"]
+	var inc_ctx: Dictionary = Connections.candidates(ctx_list, ["own"], ["own"], inc_mem, 4, {
+		"enabled": true, "by_id": inc_by_id, "people": inc_people, "block_residents": inc_blocks,
+		"changed_people": {}, "seed_cards": [["own"], []]})
+	check(inc_ctx.incremental and "a" in inc_ctx.test,
+		"next day incremental: an item whose context gained a card since the last full rebuild is re-tested (%s)" % str(inc_ctx.test))
+	# A confessed burden (a secret_claim: no role, its kind in data.secret_kind) marks its
+	# subject's status as changed (Codex on #1186).
+	var st_run: Dictionary = {"people": ["edda", "greta"], "view": {"timeline": {"events": []}}, "listener": {"knowledge": {}}, "baseline": {"edda": 0.3, "greta": 0.3}}
+	var st_by_id: Dictionary = {"conf": {"id": "conf", "kind": "secret_claim", "source": "edda", "subject": "edda", "role": "", "data": {"secret_kind": "marked"}}}
+	var before_conf: Dictionary = Connections._person_status(st_run, st_by_id, [], {})
+	var after_conf: Dictionary = Connections._person_status(st_run, st_by_id, ["conf"], {})
+	check(before_conf.edda != after_conf.edda and before_conf.greta == after_conf.greta,
+		"a confessed burden changes its subject's status snapshot, and no one else's (%s -> %s)" % [str(before_conf.edda), str(after_conf.edda)])
 	var inc_same_day_seed: Dictionary = Connections.candidates(item_list, ["own"], ["own"], inc_mem, 3, {
 		"enabled": true, "by_id": inc_by_id, "people": inc_people, "block_residents": inc_blocks,
 		"changed_people": {}, "seed_cards": [["own", "extra"], []]})
