@@ -277,9 +277,15 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	var already_aligned: bool = false
 	var fell: bool = false  # the case moved their belief away from the claim
 	var stance_after: float = -1.0  # the belief the voiced stance was read from, for the log
+	# The stored and acting values beside it, snapshotted here: the trust, wrong-premise and
+	# backlash refreshes below move beliefs again after the stance is chosen (Codex on #1220).
+	var raw_after: float = -1.0
+	var acting_after: float = -1.0
 	if not repeated and text == assessment.response and stance_subject != "" and g.w.by_id.has(stance_subject):
 		var after_susp: float = bounded_suspicion(n, stance_subject)
 		stance_after = after_susp
+		raw_after = float(n.suspicion.get(stance_subject, 0.1))
+		acting_after = _acting_chance(g, listener_key, stance_subject)
 		already_aligned = holds_claim(headline.conclusion.type, stance_before)
 		text = _belief_stance_text(g, n, headline.conclusion.type, stance_subject, stance_before, assessment.stance, text, fresh.is_empty())
 		if headline.conclusion.type in ["evil", "demon", "suspicious", "good", "marked"]:
@@ -464,8 +470,8 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		# trust cost, a smear's backlash) move the belief again: the I2 probe's reject_reason reads
 		# them (Codex on #1036). Log only; nothing reads it back.
 		stance_data.merge({"belief_before": stance_before, "belief_after": stance_after, "nothing_new": fresh.is_empty(),
-			"stored_before": raw_before, "stored_after": float(n.suspicion.get(stance_subject, 0.1)),
-			"chance_before": acting_before, "chance_after": _acting_chance(g, listener_key, stance_subject)})
+			"stored_before": raw_before, "stored_after": raw_after,
+			"chance_before": acting_before, "chance_after": acting_after})
 	g.w.dlog.add("argument_stance", n.id, root.conclusion.get("a", ""), stance_data)
 	# A public case they said they accepted: if they then vote no on that person, they say
 	# why (meeting plan M2d, vote resistance lines).
