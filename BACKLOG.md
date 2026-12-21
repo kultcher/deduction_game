@@ -72,6 +72,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   1. An NPC defender's challenge isn't stored as a case
 - [6. The connections model: open items](#6-the-connections-model-open-items)
   1. Gift doubt for readings the judge doesn't check
+  2. Evil's invented content that echoes a public claim shouldn't count as a lucky hit
 
 Tags: **[decided]** = direction agreed, ready to build; **[open]** = path not chosen yet;
 **[watch]** = no change, keep an eye on it; **[tentative]** = proposal for later design or
@@ -537,6 +538,11 @@ Tier 3 file splits, which closed on Dec 13 when #995 merged (BACKLOG_COMPLETED.m
   movement, or not at all. Extending the doubt there would use the movement factor's own
   "this list or guard was broken" posterior. Owner Lantern. Kept in BACKLOG (Michael, Dec 20):
   minor, but a gap worth closing. Checked Dec 20: not built. **[open]**
+
+- **Evil's invented content that echoes a public claim shouldn't count as a lucky hit** (Michael,
+  Dec 21). When a made-up reading or sighting from evil only repeats something already claimed in
+  public, the judge shouldn't credit it as a true reading that happened to land. Owner
+  **Lantern**. `[open]`
 
 ## Closed
 

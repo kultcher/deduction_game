@@ -117,6 +117,9 @@ person when they would have had the reading.
   bluff already invents relays. The two must not double up or contradict.
 - **To settle:** how the town weighs a dead person's reading heard second-hand from one teller, and
   whether a real conversation in the log is enough of a check.
+- **Decided (Michael, Dec 21; #1209, option 2):** evil invents a passed-on reading for dead souls
+  who never claimed in public. It picks a gift that fits: not one already claimed, and not evil's own
+  bluff. The dead soul's final night stays excluded (Codex's timing finding).
 
 ### 3.4 A faked quiet night, behind a Warden or Veteran bluff
 
