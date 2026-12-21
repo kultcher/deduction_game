@@ -1,0 +1,171 @@
+Great case — and brutal ending: you had all three evils pegged (`Lian` = Demon, `Hollis` = Poisoner, `Agnes` = Scion) and still got `identified_but_lost`. This log also turned up **several concrete bugs** and one really revealing gameplay moment.
+
+---
+
+### 1. The Case Arc: How You Lost Despite Solving It
+
+- **Day 2:** Town hung **Merrin** (Warden, Seer red herring) 7–2; your counter-nomination on Lian (`#76`, `weak`) got blocked by `prefers_block: -0.40`.
+- **Day 3:** Your `strong` case `#131` on Lian missed Dorian's vote by **`0.0004`** (`score 0.43` vs `need 0.43`, `seq 1004`), and **Lian bussed Hollis** (nominating and casting the decisive 4th YES vote to keep cover, `seq 1024–1055`), hanging the Poisoner.
+- **Day 4 — the turning point (`seq 1355–1477`):**
+  - You put **Lian on the block** (`3 of 6`: Dorian, Odette, you) with `strong` case `#163`.
+  - Lian counter-nominated **Dorian**, and you presented a **`damning`** 8-card defense case (`#167`: *"Dorian is good"*).
+  - **What went wrong with `#167`:**
+    - `case_push` was **`0.0`** for both good listeners (`Isolde` and `Odette`, `seq 1452–1454`).
+    - Because `#167` included **card `#143` (your Night 3 Chapel Hill lookout seeing Dorian out on the night Nisha died there)** — which Odette hadn't heard yet (`nothing_new: false`) — presenting your defense of Dorian actually pushed **Odette's suspicion of Dorian UP from `0.169` to `0.213`**!
+    - That `+0.044` bump flipped Odette from NO to YES (`margin: +0.032`, `seq 1461`), and she literally cited your own card as her reason: *"I voted to hang Dorian, though only just: the Demonologist saw them out on Chapel Hill last night."* (`seq 1471`).
+    - Dorian hung 4–1 over Lian, dropping the town to 3 (Odette + Lian + Agnes) where evil could tie Day 5 (`2–2`) and close it out on Day 6 (you also voted YES on Odette at `seq 1766`, putting her on the block 3–1 before she counter-nominated Lian).
+
+---
+
+### 2. Concrete Bugs Spotted in the Log
+
+1. **Hollis's cover mind keeps pre-rewrite Night Watch cards after `fake_info_reworked` (`seq 269–270`, `581–589`, `1119–1125`):**
+   - On Day 2 morning, Hollis rewrote his untold Night 1 Night Watch report from `"Merrin and Nisha"` to `"I watched the Market: I saw Merrin out"` (`seq 269–270`), and on Day 3 morning rewrote Night 2 from `"Dorian and Nisha"` to `"I watched the Square: I saw Odette out"` (`seq 750–751`).
+   - Yet on **both** Day 2 (`seq 581–589`) and Day 3 (`seq 1119–1125`), Hollis nominated **Nisha** citing *"my own watch saw them out at night"* — and then read aloud reports naming **Merrin** and **Odette**, not Nisha! His cover mind's ledger still held the old pre-rewrite card IDs (`fact:90051936...`, `fact:21f14abf...`). (The fabrication `why` string at `seq 264`/`742` also still says *"added a false sighting of Nisha"*.)
+2. **Truncated Medium text (`seq 1716`, `1736`):**
+   - Agnes's Night 5 reading (`seq 1664`: `"...home on their last night"`) got rendered as:
+     > `"Last night, communing with the dead at Isolde's hearth, I learned only that they were home on their."`
+   - Looks like the ordinal-night/text-cleanup pass stripped `"last night"` out of `"on their last night"`.
+3. **Grammar glitch in Lian's podium defence (`seq 986`, `1370`, `1609`):**
+   - `"Home all on the first night."` / `"At home all on the first night."` (missing `"of"` or extra `"on"` when substituting `"last night"` → `"on the first night"`).
+4. **Town rewarded Lian with trust for claiming Merrin was the Revenant (`seq 866–939`):**
+   - Merrin was hanged on Day 2 (`seq 708`) with 7 yes-votes and **no Revenant curse activated**. When Lian claimed on Day 3 that Merrin was the Revenant (`seq 866`), **4 good NPCs** (Nisha `seq 868`, Dorian `seq 886`, Odette `seq 902`, Isolde `seq 939`) all gave Lian a `+0.06` to `+0.12` `npc_trust` confirmation boost (*"lian's reading confirms what X believes"*). Only Odette later flagged it as contradicting the facts on Day 5 (`seq 1571`).
+5. **Veteran self-doubt wording (`seq 1738–1742`):**
+   - On Day 6, Odette (good Veteran, survived the Demon's Night 5 attack, Poisoner Hollis dead since Day 3) announced `38%` self-doubt: *"I wouldn't trust my readings just now. I suspect something's been tampering with my gift."*
+   - Mechanically she still thinks a Poisoner might be alive (because of Lian's fake Gravedigger reading clearing Hollis), so the math has some reason for doubt, but a Veteran who physically survived an attack saying *"my readings / tampering with my gift"* reads awkwardly.
+
+---
+
+### 3. Design / Belief-Model Observations
+
+- **Why Isolde stayed at `0.000` suspicion on Lian all game (`seq 971`, `1360`, `1382`):**
+  - Isolde's poisoned Night 0 Rumormonger reading (*"one of Lian and Dorian is Delusional"*) pinned one of them as good. Once Lian's fake Gravedigger reading earned Isolde's trust and Dorian looked suspicious, Isolde locked Lian in at `0.000` evil — and even two `strong` player cases (`#131`, `#163`) with your own Night 1 Docks lookout + Lian's Night 1 lie + Odette's Night 3 rebuttal didn't move her off `0.000`.
+- **`case_push: 0.0` on every `strong` / `damning` case (`#131`, `#163`, `#167`, `#186`):**
+  - Across Day 3, 4, and 5, all four of your `strong`/`damning` cases recorded `case_push: 0.0` on good listeners (`nothing_new: true` on `#131`/`#163`/`#186`, and `0.0` even with `nothing_new: false` on `#167`), so your cases only moved beliefs via whatever unshared raw card happened to be inside them (which is why `#167` backfired on Odette).
+- **Good evil play worth keeping:**
+  - Lian's Day 3 bus of Hollis + Day 4 fake Gravedigger reading (*"Hollis was the Night Watch"*) completely fooled Isolde, Dorian, and Odette during Day 4 Taking Stock (`seq 1342`–`1350`) — all three good NPCs thought Hollis was innocent and docked *your* trust when you said Hollis was evil. That part felt genuinely sharp.
+
+---
+
+### Performance angle
+This is a great **non-curse 6-day 10-NPC contrast log** (Poisoner + Lamplighter + Warden + Night Watch bluff + Medium bluff + Gravedigger bluff + Psychologist + Seer + Scion) to pair with `#58715` once `#1186` and `#1175` land. Let me know which of the bugs above you want flagged/handed off (or if you want to share what jumped out to you during the playtest).
+
+______
+
+One followup question on the case_push bit, I'd have thought with the new mechanics that my re-presenting those would at least return them to their maximum "act on" value? did that not have any effect?
+
+______
+
+
+Ran search FIXED, proved, and combine in connections.gd
+Analyzed connections.gd:L1840-1895
+Ran check Isolde and Nisha belief events on Lian
+Ran check CONNECTIONS_FIXED value in tuning.gd
+
+First, a small clarification: `act_squash` itself doesn't drop anyone to `0` or push them to `1` — it only pulls *in-between* beliefs toward the listener's prior, and **skips** anyone who is already at `<= 0.005` or `>= 0.995` (`CONNECTIONS_FIXED = 0.005` in [tuning.gd](file:///c:/Users/kultc/OneDrive/Desktop/Godot/Demonologist/sim/tuning.gd#L1515), checked in [connections.gd](file:///c:/Users/kultc/OneDrive/Desktop/Godot/Demonologist/workshop/connections.gd#L1321-L1322)). `words_push` (from answering NPC questions) has the exact same skip.
+
+Whether there's a way back depends on **which of the three ways** the listener got that person to `0` or `1` before `act_squash` ran:
+
+1. **Settled by `baseline` (`baseline[p] <= 0.005` or `>= 0.995`)** — hard public mechanics (e.g., Martyr clear, night-kill victim in a no-curse world, revealed dead role).
+   - **Way back:** only if a new mechanical fact changes the baseline itself (e.g., a Revenant curse firing or a role/death revelation that opens new worlds).
+
+2. **Settled by `own.proved` (the listener's own firsthand knowledge)** — in `Connections.core()` ([connections.gd](file:///c:/Users/kultc/OneDrive/Desktop/Godot/Demonologist/workshop/connections.gd#L1187-L1194)), anything the listener's own readings prove by themselves (`<= 0.005` or `>= 0.995`) is locked into `own.proved` and held fixed in `combine()`. No other card, lifted case, or player word can move it.
+   - **Way back:** only if the listener stops trusting their own reading (e.g., Poisoner/Hexer/cursed self-doubt, or a new firsthand fact contradicting it).
+
+3. **Pushed past `0.005` / `0.995` by `combine()`'s summed evidence** — not locked in `baseline` or `own.proved`, just enough combined log-odds from items/core/cases to land below `0.005` or above `0.995`.
+   - **Way back: yes.** `combine()` is recomputed fresh on every refresh, so anything that moves the *judge* posterior back inside `(0.005, 0.995)` unlocks them — new counter-evidence, attention decay on the older cards that pinned them there, or new doubt on the teller whose reading cleared/condemned them. Once the judge value crosses back inside `(0.005, 0.995)`, `act_squash`, badge lift, and `words_push` all start acting on them again.
+   - **The catch:** while they're pinned outside `(0.005, 0.995)`, a **pure re-presentation** of already-known cards (`nothing_new: true`) or a **player word** can't pull them back, because both `lift_shares` and `words_push` only operate in the acting layer after `combine()` — which is skipped when `v <= 0.005` or `v >= 0.995`. Only new evidence (or an unlifted `case_push` / doubt shift) that moves `combine()` itself can break them out.
+
+_____
+
+Gotcha, so what's your assessment there? Naming of the Revenant aside, I don't think naming any minion in that spot should be taken such a strong clear on the Gravedigger telling it.
+
+______
+
+Ran inspect Lian Gravedigger and trust events in case_35941
+Ran search Undertaker/Gravedigger bluff and trust logic
+Ran inspect Day 3 Lian Gravedigger events in case_35941
+Ran search gravedigger handling in workshop and sim
+Analyzed reading_confirm.gd:L175-205
+Ran track suspicion of Lian across snapshots in case_35941
+Analyzed reading_confirm.gd:L1-120
+Ran check setup roles and initial info in case_35941
+
+Two things are worth separating here — one about what actually pinned Nisha/Isolde to `0.000` in `#35941`, and one about the Gravedigger trust/clear mechanic you're pointing at (which is a real issue).
+
+### 1. In `#35941`, the `0.000` wasn't from the Gravedigger reading
+- **Isolde** had Lian at `0.000` from **Day 0** (`seq 38`), from her own Night 0 poisoned Rumormonger reading (*"one of Lian and Dorian is Delusional"*).
+- **Nisha** dropped Lian to `0.000` on **Day 1** (`seq 266`), before Lian ever claimed Gravedigger.
+- **Dorian** and **Odette** were *not* pinned at `0.000` — your `strong` cases moved them cleanly (`0.178 → 0.328`, `0.314 → 0.400`, `0.492 → 0.594`).
+
+### 2. Your instinct on Gravedigger naming a Minion is spot-on
+What Lian's fake Gravedigger reading (*"Merrin, whom we hanged, was the Revenant"*) **did** do was hand Lian an immediate `npc_trust` bump from **all four living good NPCs**:
+- Nisha: `+0.12` (`→ 0.62`, `moderate`)
+- Dorian: `+0.12` (`→ 0.88`, `moderate`)
+- Isolde: `+0.12` (`→ 0.64`, `moderate`)
+- Odette: `+0.06` (`→ 0.62`, `small`)
+
+That comes straight from [reading_confirm.gd](file:///c:/Users/kultc/OneDrive/Desktop/Godot/Demonologist/workshop/reading_confirm.gd#L90-L111):
+- `ReadingConfirm.assess()` takes `max(holds, alignment_agreement)`.
+- On the alignment side, a Gravedigger naming Merrin as *any* Minion just checks `chances["merrin"]` (how evil the listener already thought Merrin was).
+- **Why that's a problem for Gravedigger specifically:** the town *just voted to hang* Merrin. Almost every voter already believes the hanged person is likely evil — so an evil player bluffing Gravedigger can simply wait for the town to hang any good scapegoat, call them a Minion, and farm `+0.12` trust from the whole room for telling them what they already wanted to hear.
+- **Plus a Revenant-specific leak right next to it:** because the belief side uses `max(holds, alignment_agreement)` (and runs `holds` with no cards), even when `holds` is `0` (no Revenant curse ever fired), `alignment_agreement` still wins and pays out the trust bump.
+
+### My take
+- **Agree with you:** a Gravedigger naming a hanged person as a Minion shouldn't earn strong confirmation trust (or act as a strong clear on the teller) just because the town already suspected the person they hanged. That's the cheapest possible evil bluff — unlike naming a specific *good* role that matches a private/unclaimed role, or naming an evil role that's independently corroborated.
+- Two clean levers if you want to hand this to Lantern/Beadle later:
+  1. **Cap or discount `ReadingConfirm` on Gravedigger naming an evil role** (e.g., at most `small` or `none` on the `belief` side — keep `known`/`fact` confirmation if the listener actually *knows* the hanged person's role, just don't reward echoing the town's own hanging).
+  2. **Gate `alignment_agreement` on `holds > 0`** (or require `holds` not to be ruled out by the timeline) so a Gravedigger naming a Revenant when no curse fired can't collect alignment-only trust.
+
+______
+
+Hm, okay. Did you mention why Nisha got pinned to 0.0?
+
+Isolde's case makes some sense (although, I would say that might still be too strong because even assuming that the reading is correct, it still only clears oneof the two people named). But I wouldn't think that Psychologist info, if that was the source, could create that kind of effect
+
+______
+
+Ran inspect Day 0-1 Nisha and Isolde events in case_35941
+Ran print seq 18, seq 251, and Day 1 Isolde disclosure
+Ran search rumormonger handling in solver
+Analyzed WorldDomain.cs:L1-120
+Analyzed solver.gd:L510-550
+Analyzed WorldDomain.cs:L200-295
+Ran search Rumormonger content modes in C# solver
+Ran search contentMode 3 and 4 in C# solver
+Ran list all Day 0-1 info events in case_35941
+Analyzed SolverKernel.cs:L345-430
+Analyzed case_eval_content.gd:L35-85
+Ran inspect events around Day 0 and Day 1 belief drops
+Ran search rumormonger in sim and game
+Ran search where npc.suspicion is written
+Analyzed influence_attribution.gd:L120-165
+Analyzed workshop_ownership.gd:L125-180
+Ran check how posterior maps to suspicion delta
+Analyzed shared_ledger_evaluate.gd:L120-200
+Ran check Jury posterior-to-suspicion mapping
+
+Good catch — checking the log directly shows **I misread why Nisha and Isolde showed `0.000`** on Day 3. It wasn't `act_squash` skipping a `0%` posterior at all; it was **the `0.0` floor on `suspicion`** — and **both** of them came from **Isolde's Rumormonger reading**.
+
+### What actually happened in `#35941`
+
+1. **Isolde (Day 0, `seq 18`):** got the poisoned Rumormonger reading *"one of Lian and Dorian is Delusional"*.
+   - Right after (`seq 38`), Isolde's suspicion was **`dorian: 0.0`, `lian: 0.0`** (everyone else `0.12–0.13`).
+   - The solver isn't saying both are `0%` evil — it drops each of them from the `~0.33` prior to roughly half that (`~0.17`), because one of the two must be good.
+   - But `npc.suspicion` starts at `0.10` and is clamped to `0.0` (`clampf(baseline + requested, 0.0, 1.5)` in [jury.gd](file:///c:/Users/kultc/OneDrive/Desktop/Godot/Demonologist/workshop/jury.gd#L74)). That drop from `~0.33 → ~0.17` produces a `requested` more negative than `-0.10`, so **both** Lian and Dorian clamp to `0.0`.
+
+2. **Nisha (Day 1, `seq 179` + `seq 251`):**
+   - On Day 1 evening (`seq 179`), Isolde shared that Rumormonger reading publicly.
+   - On Night 1 (`seq 251`), Nisha (Psychologist) learned: *"at least one of Kiran's Seer reading (Greta/Hollis: neither is Demon) or Isolde's Rumormonger reading (Lian/Dorian: one is Delusional) was a lie or misreading."*
+   - Right after (`seq 266`), Nisha's suspicion jumped on `isolde: 0.23` and `kiran: 0.18` — **and dropped both `dorian` and `lian` to `0.0`**!
+   - Why? Because Nisha's Psychologist reading only says *at least one* of the two statements was wrong, so it splits doubt between Kiran and Isolde rather than rejecting Isolde's reading outright. At partial weight, Isolde's Rumormonger reading still pulled Lian and Dorian far enough below baseline (`requested <= -0.10`) to hit the `0.0` suspicion floor.
+
+3. **Why your Day 3/4 `strong` cases logged `0.000 → 0.000` for Nisha and Isolde:**
+   - `belief_before` and `belief_after` in `argument_stance` log `n.suspicion[target]` (the clamped suspicion), not the raw `Connections` posterior.
+   - So their underlying `Connections` probability on Lian *was* still alive and below `0.33`, not locked at `0%` — it just sat deep enough below the `0.0` suspicion floor (thanks to the Rumormonger reading) that lifting your Lian case still left `0.10 + requested <= 0.0`.
+
+### Assessment
+- **Your instinct was right on both counts:**
+  1. Nisha's Psychologist reading didn't clear Lian — it was **Isolde's Rumormonger reading** surviving Nisha's split-doubt Psychologist check and still clearing *both* Lian and Dorian past the `0.0` floor.
+  2. A single Rumormonger reading (*"one of A and B is Delusional"*) really only halves each person's evil odds, so clamping both of them to `0.0` suspicion makes them look "fully cleared" in the `suspicion` view (and gives them a hidden negative buffer below `0.0` that subsequent cases have to chew through before `suspicion` visibly moves above `0.0`).
+  3. And on **Nisha** specifically, it's a little funny that her *own* Psychologist reading explicitly flagged Isolde's Rumormonger reading as one of two possible lies, yet Isolde's Rumormonger reading still pushed both Lian and Dorian to `0.0` in Nisha's head that same night!

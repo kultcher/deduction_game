@@ -48,3 +48,14 @@ This file tracks every item from Michael's notes and who has it. Seneschal keeps
 
 - I2: the cases against Lian were persuasive on their own. Case #131 convinced Nisha at 91% and Isolde at 92%, and both judged Lian's reading only 3–5% likely true. Their overall belief that Lian was evil still rose only from 13% to 18%. The cause: Hollis poisoned Isolde on night 1, and her false Rumormonger reading "one of Lian and Dorian is Delusional" let listeners explain Lian's false readings as Delusion. Poisoning Dorian on night 2 kept that doubt alive. Coroner reads this as an understandable wrong belief, not a bug.
 - Not yet traced (Lantern): for three good listeners, the night cards read together count *against* Lian being evil, although they include the player's lookout seeing Lian out on a kill night.
+
+## Argon's analysis (Michael's session with Argon): `argon_analysis.txt`
+
+Passed as context to the owners of the items it touches:
+- I2 (Lantern):
+  - The town's suspicion score floors at 0, hiding headroom. Isolde's poisoned Rumormonger reading roughly halves Lian's and Dorian's chance of being evil, yet both show 0 suspicion. Nisha shows the same, although her own Psychologist reading flagged that Rumormonger reading.
+  - A Gravedigger naming a hanged soul as a Minion earns trust from everyone who voted, even a Revenant claim when no curse fired.
+  - The player's case on Dorian added nothing for good listeners, and its lookout card pushed Odette to hang Dorian.
+- B2 (Beadle): the likely cause of Hollis's off-target citation. After rewriting his Night Watch reports, his cover still cited the old cards naming Nisha.
+- U13 (Herald): the cause of Agnes's cut-off line. "on their last night" loses "last night" in the ordinal-night rewrite. Also new: a grammar glitch in Lian's podium defence, "Home all on the first night."
+- Not routed, for Michael: Odette, a Veteran who survived the Demon's attack, says "something's been tampering with my gift" (38% self-doubt). The wording reads oddly for a Veteran.
