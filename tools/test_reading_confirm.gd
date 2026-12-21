@@ -146,6 +146,31 @@ func _init() -> void:
 	var non_self_roles: Array = ["seer", "warden", "lamplighter", "archivist", "clerk"].filter(func(r): return r != gr6_g[0].role).slice(0, 3)
 	var reg_self_miss: Dictionary = _assess(gr6, gr6_g[0], gr6_g[1], {"roles": non_self_roles, "target": gr6_g[0].id, "yes": true}, {}, "registrar")
 	check(reg_self_miss.tier == "none", "a Registrar yes omitting the listener's own role confirms nothing (%s)" % str(reg_self_miss))
+	# 6c. An echo of the hanging (Michael, Dec 21; playtest 35941): naming a hanged soul, or one the
+	#    listener voted to hang, as evil confirms only through its content, never its alignment,
+	#    since the town (or the listener) already said it. Lian's "Merrin, whom we hanged, was the
+	#    Revenant", with no curse, earned trust from every voter that way.
+	var gr7 = make_role_game.call()
+	gr7.w.day = 2
+	var e_l = gr7.w.living_good()[0]
+	var e_t = gr7.w.living_good()[1]
+	var e_hanged = gr7.w.npcs.filter(func(m): return m != e_l and m != e_t and not m.is_evil())[0]
+	e_hanged.alive = false
+	e_hanged.death_cause = "executed"
+	e_hanged.death_day = 1
+	gr7.w.public_event("execution", [e_hanged.id], "", {"role": e_hanged.role})
+	var echo_gd: Dictionary = _assess(gr7, e_l, e_t, {"executed": e_hanged.id, "role": "poisoner"}, {e_hanged.id: 0.92}, "gravedigger")
+	check(echo_gd.tier == "none", "a Gravedigger naming the hanged a Minion, against a listener sure they were evil, confirms nothing (%s)" % str(echo_gd))
+	# The listener's own yes vote counts the same: a Dowser's "one evil" in a group of just the one
+	# it voted to hang. The same reading about someone it didn't vote against confirms by belief (2).
+	var gr8 = Game.new()
+	gr8.log_dir = "user://test_logs"
+	gr8.new_case(692, 7)
+	var v_l = gr8.w.by_id[listener.id]
+	var v_t = gr8.w.by_id[teller.id]
+	gr8.w.public_event("vote_yes", [other.id], v_l.id)
+	var echo_vote: Dictionary = _assess(gr8, v_l, v_t, {"group": [other.id], "count": 1}, {other.id: 0.9})
+	check(echo_vote.tier == "none" and high.tier == "moderate", "pointing at someone the listener voted to hang confirms nothing by alignment (%s; %s without the vote)" % [echo_vote.tier, high.tier])
 	# 6b. A Martyr's save proves its role before the whole town (playtest 73881; Michael, Dec 10):
 	#    a Clerk's pair naming it is a known fact, though it was heard, and judged, before the save.
 	_martyr_proof()
