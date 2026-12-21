@@ -18,7 +18,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209.
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209.
 
 ## Keeping this current
 
@@ -492,7 +492,9 @@ not NPC memory of the answer as a fact.
   in its own face only at the script's other walking Minions' rate (`minion_walk_rate_as_itself`);
   Vigils, traces and toll nights still see every walk (Michael, Dec 12, option (a)). A claim of a gift
   that keeps its holder home is already weighed by the movement model: an honest holder is out
-  1 night in 20, against about 1 in 5 for someone with no claim.
+  1 night in 20, against about 1 in 5 for someone with no claim. A good soul is out only on a
+  walking gift, a burden that walks (the Unrequited) or a summons; the judge keeps no "night secret"
+  (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions).
 
 Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_evidence.gd`, `WorkshopBridge.capture` in
 `game/workshop_bridge.gd`, `LiveAssessment.prepare`, and `CaseEval.evaluate`.
@@ -572,6 +574,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   the core), and core memory keeps what the last full rebuild saw. Every judgement is the same:
   0 differences from a full rebuild in core_verify, and golden matches its previous values at
   `--tol 0` apart from the three memory keys. The 58715 day-4 dawn is about 18% faster.
+- **2026-12-21 (the planter waits after a public denial; Michael, Dec 21, playtest 35941):** Evil kept
+  planting sightings of a frame who had just denied the last one before the town. → Evil remembers the
+  denial (`evil_plan.plant_denied`) and plants none on them the next day, and the planter leans to an
+  evil soul who lives on the murder block. Evil's choices only. Verified with `test_planter_cooldown`.
 - **2026-12-21 (the judge's own reading keeps a lie-called card):** The Test juror's case set aside
   every challenged reading, a lie call's too, so the judge's full-weight reading (the words around
   the badge, and `shape_reading` in tests) lost the clash that showed the lie: 73956's case read
@@ -755,3 +761,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   per accuser, partner and proof. New memory `secret_confessed_nights`: a secret confessed again for
   another night, and a home alibi after a home night, are said as repeats. The podium stands by an
   earlier home account instead of replaying it. Words only.
+- 2026-12-21, #1229 (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions):
+  the movement model's retired "secret errand" profile (a good soul out on an errand of its own,
+  off since Nov 21 with its share kept home) and its switch are removed; `WALKER_CLAIM_SECRET`
+  folds into `WALKER_CLAIM_HOME` (0.03 + 0.02 = 0.05). No behaviour change; golden moves only by
+  float rounding.

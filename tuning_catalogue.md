@@ -478,9 +478,9 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `LATE_RELAY_TRUST_SLOPE` | `2.0` |  | `sim/mind_meeting.gd` |
 | `LATE_RELAY_OPENNESS_SLOPE` | `0.8` |  | `sim/mind_meeting.gd` |
 | `RELAY_CORROBORATE` | `0.05` |  | `sim/content.gd`, `sim/mind_meeting.gd` |
-| `CONSENSUS_BASE` | `0.09` | Social consensus bandwagon pressure | `sim/mind_meeting_base.gd`, `tools/judge_inspector.gd` |
+| `CONSENSUS_BASE` | `0.06` | Social consensus bandwagon pressure | `sim/mind_meeting_base.gd`, `tools/judge_inspector.gd` |
 | `CONSENSUS_FADE` | `0.6` |  | `sim/mind_meeting_base.gd`, `tools/judge_inspector.gd` |
-| `CONSENSUS_CAP` | `0.22` |  | `sim/mind_meeting_base.gd`, `tools/judge_inspector.gd` |
+| `CONSENSUS_CAP` | `0.15` |  | `sim/mind_meeting_base.gd`, `tools/judge_inspector.gd` |
 | `CONSENSUS_HINT` | `1.15` |  | `sim/mind_meeting_base.gd`, `tools/judge_inspector.gd` |
 | `DEFENCE_ROPE` | `1.1` | Self-defence moves | `sim/confessor_excuse.gd`, `sim/content.gd`, `sim/mind_defence.gd` |
 | `DEFENCE_LIE_BLOWBACK` | `0.02` |  | `sim/content.gd`, `sim/mind_defence.gd` |
@@ -694,6 +694,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `PLANTER_INDISCRETION_WEIGHT` | `0.8` |  | `sim/evil.gd` |
 | `PLANTER_EXPOSURE_PENALTY` | `0.6` |  | `sim/evil.gd` |
 | `PLANTER_OPENNESS_TIEBREAK` | `0.01` |  | `sim/evil.gd` |
+| `PLANT_DENIAL_COOLDOWN_DAYS` | `1` | The planter cooldown and lean (Michael, Dec 21; playtest 35941: Lian planted Odette three days running, and she denied each one before the town; Michael approved new constants for it): - PLANT_DENIAL_COOLDOWN_DAYS: after evil's frame publicly denies a planted sighting, the days evil waits before planting another on them (1: not the next day). - PLANTER_KILL_BLOCK_RESIDENT_BONUS: the lean toward an evil soul who lives on the murder block, whose sighting comes from the scene. Above the Minion bonus plus the chattiest temperament (1.8), so among sightings at the kill, the resident tells it, Demon or Minion. | `sim/evil.gd` |
+| `PLANTER_KILL_BLOCK_RESIDENT_BONUS` | `2.0` |  | `sim/evil.gd` |
 | `EVIL_NOMINATION_BASE_HEAT` | `0.42` |  | `sim/evil.gd`, `sim/mind_meeting.gd` |
 | `EVIL_NOMINATION_CONFIDENCE_SCALE` | `0.16` |  | `sim/evil.gd`, `sim/mind_meeting.gd` |
 | `EVIL_POCKET_FRAME_BONUS` | `0.16` |  | `sim/evil.gd` |
@@ -863,9 +865,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `EXCUSED_OWN_ALIBI_OUT` | `0.35` | While an excuse for a caught "I was home" stands ("Fine, I was out", a walking duty that fits, "being out isn't wicked"; Beadle's caught-out ladder), that night's own "home" alibi reads as a good person's at this out-rate instead of GOOD_OWN_ALIBI_OUT (Michael, Nov 19, Quill's form): the lie softens a little. | `workshop/live_assessment_cards.gd` |
 | `REFUSAL_ANSWER_WEIGHT` | `0.85` | A refusal to say where one was on a night (Michael, Nov 30, playtest 90470) reads as an answer about that night. When home, the good and the evil refuse alike, so it shows nothing; when out, it reads like that person's own "I was home", at this power of its likelihood (GOOD_OWN_ALIBI_OUT for the good, 0.7 for the evil). Refusing while a sighting places one out then costs about this share of a caught "home" lie, in log-odds; with nothing placing one out it costs little (the Stage 2 demeanor tell stays on top). A fearful refusal takes CIRCUMSTANTIAL_REFUSAL_FEAR_DISCOUNT on this weight. A refusal is still not an admission of an outing. Passed per card via `workshop/live_activity_pack.gd`. | `workshop/live_assessment_cards.gd` |
 | `CONTRADICTED_EXCUSE_WEIGHT` | `0.5` | An excuse that something contradicts (a claimed watch with no watch report) counts as a second caught lie at this share of the first's doubt (Michael, Nov 19). | `workshop/source_doubt.gd` |
-| `WALKER_CLAIM_GIFT` | `0.95` | A good person who claims a walking gift: how the movement model splits their nights between doing the duty, staying home anyway, and a secret's outing (before Nov 5: 0.7 / 0.2 / 0.1, so a missed vigil barely touched the claim). Lovers and the Sleepwalker never go to walking-gift holders. Passed to `LiveActivity.cs` via `SolverBackend.sync_tuning()`. | `workshop/live_activity_base.gd` |
-| `WALKER_CLAIM_HOME` | `0.03` |  | `workshop/live_activity_base.gd` |
-| `WALKER_CLAIM_SECRET` | `0.02` |  | `workshop/live_activity_base.gd` |
+| `WALKER_CLAIM_GIFT` | `0.95` | A good person who claims a walking gift: how the movement model splits their nights between doing the duty and staying home anyway (before Nov 5: 0.7 / 0.2, with 0.1 for a secret's outing, so a missed vigil barely touched the claim). The night secret's 0.02 share now stays home: 0.03 + 0.02 (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions). Passed to `LiveActivity.cs` via `SolverBackend.sync_tuning()`. | `workshop/live_activity_base.gd` |
+| `WALKER_CLAIM_HOME` | `0.05` |  | `workshop/live_activity_base.gd` |
 | `DEMON_VICTIM_GOOD` | `0.95` |  | `workshop/public_evidence.gd` |
 | `REFUSAL_LR` | `1.5` |  | `workshop/speech_evidence.gd` |
 | `CONCLUSION_COEFFS` | `{ "evil": 0.45, "demon": 0.45, "good": -0.4, "marked": -0.1, "suspicious": 0....` | Consequence & Jury conclusion weights and stance thresholds | `workshop/jury_target.gd` |

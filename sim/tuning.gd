@@ -915,9 +915,14 @@ class Meeting:
 	const RELAY_CORROBORATE = 0.05
 
 	## Social consensus bandwagon pressure
-	const CONSENSUS_BASE = 0.09
+	# Each voice adds BASE x (0.5 + trust), each further voice half the one before, up to CAP.
+	# Weakened from 0.09 / 0.22 (Michael, Dec 21; Beadle's 10-game test, seeds 310000-310009,
+	# 10 passive 10-NPC games each): hangings that carried only because of the pile-on fell from
+	# about one in three to about one in five, and "everyone but the nominee" votes from 30 of
+	# 109 to 21 of 90, with the town hanging just as often.
+	const CONSENSUS_BASE = 0.06
 	const CONSENSUS_FADE = 0.6
-	const CONSENSUS_CAP = 0.22
+	const CONSENSUS_CAP = 0.15
 	const CONSENSUS_HINT = 1.15
 
 	## Self-defence moves
@@ -1262,6 +1267,15 @@ class Evil:
 	const PLANTER_INDISCRETION_WEIGHT = 0.8
 	const PLANTER_EXPOSURE_PENALTY = 0.6
 	const PLANTER_OPENNESS_TIEBREAK = 0.01
+	## The planter cooldown and lean (Michael, Dec 21; playtest 35941: Lian planted Odette three days
+	## running, and she denied each one before the town; Michael approved new constants for it):
+	## - PLANT_DENIAL_COOLDOWN_DAYS: after evil's frame publicly denies a planted sighting, the days
+	##   evil waits before planting another on them (1: not the next day).
+	## - PLANTER_KILL_BLOCK_RESIDENT_BONUS: the lean toward an evil soul who lives on the murder block,
+	##   whose sighting comes from the scene. Above the Minion bonus plus the chattiest temperament
+	##   (1.8), so among sightings at the kill, the resident tells it, Demon or Minion.
+	const PLANT_DENIAL_COOLDOWN_DAYS = 1
+	const PLANTER_KILL_BLOCK_RESIDENT_BONUS = 2.0
 	const EVIL_NOMINATION_BASE_HEAT = 0.42
 	const EVIL_NOMINATION_CONFIDENCE_SCALE = 0.16
 	const EVIL_POCKET_FRAME_BONUS = 0.16
@@ -1726,12 +1740,12 @@ class Workshop:
 	## second caught lie at this share of the first's doubt (Michael, Nov 19).
 	const CONTRADICTED_EXCUSE_WEIGHT = 0.5
 	## A good person who claims a walking gift: how the movement model splits their nights
-	## between doing the duty, staying home anyway, and a secret's outing (before Nov 5:
-	## 0.7 / 0.2 / 0.1, so a missed vigil barely touched the claim). Lovers and the
-	## Sleepwalker never go to walking-gift holders. Passed to `LiveActivity.cs` via `SolverBackend.sync_tuning()`.
+	## between doing the duty and staying home anyway (before Nov 5: 0.7 / 0.2, with 0.1 for a
+	## secret's outing, so a missed vigil barely touched the claim). The night secret's 0.02 share
+	## now stays home: 0.03 + 0.02 (Michael, Dec 21: night secrets abandoned for strictly mechanical
+	## solutions). Passed to `LiveActivity.cs` via `SolverBackend.sync_tuning()`.
 	const WALKER_CLAIM_GIFT = 0.95
-	const WALKER_CLAIM_HOME = 0.03
-	const WALKER_CLAIM_SECRET = 0.02
+	const WALKER_CLAIM_HOME = 0.05
 	const DEMON_VICTIM_GOOD = 0.95
 	const REFUSAL_LR = 1.5
 
