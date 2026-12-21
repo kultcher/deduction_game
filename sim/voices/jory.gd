@@ -54,7 +54,7 @@ const LINES = {
 	"support_doubt_for": "{target}? No way. I've known them forever. They wouldn't... right?",
 	"vote_yes_doubtful_friend": "Sorry, {nominee}. Really. I just—I wish I could say no.",
 	"vote_yes_swing_close": "Voted to hang {nominee}! Only just, though: {reason}.",   # Michael, Dec 18
-	"vote_yes_close": "Aye! Just about.",   # Michael, Dec 18
+	"vote_yes_close": "Aye! Though I nearly went the other way!",   # the closeness was the voter's own (Michael, Dec 21; playtest 73956)
 	"call_on_share": "Oh! Since you ask—there's something I haven't said:",
 	"call_on_nothing": "That's everything, I swear! Told the town all of it.",
 	"withheld_defer_friend": "There's more, but it's about a friend, so—let me be sure first, okay?",
@@ -277,7 +277,7 @@ const LINES = {
 	"role_query_reading": "Plus they said {reading}.",
 	"role_already_claimed": "Haha, nope! Told you already, I'm the {role}!",
 	"role_already_claimed_none": "Nope!",
-	"defence_red_herring": "Hold up, {source} keeps hitting my name because the Seer always gets a false ping on one totally good villager! Check the other people they named!",
+	"defence_red_herring": "Hold up, {source} keeps hitting my name because I'm the one good villager the Seer always reads wrong! I'm the Red Herring!",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "Every night I post up at one door to keep watch: {doors}.",
 	"warden_saves_claim": "Zero deaths on the nights I guarded {saves}! Pretty sure the Demon took a swing at them and bounced right off my watch!",
 	"meeting_relay_reading": "Hey everyone, word got passed to me from the {role}: {reading}!",

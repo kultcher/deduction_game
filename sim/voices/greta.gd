@@ -54,7 +54,7 @@ const LINES = {
 	"support_doubt_for": "I've known {target} longer than most. They wouldn't do this. ...I'd like to be surer of that than I am.",
 	"vote_yes_doubtful_friend": "Don't look at me like that, {nominee}. I've stood by you longer than anyone. Not today.",
 	"vote_yes_swing_close": "I voted to hang {nominee}. Only just, mind: {reason}.",   # Michael, Dec 18
-	"vote_yes_close": "Aye. Barely.",   # Michael, Dec 18
+	"vote_yes_close": "Aye. I barely came round to it.",   # the closeness was the voter's own (Michael, Dec 21; playtest 73956)
 	"call_on_share": "Since you ask, here's something I haven't said:",
 	"call_on_nothing": "I've told the town all I know. Believe it or don't.",
 	"withheld_defer_friend": "There's more, but it touches someone I stand by, and I'll be sure before I speak.",
@@ -277,7 +277,7 @@ const LINES = {
 	"role_query_reading": "Told them {reading}.",
 	"role_already_claimed": "No. Listen when I talk: I told you I'm the {role}.",
 	"role_already_claimed_none": "Flat no.",
-	"defence_red_herring": "{source} keeps snagging on me because the Seer's sight always reads one clean villager crooked. Look hard at who else was in those pairs.",
+	"defence_red_herring": "{source} keeps snagging on me because I'm the one clean villager the Seer's sight reads crooked: the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "I plant myself at one door every night: {doors}.",
 	"warden_saves_claim": "Nobody died the nights I kept {saves} covered. I'd bet steel the Demon came for them and hit my watch instead.",
 	"meeting_relay_reading": "Word reached me from the {role}, and I won't name who: {reading}.",

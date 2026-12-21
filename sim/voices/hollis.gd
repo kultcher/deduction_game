@@ -277,7 +277,7 @@ const LINES = {
 	"role_query_reading": "Their stated finding was that {reading}.",
 	"role_already_claimed": "Incorrect. As previously stated, I am the {role}.",
 	"role_already_claimed_none": "No, I am not.",
-	"defence_red_herring": "{source}'s repeated readings against me reflect the classic Seer anomaly: one innocent subject registers falsely throughout. Scrutinize my paired counterparts instead.",
+	"defence_red_herring": "{source}'s repeated readings against me are the Seer's old failing: one innocent soul who always reads falsely. I am that soul, the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "My office stations me before one threshold per night: {doors}.",
 	"warden_saves_claim": "No fatality occurred when I kept vigil over {saves}; the soundest inference is that my watch intercepted the Demon's attack.",
 	"meeting_relay_reading": "A confidential communication has reached me from the {role}: {reading}.",
