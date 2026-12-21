@@ -1,0 +1,45 @@
+# Playtest 35941: Michael's notes and routing (Dec 21)
+
+Log: `case_35941.jsonl` (build fba5138). Coroner already has this log for the full review.
+This file tracks every item from Michael's notes and who has it. Seneschal keeps the status column current.
+
+## Presentation and UI (Herald unless noted)
+
+| # | Item | Owner | Status |
+|---|---|---|---|
+| U1 | Clicking a dropdown's button while its options are open doesn't close the dropdown (thought fixed) | Herald | routed |
+| U2 | Button clicks inconsistent, most visible on the new-case population picker: a quick double click opens and closes, a slow one leaves it open | Herald | routed |
+| U3 | A role hint should name the roles it refers to in the VN layer and the text log (may reverse an earlier decision; check the cited comment and flag) | Herald | routed |
+| U4 | Breadcrumb shortcut buttons from the zoomed view: e.g. [Visit the Square] > [Check the Town Hall Records]; also for searchable cottages | Herald | routed |
+| U5 | "Search here" becomes "Search <location>" (to trace a search flow issue next playtest) | Herald | routed |
+| U6 | "Scroll to bottom" button in the text log once scrolled back about two pages | Herald | routed |
+| U7 | Answering a question, privately or in Taking stock: hide the player's other options (declining stays available) | Herald | routed |
+| U8 | Replace "(free)" tags on answers with a badge like the contextual-option badge, with a tooltip; pitch the "doesn't use a question" look | Herald | mockup first |
+| U9 | Transition and announcement headlines (mainly meetings) centre on the main view (map or meeting area), not the screen | Herald | routed |
+| U10 | Case picker (presenting a case): shortcut button to the case board / Workshop; when no case names that person, helper text pointing to the Workshop (wording drafted for Michael) | Herald | routed |
+| U11 | Unrelated evidence cards pulled into a speaker's VN card row: Agnes approached at the Tavern; accepting moved the player there and the Tavern's sighting cards joined Agnes's dialogue | Herald | routed |
+| U12 | A case filed on an earlier day against Hollis showed in the case display but not in the picker (no repro yet) | Herald | routed |
+| U13 | Agnes's Medium reading line cut off mid-sentence ("...I learned only that they were home at their") | Herald | routed |
+
+## Dialogue and NPC behaviour
+
+| # | Item | Owner | Status |
+|---|---|---|---|
+| B1 | Responses to an "X is good" case phrased as if the player accused X of being the Demon; needs its own lines | Herald (lines, drafts to Michael), Beadle (selection) | routed |
+| B2 | Incongruent citations in nominations and defences: Hollis nominated Nisha citing Night Watch readings that never named her; Dorian added "Isolde said it was one of the two of us" after invoking her Rumormonger reading; possibly Lian's nomination of Hollis | Beadle | routed |
+| B3 | Isolde repeated someone else's "a now-dead soul told me..." relay; a repeat should become agreement: "They told me the same thing." (Michael's wording) | Beadle (Herald for the line) | routed |
+
+## Investigations (no change yet)
+
+| # | Item | Owner | Status |
+|---|---|---|---|
+| I1 | Merrin (good Veteran) accused two people on day 1 with no evidence: had he heard something? | Beadle | routed |
+| I2 | Lian named a hanged soul as the Revenant with no curse fired ("didn't realize their lie would turn the town against them"); the town wasn't as suspicious as it should be (Lian was in a possible Delusional reading) | Lantern (suspicion), Beadle (the lie) | routed |
+| I3 | Evil a little blatant: "Obviously this is the evil team voting" lines and spammed night sightings. Outlier or a small adjustment? | Beadle | routed |
+
+## Decisions recorded the same day
+
+- #1209 (3.3): option 2, evil invents for the dead who never claimed publicly.
+- #1186: option (b), the seed-card reweighting is accepted as an approximation.
+- Backlog: Lantern's "evil's invented content echoing a public claim shouldn't count as a lucky hit" [open], owner Lantern.
+- Backlog (Exploration): Storyteller control over trace types, or an algorithmic limit to avoid too many scent traces.
