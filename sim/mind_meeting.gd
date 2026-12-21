@@ -870,9 +870,18 @@ static func _info_intent(w, n, e: Dictionary) -> Dictionary:
 		return {"kind": "report", "statement": said, "event_id": info_eid(n.id, e)}
 	if e.has("phase"):
 		when = ("This " + C.PHASES[e["phase"]].to_lower()) if e["day"] == w.day else "On %s, in the %s" % [C.spoken_day(int(e["day"])), C.PHASES[e["phase"]].to_lower()]
-	elif body.ends_with(" " + spoken):
+	elif body.ends_with(" " + spoken) and not _possessive_night(body, spoken):
 		body = body.substr(0, body.length() - spoken.length() - 1) # the lead already says when
 	return {"kind": "report", "statement": "%s, %s." % [when, body], "event_id": info_eid(n.id, e)}
+
+## Whether the reading's closing "last night" is someone's own ("home on their last night", the
+## Medium's): not the night it happened, so the lead's "Last night" doesn't replace it. Stripping
+## it cut the line off at "their" (playtest 35941, U13).
+static func _possessive_night(body: String, spoken: String) -> bool:
+	for p in ["their", "his", "her", "my", "our"]:
+		if body.ends_with(" %s %s" % [p, spoken]):
+			return true
+	return false
 
 ## A reading's text as a clause: no closing punctuation (the sentence adds its own).
 static func reading_body(text: String) -> String:
