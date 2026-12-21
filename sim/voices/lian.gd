@@ -209,6 +209,10 @@ const LINES = {
 	"present_alt_accept_solo": "{demon} as the Demon still fits the order of events, though on weight of evidence this shifts my read on {target}.",
 	"present_alt_partial_solo": "Moves {target} up slightly, though my top read still puts {demon} as the Demon.",
 	"present_alt_reject_solo": "Doesn't clear my primary read: I'm still most suspicious {demon} is the Demon.",
+	# A defence case that doesn't fully persuade (Michael, Dec 21; playtest 35941, B1).
+	"present_defend_partial": "Lowers my suspicion of {target} slightly. Not enough to clear them.",
+	"present_defend_reject": "Doesn't clear {target}. Show me more.",
+	"present_defend_open": "Possible. Other explanations fit too. {target} isn't cleared.",
 	"present_alt_marked": "Especially with {marked} Marked to explain that reading.",
 	"present_points_elsewhere": "Those reports cut against your conclusion on {target}. Stronger pointer here is {rival}.",
 	"present_weighs_against": "Those reports cut against your conclusion on {target}.",
