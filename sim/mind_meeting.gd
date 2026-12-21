@@ -1923,6 +1923,11 @@ static func settled_remark(w) -> Dictionary:
 	var block_name: String = w.by_id[x["block"]].name
 	w.dlog.think(n.id, "settled_remark", "Would nominate %s, but the town is set on %s." % [want_name, block_name],
 		{"want": x["want"], "block": x["block"]})
+	if x["block"] == n.id:
+		# The one on the block doesn't name themself as the town's choice (Michael, Dec 21;
+		# playtest 73956). Text only: who speaks, and when, is unchanged.
+		return say_voiced(n, "settled_on_block_self", "It's plain to me it's %s, but instead the town is set on hanging an innocent soul." % want_name,
+			{"want": want_name})
 	return say_voiced(n, "settled_on_block", "I think we should be hanging %s, but looks like the town is set on %s." % [want_name, block_name],
 		{"want": want_name, "block": block_name})
 

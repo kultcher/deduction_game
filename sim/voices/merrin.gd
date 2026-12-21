@@ -277,7 +277,7 @@ const LINES = {
 	"role_query_reading": "And they swore {reading}.",
 	"role_already_claimed": "Heaven forbid, no! Did I not tell you I am the {role}?!",
 	"role_already_claimed_none": "Never!",
-	"defence_red_herring": "Cursed luck! I am plainly the hapless innocent whom {source}'s Seer-sight forever misreads! Turn your eyes upon the others named beside me!",
+	"defence_red_herring": "Cursed luck! I am plainly the hapless innocent whom {source}'s Seer-sight forever misreads: the Red Herring!",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "Night by night I keep breathless vigil at a single door: {doors}.",
 	"warden_saves_claim": "Not a drop of blood fell when I shielded {saves}! The fiend itself clawed at that threshold and my watch drove it back!",
 	"meeting_relay_reading": "Hear me, townsfolk, secret word reached me from the {role}: {reading}!",

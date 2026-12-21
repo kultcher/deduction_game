@@ -277,7 +277,7 @@ const LINES = {
 	"role_query_reading": "They reckoned {reading}.",
 	"role_already_claimed": "No, dear; I told you plain already, I'm the {role}.",
 	"role_already_claimed_none": "No, love, not me.",
-	"defence_red_herring": "Bless {source}'s eyes, the Seer's gift always catches a crooked glare off one honest neighbor, and clearly that's me! Check who else they named!",
+	"defence_red_herring": "Bless {source}'s eyes, the Seer's gift always catches a crooked glare off one honest neighbour, and clearly that's me: the Red Herring!",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "One doorstep a night gets my watch, dear: {doors}.",
 	"warden_saves_claim": "Not a soul perished the nights I stood over {saves}; I reckon the Demon tried that latch and my watch sent it packing.",
 	"meeting_relay_reading": "Word found its way to me from the {role}, neighbors: {reading}.",

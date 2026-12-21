@@ -74,27 +74,32 @@ static func _report_why_pair(view: Dictionary, card: Dictionary, pid: String, se
 	var crole: String = str(card.get("role", ""))
 	var data: Dictionary = card.get("data", {}) if card.get("data", {}) is Dictionary else {}
 	if csrc == pid:
+		# A reading they passed on with its reader unnamed is their account (Quill, Nov 28), but
+		# they never claimed the gift: say it was passed on, not "their Seer report" (playtest
+		# 73956, Coroner note 3: Hollis's line read as if Constance claimed to be the Seer).
+		var passed: bool = str(card.get("context_kind", "")) == "unattributed_report"
+		var verb: String = "passed on" if passed else "claimed"
 		if crole == "executor" and data.has("role"):
 			var ex_tid: String = str(data.get("target", ""))
 			var ex_rid: String = str(data.get("role", ""))
 			var ex_day: int = int(card.get("observed_at", {}).get("day", -1))
 			if ex_tid != "" and view.has("timeline") and not preload("res://workshop/live_history.gd").died_before_morning(view, ex_tid, ex_day):
-				var no_dt_txt: String = "%s claimed a post-death Executor reading on %s without a matching death" % [Solver.person_name(view, pid), Solver.person_name(view, ex_tid)]
+				var no_dt_txt: String = "%s %s a post-death Executor reading on %s without a matching death" % [Solver.person_name(view, pid), verb, Solver.person_name(view, ex_tid)]
 				return [no_dt_txt, no_dt_txt]
 			if ex_tid != "" and ex_rid != "":
-				var ex_txt: String = "%s claimed %s was the %s, which doesn't fit the facts as I know them" % [Solver.person_name(view, pid), Solver.person_name(view, ex_tid), C.role_name(ex_rid)]
+				var ex_txt: String = "%s %s that %s was the %s, which doesn't fit the facts as I know them" % [Solver.person_name(view, pid), verb, Solver.person_name(view, ex_tid), C.role_name(ex_rid)] if passed else "%s claimed %s was the %s, which doesn't fit the facts as I know them" % [Solver.person_name(view, pid), Solver.person_name(view, ex_tid), C.role_name(ex_rid)]
 				return [ex_txt, ex_txt]
 		if crole == "gravedigger":
 			var ex_id: String = str(data.get("executed", ""))
 			var r_id: String = str(data.get("role", ""))
 			var gd_night: int = int(card.get("night", -1)) if int(card.get("night", -1)) >= 0 else int(card.get("observed_at", {}).get("day", -1))
 			if ex_id != "" and view.has("timeline") and not preload("res://workshop/live_history.gd").executed(view, ex_id, gd_night):
-				var no_ex_txt: String = "%s claimed a Gravedigger reading on %s when no such hanging happened" % [Solver.person_name(view, pid), Solver.person_name(view, ex_id)]
+				var no_ex_txt: String = "%s %s a Gravedigger reading on %s when no such hanging happened" % [Solver.person_name(view, pid), verb, Solver.person_name(view, ex_id)]
 				return [no_ex_txt, no_ex_txt]
 			if ex_id != "" and r_id != "":
-				var gd_txt: String = "%s claimed %s was the %s, which doesn't fit the facts as I know them" % [Solver.person_name(view, pid), Solver.person_name(view, ex_id), C.role_name(r_id)]
+				var gd_txt: String = "%s %s that %s was the %s, which doesn't fit the facts as I know them" % [Solver.person_name(view, pid), verb, Solver.person_name(view, ex_id), C.role_name(r_id)] if passed else "%s claimed %s was the %s, which doesn't fit the facts as I know them" % [Solver.person_name(view, pid), Solver.person_name(view, ex_id), C.role_name(r_id)]
 				return [gd_txt, gd_txt]
-		var imp_txt: String = "their %s report doesn't fit the facts as I know them" % C.role_name(crole)
+		var imp_txt: String = ("the %s reading they passed on doesn't fit the facts as I know them" if passed else "their %s report doesn't fit the facts as I know them") % C.role_name(crole)
 		return [imp_txt, imp_txt]
 
 	var own_src: bool = (csrc == self_id)
