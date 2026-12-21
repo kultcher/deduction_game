@@ -17,7 +17,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180.
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199.
 
 ## Keeping this current
 
@@ -298,6 +298,13 @@ Recency is attention-only (`sim/recency.gd`):
   a Seer's red herring for a false "yes", or a good soul's claim of the one burden in play) makes evil
   take the reader for Delusional and spare it at the kill (`Evil.inferred_delusional`,
   `KILL_INFERRED_DELUSIONAL`). Evil's choices only: no good mind's beliefs change.
+- **Evil's memory of a failed kill** (`evil_plan.failed`, `warden_suspects`, `vet_suspects`; Michael,
+  Dec 21; playtest 73956): evil remembers whom it failed to kill and who was seen at the door. The
+  failure keeps that soul off its list only while a protector could save them again: a living soul
+  glimpsed at the door, a living claimed Warden, or room for a Warden nobody has claimed
+  (`Evil.failed_kill_explained`). Once that protector is dead and none can be left, the penalty
+  lifts. Another soul's Veteran claim rules the target out as the Veteran (`believed_veteran`); a
+  claimed Veteran whose escape is spent carries no penalty. Evil's choices only.
 - **A made-up alibi for the Demon** (`Evil.alibi_lies`; Michael, Dec 12): a Minion home on its
   Demon's block, on a night the Demon went out, may hold a `stayed_in` belief about the Demon that
   never happened (`fake: true`, a window glimpse), on a roll of its Insight times the pressure on the
@@ -493,6 +500,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-21 (evil's memory of a failed kill; playtest 73956, #1199):** A failed kill kept its −10
+  penalty all game, after the Warden who explained it was dead. → It lifts once no protector could
+  save the target again; another soul's Veteran claim rules the target out as the Veteran. Verified
+  with `test_failed_kill_memory`; golden unchanged.
 - **2026-12-20 (evil's memory of its Poisoner and its team; smarter evil 3.1, #1180):** Evil kept
   no record of whom its Poisoner had poisoned, and judged readings only by today's alignments. →
   It remembers both, judges a reading by its team as it stood then, and spares a reader it takes for

@@ -30,14 +30,27 @@ func _init() -> void:
 	quit(1 if fails > 0 else 0)
 
 
-## A 10-soul deal (setup only): a living Demon, the Warden on the script and not among evil's
-## bluffs, and at least four other living good souls.
+## A 10-soul deal (setup only): a living Demon, a good Warden and a good Veteran (their real
+## holders, who make the claims below), and another living good soul to be the failed target.
 func _deal() -> Dictionary:
 	return FixtureSeeds.search_deal(func(g):
 		var w = g.w
-		if w.demon() == null or not ("warden" in w.case_script.town) or "warden" in w.bluffs or w.living_good().size() < 4:
+		if w.demon() == null:
 			return {}
-		return {"ok": true}, 10)
+		var wardens: Array = w.living_good().filter(func(x): return str(x.role) == "warden")
+		var vets: Array = w.living_good().filter(func(x): return str(x.role) == "veteran")
+		if wardens.is_empty() or vets.is_empty():
+			return {}
+		var others: Array = w.living_good().filter(func(x): return x != wardens[0] and x != vets[0])
+		if others.is_empty():
+			return {}
+		return {"ok": true, "warden": wardens[0].id, "vet": vets[0].id, "target": others[0].id}, 10, FixtureSeeds.SEEDS_FROM, 600)
+
+
+## A public claim as the holder makes it: its own gift, before the town.
+func _claim(w, n) -> void:
+	FixtureSeeds.inject_claim(n, str(n.role))
+	w.public_claims.append({"day": w.day, "who": n.id, "role": str(n.role)})
 
 
 func _parts(w, id: String) -> Dictionary:
@@ -55,10 +68,9 @@ func _run() -> void:
 		check(false, "a deal with the Warden on the script, not bluffed")
 		return
 	var w = found["g"].w
-	var goods: Array = w.living_good()
-	var target = goods[0]
-	var warden = goods[1]
-	var vet = goods[2]
+	var target = w.by_id[found["target"]]
+	var warden = w.by_id[found["warden"]]
+	var vet = w.by_id[found["vet"]]
 	var plan: Dictionary = w.evil_plan
 	# A failed attack on the target, a soul glimpsed at the door (as note_kill_result leaves them).
 	plan["failed"] = [target.id]
@@ -68,10 +80,11 @@ func _run() -> void:
 	warden.alive = false
 	p = _parts(w, target.id)
 	check(p.has("failed_before"), "the one at the door dead, but a Warden nobody has claimed could still be out there: it stands")
-	# The dead soul claimed the Warden (injected: its claim as the holder would make it).
-	w.public_claims.append({"day": w.day, "who": warden.id, "role": "warden"})
+	# The dead soul, the real Warden, had claimed it.
+	_claim(w, warden)
 	p = _parts(w, target.id)
 	check(not p.has("failed_before") and p.has("failed_explained_away"), "the claimed Warden dead and none left to be: the penalty lifts (%s)" % str(p))
+	check(FixtureSeeds.claim_issues(w).is_empty(), "every claim is its holder's own: %s" % str(FixtureSeeds.claim_issues(w)))
 	warden.alive = true
 	p = _parts(w, target.id)
 	check(p.has("failed_before"), "the claimed Warden alive again: it stands again")
@@ -81,7 +94,7 @@ func _run() -> void:
 	# soul's Veteran claim rules that out.
 	plan["vet_suspects"] = [target.id]
 	check(Evil.believed_veteran(w, target), "a failed attack, nobody in sight: suspected the Veteran")
-	w.public_claims.append({"day": w.day, "who": vet.id, "role": "veteran"})
+	_claim(w, vet)
 	check(not Evil.believed_veteran(w, target), "another soul claims the Veteran: not this one")
 	p = _parts(w, target.id)
 	check(not p.has("failed_before") and not p.has("veteran_spent"), "and with no Warden left either, nothing holds it off: %s" % str(p))
