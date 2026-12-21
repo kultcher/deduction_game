@@ -135,6 +135,13 @@ func _vouch() -> void:
 				var block: String = str(c.get("block", ""))
 				if y == null or not y.alive or y.is_evil() or block == "" or block == str(y.home_block):
 					continue
+				# A soul whose gift takes it out at night: a glimpse of a good soul with no such gift is
+				# best read as the Changeling's face (good souls don't walk unless a gift or burden sends
+				# them), which leaves the vouch honest. A found deal moved with #1224's trust cut onto one
+				# (face share 0.34); main's had a Night Watch.
+				# On a night it works (no gift walks before the first: a Warden or Confessor has none on night 0).
+				if not bool(C.ROLES.get(str(y.role), {}).get("night_walk", false)) or int(c.get("night", -1)) < 1:
+					continue
 				var liars: Array = w.evil_team().filter(func(m): return m.alive and m.id != who and m.id != n.id)
 				if liars.is_empty():
 					continue
