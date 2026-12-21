@@ -604,7 +604,9 @@ static func _resolve_night(g) -> void:
 	if vig != "":
 		# Those who live there and weren't seen going out are named too: a more informative
 		# result, not a hint (Michael, Dec 21; playtest 73956).
-		var stayed: Array = watched.filter(func(i): return not i in g.w.player_vigil_seen)
+		# Unseen isn't enough: a resident who walked and was killed out there is missing from the
+		# sightings too, so only those who never went out count (Codex on #1201).
+		var stayed: Array = watched.filter(func(i): return not i in g.w.player_vigil_seen and not g.w.by_id[i].out_last_night)
 		var stayed_line: String = stayed_home_line(g.w, stayed)
 		if g.w.player_vigil_seen.is_empty():
 			g._narr("You kept watch over %s all night. Nobody stirred." % C.block_name(vig))

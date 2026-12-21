@@ -60,7 +60,12 @@ func _initialize() -> void:
 	var residents: Array = g.w.living().filter(func(n): return n.home_block == "square").map(func(n): return n.id)
 	var reply: String = g.command("lookout square")
 	var seen: Array = g.w.player_vigil_seen.duplicate()
-	var stayed: Array = residents.filter(func(i): return not i in seen)
+	var stayed: Array = residents.filter(func(i): return not i in seen and not g.w.by_id[i].out_last_night)
+	# Nobody who went out that night is named as staying in, seen or not (a walker killed out
+	# there is missing from the sightings: Codex on #1201).
+	var walked: Array = residents.filter(func(i): return g.w.by_id[i].out_last_night)
+	_check(walked.all(func(i): return not (g.w.by_id[i].name + " did not") in reply and not (g.w.by_id[i].name + ",") in DayNight.stayed_home_line(g.w, stayed) and not (g.w.by_id[i].name + " and") in DayNight.stayed_home_line(g.w, stayed)),
+		"no resident who walked that night is named as staying in")
 	var line: String = DayNight.stayed_home_line(g.w, stayed)
 	_check(stayed.is_empty() or line in reply, "the result names who stayed in (%s)" % line)
 	_check(seen.all(func(i): return not g.w.by_id[i].name + " did not" in reply and not (", " + g.w.by_id[i].name) in line),

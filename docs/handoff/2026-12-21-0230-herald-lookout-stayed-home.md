@@ -24,6 +24,8 @@ on the block, so anyone living there who wasn't seen going out stayed in.
 - No one lives on the block, or all are dead: no second line ("Nobody stirred." alone).
 - A resident killed at home that night is named as having stayed home (true; the dawn shows the
   death).
+- A resident who went out and was killed out there is not named (Codex on #1201): only those who
+  never left (`out_last_night` false) count, not merely those unseen.
 
 ## Measured
 
