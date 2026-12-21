@@ -68,13 +68,21 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 21, Lamplighter counts from a claim baseline): `baseline_387f48b`
+### Current baseline (Dec 21, incremental daily core, a speed change): `baseline_aede487`
+
+`tools/golden/baseline_aede487/` is a local Linux capture of `argon/incremental-daily-core` at `aede487` (main `9836f7f` merged in, after #1198), captured twice and identical at `--tol 0`. It is `baseline_387f48b` with #1186, Argon's incremental daily `Connections.core` rebuild, finished by Lantern: on a new day with unchanged firsthand cards, only items that could have moved are re-tested against the seed. That means current members, items holding a card or context card new since the last full rebuild, and items touching someone whose status changed (residents of the block, for a reading that names no one). A seed that grew forces a full rebuild.
+- **A speed change under Michael's Dec 20 rule.** Ignoring the three new keys it keeps in core memory (`--ignore engine,rebuild_known,rebuild_status,seed_cards`), every record matches `baseline_387f48b` at `--tol 0`: no value, line, vote, hanging or outcome moves. The cause of the golden change is those state keys alone, not reasoning (Lantern).
+- **What diverged:** only the new keys, `rebuild_known`, `rebuild_status` and `seed_cards`, inside each mind's core memory, on every seed.
+- **Outcomes, unchanged** from `baseline_387f48b` (below).
+- It replaces the PR's earlier Windows capture `baseline_5e66504`, which differed from Linux by float rounding (largest 6.7e-16).
+
+### Previous baseline (Dec 21, Lamplighter counts from a claim baseline): `baseline_387f48b` (replaced Dec 21)
 
 `tools/golden/baseline_387f48b/` is a local Linux capture of `claude/beadle-lamplighter-rubric` at `387f48b` (main `9fc7b24` merged in, after #1197, #1200, #1201 and #1205), captured twice and identical at `--tol 0`. It is `baseline_ff8386a` plus Michael's Lamplighter rubric (Dec 21; playtest 73956): an evil Lamplighter bluff counts the walkers evil can vouch for (claimed good walkers, the Demon once it walks, walking bluffs) with a kept offset of -1, 0 or +1, and the Storyteller's broken count reads the same baseline (Quill). The old count's draw is still taken, so the world's stream is unchanged. (It replaced this PR's earlier `baseline_f5d2ca1`, taken before main moved.)
 - **Outcomes are identical on all five seeds** (hangings, winners, days, and the record count of every seed).
 - **What diverged:** the Lamplighter counts and their reasons. 54875 and 900: the bluffer's first count's reason (baseline 0, +1 to suggest a walking Minion that isn't there). 692: Hollis's first bluff count, 2 to 1. 42: Dorian's broken night-2 count (the Storyteller's). 98933 is identical.
 
-### Previous baseline (Dec 21, playtest 73956 wording): `baseline_ff8386a` (replaced Dec 21)
+### Earlier baseline (Dec 21, playtest 73956 wording): `baseline_ff8386a` (replaced Dec 21)
 
 `tools/golden/baseline_ff8386a/` is a local Linux capture of `claude/73956-wording` at `ff8386a` (main `787543d` merged in, after Beadle's #1187), captured twice and identical at `--tol 0`. It is `baseline_4b63662` with Michael's approved wording from playtest 73956 (Dec 21): four close-vote lines say the closeness was the voter's own, the one on the block no longer names themself as the town's choice, and every Red Herring defence keeps to one lane ("I'm the one the Seer misreads: the Red Herring") without the modern words.
 - **Behaviour is identical on all five seeds.** Ignoring reply text, the meeting's `said` record and the board (`--ignore engine,reply,said,board`), every record matches `baseline_4b63662` at `--tol 0`.
