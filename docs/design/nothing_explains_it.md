@@ -1,8 +1,17 @@
 # "Nothing Explains This, So She's Lying" (Dec 21)
 
-**Status:** options waiting for Michael. Nothing is decided or built. Written by Claude-Vicar,
-based on `main` `edcca191`, at Michael's request (Dec 21, from playtest 35941, relayed by
-Seneschal).
+**Status:** decided (Michael, Dec 21; see below). Nothing is built yet: A and B are with Lantern,
+test first. Written by Claude-Vicar, based on `main` `edcca191`, at Michael's request (Dec 21,
+from playtest 35941, relayed by Seneschal).
+
+## Decisions (Michael, Dec 21, relayed by Seneschal)
+1. **A: yes,** as written, with a floor of about one walk in a hundred, test first. Lantern has it.
+2. **B: yes,** as Lantern's check.
+3. **D: yes, but think through what building the case in the Workshop means.** Should "no gift
+   explains this" be its own premise, or sit under "X is evil" with NPCs doing the math from the
+   claim and sighting cards? Answered in §3a.
+4. **Evil answering being seen out: a concern, not a build.** No §3.7 in smarter_evil.md yet.
+   Michael's reasoning and what evil can say today are in §4.
 
 **Michael's direction (Dec 21):** "We may need some way for the game/NPCs to reason, 'there's
 nothing mechanical that can explain this, so they must be lying.' That's the main source of
@@ -57,15 +66,18 @@ world-model matches what the game produces, "nothing explains this" falls out on
 weight left on worlds where the claimant lied. No role gets a special case, and the same fix
 covers every claim of a gift that keeps its holder home, Gravedigger included.
 
-The excuses that are left are all real ones, and each comes with its script and its odds:
+The excuses that are left are all real ones, and each comes with its script and its odds.
+(Correction, Dec 21: the first version listed "a night secret" and the Sleepwalker separately.
+On current scripts the Unrequited is the only Burden that walks. The Sleepwalker is retired and
+flavour secrets are benched (DESIGN, Burdens), so the judge's "night secret" profile is the
+Unrequited.)
 
 | Excuse for a stay-at-home claimant seen out | Real when |
 |---|---|
 | The sighter lied (evil sighter) | always; sighter contests already weigh it (#135) |
 | A Changeling wore her face | a Changeling is on the script and wasn't seen elsewhere |
 | A Confessor's summon | a Confessor is on the script and someone could hold it |
-| Unrequited errand / Sleepwalker | that Burden is on the script and could be hers |
-| A night secret | she could hold one (about 55% out) |
+| The Unrequited's visit | that Burden is on the script and could be hers (about 55% out) |
 | She lied about her gift | always: the residual |
 
 ## 3. Options
@@ -112,18 +124,63 @@ to refine, and the final wording is Michael's to approve.
   BACKLOG_EXPLORATION. My recommendation is to let the player's case carry it first, and let
   NPCs voice it only when they reached it themselves.
 
+## 3a. Building the case in the Workshop (Michael's question on D)
+
+**Recommendation: no new premise.** The player argues it as "X is evil", citing the
+stay-at-home claim card and the sighting card. The judge does the math, and the Workshop shows
+why the case is strong. This keeps to general mechanics over special cases. A premise named "no
+gift explains this" would be a per-situation rule for something the movement model already
+weighs.
+
+Why it can work without one (workshop_reasoning_status, "What the solver assumes"):
+- The latest public role claims are background whenever a case is put to a juror, and the
+  movement model already prices a stay-at-home claim. An honest holder is out 1 night in 20
+  today, about 1 in 100 after A, against about 1 in 5 for someone with no claim.
+- Excuses don't need premising. The solver already weighs a summons, a Changeling's face, an
+  Unrequited visit and an evil or mistaken sighter. So the doubt left in the grade is exactly
+  the real doubt in §2's table.
+- NPCs then reach it the same way, from the cards they hold. The player gives them those cards
+  by presenting the case. D's spoken line is the NPC's version of the same judgement.
+
+What the player still needs is to **see** it. Grading alone would leave the argument
+invisible: the case would come back strong with no reason given. So add a cue in the case's
+answer or preview when a claim card and a sighting card in the case clash with nothing on the
+script to explain them: "No gift on the script takes Lian out at night." That's Herald's
+wording, and Michael approves the final text. It's the same family as the contradicting-cards
+cue in BACKLOG_EXPLORATION (Herald with Quill, `[open]`). The two should probably be built
+together, as one "these cards don't fit" signal.
+
+**Consulted:** Quill (grading and the Test juror) and Lantern (whether, after A, the judge
+grades the pair as strong). Their answers are below.
+
+<!-- CONSULT -->
+
 ## 4. Fairness to evil
 
+- **Michael on evil's room to answer (Dec 21):** "I don't know that there's really much wiggle
+  room for evil... Since night walking is strictly mechanical, evil can stonewall about it but
+  they can't explain it away except through Unrequited. At least that's true until we introduce
+  good NPCs lying tactically (which in theory would allow good and evil to change their
+  claims), which would allow evil to back into a night-walking claim (still often risky but
+  better than nothing)." Recorded as a concern, not a build.
+- **What evil can say today (checked against `main` `edcca191`):** Michael's reading holds.
+  On a script with the Unrequited, evil pressed about an unexplained sighting of itself can
+  already bluff the Burden, naming a beloved whose home fits every block it was seen on
+  (`Burdens.evil_unrequited_bluff`, Michael, Nov 23). That's the one real answer, and it
+  exists. Without the Unrequited on the script, as in 35941, evil has no mechanical
+  explanation, only stonewalling, a counter-accusation or casting doubt on the sighter. My
+  first version suggested "the Demon admitting a night secret". That is the same Unrequited
+  bluff, not a separate route, since evil holds no real secret ("evil uses its bluff and has no
+  secret", DESIGN's defence step).
 - **Real doubt survives.** A Poisoner's false readings, an evil sighter, a Changeling's face, a
-  summon and a night secret all keep their weight. Storyteller-plus-Poisoner misdirection still
+  summon and an Unrequited visit all keep their weight. Storyteller-plus-Poisoner misdirection still
   works on everything it can actually touch.
 - **Stay-at-home bluffs get riskier for a walking Demon.** The Demon walks every kill night, so
   a Demon who bluffs a stay-at-home gift and is seen is in real trouble. That's honest
   social-deduction logic, and it gives evil a choice worth making: bluff a walking gift (or a
-  night secret), or risk being seen. A follow-up for Beadle, after A, could have evil's bluff
-  choice and its reaction to being seen account for this. For example, the Demon could admit
-  a night secret, or a teammate could cast doubt on the sighter. Evil already invents sightings
-  and corroborates (smarter_evil §3.6), so this fits that work.
+  Unrequited, where it's on the script), or risk being seen. Not a build for now (Michael,
+  Dec 21). If tactical lying by good NPCs is ever added, evil backing into a walking claim
+  comes with it.
 - **Balance:** this probably tilts toward good wherever lookouts are common. Measure it, but
   don't tune toward a win rate (CLAUDE.md).
 
@@ -139,7 +196,7 @@ to refine, and the final wording is Michael's to approve.
    so the player builds the argument before NPCs voice it.
 5. Then the evil-side follow-up for Beadle, once A has landed and been measured.
 
-## 6. Questions for Michael
+## 6. Questions for Michael (answered Dec 21; see Decisions at the top)
 
 1. Take A? If so, how big a floor: effectively zero (the sighter's doubt does the work) or a
    small human "maybe she stepped out"? My recommendation: about one walk in a hundred. That
