@@ -68,7 +68,14 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 21, evil keeps a strong gift poisoned rather than killed): `baseline_4b63662`
+### Current baseline (Dec 21, incremental daily Connections.core rebuild): `baseline_5e66504`
+
+`tools/golden/baseline_5e66504/` is a local **Windows** capture of `argon/incremental-daily-core` at `5e66504` (merge of `origin/main` `787543d`, including PR #1187, into `3215705`), captured twice in parallel and identical at `--tol 0`. It is `baseline_4b63662` plus Lantern's #2 incremental daily `Connections.core` rebuild with all three trace fixes (PR #1186). Replaces both `baseline_4b63662` and the superseded `baseline_a6e27a9`.
+- **Behaviour is identical on all five seeds.** Ignoring the three new `core_memory` keys (`--ignore engine,rebuild_known,rebuild_status,seed_cards`), every seed matches `baseline_4b63662` within `1e-12` (Windows-vs-Linux float rounding): every refresh, nomination, vote, hanging and outcome is unchanged.
+- **Outcomes, unchanged** from `baseline_4b63662` (below).
+- **Platform note for Bailiff:** captured on Windows. If Linux CI flags `~1e-12`–`1e-15` last-digit float rounding at `--tol 0`, Bailiff should re-capture the Linux baseline in place.
+
+### Previous baseline (Dec 21, evil keeps a strong gift poisoned rather than killed): `baseline_4b63662` (replaced Dec 21)
 
 `tools/golden/baseline_4b63662/` is a local Linux capture of `claude/beadle-poison-keep` at `4b63662` (main `baseline_7305322` merged in, after #1191), captured twice and identical at `--tol 0`. It is `baseline_7305322` plus smarter evil 3.2 (Michael, Dec 20): the first night a claimant's shared readings show a case for it (a wrong reading from a night its own Poisoner poisoned them, or only true clears), evil draws once whether to keep them poisoned rather than kill them. That draw takes a value from the world's random stream, so a game where a case comes up shifts from there even when evil declines.
 - **54875, 692, 900 and 98933 are identical.**

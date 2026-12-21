@@ -43,7 +43,7 @@ Initial implementation (`3d52f213`) had `3 / 165` `core_verify` diffs (`seed 900
 - **Golden (`tools/golden/baseline_2246dbe`, Windows capture):**
   - Determinism: two parallel captures (`golden_inc_v3_1`, `golden_inc_v3_2`) are **identical at `--tol 0`** across all 5 seeds.
   - Diff with `--ignore engine,rebuild_known,rebuild_status,seed_cards --tol 1e-12`: **5 / 5 seeds match** (`seed_42_7`, `seed_54875_10`, `seed_692_10`, `seed_900_7`, `seed_98933_10`).
-  - **Re-baselined (Michael, Dec 20):** committed as `tools/golden/baseline_a6e27a9/` (local **Windows** capture from `a6e27a9`, verified `--tol 0` identical against the second parallel capture), deleted `tools/golden/baseline_2246dbe/`, updated `BASELINE` in `.github/workflows/ci.yml` and `docs/golden_baseline.md`. Bailiff should re-capture on Linux if CI flags `~1e-12`–`1e-15` float rounding.
+  - **Re-baselined on top of `origin/main` `787543d` (#1187) (Michael & Seneschal, Dec 21):** merged `origin/main` as `5e66504` (`workshop/connections.gd` auto-merged cleanly; resolved golden-file conflicts in `.github/workflows/ci.yml` and `docs/golden_baseline.md`), captured twice in parallel (`golden_m1187_1`, `golden_m1187_2`, identical at `--tol 0`), committed `tools/golden/baseline_5e66504/`, deleted both `tools/golden/baseline_4b63662/` and `tools/golden/baseline_a6e27a9/`, and verified `5 / 5` seeds match `baseline_4b63662` within `1e-12` (`--ignore engine,rebuild_known,rebuild_status,seed_cards`). Bailiff should re-capture on Linux if CI flags `~1e-12`–`1e-15` float rounding.
 
 ## Per-seed 10-game sweep breakdown
 
