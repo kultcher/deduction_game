@@ -9,11 +9,11 @@ const C = preload("res://sim/content.gd")
 const Mind = preload("res://sim/mind.gd")
 const Declaration = preload("res://game/demon_declaration.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
-# Was Dec 9 draft wording (Michael). DRAFT wording for Michael (playtest 35941, U10): says what to do next, and the picker
-# carries a button to the Workshop.
+# Says what to do next, and the picker carries a button to the Workshop (Michael, Dec 21;
+# playtest 35941, U10).
 const NO_CASE_NOTE = "No case names %s yet. Build one in the Case Workshop, then present it here."   # approved (Michael, Dec 21)
-# The floor's picker with nothing filed at all (DRAFT for Michael, Dec 21: the note showed only at
-# a nomination; playtest 35941, U10).
+# The floor's picker with nothing filed at all: the note showed only at a nomination (Michael,
+# Dec 21; playtest 35941, U10).
 const NO_CASES_NOTE = "You haven't filed a case yet. Build one in the Case Workshop, then present it here."
 ## The vote row ignores clicks this soon after it's built (playtest 58715, the playtester's top
 ## issue): "hear" runs without a busy overlay, so a second click on Proceed was handled after the

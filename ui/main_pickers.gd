@@ -404,7 +404,7 @@ static func card(m, title: String, keep: Callable, cb: Callable, allow_none: boo
 			m.popup.hide()
 			cb.call(0, ""))
 	if workshop:
-		# DRAFT wording for Michael (playtest 35941, U10).
+		# Wording approved (Michael, Dec 21; playtest 35941, U10).
 		var open_ws = m._button(row2, "Open the Case Workshop", func():
 			m.popup.hide()
 			m._open_live_workshop())
