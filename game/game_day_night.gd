@@ -568,14 +568,17 @@ static func _night_command(g, verb: String, rest: String) -> void:
 
 
 ## "A, B and C did not leave their homes." for the watched block's residents nobody saw go out,
-## or "" if there are none (Michael, Dec 21; playtest 73956). The town speaks of everyone as
-## "they", so one alone "did not leave their home".
+## or "" if there are none (Michael, Dec 21; playtest 73956). One alone "did not leave her home"
+## (or his, or their), by the cast's own pronouns.
 static func stayed_home_line(w, ids: Array) -> String:
 	if ids.is_empty():
 		return ""
 	var names: Array = ids.map(func(i): return w.by_id[i].name)
 	var listed: String = names[0] if names.size() == 1 else ", ".join(PackedStringArray(names.slice(0, names.size() - 1))) + " and " + names.back()
-	return "%s did not leave %s." % [listed, "their home" if names.size() == 1 else "their homes"]
+	if names.size() > 1:
+		return "%s did not leave their homes." % listed
+	var poss: String = {"she": "her", "he": "his"}.get(str(w.by_id[ids[0]].pron), "their")
+	return "%s did not leave %s home." % [listed, poss]
 
 
 static func _resolve_night(g) -> void:

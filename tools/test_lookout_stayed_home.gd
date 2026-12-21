@@ -27,14 +27,19 @@ func _passive(g) -> String:
 	return "wait"
 
 func _initialize() -> void:
-	# The line itself: the usual list joining, and "their home" for one (the town says "they").
+	# The line itself: the usual list joining, and one alone by their own pronoun.
 	var g0 = Game.new()
 	g0.detailed_logging = false
 	g0.new_case(3, 7)
 	var ids: Array = g0.w.npcs.map(func(n): return n.id)
 	var nm = func(i): return g0.w.by_id[ids[i]].name
 	_check(DayNight.stayed_home_line(g0.w, []) == "", "nobody to name: no line")
-	_check(DayNight.stayed_home_line(g0.w, [ids[0]]) == "%s did not leave their home." % nm.call(0), "one: '... did not leave their home.'")
+	var poss = func(i): return {"she": "her", "he": "his"}.get(str(g0.w.by_id[ids[i]].pron), "their")
+	_check(DayNight.stayed_home_line(g0.w, [ids[0]]) == "%s did not leave %s home." % [nm.call(0), poss.call(0)], "one: by their own pronoun (%s)" % DayNight.stayed_home_line(g0.w, [ids[0]]))
+	var she: Array = ids.filter(func(i): return g0.w.by_id[i].pron == "she")
+	var he: Array = ids.filter(func(i): return g0.w.by_id[i].pron == "he")
+	_check(she.is_empty() or DayNight.stayed_home_line(g0.w, [she[0]]).ends_with("did not leave her home."), "she: 'her home'")
+	_check(he.is_empty() or DayNight.stayed_home_line(g0.w, [he[0]]).ends_with("did not leave his home."), "he: 'his home'")
 	_check(DayNight.stayed_home_line(g0.w, [ids[0], ids[1]]) == "%s and %s did not leave their homes." % [nm.call(0), nm.call(1)], "two: 'A and B'")
 	_check(DayNight.stayed_home_line(g0.w, [ids[0], ids[1], ids[2]]) == "%s, %s and %s did not leave their homes." % [nm.call(0), nm.call(1), nm.call(2)], "three: 'A, B and C'")
 

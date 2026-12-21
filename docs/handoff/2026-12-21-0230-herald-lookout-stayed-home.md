@@ -15,7 +15,7 @@ on the block, so anyone living there who wasn't seen going out stayed in.
   sentence. Nothing else changes: the card's subject, kind and data are as before, and no one
   learns anything new but the player, who already watched the block.
 - `stayed_home_line(w, ids)`: the usual list joining ("A and B", "A, B and C"). One alone "did not
-  leave their home": the game has no per-person pronouns and speaks of everyone as "they".
+  leave her home" (or his, or their), by the cast's own pronouns (`pron` in `sim/content.gd`).
 - `tools/test_lookout_stayed_home.gd` (new, fast list): the line's forms, and a real first night
   with a lookout on the Square (a bounded, setup-only deal search for two or more living there).
 
