@@ -9,8 +9,12 @@ const C = preload("res://sim/content.gd")
 const Mind = preload("res://sim/mind.gd")
 const Declaration = preload("res://game/demon_declaration.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
-## Draft wording (Michael, Dec 9).
-const NO_CASE_NOTE = "You have no cases naming this person. File one in the Case Workshop."
+# Says what to do next, and the picker carries a button to the Workshop (Michael, Dec 21;
+# playtest 35941, U10).
+const NO_CASE_NOTE = "No case names %s yet. Build one in the Case Workshop, then present it here."   # approved (Michael, Dec 21)
+# The floor's picker with nothing filed at all: the note showed only at a nomination (Michael,
+# Dec 21; playtest 35941, U10).
+const NO_CASES_NOTE = "You haven't filed a case yet. Build one in the Case Workshop, then present it here."
 ## The vote row ignores clicks this soon after it's built (playtest 58715, the playtester's top
 ## issue): "hear" runs without a busy overlay, so a second click on Proceed was handled after the
 ## row was rebuilt and landed on whatever took Proceed's place, spending the once-per-case
@@ -18,6 +22,7 @@ const NO_CASE_NOTE = "You have no cases naming this person. File one in the Case
 const VOTE_SETTLE_MS = 450
 const Pickers = preload("res://ui/main_pickers.gd")
 const OptionBadge = preload("res://ui/option_badge.gd")
+const UITheme = preload("res://ui/theme.gd")
 ## A Lookout request on a suspect: agree or decline (Michael, Nov 29, approved).
 const LOOKOUT_AGREE = "Watch %s tonight"
 const LOOKOUT_DECLINE = "Not tonight"
@@ -151,10 +156,15 @@ static func _build(m) -> void:
 				var hanged: String = w.by_id[str(m.g.stock_beat["target"])].name
 				m._button(m.actions, "Say %s was one of them" % hanged, func(): m._run("agree"))
 				m._button(m.actions, "Say %s was innocent" % hanged, func(): m._run("disagree"))
+				# While the town takes stock, only the answers and keeping quiet show: the meeting's
+				# other options wait (playtest 35941, U7; as an NPC's private question, #1196).
+				m._button(m.actions, "Let the town speak (wait)", func(): m._run("wait"))
+				return
 			m._button(m.actions, "Let the town speak (wait)", func(): m._run("wait"))
 			if not m.g.presented_today:
 				m._button(m.actions, "Present a case…", func(): Pickers.card(m, "Present a case…",
-					func(c): return c["kind"] == "deduction", func(num, _x): m._run("present %d" % num), false))
+					func(c): return c["kind"] == "deduction", func(num, _x): m._run("present %d" % num), false,
+					false, "" if m.g.board.any(func(c): return c["kind"] == "deduction" and not c.get("deleted", false)) else NO_CASES_NOTE, true))
 			# Call on someone to share what they haven't said (withheld readings, Michael, Nov 22).
 			var call = m._button(m.actions, "Call on…", func(): pass)
 			call.disabled = GameMeeting.called_on_today(m.g)
@@ -206,12 +216,12 @@ static func _build(m) -> void:
 				var put = m._button(m.actions, "Present a case about them…", func():
 					Pickers.card(m, "Present a case about %s" % w.by_id[nominee].name,
 						func(c): return GameMeeting.nomination_case_rejection(m.g, c, nominee) == "", func(num, _x): m._run("case %d" % num), false,
-						false, NO_CASE_NOTE if cases.is_empty() else ""))
+						false, NO_CASE_NOTE % w.by_id[nominee].name if cases.is_empty() else "", true))
 				if m.g.statement_used:
 					put.disabled = true
 					put.tooltip_text = "You've already put a case on this nomination."
 				else:
-					put.tooltip_text = "Put one filed case about them to the town before the vote. It doesn't use your Present." if not cases.is_empty() else NO_CASE_NOTE
+					put.tooltip_text = "Put one filed case about them to the town before the vote. It doesn't use your Present." if not cases.is_empty() else NO_CASE_NOTE % w.by_id[nominee].name
 				if nm.get("press", "") == "open":
 					var pr = m._button(m.actions, "Press them before the town…", func(): pass)
 					pr.tooltip_text = "One public question before the town weighs in."
@@ -297,9 +307,31 @@ static func day(m, w) -> void:
 			# Zoomed in on a block: go there (its busiest spot; the other is a free step away),
 			# to its crime scene, or back out.
 			var zb: String = m.map.zoom_block
-			hint(m, "Click a spot on the block to go straight there, or a person to inspect their profile.")
-			m._button(m.actions, "Visit %s" % C.block_name(zb), func():
-				preload("res://ui/travel_confirm.gd").request(m, m.g, zb, func(): m._run("go " + zb)))
+			# A click on a spot now picks it for a shortcut
+			# rather than going straight there (playtest 35941, U4; wording Michael, Dec 21).
+			hint(m, "Click a spot on the block for a shortcut there, or a person to inspect their profile.")
+			var picked_loc: String = m._loc_pick if m._loc_pick != "" and w.loc_block(m._loc_pick) == zb else ""
+			var shortcut: Dictionary = place_shortcut(m, picked_loc)
+			if shortcut.is_empty():
+				m._button(m.actions, "Visit %s" % C.block_name(zb), func():
+					preload("res://ui/travel_confirm.gd").request(m, m.g, zb, func(): m._run("go " + zb)))
+			else:
+				# A building picked on the block: [Visit the block] > [what you'd do there]. Both do
+				# what they say; the second walks there and does it in one go (playtest 35941, U4).
+				var crumb := HFlowContainer.new()   # wraps in a narrow column
+				crumb.add_theme_constant_override("h_separation", 6)
+				m.actions.add_child(crumb)
+				m._button(crumb, "Visit %s" % C.block_name(zb), func():
+					preload("res://ui/travel_confirm.gd").request(m, m.g, zb, func(): m._run("go " + zb)))
+				var sep := Label.new()
+				sep.text = "›"
+				sep.add_theme_color_override("font_color", UITheme.color("accent"))
+				crumb.add_child(sep)
+				var cmds: Array = shortcut["cmds"]
+				var sb = m._button(crumb, shortcut["label"], func():
+					preload("res://ui/travel_confirm.gd").request(m, m.g, zb, func(): m._run_seq(cmds)))
+				sb.disabled = bool(shortcut.get("disabled", false))
+				sb.tooltip_text = str(shortcut.get("tip", ""))
 			for sid in w.scenes:
 				if w.scenes[sid].get("block", "") == zb:
 					var scene_id: String = sid
@@ -337,7 +369,8 @@ static func day(m, w) -> void:
 			for n in who:
 				m._button(m.actions, "Talk to %s (at %s)" % [n.name, w.loc_name(l)], func(): m._run("talk " + n.id), C.npc_color(n.id))
 	if not m.g.loc.begins_with("home_") and not C.is_player_building(m.g.loc):
-		m._button(m.actions, "Search here", func(): m._run("search"))
+		# Named for the place (Michael, Dec 21; playtest 35941, U5).
+		m._button(m.actions, "Search %s" % w.loc_name(m.g.loc), func(): m._run("search"))
 	if m.g.loc == "town_hall":
 		var th_open: bool = w.phase in [C.MORNING, C.AFTERNOON]
 		var th_left: int = w.town_hall_uses_left
@@ -350,6 +383,27 @@ static func day(m, w) -> void:
 			th_btn.tooltip_text = m.TOWN_HALL_READ_TODAY
 	m._button(m.actions, "Wait", func(): m._run("wait"))
 	hint(m, "You can still step to the other spot on this block (click it on the map).")
+
+## The shortcut for a building picked on a zoomed block before committing to it (playtest 35941,
+## U4): what you'd do there, and the commands that walk there and do it. {} when nothing is
+## picked. The Town Hall's records, the tavern's gossip, a crime scene's search; elsewhere, going
+## to the spot.
+static func place_shortcut(m, loc: String) -> Dictionary:
+	if loc == "" or m.g == null:
+		return {}
+	var w = m.g.w
+	if w.scenes.has(loc):
+		return {"label": "Search %s" % w.scenes[loc]["name"], "cmds": ["go " + loc, "search"]}
+	match loc:
+		"town_hall":
+			var open: bool = w.phase in [C.MORNING, C.AFTERNOON] and w.town_hall_uses_left > 0 and w.town_hall_open_today()
+			return {"label": "Check the Town Hall records", "cmds": ["go town_hall", "records"], "disabled": not open,
+				"tip": "" if open else "The records are open mornings and afternoons, while visits are left."}
+		"tavern":
+			var evening: bool = w.phase == C.EVENING
+			return {"label": "Listen to the gossip", "cmds": ["go tavern", "gossip"], "disabled": not evening,
+				"tip": "" if evening else "The gossip is in the evening."}
+	return {"label": "Go to %s" % w.loc_name(loc), "cmds": ["go " + loc]}
 
 ## The answers to an NPC's question (docs/design/npc_questions.md; game/game_questions.gd). Wording
 ## drafted for Michael's approval (Dec 16).
@@ -446,7 +500,9 @@ static func talk(m, w) -> void:
 			break
 	m._button(m.actions, "Present a card…", func(): Pickers.card(m, "Present a card to %s" % n.name,
 		func(c): return Pickers.reacts_to(n, c),
-		func(num, extra): m._run(("present %d" % num) + extra), false, true))
+		func(num, extra): m._run(("present %d" % num) + extra), false, true,
+		# In a talk too, the note and the Workshop button when no case is about them (playtest 35941, U10).
+		NO_CASE_NOTE % n.name if GameMeeting.nomination_cases(m.g, n.id).is_empty() else "", true))
 	m._button(m.actions, "Leave", func(): m._run("bye"))
 
 static func hint(m, t: String) -> void:
