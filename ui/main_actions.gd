@@ -9,8 +9,9 @@ const C = preload("res://sim/content.gd")
 const Mind = preload("res://sim/mind.gd")
 const Declaration = preload("res://game/demon_declaration.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
-## Draft wording (Michael, Dec 9).
-const NO_CASE_NOTE = "You have no cases naming this person. File one in the Case Workshop."
+# Was Dec 9 draft wording (Michael). DRAFT wording for Michael (playtest 35941, U10): says what to do next, and the picker
+# carries a button to the Workshop.
+const NO_CASE_NOTE = "No case names %s yet. Build one in the Case Workshop, then present it here."
 ## The vote row ignores clicks this soon after it's built (playtest 58715, the playtester's top
 ## issue): "hear" runs without a busy overlay, so a second click on Proceed was handled after the
 ## row was rebuilt and landed on whatever took Proceed's place, spending the once-per-case
@@ -151,10 +152,15 @@ static func _build(m) -> void:
 				var hanged: String = w.by_id[str(m.g.stock_beat["target"])].name
 				m._button(m.actions, "Say %s was one of them" % hanged, func(): m._run("agree"))
 				m._button(m.actions, "Say %s was innocent" % hanged, func(): m._run("disagree"))
+				# While the town takes stock, only the answers and keeping quiet show: the meeting's
+				# other options wait (playtest 35941, U7; as an NPC's private question, #1196).
+				m._button(m.actions, "Let the town speak (wait)", func(): m._run("wait"))
+				return
 			m._button(m.actions, "Let the town speak (wait)", func(): m._run("wait"))
 			if not m.g.presented_today:
 				m._button(m.actions, "Present a case…", func(): Pickers.card(m, "Present a case…",
-					func(c): return c["kind"] == "deduction", func(num, _x): m._run("present %d" % num), false))
+					func(c): return c["kind"] == "deduction", func(num, _x): m._run("present %d" % num), false,
+					false, "", true))
 			# Call on someone to share what they haven't said (withheld readings, Michael, Nov 22).
 			var call = m._button(m.actions, "Call on…", func(): pass)
 			call.disabled = GameMeeting.called_on_today(m.g)
@@ -206,12 +212,12 @@ static func _build(m) -> void:
 				var put = m._button(m.actions, "Present a case about them…", func():
 					Pickers.card(m, "Present a case about %s" % w.by_id[nominee].name,
 						func(c): return GameMeeting.nomination_case_rejection(m.g, c, nominee) == "", func(num, _x): m._run("case %d" % num), false,
-						false, NO_CASE_NOTE if cases.is_empty() else ""))
+						false, NO_CASE_NOTE % w.by_id[nominee].name if cases.is_empty() else "", true))
 				if m.g.statement_used:
 					put.disabled = true
 					put.tooltip_text = "You've already put a case on this nomination."
 				else:
-					put.tooltip_text = "Put one filed case about them to the town before the vote. It doesn't use your Present." if not cases.is_empty() else NO_CASE_NOTE
+					put.tooltip_text = "Put one filed case about them to the town before the vote. It doesn't use your Present." if not cases.is_empty() else NO_CASE_NOTE % w.by_id[nominee].name
 				if nm.get("press", "") == "open":
 					var pr = m._button(m.actions, "Press them before the town…", func(): pass)
 					pr.tooltip_text = "One public question before the town weighs in."
