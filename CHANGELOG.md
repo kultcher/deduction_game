@@ -47,6 +47,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   0.09 → 0.06, cap 0.22 → 0.15). In Beadle's 10-game test, hangings that needed the pile-on fell
   from 1 in 3 to 1 in 5, and unanimous votes by about a third, with no stalling. Golden
   re-baselined. #1230
+- **Confirming readings earn less trust:** a reading that agrees with the listener lifts trust in its
+  teller about a third less, and one that just repeats a hanging earns nothing for agreeing with
+  what the listener already believed. In 35941, everyone who voted to hang Merrin had trusted Lian
+  more for calling Merrin the Revenant. Golden re-baselined. Lantern. #1224
 - **The Demon reads an unclaimed walker as a likely walking gift (3.5):** a good soul it saw out
   with its own eyes, who hasn't claimed, is weighed as a kill target at the average worth of the
   walking gifts it could be. No scale-down and no seen-twice rule (Michael). #1206
@@ -80,12 +84,12 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   #1228
 - **A hold on new backlog work** for all leads until Michael lifts it; assigned work continues.
   #1223
+- **Eight role pitches recorded,** one from each lead, raw and undeveloped, for Michael to work on
+  later (`docs/design/role_pitches_dec21.md`). #1232
 - **Recorded:** Michael's 35941 rulings (#1217), his other Dec 21 decisions (#1211), and a test-first
   item, evil corroborating a teammate's walking claim (#1222).
 
 ### Decided, not yet built
-- **Trust from a confirming reading cut by about a third,** and no credit for a reading that just
-  repeats a hanging (#1224, open).
 - **The Confessor fix, approved to measure:** the summons excuse fades once no one can still be
   the Confessor (to revisit when good NPCs can lie).
 - **The innocent-walk allowance cut to about 1 in 100,** test first (Lantern), and excuses that need
