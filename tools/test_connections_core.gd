@@ -16,6 +16,7 @@
 extends SceneTree
 
 const Seeds = preload("res://tools/fixture_seeds.gd")
+const C = preload("res://sim/content.gd")
 
 const Game = preload("res://game/game.gd")
 const Mind = preload("res://sim/mind.gd")
@@ -161,6 +162,93 @@ func _tests_and_members() -> void:
 	check(Connections.candidates(item_list, ["own"], ["own", "n1"], all_known, 3).rebuilt, "so does a new firsthand card in a seed it already had")
 	var moving: Dictionary = Connections.candidates(item_list, ["movement", "own"], ["m1", "own"], {}, 3)
 	check("movement" not in moving.test and "day" not in moving.test, "a connection that seeds the core isn't tested against it")
+	# Incremental daily rebuild (Lantern & Michael, Dec 20): full rebuild if seed cards grew;
+	# otherwise re-test current members, cards gained since the last full rebuild, and items
+	# touching a status-changed person (including residents of a block reading naming nobody).
+	var inc_by_id: Dictionary = {
+		"m1": {"id": "m1", "kind": "sighting", "subject": "bart"},
+		"m2": {"id": "m2", "kind": "sighting", "subject": "bart"},
+		"own": {"id": "own", "kind": "report", "source": "dorian", "subject": "dorian"},
+		"a": {"id": "a", "kind": "report", "role": "surveyor", "source": "jory", "data": {"block": "hill"}},
+		"n1": {"id": "n1", "kind": "sighting", "subject": "edda"},
+		"n2": {"id": "n2", "kind": "sighting", "subject": "edda"},
+		"b": {"id": "b", "kind": "report", "source": "edda", "subject": "isolde"},
+	}
+	var inc_people: Array = ["bart", "dorian", "edda", "greta", "isolde", "jory"]
+	var inc_blocks: Dictionary = {"hill": ["edda", "greta"]}
+	var r_known: Dictionary = {"m1": true, "m2": true, "own": true, "a": true, "n1": true, "b": true}
+	var inc_mem: Dictionary = Connections.core_memory(3, ["own"], ["own"], ["b"], ["m1", "m2", "own", "a", "n1", "n2", "b"], r_known, {}, [["own"], []])
+	var inc_next: Dictionary = Connections.candidates(item_list, ["own"], ["own"], inc_mem, 4, {
+		"enabled": true, "by_id": inc_by_id, "people": inc_people, "block_residents": inc_blocks,
+		"changed_people": {"greta": true}, "seed_cards": [["own"], []]})
+	check(inc_next.rebuilt and inc_next.incremental and inc_next.test == ["a", "night:1", "b"] and inc_next.kept.is_empty(),
+		"next day incremental: re-tests block-resident Surveyor card (a), card gained since full rebuild (night:1), and current member (b) (%s / %s)" % [str(inc_next.test), str(inc_next.kept)])
+	check(Connections.membership(item_list, inc_next.kept, {"a": 0.1, "night:1": 0.1, "b": 0.1}, 0.4).is_empty(),
+		"re-tested current member (b) leaves when its interaction drops below threshold")
+	var inc_quiet: Dictionary = Connections.candidates(item_list, ["own"], ["own"], inc_mem, 4, {
+		"enabled": true, "by_id": inc_by_id, "people": inc_people, "block_residents": inc_blocks,
+		"changed_people": {}, "seed_cards": [["own"], []]})
+	check(inc_quiet.incremental and inc_quiet.test == ["night:1", "b"] and inc_quiet.kept.is_empty(),
+		"next day incremental with no status changes: skips untouched non-member (a), still re-tests new card (night:1) and member (b) (%s)" % str(inc_quiet.test))
+	var inc_seed_grew: Dictionary = Connections.candidates(item_list, ["own"], ["own"], inc_mem, 4, {
+		"enabled": true, "by_id": inc_by_id, "people": inc_people, "block_residents": inc_blocks,
+		"changed_people": {}, "seed_cards": [["own", "extra"], []]})
+	check(inc_seed_grew.rebuilt and not inc_seed_grew.incremental and inc_seed_grew.test == ["a", "night:1", "b"],
+		"next day seed card contents changing triggers a full rebuild even when seed key is unchanged (%s)" % str(inc_seed_grew.test))
+	# A context card gained since the last full rebuild (a confession, bond or home) re-tests the
+	# item it frames, though the item's own cards are old (Codex on #1186).
+	var ctx_list: Array = item_list.map(func(it): return it.duplicate(true))
+	for it in ctx_list:
+		if it.key == "a":
+			it.ctx = ["conf"]
+	var inc_ctx: Dictionary = Connections.candidates(ctx_list, ["own"], ["own"], inc_mem, 4, {
+		"enabled": true, "by_id": inc_by_id, "people": inc_people, "block_residents": inc_blocks,
+		"changed_people": {}, "seed_cards": [["own"], []]})
+	check(inc_ctx.incremental and "a" in inc_ctx.test,
+		"next day incremental: an item whose context gained a card since the last full rebuild is re-tested (%s)" % str(inc_ctx.test))
+	# A card the listener now weighs differently (its doubt, reliability or hearing changed since the
+	# last full rebuild, as when its teller voices self-doubt) re-tests the item holding it
+	# (Codex on #1186): rebuild_known keeps each card's judge-input print.
+	var printed_mem: Dictionary = Connections.core_memory(3, ["own"], ["own"], ["b"], ["m1", "m2", "own", "a", "n1", "n2", "b"],
+		{"m1": 1, "m2": 1, "own": 1, "a": 1, "n1": 1, "b": 1}, {}, [["own"], []])
+	var reweighed: Dictionary = Connections.candidates(item_list, ["own"], ["own"], printed_mem, 4, {
+		"enabled": true, "by_id": inc_by_id, "people": inc_people, "block_residents": inc_blocks,
+		"changed_people": {}, "seed_cards": [["own"], []], "prints": {"m1": 1, "m2": 1, "own": 1, "a": 2, "n1": 1, "n2": 1, "b": 1}})
+	var steady: Dictionary = Connections.candidates(item_list, ["own"], ["own"], printed_mem, 4, {
+		"enabled": true, "by_id": inc_by_id, "people": inc_people, "block_residents": inc_blocks,
+		"changed_people": {}, "seed_cards": [["own"], []], "prints": {"m1": 1, "m2": 1, "own": 1, "a": 1, "n1": 1, "n2": 1, "b": 1}})
+	check(reweighed.incremental and "a" in reweighed.test and not ("a" in steady.test),
+		"next day incremental: a card reweighed since the last full rebuild re-tests its item, an unchanged one doesn't (%s / %s)" % [str(reweighed.test), str(steady.test)])
+	# A Sexton's card is re-tested daily: its untold silence weighs more each day from day 4 (Codex on #1186).
+	var sx_by_id: Dictionary = inc_by_id.duplicate(true)
+	sx_by_id["a"] = {"id": "a", "kind": "claim", "role": "sexton", "source": "jory", "subject": "jory"}
+	var inc_sx: Dictionary = Connections.candidates(item_list, ["own"], ["own"], inc_mem, 4, {
+		"enabled": true, "by_id": sx_by_id, "people": inc_people, "block_residents": {},
+		"changed_people": {}, "seed_cards": [["own"], []]})
+	check(inc_sx.incremental and "a" in inc_sx.test, "next day incremental: an old Sexton claim is re-tested (%s)" % str(inc_sx.test))
+	# A new Night Watch report can change which two lists are mixed as possibly broken, so items
+	# holding an old one are re-tested then (Codex on #1186).
+	var nw_by_id: Dictionary = inc_by_id.duplicate(true)
+	nw_by_id["a"] = {"id": "a", "kind": "report", "role": "nightwatch", "source": "jory", "night": 1}
+	var nw_ctx: Dictionary = {"enabled": true, "by_id": nw_by_id, "people": inc_people, "block_residents": {},
+		"changed_people": {}, "seed_cards": [["own"], []]}
+	var nw_quiet: Dictionary = Connections.candidates(item_list, ["own"], ["own"], inc_mem, 4, nw_ctx)
+	nw_ctx["new_night_watch"] = true
+	var nw_new: Dictionary = Connections.candidates(item_list, ["own"], ["own"], inc_mem, 4, nw_ctx)
+	check(not ("a" in nw_quiet.test) and "a" in nw_new.test, "next day incremental: an old Night Watch report is re-tested when a new one arrives, not otherwise (%s / %s)" % [str(nw_quiet.test), str(nw_new.test)])
+	# A confessed burden (a secret_claim: no role, its kind in data.secret_kind) marks its
+	# subject's status as changed (Codex on #1186).
+	var st_run: Dictionary = {"people": ["edda", "greta"], "view": {"timeline": {"events": []}}, "listener": {"knowledge": {}}, "baseline": {"edda": 0.3, "greta": 0.3}}
+	var st_by_id: Dictionary = {"conf": {"id": "conf", "kind": "secret_claim", "source": "edda", "subject": "edda", "role": "", "data": {"secret_kind": "marked"}}}
+	var before_conf: Dictionary = Connections._person_status(st_run, st_by_id, [], {})
+	var after_conf: Dictionary = Connections._person_status(st_run, st_by_id, ["conf"], {})
+	check(before_conf.edda != after_conf.edda and before_conf.greta == after_conf.greta,
+		"a confessed burden changes its subject's status snapshot, and no one else's (%s -> %s)" % [str(before_conf.edda), str(after_conf.edda)])
+	var inc_same_day_seed: Dictionary = Connections.candidates(item_list, ["own"], ["own"], inc_mem, 3, {
+		"enabled": true, "by_id": inc_by_id, "people": inc_people, "block_residents": inc_blocks,
+		"changed_people": {}, "seed_cards": [["own", "extra"], []]})
+	check(not inc_same_day_seed.rebuilt and inc_same_day_seed.kept == ["b"] and inc_same_day_seed.test.is_empty(),
+		"same day seed card contents changing does not trigger a mid-day rebuild (%s / %s)" % [str(inc_same_day_seed.test), str(inc_same_day_seed.kept)])
 
 
 ## A stand-in for a refresh's working state: every judgement the core will ask for is
@@ -403,6 +491,7 @@ func _wrong_sighting() -> void:
 	check(wrong.size() >= 1, "(seed %d) %s holds %s's sighting of them" % [int(found.seed), n.id, found.sighter])
 	if wrong.is_empty():
 		return
+	var all_wrong: Array = st.held.filter(func(id): return st.by_id[id].kind == "sighting" and str(st.by_id[id].get("source", "")) != n.id and n.id in st.by_id[id].get("subjects", [st.by_id[id].get("subject", "")]) and str(n.history.get(g.w.time_key(int(st.by_id[id].get("night", -1)), C.NIGHT), "home:")).begins_with("home"))
 	for row in ["none", "walker"]:
 		Connections.force_row = row
 		var on: Dictionary = Connections.refresh(st.view, st.case, st.listener, st.held, {})
@@ -413,7 +502,10 @@ func _wrong_sighting() -> void:
 		check(wrong[0] in on.core.firsthand and holder in on.core.seed, "%s reading: the sighting is firsthand knowledge, and %s seeds her core" % [row, holder])
 		# Off, the wrong sighting adds nothing to her seed: the same as not holding it at all (her
 		# own firsthand cards may seed the same holder; seed 100002's Edda saw Jory out on night 0).
-		var without_wrong: Dictionary = Connections.refresh(st.view, st.case, st.listener, st.held.filter(func(id): return id != wrong[0]), {})
+		# Every wrong sighting of her goes, not only the sighter's: another evil soul may have framed her
+		# too (seed 100000 with smarter evil 3.5 on #1206: Jory's sighting of Edda as well as Lian's), and
+		# with the switch on that other one would still seed her core.
+		var without_wrong: Dictionary = Connections.refresh(st.view, st.case, st.listener, st.held.filter(func(id): return not (id in all_wrong)), {})
 		check(wrong[0] not in off.core.firsthand and _sorted(off.core.seed) == _sorted(without_wrong.core.seed), "%s reading, option off: it doesn't" % row)
 		print("NOTE: the framed subject on its sighter, %s reading: %.2f with the wrong sighting in her core's seed, %.2f without (core members %d and %d)" % [row,
 			float(on.posterior.get(found.sighter, -1.0)), float(off.posterior.get(found.sighter, -1.0)), on.core.members.size(), off.core.members.size()])

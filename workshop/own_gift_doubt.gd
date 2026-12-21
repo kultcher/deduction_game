@@ -11,7 +11,7 @@
 ## false readings and 4 of 86 true ones; 78 of the 104 nights sat below their prior.
 ## Readings whose content the "holds" question doesn't check (a reading that holds in every
 ## world: a Warden's quiet night, a Lamplighter's count, a Night Watch list, a Psychologist's
-## or Sexton's reading) carry no entry, nor does a Medium's relayed transmission (a sighting,
+## or Sexton's reading) carry no entry, nor does a Veteran's (Michael, Dec 21), nor a Medium's relayed transmission (a sighting,
 ## not a report): their clash is weighed through movement, or not at all. Reads only.
 extends RefCounted
 
@@ -31,6 +31,12 @@ static func posterior(view: Dictionary, listener: Dictionary, held: Array) -> Di
 				or c.get("quoted", false) or c.get("duty_only", false) or not (str(c.get("id", "")) in held):
 			continue
 		if not checked(view, c):
+			continue
+		# A Veteran's reading comes only from surviving the Demon's attack, which a broken gift
+		# doesn't: nothing can have tampered with it, so it never doubts its own gift (Michael,
+		# Dec 21; playtest 35941: Odette, attacked and alive, said "something's been tampering
+		# with my gift" at 38%).
+		if str(c.get("role", "")) == "veteran":
 			continue
 		var night: int = int(c.get("observed_at", {}).get("day", c.get("night", -1)))
 		if night < 0:

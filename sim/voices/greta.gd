@@ -209,6 +209,10 @@ const LINES = {
 	"present_alt_accept_solo": "Look, {demon} could still be the Demon, yet I won't lie: this does change how I look at {target}.",
 	"present_alt_partial_solo": "You've moved me an inch on {target}, though right now I still think {demon} is the Demon.",
 	"present_alt_reject_solo": "Doesn't buy my vote: I'm still looking hardest at {demon} as the Demon.",
+	# A defence case that doesn't fully persuade (Michael, Dec 21; playtest 35941, B1).
+	"present_defend_partial": "You've eased my mind an inch on {target}. An inch.",
+	"present_defend_reject": "That doesn't clear {target} for me one bit.",
+	"present_defend_open": "Maybe so, maybe not. Other stories fit as well, so {target} isn't cleared by me.",
 	"present_alt_marked": "Especially if {marked} is Marked and muddying the readings.",
 	"present_points_elsewhere": "Your own facts cut against that claim on {target}; if they point anywhere, it's at {rival}.",
 	"present_weighs_against": "Your own facts cut straight against that claim on {target}.",

@@ -209,6 +209,10 @@ const LINES = {
 	"present_alt_accept_solo": "One may still posit {demon} as the Demon; nevertheless, the balance of evidence shifts my view of {target}.",
 	"present_alt_partial_solo": "This tempers my view of {target} slightly, though I remain more inclined to judge {demon} the Demon.",
 	"present_alt_reject_solo": "Those accounts still permit {demon} as the Demon; I remain unpersuaded.",
+	# A defence case that doesn't fully persuade (Michael, Dec 21; playtest 35941, B1).
+	"present_defend_partial": "This reduces my suspicion of {target} slightly; it does not establish their innocence.",
+	"present_defend_reject": "The supplied accounts do not clear {target}.",
+	"present_defend_open": "Your account is consistent, but not uniquely so; I cannot clear {target} on it.",
 	"present_alt_marked": "Particularly if {marked} accounts for the reading as the Marked party.",
 	"present_points_elsewhere": "The cited accounts weigh against your thesis on {target} and implicate {rival} instead.",
 	"present_weighs_against": "The cited accounts weigh against that thesis regarding {target}.",

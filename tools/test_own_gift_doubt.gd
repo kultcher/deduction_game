@@ -35,6 +35,7 @@ func _init() -> void:
 		_seer(false, true)
 		_seer(true, true)
 		_seer(true, false)
+		_veteran()
 	print("Own gift doubt: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -88,6 +89,41 @@ func _judge(deal: Dictionary, days: Array) -> Dictionary:
 				and OwnGiftDoubt.checked(staged.view, c)
 		check(staged.view.cards.any(report), "day %d has the reader's own checkable card" % day)
 	return {"prior": prior, "judged": judged, "nights": nights}
+
+
+# A Veteran who survives the Demon's attack never doubts its own gift (Michael, Dec 21;
+# playtest 35941: Odette, attacked and alive, said "something's been tampering with my gift" at
+# 38%). Its reading comes only from surviving, which a broken gift doesn't. The deal is found by
+# setup alone; the attack is the world's own, aimed through the scripted case's kill key.
+func _veteran() -> void:
+	Caches.clear_all()
+	var sc = ScriptDef.default_script()
+	sc.forced = ["veteran"]
+	var pick := func(g):
+		var n = g.w.living_with_role("veteran")
+		if n == null or n.is_evil() or n.gift_broken():
+			return {}
+		return {"reader": n}
+	var found := Seeds.search_deal(pick, 7, Seeds.SEEDS_FROM, 16, sc)
+	if found.is_empty():
+		check(false, "no sober good Veteran in 16 deals")
+		return
+	var g = found.g
+	var n = found.reader
+	g.w.scripted = {"kills": {1: n.id}}
+	var guard := 0
+	while guard < 400 and not (g.state in ["day", "meeting"] and int(g.w.day) >= 2):
+		guard += 1
+		g.command({"approach": "decline", "day": "wait", "talk": "bye", "meeting": "done" if g.town_quiet else "wait", "nomination": "vote no" if g.w.meeting.get("pending", {}).get("proceeded", false) else "hear", "night": "sleep"}.get(g.state, "look"))
+	var read: bool = n.alive and n.info_log.any(func(e): return str(e.get("role", "")) == "veteran")
+	check(read, "(seed %d) the Veteran survived the attack and learned where it came from" % int(found.seed))
+	if not read:
+		return
+	g.w.defer_beliefs = false
+	g._workshop_evaluations.erase(n.id + ":good")
+	Mind.refresh_beliefs(g.w, n, "veteran fixture")
+	var judged: Dictionary = SourceDoubt.self_doubt(n)
+	check(judged.is_empty() and SourceDoubt.doubts_own_gift(n).is_empty(), "a Veteran that survived the attack doesn't doubt its own gift (%s)" % str(judged))
 
 
 # Use the world's scripted choices for places and targets only. Both nights

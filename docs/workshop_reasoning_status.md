@@ -8,7 +8,8 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. A listener's own burden
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. A lie call on a speaker's own
+clashing statements (section 3): 21 December 2026, against `9fc7b243`. A listener's own burden
 (section 4): 20 December 2026, against `638c9cde`. Reading confirmations (section 2,
 “Memory that persists”) and the Confessor's summons (section 4): 10 December 2026, against `main`
 at `4810f503`. The stolen face (section 4): 10 December 2026, against `4810f503`. Evil's frame
@@ -17,7 +18,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9fc7b243` with #1209.
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209.
 
 ## Keeping this current
 
@@ -122,6 +123,21 @@ Standing suspicion comes from `workshop/connections.gd`:
 - Each NPC has a **core**: its firsthand readings and sightings, plus items worth enough
   more beside that seed than apart from it. Insight sets the joining bar, from 0.8
   log-odds for the dullest NPC to 0.1 for the sharpest.
+- **The core is rebuilt in full only when its seed changes** (Dec 21, #1186, a speed change that
+  leaves every judgement the same). That means a new firsthand card, or a card joining the seed's
+  items. On any other new day, only the items that could have moved are re-tested against the
+  seed:
+  - current members;
+  - items holding a card new since the last full rebuild, in their own cards or their context;
+  - items holding a card the listener now weighs differently (its hearing, reading doubt or
+    reliability, as when a teller voices self-doubt);
+  - items touching someone whose status changed: a death, a hanging, a curse, a claim, a
+    confessed burden, a clear or a proof. A reading that names no one touches its block's
+    residents.
+
+  Everything else keeps yesterday's verdict. Core memory keeps what the last full rebuild saw:
+  `rebuild_known`, each card's judge-input fingerprint; `rebuild_status`, each person's status;
+  and `seed_cards`. Checked against full rebuilds with `Connections.core_verify`.
 - A presented case is stored as a connection. Its joint value is scaled by trust in the
   presenter, or the player's credibility for the player's cases. It fades by 0.5 to 0.9
   per day depending on buy-in, and stops counting below 0.05. Presenting it again restores
@@ -298,6 +314,11 @@ Recency is attention-only (`sim/recency.gd`):
   a Seer's red herring for a false "yes", or a good soul's claim of the one burden in play) makes evil
   take the reader for Delusional and spare it at the kill (`Evil.inferred_delusional`,
   `KILL_INFERRED_DELUSIONAL`). Evil's choices only: no good mind's beliefs change.
+- **Evil reading an unclaimed walker** (the walker note's `seen` flag; Michael, Dec 20; smarter evil
+  3.5): evil's night notes record whether it saw a soul out with its own eyes (not through its
+  Changeling's borrowed face, not by hearsay). An unclaimed good soul it saw is weighed at the kill
+  as the average worth of the walking gifts it could hold (`Evil.walker_gift_value`). A soul who has
+  claimed the Unrequited has its walks explained. Evil's choices only: no good mind's beliefs change.
 - **Evil's memory of a failed kill** (`evil_plan.failed`, `warden_suspects`, `vet_suspects`; Michael,
   Dec 21; playtest 73956): evil remembers whom it failed to kill and who was seen at the door. The
   failure keeps that soul off its list only while a protector could save them again: a living soul
@@ -406,6 +427,11 @@ Exceptions, because they compile into another mechanism:
 - A reading-challenge modifier is separate from an answer. It acts inside its stored case:
   mistaken or impaired readings are discounted there, a lying challenge can put a floor
   under the teller, and the player's failed-gift call also counts as honest-doubt testimony.
+  When a lie call's grounds are the teller's own statements, the clash stands without the
+  "which side is wrong" trust contest (one speaker can't outweigh itself), and a lie call with no
+  grounds takes the teller's other statements in the case as its grounds (Michael, Dec 21). A
+  Lamplighter count clashes with them when they rule out its honest branch (the movement model's
+  own test).
 
 Answers are carried across case revisions for the player's convenience. That carry-over is
 not NPC memory of the answer as a fact.
@@ -536,14 +562,51 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-21 (an evil soul's good self follows a rewritten report; playtest 35941, B2):** When the
+  daily planter rewrote an untold made-up Night Watch report, the evil soul's good self (the mind it
+  argues from) kept the first version. → It now holds the rewritten one, as the other rework route
+  already did, so a nomination no longer rests on a report its speaker never told. Verified with
+  `test_frame_planter_fixes`.
+- **2026-12-21 (#1186, incremental daily core):** The core was rebuilt from scratch every day. →
+  With an unchanged seed, a day re-tests only the items that could have moved (see section 2,
+  the core), and core memory keeps what the last full rebuild saw. Every judgement is the same:
+  0 differences from a full rebuild in core_verify, and golden matches its previous values at
+  `--tol 0` apart from the three memory keys. The 58715 day-4 dawn is about 18% faster.
+- **2026-12-21 (the judge's own reading keeps a lie-called card):** The Test juror's case set aside
+  every challenged reading, a lie call's too, so the judge's full-weight reading (the words around
+  the badge, and `shape_reading` in tests) lost the clash that showed the lie: 73956's case read
+  x1.42 there against x4.89 on the badge. → Only honest-failure calls (mistaken, impaired,
+  unlikely, Delusional) set their reading aside. A lie call keeps it at full weight, as the
+  listeners do. The badge itself (the listener reading) is unchanged. Verified with
+  `test_self_clash_challenge`. Golden doesn't move.
+
+- **2026-12-21 (evil reads an unclaimed walker; smarter evil 3.5):** Evil saw souls out at night
+  but gave an unclaimed one no extra weight at the kill. → It weighs them at the average worth of the
+  walking gifts they could hold. Verified with `test_walker_read`.
+- **2026-12-21 (a lie call on a speaker's own clashing statements, playtest 73956):** Calling one of
+  a speaker's two clashing statements a lie got no verdict: with no grounds cited it was "bare",
+  and citing the speaker's other statement set the speaker's trust against itself, which cancelled
+  to nothing ("not established"). A Lamplighter count's clash with a sighting was never seen at all
+  by the challenge, since a count never rules a world out on its own. → The teller's own statements
+  as grounds keep the clash (the trust contest is skipped; lie or honest failure is weighed as
+  before); a grounds-free lie call takes the teller's other statements in the case as grounds; and
+  a count clashes when they rule out its honest branch. On 73956's case "Bartholomew is
+  suspicious" (count called a lie), the lie call goes from no verdict to "the town would press
+  Bartholomew as the liar", and the accepted call's floor under him takes the case's badge from
+  x4.89 to x5.66 (Strong either way, on the Test juror, which is what the player sees; Lantern's
+  x16.7 above is the case's raw strength without the juror). Someone else's statement as grounds
+  is weighed as before. Verified with
+  `test_self_clash_challenge`. Golden doesn't move.
 - **2026-12-21 (a relayed dead reading, contested; Michael, Dec 21):** A late relay of a dead soul's
   reading went unanswered, even by someone the dead told otherwise. → That soul (or an evil soul
   answering a true relay against evil) answers before the town, and each listener keeps one version
   by the rules above. Verified with `test_relay_contest`.
+
 - **2026-12-21 (evil's memory of a failed kill; playtest 73956, #1199):** A failed kill kept its −10
   penalty all game, after the Warden who explained it was dead. → It lifts once no protector could
   save the target again; another soul's Veteran claim rules the target out as the Veteran. Verified
   with `test_failed_kill_memory`; golden unchanged.
+
 - **2026-12-21 (a count against its teller's own sighting, playtest 73956):** A Lamplighter's count
   of nobody out and the same teller's sighting of someone out that night were never weighed
   together: only the listener's own sightings could rule a count out, so the pair moved no one's

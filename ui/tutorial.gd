@@ -10,7 +10,7 @@
 ##   forbid     command prefixes refused even when nothing else is limited (["records"])
 ##   require_case  an npc id whose filed case a `nominate` command must cite (cannot be `raw`)
 ##   unlock_commands  `off_commands` prefixes re-enabled for this step (["search"])
-##   unlock_buttons   `off_buttons` prefixes re-enabled for this step (["Search here"])
+##   unlock_buttons   `off_buttons` prefixes re-enabled for this step (["Search "])
 ##   board_gate Case Board / Workshop gate during this step: "read", "add_hollis_n1",
 ##              "open_drawer", "workshop_premise", "workshop_link", "workshop_badge",
 ##              "workshop_file", or "tab_statements"
@@ -324,8 +324,16 @@ func decorate(main) -> void:
 	for parent in [main.actions, main.conversation_view.controls]:
 		if parent == null:
 			continue
-		for b in parent.get_children():
-			if not (b is Button) or b.is_queued_for_deletion():
+		# Buttons one level down too: the map's shortcut crumb sits in its own row, and a
+		# forbidden shortcut must be greyed before its travel can run (Codex on #1215).
+		var btns: Array = []
+		for child in parent.get_children():
+			if child is Button:
+				btns.append(child)
+			elif child is Container:
+				btns.append_array(child.get_children().filter(func(x): return x is Button))
+		for b in btns:
+			if b.is_queued_for_deletion():
 				continue
 			if _matches(b.text, off_buttons) and not _matches(b.text, unlocked_btns):
 				b.disabled = true

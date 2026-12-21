@@ -209,6 +209,10 @@ const LINES = {
 	"present_alt_accept_solo": "The possibility of {demon} as the Demon still stands, though the weight of it shifts my read on {target}.",
 	"present_alt_partial_solo": "It nudges {target} slightly on my board, though the stronger read still has {demon} as the Demon.",
 	"present_alt_reject_solo": "I'm still weighting {demon} highest as the Demon, so this doesn't flip my board.",
+	# A defence case that doesn't fully persuade (Michael, Dec 21; playtest 35941, B1).
+	"present_defend_partial": "It moves {target} slightly toward good on my board. Not enough to clear them.",
+	"present_defend_reject": "That doesn't clear {target} on my board.",
+	"present_defend_open": "That's one reading. Others fit as well, so {target} stays uncleared on my board.",
 	"present_alt_marked": "Especially if {marked} being Marked explains that ping.",
 	"present_points_elsewhere": "Those premises weigh against your conclusion on {target} and point toward {rival} instead.",
 	"present_weighs_against": "Those premises weigh against your conclusion on {target}.",

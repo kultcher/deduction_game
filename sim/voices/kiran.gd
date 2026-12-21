@@ -209,6 +209,10 @@ const LINES = {
 	"present_alt_accept_solo": "There's still a live read where {demon} is the Demon; even so, the smart money shifts my view on {target}.",
 	"present_alt_partial_solo": "You've shaded my odds a little on {target}, though my main bet still has {demon} as the Demon.",
 	"present_alt_reject_solo": "I'm keeping my stake where it is: {demon} still looks likeliest for the Demon.",
+	# A defence case that doesn't fully persuade (Michael, Dec 21; playtest 35941, B1).
+	"present_defend_partial": "You've shaded my odds on {target} toward good a little. Not enough to call it.",
+	"present_defend_reject": "Neat pitch, but it doesn't clear {target} on my books.",
+	"present_defend_open": "That's one way the cards fall, not the only one. {target} isn't cleared on my books yet.",
 	"present_alt_marked": "Especially if {marked} is the one holding the Mark.",
 	"present_points_elsewhere": "Funny thing about those cards: they cut against your read on {target} and point at {rival} instead.",
 	"present_weighs_against": "Funny thing about those cards: they actually cut against your read on {target}.",

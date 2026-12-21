@@ -7,6 +7,9 @@ places being shaped live in role_exploration.md. Built, settled and closed items
 [BACKLOG_COMPLETED.md](BACKLOG_COMPLETED.md). BACKLOG_POLISH.md and BACKLOG_WATCH.md were folded in
 and removed on Dec 20.
 
+**Hold on new backlog work (Michael, Dec 21):** no lead picks up a new backlog item until Michael
+lifts the hold. Work already assigned continues.
+
 **Priority (Michael, Dec 11):** the items in the [Priority section](#priority-michael-dec-11)
 come first. What's left: smarter evil's undesigned ideas and follow-ups (no new backlog work for Beadle, Dec 20)
 and the Brute (held).
@@ -30,6 +33,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   1. Smarter evil
   2. The Brute, merged
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
+  1. Log hiding and unhiding a card
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [Interface](#interface)
     1. Ensure most buttons have tooltips
@@ -72,6 +76,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   1. An NPC defender's challenge isn't stored as a case
 - [6. The connections model: open items](#6-the-connections-model-open-items)
   1. Gift doubt for readings the judge doesn't check
+  2. Evil's invented content that echoes a public claim shouldn't count as a lucky hit
 
 Tags: **[decided]** = direction agreed, ready to build; **[open]** = path not chosen yet;
 **[watch]** = no change, keep an eye on it; **[tentative]** = proposal for later design or
@@ -141,6 +146,12 @@ Brute, held.
 
      [tentative] (Michael, Dec 18)
 
+   - **Evil corroborates a teammate's walking claim with a made-up sighting** (Michael, Dec 21). For
+     example, a Demon bluffing the Night Watch says it watched the Square while really killing on the
+     Docks, and a Minion who lives on the Square says "yes, I saw them on the Square". **Test first**
+     whether this ever helps the bluff, or only makes the Demon look more suspicious; build it only
+     if it helps. Owner **Beadle**. `[decided: test first]`
+
    - **The Revenant frame's follow-ups,** after a playtest: the Revenant that "stops defending"
      itself, or "provokes". Not chosen yet (Michael, Dec 18). Owner: **Beadle**.
 
@@ -188,8 +199,11 @@ from an older compile (#192); an evil Medium's relay about the first victim nami
 listener (#273), both Lantern's; defenders weighing secrets the game can't deal (#432,
 Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829, Lantern).
 
-Nothing open here now; the last item (Succession breaks earlier clears) was checked and closed
-Dec 20 (Lantern): the shared model already held it (BACKLOG_COMPLETED.md).
+The last item before Dec 21, Succession breaks earlier clears, was checked and closed Dec 20
+(Lantern): the shared model already held it (BACKLOG_COMPLETED.md).
+
+- **Log hiding and unhiding a card** (Michael, Dec 21, from playtest 35941), so a playtest review can
+  tell when a case was hidden. Owner **Herald**. `[open]`
 
 ## 2. Small features and tuning (a day or so each)
 
@@ -537,6 +551,11 @@ Tier 3 file splits, which closed on Dec 13 when #995 merged (BACKLOG_COMPLETED.m
   movement, or not at all. Extending the doubt there would use the movement factor's own
   "this list or guard was broken" posterior. Owner Lantern. Kept in BACKLOG (Michael, Dec 20):
   minor, but a gap worth closing. Checked Dec 20: not built. **[open]**
+
+- **Evil's invented content that echoes a public claim shouldn't count as a lucky hit** (Michael,
+  Dec 21). When a made-up reading or sighting from evil only repeats something already claimed in
+  public, the judge shouldn't credit it as a true reading that happened to land. Owner
+  **Lantern**. `[open]`
 
 ## Closed
 

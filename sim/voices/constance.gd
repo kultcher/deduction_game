@@ -209,6 +209,10 @@ const LINES = {
 	"present_alt_accept_solo": "It remains plausible that {demon} is the Demon; nonetheless, on balance, your case alters my view of {target}.",
 	"present_alt_partial_solo": "You shift my view of {target} slightly, though my stronger suspicion remains that {demon} is the Demon.",
 	"present_alt_reject_solo": "My chief suspicion remains that {demon} is the Demon; your case does not displace that.",
+	# A defence case that doesn't fully persuade (Michael, Dec 21; playtest 35941, B1).
+	"present_defend_partial": "You ease my suspicion of {target} slightly, though not enough to pronounce them good.",
+	"present_defend_reject": "Those reports do not suffice to clear {target}.",
+	"present_defend_open": "Your account is possible, but others fit equally well; I shall not clear {target} on it alone.",
 	"present_alt_marked": "Particularly if {marked} bears the Mark.",
 	"present_points_elsewhere": "The evidence supplied weighs against that view of {target} and directs scrutiny toward {rival}.",
 	"present_weighs_against": "The evidence supplied weighs against that conclusion regarding {target}.",

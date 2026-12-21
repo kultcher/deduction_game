@@ -4,10 +4,21 @@
 
 | | |
 |---|---|
-| **Base** | `main` at `8da424d7` (after #1203) |
+| **Base** | `main` at `c570cbc7` (after #1206 and #1211) |
 | **Status** | PR open |
 | **Next actor** | Codex review, then Bailiff |
 | **New constants** | `DEAD_INVENTION_CHANCE` 0.5 (Michael approved, Dec 20) |
+
+## Scope (Michael, Dec 21, option 2)
+
+Codex showed that a day's talk comes before that night's reading, so the dead can only have told a
+reading from before their last talk. Claimants tell the town every reading at the next meeting, so a
+claimed soul left nothing to invent (0 of 52 dead claimants in 28 games). Michael chose: **dead souls
+who never claimed publicly**, with a gift that fits (good, with readings, on the script, unclaimed,
+not evil's bluff; `Evil.fitting_dead_gifts`), and a reading the dead could have told at their last talk
+(`Evil.invention_night`). Not for a dead soul that told this evil soul of its gift itself
+(`Evil.told_evil_of_gift`). The sections below describe the routes and the defence, which are
+unchanged.
 
 ## What changed and why
 
@@ -41,16 +52,19 @@ reading, so golden doesn't move (an earlier version wrote it onto every shared r
 
 ## What I measured, on what
 
-- **Golden:** identical at `--tol 0` to `baseline_ff8386a` on all five seeds (see the PR).
+- **Golden:** re-baselined to `baseline_5912c2c` (on top of #1218's `baseline_1faf729`; first taken as `baseline_401a424` before #1186 and #1218), two captures identical. On seed 900, evil drew once for an
+  invention on day 2, which shifts the stream: good no longer hangs Constance on day 3. The other four
+  seeds are identical.
 - **Suites:** `test_dead_invention` (new, 14 checks, about 35 s locally) passes, with `test_poison_keep`
   and `test_spare_delusional`. It finds a 7-soul deal with a dead good claimant and a living evil soul,
   and injects their talk on the dead's last day: after main's Dec 21 merges no seed in 100000-100029
   had it at day 3, though play produces it (the cohort below). Too slow for the fast list.
-- **Cohort, 7 NPCs** (seeds 100000–100019, bot player, insight 1.0, on the branch before the rebase;
-  the rebase changed nothing in 3.3): 20 games, 40 evil souls. 3 opportunities, all 3 taken (at a 0.5
-  chance), 2 told at the meeting, none by gossip, 0 caught.
-- **Cohort, 10 NPCs:** only 4 games finished before the container was busy; 0 opportunities in them.
-  A full 20-game run follows and goes on the PR.
+- **Cohort, 7 NPCs** (seeds 100000–100019, bot player, insight 1.0, Michael's scope): 20 games, 40 evil
+  souls, 2 opportunities, both drawn "no", so nothing told. (An earlier cohort's 3 inventions came from
+  the wrong timing.)
+- **Cohort, 10 NPCs** (same seeds): 4 games so far, 0 opportunities. Still running; results go on the PR.
+- **How often it fires** (Michael asked, to tune the chance): about one opportunity in ten games at 7
+  souls, half of them taken at the 0.5 chance. That's rare.
 
 What I didn't measure: how often the town is led by an invented reading. The counter says how often
 it's told, not what it moved.

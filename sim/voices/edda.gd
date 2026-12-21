@@ -209,6 +209,10 @@ const LINES = {
 	"present_alt_accept_solo": "Now, {demon} could still be our Demon, yet on the whole this still shifts me on {target}.",
 	"present_alt_partial_solo": "That budges me a notch on {target}, though my nose still says {demon} is the Demon.",
 	"present_alt_reject_solo": "Way I read the pot, I'm still most suspicious {demon} is the Demon.",
+	# A defence case that doesn't fully persuade (Michael, Dec 21; playtest 35941, B1).
+	"present_defend_partial": "That eases me a notch on {target}, but I'll not call them good yet.",
+	"present_defend_reject": "Turn it how you like, that doesn't clear {target}.",
+	"present_defend_open": "Might be as you say. Might be otherwise. {target} stays on my list.",
 	"present_alt_marked": "More so if {marked} is carrying the Mark.",
 	"present_points_elsewhere": "That points the other way on {target} if you ask me; puts the heat much closer to {rival}.",
 	"present_weighs_against": "Those scraps point away from your take on {target}, plain and simple.",

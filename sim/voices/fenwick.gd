@@ -228,6 +228,10 @@ const LINES = {
 	"present_alt_accept_solo": "Mind you, {demon} could still be our Demon, yet your case rings true enough to change how I see {target}!",
 	"present_alt_partial_solo": "You've moved me a touch on {target}, though I still cast {demon} as the likelier Demon.",
 	"present_alt_reject_solo": "For my coin, I still suspect {demon} is the Demon of this piece!",
+	# A defence case that doesn't fully persuade (Michael, Dec 21; playtest 35941, B1).
+	"present_defend_partial": "You've softened my view of {target} a touch, though I'm not ready to cast them as good.",
+	"present_defend_reject": "A fine defence, yet it doesn't clear {target} in my eyes.",
+	"present_defend_open": "A plausible reading, but not the only one; I won't clear {target} on this alone.",
 	"present_alt_marked": "All the more if {marked} is our unwitting Marked soul!",
 	"present_points_elsewhere": "Far from pinning {target}, those clues swing the spotlight straight toward {rival}!",
 	"present_weighs_against": "Alas, those clues point away from that conclusion on {target}!",

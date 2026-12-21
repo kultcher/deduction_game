@@ -3,6 +3,7 @@ extends RefCounted
 const Tuning = preload("res://sim/tuning.gd")
 const Solver = preload("res://workshop/solver.gd")
 const Domain = preload("res://workshop/world_domain.gd")
+const LiveFactors = preload("res://workshop/live_activity_factors.gd")
 static var cache: Dictionary = {}
 static var fraction_cache: Dictionary = {}
 static var _index_cache: Dictionary = {}
@@ -201,7 +202,7 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 	if selected.is_empty():
 		return {"reports": {}, "sources": {}, "results": []}
 	var input = [view.people, view.get("timeline", {}), view.get("live_activity", false), view.get("world_options", {}), view.evil_count, selected, cards, listener.knowledge, listener.suspicion, listener.npc_trust, listener.trust,
-		listener.get("reading_reliability", {}), view.get("script_minions", []), value.get("reasons", {}), listener.get("player_credibility", -1.0), player_judgement, preload("res://workshop/live_activity.gd").summon_reach(view)]
+		listener.get("reading_reliability", {}), view.get("script_minions", []), value.get("reasons", {}), listener.get("player_credibility", -1.0), player_judgement, preload("res://workshop/live_activity.gd").summon_reach(view), value.get("cards", [])]
 	var key = hash(input)
 	if cache.has(key) and cache[key].input == input:
 		return cache[key].result
@@ -229,7 +230,18 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 		var counted = _fraction(view, report, listener.knowledge, reference)
 		var fraction: float = counted.fraction
 		var has_reference: bool = counted.possible
-		var grounds: Array = cards.filter(func(c): return c.id in challenge.get("supports", []) and c.id != id and not c.get("quoted", false) and quality(listener, c.source) >= Tuning.Workshop.CHALLENGE_GROUND_MIN_QUALITY)
+		# The teller's own statements are exempt from the trust floor on grounds, cited or not: they
+		# are weighed against the teller's own words (Michael, Dec 21; Codex on #1208).
+		var grounds: Array = cards.filter(func(c): return c.id in challenge.get("supports", []) and c.id != id and not c.get("quoted", false) and (quality(listener, c.source) >= Tuning.Workshop.CHALLENGE_GROUND_MIN_QUALITY or (challenge.mode == "lying" and str(c.get("source", "")) == teller)))
+		# A lie call with no grounds takes the speaker's own other statements in the case as its
+		# grounds (Michael, Dec 21; playtest 73956: "he lied about the count" beside his own
+		# sighting). Not an NPC's defence, which keeps its own grounds. The trust floor doesn't
+		# apply: these are the teller's words, weighed against the teller's words.
+		var self_default: bool = false
+		if challenge.mode == "lying" and challenge.get("supports", []).is_empty() and not challenge.get("npc_defence", false):
+			var in_case: Array = value.get("cards", [])
+			grounds = cards.filter(func(c): return c.id != id and not c.get("quoted", false) and str(c.get("source", "")) == teller and str(c.get("kind", "")) != "context" and (in_case.is_empty() or c.id in in_case))
+			self_default = not grounds.is_empty()
 		var conflict = false
 		var self_presence_conflict = false
 		var strength = 1.0
@@ -249,6 +261,12 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 					var sg1 = Solver.solve(view, day_grounds, {}, {}, listener.knowledge)
 					if sg1.worlds.is_empty() or not sg1.movement_ok:
 						conflict = true
+			# A Lamplighter count's clash is soft: the count is mixed (sound or broken), so no
+			# grounds ever empty the worlds. It clashes when the grounds rule out its sound branch
+			# by the movement model's own test (Lantern's #1200: the teller's own sighting, or the
+			# listener's own, against it). Lie calls only (Michael, Dec 21; playtest 73956).
+			if not conflict and challenge.mode == "lying" and str(report.get("role", "")) == "lamplighter" and report.get("data", {}).has("count"):
+				conflict = not alone.worlds.is_empty() and alone.movement_ok and LiveFactors.count_ruled_out(view, report, grounds + [report], str(listener.get("id", "")))
 			if conflict and attribution != "transmission" and report.get("role", "") in ["nightwatch", "warden", "medium", "lamplighter"]:
 				var duty_probe: Dictionary = report.duplicate(true)
 				duty_probe["duty_only"] = true
@@ -256,17 +274,38 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 				self_presence_conflict = alone.movement_ok and not duty_together.movement_ok
 			for ground in grounds:
 				strength = minf(strength, quality(listener, ground.source))
+		# One speaker's own statements clashing (Michael, Dec 21; playtest 73956): at least one of
+		# them is false whichever it is, so the clash stands. The "which side is wrong" trust
+		# contest below would weigh the teller against itself and cancel to nothing; it's
+		# skipped. Whether it was a lie or an honest failure is still weighed below, as for any
+		# clash. Lie calls only.
+		var self_clash: bool = false
+		if conflict and challenge.mode == "lying":
+			var own: Array = grounds.filter(func(gc): return str(gc.source) == teller)
+			if own.size() == grounds.size():
+				self_clash = true
+			elif not own.is_empty():
+				var own_alone = Solver.solve(view, own, {}, {}, listener.knowledge)
+				var own_with = Solver.solve(view, own + [report], {}, {}, listener.knowledge)
+				var own_ok: bool = not own_alone.worlds.is_empty() and own_alone.movement_ok
+				self_clash = own_ok and (own_with.worlds.is_empty() or not own_with.movement_ok)
+				# A count's clash is soft, as above: the teller's own statements alone rule its
+				# sound branch out (Codex on #1208).
+				if not self_clash and own_ok and str(report.get("role", "")) == "lamplighter" and report.get("data", {}).has("count"):
+					self_clash = LiveFactors.count_ruled_out(view, report, own + [report], str(listener.get("id", "")))
+			if self_clash:
+				strength = 1.0
 		# The player's call itself adds weight to its grounds' side (Michael, Nov 19): the
 		# listener's trust in the player's judgement, and a little for the Demonologist's
 		# expertise. Lie calls only (the other modes discount the reading, which Michael's
 		# decision doesn't cover; Codex on #352). Never an NPC's defence, and not when the
 		# player's own word is a ground.
-		if conflict and challenge.mode == "lying" and not challenge.get("npc_defence", false) and not grounds.any(func(gc): return str(gc.source) == "player"):
+		if conflict and not self_clash and challenge.mode == "lying" and not challenge.get("npc_defence", false) and not grounds.any(func(gc): return str(gc.source) == "player"):
 			strength = maxf(strength, minf(strength * judgement_boost(listener), Tuning.Workshop.WITNESS_QUALITY_MAX))
 		# A clash says one side is wrong, not which. Before: the grounds were taken as true,
 		# so a challenge landed whichever side lied, on trust in the grounds alone.
 		var contest_lost: bool = false
-		if conflict and clash_rule != "legacy":
+		if conflict and clash_rule != "legacy" and not self_clash:
 			var q_r: float = quality(listener, teller)
 			# P(reading is the broken side | clash) - P(grounds are), with each side reliable
 			# at its teller's quality: (q_g - q_r) / (1 - q_r q_g).
@@ -414,6 +453,11 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 		result.results.append({"card": id, "mode": challenge.mode, "supported": supported, "fraction": fraction,
 			"agreement": cause_agreement, "accuracy_agreement": accuracy_agreement, "multiplier": multiplier, "source": teller, "note": note,
 			"graded": graded, "backfire": backfire, "candidates": candidates, "group": group})
+		# Stored only when they hold, so every other challenge's record is unchanged.
+		if self_clash:
+			result.results[-1]["self_clash"] = true
+		if self_default:
+			result.results[-1]["self_grounds"] = true
 		if attribution != "":
 			# Only a relay's challenge names its side and night (a plain reading's stay its own).
 			result.results[-1]["attribution"] = attribution

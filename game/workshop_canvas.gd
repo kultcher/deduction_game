@@ -502,6 +502,8 @@ static func listener_reading(g, value: Dictionary) -> Dictionary:
 	# "pressed": accepted (agreement at the bar): the town presses the teller as the liar;
 	# "draw": its grounds clash with the reading, but not enough (your word against theirs);
 	# "unestablished": grounds are cited, but they don't contradict the reading;
+	# "self": the teller's own statements clash, but not enough to press them as the liar
+	# (Michael, Dec 21; a grounds-free call takes the teller's other statements in the case);
 	# "bare": no grounds on the case. `witnesses`: the tellers of its grounds.
 	var by_card: Dictionary = {}
 	for f in pj.get("floors", []):
@@ -523,6 +525,9 @@ static func listener_reading(g, value: Dictionary) -> Dictionary:
 		var kind: String = "bare"
 		if float(f.get("agreement", 0.0)) >= Tuning.Workshop.JURY_CHALLENGE_LYING_MIN_AGR:
 			kind = "pressed"
+		elif bool(f.get("self_clash", false)):
+			# The teller's own statements clash, short of the bar (Michael, Dec 21; playtest 73956).
+			kind = "self"
 		elif not ch.get("supports", []).is_empty():
 			var clash: bool = float(f.get("accuracy_agreement", 0.0)) > 0.0 or str(f.get("note", "")).begins_with("The report conflicts")
 			kind = "draw" if clash else "unestablished"
@@ -548,6 +553,9 @@ static func lie_call_line(c: Dictionary, name_of: Callable) -> String:
 			return "Their word against %s's: some may be swayed by your assessment." % name
 		"unestablished":
 			return "Nothing you've cited shows the reading is wrong; the town will still believe it."
+		"self":
+			# Michael approved this line as written (Dec 21, via Bailiff on #1208).
+			return "%s's own words don't agree, but the town isn't sure it was a lie." % name
 		_:
 			return "The town won't take this challenge on your word: nothing on the case shows why the reading is wrong."
 
@@ -749,8 +757,16 @@ static func juror_case(g, value: Dictionary, hear_claims: bool = true) -> Dictio
 	# the juror judges the case as if each holds, with the challenged readings set aside. A
 	# poisoned or misled reading says nothing; a lie would say the opposite, which this
 	# doesn't model. Answers stay theory, not evidence.
+	# A lie call is the exception: its reading stays in at full weight, as the listeners weigh it
+	# (ReadingChallenges: a lie is evidence against the reader, which the worlds already count).
+	# Setting it aside dropped the very clash that showed the lie (Michael, Dec 21; playtest
+	# 73956: a count called a lie beside the teller's own sighting read x1.42 here, x4.89 on the
+	# badge). Only the honest-failure calls set their reading aside.
 	var set_aside: Array = []
-	var challenges: Dictionary = value.get("reading_challenges", {})
+	var challenges: Dictionary = {}
+	for rid in value.get("reading_challenges", {}):
+		if str(value.reading_challenges[rid].get("mode", "")) != "lying":
+			challenges[rid] = value.reading_challenges[rid]
 	if not challenges.is_empty():
 		var kept: Array = judged.cards.filter(func(id): return not challenges.has(id))
 		if kept.is_empty():
@@ -761,6 +777,9 @@ static func juror_case(g, value: Dictionary, hear_claims: bool = true) -> Dictio
 			set_aside = judged.cards.filter(func(id): return challenges.has(id))
 			judged.cards = kept
 			judged.reading_challenges = {}
+			for rid in value.get("reading_challenges", {}):
+				if not challenges.has(rid) and rid in judged.cards:
+					judged.reading_challenges[rid] = value.reading_challenges[rid].duplicate(true)
 			for line in judged.get("lines", []):
 				line.cards = line.get("cards", []).filter(func(id): return not challenges.has(id))
 	return {"ready": true, "issues": [], "prepared": prepared, "case": judged, "set_aside": set_aside}

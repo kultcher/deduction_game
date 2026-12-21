@@ -210,6 +210,10 @@ const LINES = {
 	"present_alt_accept_solo": "I still can't shake the worry that {demon} is the Demon; even so, what you've shown does change how I look at {target}.",
 	"present_alt_partial_solo": "You've moved me a little on {target}, though I'm still more worried that {demon} is the Demon.",
 	"present_alt_reject_solo": "I'm still most worried that {demon} is the Demon, so this doesn't settle it for me.",
+	# A defence case that doesn't fully persuade (Michael, Dec 21; playtest 35941, B1).
+	"present_defend_partial": "That does ease my mind about {target} a little, love, though I can't quite clear them yet.",
+	"present_defend_reject": "I'd like to think well of {target}, but this doesn't settle it for me.",
+	"present_defend_open": "Perhaps you're right about {target}, dear, but other tellings fit just as well, so I can't clear them yet.",
 	"present_alt_marked": "Especially if {marked} happens to be the Marked one.",
 	"present_points_elsewhere": "Honestly, those pieces point away from that view of {target} and make me look harder at {rival}.",
 	"present_weighs_against": "Honestly, those accounts point away from that conclusion about {target}.",

@@ -209,6 +209,10 @@ const LINES = {
 	"present_alt_accept_solo": "One can still make a perfectly good case that {demon} is the Demon; still, I'll admit this alters my view of {target}.",
 	"present_alt_partial_solo": "Color me mildly moved on {target}, though I remain far more suspicious that {demon} is the Demon.",
 	"present_alt_reject_solo": "Hardly settled: I'm still most suspicious that {demon} is the Demon.",
+	# A defence case that doesn't fully persuade (Michael, Dec 21; playtest 35941, B1).
+	"present_defend_partial": "Fine, {target} looks a shade less wicked. Only a shade.",
+	"present_defend_reject": "A charming defence of {target}. It clears nothing.",
+	"present_defend_open": "A possible story, darling, among several. {target} remains uncleared.",
 	"present_alt_marked": "Especially if {marked} happens to be Marked and spoiling the readings.",
 	"present_points_elsewhere": "Your own exhibits argue against that take on {target} and point rather pointedly at {rival}.",
 	"present_weighs_against": "Your own exhibits argue rather pointedly against that take on {target}.",
