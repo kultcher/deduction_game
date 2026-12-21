@@ -218,6 +218,13 @@ func _tests_and_members() -> void:
 		"changed_people": {}, "seed_cards": [["own"], []], "prints": {"m1": 1, "m2": 1, "own": 1, "a": 1, "n1": 1, "n2": 1, "b": 1}})
 	check(reweighed.incremental and "a" in reweighed.test and not ("a" in steady.test),
 		"next day incremental: a card reweighed since the last full rebuild re-tests its item, an unchanged one doesn't (%s / %s)" % [str(reweighed.test), str(steady.test)])
+	# A Sexton's card is re-tested daily: its untold silence weighs more each day from day 4 (Codex on #1186).
+	var sx_by_id: Dictionary = inc_by_id.duplicate(true)
+	sx_by_id["a"] = {"id": "a", "kind": "claim", "role": "sexton", "source": "jory", "subject": "jory"}
+	var inc_sx: Dictionary = Connections.candidates(item_list, ["own"], ["own"], inc_mem, 4, {
+		"enabled": true, "by_id": sx_by_id, "people": inc_people, "block_residents": {},
+		"changed_people": {}, "seed_cards": [["own"], []]})
+	check(inc_sx.incremental and "a" in inc_sx.test, "next day incremental: an old Sexton claim is re-tested (%s)" % str(inc_sx.test))
 	# A confessed burden (a secret_claim: no role, its kind in data.secret_kind) marks its
 	# subject's status as changed (Codex on #1186).
 	var st_run: Dictionary = {"people": ["edda", "greta"], "view": {"timeline": {"events": []}}, "listener": {"knowledge": {}}, "baseline": {"edda": 0.3, "greta": 0.3}}

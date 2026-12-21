@@ -1311,6 +1311,12 @@ static func candidates(item_list: Array, seeds: Array, firsthand_ids: Array, mem
 			if it.key in before:
 				test.append(it.key)
 				continue
+			# A Sexton's claim or toll weighs more each day it goes untold from day 4
+			# (RoleConstraints.sexton_silence_factors), with no card changing: re-tested daily
+			# (Codex on #1186).
+			if _union(it.ids, it.get("ctx", [])).any(func(id): return str(by_id.get(id, {}).get("role", "")) == "sexton"):
+				test.append(it.key)
+				continue
 			# New in its context counts too: a confession, bond or home card can change how the
 			# item meets the seed without touching its own cards (Codex on #1186).
 			# New or reweighed: a card held since the last full rebuild whose judge inputs changed
@@ -1419,6 +1425,10 @@ static func core(run: Dictionary, by_id: Dictionary, item_list: Array, values: D
 	seed_ids_sorted.sort()
 	var seed_ctx_sorted: Array = seed_set.ctx.duplicate()
 	seed_ctx_sorted.sort()
+	# The seed is compared by its cards, not by how each is weighed: a seed card the listener comes
+	# to weigh differently (a Night Watch report in its own night, newly doubted) doesn't force a
+	# full rebuild. Accepted as an approximation, with 0 differences measured in core_verify
+	# (Michael, Dec 21, on #1186; Codex raised it), as his "no forced full rebuild" call.
 	var seed_cards: Array = [seed_ids_sorted, seed_ctx_sorted]
 	var cur_status: Dictionary = _person_status(run, by_id, held, out.proved)
 	var cur_prints: Dictionary = {}
