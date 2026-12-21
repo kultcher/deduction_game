@@ -68,20 +68,26 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 21, playtest 73956 wording): `baseline_ff8386a`
+### Current baseline (Dec 21, Lamplighter counts from a claim baseline): `baseline_387f48b`
+
+`tools/golden/baseline_387f48b/` is a local Linux capture of `claude/beadle-lamplighter-rubric` at `387f48b` (main `9fc7b24` merged in, after #1197, #1200, #1201 and #1205), captured twice and identical at `--tol 0`. It is `baseline_ff8386a` plus Michael's Lamplighter rubric (Dec 21; playtest 73956): an evil Lamplighter bluff counts the walkers evil can vouch for (claimed good walkers, the Demon once it walks, walking bluffs) with a kept offset of -1, 0 or +1, and the Storyteller's broken count reads the same baseline (Quill). The old count's draw is still taken, so the world's stream is unchanged. (It replaced this PR's earlier `baseline_f5d2ca1`, taken before main moved.)
+- **Outcomes are identical on all five seeds** (hangings, winners, days, and the record count of every seed).
+- **What diverged:** the Lamplighter counts and their reasons. 54875 and 900: the bluffer's first count's reason (baseline 0, +1 to suggest a walking Minion that isn't there). 692: Hollis's first bluff count, 2 to 1. 42: Dorian's broken night-2 count (the Storyteller's). 98933 is identical.
+
+### Previous baseline (Dec 21, playtest 73956 wording): `baseline_ff8386a` (replaced Dec 21)
 
 `tools/golden/baseline_ff8386a/` is a local Linux capture of `claude/73956-wording` at `ff8386a` (main `787543d` merged in, after Beadle's #1187), captured twice and identical at `--tol 0`. It is `baseline_4b63662` with Michael's approved wording from playtest 73956 (Dec 21): four close-vote lines say the closeness was the voter's own, the one on the block no longer names themself as the town's choice, and every Red Herring defence keeps to one lane ("I'm the one the Seer misreads: the Red Herring") without the modern words.
 - **Behaviour is identical on all five seeds.** Ignoring reply text, the meeting's `said` record and the board (`--ignore engine,reply,said,board`), every record matches `baseline_4b63662` at `--tol 0`.
 - **What diverged (two replies):** 692 (record 348, day 3): Odette's Red Herring defence. 900 (record 116, day 3): Jory's Red Herring defence. 42, 54875 and 98933 are identical.
 - **Outcomes, unchanged** from `baseline_4b63662` (below).
 
-### Previous baseline (Dec 21, evil keeps a strong gift poisoned rather than killed): `baseline_4b63662` (replaced Dec 21)
+### Earlier baseline (Dec 21, evil keeps a strong gift poisoned rather than killed): `baseline_4b63662` (replaced Dec 21)
 
 `tools/golden/baseline_4b63662/` is a local Linux capture of `claude/beadle-poison-keep` at `4b63662` (main `baseline_7305322` merged in, after #1191), captured twice and identical at `--tol 0`. It is `baseline_7305322` plus smarter evil 3.2 (Michael, Dec 20): the first night a claimant's shared readings show a case for it (a wrong reading from a night its own Poisoner poisoned them, or only true clears), evil draws once whether to keep them poisoned rather than kill them. That draw takes a value from the world's random stream, so a game where a case comes up shifts from there even when evil declines.
 - **54875, 692, 900 and 98933 are identical.**
 - **42 (7 NPCs):** diverges at refresh #72 (day 2): evil drew for Nisha (a wrong reading from a poisoned night) and declined, and the shifted stream changes Merrin's night-2 Seer reading and the beliefs after it. Still nobody hanged; still running on day 4, as before. (The same divergence #1187 showed on `baseline_2246dbe`, as `baseline_024befb`, before #1191 merged.)
 
-### Previous baseline (Dec 21, NPCs don't pass on a conversation the town view showed): `baseline_7305322` (replaced Dec 21)
+### Earlier baseline (Dec 21, NPCs don't pass on a conversation the town view showed): `baseline_7305322` (replaced Dec 21)
 
 `tools/golden/baseline_7305322/` is a local Linux capture of `claude/beadle-public-conversations` at `7305322` (main `60df944`), captured twice and identical at `--tol 0`. It is `baseline_2246dbe` plus playtest 73956's fix (Michael, Dec 21): a meeting someone saw after the player's choice is marked `after` on the witness's belief and on the gossip that carries it, and only those are passed on to the player (the town view already showed the rest).
 - **Behaviour is identical on all five seeds.** With `--ignore engine,after`, every record matches `baseline_2246dbe` at `--tol 0`; the passive golden player never asks the questions the fix touches.

@@ -99,6 +99,7 @@ var reads: Array = []      # {night, lean, top3, top3_evil, demon_first, evil_in
 var drama: Array = []      # {day, phase, kind, ...} for the reveal
 var choices: Dictionary = {}  # kind -> {made, favoured_evil, favoured_good, even}
 var dealt: bool = false       # the deal is done (after_deal ran): setup choices are made at once
+var lamp_offsets: Dictionary = {}  # broken Lamplighter id -> its kept offset from the claim baseline (Quill, Dec 21)
 
 
 static func resolve_mode(w) -> String:

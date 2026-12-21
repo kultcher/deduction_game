@@ -37,6 +37,15 @@ static func executed(w) -> Array:
 	return out
 
 
+## Whether the town knows the hanged soul `id` was evil for certain: a Revenant whose curse fell at
+## its hanging names it before everyone (the public "curse" event). Neither the private question nor
+## the public beat asks "did we hang the right one?" about it (Michael, Dec 21; playtest 73956).
+## A Revenant hanged with no curse (no totem hidden, poisoned, or under the bell) isn't revealed, so
+## it can still be asked about.
+static func revealed_evil(w, id: String) -> bool:
+	return w.public_log.any(func(e): return str(e.get("kind", "")) == "curse" and id in e.get("subjects", []))
+
+
 ## How many of the town are evil, as everyone knows from the deal: the Demon and its Minions.
 static func evil_total(w) -> int:
 	return 1 + int(C.SETUPS.get(w.n_npcs, {"minions": 1}).get("minions", 1))
@@ -212,6 +221,8 @@ static func beat_target(w):
 	var latest = ex[ex.size() - 1]
 	if int(latest.death_day) != int(w.day) - 1:
 		return null
+	if revealed_evil(w, latest.id):
+		return null  # a revealed Revenant: no question whether we hanged the right one (Michael, Dec 21)
 	if w.stock_beat_day >= 0 and w.stock_beat_day != int(w.day):
 		return null  # once a game (Michael, Dec 18)
 	if w.stock_beat_day < 0 and beat_draw(w) >= S.BEAT_CHANCE:

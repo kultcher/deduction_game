@@ -81,6 +81,7 @@ test_evil_frames
 test_evil_owned_lie
 test_execution_aftermath
 test_factor_norm_handles
+test_failed_kill_memory
 test_field_manual
 test_fixes_crowd_augur_lovers_pan
 test_fixture_claims
@@ -111,6 +112,7 @@ test_juror_listener
 test_juror_own_reading
 test_kill_score_roles
 test_kill_wheel
+test_lamplighter_bluff
 test_lamplighter_count_mix
 test_lie_face_confidence
 test_lie_severity
@@ -279,6 +281,7 @@ test_ui_sfx
 test_uncertain_yes
 test_unrequited_counterclaim
 test_veteran_home_block
+test_vote_callouts
 test_vote_shape
 test_walker_read
 test_walker_self_conviction
