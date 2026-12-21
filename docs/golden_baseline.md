@@ -68,13 +68,21 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 21, the planter waits after a public denial): `baseline_4544f3a`
+### Current baseline (Dec 21, playtest 35941: no credit for echoing a hanging, smaller confirmation trust): `baseline_183a82a`
+
+`tools/golden/baseline_183a82a/` is a local Linux capture of `claude/lantern-echo-trust` at `183a82a` (main `36c2467` merged in, after #1226), captured twice and identical at `--tol 0`. It is `baseline_4544f3a` plus two changes Michael approved (Dec 21; playtest 35941). First, a reading that names as evil someone already hanged, or someone the listener voted to hang, confirms only through its content, never by agreeing with what the listener believes, since the town (or the listener) already said it. Second, the trust a confirming reading earns is cut by about a third: small 0.06 to 0.04, moderate 0.12 to 0.08, known 0.20 to 0.15. (It replaces this PR's earlier `baseline_d50dd9e`, taken before #1226.)
+- **Every seed diverges early** (day 1 or 2), from the smaller trust steps: trust feeds credibility, then beliefs.
+- **42 (7 NPCs):** before, no hanging through day 4. Now Kiran (Clerk, good) is hanged on day 2 and Isolde (Poisoner, evil) on day 3; still running on day 4.
+- **692:** the same hanging on day 3 (Hollis, evil), now nominated by Odette rather than Bart; 63 fewer records.
+- **54875, 900 and 98933:** the same hangings and the same end state on day 4 (54875: Isolde day 2, Agnes day 3; 900: none; 98933: Agnes day 3).
+
+### Previous baseline (Dec 21, the planter waits after a public denial): `baseline_4544f3a` (replaced Dec 21)
 
 `tools/golden/baseline_4544f3a/` is a local Linux capture of `claude/beadle-planter-cooldown` at `4544f3a` (main merged in after #1209), captured twice and identical at `--tol 0`. It is `baseline_5912c2c` plus the planter cooldown (Michael, Dec 21; playtest 35941): evil plants no sighting of a frame the day after that frame publicly denied one, and the planter leans to an evil soul living on the murder block.
 - **42, 54875, 692 and 98933 are identical** to `baseline_5912c2c`.
 - **900 (7 NPCs):** diverges at refresh #80 (day 3). The cooldown holds back the day-3 planted sighting of Jory, so Constance's nomination of Jory cites only her own window sighting from the night before the Demonologist arrived, and no first-night sighting goes on the board; Jory's defence answers that night. Beliefs shift slightly after it. A capture with the murder-block lean switched off diverges at the same record, so the cooldown is the cause. Outcome unchanged: no hanging through day 4, still running at the capture's end.
 
-### Previous baseline (Dec 21, a reading invented for the dead, smarter evil 3.3): `baseline_5912c2c` (replaced Dec 21)
+### Earlier baseline (Dec 21, a reading invented for the dead, smarter evil 3.3): `baseline_5912c2c` (replaced Dec 21)
 
 `tools/golden/baseline_5912c2c/` is a local Linux capture of `claude/beadle-dead-reading-main` at `5912c2c` (main merged in after #1218), captured twice and identical at `--tol 0`. It is `baseline_1faf729` plus smarter evil 3.3 in Michael's scope (Dec 21, option 2): an evil soul that talked with a dead good soul who never claimed publicly may say it confided a gift that fits and a reading in it. Evil draws once per pair, which takes a value from the world's random stream whether or not it goes ahead.
 - **42, 54875, 692 and 98933 are identical** to `baseline_1faf729`.
