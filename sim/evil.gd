@@ -773,7 +773,8 @@ static func dead_invention(w, n) -> Dictionary:
 			if s_read == "" or not w.by_id.has(s_read):
 				continue
 			r = _fake_dead_reading(w, n, dd, role, s_read, night, true)
-			if not r.is_empty() and not (bool(r.get("frames", false)) and EvilFrames.all_braked(w, n.id)):
+			# Only a reading for the night it could have been told (some factories pick their own date).
+			if not r.is_empty() and int(r.get("entry", {}).get("day", -1)) == night and not (bool(r.get("frames", false)) and EvilFrames.all_braked(w, n.id)):
 				break
 			r = {}
 		if r.is_empty():
@@ -789,7 +790,7 @@ static func dead_invention(w, n) -> Dictionary:
 
 ## The gifts evil can say an unclaimed dead soul confided (Michael, Dec 21): good gifts with readings on
 ## the script, that nobody has claimed publicly, and that aren't evil's bluffs (a teammate may claim
-## one), in the script's order.
+## one), in the script's order. Not a gift whose reading is about a hanging or a death (Codex on #1209).
 static func fitting_dead_gifts(w, n) -> Array:
 	var sc = w.case_script
 	if sc == null:
@@ -801,6 +802,10 @@ static func fitting_dead_gifts(w, n) -> Array:
 		if str(C.ROLES.get(r, {}).get("align", "")) != "good" or not C.has_readings(r):
 			continue
 		if r in claimed or r in w.bluffs or r in team_bluffs:
+			continue
+		# A reading about a hanging or a death (the Gravedigger's, the Executor's) is made from the
+		# deaths known now, which may postdate the talk with the dead: left out (Codex on #1209).
+		if r in ["gravedigger", "executor"]:
 			continue
 		out.append(r)
 	return out
