@@ -694,6 +694,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `PLANTER_INDISCRETION_WEIGHT` | `0.8` |  | `sim/evil.gd` |
 | `PLANTER_EXPOSURE_PENALTY` | `0.6` |  | `sim/evil.gd` |
 | `PLANTER_OPENNESS_TIEBREAK` | `0.01` |  | `sim/evil.gd` |
+| `PLANT_DENIAL_COOLDOWN_DAYS` | `1` | The planter cooldown and lean (Michael, Dec 21; playtest 35941: Lian planted Odette three days running, and she denied each one before the town; Michael approved new constants for it): - PLANT_DENIAL_COOLDOWN_DAYS: after evil's frame publicly denies a planted sighting, the days evil waits before planting another on them (1: not the next day). - PLANTER_KILL_BLOCK_RESIDENT_BONUS: the lean toward an evil soul who lives on the murder block, whose sighting comes from the scene. Above the Minion bonus plus the chattiest temperament (1.8), so among sightings at the kill, the resident tells it, Demon or Minion. | `sim/evil.gd` |
+| `PLANTER_KILL_BLOCK_RESIDENT_BONUS` | `2.0` |  | `sim/evil.gd` |
 | `EVIL_NOMINATION_BASE_HEAT` | `0.42` |  | `sim/evil.gd`, `sim/mind_meeting.gd` |
 | `EVIL_NOMINATION_CONFIDENCE_SCALE` | `0.16` |  | `sim/evil.gd`, `sim/mind_meeting.gd` |
 | `EVIL_POCKET_FRAME_BONUS` | `0.16` |  | `sim/evil.gd` |

@@ -1264,6 +1264,15 @@ class Evil:
 	const PLANTER_INDISCRETION_WEIGHT = 0.8
 	const PLANTER_EXPOSURE_PENALTY = 0.6
 	const PLANTER_OPENNESS_TIEBREAK = 0.01
+	## The planter cooldown and lean (Michael, Dec 21; playtest 35941: Lian planted Odette three days
+	## running, and she denied each one before the town; Michael approved new constants for it):
+	## - PLANT_DENIAL_COOLDOWN_DAYS: after evil's frame publicly denies a planted sighting, the days
+	##   evil waits before planting another on them (1: not the next day).
+	## - PLANTER_KILL_BLOCK_RESIDENT_BONUS: the lean toward an evil soul who lives on the murder block,
+	##   whose sighting comes from the scene. Above the Minion bonus plus the chattiest temperament
+	##   (1.8), so among sightings at the kill, the resident tells it, Demon or Minion.
+	const PLANT_DENIAL_COOLDOWN_DAYS = 1
+	const PLANTER_KILL_BLOCK_RESIDENT_BONUS = 2.0
 	const EVIL_NOMINATION_BASE_HEAT = 0.42
 	const EVIL_NOMINATION_CONFIDENCE_SCALE = 0.16
 	const EVIL_POCKET_FRAME_BONUS = 0.16
