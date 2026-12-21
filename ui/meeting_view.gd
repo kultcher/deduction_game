@@ -443,6 +443,7 @@ func _draw_person(id: String, foot: Vector2, h: float, is_nominee: bool, is_nomi
 const CALLOUT_FS = 14
 const CALLOUT_W = 180.0
 const CALLOUT_TOP = 70.0   # clear of the breadcrumbs and the day plaque
+const CALLOUT_TAIL = 11.0  # every tail the same short length (Michael, Dec 21)
 
 ## Where a bubble of size `bsz` goes beside the standee `head`: the first of a few spots around
 ## the head (above it, then beside it high, beside it low, on either side) that covers no other
@@ -505,22 +506,26 @@ func _draw_callout(id: String, head: Rect2, text: String, yes: bool, placed: Arr
 			others.append(_heads[oid])
 	var bounds := Rect2(Vector2(4.0, CALLOUT_TOP), size - Vector2(8.0, CALLOUT_TOP + 4.0))
 	var r: Rect2 = place_callout(head, bsz, others, placed, bounds, head.get_center().x >= size.x / 2.0)
-	# The tail: from the bubble's edge nearest the head to a point on the head.
-	var tip := Vector2(clampf(r.get_center().x, head.position.x + head.size.x * 0.2, head.end.x - head.size.x * 0.2), head.position.y + head.size.y * 0.18)
-	var base_c: Vector2
-	if r.end.y <= tip.y:
-		base_c = Vector2(clampf(tip.x, r.position.x + 12.0, r.end.x - 12.0), r.end.y - 1.0)
-	elif r.position.x >= head.end.x - 2.0:
-		base_c = Vector2(r.position.x + 1.0, clampf(tip.y, r.position.y + 10.0, r.end.y - 10.0))
-	else:
-		base_c = Vector2(r.end.x - 1.0, clampf(tip.y, r.position.y + 10.0, r.end.y - 10.0))
-	var along: Vector2 = Vector2(1, 0) if absf(base_c.y - r.end.y) < 2.0 else Vector2(0, 1)
+	# The tail: short and always the same length, from the bubble's edge nearest the voter,
+	# pointing at the middle of their portrait (Michael, Dec 21).
+	var target := Vector2(head.get_center().x, head.position.y + head.size.y * 0.3)
+	var base_c := Vector2(clampf(target.x, r.position.x + 8.0, r.end.x - 8.0), clampf(target.y, r.position.y + 8.0, r.end.y - 8.0))
+	# From inside the bubble, step out to its edge along the way to the target.
+	var dir: Vector2 = (target - base_c).normalized() if target.distance_to(base_c) > 0.5 else Vector2(0, 1)
+	var to_edge: float = INF
+	if absf(dir.x) > 0.001:
+		to_edge = minf(to_edge, ((r.end.x if dir.x > 0 else r.position.x) - base_c.x) / dir.x)
+	if absf(dir.y) > 0.001:
+		to_edge = minf(to_edge, ((r.end.y if dir.y > 0 else r.position.y) - base_c.y) / dir.y)
+	var edge_pt: Vector2 = base_c + dir * maxf(0.0, to_edge - 1.0)
+	var tip: Vector2 = edge_pt + dir * CALLOUT_TAIL
+	var side := Vector2(-dir.y, dir.x)
 	var paper: Color = UITheme.color("paper")
 	var edge: Color = UITheme.color("red") if yes else UITheme.color("border")
 	draw_style_box(UITheme.flat(Color(0, 0, 0, 0.35), Color(0, 0, 0, 0), 0, 8, 0), Rect2(r.position + Vector2(2, 3), r.size))
-	draw_colored_polygon(PackedVector2Array([base_c - along * 7.0, base_c + along * 7.0, tip]), edge)
+	draw_colored_polygon(PackedVector2Array([edge_pt - side * 7.0, edge_pt + side * 7.0, tip]), edge)
 	draw_style_box(UITheme.flat(paper, edge, 2, 8, 0), r)
-	draw_colored_polygon(PackedVector2Array([base_c - along * 5.0, base_c + along * 5.0, tip.lerp(base_c, 0.25)]), paper)
+	draw_colored_polygon(PackedVector2Array([edge_pt - side * 5.0 - dir * 2.0, edge_pt + side * 5.0 - dir * 2.0, tip - dir * 3.5]), paper)
 	for i in range(lines.size()):
 		draw_string(_font, Vector2(r.position.x + pad.x, r.position.y + pad.y + (i + 0.8) * lh), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, CALLOUT_FS, UITheme.color("ink"))
 	return r
