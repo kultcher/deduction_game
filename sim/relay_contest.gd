@@ -30,8 +30,10 @@ static func firsthand(l, src_id: String, night: int, role: String):
 			return o
 	return null
 
+## The same content, with list order ignored (Social.reading_data_key, as dead_reading_swap uses).
 static func same_data(a: Dictionary, b: Dictionary) -> bool:
-	return JSON.stringify(a.get("data", {}), "", true) == JSON.stringify(b.get("data", {}), "", true)
+	var Social = load("res://sim/social.gd")
+	return Social.reading_data_key(a.get("data", {})) == Social.reading_data_key(b.get("data", {}))
 
 ## Who answers teller's late relay of src's reading e, and with what: {who, entry, evil, why}, or {}
 ## for nobody. `relay_true`: the teller told what the dead really said (false for evil's invention).

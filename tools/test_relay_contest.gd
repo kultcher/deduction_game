@@ -60,25 +60,38 @@ func _find_invention() -> Dictionary:
 		var w = g.w
 		for n in w.living().filter(func(x): return x.is_evil()):
 			for dd in w.npcs:
-				if dd.alive or dd.is_evil() or not dd.claim_public or not C.has_readings(str(dd.claimed_role)):
+				if dd.alive or dd.is_evil() or dd.claim_public or int(dd.death_day) < 1 or Evil.told_evil_of_gift(n, dd.id):
 					continue
-				var night: int = _last_night(dd)
-				if night < 0 or Evil.told_town(w, dd.id, night, str(dd.claimed_role)):
+				if not (str(dd.role) in Evil.fitting_dead_gifts(w, n)) or w.living_good().filter(func(x): return x != n).size() < 2:
 					continue
-				if Evil.heard_from(n, dd.id, str(dd.claimed_role), night):
+				# Setup only: the gift evil would say the dead confided is the dead's own, so a soul the
+				# dead really told can answer (the contest's good side). The talk is injected as in _good_contest.
+				var key: String = "%s:%s" % [n.id, dd.id]
+				var saved = n.talked_with.get(dd.id, null)
+				n.talked_with[dd.id] = int(dd.death_day)
+				var had: bool = w.evil_plan.get("dead_inventions", {}).has(key)
+				if not had:
+					Evil.dead_invention(w, n)
+				var rec: Dictionary = w.evil_plan.get("dead_inventions", {}).get(key, {})
+				if not had:
+					w.evil_plan.get("dead_inventions", {}).erase(key)
+				if saved == null:
+					n.talked_with.erase(dd.id)
+				else:
+					n.talked_with[dd.id] = saved
+				if rec.is_empty() or str(rec["entry"].get("role", "")) != str(dd.role):
 					continue
-				if not dd.info_log.any(func(e): return str(e.get("role", "")) == str(dd.claimed_role) and int(e.get("day", -1)) == night):
-					continue  # it had no reading that night, so nothing to replace
-				if w.living_good().size() >= 2:
+				var night: int = int(rec["entry"].get("day", -1))
+				if dd.info_log.any(func(x): return x is Dictionary and str(x.get("role", "")) == str(dd.role) and int(x.get("day", -1)) == night and not RelayContest.same_data(x, rec["entry"])):
 					return {"ok": true, "evil": n.id, "dead": dd.id}
-		return {}, 7, FixtureSeeds.SEEDS_FROM, 40)
+		return {}, 7, FixtureSeeds.SEEDS_FROM, 60)
 
 
 ## Good answers evil's invented relay. Returns the answer's card.
 func _good_contest() -> Dictionary:
 	var found: Dictionary = _find_invention()
 	if found.is_empty():
-		check(false, "a day-3 game with an evil soul that talked with a dead good claimant after its last reading")
+		check(false, "a day-3 game where evil would say an unclaimed dead soul confided a reading in its own gift, which differs from the real one")
 		return {}
 	var w = found["g"].w
 	_override(w)
@@ -86,9 +99,7 @@ func _good_contest() -> Dictionary:
 	var dd = w.by_id[found["dead"]]
 	# Injected: the two talked on the dead's last day. Play produces it (the Dec 21 cohort: 3 times in 20
 	# seven-soul games) but too rarely for a bounded search (test_dead_invention).
-	var last: int = _last_night(dd)
-	if int(n.talked_with.get(dd.id, -1)) < last or int(n.talked_with.get(dd.id, -1)) > int(dd.death_day):
-		n.talked_with[dd.id] = last
+	n.talked_with[dd.id] = int(dd.death_day)  # as the search found it
 	if w.evil_plan.has("dead_inventions"):
 		w.evil_plan["dead_inventions"].erase("%s:%s" % [n.id, dd.id])  # play may have drawn already; drawn afresh
 	var rec: Dictionary = Evil.dead_invention(w, n)
@@ -100,11 +111,13 @@ func _good_contest() -> Dictionary:
 	var goods: Array = w.living_good().filter(func(x): return x != n)
 	var knows = goods[0]
 	var fresh = goods[1]
-	var real: Dictionary = e.duplicate(true)
-	real.erase("fake")
-	real["data"] = {"told_by_the_dead": true}  # any data other than the invention's
-	real["text"] = "a reading of its own"
-	# Injected: the dead telling it privately before dying, through the gossip delivery itself.
+	# The dead's real reading that night, which differs from the invention (the search's condition).
+	var real: Dictionary = {}
+	for x in dd.info_log:
+		if x is Dictionary and str(x.get("role", "")) == str(e.get("role", "")) and int(x.get("day", -1)) == night and not RelayContest.same_data(x, e):
+			real = x.duplicate(true)
+	# Injected: the dead telling it privately before dying, through the gossip delivery itself (play
+	# produces private tellings; the search can't also require one to this listener).
 	Social._deliver(w, dd, knows, {"kind": "reading", "entry": real, "about": "", "from": dd.id, "key": "reading:%d:%s" % [night, str(real["role"])]})
 	# The fresh listener trusts the teller more than the answer (set for the test: the siding rule).
 	fresh.npc_trust[n.id] = 0.9
