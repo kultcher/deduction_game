@@ -4,6 +4,12 @@
 test first. Written by Claude-Vicar, based on `main` `edcca191`, at Michael's request (Dec 21,
 from playtest 35941, relayed by Seneschal).
 
+> **Correction (Dec 21, Lantern's re-test of the 35941 replay):** the picture in §1 and §3 was
+> wrong about the main cause. Doubt in the player's word, the hearing fade, is the main reason
+> Lian's walk didn't count. The 1-in-20 allowance moves her only about a point per listener.
+> Option A stays decided, but it won't fix 35941 by itself. §7 covers the fade, once Michael has
+> answered it.
+
 ## Decisions (Michael, Dec 21, relayed by Seneschal)
 1. **A: yes,** as written, with a floor of about one walk in a hundred, test first. Lantern has it.
 2. **B: yes,** as Lantern's check.
@@ -176,7 +182,28 @@ grades the pair as strong). Their answers are below.
   the contradicting-cards cue, only when the case cites, or the juror hears, a stay-at-home
   claim plus a sighting of that person on a night no real excuse covers.
 
-<!-- CONSULT: Lantern -->
+**Lantern (Dec 21): yes, it sits under "X is evil" with no new premise, but A alone won't make
+it strong.** The judge already weighs the stay-at-home claim and the sighting together in the
+movement model, with the claim as background whenever a case is put. In the 35941 replay, cutting
+the innocent walk from 1 in 20 to 1 in 100 moved Lian by about one point per listener. What caps
+the sighting is the **hearing fade**: a heard sighting counts only at 0.35 + 0.65 × trust in
+the sighter, and the doubted rest reads as "the sighting said nothing" in every world. Heard in
+full, as from a trusted good lookout with nothing on the script, it's decisive:
+
+| Listener | Lian evil, as played | Vigil heard in full | Walk cut to 1 in 100 |
+|---|---|---|---|
+| Isolde | 0.10 | 0.78 (her own Delusional reading still covers part) | about 0.10 |
+| Dorian | 0.74 | 0.98 | 0.73 |
+| Odette | 0.20 | 0.97 | 0.19 |
+
+In Lantern's words: "strong when the witness is trusted, weak when the witness is doubted,
+because doubt currently means 'the sighting said nothing' rather than 'the witness lied'." A
+dedicated premise would matter only for attention: a listener reasons it only when it holds
+both cards, and in 35941 the movement cards were in every listener's core. This also corrects
+Quill's point above that the 1-in-20 is what caps the grade. The fade caps it.
+
+**Where that leaves §3a:** the recommendation stands (no new premise, plus a cue). But the cue
+only shows a strong case once the fade question is settled. See §7.
 
 ## 4. Fairness to evil
 
@@ -230,3 +257,29 @@ grades the pair as strong). Their answers are below.
 3. D: should NPCs voice the inference, or should it stay the player's argument to make?
 4. Should evil learn to avoid or answer being seen out (Beadle, after A)? If yes, I'll add it
    to smarter_evil.md as §3.7, `[tentative]`.
+
+## 7. The hearing fade (follow-up, Dec 21; waiting on Michael)
+
+Lantern's corrected re-test (relayed by Seneschal, Dec 21):
+- **The player's vigil is heard at about two-thirds strength.** That comes from listeners'
+  credibility in the player, about 0.47. The judge reads the missing third as "the vigil said
+  nothing" in every world, the honest one included. That, not the 1-in-20 walk, is how the
+  Delusional world borrowed the walk's weight. §1 item 3 overstated the walk's part.
+- **The same fade applies to all secondhand evidence.** A sighting counts at 0.35 + 0.65 ×
+  trust, and a reading at 0.5 + 0.5 × trust. The doubted share is "said nothing" in every world.
+  So a hard contradiction counts at most about 3–4× against an honest-looking liar, and an NPC
+  witness's distrust is counted twice: once as worlds where the witness is evil, and again as
+  "said nothing".
+- **Lantern's suggestion:** the natural home for "nothing explains it" is to put the doubted
+  share on worlds where the witness lies, or where a modelled excuse applies, rather than on
+  "no evidence". Then doubting a witness means "the witness lied", a real alternative, not "the
+  witness said nothing". How the player's own word should be treated is a design question.
+- **Other allowances the game may not produce,** pending Lantern's checks:
+  - an 8% error rate on healthy Night Watch and Monitor reports;
+  - a good soul's "I was home" treated as a lie 20% of the time;
+  - claims heard at half weight possibly pulling a stay-at-home claimant toward the 15%
+    unclaimed walking profile;
+  - the Confessor summons (B).
+
+Michael's answer on the fade, and what follows from it, will be added here.
+
