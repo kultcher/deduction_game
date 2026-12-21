@@ -1,6 +1,9 @@
 # Role pitches from the leads (Dec 21, 2026)
 
-**Status:** raw pitches, undeveloped. Nothing is decided, nothing is to be built, and there are no
+**Status:** raw pitches, being refined with Michael a couple at a time. Refined so far: 1 (Poison
+Pen) and 2 (Wrecker, now the Wisp). Each original pitch is kept, with the refinement under it.
+Suggested versions are Claude-Vicar's; Michael asked for them to be recorded but hasn't approved
+them as designs. Nothing is decided, nothing is to be built, and there are no
 backlog items. Michael (Dec 21): "Those are all solid cores of ideas. Have Vicar record them as
 they are in a design note for now, I'll work with them later to develop them further."
 
@@ -10,8 +13,8 @@ Pitches are recorded as given, open questions included. Earlier role ideas are i
 
 | # | Role | Type | Pitched by |
 |---|---|---|---|
-| 1 | The Poison Pen | Minion | Quill |
-| 2 | The Wrecker | Minion | Lantern |
+| 1 | The Poison Pen (refined) | Minion | Quill |
+| 2 | The Wrecker (refined: the Wisp, a Demon) | Minion | Lantern |
 | 3 | The Limner | Gift (info) | Limner |
 | 4 | The Vicar | Gift | Vicar |
 | 5 | The Beadle | Gift | Beadle |
@@ -36,6 +39,35 @@ Pitches are recorded as given, open questions included. Earlier role ideas are i
 - **Risk:** guaranteed truth is a gift to good, so the finder's honesty has to carry the doubt.
 - **Open:** is one letter a night too many?
 
+### Refinement (Dec 21)
+
+**Michael's notes on the pitch:**
+- It doesn't offer evil enough: it's rare for a true thing good learns not to be shared soon anyway.
+- Planting false information or spoiling readings is just the Poisoner in a different mask.
+- Letters on the social layer could be interesting, but create a metagame problem: NPCs can
+  understand "maybe a Changeling wore this person's face", yet couldn't tell that the letters
+  obviously come from a Poison Pen.
+- It has the "loud minion" problem if it's the only source of letters.
+- **His reverse version:** it automatically learns any lies told and can report them anonymously. It
+  could fit better once good can lie tactically.
+
+**Suggested version: the letter goes to the liar.** "Each night, learns one person who hid something
+or lied that day, and slips a letter under their door. The next day, they must tell one lie of the
+Poison Pen's choosing, or be exposed."
+- **Why not simply report the lie:** evil would never expose a teammate, so anyone named would be
+  proven good (the Breathstealer lesson, general_roles_brainstorm section 8).
+- **What evil gains:** a made-up sighting from a trusted, good mouth. The Poisoner breaks readings;
+  this corrupts testimony.
+- **The metagame:** the town never sees a letter, so it isn't loud. NPCs need only "a good soul might
+  have been forced to say that", the same shape as the Changeling's face.
+- **The player's way in:** earn someone's trust and they may confess to the letter.
+- **It can land on evil:** a caught liar can claim "I was made to say it", so having a letter proves
+  nothing.
+- **Depends on:** good NPCs lying tactically (BACKLOG section 2), since it breaks the rule that good
+  souls don't invent sightings. It could be a narrow first case, because the lie has a mechanical
+  reason.
+- **Open:** what "exposed" does, and whether the forced lie is always a sighting.
+
 ## 2. The Wrecker (minion; Lantern)
 
 Wreckers hung false lanterns to lure ships.
@@ -51,6 +83,40 @@ choosing."
   traces, guard routes or the player's lookout. The Wrecker can also be seen walking.
 - **Risk:** it leans on night movement, which may change. It could excuse too much. The player's
   own lookout shouldn't be fooled.
+
+### Refinement (Dec 21): the Wisp
+
+**Michael's notes on the pitch:**
+- He likes it, though it's close to the Siren (general_roles_brainstorm section 2).
+- One block limits its usefulness if no one visits that block.
+- **His version, the "Wisper"** (wording to be cleaned up): each night, chooses two blocks. That
+  night, sightings on those blocks are reported as if they were on the other. With the Square and
+  the Market swapped, anyone who sees someone on the Square reports seeing them on the Market.
+- **Its problem:** how window sightings would work.
+- It could go the loud route, and it could be dumb fun to extend it into the daytime: the player
+  tries to go to the Square and ends up on the Market.
+- It might fit a Demon better, like the Breathstealer. Probably a lot of potential solver issues.
+
+**Suggested version: move the walkers, not the memories.** "The Wisp (Demon): each dusk, swaps two
+blocks until the next dusk. Anyone who sets out for one arrives at the other. At night, they don't
+notice."
+- **Windows work:** every sighting is true. What's wrong is where the *walker* thinks they were. An
+  honest Night Watch swears they were on the Square while two Market windows saw them.
+- **Different from the Siren:** the Siren moves one person who forgets going out. This misplaces
+  everyone who walked there.
+- **Daytime follows the same rule:** the player clicks the Square and arrives at the Market. That also
+  shows which blocks were swapped last night, so the player can go back over the testimony. The
+  detour shouldn't cost extra time.
+- **The Demon's cover:** it knows the swap and walks accordingly, but can claim it was led astray too.
+- **Why a Demon:** it's too big for a minion, and stacked with a Changeling it could leave no sighting
+  worth anything.
+- **Solver (reasoned, not measured; Lantern to check):** four blocks make six possible pairs, so an
+  unknown swap could mean about six times the movement work for that night. Once the pair is known,
+  it's mostly relabelling.
+- **Open: the Warden.** Does a Warden who sets out for a door on a swapped block guard the wrong one?
+  Suggested no: gifts aimed at a person still find them, and only gifts aimed at a place go astray.
+  Otherwise the Wisp also shuts down protection.
+- **Open:** the name (Wisper or Wisp).
 
 ## 3. The Limner (gift, info; Limner)
 
