@@ -36,10 +36,6 @@ func _init() -> void:
 	quit(1 if fails > 0 else 0)
 
 
-static func _last_night(dd) -> int:
-	return Evil.last_reading_night(dd)
-
-
 func _override(w) -> void:
 	# The scoped decision draws (#1016): the invention's, the late relay's decision to speak, and
 	# evil's draw to answer.
