@@ -154,7 +154,9 @@ func _run() -> void:
 	n.silenced = false
 	var mark: int = w.dlog.entries.size()
 	MindMeeting._late_relay(w, n, lines, facts)
-	check(lines.size() == 1 and str(lines[0]).find("Before %s died, they told me they were the %s" % [dd.name, C.role_name(str(e["role"]))]) >= 0, "told at the meeting in good's own words: %s" % (str(lines[0]) if not lines.is_empty() else "(nothing)"))
+	# The listener the dead told otherwise answers before the town (test_relay_contest), so a second
+	# line may follow the relay.
+	check(lines.size() >= 1 and str(lines[0]).find("Before %s died, they told me they were the %s" % [dd.name, C.role_name(str(e["role"]))]) >= 0, "told at the meeting in good's own words: %s" % (str(lines[0]) if not lines.is_empty() else "(nothing)"))
 	if not facts.is_empty():
 		var f: Dictionary = facts[0]
 		check(str(f.get("via", "")) == n.id and bool(f.get("public", false)), "the card names the teller as its via, before the town")
