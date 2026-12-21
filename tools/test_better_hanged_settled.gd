@@ -130,6 +130,16 @@ func _settled_block() -> void:
 	check(not line.is_empty() and want.name in str(line.get("statement", "")) and block_t.name in str(line.get("statement", "")),
 		"it says the town is set: %s" % str(line.get("statement", "")))
 	check(Mind.settled_remark(w).is_empty(), "once a meeting")
+	# The one on the block doesn't name themself as the town's choice (Michael, Dec 21; playtest
+	# 73956): the same wish, recorded the same way, said as "an innocent soul".
+	n.suspicion[block_t.id] = 0.1
+	var m_self: Dictionary = {"block": n.id, "block_count": voters, "nominated": [n.id], "nominators": ["player"], "results": [], "pending": {}}
+	w.meeting = m_self
+	MindMeeting._good_nomination(w, n, m_self, n.id)
+	var self_line: String = str(Mind.settled_remark(w).get("statement", ""))
+	check(want.name in self_line and "innocent soul" in self_line and not (n.name + ".") in self_line,
+		"on the block itself, it names %s and calls itself innocent (%s)" % [want.name, self_line])
+	w.meeting = m
 	# One who'd rather hang whoever is on the block records no wish, so it can't claim to want
 	# someone else hanged (Codex on #854).
 	var m2: Dictionary = {"block": block_t.id, "block_count": voters, "nominated": [block_t.id], "nominators": ["player"], "results": [], "pending": {}}

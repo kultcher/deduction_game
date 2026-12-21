@@ -277,7 +277,7 @@ const LINES = {
 	"role_query_reading": "And they mentioned {reading}.",
 	"role_already_claimed": "Um, no! Like I already told you, I'm the {role}!",
 	"role_already_claimed_none": "Um, no!",
-	"defence_red_herring": "Wait, {source} keeps pinging me because the Seer always gets one innocent person twisted! Look at the other people in those readings!",
+	"defence_red_herring": "Wait, {source} keeps finding me because I'm the one innocent person the Seer always gets twisted. I'm the Red Herring!",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "Every night I pick one person's door to guard: {doors}.",
 	"warden_saves_claim": "Nobody died on the nights I guarded {saves}! I really think the Demon came for them and my watch stopped it!",
 	"meeting_relay_reading": "Um, listen, word reached me privately from the {role}: {reading}!",

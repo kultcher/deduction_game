@@ -54,7 +54,7 @@ const LINES = {
 	"support_doubt_for": "Known {target} a long while. Not the sort to do this. ...Or so I'd have said.",
 	"vote_yes_doubtful_friend": "Sorry, {nominee}. Known you too long for this to sit easy. But I voted as I had to.",
 	"vote_yes_swing_close": "Voted to hang {nominee}. Only just: {reason}.",   # Michael, Dec 18
-	"vote_yes_close": "Aye. Close, though.",   # Michael, Dec 18
+	"vote_yes_close": "Aye. Nearly didn't.",   # the closeness was the voter's own (Michael, Dec 21; playtest 73956)
 	"call_on_share": "Since you ask. There's this:",
 	"call_on_nothing": "Told the town all I know.",
 	"withheld_defer_friend": "There's more. Touches a friend. I'll be sure first.",
@@ -277,7 +277,7 @@ const LINES = {
 	"role_query_reading": "Said {reading}.",
 	"role_already_claimed": "No. Told you already: I'm the {role}.",
 	"role_already_claimed_none": "No.",
-	"defence_red_herring": "{source} keeps reading me wrong because the Seer always misreads one honest townsperson. Look at who else they named.",
+	"defence_red_herring": "{source} keeps reading me wrong because I'm the one honest townsperson the Seer always misreads. The Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "I guard one door each night: {doors}.",
 	"warden_saves_claim": "Nobody died when I guarded {saves}. Reckon the Demon came for them and my watch turned it away.",
 	"meeting_relay_reading": "Word came to me from the {role}: {reading}.",

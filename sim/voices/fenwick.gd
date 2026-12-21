@@ -296,7 +296,7 @@ const LINES = {
 	"role_query_reading": "Their report was that {reading}.",
 	"role_already_claimed": "Ah, no, my friend! Remember my part: I am the {role}!",
 	"role_already_claimed_none": "Alas, no!",
-	"defence_red_herring": "Alas, every Seer suffers one tragic blind spot, and {source}'s visions keep snagging on innocent me! Look instead at my co-stars in those pings!",
+	"defence_red_herring": "Alas, every Seer suffers one tragic blind spot, and {source}'s visions keep snagging on innocent me! I am the Red Herring of this tale!",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "Each night I station my watch before a single door: {doors}.",
 	"warden_saves_claim": "Dawn broke bloodless when I guarded {saves}! I am certain the Demon came prowling and my vigil turned the beast away!",
 	"meeting_relay_reading": "Hark, neighbors, a dispatch reached me from our {role}: {reading}!",

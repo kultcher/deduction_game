@@ -277,7 +277,7 @@ const LINES = {
 	"role_query_reading": "They added that {reading}.",
 	"role_already_claimed": "No. Do pay attention: I already told you I'm the {role}.",
 	"role_already_claimed_none": "Decidedly not.",
-	"defence_red_herring": "Delightful as it is playing {source}'s favorite vision, the Seer's gift famously misreads one innocent person. Do look at the other names for once.",
+	"defence_red_herring": "Delightful as it is playing {source}'s favourite vision, I'm simply the one innocent the Seer's gift famously misreads: the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "I spend each night keeping watch at a single door: {doors}.",
 	"warden_saves_claim": "Nobody died the nights I stood over {saves}; I rather suspect the Demon came calling and found the door occupied.",
 	"meeting_relay_reading": "Word reached me from the {role}, who sensibly prefers to stay unnamed: {reading}.",
