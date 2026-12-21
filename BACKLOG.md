@@ -7,6 +7,9 @@ places being shaped live in role_exploration.md. Built, settled and closed items
 [BACKLOG_COMPLETED.md](BACKLOG_COMPLETED.md). BACKLOG_POLISH.md and BACKLOG_WATCH.md were folded in
 and removed on Dec 20.
 
+**Hold on new backlog work (Michael, Dec 21):** no lead picks up a new backlog item until Michael
+lifts the hold. Work already assigned continues.
+
 **Priority (Michael, Dec 11):** the items in the [Priority section](#priority-michael-dec-11)
 come first. What's left: smarter evil's undesigned ideas and follow-ups (no new backlog work for Beadle, Dec 20)
 and the Brute (held).
