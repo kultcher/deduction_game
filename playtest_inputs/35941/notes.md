@@ -34,7 +34,7 @@ This file tracks every item from Michael's notes and who has it. Seneschal keeps
 | # | Item | Owner | Status |
 |---|---|---|---|
 | I1 | Merrin (good Veteran) accused two people on day 1 with no evidence: had he heard something? | Beadle | routed |
-| I2 | Lian named a hanged soul as the Revenant with no curse fired ("didn't realize their lie would turn the town against them"); the town wasn't as suspicious as it should be (Lian was in a possible Delusional reading) | Lantern (suspicion), Beadle (the lie) | routed |
+| I2 | Lian named a hanged soul as the Revenant with no curse fired ("didn't realize their lie would turn the town against them"); the town wasn't as suspicious as it should be (Lian was in a possible Delusional reading) | Lantern (suspicion), Beadle (the lie) | routed; Coroner's first read below |
 | I3 | Evil a little blatant: "Obviously this is the evil team voting" lines and spammed night sightings. Outlier or a small adjustment? | Beadle | routed |
 
 ## Decisions recorded the same day
@@ -43,3 +43,8 @@ This file tracks every item from Michael's notes and who has it. Seneschal keeps
 - #1186: option (b), the seed-card reweighting is accepted as an approximation.
 - Backlog: Lantern's "evil's invented content echoing a public claim shouldn't count as a lucky hit" [open], owner Lantern.
 - Backlog (Exploration): Storyteller control over trace types, or an algorithmic limit to avoid too many scent traces.
+
+## Coroner's notes (Michael has asked Coroner to hold its own routing during his deeper dive)
+
+- I2: the cases against Lian were persuasive on their own. Case #131 convinced Nisha at 91% and Isolde at 92%, and both judged Lian's reading only 3–5% likely true. Their overall belief that Lian was evil still rose only from 13% to 18%. The cause: Hollis poisoned Isolde on night 1, and her false Rumormonger reading "one of Lian and Dorian is Delusional" let listeners explain Lian's false readings as Delusion. Poisoning Dorian on night 2 kept that doubt alive. Coroner reads this as an understandable wrong belief, not a bug.
+- Not yet traced (Lantern): for three good listeners, the night cards read together count *against* Lian being evil, although they include the player's lookout seeing Lian out on a kill night.
