@@ -56,6 +56,16 @@ func _init() -> void:
 	# carry the clash (Codex on #1208).
 	var mixed: Dictionary = _lie_call(g, lamp.id, [seen, other, count0], count0, [seen, other])
 	check(mixed.get("kind", "") in ["pressed", "self"], "the teller's own sighting cited beside another witness's keeps the self-clash (%s)" % mixed.get("kind", "?"))
+	# The judge's own reading of the case (shape_reading, the test tool) keeps a lie-called reading
+	# in, as the badge does: the clash still counts (Michael, Dec 21). It used to set it aside.
+	var plain_v: Dictionary = _case(g, lamp.id, "suspicious", [seen, count0])
+	var lied_v: Dictionary = plain_v.duplicate(true)
+	for c in [lied_v] + lied_v.get("arguments", []).map(func(a): return a.case):
+		c["reading_challenges"] = {_card_id(g, count0): {"mode": "lying", "supports": []}}
+	var plain_s: Dictionary = Live.shape_reading(g, plain_v)
+	var lied_s: Dictionary = Live.shape_reading(g, lied_v)
+	check(plain_s.get("ready", false) and lied_s.get("ready", false) and is_equal_approx(float(plain_s.lr), float(lied_s.lr)),
+		"the judge's reading keeps the lie-called count: x%.2f with the call, x%.2f without" % [float(lied_s.get("lr", 0.0)), float(plain_s.get("lr", 0.0))])
 	# Someone else's sighting as grounds isn't a self-clash: it could be the lie instead (Lantern
 	# on #346), so it's weighed as before.
 	var witness: Dictionary = _lie_call(g, lamp.id, [other, count0], count0, [other])

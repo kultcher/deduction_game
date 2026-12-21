@@ -525,6 +525,14 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-21 (the judge's own reading keeps a lie-called card):** The Test juror's case set aside
+  every challenged reading, a lie call's too, so the judge's full-weight reading (the words around
+  the badge, and `shape_reading` in tests) lost the clash that showed the lie: 73956's case read
+  x1.42 there against x4.89 on the badge. → Only honest-failure calls (mistaken, impaired,
+  unlikely, Delusional) set their reading aside. A lie call keeps it at full weight, as the
+  listeners do. The badge itself (the listener reading) is unchanged. Verified with
+  `test_self_clash_challenge`. Golden doesn't move.
+
 - **2026-12-21 (a lie call on a speaker's own clashing statements, playtest 73956):** Calling one of
   a speaker's two clashing statements a lie got no verdict: with no grounds cited it was "bare",
   and citing the speaker's other statement set the speaker's trust against itself, which cancelled
