@@ -35,7 +35,7 @@ func _init() -> void:
 
 
 static func _last_night(dd) -> int:
-	return 0 if str(dd.claimed_role) in C.START_ROLES else (int(dd.death_day) - 1 if str(dd.death_cause) == "demon" else int(dd.death_day))
+	return Evil.last_reading_night(dd)
 
 
 ## A passive 7-soul game at its day-3 meeting with the cast: a living evil soul, a dead good soul that
@@ -52,8 +52,10 @@ func _find() -> Dictionary:
 				var night: int = _last_night(dd)
 				if night < 0 or Evil.told_town(w, dd.id, night, str(dd.claimed_role)):
 					continue
-				if n.known_claims.get(dd.id, {}).get("readings", []).any(func(e): return e is Dictionary and int(e.get("day", -1)) == night):
+				if Evil.heard_from(n, dd.id, str(dd.claimed_role), night):
 					continue
+				if not dd.info_log.any(func(e): return str(e.get("role", "")) == str(dd.claimed_role) and int(e.get("day", -1)) == night):
+					continue  # it had no reading that night (killed before its first), so nothing to replace
 				if w.living_good().size() >= 2:
 					return {"ok": true, "evil": n.id, "dead": dd.id}
 		return {}, 7, FixtureSeeds.SEEDS_FROM, 40)
@@ -105,6 +107,24 @@ func _run() -> void:
 	if not had:
 		w.evil_plan["told_town"].erase(told_key)
 	w.evil_plan["dead_inventions"].erase(key)
+
+	# The dead told this evil soul that night's reading itself: evil keeps it as heard_reading intel,
+	# not in known_claims (Codex on #1209). Heard through note_heard, as Social._deliver files it;
+	# the hearing is removed again for the checks below (reset for the test).
+	var told_n: Dictionary = {"role": str(dd.claimed_role), "day": night, "data": {"test": true}, "text": "a reading told to evil"}
+	var before_keys: Array = n.intel.keys()
+	Evil.note_heard(w, n, dd, {"kind": "reading", "entry": told_n, "from": dd.id})
+	rec = Evil.dead_invention(w, n)
+	check(rec.is_empty() or str(rec.get("dead", "")) != dd.id, "a night whose reading the dead told this evil soul itself: not invented")
+	for k in n.intel.keys():
+		if not (k in before_keys):
+			n.intel.erase(k)
+	w.evil_plan["dead_inventions"].erase(key)
+	# The last reading of a soul the town hanged is the night before (that day's night came after).
+	var hanged_like = {"claimed_role": "seer", "death_day": 3, "death_cause": "executed"}
+	check(Evil.last_reading_night(hanged_like) == 2, "hanged on day 3: its last reading is the second night's, not the third's")
+	var killed_like = {"claimed_role": "seer", "death_day": 3, "death_cause": "demon"}
+	check(Evil.last_reading_night(killed_like) == 3, "taken by the Demon with death day 3: its last reading is the third night's, taken before the kill")
 
 	rec = Evil.dead_invention(w, n)
 	if rec.is_empty() or str(rec.get("dead", "")) != dd.id:

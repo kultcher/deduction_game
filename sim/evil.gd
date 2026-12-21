@@ -758,13 +758,13 @@ static func dead_invention(w, n) -> Dictionary:
 				return recs[key]
 			continue
 		var role: String = str(dd.claimed_role)
-		var night: int = 0 if role in C.START_ROLES else (int(dd.death_day) - 1 if str(dd.death_cause) == "demon" else int(dd.death_day))
+		var night: int = last_reading_night(dd)
 		var talked: int = int(n.talked_with.get(dd.id, -1))
 		if night < 0 or talked < night or talked > int(dd.death_day):
 			continue
 		if told_town(w, dd.id, night, role):
 			continue
-		if n.known_claims.get(dd.id, {}).get("readings", []).any(func(e): return e is Dictionary and str(e.get("role", "")) == role and int(e.get("day", -1)) == night):
+		if heard_from(n, dd.id, role, night):
 			continue
 		var s_read: String = EvilFrames.bluff_target(w, role, false, n.id)
 		if s_read == "":
@@ -782,6 +782,28 @@ static func dead_invention(w, n) -> Dictionary:
 		if rec["on"]:
 			return rec
 	return {}
+
+## The last night whose reading a dead soul had: the start night for a gift that reads only then;
+## for a soul the Demon took, the night of its death (death_day is that night's number, and readings
+## resolve before the kill: a Seer killed with death_day 2 holds the second night's reading); for a
+## soul the town hanged, the night before (the day's night falls after the hanging; Codex on #1209).
+## The old rule had the two the wrong way round.
+static func last_reading_night(dd) -> int:
+	if str(dd.claimed_role) in C.START_ROLES:
+		return 0
+	return int(dd.death_day) - 1 if str(dd.death_cause) == "executed" else int(dd.death_day)
+
+## Whether the dead soul told evil's soul m that night's reading in that gift itself. An evil listener
+## keeps what it hears as heard_reading intel (note_heard), not in known_claims (Codex on #1209).
+static func heard_from(m, src_id: String, role: String, night: int) -> bool:
+	for k in m.intel:
+		var it: Dictionary = m.intel[k]
+		if str(it.get("kind", "")) != "heard_reading" or str(it.get("about", "")) != src_id or str(it.get("teller", "")) != src_id or str(it.get("hearer", "")) != m.id:
+			continue
+		var e = it.get("entry", {})
+		if e is Dictionary and str(e.get("role", "")) == role and int(e.get("day", -2)) == night:
+			return true
+	return m.known_claims.get(src_id, {}).get("readings", []).any(func(e): return e is Dictionary and str(e.get("role", "")) == role and int(e.get("day", -1)) == night)
 
 ## The town has heard holder's reading for that night in that gift, told by holder or relayed for the
 ## dead (true or not). Kept in evil's plan, not on the reading, so it stays evil's knowledge alone.
