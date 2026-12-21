@@ -36,7 +36,7 @@ frame there.
     sighting at the kill (all 6 were the Demon);
   - the rebuttal is noted;
   - no plant the next day, and planting resumes the day after.
-- `test_frame_planter_fixes`, `test_evil_play`, `test_night0_fake_sightings`: see the PR.
+- `test_frame_planter_fixes`, `test_evil_play`, `test_night0_fake_sightings`: pass locally (frame planter and night-0 re-run after merging #1209).
 - Golden: re-baselined to `baseline_4544f3a` on top of #1209, two captures identical. Only seed 900 moves: on day 3 the cooldown holds back a planted sighting of Jory, so Constance's nomination cites only her night-0 window sighting. Same outcome (no hanging through day 4). A capture with the murder-block lean off diverges at the same record, so the cooldown is the cause.
 
 ## Proposed for the backlog
