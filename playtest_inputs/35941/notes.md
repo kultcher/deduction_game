@@ -59,3 +59,11 @@ Passed as context to the owners of the items it touches:
 - B2 (Beadle): the likely cause of Hollis's off-target citation. After rewriting his Night Watch reports, his cover still cited the old cards naming Nisha.
 - U13 (Herald): the cause of Agnes's cut-off line. "on their last night" loses "last night" in the ordinal-night rewrite. Also new: a grammar glitch in Lian's podium defence, "Home all on the first night."
 - Routed to Beadle (Michael, Dec 21: never fire the self-doubt line for a Veteran): Odette, a Veteran who survived the Demon's attack, says "something's been tampering with my gift" (38% self-doubt). The wording reads oddly for a Veteran.
+
+## Beadle's report (Dec 21)
+
+- B2 and B3 fixed on `claude/beadle-35941-fixes`. Also fixed there: Lian's window sighting was spoken for the third night but carded as the fourth. B1's line choice is with Herald (`dialogue_presentations.gd`).
+- I1: Merrin is the Warden. He'd heard nothing; the meeting's silence check made a low-composure soul accuse twice. Working as designed.
+- I2: a random Minion frame. Lian missed the roll to notice the risk. A hanged soul can be a Revenant without a curse.
+- I3: the "Obviously this is the evil team voting" line wasn't found (Michael to point to it). Sightings: 4 of evil's 5 made-up ones hit Odette, after each of her public denials.
+- Proposed for the backlog, awaiting Michael: (1) [tentative] a planter cooldown after a public denial; (2) [tentative] Gravedigger frames pick the Revenant rarely, or never when no curse fired; (3) [open] one bare accusation per soul per meeting in the silence pass.
