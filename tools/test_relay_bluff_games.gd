@@ -64,5 +64,14 @@ func _relay_case(found: Dictionary, label: String) -> void:
 	# where its relayer is good now clears them a little, as the same reading told firsthand
 	# would (seed 100029: Nisha on Hollis, 0.61 with it, 0.64 without). The laundering bug
 	# moved a relayer by about 0.37; 0.05 still catches it.
-	var read_ok: bool = int(eff.get("readings", 0)) == 0 or (readings_without >= 0.0 and with_r >= readings_without - 0.05)
-	check(not eff.is_empty() and sight_ok and read_ok, "%s (seed %d: %s on %s, %.2f with the relays, %.2f with the sightings as its own, %.2f with the readings left out, %.2f without; %d sightings, %d readings relayed)" % [label, int(found.seed), found.listener, found.teller, with_r, firsthand, readings_without, without, int(eff.get("sightings", 0)), int(eff.get("readings", 0))])
+	# Laundering would weigh a relayed reading as the dead's honest word, clearing the relayer as
+	# far as that word would. A relay counts as the relayer's word, so it must clear them clearly
+	# less (Lantern, Dec 21, on #1206: seed 100004, Edda's invented Gravedigger relay echoing her
+	# Minion's Clerk claim, 0.44 relayed against 0.26 as the dead's own word). The old "readings
+	# left out" comparison flagged a relay that legitimately moves the case.
+	# Where the dead's own word wouldn't clear them either (main's seed 100004: 0.73 every way),
+	# there's nothing to launder, and the check holds.
+	var as_dead: float = float(eff.get("readings_as_dead", -1.0))
+	var launder_room: bool = as_dead >= 0.0 and readings_without >= 0.0 and readings_without - as_dead >= 0.05
+	var read_ok: bool = int(eff.get("readings", 0)) == 0 or (as_dead >= 0.0 and (not launder_room or with_r >= as_dead + 0.05))
+	check(not eff.is_empty() and sight_ok and read_ok, "%s (seed %d: %s on %s, %.2f with the relays, %.2f with the sightings as its own, %.2f with the readings as the dead's own word, %.2f with the readings left out, %.2f without; %d sightings, %d readings relayed)" % [label, int(found.seed), found.listener, found.teller, with_r, firsthand, as_dead, readings_without, without, int(eff.get("sightings", 0)), int(eff.get("readings", 0))])

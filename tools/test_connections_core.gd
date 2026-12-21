@@ -16,6 +16,7 @@
 extends SceneTree
 
 const Seeds = preload("res://tools/fixture_seeds.gd")
+const C = preload("res://sim/content.gd")
 
 const Game = preload("res://game/game.gd")
 const Mind = preload("res://sim/mind.gd")
@@ -403,6 +404,7 @@ func _wrong_sighting() -> void:
 	check(wrong.size() >= 1, "(seed %d) %s holds %s's sighting of them" % [int(found.seed), n.id, found.sighter])
 	if wrong.is_empty():
 		return
+	var all_wrong: Array = st.held.filter(func(id): return st.by_id[id].kind == "sighting" and str(st.by_id[id].get("source", "")) != n.id and n.id in st.by_id[id].get("subjects", [st.by_id[id].get("subject", "")]) and str(n.history.get(g.w.time_key(int(st.by_id[id].get("night", -1)), C.NIGHT), "home:")).begins_with("home"))
 	for row in ["none", "walker"]:
 		Connections.force_row = row
 		var on: Dictionary = Connections.refresh(st.view, st.case, st.listener, st.held, {})
@@ -413,7 +415,10 @@ func _wrong_sighting() -> void:
 		check(wrong[0] in on.core.firsthand and holder in on.core.seed, "%s reading: the sighting is firsthand knowledge, and %s seeds her core" % [row, holder])
 		# Off, the wrong sighting adds nothing to her seed: the same as not holding it at all (her
 		# own firsthand cards may seed the same holder; seed 100002's Edda saw Jory out on night 0).
-		var without_wrong: Dictionary = Connections.refresh(st.view, st.case, st.listener, st.held.filter(func(id): return id != wrong[0]), {})
+		# Every wrong sighting of her goes, not only the sighter's: another evil soul may have framed her
+		# too (seed 100000 with smarter evil 3.5 on #1206: Jory's sighting of Edda as well as Lian's), and
+		# with the switch on that other one would still seed her core.
+		var without_wrong: Dictionary = Connections.refresh(st.view, st.case, st.listener, st.held.filter(func(id): return not (id in all_wrong)), {})
 		check(wrong[0] not in off.core.firsthand and _sorted(off.core.seed) == _sorted(without_wrong.core.seed), "%s reading, option off: it doesn't" % row)
 		print("NOTE: the framed subject on its sighter, %s reading: %.2f with the wrong sighting in her core's seed, %.2f without (core members %d and %d)" % [row,
 			float(on.posterior.get(found.sighter, -1.0)), float(off.posterior.get(found.sighter, -1.0)), on.core.members.size(), off.core.members.size()])

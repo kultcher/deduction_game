@@ -554,7 +554,7 @@ static func lie_call_line(c: Dictionary, name_of: Callable) -> String:
 		"unestablished":
 			return "Nothing you've cited shows the reading is wrong; the town will still believe it."
 		"self":
-			# Draft wording for Michael (Quill, Dec 21).
+			# Michael approved this line as written (Dec 21, via Bailiff on #1208).
 			return "%s's own words don't agree, but the town isn't sure it was a lie." % name
 		_:
 			return "The town won't take this challenge on your word: nothing on the case shows why the reading is wrong."
@@ -757,8 +757,16 @@ static func juror_case(g, value: Dictionary, hear_claims: bool = true) -> Dictio
 	# the juror judges the case as if each holds, with the challenged readings set aside. A
 	# poisoned or misled reading says nothing; a lie would say the opposite, which this
 	# doesn't model. Answers stay theory, not evidence.
+	# A lie call is the exception: its reading stays in at full weight, as the listeners weigh it
+	# (ReadingChallenges: a lie is evidence against the reader, which the worlds already count).
+	# Setting it aside dropped the very clash that showed the lie (Michael, Dec 21; playtest
+	# 73956: a count called a lie beside the teller's own sighting read x1.42 here, x4.89 on the
+	# badge). Only the honest-failure calls set their reading aside.
 	var set_aside: Array = []
-	var challenges: Dictionary = value.get("reading_challenges", {})
+	var challenges: Dictionary = {}
+	for rid in value.get("reading_challenges", {}):
+		if str(value.reading_challenges[rid].get("mode", "")) != "lying":
+			challenges[rid] = value.reading_challenges[rid]
 	if not challenges.is_empty():
 		var kept: Array = judged.cards.filter(func(id): return not challenges.has(id))
 		if kept.is_empty():
@@ -769,6 +777,9 @@ static func juror_case(g, value: Dictionary, hear_claims: bool = true) -> Dictio
 			set_aside = judged.cards.filter(func(id): return challenges.has(id))
 			judged.cards = kept
 			judged.reading_challenges = {}
+			for rid in value.get("reading_challenges", {}):
+				if not challenges.has(rid) and rid in judged.cards:
+					judged.reading_challenges[rid] = value.reading_challenges[rid].duplicate(true)
 			for line in judged.get("lines", []):
 				line.cards = line.get("cards", []).filter(func(id): return not challenges.has(id))
 	return {"ready": true, "issues": [], "prepared": prepared, "case": judged, "set_aside": set_aside}
