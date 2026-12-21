@@ -33,12 +33,13 @@ needed; **[deferred]** = held for bigger design work.
   8. Ask people to corroborate gossip
   9. The Augur
 - [Numbers](#numbers)
-  1. Window sightings rise as the town grows watchful
-  2. Revisit the Storyteller's good-lean trigger
-  3. Let the Demon go off-route?
-  4. Let the player be poisonable?
-  5. Expendability in votes
-  6. The Martyr may need a nerf
+  1. Storyteller control over trace types
+  2. Window sightings rise as the town grows watchful
+  3. Revisit the Storyteller's good-lean trigger
+  4. Let the Demon go off-route?
+  5. Let the player be poisonable?
+  6. Expendability in votes
+  7. The Martyr may need a nerf
 - [Medium features](#medium-features)
   1. Expanded dialogue and trust management
   2. Rapport expansion
@@ -214,6 +215,10 @@ needed; **[deferred]** = held for bigger design work.
     [open]
 
 ## Numbers
+
+- **Storyteller control over trace types** (Michael, Dec 21, from playtest 35941): let the
+  Storyteller steer which kinds of trace appear, or set an algorithmic limit so a case doesn't get
+  too many scent traces. `[open]`
 
 - **Window sightings rise as the town grows watchful** (Michael, Dec 6, via Seneschal; from the
   Storyteller Phase 2 discussion). The chance of a window sighting rises night by night, for
