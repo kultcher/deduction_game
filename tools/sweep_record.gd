@@ -473,6 +473,11 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 	# took to be Delusional, by whether it really is; the real Delusional it didn't; picks the spare
 	# changed (as `frame` above); and inferred souls killed all the same.
 	var sd := {"inferred_real": 0, "inferred_wrong": 0, "missed_real": 0, "changed_pick": 0, "killed_inferred": 0}
+	# Reading an unclaimed walker (Michael, Dec 20; smarter evil 3.5): per kill choice, each unclaimed
+	# candidate given the walker bonus, by what it really is (a walking gift: the read matched; the
+	# Unrequited; anything else), whether its real gift was among those evil weighed, picks the bonus
+	# changed, and those killed.
+	var uw := {"given": 0, "real_gift": 0, "real_unrequited": 0, "other": 0, "in_candidates": 0, "changed_pick": 0, "killed": 0}
 	var bp := {"votes": 0, "with_pref": 0, "withheld": 0}
 	var cf := {"heard": 0, "lost_thread": 0, "clashes_own": 0}
 	# Alignment as the log goes: a curse at a hanging turns its victim only after that vote (Codex on #1145).
@@ -536,6 +541,24 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 						sd.missed_real += 1
 				if _beaten_without(scores, "inferred_delusional", pick):
 					sd.changed_pick += 1
+				for id in scores:
+					if not scores[id].get("parts", {}).has("unclaimed_walker") or not w.by_id.has(id):
+						continue
+					var o = w.by_id[id]
+					uw.given += 1
+					var rdef = C.role_def(str(o.role))
+					if rdef != null and rdef.night_walk:
+						uw.real_gift += 1
+						if not str(o.role) in w.bluffs:
+							uw.in_candidates += 1
+					elif str(o.secret_mod) == "unrequited":
+						uw.real_unrequited += 1
+					else:
+						uw.other += 1
+					if id == pick:
+						uw.killed += 1
+				if _beaten_without(scores, "unclaimed_walker", pick):
+					uw.changed_pick += 1
 			"vote":
 				if bool(evil_now.get(str(e.get("actor", "")), false)):
 					continue
@@ -627,7 +650,7 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 				lr[o] += 1
 			else:
 				lr.unvetted += 1
-	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf, "bare_accuse": ba, "revenant_frame": rv, "spare_delusional": sd, "poison_keep": _poison_keep_watch(w), "failed_kill": fk, "dead_invention": _dead_invention_watch(w)}
+	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf, "bare_accuse": ba, "revenant_frame": rv, "spare_delusional": sd, "poison_keep": _poison_keep_watch(w), "failed_kill": fk, "walker_read": uw, "dead_invention": _dead_invention_watch(w)}
 
 ## Whether taking `part` out of a `kill_choice` think's totals lets someone strictly beat the actual
 ## `pick`: a candidate must carry the part, and a tie keeps the pick (Codex on #1145).
