@@ -744,7 +744,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   per accuser, partner and proof. New memory `secret_confessed_nights`: a secret confessed again for
   another night, and a home alibi after a home night, are said as repeats. The podium stands by an
   earlier home account instead of replaying it. Words only.
-- 2026-12-21, #PRNUM (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions):
+- 2026-12-21, #1229 (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions):
   the movement model's retired "secret errand" profile (a good soul out on an errand of its own,
   off since Nov 21 with its share kept home) and its switch are removed; `WALKER_CLAIM_SECRET`
   folds into `WALKER_CLAIM_HOME` (0.03 + 0.02 = 0.05). No behaviour change; golden moves only by
