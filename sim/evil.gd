@@ -518,6 +518,12 @@ static func plan_daily_frame(w) -> void:
 	var death_block: String = strike_block(w, nd)
 	if death_block == "":
 		return
+	# They publicly denied the last plant: wait before planting on them again, so a frame isn't
+	# "seen out" day after day while denying each one (Michael, Dec 21; playtest 35941).
+	if int(plan.get("plant_denied", {}).get(sg_id, -99)) >= w.day - Tuning.Evil.PLANT_DENIAL_COOLDOWN_DAYS:
+		w.dlog.think(w.demon_id if w.by_id.has(w.demon_id) else "", "evil_plan", "No planted sighting of %s today: they denied the last one before the town on day %d." % [sg_id, int(plan["plant_denied"][sg_id])],
+			{"use": "plant_cooldown", "target": sg_id})
+		return
 	var sg = w.by_id[sg_id]
 	var best_m = null
 	var best_sight: Dictionary = {}
@@ -534,6 +540,8 @@ static func plan_daily_frame(w) -> void:
 			if existing is Dictionary and str(existing.get("who", "")) == sg_id:
 				# Discretion turned over on the deal's grid, as Mind.indiscretion (no Mind here; Michael, Dec 18).
 				var ex_score: float = (Tuning.Evil.PLANTER_MINION_BONUS if m.id != w.demon_id else 0.0) + Tuning.Evil.PLANTER_INDISCRETION_WEIGHT * snappedf(1.0 - m.traits.get("discretion", 0.5), 0.01) - Tuning.Evil.PLANTER_EXPOSURE_PENALTY * float(exposure(w, m).get("public_talk", 0.0))
+				if m.home_block == death_block:
+					ex_score += Tuning.Evil.PLANTER_KILL_BLOCK_RESIDENT_BONUS  # as below (Michael, Dec 21)
 				var ex_at_kill: bool = str(existing.get("block", "")) == death_block and street_story_fits(m, existing)
 				if (ex_at_kill and not best_at_kill) or (ex_at_kill == best_at_kill and ex_score > best_score):
 					best_at_kill = ex_at_kill
@@ -574,6 +582,10 @@ static func plan_daily_frame(w) -> void:
 		if cand.is_empty():
 			continue
 		var score: float = (Tuning.Evil.PLANTER_MINION_BONUS if m.id != w.demon_id else 0.0) + Tuning.Evil.PLANTER_INDISCRETION_WEIGHT * snappedf(1.0 - m.traits.get("discretion", 0.5), 0.01) - Tuning.Evil.PLANTER_EXPOSURE_PENALTY * float(exposure(w, m).get("public_talk", 0.0)) + Tuning.Evil.PLANTER_OPENNESS_TIEBREAK * (1.0 - m.traits.get("privacy", 0.5))
+		# Lean toward the one who lives on the murder block: its sighting comes from the scene, for the
+		# most incrimination (Michael, Dec 21; playtest 35941). The Demon may plant as well.
+		if m.home_block == death_block:
+			score += Tuning.Evil.PLANTER_KILL_BLOCK_RESIDENT_BONUS
 		var at_kill: bool = str(cand["block"]) == death_block and street_story_fits(m, cand)
 		if (at_kill and not best_at_kill) or (at_kill == best_at_kill and score > best_score):
 			best_at_kill = at_kill

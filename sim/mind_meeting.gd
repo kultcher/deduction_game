@@ -336,6 +336,11 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 		var slots: Dictionary = {"liar": liar.name, "night": C.ordinal_night(nd),
 			"claim": ("I was out on %s" % C.block_name(blk)) if blk != "" else "I was out"}
 		var when: String = C.spoken_when(nd, w.day)
+		# Evil hears the denial: its next plant on this soul waits (Evil.plan_daily_frame; Michael, Dec 21).
+		if liar.is_evil() and not w.evil_plan.is_empty():
+			if not w.evil_plan.has("plant_denied"):
+				w.evil_plan["plant_denied"] = {}
+			w.evil_plan["plant_denied"][n.id] = w.day
 		if sure:
 			lines.append(say_voiced(n, "rebut_lied_about_me", "%s says I was out %s. I was home, and %s knows it." % [liar.name, when, liar.name], slots))
 		else:

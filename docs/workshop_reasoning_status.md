@@ -530,6 +530,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-21 (the planter waits after a public denial; Michael, Dec 21, playtest 35941):** Evil kept
+  planting sightings of a frame who had just denied the last one before the town. → Evil remembers the
+  denial (`evil_plan.plant_denied`) and plants none on them the next day, and the planter leans to an
+  evil soul who lives on the murder block. Evil's choices only. Verified with `test_planter_cooldown`.
 - **2026-12-21 (the judge's own reading keeps a lie-called card):** The Test juror's case set aside
   every challenged reading, a lie call's too, so the judge's full-weight reading (the words around
   the badge, and `shape_reading` in tests) lost the clash that showed the lie: 73956's case read
