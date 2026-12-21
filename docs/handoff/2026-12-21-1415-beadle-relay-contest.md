@@ -37,6 +37,15 @@ town ("That isn't what they told me"), and the town should weigh the two account
 - **Voices:** Herald's approved line `meeting_relay_contest` in all 15 voice packs, with the dead
   soul's own pronouns (`{pronoun}`, `{Pronoun}`, `{them}`). `test_dialogue_voices` counts 414 keys.
 - **Sweep:** a `relay_contest` counter in `sweep_record.gd` and `sweep_report.py`.
+- **Codex on #1234, fixed:**
+  - evil answers only for a night before its last talk with the dead (`Evil.invention_night`);
+  - an invented answer must be dated the contested night (some gifts, like the Dowser's, pick
+    their own date);
+  - a listener keeping a version it heard privately before now marks it as heard in public, with
+    no weight added.
+  - In practice evil's answer is now rare: a dead soul nearly always told the town its earlier
+    readings while alive (0 of 8 eligible readings against evil were untold, in 12 seven-soul deals
+    on day 3).
 - `RelayContest.same_data` ignores list order (`Social.reading_data_key`, as `dead_reading_swap` uses).
 
 **In game terms:** when someone relays what a dead soul supposedly told them, a soul the dead told
@@ -45,7 +54,7 @@ and never believes both. Evil can do the same against a true relay that hurts it
 
 ## Measured
 
-- `test_relay_contest` (new, 25 checks, about 2.5 minutes, so not on the fast list), passing:
+- `test_relay_contest` (new, 28 checks, about 2.5 minutes, so not on the fast list), passing:
   - good answers evil's invented relay, logged as a good answer to a false relay;
   - the answer's card and log;
   - the answerer doubts the teller;
@@ -54,9 +63,12 @@ and never believes both. Evil can do the same against a true relay that hurts it
   - evil answers a true relay in good's words, with nothing on the card marking the lie;
   - the lie logged with its reason;
   - the teller doubts the answer.
+  - a talk on a reading's own day gives evil nothing to answer with;
+  - a version heard privately before is kept and marked as heard in public, with no weight added.
+  - The timing and marking checks fail without their fixes.
   - Deals are found by setup (`FixtureSeeds.search`). The invention is in the dead soul's own gift,
-    so a soul it really told can answer. The last-day talk and the private telling are injected,
-    with comments.
+    so a soul it really told can answer. The last-day talk, the private telling and (for evil's
+    side) the reading going untold are injected, with comments and the reason.
 - `test_dialogue_voices`, `test_dead_invention`, `test_npc_openness` and `test_meeting_flow` pass.
 - Golden: two captures identical, and identical to `baseline_5cb3aec` at `--tol 0` on all five seeds.
   The contest doesn't arise in the golden games.

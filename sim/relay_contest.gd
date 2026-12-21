@@ -61,7 +61,9 @@ static func find(w, teller, src, e: Dictionary, relay_true: bool) -> Dictionary:
 		if not m.is_evil() or m == teller or m.silenced:
 			continue
 		var talked: int = int(m.talked_with.get(src.id, -1))
-		if talked < night or talked > int(src.death_day):
+		# A reading of that night needs a talk after it, by the dead's last day: the same timing
+		# Evil.invention_night allows (Codex on #1234: talked on day N tells nothing of night N).
+		if talked < 0 or talked > int(src.death_day) or night > Evil.invention_night(src, talked, role):
 			continue  # it couldn't say the dead told it anything about that night
 		var key: String = "%s:%s:%d:%s" % [m.id, src.id, night, role]
 		if recs.has(key):
@@ -97,6 +99,10 @@ static func _evil_version(w, m, src, role: String, night: int) -> Dictionary:
 	var r: Dictionary = Evil._fake_dead_reading(w, m, src, role, s_read, night, true)
 	if r.is_empty() or (bool(r.get("frames", false)) and EvilFrames.all_braked(w, m.id)):
 		return {}
+	# Some factories pick their own date (the Executor's, by a death): only an answer about the
+	# contested night (Codex on #1234, as Evil.dead_invention checks).
+	if int(r.get("entry", {}).get("day", -1)) != night:
+		return {}
 	return {"entry": r["entry"], "why": "the true reading pointed at us; " + str(r.get("why", ""))}
 
 ## How listener l takes the two accounts, once the answer is given. Returns "teller", "contester"
@@ -119,9 +125,13 @@ static func weigh(w, l, teller, contester, src, e: Dictionary, alt: Dictionary) 
 	if not (clash_teller or clash_contester) and not held.is_empty():
 		var ke: String = version_key(src.id, e)
 		var ka: String = version_key(src.id, alt)
+		# The version it keeps has now been said before the town: its receipts say so, as a late
+		# relay's would, so it cites it as public grounds (Codex on #1234). No weight is added.
 		if ke in held and not (ka in held):
+			_mark_public(l, ke)
 			return "teller"
 		if ka in held and not (ke in held):
+			_mark_public(l, ka)
 			return "contester"
 		return "neither"
 	if clash_teller or clash_contester:
@@ -138,6 +148,15 @@ static func weigh(w, l, teller, contester, src, e: Dictionary, alt: Dictionary) 
 	elif side == "contester":
 		Mind.apply_info(w, l, src, alt, C.RELAY_WEIGHT * Mind.heard_weight(l, contester), contester.id, false, true)
 	return side
+
+## Mark every receipt of ledger entry `eid` as heard in public (an evil listener's good self too).
+static func _mark_public(l, eid: String) -> void:
+	for mind in [l, l.get("shadow")]:
+		if mind == null or not mind.ledger.has(eid):
+			continue
+		for r in mind.ledger[eid].get("meta", {}).get("workshop_receipts", {}).values():
+			if r is Dictionary:
+				r["heard_in_public"] = true
 
 ## The ledger keys of the versions of src's reading for that night in that gift that l already holds
 ## (the key names the reading, not who told it: info:<source>:<night>:<gift>:<content>).

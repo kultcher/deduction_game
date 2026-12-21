@@ -13,6 +13,8 @@ extends SceneTree
 const Evil = preload("res://sim/evil.gd")
 const C = preload("res://sim/content.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
+const Mind = preload("res://sim/mind.gd")
+const EvilFrames = preload("res://sim/evil_frames.gd")
 const Social = preload("res://sim/social.gd")
 const RelayContest = preload("res://sim/relay_contest.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
@@ -157,10 +159,27 @@ func _good_contest() -> Dictionary:
 	fresh.npc_trust[n.id] = 0.9
 	check(RelayContest.weigh(w, fresh, n, knows, dd, e, real) == "teller", "trusting the teller more, it sides with the teller")
 	check(RelayContest.weigh(w, knows, n, w.living().filter(func(x): return x != knows and x != n)[0], dd, e, real) == "contester", "told that night's reading itself, it takes the version that matches")
+	# A listener that heard the teller's version privately before keeps it, and now counts it as said
+	# before the town (Codex on #1234). Injected: the private hearing, as gossip would deliver it.
+	# The fresh listener again, its earlier checks done: it forgets both versions (reset for the test).
+	if true:
+		var p = fresh
+		for k in RelayContest.held_versions(p, dd.id, night, str(e.get("role", ""))):
+			p.ledger.erase(k)
+		Mind.apply_info(w, p, dd, e, 0.5, n.id, false, false)
+		var ke: String = RelayContest.version_key(dd.id, e)
+		var before_pub: bool = _heard_public(p, ke)
+		var wgt: float = float(p.ledger[ke].get("weight", 0.0)) if p.ledger.has(ke) else -1.0
+		check(RelayContest.weigh(w, p, n, knows, dd, e, real) == "teller" and not before_pub and _heard_public(p, ke), "a version heard privately before is kept, and now marked as heard in public")
+		check(absf(float(p.ledger[ke].get("weight", 0.0)) - wgt) < 0.0001, "with no weight added")
 	return f
 
 
-## A cast for evil's answer: a dead good claimant whose own reading for a night (in its info log, not
+static func _heard_public(p, eid: String) -> bool:
+	return p.ledger.has(eid) and p.ledger[eid].meta.get("workshop_receipts", {}).values().any(func(r): return bool(r.get("heard_in_public", false)))
+
+
+## A cast for evil's answer: a dead good soul whose own reading for a night (in its info log, not
 ## told the town) pointed at evil, a living evil soul, and a living good soul to tell it. The evil soul's
 ## talk with the dead on or after that night is injected in _evil_contest.
 func _find_true_relay() -> Dictionary:
@@ -170,12 +189,27 @@ func _find_true_relay() -> Dictionary:
 		if evil.is_empty() or w.living_good().size() < 2:
 			return {}
 		for dd in w.npcs:
-			if dd.alive or dd.is_evil() or not dd.claim_public or not C.has_readings(str(dd.claimed_role)):
+			# Its own gift (claimed or not: it tells the teller privately, below).
+			if dd.alive or dd.is_evil() or not C.has_readings(str(dd.role)):
 				continue
 			for e in dd.info_log:
-				if str(e.get("role", "")) != str(dd.claimed_role) or Evil.told_town(w, dd.id, int(e.get("day", -1)), str(e.get("role", ""))) or not Evil.info_implicates(w, e):
+				if str(e.get("role", "")) != str(dd.role) or not Evil.info_implicates(w, e):
 					continue
-				return {"ok": true, "evil": evil[0].id, "dead": dd.id, "night": int(e.get("day", -1))}
+				# A night it could have told someone of by its last day (Evil.invention_night).
+				var nt: int = int(e.get("day", -1))
+				if nt > Evil.invention_night(dd, int(dd.death_day), str(e.get("role", ""))):
+					continue
+				# A gift whose made-up reading can be dated that night (some, like the Dowser's, pick
+				# their own date, and evil then has nothing to answer with): setup only.
+				var tgt: String = EvilFrames.bluff_target(w, str(dd.role), false, evil[0].id)
+				if tgt == "":
+					tgt = str(w.evil_plan.get("scapegoat", ""))
+				if tgt == "" or not w.by_id.has(tgt):
+					continue
+				var fake: Dictionary = Evil._fake_dead_reading(w, evil[0], dd, str(dd.role), tgt, nt, true)
+				if fake.is_empty() or int(fake.get("entry", {}).get("day", -1)) != nt:
+					continue
+				return {"ok": true, "evil": evil[0].id, "dead": dd.id, "night": nt}
 		return {}, 7, FixtureSeeds.SEEDS_FROM, 40)
 
 
@@ -189,11 +223,27 @@ func _evil_contest(good_card: Dictionary) -> void:
 	var m = w.by_id[found["evil"]]
 	var dd = w.by_id[found["dead"]]
 	var night: int = int(found["night"])
-	var e: Dictionary = dd.info_log.filter(func(x): return int(x.get("day", -1)) == night and str(x.get("role", "")) == str(dd.claimed_role))[0]
+	var e: Dictionary = dd.info_log.filter(func(x): return int(x.get("day", -1)) == night and str(x.get("role", "")) == str(dd.role))[0]
 	var teller = w.living_good()[0]
-	# Injected: the evil soul talked with the dead on or after that night (as _good_contest).
-	if int(m.talked_with.get(dd.id, -1)) < night or int(m.talked_with.get(dd.id, -1)) > int(dd.death_day):
-		m.talked_with[dd.id] = night
+	# Injected: that reading untold to the town (its told mark cleared). Evil may only answer for a
+	# night before its last talk with the dead (Codex on #1234), and a dead soul nearly always told
+	# the town those earlier readings while alive: in the first 12 seven-soul deals on day 3, 0 of 8
+	# such readings against evil were still untold, too few for a bounded search.
+	if w.evil_plan.has("told_town"):
+		w.evil_plan["told_town"].erase("%s:%d:%s" % [dd.id, night, str(e.get("role", ""))])
+	# A talk on that night's own day comes before the reading: evil can't claim the dead told it
+	# (Codex on #1234; Evil.invention_night).
+	if w.evil_plan.has("relay_contests"):
+		w.evil_plan.erase("relay_contests")
+	m.talked_with[dd.id] = night
+	m.silenced = false
+	contest_draw = 0.0
+	var early: Dictionary = RelayContest.find(w, w.living_good()[0], dd, e, true)
+	check(early.is_empty() or str(early.get("who", "")) != m.id, "a talk on the reading's own day, before its night, gives evil nothing to answer with")
+	if w.evil_plan.has("relay_contests"):
+		w.evil_plan.erase("relay_contests")
+	# Injected: the evil soul talked with the dead on its last day (as _good_contest).
+	m.talked_with[dd.id] = int(dd.death_day)
 	# Injected: the dead telling the teller its true reading privately before dying (the gossip delivery).
 	Social._deliver(w, dd, teller, {"kind": "reading", "entry": e, "about": "", "from": dd.id, "key": "reading:%d:%s" % [night, str(e["role"])]})
 	# No good soul the dead told otherwise, so good doesn't answer first (cleared for the test).
