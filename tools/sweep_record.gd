@@ -616,7 +616,7 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 				lr[o] += 1
 			else:
 				lr.unvetted += 1
-	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf, "bare_accuse": ba, "revenant_frame": rv, "spare_delusional": sd, "poison_keep": _poison_keep_watch(w), "dead_invention": _dead_invention_watch(w)}
+	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf, "bare_accuse": ba, "revenant_frame": rv, "spare_delusional": sd, "poison_keep": _poison_keep_watch(w), "dead_invention": _dead_invention_watch(w), "relay_contest": _relay_contest_watch(w)}
 
 ## Whether taking `part` out of a `kill_choice` think's totals lets someone strictly beat the actual
 ## `pick`: a candidate must carry the part, and a tie keeps the pick (Codex on #1145).
@@ -886,4 +886,31 @@ static func _dead_invention_watch(w) -> Dictionary:
 		elif e["type"] == "npc_trust" and str(data.get("why", "")) == "caught_dead_reading_swap":
 			var teller: String = str(e.get("target", ""))
 			out["caught_evil_teller" if teller in w.initial_evil_ids else "caught_good_teller"] += 1
+	return out
+
+## Contesting a relayed dead reading (Michael, Dec 21; sim/relay_contest.gd): answers given at the late
+## relay, split by who answered (good or evil) and whether the relay was true; for each split, how
+## many listeners sided with the teller, with the answer, or with neither. Evil's draws: chances it had
+## to answer, and how many it took.
+static func _relay_contest_watch(w) -> Dictionary:
+	var out := {"evil_chances": 0, "evil_took": 0}
+	for c in ["good", "evil"]:
+		for r in ["true", "false"]:
+			for f in ["answers", "sided_teller", "sided_answer", "sided_neither"]:
+				out["%s_%s_%s" % [c, r, f]] = 0
+	if not w.evil_plan.is_empty():
+		for k in w.evil_plan.get("relay_contests", {}):
+			out.evil_chances += 1
+			if bool(w.evil_plan["relay_contests"][k].get("on", false)):
+				out.evil_took += 1
+	for e in w.dlog.entries:
+		if e["type"] != "relay_contest":
+			continue
+		var data: Dictionary = e.get("data", {})
+		var pre: String = "%s_%s_" % ["evil" if bool(data.get("contester_evil", false)) else "good", "true" if bool(data.get("relay_true", false)) else "false"]
+		out[pre + "answers"] += 1
+		var sided: Dictionary = data.get("sided", {})
+		out[pre + "sided_teller"] += int(sided.get("teller", 0))
+		out[pre + "sided_answer"] += int(sided.get("contester", 0))
+		out[pre + "sided_neither"] += int(sided.get("neither", 0))
 	return out

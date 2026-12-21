@@ -51,9 +51,10 @@ func _override(w) -> void:
 		return draw
 
 
-## The day-3 cast of test_dead_invention: a living evil soul that talked with a dead good claimant
-## after its last reading, and at least two other living good souls. The search starts where it first
-## matched when written (100004, Dec 21), so it stays quick; a play change only lengthens it.
+## The day-3 cast of test_dead_invention: a living evil soul, a dead good claimant with readings
+## (its last one not told the town, nor to the evil soul), and at least two living good souls (the deal
+## test_dead_invention finds). The
+## evil soul's talk with the dead on its last day is injected in _good_contest, as there.
 func _find_invention() -> Dictionary:
 	return FixtureSeeds.search(3, func(g):
 		var w = g.w
@@ -62,14 +63,13 @@ func _find_invention() -> Dictionary:
 				if dd.alive or dd.is_evil() or not dd.claim_public or not C.has_readings(str(dd.claimed_role)):
 					continue
 				var night: int = _last_night(dd)
-				var talked: int = int(n.talked_with.get(dd.id, -1))
-				if night < 0 or talked < night or talked > int(dd.death_day):
+				if night < 0 or Evil.told_town(w, dd.id, night, str(dd.claimed_role)):
 					continue
-				if Evil.told_town(w, dd.id, night, str(dd.claimed_role)):
+				if n.known_claims.get(dd.id, {}).get("readings", []).any(func(e): return e is Dictionary and int(e.get("day", -1)) == night):
 					continue
-				if w.living_good().size() >= 3:
+				if w.living_good().size() >= 2:
 					return {"ok": true, "evil": n.id, "dead": dd.id}
-		return {}, 10, 100004, 40)
+		return {}, 7, FixtureSeeds.SEEDS_FROM, 40)
 
 
 ## Good answers evil's invented relay. Returns the answer's card.
@@ -82,6 +82,11 @@ func _good_contest() -> Dictionary:
 	_override(w)
 	var n = w.by_id[found["evil"]]
 	var dd = w.by_id[found["dead"]]
+	# Injected: the two talked on the dead's last day. Play produces it (the Dec 21 cohort: 3 times in 20
+	# seven-soul games) but too rarely for a bounded search (test_dead_invention).
+	var last: int = _last_night(dd)
+	if int(n.talked_with.get(dd.id, -1)) < last or int(n.talked_with.get(dd.id, -1)) > int(dd.death_day):
+		n.talked_with[dd.id] = last
 	if w.evil_plan.has("dead_inventions"):
 		w.evil_plan["dead_inventions"].erase("%s:%s" % [n.id, dd.id])  # play may have drawn already; drawn afresh
 	var rec: Dictionary = Evil.dead_invention(w, n)
@@ -133,24 +138,23 @@ func _good_contest() -> Dictionary:
 	return f
 
 
-## A cast for evil's answer: a living evil soul that talked with a dead good claimant on or after a
-## night whose reading (in the dead's own info log) pointed at evil, and a living good soul to tell it.
-## The search starts where it first matched when written (100015, Dec 21).
+## A cast for evil's answer: a dead good claimant whose own reading for a night (in its info log, not
+## told the town) pointed at evil, a living evil soul, and a living good soul to tell it. The evil soul's
+## talk with the dead on or after that night is injected in _evil_contest.
 func _find_true_relay() -> Dictionary:
 	return FixtureSeeds.search(3, func(g):
 		var w = g.w
+		var evil: Array = w.living().filter(func(x): return x.is_evil())
+		if evil.is_empty() or w.living_good().size() < 2:
+			return {}
 		for dd in w.npcs:
 			if dd.alive or dd.is_evil() or not dd.claim_public or not C.has_readings(str(dd.claimed_role)):
 				continue
 			for e in dd.info_log:
 				if str(e.get("role", "")) != str(dd.claimed_role) or Evil.told_town(w, dd.id, int(e.get("day", -1)), str(e.get("role", ""))) or not Evil.info_implicates(w, e):
 					continue
-				var night: int = int(e.get("day", -1))
-				for m in w.living().filter(func(x): return x.is_evil()):
-					var talked: int = int(m.talked_with.get(dd.id, -1))
-					if talked >= night and talked <= int(dd.death_day) and w.living_good().size() >= 2:
-						return {"ok": true, "evil": m.id, "dead": dd.id, "night": night}
-		return {}, 10, 100015, 40)
+				return {"ok": true, "evil": evil[0].id, "dead": dd.id, "night": int(e.get("day", -1))}
+		return {}, 7, FixtureSeeds.SEEDS_FROM, 40)
 
 
 func _evil_contest(good_card: Dictionary) -> void:
@@ -165,6 +169,9 @@ func _evil_contest(good_card: Dictionary) -> void:
 	var night: int = int(found["night"])
 	var e: Dictionary = dd.info_log.filter(func(x): return int(x.get("day", -1)) == night and str(x.get("role", "")) == str(dd.claimed_role))[0]
 	var teller = w.living_good()[0]
+	# Injected: the evil soul talked with the dead on or after that night (as _good_contest).
+	if int(m.talked_with.get(dd.id, -1)) < night or int(m.talked_with.get(dd.id, -1)) > int(dd.death_day):
+		m.talked_with[dd.id] = night
 	# Injected: the dead telling the teller its true reading privately before dying (the gossip delivery).
 	Social._deliver(w, dd, teller, {"kind": "reading", "entry": e, "about": "", "from": dd.id, "key": "reading:%d:%s" % [night, str(e["role"])]})
 	# No good soul the dead told otherwise, so good doesn't answer first (cleared for the test).
