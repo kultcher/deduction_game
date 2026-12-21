@@ -229,23 +229,20 @@ static func claim_strength(cards: Array, person: String, role: String) -> float:
 
 ## A good person with no claim: as likely out as the movement model's unclaimed profile.
 static func unclaimed_walk_chance() -> float:
-	var secret: float = PROFILE_RATES.secret if secret_errand else PROFILE_RATES.ordinary
-	return 0.75 * PROFILE_RATES.ordinary + 0.15 * PROFILE_RATES.gift + 0.1 * secret
+	return 0.85 * PROFILE_RATES.ordinary + 0.15 * PROFILE_RATES.gift
 
 static func good_walk_chance(cards: Array, person: String) -> float:
 	var role: String = role_of(cards, person)
 	var gift: bool = bool(C.ROLES.get(role, {}).get("night_walk", false))
-	# With the secret errand retired, its share stays home, as in the movement model's own
-	# profiles (_without_errand): no generic "secret walker" allowance (Michael, Dec 4).
-	var secret: float = PROFILE_RATES.secret if secret_errand else PROFILE_RATES.ordinary
+	# Home or out on a walking gift: no night secret (Michael, Dec 21: night secrets abandoned for
+	# strictly mechanical solutions; Michael, Dec 4: no generic "secret walker" allowance).
 	# Unclaimed, claimed, and between them as far as the claim is believed, as the C# kernel's
 	# BuildProfileWeights has it: with any heard card of theirs, the claim counts by its hearing
 	# weight (RoleHearing); with none, in full (Codex on #911).
 	var strength: float = claim_strength(cards, person, role)
-	var w_home: float = lerpf(0.75, WALKER_CLAIM_HOME if gift else 0.9, strength) if role != "" else 0.75
+	var w_home: float = lerpf(0.85, WALKER_CLAIM_HOME if gift else 1.0, strength) if role != "" else 0.85
 	var w_gift: float = lerpf(0.15, WALKER_CLAIM_GIFT if gift else 0.0, strength) if role != "" else 0.15
-	var w_secret: float = lerpf(0.1, WALKER_CLAIM_SECRET if gift else 0.1, strength) if role != "" else 0.1
-	return w_home * PROFILE_RATES.ordinary + w_gift * PROFILE_RATES.gift + w_secret * secret
+	return w_home * PROFILE_RATES.ordinary + w_gift * PROFILE_RATES.gift
 
 ## --- One stolen face a night (Michael, Dec 10; playtest 73881, Muse #8) ---
 ## The Changeling wears one face a night. A glimpse of someone the town has seen proven innocent,
@@ -302,20 +299,20 @@ static func face_used(cards: Array, ids: Array, innocents: Array, idle: Dictiona
 		# A claimed gift that stayed in that night leaves them as likely out as anyone at home by theirs.
 		var who_role: String = role_of(cards, who)
 		# ... as far as the claim is believed; disbelieved, they're as likely out as anyone unclaimed (Codex on #911).
-		var still: float = lerpf(unclaimed_walk_chance(), 0.9 * PROFILE_RATES.ordinary + 0.1 * (PROFILE_RATES.secret if secret_errand else PROFILE_RATES.ordinary), claim_strength(cards, who, who_role))
+		var still: float = lerpf(unclaimed_walk_chance(), PROFILE_RATES.ordinary, claim_strength(cards, who, who_role))
 		var idle_through: int = int(idle.get(who_role, -1))
 		# Claiming the Unrequited is a reason to be out, on the nights the claim covers and before an
 		# announced spell break, which stops the visits (Codex on #911).
 		var errands: Array = cards.filter(func(c): return str(c.get("kind", "")) == "secret_claim" and not bool(c.get("quoted", false)) and claim_walks(c) and str(c.get("subject", c.get("source", ""))) == who)
 		for night in heard:
 			var broken: bool = errands.any(func(c): return bool(c.get("data", {}).get("spell_broken", false)) and night >= int(c.get("observed_at", {}).get("day", -1)))
-			# As far as the claim is believed: from the ordinary rate at no weight to the secret one at
-			# full, as the C# kernel's BuildProfilePaths has it (Codex on #911).
+			# As far as the claim is believed: from the ordinary rate at no weight to the Unrequited
+			# visit rate at full, as the C# kernel's BuildProfilePaths has it (Codex on #911).
 			var visit_rate: float = 0.0
 			if not broken:
 				for ec in errands:
 					if night >= int(ec.get("applies", {}).get("from", 0)) and night <= int(ec.get("applies", {}).get("through", night)):
-						visit_rate = maxf(visit_rate, lerpf(PROFILE_RATES.ordinary, PROFILE_RATES.secret, clampf(float(ec.get("hearing_weight", 1.0)), 0.0, 1.0)))
+						visit_rate = maxf(visit_rate, lerpf(PROFILE_RATES.ordinary, PROFILE_RATES.unrequited_claim, clampf(float(ec.get("hearing_weight", 1.0)), 0.0, 1.0)))
 			var base: float = still if night <= idle_through else walk
 			# Visits add a reason to be out to whatever gift they have, never take one away (Argon on #911).
 			var there: float = maxf(base, visit_rate) / float(C.BLOCKS.size())
@@ -406,7 +403,8 @@ static func minion_walk_rate_as_itself(view: Dictionary) -> float:
 	var w: float = float(mins.filter(func(r): return str(r) != "changeling" and bool(C.ROLES.get(str(r), {}).get("night_walk", false))).size()) / float(mins.size())
 	return roundf(1000.0 * (w + (1.0 - w) * PROFILE_RATES.ordinary)) / 1000.0
 
-const PROFILE_RATES = {"minion": 0.25, "gift": 1.0, "secret": 0.55, "ordinary": 0.05}
+## unrequited_claim: a claimed Unrequited holder's visit rate at full belief (FlagClaimWalks).
+const PROFILE_RATES = {"minion": 0.25, "gift": 1.0, "unrequited_claim": 0.55, "ordinary": 0.05}
 
 static func demon_routes(home: String, destination: String) -> Array:
 	var key: String = home + ":" + destination
@@ -549,32 +547,6 @@ static func _alibi_incident(card: Dictionary) -> String:
 	if card.get("known_self", false):
 		return "alibi:" + subject + ":known"  # the listener's own knowledge, not a told alibi
 	return "alibi:" + subject + (":self" if str(card.get("source", "")) == subject else "")
-
-## The generic secret errand (every good person ~10% likely to be out on an errand of their
-## own): retired with the flavour secrets (Michael, Nov 21; burdens prototype). Only a burden
-## that walks (Unrequited) explains a good person's walk now, in the worlds that hold it, and
-## only a claim of one raises its claimant's walk rate. Measurement switch: off in play; set it
-## with set_secret_errand, which also sets the C# kernel, and clear the CaseEval caches after.
-static var secret_errand: bool = false
-
-static func set_secret_errand(on: bool) -> void:
-	secret_errand = on
-	SolverBackend._bridge().ActivitySetSecretErrand(on)
-
-## Profiles without the errand: its weight stays home (ordinary).
-static func _without_errand(profiles: Array) -> Array:
-	var out: Array = []
-	var spare: float = 0.0
-	for prof in profiles:
-		if prof.kind == "secret":
-			spare += float(prof.weight)
-		else:
-			out.append(prof.duplicate())
-	for prof in out:
-		if prof.kind == "ordinary":
-			prof.weight = float(prof.weight) + spare
-			break
-	return out
 
 ## Whether a burden claim explains its claimant's night walks (FlagClaimWalks in C#).
 static func claim_walks(card: Dictionary) -> bool:
