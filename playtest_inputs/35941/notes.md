@@ -7,27 +7,27 @@ This file tracks every item from Michael's notes and who has it. Seneschal keeps
 
 | # | Item | Owner | Status |
 |---|---|---|---|
-| U1 | Clicking a dropdown's button while its options are open doesn't close the dropdown (thought fixed) | Herald | routed |
-| U2 | Button clicks inconsistent, most visible on the new-case population picker: a quick double click opens and closes, a slow one leaves it open | Herald | routed |
-| U3 | A role hint should name the roles it refers to in the VN layer and the text log (may reverse an earlier decision; check the cited comment and flag) | Herald | decided (a): caption under the line (Michael, Dec 21) |
-| U4 | Breadcrumb shortcut buttons from the zoomed view: e.g. [Visit the Square] > [Check the Town Hall Records]; also for searchable cottages | Herald | routed |
-| U5 | "Search here" becomes "Search <location>" (to trace a search flow issue next playtest) | Herald | routed |
-| U6 | "Scroll to bottom" button in the text log once scrolled back about two pages | Herald | routed |
-| U7 | Answering a question, privately or in Taking stock: hide the player's other options (declining stays available) | Herald | routed |
-| U8 | Replace "(free)" tags on answers with a badge like the contextual-option badge, with a tooltip; pitch the "doesn't use a question" look | Herald | mockup first |
-| U9 | Transition and announcement headlines (mainly meetings) centre on the main view (map or meeting area), not the screen | Herald | routed |
-| U10 | Case picker (presenting a case): shortcut button to the case board / Workshop; when no case names that person, helper text pointing to the Workshop (wording drafted for Michael) | Herald | routed |
-| U11 | Unrelated evidence cards pulled into a speaker's VN card row: Agnes approached at the Tavern; accepting moved the player there and the Tavern's sighting cards joined Agnes's dialogue | Herald | routed |
-| U12 | A case filed on an earlier day against Hollis showed in the case display but not in the picker (no repro yet) | Herald | routed |
-| U13 | Agnes's Medium reading line cut off mid-sentence ("...I learned only that they were home at their") | Herald | routed |
+| U1 | Clicking a dropdown's button while its options are open doesn't close the dropdown (thought fixed) | Herald | merged |
+| U2 | Button clicks inconsistent, most visible on the new-case population picker: a quick double click opens and closes, a slow one leaves it open | Herald | merged |
+| U3 | A role hint should name the roles it refers to in the VN layer and the text log (may reverse an earlier decision; check the cited comment and flag) | Herald | merged (#1216, caption) |
+| U4 | Breadcrumb shortcut buttons from the zoomed view: e.g. [Visit the Square] > [Check the Town Hall Records]; also for searchable cottages | Herald | merged |
+| U5 | "Search here" becomes "Search <location>" (to trace a search flow issue next playtest) | Herald | merged |
+| U6 | "Scroll to bottom" button in the text log once scrolled back about two pages | Herald | merged |
+| U7 | Answering a question, privately or in Taking stock: hide the player's other options (declining stays available) | Herald | merged |
+| U8 | Replace "(free)" tags on answers with a badge like the contextual-option badge, with a tooltip; pitch the "doesn't use a question" look | Herald | merged (#1219, option A) |
+| U9 | Transition and announcement headlines (mainly meetings) centre on the main view (map or meeting area), not the screen | Herald | merged |
+| U10 | Case picker (presenting a case): shortcut button to the case board / Workshop; when no case names that person, helper text pointing to the Workshop (wording drafted for Michael) | Herald | merged |
+| U11 | Unrelated evidence cards pulled into a speaker's VN card row: Agnes approached at the Tavern; accepting moved the player there and the Tavern's sighting cards joined Agnes's dialogue | Herald | merged |
+| U12 | A case filed on an earlier day against Hollis showed in the case display but not in the picker (no repro yet) | Herald | merged |
+| U13 | Agnes's Medium reading line cut off mid-sentence ("...I learned only that they were home at their") | Herald | merged |
 
 ## Dialogue and NPC behaviour
 
 | # | Item | Owner | Status |
 |---|---|---|---|
-| B1 | Responses to an "X is good" case phrased as if the player accused X of being the Demon; needs its own lines | Herald (lines, drafts to Michael), Beadle (selection) | routed |
-| B2 | Incongruent citations in nominations and defences: Hollis nominated Nisha citing Night Watch readings that never named her; Dorian added "Isolde said it was one of the two of us" after invoking her Rumormonger reading; possibly Lian's nomination of Hollis | Beadle | routed |
-| B3 | Isolde repeated someone else's "a now-dead soul told me..." relay; a repeat should become agreement: "They told me the same thing." (Michael's wording) | Beadle (Herald for the line) | routed |
+| B1 | Responses to an "X is good" case phrased as if the player accused X of being the Demon; needs its own lines | Herald (lines, drafts to Michael), Beadle (selection) | merged (#1221) |
+| B2 | Incongruent citations in nominations and defences: Hollis nominated Nisha citing Night Watch readings that never named her; Dorian added "Isolde said it was one of the two of us" after invoking her Rumormonger reading; possibly Lian's nomination of Hollis | Beadle | merged (#1218) |
+| B3 | Isolde repeated someone else's "a now-dead soul told me..." relay; a repeat should become agreement: "They told me the same thing." (Michael's wording) | Beadle (Herald for the line) | merged (#1218) |
 
 ## Investigations (no change yet)
 
