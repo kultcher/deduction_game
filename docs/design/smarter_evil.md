@@ -117,16 +117,20 @@ person when they would have had the reading.
   bluff already invents relays. The two must not double up or contradict.
 - **To settle:** how the town weighs a dead person's reading heard second-hand from one teller, and
   whether a real conversation in the log is enough of a check.
-- **Built (Michael, Dec 20; Beadle):** `Evil.dead_invention`. When an evil soul really talked with a
-  dead good claimant on or after that soul's last reading, it may pass on a reading the dead "told it"
-  in their claimed gift (`_fake_dead_reading`). Evil draws once per evil soul and dead soul
-  (`DEAD_INVENTION_CHANCE`, which Michael set at 0.5) and remembers the result. It can't contradict
-  what the dead told the town, or a reading the dead told it.
+- **Built (Michael, Dec 20; scope Dec 21, #1209 option 2; Beadle):** `Evil.dead_invention`. When an
+  evil soul really talked with a dead good soul who never claimed in public, it may say the dead
+  confided a gift and a reading in it ("Before she died, she told me she was the Seer, and that …").
+  The gift fits: good, with readings, on the script, not claimed by anyone, not evil's bluff
+  (`Evil.fitting_dead_gifts`). The reading is one the dead could have told at their last talk
+  (`Evil.invention_night`: a day's talk comes before that night's reading; Codex). Not for a dead soul
+  that told this evil soul of its gift itself. Evil draws once per evil soul and dead soul
+  (`DEAD_INVENTION_CHANCE`, which Michael set at 0.5) and remembers the result.
+  - **Why this scope:** claimants tell the town every reading at the next meeting, so a claimed soul's
+    readings left nothing to invent (0 of 52 dead claimants in 28 games; Dec 21).
   - **Same routes as good:** private gossip and the meeting's late relay. The lines, voice keys, card
     (`via`) and weighting are good's own, so only the dev log's lie and its reason set it apart.
-  - **Catching it:** a listener the dead told a different reading for that night notices the swap
-    (`Social.dead_reading_swap`). It keeps its own version, takes nothing from the relay, and trusts
-    the teller less. This applies to every relay, honest ones too.
+  - **Catching it:** a listener the dead told a different reading for that night in that gift notices
+    the swap (`Social.dead_reading_swap`). The contest (a living soul answering the relay) follows.
   - Sweep counter: `watch.dead_invention` (opportunities, fabrications, tellings by route, catches).
 
 ### 3.4 A faked quiet night, behind a Warden or Veteran bluff

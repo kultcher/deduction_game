@@ -8,7 +8,8 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. A listener's own burden
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. A lie call on a speaker's own
+clashing statements (section 3): 21 December 2026, against `9fc7b243`. A listener's own burden
 (section 4): 20 December 2026, against `638c9cde`. Reading confirmations (section 2,
 “Memory that persists”) and the Confessor's summons (section 4): 10 December 2026, against `main`
 at `4810f503`. The stolen face (section 4): 10 December 2026, against `4810f503`. Evil's frame
@@ -397,6 +398,11 @@ Exceptions, because they compile into another mechanism:
 - A reading-challenge modifier is separate from an answer. It acts inside its stored case:
   mistaken or impaired readings are discounted there, a lying challenge can put a floor
   under the teller, and the player's failed-gift call also counts as honest-doubt testimony.
+  When a lie call's grounds are the teller's own statements, the clash stands without the
+  "which side is wrong" trust contest (one speaker can't outweigh itself), and a lie call with no
+  grounds takes the teller's other statements in the case as its grounds (Michael, Dec 21). A
+  Lamplighter count clashes with them when they rule out its honest branch (the movement model's
+  own test).
 
 Answers are carried across case revisions for the player's convenience. That carry-over is
 not NPC memory of the answer as a fact.
@@ -527,10 +533,26 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-21 (a lie call on a speaker's own clashing statements, playtest 73956):** Calling one of
+  a speaker's two clashing statements a lie got no verdict: with no grounds cited it was "bare",
+  and citing the speaker's other statement set the speaker's trust against itself, which cancelled
+  to nothing ("not established"). A Lamplighter count's clash with a sighting was never seen at all
+  by the challenge, since a count never rules a world out on its own. → The teller's own statements
+  as grounds keep the clash (the trust contest is skipped; lie or honest failure is weighed as
+  before); a grounds-free lie call takes the teller's other statements in the case as grounds; and
+  a count clashes when they rule out its honest branch. On 73956's case "Bartholomew is
+  suspicious" (count called a lie), the lie call goes from no verdict to "the town would press
+  Bartholomew as the liar", and the accepted call's floor under him takes the case's badge from
+  x4.89 to x5.66 (Strong either way, on the Test juror, which is what the player sees; Lantern's
+  x16.7 above is the case's raw strength without the juror). Someone else's statement as grounds
+  is weighed as before. Verified with
+  `test_self_clash_challenge`. Golden doesn't move.
+
 - **2026-12-21 (evil's memory of a failed kill; playtest 73956, #1199):** A failed kill kept its −10
   penalty all game, after the Warden who explained it was dead. → It lifts once no protector could
   save the target again; another soul's Veteran claim rules the target out as the Veteran. Verified
   with `test_failed_kill_memory`; golden unchanged.
+
 - **2026-12-21 (a count against its teller's own sighting, playtest 73956):** A Lamplighter's count
   of nobody out and the same teller's sighting of someone out that night were never weighed
   together: only the listener's own sightings could rule a count out, so the pair moved no one's
