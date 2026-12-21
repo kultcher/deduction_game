@@ -396,7 +396,11 @@ static func talk(m, w) -> void:
 		var rq: Dictionary = m.g.pending_request
 		var sid: String = str(rq.get("suspect", ""))
 		if rq["kind"] == "question":
+			# While their question is open, only its answers and "rather not say" show: the
+			# conversation's other options wait until you answer or decline (playtest 73956;
+			# Michael, Dec 21).
 			question_buttons(m, n, rq)
+			return
 		elif rq["kind"] == "lookout" and m.g.w.by_id.has(sid):
 			# A Lookout on someone they suspect (Michael, Nov 29; wording approved).
 			m._button(m.actions, LOOKOUT_AGREE % m.g.w.by_id[sid].name, func(): m._run("yes"), C.npc_color(sid))

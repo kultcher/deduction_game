@@ -581,8 +581,10 @@ func _draw() -> void:
 			var hd = _draw_art(cot, HR.grow(HR.size.x * (0.22 if own != null else 0.15)), "contain", tint) if cot != null else HR
 			if cot == null:
 				draw_rect(HR, Color(0.22, 0.2, 0.18))
-			if own == null:
-				draw_circle(Vector2(hd.get_center().x, hd.end.y - hd.size.y * 0.12), maxf(3.0, 5.0 * _scale), C.npc_color(n.id))
+			# Who lives here: the case board's coloured initial, small, at the bottom middle of the
+			# cottage, on the overlay at every zoom (playtest 73956; Michael, Dec 21). It replaces
+			# the generic cottage's coloured door dot.
+			_ui_commands.append(resident_marker(n, hd))
 			var sid = "scene_" + n.id
 			if w.scenes.has(sid):
 				draw_line(hd.position, hd.end, Color(0.85, 0.15, 0.15), 3.0)
@@ -686,6 +688,14 @@ func _draw_ui_overlay() -> void:
 					var pill: Rect2 = cmd["pill"]
 					canvas.draw_style_box(UITheme.flat(UITheme.color("paper"), UITheme.color("border"), 1, 8, 0), pill)
 					canvas.draw_string(font, pill.position + Vector2(5, cmd["pill_fs"] + 1), cmd["pill_txt"], HORIZONTAL_ALIGNMENT_LEFT, -1, cmd["pill_fs"], UITheme.color("ink"))
+			"resident":
+				var rc: Vector2 = cmd["center"]
+				var rrad: float = cmd["r"]
+				canvas.draw_circle(rc + Vector2(1.0, 1.5), rrad, Color(0, 0, 0, 0.4))
+				canvas.draw_circle(rc, rrad, cmd["color"])
+				canvas.draw_arc(rc, rrad, 0, TAU, 24, Color(0.08, 0.08, 0.1, 0.85), 1.5)
+				var rfs: int = int(rrad * 1.15)
+				canvas.draw_string(UITheme.serif(), rc + Vector2(-rrad, rfs * 0.36), cmd["initial"], HORIZONTAL_ALIGNMENT_CENTER, rrad * 2.0, rfs, UITheme.color("ink"))
 			"speech_icon", "scene_mark":
 				canvas.draw_texture_rect(cmd["tex"], cmd["rect"], false, Color.WHITE)
 			"unseen_badge":
@@ -773,6 +783,15 @@ static func speech_icon_rect(anchor: Vector2, standee_h: float, busy: bool) -> R
 	if busy:
 		return Rect2(anchor - Vector2(w, h) / 2.0, Vector2(w, h))
 	return Rect2(Vector2(anchor.x - w / 2.0, anchor.y - h - 2.0), Vector2(w, h))
+
+## The resident marker for `n`'s cottage drawn in `cottage`: their colour and initial, centred
+## on the cottage's bottom edge, sized from the cottage (8 to 15 px radius), faded once they've
+## died (Michael, Dec 21).
+static func resident_marker(n, cottage: Rect2) -> Dictionary:
+	var r: float = clampf(cottage.size.x * 0.15, 8.0, 15.0)
+	var col: Color = C.npc_color(n.id)
+	return {"kind": "resident", "center": Vector2(cottage.get_center().x, cottage.end.y - r * 0.6), "r": r,
+		"color": col if n.alive else Color(col, 0.45), "initial": n.name.substr(0, 1)}
 
 ## A Demon victim's cottage carries a mark at its top left: a question mark while its trace is
 ## still to be found, a checkmark once the player has searched it (Michael, Dec 20).

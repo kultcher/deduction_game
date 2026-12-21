@@ -68,11 +68,11 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 21, Lamplighter counts from a claim baseline): `baseline_90cb265`
+### Current baseline (Dec 21, evil keeps a strong gift poisoned rather than killed): `baseline_4b63662`
 
-`tools/golden/baseline_90cb265/` is a local Linux capture of `claude/beadle-lamplighter-rubric` at `90cb265` (main after #1191), captured twice and identical at `--tol 0`. It is `baseline_7305322` plus Michael's Lamplighter rubric (Dec 21; playtest 73956): an evil Lamplighter bluff counts the walkers evil can vouch for (claimed good walkers, the Demon once it walks, walking bluffs) with a kept offset of -1, 0 or +1, and the Storyteller's broken count reads the same baseline (Quill). The old count's draw is still taken, so the world's stream is unchanged.
-- **Outcomes are identical on all five seeds** (hangings, winners, days).
-- **What diverged:** the Lamplighter counts and their reasons. 54875 and 900: the bluffer's first count and its reason (baseline 0, +1 to suggest a walking Minion that isn't there). 692: Hollis's first bluff count, 2 to 1. 42: Dorian's broken night-2 count (the Storyteller's). 98933 is identical.
+`tools/golden/baseline_4b63662/` is a local Linux capture of `claude/beadle-poison-keep` at `4b63662` (main `baseline_7305322` merged in, after #1191), captured twice and identical at `--tol 0`. It is `baseline_7305322` plus smarter evil 3.2 (Michael, Dec 20): the first night a claimant's shared readings show a case for it (a wrong reading from a night its own Poisoner poisoned them, or only true clears), evil draws once whether to keep them poisoned rather than kill them. That draw takes a value from the world's random stream, so a game where a case comes up shifts from there even when evil declines.
+- **54875, 692, 900 and 98933 are identical.**
+- **42 (7 NPCs):** diverges at refresh #72 (day 2): evil drew for Nisha (a wrong reading from a poisoned night) and declined, and the shifted stream changes Merrin's night-2 Seer reading and the beliefs after it. Still nobody hanged; still running on day 4, as before. (The same divergence #1187 showed on `baseline_2246dbe`, as `baseline_024befb`, before #1191 merged.)
 
 ### Previous baseline (Dec 21, NPCs don't pass on a conversation the town view showed): `baseline_7305322` (replaced Dec 21)
 

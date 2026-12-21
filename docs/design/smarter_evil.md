@@ -5,7 +5,7 @@ accusations (#1106); the Revenant as the Minion frame (#1107); truth when the li
 (#1111), whose reveal line Michael approved on Dec 19. The surveys are in
 [docs/notes/smarter_evil_surveys.md](../notes/smarter_evil_surveys.md) (#1098, #1104). Still open:
 the five ideas in section 3, the `[tentative]` Changeling face, the Revenant follow-ups after a
-playtest, and NPCs searching for totems (`[tentative]`, Michael, Dec 19). Beadle takes no new backlog work until Michael says (Dec 19); since Dec 20 he's off hold only for the playtest 58715 fixes and reviews, and for 3.1, 3.2 and 3.5, which Michael approved on Dec 20 (3.1 built; see each section). Owner:
+playtest, and NPCs searching for totems (`[tentative]`, Michael, Dec 19). Beadle takes no new backlog work until Michael says (Dec 19); since Dec 20 he's off hold only for the playtest 58715 fixes and reviews, and for 3.1, 3.2 and 3.5, which Michael approved on Dec 20 (3.1 and 3.2 built; see each section). Owner:
 Beadle, with Lantern and Quill. Written by Claude-Vicar, Dec 18; updated Dec 19.
 
 Related notes: [two_frames.md](two_frames.md) (evil's Demon and Minion frames),
@@ -91,6 +91,21 @@ worth more to evil than a dead one, and a death would draw attention.
   suspicion, which a poisoned-not-killed strategy would feed.
 - **To settle:** how strongly to lean, and when evil switches to killing (for example, once the
   claimant's readings start to hurt despite the poison).
+- **Built (Michael, Dec 20; Beadle):** `Evil.update_poison_keep`, once a night while a Poisoner
+  lives, for each good claimant of a gift that keeps reporting. Two cases, judged from the shared
+  readings evil can check against its team:
+  - **wrong:** a reading from a night its own Poisoner poisoned them came out false. The town forgives
+    one wrong night as poison, but from the second it takes the reader for evil or Delusional and
+    weighs their later readings less (Lantern, Dec 20), so more poison compounds it.
+  - **clears:** at least `POISON_KEEP_MIN_CLEARS` shared readings, all true and none pointing at
+    evil: poisoned, their readings start pointing at good souls.
+
+  The first night a case holds, evil draws once (`POISON_KEEP_CHANCE`) whether to commit, and
+  remembers the answer either way. Committed, the Poisoner leans to them (`POISON_KEEP_BONUS`; the
+  Veteran combo still comes first, a Warden after) and the Demon spares them (`KILL_KEEP_POISONED`)
+  while a Poisoner lives. Evil breaks off when a reading from a poisoned night still came out true
+  against it, or the gift is spent. A soul evil takes for Delusional (3.1) is left alone. All four
+  values proposed, awaiting Michael's approval. Sweep counter: `watch.poison_keep`.
 
 ### 3.3 A reading invented for the dead
 
