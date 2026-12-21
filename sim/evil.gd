@@ -1384,11 +1384,13 @@ static func _unrequited_chance(w) -> float:
 	var open: Array = sc.secrets.filter(func(k): return not (k in claimed_kinds))
 	return 1.0 / float(open.size()) if "unrequited" in open else 0.0
 
-## Whether evil has seen n out at night with its own eyes (gather_night_intel's walker notes).
+## Whether evil has seen n out at night with its own eyes (gather_night_intel's walker notes). A
+## teammate's note shared with it (share_intel copies it whole) is hearsay to it: only its own
+## counts (Codex on #1206).
 static func seen_walking(m, id: String) -> bool:
 	for k in m.intel:
 		var it: Dictionary = m.intel[k]
-		if it.get("kind", "") == "walker" and it.get("about", "") == id and bool(it.get("seen", false)):
+		if it.get("kind", "") == "walker" and it.get("about", "") == id and bool(it.get("seen", false)) and str(it.get("from", "")) == m.id:
 			return true
 	return false
 

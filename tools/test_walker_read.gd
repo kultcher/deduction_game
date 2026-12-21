@@ -79,6 +79,13 @@ func _run() -> void:
 	check(_part(w, n.id) == 0.0, "only its own Changeling's borrowed face: no bonus")
 	_glimpse(w, n.id, false, "heard they were out")
 	check(_part(w, n.id) == 0.0, "only hearsay: no bonus")
+	# A teammate's own glimpse, pooled with the Demon (share_intel copies the note whole, its seen flag
+	# included): hearsay to the Demon (Codex on #1206). Injected as share_intel would leave it.
+	var d = w.demon()
+	var mate_key: String = "walker:%s:a teammate saw them out" % n.id
+	d.intel[mate_key] = {"kind": "walker", "about": n.id, "score": 0.0, "why": "a teammate saw them out", "day": w.day, "from": "a_teammate", "seen": true}
+	check(_part(w, n.id) == 0.0, "a teammate's glimpse, shared: no bonus")
+	d.intel.erase(mate_key)
 
 	_glimpse(w, n.id, true)
 	var wv: Dictionary = Evil.walker_gift_value(w, n)
