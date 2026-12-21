@@ -675,6 +675,14 @@ that failed proves nothing. Each reading is otherwise judged once, when it's hea
 always before such a save; so the save has it judged once more, and its teller earns what's left
 up to a known fact's trust (`ReadingConfirm.proved_in_public`, `Social.reading_confirm_trust`).
 
+**An echo of the hanging (Dec 21; playtest 35941).** A reading that names as evil someone already
+hanged, or someone the listener itself voted to hang, earns nothing on the alignment side: the
+town (or the listener) already said it, so agreeing with it shows nothing a bluffer couldn't
+guess. It confirms only through its content. In 35941 Lian's "Merrin, whom we hanged, was the
+Revenant", with no curse fired, earned trust from every voter that way (`ReadingConfirm._echoed`;
+Michael, Dec 21). The same day the trust a confirmation earns was cut by about a third (small
+0.04, moderate 0.08, known 0.15; `Tuning.Trust.READING_TRUST_*`).
+
 ## Weighing a case as an average listener would (Nov 19)
 
 Michael (Nov 19, juror fix (a), option (i)): the Test juror, its badge and the Workshop town note

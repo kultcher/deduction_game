@@ -68,7 +68,14 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 21, the town's pile-on weakened): `baseline_5cb3aec`
+### Current baseline (Dec 21, playtest 35941: no credit for echoing a hanging, smaller confirmation trust): `baseline_c7f246c`
+
+`tools/golden/baseline_c7f246c/` is a local Linux capture of `claude/lantern-echo-trust` at `c7f246c` (main `4bcebfa` merged in, after #1230 and #1233), captured twice and identical at `--tol 0`. It is `baseline_5cb3aec` plus two changes Michael approved (Dec 21; playtest 35941). First, a reading that names as evil someone already hanged, or someone the listener voted to hang, confirms only through its content, never by agreeing with what the listener believes, since the town (or the listener) already said it. Second, the trust a confirming reading earns is cut by about a third: small 0.06 to 0.04, moderate 0.12 to 0.08, known 0.20 to 0.15. (It replaces this PR's earlier captures, taken before #1226, #1229 and #1230.)
+- **Every seed diverges early** (day 1 or 2), from the smaller trust steps: trust feeds credibility, then beliefs.
+- **42 (7 NPCs):** before, no hanging through day 4. Now Kiran (Clerk, good) is hanged on day 3, nominated by Dorian; still running on day 4.
+- **54875, 692, 900 and 98933:** the same hangings and the same end state as `baseline_5cb3aec` (54875: Isolde day 2, Jory day 3; 692: Odette day 3; 900: none; 98933: Agnes day 3).
+
+### Previous baseline (Dec 21, the town's pile-on weakened): `baseline_5cb3aec` (replaced Dec 21)
 
 `tools/golden/baseline_5cb3aec/` is a local Linux capture of `claude/beadle-bandwagon-lowest` at `5cb3aec` (main merged in after #1229), captured twice and identical at `--tol 0`, and matching this PR's first capture (`baseline_d0d17e2`, on #1226) at `--tol 1e-9`. It is `baseline_6f73c18` with `CONSENSUS_BASE` 0.09 → 0.06 and `CONSENSUS_CAP` 0.22 → 0.15 (Michael, Dec 21: "lowest" from Beadle's 10-game test). Every voter's push from the town changes, so every seed diverges at its first meeting.
 - **42 (7 NPCs):** diverges at record 55 (day 2). Outcome unchanged: no hanging through day 4, still running.
@@ -77,7 +84,7 @@ to Argon".
 - **900 (7 NPCs):** diverges at record 17 (day 1). Outcome unchanged: no hanging through day 4, still running.
 - **98933 (10 NPCs):** diverges at record 20 (day 1). Outcome unchanged: Agnes (evil, Poisoner) hanged on day 3 by 5 votes; still running at day 4.
 
-### Previous baseline (Dec 21, night secrets purged from the judge): `baseline_6f73c18` (replaced Dec 21)
+### Earlier baseline (Dec 21, night secrets purged from the judge): `baseline_6f73c18` (replaced Dec 21)
 
 `tools/golden/baseline_6f73c18/` is a local Linux capture of `claude/lantern-night-secret-purge` at `6f73c18` (main `36c2467` merged in, after #1226), captured twice and identical at `--tol 0`. It is `baseline_4544f3a` with the judge's retired night-secret errand removed (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions). The profile had been off since Nov 21 with its share kept home; now that share is home by construction, and `WALKER_CLAIM_SECRET` folds into `WALKER_CLAIM_HOME` (0.03 + 0.02 = 0.05). (It replaces this PR's earlier `baseline_e54179f`, taken before #1226.)
 - **No behaviour change:** at `--tol 1e-9` every seed matches `baseline_4544f3a`, with the same record counts, words, votes, hangings and outcomes. At `--tol 0` values differ only in their last floating-point digits (about 1e-16), because two interpolated shares are now one.
