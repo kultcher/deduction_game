@@ -124,6 +124,7 @@ test_lied_nominate
 test_lied_rebuttal
 test_location_art
 test_location_solver
+test_log_jump_headlines
 test_lookout_stayed_home
 test_main_view_ui
 test_map_graveyard
