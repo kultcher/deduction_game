@@ -1,12 +1,12 @@
-# Keep the list sorted: add a new suite at its alphabetical place, not at the end, so two
-# Only suites that run in about 15 seconds or less on CI (tools/ci_suite_times.txt). A slower
-# PR breaks; otherwise it runs on main and the nightly run only (Michael, Dec 1). CI balances
-# PRs that each add a suite rarely touch the same line (Nov 17).
 # Suites CI runs on every pull request (main runs everything). The shared model, the C#
+# solver and its boundaries, the roles, and every suite that runs in under about 15 seconds,
 # Workshop, UI and text included (Quill's audit, Nov 20: two suites outside both lists broke
 # main unseen that day).
-# solver and its boundaries, the roles, and every suite that runs in under about 15 seconds,
+# Keep the list sorted: add a new suite at its alphabetical place, not at the end, so two
+# PRs that each add a suite rarely touch the same line (Nov 17).
+# Only suites that run in about 15 seconds or less on CI (tools/ci_suite_times.txt). A slower
 # suite goes on tools/ci_slow_suites.txt if it guards what NPCs believe or do and has caught
+# PR breaks; otherwise it runs on main and the nightly run only (Michael, Dec 1). CI balances
 # the shards by recorded time (tools/ci_pick_suites.py).
 test_agreement_trust
 test_alibi_lie
