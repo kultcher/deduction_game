@@ -1726,12 +1726,12 @@ class Workshop:
 	## second caught lie at this share of the first's doubt (Michael, Nov 19).
 	const CONTRADICTED_EXCUSE_WEIGHT = 0.5
 	## A good person who claims a walking gift: how the movement model splits their nights
-	## between doing the duty, staying home anyway, and a secret's outing (before Nov 5:
-	## 0.7 / 0.2 / 0.1, so a missed vigil barely touched the claim). Lovers and the
-	## Sleepwalker never go to walking-gift holders. Passed to `LiveActivity.cs` via `SolverBackend.sync_tuning()`.
+	## between doing the duty and staying home anyway (before Nov 5: 0.7 / 0.2, with 0.1 for a
+	## secret's outing, so a missed vigil barely touched the claim). The night secret's 0.02 share
+	## now stays home: 0.03 + 0.02 (Michael, Dec 21: night secrets abandoned for strictly mechanical
+	## solutions). Passed to `LiveActivity.cs` via `SolverBackend.sync_tuning()`.
 	const WALKER_CLAIM_GIFT = 0.95
-	const WALKER_CLAIM_HOME = 0.03
-	const WALKER_CLAIM_SECRET = 0.02
+	const WALKER_CLAIM_HOME = 0.05
 	const DEMON_VICTIM_GOOD = 0.95
 	const REFUSAL_LR = 1.5
 
