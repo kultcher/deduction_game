@@ -1,6 +1,5 @@
 ## The beats of the execution and the night's reveal (Michael, Nov 22; ui/pacing/pacing_overlay.gd
-## plays them). Reads the finished day or night from the world; changes nothing, and draws
-## the fakeout's landing from its own generator, never the world's.
+## plays them). Reads the finished day or night from the world and changes nothing.
 ##
 ## A beat is a dictionary with a "type":
 ##   fade      {"to": alpha}                       the shade goes towards black
@@ -8,7 +7,7 @@
 ##   headline  {"text", "pos": "above"|"below", "colour"}   BBCode allowed (a name in colour)
 ##   beat      {"secs"}                            a pause
 ##   mark      {"id"}                              grey the portrait and tear it apart (Limner's ExecutionMark)
-##   wheel     {"people", "victim", "kill"}        Limner's KillWheel, then the screen shakes on the strike
+##   wheel     {"people", "victim", "kill", "warded", "collapse"}   Limner's KillWheel, then the screen shakes on the strike
 ##   panel     {"text"}                            the night's result, in a VN-style panel
 ##   continue  {}                                  wait for the player
 ##   clear     {}                                  empty the stage for the next part
@@ -73,7 +72,7 @@ static func _below(w) -> Dictionary:
 	return {"type": "headline", "text": EXEC_BELOW, "pos": "below", "colour": WHITE}
 
 ## The night's reveal at dawn: the night's own result (`result`, already said in the log),
-## then one wheel per Demon kill, or the fakeout when the Demon killed nobody.
+## then one wheel per Demon kill, or a wheel that lands on no one when the Demon killed nobody.
 ## `living_before` is everyone alive when the night began, in cast order.
 static func night(w, result: String, living_before: Array, ward_target: String = "") -> Array:
 	var out: Array = []
@@ -87,10 +86,13 @@ static func night(w, result: String, living_before: Array, ward_target: String =
 	var alive: Array = living_before.duplicate()
 	if kills.is_empty():
 		var warded: bool = ward_target in alive
-		var landing: String = ward_target if warded else _fakeout(w, alive)
-		# `warded`: the strike rings off the ward (a glass rebuff) rather than a plain bump; the
-		# line below says so at once, so the sound tells nothing the screen doesn't (Michael, Dec 20).
-		out.append({"type": "wheel", "people": _people(w, alive), "victim": landing, "kill": false, "warded": warded})
+		# `warded`: the wheel lands on the warded door and the strike rings off the ward (a glass
+		# rebuff); the line below says so at once, so the sound tells nothing the screen doesn't
+		# (Michael, Dec 20). Any other quiet night lands on no one: the pitchfork collapses as the
+		# wheel slows, so a bounce never points at whoever a Warden saved, or at anyone at all
+		# (Michael, Dec 21; playtest 73956).
+		out.append({"type": "wheel", "people": _people(w, alive), "victim": ward_target if warded else "",
+			"kill": false, "warded": warded, "collapse": not warded})
 		out.append({"type": "headline", "text": (WARD_BELOW % _named(w, ward_target)) if warded else QUIET_BELOW, "pos": "below", "colour": BLUE})
 		out.append({"type": "continue"})
 		return out
@@ -112,11 +114,3 @@ static func _people(w, ids: Array) -> Array:
 ## A name in its own colour, as BBCode.
 static func _named(w, id: String) -> String:
 	return "[color=#%s]%s[/color]" % [C.npc_color(id).to_html(false), w.by_id[id].name]
-
-## Where a harmless spin lands: drawn from the case and the night, on its own generator.
-static func _fakeout(w, alive: Array) -> String:
-	if alive.is_empty():
-		return ""
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("night_fakeout:%d:%d" % [int(w.seed_value), int(w.day)])
-	return alive[rng.randi() % alive.size()]

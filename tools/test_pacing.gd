@@ -74,11 +74,14 @@ func _run() -> void:
 	w.deaths_last_night = [c.id]
 	var quiet: Array = PacingPlans.night(w, "", alive)
 	var qw: Array = quiet.filter(func(x): return x.type == "wheel")
-	check(qw.size() == 1 and not qw[0].kill and PacingPlans.QUIET_BELOW in _texts(quiet), "no Demon kill: the harmless fakeout, in blue words")
-	check(qw[0].victim == PacingPlans.night(w, "", alive)[ _types(quiet).find("wheel")].victim, "the fakeout lands the same way each time for a night")
+	check(qw.size() == 1 and not qw[0].kill and PacingPlans.QUIET_BELOW in _texts(quiet), "no Demon kill: a harmless wheel, in blue words")
+	# A quiet night that isn't the player's ward lands on no one: the pitchfork collapses, so it
+	# never points at whoever a Warden saved (Michael, Dec 21; playtest 73956).
+	check(qw[0].collapse and qw[0].victim == "" and not qw[0].warded, "a quiet night without your ward lands on no one: the pitchfork collapses")
 	w.deaths_last_night = []
 	var warded: Array = PacingPlans.night(w, "", alive, b.id)
-	check(warded.filter(func(x): return x.type == "wheel")[0].victim == b.id, "a ward that held: the fakeout lands on the warded door")
+	var ww: Dictionary = warded.filter(func(x): return x.type == "wheel")[0]
+	check(ww.victim == b.id and ww.warded and not ww.collapse, "a ward that held: the wheel lands on the warded door and bounces off it")
 	var wtexts: String = " ".join(PackedStringArray(_texts(warded)))
 	check(w.by_id[b.id].name in wtexts and "chalked sigil" in wtexts and not (PacingPlans.QUIET_BELOW in _texts(warded)),
 		"and says so: your sigil held at their door, not 'mettle or miracle' (Michael, Nov 29)")
@@ -144,7 +147,7 @@ func _run() -> void:
 	var final_plan: Array = scene._pacing_plan([{"k": "narration", "text": "You sleep."}, {"k": "headline", "kind": "ending", "text": "Defeat"}])
 	check(final_plan.any(func(x): return x.type == "wheel" and x.victim == v.id and x.kill), "a game-ending kill still gets its wheel, though no dawn comes")
 	check(scene._pacing_plan([{"k": "headline", "kind": "phase", "text": "Afternoon"}]).is_empty(), "an ordinary phase change plays nothing")
-	# Codex on #537: a spent ward that saved nobody doesn't decide the fakeout; a save does.
+	# Codex on #537: a spent ward that saved nobody doesn't decide the landing; a save does.
 	v.death_cause = ""
 	v.alive = true
 	g2.w.deaths_last_night = []
@@ -156,12 +159,12 @@ func _run() -> void:
 	var dawn: Array = [{"k": "headline", "kind": "dawn", "text": "Day 3 Dawns"}]
 	g2.remove_meta("paced")
 	var spent: Array = scene._pacing_plan(dawn).filter(func(x): return x.type == "wheel")
-	check(spent.size() == 1 and spent[0].victim == PacingPlans._fakeout(g2.w, g2.w.npcs.filter(func(n): return n.alive).map(func(n): return n.id)), "a ward that saved nobody: the usual fakeout draw")
+	check(spent.size() == 1 and spent[0].collapse and spent[0].victim == "", "a ward that saved nobody: the wheel lands on no one, like any quiet night")
 	check(scene._pacing_plan(dawn).is_empty(), "the same night doesn't play twice (look repeats the morning's header)")
 	g2.remove_meta("paced")
 	g2.w.ward_saves = [{"night": 2, "target": warded_id}]
 	var saved: Array = scene._pacing_plan(dawn).filter(func(x): return x.type == "wheel")
-	check(saved.size() == 1 and saved[0].victim == warded_id, "a ward that held: the fakeout lands on that door")
+	check(saved.size() == 1 and saved[0].victim == warded_id and not saved[0].collapse, "a ward that held: the wheel lands on that door")
 	# Codex on #537: the condemned's last words finish on the courtroom stage before it opens.
 	var stage = scene.meeting_view.stage
 	stage.queue.append({"speaker": v.id, "name": v.name, "text": "Remember me kindly.", "expression": "", "log": {}})
