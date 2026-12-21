@@ -728,16 +728,19 @@ static func _fake_medium_item(w, n, dd, s: String, raw: bool = false) -> Diction
 		w.evil_plan["medium_frames"] = frames + 1
 	return pick
 
-## Smarter evil 3.3, A reading invented for the dead (Michael, Dec 20): an evil soul that really
-## talked with a dead good soul after that soul's last reading may pass on a reading the dead "told
-## it" in their publicly claimed gift (_fake_dead_reading), by the same two routes good souls use:
-## private gossip (Social, readings from the dead) and the meeting's late relay
+## Smarter evil 3.3, A reading invented for the dead (Michael, Dec 20; scope Dec 21): an evil soul that
+## really talked with a dead good soul who never claimed a gift publicly may say the dead confided one
+## and a reading in it ("Before she died, she told me she was the Seer, and that ..."), by the same two
+## routes good souls use: private gossip (Social, readings from the dead) and the meeting's late relay
 ## (MindMeeting._late_relay). It must look exactly like good's version; only the log's lie and its
-## reason differ. Conditions:
-##   - the dead soul is good, publicly claimed a gift with readings, and the evil soul talked with
-##     it on or after the night of the reading (its last night, or the first for a start gift);
-##   - it can't contradict what the dead told the town: not a night whose reading in that gift they
-##     told the town (`told_town`, noted by note_told_town), nor one they told this evil soul itself;
+## reason differ. Michael chose this scope (Dec 21, option 2) once Codex showed a claimed soul's
+## readings leave nothing to invent: claimants tell the town every reading at the next meeting, and
+## the last one, never told, they couldn't have told anyone (0 of 52 in 28 games). Conditions:
+##   - the dead soul is good and never claimed publicly, and hadn't told this evil soul anything of its
+##     gift itself (it might have told others the truth too);
+##   - a gift that fits (fitting_dead_gifts): a good gift with readings on the script, not publicly
+##     claimed by anyone, not evil's bluffs, as the frame bluffs choose;
+##   - the reading is one the dead could have told at their last talk (invention_night);
 ##   - not with both frames braked, when it points at the good (as the Medium's relays).
 ## The first time they hold for an evil soul and a dead soul, it draws once (DEAD_INVENTION_CHANCE;
 ## Michael set 0.5) and remembers: committed, every telling carries the same invented reading.
@@ -750,48 +753,87 @@ static func dead_invention(w, n) -> Dictionary:
 		plan["dead_inventions"] = {}
 	var recs: Dictionary = plan["dead_inventions"]
 	for dd in w.npcs:
-		if dd.alive or dd.is_evil() or dd == n or not dd.claim_public or not C.has_readings(str(dd.claimed_role)):
+		if dd.alive or dd.is_evil() or dd == n or dd.claim_public:
 			continue
 		var key: String = "%s:%s" % [n.id, dd.id]
 		if recs.has(key):
 			if bool(recs[key].get("on", false)):
 				return recs[key]
 			continue
-		var role: String = str(dd.claimed_role)
-		var night: int = last_reading_night(dd)
 		var talked: int = int(n.talked_with.get(dd.id, -1))
-		if night < 0 or talked < night or talked > int(dd.death_day):
+		if talked < 0 or talked > int(dd.death_day) or told_evil_of_gift(n, dd.id):
 			continue
-		if told_town(w, dd.id, night, role):
-			continue
-		if heard_from(n, dd.id, role, night):
-			continue
-		var s_read: String = EvilFrames.bluff_target(w, role, false, n.id)
-		if s_read == "":
-			s_read = str(plan.get("scapegoat", ""))
-		if s_read == "" or not w.by_id.has(s_read):
-			continue
-		var r: Dictionary = _fake_dead_reading(w, n, dd, role, s_read, night, true)
-		if r.is_empty() or (bool(r.get("frames", false)) and EvilFrames.all_braked(w, n.id)):
+		var r: Dictionary = {}
+		var night: int = -1
+		for role in fitting_dead_gifts(w, n):
+			night = invention_night(dd, talked, role)
+			if night < 0:
+				continue
+			var s_read: String = EvilFrames.bluff_target(w, role, false, n.id)
+			if s_read == "" or not w.by_id.has(s_read):
+				continue
+			r = _fake_dead_reading(w, n, dd, role, s_read, night, true)
+			if not r.is_empty() and not (bool(r.get("frames", false)) and EvilFrames.all_braked(w, n.id)):
+				break
+			r = {}
+		if r.is_empty():
 			continue
 		var rec := {"dead": dd.id, "entry": r["entry"], "why": str(r.get("why", "")), "night": night, "drawn": w.day,
 			"on": w.decision_roll(n, "dead_invention", Tuning.Evil.DEAD_INVENTION_CHANCE, {"dead": dd.id}, dd.id)}
 		recs[key] = rec
-		w.dlog.think(n.id, "dead_invention", ("Will pass on a reading the late %s never gave: %s." if rec["on"] else "Could pass on a reading the late %s never gave (%s), but won't.") % [dd.name, rec["why"]],
-			{"dead": dd.id, "on": rec["on"], "night": night})
+		w.dlog.think(n.id, "dead_invention", ("Will say the late %s confided a %s reading they never gave: %s." if rec["on"] else "Could say the late %s confided a %s reading (%s), but won't.") % [dd.name, C.role_name(str(r["entry"].get("role", ""))), rec["why"]],
+			{"dead": dd.id, "on": rec["on"], "night": night, "role": str(r["entry"].get("role", ""))})
 		if rec["on"]:
 			return rec
 	return {}
 
-## The last night whose reading a dead soul had: the start night for a gift that reads only then;
-## for a soul the Demon took, the night of its death (death_day is that night's number, and readings
-## resolve before the kill: a Seer killed with death_day 2 holds the second night's reading); for a
-## soul the town hanged, the night before (the day's night falls after the hanging; Codex on #1209).
-## The old rule had the two the wrong way round.
-static func last_reading_night(dd) -> int:
-	if str(dd.claimed_role) in C.START_ROLES:
+## The gifts evil can say an unclaimed dead soul confided (Michael, Dec 21): good gifts with readings on
+## the script, that nobody has claimed publicly, and that aren't evil's bluffs (a teammate may claim
+## one), in the script's order.
+static func fitting_dead_gifts(w, n) -> Array:
+	var sc = w.case_script
+	if sc == null:
+		return []
+	var claimed: Array = w.public_claims.map(func(pc): return str(pc.get("role", "")))
+	var team_bluffs: Array = w.npcs.filter(func(x): return x.is_evil()).map(func(x): return str(x.claimed_role))
+	var out: Array = []
+	for r in sc.town:
+		if str(C.ROLES.get(r, {}).get("align", "")) != "good" or not C.has_readings(r):
+			continue
+		if r in claimed or r in w.bluffs or r in team_bluffs:
+			continue
+		out.append(r)
+	return out
+
+## Whether the dead soul told evil's soul m anything of its gift itself: a reading or a claim heard
+## from it directly (note_heard). Then m knows the truth, and the dead may have told others the same.
+static func told_evil_of_gift(m, src_id: String) -> bool:
+	for k in m.intel:
+		var it: Dictionary = m.intel[k]
+		if str(it.get("kind", "")) in ["heard_reading", "heard_claim"] and str(it.get("about", "")) == src_id and str(it.get("teller", "")) == src_id and str(it.get("hearer", "")) == m.id:
+			return true
+	return m.known_claims.has(src_id)
+
+## The last night whose reading a dead soul had in `role` (its claimed gift if none): the start night
+## for a gift that reads only then; for a soul the Demon took, the night of its death (death_day is
+## that night's number, and readings resolve before the kill); for a soul the town hanged, the night
+## before (the day's night falls after the hanging; Codex on #1209).
+static func last_reading_night(dd, role: String = "") -> int:
+	if (role if role != "" else str(dd.claimed_role)) in C.START_ROLES:
 		return 0
 	return int(dd.death_day) - 1 if str(dd.death_cause) == "executed" else int(dd.death_day)
+
+## The night whose reading in `role` the dead could have told when they last talked (day `talked`),
+## or -1: a talk on day T comes after night T-1's reading and before night T's (day D, then night D),
+## so the latest it could tell is night T-1's, and never one after its last (Codex on #1209). -1 with
+## no talk, or a talk after its death.
+static func invention_night(dd, talked: int, role: String = "") -> int:
+	if talked < 0 or talked > int(dd.death_day):
+		return -1
+	var night: int = mini(last_reading_night(dd, role), talked - 1)
+	if (role if role != "" else str(dd.claimed_role)) in C.START_ROLES:
+		night = 0 if talked >= 1 else -1
+	return night if night >= 0 else -1
 
 ## Whether the dead soul told evil's soul m that night's reading in that gift itself. An evil listener
 ## keeps what it hears as heard_reading intel (note_heard), not in known_claims (Codex on #1209).
