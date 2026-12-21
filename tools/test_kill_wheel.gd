@@ -6,6 +6,8 @@
 ##   - a kill tears the victim's portrait apart (Michael, Dec 20; it was a red X): the face
 ##     gives way to the torn paper, whose strips leave the stage, with no flash or shake left
 ##     over; the fakeout tears nothing and leaves the pitchfork gone off screen;
+##   - a collapse (a quiet night that isn't the player's ward) lands on no one: the pitchfork
+##     gives out at half speed and the wheel turns on (Michael, Dec 21);
 ##   - the isolated portrait moves without jumps;
 ##   - reduced motion shows no wheel, no spin and no shake, and is quicker;
 ##   - the execution mark greys the portrait and tears it in three clean tears, hiding the
@@ -139,6 +141,38 @@ func _run() -> void:
 	_check(w.pitchfork.position.y > w.size.y, "the pitchfork has tumbled off screen")
 	_check(w.focus_centre().distance_to(w.size / 2.0) < 2.0, "the harmless pick is left in the middle")
 
+	# The collapse: a quiet night that isn't the player's ward (Michael, Dec 21; playtest 73956).
+	# The wheel lands on no one; the pitchfork gives out as it passes half its top speed; the
+	# wheel keeps turning after its beat ends, slower, never stopping.
+	got = _run_step(w, {"people": _people(10), "victim": "", "kill": false, "collapse": true})
+	_check(got.landed.is_empty() and got.struck.size() == 1 and got.finished.size() == 1, "collapse: it never lands; the give-out and the end each fire once")
+	var gone_at: float = w.struck_at()
+	var half: float = w.collapse_speed(gone_at) / w.top_speed()
+	_check(absf(half - 0.5) < 0.01, "the pitchfork gives out at half the wheel's top speed (%.2f)" % half)
+	_check(gone_at > 1.0 and gone_at < 2.5, "about a second into the spin (%.2f s)" % gone_at)
+	_check(not w.pitchfork.visible and w.tear == null and is_zero_approx(w.flash.color.a), "it's gone by the end: no tear, no flash")
+	_check(w.slices.all(func(sl): return sl.modulate.a > 0.99 and sl.face.visible), "every slice stays on the wheel: no one is singled out")
+	var r_end: float = w.wheel_rotation(w.t)
+	_check(not w.playing, "its beat is over, so the cutscene moves on")
+	for i in 30:
+		w.advance(1.0 / 30.0)
+	var turned: float = absf(w.wheel_rotation(w.t) - r_end)
+	_check(turned > 0.5, "but the wheel keeps turning after its beat (%.2f rad in 1 s)" % turned)
+	_check(w.collapse_speed(w.t + 30.0) < w.collapse_speed(w.t) and w.collapse_speed(w.t + 600.0) > 0.5, "slower and slower to a lazy idle, never stopping")
+	var r_before: float = w.wheel_rotation(w.t)
+	w.skip_to_end()
+	_check(absf(w.wheel_rotation(w.t) - r_before) < 0.001, "a click past the end doesn't snap the wheel")
+	# Mid-fall, the pitchfork sags tines-down and drops.
+	w.play({"people": _people(10), "victim": "", "kill": false, "collapse": true})
+	w.t = 1.0
+	w._apply()
+	var rest_y: float = w.pitchfork.position.y
+	w.t = w.struck_at() + 0.8
+	w._apply()
+	_check(w.pitchfork.rotation < -0.8 and w.pitchfork.modulate.a > 0.05 and w.pitchfork.modulate.a < 1.0, "mid-fall it hangs limp, fading (rot %.2f, alpha %.2f)" % [w.pitchfork.rotation, w.pitchfork.modulate.a])
+	_check(w.pitchfork.position.y > rest_y + 20.0, "its tines have dropped below where it rested (%.0f px)" % (w.pitchfork.position.y - rest_y))
+	w.skip_to_end()
+
 	# Skipping.
 	var counts = {"landed": 0, "struck": 0, "finished": 0}
 	var on_l = func(): counts.landed += 1
@@ -190,6 +224,12 @@ func _run() -> void:
 	_check(w.tear.visible and w.tear._pieces.all(func(p): return p.node.modulate.a < 0.01 and is_zero_approx(p.node.rotation)), "reduced motion: the torn strips fade where they are")
 	got = _run_step(w, {"people": _people(10), "victim": "kiran", "kill": false})
 	_check(got.finished.size() == 1 and w.tear == null and not w.pitchfork.visible, "reduced motion, no kill: no tear, and the pitchfork fades away")
+	got = _run_step(w, {"people": _people(10), "victim": "", "kill": false, "collapse": true})
+	var still_r: float = w.wheel_rotation(w.t)
+	for i in 30:
+		w.advance(1.0 / 30.0)
+	_check(got.finished.size() == 1 and not w.pitchfork.visible and is_equal_approx(w.wheel_rotation(w.t), still_r) and w.frame.modulate.a > 0.99,
+		"reduced motion, collapse: the wheel stands still and the pitchfork fades")
 	w.reduced_motion = false
 
 	# Resizing re-lays it out.
