@@ -225,6 +225,16 @@ func _tests_and_members() -> void:
 		"enabled": true, "by_id": sx_by_id, "people": inc_people, "block_residents": {},
 		"changed_people": {}, "seed_cards": [["own"], []]})
 	check(inc_sx.incremental and "a" in inc_sx.test, "next day incremental: an old Sexton claim is re-tested (%s)" % str(inc_sx.test))
+	# A new Night Watch report can change which two lists are mixed as possibly broken, so items
+	# holding an old one are re-tested then (Codex on #1186).
+	var nw_by_id: Dictionary = inc_by_id.duplicate(true)
+	nw_by_id["a"] = {"id": "a", "kind": "report", "role": "nightwatch", "source": "jory", "night": 1}
+	var nw_ctx: Dictionary = {"enabled": true, "by_id": nw_by_id, "people": inc_people, "block_residents": {},
+		"changed_people": {}, "seed_cards": [["own"], []]}
+	var nw_quiet: Dictionary = Connections.candidates(item_list, ["own"], ["own"], inc_mem, 4, nw_ctx)
+	nw_ctx["new_night_watch"] = true
+	var nw_new: Dictionary = Connections.candidates(item_list, ["own"], ["own"], inc_mem, 4, nw_ctx)
+	check(not ("a" in nw_quiet.test) and "a" in nw_new.test, "next day incremental: an old Night Watch report is re-tested when a new one arrives, not otherwise (%s / %s)" % [str(nw_quiet.test), str(nw_new.test)])
 	# A confessed burden (a secret_claim: no role, its kind in data.secret_kind) marks its
 	# subject's status as changed (Codex on #1186).
 	var st_run: Dictionary = {"people": ["edda", "greta"], "view": {"timeline": {"events": []}}, "listener": {"knowledge": {}}, "baseline": {"edda": 0.3, "greta": 0.3}}

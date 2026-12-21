@@ -1311,6 +1311,13 @@ static func candidates(item_list: Array, seeds: Array, firsthand_ids: Array, mem
 			if it.key in before:
 				test.append(it.key)
 				continue
+			# A new Night Watch report since the last full rebuild can change which two lists are
+			# mixed as possibly broken (SourceDoubt._mix_selected: the latest two in the view), so an
+			# old list's weighing moves with no change to its own card: items holding one are
+			# re-tested then (Codex on #1186).
+			if bool(incremental_ctx.get("new_night_watch", false)) and _union(it.ids, it.get("ctx", [])).any(func(id): return str(by_id.get(id, {}).get("role", "")) == "nightwatch" and str(by_id.get(id, {}).get("kind", "")) == "report"):
+				test.append(it.key)
+				continue
 			# A Sexton's claim or toll weighs more each day it goes untold from day 4
 			# (RoleConstraints.sexton_silence_factors), with no card changing: re-tested daily
 			# (Codex on #1186).
@@ -1448,6 +1455,7 @@ static func core(run: Dictionary, by_id: Dictionary, item_list: Array, values: D
 		"block_residents": _block_residents(run.get("view", {})),
 		"seed_cards": seed_cards,
 		"prints": cur_prints,
+		"new_night_watch": held.any(func(id): return not memory.get("rebuild_known", {}).has(id) and str(by_id.get(id, {}).get("role", "")) == "nightwatch" and str(by_id.get(id, {}).get("kind", "")) == "report"),
 	})
 	out.rebuilt = plan.rebuilt
 	for key in plan.test:
