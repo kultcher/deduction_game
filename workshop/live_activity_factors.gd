@@ -90,9 +90,14 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 	if is_count:
 		var night_key: String = str(int(list.get("night", list.get("observed_at", {}).get("day", -1))))
 		var me: String = str(view.get("own_home", {}).get("self", ""))
-		var certain: Array = cards.filter(func(c): return certain_for_count(c, str(list.id), me, changeling_share(view) > 0.0))
+		var certain: Array = cards.filter(func(c): return certain_for_count(c, str(list.id), me, changeling_share(view) > 0.0, str(list.get("source", ""))))
 		var routes: Dictionary = _routes_dispatch(view, certain, {}, {}, false)
 		sound_zero = routes.get("nights", {}).has(night_key) and int(routes.nights[night_key].get("compatible", 1)) == 0
+		if not sound_zero and int(list.get("data", {}).get("count", -1)) == 0:
+			# A count of nobody is ruled out by any honest glimpse of someone else out that night,
+			# stolen face or not: whoever wore the face was out (playtest 73956 had a Changeling on
+			# its script, which kept the teller's sighting out of the check above).
+			sound_zero = cards.any(func(c): return own_glimpse_of_other(c, night_key, me, str(list.get("source", ""))))
 	var top: Dictionary = sound.duplicate(false)
 	# Under a fallen omen, in a world where its claimant truly held Ill-Omened, a good teller's
 	# list or count was poisoned outright (the kernel takes the broken branch; Codex on #547).
@@ -104,8 +109,12 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 
 ## Whether a movement card is certain enough to rule a Lamplighter's count impossible (see
 ## _list_mix): the count itself, the listener's (me) own nights and own sightings, or a trace
-## seen for itself, not someone's report of it. Anyone else's word can be a lie.
-static func certain_for_count(c: Dictionary, count_id: String, me: String, faces: bool = false) -> bool:
+## seen for itself, not someone's report of it. Anyone else's word can be a lie, except the
+## count's own teller's: the check decides the sound branch, a good teller's honest count, and
+## a good teller's own sighting that night is honest too. A count of nobody out beside the
+## teller's own sighting of someone out then leaves only "poisoned, or lying" (playtest 73956:
+## Bartholomew counted 0 others and saw Merrin out the same night, and nobody's beliefs moved).
+static func certain_for_count(c: Dictionary, count_id: String, me: String, faces: bool = false, teller: String = "") -> bool:
 	if str(c.get("id", "")) == count_id:
 		return true
 	if bool(c.get("known_self", false)):
@@ -116,11 +125,30 @@ static func certain_for_count(c: Dictionary, count_id: String, me: String, faces
 		return false
 	match str(c.get("kind", "")):
 		"sighting":
+			# Passed on unnamed (LiveAssessment.anonymous_sighting_card), its source is only the
+			# one who repeated it, and the first teller may be the liar (Codex on #1200).
+			if bool(c.get("testimony_only", false)) or bool(c.get("anonymous", false)):
+				return false
 			# With a Changeling on the script, even what it saw itself may be a stolen face.
-			return me != "" and str(c.get("source", "")) == me and not faces
+			var src: String = str(c.get("source", ""))
+			return ((me != "" and src == me) or (teller != "" and src == teller)) and not faces
 		"trace":
 			return true
 	return false
+
+## Whether c is the listener's (me) or the count's teller's own unquoted, unrelayed sighting of
+## someone other than its teller out on night night_key: an honest one proves someone was out,
+## whatever face they wore (_list_mix, for a count of nobody).
+static func own_glimpse_of_other(c: Dictionary, night_key: String, me: String, teller: String) -> bool:
+	if str(c.get("kind", "")) != "sighting" or bool(c.get("quoted", false)) or c.has("relay_source") \
+			or bool(c.get("testimony_only", false)) or bool(c.get("anonymous", false)):
+		return false  # an unnamed relay is no one's own glimpse (Codex on #1200)
+	if str(int(c.get("night", -1))) != night_key:
+		return false
+	var src: String = str(c.get("source", ""))
+	if not ((me != "" and src == me) or (teller != "" and src == teller)):
+		return false
+	return c.get("subjects", [c.get("subject", "")]).any(func(p): return str(p) != "" and str(p) != src and str(p) != teller)
 
 ## Sum of log good profiles of a card list's plain profiles (no contests or guards: they don't
 ## touch the good column), with the outings it forces.
