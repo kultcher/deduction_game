@@ -97,6 +97,7 @@ static func make_plan(w) -> Dictionary:
 		"warden_suspects": [], # glimpsed at a door when a kill failed
 		"poison_for_kill": "", # tonight's kill target the Poisoner should poison (Veteran combo)
 		"poisoned": {},        # id -> the nights its own Poisoner poisoned them (Michael, Dec 20)
+		"poison_keep": {},     # id -> {on, why, night}: a strong gift kept poisoned, not killed (Michael, Dec 20)
 	}
 	w.evil_plan = plan
 	_pick_scapegoat(w, "initial plan")
@@ -1222,6 +1223,107 @@ static func inferred_delusional(w, n) -> bool:
 		return true
 	return false
 
+## Smarter evil 3.2, Poison rather than kill a strong ongoing gift (Michael, Dec 20): a living good
+## claimant of a gift that keeps reporting, whose shared readings evil can judge
+## (FabricationCheck.believed_true: it knows its team), is worth more to evil alive and misleading
+## than dead. Two cases make it worth it:
+##   "wrong": a shared reading from a night its own Poisoner poisoned them came out false. The
+##     town forgives one wrong night as poison, but from the second it takes the reader for evil or
+##     Delusional and weighs their later readings less (Lantern, Dec 20), so more poison compounds it.
+##   "clears": at least POISON_KEEP_MIN_CLEARS shared readings, all true and none pointing at evil
+##     (a Seer's "no"s, a Dowser's empty crowd): poisoned, its readings start pointing at good souls
+##     and away from evil.
+## The first night either holds, evil draws once (POISON_KEEP_CHANCE) whether to commit, so it isn't
+## predictable, and remembers the answer. Committed, the Poisoner favours them (POISON_KEEP_BONUS,
+## after the Veteran combo, before a Warden) and the Demon spares them (KILL_KEEP_POISONED) while a
+## Poisoner lives. It breaks off when a reading from a poisoned night still came out true against
+## evil, the gift is spent for good, or evil has since taken them for Delusional; a night the gift is
+## idle only skips the Poisoner's lean. A soul evil takes for Delusional (3.1) is left alone: poison would
+## change nothing. Runs once a night, from whichever of the kill and poison choices comes first.
+static func update_poison_keep(w) -> void:
+	var plan: Dictionary = w.evil_plan
+	if plan.is_empty() or int(plan.get("poison_keep_night", -1)) == w.day:
+		return
+	plan["poison_keep_night"] = w.day
+	var m = w.living_with_role("poisoner")
+	if m == null:
+		return
+	var keep: Dictionary = plan.get("poison_keep", {})
+	plan["poison_keep"] = keep
+	for n in w.living_good():
+		var rdef = C.role_def(n.claimed_role) if n.claim_public else null
+		if rdef == null or not rdef.is_ongoing_info():
+			continue
+		var rec: Dictionary = keep.get(n.id, {})
+		if bool(rec.get("on", false)):
+			var broke: String = _poison_keep_broken(w, n)
+			if broke != "":
+				rec["on"] = false
+				rec["broken"] = broke
+				rec["broken_day"] = w.day
+				w.dlog.think(m.id, "poison_keep", "Stops keeping %s poisoned: %s." % [n.name, broke], {"target": n.id, "on": false, "why": broke})
+			continue
+		if rec.has("drawn"):
+			continue
+		var why: String = _poison_keep_case(w, n)
+		if why == "":
+			continue
+		rec = {"drawn": w.day, "why": why, "on": w.decision_roll(m, "poison_keep", Tuning.Evil.POISON_KEEP_CHANCE, {"why": why}, n.id)}
+		keep[n.id] = rec
+		w.dlog.think(m.id, "poison_keep", ("Will keep %s poisoned rather than see them killed: %s." if rec["on"] else "Could keep %s poisoned (%s), but lets the night take its course.") %
+			[n.name, "a reading from a night they were poisoned came out wrong, and more will make the town doubt them" if why == "wrong" else "their readings have only cleared good souls; poisoned, they'll start pointing the wrong way"],
+			{"target": n.id, "on": rec["on"], "why": why})
+
+## Which case makes keeping n poisoned worth it ("wrong", "clears"), or "".
+static func _poison_keep_case(w, n) -> String:
+	if not gift_live_tonight(w, n) or inferred_delusional(w, n):
+		return ""
+	# Evidence it would break off on already in hand: no commitment to break tomorrow (Codex on #1187).
+	if _poison_keep_broken(w, n) != "":
+		return ""
+	var judged: int = 0
+	var all_clear: bool = true
+	for e in n.info_log:
+		if not bool(e.get("shared", false)) or bool(e.get("fake", false)):
+			continue
+		var t: int = FabricationCheck.believed_true(w, e, true, n.id)
+		if t == -1:
+			continue
+		if t == 0 and evil_poisoned_reading(w, n.id, e):
+			return "wrong"
+		judged += 1
+		if t != 1 or _implicates_then(w, n.id, e):
+			all_clear = false
+	return "clears" if all_clear and judged >= Tuning.Evil.POISON_KEEP_MIN_CLEARS else ""
+
+## Why evil stops keeping n poisoned, or "": a reading from a poisoned night came out true and
+## against evil anyway, the gift is spent for good, or evil now takes them for Delusional.
+static func _poison_keep_broken(w, n) -> String:
+	# Spent for good, not just idle tonight: a Magistrate with no nomination today reports again
+	# tomorrow (Codex on #1187).
+	var cdef = C.role_def(str(n.claimed_role))
+	if cdef != null and (cdef.kill_claim_spent(w, n) or cdef.public_claim_spent(w.day)):
+		return "their gift is spent"
+	# Taken for Delusional since: poison would change nothing (3.1; Codex on #1187).
+	if inferred_delusional(w, n):
+		return "they seem Delusional, so poison would change nothing"
+	for e in n.info_log:
+		if bool(e.get("shared", false)) and evil_poisoned_reading(w, n.id, e) and FabricationCheck.believed_true(w, e, true, n.id) == 1 and _implicates_then(w, n.id, e):
+			return "a reading from a night they were poisoned still pointed at us"
+	return ""
+
+## Whether a reading pointed at evil as its team stood when it was taken (FabricationCheck.team_then),
+## else as it stands now.
+static func _implicates_then(w, holder_id: String, e: Dictionary) -> bool:
+	var then: Dictionary = FabricationCheck.team_then(w, holder_id, e)
+	if then.is_empty():
+		return info_implicates(w, e)
+	return Gifts.implicated(e).any(func(id): return id in then.get("evil", []))
+
+## Whether evil is keeping n poisoned tonight: committed, and a Poisoner lives to do it.
+static func kept_poisoned(w, id: String) -> bool:
+	return bool(w.evil_plan.get("poison_keep", {}).get(id, {}).get("on", false)) and w.living_with_role("poisoner") != null
+
 ## What a public claim is worth to the Demon, before the first-night drop: KILL_INFO_CLAIM
 ## for an info gift, or its KILL_CLAIM_BY_ROLE entry; nothing once a one-shot is spent, or
 ## for a Sexton whose bell evil has heard of (Michael, Nov 20).
@@ -1281,6 +1383,7 @@ static func public_claim_value(role: String, night: int) -> float:
 
 static func choose_kill_target(w) -> String:
 	ensure_scapegoat(w)
+	update_poison_keep(w)
 	var d = w.demon()
 	var plan: Dictionary = w.evil_plan
 	var scores = {}
@@ -1344,6 +1447,9 @@ static func choose_kill_target(w) -> String:
 			var heat: float = room_heat(w, n)
 			if heat >= Tuning.Evil.KILL_BETTER_HANGED_MIN_HEAT:
 				parts["better_hanged"] = snappedf(Tuning.Evil.KILL_BETTER_HANGED * heat, 0.01)
+		if kept_poisoned(w, n.id):
+			# Kept poisoned: worth more to evil alive and misleading (Michael, Dec 20; smarter evil 3.2).
+			parts["kept_poisoned"] = Tuning.Evil.KILL_KEEP_POISONED
 		if inferred_delusional(w, n):
 			# A Delusional soul's readings mislead the town while it lives: spare it, whatever the town
 			# thinks of it (Michael, Dec 20: a flat spare, not the heat-gated better-hanged rule; smarter evil 3.1).
@@ -1412,7 +1518,7 @@ static func choose_kill_target(w) -> String:
 	w.dlog.think(d.id, "kill_choice", "Demon targets %s (score %.2f)%s." % [best, best_s, " (an unpredictable choice: skipped its top three)" if zag else ""], {"scores": scores, "caution": plan.get("caution", 0.0), "zag": zag,
 		# The picks before and after weighing what the kill would prove, for the sweep (Codex on #1145;
 		# Michael, Dec 20). Log only.
-		"pick_before_proof": pick_before_proof, "pick": weighed_pick})
+		"pick_before_proof": pick_before_proof, "pick": weighed_pick, "chosen": best})  # chosen: after any unpredictable choice (Codex on #1199)
 	plan["poison_for_kill"] = ""
 	if best != "" and believed_veteran(w, w.by_id[best]) and w.living_with_role("poisoner") != null and best_s > -5.0 \
 			and not (best in plan["failed"]):
@@ -1536,6 +1642,7 @@ static func choose_poison_target(w, exclude: String = "") -> String:
 	if m == null:
 		return ""
 	var plan: Dictionary = w.evil_plan
+	update_poison_keep(w)
 	var combo: String = plan.get("poison_for_kill", "")
 	if combo != "" and w.by_id[combo].alive and w.demon().alive:
 		w.dlog.think(m.id, "poison_choice", "Poisoner targets %s, as the Demon asked: the Veteran's gift must fail tonight." % combo, {"combo": true})
@@ -1565,6 +1672,10 @@ static func choose_poison_target(w, exclude: String = "") -> String:
 		var known = intel_threat(m, n.id)
 		if known > 0.0:
 			parts["known_threat"] = known
+		if kept_poisoned(w, n.id) and gift_live_tonight(w, n):
+			# After the Veteran combo (returned above), before a Warden (Michael, Dec 20; smarter evil 3.2).
+			# Not on a night the gift is idle (a Magistrate with no nomination): the plan stands for the next.
+			parts["keep_poisoned"] = Tuning.Evil.POISON_KEEP_BONUS
 		if n.id in wardens and kt != null:
 			parts["disable_warden"] = Tuning.Evil.POISON_WARDEN_INFO if (kt.claim_public and kt.claimed_role in C.INFO_ROLES) else Tuning.Evil.POISON_WARDEN_OTHER
 		var noise_draw = w.rng.randf()

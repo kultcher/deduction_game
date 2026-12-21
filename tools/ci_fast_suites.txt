@@ -177,6 +177,7 @@ test_playtest_release
 test_playtest_ui_nov22
 test_points_elsewhere
 test_poison_chance
+test_poison_keep
 test_poison_outing
 test_premise_centring
 test_premise_migration
