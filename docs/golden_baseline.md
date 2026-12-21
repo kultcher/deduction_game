@@ -68,13 +68,22 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 21, night secrets purged from the judge): `baseline_6f73c18`
+### Current baseline (Dec 21, the town's pile-on weakened): `baseline_5cb3aec`
+
+`tools/golden/baseline_5cb3aec/` is a local Linux capture of `claude/beadle-bandwagon-lowest` at `5cb3aec` (main merged in after #1229), captured twice and identical at `--tol 0`, and matching this PR's first capture (`baseline_d0d17e2`, on #1226) at `--tol 1e-9`. It is `baseline_6f73c18` with `CONSENSUS_BASE` 0.09 → 0.06 and `CONSENSUS_CAP` 0.22 → 0.15 (Michael, Dec 21: "lowest" from Beadle's 10-game test). Every voter's push from the town changes, so every seed diverges at its first meeting.
+- **42 (7 NPCs):** diverges at record 55 (day 2). Outcome unchanged: no hanging through day 4, still running.
+- **54875 (10 NPCs):** diverges at record 25 (day 1). Isolde (evil, Changeling) is still hanged on day 2. On day 3 the town now hangs Jory (the Demon, 5 votes) instead of Agnes (evil, Revenant, 6 votes), and good wins on day 3. Before: still running at day 4.
+- **692 (10 NPCs):** diverges at record 20 (day 1). On day 3 the town now hangs Odette (good, Sexton, 6 votes) instead of Hollis (the Demon, 5 votes). Still running at day 4.
+- **900 (7 NPCs):** diverges at record 17 (day 1). Outcome unchanged: no hanging through day 4, still running.
+- **98933 (10 NPCs):** diverges at record 20 (day 1). Outcome unchanged: Agnes (evil, Poisoner) hanged on day 3 by 5 votes; still running at day 4.
+
+### Previous baseline (Dec 21, night secrets purged from the judge): `baseline_6f73c18` (replaced Dec 21)
 
 `tools/golden/baseline_6f73c18/` is a local Linux capture of `claude/lantern-night-secret-purge` at `6f73c18` (main `36c2467` merged in, after #1226), captured twice and identical at `--tol 0`. It is `baseline_4544f3a` with the judge's retired night-secret errand removed (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions). The profile had been off since Nov 21 with its share kept home; now that share is home by construction, and `WALKER_CLAIM_SECRET` folds into `WALKER_CLAIM_HOME` (0.03 + 0.02 = 0.05). (It replaces this PR's earlier `baseline_e54179f`, taken before #1226.)
 - **No behaviour change:** at `--tol 1e-9` every seed matches `baseline_4544f3a`, with the same record counts, words, votes, hangings and outcomes. At `--tol 0` values differ only in their last floating-point digits (about 1e-16), because two interpolated shares are now one.
 - **Outcomes, unchanged** from `baseline_4544f3a` (below).
 
-### Previous baseline (Dec 21, the planter waits after a public denial): `baseline_4544f3a` (replaced Dec 21)
+### Earlier baseline (Dec 21, the planter waits after a public denial): `baseline_4544f3a` (replaced Dec 21)
 
 `tools/golden/baseline_4544f3a/` is a local Linux capture of `claude/beadle-planter-cooldown` at `4544f3a` (main merged in after #1209), captured twice and identical at `--tol 0`. It is `baseline_5912c2c` plus the planter cooldown (Michael, Dec 21; playtest 35941): evil plants no sighting of a frame the day after that frame publicly denied one, and the planter leans to an evil soul living on the murder block.
 - **42, 54875, 692 and 98933 are identical** to `baseline_5912c2c`.

@@ -430,4 +430,5 @@ const LINES = {
 	"question_held_to_word": "But that's not what you told me before!",
 	"answer_evidence_backs": "And the signs aren't all I have!",
 	"answer_evidence_against": "And yet—something you must hear!",
+	"meeting_relay_contest": "No, no! That's not what {dead} told me at all! {Pronoun} told me that {reading}!",   # Michael, Dec 21
 }

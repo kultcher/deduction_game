@@ -18,7 +18,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`.
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209.
 
 ## Keeping this current
 
@@ -334,6 +334,15 @@ Recency is attention-only (`sim/recency.gd`):
   is idle) and the Demon spares them. It ends when a reading from a poisoned night still came out true
   against evil, the gift is spent for good, or evil takes them for Delusional. Evil's choices only: no
   good mind's beliefs change.
+- **A relayed dead reading, contested** (`RelayContest`; Michael, Dec 21): when a living soul answers
+  a late relay with a different version of the dead's reading, each listener keeps only one version,
+  never both (two from the same dead soul, night and gift would read as the dead contradicting
+  themselves). A listener the dead told that night's reading itself keeps its own and takes the
+  version that matches. One already holding a version, heard second-hand before, keeps it (first
+  impressions stick). Anyone else takes the version of the teller it trusts more, and neither on a
+  tie (common: many have no view of one teller or the other). Third parties lose no trust in either
+  teller; the teller and the answerer, each told otherwise by the dead, doubt each other through the
+  swap rule. Lantern reviewed the weighing (Dec 21).
 - **A dead soul's reading, swapped** (`Social.dead_reading_swap`; Michael, Dec 20; smarter evil 3.3):
   a dead soul's reading passed on, by gossip or at the meeting's late relay, is checked against the
   one that soul told this listener itself (its firsthand hearsay, same night and gift). If they
@@ -594,6 +603,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   x16.7 above is the case's raw strength without the juror). Someone else's statement as grounds
   is weighed as before. Verified with
   `test_self_clash_challenge`. Golden doesn't move.
+- **2026-12-21 (a relayed dead reading, contested; Michael, Dec 21):** A late relay of a dead soul's
+  reading went unanswered, even by someone the dead told otherwise. → That soul (or an evil soul
+  answering a true relay against evil) answers before the town, and each listener keeps one version
+  by the rules above. Verified with `test_relay_contest`.
 
 - **2026-12-21 (evil's memory of a failed kill; playtest 73956, #1199):** A failed kill kept its −10
   penalty all game, after the Warden who explained it was dead. → It lifts once no protector could

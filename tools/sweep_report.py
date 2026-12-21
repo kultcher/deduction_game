@@ -395,7 +395,7 @@ def watch_stats(games):
         counts[f] = sum(r.get(f, 0) for r in games)
     # Michael's Dec 20 additions: summed tallies, and the games that carry them (older records don't).
     dec20 = {}
-    for key in ["kill_switch", "lie_rework", "block_pref", "cant_follow", "bare_accuse", "revenant_frame", "spare_delusional", "poison_keep", "failed_kill", "walker_read", "dead_invention"]:
+    for key in ["kill_switch", "lie_rework", "block_pref", "cant_follow", "bare_accuse", "revenant_frame", "spare_delusional", "poison_keep", "failed_kill", "walker_read", "dead_invention", "relay_contest"]:
         rows = [r["watch"][key] for r in games if key in r["watch"]]
         tot = defaultdict(int)
         for row in rows:
@@ -563,6 +563,19 @@ def dec20_section(d, frac, out):
                    % (t.get("opportunities", 0), g, t.get("opportunities", 0) / g if g else 0, t.get("opportunities", 0) / ev if ev else 0,
                       frac(t.get("fabricated", 0), t.get("opportunities", 0)), t.get("told_gossip", 0), t.get("told_meeting", 0),
                       t.get("caught_evil_teller", 0), t.get("caught_good_teller", 0)))
+    rc = d.get("relay_contest", {})
+    if rc.get("games"):
+        t = rc["tally"]
+        parts = []
+        for c, cn in (("good", "a good soul"), ("evil", "evil")):
+            for r, rn in (("true", "a true relay"), ("false", "an invented one")):
+                p = "%s_%s_" % (c, r)
+                n = t.get(p + "answers", 0)
+                if n:
+                    parts.append("%s answered %s %d times (the town sided with the teller %d, the answer %d, neither %d)"
+                                 % (cn, rn, n, t.get(p + "sided_teller", 0), t.get(p + "sided_answer", 0), t.get(p + "sided_neither", 0)))
+        out.append("- Contesting a relayed dead reading (Michael, Dec 21) in %d games: %s. Evil had %d chances to answer a true relay and took %d."
+                   % (rc["games"], "; ".join(parts) if parts else "no answers", t.get("evil_chances", 0), t.get("evil_took", 0)))
     ba = d.get("bare_accuse", {})
     if ba.get("games"):
         t = ba["tally"]
