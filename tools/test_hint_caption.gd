@@ -3,7 +3,7 @@
 ##   godot --headless --path . --script res://tools/test_hint_caption.gd
 extends SceneTree
 
-const Game = preload("res://game/game.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const C = preload("res://sim/content.gd")
 const HintCaption = preload("res://ui/hint_caption.gd")
 const LogText = preload("res://ui/log_text.gd")
@@ -29,23 +29,23 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
-	var g = Game.new()
-	g.detailed_logging = false
-	g.new_case(5, 10)
-	var w = g.w
-	# A good soul whose gift hints from a family on this script: its hint card, as
-	# MindAnswers files it at the second tier (sim/mind_answers.gd).
-	var holder = null
-	var pk: String = ""
-	for n in w.living_good():
-		pk = C.hint_package(w, n.role)
-		if pk != "":
-			holder = n
-			break
-	_check(holder != null, "a soul with a gift that hints")
-	if holder == null:
+	# A deal with a good soul whose gift hints from a family on its script, found by a
+	# setup-only search (Codex on #1216): the hint card is built as MindAnswers files it at
+	# the second tier (sim/mind_answers.gd).
+	var found: Dictionary = FixtureSeeds.search_deal(func(dg):
+		for n in dg.w.living_good():
+			var p: String = C.hint_package(dg.w, n.role)
+			if p != "":
+				return {"holder": n, "pk": p}
+		return {}, 10)
+	_check(not found.is_empty(), "a deal with a soul whose gift hints")
+	if found.is_empty():
 		_finish()
 		return
+	var g = found["g"]
+	var w = g.w
+	var holder = found["holder"]
+	var pk: String = found["pk"]
 	var card: Dictionary = {"kind": "hint", "subject": [holder.id], "source": holder.id, "private": true, "package": pk,
 		"roles": C.HINT_PACKAGES[pk]["roles"], "n": 999, "text": "%s hinted at %s." % [holder.name, C.HINT_PACKAGES[pk]["name"]]}
 	var cap: String = HintCaption.caption(card, w.case_script)
