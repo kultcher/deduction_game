@@ -1,12 +1,14 @@
 ## A Demon victim's cottage on the town map carries a mark at its top left (ui/map_view.gd,
 ## Michael, Dec 20): a question mark while its trace is still to be found, a checkmark once the
 ## player has searched it. Stages the Demon's kill on a real deal, then searches the scene.
+## Each cottage also shows its resident's initial (playtest 73956; Michael, Dec 21).
 ## Headless: checks the choice of mark and its placement, not pixels.
 ##   godot --headless --path . --script res://tools/test_map_scene_marks.gd
 extends SceneTree
 
 const MapView = preload("res://ui/map_view.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+const C = preload("res://sim/content.gd")
 
 var _checks: int = 0
 var _fails: int = 0
@@ -51,5 +53,18 @@ func _initialize() -> void:
 	_check(is_equal_approx(r.size.x, r.size.y), "the mark is round, not stretched")
 	_check(MapView.scene_mark_rect(Rect2(0, 0, 900, 800)).size.x <= 34.0 and MapView.scene_mark_rect(Rect2(0, 0, 10, 9)).size.x >= 14.0,
 		"the mark stays a small badge at every zoom")
+
+	# Each cottage shows who lives there: their board colour and initial at the bottom middle,
+	# faded once they've died (playtest 73956; Michael, Dec 21).
+	var other = g.w.living()[0]
+	var house := Rect2(300, 100, 90, 80)
+	var m: Dictionary = MapView.resident_marker(other, house)
+	_check(m["initial"] == other.name.substr(0, 1) and m["color"] == C.npc_color(other.id), "a cottage's marker is its resident's initial in their colour")
+	_check(is_equal_approx(m["center"].x, house.get_center().x) and m["center"].y < house.end.y and m["center"].y + m["r"] > house.end.y - 1.0,
+		"the marker sits at the bottom middle of the cottage")
+	var dead: Dictionary = MapView.resident_marker(found.victim, house)
+	_check(dead["color"].a < 1.0 and m["color"].a == 1.0, "a dead resident's marker is faded, a living one's is not")
+	_check(MapView.resident_marker(other, Rect2(0, 0, 900, 800))["r"] <= 15.0 and MapView.resident_marker(other, Rect2(0, 0, 10, 9))["r"] >= 8.0,
+		"the marker stays small at every zoom")
 	print("%d checks, %d failed" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)
