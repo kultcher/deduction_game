@@ -52,7 +52,7 @@ reading, so golden doesn't move (an earlier version wrote it onto every shared r
 
 ## What I measured, on what
 
-- **Golden:** re-baselined to `baseline_401a424`, two captures identical. On seed 900, evil drew once for an
+- **Golden:** re-baselined to `baseline_5912c2c` (on top of #1218's `baseline_1faf729`; first taken as `baseline_401a424` before #1186 and #1218), two captures identical. On seed 900, evil drew once for an
   invention on day 2, which shifts the stream: good no longer hangs Constance on day 3. The other four
   seeds are identical.
 - **Suites:** `test_dead_invention` (new, 14 checks, about 35 s locally) passes, with `test_poison_keep`

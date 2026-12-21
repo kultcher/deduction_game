@@ -68,13 +68,19 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 21, playtest 35941: citations that fit the case): `baseline_1faf729`
+### Current baseline (Dec 21, a reading invented for the dead, smarter evil 3.3): `baseline_5912c2c`
+
+`tools/golden/baseline_5912c2c/` is a local Linux capture of `claude/beadle-dead-reading-main` at `5912c2c` (main merged in after #1218), captured twice and identical at `--tol 0`. It is `baseline_1faf729` plus smarter evil 3.3 in Michael's scope (Dec 21, option 2): an evil soul that talked with a dead good soul who never claimed publicly may say it confided a gift that fits and a reading in it. Evil draws once per pair, which takes a value from the world's random stream whether or not it goes ahead.
+- **42, 54875, 692 and 98933 are identical** to `baseline_1faf729`.
+- **900 (7 NPCs):** diverges at refresh #27 (day 2). Constance (evil) had the chance to say the late Lian confided an Archivist reading for the first night, and drew. The shifted stream changes the beliefs after it. Before: good won on day 3 by hanging Constance. Now: no hanging through day 4, still running at the capture's end. (The same divergence as this PR's earlier `baseline_401a424`, taken before #1186 and #1218.)
+
+### Previous baseline (Dec 21, playtest 35941: citations that fit the case): `baseline_1faf729` (replaced Dec 21)
 
 `tools/golden/baseline_1faf729/` is a local Linux capture of `claude/beadle-35941-fixes` at `1faf729` (main `8b6c8b4` merged in, after #1186), captured twice and identical at `--tol 0`. It is `baseline_cbd02b5` plus the playtest 35941 fixes (Michael, Dec 21): an evil soul's good self follows a rewritten untold report; "it isn't me, look at the other" only for a reading that points the pair toward evil; a cited sighting delivers the night spoken; a repeated late relay is said as agreement; the Veteran never says its gift may have been turned.
 - **Behaviour is identical on all five seeds.** Ignoring reply text, the board and the meeting's case and spoken facts (`--ignore engine,reply,board,case_facts,spoken_facts`), every record matches `baseline_cbd02b5` at `--tol 0`, with the same record counts and outcomes.
 - **What diverged (one recap):** 42 (record 159, day 3): Dorian's nomination recap "I saw them out on the Market on the first night" now also puts that night's sighting on the board (#77), the night he named. 54875, 692, 900 and 98933 are identical.
 
-### Previous baseline (Dec 21, incremental daily core, a speed change): `baseline_cbd02b5` (replaced Dec 21)
+### Earlier baseline (Dec 21, incremental daily core, a speed change): `baseline_cbd02b5` (replaced Dec 21)
 
 `tools/golden/baseline_cbd02b5/` is a local Linux capture of `argon/incremental-daily-core` at `cbd02b5` (main `67dd6b3` merged in, after #1198, #1199 and #1208), captured three times and identical at `--tol 0`. It is `baseline_387f48b` with #1186, Argon's incremental daily `Connections.core` rebuild, finished by Lantern: on a new day with unchanged firsthand cards, only items that could have moved are re-tested against the seed. That means current members, items holding a card or context card new since the last full rebuild or now weighed differently (its hearing, doubt or reliability; `rebuild_known` keeps each card's fingerprint), and items touching someone whose status changed (residents of the block, for a reading that names no one). A seed that grew forces a full rebuild.
 - **A speed change under Michael's Dec 20 rule.** Ignoring the three new keys it keeps in core memory (`--ignore engine,rebuild_known,rebuild_status,seed_cards`), every record matches `baseline_387f48b` at `--tol 0`: no value, line, vote, hanging or outcome moves. The cause of the golden change is those state keys alone, not reasoning (Lantern).
