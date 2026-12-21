@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Base** | `main` (golden re-baselined on top of #1226 when it merges) |
+| **Base** | `main` at `36c2467` (after #1226) |
 | **Status** | PR open |
 | **Next actor** | Codex review, then Bailiff (golden-moving; after #1226) |
 | **Constants** | `CONSENSUS_BASE` 0.09 → 0.06, `CONSENSUS_CAP` 0.22 → 0.15 (value changes; Michael picked them, Dec 21) |
@@ -40,7 +40,7 @@ Suites touching the vote and the push pass locally: `test_martyr_declare`, `test
 `test_nomination_and_evil_tuning`, `test_readings_agree`, `test_roles_registry`, `test_social`,
 `test_social_evidence_boundary`, `test_vote_attribution`.
 
-Golden: see the PR (re-baselined on top of #1226).
+Golden: re-baselined to `baseline_d0d17e2` on top of #1226, two captures identical. Every seed diverges at its first meeting (the push changes every voter). Outcomes: 54875 now hangs the Demon on day 3 instead of the Revenant, and good wins; 692 now hangs a good Sexton on day 3 instead of the Demon; 42, 900 and 98933 end as before.
 
 ## Proposed for the backlog
 
