@@ -332,6 +332,8 @@ func _new_case() -> void:
 			remove_child(node)
 			node.queue_free()
 	_reveal_after_pacing = false
+	if meeting_view != null:
+		meeting_view.cancel_arrival()
 	_side_after_count = false   # a sidebar refresh waiting on the last case's count doesn't carry over
 	daily_guess_open = false
 	daily_guess_off_for = null
@@ -456,7 +458,21 @@ func open_field_manual(page_id: String = "") -> bool:
 		var sheet = g.w.case_script
 		script_roles = sheet.town + sheet.minions + sheet.demons
 	# Its contents page offers the tutorial again (Michael, Dec 20; it was in More).
-	return FieldManual.open(self, script_roles, page_id, not GameSettings.release_ui(), start_tutorial.bind([]))
+	return FieldManual.open(self, script_roles, page_id, not GameSettings.release_ui(), _replay_tutorial)
+
+## "Replay tutorial" in the Diabologue. From the title it closes the title first, and its music
+## with it, as the title's own Tutorial does. Mid-case it asks before the case is lost, as Main
+## Menu does (Michael, Dec 21; maintenance report A-H1).
+func _replay_tutorial() -> void:
+	if _cmd_busy or (g != null and (g.workshop_presenting or g.meeting_streaming())):
+		return
+	if title_screen != null and title_screen.visible:
+		title_screen.hide()
+		start_tutorial()
+	elif g != null and not g.w.game_over:
+		QuitConfirm.request(self, true, "tutorial", start_tutorial)
+	else:
+		start_tutorial()
 
 ## Back to the title screen (Michael, Dec 6). Mid-case it asks first, as leaving does; the case
 ## stays behind the title until a new one is dealt, and any tutorial ends.
@@ -473,6 +489,7 @@ func _request_main_menu() -> void:
 func show_main_menu() -> void:
 	_end_tutorial()
 	Sfx.set_loop(self, "crowd", false)
+	meeting_view.cancel_arrival()
 	# The case's own windows (the script, Case notes, any picker or popup) close, so none sits
 	# over the title or its New Case screen (Codex on #809).
 	for win in find_children("*", "Window", true, false):
