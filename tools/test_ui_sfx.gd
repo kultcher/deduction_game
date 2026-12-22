@@ -311,6 +311,13 @@ func _initialize() -> void:
 	mv.arrive()
 	await create_timer(mv.DUSK_ARRIVAL + 0.2).timeout
 	check(sfx.played == ["staff"], "arriving at the meeting strikes the staff after the gathering (%s)" % str(sfx.played))
+	# Leaving before it strikes keeps it silent (maintenance report A-H3, Dec 21).
+	gap.call()
+	sfx.played.clear()
+	mv.arrive()
+	mv.cancel_arrival()
+	await create_timer(mv.DUSK_ARRIVAL + 0.2).timeout
+	check(sfx.played == [], "leaving the meeting first cancels the staff (%s)" % str(sfx.played))
 	mv.queue_free()
 
 	# The execution and the night's reveal (catalog §7; Michael, Dec 20).
