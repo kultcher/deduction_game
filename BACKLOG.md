@@ -113,10 +113,10 @@ step 4.
 
    - **A faked quiet night, behind a Warden or Veteran bluff** (design note §3.4). Approved
      to build (Michael, Dec 21): option (c), with no trace. When an evil soul is bluffing the Warden or the
-     Veteran, the Demon has a 1 in 5 chance on an eligible night, at most once a game, to fake a quiet
+     Veteran, the Demon has a 2 in 5 chance on an eligible night, at most once a game, to fake a quiet
      night, as in Clocktower (the conditions are in the design note): it still uses its ability, so it still leaves home, chooses someone and visits their block, but "kills" someone
      already dead. A Veteran bluffer can then claim the save and point toward the Demon frame's block;
-     a Warden bluffer can claim whom they guarded. Herald drafts a wiki note for Michael.
+     a Warden bluffer can claim whom they guarded. In progress: #1243, with the wiki note in #1244.
      - **With it, a rework of the Warden save's flat 70%** (Michael, Dec 21). Replace it with the real
        explanations for a quiet night: a Veteran, a broken Warden, or a faked one. The player's ward
        isn't one of them, because both of its outcomes are announced at the next meeting.

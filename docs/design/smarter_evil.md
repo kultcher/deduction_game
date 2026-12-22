@@ -56,7 +56,7 @@ Each notes what already exists nearby.
 - **3.3, a reading invented for the dead:** built (#1209, merged), at a 50% chance, the same as good's
   relay. A living soul the dead told otherwise can contest it, and evil may contest true readings
   (#1234, merged).
-- **3.4, a faked quiet night:** approved to build: 1 in 5 on an eligible night, once a game, no trace. A rework of the
+- **3.4, a faked quiet night:** approved, and in progress (#1243): 2 in 5 on an eligible night, once a game, no trace. A rework of the
   Warden save's 70% goes with it.
 - **3.5, reading an unclaimed walker:** built, with no guardrails (#1206, merged).
 - **3.6, corroborating a teammate's walking claim:** tested, and approved to build after 3.4, for the
@@ -145,7 +145,9 @@ person when they would have had the reading.
 ### 3.4 A faked quiet night, behind a Warden or Veteran bluff
 
 **Approved to build (Michael, Dec 21, evening; Beadle):** option (c), with no trace.
-- **How often:** a 1 in 5 chance on each eligible night, at most once a game.
+- **How often:** a 2 in 5 chance on each eligible night, at most once a game. Michael raised it from 1 in
+  5 (Dec 21), because it measured rarer than estimated: about 1 game in 25, against about 1 in 13 at
+  2 in 5. In progress as #1243.
 - **An eligible night** needs all of these:
   - the ordinary Demon, not another Demon type;
   - night 2 or later, with five or more alive;

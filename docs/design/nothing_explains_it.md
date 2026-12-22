@@ -385,21 +385,25 @@ not the fade, when the judge can't imagine the player lying?
 | The clash-lift | **Dropped.** |
 | The player's sightings (V1) | **Heard at 90% by a listener who gives the player average credibility,** up to 98% at the highest and down to 82% at the lowest. |
 | The innocent walk (A) | **5% down to 1%.** Built and tested with the player's sightings, since it does almost nothing alone. |
-| The player's lookout missing someone | **5% down to 1%.** What the lookout did *not* see isn't scaled by credibility for now. |
+| The player's lookout missing someone | **5% down to 1%.** What the lookout did *not* see ("X did not leave their home", "nobody stirred") is scaled by credibility too, the same as a sighting. |
+| Who a Night Watch's list leaves out | **If the watcher is taken for evil, it says next to nothing,** as with the Monitor since Dec 4 (#1238, open; found from 35941). A similar small fix to old Lamplighter counts follows. |
 | An honest walker staying home | **5% down to 1%.** |
 | A Demon's victim being evil | **Stays at 5%.** |
 | The Confessor's 8% error rate | **Leaning to remove:** poison and Delusion should cover it, as with the Night Watch. Lantern checks the facts first. |
 | The 30% on a passed-on "home" | **Open.** He asked for its history. |
 | The Warden save's 70% | **Rework,** alongside the faked quiet night (smarter_evil.md §3.4; Lantern). Replace it with the real explanations for a quiet night: a Veteran, a broken Warden, or a faked one. |
 
-**All of this is built and tested first. None of it is final until he has seen the results.** The last
-eight rows came later the same evening, after Lantern's audit of other extra-doubt allowances.
+**Approved to land (Michael, later on Dec 21),** the 1% walker changes included, after he saw the
+results. "Honest claims followed in full" still waits for its A/B test. The rows from the player's
+sightings down came after Lantern's audit of other extra-doubt allowances.
 
 **The player's sightings, his direction:** "The player knows that they are infallible and good, but the
 town doesn't. They have some trust in the player due to their station/expertise, but some distrust"
 because of the player's occult knowledge.
 - **The aim:** "about 1/3 of the total doubt that an NPC would have in another townsfolk (weighing
   poison/delusion/evil)".
-- **It scales with credibility** (82% to 98%, 90% at average), to build and test.
+- **It scales with credibility:** 0.80 + 0.20 × credibility, so 82% to 98%, and 90% at average.
+- **Absences scale the same way** (Michael, Dec 21; replaces "absences not scaled"). The lookout names
+  who left and who stayed, so both rest on the player's word alike.
 - **If this proves too powerful:** "the solution … is to change Lookout, not how NPCs reason about
   facts."
