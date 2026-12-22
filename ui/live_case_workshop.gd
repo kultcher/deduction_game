@@ -803,7 +803,8 @@ static func challenge_refusals(view: Dictionary, card: Dictionary, side: String)
 	var passed_on: bool = card.has("relay_source") and side == "transmission"
 	var out: Array = ["", "", "", ""]
 	if not RCh.honest_allowed(view, card, side):
-		out[0] = TermDefs.TIPS.why_not_mistaken
+		# On a relay, what can't touch the passing-on may still have fooled the reading itself.
+		out[0] = TermDefs.TIPS.why_not_relayed if passed_on and RCh.honest_allowed(view, card, "original") else TermDefs.TIPS.why_not_mistaken
 	if card.get("role", "") != "surveyor" or not card.get("data", {}).has("count"):
 		out[2] = TermDefs.TIPS.why_not_unlikely
 	elif passed_on:
