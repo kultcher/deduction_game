@@ -40,7 +40,7 @@ static func movement_inputs(view: Dictionary, cards: Array, knowledge: Dictionar
 		roles.append([role, role_hearing(cards, person.id, role)] if weighted else role)
 	var has_struct_trace: bool = include_context and cards.any(func(x): return x.kind == "trace" and x.get("data", {}).has("family"))
 	return [cards.filter(func(c): return c.has("relay_source") or c.kind in ["sighting", "trace", "coverage", "alibi"] or is_night_refusal(c) or (include_context and c.kind == "secret_claim") or (has_struct_trace and ((c.kind == "context" and c.get("context_kind", "") in ["home", "work", "haunt", "bond"]) or c.kind == "location")) or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "sexton", "confessor"])), roles] \
-		+ ([float(view.confessor_share), view.get("regular_haunts", {})] if float(view.get("confessor_share", 0.0)) > 0.0 else [])
+		+ ([float(view.confessor_share), view.get("regular_haunts", {}), view.get("confessor_open"), view.get("confessor_told")] if float(view.get("confessor_share", 0.0)) > 0.0 else [])
 
 static func role_of(cards: Array, person: String, knowledge: Dictionary = {}) -> String:
 	if person == knowledge.get("self", ""):

@@ -74,7 +74,7 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 	# The face switch (#805's face_off view) is keyed too.
 	var demon_kinds: Array = ["demon_death", "demon_attack", "silenced"] if delayed_share > 0.0 else ["demon_death", "demon_attack"]
 	var demon_evs: Array = tl.get("events", []).filter(func(ev): return str(ev.get("kind", "")) in demon_kinds)
-	var env_in: Array = [ids, view.people, tl.get("deaths", {}), demon_evs, view.get("chronology", {}), float(view.get("confessor_share", 0.0)), view.get("regular_haunts", {}), view.get("script_minions", []), view.get("evil_count", 2), delayed_share, bool(view.get("face_off", false))]
+	var env_in: Array = [ids, view.people, tl.get("deaths", {}), demon_evs, view.get("chronology", {}), float(view.get("confessor_share", 0.0)), view.get("regular_haunts", {}), view.get("script_minions", []), view.get("evil_count", 2), delayed_share, bool(view.get("face_off", false)), view.get("confessor_open"), view.get("confessor_told")]
 	var innocents: Array = face_innocents(view)
 	if not innocents.is_empty():
 		env_in.append(innocents)  # whose glimpse uses up a night's one stolen face (face_used)
@@ -127,6 +127,14 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 	var summon: Array = []
 	var c_share: float = float(view.get("confessor_share", 0.0))
 	if c_share > 0.0:
+		# Who could still be the Confessor, as masks (LiveActivityBase.mark_confessor_open); -1 with no stamp.
+		var open_mask: int = -1
+		var told_mask: int = 0
+		if view.has("confessor_open"):
+			open_mask = 0
+			for i in range(n):
+				open_mask |= (1 << i) if ids[i] in view.confessor_open else 0
+				told_mask |= (1 << i) if ids[i] in view.confessor_told else 0
 		var known: Dictionary = view.get("regular_haunts", {})
 		for i in range(n):
 			var sp: Dictionary = view.people[i]
@@ -136,7 +144,7 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 			summon.append({"person": i, "work": _block_code(C.loc_block(work)) if C.LOCATIONS.has(work) else -1,
 				"h0": -2 if 0 >= h_cnt else (_block_code(C.loc_block(str(hs[0]))) if hs.size() > 0 and C.LOCATIONS.has(str(hs[0])) else -1),
 				"h1": -2 if 1 >= h_cnt else (_block_code(C.loc_block(str(hs[1]))) if hs.size() > 1 and C.LOCATIONS.has(str(hs[1])) else -1),
-				"share": c_share, "p_work": Tuning.Roles.CONFESSOR_SUMMON_WORKPLACE})
+				"share": c_share, "open": open_mask, "told": told_mask, "p_work": Tuning.Roles.CONFESSOR_SUMMON_WORKPLACE})
 	var env_out: Dictionary = {
 		"summon": summon,
 		"face": {"share": changeling_share(view), "deaths": deaths, "innocents": innocents, "idle": gift_idle_through(view)},
@@ -151,6 +159,29 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 		_env_cache.clear()
 	_env_cache[env_k] = {"input": env_in.duplicate(true), "env": env_out}
 	return env_out
+
+## How often a good person out that night still says "I was home" (or refuses to say), by what they
+## have claimed among these cards (Michael, Dec 21): GOOD_OWN_ALIBI_OUT for a claimed walker, who
+## hides a gift, and for the unclaimed; STAY_HOME_ALIBI_OUT for a gift that stays home. Three keep
+## the older rate, having a reason: a lie since excused (its own `out_rate`), a claimed Unrequited,
+## and a Sexton on a night it says it tolled. A real Unrequited's own worlds keep it too (card slot 19).
+static func _own_home_out_rate(card: Dictionary, cards: Array) -> float:
+	if card.has("out_rate"):
+		return float(card.out_rate)
+	var who: String = str(card.get("subject", card.get("source", "")))
+	var role: String = role_of(cards, who)
+	if role == "" or bool(C.ROLES.get(role, {}).get("night_walk", false)):
+		return GOOD_OWN_ALIBI_OUT
+	var night: int = int(card.get("night", -1))
+	for c in cards:
+		if bool(c.get("quoted", false)):
+			continue
+		if str(c.get("kind", "")) == "secret_claim" and claim_walks(c) and str(c.get("subject", c.get("source", ""))) == who:
+			return GOOD_OWN_ALIBI_OUT
+		if str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "sexton" and str(c.get("source", "")) == who \
+				and int(c.get("data", {}).get("night", c.get("night", -1))) == night:
+			return GOOD_OWN_ALIBI_OUT
+	return STAY_HOME_ALIBI_OUT
 
 static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Array, answers: Dictionary, role_tok_map: Dictionary, curse: Dictionary = {}, summon: Array = [], face: Dictionary = {}) -> Dictionary:
 	var c_count: int = cards.size()
@@ -190,10 +221,12 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 		card_ints[s_off + 11] = int(sm.h0)
 		card_ints[s_off + 12] = int(sm.h1)
 		card_ints[s_off + 15] = -1 - s_i
+		card_ints[s_off + 16] = int(sm.get("open", -1))
+		card_ints[s_off + 17] = int(sm.get("told", 0))
 		card_doubles[(c_count + s_i) * 2] = float(sm.share)
 		card_doubles[(c_count + s_i) * 2 + 1] = float(sm.p_work)
 	var inc_map: Dictionary = {}
-	var default_nw_err: float = Tuning.Workshop.NIGHTWATCH_REPORT_ERROR
+	var nw_err: float = Tuning.Workshop.NIGHTWATCH_REPORT_ERROR
 	var id_idx: Dictionary = {}
 	for ii in range(ids.size()):
 		id_idx[ids[ii]] = ii
@@ -360,7 +393,14 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 
 		card_doubles[c_i * 2] = (1.0 - float(card.get("self_doubt", 0.0))) if card.get("known_self", false) else (float(card.answer_weight) if kind_code == 11 else float(card.get("hearing_weight", 1.0)))
 		# The second slot: a report's error, or an alibi's or refusal's good out-rate (out_rate, an excused lie).
-		card_doubles[c_i * 2 + 1] = float(card.get("out_rate", GOOD_OWN_ALIBI_OUT)) if kind_code == 5 or kind_code == 11 else clampf(float(card.get("report_error", default_nw_err)), 0.02, 0.45)
+		if kind_code == 5 or kind_code == 11:
+			card_doubles[c_i * 2 + 1] = _own_home_out_rate(card, cards)
+			# The rate a holder of the Unrequited keeps, in billionths (LiveActivityKernel.UnrequitedLikelihood).
+			card_ints[off + 19] = roundi(float(card.get("out_rate", GOOD_OWN_ALIBI_OUT)) * 1e9)
+		elif str(card.get("role", "")) == "confessor":
+			card_doubles[c_i * 2 + 1] = clampf(float(card.get("report_error", Tuning.Workshop.CONFESSOR_REPORT_ERROR)), 0.02, 0.45)
+		else:
+			card_doubles[c_i * 2 + 1] = clampf(float(card.get("report_error", nw_err)), nw_err, 0.45)
 		# A Changeling on the script (FlagMayBeFace): this glimpse may be its stolen face, and a
 		# Night Watch list may name a face. Off the script, nothing here changes.
 		var face_share: float = float(face.get("share", 0.0))
@@ -379,10 +419,10 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 				# A list speaks of everyone, so its error is by person (Codex on #911): the proven
 				# innocent keep the whole chance, in [18] (who) and [19] (their error, in billionths).
 				var told_err: float = card_doubles[c_i * 2 + 1]
-				card_doubles[c_i * 2 + 1] = clampf(maxf(told_err, fc_rest), 0.02, 0.45)
+				card_doubles[c_i * 2 + 1] = clampf(maxf(told_err, fc_rest), nw_err, 0.45)
 				if fc_rest < fc:
 					card_ints[off + 18] |= int(glimpsed_mask.get(int(card.get("night", -1)), 0))
-					card_ints[off + 19] = roundi(clampf(maxf(told_err, fc), 0.02, 0.45) * 1e9)
+					card_ints[off + 19] = roundi(clampf(maxf(told_err, fc), nw_err, 0.45) * 1e9)
 
 	return {"ints": card_ints, "doubles": card_doubles}
 

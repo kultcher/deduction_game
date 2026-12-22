@@ -1,6 +1,6 @@
 ## Taking stock, stages 2a and 2b (docs/design/npc_questions.md section 1; sim/taking_stock.gd; Michael,
 ## Dec 11 and 17): what an NPC makes of the hanged, in private. A good soul's reading follows its own
-## belief; evil blends with the town or disrupts (the lull, doubt), holds to it for the day and logs
+## belief; evil blends with the town or disrupts (the lull, doubt), keeps to what it said aloud and logs
 ## each lie; asking about a hanged person and "This case" agree; the two new questions ("Did we get
 ## that right?", "How many have we hanged?") and their answers. Stage 2b: the meeting beat over
 ## yesterday's hanging (speakers, the room strip, the player agreeing or keeping quiet), at most once a
@@ -215,6 +215,22 @@ func _keeps_word(g, ev, t, st: Dictionary) -> void:
 	_check(str(Stock.stated(g.w, ev, t).band) == str(st.band), "a day later it says the same, whatever the draw")
 	_check(Stock._holds(g.w, t, {"day": -1, "aloud": true, "town": "unsure"}), "and still does when the town had no view before")
 	_check(not Stock._holds(g.w, t, {"day": -1, "aloud": false, "town": now}), "an answer never given aloud isn't kept")
+	# The town's talk of them fading over the days isn't a crossing; something new said of them is.
+	var log_was: Array = g.w.public_log.duplicate()
+	var day_was: int = g.w.day
+	var said := {"day": day_was, "aloud": true, "town": ""}
+	for i in range(4):
+		g.w.public_event("accusation", [t.id], g.w.living_good()[i].id)
+	said.town = Stock.town_band(g.w, t.id)
+	g.w.day = day_was + 12
+	_check(Stock.is_evil_band(said.town) and not Stock.is_evil_band(Stock.town_band(g.w, t.id)) and Stock._holds(g.w, t, said), "the town's heat fading (%s to %s) doesn't free it to change" % [said.town, Stock.town_band(g.w, t.id)])
+	for i in range(8):
+		g.w.public_event("clear", [t.id], g.w.living_good()[i % 4].id)
+	_check(not Stock._holds(g.w, t, said), "the town newly clearing them does")
+	said["said_day"] = g.w.day
+	_check(Stock._holds(g.w, t, said), "but not on a day it has already said it")
+	g.w.day = day_was
+	g.w.public_log = log_was
 	if now != "unsure":
 		var other: String = "good" if Stock.is_evil_band(now) else "evil"
 		_check(not Stock._holds(g.w, t, {"day": -1, "aloud": true, "town": other}), "once the town has crossed to the other side, it thinks again")

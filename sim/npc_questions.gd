@@ -435,6 +435,8 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 			record["rapport"] = true
 		if not reply_line.is_empty():
 			lines.append(reply_line)
+			if q == "stock" and reply_how != "neutral":
+				_stock().stated(w, n, w.by_id[target], true)  # the reply says where it stands (review of #1248)
 	n.player_answers.append(record)
 	w.dlog.add("npc_question_answer", "player", n.id, record.duplicate(true))
 	# Naming someone the asker holds something about may draw it out (Michael, Dec 17).
@@ -456,7 +458,6 @@ static func stock_reception(w, n, t, direction: String) -> String:
 	var mine: String = "evil" if _stock().is_evil_band(b) else ("good" if _stock().is_good_band(b) else "")
 	if mine == "":
 		return "neutral"
-	_stock().stated(w, n, t, true)  # its reply says where it stands
 	return "agree" if mine == direction else "contradict"
 
 

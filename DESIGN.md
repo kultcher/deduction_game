@@ -893,7 +893,8 @@ player's case; it doesn't search for theories.**
   them). The outside suspicion is a flat 0.1 seed, so in practice friendships and
   rivalries are what tilt the prior.
 - **Readings:** the listener's own readings count nearly as fact (error 0.002), others' at
-  error 0.01 (a Night Watch list 0.08), each discounted by source doubt (below). The
+  error 0.01 (a Night Watch list or Monitor report only by its watcher's poison and Delusional
+  chance; Michael, Dec 21), each discounted by source doubt (below). The
   Seer's red herring is averaged over every possible herring, including Marked's 50%.
 - **Soft testimony:** a good source's claims bind; an evil source's role declaration may
   be a bluff (bluff weight 0.92, so bare claims count weakly). One lie never voids every
@@ -1359,6 +1360,11 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   had it out or blind at its window; not when it glimpsed the Demon out itself), and on a roll of its
   Insight times the pressure on the Demon. A logged lie with no special penalty: the usual catches
   apply, the vouch's above all.
+- **Backing the Demon's walking claim** (Michael, Dec 21-22; `Evil.back_walking_claim`): when the Demon
+  has told the town it walked a block that night, a Minion who lives there and was home may say it saw
+  the Demon there. The same roll and the same plausibility checks as the alibi lie, never at the
+  night's murder block, and it's the Minion's only sighting for that night. For the Demon only. The
+  risk is a witness who saw the Demon elsewhere: they distrust the Minion and can say so.
 - **Two frames** (Michael, Dec 11-12; [two_frames.md](docs/design/two_frames.md), step 1):
   the scapegoat is evil's **Minion frame**, and evil also keeps a **Demon frame**, never the
   same person. The Demon frame is picked from good souls not proven innocent, preferring a

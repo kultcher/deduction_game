@@ -59,8 +59,7 @@ Each notes what already exists nearby.
 - **3.4, a faked quiet night:** built (#1243): 2 in 5 on an eligible night, once a game, no trace. A
   rework of the Warden save's 70% goes with it.
 - **3.5, reading an unclaimed walker:** built, with no guardrails (#1206, merged).
-- **3.6, corroborating a teammate's walking claim:** tested, and approved to build after 3.4, for the
-  Demon's claims only to start with.
+- **3.6, corroborating a teammate's walking claim:** built, for the Demon's claims only to start with.
 - **The cap on doubted readings** is held.
 
 ### 3.1 Spare the Delusional
@@ -214,8 +213,13 @@ Evil backs a teammate's walking bluff with a made-up sighting. For example, a De
 Night Watch says it watched the Square while really killing on the Docks, and a Minion who lives on
 the Square says "yes, I saw them on the Square".
 
-- **Tested, and approved to build (Michael, Dec 21, evening; Beadle, after 3.4):** for the Demon's claims
-  only, to start with. `[decided]`
+- **Built (Michael, Dec 21-22; Beadle; `Evil.back_walking_claim`):** for the Demon's claims only, to
+  start with. The alibi lie's rule: the Minion's Insight times the pressure on the Demon, no new
+  constant and no new wording.
+  - The Minion lives on the block the Demon told the town it walked, and was home that night.
+  - Not at that night's murder block, not if its own gift would have it out or blind at its window, and
+    not if the Demon has said it was home.
+  - It's the Minion's one sighting for that night, and it's logged as a lie.
 - **Beadle's test:** a day-2 meeting, with the Demon claiming the Night Watch. Suspicion of the Demon:
 
   | | Before the claim | After the claim | Once backed |
@@ -224,7 +228,12 @@ the Square says "yes, I saw them on the Square".
   | With an honest witness | 18% | 27% | 18% |
 
   The Minion's own suspicion rose about 3 points.
-- **Not tested:** Warden or Lamplighter claims, a neighbour who contradicts the story, and win rates.
+- **An honest neighbour who saw the Demon elsewhere** catches the lie, loses nearly all trust in the
+  Minion, and says so at the meeting if the town knows they walk. They may instead put it down to a
+  Changeling. The rest of the town still comes down on the Demon. A neighbour who was home and saw
+  nobody has nothing the town can weigh, only a spoken answer.
+- **Not tested:** Warden claims, and win rates. A Lamplighter's claim names no one block, so it isn't
+  backed.
 - **Nearby today:** evil's alibi lie (#1004), where a Minion on its Demon's block may say it saw the
   Demon stay in, and the existing catches for a sighting a listener can contradict.
 

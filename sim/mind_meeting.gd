@@ -531,7 +531,8 @@ static func block_safety(w, d) -> float:
 ## `ignore_beloved`: whether it would be shareable but for the Unrequited's hold on its beloved
 ## (MindCallOn counts those as held back; Codex on #654).
 static func _public_sighting_allowed(w, n, b: Dictionary, ignore_beloved: bool = false) -> bool:
-	if n.is_evil() and Evil.is_teammate(w, n, b.who): return false
+	# (Except the made-up one that backs its Demon's walking claim; Michael, Dec 22.)
+	if n.is_evil() and Evil.is_teammate(w, n, b.who) and not b.get("backs", false): return false
 	if not ignore_beloved and Burdens.withholds_info_on_beloved(w, n, [str(b.who)], "a sighting"): return false
 	var pre_def = C.role_def(n.claimed_role)
 	if pre_def != null:
@@ -715,6 +716,8 @@ static func _volunteer_night_sightings(w, n, lines: Array, facts: Array, bump: f
 		lines.append_array(_observation_lines(n, sgroups, "town", "volunteer", not lines.is_empty()))
 		w.dlog.think(n.id, "lie", "Told the town a made-up sighting of %s, as the scripted case has it." % w.by_id[sb.who].name, {"lie": true})
 		Evil.note_told_sighting(w, n, sb)
+	if n.is_evil():
+		Evil.back_walking_claim(w, n)  # its Demon's walking story, told already (Michael, Dec 22)
 	var score = indiscretion(n) + trait_of(n, "confidence")
 	var panic = paranoia(w, n)
 	# bump: being called on by the Demonologist ("Call on") lowers the bar a little.

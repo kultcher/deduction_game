@@ -11,6 +11,7 @@ extends SceneTree
 const Game = preload("res://game/game.gd")
 const Evil = preload("res://sim/evil.gd")
 const Mind = preload("res://sim/mind.gd")
+const EvilFrames = preload("res://sim/evil_frames.gd")
 const MindVote = preload("res://sim/mind_vote.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const Tuning = preload("res://sim/tuning.gd")
@@ -150,7 +151,9 @@ func _settled_block() -> void:
 	# still names a Revenant frame that no longer holds, so the next look at it is a switch.
 	var was_frame = w.evil_plan.get("revenant_frame", "")
 	w.evil_plan["revenant_frame"] = want.id
-	MindVote.dry_margin(w, ev, block_t.id)
+	w.meeting = {"block": "", "block_count": 0, "nominated": [], "results": [], "pending": {}}
+	var plain: Array = w.living_good().filter(func(x): return not x.id in [EvilFrames.frame(w, "demon"), EvilFrames.frame(w, "minion")])
+	MindVote.dry_margin(w, ev, plain[0].id)
 	check(str(w.evil_plan["revenant_frame"]) == want.id, "a dry vote leaves the switch to be noted, and logged, for real")
 	w.evil_plan["revenant_frame"] = was_frame
 	w.meeting = m

@@ -3,7 +3,8 @@
 ##     it isn't wholly closed today, and otherwise denies it, with no card;
 ##   - evil, not bluffing a burden, answers "the reader is lying", "their gift is turned" or a
 ##     denial, each a logged lie, and the usual gift answer follows;
-##   - any other good soul denies it or says the reader's gift misled them, never "lying";
+##   - any other good soul denies it or says the reader's gift misled them, or that the reader is
+##     lying, in like shares to evil's (Michael, Dec 21);
 ##   - pressed with a sighting it answers with "I was home", a Changeling or Confessor guess takes
 ##     the place of "the witness is lying" only where the script allows one.
 ##   godot --headless --path . --script res://tools/test_confront_secret.gd

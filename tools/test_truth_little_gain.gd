@@ -11,6 +11,7 @@ extends SceneTree
 
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const FabricationCheck = preload("res://sim/fabrication_check.gd")
+const Tuning = preload("res://sim/tuning.gd")
 const Evil = preload("res://sim/evil.gd")
 
 var checks: int = 0
@@ -26,6 +27,35 @@ func _seer(w, pair: Array, yes: bool) -> Dictionary:
 	var e: Dictionary = {"data": {"pair": pair.duplicate(), "yes": yes}, "text": "I looked at %s: %s" % [w._names(pair), "one of them reads as the Demon" if yes else "neither is the Demon"]}
 	return Evil._stamp_fake(w, e, "seer", false)
 
+## The pair and frame the rule's own conditions hold for, measured with the check's arithmetic: "one of
+## them is" is safe for the team and barely moves the frame, and "neither is" is safe too. Which good
+## souls those are depends on the public record, so it isn't taken for granted (Dec 22: the first pair's
+## lie had stopped being safe on main). `cover`: one whom evil can clear with the Demon, where that
+## leaves the Demon clearly less suspected than the truth would. {} if there are none.
+func _fits(w, n, goods: Array) -> Dictionary:
+	var margin: float = Tuning.Evil.FABRICATION_CHECK_MARGIN
+	var little: float = Tuning.Evil.LIE_GAINS_LITTLE
+	var push := func(a: Dictionary, id: String) -> float: return float(a.after.get(id, 1.0)) - float(a.before.get(id, 0.0))
+	var safe := func(a: Dictionary) -> bool: return not a.is_empty() and not a.get("impossible", false) and float(a.lift) <= margin
+	for i in range(goods.size()):
+		for j in range(i + 1, goods.size()):
+			var pair: Array = [goods[i], goods[j]]
+			var rest: Array = goods.filter(func(x): return not x in pair)
+			var lie: Dictionary = FabricationCheck.assess(w, n, _seer(w, pair, true), rest)
+			if not safe.call(lie):
+				continue
+			var truth: Dictionary = FabricationCheck.assess(w, n, _seer(w, pair, false), rest)
+			if not safe.call(truth):
+				continue
+			for f in rest:
+				if push.call(lie, f) >= little:
+					continue
+				for x in goods:
+					var cover: Dictionary = FabricationCheck.assess(w, n, _seer(w, [x, w.demon_id], false), [f]) if x != f else {}
+					if safe.call(cover) and push.call(cover, f) < little and float(truth.after[w.demon_id]) - float(cover.after[w.demon_id]) >= little:
+						return {"pair": pair, "frame": f, "cover": x}
+	return {}
+
 func _init() -> void:
 	var found: Dictionary = {}
 	for day in [2, 3]:
@@ -34,7 +64,10 @@ func _init() -> void:
 			var evil: Array = g.w.living().filter(func(m): return m.is_evil() and m.claim_public and m.claimed_role == "seer" and str(g.w.evil_plan["bluffs"].get(m.id, "")) == "seer")
 			var rivals: bool = evil.size() > 0 and g.w.living().any(func(m): return m != evil[0] and m.claim_public and m.claimed_role == "seer")
 			var goods: Array = g.w.living_good()
-			return {"n": evil[0].id, "goods": goods.map(func(m): return m.id)} if not evil.is_empty() and not rivals and goods.size() >= 3 else {}, 10)
+			if evil.is_empty() or rivals or goods.size() < 3 or evil[0].id == g.w.demon_id:
+				return {}
+			var fit: Dictionary = _fits(g.w, evil[0], goods.map(func(m): return m.id))
+			return {} if fit.is_empty() else {"n": evil[0].id, "goods": fit.pair + [fit.frame], "cover": fit.cover}, 10)
 		if not found.is_empty():
 			break
 	check(not found.is_empty(), "a 10-NPC deal with evil bluffing the Seer in public, unchallenged, and three living good souls")
@@ -75,7 +108,7 @@ func _init() -> void:
 
 	# The lie stands when it shields a teammate: "neither X nor the Demon is the Demon" does nothing to
 	# the frame, but the truth would leave the Demon more suspected (Michael, Dec 21; Steward A1).
-	var cover: Dictionary = _seer(w, [gs[0], w.demon_id], false)
+	var cover: Dictionary = _seer(w, [str(found.cover), w.demon_id], false)
 	var r6: Dictionary = FabricationCheck.vet(w, n, cover, func(): return [{"entry": _seer(w, pair, false), "why": "gives the other answer"}], frame)
 	check(str(r6.outcome) == "ok" and w.demon_id in r6.entry.data.pair, "a lie that shields the Demon is kept (%s)" % str(r6.outcome))
 	check(w.dlog.entries.any(func(e): return str(e.get("data", {}).get("use", "")) == "lie_shields" and str(e["data"].get("shields", "")) == w.demon_id), "and why is logged")

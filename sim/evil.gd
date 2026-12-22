@@ -1116,13 +1116,15 @@ static func gather_night_intel(w) -> void:
 ## Readings count by how strongly they point at t (a Seer "yes" more than one of four in a
 ## Dowser's crowd); public clears cool it; older talk fades (HEAT_FADE a day).
 const HEAT_FADE = Tuning.Evil.HEAT_FADE
-static func public_heat(w, t) -> float:
+## `as_of`: the mood as it stood that day, with anything newer in full; -1 for today.
+static func public_heat(w, t, as_of: int = -1) -> float:
+	var at: int = as_of if as_of >= 0 else int(w.day)
 	var h = Tuning.Evil.PUBLIC_HEAT_BASE
 	for e in w.public_log:
 		if w.by_id.has(e["by"]) and w.by_id[e["by"]].is_evil():
 			continue
 		if t.id in e["subjects"]:
-			h += _heat_of(e, t.id) * pow(HEAT_FADE, w.day - e["day"])
+			h += _heat_of(e, t.id) * pow(HEAT_FADE, maxi(0, at - int(e["day"])))
 	return clampf(h, 0.0, 1.0)
 
 static func _heat_of(e: Dictionary, id: String) -> float:
@@ -2732,6 +2734,71 @@ static func alibi_lies(w, nd: int) -> void:
 		w.dlog.think(m.id, "lie", "Makes up seeing %s go in on night %d and never come out, though they were out: covering its Demon under pressure (p=%.2f)." % [d.name, nd, p],
 			{"lie": true, "why": "cover for its Demon", "subject": d.id, "night": nd, "p": p})
 		w.dlog.add("alibi_lie", m.id, d.id, {"night": nd, "p": snappedf(p, 0.001)}, "%s (evil) will say %s stayed in on night %d. [LIE]" % [m.name, d.name, nd])
+
+## The nights the Demon has told the town a walking story for, {night: block}: a made-up Night Watch
+## report it shared, or a watch or a guard it told of at the podium (note_walk_told).
+static func told_walks(w, d) -> Dictionary:
+	var out: Dictionary = w.evil_plan.get("walk_told", {}).get(d.id, {}).duplicate()
+	if d.claim_public and str(d.claimed_role) == "nightwatch":
+		for e in d.info_log:
+			if str(e.get("role", "")) == "nightwatch" and bool(e.get("shared", false)) and not e.get("disowned", false):
+				out[int(e.get("day", -1))] = str(e.get("data", {}).get("block", ""))
+	return out
+
+## An evil soul's walking duty told before the town: evil's others know where it says it was.
+static func note_walk_told(w, n, f: Dictionary) -> void:
+	if w.evil_plan.is_empty() or not n.is_evil() or not (f.get("watch_claim", false) or f.has("guard_claim")):
+		return
+	if not w.evil_plan.has("walk_told"):
+		w.evil_plan["walk_told"] = {}
+	var told: Dictionary = w.evil_plan["walk_told"].get(n.id, {})
+	told[int(f.get("day", -1))] = str(f.get("block", ""))
+	w.evil_plan["walk_told"][n.id] = told
+
+## Evil backs its Demon's walking claim (Michael, Dec 21 and 22; smarter evil 3.6): a Minion who lives on
+## the block the Demon says it walked, and was home that night, may say it saw the Demon there. Measured
+## first: it lowers the town's suspicion of the Demon, at a small cost to the Minion. For the Demon only.
+## The alibi lie's rule (alibi_lies): its Insight weighted by the pressure on the Demon, its own seeded
+## draw, once a night, and no new constant. Not when its bluffed or claimed gift would have had it out or
+## blind at its window; nor where that night's kill was, which would put the Demon at the murder; nor when
+## the Demon has said it was home. It's the Minion's one sighting for that night: it makes up no other, and
+## makes none up if it already has one. Held as a made-up belief its cover mind takes as its own, and told
+## the town as any sighting is.
+static func back_walking_claim(w, m) -> void:
+	var d = w.demon()
+	if w.evil_plan.is_empty() or d == null or not d.alive or not m.is_evil() or m == d or m.silenced:
+		return
+	var walks: Dictionary = told_walks(w, d)
+	for k in walks:
+		var nd: int = int(k)
+		if nd < 0 or nd >= w.day or str(walks[k]) != str(m.home_block) or str(walks[k]) in [strike_block(w, nd), strike_block(w, nd, true)]:
+			continue
+		var key: String = "%s:%d" % [m.id, nd]
+		if not w.evil_plan.has("walk_backing"):
+			w.evil_plan["walk_backing"] = {}
+		if w.evil_plan["walk_backing"].has(key):
+			continue
+		if not str(m.history.get(w.time_key(nd, C.NIGHT), "home")).begins_with("home") or load("res://sim/mind_meeting.gd").says_home(w, d, nd):
+			continue
+		var bluff: String = str(w.evil_plan.get("bluffs", {}).get(m.id, ""))
+		if bluff_forbids_window(bluff, nd) or bluff_forbids_window(str(m.claimed_role), nd):
+			continue
+		if w.evil_plan["fake_sightings"].get(key) is Dictionary or m.beliefs.any(func(b): return int(b.get("day", -1)) == nd and int(b.get("phase", -1)) == C.NIGHT and str(b.get("who", "")) == d.id):
+			continue
+		var p: float = clampf(float(m.traits.get("insight", 0.5)) * town_view(w, d), 0.0, 1.0)
+		var r := RandomNumberGenerator.new()
+		r.seed = hash([w.seed_value, m.id, d.id, nd, "back_walking_claim"])
+		var draw: float = r.randf()
+		w.dlog.decision(m.id, "back_walking_claim", "roll", draw < p, {"mechanism": "probability", "probability": p, "draw": draw,
+			"insight": float(m.traits.get("insight", 0.5)), "demon_pressure": town_view(w, d)}, d.id)
+		w.evil_plan["walk_backing"][key] = draw < p
+		if draw >= p:
+			continue
+		w.evil_plan["fake_sightings"][key] = false
+		m.beliefs.append({"kind": "saw", "who": d.id, "loc": "", "block": m.home_block, "day": nd, "phase": C.NIGHT, "how": "window", "detail": "street", "fake": true, "backs": true})
+		w.dlog.think(m.id, "lie", "Makes up seeing %s on %s on night %d, where they told the town they were: backing its Demon's walking story (p=%.2f)." % [d.name, C.block_name(m.home_block), nd, p],
+			{"lie": true, "why": "backs its Demon's walking claim", "use": "walk_backing", "subject": d.id, "night": nd, "p": p})
+		w.dlog.add("walk_backing", m.id, d.id, {"night": nd, "block": m.home_block, "p": snappedf(p, 0.001)}, "%s (evil) will say it saw %s on %s on night %d. [LIE]" % [m.name, d.name, C.block_name(m.home_block), nd])
 
 static func bluff_forbids_window(bluff: String, nd: int) -> bool:
 	if bluff == "monitor":

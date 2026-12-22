@@ -7,8 +7,8 @@
 ## beliefs do. An evil soul speaks from its cover mind and chooses, by the blend-or-disrupt rule its
 ## other lies follow (Evil.blend_chance; Michael, Nov 18 and Dec 17): to blend, it says what the town
 ## publicly seems to think (Evil.town_view); to disrupt, it calls a hanged innocent one of them (the lull)
-## or a hanged teammate innocent (doubt). Once said, its reading of that person holds for the day, so it doesn't
-## contradict itself, and every lie is logged with its reason.
+## or a hanged teammate innocent (doubt). It keeps to a reading it has said aloud
+## (`stated`), so it doesn't contradict itself, and every lie is logged with its reason.
 ##
 ## The dead killed by the Demon get no opinion here (the Nov 10 rule stands for them): only the
 ## executed are taken stock of.
@@ -82,7 +82,8 @@ static func town_band(w, t_id: String) -> String:
 ## What n says t was: {"band", "lie", "why"}. A good soul says what it believes; evil blends or
 ## disrupts. Evil keeps to the first answer it gives aloud, as its verdict flipping from day to day was
 ## close to a tell, unless the town's view has since crossed from one side to the other (Michael, Dec 21;
-## Steward A6). One it has only settled for itself holds for the day.
+## Steward A6). Talk of them merely fading isn't a crossing: something new has to be said (review of
+## #1248). One it has only settled for itself holds for the day.
 ## `aloud`: n says it now. Otherwise the caller only wants to know where n stands, and no lie is logged
 ## (Steward A7).
 static func stated(w, n, t, aloud: bool = false) -> Dictionary:
@@ -124,18 +125,19 @@ static func stated(w, n, t, aloud: bool = false) -> Dictionary:
 
 ## Whether evil's settled answer about t still stands (stated).
 static func _holds(w, t, e: Dictionary) -> bool:
-	if int(e.get("day", -1)) == int(w.day):
-		return true
+	if int(w.day) in [int(e.get("day", -1)), int(e.get("said_day", -1))]:
+		return true  # settled today, or said again today
 	if not bool(e.get("aloud", false)):
 		return false
 	var was: String = str(e.get("town", "unsure"))
-	var now: String = town_band(w, t.id)
+	var now: String = band(_evil().public_heat(w, t, int(e.get("day", w.day))))
 	return not ((is_evil_band(was) and is_good_band(now)) or (is_good_band(was) and is_evil_band(now)))
 
 
 ## Evil's answer given aloud: kept from now on, and logged the first time.
 static func _say(w, n, t, e: Dictionary) -> void:
 	e["aloud"] = true
+	e["said_day"] = int(w.day)
 	if bool(e.get("logged", false)):
 		return
 	e["logged"] = true
@@ -161,6 +163,7 @@ static func say_count(w, n) -> void:
 		if not e.has("aloud"):
 			continue  # proven good: no choice of its own
 		e["aloud"] = true
+		e["said_day"] = int(w.day)
 		if bool(e.lie) and not bool(e.logged) and not bool(e.get("counted", false)):
 			e["counted"] = true
 			names.append("%s %s" % [d.name, "one of the evil" if is_evil_band(str(e.band)) else "innocent"])

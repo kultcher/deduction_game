@@ -70,6 +70,8 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		# An excused caught lie's softer out-rate (LiveAssessment._mark_excuses) is scored by the
 		# movement factor, so it must be in the key (found by test_caught_lie_softening).
 		key_input.append(cards.map(func(c): return c.get("out_rate", -1.0)))
+	if cards.any(func(c): return c.has("report_error")):
+		key_input.append(cards.map(func(c): return c.get("report_error", -1.0)))  # an unmixed list's doubt (_list_broken)
 	if cards.any(func(c): return c.has("broken_chance")):
 		# A count mixed with no broken chance is still mixed (its evil teller says nothing).
 		key_input.append(cards.map(func(c): return [c.get("broken_chance", 0.0), c.get("count_mix", false)]))
@@ -107,7 +109,7 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	if "changeling" in view.get("script_minions", []):
 		key_input.append(["changeling", view.script_minions, view.get("evil_count", 2), bool(view.get("face_off", false))])  # stolen faces in the movement model
 	if float(view.get("confessor_share", 0.0)) > 0.0:
-		key_input.append(["confessor_share", view.confessor_share])  # the summons in the movement model
+		key_input.append(["confessor_share", view.confessor_share, view.get("confessor_open"), view.get("confessor_told")])  # the summons in the movement model
 	if (not view.get("own_home", {}).get("nights", {}).is_empty() or not view.get("own_home", {}).get("out_nights", {}).is_empty()) and (has_rel_move or not is_live_view):
 		key_input.append(view.own_home)  # the movement model reads the listener's known home nights
 	# Augur levels and the Hexer factor's day presence (LiveActivity.hex_kills) both read the
@@ -1441,6 +1443,12 @@ static func _list_broken(view: Dictionary, cards: Array, listener: Dictionary) -
 			var copy: Dictionary = card.duplicate()
 			copy["broken_chance"] = nw_broken.call(card)
 			out.append(copy)
+			continue
+		var err: float = SourceDoubt.unmixed_error(view, listener, card)
+		if err > 0.0:
+			var told: Dictionary = card.duplicate()
+			told["report_error"] = err
+			out.append(told)
 			continue
 		out.append(card)
 	return out
