@@ -397,8 +397,6 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			card_doubles[c_i * 2 + 1] = _own_home_out_rate(card, cards)
 			# The rate a holder of the Unrequited keeps, in billionths (LiveActivityKernel.UnrequitedLikelihood).
 			card_ints[off + 19] = roundi(float(card.get("out_rate", GOOD_OWN_ALIBI_OUT)) * 1e9)
-		elif str(card.get("role", "")) == "confessor":
-			card_doubles[c_i * 2 + 1] = clampf(float(card.get("report_error", Tuning.Workshop.CONFESSOR_REPORT_ERROR)), 0.02, 0.45)
 		else:
 			card_doubles[c_i * 2 + 1] = clampf(float(card.get("report_error", nw_err)), nw_err, 0.45)
 		# A Changeling on the script (FlagMayBeFace): this glimpse may be its stolen face, and a

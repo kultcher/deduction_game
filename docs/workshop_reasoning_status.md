@@ -499,8 +499,13 @@ not NPC memory of the answer as a fact.
   `workshop/live_activity_pack.gd`).
 - **A Night Watch list or Monitor report** is doubted only as far as its watcher may have been
   poisoned or Delusional (Michael, Dec 21). The flat 8% error on top is gone
-  (`SourceDoubt.unmixed_error` covers the ones not weighed whole). A Confessor's word on who it met
-  keeps its 8% (`CONFESSOR_REPORT_ERROR`).
+  (`SourceDoubt.unmixed_error` covers the ones not weighed whole). A Confessor's word on whom it met,
+  and where, is doubted only for an evil Confessor: a broken one gets the soul wrong, never the meeting.
+- **What the player saw is heard at 0.80 + 0.20 × credibility** (82% to 98%, 90% at the usual 0.5;
+  Michael, Dec 21), not the 0.35 + 0.65 × trust anyone else's sighting gets. A case's own weight still
+  follows credibility too. What a vigil did not see isn't faded.
+- **Three 5% allowances are 1%** (Michael, Dec 21): a vigil missing someone, an honest claimed walker
+  staying home, and a good person out with no reason to be. A Demon's victim stays 95% good.
 - **With a Changeling on the script, any glimpse may be its stolen face, and it wears one a
   night.** When someone publicly proven innocent was glimpsed that night, the others glimpsed
   that night are more likely to have really been there, unless the listener believes the innocent was
@@ -510,7 +515,7 @@ not NPC memory of the answer as a fact.
   in its own face only at the script's other walking Minions' rate (`minion_walk_rate_as_itself`);
   Vigils, traces and toll nights still see every walk (Michael, Dec 12, option (a)). A claim of a gift
   that keeps its holder home is already weighed by the movement model: an honest holder is out
-  1 night in 20, against about 1 in 5 for someone with no claim. A good soul is out only on a
+  1 night in 100, against about 1 in 6 for someone with no claim. A good soul is out only on a
   walking gift, a burden that walks (the Unrequited) or a summons; the judge keeps no "night secret"
   (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions).
 

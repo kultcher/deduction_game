@@ -387,7 +387,11 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 					adapted[id]["hearing_weight"] = hearing
 			elif not shared and (facts[id].kind in ["sighting", "alibi"] or anon_meeting) and adapted.has(id):
 				if not ("learned" in owners[id] and facts[id].source == input.listener.id):
-					adapted[id]["hearing_weight"] = clampf(float(adapted[id].get("hearing_weight", 1.0)) * (Tuning.Workshop.SIGHTING_TRUST_BASE + Tuning.Workshop.SIGHTING_TRUST_SLOPE * best_trust), Tuning.Workshop.SIGHTING_HEARING_FLOOR, 1.0)
+					# What the player saw is heard nearly in full (Michael, Dec 21); anyone else's word fades with trust in them.
+					var heard_as: float = Tuning.Workshop.SIGHTING_TRUST_BASE + Tuning.Workshop.SIGHTING_TRUST_SLOPE * best_trust
+					if str(facts[id].source) == "player":
+						heard_as = Tuning.Workshop.PLAYER_SIGHTING_BASE + Tuning.Workshop.PLAYER_SIGHTING_SLOPE * player_cred
+					adapted[id]["hearing_weight"] = clampf(float(adapted[id].get("hearing_weight", 1.0)) * heard_as, Tuning.Workshop.SIGHTING_HEARING_FLOOR, 1.0)
 			if facts[id].kind not in ["info", "claim"]:
 				continue
 			var testimony: bool = adapted.get(id, {}).get("testimony_only", false)

@@ -318,7 +318,9 @@ func _test_case_eval_end_to_end() -> void:
 	c_plaus.cards = ["mon_nw"]
 	c_plaus.conclusion = {"type": "evil", "target": p0, "at": "Original alignment"}
 	var ev_plaus: Dictionary = CaseEval.evaluate(view_plaus, c_plaus)
-	_check(absf(q_mon - 1.0) < 1e-9 and absf(ev_plaus.posterior - ev_plaus.prior) < 0.08,
+	# Since stray walks went from 5% to 1% (Michael, Dec 21), someone walking by at all is less usual
+	# for an honest Monitor to see, so the reading costs it about 10 points here instead of under 8.
+	_check(absf(q_mon - 1.0) < 1e-9 and ev_plaus.posterior > ev_plaus.prior - 0.08 and ev_plaus.posterior < ev_plaus.prior + 0.12,
 		"Monitor has no free honesty token (q=%.2f; plausible reading alone: prior=%.3f -> post=%.3f)" % [q_mon, ev_plaus.prior, ev_plaus.posterior])
 
 	# 1c. Honest Monitor fairness with a square crosser:
