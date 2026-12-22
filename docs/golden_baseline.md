@@ -68,7 +68,13 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 22, no legal world standing for an impossible one): `baseline_1fa8d67`
+### Current baseline (Dec 22, a liar's third Lamplighter count): `baseline_fb68b30`
+
+`tools/golden/baseline_fb68b30/` is a local Linux capture of `claude/lantern-third-count` at `fb68b30` (#1262 and main after #1261 merged in), captured twice and identical. It is `baseline_1fa8d67` with one change Michael asked for (Dec 21): Lamplighter counts past the two the judge weighs as sound or broken say nothing in worlds where their teller is evil. Before, they were believed outright. (It replaces this PR's earlier `baseline_9c9358c`, taken before #1262.)
+- **692 (10 NPCs):** diverges at record 180 (day 2). The vote on Hollis still fails 3 of 10, with Lian voting yes instead of Constance. Constance (the Poisoner) is still hanged on day 3 by 7 votes; still running at day 4.
+- **42, 900, 54875 and 98933:** identical to `baseline_1fa8d67`.
+
+### Previous baseline (Dec 22, no legal world standing for an impossible one): `baseline_1fa8d67` (replaced Dec 22)
 
 `tools/golden/baseline_1fa8d67/` is a local Linux capture of `claude/lantern-fallback-burden` at `1fa8d67` (on main `11fc938`), captured twice and identical. It is `baseline_c320107` with one fault fixed in the case judge (Astra, #1245): a world where a Rumormonger holds a lone burden, which the deal never makes, could share a group with a legal one and take a small weight from it.
 - **54875, 692 and 98933 (10 NPCs):** only private beliefs move, from day 1, by at most 0.009 (692, Lian). In 54875 one listener also stores reasons about three people it stored none for before (day 3). No words, votes, hangings, kills or outcomes change.

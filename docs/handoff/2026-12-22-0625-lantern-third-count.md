@@ -1,7 +1,8 @@
 # 2026-12-22, Claude-Lantern: a liar's third Lamplighter count (claude/lantern-third-count)
 
-- **Base:** `main` at `643d96c` (after #1252 and #1248). **Status:** ready for review; moves golden, re-baselined
-  as `baseline_9c9358c`. **Next:** Bailiff.
+- **Base:** `main` after #1261, with #1262 (`7ec6163`) merged in; lands after it. **Status:** ready,
+  waiting on Michael about the slowdown; moves golden, re-baselined as `baseline_fb68b30`. **Next:** Michael,
+  then Bailiff.
 - **Asked by:** Michael, Dec 21 (through Seneschal).
 
 ## What changed
@@ -25,8 +26,8 @@ in the case, not only a sighting (`case_eval_classes.gd`, checked in `test_sight
   118.8, 124.9 and 115.2 s here, nothing else running. The judge answers as many movement questions
   (498 and 493), but 184 have spare counts and need more tables (2,070 in all, from 1,437). The other four
   seeds have none and pay nothing. There's no cap on how many tellers can have spare counts.
-  **Measure any speed change wholly before this PR (`baseline_c320107`) or wholly after it
-  (`baseline_9c9358c`), not across it.**
+  **Measure any speed change wholly before this PR (`baseline_1fa8d67`) or wholly after it
+  (`baseline_fb68b30`), not across it.** The times above were taken before #1262.
 
 ## Review
 A Night Watch list under a fallen omen could push a liar's count out of the mix without its being taken as
