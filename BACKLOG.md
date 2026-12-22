@@ -8,11 +8,11 @@ places being shaped live in role_exploration.md. Built, settled and closed items
 and removed on Dec 20.
 
 **Hold on new backlog work (Michael, Dec 21):** no lead picks up a new backlog item until Michael
-lifts the hold. Work already assigned continues.
+lifts the hold. Work already assigned continues. **Lifted for smarter evil only** (Michael, Dec 21,
+evening); it stays for everything else.
 
 **Priority (Michael, Dec 11):** the items in the [Priority section](#priority-michael-dec-11)
-come first. What's left: smarter evil's undesigned ideas and follow-ups (no new backlog work for Beadle, Dec 20)
-and the Brute (held).
+come first. What's left: smarter evil's remaining pieces (off hold, Dec 21) and the Brute (held).
 
 **Priorities (Michael, Nov 20 reprioritization):** clear section 2 (small features and
 tuning) as far as possible, plus "Graded gossip". The rest of sections 3 and 4 waits.
@@ -98,42 +98,25 @@ step 4.
 ## Priority (Michael, Dec 11)
 
 **Michael, Dec 11; cleaned Dec 18 and Dec 19.** The rest of the Dec 11 slate is built and closed
-(in BACKLOG_COMPLETED.md). What's left: smarter evil's undesigned ideas and follow-ups, and the
-Brute, held.
+(in BACKLOG_COMPLETED.md). What's left: smarter evil's remaining pieces, and the Brute, held.
 
 1. **Smarter evil** (merged by Michael, Dec 11). Design note, with every ruling:
    [docs/design/smarter_evil.md](docs/design/smarter_evil.md). The decided pieces are built and
-   closed (BACKLOG_COMPLETED.md, "Built, Dec 19"). **Beadle takes no new backlog work until Michael
-   says (Dec 19); since Dec 20 he's off hold only for the playtest 58715 fixes and reviews.** What's left:
+   closed (BACKLOG_COMPLETED.md), including four of the five Dec 18 ideas: sparing the Delusional,
+   poisoning rather than killing, a reading invented for the dead, and reading an unclaimed walker.
+   **Off hold (Michael, Dec 21).** What's left:
 
-   - **More ideas (Michael, Dec 18).** Awaiting design.
-     - **Spare the Delusional.** When evil works out that someone is likely Delusional, it avoids
-       killing them. This is usually noticeable on gifts that track evil, since evil knows who else is
-       evil. Today evil already spares a soul who has *publicly claimed* a Burden, Delusional
-       included (`Evil._hangable_lead`, Michael, Dec 6); this extends it to Delusion evil infers.
-     - **Poison rather than kill a strong ongoing gift.** With a Poisoner in play and a good soul who
-       has revealed a strong ongoing gift, evil leans toward poisoning them night after night
-       instead of killing them. Today the Poisoner already poisons a suspected Warden when the Demon
-       goes for someone prominent, and can poison a claimed Veteran first so the kill lands.
-     - **A reading invented for the dead.** When someone dies without having shared one or more of
-       their readings, evil has a small chance to invent a reading it could plausibly have heard
-       from them. It must really have talked with that person when they would have had the reading.
-       This overlaps with, and needs checking against, the Medium's relays of the dead.
-     - **A faked quiet night, behind a Warden or Veteran bluff.** When an evil soul is bluffing the
-       Warden or the Veteran, the Demon has a small chance to fake a quiet night, as in Clocktower:
-       it still uses its ability, so it still leaves home, chooses someone and visits their block,
-       but "kills" someone already dead. A Veteran bluffer can then claim the save and point toward
-       the Demon frame's block; a Warden bluffer can claim whom they guarded. Optional:
-       - the visit leaves an extra trace at that place, if it needs no major restructuring (held
-         otherwise);
-       - a Warden bluffer also names the Demon frame as a night sighting. A walker is seen by
-         someone out on its route about half the time, so this fits only when the guarded door is
-         on the frame's plausible route.
-     - **Reading an unclaimed walker.** When evil sees an unclaimed, non-evil soul out at night (a
-       street or window sighting), it narrows their likely gift (at least a Lamplighter, possibly a
-       Night Watch, Confessor or Medium) and adjusts its kill and poison priorities to match.
+   - **A faked quiet night, behind a Warden or Veteran bluff** (design note §3.4). Moving ahead
+     (Michael, Dec 21): option (c), with no trace. When an evil soul is bluffing the Warden or the
+     Veteran, the Demon has a small chance to fake a quiet night, as in Clocktower: it still uses its
+     ability, so it still leaves home, chooses someone and visits their block, but "kills" someone
+     already dead. A Veteran bluffer can then claim the save and point toward the Demon frame's block;
+     a Warden bluffer can claim whom they guarded. **How often evil fakes one goes to Michael first.**
+     - **With it, a rework of the Warden save's flat 70%** (Michael, Dec 21). Replace it with the real
+       explanations for a quiet night: a Veteran, a broken Warden, or a faked one. The player's ward
+       isn't one of them, because both of its outcomes are announced at the next meeting.
 
-     Owner: **Beadle**.
+     Owners: **Beadle** (the faked night), **Lantern** (the 70%). `[decided]`
 
    - **The Changeling wears the Demon's face on purpose** (Michael, Dec 6, via Seneschal; from the
      #769 review). Today `Changeling.pick_face()` (`sim/roles/changeling.gd`) picks the living
@@ -143,7 +126,8 @@ Brute, held.
      It needs a rule for when that pays, and a logged reason. The rest of the Changeling's work is
      built and closed (Dec 18); this piece folded into smarter evil (Michael, Dec 18).
 
-     Owner: **Beadle**.
+     Owner: **Beadle**, who writes a short recommendation; nothing is built until Michael picks
+     (Dec 21).
 
      [tentative] (Michael, Dec 18)
 
@@ -151,16 +135,18 @@ Brute, held.
      example, a Demon bluffing the Night Watch says it watched the Square while really killing on the
      Docks, and a Minion who lives on the Square says "yes, I saw them on the Square". **Test first**
      whether this ever helps the bluff, or only makes the Demon look more suspicious; build it only
-     if it helps. Owner **Beadle**. `[decided: test first]`
+     if it helps. Owner **Beadle**, who is running the test now (Dec 21). `[decided: test first]`
 
    - **The Revenant frame's follow-ups,** after a playtest: the Revenant that "stops defending"
-     itself, or "provokes". Not chosen yet (Michael, Dec 18). Owner: **Beadle**.
+     itself, or "provokes". Not chosen yet (Michael, Dec 18). Beadle writes a short recommendation;
+     nothing is built until Michael picks (Dec 21). Owner: **Beadle**. [tentative]
 
    - **NPCs search for totems** (from "Revenant seeks execution", playtest 55774). Not built. Kept
      on the backlog as tentative (Michael, Dec 19). Owner: **Beadle**. Folded in from BACKLOG_WATCH (Michael, Dec 20): the Revenant
      can hide a new totem each day, and the burned-totem notice warns of it; whether the totem
      search can keep pace is a balance question (54875). [tentative] A Revenant re-hiding its totem where the last
-     one was burned stays as is (Michael, Dec 21; playtest 73956).
+     one was burned stays as is (Michael, Dec 21; playtest 73956). Beadle writes a short
+     recommendation; nothing is built until Michael picks (Dec 21).
 
    - **Should a bus earn evil trust:** left for now (Michael, Dec 18). Lantern's sweep, passive and
      bot halves, agrees: a bus buys at most a day's small cover, and the Demon voting against its

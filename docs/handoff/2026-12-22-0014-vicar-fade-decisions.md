@@ -11,8 +11,7 @@ has seen the results.
   Lantern. Michael asked for this one explicitly, so the hold on new items doesn't cover it.
 - `CHANGELOG.md`: Dec 21's "Decided, not yet built" list, and the role-pitch line now cites #1236.
 
-**Open:** the 30% on a
-passed-on "home" and the Warden save's 70%, whose history Michael asked for.
+**Open:** the 30% on a passed-on "home", whose history Michael asked for.
 
 **Measured:** nothing by me; docs only. The backlog figures are Lantern's batch.
 

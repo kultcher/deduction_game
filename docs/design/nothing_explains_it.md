@@ -390,7 +390,7 @@ not the fade, when the judge can't imagine the player lying?
 | A Demon's victim being evil | **Stays at 5%.** |
 | The Confessor's 8% error rate | **Leaning to remove:** poison and Delusion should cover it, as with the Night Watch. Lantern checks the facts first. |
 | The 30% on a passed-on "home" | **Open.** He asked for its history. |
-| The Warden save's 70% | **Open.** He asked for its history. |
+| The Warden save's 70% | **Rework,** alongside the faked quiet night (smarter_evil.md §3.4; Lantern). Replace it with the real explanations for a quiet night: a Veteran, a broken Warden, or a faked one. |
 
 **All of this is built and tested first. None of it is final until he has seen the results.** The last
 eight rows came later the same evening, after Lantern's audit of other extra-doubt allowances.
