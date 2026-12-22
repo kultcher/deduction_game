@@ -7,10 +7,16 @@
 ## What changed
 1. **What the player saw is believed more.** NPCs hear the player's sightings, and the player's word
    that nobody passed, at 0.80 + 0.20 x credibility: 90% at the usual standing, never certain.
+   **"Nobody passed" ends up slightly weaker at the usual standing:** it used to be heard in full with
+   a 5% miss. Against a claimed walker it goes from about 10.5:1 to 8.5:1, and is stronger only from a
+   credibility of about 0.62. Michael approved the 90% for absences too (Dec 21).
+   Passed on by an NPC, neither is heard above the player's own word, and heard from both, the
+   player's own word counts, a case since withdrawn included (review of #1249).
 2. **Three allowances go from 5% to 1%:** a vigil on someone's own block missing them, a claimed
    walker having stayed home, and a stay-at-home soul being out for no reason.
-3. **The Confessor's reading has no flat 8% doubt** and no 2% floor. It's doubted for poison and
-   Delusion, like other readings.
+3. **A Confessor's word on whom it met, and where, has no flat 8% doubt** and no 2% floor. Only an evil
+   Confessor's is doubted: a poisoned or Delusional one gets the soul's goodness wrong, never the
+   meeting.
 4. `DEMON_VICTIM_GOOD` stays at 0.95; Michael's decision is now beside it.
 
 ## Measured
@@ -29,7 +35,8 @@
 ## What the batch didn't cover
 - A lookout contradicting a **claimed walker** ("nobody left that house" about someone who says they
   walked).
-- Lookouts that catch **innocent walkers**. Both now weigh more, so watch for them in playtests.
+- Lookouts that catch **innocent walkers**. These sightings weigh more now, so watch for them in
+  playtests. A lookout that contradicts a claimed walker weighs a little less at the usual standing.
 
 ## Seen, not fixed
 **A disproved vouch can make a liar look more honest.** When an NPC saw someone out and an evil soul
