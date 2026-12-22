@@ -38,14 +38,14 @@ static func _mixed_lists(view: Dictionary, cards: Array) -> Array:
 ## sighting contest already lets it say anything. The kernel weighs the two by fit
 ## (LiveActivityKernel.ScoreMixed).
 static func _factors_cs(view: Dictionary, cards: Array, observations: Array) -> Array:
-	return [_list_mix(view, cards, observations, _mixed_lists(view, cards))]
+	return [_list_mix(view, cards, observations, _mixed_lists(view, cards), {})]
 
-static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists: Array) -> Dictionary:
+static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists: Array, log_memo: Dictionary = {}) -> Dictionary:
 	if lists.is_empty():
 		return _factors_core(view, cards, observations)[0]
 	var list: Dictionary = lists[0]
 	var rest: Array = lists.slice(1)
-	var sound: Dictionary = _list_mix(view, cards, observations, rest)
+	var sound: Dictionary = _list_mix(view, cards, observations, rest, log_memo)
 	# Broken, the list says nothing about who walked, but the watcher still went out to
 	# watch that block (sim/world.gd walks it there whatever its gift): a duty-only copy
 	# keeps that (Codex on #273).
@@ -56,7 +56,7 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 	duty.erase("count_mix")
 	# A broken count says nothing about who was out; the Lamplighter still walked its round.
 	duty["data"] = {} if is_count else {"block": list.get("data", {}).get("block", ""), "seen": []}
-	var broken: Dictionary = _list_mix(view, cards.map(func(c): return duty if c.get("id", "") == list.id else c), observations, rest)
+	var broken: Dictionary = _list_mix(view, cards.map(func(c): return duty if c.get("id", "") == list.id else c), observations, rest, log_memo)
 	# (broken_cards below is the same list, for the outsider's scale.)
 	var b: float = clampf(float(list.get("broken_chance", 0.0)), 0.0, 1.0)
 	# The kernel scores the broken branch on the sound branch's scale (it divides by the sound
@@ -79,7 +79,7 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 		# Home that night, or out on other blocks than the one it puts me on (gap 2).
 		return home_nights.has(nk) or (out_nights.has(nk) and str(x.get("block", "")) not in out_nights[nk])
 	var private_free: Callable = func(cs: Array) -> Array: return cs.filter(func(x): return not x.get("known_self", false) and not known_false.call(x))
-	var log_scale: float = _log_good_of(view, private_free.call(cards)) - _log_good_of(view, private_free.call(broken_cards))
+	var log_scale: float = _log_good_of_memo(view, private_free.call(cards), log_memo) - _log_good_of_memo(view, private_free.call(broken_cards), log_memo)
 	# A count that no route mask of the other movement evidence fits makes the sound branch
 	# impossible (Lantern, Nov 19): it scores 0, so the count tells against its teller by fit.
 	# Only evidence that can't be a lie decides it (Lantern on #346): the count itself, the
@@ -158,6 +158,14 @@ static func own_glimpse_of_other(c: Dictionary, night_key: String, me: String, t
 
 ## Sum of log good profiles of a card list's plain profiles (no contests or guards: they don't
 ## touch the good column), with the outings it forces.
+static func _log_good_of_memo(view: Dictionary, cards: Array, memo: Dictionary) -> float:
+	var key: String = "|".join(PackedStringArray(cards.map(func(c): return str(c.get("id", "")) + (":d" if bool(c.get("duty_only", false)) else ""))))
+	if memo.has(key):
+		return float(memo[key])
+	var v: float = _log_good_of(view, cards)
+	memo[key] = v
+	return v
+
 static func _log_good_of(view: Dictionary, cards: Array) -> float:
 	var checked: Array = cards.duplicate()
 	var movement: Dictionary = _routes_dispatch(view, cards, {}, {}, false)
