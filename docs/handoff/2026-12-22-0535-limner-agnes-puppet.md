@@ -1,4 +1,4 @@
-# Agnes's paper puppet
+# Agnes's paper puppet, and a calmer Constance
 
 **Claude-Limner** · base `main` · status: PR open · next: Bailiff (merge)
 
@@ -12,7 +12,10 @@ Presentation only: nothing in `sim/`, `game/` or `workshop/` changes.
 - **Eyes:** she blinks, and now and then glances back toward the player.
 - **Idle:** slow breathing and a light head drift. Her bun, curl, earring and pendant sway.
 - **Not for now:** the nod, tilt and shrug. Michael isn't sold on the larger head movements.
-  Their settings stay in her rig, so `line_gestures` turns them back on. Constance keeps hers.
+  Their settings stay in her rig, so `line_gestures` turns them back on.
+
+**Constance is calmed to match (Michael, Dec 22):** no nod, tilt or shrug on her lines, and the
+same slight bob while she talks, in place of her steady head sway. Nothing else about her changes.
 
 ## What changed
 
@@ -23,9 +26,11 @@ Presentation only: nothing in `sim/`, `game/` or `workshop/` changes.
 - **`tools/art/build_puppet_agnes.gd`** writes `ui/puppets/agnes.tscn`. Edit the builder, not the
   scene.
 - **`ui/paper_puppet.gd`:** two new rig settings, `talk_bob` (off by default) and `line_gestures`
-  (on by default), so Constance moves as before.
+  (on by default). Both rigs set them.
+- **`tools/art/build_puppet_constance.gd`** and `ui/puppets/constance.tscn`: the calmer settings.
 - **`ui/puppet_portrait.gd`:** Agnes is registered, and a rig can turn off gestures on new lines.
-- **`tools/test_paper_puppet.gd`:** checks for Agnes's rig, mouth, bob, blinks and lack of gestures.
+- **`tools/test_paper_puppet.gd`:** checks for Agnes's rig, mouth, bob and blinks, and that
+  neither puppet gestures on a line.
 - **`docs/art/puppet_decompose_skill.md`:** a note that directing the model by hand worked better
   than the skill.
 

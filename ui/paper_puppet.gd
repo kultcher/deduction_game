@@ -89,8 +89,8 @@ const GESTURES = {
 	"shrug": {"shrug": [[0.0, 0.0], [0.3, 1.0], [0.65, 1.0], [1.15, 0.0]], "tilt": [[0.0, 0.0], [0.35, 0.35], [0.7, 0.35], [1.15, 0.0]]},
 }
 @export_group("Gestures")
-## Whether a new line may bring a gesture (ui/puppet_portrait.gd on_line). Off for Agnes: Michael
-## isn't sold on the larger head movements (Dec 22).
+## Whether a new line may bring a gesture (ui/puppet_portrait.gd on_line). Off for Agnes and
+## Constance: Michael isn't sold on the larger head movements (Dec 22).
 @export var line_gestures = true
 @export var gesture_tilt = 6.0          ## degrees at a full tilt
 @export var gesture_head_drop = Vector2(0.0, 8.0)   ## head offset at a full nod, canvas px

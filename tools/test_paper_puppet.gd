@@ -185,12 +185,24 @@ func _test_view() -> void:
 	view._process(1.0 / 30.0)
 	_check(view.puppet_host.viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED and not view.puppet_host.puppet.is_processing(),
 		"hidden, the puppet neither renders nor runs")
-	# The gestures come from the host's own RNG: the same lines give the same gestures.
+	var calm = PuppetPortrait.make("constance", false)
+	root.add_child(calm)
+	await process_frame
+	var gestured = false
+	for i in range(40):
+		calm.on_line()
+		gestured = gestured or calm.puppet.gesture != ""
+	_check(not gestured, "Constance: a new line never brings a nod, tilt or shrug (Michael, Dec 22)")
+	calm.queue_free()
+	# With a rig's line gestures on, they come from the host's own RNG: the same lines give the same
+	# gestures.
 	var h1 = PuppetPortrait.make("constance", false)
 	var h2 = PuppetPortrait.make("constance", false)
 	root.add_child(h1)
 	root.add_child(h2)
 	await process_frame
+	h1.puppet.line_gestures = true
+	h2.puppet.line_gestures = true
 	var g1 = []
 	var g2 = []
 	for i in range(20):
