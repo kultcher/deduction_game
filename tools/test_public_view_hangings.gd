@@ -37,6 +37,27 @@ func _passive(g) -> String:
 	return "wait"
 
 
+## A Revenant's curse at that hanging proves the hanged was evil, and that one of those who voted for it
+## has turned (Beadle, Dec 22): the view needs the vote's record to accept it. The hanging and its vote
+## are the game's own; the curse is injected, in the shape Revenant.trigger_curse publishes, since which
+## soul a passive town hangs isn't something to search for.
+func _curse(g, hanged: Dictionary) -> void:
+	var FC = preload("res://sim/fabrication_check.gd")
+	var id: String = str(hanged.id)
+	var ids: Array = [id]
+	var before: Dictionary = FC._posteriors(ReasonAttribution.public_view_from_world(g.w), FC.public_cards(g.w), ids)
+	var e: Dictionary = {"day": int(hanged.day), "kind": "curse", "subjects": [id], "by": id, "phase": preload("res://sim/content.gd").EVENING}
+	g.w.public_log.append(e)
+	var view: Dictionary = ReasonAttribution.public_view_from_world(g.w)
+	var curse: Dictionary = view.chronology.get("curse", {})
+	var after: Dictionary = FC._posteriors(view, FC.public_cards(g.w), ids)
+	g.w.public_log.erase(e)
+	var vote: Array = g.w.public_log.filter(func(v): return v.kind == "vote" and int(v.day) == int(hanged.day) and v.get("data", {}).get("nominee") == id)
+	check(vote.size() > 0 and str(curse.get("executed", "")) == id and not curse.get("yes_voters", []).is_empty()
+		and curse.get("yes_voters", []).all(func(y): return y in vote[-1].data.yes), "a curse at that hanging is in the view, with those who voted for it (%s)" % str(curse))
+	check(float(after.get(id, 0.0)) > 0.99 and float(before.get(id, 1.0)) < 0.99, "and the town is taken to know the hanged was evil (%.3f, before the curse %.3f)" % [float(after.get(id, -1.0)), float(before.get(id, -1.0))])
+
+
 func _init() -> void:
 	var g = Game.new()
 	g.detailed_logging = false
@@ -72,6 +93,7 @@ func _init() -> void:
 	var mview: Dictionary = ReasonAttribution.public_view_from_world(g.w)
 	g.w.executions.erase(entry)
 	check(not History.executed(mview, m.id, g.w.day), "a Martyr's death in someone's place isn't taken as a hanging")
+	_curse(g, first)
 	# Steward A12: public_view_from_world includes script role lists so Monitor tables match the script.
 	check(not view.get("script_town", []).is_empty() and view.script_town == (g.w.case_script.town if g.w.case_script != null else load("res://sim/script_def.gd").DEFAULT_TOWN), "public_view_from_world populates script_town")
 	check(view.has("script_minions") and view.has("script_demons") and not view.script_demons.is_empty(), "public_view_from_world populates script_minions and script_demons")

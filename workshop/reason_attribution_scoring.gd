@@ -28,6 +28,8 @@ static func public_view_from_world(w, supposed_victim: String = "") -> Dictionar
 			item["at"] = Evidence.stamp({"day": ev.day, "phase": ev.phase})
 		if ev.kind == "ward_announced":
 			item["data"] = {"night": int(ev.get("data", {}).get("night", -1))}
+		if ev.kind == "vote":
+			item["data"] = preload("res://workshop/public_evidence.gd").vote_record(ev.get("data", {}))
 		pub_events.append(item)
 	# The town's hangings are public, but the world never publishes them as events: it keeps
 	# them in `w.executions` (playtest 94541, Coroner, Nov 29). Without them no hanging was
