@@ -4,14 +4,13 @@
 accusations (#1106); the Revenant as the Minion frame (#1107); truth when the lie gains little
 (#1111), whose reveal line Michael approved on Dec 19. The surveys are in
 [docs/notes/smarter_evil_surveys.md](../notes/smarter_evil_surveys.md) (#1098, #1104). Still open:
-3.4 and 3.6 in section 3.
+the Warden save rework (3.4).
 
-**Update (Michael, Dec 21, evening): smarter evil is off hold.** 3.1, 3.2, 3.3 and 3.5 are built. 3.4
-is approved to build, and 3.6 after it. The Changeling's Demon face, the Revenant follow-ups and the
-totem search moved to BACKLOG_EXPLORATION.md, still tentative. **The backlog item closes when 3.4 (with
-the Warden save rework) and 3.6 are built.** Owner:
-Beadle, with Lantern and Quill.
-Written by Claude-Vicar, Dec 18; updated Dec 21.
+**Update (Dec 22): everything in section 3 is built.** The backlog item stays open only for the Warden
+save rework that goes with 3.4 (Lantern, who brings its shape to Michael first). The Changeling's Demon
+face, the Revenant follow-ups and the totem search moved to BACKLOG_EXPLORATION.md, still tentative
+(Michael, Dec 21). Owner: Beadle, with Lantern and Quill.
+Written by Claude-Vicar, Dec 18; updated Dec 22.
 
 Related notes: [two_frames.md](two_frames.md) (evil's Demon and Minion frames),
 [evil_truth_timing.md](evil_truth_timing.md) (when evil tells the truth),
@@ -143,10 +142,10 @@ person when they would have had the reading.
 
 ### 3.4 A faked quiet night, behind a Warden or Veteran bluff
 
-**Approved to build (Michael, Dec 21, evening; Beadle):** option (c), with no trace.
+**Approved (Michael, Dec 21, evening; Beadle):** option (c), with no trace.
 - **How often:** a 2 in 5 chance on each eligible night, at most once a game. Michael raised it from 1 in
   5 (Dec 21), because it measured rarer than estimated: about 1 game in 25, against about 1 in 13 at
-  2 in 5. In progress as #1243.
+  2 in 5. Merged as #1243.
 - **An eligible night** needs all of these:
   - the ordinary Demon, not another Demon type;
   - night 2 or later, with five or more alive;
@@ -154,8 +153,8 @@ person when they would have had the reading.
   - nobody evil badly needs dead.
 - **The bluffs:** a Veteran bluffer gets a new attack story. A Warden bluffer doesn't name the frame at
   the door.
-- **The Demon's role text:** "Can attack someone who is already dead to fake a quiet night." Herald
-  drafts a fuller wiki note for Michael's approval.
+- **The Demon's role text:** "Can attack someone who is already dead to fake a quiet night." Herald's
+  fuller wiki note is approved and merged (#1244).
 - **With it: the Warden save's flat 70%** (Michael, Dec 21; Lantern). Replace it with the real
   explanations for a quiet night: a Veteran, a broken Warden, or a faked one. The player's ward isn't
   one of them, because both of its outcomes are announced at the next meeting.
@@ -237,6 +236,36 @@ the Square says "yes, I saw them on the Square".
 - **Nearby today:** evil's alibi lie (#1004), where a Minion on its Demon's block may say it saw the
   Demon stay in, and the existing catches for a sighting a listener can contradict.
 
+### 3.7 The Night Watch bluff's block, and backing it (Michael, Dec 22)
+
+- **Built: the split.** Anyone evil bluffing the Night Watch says it watched the murder block on about half
+  the nights with a kill, else the frame's home block (`WATCH_BLUFF_AT_KILL` 0.5). In 30 passive
+  10-NPC games on main at `588a1808`, the town heard the murder block on 15 of 33 kill nights with it, and 16 of
+  32 without it. The share was already about half, by way of the planter's later rewrites, which fell from 12 to
+  1. What changed is that the night's own draw now decides it.
+- **Tested: a backed-up murder-block sighting.** Seven real day-2 deals, the Demon bluffing the Night Watch,
+  mean suspicion among the living good:
+
+  | | Framed soul | Bluffer | Minion backer |
+  |---|---|---|---|
+  | Before the report | 10% | 18% | 24% |
+  | After the report | 30% | 17% | 17% |
+  | Minion: "I saw the Night Watch there" | 32% | 14% | 18% |
+  | Minion: "I saw the framed soul there too" | 35% | 16% | 19% |
+  | Honest soul: the Night Watch there | 32% | 14% | - |
+  | Honest soul: the framed soul there | 37% | 16% | - |
+
+  - **A witness who contradicts it** (six deals, on main with #1252): a neighbour saying the framed soul never
+    left home halves it, 25% to 12%, and the bluffer rises from 18% to 26%. "I saw them on another street"
+    takes back only about 3 points, since it still puts them out at night.
+  - **Afterwards, backing costs the Minion about 3 points** more than staying quiet, whether the bluffer is
+    proven evil or the framed soul proven good.
+- **Left out (Michael, Dec 22): any extra Minion backing for this bluff.** Neither the Demon claiming a Minion's
+  own block so it can be backed, nor a Minion seconding "I saw the framed soul there too". Backing adds only 2 to
+  5 points to a report that already adds 20, and one neighbour's alibi undoes it. 3.6 stays as built, though it
+  hardly ever comes up: no Minion had a night it could back in any of these games, since backing never puts the
+  Demon at the murder.
+
 ## 3a. Rulings from playtest 35941 (Michael, Dec 21)
 
 - **Built: the planter's cooldown** (Beadle; #1226, merged). Evil waits at least a
@@ -252,7 +281,6 @@ the Square says "yes, I saw them on the Square".
 
 - **Done:** the two surveys and the bare-accusation measurement (#1098), with Michael's rulings
   above (Dec 18).
-- **Now (Dec 21):** Beadle builds 3.4, with Lantern on the Warden save's 70%, then 3.6. Each piece
-  goes in its own PR, naming any new constant.
+- **Left (Dec 22):** the Warden save's 70%, Lantern.
 - **Moved out (Michael, Dec 21):** the Changeling face, the Revenant follow-ups and the totem search are
   in BACKLOG_EXPLORATION.md, still tentative.

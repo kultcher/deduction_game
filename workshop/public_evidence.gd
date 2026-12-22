@@ -116,6 +116,17 @@ static func demon_victims(events: Array, ids: Array) -> Array:
 				result.append(person)
 	return result
 
+## A public vote's record as a view carries it: who was named and by whom, how each voted, and how
+## it ended. A Revenant's curse is accepted only beside the vote that hanged it (History.chronology),
+## so both view builders use this (WorkshopBridge.capture and ReasonAttribution.public_view_from_world):
+## the second dropped it, and evil's estimate of the town never learned what a curse proves (Dec 22).
+static func vote_record(data: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for field in ["nominee", "nominator", "yes", "no", "player_yes", "count", "threshold", "outcome"]:
+		if data.has(field):
+			out[field] = data[field].duplicate(true) if data[field] is Array else data[field]
+	return out
+
 ## The Demon's visit each "the Demon came for me" announces: a `demon_attack` at the
 ## announcer's home on the attack's night, for the movement model. Both view builders use it
 ## (LiveAssessment.prepare and ReasonAttribution.public_view_from_world; Codex on #636).

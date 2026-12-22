@@ -152,7 +152,10 @@ static func show_columns(menu: PopupMenu) -> void:
 			button.clip_text = text_w > MAX_ENTRY_WIDTH
 			button.custom_minimum_size = Vector2(clampf(text_w, 200.0, MAX_ENTRY_WIDTH), 30)
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.tooltip_text = menu.get_item_tooltip(index) + "\n" + menu.get_item_text(index)
+			# The entry's own tooltip. The label is repeated only when it's cut short (Michael, Dec 22:
+			# no tooltip that just says the label again).
+			var tip_lines: Array = [menu.get_item_tooltip(index), menu.get_item_text(index) if button.clip_text else ""]
+			button.tooltip_text = "\n".join(PackedStringArray(tip_lines.filter(func(t): return t != "")))
 			button.disabled = menu.is_item_disabled(index)
 			button.set_meta("menu_index", index)
 			if menu.is_item_checkable(index) or menu.is_item_radio_checkable(index):

@@ -324,6 +324,10 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			continue
 		if (kind_code == 7 or kind_code == 8) and not quoted and not testimony_only and src_idx >= 0 and not first_role_by_src.has(src_idx):
 			first_role_by_src[src_idx] = role_str
+			# Keep slot tracking when a relayed MoveRoleOther card comes first so later compacted
+			# claims of the same role merge into it (Codex on #1264).
+			if move_rc == 6:
+				other_slot_by_src[src_idx] = out_i
 
 		var off: int = out_i * _CARD_STRIDE
 		card_ints[off] = kind_code
@@ -392,7 +396,10 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 		card_ints[off + 5] = excl_mask
 
 		card_ints[off + 7] = move_rc
-		card_ints[off + 8] = _intern_tok(role_tok_map, role_str)
+		# Preserve role-token parity between compacted and relayed MoveRoleOther cards so
+		# LiveActivityKernel.RoleHearing takes the max across both (Codex on #1264).
+		var tok_role: String = "_other" if (kind_code == 7 or kind_code == 8) and not quoted and not testimony_only and move_rc == 6 and src_idx >= 0 and str(first_role_by_src.get(src_idx, "")) == role_str else role_str
+		card_ints[off + 8] = _intern_tok(role_tok_map, tok_role)
 		card_ints[off + 9] = int(card.get("night", -1))
 		card_ints[off + 10] = _block_code(str(card.get("block", "")))
 

@@ -108,7 +108,8 @@ Settled before stage 1 was built. Where these differ from the sections below, th
 - Asked about someone hanged, an NPC takes stock of them; those the Demon killed still get no opinion.
 - "This case" tallies its hangings with the same readings, so the two never disagree, and adds the
   count. (It used the raw posterior at 0.7 and 0.3 before; those two constants are gone.)
-- Evil holds to what it said of a hanged person for the day, and logs each lie with its reason.
+- Evil holds to what it said aloud of a hanged person, unless something newly said has moved the town to the
+  other side (Michael, Dec 21), and logs each lie with its reason.
 - Questions: **stock** (yes, no, unsure; pushes the asker's view of the dead by `WORD_STOCK` 0.35 at
   full credibility, and goes on the credibility record) and **count** (a number up to the hangings;
   rapport only: agreeing with their count warms them, being two or more off cools them).

@@ -64,6 +64,7 @@ static func open(host: Control, on_motion: Callable = Callable()) -> PopupPanel:
 	scale_row.add_child(scale_lbl)
 	var scale_opt := OptionButton.new()
 	scale_opt.name = "UIScale"
+	scale_opt.tooltip_text = preload("res://ui/term_defs.gd").TIPS.ui_scale
 	scale_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scale_opt.add_theme_font_size_override("font_size", 18)
 	for entry in GameSettings.UI_SCALES:
@@ -143,6 +144,7 @@ static func open(host: Control, on_motion: Callable = Callable()) -> PopupPanel:
 	var motion := CheckBox.new()
 	motion.name = "ReducedMotion"
 	motion.text = "Reduced motion"
+	motion.tooltip_text = preload("res://ui/term_defs.gd").TIPS.reduced_motion
 	motion.button_pressed = GameSettings.reduced_motion()
 	motion.toggled.connect(func(on):
 		GameSettings.set_reduced_motion(on)

@@ -140,7 +140,7 @@ func _write_votes(data: Dictionary) -> void:
 			part.remove_child(old)
 			old.queue_free()
 	_toggle.disabled = waiting
-	_toggle.tooltip_text = WEIGHING_DETAILS if waiting else ""
+	_toggle.tooltip_text = WEIGHING_DETAILS if waiting else preload("res://ui/term_defs.gd").TIPS.reveal_details
 	_note.text = "Vote changes are estimates for good voters."
 	# Space held while waiting stays held, even with no story to tell.
 	_stories.visible = _stories.custom_minimum_size.y > 0.0 or not data.stories.is_empty()

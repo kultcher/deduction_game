@@ -185,8 +185,7 @@ it means the game must teach its own way of thinking and make evidence very read
   Evil's invented sightings follow the same rule.
 - **How night sightings count** (shared judge, `workshop/live_activity.gd`): a movement
   model gives each possible world a likelihood for every sighting and trace. Good people
-  are out about 5% of nights with no walking gift (to drop to about 1 in 100: Michael,
-  Dec 21, `docs/design/nothing_explains_it.md`, option A, not yet built), always on a
+  are out about 1% of nights with no walking gift (Michael, Dec 21; #1249), almost always on a
   walking-gift duty, and on most nights as the Unrequited (its visit); no other secret takes
   a good soul out (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions); minions about 25%; the Demon goes to the victim's home on
   kill nights by the direct way, never a detour (Michael, Nov 17: the live Demon never
@@ -651,7 +650,8 @@ to hear how that villager reads the hanging and how many evil they think the tow
 hanged. This doesn't apply to the Demon's victims. NPCs can also ask whether you
 think an unproved execution was right, and from the second hanging they can ask for
 your count. These are opinions, not role reveals; even a hanged Demon is discussed
-as “one of them.”
+as “one of them.” An evil soul keeps to the first verdict it gives aloud, unless the town's
+view of the hanged has since crossed to the other side (Michael, Dec 21).
 
 **Your answers can travel (#1076–1077).** Recent suspicions, clears and verdicts on
 hangings can be passed on or cited at the meeting. NPCs can call you out for reversing
@@ -1264,7 +1264,8 @@ accounts for, so neither the reveal nor the owned lie is a tell.
   reading that calls them evil, a good soul that knows it's Marked mostly owns it (when it has told
   anyone, or isn't wholly closed today), otherwise denies it; evil bluffs Marked on the usual draw,
   in the same words, or says the reader is lying, their gift is turned, or simply denies it, each a
-  logged lie; any other good soul denies it or says the reader's gift misled them. Pressed with a
+  logged lie; any other good soul gives the same three answers, drawn as evenly, since it knows the
+  reading is wrong and may take the reader for a liar (Michael, Dec 21). Pressed with a
   sighting it answers with "I was home", a Changeling or Confessor guess may replace "the witness
   is lying" where the script allows one. A denial or a guess leads into the usual gift answer, so
   nothing in it tells good from evil.
@@ -1358,6 +1359,10 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   had it out or blind at its window; not when it glimpsed the Demon out itself), and on a roll of its
   Insight times the pressure on the Demon. A logged lie with no special penalty: the usual catches
   apply, the vouch's above all.
+- **Where evil's Night Watch says it watched** (Michael, Dec 22; `Evil.watches_the_kill`): on a night with
+  a kill, about half the time the murder block, with the Demon frame seen there, and otherwise the frame's
+  home block. The murder is the stronger lie, but too obvious every time. The day's planter doesn't rewrite a
+  home-block report to the murder block.
 - **Backing the Demon's walking claim** (Michael, Dec 21-22; `Evil.back_walking_claim`): when the Demon
   has told the town it walked a block that night, a Minion who lives there and was home may say it saw
   the Demon there. The same roll and the same plausibility checks as the alibi lie, never at the

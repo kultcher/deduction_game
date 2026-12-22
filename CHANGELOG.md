@@ -8,6 +8,58 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 22, 2026
+
+### Belief (Lantern)
+- **The player's lookout is believed more:** a listener takes 82% to 98% of it, by how credible they find
+  the player, and 90% at the usual standing. Sightings counted for 41% to 94% before. "Nobody passed" now
+  follows the same rule, which makes it slightly weaker at the usual standing. Golden re-baselined. #1249
+- **Three "maybe it's innocent" allowances drop from 5% to 1%:** a stay-at-home soul being out for no
+  reason, a claimed walker staying home, and a vigil missing someone. The Confessor's own flat 8% doubt is
+  gone. #1249
+- **A disproved alibi costs its liar:** when an NPC saw someone out and a liar says "they were home", the
+  liar loses trust. Of 17 test cases, liars who gained trust fell from 5 to 3; a stolen face could explain
+  those three. #1252
+- **Impossible towns weigh nothing:** the judge gave a small weight to towns the deal can never make, where a
+  Rumormonger holds a burden alone. Found by Astra (#1245). Private beliefs move by less than 0.01, and no
+  words, votes or outcomes change. Golden re-baselined. #1262
+
+### Evil's behaviour (Beadle, Lantern)
+- **Evil's Night Watch bluff splits its watch** about evenly between the frame's home block and that night's
+  murder block, for any evil bluffer (Michael). The murder block is the stronger lie, but always using it
+  would be too obvious. How often the town hears it barely changes, about half the kill nights either way.
+  #1254, #1260
+- **Evil knows what a Revenant's curse proves:** it no longer denies what the whole town saw, such as claiming
+  a cursed soul had been the Clerk. #1261
+- **A Minion backs its Demon's walking claim** with a made-up sighting from its own window. In Beadle's test
+  it took suspicion of a Demon claiming the Night Watch from 17% down to 10%. #1246
+- **"X is lying about that reading" no longer proves the speaker evil:** a good soul wrongly named evil now
+  gives the same answers. Evil keeps a lie that shields its own team, and holds to its verdict on a hanged
+  soul from day to day. Missing lie logs are filled in. #1248
+
+### What the player sees (Herald, Limner, Astra)
+- **Every button has a tooltip,** or is left bare on purpose, in Michael's wording. The shortcut to a picked
+  building now sits on the map. #1253, #1258
+- **Agnes is a moving paper puppet** in conversations, and Constance is calmer to match. #1250
+- **Map:** the Chapel Hill sign and the Town Hall's records marker no longer cover cottages. #1247
+- **Faster votes:** working out how much the player swayed each vote moves to the Grim Reveal. About 5
+  seconds less work over six ballots in one test. The influence panel opens at once and fills in as it
+  goes, and closing never waits. #1240, #1241
+
+### The case (Quill)
+- **Switching a relay challenge to the Medium no longer accuses them of lying** when the player hadn't chosen
+  that. "Mistaken" stays mistaken, or nothing is chosen, and a case with an unchosen challenge can't be filed.
+  #1256
+
+### Tests
+- **The Unrequited's withholding suite is fixed.** It had been stale since #1191. #1257
+- **Three agency suites, red since Dec 21, are fixed.** Their checks were stale; the judge hadn't changed.
+  #1251
+
+### Decided against
+- **Extra Minion backing for evil's Night Watch bluff:** it adds only 2 to 5 points of suspicion to the framed soul, and
+  one honest "they never left home" roughly halves the damage.
+
 ## Dec 21, 2026
 
 ### Playtest 35941 fixes (Herald, Beadle, Lantern, Quill)
@@ -42,6 +94,9 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   on days 4 and 5, and she denied each. Golden re-baselined. Beadle. #1226
 
 ### Smarter evil and balance (Beadle)
+- **A faked quiet night:** behind an evil Warden or Veteran bluff, the Demon may walk to a dead soul's home
+  instead of killing, so the bluffer has a save to claim. 2 in 5 on an eligible night, at most once a game,
+  with no trace. The Diabologue explains it. #1243, #1244
 - **A weaker pile-on ("lowest", Michael):** each voice already against a nominee pushes the other
   voters toward yes by two-thirds as much as before, up to a lower cap (`CONSENSUS_BASE`
   0.09 → 0.06, cap 0.22 → 0.15). In Beadle's 10-game test, hangings that needed the pile-on fell
@@ -76,6 +131,17 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   finished by Lantern). A day-4 dawn on 58715 runs about 18% faster, with nothing an NPC says or
   does changed (Michael accepted option (b), the small approximation that buys it). #1186
 
+### Doubt the game never needed (Lantern)
+- **Night Watch and Monitor reports** are doubted only as far as their watcher may have been poisoned or
+  Delusional. The flat 8% error is gone.
+- **"I was home" from someone claiming a stay-at-home gift** is taken for a routine lie 1 time in 50, not 1
+  in 5. The Unrequited, a lie since excused and a tolling Sexton keep the older rates.
+- **The Confessor's summons** stops excusing people once no one can still be the Confessor (to revisit when
+  good NPCs can lie).
+- **A lying Night Watch's list no longer tells against whoever it leaves out.** In 35941, Hollis's false
+  lists drew suspicion off Lian. In the re-baselined golden games, one town now hangs the Demon instead of
+  a good soul. #1238
+
 ### Wording and fixes (Herald)
 - **Ward and sigil texts say "an attack" came, not "the Demon",** since a ward also stops a Brute. The
   Ward page no longer promises that nobody dies that night, which is wrong with a Breathstealer. #1239
@@ -89,6 +155,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Night secrets excised from the docs** (DESIGN, the design notes, the dialogue design). #1227,
   #1228
 - **The Dec 21 maintenance report.** Steward. #1231
+- **Michael's evening decisions** on the doubt changes and smarter evil. #1237
+- **A study of how the judge weighs burdens,** with a role-claim fault it found, for Lantern to review. #1245
 - **A hold on new backlog work** for all leads until Michael lifts it; assigned work continues.
   #1223
 - **Eight role pitches recorded,** one from each lead, then refined with Michael; none is an approved
@@ -97,24 +165,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   item, evil corroborating a teammate's walking claim (#1222).
 
 ### Decided, not yet built
-- **The Confessor fix:** the summons excuse fades once no one can still be the Confessor (to revisit
-  when good NPCs can lie). Lantern.
-- **No 8% minimum doubt on Night Watch and Monitor reports.** Lantern.
-- **"I was home" is doubted as a routine lie only for claimed walkers,** with exceptions for the
-  Unrequited, a lie since excused, and a Sexton on the night they tolled. Lantern.
-- **The player's sightings heard at 90% at average credibility,** from 82% at the lowest to 98% at the
-  highest. What the lookout didn't see scales the same way. Lantern.
-- **Three allowances cut from 5% to 1%,** tested with it: an innocent walk with no walking gift, an
-  honest walker staying home, and the player's lookout missing someone. Lantern.
-- **The Confessor's 8% error rate** likely goes too, once Lantern has checked the facts.
-- **Honest claims followed in full:** after the changes above land, then an A/B test.
-- **A watcher taken for evil:** who their Night Watch list leaves out says next to nothing (#1238, open).
-- The belief changes above are approved to land (Michael, Dec 21), apart from the A/B test.
-- **A faked quiet night** behind an evil Warden or Veteran bluff: a 2 in 5 chance on an eligible night, at
-  most once a game, with no trace (Beadle; #1243, open). Alongside it, the Warden save's flat 70% is replaced by the real
-  explanations for a quiet night (Lantern).
-- **A Minion backs the Demon's walking claim with a made-up sighting,** after the faked quiet night. In
-  Beadle's test it took suspicion of a Demon claiming the Night Watch from 17% down to 10%. Beadle.
+- **Honest claims followed in full:** now the other belief changes have landed, an A/B test.
+- **The Warden save's flat 70%** replaced by the real explanations for a quiet night. Lantern.
 - **The hold is lifted for smarter evil only;** it stays for other new backlog work.
 - **Log hiding and unhiding a card** (Herald, `[open]`).
 

@@ -483,6 +483,29 @@ static func strike_block(w, nd: int, last: bool = false) -> String:
 				break
 	return out
 
+## Whether evil's Night Watch bluffer `n` says it watched the murder block on night `nd`, rather than its
+## frame's home block: drawn once a night from the seed, at WATCH_BLUFF_AT_KILL (Michael, Dec 22). Home
+## where there was no kill, in a scripted case, and where no sighting of the Demon frame could hold: proven
+## innocent before the town, or having denied the last plant.
+static func watches_the_kill(w, n, nd: int) -> bool:
+	if not w.evil_plan.has("watch_split"):
+		w.evil_plan["watch_split"] = {}
+	var key: String = "%s:%d" % [n.id, nd]
+	if w.evil_plan["watch_split"].has(key):
+		return bool(w.evil_plan["watch_split"][key])
+	var df: String = EvilFrames.plant_target(w, false, n.id)
+	if not w.scripted.is_empty() or strike_block(w, nd) == "" or df == "" or df == n.id or not w.by_id[df].alive or proven_innocent(w, df) or plant_cooling(w, df, nd + 1):
+		return false
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([w.seed_value, n.id, nd, "watch_bluff_at_kill"])
+	var draw: float = r.randf()
+	if w.decision_draw_override.is_valid():
+		draw = float(w.decision_draw_override.call(w.day, w.phase, n.id, "watch_bluff_at_kill", df, "", draw, 0))
+	var yes: bool = draw < Tuning.Evil.WATCH_BLUFF_AT_KILL
+	w.evil_plan["watch_split"][key] = yes
+	w.dlog.decision(n.id, "watch_bluff_at_kill", "roll", yes, {"mechanism": "probability", "probability": Tuning.Evil.WATCH_BLUFF_AT_KILL, "draw": draw, "night": nd}, df)
+	return yes
+
 ## Whether a made-up sighting of the scapegoat `s` on `block`, for night nd, is still worth
 ## inventing. After the first nights the town has stopped minding who was merely out and looks
 ## only for the Demon, who is seen at home or at the kill: anywhere else says it wasn't them. So
@@ -498,8 +521,9 @@ static func frame_fits_kill(w, s: String, nd: int, block: String) -> bool:
 ## The frame publicly denied a planted sighting within the cooldown (PLANT_DENIAL_COOLDOWN_DAYS):
 ## evil makes up no new sighting of them today, planted or on demand (Michael, Dec 21; playtest
 ## 35941; Codex on #1226: the on-demand route too).
-static func plant_cooling(w, sid: String) -> bool:
-	return int(w.evil_plan.get("plant_denied", {}).get(sid, -99)) >= w.day - Tuning.Evil.PLANT_DENIAL_COOLDOWN_DAYS
+## `day`: as of that day (a night's report is told the day after); -1 for today.
+static func plant_cooling(w, sid: String, day: int = -1) -> bool:
+	return int(w.evil_plan.get("plant_denied", {}).get(sid, -99)) >= (day if day >= 0 else int(w.day)) - Tuning.Evil.PLANT_DENIAL_COOLDOWN_DAYS
 
 ## Phase 4.3: Select at most one daily_planter from Day 2 onward (day 1 for a delayed Demon) to seed a plausible
 ## murder-block sighting of the scapegoat into town whispers, using ONLY Evil's own intel
@@ -569,9 +593,10 @@ static func plan_daily_frame(w) -> void:
 					cand = {"kind": "saw", "who": sg_id, "loc": "", "block": death_block, "day": nd, "phase": C.NIGHT, "how": "street", "detail": "street"}
 				elif str(watch.get("data", {}).get("block", "")) == death_block and sg_id in watch.get("data", {}).get("seen", []):
 					cand = {"kind": "saw", "who": sg_id, "loc": "", "block": death_block, "day": nd, "phase": C.NIGHT, "how": "street", "detail": "street"}
-				elif not watch.get("shared", false) and m.told_readings == 0 and not m.told_to.keys().any(func(k): return str(k).ends_with("|reading:%d:nightwatch" % nd)):
+				elif bool(plan.get("watch_split", {}).get(key, true)) and not watch.get("shared", false) and m.told_readings == 0 and not m.told_to.keys().any(func(k): return str(k).ends_with("|reading:%d:nightwatch" % nd)):
 					# Its untold watch report would be rewritten to match, but only if it's the
-					# one chosen (playtest 52102: scoring every candidate rewrote Lian's report
+					# one chosen, and not on a night it drew the frame's home block (Michael, Dec 22:
+					# what the town hears is split about evenly) (playtest 52102: scoring every candidate rewrote Lian's report
 					# though Dorian won the slot).
 					cand = {"kind": "saw", "who": sg_id, "loc": "", "block": death_block, "day": nd, "phase": C.NIGHT, "how": "street", "detail": "street", "_rewrite_watch": true}
 			elif bluff == "warden":
@@ -607,6 +632,8 @@ static func plan_daily_frame(w) -> void:
 				var old_bw: Dictionary = bw.duplicate(true)
 				bw["data"] = {"block": death_block, "seen": [sg_id]}
 				bw["text"] = "I watched %s: I saw %s out" % [C.block_name(death_block), sg.name]
+				# Where it says it kept watch follows the report (review of #1254: it kept the old block).
+				plan["fake_watch"][str(nd)] = death_block
 				# Its good self plays from its readings as its own: give it the rewritten one too, as
 				# _rework_untold does. Left alone, it kept the first version and argued from it
 				# (playtest 35941, B2: Hollis nominated Nisha on "my own watch saw them out", from a
@@ -1117,13 +1144,18 @@ static func gather_night_intel(w) -> void:
 ## Dowser's crowd); public clears cool it; older talk fades (HEAT_FADE a day).
 const HEAT_FADE = Tuning.Evil.HEAT_FADE
 static func public_heat(w, t) -> float:
-	var h = Tuning.Evil.PUBLIC_HEAT_BASE
-	for e in w.public_log:
+	return clampf(Tuning.Evil.PUBLIC_HEAT_BASE + heat_since(w, t, 0), 0.0, 1.0)
+
+## What the public log from entry `from` on adds to t's heat, unclamped (public_heat's own sum).
+static func heat_since(w, t, from: int) -> float:
+	var h: float = 0.0
+	for i in range(from, w.public_log.size()):
+		var e: Dictionary = w.public_log[i]
 		if w.by_id.has(e["by"]) and w.by_id[e["by"]].is_evil():
 			continue
 		if t.id in e["subjects"]:
 			h += _heat_of(e, t.id) * pow(HEAT_FADE, w.day - e["day"])
-	return clampf(h, 0.0, 1.0)
+	return h
 
 static func _heat_of(e: Dictionary, id: String) -> float:
 	match e["kind"]:

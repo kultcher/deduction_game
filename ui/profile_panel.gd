@@ -19,6 +19,7 @@ const UITheme = preload("res://ui/theme.gd")
 const Formatter = preload("res://ui/text_formatter.gd")
 const Renderer = preload("res://ui/rich_text_renderer.gd")
 const FormattedTextLabel = preload("res://ui/formatted_text_label.gd")
+const TermDefs = preload("res://ui/term_defs.gd")
 
 const TABS = ["About", "Their claims", "About them"]
 const EMPTY_PROMPT = "Choose someone"   # the name list, before anyone is chosen
@@ -181,6 +182,7 @@ func build() -> void:
 		var k = i
 		var b = Button.new()
 		b.text = TABS[i]
+		b.tooltip_text = ["", TermDefs.TIPS.tab_claims, TermDefs.TIPS.tab_about_them][i]
 		b.toggle_mode = true
 		b.add_theme_font_size_override("font_size", 15)
 		b.pressed.connect(func():
@@ -213,6 +215,7 @@ func build() -> void:
 	pv.add_child(bars)
 	body = FormattedTextLabel.new()
 	body.card_links_require_modifier = true
+	body.card_link_tip = TermDefs.TIPS.profile_card_link
 	body.connect("manual_requested", manual_requested.emit)
 	body.bbcode_enabled = true
 	body.hint_underlined = false
