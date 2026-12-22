@@ -39,6 +39,22 @@ func survives_demon_attack(v) -> bool:
 	return not v.is_evil() and not v.gift_broken() and not v.vet_used
 
 
+## An evil bluffer's attack, on a night the Demon faked for it (Michael, Dec 22; smarter evil 3.4;
+## Evil.fake_quiet_target): told as a real Veteran's, from the Demon frame's block. No other quiet night
+## gives it one.
+func generate_bluff_reading(w, n, plan: Dictionary, _s: String, _mate, _asked: Array) -> Dictionary:
+	var fq: Dictionary = plan.get("fake_quiet", {})
+	if str(fq.get("who", "")) != n.id or str(fq.get("role", "")) != id or int(fq.get("night", -1)) != w.day:
+		return {}
+	var from: String = load("res://sim/evil.gd")._fake_attack_block(w, n)
+	if from == "":
+		return {}
+	return {"entry": {
+		"data": {"attacked": w.day, "block": from},
+		"text": "the Demon came for me on night %d and I lived; it came from %s" % [w.day, content().block_name(from)],
+	}, "why": "the Demon faked a quiet night, so it could claim the attack, and pointed at the block of evil's frame"}
+
+
 func on_survive_attack(w, v) -> void:
 	v.vet_used = true
 	# Where the attacker came from: its home block, where it set out (Michael, Dec 8). The same for

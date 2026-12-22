@@ -431,7 +431,7 @@ const ROLES = {
 	"hearthwitch": {"name": "Hearthwitch", "align": "good", "kind": "info",
 		"desc": "Each night, learns how many of their two living lane-neighbours are evil. (Benched: not in the script.)"},
 	"demon": {"name": "Demon", "align": "evil", "kind": "evil",
-		"desc": "Kills one person each night (not the night before you arrived), walking to their block to do it."},
+		"desc": "Kills one person each night (not the night before you arrived), walking to their block to do it. Can attack someone who is already dead to fake a quiet night."},
 	"daykiller": {"name": "Hexer", "align": "evil", "kind": "evil", "day": true,
 		"desc": "Never walks by night. Once a day it hexes a public place it's in; that night one good soul who works or idles there dies."},
 	"poisoner": {"name": "Poisoner", "align": "evil", "kind": "evil", "minion": true, "night_walk": true,

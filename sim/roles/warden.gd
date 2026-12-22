@@ -108,6 +108,13 @@ func warden_door(w, n, nd: int) -> String:
 	var was_out: bool = hist.begins_with("night:")
 	var block: String = hist.split(":")[1] if ":" in hist else n.home_block
 	var cands: Array = w.living().filter(func(m): return m != n and (not was_out or m.home_block == block))
+	# On a night the Demon faked for it (Michael, Dec 22), not a door on the block the Demon really
+	# walked to: a sighting of the Demon there would then fit the story.
+	var fq: Dictionary = w.evil_plan.get("fake_quiet", {})
+	if int(fq.get("night", -1)) == nd and str(fq.get("who", "")) == n.id and n.id != w.demon_id and w.by_id.has(fq.get("dead", "")):
+		var off: Array = cands.filter(func(m): return m.home_block != w.by_id[fq.dead].home_block)
+		if not off.is_empty():
+			cands = off
 	if cands.is_empty():
 		cands = w.living().filter(func(m): return m != n)
 	var guarded: String = w.decision_pick(n, "bluffed_guard_door", cands).id if not cands.is_empty() else ""
@@ -143,12 +150,24 @@ func told_saves(w, n) -> Dictionary:
 		var door: String = warden_door(w, n, nd)
 		if door == "" or not w.by_id.has(door):
 			continue
+		if _ward_rules_out(w, n, door, nd):
+			continue
 		var alternatives: int = w.public_claims.filter(func(pc): return pc["role"] == "veteran" and pc["who"] != n.id and w.by_id[pc["who"]].alive).size()
 		var belief: float = 1.0 / float(1 + alternatives)
 		if belief < Tuning.Roles.WARDEN_SAVE_BELIEF_MIN:
 			continue
 		out[str(nd)] = {"target": door, "belief": belief, "fake": true, "quiet": qn}
 	return out
+
+
+## Whether what n has heard of the player's ward that night leaves no save at `door` (Michael, Dec 22;
+## smarter evil 3.4: an evil Warden drops a save at the warded door). A ward on that same door settles
+## what happened there: nothing came, or the ward stopped it. A scorched one elsewhere shows where the
+## Demon went instead, as a real Warden withdraws its save (World.reweigh_warden_credit_for_ward).
+static func _ward_rules_out(w, n, door: String, nd: int) -> bool:
+	return w.dlog.entries.any(func(e): return e["type"] == "player_ward_context" and int(e["data"].get("night", -1)) == nd \
+		and (e["data"].get("public", false) or n.id in e["data"].get("listeners", [])) \
+		and (str(e.get("target", "")) == door or str(e["data"].get("kind", "")) == "scorched_sigil"))
 
 
 ## A good Warden with a save it believes in has more reason to come out: the town would

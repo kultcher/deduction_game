@@ -50,7 +50,7 @@ Each notes what already exists nearby.
 - **3.2, poison rather than kill:** its four constants wait on Lantern's payoff figures.
 - **3.3, a reading invented for the dead:** approved, at a 50% chance, the same as good's relay.
   The follow-up on contesting such a reading is approved too, and evil may contest true readings.
-- **3.4, a faked quiet night:** stays option (c), with no trace.
+- **3.4, a faked quiet night:** built (Michael, Dec 22); option (c), with no trace.
 - **3.5, reading an unclaimed walker:** no guardrails.
 - **The cap on doubted readings** is held.
 
@@ -150,6 +150,19 @@ block, but "kills" someone already dead.
 - **Interacts with:** the Warden's quiet-night credit and the delayed-kill logic of the
   Breathstealer (see "Breathstealer integration and support"), and the judge's reading of quiet
   nights.
+
+- **Built (Michael, Dec 22; Beadle):** `Evil.fake_quiet_target`.
+  - **Chance:** 1 in 5 on each night it could (`FAKE_QUIET_CHANCE`), at most once a game.
+  - **When:** night 2 or later with a dead soul to "attack"; five or more alive; the bluffer alive and
+    its gift claimed by no good soul; and nobody evil badly needs dead.
+  - **Who:** the ordinary Demon only. A Hexer never walks, a hunting Brute leaves the Demon at home,
+    and the Breathstealer waits for its own backlog item.
+  - **Warden bluffer:** claims the night as its save, as it does any quiet night. When the bluff is a
+    Minion's, the door isn't on the block the Demon walked to; when it's the Demon's own, it is. It
+    drops the save once it hears the player's ward stood at that door. It doesn't name the frame there.
+  - **Veteran bluffer:** tells a real Veteran's reading, from the block evil's frame lives on, and
+    only for a faked night.
+  - **Sweep counter:** `watch.fake_quiet`.
 
 ### 3.5 Reading an unclaimed walker
 

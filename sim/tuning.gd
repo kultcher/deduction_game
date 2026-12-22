@@ -1441,6 +1441,11 @@ class Evil:
 	## evil soul could pass on a reading a dead soul never gave, the chance it does, drawn once per evil
 	## soul and dead soul. Michael set 0.5 (Dec 20) and will tune it from the sweep's count.
 	const DEAD_INVENTION_CHANCE = 0.5
+	## A faked quiet night (Michael, Dec 22; smarter evil 3.4; Evil.fake_quiet_target): the chance the
+	## Demon gives up its kill, on a night when an evil soul's Warden or Veteran bluff could use it.
+	const FAKE_QUIET_CHANCE = 0.2
+	## Alive at nightfall, at least, for the Demon to give up its kill (approved with the design).
+	const FAKE_QUIET_MIN_ALIVE = 5
 	const POISON_KEEP_CHANCE = 0.5
 	const POISON_KEEP_MIN_CLEARS = 2
 	const POISON_KEEP_BONUS = 4.0
