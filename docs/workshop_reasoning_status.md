@@ -478,7 +478,12 @@ not NPC memory of the answer as a fact.
   since #993, a vouch ("Y was home", "I saw Y go in and never come out") are each weighed against
   their teller in the sighter contest: where the teller is evil, the card says nothing about Y.
   Before, a vouch held as hard fact whoever told it, so a vouch the listener's own glimpse
-  contradicted could only mean the glimpse was wrong. A person's own word about its own night is
+  contradicted could only mean the glimpse was wrong. A liar couldn't know the listener had been
+  watching, so that glimpse stays out of how often a liar would tell the story: a disproved vouch
+  now costs its teller, unless a Changeling's stolen face explains the glimpse just as well, or the
+  teller is past the two weighed as possible liars about one person: then their word is still believed
+  outright. A Night Watch's own list counts as its own glimpse
+  (`_disproved_vouches`; Michael, Dec 22). A person's own word about its own night is
   still priced by its alignment (`_sighting_contests` in `workshop/live_activity_factors.gd`).
 - **A Lamplighter's count against its teller's own word.** A count is mixed as sound or broken
   (poisoned, Delusional) in a good teller's world, and says nothing in an evil one. The sound
@@ -833,3 +838,5 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   in, which was heard in full with a 5% miss;
   stray walks by the good, missed vigils and claimed walkers staying home go from 5% to 1%; and a
   Confessor's word on whom it met loses its 8% error. (#1249)
+- 2026-12-22, a disproved vouch costs its liar (Michael, Dec 22): the listener's own glimpse no longer
+  makes a false "they were home" look as unlikely from a liar as from an honest soul. (#1252)
