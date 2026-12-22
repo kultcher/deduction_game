@@ -21,7 +21,17 @@ in the case, not only a sighting (`case_eval_classes.gd`, checked in `test_sight
 - **Golden:** 692 changes from day 2. The vote on Hollis still fails 3 of 10, but Lian votes yes instead
   of Constance. Hangings and end states are the same in all five seeds.
 - **Suites:** 11 related suites pass. `test_lamplighter_count_mix` has a new three-count case.
-- **Speed (for Argon):** golden's 692 took 116 s against 95 s on main (one run each). The other four
-  seeds have no spare counts, so nothing extra is built. Where the teller is evil, their two mixed counts
-  aren't given tables of their own; that gave the same capture and was about half the first version's
-  extra cost (whole golden, two runs each: 396 and 405 s against 350 and 365 s).
+- **Speed (for Argon):** golden's 692 is about 10% slower: 106.9, 106.3 and 111.6 s on main at `643d96c`,
+  118.8, 124.9 and 115.2 s here, nothing else running. The judge answers as many movement questions
+  (498 and 493), but 184 have spare counts and need more tables (2,070 in all, from 1,437). The other four
+  seeds have none and pay nothing. There's no cap on how many tellers can have spare counts.
+  **Measure any speed change wholly before this PR (`baseline_c320107`) or wholly after it
+  (`baseline_9c9358c`), not across it.**
+
+## Review
+A Night Watch list under a fallen omen could push a liar's count out of the mix without its being taken as
+spare; it's now spare. The kernel no longer scores a spare group's other branch where the teller is good.
+
+## Seen, not fixed
+A count a Medium passes on from a dead Lamplighter is judged by the dead soul, not the Medium. Older than
+this PR. The sighting contests already use the relayer.

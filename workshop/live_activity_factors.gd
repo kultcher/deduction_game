@@ -38,18 +38,21 @@ static func _mixed_lists(view: Dictionary, cards: Array) -> Array:
 ## sighting contest already lets it say anything. The kernel weighs the two by fit
 ## (LiveActivityKernel.ScoreMixed).
 static func _factors_cs(view: Dictionary, cards: Array, observations: Array) -> Array:
-	return [_list_mix(view, cards, observations, _spare_counts(view, cards) + _mixed_lists(view, cards))]
+	var mixed: Array = _mixed_lists(view, cards)
+	return [_list_mix(view, cards, observations, _spare_counts(view, cards, mixed) + mixed)]
 
-## The Lamplighter counts past the mixing cap ("count_rest", CaseEval._list_broken), one entry a
-## teller: together they say nothing where that teller is evil, as a mixed count does. Before, a
+## The Lamplighter counts past the mixing cap ("count_rest", CaseEval._list_broken, and any count
+## meant for the mix that a list under a fallen omen pushed out of `mixed`: review of #1255), one entry
+## a teller: together they say nothing where that teller is evil, as a mixed count does. Before, a
 ## liar's third count (or first, beside two Night Watch lists) was believed even by someone sure
 ## they were lying (Michael, Dec 21: fix it). A good teller's still stand in full.
-static func _spare_counts(view: Dictionary, cards: Array) -> Array:
+static func _spare_counts(view: Dictionary, cards: Array, mixed: Array) -> Array:
+	var kept: Array = mixed.map(func(c): return str(c.id))
 	var ids: Array = view.people.map(func(p): return p.id)
 	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
 	var by: Dictionary = {}
 	for c in cards:
-		if not c.get("count_rest", false) or not ids.has(str(c.get("source", ""))):
+		if not (c.get("count_rest", false) or (c.get("count_mix", false) and not str(c.get("id", "")) in kept)) or not ids.has(str(c.get("source", ""))):
 			continue
 		var k: String = "%s:%s" % [c.source, _told_cursed(curse, c)]   # a converted soul is evil only from then on
 		if not by.has(k):

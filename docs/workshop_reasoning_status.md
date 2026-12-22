@@ -489,7 +489,8 @@ not NPC memory of the answer as a fact.
   counts as sound or broken, lists first. A teller's counts past those two are weighed together: in
   full where the teller is good, as nothing where it's evil (`_spare_counts` in
   `workshop/live_activity_factors.gd`; Michael, Dec 21). An honest teller's extra counts carry no chance
-  of poison or Delusion.
+  of poison or Delusion. A count a Medium passes on from a dead Lamplighter is judged by the dead soul,
+  not the Medium, so an evil Medium's invented one still stands where the dead soul was good.
 - **A Lamplighter's count against its teller's own word.** A count is mixed as sound or broken
   (poisoned, Delusional) in a good teller's world, and says nothing in an evil one. The sound
   branch is ruled out when no route fits the count and the certain evidence: the count itself,
