@@ -70,7 +70,7 @@ static func _role_cache_card_tuples(cards: Array) -> Array:
 			| (512 if c.has("watch_claim") else 0) \
 			| (1024 if has_rel else 0) \
 			| (2048 if bool(c.get("places_teller", true)) else 0)
-		var hw_bin: int = (0 if float(c.get("hearing_weight", 1.0)) < 1.0 else 1) if kind_s == "sighting" else 1
+		var hw_bin: int = (0 if float(c.get("hearing_weight", 1.0)) < 1.0 else 1) if kind_s in ["sighting", "coverage"] else 1
 		out[i] = [
 			c.get("id", ""), kind_s, c.get("role", ""), c.get("source", ""),
 			c.get("subject", ""), c.get("subjects", []), c.get("excluded", []),
