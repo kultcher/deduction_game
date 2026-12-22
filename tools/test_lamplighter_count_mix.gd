@@ -80,6 +80,8 @@ func _third_count(f: Dictionary) -> void:
 		"it is weighed as saying nothing where its teller is evil, and in full where good")
 	if spare.is_empty():
 		return
+	check(int(spare.omen) == 0 and not spare.alt.has("list_mix") and spare.next.has("list_mix"),
+		"where its teller is evil, none of the teller's counts is weighed again (no tables for the two mixed)")
 	# Who it singles out, by the branch: in the evil teller's, no more than without the count.
 	var prof := func(fac: Dictionary) -> Array: return fac.profiles.map(func(p): return [p.good, p.demon])
 	var y: int = ids.find(s.id)
