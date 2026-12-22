@@ -56,6 +56,12 @@ func resolve_night() -> void:
 		var s_kill: String = ScriptedCase.night_choice(self, "kills")
 		if s_kill != "" and by_id.has(s_kill) and by_id[s_kill].alive:
 			kill_t = s_kill
+	# A faked quiet night (Michael, Dec 22; smarter evil 3.4): behind a teammate's (or its own) Warden
+	# or Veteran bluff, the Demon walks to a dead soul's home instead, and nobody dies.
+	var feint_t: String = Evil.fake_quiet_target(self, kill_t) if kill_t != "" and not first and not brute_active and ScriptedCase.night_choice(self, "kills") == "" else ""
+	var spared: String = kill_t
+	if feint_t != "":
+		kill_t = ""
 	var poisoner = living_with_role("poisoner")
 	var poison_t = ""
 	if poisoner != null:
@@ -63,6 +69,10 @@ func resolve_night() -> void:
 		var s_poison: String = ScriptedCase.night_choice(self, "poison")
 		if s_poison != "" and by_id.has(s_poison):
 			poison_t = s_poison
+	if feint_t != "":
+		feint_t = Evil.settle_fake_quiet(self, poison_t)
+		if feint_t == "":
+			kill_t = spared
 	var warden = living_with_role("warden")
 	var warden_t = ""
 	if warden and not warden.is_evil():
@@ -97,7 +107,7 @@ func resolve_night() -> void:
 	if confessor and not confessor.is_evil() and not first:
 		confessor_t = _confessor_choice(confessor)
 
-	_night_movement(poison_t, kill_t, watch, watch_block, warden, warden_t, medium, medium_t, lamp, confessor, confessor_t, brute, brute_active)
+	_night_movement(poison_t, kill_t, watch, watch_block, warden, warden_t, medium, medium_t, lamp, confessor, confessor_t, brute, brute_active, feint_t)
 
 	if poison_t != "":
 		if is_minion_suppressed():
@@ -320,7 +330,7 @@ func _quiet_night(credits_night: int = -1) -> void:
 			Mind.ledger_hear(self, l, "quiet:%d>%s" % [day, pc["who"]], [], 1.0, [pc["who"], -1, "report"], {"kind": "quiet_night", "night": day, "claimant": pc["who"], "role": pc["role"]})
 
 func _night_movement(poison_t: String, kill_t: String, watch, watch_block: String, warden = null, warden_t: String = "",
-		medium = null, medium_t: String = "", lamp = null, confessor = null, confessor_t: String = "", brute = null, brute_active: bool = false) -> void:
+		medium = null, medium_t: String = "", lamp = null, confessor = null, confessor_t: String = "", brute = null, brute_active: bool = false, feint_t: String = "") -> void:
 	night_walkers = []
 	changeling_id = ""
 	changeling_face = ""
@@ -335,6 +345,9 @@ func _night_movement(poison_t: String, kill_t: String, watch, watch_block: Strin
 		elif not C.is_day_demon(demon().role):
 			_walk(demon(), by_id[kill_t].home_block, "hunting %s" % by_id[kill_t].name)
 		# (A Hexer kills from where it sleeps: no walk, never seen in the streets.)
+	elif feint_t != "":
+		# A real walk, seen like any other, but no kill and no trace (Michael, Dec 20 and 22).
+		_walk(demon(), by_id[feint_t].home_block, "faking a quiet night: at the home of %s, already dead" % by_id[feint_t].name)
 	if poison_t != "":
 		var m = living_with_role("poisoner")
 		if m != null:

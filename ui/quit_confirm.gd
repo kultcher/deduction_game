@@ -8,7 +8,7 @@ static func message(in_case: bool, kind: String = "quit") -> String:
 	if kind == "main_menu":
 		return "Return to the main menu? This case isn't saved."   # DRAFT (Michael, Dec 6)
 	if kind == "tutorial":
-		return "Start the tutorial? This case isn't saved."   # DRAFT for Michael (Dec 21, after main_menu's)
+		return "Start the tutorial? This case isn't saved."   # Michael, Dec 21
 	return "Leave Hollowmere? This case isn't saved." if in_case else "Quit No Saints at Sundown?"
 
 ## Opens the question over `host`. Asking again while it's open does nothing. `kind` is "quit"
@@ -40,7 +40,7 @@ static func request(host: Control, in_case: bool, kind: String = "quit", on_yes:
 	row.add_child(stay)
 	var quit := Button.new()
 	quit.name = "Quit"
-	quit.text = {"main_menu": "Main Menu", "tutorial": "Start tutorial"}.get(kind, "Quit")   # "Start tutorial": DRAFT
+	quit.text = {"main_menu": "Main Menu", "tutorial": "Start tutorial"}.get(kind, "Quit")
 	quit.add_theme_font_size_override("font_size", 20)
 	row.add_child(quit)
 	host.add_child(popup)

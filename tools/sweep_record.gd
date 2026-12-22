@@ -652,7 +652,7 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 				lr.unvetted += 1
 	# Lies that would have been swapped for the truth, kept because they shield a teammate (Michael, Dec 21).
 	lr.shielded = w.dlog.entries.filter(func(e): return str(e.get("data", {}).get("use", "")) == "lie_shields").size()
-	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf, "bare_accuse": ba, "revenant_frame": rv, "spare_delusional": sd, "poison_keep": _poison_keep_watch(w), "failed_kill": fk, "walker_read": uw, "dead_invention": _dead_invention_watch(w), "relay_contest": _relay_contest_watch(w)}
+	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf, "bare_accuse": ba, "revenant_frame": rv, "spare_delusional": sd, "poison_keep": _poison_keep_watch(w), "failed_kill": fk, "walker_read": uw, "dead_invention": _dead_invention_watch(w), "relay_contest": _relay_contest_watch(w), "fake_quiet": _fake_quiet_watch(w)}
 
 ## Whether taking `part` out of a `kill_choice` think's totals lets someone strictly beat the actual
 ## `pick`: a candidate must carry the part, and a tie keeps the pick (Codex on #1145).
@@ -922,6 +922,35 @@ static func _dead_invention_watch(w) -> Dictionary:
 		elif e["type"] == "npc_trust" and str(data.get("why", "")) == "caught_dead_reading_swap":
 			var teller: String = str(e.get("target", ""))
 			out["caught_evil_teller" if teller in w.initial_evil_ids else "caught_good_teller"] += 1
+	return out
+
+## A faked quiet night (Michael, Dec 22; smarter evil 3.4; Evil.fake_quiet_target): the games where evil
+## held a Warden or Veteran bluff, the nights the Demon could have faked, whether it did and for which
+## bluff, whether the bluffer claimed the gift before the town, how suspicious and how trusted it was
+## among the living good at the fake and at the game's end (means, in hundredths), whether it was hanged
+## within two days, and who won.
+static func _fake_quiet_watch(w) -> Dictionary:
+	var out := {"bluff_games": 0, "chances": 0, "faked": 0, "for_warden": 0, "for_veteran": 0, "own_bluff": 0, "claimed": 0, "hanged_2d": 0, "evil_won": 0,
+		"susp_then": 0, "susp_end": 0, "trust_then": 0, "trust_end": 0}
+	if w.evil_plan.is_empty():
+		return out
+	out.bluff_games = int(w.evil_plan.get("bluffs", {}).values().any(func(r): return str(r) in ["warden", "veteran"]))
+	out.chances = int(w.evil_plan.get("fake_quiet_chances", 0))
+	var fq: Dictionary = w.evil_plan.get("fake_quiet", {})
+	if fq.is_empty() or not w.by_id.has(fq.get("who", "")):
+		return out
+	var m = w.by_id[fq.who]
+	out.faked = 1
+	out["for_" + str(fq.role)] = 1
+	out.own_bluff = int(m.id == w.demon_id)
+	out.claimed = int(m.claim_public and str(m.claimed_role) == str(fq.role))
+	out.hanged_2d = int(str(m.death_cause) == "executed" and int(m.death_day) in [int(fq.night) + 1, int(fq.night) + 2])
+	out.evil_won = int(str(w.winner) == "evil")
+	var now: Dictionary = preload("res://sim/evil.gd").standing_among_good(w, m)
+	out.susp_then = int(round(100.0 * float(fq.get("susp", 0.0))))
+	out.trust_then = int(round(100.0 * float(fq.get("trust", 0.0))))
+	out.susp_end = int(round(100.0 * float(now.susp)))
+	out.trust_end = int(round(100.0 * float(now.trust)))
 	return out
 
 ## Contesting a relayed dead reading (Michael, Dec 21; sim/relay_contest.gd): answers given at the late

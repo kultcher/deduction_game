@@ -115,7 +115,7 @@ func _approved_wording() -> void:
 	check("ask seen today" in preload("res://game/game_conversation.gd")._talk_options(g, n) and not "yesterday" in preload("res://game/game_conversation.gd")._talk_options(g, n), "(e) on the first day only 'ask seen today'")
 	g.w.day = 2
 	check("ask seen yesterday [morning|afternoon|evening]" in preload("res://game/game_conversation.gd")._talk_options(g, n), "(e) later, yesterday with its phase")
-	check(C.ROLES["demon"]["desc"] == "Kills one person each night (not the night before you arrived), walking to their block to do it.", "(h, i) the Demon's description")
+	check(C.ROLES["demon"]["desc"] == "Kills one person each night (not the night before you arrived), walking to their block to do it. Can attack someone who is already dead to fake a quiet night.", "(h, i) the Demon's description")
 	check(["monitor", "psychologist"].all(func(r): return C.ROLES[r]["desc"].begins_with("Each night (not the night before you arrived),")), "(h) the other night gifts")
 	# The Confessor's card is Michael's summons text (Nov 29), which drops the night-0 aside.
 	check(C.ROLES["confessor"]["desc"].begins_with("Each night, summons one living person"), "(h) the Confessor's summons card")
