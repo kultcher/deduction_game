@@ -53,6 +53,11 @@ func _initialize() -> void:
 	root.set("body_sway", 0.2)
 	root.set("stepped", false)
 	root.set("tempo", 0.75)
+	# For now she only talks (with a slight bob), blinks, glances and idles: no nod, tilt or shrug
+	# (Michael, Dec 22). Their settings stay below, so turning line_gestures on brings them back.
+	root.set("line_gestures", false)
+	root.set("talk_nod", 0.0)
+	root.set("talk_bob", 4.0)
 	root.set("mouth_rate", 7.0)
 	root.set("blink_every", Vector2(3.0, 7.0))
 	# She looks off to the viewer's right, so her glances come back toward you; no further right,

@@ -7,6 +7,8 @@
 ##   - reduced motion: she holds still but for blinks and the mouth, and gestures are ignored;
 ##   - the view: Constance gets her puppet, others their portraits; expression cues leave the
 ##     puppet alone; an item clears it; she talks while her line is revealed.
+##   - Agnes (Dec 22): her rig has its art, blinks, uses her mouth set and bobs slightly while she
+##     talks, returns to rest after, and never gestures on a line.
 ##   godot --headless --path . --script res://tools/test_paper_puppet.gd
 extends SceneTree
 
@@ -33,6 +35,7 @@ func _run() -> void:
 	await _test_gestures()
 	await _test_reduced()
 	await _test_view()
+	await _test_agnes()
 	print("%d checks, %d failed" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)
 
@@ -202,3 +205,55 @@ func _test_view() -> void:
 	h1.queue_free()
 	h2.queue_free()
 	await process_frame
+
+func _test_agnes() -> void:
+	_check(PuppetPortrait.has("agnes"), "Agnes has a rig")
+	var p = load("res://ui/puppets/agnes.tscn").instantiate()
+	var q = load("res://ui/puppets/agnes.tscn").instantiate()
+	for x in [p, q]:
+		root.add_child(x)
+		x.set_process(false)
+	await process_frame
+	_check(p.pieces.size() >= 24 and p.pieces.all(func(e): return e.sprite.texture != null), "Agnes: every piece has its art (%d)" % p.pieces.size())
+	var zs = {}
+	for e in p.pieces:
+		zs[e.sprite.z_index] = true
+	_check(zs.size() == p.pieces.size() and _sprite(p, "NeckFront").z_index > _sprite(p, "Bun").z_index
+		and _sprite(p, "FaceBase").z_index > _sprite(p, "LeftIris").z_index, "Agnes: the bun hangs behind her throat, her eyes sit behind her face")
+	# p talks for 4 s, q stays silent; the same clock otherwise.
+	var mouth = _sprite(p, "Mouth")
+	var rest = mouth.texture
+	var shapes = {}
+	var lids = {}
+	var bob = 0.0
+	var jump = 0.0
+	var last = 0.0
+	p.talking = true
+	for i in range(30 * 4):
+		p.advance(1.0 / 30.0)
+		q.advance(1.0 / 30.0)
+		shapes[mouth.texture.resource_path] = true
+		var dip: float = p._head.position.y - q._head.position.y
+		bob = maxf(bob, absf(dip))
+		jump = maxf(jump, absf(dip - last))
+		last = dip
+	_check(shapes.size() == 5, "Agnes: talking uses all five mouth shapes (%d)" % shapes.size())
+	_check(bob > 1.5 and bob <= p.talk_bob and jump < 1.2, "Agnes: a slight, smooth bob while she talks (%.1f px, at most %.2f a frame)" % [bob, jump])
+	p.talking = false
+	for i in range(30 * 6):
+		p.advance(1.0 / 30.0)
+		q.advance(1.0 / 30.0)
+		lids[_sprite(p, "LeftLid").texture.resource_path.get_file()] = true
+	_check(mouth.texture == rest and p._head.position.is_equal_approx(q._head.position), "Agnes: silent, her mouth and head are back at rest")
+	_check(lids.has("left_lid_half.png") and lids.has("left_lid_shut.png"), "Agnes: she blinks")
+	p.queue_free()
+	q.queue_free()
+	var host = PuppetPortrait.make("agnes", false)
+	root.add_child(host)
+	await process_frame
+	var gestured = false
+	for i in range(40):
+		host.on_line()
+		gestured = gestured or host.puppet.gesture != ""
+	_check(not gestured, "Agnes: a new line never brings a nod, tilt or shrug (Michael, Dec 22)")
+	host.queue_free()
