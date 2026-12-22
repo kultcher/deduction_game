@@ -76,24 +76,46 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   finished by Lantern). A day-4 dawn on 58715 runs about 18% faster, with nothing an NPC says or
   does changed (Michael accepted option (b), the small approximation that buys it). #1186
 
+### Wording and fixes (Herald)
+- **Ward and sigil texts say "an attack" came, not "the Demon",** since a ward also stops a Brute. The
+  Ward page no longer promises that nobody dies that night, which is wrong with a Breathstealer. #1239
+- **"Replay tutorial" asks before it ends your case,** and closes the title screen and its music first.
+  The meeting's opening strike no longer sounds over the title screen. #1242
+
 ### Docs and decisions (Vicar)
 - **Design note: "nothing explains this, so she's lying"** (from 35941): why Lian's Gravedigger lie
   barely moved anyone, and Michael's answers. Lantern's re-test found the main cause is how much
   of a heard sighting fades with doubt in the witness. #1225, #1227
 - **Night secrets excised from the docs** (DESIGN, the design notes, the dialogue design). #1227,
   #1228
+- **The Dec 21 maintenance report.** Steward. #1231
 - **A hold on new backlog work** for all leads until Michael lifts it; assigned work continues.
   #1223
-- **Eight role pitches recorded,** one from each lead, raw and undeveloped, for Michael to work on
-  later (`docs/design/role_pitches_dec21.md`). #1232
+- **Eight role pitches recorded,** one from each lead, then refined with Michael; none is an approved
+  design yet (`docs/design/role_pitches_dec21.md`). #1232, #1236
 - **Recorded:** Michael's 35941 rulings (#1217), his other Dec 21 decisions (#1211), and a test-first
   item, evil corroborating a teammate's walking claim (#1222).
 
 ### Decided, not yet built
-- **The Confessor fix, approved to measure:** the summons excuse fades once no one can still be
-  the Confessor (to revisit when good NPCs can lie).
-- **The innocent-walk allowance cut to about 1 in 100,** test first (Lantern), and excuses that need
-  a holder priced (B). The bigger lever, the hearing fade, waits on Michael.
+- **The Confessor fix:** the summons excuse fades once no one can still be the Confessor (to revisit
+  when good NPCs can lie). Lantern.
+- **No 8% minimum doubt on Night Watch and Monitor reports.** Lantern.
+- **"I was home" is doubted as a routine lie only for claimed walkers,** with exceptions for the
+  Unrequited, a lie since excused, and a Sexton on the night they tolled. Lantern.
+- **The player's sightings heard at 90% at average credibility,** from 82% at the lowest to 98% at the
+  highest. What the lookout didn't see scales the same way. Lantern.
+- **Three allowances cut from 5% to 1%,** tested with it: an innocent walk with no walking gift, an
+  honest walker staying home, and the player's lookout missing someone. Lantern.
+- **The Confessor's 8% error rate** likely goes too, once Lantern has checked the facts.
+- **Honest claims followed in full:** after the changes above land, then an A/B test.
+- **A watcher taken for evil:** who their Night Watch list leaves out says next to nothing (#1238, open).
+- The belief changes above are approved to land (Michael, Dec 21), apart from the A/B test.
+- **A faked quiet night** behind an evil Warden or Veteran bluff: a 2 in 5 chance on an eligible night, at
+  most once a game, with no trace (Beadle; #1243, open). Alongside it, the Warden save's flat 70% is replaced by the real
+  explanations for a quiet night (Lantern).
+- **A Minion backs the Demon's walking claim with a made-up sighting,** after the faked quiet night. In
+  Beadle's test it took suspicion of a Demon claiming the Night Watch from 17% down to 10%. Beadle.
+- **The hold is lifted for smarter evil only;** it stays for other new backlog work.
 - **Log hiding and unhiding a card** (Herald, `[open]`).
 
 ## Dec 20, 2026

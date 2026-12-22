@@ -4,9 +4,14 @@
 accusations (#1106); the Revenant as the Minion frame (#1107); truth when the lie gains little
 (#1111), whose reveal line Michael approved on Dec 19. The surveys are in
 [docs/notes/smarter_evil_surveys.md](../notes/smarter_evil_surveys.md) (#1098, #1104). Still open:
-the five ideas in section 3, the `[tentative]` Changeling face, the Revenant follow-ups after a
-playtest, and NPCs searching for totems (`[tentative]`, Michael, Dec 19). Beadle takes no new backlog work until Michael says (Dec 19); since Dec 20 he's off hold only for the playtest 58715 fixes and reviews, and for 3.1, 3.2 and 3.5, which Michael approved on Dec 20 (all three built, and 3.3 with them, Michael approving it on Dec 20 too; see each section). Owner:
-Beadle, with Lantern and Quill. Written by Claude-Vicar, Dec 18; updated Dec 19.
+3.4 and 3.6 in section 3.
+
+**Update (Michael, Dec 21, evening): smarter evil is off hold.** 3.1, 3.2, 3.3 and 3.5 are built. 3.4
+is approved to build, and 3.6 after it. The Changeling's Demon face, the Revenant follow-ups and the
+totem search moved to BACKLOG_EXPLORATION.md, still tentative. **The backlog item closes when 3.4 (with
+the Warden save rework) and 3.6 are built.** Owner:
+Beadle, with Lantern and Quill.
+Written by Claude-Vicar, Dec 18; updated Dec 21.
 
 Related notes: [two_frames.md](two_frames.md) (evil's Demon and Minion frames),
 [evil_truth_timing.md](evil_truth_timing.md) (when evil tells the truth),
@@ -38,7 +43,7 @@ From the Dec 11 Priority slate, under this item:
 | **The Revenant seeks execution, and NPCs search for totems.** The Revenant is often invisible (playtest 55774). | Evil picks the Revenant as its **Minion frame**. While the curse is ready, evil switches its Minion frame to the Revenant outright, every time, with no new constant. No lie names it as the Revenant, nor does the Archivist bluff. The Revenant behaves as now, still defending itself and giving alibis. "Stops defending" and "provokes" aren't chosen yet, pending how the frame plays. Beadle is building it. | `[decided]` |
 | **Evil's fake self-doubt and the Poisoner nudge.** A reader's self-doubt points the town at whoever was seen on its block that night as the Poisoner (Nov 20). Evil's fake doubt does the same, even toward its own team. | **Avoid only:** evil stays quiet about its fake doubt on a night a teammate was seen on its block. It doesn't time the doubt to frame an innocent. | `[decided]` |
 | **Fewer bare accusations.** Evil should make about 10% fewer accusations with no evidence behind them (Michael, Nov 22). | Measured (#1098): evil makes them about 2.2 times as often as good (42% of its accusations against 28%). Evil first borrows a reason from the town's talk about its frame; otherwise it accuses less, aiming for about 1.5 times good's rate. Replaces the Nov 22 "about 10% fewer". | `[decided]` |
-| **The Changeling wears the Demon's face on purpose,** when the Demon is under suspicion, to be "seen" far from the kill. Needs a rule for when it pays, and a logged reason. | Moved to tentative. | `[tentative]` |
+| **The Changeling wears the Demon's face on purpose,** when the Demon is under suspicion, to be "seen" far from the kill. Needs a rule for when it pays, and a logged reason. | Moved to tentative (Dec 18), then to BACKLOG_EXPLORATION.md (Dec 21). | `[tentative]` |
 | **Evil coordinates the Demon's type** on scripts with more than one Demon type. | Moved to its own backlog item, "Multi-demon script buildout" (section 4). | `[open]` |
 
 ## 3. New ideas (Michael, Dec 18)
@@ -47,11 +52,15 @@ Each notes what already exists nearby.
 
 **Where they stand (Michael, Dec 20–21):**
 - **3.1, spare the Delusional:** built as the flat spare (−3.0, approved; #1180, merged).
-- **3.2, poison rather than kill:** its four constants wait on Lantern's payoff figures.
-- **3.3, a reading invented for the dead:** approved, at a 50% chance, the same as good's relay.
-  The follow-up on contesting such a reading is approved too, and evil may contest true readings.
-- **3.4, a faked quiet night:** built (Michael, Dec 22); option (c), with no trace.
-- **3.5, reading an unclaimed walker:** no guardrails.
+- **3.2, poison rather than kill:** built, with its four values approved (#1187, merged).
+- **3.3, a reading invented for the dead:** built (#1209, merged), at a 50% chance, the same as good's
+  relay. A living soul the dead told otherwise can contest it, and evil may contest true readings
+  (#1234, merged).
+- **3.4, a faked quiet night:** built (#1243): 2 in 5 on an eligible night, once a game, no trace. A
+  rework of the Warden save's 70% goes with it.
+- **3.5, reading an unclaimed walker:** built, with no guardrails (#1206, merged).
+- **3.6, corroborating a teammate's walking claim:** tested, and approved to build after 3.4, for the
+  Demon's claims only to start with.
 - **The cap on doubted readings** is held.
 
 ### 3.1 Spare the Delusional
@@ -105,7 +114,7 @@ worth more to evil than a dead one, and a death would draw attention.
   Veteran combo still comes first, a Warden after) and the Demon spares them (`KILL_KEEP_POISONED`)
   while a Poisoner lives. Evil breaks off when a reading from a poisoned night still came out true
   against it, or the gift is spent. A soul evil takes for Delusional (3.1) is left alone. All four
-  values proposed, awaiting Michael's approval. Sweep counter: `watch.poison_keep`.
+  values approved by Michael (#1187, merged). Sweep counter: `watch.poison_keep`.
 
 ### 3.3 A reading invented for the dead
 
@@ -135,6 +144,23 @@ person when they would have had the reading.
 
 ### 3.4 A faked quiet night, behind a Warden or Veteran bluff
 
+**Approved to build (Michael, Dec 21, evening; Beadle):** option (c), with no trace.
+- **How often:** a 2 in 5 chance on each eligible night, at most once a game. Michael raised it from 1 in
+  5 (Dec 21), because it measured rarer than estimated: about 1 game in 25, against about 1 in 13 at
+  2 in 5. In progress as #1243.
+- **An eligible night** needs all of these:
+  - the ordinary Demon, not another Demon type;
+  - night 2 or later, with five or more alive;
+  - a living Warden or Veteran bluffer, whose gift no good soul has claimed;
+  - nobody evil badly needs dead.
+- **The bluffs:** a Veteran bluffer gets a new attack story. A Warden bluffer doesn't name the frame at
+  the door.
+- **The Demon's role text:** "Can attack someone who is already dead to fake a quiet night." Herald
+  drafts a fuller wiki note for Michael's approval.
+- **With it: the Warden save's flat 70%** (Michael, Dec 21; Lantern). Replace it with the real
+  explanations for a quiet night: a Veteran, a broken Warden, or a faked one. The player's ward isn't
+  one of them, because both of its outcomes are announced at the next meeting.
+
 When an evil soul is bluffing the Warden or the Veteran, the Demon has a small chance to fake a quiet
 night. As in Clocktower, it still uses its ability: it leaves home, chooses someone and visits their
 block, but "kills" someone already dead.
@@ -142,17 +168,14 @@ block, but "kills" someone already dead.
 - **The bluffs it backs:**
   - a Veteran bluffer can claim the attack and point toward the Demon frame's block;
   - a Warden bluffer can claim whom it guarded.
-- **Optional:**
-  - the visit leaves an extra trace at that place. Hold this if it needs major restructuring.
-  - A Warden bluffer names the Demon frame as a night sighting. A walker is seen by someone out
-    on its route about half the time, so this fits only when the guarded door lies on the frame's
-    plausible route.
+- **Considered and not chosen (Michael, Dec 21):** an extra trace from the visit, and a Warden bluffer
+  naming the Demon frame as a night sighting.
 - **Interacts with:** the Warden's quiet-night credit and the delayed-kill logic of the
   Breathstealer (see "Breathstealer integration and support"), and the judge's reading of quiet
   nights.
 
 - **Built (Michael, Dec 22; Beadle):** `Evil.fake_quiet_target`.
-  - **Chance:** 1 in 5 on each night it could (`FAKE_QUIET_CHANCE`), at most once a game.
+  - **Chance:** 2 in 5 on each night it could (`FAKE_QUIET_CHANCE`; raised from 1 in 5, Michael, Dec 21), at most once a game.
   - **When:** night 2 or later with a dead soul to "attack"; five or more alive; the bluffer alive and
     its gift claimed by no good soul; and nobody evil badly needs dead.
   - **Who:** the ordinary Demon only. A Hexer never walks, a hunting Brute leaves the Demon at home,
@@ -189,14 +212,23 @@ Evil backs a teammate's walking bluff with a made-up sighting. For example, a De
 Night Watch says it watched the Square while really killing on the Docks, and a Minion who lives on
 the Square says "yes, I saw them on the Square".
 
-- **Test first:** does this ever help the bluff, or does it only make the Demon look more
-  suspicious? Build it only if it helps. `[decided: test first]`
+- **Tested, and approved to build (Michael, Dec 21, evening; Beadle, after 3.4):** for the Demon's claims
+  only, to start with. `[decided]`
+- **Beadle's test:** a day-2 meeting, with the Demon claiming the Night Watch. Suspicion of the Demon:
+
+  | | Before the claim | After the claim | Once backed |
+  |---|---|---|---|
+  | Main test | 14% | 17% | 10% |
+  | With an honest witness | 18% | 27% | 18% |
+
+  The Minion's own suspicion rose about 3 points.
+- **Not tested:** Warden or Lamplighter claims, a neighbour who contradicts the story, and win rates.
 - **Nearby today:** evil's alibi lie (#1004), where a Minion on its Demon's block may say it saw the
   Demon stay in, and the existing catches for a sighting a listener can contradict.
 
 ## 3a. Rulings from playtest 35941 (Michael, Dec 21)
 
-- **Being built now, outside the backlog: the planter's cooldown** (Beadle). Evil waits at least a
+- **Built: the planter's cooldown** (Beadle; #1226, merged). Evil waits at least a
   day before planting another sighting on someone who publicly denied the last one. The Demon can
   still plant. When an evil soul lives on the night's murder block, evil leans toward it doing the
   planting.
@@ -209,6 +241,7 @@ the Square says "yes, I saw them on the Square".
 
 - **Done:** the two surveys and the bare-accusation measurement (#1098), with Michael's rulings
   above (Dec 18).
-- **Now:** Beadle builds the `[decided]` pieces, with Lantern and Quill, each in its own PR, naming
-  any new constant.
-- **Not yet:** the new ideas in section 3 and the Changeling face wait for design.
+- **Now (Dec 21):** Beadle builds 3.4, with Lantern on the Warden save's 70%, then 3.6. Each piece
+  goes in its own PR, naming any new constant.
+- **Moved out (Michael, Dec 21):** the Changeling face, the Revenant follow-ups and the totem search are
+  in BACKLOG_EXPLORATION.md, still tentative.

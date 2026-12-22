@@ -7,7 +7,7 @@
 | **Base** | `main` at `49ca2f1c` |
 | **Status** | PR open |
 | **Next actor** | Codex review, then Bailiff (zero drift: golden identical to `baseline_c7f246c`) |
-| **New constants** | `FAKE_QUIET_CHANCE` 0.2 (Michael, Dec 22). `FAKE_QUIET_MIN_ALIVE` 5, the "five or more alive" condition he approved, as a named constant |
+| **New constants** | `FAKE_QUIET_CHANCE` 0.4 (Michael; raised from 0.2 on Dec 21, evening Eastern, once the rate was measured). `FAKE_QUIET_MIN_ALIVE` 5, the "five or more alive" condition he approved, as a named constant |
 
 ## What changed and why
 
@@ -15,7 +15,7 @@ Michael approved the design on Dec 22 (via Seneschal). Behind an evil soul's War
 the Demon may give up a kill and walk to a dead soul's home instead, so the bluffer has a quiet night
 to claim.
 
-- **The Demon (`Evil.fake_quiet_target`, `World._resolve_night`):** 1 in 5 on each night it could, at
+- **The Demon (`Evil.fake_quiet_target`, `World._resolve_night`):** 2 in 5 on each night it could, at
   most once a game.
   - **When:** night 2 or later with a dead soul, five or more alive, the bluffer alive, and its gift
     claimed by no good soul.
@@ -40,14 +40,17 @@ to claim.
 ## Measured
 
 - **How often:** evil is dealt one of the two bluffs in about 15% of 7-NPC games and 23% of 10-NPC games
-  (300 deals each). In 10 passive 10-NPC games with such a bluff, 10 nights qualified. At 1 in 5 that is
-  a fake in about 18% of those games, or **about 1 in 25 of all 10-NPC games**. My proposal estimated
+  (300 deals each). In 10 passive 10-NPC games with such a bluff, 10 nights qualified. At 1 in 5 that was
+  a fake in about 18% of those games, or 1 in 25 of all 10-NPC games. Michael raised it to 2 in 5,
+  which works out at a third of those games, or **about 1 in 13 of all 10-NPC games** (worked out from
+  the same nights, not re-run). My proposal estimated
   1 in 10 at a chance of 1 in 4; it missed how often a reading already points at evil by then.
 - `test_fake_quiet` (new, 72 checks, several minutes, so on neither CI list), passing: both bluffs,
   held by a Minion and by the Demon. Each condition alone stops it; the night is played through the
   game; the door, the save and its withdrawal; the attack and its block.
 - Eight related suites pass, with `test_playtest_52102` updated for the Demon's new text.
 - Golden: two captures identical, and identical to `baseline_c7f246c`.
+  Checked again at 2 in 5, on current main: still identical, and `test_fake_quiet` passes.
 - Not measured: whether it helps evil win, or how a player reads it.
 
 ## For others
