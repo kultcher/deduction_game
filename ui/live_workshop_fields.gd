@@ -300,7 +300,12 @@ static func set_evidence_field(m, id: String, field: String) -> void:
 		if node.kind == "modifier" and card.has("relay_source") and value in preload("res://workshop/reading_challenges.gd").RELAY_ATTRIBUTIONS:
 			node["attribution"] = value
 			if value == "transmission":
-				node.mode = preload("res://workshop/reading_challenges.gd").passing_on_mode(m.board.view, card, str(node.mode))
+				var was: String = str(node.mode)
+				node.mode = preload("res://workshop/reading_challenges.gd").passing_on_mode(m.board.view, card, was)
+				if node.mode == "" and was != "":
+					node["reading_mode"] = was  # the player's call on the reading, if they switch back
+			elif node.mode == "":
+				node.mode = str(node.get("reading_mode", preload("res://workshop/reading_challenges.gd").HONEST))
 			m._edit()
 		return
 	if kind == "why":

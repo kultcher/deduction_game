@@ -656,10 +656,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   `test_self_clash_challenge`. Golden doesn't move.
 - **2026-12-22 (moving a relay challenge to the Medium; Seneschal, Dec 22):** "Mistaken" on the dead
   person's reading became a lie call when the player moved the challenge to the Medium, and
-  "Delusional all along" stayed on though that side doesn't offer it. → Both become Mistaken, or
-  nothing chosen where nothing on the script could have fooled the passing-on. "Unlikely" became a
-  lie call too, and now leaves nothing chosen. An unchosen call isn't
-  put to the judge. Verified with `test_relay_side_switch`. Golden doesn't move.
+  "Delusional all along" stayed on though that side doesn't offer it. → Both become Mistaken,
+  except that plain Mistaken leaves nothing chosen where nothing on the script could have fooled the
+  passing-on. "Unlikely" became a lie call too, and now leaves nothing chosen. A case with an
+  unchosen call can't be filed. Verified with `test_relay_side_switch`. Golden doesn't move.
 - **2026-12-22 (a faked quiet night; Michael, Dec 22; smarter evil 3.4):** The Demon killed every
   night it could, and an evil Veteran had no attack to tell of. → Once a game, behind an evil Warden
   or Veteran bluff, it may walk to a dead soul's home instead, and the bluffer claims the save or the

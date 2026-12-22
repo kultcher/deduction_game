@@ -769,7 +769,7 @@ func compile(root: String, include_arguments: bool = true) -> Dictionary:
 			result.faults = Graph.combine_faults(result.faults, node.get("faults", {}))
 		elif node.kind == "contradiction":
 			result.disputes.append(node.dispute.duplicate(true))  # drafts from before step 2
-		elif node.kind == "modifier" and str(node.mode) != "":  # "": moved to the Medium's side, nothing chosen yet
+		elif node.kind == "modifier":  # mode "" (nothing chosen) is kept: it blocks filing (WorkshopCanvas.status)
 			result.reading_challenges[node.card] = {"mode": node.mode, "supports": _evidence(ancestors(id)).filter(func(card): return card != node.card)}
 			if node.has("attribution"):
 				result.reading_challenges[node.card]["attribution"] = node.attribution

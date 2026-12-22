@@ -116,7 +116,7 @@ func _nothing_to_blame() -> void:
 		return
 	Fields.set_evidence_field(editor, node.id, "side:transmission")
 	check(node.mode == "", "moved to the Medium, the choice is left empty (got %s)" % node.mode)
-	# An empty choice says nothing to the judge, draws, and survives a reload (undo, reopening the Workshop).
+	# An empty choice says nothing to the judge, and draws.
 	check("The Medium lied or their gift failed" in editor.board.title(node.id), "the card still names its side: " + editor.board.title(node.id))
 	editor._open_answer(node.id)
 	await process_frame
@@ -125,12 +125,38 @@ func _nothing_to_blame() -> void:
 	Fields.set_premise_field(editor, premise, "person", editor.board._default_target())
 	var linked: String = editor.board.connect_cards(node.id, premise)
 	check(linked == "", "the challenge links into a premise: " + linked)
-	check(not editor.board.compile(premise).get("reading_challenges", {}).has(found.card), "an empty choice isn't put to the judge")
+	# Filed, the reading would count as if the player trusted it (Claude review of #1256, Dec 22).
+	var empty: Dictionary = Live.status(found.g, editor.board.compile(premise))
+	check(not empty.ready and empty.blocked and Live.UNCHOSEN_CHALLENGE in empty.issues, "a case with an empty choice isn't ready, and says why: %s" % [empty.issues])
+	var cards: int = found.g.board.size()
+	editor.board.selected = premise
+	check(editor._file() == -1 and found.g.board.size() == cards and editor.status.text.contains(Live.UNCHOSEN_CHALLENGE), "and it can't be filed: " + editor.status.text)
+	# Undo and reopening the Workshop, as the player does them.
+	editor.context_id = node.id
+	editor._context_action(204)
+	check(_challenge(editor, found.card).is_empty(), "the challenge can be removed")
+	editor._undo_remove()
+	node = _challenge(editor, found.card)
+	check(not node.is_empty() and node.mode == "" and node.attribution == "transmission", "undo brings it back, still empty")
+	var second = Editor.new()
+	second.g = found.g
+	root.add_child(second)
+	await process_frame
+	var there: Dictionary = _challenge(second, found.card)
+	check(not there.is_empty() and there.mode == "" and there.attribution == "transmission", "and the Workshop reopens with it")
+	second.queue_free()
+	# Back on the dead person's side, the player's own call returns.
+	Fields.set_evidence_field(editor, node.id, "side:original")
+	check(node.attribution == "original" and RC.canonical(node.mode) == RC.HONEST, "switched back, it's Mistaken again (got %s)" % node.mode)
+	Fields.set_evidence_field(editor, node.id, "side:transmission")
+	check(node.mode == "", "and empty on the Medium's side again")
 	var again = Canvas.new(editor.board.view)
 	var why: String = again.restore(editor.board.export_data(), StubSession.new())
 	check(why == "" and again.nodes.has(node.id) and again.nodes[node.id].mode == "", "a canvas with an empty choice loads (%s)" % why)
 	Fields.set_evidence_field(editor, node.id, "mode:lying")
 	check(node.mode == "lying" and editor.board.compile(premise).get("reading_challenges", {}).has(found.card), "and the player can then choose, which is put to the judge")
+	var full: Dictionary = Live.status(found.g, editor.board.compile(premise))
+	check(not full.blocked and Live.UNCHOSEN_CHALLENGE not in full.issues, "and the case can be filed: %s" % [full.issues])
 	editor.queue_free()
 	await process_frame
 
