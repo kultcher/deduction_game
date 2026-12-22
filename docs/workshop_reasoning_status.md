@@ -480,7 +480,9 @@ not NPC memory of the answer as a fact.
   Before, a vouch held as hard fact whoever told it, so a vouch the listener's own glimpse
   contradicted could only mean the glimpse was wrong. A liar couldn't know the listener had been
   watching, so that glimpse stays out of how often a liar would tell the story: a disproved vouch
-  now costs its teller, unless a Changeling's stolen face explains the glimpse just as well
+  now costs its teller, unless a Changeling's stolen face explains the glimpse just as well, or the
+  teller is past the two weighed as possible liars about one person: then their word is still believed
+  outright. A Night Watch's own list counts as its own glimpse
   (`_disproved_vouches`; Michael, Dec 22). A person's own word about its own night is
   still priced by its alignment (`_sighting_contests` in `workshop/live_activity_factors.gd`).
 - **Every count from an evil Lamplighter says nothing.** The judge weighs up to two Night Watch lists and

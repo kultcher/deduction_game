@@ -11,8 +11,17 @@ they'd been watched, so the lie looked as unlikely as the truth and cost nothing
 out (`_disproved_vouches` in `workshop/live_activity_factors.gd`), as the listener's own nights already
 do. Both judge caches now say who is listening.
 
+A Night Watch's own list counts as its own glimpse. Where no stolen face is possible, the glimpse had
+come back as an inferred outing and charged a relaying liar far too much; that's fixed too (review of
+#1252). `test_sighter_contest` covers both, direct and relayed, with and without a Changeling on the
+script, and that two listeners don't share a cached movement answer.
+
+Left in the balance on purpose: another soul's sighting of the same person, since that may itself be a
+lie and is weighed as testimony. The listener's own glimpse stays out even if they've told people about
+it: a liar who contradicts it anyway isn't the more honest for that.
+
 ## Measured
-Real deals at seeds 100000-100039 (7 NPCs, day 2), each with a hand-made statement by an evil soul about
+Real deals at seeds 100000-100039 (7 NPCs, day 2; the same numbers before and after the review's fix), each with a hand-made statement by an evil soul about
 someone the listener saw out:
 - **17 disproved vouches:** 5 liars gained trust before, 3 now. Trusted liars lose more: 0.80 went to
   0.83 and now 0.53; 0.89 went to 0.71 and now 0.58.
