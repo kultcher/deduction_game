@@ -112,7 +112,7 @@ static func stated(w, n, t, aloud: bool = false) -> Dictionary:
 		b = "evil"
 		why = "lull: calling a hanged innocent one of us, so the town thinks the evil thinned"
 	var lie: bool = (is_evil_band(b) and not truth_evil) or (is_good_band(b) and truth_evil)
-	var entry: Dictionary = {"band": b, "lie": lie, "why": why, "day": int(w.day), "town": town_band(w, t.id), "aloud": false, "logged": false}
+	var entry: Dictionary = {"band": b, "lie": lie, "why": why, "day": int(w.day), "town": town_band(w, t.id), "heat": _evil().heat_since(w, t, 0), "heard": w.public_log.size(), "aloud": false, "logged": false}
 	if not w.evil_plan.has("stock_said"):
 		w.evil_plan["stock_said"] = {}
 	if not w.evil_plan["stock_said"].has(n.id):
@@ -130,7 +130,9 @@ static func _holds(w, t, e: Dictionary) -> bool:
 	if not bool(e.get("aloud", false)):
 		return false
 	var was: String = str(e.get("town", "unsure"))
-	var now: String = band(_evil().public_heat(w, t, int(e.get("day", w.day))))
+	# The town's mood kept from then, plus what's been said since: neither old talk fading nor a speaker
+	# turning evil since can move it (review of #1248).
+	var now: String = band(clampf(Tuning.Evil.PUBLIC_HEAT_BASE + float(e.get("heat", 0.0)) + _evil().heat_since(w, t, int(e.get("heard", 0))), 0.0, 1.0))
 	return not ((is_evil_band(was) and is_good_band(now)) or (is_good_band(was) and is_evil_band(now)))
 
 

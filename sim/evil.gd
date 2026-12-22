@@ -1116,16 +1116,19 @@ static func gather_night_intel(w) -> void:
 ## Readings count by how strongly they point at t (a Seer "yes" more than one of four in a
 ## Dowser's crowd); public clears cool it; older talk fades (HEAT_FADE a day).
 const HEAT_FADE = Tuning.Evil.HEAT_FADE
-## `as_of`: the mood as it stood that day, with anything newer in full; -1 for today.
-static func public_heat(w, t, as_of: int = -1) -> float:
-	var at: int = as_of if as_of >= 0 else int(w.day)
-	var h = Tuning.Evil.PUBLIC_HEAT_BASE
-	for e in w.public_log:
+static func public_heat(w, t) -> float:
+	return clampf(Tuning.Evil.PUBLIC_HEAT_BASE + heat_since(w, t, 0), 0.0, 1.0)
+
+## What the public log from entry `from` on adds to t's heat, unclamped (public_heat's own sum).
+static func heat_since(w, t, from: int) -> float:
+	var h: float = 0.0
+	for i in range(from, w.public_log.size()):
+		var e: Dictionary = w.public_log[i]
 		if w.by_id.has(e["by"]) and w.by_id[e["by"]].is_evil():
 			continue
 		if t.id in e["subjects"]:
-			h += _heat_of(e, t.id) * pow(HEAT_FADE, maxi(0, at - int(e["day"])))
-	return clampf(h, 0.0, 1.0)
+			h += _heat_of(e, t.id) * pow(HEAT_FADE, w.day - e["day"])
+	return h
 
 static func _heat_of(e: Dictionary, id: String) -> float:
 	match e["kind"]:

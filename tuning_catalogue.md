@@ -661,7 +661,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `DEMON_CAUTION_FLOOR` | `0.45` |  | `sim/evil.gd` |
 | `DEMON_CAUTION_DRIFT` | `0.03` |  | `sim/evil.gd` |
 | `HEAT_FADE` | `0.75` |  | `sim/evil.gd` |
-| `PUBLIC_HEAT_BASE` | `0.15` |  | `sim/evil.gd`, `sim/mind_meeting.gd` |
+| `PUBLIC_HEAT_BASE` | `0.15` |  | `sim/evil.gd`, `sim/mind_meeting.gd`, `sim/taking_stock.gd` |
 | `HEAT_ACCUSATION` | `0.12` |  | `sim/evil.gd` |
 | `HEAT_NOMINATION` | `0.2` |  | `sim/evil.gd` |
 | `HEAT_READING_SCALE` | `0.4` |  | `sim/evil.gd` |

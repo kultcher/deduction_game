@@ -15,6 +15,7 @@ const Mind = preload("res://sim/mind.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Stock = preload("res://sim/taking_stock.gd")
+const Evil = preload("res://sim/evil.gd")
 const NpcQuestions = preload("res://sim/npc_questions.gd")
 const GameQuestions = preload("res://game/game_questions.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
@@ -187,6 +188,8 @@ func _evil_lull(g, hanged: String) -> void:
 	blend_draw = 0.0
 	_check(str(Stock.stated(g.w, ev, t).band) == str(st.band), "the same day, it holds to it whatever the draw")
 	_keeps_word(g, ev, t, st)
+	_reply_heard(g, ev, t)
+	blend_draw = 0.0
 	g.w.evil_plan["stock_said"].erase(ev.id)   # a fresh day for it: what it said is forgotten
 	blend_draw = 0.0
 	var st2: Dictionary = Stock.stated(g.w, ev, t)
@@ -213,17 +216,24 @@ func _keeps_word(g, ev, t, st: Dictionary) -> void:
 	rec["town"] = now
 	blend_draw = 0.0
 	_check(str(Stock.stated(g.w, ev, t).band) == str(st.band), "a day later it says the same, whatever the draw")
-	_check(Stock._holds(g.w, t, {"day": -1, "aloud": true, "town": "unsure"}), "and still does when the town had no view before")
-	_check(not Stock._holds(g.w, t, {"day": -1, "aloud": false, "town": now}), "an answer never given aloud isn't kept")
+	_check(Stock._holds(g.w, t, rec.merged({"day": -1, "said_day": -1, "town": "unsure"}, true)), "and still does when the town had no view before")
+	_check(not Stock._holds(g.w, t, rec.merged({"day": -1, "said_day": -1, "aloud": false}, true)), "an answer never given aloud isn't kept")
 	# The town's talk of them fading over the days isn't a crossing; something new said of them is.
 	var log_was: Array = g.w.public_log.duplicate()
 	var day_was: int = g.w.day
-	var said := {"day": day_was, "aloud": true, "town": ""}
 	for i in range(4):
 		g.w.public_event("accusation", [t.id], g.w.living_good()[i].id)
-	said.town = Stock.town_band(g.w, t.id)
+	# A record as `stated` keeps it.
+	var rec_of := func() -> Dictionary: return {"day": day_was, "aloud": true, "town": Stock.town_band(g.w, t.id), "heat": Evil.heat_since(g.w, t, 0), "heard": g.w.public_log.size()}
+	var said: Dictionary = rec_of.call()
 	g.w.day = day_was + 12
 	_check(Stock.is_evil_band(said.town) and not Stock.is_evil_band(Stock.town_band(g.w, t.id)) and Stock._holds(g.w, t, said), "the town's heat fading (%s to %s) doesn't free it to change" % [said.town, Stock.town_band(g.w, t.id)])
+	# Nor does one of its accusers turning evil since, whose talk then drops out of the town's mood.
+	# Injected: the turn is set on the soul for the check alone.
+	var turned = g.w.living_good()[0]
+	turned.alignment = "evil"
+	_check(Stock._holds(g.w, t, said), "an accuser turning evil since doesn't free it either")
+	turned.alignment = "good"
 	for i in range(8):
 		g.w.public_event("clear", [t.id], g.w.living_good()[i % 4].id)
 	_check(not Stock._holds(g.w, t, said), "the town newly clearing them does")
@@ -233,7 +243,7 @@ func _keeps_word(g, ev, t, st: Dictionary) -> void:
 	g.w.public_log = log_was
 	if now != "unsure":
 		var other: String = "good" if Stock.is_evil_band(now) else "evil"
-		_check(not Stock._holds(g.w, t, {"day": -1, "aloud": true, "town": other}), "once the town has crossed to the other side, it thinks again")
+		_check(not Stock._holds(g.w, t, rec.merged({"day": -1, "said_day": -1, "town": other}, true)), "once the town has crossed to the other side, it thinks again")
 	rec["day"] = int(g.w.day)
 	# Its count, given aloud, keeps it to what it makes of each, and logs the lies in it once.
 	_fresh_day(g, ev)
@@ -246,6 +256,24 @@ func _keeps_word(g, ev, t, st: Dictionary) -> void:
 	Stock.count_lines(g.w, ev)
 	_check(counted.call() == was + 1 and bool(g.w.evil_plan["stock_said"][ev.id][t.id].aloud), "a false count spoken is logged once, and binds it")
 	g.w.evil_plan["stock_said"][ev.id][t.id] = rec
+
+
+## Asked "Did we get that right?", evil's reply says where it stands, and is logged; but when the player
+## has gone back on their word it says only that, and nothing it didn't say is logged (review of #1248).
+func _reply_heard(g, ev, t) -> void:
+	var words_was: Dictionary = ev.player_words.duplicate(true)
+	var record_was: Dictionary = ev.claim_record.duplicate(true)
+	_fresh_day(g, ev)
+	blend_draw = 0.999
+	var lies: int = _lies(g, ev.id, t.id)
+	var first: Dictionary = NpcQuestions.answer(g.w, ev, {"q": "stock", "target": t.id}, {"yes": 1})
+	_check(not first.lines.is_empty() and _lies(g, ev.id, t.id) == lies + 1, "evil's reply on %s is logged as the lie it is (%s)" % [t.name, _texts(first)])
+	_fresh_day(g, ev)
+	var second: Dictionary = NpcQuestions.answer(g.w, ev, {"q": "stock", "target": t.id}, {"yes": -1})
+	_check(ev.player_answers.back().has("went_back_on") and _lies(g, ev.id, t.id) == lies + 1 and not bool(g.w.evil_plan["stock_said"][ev.id][t.id].aloud),
+		"told the opposite, it only holds the player to their word (%s): no verdict given, none logged" % _texts(second))
+	ev.player_words = words_was
+	ev.claim_record = record_was
 
 
 ## Evil disrupting over a hanged teammate: doubt.
