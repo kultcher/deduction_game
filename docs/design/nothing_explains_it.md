@@ -383,9 +383,9 @@ not the fade, when the judge can't imagine the player lying?
 | The Confessor fix (B) | **Build,** with his note: revisit it when good NPCs can lie. |
 | Honest claims followed in full | **After the other changes land, then A/B test.** |
 | The clash-lift | **Dropped.** |
-| The player's sightings (V1) | **Heard at 90%.** Seneschal reads this as a flat 90% for every listener, and is confirming that with him. |
+| The player's sightings (V1) | **Heard at 90% by a listener who gives the player average credibility,** up to 98% at the highest and down to 82% at the lowest. |
 | The innocent walk (A) | **5% down to 1%.** Built and tested with the player's sightings, since it does almost nothing alone. |
-| The player's lookout missing someone | **5% down to 1%.** |
+| The player's lookout missing someone | **5% down to 1%.** What the lookout did *not* see isn't scaled by credibility for now. |
 | An honest walker staying home | **5% down to 1%.** |
 | A Demon's victim being evil | **Stays at 5%.** |
 | The Confessor's 8% error rate | **Leaning to remove:** poison and Delusion should cover it, as with the Night Watch. Lantern checks the facts first. |
@@ -400,4 +400,6 @@ town doesn't. They have some trust in the player due to their station/expertise,
 because of the player's occult knowledge.
 - **The aim:** "about 1/3 of the total doubt that an NPC would have in another townsfolk (weighing
   poison/delusion/evil)".
-- He first asked how this relates to credibility, then settled on 90% to build and test.
+- **It scales with credibility** (82% to 98%, 90% at average), to build and test.
+- **If this proves too powerful:** "the solution … is to change Lookout, not how NPCs reason about
+  facts."

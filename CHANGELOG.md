@@ -95,7 +95,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **No 8% minimum doubt on Night Watch and Monitor reports.** Lantern.
 - **"I was home" is doubted as a routine lie only for claimed walkers,** with exceptions for the
   Unrequited, a lie since excused, and a Sexton on the night they tolled. Lantern.
-- **The player's sightings heard at 90%,** to build and test. Lantern.
+- **The player's sightings heard at 90% at average credibility,** from 82% at the lowest to 98% at the
+  highest, to build and test. Lantern.
 - **Three allowances cut from 5% to 1%,** tested with it: an innocent walk with no walking gift, an
   honest walker staying home, and the player's lookout missing someone. Lantern.
 - **The Confessor's 8% error rate** likely goes too, once Lantern has checked the facts.
