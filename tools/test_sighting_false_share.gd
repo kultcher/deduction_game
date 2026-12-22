@@ -147,8 +147,8 @@ func _vouch() -> void:
 				var liars: Array = w.evil_team().filter(func(m): return m.alive and m.id != who and m.id != n.id)
 				# One the listener already doubts, before the vouch. How far a disproved vouch moves its
 				# teller depends on the deal, and it can still make a trusted teller look a little more
-				# honest: over 17 such pairs in seeds 100000-100039 it did in 5, with the 5% allowances or
-				# the 1% ones alike (0.80 to 0.83 for the pair this search found before). A known fault, the
+				# honest: over 17 such pairs in seeds 100000-100039 it did in 5 (0.80 to 0.83 for the pair
+				# this search found before, and the same with the older 5% allowances). A known fault, the
 				# listener's own glimpse counted in how often a liar would say it; in the handoff of
 				# Dec 22 (lantern-player-sightings), to be fixed on its own.
 				liars = liars.filter(func(m):
