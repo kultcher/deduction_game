@@ -18,6 +18,8 @@ says "an attack came to that door on night N and your ward held" (Michael, Dec 2
   and never tested the ward. The fixture now clears that note too. Four other suites red in the
   same runs aren't touched here: test_agency_s2_days, test_agency_s2b_reminder,
   test_agency_s5_walkers and test_unrequited_withhold.
-- Other player-facing text makes the same claim: the Ward tooltip (`ui/term_defs.gd`), the
-  Apparatus window (`ui/main_toolkit.gd`), the Diabologue's Ward page, and `ward_thanks_attacked`
-  in the voices. Not changed here; listed for Michael through Seneschal.
+- The same claim is fixed in the Ward tooltip (`ui/term_defs.gd`), the Apparatus window
+  (`ui/main_toolkit.gd`) and the Diabologue's Ward page (Michael, Dec 21). The Ward page also
+  said no one dies that night, which is wrong with a Breathstealer: its earlier victim still can.
+- The warded person's thanks ("The Demon came for me", `ward_thanks_attacked`) stay as they are,
+  by Michael's decision.
