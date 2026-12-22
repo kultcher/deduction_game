@@ -185,8 +185,7 @@ it means the game must teach its own way of thinking and make evidence very read
   Evil's invented sightings follow the same rule.
 - **How night sightings count** (shared judge, `workshop/live_activity.gd`): a movement
   model gives each possible world a likelihood for every sighting and trace. Good people
-  are out about 5% of nights with no walking gift (to drop to about 1 in 100: Michael,
-  Dec 21, `docs/design/nothing_explains_it.md`, option A, not yet built), always on a
+  are out about 1% of nights with no walking gift (Michael, Dec 21; #1249), almost always on a
   walking-gift duty, and on most nights as the Unrequited (its visit); no other secret takes
   a good soul out (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions); minions about 25%; the Demon goes to the victim's home on
   kill nights by the direct way, never a detour (Michael, Nov 17: the live Demon never

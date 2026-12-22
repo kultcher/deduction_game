@@ -12,7 +12,7 @@ lifts the hold. Work already assigned continues. **Lifted for smarter evil only*
 evening); it stays for everything else.
 
 **Priority (Michael, Dec 11):** the items in the [Priority section](#priority-michael-dec-11)
-come first. What's left: smarter evil's remaining pieces (off hold, Dec 21) and the Brute (held).
+come first. What's left: smarter evil's Warden save rework (off hold, Dec 21) and the Brute (held).
 
 **Priorities (Michael, Nov 20 reprioritization):** clear section 2 (small features and
 tuning) as far as possible, plus "Graded gossip". The rest of sections 3 and 4 waits.
@@ -99,36 +99,25 @@ step 4.
 ## Priority (Michael, Dec 11)
 
 **Michael, Dec 11; cleaned Dec 18 and Dec 19.** The rest of the Dec 11 slate is built and closed
-(in BACKLOG_COMPLETED.md). What's left: smarter evil's remaining pieces, and the Brute, held.
+(in BACKLOG_COMPLETED.md). What's left: smarter evil's Warden save rework, and the Brute, held.
 
 1. **Smarter evil** (merged by Michael, Dec 11). Design note, with every ruling:
    [docs/design/smarter_evil.md](docs/design/smarter_evil.md). The decided pieces are built and
-   closed (BACKLOG_COMPLETED.md), including four of the five Dec 18 ideas: sparing the Delusional,
-   poisoning rather than killing, a reading invented for the dead, and reading an unclaimed walker.
-   **Off hold (Michael, Dec 21).** The tentative pieces moved to
+   closed (BACKLOG_COMPLETED.md), including all five Dec 18 ideas and the Minion backing its Demon's
+   walking claim. The tentative pieces moved to
    [BACKLOG_EXPLORATION.md](BACKLOG_EXPLORATION.md#npc-behaviour) (Michael, Dec 21).
 
-   **Closes when (Michael, Dec 21)** the two pieces left are done: the faked quiet night, with the
-   Warden save rework; and the corroborated walking claim, tested and approved to build.
+   **It stays open only for the Warden save rework,** and closes once that's done (Michael, Dec 21; status
+   Dec 22):
 
-   - **A faked quiet night, behind a Warden or Veteran bluff** (design note §3.4). Approved
-     to build (Michael, Dec 21): option (c), with no trace. When an evil soul is bluffing the Warden or the
-     Veteran, the Demon has a 2 in 5 chance on an eligible night, at most once a game, to fake a quiet
-     night, as in Clocktower (the conditions are in the design note): it still uses its ability, so it still leaves home, chooses someone and visits their block, but "kills" someone
-     already dead. A Veteran bluffer can then claim the save and point toward the Demon frame's block;
-     a Warden bluffer can claim whom they guarded. In progress: #1243, with the wiki note in #1244.
-     - **With it, a rework of the Warden save's flat 70%** (Michael, Dec 21). Replace it with the real
-       explanations for a quiet night: a Veteran, a broken Warden, or a faked one. The player's ward
-       isn't one of them, because both of its outcomes are announced at the next meeting.
+   - **A rework of the Warden save's flat 70%** (Michael, Dec 21). Replace it with the real explanations
+     for a quiet night: a Veteran, a broken Warden, or a faked one. The player's ward isn't one of them,
+     because both of its outcomes are announced at the next meeting. Lantern brings its shape to Michael
+     first. Owner **Lantern**. `[decided: direction]`
 
-     Owners: **Beadle** (the faked night), **Lantern** (the 70%). `[decided]`
-
-   - **Evil corroborates a teammate's walking claim with a made-up sighting** (Michael, Dec 21). For
-     example, a Demon bluffing the Night Watch says it watched the Square while really killing on the
-     Docks, and a Minion who lives on the Square says "yes, I saw them on the Square". **Tested, and
-     approved to build** (Michael, Dec 21), after the faked quiet night, for the Demon's claims only to
-     start with. In Beadle's test, backing the claim took suspicion of the Demon from 17% down to 10%
-     (design note §3.6). Owner **Beadle**. `[decided]`
+   **Not going ahead (Michael, Dec 22):** backing evil's Night Watch bluff with a Minion, whether the Demon
+   claims the Minion's block or the Minion seconds the sighting. Backing adds only 2 to 5 points of
+   suspicion to the framed soul, and one honest "they never left home" roughly halves the damage.
 
    **Kept as is:** the Clerk's evil blend at a fixed 0.35 (Michael, Nov 18 on #264; kept Dec 18).
 
@@ -175,7 +164,7 @@ The last item before Dec 21, Succession breaks earlier clears, was checked and c
 ### Interface
 
 - **Ensure most buttons have tooltips** (Michael, Dec 20). Owner **Herald**. `[decided]` * Built
-  Dec 22 from Michael's edited list.
+  Dec 22 from Michael's edited list (#1253); all the wording is approved. The crime-scene line follows.
 
 - **Move the block headers on the map** (Michael, Dec 20): the Square, Chapel Hill and the Market
   headers go below their blocks; the Docks header stays above. Owner **Herald**. `[decided]` *
