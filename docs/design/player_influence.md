@@ -214,3 +214,23 @@ the truth grid. It moves below the grid when the columns need more room.
 - Expand the ledger for the individual estimates, changes of mind, saves, and counts
   of questions answered, explicitly declined or implicitly passed over. The broader
   tally in section 5 remains P1. All player-facing wording here is draft copy.
+
+
+## 10. Deferred vote comparisons (Michael, Dec 21)
+
+UI votes keep the live no-removal control and grade any surviving nomination
+grounds against the board as it stands at the ballot. A failed control stays
+unknown. A comparison without exclusive player evidence still runs immediately.
+
+For the expensive comparisons the record owns a detached copy of the listener's
+evidence, belief inputs, actual hand and scoring terms. The voting rule is shared
+with the immediate path. The Gravedigger's reluctance depends only on the voter
+today. If a future role changes reluctance based on alternate suspicion, make
+that dependence part of the frozen scoring rule before deferring that role.
+
+During the Grim Reveal a single worker removes player evidence and recomputes
+one voter at a time. The solver has shared scratch storage, so these jobs stay
+out of live conversation and meeting processing. Skipping shows the grimoire
+right away. The influence panel appears once all comparisons are accounted for.
+Closing joins the current voter and leaves the others for reopening. Starting a
+new game replaces the record. Headless callers keep immediate, complete events.

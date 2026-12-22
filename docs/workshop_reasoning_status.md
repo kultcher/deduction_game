@@ -513,8 +513,18 @@ not NPC memory of the answer as a fact.
   poisoned or Delusional (Michael, Dec 21). The flat 8% error on top is gone
   (`SourceDoubt.unmixed_error` covers the ones not weighed whole). From a watcher taken for evil, a
   list says next to nothing, about those it leaves out as much as those it names
-  (`_sighting_contests`; playtest 35941). A Confessor's word on who it met
-  keeps its 8% (`CONFESSOR_REPORT_ERROR`).
+  (`_sighting_contests`; playtest 35941). A Confessor's word on whom it met,
+  and where, is doubted only for an evil Confessor: a broken one gets the soul wrong, never the meeting.
+- **What the player saw is heard at 0.80 + 0.20 × credibility** (82% to 98%, 90% at the usual 0.5;
+  Michael, Dec 21), not the 0.35 + 0.65 × trust anyone else's sighting gets. A case's own weight still
+  follows credibility too. Who a vigil shows staying in, and a night when nobody stirred, are heard the same way:
+  at the usual standing that's a little weaker than before (about 1 in 9 that the lookout missed
+  someone, was 1 in 20). Against a claimed walker it's stronger than before from a credibility of about
+  0.62, and against anyone else from 0.8.
+  Passed on by an NPC, neither is heard above the player's own word; heard from both, the player's own
+  word counts.
+- **Three 5% allowances are 1%** (Michael, Dec 21): a vigil missing someone, an honest claimed walker
+  staying home, and a good person out with no reason to be. A Demon's victim stays 95% good.
 - **With a Changeling on the script, any glimpse may be its stolen face, and it wears one a
   night.** When someone publicly proven innocent was glimpsed that night, the others glimpsed
   that night are more likely to have really been there, unless the listener believes the innocent was
@@ -524,7 +534,7 @@ not NPC memory of the answer as a fact.
   in its own face only at the script's other walking Minions' rate (`minion_walk_rate_as_itself`);
   Vigils, traces and toll nights still see every walk (Michael, Dec 12, option (a)). A claim of a gift
   that keeps its holder home is already weighed by the movement model: an honest holder is out
-  1 night in 20, against about 1 in 5 for someone with no claim. A good soul is out only on a
+  1 night in 100, against about 1 in 6 for someone with no claim. A good soul is out only on a
   walking gift, a burden that walks (the Unrequited) or a summons; the judge keeps no "night secret"
   (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions).
 
@@ -818,3 +828,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   and a tolling Sexton excepted); and the Confessor's summons stops excusing people once the living
   have claimed other gifts. And a list from a watcher taken for evil no longer counts against whoever
   it leaves out (playtest 35941). (#1238)
+- 2026-12-22, the player's sightings and three 1% allowances (Michael, Dec 21): what the player's
+  lookout saw is heard at 82% to 98% by credibility, not 41% to 94%, and so is who it shows staying
+  in, which was heard in full with a 5% miss;
+  stray walks by the good, missed vigils and claimed walkers staying home go from 5% to 1%; and a
+  Confessor's word on whom it met loses its 8% error. (#1249)

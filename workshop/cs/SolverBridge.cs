@@ -266,10 +266,11 @@ public partial class SolverBridge : RefCounted
         double vigilMiss,
         double walkerClaimGift,
         double walkerClaimHome,
+        double stayHomeWalk,
         double monitorBrokenWalkedChance)
     {
         RoleConstraintsKernel.MarkedCheckChance = markedCheckChance;
-        LiveActivityKernel.ConfigureTuning(vigilMiss, walkerClaimGift, walkerClaimHome, monitorBrokenWalkedChance);
+        LiveActivityKernel.ConfigureTuning(vigilMiss, walkerClaimGift, walkerClaimHome, stayHomeWalk, monitorBrokenWalkedChance);
     }
 
     public static bool IsTuningConfigured() =>
@@ -281,6 +282,7 @@ public partial class SolverBridge : RefCounted
         ["vigil_miss"] = LiveActivityKernel.VigilMiss,
         ["walker_claim_gift"] = LiveActivityKernel.WalkerClaimGift,
         ["walker_claim_home"] = LiveActivityKernel.WalkerClaimHome,
+        ["stay_home_walk"] = LiveActivityKernel.StayHomeWalk,
         ["monitor_broken_walked_chance"] = LiveActivityKernel.MonitorBrokenWalkedChance,
     };
 
@@ -303,6 +305,7 @@ public partial class SolverBridge : RefCounted
         double savedVigil = LiveActivityKernel.VigilMiss;
         double savedGift = LiveActivityKernel.WalkerClaimGift;
         double savedHome = LiveActivityKernel.WalkerClaimHome;
+        double savedStay = LiveActivityKernel.StayHomeWalk;
         double savedMonitorBroken = LiveActivityKernel.MonitorBrokenWalkedChance;
         try
         {
@@ -327,18 +330,18 @@ public partial class SolverBridge : RefCounted
             catch (InvalidOperationException) { threwMonitor = true; }
 
             bool threwNan = false;
-            try { ConfigureTuning(double.NaN, savedVigil, savedGift, savedHome, savedMonitorBroken); }
+            try { ConfigureTuning(double.NaN, savedVigil, savedGift, savedHome, savedStay, savedMonitorBroken); }
             catch (ArgumentOutOfRangeException) { threwNan = true; }
 
             bool threwInf = false;
-            try { ConfigureTuning(savedMarkedCheck, double.PositiveInfinity, savedGift, savedHome, savedMonitorBroken); }
+            try { ConfigureTuning(savedMarkedCheck, double.PositiveInfinity, savedGift, savedHome, savedStay, savedMonitorBroken); }
             catch (ArgumentOutOfRangeException) { threwInf = true; }
 
             return threwMarkedCheck && threwVigil && threwGift && threwMonitor && threwNan && threwInf;
         }
         finally
         {
-            ConfigureTuning(savedMarkedCheck, savedVigil, savedGift, savedHome, savedMonitorBroken);
+            ConfigureTuning(savedMarkedCheck, savedVigil, savedGift, savedHome, savedStay, savedMonitorBroken);
         }
     }
 
