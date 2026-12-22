@@ -104,7 +104,12 @@ step 4.
    [docs/design/smarter_evil.md](docs/design/smarter_evil.md). The decided pieces are built and
    closed (BACKLOG_COMPLETED.md), including four of the five Dec 18 ideas: sparing the Delusional,
    poisoning rather than killing, a reading invented for the dead, and reading an unclaimed walker.
-   **Off hold (Michael, Dec 21).** What's left:
+   **Off hold (Michael, Dec 21).** The tentative pieces moved to
+   [BACKLOG_EXPLORATION.md](BACKLOG_EXPLORATION.md#npc-behaviour) (Michael, Dec 21).
+
+   **Closes when (Michael, Dec 21)** the two pieces left are done: the faked quiet night, with the
+   Warden save rework; and the corroborated walking claim, tested, then built or dropped on the
+   result.
 
    - **A faked quiet night, behind a Warden or Veteran bluff** (design note §3.4). Moving ahead
      (Michael, Dec 21): option (c), with no trace. When an evil soul is bluffing the Warden or the
@@ -118,39 +123,11 @@ step 4.
 
      Owners: **Beadle** (the faked night), **Lantern** (the 70%). `[decided]`
 
-   - **The Changeling wears the Demon's face on purpose** (Michael, Dec 6, via Seneschal; from the
-     #769 review). Today `Changeling.pick_face()` (`sim/roles/changeling.gd`) picks the living
-     scapegoat or the most-suspected good soul and explicitly skips `o.is_evil()`. A deliberate
-     strategy would sometimes wear the Demon's face: when the Demon is under suspicion, being "seen"
-     far from the kill block muddies the case against it, at the cost of drawing eyes to the Demon.
-     It needs a rule for when that pays, and a logged reason. The rest of the Changeling's work is
-     built and closed (Dec 18); this piece folded into smarter evil (Michael, Dec 18).
-
-     Owner: **Beadle**, who writes a short recommendation; nothing is built until Michael picks
-     (Dec 21).
-
-     [tentative] (Michael, Dec 18)
-
    - **Evil corroborates a teammate's walking claim with a made-up sighting** (Michael, Dec 21). For
      example, a Demon bluffing the Night Watch says it watched the Square while really killing on the
      Docks, and a Minion who lives on the Square says "yes, I saw them on the Square". **Test first**
      whether this ever helps the bluff, or only makes the Demon look more suspicious; build it only
      if it helps. Owner **Beadle**, who is running the test now (Dec 21). `[decided: test first]`
-
-   - **The Revenant frame's follow-ups,** after a playtest: the Revenant that "stops defending"
-     itself, or "provokes". Not chosen yet (Michael, Dec 18). Beadle writes a short recommendation;
-     nothing is built until Michael picks (Dec 21). Owner: **Beadle**. [tentative]
-
-   - **NPCs search for totems** (from "Revenant seeks execution", playtest 55774). Not built. Kept
-     on the backlog as tentative (Michael, Dec 19). Owner: **Beadle**. Folded in from BACKLOG_WATCH (Michael, Dec 20): the Revenant
-     can hide a new totem each day, and the burned-totem notice warns of it; whether the totem
-     search can keep pace is a balance question (54875). [tentative] A Revenant re-hiding its totem where the last
-     one was burned stays as is (Michael, Dec 21; playtest 73956). Beadle writes a short
-     recommendation; nothing is built until Michael picks (Dec 21).
-
-   - **Should a bus earn evil trust:** left for now (Michael, Dec 18). Lantern's sweep, passive and
-     bot halves, agrees: a bus buys at most a day's small cover, and the Demon voting against its
-     Minion costs it. Revisit after a playtest.
 
    **Kept as is:** the Clerk's evil blend at a fixed 0.35 (Michael, Nov 18 on #264; kept Dec 18).
 

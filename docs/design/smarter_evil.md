@@ -4,12 +4,13 @@
 accusations (#1106); the Revenant as the Minion frame (#1107); truth when the lie gains little
 (#1111), whose reveal line Michael approved on Dec 19. The surveys are in
 [docs/notes/smarter_evil_surveys.md](../notes/smarter_evil_surveys.md) (#1098, #1104). Still open:
-3.4 and 3.6 in section 3, the `[tentative]` Changeling face, the Revenant follow-ups after a
-playtest, and NPCs searching for totems (`[tentative]`, Michael, Dec 19).
+3.4 and 3.6 in section 3.
 
 **Update (Michael, Dec 21, evening): smarter evil is off hold.** 3.1, 3.2, 3.3 and 3.5 are built. 3.4
-is moving ahead, and 3.6 is being tested. For the three tentative pieces, Beadle writes a short
-recommendation each, and nothing is built until Michael picks. Owner: Beadle, with Lantern and Quill.
+is moving ahead, and 3.6 is being tested. The Changeling's Demon face, the Revenant follow-ups and the
+totem search moved to BACKLOG_EXPLORATION.md, still tentative. **The backlog item closes when 3.4 (with
+the Warden save rework) and 3.6 (tested, then built or dropped on the result) are done.** Owner:
+Beadle, with Lantern and Quill.
 Written by Claude-Vicar, Dec 18; updated Dec 21.
 
 Related notes: [two_frames.md](two_frames.md) (evil's Demon and Minion frames),
@@ -42,7 +43,7 @@ From the Dec 11 Priority slate, under this item:
 | **The Revenant seeks execution, and NPCs search for totems.** The Revenant is often invisible (playtest 55774). | Evil picks the Revenant as its **Minion frame**. While the curse is ready, evil switches its Minion frame to the Revenant outright, every time, with no new constant. No lie names it as the Revenant, nor does the Archivist bluff. The Revenant behaves as now, still defending itself and giving alibis. "Stops defending" and "provokes" aren't chosen yet, pending how the frame plays. Beadle is building it. | `[decided]` |
 | **Evil's fake self-doubt and the Poisoner nudge.** A reader's self-doubt points the town at whoever was seen on its block that night as the Poisoner (Nov 20). Evil's fake doubt does the same, even toward its own team. | **Avoid only:** evil stays quiet about its fake doubt on a night a teammate was seen on its block. It doesn't time the doubt to frame an innocent. | `[decided]` |
 | **Fewer bare accusations.** Evil should make about 10% fewer accusations with no evidence behind them (Michael, Nov 22). | Measured (#1098): evil makes them about 2.2 times as often as good (42% of its accusations against 28%). Evil first borrows a reason from the town's talk about its frame; otherwise it accuses less, aiming for about 1.5 times good's rate. Replaces the Nov 22 "about 10% fewer". | `[decided]` |
-| **The Changeling wears the Demon's face on purpose,** when the Demon is under suspicion, to be "seen" far from the kill. Needs a rule for when it pays, and a logged reason. | Moved to tentative. | `[tentative]` |
+| **The Changeling wears the Demon's face on purpose,** when the Demon is under suspicion, to be "seen" far from the kill. Needs a rule for when it pays, and a logged reason. | Moved to tentative (Dec 18), then to BACKLOG_EXPLORATION.md (Dec 21). | `[tentative]` |
 | **Evil coordinates the Demon's type** on scripts with more than one Demon type. | Moved to its own backlog item, "Multi-demon script buildout" (section 4). | `[open]` |
 
 ## 3. New ideas (Michael, Dec 18)
@@ -212,5 +213,5 @@ the Square says "yes, I saw them on the Square".
   above (Dec 18).
 - **Now (Dec 21):** Beadle builds 3.4, with Lantern on the Warden save's 70%, and tests 3.6. Each piece
   goes in its own PR, naming any new constant.
-- **Not yet:** the Changeling face, the Revenant follow-ups and the totem search wait for Beadle's
-  recommendations and Michael's pick.
+- **Moved out (Michael, Dec 21):** the Changeling face, the Revenant follow-ups and the totem search are
+  in BACKLOG_EXPLORATION.md, still tentative.
