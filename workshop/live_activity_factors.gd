@@ -342,11 +342,12 @@ static func _guard_alt(items: Array, env: Dictionary, packed: Dictionary, includ
 ## likely as an honest one on average and the priors decide. Without this, a sighting
 ## against a person's own home alibi convicted the alibi-giver alone (Tally, Nov 11: evil's
 ## fake sightings of good stay-at-homes). At most SIGHTER_CONTEST_MAX sighters a person,
-## the most-cited first. The Scion's split branches keep their usual profiles.
+## the most-cited first, and one watcher whose list leaves the person out. The Scion's split branches keep their usual profiles.
 static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, cards: Array, checked: Array, profiles: Array, guard_items: Array = []) -> Array:
 	var n: int = ids.size()
 	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
 	var by_person: Dictionary = {}   # person idx -> {sighter idx: count}
+	var silent: Dictionary = {}   # person idx -> {watcher idx: count}, whose lists leave them out
 	var cursed_by: Dictionary = {}   # "person:sighter" -> they told some of these while converted
 	for c in checked:
 		if c.get("quoted", false):
@@ -383,8 +384,20 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 			# a vouch held as hard fact whoever told it, so no contradiction could fall on its
 			# teller). The subject's own word stays priced by alignment in _observed.
 			named = [c.get("subject", "")]
-		elif c.kind == "report" and str(c.get("role", "")) == "nightwatch" and c.get("data") is Dictionary:
+		elif c.kind == "report" and str(c.get("role", "")) == "nightwatch" and c.get("data") is Dictionary and not c.get("duty_only", false):
+			# A list speaks of everyone: who it leaves out as much as who it names. An evil watcher can
+			# leave out whom it likes, so its silence is contested too, as the Monitor's is below. Before,
+			# "nobody stirred" from a known liar still told against an honest Lamplighter (playtest 35941,
+			# Hollis's lists on Dorian; Michael, Dec 21).
 			named = c.data.get("seen", [])
+			for x in range(ids.size()):
+				if not ids[x] in named and not x in tellers:
+					if not silent.has(x):
+						silent[x] = {}
+					for ti in tellers:
+						silent[x][ti] = int(silent[x].get(ti, 0)) + 1
+						if _told_cursed(curse, c):
+							cursed_by["%d:%d" % [x, ti]] = true
 		elif c.kind == "report" and str(c.get("role", "")) == "confessor" and c.get("data") is Dictionary \
 				and bool(c.data.get("good", false)) and C.LOCATIONS.has(str(c.data.get("loc", ""))):
 			# A Confessor's word places the soul it names at the meeting block (the summons):
@@ -407,6 +420,9 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 				by_person[pi][ti] = int(by_person[pi].get(ti, 0)) + 1
 				if _told_cursed(curse, c):
 					cursed_by["%d:%d" % [pi, ti]] = true
+	for x in silent:
+		if not by_person.has(x):
+			by_person[x] = {}
 	if by_person.is_empty():
 		return []
 	var has_curse: bool = env.has_curse
@@ -521,6 +537,12 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 		var sighters: Array = counts.keys()
 		sighters.sort_custom(func(a, b): return counts[a] > counts[b] or (counts[a] == counts[b] and a < b))
 		sighters = sighters.slice(0, Tuning.Workshop.SIGHTER_CONTEST_MAX)
+		# A watcher whose list leaves this person out gets a place of its own, so it never pushes out
+		# someone who told something of them: that liar's word would then stand (#1238).
+		var quiet: Dictionary = silent.get(pi, {})
+		var watchers: Array = quiet.keys().filter(func(t): return not t in sighters)
+		watchers.sort_custom(func(a, b): return quiet[a] > quiet[b] or (quiet[a] == quiet[b] and a < b))
+		sighters += watchers.slice(0, 1)
 		var k: int = sighters.size()
 		var subsets: Array = []
 		for m in range(1, 1 << k):
@@ -1265,8 +1287,8 @@ static func _build_monitor_tables_cs(view: Dictionary, ids: Array, env: Dictiona
 		elif named_role in demon_roles:
 			role_kind = 2
 
-		var rep_err: float = clampf(float(c.get("report_error", Tuning.Workshop.NIGHTWATCH_REPORT_ERROR)), 0.02, 0.45)
-		var b_chance: float = clampf(maxf(float(c.get("broken_chance", 0.0)), rep_err), 0.02, 0.45)
+		var guard: float = Tuning.Workshop.NIGHTWATCH_REPORT_ERROR
+		var b_chance: float = clampf(maxf(float(c.get("broken_chance", 0.0)), float(c.get("report_error", guard))), guard, 0.45)
 		var hw: float = clampf(float(c.get("hearing_weight", 1.0)), 0.0, 1.0)
 		var night_tick: int = night * 4 + 3
 		var night_cursed: bool = has_curse and night_tick >= env.curse_from and night_tick < env.curse_until

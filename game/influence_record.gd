@@ -6,13 +6,42 @@ const Mind = preload("res://sim/mind.gd")
 
 const Attribution = preload("res://game/influence_attribution.gd")
 var events: Array = []
+# UI games can overlap counterfactuals with the reveal. Headless consumers
+# (including the sweep) read complete event rows directly, so stay eager.
+var defer_votes := false
+var pending: Array = []
 
 
 func compare(g, voter, nominee: String, by: String, actual: Dictionary) -> Dictionary:
+	if defer_votes:
+		var job := Attribution.capture(g, voter, nominee, by, actual)
+		if job.has("unsupported"):
+			return {"known": false}
+		if not job.is_empty():
+			return {"known": false, "job": job}
 	return Attribution.compare(g, voter, nominee, by, actual)
 
 
+## Called serially, only when no other solver work can run. Write the result
+## to the original ballot even when another vote on the same nominee followed.
+func next_comparison() -> Callable:
+	return Attribution.replay.bind(pending.back().job)
+
+
+func apply_comparison(row: Dictionary) -> void:
+	var entry: Dictionary = pending.pop_back()
+	events[entry.index].data.comparisons[entry.job.voter.id] = row
+
+
+## What's known without finishing the queue, for a reveal that opens while votes are still
+## being compared. A pending vote counts as unknown, so nothing here is a guess.
+func summary_so_far() -> Dictionary:
+	return Attribution.summarize(events)
+
+
 func summarize() -> Dictionary:
+	while not pending.is_empty():
+		apply_comparison(next_comparison().call())
 	return Attribution.summarize(events)
 
 
@@ -80,6 +109,10 @@ func nomination(w, by: String, nominee: String, case_facts: Array = [], spoken_f
 ## Preserve actual votes separately from the available good-voter scores.
 ## A missing score (e.g. a scripted vote) must not imply a zero margin.
 func ballot(w, result: Dictionary, prediction_id: int, comparisons: Dictionary = {}) -> void:
+	for row in comparisons.values():
+		if row.has("job"):
+			pending.append({"index": events.size(), "job": row.job})
+			row.erase("job")
 	var data := {"prediction_id": prediction_id, "comparisons": comparisons, "evil": w.by_id[result.nominee].is_evil()}
 	for key in ["by", "nominee", "yes", "no", "player_yes", "count", "threshold", "outcome",
 			"prev_block", "prev_block_count", "block", "block_count", "voter_parts"]:

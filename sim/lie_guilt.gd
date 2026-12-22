@@ -8,6 +8,7 @@ const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const SourceDoubt = preload("res://workshop/source_doubt.gd")
+const Activity = preload("res://workshop/live_activity_base.gd")
 const ReasonAttribution = preload("res://workshop/reason_attribution.gd")
 
 
@@ -27,6 +28,16 @@ static func view_for(w, n) -> Dictionary:
 	if not town.is_empty() and "confessor" in town:
 		share = clampf(float(C.SETUPS.get(w.n_npcs, {}).get("town", town.size())) / float(town.size()), 0.0, 1.0)
 	view["confessor_share"] = share
+	# Who could still be the Confessor, as the judge has it (LiveAssessment.prepare; Michael, Dec 21).
+	var gifts: Dictionary = {n.id: [n.role]}
+	for id in n.known_claims:
+		var heard: String = str(n.known_claims[id].get("role", ""))
+		if heard != "" and id != n.id:
+			gifts[id] = [heard]
+	for pc in w.public_claims:
+		if str(pc["who"]) != n.id:
+			gifts[str(pc["who"])] = gifts.get(str(pc["who"]), []) + [str(pc["role"])]
+	Activity.mark_confessor_open(view, gifts)
 	view["script_town"] = town.duplicate()
 	view["script_minions"] = (sc.minions if sc != null else ScriptDef.default_minions()).duplicate()
 	return view

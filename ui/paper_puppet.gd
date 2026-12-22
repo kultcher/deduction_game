@@ -50,6 +50,9 @@ void fragment() {
 @export var body_sway = 0.35        ## degrees
 @export var head_sway = 1.6         ## degrees
 @export var talk_nod = 0.8          ## extra head movement while talking, degrees
+## A soft bob while talking instead of talk_nod's steady sway: the head dips by up to this many
+## canvas px, unevenly, and eases in and out as she starts and stops (Agnes, Dec 22; 0 = none).
+@export var talk_bob = 0.0
 @export var nudge_px = 0.8          ## stop-motion nudge, canvas pixels
 @export var blink_every = Vector2(2.2, 5.5)   ## seconds between blinks, from..to
 @export var mouth_rate = 8.0                  ## mouth shapes a second while talking
@@ -86,6 +89,9 @@ const GESTURES = {
 	"shrug": {"shrug": [[0.0, 0.0], [0.3, 1.0], [0.65, 1.0], [1.15, 0.0]], "tilt": [[0.0, 0.0], [0.35, 0.35], [0.7, 0.35], [1.15, 0.0]]},
 }
 @export_group("Gestures")
+## Whether a new line may bring a gesture (ui/puppet_portrait.gd on_line). Off for Agnes and
+## Constance: Michael isn't sold on the larger head movements (Dec 22).
+@export var line_gestures = true
 @export var gesture_tilt = 6.0          ## degrees at a full tilt
 @export var gesture_head_drop = Vector2(0.0, 8.0)   ## head offset at a full nod, canvas px
 @export var gesture_head_shrug = Vector2(0.0, 6.0)  ## head settles this far at a full shrug
@@ -128,6 +134,7 @@ var gaze_from = Vector2.ZERO
 var gaze_to = Vector2.ZERO
 var gaze_at = -10.0
 var next_gaze = 3.0
+var _talk = 0.0                     # how far into talking the bob is, 0..1
 var mouth_frame = 0
 var mouth_step = -1
 var _shadow_shader: Shader
@@ -194,6 +201,7 @@ func _process(delta: float) -> void:
 
 func advance(delta: float) -> void:
 	t += delta
+	_talk = move_toward(_talk, 1.0 if talking else 0.0, delta / 0.35)
 	_pose(floor(t * step_fps) / step_fps if stepped else t)
 
 func _hash(n: float) -> float:
@@ -210,6 +218,10 @@ func _pose(ts_real: float) -> void:
 		var nod = talk_nod * sin(TAU * ts * 1.7) if talking else 0.0
 		_head.rotation = _rest[_head][1] + deg_to_rad(head_sway * sin(TAU * ts / 5.1 + 1.0) + nod + gesture_tilt * _ch.tilt)
 		_head.position = _rest[_head][0] + gesture_head_drop * _ch.nod + gesture_head_shrug * _ch.shrug
+		if talk_bob > 0.0 and not reduced:
+			# Two rhythms that don't line up, so it reads as speech and not a metronome.
+			var beat = 0.6 * (0.5 - 0.5 * cos(TAU * t * 1.15)) + 0.4 * (0.5 - 0.5 * cos(TAU * t * 1.9))
+			_head.position.y += talk_bob * beat * smoothstep(0.0, 1.0, _talk)
 		_head.scale = _rest[_head][2] * Vector2(1.0, 1.0 - 0.015 * _ch.nod)
 	for p in pieces:
 		var s: Sprite2D = p.sprite

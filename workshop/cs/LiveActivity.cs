@@ -44,6 +44,7 @@ internal static class LiveActivityKernel
     private static double _vigilMiss = double.NaN;
     private static double _walkerClaimGift = double.NaN;
     private static double _walkerClaimHome = double.NaN;
+    private static double _stayHomeWalk = double.NaN;
     private static double _monitorBrokenWalkedChance = double.NaN;
 
     private static double RequireTuning(double value, string name)
@@ -57,14 +58,15 @@ internal static class LiveActivityKernel
     public static double VigilMiss => RequireTuning(_vigilMiss, nameof(VigilMiss));
     public static double WalkerClaimGift => RequireTuning(_walkerClaimGift, nameof(WalkerClaimGift));
     public static double WalkerClaimHome => RequireTuning(_walkerClaimHome, nameof(WalkerClaimHome));
+    public static double StayHomeWalk => RequireTuning(_stayHomeWalk, nameof(StayHomeWalk));
     public static double MonitorBrokenWalkedChance => RequireTuning(_monitorBrokenWalkedChance, nameof(MonitorBrokenWalkedChance));
 
     public static bool IsTuningConfigured =>
         !double.IsNaN(_vigilMiss) && !double.IsNaN(_walkerClaimGift)
-        && !double.IsNaN(_walkerClaimHome)
+        && !double.IsNaN(_walkerClaimHome) && !double.IsNaN(_stayHomeWalk)
         && !double.IsNaN(_monitorBrokenWalkedChance);
 
-    public static void ConfigureTuning(double vigilMiss, double walkerClaimGift, double walkerClaimHome, double monitorBrokenWalkedChance)
+    public static void ConfigureTuning(double vigilMiss, double walkerClaimGift, double walkerClaimHome, double stayHomeWalk, double monitorBrokenWalkedChance)
     {
         if (double.IsNaN(vigilMiss) || double.IsInfinity(vigilMiss))
             throw new ArgumentOutOfRangeException(nameof(vigilMiss), "VigilMiss must be finite.");
@@ -72,11 +74,14 @@ internal static class LiveActivityKernel
             throw new ArgumentOutOfRangeException(nameof(walkerClaimGift), "WalkerClaimGift must be finite.");
         if (double.IsNaN(walkerClaimHome) || double.IsInfinity(walkerClaimHome))
             throw new ArgumentOutOfRangeException(nameof(walkerClaimHome), "WalkerClaimHome must be finite.");
+        if (double.IsNaN(stayHomeWalk) || double.IsInfinity(stayHomeWalk))
+            throw new ArgumentOutOfRangeException(nameof(stayHomeWalk), "StayHomeWalk must be finite.");
         if (double.IsNaN(monitorBrokenWalkedChance) || double.IsInfinity(monitorBrokenWalkedChance))
             throw new ArgumentOutOfRangeException(nameof(monitorBrokenWalkedChance), "MonitorBrokenWalkedChance must be finite.");
         _vigilMiss = vigilMiss;
         _walkerClaimGift = walkerClaimGift;
         _walkerClaimHome = walkerClaimHome;
+        _stayHomeWalk = stayHomeWalk;
         _monitorBrokenWalkedChance = monitorBrokenWalkedChance;
     }
 
@@ -85,6 +90,7 @@ internal static class LiveActivityKernel
         _vigilMiss = double.NaN;
         _walkerClaimGift = double.NaN;
         _walkerClaimHome = double.NaN;
+        _stayHomeWalk = double.NaN;
         _monitorBrokenWalkedChance = double.NaN;
     }
     public const int KindAlibi = 5;
@@ -150,6 +156,19 @@ internal static class LiveActivityKernel
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static double ChanceFor(int cardIdx, int off, int personBit, int[] cardInts, double[] cardDoubles) =>
         (cardInts[off + 18] & personBit) != 0 ? cardInts[off + 19] * 1e-9 : cardDoubles[cardIdx * 2 + 1];
+    // Someone a vigil should have seen leave and didn't: missed at VigilMiss, as far as the listener
+    // credits the player's word, as it does what the vigil did see (Michael, Dec 21: "X did not leave
+    // their home" and "nobody stirred" rest on the player's word alike).
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static double VigilAbsence(int cardIdx, double[] cardDoubles) =>
+        1.0 - cardDoubles[cardIdx * 2] * (1.0 - VigilMiss);
+    // How often a good person out still says "home" (live_activity_pack.gd _own_home_out_rate). A
+    // holder of the Unrequited has a visit to hide whatever gift they claim (Michael, Dec 21), so
+    // their own worlds read the older rate, in slot 19 in billionths.
+    [System.ThreadStatic] private static bool _unrequitedWorld;
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static double OwnHomeOutRate(int cardIdx, int off, int[] cardInts, double[] cardDoubles) =>
+        _unrequitedWorld ? cardInts[off + 19] * 1e-9 : cardDoubles[cardIdx * 2 + 1];
     private static double FaceClose() => _faceChance < 0.0 ? 1.0 : _faceChance + (1.0 - _faceChance) * _faceProd;
 
     // Movement role codes (slot 7):
@@ -739,7 +758,7 @@ internal static class LiveActivityKernel
                                 // (The listener's own home night is soft: a Sleepwalker may walk.)
                                 pathOk = pathOk && !isOut;
                             }
-                            else if (kind == KindCoverage && (cardInts[off + 5] & (1 << i)) == 0)
+                            else if (kind == KindCoverage && cardDoubles[c * 2] >= 1.0 && (cardInts[off + 5] & (1 << i)) == 0)
                             {
                                 pathOk = pathOk && !path.VigilSees(cardInts[off + 10]);
                             }
@@ -1017,7 +1036,7 @@ internal static class LiveActivityKernel
             // The Confessor (and the Warden, except against a delayed Demon) has no gift on night 0
             // (min_gift_day = 1), so a night-0 outing isn't their gift.
             ProfGift => night < 1 ? (roleCode == MoveRoleConfessor ? 0.0 : (roleCode == MoveRoleWarden ? delayedShare : 1.0)) : 1.0,
-            _ => 0.05
+            _ => StayHomeWalk
         };
 
         if (profKind == ProfOrdinary && !skipClaimBump)
@@ -1032,7 +1051,7 @@ internal static class LiveActivityKernel
                     && night >= cardInts[off + 18] && night <= cardInts[off + 19])
                 {
                     // A claimed Unrequited holder's visit rate, as far as the claim is believed.
-                    double candRate = SolverBridge.GodotLerpf(0.05, 0.55, cardDoubles[c * 2]);
+                    double candRate = SolverBridge.GodotLerpf(StayHomeWalk, 0.55, cardDoubles[c * 2]);
                     if (candRate > rate)
                     {
                         rate = candRate;
@@ -1253,6 +1272,24 @@ internal static class LiveActivityKernel
                     living++;
                 }
             }
+            // The Confessor's own chance of being in play, once nobody alive that night has claimed
+            // it: weighed by how many of the living could still be it (LiveActivityBase.summon_share
+            // and mark_confessor_open; Michael, Dec 21). A mask of -1 is a view with no stamp.
+            int open = cardInts[off + 16];
+            if (open != -1 && share > 0.0)
+            {
+                int alive = 0;
+                for (int p = 0; p < personDeathBeforeNight.Length; p++)
+                {
+                    if (night < personDeathBeforeNight[p])
+                        alive |= 1 << p;
+                }
+                if ((alive & cardInts[off + 17]) == 0)
+                {
+                    double fit = share * BitOperations.PopCount((uint)(open & alive)) / Math.Max(1, living);
+                    share = fit > 0.0 ? fit / (fit + 1.0 - share) : 0.0;
+                }
+            }
             double chance = share <= 0.0 ? 0.0 : share / Math.Max(1, living - 2);
             if (chance <= 0.0)
             {
@@ -1428,7 +1465,7 @@ internal static class LiveActivityKernel
                 }
                 if ((flags & FlagComplete) != 0 && (cardInts[off + 5] & personBit) == 0)
                 {
-                    return !path.VigilSees(cardInts[off + 10]) ? 1.0 : VigilMiss;
+                    return !path.VigilSees(cardInts[off + 10]) ? 1.0 : VigilAbsence(cardIdx, cardDoubles);
                 }
                 return 1.0;
             }
@@ -1436,7 +1473,7 @@ internal static class LiveActivityKernel
             {
                 if ((cardInts[off + 5] & personBit) == 0)
                 {
-                    return !path.VigilSees(cardInts[off + 10]) ? 1.0 : VigilMiss;
+                    return !path.VigilSees(cardInts[off + 10]) ? 1.0 : VigilAbsence(cardIdx, cardDoubles);
                 }
                 return 1.0;
             }
@@ -1475,7 +1512,7 @@ internal static class LiveActivityKernel
                         }
                         // The card's own good out-rate: GoodOwnAlibiOut, higher while an excuse
                         // for a caught lie stands (LiveAssessment._mark_excuses, packed second).
-                        return !isOut ? 1.0 : cardDoubles[cardIdx * 2 + 1];
+                        return !isOut ? 1.0 : OwnHomeOutRate(cardIdx, off, cardInts, cardDoubles);
                     }
                     // Anyone at home says "home"; one out who is evil says it too (it's hiding
                     // something); a good person out, told on by another, rarely would (Michael,
@@ -1493,7 +1530,7 @@ internal static class LiveActivityKernel
                 {
                     return 1.0;
                 }
-                double refusalBase = currentAlign == AlignGood ? cardDoubles[cardIdx * 2 + 1] : 1.0;
+                double refusalBase = currentAlign == AlignGood ? OwnHomeOutRate(cardIdx, off, cardInts, cardDoubles) : 1.0;
                 return Math.Pow(refusalBase, cardDoubles[cardIdx * 2]);
             }
             case KindReport:
@@ -1514,7 +1551,7 @@ internal static class LiveActivityKernel
                     }
                     if (cardInts[off + 16] == personIdx)
                     {
-                        double cfErr = Math.Clamp(cardDoubles[cardIdx * 2 + 1], 0.02, 0.45);
+                        double cfErr = cardDoubles[cardIdx * 2 + 1];
                         return path.HasBlock(cfBlk) ? 1.0 - cfErr : cfErr;
                     }
                     return 1.0;
@@ -1724,8 +1761,16 @@ internal static class LiveActivityKernel
         var reportsByNight = BuildReportsByNight(nights, relevantIndices, cardInts);
         for (int p = 0; p < nPeople; p++)
         {
-            outBuf[p] = UnrequitedLikelihood(p, visitChance, nights, reportsByNight, personHomes, personDeathBeforeNight,
-                demonAttackEvents, cardInts, cardDoubles, cardCount);
+            _unrequitedWorld = true;
+            try
+            {
+                outBuf[p] = UnrequitedLikelihood(p, visitChance, nights, reportsByNight, personHomes, personDeathBeforeNight,
+                    demonAttackEvents, cardInts, cardDoubles, cardCount);
+            }
+            finally
+            {
+                _unrequitedWorld = false;
+            }
         }
         return outBuf;
     }

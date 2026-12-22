@@ -78,7 +78,7 @@ static func request(id: String, effect: Dictionary, post: float, ctx: Dictionary
 
 ## Rebuild the full calculation as a control. Skip an unsupported route instead
 ## of attributing a discrepancy in the reconstruction to the player.
-static func projection(g, cache: Dictionary, v, plan: Dictionary) -> Dictionary:
+static func projection(g, cache: Dictionary, v, plan: Dictionary, frozen_nominations = null) -> Dictionary:
 	var proposal: Dictionary = cache.get("proposal", {})
 	var cx: Dictionary = proposal.get("connections", {})
 	var inputs: Array = cache.get("reason_ctx", {}).get("inputs", [])
@@ -95,9 +95,9 @@ static func projection(g, cache: Dictionary, v, plan: Dictionary) -> Dictionary:
 	if removed.is_empty():
 		alt = posterior(cx, ctx.state, ctx.weigher, true)
 	else:
-		if not Evidence.matches_control(Evidence.reassess(g, plan, v, []), proposal):
+		if frozen_nominations == null and not Evidence.matches_control(Evidence.reassess(g, plan, v, []), proposal):
 			return {}
-		reassessed = Evidence.reassess(g, plan, v, removed)
+		reassessed = Evidence.reassess(g, plan, v, removed, frozen_nominations)
 		if reassessed.is_empty():
 			return {}
 	var player_keys := {}
@@ -163,6 +163,60 @@ static func compare(g, v, nominee: String, by: String, actual: Dictionary) -> Di
 	# This is an ordered decomposition. Joint movement is counted only once.
 	var neutral := Vote.threshold_score(g.w, v, nominee, by, false, {"neutral": true})
 	var score := Vote.threshold_score(g.w, v, nominee, by, false, alt)
+	return _comparison(actual, alt, neutral, score)
+
+
+## Keep the live board out of the worker. Only trimming a nomination can require
+## regrading it against that board, so resolve that dependency now (Michael, Dec 21).
+## Cheap comparisons with no exclusive evidence stay synchronous.
+static func capture(g, v, nominee: String, by: String, actual: Dictionary) -> Dictionary:
+	if v.is_evil() or v.is_shadow or v.id == nominee or (v.role == "martyr" and not v.gift_used):
+		return {}
+	var state: Dictionary = v.workshop_state
+	var removed := Evidence.exclusive(state.get("owners", {}))
+	if removed.is_empty():
+		return {}
+	var key: String = v.id + ":good"
+	var plan: Dictionary = g._workshop_plans.get(key, {})
+	var cache: Dictionary = g._workshop_evaluations.get(key, {})
+	var inputs: Array = cache.get("reason_ctx", {}).get("inputs", [])
+	if not plan.get("ready", false) or inputs.size() < 10 or not plan.input.listener.has("connections"):
+		return {}
+	# The exact priority check belongs on the original vote path. A cold
+	# rebuild on a different thread can differ in its last floating-point bits
+	# (Dec 21 paired filed-case regression). Never weaken the control.
+	if not Evidence.matches_control(Evidence.reassess(g, plan, v, []), cache.get("proposal", {})):
+		return {"unsupported": true}
+	var memory := {"nominations": plan.input.listener.connections.get("nominations", []).duplicate(true)}
+	Evidence.trim_nominations(g, memory, removed)
+	var voter := {"id": v.id, "ledger": v.ledger, "suspicion": v.suspicion,
+		"consensus_pressure": v.consensus_pressure, "workshop_state": state}
+	# Copy only the sections read by projection/reassess. In particular don't
+	# retain a live reason context or its unrelated solver buffers.
+	var frozen_inputs := []
+	frozen_inputs.resize(10)
+	frozen_inputs[0] = {"people": inputs[0].people}
+	frozen_inputs[5] = inputs[5]
+	frozen_inputs[9] = inputs[9]
+	return {"vote": Vote.ballot_inputs(g.w, v, nominee, by), "actual": actual,
+		"voter": voter, "nominations": memory.nominations,
+		"plan": {"ready": true, "input": plan.input, "owners": plan.owners, "facts": plan.facts},
+		"cache": {"proposal": cache.get("proposal", {}), "reason_ctx": {"inputs": frozen_inputs}}}.duplicate(true)
+
+
+static func replay(job: Dictionary) -> Dictionary:
+	var actual: Dictionary = job.actual
+	var control := Vote.score_ballot(job.vote, actual.parts.has("player_votes_yes"), {})
+	if absf(control.total - control.need - actual.margin) > 0.000001:
+		return {"known": false}
+	var alt := projection(null, job.cache, job.voter, job.plan, job.nominations)
+	if not alt.get("action", {}).has(job.vote.nominee):
+		return {"known": false}
+	return _comparison(actual, alt, Vote.score_ballot(job.vote, false, {"neutral": true}),
+		Vote.score_ballot(job.vote, false, alt))
+
+
+static func _comparison(actual: Dictionary, alt: Dictionary, neutral: Dictionary, score: Dictionary) -> Dictionary:
 	var margin: float = score.total - score.need
 	return {"known": true, "removed": alt.removed, "without": margin >= 0.0, "margin": margin,
 		"changed": actual.yes != (margin >= 0.0), "actual": actual.yes,

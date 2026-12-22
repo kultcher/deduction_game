@@ -40,7 +40,7 @@ static func movement_inputs(view: Dictionary, cards: Array, knowledge: Dictionar
 		roles.append([role, role_hearing(cards, person.id, role)] if weighted else role)
 	var has_struct_trace: bool = include_context and cards.any(func(x): return x.kind == "trace" and x.get("data", {}).has("family"))
 	return [cards.filter(func(c): return c.has("relay_source") or c.kind in ["sighting", "trace", "coverage", "alibi"] or is_night_refusal(c) or (include_context and c.kind == "secret_claim") or (has_struct_trace and ((c.kind == "context" and c.get("context_kind", "") in ["home", "work", "haunt", "bond"]) or c.kind == "location")) or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "sexton", "confessor"])), roles] \
-		+ ([float(view.confessor_share), view.get("regular_haunts", {})] if float(view.get("confessor_share", 0.0)) > 0.0 else [])
+		+ ([float(view.confessor_share), view.get("regular_haunts", {}), view.get("confessor_open"), view.get("confessor_told")] if float(view.get("confessor_share", 0.0)) > 0.0 else [])
 
 static func role_of(cards: Array, person: String, knowledge: Dictionary = {}) -> String:
 	if person == knowledge.get("self", ""):
@@ -395,7 +395,7 @@ static func minion_walk_rate(view: Dictionary) -> float:
 ## (LiveActivity.cs, PathSpec.Disguised) but a Vigil, a trace or a toll night still can. The
 ## stolen-face explanation (changeling_share) counts the disguised share. A claim of a gift that
 ## keeps its holder home is already weighed by the claim's own profile (an honest holder out 1
-## night in 20, good_walk_chance), so being seen out adds nothing more (Michael, Dec 12, Muse #7).
+## night in 100, good_walk_chance), so being seen out adds nothing more (Michael, Dec 12, Muse #7).
 static func minion_walk_rate_as_itself(view: Dictionary) -> float:
 	var mins: Array = view.get("script_minions", [])
 	if mins.is_empty() or not ("changeling" in mins):
@@ -404,7 +404,7 @@ static func minion_walk_rate_as_itself(view: Dictionary) -> float:
 	return roundf(1000.0 * (w + (1.0 - w) * PROFILE_RATES.ordinary)) / 1000.0
 
 ## unrequited_claim: a claimed Unrequited holder's visit rate at full belief (FlagClaimWalks).
-const PROFILE_RATES = {"minion": 0.25, "gift": 1.0, "unrequited_claim": 0.55, "ordinary": 0.05}
+const PROFILE_RATES = {"minion": 0.25, "gift": 1.0, "unrequited_claim": 0.55, "ordinary": Tuning.Workshop.STAY_HOME_WALK}
 
 static func demon_routes(home: String, destination: String) -> Array:
 	var key: String = home + ":" + destination
