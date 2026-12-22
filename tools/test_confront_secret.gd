@@ -73,11 +73,11 @@ func _init() -> void:
 	_closed(marked)
 	var told_closed: Dictionary = Confront.reading(w, marked, _reading(marked, other), reader.name)
 	check(told_closed.get("done", false), "once it has told, it owns it even when closed")
-	# Any other good soul: a denial or "the gift misled them", never "lying".
-	for d in range(2, 12):
+	# Any other good soul: a denial, "the gift misled them" or "the reader is lying" (below, against evil's).
+	for d in range(2, 6):
 		w.day = d
 		var r: Dictionary = Confront.reading(w, plain, _reading(plain, other), reader.name)
-		check(not r.get("done", true) and not _say(r.get("line", "")).contains("lying"), "good, wrongly read, day %d: %s" % [d, _say(r.get("line", ""))])
+		check(not r.is_empty() and not r.get("done", true), "good, wrongly read, day %d: %s" % [d, _say(r.get("line", ""))])
 	w.day = 2
 	# Evil, with no burden on the script to bluff: lies, and is logged.
 	var ev = w.evil_team().filter(func(m): return m.alive)[0]
@@ -91,6 +91,21 @@ func _init() -> void:
 		check(not r.is_empty() and not r.get("done", true), "evil, day %d: %s" % [d, _say(r.get("line", ""))])
 	w.day = 2
 	check(seen_lying, "evil sometimes calls the reader a liar")
+	# The three answers come in like shares from good and evil, so none is a tell (Michael, Dec 21). Fixed
+	# cohort: 300 days' seeded draws each; an even draw is a third, give or take a tenth.
+	for who in [plain, ev]:
+		var tally: Dictionary = {}
+		for d in range(2, 302):
+			w.day = d
+			Confront.reading(w, who, _reading(who, other), reader.name)
+			var pick: String = ""
+			var said: String = str(w.dlog.entries[-1]["reason"] if w.dlog.entries[-1].has("reason") else w.dlog.entries[-1])
+			for k in ["reader_lying", "gift_turned", "deny"]:
+				if ("'%s'" % k) in said:
+					pick = k
+			tally[pick] = int(tally.get(pick, 0)) + 1
+		check(tally.size() == 3 and tally.values().all(func(k): return absf(k / 300.0 - 1.0 / 3.0) < 0.1), "%s gives each answer about a third of the time (%s)" % ["evil" if who == ev else "good", str(tally)])
+	w.day = 2
 	# Through the press: a denial leads into the gift answer.
 	var card: Dictionary = {"kind": "info", "role": "seer", "data": {"pair": [plain.id, other.id], "yes": true}, "source": reader.id, "day": 1, "subject": [plain.id, other.id], "text": "test reading"}
 	var pr: Dictionary = Mind.press(w, plain, card)

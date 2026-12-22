@@ -317,6 +317,9 @@ static func would_vote(w, nominee: String, nominator: String = "") -> Dictionary
 static func dry_margin(w, v, nominee: String, nominator: String = "") -> float:
 	var rng_state = w.rng.state
 	var meeting_was: Dictionary = w.meeting.duplicate(true)
+	# A switch of evil's Revenant frame noted in here would lose its log line with the rest: put back, so
+	# the next real look notes and logs it (Steward A3, Dec 21).
+	var frame_was = w.evil_plan.get("revenant_frame", null)
 	var log_size: int = w.dlog.entries.size()
 	var log_seq = w.dlog._seq
 	var was_detailed: bool = w.dlog.detailed
@@ -335,6 +338,10 @@ static func dry_margin(w, v, nominee: String, nominator: String = "") -> float:
 	var margin: float = float(w.meeting.get("vote_parts", {}).get(v.id, {}).get("margin", -99.0))
 	w.rng.state = rng_state
 	w.meeting = meeting_was
+	if frame_was != null:
+		w.evil_plan["revenant_frame"] = frame_was
+	else:
+		w.evil_plan.erase("revenant_frame")
 	w.dlog.entries.resize(log_size)
 	w.dlog._seq = log_seq
 	w.dlog.detailed = was_detailed

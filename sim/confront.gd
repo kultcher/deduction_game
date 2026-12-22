@@ -10,8 +10,9 @@
 ##   - evil bluffs Marked on the usual draw (`Burdens.evil_marked_bluff`), in the same words a real
 ##     holder uses; else "the reader is lying", "their gift is turned", or a plain denial, each a
 ##     logged lie;
-##   - any other good soul (Drunk, Delusional, or simply wrongly read) doesn't know why it was read
-##     so: a denial, or "the reader's gift misled them".
+##   - any other good soul (Drunk, Delusional, or simply wrongly read) knows only that the reading is
+##     wrong, and may take the reader for a liar: the same three answers as evil, drawn as evenly, so
+##     none of them is a tell (Michael, Dec 21; it was evil's alone; Steward, Dec 14, A1).
 ## - **A sighting out at night, answered with "I was home"** (the existing "the witness is lying"
 ##   rebuttal, `MindPress._witness_lying`): where the script allows it, the answer may instead be
 ##   "if a Changeling is about, it wore my face" or "perhaps the Confessor summoned me" (the
@@ -73,7 +74,7 @@ static func reading(w, n, rd: Dictionary, reader: String) -> Dictionary:
 		var pick: String = _pick(w, n, opts, ["reading", reader, nd])
 		w.dlog.think(n.id, "lie", "Confronted with %s's reading that names it evil: answers '%s'." % [reader if reader != "" else "a", pick], {"lie": true, "why": "denying a reading that names it evil", "answer": pick})
 		return {"line": _line(n, pick, slots), "fact": {}, "done": false}
-	var pick_g: String = _pick(w, n, ["deny", "gift_turned"] if reader != "" else ["deny"], ["reading", reader, nd])
+	var pick_g: String = _pick(w, n, ["reader_lying", "gift_turned", "deny"] if reader != "" else ["deny"], ["reading", reader, nd])
 	w.dlog.think(n.id, "confront", "Confronted with %s's reading that names me evil, and I know of no reason: answers '%s'." % [reader if reader != "" else "a", pick_g])
 	return {"line": _line(n, pick_g, slots), "fact": {}, "done": false}
 

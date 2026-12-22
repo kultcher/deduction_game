@@ -73,6 +73,13 @@ func _init() -> void:
 	var r4: Dictionary = FabricationCheck.vet(w, n, lie4, func(): return [{"entry": _seer(w, [gs[0], w.demon_id], true), "why": "names the Demon"}], frame)
 	check(str(r4.outcome) != "truth", "a truth that points straight at its Demon isn't told (%s)" % str(r4.outcome))
 
+	# The lie stands when it shields a teammate: "neither X nor the Demon is the Demon" does nothing to
+	# the frame, but the truth would leave the Demon more suspected (Michael, Dec 21; Steward A1).
+	var cover: Dictionary = _seer(w, [gs[0], w.demon_id], false)
+	var r6: Dictionary = FabricationCheck.vet(w, n, cover, func(): return [{"entry": _seer(w, pair, false), "why": "gives the other answer"}], frame)
+	check(str(r6.outcome) == "ok" and w.demon_id in r6.entry.data.pair, "a lie that shields the Demon is kept (%s)" % str(r6.outcome))
+	check(w.dlog.entries.any(func(e): return str(e.get("data", {}).get("use", "")) == "lie_shields" and str(e["data"].get("shields", "")) == w.demon_id), "and why is logged")
+
 	# Nor one that clears someone its earlier readings implicated (its frame memory; Codex on #1111).
 	# Injected: the memory is set by hand, as if an earlier told reading had implicated gs[0].
 	n.bluff_frame[frame] = [gs[0]]

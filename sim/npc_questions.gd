@@ -410,6 +410,8 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 				if _rapport(w, n, how, "count %d" % k):
 					record["rapport"] = true
 				var theirs: String = _stock().range_words(int(c.low), int(c.high))
+				if how != "neutral":
+					_stock().say_count(w, n)
 				if how == "agree":
 					lines.append(_mind().say_voiced(n, "question_reply_count_agree", "That's about my count too."))
 				elif how == "contradict":
@@ -454,6 +456,7 @@ static func stock_reception(w, n, t, direction: String) -> String:
 	var mine: String = "evil" if _stock().is_evil_band(b) else ("good" if _stock().is_good_band(b) else "")
 	if mine == "":
 		return "neutral"
+	_stock().stated(w, n, t, true)  # its reply says where it stands
 	return "agree" if mine == direction else "contradict"
 
 

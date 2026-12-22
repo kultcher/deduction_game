@@ -745,6 +745,7 @@ static func answer_case(w, n) -> Dictionary:
 			right += 1
 		elif Stock.is_good_band(b):
 			wrong += 1
+	Stock.say_count(w, n)
 	var key: String
 	var text: String
 	if hanged == 0:

@@ -521,8 +521,8 @@ def dec20_section(d, frac, out):
     if lr.get("games"):
         t = lr["tally"]
         vetted = t.get("readings", 0) - t.get("unvetted", 0)
-        out.append("- Evil reworking a made-up reading: %s of the checked readings (%d made up, %d never checked). Of the rest: kept %d, slipped through unnoticed %d, held back %d, told true instead %d."
-                   % (frac(t.get("reworked", 0), vetted), t.get("readings", 0), t.get("unvetted", 0), t.get("ok", 0), t.get("slipped", 0), t.get("held", 0), t.get("truth", 0)))
+        out.append("- Evil reworking a made-up reading: %s of the checked readings (%d made up, %d never checked). Of the rest: kept %d, slipped through unnoticed %d, held back %d, told true instead %d. Lies that did little against the frame but were kept to shield a teammate: %d."
+                   % (frac(t.get("reworked", 0), vetted), t.get("readings", 0), t.get("unvetted", 0), t.get("ok", 0), t.get("slipped", 0), t.get("held", 0), t.get("truth", 0), t.get("shielded", 0)))
     cf = d.get("cant_follow", {})
     if cf.get("games"):
         t = cf["tally"]

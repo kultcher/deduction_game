@@ -178,12 +178,15 @@ func _evil_lull(g, hanged: String) -> void:
 	_fresh_day(g, ev)
 	blend_draw = 0.999
 	var lies_before: int = _lies(g, ev.id, t.id)
-	var st: Dictionary = Stock.stated(g.w, ev, t)
+	Stock.stated(g.w, ev, t)
+	_check(_lies(g, ev.id, t.id) == lies_before, "only asked where it stands, it logs no lie (Steward A7)")
+	var st: Dictionary = Stock.stated(g.w, ev, t, true)
 	_check(Stock.is_evil_band(str(st.band)) and st.lie, "disrupting, %s calls the hanged innocent %s one of them (%s)" % [ev.name, t.name, st.band])
 	_check(_lies(g, ev.id, t.id) == lies_before + 1, "the lie is logged once, with its reason")
 	_check(g.w.evil_plan.get("stock_said", {}).get(ev.id, {}).has(t.id), "and what it said is kept")
 	blend_draw = 0.0
 	_check(str(Stock.stated(g.w, ev, t).band) == str(st.band), "the same day, it holds to it whatever the draw")
+	_keeps_word(g, ev, t, st)
 	g.w.evil_plan["stock_said"].erase(ev.id)   # a fresh day for it: what it said is forgotten
 	blend_draw = 0.0
 	var st2: Dictionary = Stock.stated(g.w, ev, t)
@@ -198,6 +201,35 @@ func _evil_lull(g, hanged: String) -> void:
 	Mind.refresh_beliefs(g.w, good0, "")
 	g.w.evil_plan["stock_said"].erase(ev.id)
 	blend_draw = -1.0
+
+
+## Evil keeps to a verdict it gave aloud on later days, unless the town's view crosses to the other side
+## (Michael, Dec 21; Steward A6). Injected: the day and the town's view when it spoke are set by hand on
+## its record, to stand for the days between.
+func _keeps_word(g, ev, t, st: Dictionary) -> void:
+	var rec: Dictionary = g.w.evil_plan["stock_said"][ev.id][t.id]
+	var now: String = Stock.town_band(g.w, t.id)
+	rec["day"] = int(g.w.day) - 1
+	rec["town"] = now
+	blend_draw = 0.0
+	_check(str(Stock.stated(g.w, ev, t).band) == str(st.band), "a day later it says the same, whatever the draw")
+	_check(Stock._holds(g.w, t, {"day": -1, "aloud": true, "town": "unsure"}), "and still does when the town had no view before")
+	_check(not Stock._holds(g.w, t, {"day": -1, "aloud": false, "town": now}), "an answer never given aloud isn't kept")
+	if now != "unsure":
+		var other: String = "good" if Stock.is_evil_band(now) else "evil"
+		_check(not Stock._holds(g.w, t, {"day": -1, "aloud": true, "town": other}), "once the town has crossed to the other side, it thinks again")
+	rec["day"] = int(g.w.day)
+	# Its count, given aloud, keeps it to what it makes of each, and logs the lies in it once.
+	_fresh_day(g, ev)
+	blend_draw = 0.999
+	var counted := func() -> int: return g.w.dlog.entries.filter(func(e): return str(e.get("actor", "")) == ev.id and str(e.get("data", {}).get("use", "")) == "stock_count").size()
+	var was: int = counted.call()
+	Stock.count(g.w, ev)
+	_check(counted.call() == was, "a count worked out and not spoken logs nothing")
+	Stock.count_lines(g.w, ev)
+	Stock.count_lines(g.w, ev)
+	_check(counted.call() == was + 1 and bool(g.w.evil_plan["stock_said"][ev.id][t.id].aloud), "a false count spoken is logged once, and binds it")
+	g.w.evil_plan["stock_said"][ev.id][t.id] = rec
 
 
 ## Evil disrupting over a hanged teammate: doubt.
