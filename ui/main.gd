@@ -401,6 +401,8 @@ func _input(ev: InputEvent) -> void:
 			and input.is_visible_in_tree() and not (title_screen != null and title_screen.visible):
 		input.grab_focus()
 func _open_case_view() -> void:
+	if _held_for_reveal():
+		return   # the board uses the solver, as the reveal does while it compares votes
 	case_view.refresh()
 	case_view.visible = true
 

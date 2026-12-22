@@ -77,10 +77,12 @@ static func open(parent: Control, game, verdict: Dictionary, on_close: Callable 
 ## The reveal has its own music (Michael, Dec 20); leaving it goes back to the title's or the
 ## playlist's, whichever screen is showing.
 func _enter_tree() -> void:
+	get_viewport().gui_focus_changed.connect(_on_focus_changed)
 	Soundtrack.mood(self, "end")
 
 
 func _exit_tree() -> void:
+	get_viewport().gui_focus_changed.disconnect(_on_focus_changed)
 	# Finish at most the current voter. Reopening the reveal resumes the rest.
 	if _comparison != null:
 		g.influence.apply_comparison(_comparison.wait_to_finish())
@@ -134,10 +136,36 @@ func _close() -> void:
 	Soundtrack.mood(self, "play")
 
 
-## Keys too: a focused button in the town would answer Enter.
+## The keyboard stays in the reveal while it's up, and does nothing once it's closing. A button
+## still focused in the town would answer Enter, and Case board would use the solver mid-comparison
+## (Quill on #1241, Dec 22).
 func _input(ev: InputEvent) -> void:
-	if _closing and (ev is InputEventKey or ev is InputEventJoypadButton):
+	if not (ev is InputEventKey or ev is InputEventJoypadButton):
+		return
+	if _closing or not _has_focus():
 		get_viewport().set_input_as_handled()
+		_take_focus()
+
+
+func _has_focus() -> bool:
+	var at: Control = get_viewport().gui_get_focus_owner()
+	return at != null and is_ancestor_of(at)
+
+
+## Next while the cards play, Close on the final screen: Enter works on both. No focus ring until
+## the player uses the keyboard.
+func _take_focus() -> void:
+	if _closing or not is_inside_tree() or _has_focus():
+		return
+	var to: Button = _final.find_child("Close", true, false) if _final != null else _next
+	if to != null and to.is_visible_in_tree():
+		to.grab_focus(true)
+
+
+## Tab can walk out to the town's buttons: bring it back.
+func _on_focus_changed(_to: Control) -> void:
+	if not _has_focus():
+		_take_focus.call_deferred()
 
 
 func _leave() -> void:
@@ -268,6 +296,7 @@ func start() -> void:
 	_lead.text = plan.lead.text
 	Sfx.cue(self, "grim_open")   # the grimoire thumped open
 	next()
+	_take_focus()
 
 ## Next: while a card is still playing, land it at once; otherwise go to the next person.
 func next() -> void:
@@ -302,6 +331,7 @@ func show_final() -> void:
 		_final.queue_free()
 	_final = _final_screen()
 	add_child(_final)
+	_take_focus()
 
 func _final_screen() -> Control:
 	var root = MarginContainer.new()
