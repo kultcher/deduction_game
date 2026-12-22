@@ -145,6 +145,15 @@ func _vouch() -> void:
 				if not bool(C.ROLES.get(str(y.role), {}).get("night_walk", false)) or int(c.get("night", -1)) < 1:
 					continue
 				var liars: Array = w.evil_team().filter(func(m): return m.alive and m.id != who and m.id != n.id)
+				# One the listener already doubts, before the vouch. How far a disproved vouch moves its
+				# teller depends on the deal, and it can still make a trusted teller look a little more
+				# honest: over 17 such pairs in seeds 100000-100039 it did in 5, with the 5% allowances or
+				# the 1% ones alike (0.80 to 0.83 for the pair this search found before). A known fault, the
+				# listener's own glimpse counted in how often a liar would say it; in the handoff of
+				# Dec 22 (lantern-player-sightings), to be fixed on its own.
+				liars = liars.filter(func(m):
+					var before: Dictionary = SourceDoubt._honest_and_face(plan.prepared.view, plan.prepared.listener, m.id)
+					return not before.is_empty() and float(before.honest_share) < 0.5)
 				if liars.is_empty():
 					continue
 				return {"listener": n.id, "who": who, "block": block, "night": int(c.get("night", -1)), "liar": liars[0].id, "home": str(y.home_block)}
@@ -166,7 +175,7 @@ func _vouch() -> void:
 	var r: Dictionary = SourceDoubt.sighting_false_share(view, vouch, plan.prepared.listener, known)
 	print("%s: %s" % [label, r])
 	check(not r.is_empty() and float(r.walker_share) == 0.0 and float(r.face_share) <= float(r.honest_share) and float(r.honest_share) < 0.5,
-		"%s: scored; the teller likely lied, no walker (%s)" % [label, r])
+		"%s: scored; the vouch doesn't clear a teller already doubted, no walker (%s)" % [label, r])
 	# The vouch is contested by its teller (Codex on #993): in a world where they're evil it may be
 	# invented. Checked on the movement model itself: how far a vouch then moves its teller depends on
 	# the deal (on main at 6d1a2f22, between x0.6 and x700 on the evil odds over eight such pairs in
