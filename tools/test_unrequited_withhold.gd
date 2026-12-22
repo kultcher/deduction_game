@@ -243,11 +243,13 @@ func _init() -> void:
 	_check(not counted_blocked and counted_window, "a held sighting of the beloved counts for a Call on only if it could otherwise be told (secret walk: %s, window: %s)" % [counted_blocked, counted_window])
 
 	# Asked its opinion of someone, it doesn't mention their meeting with the beloved (Codex on #654).
+	# `after`: the meeting came after the player's choice, so it's one the player didn't see; any other is
+	# left out whatever the spell (Michael, Dec 21; #1191).
 	var op := [0, 0]
 	for broken in [false, true]:
 		var t: Dictionary = _setup(54875, broken)
 		var loc: String = str(t.x.work) if "work" in t.x and str(t.x.work) != "" else ""
-		t.o.beliefs.append({"kind": "saw", "who": t.x.id, "day": t.w.day, "phase": 0, "loc": loc if loc != "" else "tavern", "block": t.x.home_block, "with": t.b.id})
+		t.o.beliefs.append({"kind": "saw", "who": t.x.id, "day": t.w.day, "phase": 0, "loc": loc if loc != "" else "tavern", "block": t.x.home_block, "with": t.b.id, "after": true})
 		var ls: Array = []
 		var fs: Array = []
 		MindDialogue._meeting_note(t.w, t.o, t.x, ls, fs)
