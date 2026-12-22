@@ -82,6 +82,15 @@ func _run(g) -> void:
 	var pick = MindMeeting._evil_nomination(w, m, w.meeting, "")
 	_check(pick == null or str(pick["nominee"]) != t.id, "it doesn't nominate them")
 
+	# Nominating someone is speaking against them. Its own nomination gets its vote, unless it has since been
+	# talked round aloud (Codex and Bailiff on #1268).
+	w.meeting["evil_side"] = {}
+	w.open_nomination(m.id, t.id)
+	_check(Evil.said_side(w, m, t.id) == "against", "nominating someone takes the side against them")
+	_check(MindVote.vote(w, m, t.id, m.id, false, "", 0), "it votes for its own nomination")
+	Evil.note_said(w, m, t.id, "for")
+	_check(not MindVote.vote(w, m, t.id, m.id, false, "", 0), "talked round aloud since, it votes no on its own nomination")
+
 	# A good soul's word isn't tracked: this is evil's own care for its cover.
 	var good = w.living_good()[1]
 	Evil.note_said(w, good, t.id, "for")
@@ -103,6 +112,16 @@ func _run(g) -> void:
 	var r: Dictionary = GamePresentation._evaluate_deduction(g, m, g.board[ded - 1], 0.6, true, "meeting")
 	var stance: String = str(r.get("dialogue", {}).get("stance", ""))
 	_check(stance != "" and Evil.said_side(w, m, t.id) == Reply._side_of({"type": "suspicious"}, stance), "its answer to a case is remembered (%s)" % stance)
+
+	# Heard again at the meeting, after it has taken the other side: it doesn't fall back on the earlier
+	# answer (Bailiff on #1268). The earlier answer is placed directly, as "accept".
+	var again: Dictionary = {"stance": "accept"}
+	for k in m.dialogue_memory.get("decisions", {}):
+		if m.dialogue_memory["decisions"][k] is Dictionary:
+			m.dialogue_memory["decisions"][k].merge(again, true)
+	w.meeting["evil_side"] = {m.id: {t.id: "for"}}
+	GamePresentation._evaluate_deduction(g, m, g.board[ded - 1], 0.6, true, "meeting")
+	_check(Evil.said_side(w, m, t.id) == "for", "the case heard again: it answers by its latest word (%s)" % Evil.said_side(w, m, t.id))
 
 	# A new meeting starts afresh.
 	Evil.note_said(w, m, t.id, "for")

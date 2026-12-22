@@ -89,16 +89,6 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 				var stakes = _evil_argument_stakes(w, n, c, target)
 				if not Mind.evil_override(w, n, "argument", stakes, dev, "%s (good self: %s, evil: %s)" % [Deduction.conclusion_text(w, c), mine["stance"], approved["stance"]]):
 					approved = mine.duplicate(true)
-	var said: String = Evil.said_side(w, n, c.get("a", "")) if audience == "town" else ""
-	if said != "" and _side_of(c, str(approved["stance"])) not in ["", said]:
-		# It has taken the other side aloud at this meeting: whichever of its two answers agrees with that
-		# is the one it gives. When neither does, the case has changed its mind, and the answer says so
-		# (Michael, Dec 22; playtest 32927).
-		var fits: Dictionary = _answer_that_fits(c, said, [mine_answer, masked_answer])
-		if not fits.is_empty():
-			approved = fits.duplicate(true)
-			w.dlog.think(n.id, "argument", "Evil: has already spoken %s %s at this meeting, and answers to match." % [said, c.get("a", "")],
-				{"use": "said_" + said, "target": c.get("a", "")})
 	if times > 0 and not workshop_covered:
 		var prior: Dictionary = delivery_memory.get("decisions", {}).get(JSON.stringify([audience, Deduction.conclusion_key(c)]), {})
 		# Reuse their expressed position, not new private strategy. A new audience
@@ -106,6 +96,17 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 		for field in ["stance", "special", "reason", "alternative", "source", "preferred"]:
 			if prior.has(field):
 				approved[field] = prior[field]
+	var said: String = Evil.said_side(w, n, c.get("a", "")) if audience == "town" else ""
+	if said != "" and _side_of(c, str(approved["stance"])) not in ["", said]:
+		# It has taken the other side aloud at this meeting: whichever of its two answers agrees with that
+		# is the one it gives. When neither does, the case has changed its mind, and the answer says so
+		# (Michael, Dec 22; playtest 32927). Checked after a repeated case takes up its earlier answer, which
+		# may be from before it took this side (Bailiff on #1268).
+		var fits: Dictionary = _answer_that_fits(c, said, [mine_answer, masked_answer])
+		if not fits.is_empty():
+			approved = fits.duplicate(true)
+			w.dlog.think(n.id, "argument", "Evil: has already spoken %s %s at this meeting, and answers to match." % [said, c.get("a", "")],
+				{"use": "said_" + said, "target": c.get("a", "")})
 	if audience == "town" and speak and not n.silenced:
 		Evil.note_said(w, n, c.get("a", ""), _side_of(c, str(approved["stance"])))
 	if not n.silenced:

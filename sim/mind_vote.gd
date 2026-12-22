@@ -30,7 +30,8 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 		if C.is_demon(w.by_id[nominee].role) and not scion_safe:
 			w.dlog.think(v.id, "team_survival", "Votes no on the Demon: later voters can make even an early vote decisive.")
 			return false
-		if v.id == nominator and not Evil.is_teammate(w, v, nominee):
+		# Unless it has since been talked round aloud: then the check below has it vote as it spoke (Codex on #1268).
+		if v.id == nominator and not Evil.is_teammate(w, v, nominee) and Evil.said_side(w, v, nominee) != "for":
 			w.dlog.think(v.id, "vote", "YES on %s. Follows through on own nomination." % nominee, {"evil": true})
 			return true
 		var evil_yes: bool = Evil.evil_vote(w, v, nominee, yes_so_far, player_yes)
