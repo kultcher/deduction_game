@@ -1375,7 +1375,8 @@ func _sync_travel_button() -> void:
 		# Greyed out once read today, as well as at 0/3 (Michael, Dec 7): the sim refuses a second
 		# read the same day, and the tooltip says so in his approved words.
 		town_hall_button.disabled = g == null or not g.w.town_hall_open_today()
-		town_hall_button.tooltip_text = TOWN_HALL_READ_TODAY if g != null and g.w.town_hall_uses_left > 0 and not g.w.town_hall_open_today() else TermDefs.control_tip("Check the Town Hall records")
+		var shut: String = Actions.records_refusal(self) if town_hall_button.disabled and g != null else ""
+		town_hall_button.tooltip_text = shut if shut != "" else TermDefs.control_tip("Check the Town Hall records")
 	if show:
 		var label: String = "Travel to %s" % C.block_name(zb)
 		if travel_button.text != label:

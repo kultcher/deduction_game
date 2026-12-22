@@ -273,8 +273,13 @@ func _run() -> void:
 		var label := Label.new()
 		label.theme_type_variation = &"TooltipLabel"
 		label.text = C.ROLES["psychologist"]["desc"] if long else "The day before."
-		m.add_child(label)
+		# As Godot shows it: the label in a popup that isn't open yet.
+		var slip := PopupPanel.new()
+		slip.visible = false
+		slip.add_child(label)
+		m.add_child(slip)
+		check(not long or absf(label.custom_minimum_size.x - 480.0) < 1.0, "a long tooltip is as wide as the log's (%d)" % int(label.custom_minimum_size.x))
 		check((label.autowrap_mode != TextServer.AUTOWRAP_OFF and label.custom_minimum_size.x <= 480.0 and label.custom_minimum_size.y > 40.0) == long, "a %s tooltip %s" % ["long" if long else "short", "wraps" if long else "stays on its line"])
-		label.free()
+		slip.free()
 	print("Tooltips: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

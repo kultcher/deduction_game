@@ -81,6 +81,15 @@ func _run() -> void:
 	var sc: Dictionary = MainActions.place_shortcut(main, "town_hall")
 	_check(sc.cmds == ["go town_hall", "records"], "the records shortcut goes, then reads")
 	_check(MainActions.place_shortcut(main, "") .is_empty(), "nothing picked, no shortcut")
+	# Greyed for the right reason (review of #1253): today's visit used, then none left.
+	var was_day: int = g.w.town_hall_day
+	var was_left: int = g.w.town_hall_uses_left
+	g.w.town_hall_day = g.w.day
+	_check(MainActions.place_shortcut(main, "town_hall").tip == main.TOWN_HALL_READ_TODAY, "read today: the shortcut says so")
+	g.w.town_hall_uses_left = 0
+	_check(MainActions.place_shortcut(main, "town_hall").tip.ends_with("while visits are left."), "none left: it says that")
+	g.w.town_hall_day = was_day
+	g.w.town_hall_uses_left = was_left
 	var tav: Dictionary = MainActions.place_shortcut(main, "tavern")
 	_check(tav.label == "Listen to the gossip" and tav.disabled == (g.w.phase != C.EVENING), "the tavern's is the gossip, evenings only")
 	# U5: once there, the search names the place.
@@ -96,6 +105,31 @@ func _run() -> void:
 		MainActions.refresh(main)
 		var labels: Array = _buttons(main.actions).map(func(b): return b.text)
 		_check(labels.has("Search %s" % g.w.loc_name(spot)) and not labels.has("Search here"), "the search names the place (%s)" % str(labels.filter(func(t): return t.begins_with("Search"))))
+	# Pressed: it asks first, then walks there and reads (review of #1253). The same deal again.
+	var Travel = preload("res://ui/travel_confirm.gd")
+	var skipped: bool = Travel.skip_confirm()
+	Travel.set_skip_confirm(false)
+	main._new_case()
+	for _i in range(6):
+		await process_frame
+	g = main.g
+	if g.state == "approach":
+		main._run("decline")
+		for _i in range(4):
+			await process_frame
+	main.map.zoom_to("square", false)
+	main._on_map_clicked("location", "town_hall")
+	main._sync_travel_button()
+	main.shortcut_button.pressed.emit()
+	await process_frame
+	var ask = main.get_node_or_null("TravelConfirm")
+	_check(ask != null and ask.visible and not g.moved and g.w.town_hall_uses_left == 3, "pressing the shortcut asks first, and nothing moves")
+	if ask != null:
+		_buttons(ask).filter(func(b): return b.text == "Travel")[0].pressed.emit()
+		for _i in range(12):
+			await process_frame
+	_check(g.w.town_hall_uses_left == 2 and g.board.any(func(c): return c.get("kind", "") == "town_hall"), "Travel walks there and reads the records")
+	Travel.set_skip_confirm(skipped)
 	main.queue_free()
 	print("%d checks, %d failed" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)

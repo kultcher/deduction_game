@@ -365,10 +365,20 @@ static func day(m, w) -> void:
 			th_lbl = "Check the Town Hall records (0 left)"
 		var th_btn = m._button(m.actions, th_lbl, func(): m._run("records"))
 		th_btn.disabled = (not th_open) or not w.town_hall_open_today()
-		if th_left > 0 and not w.town_hall_open_today():
-			th_btn.tooltip_text = m.TOWN_HALL_READ_TODAY
+		if th_btn.disabled:
+			th_btn.tooltip_text = records_refusal(m)
 	m._button(m.actions, "Wait", func(): m._run("wait"))
 	hint(m, "You can still step to the other spot on this block (click it on the map).")
+
+## Why the Town Hall's records can't be read now, or "": the one reason every records button gives
+## (review of #1253: the map's shortcut gave the opening hours when today's visit was used).
+static func records_refusal(m) -> String:
+	var w = m.g.w
+	if w.town_hall_uses_left > 0 and not w.town_hall_open_today():
+		return m.TOWN_HALL_READ_TODAY
+	if w.town_hall_uses_left <= 0 or not (w.phase in [C.MORNING, C.AFTERNOON]):
+		return "The records are open mornings and afternoons, while visits are left."
+	return ""
 
 ## The shortcut for a building picked on a zoomed block before committing to it (playtest 35941,
 ## U4): what you'd do there, and the commands that walk there and do it. {} when nothing is
@@ -382,9 +392,8 @@ static func place_shortcut(m, loc: String) -> Dictionary:
 		return {"label": "Search %s" % w.scenes[loc]["name"], "cmds": ["go " + loc, "search"]}
 	match loc:
 		"town_hall":
-			var open: bool = w.phase in [C.MORNING, C.AFTERNOON] and w.town_hall_uses_left > 0 and w.town_hall_open_today()
-			return {"label": "Check the Town Hall records", "cmds": ["go town_hall", "records"], "disabled": not open,
-				"tip": "" if open else "The records are open mornings and afternoons, while visits are left."}
+			var shut: String = records_refusal(m)
+			return {"label": "Check the Town Hall records", "cmds": ["go town_hall", "records"], "disabled": shut != "", "tip": shut}
 		"tavern":
 			var evening: bool = w.phase == C.EVENING
 			return {"label": "Listen to the gossip", "cmds": ["go tavern", "gossip"], "disabled": not evening,
