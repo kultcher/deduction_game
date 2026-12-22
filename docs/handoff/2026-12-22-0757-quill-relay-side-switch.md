@@ -25,13 +25,12 @@ Both are reproduced on a real deal (seed 100014), before the fix.
 | Lying | Lying, as before |
 | Unlikely | Lying, as before |
 
-- An unchosen challenge isn't put to the judge, and survives a save.
-- A canvas saved with the old combination still loads, with the call as Mistaken.
-- A case already filed with the old combination keeps its record, but the judge now ignores that one challenge.
+- An unchosen challenge isn't put to the judge, and survives undo and reopening the Workshop.
+- Nothing old needs converting: the game has no saved games, so no case filed under the old rule meets the new one.
 
 ## Measured
 
-- New suite `test_relay_side_switch`: 21 checks pass. Before the fix, five of its then 20 checks failed. It takes about
+- New suite `test_relay_side_switch`: 20 checks pass. On the unfixed code, the switch checks fail as described above. It takes about
   25 seconds, too slow for the fast list, so it runs on main and on PRs that change it.
 - 13 related Workshop and challenge suites pass locally.
 - One golden capture: identical on all five seeds. NPCs don't make this switch.

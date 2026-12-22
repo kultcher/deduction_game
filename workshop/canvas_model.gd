@@ -1032,12 +1032,8 @@ func restore(value, session) -> String:
 		elif n.kind == "modifier":
 			var RC = preload("res://workshop/reading_challenges.gd")
 			var passed_on: Dictionary = Solver.card_by_id(view, str(n.get("card", "")))
-			if passed_on.has("relay_source") and str(n.get("attribution", "")) == "transmission":
-				# Saved before Dec 22, when a call moved to the Medium could keep "Delusional all along".
-				if str(n.get("mode", "")) == "delusional":
-					n["mode"] = RC.passing_on_mode(view, passed_on, "delusional")
-				if n.get("mode") is String and n.mode == "":
-					continue  # nothing chosen yet
+			if passed_on.has("relay_source") and str(n.get("attribution", "")) == "transmission" and n.get("mode") is String and n.mode == "":
+				continue  # moved to the Medium's side, nothing chosen yet
 			var probe: Dictionary = {"mode": n.get("mode"), "supports": []}
 			if n.has("attribution"):
 				probe["attribution"] = n.attribution

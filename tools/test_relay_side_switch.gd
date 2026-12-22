@@ -99,19 +99,8 @@ func _with_delusion() -> void:
 		check(node.attribution == "transmission", "the challenge moves to the Medium's side")
 		var want: String = "lying" if start == "lying" else RC.HONEST
 		check(node.mode == want, "%s, moved to the Medium, is %s (got %s)" % [start, want, node.mode])
-		if start == "delusional":
-			_saved_before(editor, node.id)
 		editor.queue_free()
 		await process_frame
-
-## A canvas saved with "Delusional all along" on the Medium's side, as the switch used to leave it,
-## still loads, with the call as Mistaken.
-func _saved_before(editor, id: String) -> void:
-	var saved: Dictionary = editor.board.export_data()
-	saved.nodes[id].mode = "delusional"
-	var again = Canvas.new(editor.board.view)
-	var why: String = again.restore(saved, StubSession.new())
-	check(why == "" and again.nodes.has(id) and again.nodes[id].mode == RC.HONEST, "an old canvas with the Medium called Delusional loads as Mistaken (%s)" % why)
 
 func _nothing_to_blame() -> void:
 	var found: Dictionary = Seeds.search(DAY, _relay, 7, 100009, 60, _marked_only)
@@ -126,7 +115,7 @@ func _nothing_to_blame() -> void:
 		return
 	Fields.set_evidence_field(editor, node.id, "side:transmission")
 	check(node.mode == "", "moved to the Medium, the choice is left empty (got %s)" % node.mode)
-	# An empty choice says nothing to the judge, draws, and survives a save.
+	# An empty choice says nothing to the judge, draws, and survives a reload (undo, reopening the Workshop).
 	check("The Medium lied or their gift failed" in editor.board.title(node.id), "the card still names its side: " + editor.board.title(node.id))
 	editor._open_answer(node.id)
 	await process_frame
