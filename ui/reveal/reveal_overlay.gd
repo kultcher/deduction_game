@@ -54,6 +54,10 @@ var _stage: Control
 var _final: Control
 var _tiles: Dictionary = {}
 var _on_close: Callable
+var _comparison: Thread
+var _report_parent: BoxContainer
+var _progress: ProgressBar
+var _total_jobs := 0
 
 
 ## Opens over `parent` and starts the reveal. `verdict` maps person ids to the guesses locked in the daily windows.
@@ -67,6 +71,8 @@ static func open(parent: Control, game, verdict: Dictionary, on_close: Callable 
 	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	parent.add_child(v)
 	v._build()
+	v._total_jobs = game.influence.pending.size()
+	v.set_process(v._total_jobs > 0)
 	v.start()
 	return v
 
@@ -77,8 +83,42 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
+	# Finish at most the current voter. Reopening the reveal resumes the rest.
+	if _comparison != null:
+		g.influence.apply_comparison(_comparison.wait_to_finish())
+		_comparison = null
 	var title: Node = get_tree().root.find_child("TitleScreen", true, false)
 	Soundtrack.mood(self, "title" if title is CanvasItem and title.visible else "play")
+
+
+# The solver owns shared scratch state. Use one worker only after gameplay
+# ends, never alongside a command (Michael, Dec 21). Skip and reduced motion
+# can show the truth grid immediately, even if comparisons are still queued.
+func _process(_delta: float) -> void:
+	if _comparison != null:
+		if _comparison.is_alive():
+			return
+		g.influence.apply_comparison(_comparison.wait_to_finish())
+		_comparison = null
+	if g.influence.pending.is_empty():
+		set_process(false)
+		if _progress != null:
+			_progress.queue_free()
+			_progress = null
+			_add_report()
+		return
+	if _progress != null:
+		_progress.value = _total_jobs - g.influence.pending.size()
+	_comparison = Thread.new()
+	if _comparison.start(g.influence.next_comparison()) != OK:
+		_comparison = null
+		g.influence.apply_comparison(g.influence.next_comparison().call())
+
+
+func _add_report() -> void:
+	var panel := InfluencePanel.new()
+	panel.build(InfluencePanel.Report.build(g))
+	_report_parent.add_child(panel)
 
 
 func _build() -> void:
@@ -192,6 +232,8 @@ func _build() -> void:
 	bar.add_child(_next)
 
 func start() -> void:
+	_report_parent = null
+	_progress = null
 	index = -1
 	if _final != null:
 		_final.queue_free()
@@ -305,10 +347,15 @@ func _final_screen() -> Control:
 		mo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		mo.custom_minimum_size = Vector2(360, 0)
 		grid.add_child(mo)
-	var report := InfluencePanel.Report.build(g)
-	var panel := InfluencePanel.new()
-	panel.build(report)
-	spread.add_child(panel)
+	_report_parent = spread
+	if not g.influence.pending.is_empty():
+		_progress = ProgressBar.new()
+		_progress.max_value = _total_jobs
+		_progress.custom_minimum_size.x = 260
+		_progress.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		spread.add_child(_progress)
+	else:
+		_add_report()
 	# Stack the report on smaller windows or when long role names fill the grid.
 	var fit := func():
 		spread.vertical = truth.size.x < grid.get_combined_minimum_size().x + 530

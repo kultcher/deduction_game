@@ -369,6 +369,7 @@ func _new_case() -> void:
 			g.storyteller_setting = new_case_screen.storyteller
 		_print(g.new_case(int(seed_box.value), int(size_opt.get_item_metadata(size_opt.selected)),
 			current_script.duplicate_script() if current_script != null else null))
+	g.influence.defer_votes = true
 	_consume_headlines()
 	# The Mistaken term's tooltip names only the causes this case's script allows.
 	TextTerms.set_honest_causes(preload("res://workshop/reading_challenges.gd").game_honest_causes(g.w.case_script))

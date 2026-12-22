@@ -50,7 +50,46 @@ func _init() -> void:
 	_test_filed(setup)
 	_test_badges(setup)
 	_test_group(setup)
+	# UI commands and reveal jobs run on separate workers. Keep the original
+	# synchronous coverage above and exercise that thread boundary as well.
+	var play := Thread.new()
+	if play.start(_paired_ballots.bind(setup.seed)) != OK:
+		check(false, "start paired ballots")
+		quit(1)
+		return
+	var pair: Dictionary = play.wait_to_finish()
+	var record = pair.record
+	while not record.pending.is_empty():
+		var thread := Thread.new()
+		if thread.start(record.next_comparison()) != OK:
+			check(false, "start delayed worker")
+			break
+		record.apply_comparison(thread.wait_to_finish())
+	check(record.events == pair.expected, "delayed ballot margins and all event rows match exactly")
+	check(record.summarize() == pair.summary, "delayed credits and recount match exactly")
 	quit(1 if failures else 0)
+
+
+func _paired_ballots(deal: int) -> Dictionary:
+	var original = Fixtures.play_to_meeting(deal, 1, 7, _script())
+	var setup := _pick(original)
+	setup.g = original
+	setup.seed = deal
+	_test_filed(setup)
+	var expected: Array = setup.g.influence.events.duplicate(true)
+	var summary: Dictionary = setup.g.influence.summarize()
+	var repeat = Fixtures.play_to_meeting(setup.seed, 1, 7, _script())
+	var copy := _pick(repeat)
+	copy.g = repeat
+	repeat.influence.defer_votes = true
+	_test_filed(copy)
+	var record = repeat.influence
+	check(not record.pending.is_empty(), "exclusive disclosures queue real comparisons")
+	check(repeat.w.state_digest() == setup.g.w.state_digest(), "deferring preserves ballot state")
+	# Drop all live evaluation references before delayed scoring (Michael, Dec 21).
+	repeat.new_case(setup.seed, 7, _script())
+	check(repeat.influence.pending.is_empty(), "new case inherits no work")
+	return {"expected": expected, "summary": summary, "record": record}
 
 
 func _test_filed(setup: Dictionary) -> void:
@@ -77,6 +116,8 @@ func _test_filed(setup: Dictionary) -> void:
 	check(events.any(func(e): return e.kind == "nomination" and e.data.card == number and e.data.nominee == target),
 		"nomination identifies the same filed case")
 	_check_vote(g, n, target)
+	if g.influence.defer_votes:
+		return
 	var rows: Array = events.filter(func(e): return e.kind == "ballot")
 	if rows.size() == 1:
 		var row: Dictionary = rows[0].data.comparisons.get(n.id, {})
@@ -98,7 +139,7 @@ func _check_vote(g, n, target: String) -> void:
 	g.command("vote no")
 	var votes := events.filter(func(e): return e.kind == "ballot")
 	check(votes.size() == 1 and votes[0].data.nominee == target, "count the ballot after presentation")
-	if votes.size() != 1:
+	if votes.size() != 1 or g.influence.defer_votes:
 		return
 	var b: Dictionary = votes[0].data
 	var row: Dictionary = b.comparisons.get(n.id, {})
