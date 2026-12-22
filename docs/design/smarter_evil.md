@@ -155,9 +155,16 @@ person when they would have had the reading.
   the door.
 - **The Demon's role text:** "Can attack someone who is already dead to fake a quiet night." Herald's
   fuller wiki note is approved and merged (#1244).
-- **With it: the Warden save's flat 70%** (Michael, Dec 21; Lantern). Replace it with the real
-  explanations for a quiet night: a Veteran, a broken Warden, or a faked one. The player's ward isn't
-  one of them, because both of its outcomes are announced at the next meeting.
+- **With it: the Warden save rework** (approved, Michael, Dec 22; Lantern is building it). The flat 70% goes.
+  - **What a save counts for:** whatever the other explanations of the quiet night leave over: a living
+    Veteran claimant, the player's ward, or a broken Warden.
+  - **Credit for the Warden:** the save also makes the Warden itself up to 1.5 times as likely to be real,
+    once per Warden, and less when the save counts for less. Michael's reason: evil fakes quiet nights
+    rarely, so an honest Warden should earn something.
+  - **No special rule for a quiet first night,** though evil can't fake one. It's sharper reasoning than
+    most townsfolk would manage.
+  - This replaces the Dec 21 outline, which left out the player's ward because both of its outcomes are
+    announced at the next meeting.
 
 When an evil soul is bluffing the Warden or the Veteran, the Demon has a small chance to fake a quiet
 night. As in Clocktower, it still uses its ability: it leaves home, chooses someone and visits their
@@ -281,6 +288,9 @@ the Square says "yes, I saw them on the Square".
 
 - **Done:** the two surveys and the bare-accusation measurement (#1098), with Michael's rulings
   above (Dec 18).
-- **Left (Dec 22):** the Warden save's 70%, Lantern.
+- **Left (Dec 22):** the Warden save rework, approved and being built (Lantern). Smarter evil closes when
+  it merges.
+- **Also (Michael, Dec 22):** evil's bare accusations get another nudge toward 1.5 times good's rate
+  (Beadle; section 2).
 - **Moved out (Michael, Dec 21):** the Changeling face, the Revenant follow-ups and the totem search are
   in BACKLOG_EXPLORATION.md, still tentative.

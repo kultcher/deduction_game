@@ -106,13 +106,12 @@ step 4.
    walking claim. The tentative pieces moved to
    [BACKLOG_EXPLORATION.md](BACKLOG_EXPLORATION.md#npc-behaviour) (Michael, Dec 21).
 
-   **It stays open only for the Warden save rework,** and closes once that's done (Michael, Dec 21; status
-   Dec 22):
+   **It stays open only for the Warden save rework,** and closes when that merges (Michael, Dec 22):
 
-   - **A rework of the Warden save's flat 70%** (Michael, Dec 21). Replace it with the real explanations
-     for a quiet night: a Veteran, a broken Warden, or a faked one. The player's ward isn't one of them,
-     because both of its outcomes are announced at the next meeting. Lantern brings its shape to Michael
-     first. Owner **Lantern**. `[decided: direction]`
+   - **The Warden save rework** (approved, Michael, Dec 22; being built). The flat 70% goes. A save counts
+     for whatever the other explanations of the quiet night leave over: a living Veteran claimant, the
+     player's ward, or a broken Warden. It also makes the Warden itself up to 1.5 times as likely to be
+     real, once per Warden. Details in the design note, §3.4. Owner **Lantern**. `[decided]`
 
    **Not going ahead (Michael, Dec 22):** backing evil's Night Watch bluff with a Minion, whether the Demon
    claims the Minion's block or the Minion seconds the sighting. Backing adds only 2 to 5 points of
