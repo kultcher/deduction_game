@@ -240,10 +240,10 @@ the Square says "yes, I saw them on the Square".
 ### 3.7 The Night Watch bluff's block, and backing it (Michael, Dec 22)
 
 - **Built: the split.** Anyone evil bluffing the Night Watch says it watched the murder block on about half
-  the nights with a kill, else the frame's home block (`WATCH_BLUFF_AT_KILL` 0.5). In 30 games (10-NPC,
-  passive) the town heard the murder block on 15 of 30 kill nights, against 16 of 36 before: the planter's
-  rewrite already did much of it. Rewrites fell from 15 to 4. (Counted before the review fixes in #1254, which
-  stop a few more rewrites; a recount is running.)
+  the nights with a kill, else the frame's home block (`WATCH_BLUFF_AT_KILL` 0.5). In 30 passive
+  10-NPC games on main at `588a1808`, the town heard the murder block on 15 of 33 kill nights with it, and 16 of
+  32 without it. The share was already about half, by way of the planter's later rewrites, which fell from 12 to
+  1. What changed is that the night's own draw now decides it.
 - **Tested: a backed-up murder-block sighting.** Seven real day-2 deals, the Demon bluffing the Night Watch,
   mean suspicion among the living good:
 
@@ -261,8 +261,11 @@ the Square says "yes, I saw them on the Square".
     takes back only about 3 points, since it still puts them out at night.
   - **Afterwards, backing costs the Minion about 3 points** more than staying quiet, whether the bluffer is
     proven evil or the framed soul proven good.
-- **On hold: claiming a Minion's own block** so it can be backed. Michael decides from the above. No Minion had
-  a night it could back in these 30 games either, since backing never puts the Demon at the murder.
+- **Left out (Michael, Dec 22): any extra Minion backing for this bluff.** Neither the Demon claiming a Minion's
+  own block so it can be backed, nor a Minion seconding "I saw the framed soul there too". Backing adds only 2 to
+  5 points to a report that already adds 20, and one neighbour's alibi undoes it. 3.6 stays as built, though it
+  hardly ever comes up: no Minion had a night it could back in any of these games, since backing never puts the
+  Demon at the murder.
 
 ## 3a. Rulings from playtest 35941 (Michael, Dec 21)
 
