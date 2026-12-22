@@ -97,16 +97,24 @@ func animating() -> bool:
 func stage_busy() -> bool:
 	return stage.busy()
 
+var _arrivals: int = 0   # each arrival's number; a later one, or leaving, makes its strike stale
+
 ## The town is gathering: a beat on the full ring before anyone speaks.
 func arrive() -> void:
+	_arrivals += 1
 	stage.hold_for(DUSK_ARRIVAL)
 	# The staff opens the meeting once the town has gathered, after the bell's double ring
 	# (sfx catalog §6; Michael, Dec 20). Here, so every way into the meeting plays it (Codex on
 	# #1132: a meeting reached from a conversation or a reading arrives by another path).
-	get_tree().create_timer(DUSK_ARRIVAL).timeout.connect(_open_staff)
+	get_tree().create_timer(DUSK_ARRIVAL).timeout.connect(_open_staff.bind(_arrivals))
 
-func _open_staff() -> void:
-	if is_inside_tree():
+## The player left before the staff struck (Main Menu, a new case): it stays silent, rather than
+## strike over the title screen (maintenance report A-H3, Dec 21).
+func cancel_arrival() -> void:
+	_arrivals += 1
+
+func _open_staff(arrival: int) -> void:
+	if is_inside_tree() and arrival == _arrivals:
 		Sfx.cue(self, "staff")
 
 ## A command's events: speech goes to the stage; anything said after the tally waits for

@@ -10,7 +10,7 @@ const C = preload("res://sim/content.gd")
 const CardModel = preload("res://game/card_model.gd")
 
 const LABEL = "near the murder"
-## The tooltip line (draft wording, for Michael: Dec 20).
+## The tooltip line (wording Michael, Dec 21).
 const TIP = "Near the murder: this places someone on the block where someone was killed, that same night."
 
 ## The blocks where someone was murdered, by night: {night: [block, ...]}. A Breathstealer's

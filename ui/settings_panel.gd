@@ -107,7 +107,7 @@ static func open(host: Control, on_motion: Callable = Callable()) -> PopupPanel:
 	mute.add_theme_font_size_override("font_size", 20)
 	box.add_child(mute)
 
-	# The interface sounds (ui/sfx.gd), set like the music. Wording is a DRAFT for Michael.
+	# The interface sounds (ui/sfx.gd), set like the music. Wording Michael, Dec 21.
 	var sfx: Node = host.get_node_or_null("/root/UISounds")
 	var sfx_row := HBoxContainer.new()
 	sfx_row.add_theme_constant_override("separation", 10)

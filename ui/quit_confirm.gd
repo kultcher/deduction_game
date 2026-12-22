@@ -7,10 +7,13 @@ const UITheme = preload("res://ui/theme.gd")
 static func message(in_case: bool, kind: String = "quit") -> String:
 	if kind == "main_menu":
 		return "Return to the main menu? This case isn't saved."   # DRAFT (Michael, Dec 6)
+	if kind == "tutorial":
+		return "Start the tutorial? This case isn't saved."   # DRAFT for Michael (Dec 21, after main_menu's)
 	return "Leave Hollowmere? This case isn't saved." if in_case else "Quit No Saints at Sundown?"
 
 ## Opens the question over `host`. Asking again while it's open does nothing. `kind` is "quit"
-## (the game closes) or "main_menu" (`on_yes` runs instead: back to the title screen).
+## (the game closes); with "main_menu" (back to the title screen) or "tutorial" (it starts
+## afresh), `on_yes` runs instead.
 static func request(host: Control, in_case: bool, kind: String = "quit", on_yes: Callable = Callable()) -> void:
 	if host.get_node_or_null("QuitConfirm") != null:
 		return
@@ -37,12 +40,12 @@ static func request(host: Control, in_case: bool, kind: String = "quit", on_yes:
 	row.add_child(stay)
 	var quit := Button.new()
 	quit.name = "Quit"
-	quit.text = "Main Menu" if kind == "main_menu" else "Quit"
+	quit.text = {"main_menu": "Main Menu", "tutorial": "Start tutorial"}.get(kind, "Quit")   # "Start tutorial": DRAFT
 	quit.add_theme_font_size_override("font_size", 20)
 	row.add_child(quit)
 	host.add_child(popup)
 	stay.pressed.connect(func(): popup.hide())
-	if kind == "main_menu" and on_yes.is_valid():
+	if kind != "quit" and on_yes.is_valid():
 		quit.pressed.connect(func():
 			popup.hide()
 			on_yes.call())
