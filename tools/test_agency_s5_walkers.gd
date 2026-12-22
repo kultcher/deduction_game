@@ -32,7 +32,7 @@
 ##   Until Dec 22, B under the matching trace was compared with B under the trace that fits neither.
 ##   That one clears both walkers alike, so which of the two lowers B more depends on who else fits
 ##   its places: seed 100017 turned over when #1209 changed its day-2 meeting (-0.003 against -0.015),
-##   with B still below the report alone.
+##   with B no higher than under the report alone.
 ##   Dec 19 (Lantern,
 ##   with the visible-match rule): today seeds 100005, 100012, 100016, matching trace on A +0.008,
 ##   +0.052, +0.009 against the trace that fits neither -0.004, -0.063, -0.026; under the lift seeds
