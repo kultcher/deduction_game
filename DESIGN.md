@@ -433,6 +433,11 @@ good. It's the same route reasoning as the player's scorched sigil, at the save'
 reliability, divided by 1 + the other living Veteran claimants (`LiveActivity._quiet_guards`),
 and scaled by the listener's own trust in the reading: its honest doubt of it (a poisoned or
 misled night) and any challenge that holds (`CaseEval._route_trusted`; Michael, Nov 18).
+A quiet night can also be faked (Michael, Dec 22; smarter evil 3.4; `Evil.fake_quiet_target`).
+Behind an evil soul's Warden or Veteran bluff, the ordinary Demon may give up its kill once a game
+and walk to a dead soul's home instead. It can be seen on the way, but leaves no trace. The Warden
+bluffer claims the save; the Veteran bluffer claims the attack, from the block where evil's frame
+lives. An evil Warden drops a save at a door where it has heard the player's ward stood that night.
 A sighting near that door then counts towards the Demon, and a sighting elsewhere counts
 against. The Test juror names the guard when it moves the subject by a reason's weight.
 

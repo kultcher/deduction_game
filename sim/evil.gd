@@ -1891,6 +1891,106 @@ static func gift_live_tonight(w, n) -> bool:
 		return rdef.gift_live_tonight(w, n)
 	return true
 
+## A faked quiet night (Michael, Dec 20 and 22; smarter evil 3.4): the dead soul whose home the Demon
+## walks to tonight instead of killing, or "". It backs an evil soul's Warden bluff (every quiet night
+## is a save it can claim) or Veteran bluff (it survived the attack: Veteran.generate_bluff_reading).
+## `kill_t` is whom it would have killed. Conditions, all approved with the design:
+##   - the ordinary Demon only: a Hexer never walks, a Breathstealer's kill comes a night late, and a
+##     hunting Brute leaves the Demon at home (World._resolve_night doesn't ask);
+##   - once a game, at FAKE_QUIET_CHANCE on each night it could;
+##   - night 2 or later with a dead soul to "attack", and five or more alive: below that the kill is
+##     worth more than the story;
+##   - the bluffer is alive and no good soul has claimed its gift;
+##   - nobody evil badly needs dead: no living soul's shared reading points at evil, and none is at the
+##     top of the Demon's own scale of threats (several reasons at once; one glimpse or hint isn't).
+static func fake_quiet_target(w, kill_t: String) -> String:
+	var plan: Dictionary = w.evil_plan
+	var d = w.demon()
+	if plan.is_empty() or d == null or not d.alive or str(d.role) != "demon" or plan.has("fake_quiet"):
+		return ""
+	if w.day < 2 or w.living().size() < Tuning.Evil.FAKE_QUIET_MIN_ALIVE:
+		return ""
+	if w.living_good().any(func(n): return intel_threat(d, n.id) >= Tuning.Evil.INTEL_THREAT_CAP or _public_threat(w, n).has("implicates_us")):
+		return ""
+	var pick: Dictionary = {}
+	for m in w.evil_team():
+		var role: String = str(plan["bluffs"].get(m.id, ""))
+		if not m.alive or not role in ["warden", "veteran"] or (str(m.claimed_role) != "" and str(m.claimed_role) != role):
+			continue
+		if w.public_claims.any(func(pc): return pc["role"] == role and w.by_id.has(pc["who"]) and not w.by_id[pc["who"]].is_evil()):
+			continue
+		if role == "veteran" and _fake_attack_block(w, m) == "":
+			continue
+		var homes: Array = _fake_quiet_homes(w, d, m, role)
+		if not homes.is_empty():
+			pick = {"who": m.id, "role": role, "homes": homes}
+			break
+	if pick.is_empty():
+		return ""
+	plan["fake_quiet_chances"] = int(plan.get("fake_quiet_chances", 0)) + 1
+	if not w.decision_roll(d, "fake_quiet", Tuning.Evil.FAKE_QUIET_CHANCE, {"bluffer": pick.who, "bluff": pick.role}, kill_t):
+		return ""
+	var dead = w.decision_pick(d, "fake_quiet_home", pick.homes)
+	var st: Dictionary = standing_among_good(w, w.by_id[pick.who])  # for the sweep's before and after only
+	plan["fake_quiet"] = {"night": w.day, "who": pick.who, "role": pick.role, "dead": dead.id, "spared": kill_t, "susp": st.susp, "trust": st.trust}
+	return dead.id
+
+## Where the faked night goes once the Poisoner's target is known. A Poisoner bluffing the Warden is out at
+## its target's block, and can only have guarded a door there: if that's the block the Demon was to visit, a
+## sighting of the Demon would fit the save. The Demon goes to another dead soul's home, or, with none on
+## another block, gives the fake up and kills as usual; it may still fake one later (Codex on #1243).
+## Returns the dead soul visited, or "" when the fake is given up. Logged here, once it's settled.
+static func settle_fake_quiet(w, poison_t: String) -> String:
+	var fq: Dictionary = w.evil_plan["fake_quiet"]
+	var d = w.demon()
+	var m = w.by_id[fq.who]
+	if m != d and str(m.role) == "poisoner" and str(fq.role) == "warden" and w.by_id.has(poison_t) and w.by_id[poison_t].home_block == w.by_id[fq.dead].home_block:
+		var off: Array = _fake_quiet_homes(w, d, m, "warden").filter(func(x): return x.home_block != w.by_id[poison_t].home_block)
+		if off.is_empty():
+			w.evil_plan.erase("fake_quiet")
+			w.dlog.think(d.id, "fake_quiet", "Gives up faking a quiet night: %s, who would claim the save, is out on the only block with a dead soul's home." % m.name, {"bluffer": m.id, "poison": poison_t})
+			return ""
+		fq["dead"] = w.decision_pick(d, "fake_quiet_home", off).id
+	var dead = w.by_id[fq.dead]
+	var kill_t: String = str(fq.spared)
+	w.dlog.add("fake_quiet", d.id, dead.id, {"night": w.day, "bluffer": fq.who, "bluff": fq.role, "spared": kill_t},
+		"%s fakes a quiet night at the home of %s, already dead, to back %s's bluff as the %s. %s would have died." % [d.name, dead.name,
+		"its own" if fq.who == d.id else m.name, C.role_name(fq.role), w.by_id[kill_t].name if w.by_id.has(kill_t) else "Someone"])
+	return dead.id
+
+## How the living good see n: their mean suspicion of it and trust in it. Measurement only.
+static func standing_among_good(w, n) -> Dictionary:
+	var goods: Array = w.living_good().filter(func(l): return l != n)
+	var s: float = 0.0
+	var t: float = 0.0
+	for l in goods:
+		s += clampf(float(l.suspicion.get(n.id, 0.0)), 0.0, 1.0)
+		t += float(l.npc_trust.get(n.id, 0.5))
+	return {"susp": s / maxf(1.0, goods.size()), "trust": t / maxf(1.0, goods.size())}
+
+## The dead souls whose homes suit a faked quiet night behind m's bluff. The Demon is really out and may
+## be seen there, so: a Demon bluffing the Warden goes where someone still lives, whose door it can say
+## it guarded; behind a teammate's bluff it keeps off that teammate's block, so a sighting of it doesn't
+## fit the attack or the guard they'll tell of; a Demon bluffing the Veteran stays on its own block if it
+## can, since it will say it was home.
+static func _fake_quiet_homes(w, d, m, role: String) -> Array:
+	var dead: Array = w.npcs.filter(func(x): return not x.alive)
+	if m == d and role == "warden":
+		return dead.filter(func(x): return w.living().any(func(l): return l != d and l.home_block == x.home_block))
+	if m == d:
+		var near: Array = dead.filter(func(x): return x.home_block == d.home_block)
+		return near if not near.is_empty() else dead
+	return dead.filter(func(x): return x.home_block != m.home_block)
+
+## The block an evil Veteran bluffer says its attacker came from: the Demon frame's, else its other
+## frame's; never the block the Demon really lives on, nor the bluffer's own. "" if neither fits.
+static func _fake_attack_block(w, m) -> String:
+	for kind in ["demon", "minion"]:
+		var f: String = EvilFrames.brake(w, EvilFrames.frame(w, kind), m.id)
+		if f != "" and w.by_id.has(f) and f != m.id and not w.by_id[f].home_block in [w.demon().home_block, m.home_block]:
+			return w.by_id[f].home_block
+	return ""
+
 static func choose_poison_target(w, exclude: String = "") -> String:
 	var m = w.living_with_role("poisoner")
 	if m == null:
