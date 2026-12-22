@@ -13,6 +13,8 @@ save's 70%.
 - The Changeling's Demon face, the Revenant follow-ups and the totem search move to
   `BACKLOG_EXPLORATION.md`, still tentative. DESIGN.md still called two of them decided; it now matches.
 - The Smarter evil item closes once 3.4, with the Warden save rework, and 3.6 are done.
+- **One new backlog item, accepted by Michael as an exception to the hold:** "What the player says at the
+  meeting counts as their word" (section 2, NPC behaviour; Beadle, `[decided]`, not scheduled).
 - **Stale text:** 3.1, 3.2, 3.3 and 3.5 move to `BACKLOG_COMPLETED.md`; the note no longer says 3.2's
   values await approval; the planter's cooldown is marked built (#1226).
 

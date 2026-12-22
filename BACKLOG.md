@@ -44,6 +44,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     2. Good NPCs lie tactically
     3. Answering an accusing reading at the podium
     4. More NPC questions
+    5. What the player says at the meeting counts as their word
   - [Numbers](#numbers)
     1. Evaluate lowering `SUSPECT_NAMING_FLOOR` to the new nomination floor
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
@@ -232,6 +233,14 @@ The last item before Dec 21, Succession breaks earlier clears, was checked and c
 
   Also left over: feeding the meeting beat into the town's evil count, after a playtest (Michael,
   Dec 17). Owners: **Beadle** (lead), with **Herald** (wording). `[decided]`
+
+- **What the player says at the meeting counts as their word** (Michael accepted, Dec 21, as an
+  exception to the hold; from the Dec 21 maintenance report, A8). When the player publicly agrees or
+  disagrees about whether a hanged soul was innocent (the town's taking-stock beat), it isn't recorded
+  with their other answers (`game/game_meeting.gd`, `player_answers`). So they can privately tell the
+  same NPC the opposite and nobody notices. NPCs who heard the public answer should be able to catch the
+  contradiction, as they already do for private answers. Any new wording goes to Michael as a draft. Not
+  scheduled. Owner: **Beadle**. `[decided]`
 
 ### Numbers
 
