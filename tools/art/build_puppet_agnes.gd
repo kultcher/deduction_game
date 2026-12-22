@@ -89,7 +89,10 @@ func _initialize() -> void:
 			s.set_meta("period", p[5])
 			s.set_meta("phase", p[6])
 		if nm in FEATURES:
-			s.set_meta("nod", Vector2(0, 7))
+			# The eyes slide less than the rest: they sit in openings in the face, which stay put,
+			# and at 7 px a gap showed above the lashes.
+			var in_eye: bool = nm.ends_with("_eye") or nm.ends_with("_iris") or nm.ends_with("_lid")
+			s.set_meta("nod", Vector2(0, 2 if in_eye else 6))
 		if NOD.has(nm):
 			s.set_meta("nod", Vector2(NOD[nm][0], NOD[nm][1]))
 		if SHRUG.has(nm):

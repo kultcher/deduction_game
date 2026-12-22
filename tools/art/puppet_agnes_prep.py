@@ -152,7 +152,22 @@ def pair(name, a):
 whites = load("schlera")
 whites = bleed(whites, (face[..., 3] > 0) & ((X < 740) | (face[..., 3] > 250)), 6)        # a little past the opening, behind the face
 pair("eye", whites)
-pair("iris", load("iris"))
+# Rounder irises (Michael, Dec 22: the first, narrow ones looked reptilian). They came on white with
+# ragged edges, so each is cut again as a clean oval of the same size.
+iris = load("iris_round")
+ink = iris[..., :3].min(-1) < 170
+iris[..., 3] = np.where(grow(~ink, 2), 0, 255)          # sure of the colour only well inside
+iris = bleed(iris, grow(ink, 4), 8)
+oval = np.zeros(ink.shape)
+for on in (X < MID, X >= MID):
+    ys, xs = np.nonzero(ink & on)
+    (x0, x1), (y0, y1) = np.percentile(xs, (0.5, 99.5)), np.percentile(ys, (0.5, 99.5))
+    rx, ry = (x1 - x0 + 1) / 2, (y1 - y0 + 1) / 2
+    far = np.hypot((X - (x0 + x1) / 2) / rx, (Y - (y0 + y1) / 2) / ry)
+    oval += np.clip((1 - far) * min(rx, ry) + 0.5, 0, 1) * on
+iris = cut(iris, oval)
+iris[:, MID:] = np.roll(iris[:, MID:], -4, axis=1)     # the far one stays inside her face's outline
+pair("iris", iris)
 pair("brow", load("eyebrows"))
 nose = load("nose")       # its left edge fades into the cheek: the plain head has the same outline
 save("nose", cut(nose, np.clip(soft(~grow(nose[..., 3] < 200, 6), 4) * 1.6, 0, 1)))
