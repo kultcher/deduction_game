@@ -22,4 +22,4 @@ Evil’s bluffs are chosen to suit them: a Poisoner might claim to be a [Psychol
 
 # They stage the proof
 
-A quiet night can be part of a bluff. If someone claims to be the [Warden](role:warden) or the [Veteran](role:veteran), the Demon can spare the town for a night to back them up.
+A quiet night can be part of a bluff. If one of Evil’s own means to pass as the [Warden](role:warden) or the [Veteran](role:veteran), the Demon can spare the town for a night to back up the story. The claim may only come afterwards.

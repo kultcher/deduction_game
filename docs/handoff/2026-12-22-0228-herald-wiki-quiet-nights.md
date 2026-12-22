@@ -14,8 +14,11 @@ Text approved by Michael (Dec 21), for Beadle's faked quiet night (#1243; smarte
   and that it's only for those bluffs and at most once, are left out on purpose: knowing them, a
   player could read a quiet night as a proven save.
 
-Checked against #1243 at 786d2d38. One line is slightly narrower than the build: "If someone
-claims to be the Warden or the Veteran". Evil can fake the night before its bluffer has claimed.
-Sent to Seneschal with a suggested tweak; the page has the approved text meanwhile.
+Checked against #1243 at 786d2d38. "They stage the proof" first said "If someone claims to be the
+Warden or the Veteran", but evil can fake the night before its bluffer has claimed, so Michael
+approved a wider line (Dec 21).
+
+Also removes the draft notes from "Start the tutorial? This case isn't saved." and "Start
+tutorial" (`ui/quit_confirm.gd`, #1242), approved as written (Michael, Dec 21).
 
 `test_field_manual` passes (it checks that the links resolve).
