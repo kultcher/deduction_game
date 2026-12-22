@@ -1,6 +1,6 @@
 # Three red agency suites: the tests were stale (Claude-Quill, Dec 22)
 
-- **Base:** main f32b6522 (includes #1238 and #1246). **Status:** review findings being fixed, final runs not finished. **Next actor:** Bailiff; Lantern to look at the three changed checks.
+- **Base:** main 3b3072d5 (includes #1238, #1246 and #1249). **Status:** ready to merge; review findings answered. **Next actor:** Bailiff; Lantern to look at what changed in s2b and s2_days since 20c48099.
 - Assigned by Seneschal; Lantern signed off on the tracing plan.
 
 ## What moved them
@@ -42,18 +42,31 @@ seed at each game merge in the window:
 
 ## Measured
 
-Full suites, run on main at f32b6522 with this branch merged:
+Full suites on main at 3b3072d5 with this branch merged, locally and in CI: all pass. (The "lift on" count includes
+the lift-off checks.)
 
-| Suite | Lift off | Lift on |
-|---|---|---|
-| s2b | 14 checks, 0 failures | 23 checks (running total), 0 failures |
-| s2_days | 11, 0 | 26, 0 |
-| s5 | 10, 0 | 20, 0 |
+| Suite | Lift off | Lift on | CI time |
+|---|---|---|---|
+| s2b | 17 checks, 0 failures | 23, 0 | 15 min |
+| s2_days | 11, 0 | 38, 0 | 18 min |
+| s5 | 10, 0 | 20, 0 | 13 min |
 
-- **s2_days still catches the break it was written for:** with the lift switched off from day 3 (a temporary edit,
-  on a4e27e03), it fails three checks, one of them the rewritten 0.4 floor (+0.020 against +0.095 on day 1).
-- I made no such deliberate break for s2b or s5.
-- **s2_days is thin:** only seed 100014 fits its setup, and on days 4 and 5 the floor rests on one listener, greta.
-- s5's B check was tight at seed 100017 with the lift off: +0.0002 against +0.0000 for the report alone (allowed 0.005).
+Deliberate breaks, on seed 100014 at f32b6522 (temporary edits, not committed):
+
+| Break | Result |
+|---|---|
+| s2_days, lift off on day 3 alone | fails, through the badge check only |
+| s2_days, lift off on day 4 alone | fails four checks, the 0.4 floor and the badge check among them |
+| s2_days, lift off on day 5 alone | fails, through the badge check only (it passed before that check was added) |
+| s2b, a reminder counted afresh | fails, through isolde and bart (+0.069 and +0.040, limit 0.03) |
+
+- **s2b's new bound has never been seen to fail.** In that break lian didn't move: their own core already holds the
+  case's cards, so a repeat adds nothing. In a healthy game the bound fits closely: lian's reminder restores -0.191 of
+  push and moves them -0.192 (log-odds).
+- **s2_days is thin:** only seed 100014 fits its setup. If a later change leaves a day with nobody to check, the suite
+  fails and says so; look for a second deal before touching the 0.4 floor (Lantern).
+- I made no deliberate break for s5.
+- #1249 moved these numbers again (isolde now also reads the case as pointing away from Dorian in s2b), and all three
+  checks held without a change.
 
 Tests only: no game code, no golden change.
