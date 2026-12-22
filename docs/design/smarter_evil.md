@@ -237,6 +237,31 @@ the Square says "yes, I saw them on the Square".
 - **Nearby today:** evil's alibi lie (#1004), where a Minion on its Demon's block may say it saw the
   Demon stay in, and the existing catches for a sighting a listener can contradict.
 
+### 3.7 The Night Watch bluff's block, and backing it (Michael, Dec 22)
+
+- **Built: the split.** Anyone evil bluffing the Night Watch says it watched the murder block on about half
+  the nights with a kill, else the frame's home block (`WATCH_BLUFF_AT_KILL` 0.5). In 30 games (10-NPC,
+  passive) the town heard the murder block on 15 of 30 kill nights, against 16 of 36 before: the planter's
+  rewrite already did much of it. Rewrites fell from 15 to 4.
+- **Tested: a backed-up murder-block sighting.** Seven real day-2 deals, the Demon bluffing the Night Watch,
+  mean suspicion among the living good:
+
+  | | Framed soul | Bluffer | Minion backer |
+  |---|---|---|---|
+  | Before the report | 10% | 18% | 24% |
+  | After the report | 30% | 17% | 17% |
+  | Minion: "I saw the Night Watch there" | 32% | 14% | 18% |
+  | Minion: "I saw the framed soul there too" | 35% | 16% | 19% |
+  | Honest soul: the Night Watch there | 32% | 14% | - |
+  | Honest soul: the framed soul there | 37% | 16% | - |
+
+  - **A witness who contradicts it** takes back about 2 points from the framed soul, and barely touches the
+    Minion.
+  - **Afterwards, backing costs the Minion about 3 points** more than staying quiet, whether the bluffer is
+    proven evil or the framed soul proven good.
+- **On hold: claiming a Minion's own block** so it can be backed. Michael decides from the above. No Minion had
+  a night it could back in these 30 games either, since backing never puts the Demon at the murder.
+
 ## 3a. Rulings from playtest 35941 (Michael, Dec 21)
 
 - **Built: the planter's cooldown** (Beadle; #1226, merged). Evil waits at least a
