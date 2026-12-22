@@ -156,12 +156,17 @@ func ward_evidence():
 		n.secret_mod = ""
 		if n != target:
 			for i in range(20): g.w.evil_plan.failed.append(n.id)
+	# The burdens are gone, so evil's knowledge of who was dealt the Ill-Omened goes too: left in,
+	# the Demon spares the target as better hanged than killed, and nothing attacks the ward.
+	g.w.evil_plan["omen_holder"] = ""
 	g.state = "night"
 	g.command("ward " + target.id)
 	var spent: Array = g.board.filter(func(c): return c.kind == "ward")
 	var sigils: Array = g.board.filter(func(c): return c.kind == "scorched_sigil")
 	check(spent.size() == 1 and spent[0].target == target.id and spent[0].loc == "home_" + target.id and spent[0].night == 1, "spending a ward records protectee, door and night")
 	check(g.w.ward_saves.any(func(save): return save.target == target.id and save.night == 1) and sigils.size() == 1, "an actual blocked attack leaves one scorched-sigil card next morning")
+	# "An attack", not "the Demon": a ward stops a Hexer or a Brute too (Michael, Dec 21).
+	check(sigils.size() == 1 and "an attack came to that door" in str(sigils[0].text) and not ("Demon" in str(sigils[0].text)), "the sigil card says an attack came, without saying whose")
 	if sigils.is_empty(): return
 	var sigil: Dictionary = sigils[0]
 	check(sigil.private and not sigil.learned.any(func(d): return d.public), "the newly found sigil is player-only")

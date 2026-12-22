@@ -499,7 +499,9 @@ not NPC memory of the answer as a fact.
   `workshop/live_activity_pack.gd`).
 - **A Night Watch list or Monitor report** is doubted only as far as its watcher may have been
   poisoned or Delusional (Michael, Dec 21). The flat 8% error on top is gone
-  (`SourceDoubt.unmixed_error` covers the ones not weighed whole). A Confessor's word on whom it met,
+  (`SourceDoubt.unmixed_error` covers the ones not weighed whole). From a watcher taken for evil, a
+  list says next to nothing, about those it leaves out as much as those it names
+  (`_sighting_contests`; playtest 35941). A Confessor's word on whom it met,
   and where, is doubted only for an evil Confessor: a broken one gets the soul wrong, never the meeting.
 - **What the player saw is heard at 0.80 + 0.20 × credibility** (82% to 98%, 90% at the usual 0.5;
   Michael, Dec 21), not the 0.35 + 0.65 × trust anyone else's sighting gets. A case's own weight still
@@ -798,4 +800,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   8% error and is doubted only for its watcher's poison or Delusion; a stay-at-home claimant caught
   out after saying "I was home" is a 1-in-50 honest lie, not 1 in 5 (the Unrequited, an excused lie
   and a tolling Sexton excepted); and the Confessor's summons stops excusing people once the living
-  have claimed other gifts. (#1238)
+  have claimed other gifts. And a list from a watcher taken for evil no longer counts against whoever
+  it leaves out (playtest 35941). (#1238)
+- 2026-12-22, the player's sightings and three 1% allowances (Michael, Dec 21): what the player's
+  lookout saw, and who it shows staying in, is heard at 82% to 98% by credibility, not 41% to 94%;
+  stray walks by the good, missed vigils and claimed walkers staying home go from 5% to 1%; and a
+  Confessor's word on whom it met loses its 8% error.

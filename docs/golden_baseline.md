@@ -68,9 +68,9 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 22, three doubt allowances): `baseline_eb2f725`
+### Current baseline (Dec 22, three doubt allowances and the liar's watch list): `baseline_27a8935`
 
-`tools/golden/baseline_eb2f725/` is a local Linux capture of `claude/lantern-doubt-allowances` at `eb2f725` (on main `6d1a2f22`), captured twice and identical. It is `baseline_c7f246c` plus three changes to the movement model that Michael approved (Dec 21): a Night Watch list or Monitor report is doubted only for its watcher's poison and Delusional chance, with no flat 8% on top; a good person with a stay-at-home claim who was out and said "I was home" counts as a 1-in-50 lie instead of 1 in 5 (the Unrequited, an excused lie and a tolling Sexton excepted); and the Confessor's summons fades as the living claim other gifts. No golden seed has a Confessor on its script, so the first two move them.
+`tools/golden/baseline_27a8935/` is a local Linux capture of `claude/lantern-doubt-allowances` at `27a8935` (on main `6d1a2f22`), captured twice and identical. It is `baseline_c7f246c` plus four changes to the movement model that Michael approved (Dec 21): in worlds where a Night Watch is evil, who its list leaves out no longer counts (playtest 35941); a Night Watch list or Monitor report is doubted only for its watcher's poison and Delusional chance, with no flat 8% on top; a good person with a stay-at-home claim who was out and said "I was home" counts as a 1-in-50 lie instead of 1 in 5 (the Unrequited, an excused lie and a tolling Sexton excepted); and the Confessor's summons fades as the living claim other gifts. No golden seed has a Confessor on its script, so the first two move them.
 - **692 (10 NPCs):** on day 3 the town now hangs Hollis (the Demon, 5 votes) instead of Odette (good, Sexton, 6 votes). Still running at day 4.
 - **42, 900, 54875 and 98933:** private beliefs move from day 1 or 2 (98933: day 3), and some conversations differ. The hangings, votes and end state are the same as `baseline_c7f246c`.
 
