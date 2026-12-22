@@ -1487,7 +1487,9 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
 - **After a failed kill**, the Demon avoids trying the same door while a protector might
   still save the target. A living person glimpsed there, a living Warden claimant, or
   room on the script for an unclaimed Warden can keep the penalty in place. The Demon
-  can reconsider once those explanations no longer hold (#1199).
+  can reconsider once those explanations no longer hold (#1199). Unless the player's ward stopped
+  it, it also shies from high-profile targets for the next few nights, fading as they pass.
+  Anyone it glimpsed at a door the Warden held becomes a likely Warden.
 - **Threats inferred from what evil knows (#1180, #1187, #1206):** the Demon gives less
   priority to a good reader it suspects is Delusional after a shared false reading with
   no known alternative explanation. If a living Poisoner can keep a strong ongoing gift

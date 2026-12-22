@@ -782,7 +782,8 @@ the frame, evil may give a reading of that gift it knows is true. It chooses a
 safe one that helps the town least, doesn't point straight at a teammate and
 doesn't clear someone implicated by the earlier story. The reveal still identifies
 it as a bluffed reading and can explain why its content was true. Evil keeps the lie
-when swapping it for truth would make a teammate substantially more suspect (#1248).
+when swapping it for truth would leave a teammate even 2 points more suspected
+(`LIE_GAINS_LITTLE`; #1248).
 
 In testimony, evil can borrow a reason already known to the town when it has no team
 lie to cite. If it still has nothing behind an accusation or hint, it may keep
