@@ -815,4 +815,4 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - 2026-12-22, the player's sightings and three 1% allowances (Michael, Dec 21): what the player's
   lookout saw, and who it shows staying in, is heard at 82% to 98% by credibility, not 41% to 94%;
   stray walks by the good, missed vigils and claimed walkers staying home go from 5% to 1%; and a
-  Confessor's word on whom it met loses its 8% error.
+  Confessor's word on whom it met loses its 8% error. (#1249)
