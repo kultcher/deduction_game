@@ -216,8 +216,14 @@ static func _same_souls(a: Array, b: Array) -> bool:
 
 
 func generate_bluff_reading(w, n, plan: Dictionary, s: String, _mate, asked: Array) -> Dictionary:
+	# About half the nights with a kill, the murder block, with the Demon frame seen there; else the frame's
+	# home block (Michael, Dec 22; Evil.watches_the_kill). A block the player asked it to watch comes first.
+	var ev = load("res://sim/evil.gd")
+	var at_kill: bool = asked.is_empty() and ev.watches_the_kill(w, n, w.day)
+	if at_kill:
+		s = load("res://sim/evil_frames.gd").plant_target(w, false, n.id)
 	var sg_valid: bool = s != "" and s != n.id and w.by_id.has(s)
-	var block: String = asked[0] if not asked.is_empty() else (w.by_id[s].home_block if sg_valid else n.home_block)
+	var block: String = asked[0] if not asked.is_empty() else (ev.strike_block(w, w.day) if at_kill else (w.by_id[s].home_block if sg_valid else n.home_block))
 	var seen: Array = []
 	# Teammates never reach this list: walker intel only ever names good people (own
 	# sightings in Evil.gather_night_intel; a told sighting of a teammate becomes a threat in
@@ -229,7 +235,11 @@ func generate_bluff_reading(w, n, plan: Dictionary, s: String, _mate, asked: Arr
 			if not (it["about"] in seen):
 				seen.append(it["about"])
 	var why: String = ""
-	if sg_valid and not (s in seen) and w.day >= 1 and w.by_id[s].home_block == block:
+	if sg_valid and at_kill:
+		if not (s in seen):
+			seen.append(s)
+		why = "watched the murder block, and saw evil's frame %s there" % s
+	elif sg_valid and not (s in seen) and w.day >= 1 and w.by_id[s].home_block == block:
 		seen.append(s)
 		why = "watched the block of evil's scapegoat, and added a false sighting of %s to the true ones" % s
 	else:

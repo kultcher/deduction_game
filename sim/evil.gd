@@ -483,6 +483,29 @@ static func strike_block(w, nd: int, last: bool = false) -> String:
 				break
 	return out
 
+## Whether evil's Night Watch bluffer `n` says it watched the murder block on night `nd`, rather than its
+## frame's home block: drawn once a night from the seed, at WATCH_BLUFF_AT_KILL (Michael, Dec 22). Home
+## where there was no kill, in a scripted case, and where no sighting of the Demon frame could hold: proven
+## innocent before the town, or having denied the last plant.
+static func watches_the_kill(w, n, nd: int) -> bool:
+	if not w.evil_plan.has("watch_split"):
+		w.evil_plan["watch_split"] = {}
+	var key: String = "%s:%d" % [n.id, nd]
+	if w.evil_plan["watch_split"].has(key):
+		return bool(w.evil_plan["watch_split"][key])
+	var df: String = EvilFrames.plant_target(w, false, n.id)
+	if not w.scripted.is_empty() or strike_block(w, nd) == "" or df == "" or df == n.id or not w.by_id[df].alive or proven_innocent(w, df) or plant_cooling(w, df):
+		return false
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([w.seed_value, n.id, nd, "watch_bluff_at_kill"])
+	var draw: float = r.randf()
+	if w.decision_draw_override.is_valid():
+		draw = float(w.decision_draw_override.call(w.day, w.phase, n.id, "watch_bluff_at_kill", df, "", draw, 0))
+	var yes: bool = draw < Tuning.Evil.WATCH_BLUFF_AT_KILL
+	w.evil_plan["watch_split"][key] = yes
+	w.dlog.decision(n.id, "watch_bluff_at_kill", "roll", yes, {"mechanism": "probability", "probability": Tuning.Evil.WATCH_BLUFF_AT_KILL, "draw": draw, "night": nd}, df)
+	return yes
+
 ## Whether a made-up sighting of the scapegoat `s` on `block`, for night nd, is still worth
 ## inventing. After the first nights the town has stopped minding who was merely out and looks
 ## only for the Demon, who is seen at home or at the kill: anywhere else says it wasn't them. So
@@ -569,9 +592,10 @@ static func plan_daily_frame(w) -> void:
 					cand = {"kind": "saw", "who": sg_id, "loc": "", "block": death_block, "day": nd, "phase": C.NIGHT, "how": "street", "detail": "street"}
 				elif str(watch.get("data", {}).get("block", "")) == death_block and sg_id in watch.get("data", {}).get("seen", []):
 					cand = {"kind": "saw", "who": sg_id, "loc": "", "block": death_block, "day": nd, "phase": C.NIGHT, "how": "street", "detail": "street"}
-				elif not watch.get("shared", false) and m.told_readings == 0 and not m.told_to.keys().any(func(k): return str(k).ends_with("|reading:%d:nightwatch" % nd)):
+				elif bool(plan.get("watch_split", {}).get(key, true)) and not watch.get("shared", false) and m.told_readings == 0 and not m.told_to.keys().any(func(k): return str(k).ends_with("|reading:%d:nightwatch" % nd)):
 					# Its untold watch report would be rewritten to match, but only if it's the
-					# one chosen (playtest 52102: scoring every candidate rewrote Lian's report
+					# one chosen, and not on a night it drew the frame's home block (Michael, Dec 22:
+					# what the town hears is split about evenly) (playtest 52102: scoring every candidate rewrote Lian's report
 					# though Dorian won the slot).
 					cand = {"kind": "saw", "who": sg_id, "loc": "", "block": death_block, "day": nd, "phase": C.NIGHT, "how": "street", "detail": "street", "_rewrite_watch": true}
 			elif bluff == "warden":
