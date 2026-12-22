@@ -89,11 +89,16 @@ static func claimed_gifts(view: Dictionary) -> Dictionary:
 
 ## What the route check reads of the summons, for the key of anything that keeps its answer or a
 ## role fit built on it (Codex on #914): the blocks each person could be called to, [] on scripts
-## without a Confessor. The odds don't matter to it, only which places are possible.
+## without a Confessor. The odds don't matter to it, only which places are possible, and on which
+## nights: once everyone alive has claimed another gift, no summons opens a route (mark_confessor_open;
+## Codex on #1238).
 static func summon_reach(view: Dictionary) -> Array:
 	if float(view.get("confessor_share", 0.0)) <= 0.0:
 		return []
-	return view.get("people", []).map(func(p): return summon_blocks(view, p).map(func(bw): return bw[0]))
+	var nights: Array = range(1, int(view.get("day", 0)) + 1).filter(func(nd): return summon_share(view, nd) > 0.0) if view.has("confessor_open") else ["all"]
+	if nights.is_empty():
+		return []
+	return [nights] + view.get("people", []).map(func(p): return summon_blocks(view, p).map(func(bw): return bw[0]))
 
 ## Where a summons takes `person`: [[block, weight]...] summing to 1. The workplace's block at
 ## Tuning.Roles.CONFESSOR_SUMMON_WORKPLACE, else each of the two haunts equally; a haunt the

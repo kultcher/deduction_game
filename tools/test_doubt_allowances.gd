@@ -148,5 +148,34 @@ func _summons() -> void:
 	check(share.call(all_claim.slice(0, 6), {"g": 3}, 2) > 0.0 and share.call(all_claim.slice(0, 6), {"g": 3}, 3) == 0.0,
 		"someone who died unclaimed may have been the Confessor on the nights they lived, not after")
 
+	_summons_routes()
+
+
+## Whether a route is possible is cached; the answer must not outlive the summons that opened it
+## (Codex on #1238). a, home on the hill, was seen on two far blocks the same night: without
+## a summons on the way, only the Lamplighter walks both.
+func _summons_routes() -> void:
+	var far: Array = []
+	for blk in ["market", "docks"]:
+		far.append(_card("s_" + blk, "sighting", "player", {"subject": "a", "subjects": ["a"], "block": blk, "hearing_weight": 1.0}))
+	var claims: Array = ["a", "b", "c", "d", "e", "f", "g"].map(func(p): return _card("c" + p, "claim", p, {"role": "gravedigger"}))
+	var answers: Array = []
+	for order in [[false, true], [true, false]]:
+		Activity.route_cache.clear()
+		var got: Dictionary = {}
+		for closed in order:
+			var v: Dictionary = _view(far, {"confessor_share": 0.5})
+			# The same cards either way: only the background differs.
+			Activity.mark_confessor_open(v, Activity.claimed_gifts(_view(claims)) if closed else {})
+			got[closed] = str(Activity.routes(v, far))
+		answers.append(got)
+	check(answers[0] == answers[1], "the route check answers the same whichever view was judged first")
+	var open_v: Dictionary = _view(far, {"confessor_share": 0.5})
+	Activity.mark_confessor_open(open_v, {})
+	var shut_v: Dictionary = _view(far, {"confessor_share": 0.5})
+	Activity.mark_confessor_open(shut_v, Activity.claimed_gifts(_view(claims)))
+	check(Activity.summon_reach(open_v) != Activity.summon_reach(shut_v) and Activity.summon_reach(shut_v).is_empty(), "the summons' reach tells the two views apart")
+	check(answers[0][true] != answers[0][false], "(fixture) and the two answers differ")
+
 
 var _last: float = 0.0
