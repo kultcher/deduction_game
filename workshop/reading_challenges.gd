@@ -148,13 +148,14 @@ const TRANSMISSION_MODES = ["lying", "impaired"]
 
 ## What a call becomes when the player moves it from the dead person's reading to the Medium's
 ## passing-on. An honest mistake stays one, "Delusional all along" included, and never turns into an
-## accusation; "" (nothing chosen) where nothing on the script could have fooled the passing-on, for
-## the player to choose (Seneschal, Dec 22). "Unlikely", which only the reading itself can be, becomes
-## a lie, as before.
+## accusation. It becomes "" (nothing chosen) where nothing on the script could have fooled the
+## passing-on, and so does "unlikely", which only the reading itself can be: the player chooses, so
+## the game never picks an accusation they didn't make (Seneschal, Dec 22; "unlikely" used to become
+## a lie). A lie stays a lie.
 static func passing_on_mode(view: Dictionary, card: Dictionary, mode: String) -> String:
 	if canonical(mode) == HONEST or mode == "delusional":
 		return HONEST if honest_allowed(view, card, "transmission") else ""
-	return mode if mode == "" or mode in TRANSMISSION_MODES else "lying"
+	return mode if mode in TRANSMISSION_MODES else ""
 
 ## Whether the script can deal Delusional (the view's world options; unknown keeps it).
 static func delusion_possible(view: Dictionary) -> bool:

@@ -296,7 +296,7 @@ static func set_evidence_field(m, id: String, field: String) -> void:
 		return
 	if kind == "side":
 		# A Medium relay's challenged side. The passing-on takes only a lie or a failed gift; an
-		# honest-mistake call stays one (ReadingChallenges.passing_on_mode).
+		# honest-mistake call stays one, and "unlikely" leaves nothing chosen (ReadingChallenges.passing_on_mode).
 		if node.kind == "modifier" and card.has("relay_source") and value in preload("res://workshop/reading_challenges.gd").RELAY_ATTRIBUTIONS:
 			node["attribution"] = value
 			if value == "transmission":

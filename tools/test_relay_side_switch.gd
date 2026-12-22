@@ -3,7 +3,7 @@
 ## "Delusional all along") stays an honest-mistake call when the player moves it to the Medium's
 ## passing-on: it never becomes an accusation of lying, and "Delusional all along" isn't kept, since
 ## the passing-on doesn't offer it. Where nothing in the script could have fooled the passing-on, the
-## choice is left empty for the player to make.
+## choice is left empty for the player to make. So is "Unlikely", which only the reading can be.
 ## The deals are real: a passive game whose player holds a reading a Medium passed on, found by setup
 ## alone (the relay card on the board; each search starts at a seed that fitted on Dec 22, for speed,
 ## and goes on from there if play has moved). The clicks go through the Workshop's own handlers.
@@ -37,6 +37,7 @@ func _initialize() -> void:
 func _run() -> void:
 	await _with_delusion()
 	await _nothing_to_blame()
+	_unlikely()
 	print("Relay side switch: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -132,3 +133,12 @@ func _nothing_to_blame() -> void:
 	check(node.mode == "lying" and editor.board.compile(premise).get("reading_challenges", {}).has(found.card), "and the player can then choose, which is put to the judge")
 	editor.queue_free()
 	await process_frame
+
+
+## "Unlikely" is for a Surveyor's count, which the game no longer deals (the Surveyor now reads whether
+## a block's folk share an alignment), so no real deal reaches this. The rule is checked directly.
+func _unlikely() -> void:
+	var view: Dictionary = {"world_options": {"modifiers": ["marked", "delusional"]}}
+	var card: Dictionary = {"id": "c", "kind": "report", "role": "surveyor", "relay_source": "m", "source": "d", "data": {"count": 2}}
+	check(RC.passing_on_mode(view, card, "unlikely") == "", "Unlikely, moved to the Medium, leaves nothing chosen")
+	check(RC.passing_on_mode(view, card, "lying") == "lying", "a lie stays a lie")
