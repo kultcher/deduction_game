@@ -21,6 +21,7 @@ someone the listener saw out:
 - **17 false sightings and 17 true ones:** no change to three decimals. An earlier trial that left all
   the listener's sightings out had softened some of these.
 - **Golden:** identical, captured twice.
+- **Suites:** 30 that cover sightings, vouches and readings pass.
 
 ## The test
 `test_sighting_false_share` is back on its original search, which #1249 had narrowed. Its old check,
