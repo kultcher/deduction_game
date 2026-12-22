@@ -155,7 +155,7 @@ const TIPS = {
 	"talk_here": "Talk to them. Spends the phase.",
 	"talk_busy_here": "They're talking with someone else. Try them later.",
 	"talk_across": "Approach them and start a conversation. Spends the phase.",
-	"go_to_scene": "Go and search the scene of the killing. Spends the phase.",
+	"go_to_scene": "Go to the scene of the killing. You can search it once you're there. Spends the phase.",
 	# Townsfolk and profile.
 	"tab_claims": "Everything you've heard them say.",
 	"tab_about_them": "What others have said about them.",
