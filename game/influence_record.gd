@@ -33,6 +33,12 @@ func apply_comparison(row: Dictionary) -> void:
 	events[entry.index].data.comparisons[entry.job.voter.id] = row
 
 
+## What's known without finishing the queue, for a reveal that opens while votes are still
+## being compared. A pending vote counts as unknown, so nothing here is a guess.
+func summary_so_far() -> Dictionary:
+	return Attribution.summarize(events)
+
+
 func summarize() -> Dictionary:
 	while not pending.is_empty():
 		apply_comparison(next_comparison().call())

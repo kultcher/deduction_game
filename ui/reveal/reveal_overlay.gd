@@ -55,9 +55,8 @@ var _final: Control
 var _tiles: Dictionary = {}
 var _on_close: Callable
 var _comparison: Thread
-var _report_parent: BoxContainer
-var _progress: ProgressBar
-var _total_jobs := 0
+var _closing := false   # Close was pressed while a comparison ran
+var _influence: PanelContainer   # the final screen's influence panel, filled once the votes are weighed
 
 
 ## Opens over `parent` and starts the reveal. `verdict` maps person ids to the guesses locked in the daily windows.
@@ -71,8 +70,7 @@ static func open(parent: Control, game, verdict: Dictionary, on_close: Callable 
 	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	parent.add_child(v)
 	v._build()
-	v._total_jobs = game.influence.pending.size()
-	v.set_process(v._total_jobs > 0)
+	v.set_process(not game.influence.pending.is_empty())
 	v.start()
 	return v
 
@@ -100,25 +98,76 @@ func _process(_delta: float) -> void:
 			return
 		g.influence.apply_comparison(_comparison.wait_to_finish())
 		_comparison = null
+	if _closing:
+		_leave()
+		return
 	if g.influence.pending.is_empty():
 		set_process(false)
-		if _progress != null:
-			_progress.queue_free()
-			_progress = null
-			_add_report()
+		if _influence != null:
+			_influence.fill(InfluencePanel.Report.build(g), not reduced_motion)
 		return
-	if _progress != null:
-		_progress.value = _total_jobs - g.influence.pending.size()
 	_comparison = Thread.new()
 	if _comparison.start(g.influence.next_comparison()) != OK:
 		_comparison = null
 		g.influence.apply_comparison(g.influence.next_comparison().call())
 
 
-func _add_report() -> void:
-	var panel := InfluencePanel.new()
-	panel.build(InfluencePanel.Report.build(g))
-	_report_parent.add_child(panel)
+## Votes are still being compared, so nothing else may use the solver: they share its caches.
+func scoring() -> bool:
+	return is_processing()
+
+
+## Closing never waits (Michael, Dec 21): the reveal goes from the screen at once. If a comparison
+## is running, this stays behind, unseen, only to keep clicks from the town until it ends (the
+## case board uses the same solver). It took 2.4 s at worst on a slow machine, a third of a second
+## typically. The rest of the queue waits for the reveal to be opened again.
+func _close() -> void:
+	if _closing:
+		return
+	if _comparison == null:
+		_leave()
+		return
+	_closing = true
+	for child in get_children():
+		if child is CanvasItem:
+			child.hide()
+	Soundtrack.mood(self, "play")
+
+
+## The keyboard stays in the reveal while it's up, and does nothing once it's closing. A button
+## still focused in the town would answer Enter, and Case board would use the solver mid-comparison
+## (Quill on #1241, Dec 22).
+func _input(ev: InputEvent) -> void:
+	if not (ev is InputEventKey or ev is InputEventJoypadButton):
+		return
+	if _closing or not _has_focus():
+		get_viewport().set_input_as_handled()
+	# Once the key has done its work: Tab can walk out to the town's buttons. Once a key, never on
+	# the focus changing, which two reveals (a test's) would answer to each other for ever.
+	_take_focus.call_deferred()
+
+
+func _has_focus() -> bool:
+	var at: Control = get_viewport().gui_get_focus_owner()
+	return at != null and is_ancestor_of(at)
+
+
+## Next while the cards play, Close on the final screen: Enter works on both. No focus ring until
+## the player uses the keyboard.
+func _take_focus() -> void:
+	if _closing or not is_inside_tree() or _has_focus():
+		return
+	var to: Button = _final.find_child("Close", true, false) if _final != null else _next
+	if to != null and to.is_visible_in_tree():
+		to.grab_focus(true)
+
+
+func _leave() -> void:
+	set_process(false)
+	var cb: Callable = _on_close
+	queue_free()
+	if cb.is_valid():
+		cb.call()
 
 
 func _build() -> void:
@@ -232,8 +281,7 @@ func _build() -> void:
 	bar.add_child(_next)
 
 func start() -> void:
-	_report_parent = null
-	_progress = null
+	_influence = null
 	index = -1
 	if _final != null:
 		_final.queue_free()
@@ -242,6 +290,7 @@ func start() -> void:
 	_lead.text = plan.lead.text
 	Sfx.cue(self, "grim_open")   # the grimoire thumped open
 	next()
+	_take_focus()
 
 ## Next: while a card is still playing, land it at once; otherwise go to the next person.
 func next() -> void:
@@ -276,6 +325,7 @@ func show_final() -> void:
 		_final.queue_free()
 	_final = _final_screen()
 	add_child(_final)
+	_take_focus()
 
 func _final_screen() -> Control:
 	var root = MarginContainer.new()
@@ -347,15 +397,9 @@ func _final_screen() -> Control:
 		mo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		mo.custom_minimum_size = Vector2(360, 0)
 		grid.add_child(mo)
-	_report_parent = spread
-	if not g.influence.pending.is_empty():
-		_progress = ProgressBar.new()
-		_progress.max_value = _total_jobs
-		_progress.custom_minimum_size.x = 260
-		_progress.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		spread.add_child(_progress)
-	else:
-		_add_report()
+	_influence = InfluencePanel.new()
+	_influence.build(InfluencePanel.Report.build(g))
+	spread.add_child(_influence)
 	# Stack the report on smaller windows or when long role names fill the grid.
 	var fit := func():
 		spread.vertical = truth.size.x < grid.get_combined_minimum_size().x + 530
@@ -378,11 +422,7 @@ func _final_screen() -> Control:
 	var close = Button.new()
 	close.name = "Close"
 	close.text = CLOSE
-	close.pressed.connect(func():
-		var cb: Callable = _on_close
-		queue_free()
-		if cb.is_valid():
-			cb.call())
+	close.pressed.connect(_close)
 	buttons.add_child(close)
 	return root
 

@@ -296,6 +296,47 @@ class QueuedReport extends "res://game/influence_record.gd":
 		pending.pop_back()
 
 
+# Close never waits (Michael, Dec 21). The slow task stands in for a long comparison.
+class SlowReport extends QueuedReport:
+	func next_comparison() -> Callable:
+		var row: Dictionary = pending.back()
+		return func():
+			OS.delay_msec(600)
+			return row
+
+
+func _check_close(g: Game, host: Control, done) -> void:
+	var record := SlowReport.new()
+	record.events = done.events
+	record.pending = [{"task": 1}, {"task": 2}]
+	g.influence = record
+	var closed := [0]
+	var overlay = RevealOverlay.open(host, g, DailyGuess.verdict(g), func(): closed[0] += 1, true)
+	overlay.show_final()
+	overlay._process(0.0)
+	check(overlay.scoring(), "the reveal says it's still comparing votes")
+	var t := Time.get_ticks_msec()
+	overlay._final.find_child("Close", true, false).pressed.emit()
+	check(Time.get_ticks_msec() - t < 200, "Close returns at once while a comparison runs")
+	check(overlay.get_children().all(func(c): return not (c is CanvasItem) or not c.visible), "the reveal is gone from the screen")
+	check(overlay.is_inside_tree() and overlay.mouse_filter == Control.MOUSE_FILTER_STOP and closed[0] == 0,
+		"clicks are kept from the town until the comparison ends")
+	overlay._close()   # a second press changes nothing
+	for i in 400:
+		await process_frame
+		if not is_instance_valid(overlay):
+			break
+		OS.delay_msec(5)
+	check(not is_instance_valid(overlay) and closed[0] == 1, "then it goes, once")
+	check(record.pending.size() == 1, "the finished comparison is kept and the rest wait for a reopening")
+	record.pending.clear()
+	overlay = RevealOverlay.open(host, g, DailyGuess.verdict(g), func(): closed[0] += 1, true)
+	overlay.show_final()
+	check(not overlay.scoring(), "nothing left to compare")
+	overlay._final.find_child("Close", true, false).pressed.emit()
+	check(overlay.is_queued_for_deletion() and closed[0] == 2, "with nothing running, Close just closes")
+
+
 func _check_pending_report(g: Game) -> void:
 	await process_frame
 	var host := Control.new()
@@ -307,8 +348,10 @@ func _check_pending_report(g: Game) -> void:
 	record.pending = [{"task": 1}, {"task": 2}]
 	var overlay = RevealOverlay.open(host, g, DailyGuess.verdict(g), Callable(), true)
 	overlay.show_final()
-	check(overlay._final.find_child("TruthGrid", true, false) != null and overlay._progress != null,
-		"immediate skip shows the town while the report is pending")
+	var early = overlay._influence
+	check(overlay._final.find_child("TruthGrid", true, false) != null and early != null and early.waiting,
+		"immediate skip shows the town, with the influence panel open and waiting on the votes")
+	check(record.pending.size() == 2, "opening the panel doesn't finish the queue on the main thread")
 	overlay._process(0.0)
 	host.remove_child(overlay)
 	overlay.free()
@@ -321,7 +364,9 @@ func _check_pending_report(g: Game) -> void:
 		await process_frame
 		if not overlay.is_processing():
 			break
-	check(record.pending.is_empty() and overlay._final.find_child("YourInfluence", true, false) != null,
+	check(record.pending.is_empty() and overlay._influence != null and not overlay._influence.waiting
+		and overlay._final.is_ancestor_of(overlay._influence),
 		"reopening and watching again attach the completed report")
 	check(record.summarize() == summary, "watching again preserves the report")
+	await _check_close(g, host, record)
 	host.queue_free()
