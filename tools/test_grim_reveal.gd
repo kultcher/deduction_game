@@ -54,6 +54,7 @@ func _play(seed_v: int, size: int) -> Game:
 	return g
 
 func _init() -> void:
+	await process_frame
 	var at_meeting: Game = null
 	var overnight: Game = null
 	for seed_v in range(1, 40):
@@ -82,6 +83,7 @@ func _init() -> void:
 	if at_meeting != null:
 		_check_martyr(at_meeting)
 		_check_overlay(at_meeting, DailyGuess.verdict(at_meeting))
+		await _check_pending_report(at_meeting)
 	if overnight != null:
 		check(not RevealPlan.is_final_three(overnight.w), "an ending on a night kill isn't a final-three hanging, even on the hanging's day (Codex on #499)")
 		var v: Dictionary = DailyGuess.verdict(overnight)
@@ -280,3 +282,46 @@ func _ended_at_meeting(g) -> bool:
 			return false
 	return true
 
+
+
+# Isolate overlay scheduling from solver timing. Two placeholder tasks let the test
+# control when the report is ready. test_influence_cases covers the actual worker arithmetic.
+class QueuedReport extends "res://game/influence_record.gd":
+	func next_comparison() -> Callable:
+		var row: Dictionary = pending.back()
+		return func(): return row
+
+	func apply_comparison(row: Dictionary) -> void:
+		assert(pending.back() == row)
+		pending.pop_back()
+
+
+func _check_pending_report(g: Game) -> void:
+	await process_frame
+	var host := Control.new()
+	root.add_child(host)
+	var record := QueuedReport.new()
+	record.events = g.influence.events
+	g.influence = record
+	var summary := record.summarize()
+	record.pending = [{"task": 1}, {"task": 2}]
+	var overlay = RevealOverlay.open(host, g, DailyGuess.verdict(g), Callable(), true)
+	overlay.show_final()
+	check(overlay._final.find_child("TruthGrid", true, false) != null and overlay._progress != null,
+		"immediate skip shows the town while the report is pending")
+	overlay._process(0.0)
+	host.remove_child(overlay)
+	overlay.free()
+	check(record.pending.size() == 1, "closing joins only the running comparison")
+	overlay = RevealOverlay.open(host, g, DailyGuess.verdict(g))
+	overlay.show_final()
+	overlay.start()
+	overlay.show_final()
+	for i in 120:
+		await process_frame
+		if not overlay.is_processing():
+			break
+	check(record.pending.is_empty() and overlay._final.find_child("YourInfluence", true, false) != null,
+		"reopening and watching again attach the completed report")
+	check(record.summarize() == summary, "watching again preserves the report")
+	host.queue_free()
