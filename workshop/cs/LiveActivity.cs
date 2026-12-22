@@ -3169,6 +3169,8 @@ internal static class LiveActivityKernel
         if (evilTeller)
             return sound;
         double b = factor.ListMixBroken;
+        if (b == 0.0)
+            return sound;   // a teller's spare counts (_spare_counts): only an evil teller reads the other branch
         // Both on the sound branch's scale: the broken branch divides by the sound branch's
         // good profiles (NormGood, SetListNorm).
         return (1.0 - b) * sound + b * factor.ListMixAltScale * ScoreMixed(world, factor.ListMixAlt);

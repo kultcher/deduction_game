@@ -72,6 +72,8 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		key_input.append(cards.map(func(c): return c.get("out_rate", -1.0)))
 	if cards.any(func(c): return c.has("report_error")):
 		key_input.append(cards.map(func(c): return c.get("report_error", -1.0)))  # an unmixed list's doubt (_list_broken)
+	if cards.any(func(c): return c.get("count_rest", false)):
+		key_input.append(["count_rest", cards.map(func(c): return c.get("count_rest", false))])
 	if cards.any(func(c): return c.has("broken_chance")):
 		# A count mixed with no broken chance is still mixed (its evil teller says nothing).
 		key_input.append(cards.map(func(c): return [c.get("broken_chance", 0.0), c.get("count_mix", false)]))
@@ -79,8 +81,8 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 			# Whether a count is impossible reads the listener's own sightings (certain_for_count;
 			# Codex on #346), even for a listener with no home nights to key on below.
 			key_input.append(str(view.get("own_home", {}).get("self", "")))
-	if cards.any(func(c): return c.get("kind", "") == "sighting"):
-		# So do the sighting contests (LiveActivity._disproved_vouches).
+	if cards.any(func(c): return c.get("kind", "") == "sighting" or (c.get("kind", "") == "report" and str(c.get("role", "")) == "nightwatch")):
+		# So do the sighting contests, and which list is the listener's own (LiveActivity._disproved_vouches).
 		key_input.append(["listener", str(view.get("own_home", {}).get("self", ""))])
 	if cards.any(func(c): return c.get("testimony_only", false)):
 		key_input.append(cards.map(func(c): return [c.get("testimony_only", false), c.get("reported_at")]))
@@ -1451,6 +1453,11 @@ static func _list_broken(view: Dictionary, cards: Array, listener: Dictionary) -
 			mixed["broken_chance"] = SourceDoubt.count_broken_chance(view, listener, card)
 			mixed["count_mix"] = true
 			out.append(mixed)
+			continue
+		if counts.any(func(c): return str(c.get("id", "")) == str(card.get("id", ""))):
+			var spare: Dictionary = card.duplicate()
+			spare["count_rest"] = true   # past the cap: only its evil teller is allowed for (_spare_counts)
+			out.append(spare)
 			continue
 		if str(card.get("id", "")) in nw_ids:
 			var copy: Dictionary = card.duplicate()

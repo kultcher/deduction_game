@@ -241,6 +241,17 @@ func _disproved_vouch_checks() -> void:
 		var theirs: float = _balance(other, cards, "c", false)
 		check(not is_equal_approx(mine, theirs) and is_equal_approx(_balance(view, cards, "c", false), mine) and is_equal_approx(_balance(other, cards, "c"), theirs),
 			"%s: the listener who saw it and one who only heard of it don't share a cached answer (%.4f, %.4f)" % [face, mine, theirs])
+		# Nor the case judge's compiled case (review of #1252).
+		var CE = load("res://workshop/case_eval.gd")
+		for own in [saw, list]:
+			var case_data: Dictionary = preload("res://workshop/solver.gd").empty_case()
+			case_data.conclusion = {"type": "evil", "target": "c", "at": "Original alignment"}
+			Caches.clear_all()
+			var made: Array = []
+			for v in [view, other, view]:
+				CE.compile(v, [claim, direct, own], case_data)
+				made.append(CE._compiled.size())
+			check(made == [1, 2, 2], "%s, a %s: the two listeners' compiled cases are kept apart (%s)" % [face, own.kind, made])
 
 
 ## C for the contest over a where `teller` alone is the liar; `fresh` clears the caches first.

@@ -50,6 +50,8 @@ static func _factors_dispatch(view: Dictionary, cards: Array, value: Dictionary)
 		input.append({"day_demon_share": day_demon_share(view), "watched": view.get("watched", []), "hex_on": hex_factor_enabled,
 			"presence_cards": cards.filter(func(c): return c.get("kind", "") in ["context", "location", "evening", "watch_log"]).map(func(c): return [c.get("id", ""), c.get("data", {}), c.get("source", "")] + ([float(c.get("hearing_weight", 1.0))] if c.get("testimony_only", false) else []))})
 	var mixed: Array = cards.filter(func(c): return float(c.get("broken_chance", 0.0)) > 0.0 or c.get("count_mix", false) or not c.get("omen_claimants", []).is_empty()).map(func(c): return [c.get("id", ""), float(c.get("broken_chance", 0.0)), c.get("count_mix", false), c.get("omen_claimants", [])])
+	if cards.any(func(c): return c.get("count_rest", false)):
+		input.append({"count_rest": cards.filter(func(c): return c.get("count_rest", false)).map(func(c): return c.get("id", ""))})
 	if not mixed.is_empty():
 		input.append({"list_mix": mixed})
 		if mixed.any(func(m): return m[2]):
