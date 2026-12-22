@@ -66,6 +66,8 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		key_input.append(cards.map(func(c): return c.get("hearing_weight", 1.0)))
 	if cards.any(func(c): return c.has("route_trust")):
 		key_input.append(cards.map(func(c): return c.get("route_trust", 1.0)))
+	if cards.any(func(c): return c.has("guard_share") or c.has("save_credit")):
+		key_input.append(["guards", cards.map(func(c): return [c.get("guard_share", -1.0), c.get("save_credit", 1.0)])])
 	if cards.any(func(c): return c.has("out_rate")):
 		# An excused caught lie's softer out-rate (LiveAssessment._mark_excuses) is scored by the
 		# movement factor, so it must be in the key (found by test_caught_lie_softening).
@@ -203,6 +205,7 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	movement.append_array(SpeechEvidence.factors(cards))
 	movement.append_array(_augur_factors(view, cards, case_data, live))
 	movement.append_array(_psych_factors(view, cards, case_data, live))
+	movement.append_array(_save_factors(view, cards, live))
 
 	var semantic = {}
 	for card in cards + known:
@@ -1407,24 +1410,59 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 ## trusts the reading (Michael, Nov 18): copies of the Warden reports carry "route_trust",
 ## 1 less the listener's honest doubt of it (reading_doubt: a poisoned or misled night),
 ## times any challenge that holds against the report or its teller. The route reads it
-## (LiveActivity.quiet_guard_cards); the role check has its own doubt (_doubted_role_fits).
+## (LiveActivity.quiet_guard_cards); the role check has its own doubt (_doubted_role_fits). A
+## claimed save carries "save_credit" too, what it's worth to its teller (_save_factors).
 static func _route_trusted(cards: Array, listener: Dictionary) -> Array:
 	var doubts: Dictionary = listener.get("reading_doubt", {})
 	var by_card: Dictionary = listener.get("challenge_reports", {})
 	var by_source: Dictionary = listener.get("challenge_sources", {})
-	if doubts.is_empty() and by_card.is_empty() and by_source.is_empty():
-		return cards
+	var tellers: Dictionary = listener.get("reading_teller_rel", {})
 	var out: Array = []
+	var changed: bool = false
 	for card in cards:
 		if card.get("kind", "") == "report" and str(card.get("role", "")) == "warden":
-			var t: float = (1.0 - clampf(float(doubts.get(card.id, 0.0)), 0.0, 1.0)) * float(by_card.get(card.id, 1.0)) * float(by_source.get(str(card.get("source", "")), 1.0))
-			if t < 1.0:
-				var copy: Dictionary = card.duplicate()
-				copy["route_trust"] = clampf(t, 0.0, 1.0)
+			var routed: bool = tellers.has(card.id)
+			# Once CaseEval._with_reading_doubt has routed a save's doubt, what else could explain the
+			# quiet is in it; the route has its own share of that ("guard_share").
+			var heard: float = 1.0 - clampf(float(doubts.get(card.id, 0.0)), 0.0, 1.0)
+			var share: float = save_share(card)
+			var trust: float = (heard / share if routed and share > 0.0 else heard) * float(by_card.get(card.id, 1.0)) * float(by_source.get(str(card.get("source", "")), 1.0))
+			var copy: Dictionary = card
+			if trust < 1.0 - 1e-12:
+				copy = card.duplicate()
+				copy["route_trust"] = clampf(trust, 0.0, 1.0)
+			if is_save(card) and not card.get("quoted", false) and not card.get("testimony_only", false):
+				var told: float = float(tellers[card.id]) if routed else reading_hearing(card, listener)
+				if is_same(copy, card):
+					copy = card.duplicate()
+				copy["save_credit"] = 1.0 + (Tuning.Roles.WARDEN_SAVE_CREDIT - 1.0) * clampf(trust * share * told, 0.0, 1.0)
+			if not is_same(copy, card):
+				changed = true
 				out.append(copy)
 				continue
 		out.append(card)
-	return out
+	return out if changed else cards
+
+## What a claimed save says for its teller (Michael, Dec 22): at most Tuning.Roles.WARDEN_SAVE_CREDIT
+## times as likely to be real, scaled by how much the save counts for (_route_trusted). Evil seldom
+## fakes a quiet night. Once per Warden, from their best save, so telling of more doesn't pile up.
+static func _save_factors(view: Dictionary, cards: Array, live: bool) -> Array:
+	var best: Dictionary = {}
+	for card in cards:
+		var credit: float = float(card.get("save_credit", 1.0))
+		var src: String = str(card.get("source", ""))
+		if credit <= 1.0 or card.has("relay_source") or Solver.person_index(view, src) < 0:
+			continue
+		if live and (not Domain._gift_time_gd(card) or not Solver.History.observer_alive(view, src, card.get("observed_at", {}))):
+			continue
+		if not best.has(src) or credit > float(best[src].save_credit):
+			best[src] = card
+	var result: Array = []
+	for src in best:
+		result.append({"target": src, "log2_ratio": -log(float(best[src].save_credit)) / log(2.0),
+			"epoch": best[src].get("observed_at", view.get("alignment_epoch", "")), "origin": "warden_save",
+			"label": "A quiet night at the door %s guarded" % Solver.person_name(view, src), "cards": [best[src].id]})
+	return result
 
 ## Another's Night Watch list is sound or broken as a whole (Michael, Nov 18): copies carry
 ## "broken_chance", the watcher's poison and Delusional priors that night
