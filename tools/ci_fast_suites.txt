@@ -74,6 +74,7 @@ test_dialogue_fixes_gossip_reasons
 test_dialogue_fixes_testimony
 test_dialogue_opinion_pass
 test_double_claim
+test_doubt_allowances
 test_evidence_context
 test_evidence_honesty
 test_evidence_stats
@@ -116,6 +117,7 @@ test_kill_score_roles
 test_kill_wheel
 test_lamplighter_bluff
 test_lamplighter_count_mix
+test_liars_watch_list
 test_lie_face_confidence
 test_lie_severity
 test_lie_severity_votes

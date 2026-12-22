@@ -161,6 +161,12 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 	# Public role claims (Michael, Dec 7): carried beside the timeline, and read into it only for
 	# a case put to a juror (a presented snapshot here, or Jury.evaluate's PublicEvidence.presented).
 	view["public_claim_events"] = snapshot.get("public_claim_events", []).duplicate(true)
+	# Who could still be the Confessor, for its summons (Michael, Dec 21). The listener knows its own gift.
+	var gifts: Dictionary = LiveActivity.claimed_gifts(view)
+	var own_gift: String = str(snapshot.get("listener", {}).get("own_gift", ""))
+	if own_gift != "":
+		gifts[str(snapshot.listener.id)] = [own_gift]
+	LiveActivity.mark_confessor_open(view, gifts)
 	if bool(snapshot.get("presented", false)) and not view.public_claim_events.is_empty():
 		view.timeline.events.append_array(view.public_claim_events)
 		view.world_options["roles"] = true  # the claims are role evidence, cited or not (Codex on #814)

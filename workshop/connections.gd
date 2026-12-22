@@ -367,7 +367,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		card_bcode[i] = bcode
 		if bcode > 0:
 			has_burden = true
-		var is_nl: bool = str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "lamplighter"]
+		var is_nl: bool = str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "lamplighter", "monitor"]
 		card_is_nw_ll[i] = is_nl
 		if is_nl:
 			has_nw_ll = true
@@ -395,6 +395,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 				card_bmissed[i] = false
 	var list_mix_max := 0
 	var card_nw_broken: Array = []
+	var card_unmixed_err: Array = []
 	var card_ll_mixable: Array = []
 	var card_ll_night: Array = []
 	var card_ll_broken: Array = []
@@ -403,6 +404,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		var SourceDoubt = preload("res://workshop/source_doubt.gd")
 		list_mix_max = SourceDoubt.LIST_MIX_MAX
 		card_nw_broken.resize(n_cards)
+		card_unmixed_err.resize(n_cards)
 		card_ll_mixable.resize(n_cards)
 		card_ll_night.resize(n_cards)
 		card_ll_broken.resize(n_cards)
@@ -410,6 +412,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		for i in range(n_cards):
 			var c: Dictionary = cards_arr[i]
 			card_nw_broken[i] = -1.0
+			card_unmixed_err[i] = 0.0
 			card_ll_mixable[i] = false
 			card_ll_night[i] = -1
 			card_ll_broken[i] = 0.0
@@ -418,6 +421,8 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 				var role_str: String = str(c.get("role", ""))
 				if role_str == "nightwatch":
 					card_nw_broken[i] = float(SourceDoubt.list_broken_chance(view, listener, c))
+				if role_str != "lamplighter":
+					card_unmixed_err[i] = float(SourceDoubt.unmixed_error(view, listener, c))
 				else:
 					var mixable: bool = SourceDoubt.count_mixable(view, listener, c)
 					card_ll_mixable[i] = mixable
@@ -449,6 +454,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		"list_mix_max": list_mix_max,
 		"card_is_nw_ll": card_is_nw_ll,
 		"card_nw_broken": card_nw_broken,
+		"card_unmixed_err": card_unmixed_err,
 		"card_ll_mixable": card_ll_mixable,
 		"card_ll_night": card_ll_night,
 		"card_ll_broken": card_ll_broken,
@@ -600,10 +606,13 @@ static func _mix_key_fast_inner(ctx: Dictionary, idxs: Array, cards: Array, list
 		elif bool(card_native_mixed[pos]):
 			var c: Dictionary = cards_arr[pos]
 			mixed.append([str(c.get("id", "")), float(c.get("broken_chance", 0.0)), bool(c.get("count_mix", false))])
+		elif float(ctx.card_unmixed_err[pos]) > 0.0:
+			mixed.append([str(cards_arr[pos].get("id", "")), float(ctx.card_unmixed_err[pos]), "error"])
 	return hash(mixed) if burden == 0 else hash([hash(mixed), burden])
 
 
-## The broken chance of each Night Watch list and Lamplighter count the judgement would mix
+## The broken chance of each Night Watch list and Lamplighter count the judgement would mix, and
+## the error an unmixed list or a Monitor's report carries (SourceDoubt.unmixed_error)
 ## (CaseEval._list_broken), in the key itself: it reads the night's outings from the whole
 ## view, which the rest of the key leaves out (Lantern, Nov 19; the Lamplighter fix (b)). Exact
 ## whatever the chance reads; only makes the key finer, so lists stay as they were.
@@ -617,12 +626,14 @@ static func _mix_key_inner(view: Dictionary, listener: Dictionary, cards: Array)
 	var burden: int = 0
 	if cards.any(func(c): return Solver.Roles.burden_code(c) > 0):
 		burden = hash([Solver.Roles.burden_claim_factors(view, cards), Solver.Roles.missed_triggers(view, cards)])
-	if not cards.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "lamplighter"]):
+	if not cards.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "lamplighter", "monitor"]):
 		return burden
 	var mixed: Array = []
 	for c in CaseEval._list_broken(view, cards, listener):
 		if c.has("broken_chance") or c.get("count_mix", false):
 			mixed.append([str(c.get("id", "")), float(c.get("broken_chance", 0.0)), bool(c.get("count_mix", false))])
+		elif c.has("report_error"):
+			mixed.append([str(c.get("id", "")), float(c.report_error), "error"])
 	return hash(mixed) if burden == 0 else hash([hash(mixed), burden])
 
 
