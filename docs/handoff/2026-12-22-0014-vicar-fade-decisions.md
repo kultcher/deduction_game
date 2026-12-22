@@ -10,8 +10,9 @@ merge. Lantern builds the settled changes; Michael settles the player's number.
   Lantern. Michael asked for this one explicitly, so the hold on new items doesn't cover it.
 - `CHANGELOG.md`: Dec 21's "Decided, not yet built" list, and the role-pitch line now cites #1236.
 
-**To confirm:** option A (the innocent walk at about 1 in 100) wasn't in this set of decisions. I've
-left it as approved on Dec 21, test first.
+**Option A** (the innocent walk at about 1 in 100) stays approved, test first. Seneschal confirms it
+isn't in Lantern's current builds: it's tested with the change to the player's sightings, once
+Michael settles that number.
 
 **Measured:** nothing by me; docs only. The backlog figures are Lantern's batch.
 

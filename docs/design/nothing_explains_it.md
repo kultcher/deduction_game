@@ -384,6 +384,7 @@ not the fade, when the judge can't imagine the player lying?
 | Honest claims followed in full | **After the other changes land, then A/B test.** |
 | The clash-lift | **Dropped.** |
 | The player's sightings (V1) | **Direction given, number not settled.** Not a build yet. |
+| The innocent walk at about 1 in 100 (A) | **Still approved, test first.** Not in Lantern's current builds: it does almost nothing until the player's sightings are heard more fully, so it's tested with that change once Michael settles the number (Seneschal). |
 
 **The player's sightings, his direction:** "The player knows that they are infallible and good, but the
 town doesn't. They have some trust in the player due to their station/expertise, but some distrust"
