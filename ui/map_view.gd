@@ -733,7 +733,7 @@ func _action_marker(l: String) -> String:
 ## Where an action marker's foot stands, as a share of its building's height from the top. The Town
 ## Hall's sits lower, on the building, so it doesn't cover the cottage above (Michael, Dec 22).
 const MARKER_DROP = 0.25
-const TOWN_HALL_MARKER_DROP = 0.60
+const TOWN_HALL_MARKER_DROP = 0.425
 
 func _queue_action_marker(font, mk: Dictionary) -> void:
 	var t = UITheme.tex(mk.art, 0.25)

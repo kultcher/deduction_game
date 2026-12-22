@@ -9,10 +9,10 @@
 #1202 it covered part of hill spot 1's cottage and that person's marker. Now it covers neither,
 and it's clear of the graveyard and its label.
 
-**The Town Hall's records marker** (the book with "3/3") sits lower, over the building, so it no
-longer covers the cottage above it (Michael, Dec 22). In `ui/map_view.gd`, its foot goes from a
-quarter of the way down the building to 60%. The tavern's gossip marker stays where it was. NPCs
-don't stand at the Town Hall on the map, so the lower marker hides no one.
+**The Town Hall's records marker** (the book with "3/3") sits a little lower, so it no longer
+covers the cottage above it (Michael, Dec 22). In `ui/map_view.gd`, its foot goes from 25% of the
+way down the building to 42.5%: he saw it at 60% and asked for the midpoint. The tavern's gossip
+marker stays where it was. NPCs don't stand at the Town Hall on the map, so it hides no one.
 
 ## Measured
 
