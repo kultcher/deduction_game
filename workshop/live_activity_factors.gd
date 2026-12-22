@@ -430,7 +430,8 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 	var bridge = SolverBackend._bridge()
 	var alt_cache: Dictionary = {}   # [full sighters, cursed-only sighter] -> raw profiles
 	var guard_cache: Dictionary = {}   # the same key -> the guard subsets' demon columns
-	var minus_cache: Dictionary = {}   # the same key -> the cards left
+	var minus_cache: Dictionary = {}   # the same key -> the cards left, with the outings they force
+	var told_cache: Dictionary = {}   # the same key -> the cards left
 	# The balance C is an outsider's: how often an honest sighter would report this, from what
 	# anyone could know. The listener's own knowledge of its nights (known_self cards) stays
 	# out of it; otherwise knowing a sighting of itself is false would make an honest one
@@ -446,7 +447,8 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 	var outsider_profiles: Callable = func(private: Array) -> PackedFloat64Array:
 		var pkey: String = str(private)
 		if not outsider_with.has(pkey):
-			var outside: Array = checked.filter(func(x): return str(x.get("id", "")) not in private)
+			var outside: Array = (checked if private.size() == private_ids.size() else _with_forced(view, cards.filter(func(x): return str(x.get("id", "")) not in private))) \
+				.filter(func(x): return str(x.get("id", "")) not in private)
 			var ow_key: String = SolverBackend.cache_key([ids, env, curse, outside])
 			if _contest_prof_cache.has(ow_key):
 				outsider_with[pkey] = _contest_prof_cache[ow_key]
@@ -482,11 +484,8 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 				if c.kind == "alibi" and not c.get("quoted", false) and str(c.get("subject", "")) != src:
 					return not (src in full_ids or (src == cursed_id and _told_cursed(curse, c)))  # a witness's vouch (Codex on #993)
 				return not (movement and (src in full_ids or rel in full_ids or ((src == cursed_id or rel == cursed_id) and _told_cursed(curse, c)))))
-			# Forced outings re-inferred from what's left.
-			var mv: Dictionary = _routes_dispatch(view, minus, {}, {}, false)
-			for night in mv.nights:
-				for person in mv.nights[night].forced_out:
-					minus.append({"id": "inferred-out:%s:%s" % [person, night], "kind": "sighting", "source": "evidence", "subject": person, "subjects": [person], "block": "", "night": int(night)})
+			told_cache[key] = minus
+			minus = _with_forced(view, minus)  # Forced outings re-inferred from what's left.
 			if guard_items.is_empty():
 				var alt_pkey: String = SolverBackend.cache_key([ids, env, curse, minus])
 				if _contest_prof_cache.has(alt_pkey):
@@ -513,7 +512,10 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 			minus_cache[key] = minus
 		var out_key: String = key + str(private)
 		if not private.is_empty() and not outsider_cache.has(out_key):
-			var minus_out: Array = minus_cache[key].filter(func(x): return str(x.get("id", "")) not in private)
+			# Without what the listener saw, an outing only it forced goes too (review of #1252): left
+			# in, where no stolen face was possible, the glimpse came back as "someone was out".
+			var minus_out: Array = minus_cache[key].filter(func(x): return str(x.get("id", "")) not in private) if private.size() == private_ids.size() \
+				else _with_forced(view, told_cache[key].filter(func(x): return str(x.get("id", "")) not in private))
 			var out_pkey: String = SolverBackend.cache_key([ids, env, curse, minus_out])
 			if _contest_prof_cache.has(out_pkey):
 				var out_hit: PackedFloat64Array = _contest_prof_cache[out_pkey]
@@ -592,7 +594,17 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 	return out
 
 
-## The listener's own sightings that disprove a vouch, {"subject:teller": [card ids]}: it saw them out,
+## `cards` with the outings they force ("inferred-out" cards), in a new list.
+static func _with_forced(view: Dictionary, cards: Array) -> Array:
+	var out: Array = cards.duplicate()
+	var mv: Dictionary = _routes_dispatch(view, cards, {}, {}, false)
+	for night in mv.nights:
+		for person in mv.nights[night].forced_out:
+			out.append({"id": "inferred-out:%s:%s" % [person, night], "kind": "sighting", "source": "evidence", "subject": person, "subjects": [person], "block": "", "night": int(night)})
+	return out
+
+
+## The listener's own sightings, and its own Night Watch lists, that disprove a vouch, {"subject:teller": [card ids]}: it saw them out,
 ## off their own block, on a night the teller says they were home. On their own block they may only
 ## have been leaving (SourceDoubt.sighting_false_share draws the same line).
 static func _disproved_vouches(view: Dictionary, cards: Array) -> Dictionary:
@@ -611,9 +623,17 @@ static func _disproved_vouches(view: Dictionary, cards: Array) -> Dictionary:
 		if teller == who or teller == me:
 			continue
 		for c in cards:
-			if str(c.get("kind", "")) == "sighting" and str(c.get("source", "")) == me and not c.get("quoted", false) and not c.has("relay_source") \
-					and int(c.get("night", -1)) == int(v.get("night", -2)) and who in c.get("subjects", [c.get("subject", "")]) \
-					and str(c.get("block", "")) != "" and str(c.get("block", "")) != str(home.get(who, "")):
+			if str(c.get("source", "")) != me or c.get("quoted", false) or c.has("relay_source") or int(c.get("night", -1)) != int(v.get("night", -2)):
+				continue
+			var saw: Array = []
+			var where: String = ""
+			if str(c.get("kind", "")) == "sighting":
+				saw = c.get("subjects", [c.get("subject", "")])
+				where = str(c.get("block", ""))
+			elif str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "nightwatch" and c.get("data") is Dictionary:
+				saw = c.data.get("seen", [])
+				where = str(c.data.get("block", ""))
+			if who in saw and where != "" and where != str(home.get(who, "")):
 				var k: String = "%s:%s" % [who, teller]
 				out[k] = out.get(k, []) + [str(c.get("id", ""))]
 	return out
