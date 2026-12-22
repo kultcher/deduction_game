@@ -329,6 +329,13 @@ sim/confront.gd   how someone answers when the player confronts them with a secr
 sim/fabrication_check.gd  whether a fabricated reading would point the town at its teller
 sim/lie_guilt.gd  how sure an NPC is that a claim about itself was a lie, not an honest slip
 sim/presentation_reply.gd  replies to speech the Workshop doesn't judge; evil's mask
+sim/npc_questions.gd, answer_disclosure.gd, player_words.gd
+                  the town asks back: who asks the player what, what the player's answer draws
+                  out of the asker, and the player's words remembered, passed on and cited
+sim/taking_stock.gd  what an NPC makes of the town's hangings, said in private
+sim/fake_truth.gd, value_tally.gd
+                  log-only sweep counters (an evil soul's made-up reading that came out true;
+                  where rapport, credibility and trust come from); nothing reads them back
 sim/dialogue.gd, dialogue_voices.gd, dialogue_decisions.gd, dialogue_presentations.gd
                   dialogue composer: words decided statements in a character's voice
 sim/voices/       one file per character: that voice's lines (dialogue_voices.gd assembles them)
@@ -374,6 +381,11 @@ game/card_model.gd     card times, views, rows and markers
 game/board_model.gd    case board layout as data
 game/case_metrics.gd   post-case outcome and identification analysis
 game/reveal_frames.gd  what the end-of-game reveal says about evil's frames and the Changeling's faces
+game/game_questions.gd  puts the town's questions to the player and records the answers
+game/case_lift.gd      the badge behind a stored case's lift (the Test juror's grade)
+game/influence_record.gd, influence_evidence.gd, influence_attribution.gd
+                  post-case observations of who swayed whom, never read by a decision, for
+                  the reveal's influence report (ui/reveal/influence_*.gd)
 game/release_smoke.gd  `-- --smoke-test`: an exported build plays one case and quits (autoload)
 sim/build_info.gd, addons/build_stamp/
                   version and commit: git in a checkout, the export's stamp in a build
@@ -393,6 +405,14 @@ ui/tutorial_steps.gd, tutorial_text.gd
                   the guided first case's steps, and the narrator's words (sim/tutorial_case.gd
                   is the case itself)
 ui/soundtrack.gd  background music (autoload `Soundtrack`; silent in headless runs)
+ui/sfx.gd         interface sounds        ui/pacing/cutscene_sounds.gd  execution and reveal sounds
+ui/fx/            effects: paper_tear.gd (deaths), cloud_veil.gd (headline clouds),
+                  card_filing.gd (a conversation's card filed to the board), kill_wheel.gd,
+                  execution_mark.gd
+ui/credits_panel.gd  the credits and every licence the build carries
+ui/option_badge.gd, free_tag.gd, hint_caption.gd
+                  marks on dialogue options (new, free) and the caption under a role hint
+ui/murder_tag.gd  the "near the murder" tag on a sighting   ui/log_jump.gd  the log's "Scroll to bottom"
 ui/live_case_workshop.gd, workshop_drawer.gd  the Case Workshop board
 ui/case_view.gd   full-screen case board, with board_view.gd, case_state.gd,
                   deduction_tray.gd, card_list.gd, board_panel.gd, board_icons.gd

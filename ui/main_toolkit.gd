@@ -12,7 +12,7 @@ const TITLE := "Apparatus"
 ## and the world's tool count it spends.
 const ABILITIES := [
 	{"id": "ward", "name": "Ward", "tool": "ward",
-		"text": "Once per case, at night, chalk a warding sigil at someone's door. If the Demon tries to kill them that night, the kill fails, and you learn the Demon came to that door."},
+		"text": "Once per case, at night, chalk a warding sigil at someone's door. If anyone tries to kill them that night, the kill fails, and you learn that an attack came to that door."},
 	{"id": "clemency", "name": "Clemency", "tool": "clemency",
 		"text": "Once per case, cancel a nomination as it's made. The one you spare trusts you more; the rest judge you by what they think of them."},
 	## Approved (Michael, Dec 7). The night panel says Ward and Lookout exclude each other.
