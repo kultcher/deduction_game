@@ -56,6 +56,18 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Three agency suites, red since Dec 21, are fixed.** Their checks were stale; the judge hadn't changed.
   #1251
 
+### Decided, not yet built
+- **A liar's third Lamplighter count says nothing** to someone sure it's a lie. It goes in even though games
+  with many counts run about 10% slower. Lantern (#1255, open).
+- **The "Unlikely" challenge is removed.** Quill.
+- **Evil's bare accusations** get another nudge toward 1.5 times good's rate. Beadle.
+- **The Warden save rework** is still open: Michael wants an honest Warden to keep some credit for a save.
+  Lantern is reworking the numbers.
+
+### How the team works
+- **When Codex is over its usage limit,** a fresh Claude review stands in for it (Michael). **Dot,** who keeps
+  the core docs true to the game, is now in CLAUDE.md's agent table.
+
 ### Decided against
 - **Extra Minion backing for evil's Night Watch bluff:** it adds only 2 to 5 points of suspicion to the framed soul, and
   one honest "they never left home" roughly halves the damage.

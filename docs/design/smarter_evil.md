@@ -157,7 +157,9 @@ person when they would have had the reading.
   fuller wiki note is approved and merged (#1244).
 - **With it: the Warden save's flat 70%** (Michael, Dec 21; Lantern). Replace it with the real
   explanations for a quiet night: a Veteran, a broken Warden, or a faked one. The player's ward isn't
-  one of them, because both of its outcomes are announced at the next meeting.
+  one of them, because both of its outcomes are announced at the next meeting. **Still open (Michael,
+  Dec 22):** he wants an honest Warden to keep some credit for a save, and Lantern is reworking the
+  numbers.
 
 When an evil soul is bluffing the Warden or the Veteran, the Demon has a small chance to fake a quiet
 night. As in Clocktower, it still uses its ability: it leaves home, chooses someone and visits their
@@ -282,5 +284,7 @@ the Square says "yes, I saw them on the Square".
 - **Done:** the two surveys and the bare-accusation measurement (#1098), with Michael's rulings
   above (Dec 18).
 - **Left (Dec 22):** the Warden save's 70%, Lantern.
+- **Also (Michael, Dec 22):** evil's bare accusations get another nudge toward 1.5 times good's rate
+  (Beadle; section 2).
 - **Moved out (Michael, Dec 21):** the Changeling face, the Revenant follow-ups and the totem search are
   in BACKLOG_EXPLORATION.md, still tentative.
