@@ -3,8 +3,7 @@
 Michael directed Nano Banana 3 layer by layer. The pieces already sit exactly on her portrait, so
 this only names them for the rig, splits what has to move apart, and paints what motion uncovers:
     python3 -I tools/art/puppet_agnes_prep.py <layers folder> assets/art/puppets/agnes
-Writes the rig's PNGs (1024x1536), her half-shut and shut lids, and stand-in talking mouths made
-from her own lips (mouth_1..3) until she has a mouth set. Needs numpy and Pillow.
+Writes the rig's PNGs (1024x1536), her half-shut and shut lids, and her mouth set (mouth_0..4). Needs numpy and Pillow.
 """
 import os
 import sys
@@ -171,13 +170,21 @@ pair("iris", iris)
 pair("brow", load("eyebrows"))
 nose = load("nose")       # its left edge fades into the cheek: the plain head has the same outline
 save("nose", cut(nose, np.clip(soft(~grow(nose[..., 3] < 200, 6), 4) * 1.6, 0, 1)))
-mouth = load("mouth")
-fold = (X < 660) & (Y < 455) & ~((X > 652) & (Y > 420))
-save("face_detail", cut(mouth, fold))
-lips = cut(mouth, ~fold)
-save("mouth_0", lips)
+# Michael's mouth set (Dec 22): closed, two small openings, wide, and an "O". Each brings its own
+# smile crease, so it eases as her mouth opens (his call). Nudged so the lips keep to the outline of
+# her face, and the teeth brought to one cream: they came back bluish, pink and cream.
+save("mouth_0", load("mouth"))
+TEETH = np.array([236, 228, 205.0])
+for k, (name, dx) in enumerate((("small", -4), ("mid", -1), ("wide", -7), ("o", 0)), 1):
+    m = np.roll(load("mouth_" + name), dx, axis=1)
+    light = m[..., :3] @ [0.299, 0.587, 0.114]
+    teeth = soft((m[..., 3] > 0) & (light > 135) & (m[..., 2] > 110), 0.6)[..., None]
+    if name != "o":
+        tone = TEETH * (light / np.median(light[teeth[..., 0] > 0.9]))[..., None]
+        m[..., :3] = np.clip(m[..., :3] * (1 - teeth) + tone * teeth, 0, 255).round()
+    save("mouth_%d" % k, m)
 
-# The lids and the stand-in mouths are warped at four times the size, so their edges stay smooth.
+# The lids are warped at four times the size, so their edges stay smooth.
 UP = 4
 BOX = (560, 230, 820, 500)
 
@@ -223,7 +230,7 @@ def biggest(mask):
     return grow(np.repeat(np.repeat(best, 4, 0), 4, 1)[:whole.shape[0], :whole.shape[1]], 4) & whole
 
 
-bface, bwhite, blids, blips = big(face), big(whites), big(load("eyelids")), big(lips)
+bface, bwhite, blids = big(face), big(whites), big(load("eyelids"))
 BY, BX = np.mgrid[0:bface.shape[0], 0:bface.shape[1]]
 opening_all = (big(load("schlera"))[..., 3] > 100)
 grain = np.roll(bface[..., :3].astype(float), -80 * UP, 0) - np.median(bface[..., :3][bface[..., 3] > 250], 0)
@@ -265,21 +272,4 @@ for side, on in (("left", BX < (MID - BOX[0]) * UP), ("right", BX >= (MID - BOX[
         shade[shade[..., 3] == 0] = 0
         save("%s_lid_%s" % (side, tag), small(over(over(shade, rest), moved)))
 
-# --- stand-in talking mouths: the lower lip drops from the line between the lips
-lum = blips[..., :3] @ [0.299, 0.587, 0.114]
-cols = np.nonzero((blips[..., 3] > 128).any(0))[0]
-line = []
-for x in cols:
-    ys = np.nonzero(blips[:, x, 3] > 128)[0]
-    line.append(ys[np.argmin(lum[ys, x])])
-line = smooth_line(cols, np.array(line, float), 5)
-u = np.linspace(0, 1, len(cols))
-shape = np.sin(np.pi * np.clip((u - 0.06) / 0.94, 0, 1) ** 1.25)      # shut at both corners
-for k, gap in ((1, 5), (2, 9), (3, 14)):
-    out = np.zeros_like(blips)
-    for x, m, d in zip(cols, line.round().astype(int), (shape * gap * UP).round().astype(int)):
-        out[:m, x] = blips[:m, x]
-        out[m:m + d, x] = [62, 22, 18, 255]
-        out[m + d:, x] = blips[m:blips.shape[0] - d, x]
-    save("mouth_%d" % k, small(out))
 print("wrote", len([f for f in os.listdir(OUT) if f.endswith(".png")]), "pieces to", OUT)

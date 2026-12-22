@@ -9,7 +9,7 @@ const DIR = "res://assets/art/puppets/agnes/"
 ## Where the head turns (canvas px): the middle of the throat, under the jaw.
 const HEAD_PIVOT = Vector2(545, 545)
 const FEATURES = ["left_eye", "right_eye", "left_iris", "right_iris", "left_lid", "right_lid",
-	"left_brow", "right_brow", "nose", "mouth_0", "face_detail"]
+	"left_brow", "right_brow", "nose", "mouth_0"]
 const NOD = {"bun": [0, -4], "hair_front": [0, -1]}
 # [offset px, degrees, stretch]: pieces cut off by the bottom edge stretch up from it.
 const SHRUG = {"left_arm": [[3, 0], 0.4, 0.012], "right_arm": [[-3, 0], -0.4, 0.012],
@@ -39,7 +39,6 @@ const PIECES = [
 	["right_brow", "head", null, 0, 0.0, 0.0, 0.0],
 	["nose", "head", null, 0, 0.0, 0.0, 0.0],
 	["mouth_0", "head", null, 0, 0.0, 0.0, 0.0],
-	["face_detail", "head", null, 0, 0.0, 0.0, 0.0],
 	["left_earring", "head", [474, 424], 1, 4.0, 1.8, 0.0],   # hangs from the lobe
 	["hair_back", "head", null, 1, 0.0, 0.0, 0.0],
 	["hair_front", "head", null, 1, 0.0, 0.0, 0.0],
@@ -99,12 +98,13 @@ func _initialize() -> void:
 			s.set_meta("shrug", [Vector2(SHRUG[nm][0][0], SHRUG[nm][0][1]), SHRUG[nm][1], SHRUG[nm][2]])
 		if nm == "mouth_0":
 			s.name = "Mouth"
-			# Stand-ins made from her own lips, until she has a mouth set like Constance's.
+			# Michael's mouth set (Dec 22): closed, two small openings, wide, and an "O", weighted
+			# toward the small ones so the wide shapes are accents.
 			var frames: Array[Texture2D] = []
-			for i in range(4):
+			for i in range(5):
 				frames.append(load(DIR + "mouth_%d.png" % i))
 			s.set_meta("frames", frames)
-			s.set_meta("frame_weights", [0.8, 2.0, 2.0, 0.9])
+			s.set_meta("frame_weights", [0.9, 2.0, 2.0, 0.6, 0.7])
 			s.texture = frames[0]
 		if nm.ends_with("_iris"):
 			# The far eye is narrower, so it moves less.
