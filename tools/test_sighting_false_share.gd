@@ -51,7 +51,9 @@ func _main() -> void:
 				var who: String = str(c.get("subjects", [c.get("subject", "")])[0])
 				var y = w.by_id.get(who)
 				var block: String = str(c.get("block", ""))
-				if y == null or not y.alive or y.is_evil() or block == "":
+				# Off Y's own block: seen leaving home, Y could have gone on to wherever the lie puts it, so
+				# nothing would need a stolen face to explain it (#1238; the vouch below asks the same).
+				if y == null or not y.alive or y.is_evil() or block == "" or block == str(y.home_block):
 					continue
 				var liars: Array = w.evil_team().filter(func(m): return m.alive and m.id != who and m.id != n.id)
 				if liars.is_empty():
@@ -68,7 +70,7 @@ func _main() -> void:
 	var plan: Dictionary = g._workshop_plans.get(n.id + ":good", {})
 	var other: String = ""
 	for b in C.BLOCKS:
-		if str(b) != found.block:
+		if str(b) != found.block and str(b) != str(w.by_id[found.who].home_block):
 			other = str(b)
 			break
 	var lie: Dictionary = {"id": "test_lie", "kind": "sighting", "source": found.liar, "subject": found.who, "subjects": [found.who],
@@ -135,6 +137,13 @@ func _vouch() -> void:
 				var block: String = str(c.get("block", ""))
 				if y == null or not y.alive or y.is_evil() or block == "" or block == str(y.home_block):
 					continue
+				# A soul whose gift takes it out at night: a glimpse of a good soul with no such gift is
+				# best read as the Changeling's face (good souls don't walk unless a gift or burden sends
+				# them), which leaves the vouch honest. A found deal moved with #1224's trust cut onto one
+				# (face share 0.34); main's had a Night Watch.
+				# On a night it works (no gift walks before the first: a Warden or Confessor has none on night 0).
+				if not bool(C.ROLES.get(str(y.role), {}).get("night_walk", false)) or int(c.get("night", -1)) < 1:
+					continue
 				var liars: Array = w.evil_team().filter(func(m): return m.alive and m.id != who and m.id != n.id)
 				if liars.is_empty():
 					continue
@@ -154,19 +163,26 @@ func _vouch() -> void:
 	var known: Dictionary = {"kind": "seen", "who": found.who, "block": found.block}
 	var label: String = "seed %d: %s saw %s on %s on night %d; %s says they were home (%s)" % [found.seed, n.id, found.who, found.block, found.night, found.liar, found.home]
 	Caches.clear_all()
+	var before: Dictionary = SourceDoubt._honest_and_face(plan.prepared.view, plan.prepared.listener, found.liar)
+	Caches.clear_all()
 	var r: Dictionary = SourceDoubt.sighting_false_share(view, vouch, plan.prepared.listener, known)
 	print("%s: %s" % [label, r])
-	check(not r.is_empty() and float(r.walker_share) == 0.0 and float(r.face_share) <= float(r.honest_share) and float(r.honest_share) < 0.5,
-		"%s: scored; the teller likely lied, no walker (%s)" % [label, r])
-	# The vouch is contested by its teller (Codex on #993): heard, it lowers the teller's honest share.
-	var plain: Dictionary = plan.prepared.view.duplicate()
+	check(not r.is_empty() and float(r.walker_share) == 0.0 and float(r.face_share) <= float(r.honest_share),
+		"%s: scored, no walker (%s)" % [label, r])
+	# The liar loses by it, however trusted they were: the listener's own glimpse stays out of how
+	# often a liar would tell this story (LiveActivity._disproved_vouches; Michael, Dec 22). Counted
+	# in, this pair went from 0.80 to 0.83.
+	check(not before.is_empty() and float(r.honest_share) < float(before.honest_share) - 0.05,
+		"%s: a disproved vouch lowers trust in its teller (%.3f to %.3f)" % [label, float(before.get("honest_share", -1.0)), float(r.get("honest_share", -1.0))])
+	# The vouch is contested by its teller (Codex on #993): in a world where they're evil it may be
+	# invented. Checked on the movement model itself: how far a vouch then moves its teller depends on
+	# the deal (on main at 6d1a2f22, between x0.6 and x700 on the evil odds over eight such pairs in
+	# seeds 100000-100039), so a size asked of whichever deal the search finds broke when play moved (#1238).
 	Caches.clear_all()
-	var before: Dictionary = SourceDoubt._honest_and_face(plain, plan.prepared.listener, found.liar)
-	# In log-odds of the teller's evil, so a teller already well suspected still shows it: at least
-	# doubling the odds.
-	var lo = func(h: float) -> float: return log(clampf(1.0 - h, 1e-9, 1.0) / clampf(h, 1e-9, 1.0))
-	check(not before.is_empty() and lo.call(float(r.honest_share)) - lo.call(float(before.honest_share)) >= log(2.0),
-		"%s: the vouch counts against its teller (%.4f honest with it, %.4f without)" % [label, float(r.honest_share), float(before.get("honest_share", -1.0))])
+	var ids: Array = view.people.map(func(p): return str(p.id))
+	var f: Array = preload("res://workshop/live_activity.gd").factors(view, view.cards, {})
+	check(not f.is_empty() and f[0].get("contests", []).any(func(ct): return int(ct.person) == ids.find(found.who) and ids.find(found.liar) in ct.sighters),
+		"%s: the vouch is contested by its teller" % label)
 	if "changeling" in view.get("script_minions", []):
 		check(float(r.face_share) > 0.0, "%s: with a Changeling on the script, part of the honest share is the glimpse being its face (%.4f)" % [label, float(r.face_share)])
 	check(SourceDoubt.sighting_false_share(view, vouch, plan.prepared.listener, {"kind": "seen", "who": found.who, "block": found.home}).is_empty(),

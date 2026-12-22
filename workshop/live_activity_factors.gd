@@ -342,11 +342,12 @@ static func _guard_alt(items: Array, env: Dictionary, packed: Dictionary, includ
 ## likely as an honest one on average and the priors decide. Without this, a sighting
 ## against a person's own home alibi convicted the alibi-giver alone (Tally, Nov 11: evil's
 ## fake sightings of good stay-at-homes). At most SIGHTER_CONTEST_MAX sighters a person,
-## the most-cited first. The Scion's split branches keep their usual profiles.
+## the most-cited first, and one watcher whose list leaves the person out. The Scion's split branches keep their usual profiles.
 static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, cards: Array, checked: Array, profiles: Array, guard_items: Array = []) -> Array:
 	var n: int = ids.size()
 	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
 	var by_person: Dictionary = {}   # person idx -> {sighter idx: count}
+	var silent: Dictionary = {}   # person idx -> {watcher idx: count}, whose lists leave them out
 	var cursed_by: Dictionary = {}   # "person:sighter" -> they told some of these while converted
 	for c in checked:
 		if c.get("quoted", false):
@@ -383,8 +384,20 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 			# a vouch held as hard fact whoever told it, so no contradiction could fall on its
 			# teller). The subject's own word stays priced by alignment in _observed.
 			named = [c.get("subject", "")]
-		elif c.kind == "report" and str(c.get("role", "")) == "nightwatch" and c.get("data") is Dictionary:
+		elif c.kind == "report" and str(c.get("role", "")) == "nightwatch" and c.get("data") is Dictionary and not c.get("duty_only", false):
+			# A list speaks of everyone: who it leaves out as much as who it names. An evil watcher can
+			# leave out whom it likes, so its silence is contested too, as the Monitor's is below. Before,
+			# "nobody stirred" from a known liar still told against an honest Lamplighter (playtest 35941,
+			# Hollis's lists on Dorian; Michael, Dec 21).
 			named = c.data.get("seen", [])
+			for x in range(ids.size()):
+				if not ids[x] in named and not x in tellers:
+					if not silent.has(x):
+						silent[x] = {}
+					for ti in tellers:
+						silent[x][ti] = int(silent[x].get(ti, 0)) + 1
+						if _told_cursed(curse, c):
+							cursed_by["%d:%d" % [x, ti]] = true
 		elif c.kind == "report" and str(c.get("role", "")) == "confessor" and c.get("data") is Dictionary \
 				and bool(c.data.get("good", false)) and C.LOCATIONS.has(str(c.data.get("loc", ""))):
 			# A Confessor's word places the soul it names at the meeting block (the summons):
@@ -407,6 +420,9 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 				by_person[pi][ti] = int(by_person[pi].get(ti, 0)) + 1
 				if _told_cursed(curse, c):
 					cursed_by["%d:%d" % [pi, ti]] = true
+	for x in silent:
+		if not by_person.has(x):
+			by_person[x] = {}
 	if by_person.is_empty():
 		return []
 	var has_curse: bool = env.has_curse
@@ -414,31 +430,47 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 	var bridge = SolverBackend._bridge()
 	var alt_cache: Dictionary = {}   # [full sighters, cursed-only sighter] -> raw profiles
 	var guard_cache: Dictionary = {}   # the same key -> the guard subsets' demon columns
+	var minus_cache: Dictionary = {}   # the same key -> the cards left, with the outings they force
+	var told_cache: Dictionary = {}   # the same key -> the cards left
 	# The balance C is an outsider's: how often an honest sighter would report this, from what
 	# anyone could know. The listener's own knowledge of its nights (known_self cards) stays
 	# out of it; otherwise knowing a sighting of itself is false would make an honest one
 	# impossible, and the invented one with it (Beadle, Nov 17: an evil Medium's
 	# invented relay of a home-staying listener counted almost nothing against them).
 	var private_ids: Array = cards.filter(func(x): return x.get("known_self", false)).map(func(x): return str(x.get("id", "")))
-	var outsider_cache: Dictionary = {}  # same keys, without the known_self cards
-	var outsider_with: PackedFloat64Array = PackedFloat64Array()
-	if not private_ids.is_empty():
-		var outside: Array = checked.filter(func(x): return str(x.get("id", "")) not in private_ids)
-		var ow_key: String = SolverBackend.cache_key([ids, env, curse, outside])
-		if _contest_prof_cache.has(ow_key):
-			outsider_with = _contest_prof_cache[ow_key]
-			SolverBackend.lru_touch(_contest_prof_cache, ow_key, outsider_with)
-		else:
-			var p_out: Dictionary = _pack_activity_cards(ids, env.homes, outside, {}, {}, curse, env.get("summon", []), env.get("face", {}))
-			outsider_with = bridge.LiveAllProfiles(env.has_curse, env.homes, env.deaths, env.demon_events, env.has_curse, env.curse_from, env.curse_until,
-				p_out.ints, p_out.doubles)
-			if _contest_prof_cache.size() >= 512:
-				SolverBackend.evict_half(_contest_prof_cache)
-			_contest_prof_cache[ow_key] = outsider_with
+	var outsider_cache: Dictionary = {}  # same keys, without the private cards
+	var outsider_with: Dictionary = {}   # private ids -> everyone's profiles without those cards
+	# So does what the listener saw for itself, where it disproves a teller's vouch: the liar didn't
+	# know they'd been watched. Counted in, it made the invented vouch as unlikely as an honest one,
+	# and 5 of 17 disproved vouches made their liar look more honest (Michael, Dec 22: fix it).
+	var disproved: Dictionary = _disproved_vouches(view, checked)
+	var outsider_profiles: Callable = func(private: Array) -> PackedFloat64Array:
+		var pkey: String = str(private)
+		if not outsider_with.has(pkey):
+			var outside: Array = (checked if private.size() == private_ids.size() else _with_forced(view, cards.filter(func(x): return str(x.get("id", "")) not in private))) \
+				.filter(func(x): return str(x.get("id", "")) not in private)
+			var ow_key: String = SolverBackend.cache_key([ids, env, curse, outside])
+			if _contest_prof_cache.has(ow_key):
+				outsider_with[pkey] = _contest_prof_cache[ow_key]
+				SolverBackend.lru_touch(_contest_prof_cache, ow_key, outsider_with[pkey])
+			else:
+				var p_out: Dictionary = _pack_activity_cards(ids, env.homes, outside, {}, {}, curse, env.get("summon", []), env.get("face", {}))
+				outsider_with[pkey] = bridge.LiveAllProfiles(env.has_curse, env.homes, env.deaths, env.demon_events, env.has_curse, env.curse_from, env.curse_until,
+					p_out.ints, p_out.doubles)
+				if _contest_prof_cache.size() >= 512:
+					SolverBackend.evict_half(_contest_prof_cache)
+				_contest_prof_cache[ow_key] = outsider_with[pkey]
+		return outsider_with[pkey]
 	var evil_n: float = float(view.get("evil_count", 1))
 	var weights: Array = [maxf(0.0, 1.0 - evil_n / float(n)), maxf(0.0, evil_n - 1.0) / float(n), 1.0 / float(n)]
 	# The profile without `full`'s sightings and the ones `cursed` told while converted.
 	var alt_of: Callable = func(pi: int, full: Array, cursed: int) -> Dictionary:
+		var private: Array = private_ids.duplicate()
+		for t in full + ([cursed] if cursed >= 0 else []):
+			for id in disproved.get("%s:%s" % [ids[pi], ids[t]], []):
+				if not id in private:
+					private.append(id)
+		private.sort()
 		var key: String = str([full, cursed])
 		if not alt_cache.has(key):
 			var full_ids: Array = full.map(func(x): return ids[x])
@@ -452,11 +484,8 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 				if c.kind == "alibi" and not c.get("quoted", false) and str(c.get("subject", "")) != src:
 					return not (src in full_ids or (src == cursed_id and _told_cursed(curse, c)))  # a witness's vouch (Codex on #993)
 				return not (movement and (src in full_ids or rel in full_ids or ((src == cursed_id or rel == cursed_id) and _told_cursed(curse, c)))))
-			# Forced outings re-inferred from what's left.
-			var mv: Dictionary = _routes_dispatch(view, minus, {}, {}, false)
-			for night in mv.nights:
-				for person in mv.nights[night].forced_out:
-					minus.append({"id": "inferred-out:%s:%s" % [person, night], "kind": "sighting", "source": "evidence", "subject": person, "subjects": [person], "block": "", "night": int(night)})
+			told_cache[key] = minus
+			minus = _with_forced(view, minus)  # Forced outings re-inferred from what's left.
 			if guard_items.is_empty():
 				var alt_pkey: String = SolverBackend.cache_key([ids, env, curse, minus])
 				if _contest_prof_cache.has(alt_pkey):
@@ -480,31 +509,37 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 				# With quiet-night guards, the same alternative with each guard subset's attacks
 				# (Codex on #243): removing a witness's sightings keeps the guards' evidence.
 				guard_cache[key] = _guard_alt(guard_items, env, packed, has_curse, stride)
-			if not private_ids.is_empty():
-				var minus_out: Array = minus.filter(func(x): return str(x.get("id", "")) not in private_ids)
-				var out_pkey: String = SolverBackend.cache_key([ids, env, curse, minus_out])
-				if _contest_prof_cache.has(out_pkey):
-					var out_hit: PackedFloat64Array = _contest_prof_cache[out_pkey]
-					SolverBackend.lru_touch(_contest_prof_cache, out_pkey, out_hit)
-					outsider_cache[key] = out_hit
-				else:
-					var packed_out: Dictionary = _pack_activity_cards(ids, env.homes, minus_out, {}, {}, curse, env.get("summon", []), env.get("face", {}))
-					var out_raw: PackedFloat64Array = bridge.LiveAllProfiles(
-						has_curse, env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
-						packed_out.ints, packed_out.doubles)
-					if _contest_prof_cache.size() >= 512:
-						SolverBackend.evict_half(_contest_prof_cache)
-					_contest_prof_cache[out_pkey] = out_raw
-					outsider_cache[key] = out_raw
+			minus_cache[key] = minus
+		var out_key: String = key + str(private)
+		if not private.is_empty() and not outsider_cache.has(out_key):
+			# Without what the listener saw, an outing only it forced goes too (review of #1252): left
+			# in, where no stolen face was possible, the glimpse came back as "someone was out".
+			var minus_out: Array = minus_cache[key].filter(func(x): return str(x.get("id", "")) not in private) if private.size() == private_ids.size() \
+				else _with_forced(view, told_cache[key].filter(func(x): return str(x.get("id", "")) not in private))
+			var out_pkey: String = SolverBackend.cache_key([ids, env, curse, minus_out])
+			if _contest_prof_cache.has(out_pkey):
+				var out_hit: PackedFloat64Array = _contest_prof_cache[out_pkey]
+				SolverBackend.lru_touch(_contest_prof_cache, out_pkey, out_hit)
+				outsider_cache[out_key] = out_hit
+			else:
+				var packed_out: Dictionary = _pack_activity_cards(ids, env.homes, minus_out, {}, {}, curse, env.get("summon", []), env.get("face", {}))
+				var out_raw: PackedFloat64Array = bridge.LiveAllProfiles(
+					has_curse, env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
+					packed_out.ints, packed_out.doubles)
+				if _contest_prof_cache.size() >= 512:
+					SolverBackend.evict_half(_contest_prof_cache)
+				_contest_prof_cache[out_pkey] = out_raw
+				outsider_cache[out_key] = out_raw
 		var raw: PackedFloat64Array = alt_cache[key]
 		var b: int = pi * stride
 		var alt: Array = [raw[b], raw[b + 1], raw[b + 2], raw[b + 3] if has_curse else 0.0]
 		var with_: Array = [float(profiles[pi].good), float(profiles[pi].minion), float(profiles[pi].demon)]
 		var with_c: Array = with_
 		var alt_c: Array = alt
-		if not private_ids.is_empty():
-			var raw_o: PackedFloat64Array = outsider_cache[key]
-			with_c = [outsider_with[b], outsider_with[b + 1], outsider_with[b + 2]]
+		if not private.is_empty():
+			var raw_o: PackedFloat64Array = outsider_cache[out_key]
+			var out_w: PackedFloat64Array = outsider_profiles.call(private)
+			with_c = [out_w[b], out_w[b + 1], out_w[b + 2]]
 			alt_c = [raw_o[b], raw_o[b + 1], raw_o[b + 2]]
 		var c: float = 0.0
 		for a in range(3):
@@ -521,6 +556,12 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 		var sighters: Array = counts.keys()
 		sighters.sort_custom(func(a, b): return counts[a] > counts[b] or (counts[a] == counts[b] and a < b))
 		sighters = sighters.slice(0, Tuning.Workshop.SIGHTER_CONTEST_MAX)
+		# A watcher whose list leaves this person out gets a place of its own, so it never pushes out
+		# someone who told something of them: that liar's word would then stand (#1238).
+		var quiet: Dictionary = silent.get(pi, {})
+		var watchers: Array = quiet.keys().filter(func(t): return not t in sighters)
+		watchers.sort_custom(func(a, b): return quiet[a] > quiet[b] or (quiet[a] == quiet[b] and a < b))
+		sighters += watchers.slice(0, 1)
 		var k: int = sighters.size()
 		var subsets: Array = []
 		for m in range(1, 1 << k):
@@ -550,6 +591,51 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 				per.append(alt_of.call(pi, full, sighters[j]))
 			conv.append(per)
 		out.append({"person": pi, "sighters": sighters, "subsets": subsets, "converted": conv})
+	return out
+
+
+## `cards` with the outings they force ("inferred-out" cards), in a new list.
+static func _with_forced(view: Dictionary, cards: Array) -> Array:
+	var out: Array = cards.duplicate()
+	var mv: Dictionary = _routes_dispatch(view, cards, {}, {}, false)
+	for night in mv.nights:
+		for person in mv.nights[night].forced_out:
+			out.append({"id": "inferred-out:%s:%s" % [person, night], "kind": "sighting", "source": "evidence", "subject": person, "subjects": [person], "block": "", "night": int(night)})
+	return out
+
+
+## The listener's own sightings, and its own Night Watch lists, that disprove a vouch, {"subject:teller": [card ids]}: it saw them out,
+## off their own block, on a night the teller says they were home. On their own block they may only
+## have been leaving (SourceDoubt.sighting_false_share draws the same line).
+static func _disproved_vouches(view: Dictionary, cards: Array) -> Dictionary:
+	var me: String = str(view.get("own_home", {}).get("self", ""))
+	var out: Dictionary = {}
+	if me == "":
+		return out
+	var home: Dictionary = {}
+	for p in view.get("people", []):
+		home[str(p.get("id", ""))] = str(p.get("home", ""))
+	for v in cards:
+		if str(v.get("kind", "")) != "alibi" or v.get("quoted", false):
+			continue
+		var who: String = str(v.get("subject", ""))
+		var teller: String = str(v.get("relay_source", v.get("source", "")))
+		if teller == who or teller == me:
+			continue
+		for c in cards:
+			if str(c.get("source", "")) != me or c.get("quoted", false) or c.has("relay_source") or int(c.get("night", -1)) != int(v.get("night", -2)):
+				continue
+			var saw: Array = []
+			var where: String = ""
+			if str(c.get("kind", "")) == "sighting":
+				saw = c.get("subjects", [c.get("subject", "")])
+				where = str(c.get("block", ""))
+			elif str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "nightwatch" and c.get("data") is Dictionary:
+				saw = c.data.get("seen", [])
+				where = str(c.data.get("block", ""))
+			if who in saw and where != "" and where != str(home.get(who, "")):
+				var k: String = "%s:%s" % [who, teller]
+				out[k] = out.get(k, []) + [str(c.get("id", ""))]
 	return out
 
 
@@ -1265,8 +1351,8 @@ static func _build_monitor_tables_cs(view: Dictionary, ids: Array, env: Dictiona
 		elif named_role in demon_roles:
 			role_kind = 2
 
-		var rep_err: float = clampf(float(c.get("report_error", Tuning.Workshop.NIGHTWATCH_REPORT_ERROR)), 0.02, 0.45)
-		var b_chance: float = clampf(maxf(float(c.get("broken_chance", 0.0)), rep_err), 0.02, 0.45)
+		var guard: float = Tuning.Workshop.NIGHTWATCH_REPORT_ERROR
+		var b_chance: float = clampf(maxf(float(c.get("broken_chance", 0.0)), float(c.get("report_error", guard))), guard, 0.45)
 		var hw: float = clampf(float(c.get("hearing_weight", 1.0)), 0.0, 1.0)
 		var night_tick: int = night * 4 + 3
 		var night_cursed: bool = has_curse and night_tick >= env.curse_from and night_tick < env.curse_until

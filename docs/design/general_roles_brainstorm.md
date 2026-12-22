@@ -11,6 +11,8 @@ placeholder.
 - **Notes from the talk:** Claude's analysis and suggested versions. Michael hasn't ruled on
   these unless his notes say so.
 
+Eight later pitches, one from each lead, are in [role_pitches_dec21.md](role_pitches_dec21.md).
+
 Section 7 has the ideas of Claude's that Michael flagged, and section 8 the principles that
 came out of the talk.
 

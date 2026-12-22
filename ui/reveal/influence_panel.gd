@@ -1,4 +1,7 @@
 ## A compact right-hand column in The town. All detail stays inside its scroll.
+## The vote comparisons can still be running when the reveal opens. Then only what reads them
+## waits, the votes swayed and the stories, in space held for them so the charts below don't
+## move; fill() puts them in when they're ready (Michael, Dec 21).
 extends PanelContainer
 
 const UITheme = preload("res://ui/theme.gd")
@@ -14,6 +17,19 @@ var selected := -1
 var plots := []
 var day_detail: Label
 var buttons := []
+var waiting := false
+var _votes: VBoxContainer
+var _note: Label
+var _stories: VBoxContainer
+var _toggle: Button
+var _ledger: VBoxContainer
+
+const WEIGHING = "Still being weighed…"
+const WEIGHING_STORIES = "Working out what the town would have done without you…"
+const WEIGHING_DETAILS = "Ready once the votes are weighed."
+## Room for the usual three stories, two of them running to a second line.
+const STORIES_HELD = 140.0
+const FADE = 0.35
 
 
 static func label(parent: Control, words: String, points := 16, tint := Color("#eee5d2")) -> Label:
@@ -28,6 +44,7 @@ static func label(parent: Control, words: String, points := 16, tint := Color("#
 
 
 func build(data: Dictionary) -> void:
+	waiting = data.get("waiting", false)
 	name = "YourInfluence"
 	size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -45,28 +62,21 @@ func build(data: Dictionary) -> void:
 	var totals := HBoxContainer.new()
 	totals.add_theme_constant_override("separation", 14)
 	box.add_child(totals)
-	var votes := VBoxContainer.new()
+	_votes = VBoxContainer.new()
+	_votes.name = "VotesSwayed"
 	var minds := VBoxContainer.new()
-	for column in [votes, minds]:
+	for column in [_votes, minds]:
 		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		totals.add_child(column)
-	var estimate := "%d votes swayed" % data.votes if data.votes != 1 else "1 vote swayed"
-	if data.eligible == data.unknown:
-		label(votes, "Votes swayed", 20, GOLD)
-		label(votes, "No votes to compare." if data.eligible == 0 else "Too little evidence to tell.")
-	else:
-		label(votes, estimate, 20, GOLD)
-		label(votes, "To hang   %d evil, %d innocent\nTo spare   %d evil, %d innocent" % data.counts)
 	label(minds, "%d minds changed" % data.people if data.people != 1 else "1 mind changed", 20, MINT)
 	label(minds, "%d %s toward the truth\n%d away from it" % [data.closer, "shift" if data.closer == 1 else "shifts", data.moves - data.closer])
-	var note := "Vote changes are estimates for good voters."
-	if data.unknown > 0:
-		note += " %d %s excluded." % [data.unknown, "vote was" if data.unknown == 1 else "votes were"]
-	label(box, note, 14, UITheme.color("heard"))
-	if not data.stories.is_empty():
-		box.add_child(HSeparator.new())
-		for story in data.stories:
-			label(box, story)
+	_note = label(box, "", 14, UITheme.color("heard"))
+	_stories = VBoxContainer.new()
+	_stories.name = "InfluenceStories"
+	_stories.add_theme_constant_override("separation", 9)
+	if waiting:
+		_stories.custom_minimum_size.y = STORIES_HELD
+	box.add_child(_stories)
 	rows = data.days
 	if not rows.is_empty():
 		box.add_child(HSeparator.new())
@@ -93,23 +103,67 @@ func build(data: Dictionary) -> void:
 		day_detail = label(box, "", 15, UITheme.color("heard"))
 		day_detail.name = "DayDetail"
 		select_day(rows.size() - 1)
-	var toggle := Button.new()
-	toggle.name = "InfluenceDetails"
-	toggle.text = "Show the details"
-	toggle.toggle_mode = true
-	box.add_child(toggle)
-	var more := VBoxContainer.new()
-	more.name = "InfluenceLedger"
-	more.visible = false
-	more.add_theme_constant_override("separation", 7)
-	box.add_child(more)
-	label(more, data.questions, 15, MINT)
-	label(more, "The estimate keeps the same nominations and compares each vote without your vote signal, arguments and evidence that only reached the voter through you. A change of mind counts once per listener, subject and day.", 15, UITheme.color("heard"))
+	_toggle = Button.new()
+	_toggle.name = "InfluenceDetails"
+	_toggle.text = "Show the details"
+	_toggle.toggle_mode = true
+	box.add_child(_toggle)
+	_ledger = VBoxContainer.new()
+	_ledger.name = "InfluenceLedger"
+	_ledger.visible = false
+	_ledger.add_theme_constant_override("separation", 7)
+	box.add_child(_ledger)
+	_toggle.toggled.connect(func(on):
+		_ledger.visible = on
+		_toggle.text = "Hide the details" if on else "Show the details")
+	_write_votes(data)
+
+
+## The finished report, into a panel that opened while the votes were still being weighed. The
+## charts, the chosen day and the scroll stay as the player left them.
+func fill(data: Dictionary, fade := true) -> void:
+	if not waiting:
+		return
+	waiting = false
+	_write_votes(data)
+	if not fade or not is_inside_tree():
+		return
+	for part in [_votes, _stories]:
+		part.modulate.a = 0.0
+		create_tween().tween_property(part, "modulate:a", 1.0, FADE)
+
+
+## The parts that read the vote comparisons.
+func _write_votes(data: Dictionary) -> void:
+	for part in [_votes, _stories, _ledger]:
+		for old in part.get_children():
+			part.remove_child(old)
+			old.queue_free()
+	_toggle.disabled = waiting
+	_toggle.tooltip_text = WEIGHING_DETAILS if waiting else preload("res://ui/term_defs.gd").TIPS.reveal_details
+	_note.text = "Vote changes are estimates for good voters."
+	# Space held while waiting stays held, even with no story to tell.
+	_stories.visible = _stories.custom_minimum_size.y > 0.0 or not data.stories.is_empty()
+	_stories.add_child(HSeparator.new())
+	if waiting:
+		label(_votes, "Votes swayed", 20, GOLD)
+		label(_votes, WEIGHING, 16, UITheme.color("heard"))
+		label(_stories, WEIGHING_STORIES, 16, UITheme.color("heard"))
+		return
+	if data.eligible == data.unknown:
+		label(_votes, "Votes swayed", 20, GOLD)
+		label(_votes, "No votes to compare." if data.eligible == 0 else "Too little evidence to tell.")
+	else:
+		label(_votes, "%d votes swayed" % data.votes if data.votes != 1 else "1 vote swayed", 20, GOLD)
+		label(_votes, "To hang   %d evil, %d innocent\nTo spare   %d evil, %d innocent" % data.counts)
+	if data.unknown > 0:
+		_note.text += " %d %s excluded." % [data.unknown, "vote was" if data.unknown == 1 else "votes were"]
+	for story in data.stories:
+		label(_stories, story)
+	label(_ledger, data.questions, 15, MINT)
+	label(_ledger, "The estimate keeps the same nominations and compares each vote without your vote signal, arguments and evidence that only reached the voter through you. A change of mind counts once per listener, subject and day.", 15, UITheme.color("heard"))
 	for line in data.details:
-		label(more, line, 15)
-	toggle.toggled.connect(func(on):
-		more.visible = on
-		toggle.text = "Hide the details" if on else "Show the details")
+		label(_ledger, line, 15)
 
 
 static func describe_day(day: Dictionary) -> String:

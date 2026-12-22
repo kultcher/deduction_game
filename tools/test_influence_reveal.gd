@@ -13,6 +13,53 @@ func check(ok: bool, label: String) -> void:
 		failures += 1
 
 
+func _words(node: Node) -> String:
+	return "\n".join(node.find_children("*", "Label", true, false).map(func(l): return l.text))
+
+
+## The panel opens while votes are still being compared (Michael, Dec 21): only the votes and
+## the stories wait, and filling them in leaves everything else alone.
+func _check_waiting(report: Dictionary) -> void:
+	var early := report.duplicate(true)
+	early["waiting"] = true
+	var panel := PanelUI.new()
+	panel.build(early)
+	var toggle: Button = panel.find_child("InfluenceDetails", true, false)
+	var ledger: Control = panel.find_child("InfluenceLedger", true, false)
+	var stories: Control = panel.find_child("InfluenceStories", true, false)
+	var said := _words(panel)
+	check(PanelUI.WEIGHING in said and PanelUI.WEIGHING_STORIES in said and not (report.stories[0] in said),
+		"while waiting, the votes and stories say so and show no result")
+	check("1 mind changed" in said and panel.plots.size() == 2 and panel.buttons.size() == 2,
+		"what doesn't need the votes is already there")
+	check(toggle.disabled and toggle.tooltip_text == PanelUI.WEIGHING_DETAILS and ledger.get_child_count() == 0,
+		"the details are greyed, with the reason")
+	check(stories.custom_minimum_size.y == PanelUI.STORIES_HELD, "the stories' space is held")
+	panel.select_day(0)
+	var plots: Array = panel.plots.duplicate()
+	panel.fill(report, false)
+	said = _words(panel)
+	check(not (PanelUI.WEIGHING in said) and report.stories.all(func(s): return s in said) and "1 vote swayed" in said,
+		"the finished votes and stories replace the waiting lines")
+	check(panel.selected == 0 and panel.plots == plots and stories.custom_minimum_size.y == PanelUI.STORIES_HELD,
+		"the chosen day, the charts and the held space stay")
+	check(not toggle.disabled and toggle.tooltip_text == preload("res://ui/term_defs.gd").TIPS.reveal_details and ledger.get_child_count() == report.details.size() + 2,
+		"the details open up")
+	var fresh := PanelUI.new()
+	fresh.build(report)
+	fresh.select_day(0)
+	check(_words(fresh) == said, "a filled panel reads the same as one that never waited")
+	fresh.free()
+	panel.free()
+	var quiet := report.duplicate(true)
+	quiet.stories = []
+	panel = PanelUI.new()
+	panel.build(early)
+	panel.fill(quiet, false)
+	check(panel.find_child("InfluenceStories", true, false).visible, "with no story to tell, the held space still doesn't collapse")
+	panel.free()
+
+
 func _init() -> void:
 	var names := {"d": "Dorian", "m": "Merrin", "a": "Agnes", "b": "Bart"}
 	var dawn := {"cast": {"d": {"role": "demon", "evil": true}, "m": {"role": "scion", "evil": true},
@@ -68,4 +115,5 @@ func _init() -> void:
 	check("Agnes" in panel.day_detail.text and "Dawn" in panel.buttons[0].tooltip_text,
 		"selected day and phase detail are available")
 	panel.free()
+	_check_waiting(report)
 	quit(1 if failures else 0)

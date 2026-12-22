@@ -548,9 +548,11 @@ class Trust:
 	## Trust from a reading that confirms what the listener knows or strongly believes (Michael,
 	## Nov 19, set R3): a good listener gains this much trust in the teller, once for each reading,
 	## judged on what it believed before hearing it (ReadingConfirm.assess's tier).
-	const READING_TRUST_SMALL = 0.06
-	const READING_TRUST_MODERATE = 0.12
-	const READING_TRUST_KNOWN = 0.20
+	## Cut by about a third (Michael, Dec 21; playtest 35941): 0.06 -> 0.04, 0.12 -> 0.08,
+	## 0.20 -> 0.15.
+	const READING_TRUST_SMALL = 0.04
+	const READING_TRUST_MODERATE = 0.08
+	const READING_TRUST_KNOWN = 0.15
 	## Backing a case (Michael, Nov 18; rebalanced Nov 19): a good NPC's trust step toward an ally
 	## who votes the same way, or nominates or accuses someone it already suspects. At most once a
 	## day for each ally.
@@ -1388,7 +1390,7 @@ class Evil:
 	## better-hanged rule's heat gate (Michael chose it, Dec 20); −3.0 approved by Michael (Dec 20).
 	const KILL_INFERRED_DELUSIONAL = -3.0
 	## A claimant evil is keeping poisoned (smarter evil 3.2, Michael, Dec 20; POISON_KEEP_* below):
-	## spared like a frame, while a Poisoner lives. Proposed, awaiting Michael's approval.
+	## spared like a frame, while a Poisoner lives. Approved by Michael (Dec 20-21; #1187).
 	const KILL_KEEP_POISONED = -4.0
 	const KILL_BETTER_HANGED_MIN_HEAT = 0.35
 	const KILL_VETERAN_SPENT = 0.3
@@ -1426,7 +1428,7 @@ class Evil:
 	const POISON_WARDEN_OTHER = 1.2
 	const POISON_NOISE = 1.5
 	## Poison rather than kill a strong ongoing gift (Michael, Dec 20; smarter evil 3.2;
-	## Evil.update_poison_keep). Values proposed, awaiting Michael's approval:
+	## Evil.update_poison_keep). All four values approved by Michael (Dec 20-21; #1187):
 	## - POISON_KEEP_CHANCE: the once-per-claimant draw to commit, the first night a case holds. Half
 	##   the time, so the town can't read evil's plan from it.
 	## - POISON_KEEP_MIN_CLEARS: shared readings, all true clears, before the "only cleared good
@@ -1439,6 +1441,17 @@ class Evil:
 	## evil soul could pass on a reading a dead soul never gave, the chance it does, drawn once per evil
 	## soul and dead soul. Michael set 0.5 (Dec 20) and will tune it from the sweep's count.
 	const DEAD_INVENTION_CHANCE = 0.5
+	## Where an evil soul bluffing the Night Watch says it watched, on a night with a kill (Michael, Dec 22;
+	## Evil.watches_the_kill): the chance it's the murder block, with the Demon frame seen there, rather than
+	## the frame's home block. "More or less alternate": the murder is the stronger lie, but too obvious
+	## every time.
+	const WATCH_BLUFF_AT_KILL = 0.5
+	## A faked quiet night (Michael, Dec 22; smarter evil 3.4; Evil.fake_quiet_target): the chance the
+	## Demon gives up its kill, on a night when an evil soul's Warden or Veteran bluff could use it.
+	## Raised from 0.2 (Michael, Dec 21): few nights qualify, and 0.4 shows it in about 1 game in 13.
+	const FAKE_QUIET_CHANCE = 0.4
+	## Alive at nightfall, at least, for the Demon to give up its kill (approved with the design).
+	const FAKE_QUIET_MIN_ALIVE = 5
 	const POISON_KEEP_CHANCE = 0.5
 	const POISON_KEEP_MIN_CLEARS = 2
 	const POISON_KEEP_BONUS = 4.0
@@ -1483,7 +1496,12 @@ class Workshop:
 	## fake readings true 38% of the time (Nov 18).
 	const PSYCH_UNTRUSTED_TRUE = 0.35
 	const OWN_ERR = 0.002
-	const NIGHTWATCH_REPORT_ERROR = 0.08
+	## How far a sound Night Watch list or Monitor report can still be wrong. A numerical guard only
+	## (0.08 until Dec 21): a report's doubt comes from its watcher's poison and Delusional chance,
+	## which is weighed on its own (Michael, Dec 21: remove the 8% floor). A Confessor's word on whom it
+	## met reads it too: a poisoned or Delusional Confessor gets the soul's goodness wrong, never whom it
+	## met or where, so only an evil one's word is doubted there (Michael, Dec 21).
+	const NIGHTWATCH_REPORT_ERROR = 0.005
 	## Daytime presence (`workshop/day_presence.gd`): how far an NPC's report of where someone
 	## was is trusted (the player's own sightings and watch record are certain).
 	const PRESENCE_TESTIMONY_TRUST = 0.8
@@ -1645,6 +1663,13 @@ class Workshop:
 	const SIGHTING_TRUST_BASE = 0.35
 	const SIGHTING_TRUST_SLOPE = 0.65
 	const SIGHTING_HEARING_FLOOR = 0.10
+	## The same for what the player saw themselves (a vigil or a lookout): 0.80 + 0.20 x credibility,
+	## so 82% at the lowest credibility, 90% at the usual 0.5 and 98% at the highest (Michael, Dec 21:
+	## 90% as the baseline, "scaling up toward 98% and down toward 82%"). The game never lets the player
+	## report a false sighting, and no world has the player lying. What a vigil did not see (someone who
+	## stayed in, or nobody stirring) is heard the same way.
+	const PLAYER_SIGHTING_BASE = 0.80
+	const PLAYER_SIGHTING_SLOPE = 0.20
 
 	## Witness source quality & reading challenge penalties (`workshop/reading_challenges.gd`, `workshop/support_model.gd`)
 	const WITNESS_QUALITY_BASE = 0.2
@@ -1710,10 +1735,14 @@ class Workshop:
 	const CHANCE_CONTENT_FLOOR = 0.01
 	## A player vigil that should have seen someone and didn't: the town's allowance that
 	## the Demonologist missed them (the player can't be wrong; the town doesn't know that).
-	## With the walker-claim split below, an empty vigil on a claimed walker's block is about
-	## 10:1 against the claim (strong, not certain).
+	## 0.05 until Dec 22 (Michael, Dec 21: this, WALKER_CLAIM_HOME and STAY_HOME_WALK go from 5% to
+	## 1%). With the walker-claim split below, an empty vigil on a claimed walker's block would be
+	## about 50:1 against the claim if the player's word were taken in full. Heard at 90%
+	## (PLAYER_SIGHTING_BASE), it's about 8.5:1 at the usual credibility, a little under the 10.5:1 of
+	## the flat 5%, and above it from a credibility of about 0.62. If absences prove too strong, "the solution ... is to change Lookout,
+	## not how NPCs reason about facts" (Michael, Dec 21).
 	## Passed to `workshop/cs/LiveActivity.cs` via `SolverBackend.sync_tuning()`.
-	const VIGIL_MISS = 0.05
+	const VIGIL_MISS = 0.01
 	## A good person who was out at night still telling the town "I was home": a person's
 	## guess that most honest people out admit it, and some are hiding a gift or a secret (or
 	## are a Sleepwalker who believes it). So a caught "home" lie from someone who could be
@@ -1722,6 +1751,12 @@ class Workshop:
 	## witness's alibi for someone else stays hard. Passed per card via
 	## `workshop/live_activity_pack.gd`.
 	const GOOD_OWN_ALIBI_OUT = 0.2
+	## The same for a good person who claims a gift that stays home: nothing in the game takes them
+	## out and has them hide it, so a caught "home" is very nearly a lie (Michael, Dec 21: the 0.2 is
+	## for walkers, who hide a gift, and for the unclaimed). Not for a holder or claimant of the
+	## Unrequited, a lie since excused (EXCUSED_OWN_ALIBI_OUT), or a Sexton on the night it tolled:
+	## each has a reason, and keeps the older rate. A refusal follows the same rule.
+	const STAY_HOME_ALIBI_OUT = 0.02
 	## While an excuse for a caught "I was home" stands ("Fine, I was out", a walking duty that
 	## fits, "being out isn't wicked"; Beadle's caught-out ladder), that night's own "home"
 	## alibi reads as a good person's at this out-rate instead of GOOD_OWN_ALIBI_OUT (Michael,
@@ -1730,7 +1765,7 @@ class Workshop:
 	## A refusal to say where one was on a night (Michael, Nov 30, playtest 90470) reads as an
 	## answer about that night. When home, the good and the evil refuse alike, so it shows
 	## nothing; when out, it reads like that person's own "I was home", at this power of its
-	## likelihood (GOOD_OWN_ALIBI_OUT for the good, 0.7 for the evil). Refusing while a sighting
+	## likelihood (the good at their own "home" rate above, the evil always). Refusing while a sighting
 	## places one out then costs about this share of a caught "home" lie, in log-odds; with
 	## nothing placing one out it costs little (the Stage 2 demeanor tell stays on top). A
 	## fearful refusal takes CIRCUMSTANTIAL_REFUSAL_FEAR_DISCOUNT on this weight. A refusal is
@@ -1744,8 +1779,15 @@ class Workshop:
 	## secret's outing, so a missed vigil barely touched the claim). The night secret's 0.02 share
 	## now stays home: 0.03 + 0.02 (Michael, Dec 21: night secrets abandoned for strictly mechanical
 	## solutions). Passed to `LiveActivity.cs` via `SolverBackend.sync_tuning()`.
-	const WALKER_CLAIM_GIFT = 0.95
-	const WALKER_CLAIM_HOME = 0.05
+	## 0.95 / 0.05 until Dec 22 (Michael, Dec 21: 5% to 1%).
+	const WALKER_CLAIM_GIFT = 0.99
+	const WALKER_CLAIM_HOME = 0.01
+	## How often a good person with no reason to be out is out anyway: 1 night in 100 (0.05 until
+	## Dec 22; Michael, Dec 21, option A of docs/design/nothing_explains_it.md). Passed to
+	## `LiveActivity.cs` via `SolverBackend.sync_tuning()`.
+	const STAY_HOME_WALK = 0.01
+	## Someone the Demon killed was good. The Demon only ever picks the good, but the town keeps this
+	## doubt so the dead aren't proven good and their readings near-certain (Michael, Dec 21: leave it).
 	const DEMON_VICTIM_GOOD = 0.95
 	const REFUSAL_LR = 1.5
 

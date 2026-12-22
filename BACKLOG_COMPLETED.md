@@ -10,6 +10,26 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Built, Dec 21 and 22, 2026 (recorded by Claude-Vicar)
+
+- **Smarter evil's last two behaviours** (Priority 1; Beadle). How each works is in
+  [docs/design/smarter_evil.md](docs/design/smarter_evil.md), §3:
+  - **A faked quiet night, behind a Warden or Veteran bluff** (3.4): #1243, with the wiki text in #1244.
+    2 in 5 on an eligible night, at most once a game. The Warden save rework that goes with it stays in
+    BACKLOG.md.
+  - **A Minion backs its Demon's walking claim with a made-up sighting** (3.6): #1246.
+
+## Built, Dec 20 and 21, 2026 (recorded by Claude-Vicar)
+
+- **Four of smarter evil's five Dec 18 ideas** (Priority 1; Beadle). How each works is in
+  [docs/design/smarter_evil.md](docs/design/smarter_evil.md), §3:
+  - **Spare the Delusional** (3.1): #1180.
+  - **Poison rather than kill a strong ongoing gift** (3.2): #1187.
+  - **A reading invented for the dead** (3.3): #1209, with the contest that answers one in #1234.
+  - **Reading an unclaimed walker** (3.5): #1206.
+
+  The fifth, a faked quiet night (3.4), was built next; see Dec 22 above.
+
 ## Checked, Dec 20, 2026 (recorded by Claude-Lantern)
 
 - **Succession breaks earlier clears.** A Seer "no" speaks for the Demon only as of that

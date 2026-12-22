@@ -146,6 +146,11 @@ func _init() -> void:
 	var non_self_roles: Array = ["seer", "warden", "lamplighter", "archivist", "clerk"].filter(func(r): return r != gr6_g[0].role).slice(0, 3)
 	var reg_self_miss: Dictionary = _assess(gr6, gr6_g[0], gr6_g[1], {"roles": non_self_roles, "target": gr6_g[0].id, "yes": true}, {}, "registrar")
 	check(reg_self_miss.tier == "none", "a Registrar yes omitting the listener's own role confirms nothing (%s)" % str(reg_self_miss))
+	# 6c. An echo of the hanging (Michael, Dec 21; playtest 35941): naming a hanged soul, or one the
+	#    listener voted to hang, as evil confirms only through its content, never its alignment,
+	#    since the town (or the listener) already said it. Lian's "Merrin, whom we hanged, was the
+	#    Revenant", with no curse, earned trust from every voter that way.
+	_echo_checks()
 	# 6b. A Martyr's save proves its role before the whole town (playtest 73881; Michael, Dec 10):
 	#    a Clerk's pair naming it is a known fact, though it was heard, and judged, before the save.
 	_martyr_proof()
@@ -204,6 +209,69 @@ func _martyr_game() -> Dictionary:
 	if not found.is_empty():
 		found.g.w.day = 2
 	return found
+
+
+## 6c's checks, on deals found the way the game deals them (FixtureSeeds, setup only) with readings
+## their tellers could really give: an evil soul's Gravedigger bluff, as Lian's in 35941, and a real
+## Registrar's true "yes" on the Poisoner (Codex on #1224).
+func _echo_checks() -> void:
+	var ScriptDef = preload("res://sim/script_def.gd")
+	var make_script := func():
+		var sc = ScriptDef.new()
+		sc.name = "Echo test"
+		sc.town = ["dowser", "seer", "warden", "clerk", "archivist", "lamplighter", "gravedigger", "registrar"]
+		sc.minions = ["poisoner"]
+		sc.demons = ["demon"]
+		sc.secrets = []
+		sc.secrets_in_play = 0
+		return sc
+	# A good Registrar, a good listener and a good soul to hang; nobody holds the Gravedigger, so
+	# evil can bluff it.
+	var pick := func(g) -> Dictionary:
+		if g.w.npcs.any(func(n): return n.role == "gravedigger"):
+			return {}
+		var regs: Array = g.w.living_good().filter(func(n): return n.role == "registrar")
+		var pois: Array = g.w.npcs.filter(func(n): return n.role == "poisoner")
+		var evil: Array = g.w.npcs.filter(func(n): return n.is_evil())
+		if regs.is_empty() or pois.is_empty():
+			return {}
+		var rest: Array = g.w.living_good().filter(func(n): return n != regs[0])
+		if rest.size() < 2:
+			return {}
+		return {"r": regs[0].id, "p": pois[0].id, "e1": evil[0].id, "l": rest[0].id, "h": rest[1].id}
+	var found: Dictionary = FixtureSeeds.search_deal(pick, 7, FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_COUNT, make_script)
+	check(not found.is_empty(), "(fixture) a deal with a good Registrar and no Gravedigger in play")
+	if found.is_empty():
+		return
+	var fresh := func():
+		var gx = Game.new()
+		gx.log_dir = "user://test_logs"
+		gx.new_case(int(found.seed), 7, make_script.call())
+		return gx
+	# An evil soul bluffing the Gravedigger names a hanged good soul a Minion, to a listener 92% sure
+	# that soul was evil: no confirmation.
+	var g1 = fresh.call()
+	g1.w.day = 2
+	var hanged = g1.w.by_id[found.h]
+	hanged.alive = false
+	hanged.death_cause = "executed"
+	hanged.death_day = 1
+	g1.w.public_event("execution", [hanged.id], "", {"role": hanged.role})
+	var echo_gd: Dictionary = _assess(g1, g1.w.by_id[found.l], g1.w.by_id[found.e1], {"executed": hanged.id, "role": "poisoner"}, {hanged.id: 0.92}, "gravedigger")
+	check(echo_gd.tier == "none", "an evil Gravedigger bluff naming the hanged a Minion, against a listener sure they were evil, confirms nothing (%s)" % str(echo_gd))
+	# The listener's own yes vote counts the same: the real Registrar's true "yes" on the Poisoner,
+	# its register listing the Poisoner, where the listener voted to hang the Poisoner. Without the
+	# vote it confirms by belief.
+	var reg: Dictionary = {"roles": ["poisoner", "seer", "warden"], "target": found.p, "yes": true}
+	var g2 = fresh.call()
+	g2.w.public_event("vote_yes", [found.p], found.l)
+	var echo_vote: Dictionary = _assess(g2, g2.w.by_id[found.l], g2.w.by_id[found.r], reg, {found.p: 0.92}, "registrar")
+	var g3 = fresh.call()
+	var no_vote: Dictionary = _assess(g3, g3.w.by_id[found.l], g3.w.by_id[found.r], reg, {found.p: 0.92}, "registrar")
+	check(no_vote.tier in ["small", "moderate"] and no_vote.source == "belief", "(control) the same Registrar reading, no vote, confirms by belief (%s)" % str(no_vote))
+	# Only its content counts now: CaseEval's "holds", which weighs worlds by the team prior and so
+	# reads below the 92% the listener acts on (a step down, moderate to small, here).
+	check(float(echo_vote.agreement) < float(no_vote.agreement) - 0.01 and echo_vote.tier != "moderate", "pointing at someone the listener voted to hang confirms only through its content, not the belief it echoes (%s; %s without the vote)" % [str(echo_vote), no_vote.tier])
 
 
 ## The public record of `m` hanging in `saved`'s place (roles/martyr.gd, on_substitute_execution).

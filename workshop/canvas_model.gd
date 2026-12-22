@@ -769,7 +769,7 @@ func compile(root: String, include_arguments: bool = true) -> Dictionary:
 			result.faults = Graph.combine_faults(result.faults, node.get("faults", {}))
 		elif node.kind == "contradiction":
 			result.disputes.append(node.dispute.duplicate(true))  # drafts from before step 2
-		elif node.kind == "modifier":
+		elif node.kind == "modifier":  # mode "" (nothing chosen) is kept: it blocks filing (WorkshopCanvas.status)
 			result.reading_challenges[node.card] = {"mode": node.mode, "supports": _evidence(ancestors(id)).filter(func(card): return card != node.card)}
 			if node.has("attribution"):
 				result.reading_challenges[node.card]["attribution"] = node.attribution
@@ -922,8 +922,9 @@ func title(id: String) -> String:
 	if node.kind == "contradiction":
 		return "Contradicted home alibi"
 	if node.kind == "modifier":
-		var mode_title: String = {"misled": preload("res://workshop/reading_challenges.gd").HONEST_LABEL + " reading", "lying": "Suspected lie", "unlikely": "Unlikely reading", "impaired": preload("res://workshop/reading_challenges.gd").HONEST_LABEL + " reading", "delusional": preload("res://workshop/reading_challenges.gd").HONEST_LABEL + ": " + preload("res://workshop/reading_challenges.gd").DELUSION_ALL_ALONG_LABEL.to_lower()}[node.mode]
-		return mode_title + (" · " + RELAY_SIDE_TEXT.get(node.attribution, "") if node.has("attribution") else "")
+		var mode_title: String = {"misled": preload("res://workshop/reading_challenges.gd").HONEST_LABEL + " reading", "lying": "Suspected lie", "unlikely": "Unlikely reading", "impaired": preload("res://workshop/reading_challenges.gd").HONEST_LABEL + " reading", "delusional": preload("res://workshop/reading_challenges.gd").HONEST_LABEL + ": " + preload("res://workshop/reading_challenges.gd").DELUSION_ALL_ALONG_LABEL.to_lower()}.get(node.mode, "")
+		var side_title: String = RELAY_SIDE_TEXT.get(node.attribution, "") if node.has("attribution") else ""
+		return " · ".join(PackedStringArray([mode_title, side_title].filter(func(s): return s != "")))
 	if node.kind == "profile_info":
 		return "%s's Profile" % Solver.person_name(view, node.get("person", ""))
 	if node.kind == "circumstantial":
@@ -1029,10 +1030,14 @@ func restore(value, session) -> String:
 				if not n[arr_name].all(func(cid): return cid is String and not Solver.card_by_id(view, cid).is_empty()):
 					return "Invalid whereabouts receipt."
 		elif n.kind == "modifier":
+			var RC = preload("res://workshop/reading_challenges.gd")
+			var passed_on: Dictionary = Solver.card_by_id(view, str(n.get("card", "")))
+			if passed_on.has("relay_source") and str(n.get("attribution", "")) == "transmission" and n.get("mode") is String and n.mode == "":
+				continue  # moved to the Medium's side, nothing chosen yet
 			var probe: Dictionary = {"mode": n.get("mode"), "supports": []}
 			if n.has("attribution"):
 				probe["attribution"] = n.attribution
-			if not preload("res://workshop/reading_challenges.gd").valid(view, n.get("card", ""), probe):
+			if not RC.valid(view, n.get("card", ""), probe):
 				return "Invalid reading modifier."
 		elif not Graph.valid_dispute(view, n.get("dispute")) or not n.get("children") is Array or n.children.size() != 2 or not n.get("prior_links") is Array or n.prior_links.size() > 160:
 			return "Invalid contradiction provenance."

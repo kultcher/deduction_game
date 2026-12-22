@@ -179,6 +179,8 @@ void fragment() {
 	speech.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	speech.scroll_active = true
 	speech.gui_input.connect(_on_input)
+	bubble.tooltip_text = preload("res://ui/term_defs.gd").TIPS.speech_next
+	speech.tooltip_text = bubble.tooltip_text
 	content.add_child(speech)
 	controls = HFlowContainer.new()
 	controls.anchor_left = 0.46

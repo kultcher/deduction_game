@@ -97,16 +97,24 @@ func animating() -> bool:
 func stage_busy() -> bool:
 	return stage.busy()
 
+var _arrivals: int = 0   # each arrival's number; a later one, or leaving, makes its strike stale
+
 ## The town is gathering: a beat on the full ring before anyone speaks.
 func arrive() -> void:
+	_arrivals += 1
 	stage.hold_for(DUSK_ARRIVAL)
 	# The staff opens the meeting once the town has gathered, after the bell's double ring
 	# (sfx catalog §6; Michael, Dec 20). Here, so every way into the meeting plays it (Codex on
 	# #1132: a meeting reached from a conversation or a reading arrives by another path).
-	get_tree().create_timer(DUSK_ARRIVAL).timeout.connect(_open_staff)
+	get_tree().create_timer(DUSK_ARRIVAL).timeout.connect(_open_staff.bind(_arrivals))
 
-func _open_staff() -> void:
-	if is_inside_tree():
+## The player left before the staff struck (Main Menu, a new case): it stays silent, rather than
+## strike over the title screen (maintenance report A-H3, Dec 21).
+func cancel_arrival() -> void:
+	_arrivals += 1
+
+func _open_staff(arrival: int) -> void:
+	if is_inside_tree() and arrival == _arrivals:
 		Sfx.cue(self, "staff")
 
 ## A command's events: speech goes to the stage; anything said after the tally waits for
@@ -664,6 +672,12 @@ func _draw_tally() -> void:
 	draw_multiline_string(_font, r.position + Vector2(8, fs + 6), txt, HORIZONTAL_ALIGNMENT_CENTER, width, fs, -1, UITheme.color("accent"))
 
 # ---------------------------------------------------------------- input
+
+func _get_tooltip(at: Vector2) -> String:
+	# While the votes are counted, a click finishes the count instead.
+	if not animating() and _hits.any(func(h): return h["id"] != "" and h["rect"].has_point(at)):
+		return preload("res://ui/term_defs.gd").TIPS.circle_person
+	return ""
 
 func _gui_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:

@@ -144,10 +144,14 @@ secret) and asks, for each world, how well everything the NPC holds fits:
 
 - **A reading** holds in a world or it doesn't. The NPC's own readings are treated as
   nearly certain (an error rate of 0.2%); readings they heard from others at 1%; a Night
-  Watch list at 8% (easy to get wrong without lying).
+  Watch list or Monitor report is instead doubted according to the watcher's possible
+  poison or Delusional state, with a tiny error guard (#1238). A broken or lying
+  list does not clear people omitted from it.
 - **A role claim** fits a world if the claimant really holds that gift there, or is evil
   there and could be bluffing it. A bluff is weighted at 0.92 of a true claim, so a bare
-  claim is weak evidence, but one claim never makes a world impossible.
+  claim is weak evidence. The deal's hard restrictions still apply even when an
+  impossible reading is treated as a bare claim; for example, a lone burden cannot
+  belong to a Rumormonger (#1262).
 - **A sighting** gets a likelihood from the movement model (section 12): how likely is it
   that this person was out on that block that night, in this world?
 - **A trace** matches, contradicts or can't speak to the suspect's known haunts and
@@ -291,6 +295,14 @@ Poison belongs to the night, not the person, so "misled on night 2" doesn't tain
 A good NPC never doubts their own honesty but can accept that their own reading was
 poisoned. A Medium's relayed reading is doubted if *either* the Medium or the dead source
 is doubted.
+
+A new reading can earn its teller trust by confirming what a listener already knows or
+believes. But naming as evil somebody already hanged, or whom that listener voted to
+hang, earns no bonus merely for echoing the listener's belief. It can still confirm
+through the reading's own content (#1224). A vouch that somebody was home despite a
+listener's own contrary sighting can count against the teller: the judge does not
+assume a liar knew what the listener witnessed. A Changeling's disguise can still
+explain a clash (#1252).
 
 ---
 
@@ -521,6 +533,14 @@ clearing reading they hold, that person gets +0.35 openness and moves up the que
 per meeting each. **Fading into the crowd:** once several substantive turns have been
 taken, private NPCs (Privacy above 0.45) are less inclined to add their own.
 
+When a dead villager's reading is passed on in the late relay, a living villager who
+heard a different reading for the same gift and night can publicly answer, unless
+silenced. Evil can answer a true relay that hurts it with a fabricated version the
+dead could have told it. Each listener keeps its firsthand or previously held version;
+otherwise it takes the more trusted teller's version, or neither on a tie. The two
+versions never count twice, and third parties don't automatically distrust either
+speaker. Good and evil answers use the same public wording and cards (#1234).
+
 ### Taking stock of a hanging
 
 Good villagers read each execution through their own **acting suspicion**, from near
@@ -529,7 +549,8 @@ they lean evil on or are sure about; the upper estimate also counts the unsure. 
 range is bounded by the public evil count minus one while the game is still going.
 Proved good stays clear. Evil can blend with the town's public view, call a hanged
 innocent evil to lull the town, or call a hanged teammate innocent to sow doubt. Its
-stated view of a person holds for the day.
+first spoken verdict holds across days unless the town's view crosses to the other
+side after new testimony (#1248).
 
 After yesterday's hanging, from the second execution on, a seeded daily draw can
 open a separate stocktaking beat after testimony. It plays at most once per case
@@ -732,6 +753,13 @@ From the morning after the third night evil invents one only at the kill or on t
 block (`LOOSE_FRAME_NIGHTS`), since anywhere else says the scapegoat wasn't the killer. A night
 with no kill rules nowhere out. A story already made up stands.
 
+A Minion at home may invent a window sighting backing the Demon's public walking
+story on that block, unless the block is where the kill happened or the Minion's
+own story makes the sighting implausible. It uses its one sighting for the night;
+a firsthand witness can contradict it (#1246). Evil's Night Watch bluffs split
+between the frame's home and the kill block, with exceptions for a player-requested
+watch, a quiet night, scripted cases, cleared frames and the denial cooldown (#1254).
+
 ### Bluffs
 
 Every information gift has its own bluff rule built around the scapegoat and the team. A
@@ -753,7 +781,8 @@ If a fresh fake Seer, Dowser, Archivist or Magistrate reading would barely help
 the frame, evil may give a reading of that gift it knows is true. It chooses a
 safe one that helps the town least, doesn't point straight at a teammate and
 doesn't clear someone implicated by the earlier story. The reveal still identifies
-it as a bluffed reading and can explain why its content was true.
+it as a bluffed reading and can explain why its content was true. Evil keeps the lie
+when swapping it for truth would make a teammate substantially more suspect (#1248).
 
 In testimony, evil can borrow a reason already known to the town when it has no team
 lie to cite. If it still has nothing behind an accusation or hint, it may keep
@@ -771,6 +800,9 @@ with. The invented gift can't be publicly claimed or an evil bluff, and the read
 must have been available by the last talk. A listener who got a conflicting reading
 for the same gift and night straight from the deceased keeps their own version and
 trusts the teller less (#1209).
+
+Evil's public estimate of the town recognizes a fired Revenant curse as proof of the
+executed soul's evil alignment, just as good villagers do (#1261).
 
 ### The night
 
@@ -814,6 +846,14 @@ deaths loses nothing. Another loses up to 3 points, all of it when the town woul
 Demon 8 points likelier to be the Demon. Minion suspicion is not part of this score. A vengeful or hungry Demon
 weighs it by half. It knows only the readings the town has heard.
 
+**Staged quiet nights.** The ordinary Demon can forgo a kill once in a case to back
+an uncontested Warden or Veteran bluff. It walks to a dead villager's home (a real
+walk that can be seen, but no new death or trace). It won't do so on scripted kill
+nights, early in the case, with fewer than five alive, or when a serious threat
+needs killing. A Warden bluff may claim the save, or a Veteran bluff may report
+an attack; the Warden can withdraw a claim when the player's ward contradicts it.
+A quiet night alone is not proof of a save (#1243).
+
 **The Poisoner** skips gifts poisoning can't stop tonight (−3.5), favours a suspected
 Warden when the Demon is going for someone prominent, and can disable a known Veteran.
 
@@ -834,7 +874,7 @@ likely by the evening. That night one good regular of the place dies.
 ### Who's out at night
 
 The movement model's rates, used for every sighting's likelihood: a good person with no
-walking gift is out about 5% of nights; on a walking-gift duty, always; with a night
+walking gift is out about 1% of nights; on a walking-gift duty, almost always; with a night
 outing such as an Unrequited visit, the role-specific model allows another reason to be
 out. A walking Demon ordinarily goes straight to the victim's home; a Confessor summons
 can add a detour. The Changeling adds a real walk with a borrowed face, not a second
@@ -847,15 +887,22 @@ time (a weak, true alibi).
 On a script that can deal a Confessor, anyone may also be called out by its summons, the
 Demon and its Minions included (Dec 10). Whoever is called goes to their workplace or a haunt
 first, then on to whatever they were doing, so a killer can be seen on a third block.
+The judge's allowance for a Confessor shrinks night by night as people who were
+alive that night claim other gifts, and vanishes if none could still have held it.
+A known Confessor for that night keeps the allowance. A Confessor's broken gift can
+misread someone's alignment but not whom it met or where (#1238, #1249).
 
 ### Why one sighting is so loud
 
-Being seen out on a kill night when you have no walking gift is a 5% event for the good and
+Being seen out on a kill night without a walking gift or another explanation has a
+roughly 1% baseline for the good and
 close to certain for the Demon, so one sighting is a large likelihood ratio. "Claimed a day
 gift, seen out at night" reads as open-and-shut, and that's on the balance watch list.
 Being seen on a block away from the murder argues strongly the other way: the Demon had
 somewhere to be. A Confessor on the script softens that, if the block holds the person's
-workplace or a haunt.
+workplace or a haunt, if that night's living villagers still leave a Confessor possible.
+A false home alibi is especially unlikely from a good claimant of a stay-at-home gift
+compared with a claimed walker or an unclaimed villager (#1238).
 
 ### Lookout
 
@@ -865,7 +912,12 @@ Changeling is logged as the actual walker, not as the disguise a witness might s
 It has no use cap but spends the night's action. The result and card explicitly name
 which residents stayed home, even if a named resident was killed there overnight.
 They don't say who visited the block. The named list is a clearer result, not a new
-type of evidence card (#1201).
+type of evidence card (#1201). NPCs give firsthand player sightings and empty watches
+a common credibility-scaled hearing weight (0.80 + 0.20 × credibility), and a relayed
+player sighting cannot count for more. This strengthens positive sightings while an
+empty watch at ordinary credibility can still leave some doubt that a walker was
+missed. The underlying miss allowance, chance a claimed walker stayed home, and
+unexplained walk chance are each about 1% (#1249).
 
 ### Traces and drops
 

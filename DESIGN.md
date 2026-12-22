@@ -185,14 +185,15 @@ it means the game must teach its own way of thinking and make evidence very read
   Evil's invented sightings follow the same rule.
 - **How night sightings count** (shared judge, `workshop/live_activity.gd`): a movement
   model gives each possible world a likelihood for every sighting and trace. Good people
-  are out about 5% of nights with no walking gift (to drop to about 1 in 100: Michael,
-  Dec 21, `docs/design/nothing_explains_it.md`, option A, not yet built), always on a
+  are out about 1% of nights with no walking gift (Michael, Dec 21; #1249), almost always on a
   walking-gift duty, and on most nights as the Unrequited (its visit); no other secret takes
   a good soul out (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions); minions about 25%; the Demon goes to the victim's home on
   kill nights by the direct way, never a detour (Michael, Nov 17: the live Demon never
   detours, so inference doesn't allow one). The one exception is a Confessor's summon,
   which can add a stop at a workplace or haunt on a Confessor script, so there an off-route
-  sighting isn't always exculpatory. Otherwise an honest sighting off the possible route
+  sighting isn't always exculpatory. That explanation shrinks for a particular night as its
+  living villagers claim other gifts, to zero if none can still be the Confessor; a known
+  Confessor for that night preserves the explanation (#1238). Otherwise an honest sighting off the possible route
   rules a person out as that night's killer; a sighting can still be a lie or a mistake, so as a
   claim it argues strongly rather than absolutely. Scattered sightings corroborate a
   walking-gift claim; previews and replies name both relationships ("Seen elsewhere",
@@ -203,7 +204,8 @@ it means the game must teach its own way of thinking and make evidence very read
   sighter's word against a person's own alibi is decided by priors. A sighter converted by
   the Revenant's curse is doubted only for what they told while converted. At most
   `SIGHTER_CONTEST_MAX` (2) sighters a person, the most-cited first. For a Medium's
-  relayed sighting the relayer is weighed as a possible inventor too (#140).
+  relayed sighting the relayer is weighed as a possible inventor too (#140). A lying or
+  broken Night Watch list doesn't clear the people left off it (#1238).
 - **A sighting places its teller** (Michael, Nov 20): in a world where the teller is good, a
   street sighting says they were out on that block that night, and one from their window
   (their own block) that they were home or out on their own block. So "I saw Edda on the
@@ -217,8 +219,9 @@ it means the game must teach its own way of thinking and make evidence very read
   live Burden mechanic.
 - **Lookout sees who leaves** (Michael, Nov 17 and 19): on one block, you see its
   residents leaving their homes, not arrivals or passers-by. The Lamplighter and Sexton
-  count only on their own home block. An empty Lookout clears that block's residents of
-  leaving home that night; it doesn't establish that no one visited the block. Unlike a window glimpse,
+  count only on their own home block. An empty Lookout is evidence that its residents stayed
+  home, not that no one visited. In the judge both positive and empty player Lookouts are
+  weighted by credibility, so they are not hard clears (#1249). Unlike a window glimpse,
   a Lookout records the Changeling as the real walker, not the face it wore
   (`sim/content.gd`, `sim/roles/changeling.gd`).
 
@@ -433,6 +436,11 @@ good. It's the same route reasoning as the player's scorched sigil, at the save'
 reliability, divided by 1 + the other living Veteran claimants (`LiveActivity._quiet_guards`),
 and scaled by the listener's own trust in the reading: its honest doubt of it (a poisoned or
 misled night) and any challenge that holds (`CaseEval._route_trusted`; Michael, Nov 18).
+A quiet night can also be faked (Michael, Dec 22; smarter evil 3.4; `Evil.fake_quiet_target`).
+Behind an evil soul's Warden or Veteran bluff, the ordinary Demon may give up its kill once a game
+and walk to a dead soul's home instead. It can be seen on the way, but leaves no trace. The Warden
+bluffer claims the save; the Veteran bluffer claims the attack, from the block where evil's frame
+lives. An evil Warden drops a save at a door where it has heard the player's ward stood that night.
 A sighting near that door then counts towards the Demon, and a sighting elsewhere counts
 against. The Test juror names the guard when it moves the subject by a reason's weight.
 
@@ -568,7 +576,8 @@ about half the time. Both name the hearth ("Communing with the dead at Dorian's 
 - **More relationship-driven roles and modifiers** beyond the built Unrequited.
   **[open]**
 - **Revenant seeks execution** (draws suspicion on purpose), and **NPCs search for
-  totems**. Today the Revenant is often invisible. **[decided]**
+  totems**. Evil already uses the Revenant as its Minion frame (#1107); the rest is in
+  BACKLOG_EXPLORATION.md (Michael, Dec 21). **[tentative]**
 
 - **Demon types** with bestiary entries; exorcism / true-name alternate win. **[open]**
 
@@ -617,8 +626,9 @@ a frame or their gift shares every sighting they remember in that conversation.
 
 Two tool slots, each usable once per case. Tools resemble town gifts and become unlockable
 through progression.
-- **Ward:** at night, shield one person from the demon. A stopped kill leaves a chalk
-  sigil on the door, so the demon isn't made cautious by it.
+- **Ward:** at night, shield one person from an attack. A blocked attack leaves a chalk
+  sigil on the door, so the Demon isn't made cautious by it. The sigil establishes a
+  warded attack, not that the Demon itself walked there or that nobody else died (#1239).
 - **Clemency:** used when a nomination is made; that nomination is cancelled (its slots
   stay spent). The spared person's trust rises; others react by how they regard the
   spared. The demon may deliberately leave a spared person alive to be suspected.
@@ -645,7 +655,8 @@ to hear how that villager reads the hanging and how many evil they think the tow
 hanged. This doesn't apply to the Demon's victims. NPCs can also ask whether you
 think an unproved execution was right, and from the second hanging they can ask for
 your count. These are opinions, not role reveals; even a hanged Demon is discussed
-as “one of them.”
+as “one of them.” An evil soul keeps to the first verdict it gives aloud, unless the town's
+view of the hanged has since crossed to the other side (Michael, Dec 21).
 
 **Your answers can travel (#1076–1077).** Recent suspicions, clears and verdicts on
 hangings can be passed on or cited at the meeting. NPCs can call you out for reversing
@@ -886,7 +897,8 @@ player's case; it doesn't search for theories.**
   them). The outside suspicion is a flat 0.1 seed, so in practice friendships and
   rivalries are what tilt the prior.
 - **Readings:** the listener's own readings count nearly as fact (error 0.002), others' at
-  error 0.01 (a Night Watch list 0.08), each discounted by source doubt (below). The
+  error 0.01 (a Night Watch list or Monitor report only by its watcher's poison and Delusional
+  chance; Michael, Dec 21), each discounted by source doubt (below). The
   Seer's red herring is averaged over every possible herring, including Marked's 50%.
 - **Soft testimony:** a good source's claims bind; an evil source's role declaration may
   be a bluff (bluff weight 0.92, so bare claims count weakly). One lie never voids every
@@ -1089,6 +1101,9 @@ The player has two numbers with each NPC (`game/credibility.gd`):
   earns about a third as much with someone who already did. A scorched sigil, shown or
   announced, counts for everyone as a claim proven right, in full; its trust goes to the
   warded soul alone (Michael, Dec 12).
+- **NPC reading confirmation (#1224):** merely naming as evil a person already hanged,
+  or one a listener voted to hang, earns no extra trust for matching that listener's
+  belief. The reading can still confirm on its own content.
 - **Withdrawing and revising a case** (Michael, Nov 18). You can take back a filed case
   in public ("I take back case #N"): everyone who heard it drops the argument and keeps
   the cards it cited as their own. The board keeps the case, marked withdrawn, and it
@@ -1164,6 +1179,14 @@ Declining and evil's stalling draw from the same lines.
 the meeting: "Word reached me from the Seer: …". The shared judge takes it as the teller's
 testimony at reduced weight; a later "that was me" binds it to the named source, who steps
 forward 5% of the time.
+
+**Contested relays from the dead (#1234):** at the meeting's late relay, a living
+unsilenced villager who heard a different reading from the dead for that gift and night
+can answer publicly. Evil can also invent a plausible counter-reading to a truthful
+relay that hurts it. Each listener keeps their direct or previously held version,
+otherwise takes the more trusted teller's or neither on a tie. Hearing both doesn't
+automatically discredit either teller; the answer's wording and cards don't identify
+the side.
 
 ### Disclosure: the gift question
 
@@ -1257,7 +1280,8 @@ accounts for, so neither the reveal nor the owned lie is a tell.
   reading that calls them evil, a good soul that knows it's Marked mostly owns it (when it has told
   anyone, or isn't wholly closed today), otherwise denies it; evil bluffs Marked on the usual draw,
   in the same words, or says the reader is lying, their gift is turned, or simply denies it, each a
-  logged lie; any other good soul denies it or says the reader's gift misled them. Pressed with a
+  logged lie; any other good soul gives the same three answers, drawn as evenly, since it knows the
+  reading is wrong and may take the reader for a liar (Michael, Dec 21). Pressed with a
   sighting it answers with "I was home", a Changeling or Confessor guess may replace "the witness
   is lying" where the script allows one. A denial or a guess leads into the usual gift answer, so
   nothing in it tells good from evil.
@@ -1351,6 +1375,15 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   had it out or blind at its window; not when it glimpsed the Demon out itself), and on a roll of its
   Insight times the pressure on the Demon. A logged lie with no special penalty: the usual catches
   apply, the vouch's above all.
+- **Where evil's Night Watch says it watched** (Michael, Dec 22; `Evil.watches_the_kill`): on a night with
+  a kill, about half the time the murder block, with the Demon frame seen there, and otherwise the frame's
+  home block. The murder is the stronger lie, but too obvious every time. The day's planter doesn't rewrite a
+  home-block report to the murder block.
+- **Backing the Demon's walking claim** (Michael, Dec 21-22; `Evil.back_walking_claim`): when the Demon
+  has told the town it walked a block that night, a Minion who lives there and was home may say it saw
+  the Demon there. The same roll and the same plausibility checks as the alibi lie, never at the
+  night's murder block, and it's the Minion's only sighting for that night. For the Demon only. The
+  risk is a witness who saw the Demon elsewhere: they distrust the Minion and can say so.
 - **Two frames** (Michael, Dec 11-12; [two_frames.md](docs/design/two_frames.md), step 1):
   the scapegoat is evil's **Minion frame**, and evil also keeps a **Demon frame**, never the
   same person. The Demon frame is picked from good souls not proven innocent, preferring a
@@ -1404,7 +1437,8 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   its frame or hold a bare accusation. It can suppress fake doubt about its gift
   rather than point the town at a teammate. For supported gifts it can tell a safe,
   true reading instead of a fresh lie that would add little, without breaking its
-  previous story or directly implicating a teammate.
+  previous story or directly implicating a teammate. A lie that shields a teammate
+  isn't replaced with a truth that would make that teammate more suspect (#1248).
 - An evil Gravedigger reporting on a hanged good person calls them a Minion more often the
   surer the town was, read from the hanging vote's yes share (the player's vote counts);
   otherwise it confirms their claim, or guesses a good role (#136; `Evil.GRAVEDIGGER_FRAME_*`).
@@ -1662,7 +1696,10 @@ current balance results. **[watch]**
   with an independent source. It omits unsupported comparisons and doesn't replay a
   town without the player. A changed vote isn't necessarily a changed execution.
   The reveal's final screen now shows it as the "Your hand in it" report beside the
-  truth grid (#1109); it isn't a new score. See
+  truth grid (#1109); it isn't a new score. In windowed play the expensive evidence-removal
+  comparisons run at the reveal. The charts and other completed summaries appear at once;
+  the votes and dependent stories wait, and an unsupported result stays unknown (#1240,
+  #1241). See
   [player influence](docs/design/player_influence.md).
 - **Private theory:** profile guesses form a timestamped revision history, with copies
   frozen before votes, executions and nights. The latest pre-outcome copy is scored at the

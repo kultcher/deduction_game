@@ -53,6 +53,7 @@ func _init() -> void:
 	head.add_child(sp)
 	head.add_child(_label("Show:", 14, UITheme.color("ink")))
 	var filter = OptionButton.new()
+	filter.tooltip_text = preload("res://ui/term_defs.gd").TIPS.role_filter
 	filter.add_item("All roles")
 	filter.set_item_metadata(0, "")
 	for tag in ScriptDef.TAG_NAMES:
@@ -77,7 +78,7 @@ func _init() -> void:
 	var foot = HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 8)
 	root.add_child(foot)
-	_button(foot, "Reset to " + ScriptDef.DEFAULT_NAME, func(): edit(ScriptDef.default_script()))
+	_button(foot, "Reset to " + ScriptDef.DEFAULT_NAME, func(): edit(ScriptDef.default_script())).tooltip_text = preload("res://ui/term_defs.gd").TIPS.script_reset
 	_button(foot, "Randomize", func():
 		var sd: int = randi() % 1000000 + 1
 		edit(ScriptBuilder.dynamic({"seed": sd, "name": "Dynamic #%d" % sd}))).tooltip_text = "Build a dynamic script from every role: the deal's guarantees with spares, the suggested tags, the rest at random."

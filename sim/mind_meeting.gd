@@ -435,7 +435,7 @@ static func _rebut_pair_reading(w, n, r: Dictionary, lines: Array) -> void:
 		text = ("%s's reading put me with %s, and %s is proven good. That leaves me, and it's wrong." if sure else "%s's reading put me with %s, who's proven good. I don't know what %s saw, but it isn't me.") % ([liar.name, other.name, other.name] if sure else [liar.name, other.name, liar.name])
 	lines.append(say_voiced(n, key, text, slots))
 	if n.is_evil():
-		w.dlog.think(n.id, "lie", "Told the town %s's reading of it and %s was false, as its good self would." % [liar.name, other.name], {"lie": true})
+		w.dlog.think(n.id, "lie", "Told the town %s's reading of it and %s was false, as its good self would." % [liar.name, other.name], {"lie": true, "why": "denying a reading that points at it"})
 	w.dlog.add("rebut_pair_reading", n.id, liar.id, {"other": other.id, "proof": str(r.proof), "sure": sure},
 		"%s answers %s's reading before the town: not it, and %s %s." % [n.name, liar.name, other.name, "died to the Demon" if dead else "was proven innocent"])
 
@@ -531,7 +531,8 @@ static func block_safety(w, d) -> float:
 ## `ignore_beloved`: whether it would be shareable but for the Unrequited's hold on its beloved
 ## (MindCallOn counts those as held back; Codex on #654).
 static func _public_sighting_allowed(w, n, b: Dictionary, ignore_beloved: bool = false) -> bool:
-	if n.is_evil() and Evil.is_teammate(w, n, b.who): return false
+	# (Except the made-up one that backs its Demon's walking claim; Michael, Dec 22.)
+	if n.is_evil() and Evil.is_teammate(w, n, b.who) and not b.get("backs", false): return false
 	if not ignore_beloved and Burdens.withholds_info_on_beloved(w, n, [str(b.who)], "a sighting"): return false
 	var pre_def = C.role_def(n.claimed_role)
 	if pre_def != null:
@@ -619,9 +620,16 @@ static func _offer_late(w, n, src, e: Dictionary, lines: Array, facts: Array, li
 	# included (Codex review of PR #77). The source's own statement stays private.
 	# A listener the dead told otherwise notices the swap and doesn't take it (Michael, Dec 20).
 	var Social = load("res://sim/social.gd")
-	for l in w.living():
-		if l != n and not Social.dead_reading_swap(w, l, n.id, src, e):
-			apply_info(w, l, src, e, C.RELAY_WEIGHT * heard_weight(l, n), n.id, false, true)
+	# Someone the dead told otherwise may answer before the town, and then each listener weighs the
+	# two accounts (Michael, Dec 21; RelayContest).
+	var RelayContest = load("res://sim/relay_contest.gd")
+	var contest: Dictionary = RelayContest.find(w, n, src, e, lie_why == "")
+	if contest.is_empty():
+		for l in w.living():
+			if l != n and not Social.dead_reading_swap(w, l, n.id, src, e):
+				apply_info(w, l, src, e, C.RELAY_WEIGHT * heard_weight(l, n), n.id, false, true)
+	else:
+		_answer_relay(w, n, src, e, contest, lines, facts, lie_why == "")
 	if lie_why == "":
 		apply_info(w, n, src, e, Tuning.Meeting.LATE_RELAY_TELLER_MARK, "", false, true)  # evil knows its invention false
 	Evil.note_told_town(w, src_id, e)  # the town has now heard that night's reading, true or not
@@ -645,6 +653,48 @@ static func _late_relay_told_by(w, n, src, e: Dictionary) -> String:
 				return m.id
 	return ""
 
+## A living soul answers a late relay before the town: "That isn't what they told me" (Michael,
+## Dec 21; RelayContest). Good's honest answer and evil's invented one share this line, card and
+## weighing. Then every other listener weighs the two accounts (RelayContest.weigh).
+static func _answer_relay(w, n, src, e: Dictionary, contest: Dictionary, lines: Array, facts: Array, relay_true: bool) -> void:
+	var c = w.by_id[str(contest["who"])]
+	var alt: Dictionary = contest["entry"]
+	var rn: String = C.role_name(str(alt.get("role", "")))
+	var rday: int = int(alt.get("day", w.day))
+	var said: String = "%s %s" % [C.spoken_when(rday, w.day), C.third_person(relay_body(reading_body(str(alt.get("text", ""))), rday, w.day))]
+	# Wording approved, the dead soul's own pronouns in the voices (Michael, Dec 21).
+	var pron: String = str(src.pron) if str(src.pron) in ["she", "he"] else "they"
+	lines.append(say_voiced(c, "meeting_relay_contest", "That isn't what %s told me, %s. %s told me that %s." % [src.name, n.name, src.name, said],
+		{"dead": src.name, "teller": n.name, "role": rn, "reading": said, "pronoun": pron, "Pronoun": pron.capitalize(),
+		"them": {"she": "her", "he": "him"}.get(pron, "them")}))
+	var f: Dictionary = info_fact(w, src, alt)
+	f["via"] = c.id
+	f["public"] = true
+	f["contests"] = n.id
+	f["text"] = "%s says the late %s (as %s, night %d) told them otherwise: %s." % [c.name, src.name, rn, rday, said]
+	facts.append(f)
+	c.told_to["town|late:%s:%d:%s" % [src.id, rday, str(alt.get("role", ""))]] = true
+	var RelayContest = load("res://sim/relay_contest.gd")
+	var Social = load("res://sim/social.gd")
+	var tally := {"teller": 0, "contester": 0, "neither": 0}
+	for l in w.living():
+		if l == n or l == c:
+			continue
+		tally[RelayContest.weigh(w, l, n, c, src, e, alt)] += 1
+	if not c.is_evil():
+		Social.dead_reading_swap(w, c, n.id, src, e)  # it keeps its own and doubts the teller
+	if not n.is_evil():
+		Social.dead_reading_swap(w, n, c.id, src, alt)  # the teller, told otherwise, doubts the answer
+	w.public_event("reading", Gifts.implicated(alt), c.id, {"reading": Gifts.identity(src.id, alt)})
+	if bool(contest.get("evil", false)):
+		w.dlog.think(c.id, "lie", "Answered %s before the town with a reading the late %s never gave: %s." % [n.name, src.name, str(contest.get("why", ""))],
+			{"lie": true, "use": "relay_contest", "dead": src.id, "teller": n.id})
+	else:
+		w.dlog.think(c.id, "relay", "Told the town the late %s told them otherwise than %s says." % [src.name, n.name], {"src": src.id, "contests": n.id})
+	w.dlog.add("relay_contest", c.id, n.id, {"dead": src.id, "night": rday, "role": str(alt.get("role", "")), "contester_evil": c.is_evil(),
+		"relay_true": relay_true, "sided": tally},
+		"%s answered %s's telling of the late %s's reading; the town sided with %s %d, with %s %d, with neither %d." % [c.name, n.name, src.name, n.name, tally["teller"], c.name, tally["contester"], tally["neither"]])
+
 ## Has this reading of src already been told to the whole town?
 static func _reading_public(w, src, e: Dictionary) -> bool:
 	for own in src.info_log:
@@ -666,6 +716,8 @@ static func _volunteer_night_sightings(w, n, lines: Array, facts: Array, bump: f
 		lines.append_array(_observation_lines(n, sgroups, "town", "volunteer", not lines.is_empty()))
 		w.dlog.think(n.id, "lie", "Told the town a made-up sighting of %s, as the scripted case has it." % w.by_id[sb.who].name, {"lie": true})
 		Evil.note_told_sighting(w, n, sb)
+	if n.is_evil():
+		Evil.back_walking_claim(w, n)  # its Demon's walking story, told already (Michael, Dec 22)
 	var score = indiscretion(n) + trait_of(n, "confidence")
 	var panic = paranoia(w, n)
 	# bump: being called on by the Demonologist ("Call on") lowers the bar a little.
@@ -1993,6 +2045,8 @@ static func settled_remark(w) -> Dictionary:
 	if x["block"] == n.id:
 		# The one on the block doesn't name themself as the town's choice (Michael, Dec 21;
 		# playtest 73956). Text only: who speaks, and when, is unchanged.
+		if n.is_evil():
+			w.dlog.think(n.id, "lie", "On the block, calls itself an innocent soul before the town.", {"lie": true, "why": "claiming innocence while on the block"})  # Steward A2, Dec 21
 		return say_voiced(n, "settled_on_block_self", "It's plain to me it's %s, but instead the town is set on hanging an innocent soul." % want_name,
 			{"want": want_name})
 	return say_voiced(n, "settled_on_block", "I think we should be hanging %s, but looks like the town is set on %s." % [want_name, block_name],

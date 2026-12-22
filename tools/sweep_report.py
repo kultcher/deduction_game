@@ -395,7 +395,7 @@ def watch_stats(games):
         counts[f] = sum(r.get(f, 0) for r in games)
     # Michael's Dec 20 additions: summed tallies, and the games that carry them (older records don't).
     dec20 = {}
-    for key in ["kill_switch", "lie_rework", "block_pref", "cant_follow", "bare_accuse", "revenant_frame", "spare_delusional", "poison_keep", "failed_kill", "walker_read", "dead_invention"]:
+    for key in ["kill_switch", "lie_rework", "block_pref", "cant_follow", "bare_accuse", "revenant_frame", "spare_delusional", "poison_keep", "failed_kill", "walker_read", "dead_invention", "relay_contest", "fake_quiet", "walk_backing"]:
         rows = [r["watch"][key] for r in games if key in r["watch"]]
         tot = defaultdict(int)
         for row in rows:
@@ -521,8 +521,8 @@ def dec20_section(d, frac, out):
     if lr.get("games"):
         t = lr["tally"]
         vetted = t.get("readings", 0) - t.get("unvetted", 0)
-        out.append("- Evil reworking a made-up reading: %s of the checked readings (%d made up, %d never checked). Of the rest: kept %d, slipped through unnoticed %d, held back %d, told true instead %d."
-                   % (frac(t.get("reworked", 0), vetted), t.get("readings", 0), t.get("unvetted", 0), t.get("ok", 0), t.get("slipped", 0), t.get("held", 0), t.get("truth", 0)))
+        out.append("- Evil reworking a made-up reading: %s of the checked readings (%d made up, %d never checked). Of the rest: kept %d, slipped through unnoticed %d, held back %d, told true instead %d. Lies that did little against the frame but were kept to shield a teammate: %d."
+                   % (frac(t.get("reworked", 0), vetted), t.get("readings", 0), t.get("unvetted", 0), t.get("ok", 0), t.get("slipped", 0), t.get("held", 0), t.get("truth", 0), t.get("shielded", 0)))
     cf = d.get("cant_follow", {})
     if cf.get("games"):
         t = cf["tally"]
@@ -563,6 +563,31 @@ def dec20_section(d, frac, out):
                    % (t.get("opportunities", 0), g, t.get("opportunities", 0) / g if g else 0, t.get("opportunities", 0) / ev if ev else 0,
                       frac(t.get("fabricated", 0), t.get("opportunities", 0)), t.get("told_gossip", 0), t.get("told_meeting", 0),
                       t.get("caught_evil_teller", 0), t.get("caught_good_teller", 0)))
+    rc = d.get("relay_contest", {})
+    if rc.get("games"):
+        t = rc["tally"]
+        parts = []
+        for c, cn in (("good", "a good soul"), ("evil", "evil")):
+            for r, rn in (("true", "a true relay"), ("false", "an invented one")):
+                p = "%s_%s_" % (c, r)
+                n = t.get(p + "answers", 0)
+                if n:
+                    parts.append("%s answered %s %d times (the town sided with the teller %d, the answer %d, neither %d)"
+                                 % (cn, rn, n, t.get(p + "sided_teller", 0), t.get(p + "sided_answer", 0), t.get(p + "sided_neither", 0)))
+        out.append("- Contesting a relayed dead reading (Michael, Dec 21) in %d games: %s. Evil had %d chances to answer a true relay and took %d."
+                   % (rc["games"], "; ".join(parts) if parts else "no answers", t.get("evil_chances", 0), t.get("evil_took", 0)))
+    wb = d.get("walk_backing", {})
+    if wb.get("games"):
+        t = wb["tally"]
+        out.append("- Backing the Demon's walking claim (Michael, Dec 22) in %d games: the Demon told the town a walking story in %d; a Minion had %d nights it could back one and backed %d, telling the town of %d. Good souls caught it lying %d times. In games with a backing the Demon was hanged in %d and the backer in %d."
+                   % (wb["games"], t.get("claim_games", 0), t.get("chances", 0), t.get("backed", 0), t.get("told_town", 0), t.get("caught", 0), t.get("demon_hanged", 0), t.get("backer_hanged", 0)))
+    fq = d.get("fake_quiet", {})
+    if fq.get("games"):
+        t = fq["tally"]
+        out.append("- A faked quiet night (Michael, Dec 22) in %d games: evil held a Warden or Veteran bluff in %d, had %d nights it could fake, and faked %d (Warden %d, Veteran %d; %d the Demon's own bluff). The bluffer claimed the gift in %d, was hanged within two days in %d, and evil won %d. The good's mean suspicion of the bluffer went %s -> %s from the fake to the end, and their trust %s -> %s."
+                   % (fq["games"], t.get("bluff_games", 0), t.get("chances", 0), t.get("faked", 0), t.get("for_warden", 0), t.get("for_veteran", 0), t.get("own_bluff", 0),
+                      t.get("claimed", 0), t.get("hanged_2d", 0), t.get("evil_won", 0),
+                      *["%.2f" % (t.get(k, 0) / 100.0 / t["faked"]) if t.get("faked") else "-" for k in ("susp_then", "susp_end", "trust_then", "trust_end")]))
     ba = d.get("bare_accuse", {})
     if ba.get("games"):
         t = ba["tally"]

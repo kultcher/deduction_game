@@ -459,6 +459,7 @@ static func _watch(w) -> Dictionary:
 ##   is counted apart, not tested.
 ## - `lie_rework`: every made-up reading in an evil soul's log at the end, by its last vet outcome
 ##   (FabricationCheck: ok, slipped, reworked, held, truth); `unvetted` never went through the check.
+##   `shielded` counts lies kept from being swapped for the truth because they shield a teammate.
 ## - `cant_follow`: listeners hearing a presented case afresh (`argument_stance`, not a repeat), and
 ##   how many answered "I lost the thread" (`present_lost_thread`); "that doesn't square with what I
 ##   know" (`present_clashes_own`) is counted apart (Quill).
@@ -639,18 +640,20 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 				if w.dlog.entries.any(func(e): return e["type"] == "turned" and int(e.get("day", -1)) == hd):
 					rv.hanged_cursed = 1
 		rv.evil_won = 1 if str(w.winner) == "evil" else 0
-	var lr := {"readings": 0, "unvetted": 0, "ok": 0, "slipped": 0, "reworked": 0, "held": 0, "truth": 0}
+	var lr := {"readings": 0, "unvetted": 0, "ok": 0, "slipped": 0, "reworked": 0, "held": 0, "truth": 0, "shielded": 0}
 	for n in w.npcs:
 		for entry in n.info_log:
 			if not entry.get("fake", false):
 				continue
 			lr.readings += 1
 			var o: String = str(entry.get("vet", {}).get("outcome", ""))
-			if lr.has(o) and o != "readings" and o != "unvetted":
+			if lr.has(o) and not o in ["readings", "unvetted", "shielded"]:
 				lr[o] += 1
 			else:
 				lr.unvetted += 1
-	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf, "bare_accuse": ba, "revenant_frame": rv, "spare_delusional": sd, "poison_keep": _poison_keep_watch(w), "failed_kill": fk, "walker_read": uw, "dead_invention": _dead_invention_watch(w)}
+	# Lies that would have been swapped for the truth, kept because they shield a teammate (Michael, Dec 21).
+	lr.shielded = w.dlog.entries.filter(func(e): return str(e.get("data", {}).get("use", "")) == "lie_shields").size()
+	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf, "bare_accuse": ba, "revenant_frame": rv, "spare_delusional": sd, "poison_keep": _poison_keep_watch(w), "failed_kill": fk, "walker_read": uw, "dead_invention": _dead_invention_watch(w), "relay_contest": _relay_contest_watch(w), "fake_quiet": _fake_quiet_watch(w), "walk_backing": _walk_backing_watch(w)}
 
 ## Whether taking `part` out of a `kill_choice` think's totals lets someone strictly beat the actual
 ## `pick`: a candidate must carry the part, and a tie keeps the pick (Codex on #1145).
@@ -920,4 +923,87 @@ static func _dead_invention_watch(w) -> Dictionary:
 		elif e["type"] == "npc_trust" and str(data.get("why", "")) == "caught_dead_reading_swap":
 			var teller: String = str(e.get("target", ""))
 			out["caught_evil_teller" if teller in w.initial_evil_ids else "caught_good_teller"] += 1
+	return out
+
+## Backing the Demon's walking claim (Michael, Dec 22; smarter evil 3.6; Evil.back_walking_claim): the
+## games where the Demon told the town a walking story, the nights a Minion could have backed one, how
+## many it did, how many it told the town, how many good souls caught it lying about it, and whether the
+## Demon and the Minion were hanged in a game with a backing.
+static func _walk_backing_watch(w) -> Dictionary:
+	var out := {"claim_games": 0, "chances": 0, "backed": 0, "told_town": 0, "caught": 0, "demon_hanged": 0, "backer_hanged": 0}
+	var d = w.demon()
+	if w.evil_plan.is_empty() or d == null:
+		return out
+	out.claim_games = int(not preload("res://sim/evil.gd").told_walks(w, d).is_empty())
+	var recs: Dictionary = w.evil_plan.get("walk_backing", {})
+	for k in recs:
+		out.chances += 1
+		if not bool(recs[k]):
+			continue
+		out.backed += 1
+		var m = w.by_id[str(k).get_slice(":", 0)]
+		var nd: int = int(str(k).get_slice(":", 1))
+		out.told_town += int(m.beliefs.any(func(b): return b.get("backs", false) and int(b.get("day", -1)) == nd and m.told_to.has("town|sighting:%s:%s:%d:%d:%s" % [m.id, b.who, nd, C.NIGHT, b.block])))
+		out.caught += w.dlog.entries.filter(func(e): return e["type"] == "npc_trust" and str(e.get("target", "")) == m.id and str(e["data"].get("why", "")) == "caught_lying_about_other" and int(e["data"].get("night", -1)) == nd).size()
+		# Once a game, however many nights it backed (Codex on #1246).
+		if str(m.death_cause) == "executed":
+			out.backer_hanged = 1
+	if out.backed > 0:
+		out.demon_hanged = int(str(d.death_cause) == "executed")
+	return out
+
+## A faked quiet night (Michael, Dec 22; smarter evil 3.4; Evil.fake_quiet_target): the games where evil
+## held a Warden or Veteran bluff, the nights the Demon could have faked, whether it did and for which
+## bluff, whether the bluffer claimed the gift before the town, how suspicious and how trusted it was
+## among the living good at the fake and at the game's end (means, in hundredths), whether it was hanged
+## within two days, and who won.
+static func _fake_quiet_watch(w) -> Dictionary:
+	var out := {"bluff_games": 0, "chances": 0, "faked": 0, "for_warden": 0, "for_veteran": 0, "own_bluff": 0, "claimed": 0, "hanged_2d": 0, "evil_won": 0,
+		"susp_then": 0, "susp_end": 0, "trust_then": 0, "trust_end": 0}
+	if w.evil_plan.is_empty():
+		return out
+	out.bluff_games = int(w.evil_plan.get("bluffs", {}).values().any(func(r): return str(r) in ["warden", "veteran"]))
+	out.chances = int(w.evil_plan.get("fake_quiet_chances", 0))
+	var fq: Dictionary = w.evil_plan.get("fake_quiet", {})
+	if fq.is_empty() or not w.by_id.has(fq.get("who", "")):
+		return out
+	var m = w.by_id[fq.who]
+	out.faked = 1
+	out["for_" + str(fq.role)] = 1
+	out.own_bluff = int(m.id == w.demon_id)
+	out.claimed = int(m.claim_public and str(m.claimed_role) == str(fq.role))
+	out.hanged_2d = int(str(m.death_cause) == "executed" and int(m.death_day) in [int(fq.night) + 1, int(fq.night) + 2])
+	out.evil_won = int(str(w.winner) == "evil")
+	var now: Dictionary = preload("res://sim/evil.gd").standing_among_good(w, m)
+	out.susp_then = int(round(100.0 * float(fq.get("susp", 0.0))))
+	out.trust_then = int(round(100.0 * float(fq.get("trust", 0.0))))
+	out.susp_end = int(round(100.0 * float(now.susp)))
+	out.trust_end = int(round(100.0 * float(now.trust)))
+	return out
+
+## Contesting a relayed dead reading (Michael, Dec 21; sim/relay_contest.gd): answers given at the late
+## relay, split by who answered (good or evil) and whether the relay was true; for each split, how
+## many listeners sided with the teller, with the answer, or with neither. Evil's draws: chances it had
+## to answer, and how many it took.
+static func _relay_contest_watch(w) -> Dictionary:
+	var out := {"evil_chances": 0, "evil_took": 0}
+	for c in ["good", "evil"]:
+		for r in ["true", "false"]:
+			for f in ["answers", "sided_teller", "sided_answer", "sided_neither"]:
+				out["%s_%s_%s" % [c, r, f]] = 0
+	if not w.evil_plan.is_empty():
+		for k in w.evil_plan.get("relay_contests", {}):
+			out.evil_chances += 1
+			if bool(w.evil_plan["relay_contests"][k].get("on", false)):
+				out.evil_took += 1
+	for e in w.dlog.entries:
+		if e["type"] != "relay_contest":
+			continue
+		var data: Dictionary = e.get("data", {})
+		var pre: String = "%s_%s_" % ["evil" if bool(data.get("contester_evil", false)) else "good", "true" if bool(data.get("relay_true", false)) else "false"]
+		out[pre + "answers"] += 1
+		var sided: Dictionary = data.get("sided", {})
+		out[pre + "sided_teller"] += int(sided.get("teller", 0))
+		out[pre + "sided_answer"] += int(sided.get("contester", 0))
+		out[pre + "sided_neither"] += int(sided.get("neither", 0))
 	return out

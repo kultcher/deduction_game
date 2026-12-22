@@ -68,7 +68,32 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 21, the town's pile-on weakened): `baseline_5cb3aec`
+### Current baseline (Dec 22, no legal world standing for an impossible one): `baseline_1fa8d67`
+
+`tools/golden/baseline_1fa8d67/` is a local Linux capture of `claude/lantern-fallback-burden` at `1fa8d67` (on main `11fc938`), captured twice and identical. It is `baseline_c320107` with one fault fixed in the case judge (Astra, #1245): a world where a Rumormonger holds a lone burden, which the deal never makes, could share a group with a legal one and take a small weight from it.
+- **54875, 692 and 98933 (10 NPCs):** only private beliefs move, from day 1, by at most 0.009 (692, Lian). In 54875 one listener also stores reasons about three people it stored none for before (day 3). No words, votes, hangings, kills or outcomes change.
+- **42 and 900 (7 NPCs):** identical to `baseline_c320107`.
+
+### Previous baseline (Dec 22, the player's sightings and three 1% allowances): `baseline_c320107` (replaced Dec 22)
+
+`tools/golden/baseline_c320107/` is a local Linux capture of `claude/lantern-player-sightings` at `c320107` (on #1238's head `66df72e`), captured twice and identical. It is `baseline_2948602` plus three changes Michael approved (Dec 21): the player's sightings, and the player's word that nobody passed, are heard at 0.80 + 0.20 x credibility; the home-block vigil's miss, a claimed walker staying home and a stay-at-home soul's stray walk go from 5% to 1%; and the Confessor's reading has no flat 8% doubt. The golden player shares no sightings and no golden seed has a Confessor on its script, so the 1% allowances are what move it.
+- **692 (10 NPCs):** on day 3 the town now hangs Constance (the Poisoner, 7 votes) instead of Hollis (the Demon, 5 votes). Still running at day 4.
+- **42, 900, 54875 and 98933:** private beliefs move from day 1. The hangings, votes and end state are the same as `baseline_2948602`.
+
+### Previous baseline (Dec 22, three doubt allowances and the liar's watch list): `baseline_2948602` (replaced Dec 22)
+
+`tools/golden/baseline_2948602/` is a local Linux capture of `claude/lantern-doubt-allowances` at `2948602` (on main `6d1a2f22`), captured twice and identical. It is `baseline_c7f246c` plus four changes to the movement model that Michael approved (Dec 21): in worlds where a Night Watch is evil, who its list leaves out no longer counts (playtest 35941), and a stolen face excuses a contradicted sighting as it does a vouch; a Night Watch list or Monitor report is doubted only for its watcher's poison and Delusional chance, with no flat 8% on top; a good person with a stay-at-home claim who was out and said "I was home" counts as a 1-in-50 lie instead of 1 in 5 (the Unrequited, an excused lie and a tolling Sexton excepted); and the Confessor's summons fades as the living claim other gifts. No golden seed has a Confessor on its script, so the first two move them.
+- **692 (10 NPCs):** on day 3 the town now hangs Hollis (the Demon, 5 votes) instead of Odette (good, Sexton, 6 votes). Still running at day 4.
+- **42, 900, 54875 and 98933:** private beliefs move from day 1 or 2 (98933: day 3), and some conversations differ. The hangings, votes and end state are the same as `baseline_c7f246c`.
+
+### Previous baseline (Dec 21, playtest 35941: no credit for echoing a hanging, smaller confirmation trust): `baseline_c7f246c` (replaced Dec 22)
+
+`tools/golden/baseline_c7f246c/` is a local Linux capture of `claude/lantern-echo-trust` at `c7f246c` (main `4bcebfa` merged in, after #1230 and #1233), captured twice and identical at `--tol 0`. It is `baseline_5cb3aec` plus two changes Michael approved (Dec 21; playtest 35941). First, a reading that names as evil someone already hanged, or someone the listener voted to hang, confirms only through its content, never by agreeing with what the listener believes, since the town (or the listener) already said it. Second, the trust a confirming reading earns is cut by about a third: small 0.06 to 0.04, moderate 0.12 to 0.08, known 0.20 to 0.15. (It replaces this PR's earlier captures, taken before #1226, #1229 and #1230.)
+- **Every seed diverges early** (day 1 or 2), from the smaller trust steps: trust feeds credibility, then beliefs.
+- **42 (7 NPCs):** before, no hanging through day 4. Now Kiran (Clerk, good) is hanged on day 3, nominated by Dorian; still running on day 4.
+- **54875, 692, 900 and 98933:** the same hangings and the same end state as `baseline_5cb3aec` (54875: Isolde day 2, Jory day 3; 692: Odette day 3; 900: none; 98933: Agnes day 3).
+
+### Previous baseline (Dec 21, the town's pile-on weakened): `baseline_5cb3aec` (replaced Dec 21)
 
 `tools/golden/baseline_5cb3aec/` is a local Linux capture of `claude/beadle-bandwagon-lowest` at `5cb3aec` (main merged in after #1229), captured twice and identical at `--tol 0`, and matching this PR's first capture (`baseline_d0d17e2`, on #1226) at `--tol 1e-9`. It is `baseline_6f73c18` with `CONSENSUS_BASE` 0.09 → 0.06 and `CONSENSUS_CAP` 0.22 → 0.15 (Michael, Dec 21: "lowest" from Beadle's 10-game test). Every voter's push from the town changes, so every seed diverges at its first meeting.
 - **42 (7 NPCs):** diverges at record 55 (day 2). Outcome unchanged: no hanging through day 4, still running.
@@ -77,7 +102,7 @@ to Argon".
 - **900 (7 NPCs):** diverges at record 17 (day 1). Outcome unchanged: no hanging through day 4, still running.
 - **98933 (10 NPCs):** diverges at record 20 (day 1). Outcome unchanged: Agnes (evil, Poisoner) hanged on day 3 by 5 votes; still running at day 4.
 
-### Previous baseline (Dec 21, night secrets purged from the judge): `baseline_6f73c18` (replaced Dec 21)
+### Earlier baseline (Dec 21, night secrets purged from the judge): `baseline_6f73c18` (replaced Dec 21)
 
 `tools/golden/baseline_6f73c18/` is a local Linux capture of `claude/lantern-night-secret-purge` at `6f73c18` (main `36c2467` merged in, after #1226), captured twice and identical at `--tol 0`. It is `baseline_4544f3a` with the judge's retired night-secret errand removed (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions). The profile had been off since Nov 21 with its share kept home; now that share is home by construction, and `WALKER_CLAIM_SECRET` folds into `WALKER_CLAIM_HOME` (0.03 + 0.02 = 0.05). (It replaces this PR's earlier `baseline_e54179f`, taken before #1226.)
 - **No behaviour change:** at `--tol 1e-9` every seed matches `baseline_4544f3a`, with the same record counts, words, votes, hangings and outcomes. At `--tol 0` values differ only in their last floating-point digits (about 1e-16), because two interpolated shares are now one.

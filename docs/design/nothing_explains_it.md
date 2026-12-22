@@ -1,14 +1,13 @@
 # "Nothing Explains This, So She's Lying" (Dec 21)
 
-**Status:** decided (Michael, Dec 21; see below). Nothing is built yet: A and B are with Lantern,
-test first. Written by Claude-Vicar, based on `main` `edcca191`, at Michael's request (Dec 21,
+**Status:** decided (Michael, Dec 21; see below, and "Michael's decisions on the batch" at the end
+of §7). The settled changes are on main (#1238 and #1249). Written by Claude-Vicar, based on `main` `edcca191`, at Michael's request (Dec 21,
 from playtest 35941, relayed by Seneschal).
 
-> **Correction (Dec 21, Lantern's re-test of the 35941 replay):** the picture in §1 and §3 was
-> wrong about the main cause. Doubt in the player's word, the hearing fade, is the main reason
-> Lian's walk didn't count. The 1-in-20 allowance moves her only about a point per listener.
-> Option A stays decided, but it won't fix 35941 by itself. §7 covers the fade, once Michael has
-> answered it.
+> **Corrected (Dec 21, from Lantern's replays of 35941):** the first version blamed the 1-in-20 walk
+> and a poisoned reading for hiding Lian's walk. The main cause is the hearing fade, the doubt in
+> the player's word. §1 now says so, and §7 covers the fade. Option A stays decided, but it won't
+> fix 35941 by itself.
 
 ## Decisions (Michael, Dec 21, relayed by Seneschal)
 1. **A: yes,** as written, with a floor of about one walk in a hundred, test first. Lantern has it.
@@ -42,27 +41,38 @@ aim is not to make NPCs better solvers.
 - The player's case #131 convinced Nisha (91%) and Isolde (92%). Even so, belief that Lian was
   evil rose only from 13% to 18% (Coroner, I2).
 
-Lantern traced why the sighting barely moved anyone. Three things soaked up its weight:
+**Why the sighting barely moved anyone (corrected, Dec 21):** the **hearing fade** hid the walk. The
+player's sighting reached listeners at about two-thirds strength, and the doubted share counted as
+"the sighting said nothing" in every world (§7). Lantern replayed 35941 as played (`fba5138`,
+day 4), switching settings only at the moment of measuring. The chance Lian is evil:
+
+| Listener | As played | A alone | Player in full | Player in full + A |
+|---|---|---|---|---|
+| Isolde | 0.10 | 0.10 | 0.78 | 0.95 |
+| Dorian | 0.74 | 0.73 | 0.98 | 0.99 |
+| Odette | 0.20 | 0.19 | 0.97 | 0.97 |
+
+Two excuses the game can't really produce came out of the same trace. Neither is why this case
+failed, but each still matters to §2:
 
 1. **A flat 1-in-20 allowance for an innocent walk.** The shared judge lets any good soul with
    no walking gift be out on 5% of nights (`workshop/cs/LiveActivity.cs`, the `_ => 0.05` arm;
    DESIGN, "How night sightings count"). The simulation never sends such a soul out. So the
-   judge keeps alive an excuse, "maybe she just stepped out", that the game can't produce.
+   judge keeps alive an excuse, "maybe she just stepped out", that the game can't produce. It
+   matters most once the fade is gone (Isolde, 0.78 to 0.95).
 2. **An unclaimed Confessor stays a live excuse after everyone has claimed** (on a Confessor
-   script). That world needs some claimant to have claimed a gift they don't hold, and good
-   souls don't do that, except honestly under Delusion.
-3. **A poisoned reading borrowed the walk's weight.** Hollis poisoned Isolde on the first night.
-   Her false reading said that one of Lian or Dorian was Delusional, and that world absorbed
-   about half of the walk's weight for her. **Delusion only gives false readings.** It never
-   puts its holder out at night (burdens.md). The Delusional world explained the walk only
-   because of item 1: in it Lian is good, so she gets the 5%.
+   script, so not in 35941). That world needs some claimant to have claimed a gift they don't
+   hold, and good souls don't do that, except honestly under Delusion.
 
-Coroner reads the poisoning as an understandable wrong belief, and it is one: it explains
-Lian's false readings. What it can't explain is the walk. Items 1 and 3 together let one excuse
-cover evidence it has no bearing on.
+**The poisoned reading didn't hide the walk.** Hollis poisoned Isolde on the first night, and her
+false reading said that one of Lian or Dorian was Delusional. It explains Lian's false Gravedigger
+reading, and only that: it lowers Lian by about the same amount however strongly the walk counts,
+and the walk's own value is the same with or without it. That makes it an understandable wrong
+belief, as Coroner read it. (The first version said it absorbed about half the walk's weight. That
+came from which cards Isolde's core links together.)
 
 Not traced yet: for three listeners the night cards counted *against* Lian being evil (35941
-notes). That goes to Lantern either way, and may share a cause with item 1.
+notes). That goes to Lantern either way.
 
 ## 2. The general mechanic
 
@@ -110,13 +120,17 @@ world needs a good soul's false claim. The game doesn't produce that (Delusion a
 world should cost about what it costs in play.
 - Lantern should check first whether the judge already prices a good soul's false gift claim.
   If it does, this is a narrow bug fix rather than a new rule.
+- **Approved to measure, then to build (Michael, Dec 21; see §7):** the Confessor fix, in which the summons excuse
+  fades once no one can still be the Confessor. His note: "we may need to revisit this when we
+  add good NPCs that can lie." Once good souls can lie about their gift, a false claim is no
+  longer near-impossible, and this pricing has to follow it.
 
 ### C. No extra cap on poison and Delusion
 I considered capping how much one poisoned or Delusional reading can absorb, and recommend
-against it. Once A lands, a Delusional world no longer explains a walk, so the absorption in
-item 3 goes away by itself. A cap would also blunt evil's real tool: a Poisoner who seeds "one
-of them is Delusional" should still muddy every *reading* Lian gave. That's the misdirection
-Michael wants kept.
+against it. Lantern found no absorption to cap: the reading explains Lian's false readings and
+nothing else (§1). A cap would also blunt evil's real tool: a Poisoner who seeds "one of them is
+Delusional" should still muddy every *reading* Lian gave. That's the misdirection Michael wants
+kept.
 
 ### D. NPCs voice the inference
 An NPC who holds the inference says it, for example: "No gift of hers takes her out at night,
@@ -192,7 +206,7 @@ full, as from a trusted good lookout with nothing on the script, it's decisive:
 
 | Listener | Lian evil, as played | Vigil heard in full | Walk cut to 1 in 100 |
 |---|---|---|---|
-| Isolde | 0.10 | 0.78 (her own Delusional reading still covers part) | about 0.10 |
+| Isolde | 0.10 | 0.78 | about 0.10 |
 | Dorian | 0.74 | 0.98 | 0.73 |
 | Odette | 0.20 | 0.97 | 0.19 |
 
@@ -258,13 +272,28 @@ only shows a strong case once the fade question is settled. See §7.
 4. Should evil learn to avoid or answer being seen out (Beadle, after A)? If yes, I'll add it
    to smarter_evil.md as §3.7, `[tentative]`.
 
-## 7. The hearing fade (follow-up, Dec 21; waiting on Michael)
+## 7. The hearing fade (follow-up, Dec 21)
+
+Michael's decisions are at the end of this section. What comes before them is the record of how he got
+there.
+
+**Where it stood before the batch (Michael, Dec 21):**
+- **V1, the player's sightings heard in full: waiting.** Lantern runs a batch first: as played,
+  A + V1, and A + V2. Michael decides after it.
+- **V2, in two forms.** The real V2 moves a witness's doubted share onto worlds where the
+  witness lies (Lantern's suggestion below), so doubt means "the witness lied", not "the
+  witness said nothing". That needs a change to the judge's kernel. The batch measures an
+  approximation: every witness's sighting is heard at full weight, and doubt is left only to
+  the existing lying-witness contests. The batch's V2 approximates the real one.
+- **Lantern's other investigations go ahead, findings first:** the clash-lift, the other
+  allowances listed below, and Dorian's response to A. (Dorian's is answered: held fixed, A alone
+  barely moves him, 0.735 to 0.729. An earlier fall to 0.63 came from replaying the whole game
+  under A.)
 
 Lantern's corrected re-test (relayed by Seneschal, Dec 21):
 - **The player's vigil is heard at about two-thirds strength.** That comes from listeners'
   credibility in the player, about 0.47. The judge reads the missing third as "the vigil said
-  nothing" in every world, the honest one included. That, not the 1-in-20 walk, is how the
-  Delusional world borrowed the walk's weight. §1 item 3 overstated the walk's part.
+  nothing" in every world, the honest one included. That is what hid the walk (§1).
 - **The same fade applies to all secondhand evidence.** A sighting counts at 0.35 + 0.65 ×
   trust, and a reading at 0.5 + 0.5 × trust. The doubted share is "said nothing" in every world.
   So a hard contradiction counts at most about 3–4× against an honest-looking liar, and an NPC
@@ -274,12 +303,114 @@ Lantern's corrected re-test (relayed by Seneschal, Dec 21):
   share on worlds where the witness lies, or where a modelled excuse applies, rather than on
   "no evidence". Then doubting a witness means "the witness lied", a real alternative, not "the
   witness said nothing". How the player's own word should be treated is a design question.
-- **Other allowances the game may not produce,** pending Lantern's checks:
-  - an 8% error rate on healthy Night Watch and Monitor reports;
-  - a good soul's "I was home" treated as a lie 20% of the time;
-  - claims heard at half weight possibly pulling a stay-at-home claimant toward the 15%
-    unclaimed walking profile;
-  - the Confessor summons (B).
+- **Other allowances the game may not produce,** with where each stands (Michael, Dec 21):
+  - **An 8% error rate on healthy Night Watch and Monitor reports**
+    (`NIGHTWATCH_REPORT_ERROR`). Lantern traced it to Michael's Oct 31 "phase 2 bug sweep"
+    patch. It kept one poisoned list from zeroing out the Demon's world, back before poison was
+    modelled separately. It now acts as a floor on every list's doubt. Michael: "likely should
+    be changed, as long as the base chance of a broken reading + chance of that person lying
+    leaves enough room for reasonable doubt."
+  - **A good soul's "I was home" treated as a lie 20% of the time:** it stays for walkers
+    (Michael). A restriction for stay-at-home claimants is being measured.
+  - **Claims heard at half weight** possibly pulling a stay-at-home claimant toward the 15%
+    unclaimed walking profile: being measured.
+  - **The Confessor summons (B):** approved to measure (see B).
 
-Michael's answer on the fade, and what follows from it, will be added here.
+### The options for the fade
 
+1. **V1:** the player's sightings heard in full. Waiting on Lantern's batch.
+2. **V2:** a witness's doubted share moved onto worlds where the witness lies (the batch measures
+   the approximation described above).
+3. **V3, a human suspicion multiplier: withdrawn in that form (Michael, Dec 21).** He had asked
+   whether "some kind of base (failed reading + base lying chance) × raw human suspicion
+   multiplier could work", since in real games people doubt each other more than pure
+   probability suggests. Lantern read that as doubt placed on "honest mistake" worlds. Michael
+   says that's not it:
+   - Human doubt is mostly "they might be lying", not "they're mistaken or tampered with".
+     "Our game has no non-mechanical mistaken readings or reports. So the core of all doubt
+     should be 'their reading was broken or they are lying.'"
+   - Both are already modelled separately, so "it might be that natural listener doubt already
+     gives us what we need."
+   - **His core worry** is a single sighting or reading being too damning on its own: "it may be
+     that the night movement and how it's read needs to change."
+   - **Next (Lantern, measuring; Michael waits on it):** how damning one card is in each arm, and
+     whether lying-witness worlds plus the chance of a broken reading leave enough doubt without
+     the fade.
+
+
+### Lantern's batch results (Dec 21)
+
+**What one sighting does on its own,** beside the claims alone, as the share of listeners it leaves
+at 80% or more on its subject:
+
+| Whose sighting | Setting | Listeners at 80%+ |
+|---|---|---|
+| The player's | As played | 9 of 48 (19%) |
+| The player's | A + V1 (the 1-in-100 walk, the player heard in full) | 21 of 64 (33%) |
+| The player's | A + V1 and the three allowance changes | 50 of 62 (81%) |
+| An NPC's | As played | 6 of 107 (6%) |
+| An NPC's | A + V2 (everyone heard in full) | 2 of 167 (1%) |
+
+The three allowance changes are: no 8% floor on watch lists, the "I was home" allowance for walkers
+only, and honest claims followed in full.
+
+- **For NPC witnesses, "they might be lying" already supplies enough doubt without the fade.** That
+  bears out Michael's guess that natural listener doubt may be enough.
+- **For the player it doesn't,** because the judge has no world where the player lies. The more
+  excuses are removed, the closer one player sighting gets to proof, which is Michael's core
+  worry.
+- **A correction to the 35941 reading above:** the fade isn't the only lever. The excuses matter most
+  once the fade is gone, which supports option A as part of a package, not alone.
+- **Out-deduction:** among people named in a held card, day-3 beliefs at 80% or more rise from 19 of
+  156 to 28 of 154 with A + V1. None were about good souls.
+- **Option B, the Confessor fix:** Lantern's corrected version changes no hanging or winner in 6
+  Confessor games. The summons must stay at full strength once anyone has claimed or reported as
+  the Confessor, or summoned innocents get hanged.
+- **Limits:** 6 ten-NPC games per setting, so win counts aren't evidence. The bot watches people it
+  already suspects, so these games understate how often a real player's lookout would catch an
+  innocent walker. Every setting was run before #1224.
+
+**The question this left for Michael:** what should supply doubt in the player's own sightings, if
+not the fade, when the judge can't imagine the player lying?
+
+### Michael's decisions on the batch (Dec 21, evening; relayed by Seneschal)
+
+| Change | Decision |
+|---|---|
+| NPC sightings heard in full (V2) | **Backlog,** `[tentative]`, Lantern. The real version needs a solver change, and the batch's approximation barely moved NPC sightings. |
+| The 8% floor on Night Watch and Monitor reports | **Removed** (#1238). |
+| The 20% "I was home" allowance, for walkers only | **Build,** with exceptions for the Unrequited, a lie since excused, and a Sexton on the night they tolled. It goes by the gift claimed, not the role held. Built (#1238): 1 in 50 with a stay-at-home claim. |
+| The Confessor fix (B) | **Built** (#1238), with his note: revisit it when good NPCs can lie. |
+| Honest claims followed in full | **After the other changes land, then A/B test.** |
+| The clash-lift | **Dropped.** |
+| The player's sightings (V1) | **Heard at 90% by a listener who gives the player average credibility,** up to 98% at the highest and down to 82% at the lowest. |
+| The innocent walk (A) | **5% down to 1%.** Built and tested with the player's sightings, since it does almost nothing alone. |
+| The player's lookout missing someone | **5% down to 1%.** What the lookout did *not* see ("X did not leave their home", "nobody stirred") is scaled by credibility too, the same as a sighting. |
+| Who a Night Watch's list leaves out | **If the watcher is taken for evil, it says next to nothing,** as with the Monitor since Dec 4 (built, #1238; found from 35941). A similar small fix to old Lamplighter counts follows. |
+| An honest walker staying home | **5% down to 1%.** |
+| A Demon's victim being evil | **Stays at 5%.** |
+| The Confessor's 8% error rate | **Removed** (#1249): poison and Delusion cover it, as with the Night Watch. |
+| The 30% on a passed-on "home" | **Open.** He asked for its history. |
+| The Warden save's 70% | **Rework,** alongside the faked quiet night (smarter_evil.md §3.4; Lantern). Replace it with the real explanations for a quiet night: a Veteran, a broken Warden, or a faked one. |
+
+**Approved to land (Michael, later on Dec 21),** the 1% walker changes included, after he saw the
+results, and merged: #1238, then #1249 for the player's sightings and the 1% allowances. "Honest claims followed in full" still waits for its A/B test. The rows from the player's
+sightings down came after Lantern's audit of other extra-doubt allowances.
+
+**The player's sightings, his direction:** "The player knows that they are infallible and good, but the
+town doesn't. They have some trust in the player due to their station/expertise, but some distrust"
+because of the player's occult knowledge.
+- **The aim:** "about 1/3 of the total doubt that an NPC would have in another townsfolk (weighing
+  poison/delusion/evil)".
+- **It scales with credibility:** 0.80 + 0.20 × credibility, so 82% to 98%, and 90% at average.
+- **Absences scale the same way** (Michael, Dec 21; replaces "absences not scaled"). The lookout names
+  who left and who stayed, so both rest on the player's word alike.
+- **If this proves too powerful:** "the solution … is to change Lookout, not how NPCs reason about
+  facts."
+
+### False alibis (Michael, Dec 22; #1252)
+
+A liar caught out by what an NPC saw for itself shouldn't gain trust. Before, someone who said "they were
+home" about a soul the listener had seen out often lost nothing, and sometimes gained. Fixed, except that in
+3 of 17 test cases the liar still doesn't lose any, where a Changeling's stolen face could explain the
+sighting.

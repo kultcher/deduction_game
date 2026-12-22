@@ -8,7 +8,9 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. A lie call on a speaker's own
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. What a Revenant's curse
+proves to the town, as evil reckons it (section 4): 22 December 2026, against `11fc9388`. Burdens the deal
+never gives (section 4): 22 December 2026, against `11fc9388`. A lie call on a speaker's own
 clashing statements (section 3): 21 December 2026, against `9fc7b243`. A listener's own burden
 (section 4): 20 December 2026, against `638c9cde`. Reading confirmations (section 2,
 “Memory that persists”) and the Confessor's summons (section 4): 10 December 2026, against `main`
@@ -18,7 +20,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`.
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209. Reading confirmations, an echo of the hanging and the smaller trust (section 2, memory): 21 December 2026, against `main` after #1229 with `claude/lantern-echo-trust`. Doubt allowances: the watch reports, "I was home" and the summons (section 4): 22 December 2026, against `main` at `6d1a2f22`.
 
 ## Keeping this current
 
@@ -283,7 +285,10 @@ Recency is attention-only (`sim/recency.gd`):
   raises trust in its teller. When a Martyr's save later proves the reading before the town (a
   Clerk's pair naming the Martyr, or a Registrar's “yes” on them), it is judged once more and
   earns only the trust still missing. Nothing else reopens it
-  (`Social.reading_confirm_trust`, `ReadingConfirm.proved_in_public`).
+  (`Social.reading_confirm_trust`, `ReadingConfirm.proved_in_public`). A reading naming as evil
+  someone already hanged, or someone the listener voted to hang, confirms only through its
+  content, never by matching the listener's belief (`ReadingConfirm._echoed`; Michael, Dec 21).
+  A confirmation's trust is small 0.04, moderate 0.08, known 0.15 (`Tuning.Trust.READING_TRUST_*`).
 - Rapport, credibility, trust in tellers, source doubt, and believed roles are separate
   memories; none is a substitute for held evidence.
 - **A Warden's saves** (`warden_saves`): after a quiet night, a good Warden remembers a save at
@@ -334,6 +339,20 @@ Recency is attention-only (`sim/recency.gd`):
   is idle) and the Demon spares them. It ends when a reading from a poisoned night still came out true
   against evil, the gift is spent for good, or evil takes them for Delusional. Evil's choices only: no
   good mind's beliefs change.
+- **A faked quiet night** (`evil_plan.fake_quiet`; Michael, Dec 22; smarter evil 3.4): evil remembers
+  the night the Demon walked to a dead soul's home instead of killing, for whose bluff, and whom it
+  spared. It happens once a game. A Warden bluffer's door that night and a Veteran bluffer's made-up
+  attack follow from it. The judge has no explanation of its own for a faked night yet: it reads one
+  as any quiet night (Lantern's Warden-save rework is to come).
+- **A relayed dead reading, contested** (`RelayContest`; Michael, Dec 21): when a living soul answers
+  a late relay with a different version of the dead's reading, each listener keeps only one version,
+  never both (two from the same dead soul, night and gift would read as the dead contradicting
+  themselves). A listener the dead told that night's reading itself keeps its own and takes the
+  version that matches. One already holding a version, heard second-hand before, keeps it (first
+  impressions stick). Anyone else takes the version of the teller it trusts more, and neither on a
+  tie (common: many have no view of one teller or the other). Third parties lose no trust in either
+  teller; the teller and the answerer, each told otherwise by the dead, doubt each other through the
+  swap rule. Lantern reviewed the weighing (Dec 21).
 - **A dead soul's reading, swapped** (`Social.dead_reading_swap`; Michael, Dec 20; smarter evil 3.3):
   a dead soul's reading passed on, by gossip or at the meeting's late relay, is checked against the
   one that soul told this listener itself (its firsthand hearsay, same night and gift). If they
@@ -349,6 +368,13 @@ Recency is attention-only (`sim/recency.gd`):
   glimpsed the Demon out itself. Its cover mind syncs beliefs from nights it was home, so the shadow
   holds the made-up alibi as its own and tells it as a firsthand window alibi (a defence, an answer
   about the night). Logged as a lie (`alibi_lie`).
+- **A made-up sighting that backs the Demon's walking claim** (`Evil.back_walking_claim`; Michael, Dec
+  21-22): once the Demon has told the town where it walked (its Night Watch report, or a watch or guard
+  told of at the meeting), a Minion home that night on that block may hold a window `saw` belief of it
+  there (`fake: true`, `backs: true`), on the alibi lie's roll. It's the Minion's one sighting for the
+  night. Its cover mind holds it as its own and tells the town as any sighting; listeners and the judge
+  weigh it as they do any other. Someone who saw the Demon elsewhere that night catches it, unless they
+  put the clash down to a Changeling. Logged as a lie (`walk_backing`).
 - **Readings caught about others** (`lied_about_other`, `kind: "reading"`; Michael, Dec 12): a
   reading heard firsthand that names only others is weighed only where the listener's own readings
   (its info_log without made-up entries; evil's cover mind's) speak to someone it names
@@ -454,7 +480,12 @@ not NPC memory of the answer as a fact.
   since #993, a vouch ("Y was home", "I saw Y go in and never come out") are each weighed against
   their teller in the sighter contest: where the teller is evil, the card says nothing about Y.
   Before, a vouch held as hard fact whoever told it, so a vouch the listener's own glimpse
-  contradicted could only mean the glimpse was wrong. A person's own word about its own night is
+  contradicted could only mean the glimpse was wrong. A liar couldn't know the listener had been
+  watching, so that glimpse stays out of how often a liar would tell the story: a disproved vouch
+  now costs its teller, unless a Changeling's stolen face explains the glimpse just as well, or the
+  teller is past the two weighed as possible liars about one person: then their word is still believed
+  outright. A Night Watch's own list counts as its own glimpse
+  (`_disproved_vouches`; Michael, Dec 22). A person's own word about its own night is
   still priced by its alignment (`_sighting_contests` in `workshop/live_activity_factors.gd`).
 - **A Lamplighter's count against its teller's own word.** A count is mixed as sound or broken
   (poisoned, Delusional) in a good teller's world, and says nothing in an evil one. The sound
@@ -474,6 +505,42 @@ not NPC memory of the answer as a fact.
   someone with a walk of their own goes there first, then on, and remembers only their own walk.
   So a sighting on a third block doesn't by itself rule someone out as the killer. Nobody has to
   premise the summons (`AddSummons` in `workshop/cs/LiveActivity.cs`).
+  The excuse fades as the town accounts for itself (Michael, Dec 21): while anyone alive that night
+  has claimed or reported as the Confessor, it counts at the script's full chance; otherwise by how
+  many of that night's living haven't claimed another gift, down to none. That takes good people's
+  claims as true: "we may need to revisit this when we add good NPCs that can lie"
+  (`mark_confessor_open` and `summon_share` in `workshop/live_activity_base.gd`).
+- **A good person out who says "I was home"** (or refuses to say) is a 1-in-5 lie for a claimed
+  walker, who hides a gift, and for someone with no claim. With a claimed gift that stays home it's
+  1 in 50, since nothing in the game takes them out and has them hide it (Michael, Dec 21). The older
+  rates stay for the Unrequited, claimed or in the worlds where they hold it; for a lie they've
+  since excused; and for a Sexton on the night they tolled (`_own_home_out_rate` in
+  `workshop/live_activity_pack.gd`).
+- **What a fallen curse proves, to evil's estimate of the town too.** A Revenant's curse, beside the vote
+  and the hanging it fell on, proves the hanged soul was evil and that someone who voted for it has
+  turned. Townsfolk's own views read that from the public record, and so does the view evil uses to guess
+  what the town thinks (`ReasonAttribution.public_view_from_world`, read by `FabricationCheck`,
+  `EvilFrames` and `LieGuilt`). Both take the vote through `PublicEvidence.vote_record`.
+- **A burden the deal never puts on a gift is impossible for whoever told a reading of that gift, too,**
+  not only for whoever claimed it by name: a Rumormonger never holds a burden alone, and the Unrequited
+  never has a night-walking gift (`ScriptDef.PLACEMENT_RULES`). The judge weighs worlds in groups, and
+  every world in a group is now possible or impossible alike (`test_grouped_worlds`).
+- **A Night Watch list or Monitor report** is doubted only as far as its watcher may have been
+  poisoned or Delusional (Michael, Dec 21). The flat 8% error on top is gone
+  (`SourceDoubt.unmixed_error` covers the ones not weighed whole). From a watcher taken for evil, a
+  list says next to nothing, about those it leaves out as much as those it names
+  (`_sighting_contests`; playtest 35941). A Confessor's word on whom it met,
+  and where, is doubted only for an evil Confessor: a broken one gets the soul wrong, never the meeting.
+- **What the player saw is heard at 0.80 + 0.20 × credibility** (82% to 98%, 90% at the usual 0.5;
+  Michael, Dec 21), not the 0.35 + 0.65 × trust anyone else's sighting gets. A case's own weight still
+  follows credibility too. Who a vigil shows staying in, and a night when nobody stirred, are heard the same way:
+  at the usual standing that's a little weaker than before (about 1 in 9 that the lookout missed
+  someone, was 1 in 20). Against a claimed walker it's stronger than before from a credibility of about
+  0.62, and against anyone else from 0.8.
+  Passed on by an NPC, neither is heard above the player's own word; heard from both, the player's own
+  word counts.
+- **Three 5% allowances are 1%** (Michael, Dec 21): a vigil missing someone, an honest claimed walker
+  staying home, and a good person out with no reason to be. A Demon's victim stays 95% good.
 - **With a Changeling on the script, any glimpse may be its stolen face, and it wears one a
   night.** When someone publicly proven innocent was glimpsed that night, the others glimpsed
   that night are more likely to have really been there, unless the listener believes the innocent was
@@ -483,7 +550,7 @@ not NPC memory of the answer as a fact.
   in its own face only at the script's other walking Minions' rate (`minion_walk_rate_as_itself`);
   Vigils, traces and toll nights still see every walk (Michael, Dec 12, option (a)). A claim of a gift
   that keeps its holder home is already weighed by the movement model: an honest holder is out
-  1 night in 20, against about 1 in 5 for someone with no claim. A good soul is out only on a
+  1 night in 100, against about 1 in 6 for someone with no claim. A good soul is out only on a
   walking gift, a burden that walks (the Unrequited) or a summons; the judge keeps no "night secret"
   (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions).
 
@@ -555,6 +622,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-22 (a Minion backs its Demon's walking claim; Michael, Dec 21-22, smarter evil 3.6):** Evil
+  never told the town a sighting of a teammate. → A Minion may now make one up that puts the Demon where
+  the Demon said it walked. No new kind of evidence: it's an ordinary window sighting.
+  `test_back_walking_claim`.
 - **2026-12-21 (an evil soul's good self follows a rewritten report; playtest 35941, B2):** When the
   daily planter rewrote an untold made-up Night Watch report, the evil soul's good self (the mind it
   argues from) kept the first version. → It now holds the rewritten one, as the other rework route
@@ -594,6 +665,21 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   x16.7 above is the case's raw strength without the juror). Someone else's statement as grounds
   is weighed as before. Verified with
   `test_self_clash_challenge`. Golden doesn't move.
+- **2026-12-22 (moving a relay challenge to the Medium; Seneschal, Dec 22):** "Mistaken" on the dead
+  person's reading became a lie call when the player moved the challenge to the Medium, and
+  "Delusional all along" stayed on though that side doesn't offer it. → Both become Mistaken,
+  except that plain Mistaken leaves nothing chosen where nothing on the script could have fooled the
+  passing-on. "Unlikely" became a lie call too, and now leaves nothing chosen. A case with an
+  unchosen call can't be filed. Verified with `test_relay_side_switch`. Golden doesn't move.
+- **2026-12-22 (a faked quiet night; Michael, Dec 22; smarter evil 3.4):** The Demon killed every
+  night it could, and an evil Veteran had no attack to tell of. → Once a game, behind an evil Warden
+  or Veteran bluff, it may walk to a dead soul's home instead, and the bluffer claims the save or the
+  attack. An evil Warden also drops a save at a door where it has heard the player's ward stood.
+  Verified with `test_fake_quiet`.
+- **2026-12-21 (a relayed dead reading, contested; Michael, Dec 21):** A late relay of a dead soul's
+  reading went unanswered, even by someone the dead told otherwise. → That soul (or an evil soul
+  answering a true relay against evil) answers before the town, and each listener keeps one version
+  by the rules above. Verified with `test_relay_contest`.
 
 - **2026-12-21 (evil's memory of a failed kill; playtest 73956, #1199):** A failed kill kept its −10
   penalty all game, after the Warden who explained it was dead. → It lifts once no protector could
@@ -753,3 +839,27 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   off since Nov 21 with its share kept home) and its switch are removed; `WALKER_CLAIM_SECRET`
   folds into `WALKER_CLAIM_HOME` (0.03 + 0.02 = 0.05). No behaviour change; golden moves only by
   float rounding.
+- 2026-12-21, #1224 (playtest 35941; Michael, Dec 21): a reading naming as evil someone already
+  hanged, or someone the listener voted to hang, earned confirmation trust from everyone who
+  believed them evil, an impossible "Merrin was the Revenant" included; it now confirms only
+  through its content. A confirmation's trust is cut by about a third (small 0.06 → 0.04,
+  moderate 0.12 → 0.08, known 0.20 → 0.15).
+- 2026-12-22, doubt allowances (Michael, Dec 21): a Night Watch list or Monitor report lost its flat
+  8% error and is doubted only for its watcher's poison or Delusion; a stay-at-home claimant caught
+  out after saying "I was home" is a 1-in-50 honest lie, not 1 in 5 (the Unrequited, an excused lie
+  and a tolling Sexton excepted); and the Confessor's summons stops excusing people once the living
+  have claimed other gifts. And a list from a watcher taken for evil no longer counts against whoever
+  it leaves out (playtest 35941). (#1238)
+- 2026-12-22, the player's sightings and three 1% allowances (Michael, Dec 21): what the player's
+  lookout saw is heard at 82% to 98% by credibility, not 41% to 94%, and so is who it shows staying
+  in, which was heard in full with a 5% miss;
+  stray walks by the good, missed vigils and claimed walkers staying home go from 5% to 1%; and a
+  Confessor's word on whom it met loses its 8% error. (#1249)
+- 2026-12-22, a disproved vouch costs its liar (Michael, Dec 22): the listener's own glimpse no longer
+  makes a false "they were home" look as unlikely from a liar as from an honest soul. (#1252)
+- 2026-12-22, evil knows what a Revenant's curse proves (found by Beadle): evil's estimate of the town
+  dropped the vote's record, so it threw the curse out and took the hanged Revenant for possibly innocent.
+  → It accepts the curse, as the town does. Townsfolk's beliefs are unchanged. (#1261)
+- 2026-12-22, no legal world stands for an impossible one (Astra, #1245): a world with a lone burden on a
+  Rumormonger who told a reading could carry a small weight. → It carries none. Beliefs move by less than
+  a point; nothing said or done changed in golden. (#1262)

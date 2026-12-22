@@ -99,6 +99,13 @@ static func _right(view: Dictionary, card: Dictionary, listener: Dictionary, car
 		return holds  # a group pointed at (one of them, or a count): its content says it
 	# Alignment: everyone named toward evil evil and everyone spoken for good, jointly.
 	var self_id: String = str(listener.get("id", listener.get("knowledge", {}).get("self", "")))
+	# Naming a hanged soul, or one the listener voted to hang, as evil only echoes what the town
+	# (or the listener) already said, which any liar can do at no risk: such a reading confirms
+	# only through its content, never its alignment (Michael, Dec 21; playtest 35941: Lian's
+	# "Merrin, whom we hanged, was the Revenant", with no curse, earned trust from every voter).
+	var echoed: Dictionary = _echoed(view, self_id)
+	if accused.any(func(p): return echoed.has(str(p))):
+		return holds
 	if not chances.is_empty():
 		var j: float = 1.0
 		for p in accused:
@@ -124,6 +131,21 @@ static func _right(view: Dictionary, card: Dictionary, listener: Dictionary, car
 			return holds
 		joint *= clampf(float(e.get("posterior", 0.0)), 0.0, 1.0)
 	return maxf(holds, joint)
+
+## The people the town hanged and the people the listener voted to hang ({id: true}), from the
+## view's public timeline: naming one of them as evil says nothing a liar couldn't (_right).
+static func _echoed(view: Dictionary, self_id: String) -> Dictionary:
+	var out: Dictionary = {}
+	var tl: Dictionary = view.get("timeline", {})
+	for day_key in tl.get("executions", {}):
+		for person in tl.executions[day_key]:
+			out[str(person)] = true
+	if self_id != "":
+		for e in tl.get("events", []):
+			if str(e.get("kind", "")) == "vote_yes" and str(e.get("by", "")) == self_id:
+				for person in e.get("subjects", []):
+					out[str(person)] = true
+	return out
 
 ## Whether some world could make the reading's content wrong. One that holds in every world
 ## (unchecked, or true however the town is dealt) can't confirm anything by its content.

@@ -54,8 +54,24 @@ func _find() -> Dictionary:
 			# The control: the living soul it suspects most, whom a reading may well be right about.
 			var others: Array = w.npcs.filter(func(m): return m.alive and m != x and not cands.slice(0, 1).has(m))
 			others.sort_custom(func(a, b): return Mind.susp(x, a.id) > Mind.susp(x, b.id) or (Mind.susp(x, a.id) == Mind.susp(x, b.id) and a.id < b.id))
-			if not cands.is_empty() and not others.is_empty() and Mind.susp(x, others[0].id) >= 0.2:
-				return {"x": x.id, "y": ys[0].id, "a": cands[0].id, "z": others[0].id, "role": minions[0].role}
+			if cands.is_empty():
+				continue
+			# A second teller with no gift claimed, for the control reading (a claimed gift would make
+			# an Archivist reading false on its own; Lantern on #1224).
+			var c2s: Array = w.npcs.filter(func(m): return m.alive and m != x and m != cands[0] and m.id != ys[0].id and str(m.claimed_role) == "" and not m.id in claimed)
+			if c2s.is_empty():
+				continue
+			# The control suspect: the most suspected soul whom "it or the listener is the Minion" may
+			# be right about (a soul it reads as the Demon would make that likely false; the reading
+			# is a setup input, Lantern on #1224).
+			Mind.flush_beliefs(w)
+			for z in others:
+				if Mind.susp(x, z.id) < 0.2 or z == c2s[0]:
+					continue
+				var ctrl: Dictionary = {"day": 0, "phase": 3, "role": "archivist", "data": {"pair": [x.id, z.id], "role": minions[0].role}, "text": "test"}
+				var pf: Dictionary = LieGuilt.reading_false(w, x, c2s[0].id, ctrl)
+				if pf.is_empty() or float(pf.p_false) < Tuning.Social.LIE_PROVEN_MIN:
+					return {"x": x.id, "y": ys[0].id, "a": cands[0].id, "z": z.id, "c2": c2s[0].id, "role": minions[0].role}
 		return {})
 	return found
 
@@ -93,10 +109,25 @@ func _main() -> void:
 			continue
 		if seer_pick.is_empty() or float(sr.p_false) > float(seer_pick.rf.p_false):
 			seer_pick = {"entry": se, "rf": sr}
-	check(not seer_pick.is_empty() and float(seer_pick.rf.p_false) >= 0.8, "a Seer's yes on it and a stranger is likely false on the base rate (%s)" % [seer_pick.get("rf", {})])
+	# Checked against the base rate, the prior (Michael, Dec 21; #1224): what the listener knows moves
+	# the posterior with the deal (on 100001 it half-suspects every stranger, so it falls below the
+	# prior), and the pick already requires it moved too little to call the reading proven.
+	check(not seer_pick.is_empty() and float(seer_pick.rf.p_false_prior) >= 0.8, "a Seer's yes on it and a stranger is likely false on the base rate (%s)" % [seer_pick.get("rf", {})])
 	# Asked of the same teller, it isn't caught out (caught_lying returns before changing anything).
 	if not seer_pick.is_empty():
 		check(not Social.caught_lying(w, x, a.id, "reading", {"entry": seer_pick.entry}), "so it isn't a lie it can see")
+	# A reading that may be right (naming it and a soul it suspects), from another teller: nothing.
+	# Its teller has no gift claimed (found in the search), so the reading claims no second one.
+	# Heard before the proven-false reading below, which gives the listener its own reasons to doubt
+	# others (Michael, Dec 21; #1224: the control scored and heard first, as the Seer pick is).
+	var c2 = w.by_id[found.c2]
+	x.npc_trust[c2.id] = 0.7
+	Social._deliver(w, c2, x, _item(c2, open, "open"))
+	check(float(x.npc_trust[c2.id]) >= 0.7 - 0.0001, "a reading that may be right costs no trust (%.3f)" % float(x.npc_trust[c2.id]))
+	check(not x.dialogue_memory.get("lied_about_me", []).any(func(r): return r.liar == c2.id), "nor is it remembered as a lie")
+	# The proven-false reading's guilt as the judge now finds it, with the control heard.
+	Mind.flush_beliefs(w)
+	rf = LieGuilt.reading_false(w, x, a.id, entry)
 	var guilt: float = float(rf.get("p_false", 0.0)) * (1.0 - float(rf.get("honest_share", 1.0)))
 	x.npc_trust[a.id] = 0.7
 	var before: float = 0.7
@@ -108,12 +139,6 @@ func _main() -> void:
 	check(absf(to_v - expect) < 0.011 and str(logged[-1]["data"].get("claim", "")) == "reading", "told it firsthand, its trust in the teller falls to %.2f (expected %.3f, guilt %.2f)" % [to_v, expect, guilt])
 	var recs: Array = x.dialogue_memory.get("lied_about_me", []).filter(func(r): return r.liar == a.id)
 	check(recs.size() == 1 and str(recs[0].get("kind", "")) == "reading", "remembered once, as a reading's lie (%s)" % [recs])
-	# A reading that may be right (naming it and the one it suspects most), from another teller: nothing.
-	var c2 = w.npcs.filter(func(m): return m.alive and m != x and m != a and m.id != found.y and m.id != found.z)[0]
-	x.npc_trust[c2.id] = 0.7
-	Social._deliver(w, c2, x, _item(c2, open, "open"))
-	check(float(x.npc_trust[c2.id]) >= 0.7 - 0.0001, "a reading that may be right costs no trust (%.3f)" % float(x.npc_trust[c2.id]))
-	check(not x.dialogue_memory.get("lied_about_me", []).any(func(r): return r.liar == c2.id), "nor is it remembered as a lie")
 	# Hearsay of a proven-false reading: the old rule (an evil-asserting reading naming it alone), so nothing new.
 	var b = w.npcs.filter(func(m): return m.alive and m != x and m != a and m != c2)[0]
 	var held: int = x.dialogue_memory.get("lied_about_me", []).size()

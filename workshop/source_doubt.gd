@@ -559,6 +559,25 @@ static func count_broken_chance(view: Dictionary, listener: Dictionary, card: Di
 	var delusional: float = _deal_delusion(view, src) if could_hold_secret("lamplighter", "delusional") else 0.0
 	return 1.0 - (1.0 - poison) * (1.0 - delusional)
 
+## The error a Night Watch list or Monitor report carries into the movement model where nothing
+## mixes it whole: its watcher's poison chance that night, and for another's list the Delusional
+## prior too (the judge weighs a Delusional Monitor, or the listener itself, world by world). With
+## the flat 8% gone (Michael, Dec 21: a list's doubt comes only from its watcher's poison and
+## Delusional chance), a list past the mixing cap, the listener's own, or a Monitor's report would
+## otherwise carry none. 0 for a mixed list or any other card.
+static func unmixed_error(view: Dictionary, listener: Dictionary, card: Dictionary) -> float:
+	if not view.get("live_activity", false) or str(card.get("kind", "")) != "report" or card.get("quoted", false) or card.get("duty_only", false):
+		return 0.0
+	var role: String = str(card.get("role", ""))
+	var src: String = str(card.get("source", ""))
+	if not role in ["nightwatch", "monitor"] or src in ["", "player", "evidence", "town"] or list_broken_chance(view, listener, card) > 0.0:
+		return 0.0
+	var me: String = str(listener.get("id", listener.get("knowledge", {}).get("self", "")))
+	if role == "nightwatch" and src != me:
+		return _list_broken_base(view, listener, card)
+	var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
+	return maxf(ReadingChallenges.poison_chance(view, listener, night, "" if src == me else src), _argued_doubt(listener, card))
+
 static func _list_broken_base(view: Dictionary, listener: Dictionary, card: Dictionary) -> float:
 	if not list_mix_enabled or not view.get("live_activity", false) or str(card.get("kind", "")) != "report" or str(card.get("role", "")) != "nightwatch" or card.get("quoted", false) or card.get("duty_only", false):
 		return 0.0
@@ -569,7 +588,15 @@ static func _list_broken_base(view: Dictionary, listener: Dictionary, card: Dict
 	var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
 	var poison: float = ReadingChallenges.poison_chance(view, listener, night, src)
 	var delusional: float = _deal_delusion(view, src) if could_hold_secret("nightwatch", "delusional") else 0.0
-	return 1.0 - (1.0 - poison) * (1.0 - delusional)
+	return maxf(1.0 - (1.0 - poison) * (1.0 - delusional), _argued_doubt(listener, card))
+
+## How sure the listener is, from arguments it took to heart ("their gift was turned that night"),
+## that this reading's gift failed: its honest doubt of the reading (SharedLedger._doubt_adjusted),
+## without how the reading reached it (CaseEval._with_reading_doubt keeps the two apart as
+## "gift_doubt"). Without it a listener persuaded that a watcher was poisoned kept believing the
+## list; the flat 8% had hidden that (Dec 22; test_beliefs).
+static func _argued_doubt(listener: Dictionary, card: Dictionary) -> float:
+	return clampf(float(listener.get("gift_doubt", listener.get("reading_doubt", {})).get(card.get("id", ""), 0.0)), 0.0, 1.0)
 
 ## Another reader's chance of being the Delusional by the deal alone (RoleConstraints._deal_share,
 ## over the worlds the listener's own-burden knowledge allows): the shared Delusion doubt's prior
@@ -908,11 +935,13 @@ static func sighting_false_share(view: Dictionary, card: Dictionary, listener: D
 				return {}
 			var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
 			var face_part: float = float(shares.face_share)
-			if vouch:
-				# An honest vouch means Y was home, so the listener's own glimpse was the Changeling in
-				# Y's face or its own slip: the face's part of the honest share is the face chance
-				# over the two. The judgement with the face taken away can't isolate it here, since
-				# the sighter contest reads the face on the teller's evil side too (Codex on #993).
+			if vouch or seen_block != y_home:
+				# An honest teller then needs the stolen face, on the listener's glimpse or on the
+				# teller's own, or a slip: the face's part of the honest share is the face chance over
+				# the two. The judgement with the face taken away can't isolate it here, since the sighter
+				# contest reads the face on the teller's evil side too (Codex on #993, for a vouch; for a
+				# sighting it came out as nothing at all in seed 100004, #1238). Seen on its own block, Y
+				# may only have been leaving for the other, so the old difference stands.
 				var fc: float = preload("res://workshop/live_activity_profiles.gd").view_face_chance(view, night, who)
 				face_part = float(shares.honest_share) * fc / (fc + Tuning.Workshop.OWN_ERR) if fc > 0.0 else 0.0
 			out = {"p_false": clampf(1.0 - Tuning.Workshop.OWN_ERR, 0.0, 1.0), "honest_share": shares.honest_share, "face_share": face_part,

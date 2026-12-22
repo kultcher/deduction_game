@@ -20,6 +20,7 @@ const UITheme = preload("res://ui/theme.gd")
 const TraceSolver = preload("res://workshop/trace_solver.gd")
 const LocationSolver = preload("res://workshop/location_solver.gd")
 const TraceTooltip = preload("res://ui/trace_tooltip.gd")
+const TermDefs = preload("res://ui/term_defs.gd")
 var model
 var zoom = 0.85
 var pan = Vector2(50, 10)
@@ -672,6 +673,16 @@ func _get_tooltip(at: Vector2) -> String:
 	for i in range(tips.size() - 1, -1, -1):
 		if tips[i].rect.has_point(at):
 			return tips[i].text + ("\n" + EvidenceContext.EXPLANATION if context else "")
+	# The two buttons drawn on a card: the topmost card under the pointer, as a click takes it.
+	var top: String = ""
+	for id in hit:
+		if hit[id].has_point(at):
+			top = id
+	if top != "":
+		if answer_buttons.has(top) and answer_buttons[top].has_point(at):
+			return TermDefs.TIPS.card_answer
+		if _link_rect(hit[top]).has_point(at):
+			return TermDefs.TIPS.card_link
 	for id in hit:
 		if hit[id].has_point(at) and model.nodes.has(id) and model.nodes[id].kind == "trace_chain":
 			var traces: Array = CardLayout.chain_traces(self, id)

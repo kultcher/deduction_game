@@ -74,6 +74,7 @@ test_dialogue_fixes_gossip_reasons
 test_dialogue_fixes_testimony
 test_dialogue_opinion_pass
 test_double_claim
+test_doubt_allowances
 test_evidence_context
 test_evidence_honesty
 test_evidence_stats
@@ -116,6 +117,7 @@ test_kill_score_roles
 test_kill_wheel
 test_lamplighter_bluff
 test_lamplighter_count_mix
+test_liars_watch_list
 test_lie_face_confidence
 test_lie_severity
 test_lie_severity_votes
@@ -177,6 +179,7 @@ test_place_icons
 test_planter_cooldown
 test_plaque_menus
 test_player_failed_gift
+test_player_sightings
 test_playtest_23973
 test_playtest_52102
 test_playtest_89077
@@ -220,6 +223,7 @@ test_relayed_alibi
 test_repeat_answers
 test_response_bundles
 test_reveal_card
+test_reveal_solver_hold
 test_revenant_non_curse
 test_revenant_votes
 test_review_fixes
@@ -271,6 +275,7 @@ test_text_terms
 test_text_ui
 test_theme_checkbox
 test_this_case
+test_tooltips
 test_totem_evidence
 test_town_hall_evil_lean
 test_town_note

@@ -594,16 +594,18 @@ casting the rest of the list as out. The game set such a list aside instead, voi
 and doubted the watcher in general.
 
 - **The model.** Another's Night Watch list is sound or broken as a whole.
-  - **Sound:** every name at the small per-name error, as before.
+  - **Sound:** every name at the small per-name error (8% until Dec 21; now 0.5%, a numerical guard. Michael, Dec 21: the doubt comes only from the watcher's poison and Delusional chance).
   - **Broken:** it says nothing about who walked that night, so it clears nobody.
 - **The broken chance.** It's the watcher's chance of a failed gift that night,
   1 − (1 − poison)(1 − Delusional), with no new number:
   - the poison chance, read with the night's outings (`ReadingChallenges.poison_chance`);
   - the Delusional prior the listener applies to its own gift (`DELUSIONAL_SELF_DOUBT`), when
     Delusional is on the script and a Night Watch can hold it.
-  - See `SourceDoubt.list_broken_chance`.
-- **An evil watcher.** In a world where the watcher is evil, the sighting contest already lets
-  an evil teller say anything.
+  - See `SourceDoubt.list_broken_chance`. A list past the mixing cap, the listener's own list, and a Monitor's report aren't mixed whole, so they carry the same chance name by name (`SourceDoubt.unmixed_error`, Dec 21).
+- **An evil watcher.** In a world where the watcher is evil, the sighting contest lets an evil
+  teller say anything, about everyone the list names and everyone it leaves out. Until Dec 22 only
+  the names were contested, so a liar's "nobody stirred" still told against an honest walker even
+  in worlds where it was lying (playtest 35941, Hollis's lists on Dorian; Michael, Dec 21).
 - **How it's weighed.** The judge weighs sound against broken by fit. The movement factor is
   built with and without the list, and the kernel mixes the two in each world where the watcher
   is good (`LiveActivity._list_mix`, `LiveActivityKernel.ScoreMixed`). The kernel's scores are
@@ -674,6 +676,14 @@ Martyr by the whole town, so a Clerk's pair naming the Martyr with them in it, o
 that failed proves nothing. Each reading is otherwise judged once, when it's heard, which is
 always before such a save; so the save has it judged once more, and its teller earns what's left
 up to a known fact's trust (`ReadingConfirm.proved_in_public`, `Social.reading_confirm_trust`).
+
+**An echo of the hanging (Dec 21; playtest 35941).** A reading that names as evil someone already
+hanged, or someone the listener itself voted to hang, earns nothing on the alignment side: the
+town (or the listener) already said it, so agreeing with it shows nothing a bluffer couldn't
+guess. It confirms only through its content. In 35941 Lian's "Merrin, whom we hanged, was the
+Revenant", with no curse fired, earned trust from every voter that way (`ReadingConfirm._echoed`;
+Michael, Dec 21). The same day the trust a confirmation earns was cut by about a third (small
+0.04, moderate 0.08, known 0.15; `Tuning.Trust.READING_TRUST_*`).
 
 ## Weighing a case as an average listener would (Nov 19)
 
@@ -951,6 +961,6 @@ unanimous votes, good's passive wins) stays near where it was.
 
 Michael's principle (Nov 30, Dec 6): NPCs weigh every possibility the script allows as equally likely, and don't know how the Storyteller deals.
 - **Deal shares already follow it:** the world list, the burden and Delusion shares, the Confessor's and the Changeling's chance of being in play, and the number of minions.
-- **Behaviour rates are a person's guesses, not deal machinery:** `DEMON_VICTIM_GOOD`, `EVIL_SIGHTER_TRUTH`, the own-alibi and refusal weights, the walk profiles, `CONFESSOR_SUMMON_WORKPLACE`, `BURDEN_BLUFF_*`, `OWN_DELUSION_PRIOR` and `NIGHTWATCH_REPORT_ERROR`.
+- **Behaviour rates are a person's guesses, not deal machinery:** `DEMON_VICTIM_GOOD`, `EVIL_SIGHTER_TRUTH`, the own-alibi and refusal weights, the walk profiles, `CONFESSOR_SUMMON_WORKPLACE`, `BURDEN_BLUFF_*`, `OWN_DELUSION_PRIOR` and `CONFESSOR_REPORT_ERROR` (`NIGHTWATCH_REPORT_ERROR` was one until Dec 21, when Michael removed it).
 - **`GRAVEDIGGER_MARKED_EVIL_CHANCE` (30%) copied the sim's implementation.** Michael (Dec 6, option 1; correcting an earlier relay) first moved the judge's Gravedigger and Executor to the even chance, `MARKED_EVIL_CHANCE` (#783).
 - **A Marked soul checked by name, 65% (Michael, Dec 6, later):** "it fires more often than not, but by no means a guarantee", as players think of it. Every gift whose reading of a Marked soul the judge weighs now reads `MARKED_CHECK_CHANCE` (0.65): the Seer's "Demon", the Augur's false Hot or Warm, the Gravedigger's, Executor's and Archivist's "evil role", the Monitor's match, the counting gifts (Dowser, Hearthwitch, Surveyor, Magistrate), and the Martyr's and Registrar's evil registration, which the judge took at full weight before. It replaces #783's even odds. `MARKED_EVIL_CHANCE` and `MARKED_DEMON_CHANCE` are the sim's draws only. The sim's draws are Quill's (Storyteller batch 1). The Field Manual states no figure: #777 closed unmerged (Herald's audit, #793).

@@ -127,10 +127,47 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 ## The comparison keeps the actual meeting, removes the player's vote signal and supplies
 ## alternate suspicion and priority. No reconsideration, decision draws or logging here.
 static func threshold_score(w, v, nominee: String, nominator: String, player_yes: bool, alternate: Dictionary = {}) -> Dictionary:
-	var base: float = alternate.get("action", {}).get(nominee, action_susp(v, nominee))
-	var nominee_susp: float = alternate.get("suspicion", {}).get(nominee, susp(v, nominee))
-	var priority: float = alternate.get("priority", {}).get(nominee, execution_priority_contribution(v, nominee))
-	var v_resent: float = _mind().resentment_toward(w, v, nominee)
+	var ctx := ballot_inputs(w, v, nominee, nominator, alternate)
+	return score_ballot(ctx, player_yes, alternate)
+
+
+## Freeze the social and meeting terms while the ballot is open (Michael, Dec 21).
+## Only beliefs and the public hand vary in the influence comparison. The sole
+## reluctance hook (Gravedigger) is independent of base and the other parts.
+static func ballot_inputs(w, v, nominee: String, nominator: String, alternate: Dictionary = {}) -> Dictionary:
+	var block: String = w.meeting["block"]
+	var opposed := block != "" and block != nominee
+	var base: float = action_susp(v, nominee)
+	var reluctance := {}
+	C.role_def(v.role).score_vote_reluctance(w, v, nominee, alternate.get("action", {}).get(nominee, base), paranoia(w, v), reluctance)
+	var conf_need: float = -Tuning.Meeting.VOTE_CONFIDENCE_SCALE * (trait_of(v, "confidence") - 0.5) * 2.0
+	var early_need: float = Tuning.Meeting.VOTE_DAY1_PENALTY if w.day <= 1 else 0.0
+	var para_need: float = -Tuning.Meeting.VOTE_PARANOIA_WEIGHT * paranoia(w, v)
+	var urg_need: float = -Tuning.Meeting.VOTE_URGENCY_PER_DEATH * w.npcs.filter(func(m): return not m.alive).size()
+	return {"nominee": nominee, "nominator": nominator, "voter": v.id, "base": base,
+		"susp": susp(v, nominee), "priority": execution_priority_contribution(v, nominee),
+		"resent": _mind().resentment_toward(w, v, nominee), "credibility": v.credibility,
+		"player_no": w.meeting.get("player_votes_no", false),
+		"nominator_susp": susp(v, nominator) if nominator != "player" else 0.0,
+		"block": block, "block_action": action_susp(v, block) if opposed else 0.0,
+		"block_resent": _mind().resentment_toward(w, v, block) if opposed else 0.0,
+		"spared": opposed and MartyrDeclare.spares(w, v, block), "reluctance": reluctance,
+		"trust": v.npc_trust.get(nominee, 0.5), "omen": Burdens.omen_vote_cost(w, nominee, v),
+		"confidence": conf_need, "early": early_need, "paranoia": para_need, "urgency": urg_need,
+		"curse": revenant_fear_cost(w, v, nominee)}
+
+
+static func score_ballot(ctx: Dictionary, player_yes: bool, alternate: Dictionary) -> Dictionary:
+	var nominee: String = ctx.nominee
+	var nominator: String = ctx.nominator
+	var base: float = alternate.get("action", {}).get(nominee, ctx.base)
+	var nominee_susp: float = alternate.get("suspicion", {}).get(nominee, ctx.susp)
+	var priority: float = alternate.get("priority", {}).get(nominee, ctx.priority)
+	var v_resent: float = ctx.resent
+	var conf_need: float = ctx.confidence
+	var early_need: float = ctx.early
+	var para_need: float = ctx.paranoia
+	var urg_need: float = ctx.urgency
 	var s = base
 	var parts = {"suspicion": snappedf(nominee_susp, 0.01), "town_pressure": base - priority - nominee_susp}
 	if C.SHARED_EXECUTION_PRIORITY_WEIGHT != 0.0:
@@ -138,44 +175,40 @@ static func threshold_score(w, v, nominee: String, nominator: String, player_yes
 	if v_resent > 0.0:
 		parts["resentment"] = v_resent
 	if player_yes:
-		parts["player_votes_yes"] = Tuning.Meeting.PLAYER_VOTE_YES_SLOPE * v.credibility + Tuning.Meeting.PLAYER_VOTE_YES_OFFSET
-	elif alternate.is_empty() and w.meeting.get("player_votes_no", false):
+		parts["player_votes_yes"] = Tuning.Meeting.PLAYER_VOTE_YES_SLOPE * ctx.credibility + Tuning.Meeting.PLAYER_VOTE_YES_OFFSET
+	elif alternate.is_empty() and ctx.player_no:
 		# The player's no, mirrored at about two-thirds of the yes (Michael, Nov 19). Only a
 		# real vote sets it, so would_vote and other dry runs stay neutral.
-		parts["player_votes_no"] = -(Tuning.Meeting.PLAYER_VOTE_NO_SLOPE * v.credibility + Tuning.Meeting.PLAYER_VOTE_NO_OFFSET)
-	if nominator != "player" and alternate.get("suspicion", {}).get(nominator, susp(v, nominator)) > Tuning.Meeting.VOTE_DISTRUST_NOMINATOR_MIN_SUSP:
+		parts["player_votes_no"] = -(Tuning.Meeting.PLAYER_VOTE_NO_SLOPE * ctx.credibility + Tuning.Meeting.PLAYER_VOTE_NO_OFFSET)
+	if nominator != "player" and alternate.get("suspicion", {}).get(nominator, ctx.nominator_susp) > Tuning.Meeting.VOTE_DISTRUST_NOMINATOR_MIN_SUSP:
 		parts["distrusts_nominator"] = Tuning.Meeting.VOTE_DISTRUST_NOMINATOR_OFFSET
-	var block: String = w.meeting["block"]
-	if block != "" and block != nominee and (alternate.get("action", {}).get(block, action_susp(v, block)) + _mind().resentment_toward(w, v, block)) >= (base + v_resent) and not MartyrDeclare.spares(w, v, block):
+	var block: String = ctx.block
+	if block != "" and block != nominee and (alternate.get("action", {}).get(block, ctx.block_action) + ctx.block_resent) >= (base + v_resent) and not ctx.spared:
 		parts["prefers_block"] = Tuning.Meeting.VOTE_PREFERS_BLOCK_OFFSET
-	C.role_def(v.role).score_vote_reluctance(w, v, nominee, base, paranoia(w, v), parts)
+	parts.merge(ctx.reluctance)
 	# Strong trust in the nominee blunts the social push to hang them (Michael, Nov 22): the
 	# town's consensus and the Demonologist's yes count for less, not the evidence.
-	var t_nom: float = float(v.npc_trust.get(nominee, 0.5))
+	var t_nom: float = float(ctx.trust)
 	if t_nom > Tuning.Meeting.VOTE_TRUST_DAMP_START:
 		var damp: float = Tuning.Meeting.VOTE_TRUST_DAMP_MAX * minf(1.0, (t_nom - Tuning.Meeting.VOTE_TRUST_DAMP_START) / (1.0 - Tuning.Meeting.VOTE_TRUST_DAMP_START))
 		var social: float = maxf(0.0, float(parts.get("town_pressure", 0.0))) + maxf(0.0, float(parts.get("player_votes_yes", 0.0)))
 		if social > 0.0:
 			parts["trusts_nominee"] = -damp * social
-	var omen_cost: float = Burdens.omen_vote_cost(w, nominee, v)  # a claimed Ill-Omened (burdens prototype)
+	var omen_cost: float = ctx.omen  # a claimed Ill-Omened (burdens prototype)
 	if omen_cost != 0.0:
 		parts["ill_omened_cost"] = omen_cost
 	for k in parts:
 		if k not in ["suspicion", "town_pressure", "shared_execution_priority"]:
 			s += parts[k]
-	var conf_need: float = -Tuning.Meeting.VOTE_CONFIDENCE_SCALE * (trait_of(v, "confidence") - 0.5) * 2.0
-	var early_need: float = Tuning.Meeting.VOTE_DAY1_PENALTY if w.day <= 1 else 0.0
-	var para_need: float = -Tuning.Meeting.VOTE_PARANOIA_WEIGHT * paranoia(w, v)
-	var urg_need: float = -Tuning.Meeting.VOTE_URGENCY_PER_DEATH * w.npcs.filter(func(m): return not m.alive).size()
 	var need: float = Tuning.Meeting.VOTE_BASE_NEED + conf_need + early_need + para_need + urg_need
-	if v.id == nominator and (block == "" or block == nominee or base > alternate.get("action", {}).get(block, action_susp(v, block))) and s < need:
+	if ctx.voter == nominator and (block == "" or block == nominee or base > alternate.get("action", {}).get(block, ctx.block_action)) and s < need:
 		var commit_gap: float = (need - s) + Tuning.Meeting.VOTE_SELF_NOMINATION_MARGIN
 		parts["self_nomination"] = commit_gap
 		s += commit_gap
 	# They take the nominee for the Revenant while its totem may stand: the rope would curse one
 	# of the town. A cost on the vote, not a veto (Michael, Dec 15: replaces the Dec 6 absolute
 	# veto): a voter only moderately sure holds back, and says why; a very sure one still votes yes.
-	var curse_cost: float = revenant_fear_cost(w, v, nominee)
+	var curse_cost: float = ctx.curse
 	if curse_cost > 0.0:
 		parts["revenant_curse"] = -curse_cost
 		s -= curse_cost
@@ -317,6 +350,9 @@ static func would_vote(w, nominee: String, nominator: String = "") -> Dictionary
 static func dry_margin(w, v, nominee: String, nominator: String = "") -> float:
 	var rng_state = w.rng.state
 	var meeting_was: Dictionary = w.meeting.duplicate(true)
+	# A switch of evil's Revenant frame noted in here would lose its log line with the rest: put back, so
+	# the next real look notes and logs it (Steward A3, Dec 21).
+	var frame_was = w.evil_plan.get("revenant_frame", null)
 	var log_size: int = w.dlog.entries.size()
 	var log_seq = w.dlog._seq
 	var was_detailed: bool = w.dlog.detailed
@@ -335,6 +371,10 @@ static func dry_margin(w, v, nominee: String, nominator: String = "") -> float:
 	var margin: float = float(w.meeting.get("vote_parts", {}).get(v.id, {}).get("margin", -99.0))
 	w.rng.state = rng_state
 	w.meeting = meeting_was
+	if frame_was != null:
+		w.evil_plan["revenant_frame"] = frame_was
+	else:
+		w.evil_plan.erase("revenant_frame")
 	w.dlog.entries.resize(log_size)
 	w.dlog._seq = log_seq
 	w.dlog.detailed = was_detailed

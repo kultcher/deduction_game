@@ -70,6 +70,8 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		# An excused caught lie's softer out-rate (LiveAssessment._mark_excuses) is scored by the
 		# movement factor, so it must be in the key (found by test_caught_lie_softening).
 		key_input.append(cards.map(func(c): return c.get("out_rate", -1.0)))
+	if cards.any(func(c): return c.has("report_error")):
+		key_input.append(cards.map(func(c): return c.get("report_error", -1.0)))  # an unmixed list's doubt (_list_broken)
 	if cards.any(func(c): return c.has("broken_chance")):
 		# A count mixed with no broken chance is still mixed (its evil teller says nothing).
 		key_input.append(cards.map(func(c): return [c.get("broken_chance", 0.0), c.get("count_mix", false)]))
@@ -77,8 +79,14 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 			# Whether a count is impossible reads the listener's own sightings (certain_for_count;
 			# Codex on #346), even for a listener with no home nights to key on below.
 			key_input.append(str(view.get("own_home", {}).get("self", "")))
+	if cards.any(func(c): return c.get("kind", "") == "sighting"):
+		# So do the sighting contests (LiveActivity._disproved_vouches).
+		key_input.append(["listener", str(view.get("own_home", {}).get("self", ""))])
 	if cards.any(func(c): return c.get("testimony_only", false)):
 		key_input.append(cards.map(func(c): return [c.get("testimony_only", false), c.get("reported_at")]))
+	elif view.get("chronology", {}).has("curse"):
+		# Under a curse, when something was said decides whether its teller was still good.
+		key_input.append(cards.map(func(c): return c.get("reported_at")))
 	if cards.any(func(c): return c.get("role", "") in ["augur", "psychologist"]) and not case_data.get("reading_challenges", {}).is_empty():
 		# A challenged Augur or Psychologist reading drops its factor (_augur_factors, _psych_factors).
 		key_input.append(case_data.get("reading_challenges", {}).keys())
@@ -107,7 +115,7 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	if "changeling" in view.get("script_minions", []):
 		key_input.append(["changeling", view.script_minions, view.get("evil_count", 2), bool(view.get("face_off", false))])  # stolen faces in the movement model
 	if float(view.get("confessor_share", 0.0)) > 0.0:
-		key_input.append(["confessor_share", view.confessor_share])  # the summons in the movement model
+		key_input.append(["confessor_share", view.confessor_share, view.get("confessor_open"), view.get("confessor_told")])  # the summons in the movement model
 	if (not view.get("own_home", {}).get("nights", {}).is_empty() or not view.get("own_home", {}).get("out_nights", {}).is_empty()) and (has_rel_move or not is_live_view):
 		key_input.append(view.own_home)  # the movement model reads the listener's known home nights
 	# Augur levels and the Hexer factor's day presence (LiveActivity.hex_kills) both read the
@@ -277,11 +285,18 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_fp: Strin
 	# cite), behind a marker quad CaseEvalKernel reads. With none, the case's alone, as before.
 	var spec_cards: Array = cards + (PublicEvidence.claim_cards(view, cards) if PublicEvidence.claims_public else [])
 	var forbidden_specs: PackedInt32Array = Solver.Roles.forbidden_specs(ids, spec_cards) if (live and roles_on) else PackedInt32Array()
-	if live and roles_on and PublicEvidence.claims_public:
-		var bg_specs: PackedInt32Array = Solver.Roles.forbidden_specs(ids, PublicEvidence.claim_cards(view, []))
-		if not bg_specs.is_empty():
-			var marked := PackedInt32Array([-2, -2, bg_specs.size() / 4, 0])
+	if live and roles_on:
+		var bg_specs: PackedInt32Array = Solver.Roles.forbidden_specs(ids, PublicEvidence.claim_cards(view, [])) if PublicEvidence.claims_public else PackedInt32Array()
+		# A reading whose content fails is read again as a bare claim of its gift (_fits_over), which the
+		# placement table can rule out: a Rumormonger holds no lone burden, a night walker isn't the
+		# Unrequited. Classes split on that too, or a legal world stood for an impossible one and gave it a
+		# small weight (Astra, #1245; Michael, Dec 22). A bit of its own: failing it mustn't touch a
+		# reading whose content holds.
+		var told_specs: PackedInt32Array = Solver.Roles.forbidden_specs(ids, declared_cards(cards.filter(func(card): return card.kind == "report")))
+		if not bg_specs.is_empty() or not told_specs.is_empty():
+			var marked := PackedInt32Array([-2, -2, bg_specs.size() / 4, told_specs.size() / 4])
 			marked.append_array(bg_specs)
+			marked.append_array(told_specs)
 			marked.append_array(forbidden_specs)
 			forbidden_specs = marked
 	var curr_conv: bool = Solver._curse_active_at(view, "Current alignment")
@@ -1442,6 +1457,12 @@ static func _list_broken(view: Dictionary, cards: Array, listener: Dictionary) -
 			copy["broken_chance"] = nw_broken.call(card)
 			out.append(copy)
 			continue
+		var err: float = SourceDoubt.unmixed_error(view, listener, card)
+		if err > 0.0:
+			var told: Dictionary = card.duplicate()
+			told["report_error"] = err
+			out.append(told)
+			continue
 		out.append(card)
 	return out
 
@@ -1647,6 +1668,18 @@ static func _personal_fits(view: Dictionary, cc: Dictionary, cards: Array, perso
 		_fits_cache[key] = out
 	return out
 
+## `cards` with every report read as a bare claim of its gift, for the declaration-only check.
+static func declared_cards(cards: Array) -> Array:
+	var claims: Array = []
+	for card in cards:
+		var claim: Dictionary = card
+		if card.kind == "report":
+			claim = card.duplicate()
+			claim.kind = "claim"
+			claim.data = {}
+		claims.append(claim)
+	return claims
+
 static func _fits_over(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary, classes, w_all: PackedFloat64Array = PackedFloat64Array()) -> PackedFloat64Array:
 	var out = PackedFloat64Array()
 	out.resize(cc.team.size())
@@ -1677,14 +1710,7 @@ static func _fits_over(view: Dictionary, cc: Dictionary, cards: Array, knowledge
 	# Only classes that fail the content check need the declaration-only check.
 	var declarations = PackedByteArray()
 	if live and t.has(0.0) and cards.any(func(card): return card.kind == "report"):
-		var claims: Array = []
-		for card in cards:
-			var claim: Dictionary = card
-			if card.kind == "report":
-				claim = card.duplicate()
-				claim.kind = "claim"
-				claim.data = {}
-			claims.append(claim)
+		var claims: Array = declared_cards(cards)
 		var failed: Array = []
 		var at: PackedInt32Array = PackedInt32Array()
 		var failed_cc_idx := PackedInt32Array()

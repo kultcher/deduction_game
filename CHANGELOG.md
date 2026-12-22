@@ -8,7 +8,187 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 22, 2026
+
+### Belief (Lantern)
+- **The player's lookout is believed more:** a listener takes 82% to 98% of it, by how credible they find
+  the player, and 90% at the usual standing. Sightings counted for 41% to 94% before. "Nobody passed" now
+  follows the same rule, which makes it slightly weaker at the usual standing. Golden re-baselined. #1249
+- **Three "maybe it's innocent" allowances drop from 5% to 1%:** a stay-at-home soul being out for no
+  reason, a claimed walker staying home, and a vigil missing someone. The Confessor's own flat 8% doubt is
+  gone. #1249
+- **A disproved alibi costs its liar:** when an NPC saw someone out and a liar says "they were home", the
+  liar loses trust. Of 17 test cases, liars who gained trust fell from 5 to 3; a stolen face could explain
+  those three. #1252
+
+### Evil's behaviour (Beadle)
+- **A Minion backs its Demon's walking claim** with a made-up sighting from its own window. In Beadle's test
+  it took suspicion of a Demon claiming the Night Watch from 17% down to 10%. #1246
+- **"X is lying about that reading" no longer proves the speaker evil:** a good soul wrongly named evil now
+  gives the same answers. Evil keeps a lie that shields its own team, and holds to its verdict on a hanged
+  soul from day to day. Missing lie logs are filled in. #1248
+
+### What the player sees (Herald, Limner, Astra)
+- **Every button has a tooltip,** or is left bare on purpose, in Michael's wording. The shortcut to a picked
+  building now sits on the map. #1253
+- **Agnes is a moving paper puppet** in conversations, and Constance is calmer to match. #1250
+- **Map:** the Chapel Hill sign and the Town Hall's records marker no longer cover cottages. #1247
+- **Faster votes:** working out how much the player swayed each vote moves to the Grim Reveal. About 5
+  seconds less work over six ballots in one test. The influence panel opens at once and fills in as it
+  goes, and closing never waits. #1240, #1241
+
+### Tests
+- **Three agency suites, red since Dec 21, are fixed.** Their checks were stale; the judge hadn't changed.
+  #1251
+
+### Decided, not yet built
+- **Evil's Night Watch bluff** splits about evenly between the frame's home block and that night's murder
+  block, for any evil bluffer. The murder block is the stronger lie, but always using it would be too
+  obvious. Beadle (#1254, open).
+- **No extra Minion backing for that bluff:** it adds only 2 to 5 points of suspicion to the framed soul, and
+  one honest "they never left home" roughly halves the damage.
+
+## Dec 21, 2026
+
+### Playtest 35941 fixes (Herald, Beadle, Lantern, Quill)
+- **Dropdowns close on their own button,** however slow the click. Before, a slow or held click
+  reopened the menu. #1212
+- **"Scroll to bottom" in the text log,** shown once you've scrolled back two pages. Headlines
+  centre on the meeting circle when it holds the stage. #1214
+- **A speaker's card row holds only their own cards** (arrival sightings no longer join it), and a
+  Medium's reading told "last night" no longer ends "home on their." #1213
+- **Shortcuts on a zoomed block:** clicking a building offers a second step, e.g. [Visit the
+  Square] › [Check the Town Hall records]; and "Search here" now names the place ("Search the town
+  well"). #1215
+- **Role hints name the gifts they could be** in a grey caption ("Gifts it could be: …"). While the
+  town takes stock of a hanging, the meeting shows only the answers and "Let the town speak". The
+  case picker gets a Workshop button, and hidden cases show in it again, marked "[hidden]" (a
+  likely cause of a filed case going missing). #1216
+- **A "free" tag** on answers that don't use one of your questions, instead of "(free)". #1219
+- **Citations that fit the case:** Hollis had nominated Nisha citing made-up Night Watch reports
+  that, as he told them, never named her (the planter rewrote them, but his own reasoning kept the
+  old versions). Also: a repeated late relay is said as agreement, and a cited sighting says its
+  night. Golden re-baselined. Beadle. #1218
+- **Replies to an "X is good" case speak about clearing them,** in 15 voices, instead of reading as
+  if you'd accused them. #1221
+- **A Veteran never doubts its own gift** (surviving the attack can't be faked), and the stance log
+  shows real suspicion beside the number clamped at zero. Lantern. #1220
+- **A relayed dead reading can be contested:** when someone tells the town a reading a dead soul
+  supposedly gave them, a living soul the dead told otherwise answers ("That isn't what they told
+  me"), and each listener keeps one version. Evil answers only for a night before its own talk
+  with the dead. Beadle. #1234
+- **Evil waits a day before planting another sighting on someone who publicly denied one,** and the
+  plant leans to the evil soul living on the murder block. In 35941 Lian planted sightings of Odette
+  on days 4 and 5, and she denied each. Golden re-baselined. Beadle. #1226
+
+### Smarter evil and balance (Beadle)
+- **A faked quiet night:** behind an evil Warden or Veteran bluff, the Demon may walk to a dead soul's home
+  instead of killing, so the bluffer has a save to claim. 2 in 5 on an eligible night, at most once a game,
+  with no trace. The Diabologue explains it. #1243, #1244
+- **A weaker pile-on ("lowest", Michael):** each voice already against a nominee pushes the other
+  voters toward yes by two-thirds as much as before, up to a lower cap (`CONSENSUS_BASE`
+  0.09 → 0.06, cap 0.22 → 0.15). In Beadle's 10-game test, hangings that needed the pile-on fell
+  from 1 in 3 to 1 in 5, and unanimous votes by about a third, with no stalling. Golden
+  re-baselined. #1230
+- **Confirming readings earn less trust:** a reading that agrees with the listener lifts trust in its
+  teller about a third less, and one that just repeats a hanging earns nothing for agreeing with
+  what the listener already believed. In 35941, everyone who voted to hang Merrin had trusted Lian
+  more for calling Merrin the Revenant. Golden re-baselined. Lantern. #1224
+- **The Demon reads an unclaimed walker as a likely walking gift (3.5):** a good soul it saw out
+  with its own eyes, who hasn't claimed, is weighed as a kill target at the average worth of the
+  walking gifts it could be. No scale-down and no seen-twice rule (Michael). #1206
+- **A reading invented for the dead (3.3, option 2):** an evil soul that really talked with a dead
+  good soul who never claimed publicly may say the dead confided a fitting gift and a reading
+  ("Before she died, she told me she was the Archivist…"). It happens half the time it's possible
+  (`DEAD_INVENTION_CHANCE` 0.5, approved). Golden re-baselined. #1209
+
+### The case and the Test juror (Quill)
+- **A lie call on a speaker's own clashing statements keeps the clash:** in 73956, calling
+  Bartholomew's count of nobody a lie, beside his own sighting of Merrin that night, now reads
+  "The town would press Bartholomew as the liar" instead of no verdict. #1208
+- **The Test juror keeps a lie-called reading at full weight,** so the test tool agrees with the
+  badge (73956's case #186 had read ×1.42 there against ×4.89 on the badge). #1210
+
+### Belief and speed (Lantern, Argon)
+- **Night secrets are gone from the judge** (Michael: abandoned for strictly mechanical
+  explanations). A good soul is out only on a walking gift, the Unrequited's visit or a
+  Confessor's summons. No change in play; golden moved only by float rounding. #1229
+- **A cache fix:** the judgement cache now judges on the same timeline its key describes. It had
+  blocked #1230. No change in play. #1233
+- **Faster dawns:** the daily belief rebuild re-tests only what could have moved (Argon's work,
+  finished by Lantern). A day-4 dawn on 58715 runs about 18% faster, with nothing an NPC says or
+  does changed (Michael accepted option (b), the small approximation that buys it). #1186
+
+### Doubt the game never needed (Lantern)
+- **Night Watch and Monitor reports** are doubted only as far as their watcher may have been poisoned or
+  Delusional. The flat 8% error is gone.
+- **"I was home" from someone claiming a stay-at-home gift** is taken for a routine lie 1 time in 50, not 1
+  in 5. The Unrequited, a lie since excused and a tolling Sexton keep the older rates.
+- **The Confessor's summons** stops excusing people once no one can still be the Confessor (to revisit when
+  good NPCs can lie).
+- **A lying Night Watch's list no longer tells against whoever it leaves out.** In 35941, Hollis's false
+  lists drew suspicion off Lian. In the re-baselined golden games, one town now hangs the Demon instead of
+  a good soul. #1238
+
+### Wording and fixes (Herald)
+- **Ward and sigil texts say "an attack" came, not "the Demon",** since a ward also stops a Brute. The
+  Ward page no longer promises that nobody dies that night, which is wrong with a Breathstealer. #1239
+- **"Replay tutorial" asks before it ends your case,** and closes the title screen and its music first.
+  The meeting's opening strike no longer sounds over the title screen. #1242
+
+### Docs and decisions (Vicar)
+- **Design note: "nothing explains this, so she's lying"** (from 35941): why Lian's Gravedigger lie
+  barely moved anyone, and Michael's answers. Lantern's re-test found the main cause is how much
+  of a heard sighting fades with doubt in the witness. #1225, #1227
+- **Night secrets excised from the docs** (DESIGN, the design notes, the dialogue design). #1227,
+  #1228
+- **The Dec 21 maintenance report.** Steward. #1231
+- **Michael's evening decisions** on the doubt changes and smarter evil. #1237
+- **A study of how the judge weighs burdens,** with a role-claim fault it found, for Lantern to review. #1245
+- **A hold on new backlog work** for all leads until Michael lifts it; assigned work continues.
+  #1223
+- **Eight role pitches recorded,** one from each lead, then refined with Michael; none is an approved
+  design yet (`docs/design/role_pitches_dec21.md`). #1232, #1236
+- **Recorded:** Michael's 35941 rulings (#1217), his other Dec 21 decisions (#1211), and a test-first
+  item, evil corroborating a teammate's walking claim (#1222).
+
+### Decided, not yet built
+- **Honest claims followed in full:** now the other belief changes have landed, an A/B test.
+- **The Warden save's flat 70%** replaced by the real explanations for a quiet night. Lantern.
+- **The hold is lifted for smarter evil only;** it stays for other new backlog work.
+- **Log hiding and unhiding a card** (Herald, `[open]`).
+
 ## Dec 20, 2026
+
+### Playtest 73956 fixes (evening)
+- **The Coroner's review of playtest 73956:** evil won on night 5, after the town hanged Hollis
+  (good) on a made-up Revenant read and Merrin (good) on the Demon's invented sighting. #1189
+- **The lookout's result names who stayed home:** "Nobody stirred." or "X went out.", then "A, B
+  and C did not leave their homes." Michael's wording. #1201
+- **Each cottage shows its resident's initial** on the map, faded once they're dead. #1193
+- **Vote callouts:** up to three voters' lines bubble by their standees as their votes land. #1204
+- **The kill wheel lands on no one on a quiet night that wasn't your ward,** so it no longer points
+  at the person a Warden saved. #1195
+- **The case board draws talking pairs side by side,** so a conversation's node sits between them.
+  NPCs no longer pass on a conversation the town view already showed you. #1188, #1191
+- **Profile lists get bullets, and an NPC's question holds the floor** until you answer or decline.
+  #1196
+- **Wording:** close-vote lines say the closeness was the speaker's own, the one on the block gets
+  its own line when the town settles on hanging it, and a passed-on reading is no longer called the
+  teller's "Seer report". #1197, #1205
+- **A Lamplighter's count against its own sighting tells against the teller:** Bartholomew's count
+  of nobody, beside his own sighting of Merrin, now registers. Lantern. #1200
+- **Lamplighter bluffs and broken counts start from the claimed walkers,** not the true number evil
+  can't know. Beadle. #1198
+- **A failed kill's penalty lifts once whoever saved them is gone,** so the Demon no longer avoids a
+  target all game after the claimed Warden dies. #1199
+- **A revealed Revenant isn't asked about** ("did we hang the right one?"). #1203
+- **Poison rather than kill (smarter evil 3.2):** evil keeps a strong ongoing gift poisoned when its
+  readings already mislead, instead of killing it. #1187
+- **Michael's map edits** (buildings and all 12 cottage spots moved). #1202
+- **Deliberation runs off the main thread** with live dawn progress and a spinner, so the window
+  stays responsive. No change in play. Argon. #1207
+- **Recorded:** Michael's Dec 21 backlog additions and 73956 answers. #1192, #1194
 
 ### Playtest 58715 fixes (Herald, Lantern, Beadle)
 - **The Coroner's review of playtest 58715:** evil won on night 6. Merrin, the Demon, survived two

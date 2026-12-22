@@ -161,6 +161,12 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 	# Public role claims (Michael, Dec 7): carried beside the timeline, and read into it only for
 	# a case put to a juror (a presented snapshot here, or Jury.evaluate's PublicEvidence.presented).
 	view["public_claim_events"] = snapshot.get("public_claim_events", []).duplicate(true)
+	# Who could still be the Confessor, for its summons (Michael, Dec 21). The listener knows its own gift.
+	var gifts: Dictionary = LiveActivity.claimed_gifts(view)
+	var own_gift: String = str(snapshot.get("listener", {}).get("own_gift", ""))
+	if own_gift != "":
+		gifts[str(snapshot.listener.id)] = [own_gift]
+	LiveActivity.mark_confessor_open(view, gifts)
 	if bool(snapshot.get("presented", false)) and not view.public_claim_events.is_empty():
 		view.timeline.events.append_array(view.public_claim_events)
 		view.world_options["roles"] = true  # the claims are role evidence, cited or not (Codex on #814)
@@ -192,7 +198,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 			for id in argument.workshop_case.get("reading_challenges", {}):
 				var challenge = argument.workshop_case.reading_challenges[id]
 				if not preload("res://workshop/reading_challenges.gd").valid(view, id, challenge) or id not in argument.workshop_case.cards or not challenge.get("supports", []).all(func(s): return s in argument.workshop_case.cards):
-					result.issues.append("Invalid reading challenge or missing grounds.")
+					result.issues.append(INVALID_CHALLENGE)
 		var value = _case(snapshot, root, epoch, [], result.issues)
 		value["arguments"] = []
 		for argument in snapshot.arguments:
@@ -424,6 +430,7 @@ static func _case(snapshot: Dictionary, argument: Dictionary, epoch: String, pat
 ## A hanged person's Demon premises (Michael, Nov 19): the Workshop offers "was the Demon
 ## when hanged" only where a Scion is on the script, and never "is not the Demon". A saved
 ## case that already uses one is refused here, as any unsupported premise is.
+const INVALID_CHALLENGE = "Invalid reading challenge or missing grounds."
 const HANGED_NOT_DEMON_ISSUE = "Once the town has hanged someone, a case can't clear them of being the Demon."
 const HANGED_NO_SCION_ISSUE = "With no Scion in this town, hanging the Demon would already have saved it."
 

@@ -70,6 +70,9 @@ var case_state = CaseState.new()   # view, filters and selection shared by every
 var map
 var map_stage: Control
 var travel_button: Button   # "Travel to <block>" at the foot of a block's close-up (Michael, Nov 28)
+var travel_row: HFlowContainer   # that button, then the shortcut for a building picked on the block (Michael, Dec 22)
+var shortcut_step: HBoxContainer
+var shortcut_button: Button
 var gossip_button: Button   # "Listen to the gossip" once committed to the Square, evenings (Dec 1)
 var town_hall_button: Button   # "Check the Town Hall Records (n/3)" once committed to the Square, morning/afternoon (Dec 1)
 var conversation_view
@@ -332,6 +335,8 @@ func _new_case() -> void:
 			remove_child(node)
 			node.queue_free()
 	_reveal_after_pacing = false
+	if meeting_view != null:
+		meeting_view.cancel_arrival()
 	_side_after_count = false   # a sidebar refresh waiting on the last case's count doesn't carry over
 	daily_guess_open = false
 	daily_guess_off_for = null
@@ -369,6 +374,7 @@ func _new_case() -> void:
 			g.storyteller_setting = new_case_screen.storyteller
 		_print(g.new_case(int(seed_box.value), int(size_opt.get_item_metadata(size_opt.selected)),
 			current_script.duplicate_script() if current_script != null else null))
+	g.influence.defer_votes = true
 	_consume_headlines()
 	# The Mistaken term's tooltip names only the causes this case's script allows.
 	TextTerms.set_honest_causes(preload("res://workshop/reading_challenges.gd").game_honest_causes(g.w.case_script))
@@ -400,6 +406,8 @@ func _input(ev: InputEvent) -> void:
 			and input.is_visible_in_tree() and not (title_screen != null and title_screen.visible):
 		input.grab_focus()
 func _open_case_view() -> void:
+	if _held_for_reveal():
+		return   # the board uses the solver, as the reveal does while it compares votes
 	case_view.refresh()
 	case_view.visible = true
 
@@ -456,7 +464,21 @@ func open_field_manual(page_id: String = "") -> bool:
 		var sheet = g.w.case_script
 		script_roles = sheet.town + sheet.minions + sheet.demons
 	# Its contents page offers the tutorial again (Michael, Dec 20; it was in More).
-	return FieldManual.open(self, script_roles, page_id, not GameSettings.release_ui(), start_tutorial.bind([]))
+	return FieldManual.open(self, script_roles, page_id, not GameSettings.release_ui(), _replay_tutorial)
+
+## "Replay tutorial" in the Diabologue. From the title it closes the title first, and its music
+## with it, as the title's own Tutorial does. Mid-case it asks before the case is lost, as Main
+## Menu does (Michael, Dec 21; maintenance report A-H1).
+func _replay_tutorial() -> void:
+	if _cmd_busy or (g != null and (g.workshop_presenting or g.meeting_streaming())):
+		return
+	if title_screen != null and title_screen.visible:
+		title_screen.hide()
+		start_tutorial()
+	elif g != null and not g.w.game_over:
+		QuitConfirm.request(self, true, "tutorial", start_tutorial)
+	else:
+		start_tutorial()
 
 ## Back to the title screen (Michael, Dec 6). Mid-case it asks first, as leaving does; the case
 ## stays behind the title until a new one is dealt, and any tutorial ends.
@@ -473,6 +495,7 @@ func _request_main_menu() -> void:
 func show_main_menu() -> void:
 	_end_tutorial()
 	Sfx.set_loop(self, "crowd", false)
+	meeting_view.cancel_arrival()
 	# The case's own windows (the script, Case notes, any picker or popup) close, so none sits
 	# over the title or its New Case screen (Codex on #809).
 	for win in find_children("*", "Window", true, false):
@@ -529,7 +552,26 @@ func open_reveal() -> void:
 		_reveal_after_pacing = true   # the hanging or the night plays out first
 		return
 	reveal_seen_for = g
-	RevealOverlay.open(self, g, DailyGuess.verdict(g), Callable(), reduced_motion)
+	var reveal := RevealOverlay.open(self, g, DailyGuess.verdict(g), Callable(), reduced_motion)
+	# The reveal compares votes on another thread, with the solver the case board uses too. Behind
+	# it, the board's timers pause (the Workshop re-judges a case 0.45 s after a refresh) and the
+	# screen's refreshes wait (Bailiff on #1240, Dec 22).
+	case_view.process_mode = Node.PROCESS_MODE_DISABLED
+	reveal.tree_exited.connect(func():
+		case_view.process_mode = Node.PROCESS_MODE_INHERIT
+		if _refresh_after_reveal:
+			_refresh_after_reveal = false
+			_refresh_all.call_deferred(), CONNECT_ONE_SHOT)
+
+var _refresh_after_reveal: bool = false
+
+## True while the grim reveal is comparing votes: a refresh waits until it has gone.
+func _held_for_reveal() -> bool:
+	var reveal = get_node_or_null("GrimReveal")
+	if reveal == null or not reveal.scoring():
+		return false
+	_refresh_after_reveal = true
+	return true
 
 ## Closing the meeting: the daily guess comes first, unless it's off for this case.
 func close_meeting() -> void:
@@ -1157,6 +1199,8 @@ var _day_pick: String = ""   # the person you clicked this phase (the profile pa
 var _loc_pick: String = ""   # a building picked on the zoomed block before committing to it (U4)
 
 func _refresh_all() -> void:
+	if _held_for_reveal():
+		return
 	if conversation_finished or _phase_held:
 		# The talk's last answer (or a reading: the records, gossip, a scene's traces) has
 		# already ended the phase in the game, but the screen holds the old one (the clock, the
@@ -1331,12 +1375,41 @@ func _sync_travel_button() -> void:
 		# Greyed out once read today, as well as at 0/3 (Michael, Dec 7): the sim refuses a second
 		# read the same day, and the tooltip says so in his approved words.
 		town_hall_button.disabled = g == null or not g.w.town_hall_open_today()
-		town_hall_button.tooltip_text = TOWN_HALL_READ_TODAY if g != null and g.w.town_hall_uses_left > 0 and not g.w.town_hall_open_today() else ""
+		var shut: String = Actions.records_refusal(self) if town_hall_button.disabled and g != null else ""
+		town_hall_button.tooltip_text = shut if shut != "" else TermDefs.control_tip("Check the Town Hall records")
 	if show:
 		var label: String = "Travel to %s" % C.block_name(zb)
 		if travel_button.text != label:
 			travel_button.text = label
 		travel_button.set_meta("block", zb)
+	_sync_shortcut(zb if show else "")
+
+## The second step beside "Travel to <block>": what you'd do at the building picked there.
+func _sync_shortcut(zb: String) -> void:
+	var picked: String = _loc_pick if zb != "" and _loc_pick != "" and g.w.loc_block(_loc_pick) == zb else ""
+	var shortcut: Dictionary = Actions.place_shortcut(self, picked)
+	shortcut_step.visible = not shortcut.is_empty()
+	if shortcut.is_empty():
+		return
+	if shortcut_button.text != shortcut["label"]:
+		shortcut_button.text = shortcut["label"]
+	# Greyed before its travel can run when the tutorial forbids it (Codex on #1215).
+	var held: String = tutorial.button_block(shortcut["label"]) if tutorial != null and tutorial.active() else ""
+	shortcut_button.disabled = held != "" or bool(shortcut.get("disabled", false))
+	# Why it's greyed, or what it does; "Go to" is a visit to the block at that spot.
+	var tip: String = held if held != "" else str(shortcut.get("tip", ""))
+	if tip == "":
+		tip = TermDefs.control_tip(shortcut["label"])
+	shortcut_button.tooltip_text = tip if tip != "" else TermDefs.control_tip("Visit")
+
+func _on_shortcut_pressed() -> void:
+	if _cmd_busy or g == null or _loc_pick == "":
+		return
+	var shortcut: Dictionary = Actions.place_shortcut(self, _loc_pick)
+	if shortcut.is_empty() or shortcut.get("disabled", false):
+		return
+	var cmds: Array = shortcut["cmds"]
+	preload("res://ui/travel_confirm.gd").request(self, g, g.w.loc_block(_loc_pick), func(): _run_seq(cmds))
 
 func _on_travel_pressed() -> void:
 	if _cmd_busy or g == null or not travel_button.has_meta("block"):
@@ -1441,8 +1514,8 @@ func _on_map_clicked(kind: String, id: String) -> void:
 				map.refresh()
 			elif not g.moved and map.zoom_block == target_block and kind in ["location", "scene"]:
 				# On the block you're looking at, a building is picked before committing to the
-				# block: the actions offer [Visit the block] > [what you'd do there], the second a
-				# shortcut (playtest 35941, U4).
+				# block: the map's foot offers [Travel to the block] > [what you'd do there], the
+				# second a shortcut (playtest 35941, U4).
 				_loc_pick = id
 				Actions.refresh(self)
 			return
@@ -1531,6 +1604,8 @@ func _day_sightings_check(refill: Callable) -> CheckBox:
 			_refresh_side())
 	return box
 func _refresh_side() -> void:
+	if _held_for_reveal():
+		return
 	if g == null or side_list == null:
 		return
 	side_list.reset()
