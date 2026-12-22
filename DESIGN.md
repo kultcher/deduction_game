@@ -646,7 +646,8 @@ to hear how that villager reads the hanging and how many evil they think the tow
 hanged. This doesn't apply to the Demon's victims. NPCs can also ask whether you
 think an unproved execution was right, and from the second hanging they can ask for
 your count. These are opinions, not role reveals; even a hanged Demon is discussed
-as “one of them.”
+as “one of them.” An evil soul keeps to the first verdict it gives aloud, unless the town's
+view of the hanged has since crossed to the other side (Michael, Dec 21).
 
 **Your answers can travel (#1076–1077).** Recent suspicions, clears and verdicts on
 hangings can be passed on or cited at the meeting. NPCs can call you out for reversing
@@ -1258,7 +1259,8 @@ accounts for, so neither the reveal nor the owned lie is a tell.
   reading that calls them evil, a good soul that knows it's Marked mostly owns it (when it has told
   anyone, or isn't wholly closed today), otherwise denies it; evil bluffs Marked on the usual draw,
   in the same words, or says the reader is lying, their gift is turned, or simply denies it, each a
-  logged lie; any other good soul denies it or says the reader's gift misled them. Pressed with a
+  logged lie; any other good soul gives the same three answers, drawn as evenly, since it knows the
+  reading is wrong and may take the reader for a liar (Michael, Dec 21). Pressed with a
   sighting it answers with "I was home", a Changeling or Confessor guess may replace "the witness
   is lying" where the script allows one. A denial or a guess leads into the usual gift answer, so
   nothing in it tells good from evil.
