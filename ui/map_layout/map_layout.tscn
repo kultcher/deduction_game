@@ -192,7 +192,7 @@ position = Vector2(330, 30)
 script = ExtResource("4_7gxkj")
 
 [node name="hill" type="Node2D" parent="Signs" unique_id=1416439916]
-position = Vector2(995, 62)
+position = Vector2(957, 62)
 script = ExtResource("4_7gxkj")
 
 [node name="square" type="Node2D" parent="Signs" unique_id=1476231058]
