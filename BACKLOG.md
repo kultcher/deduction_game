@@ -36,9 +36,8 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   1. Log hiding and unhiding a card
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [Interface](#interface)
-    1. Ensure most buttons have tooltips
-    2. Move the block headers on the map
-    3. A card icon in the VN dialogue window
+    1. Move the block headers on the map
+    2. A card icon in the VN dialogue window
   - [NPC behaviour](#npc-behaviour)
     1. A gift-holder seeks protection before revealing
     2. Good NPCs lie tactically
@@ -162,9 +161,6 @@ The last item before Dec 21, Succession breaks earlier clears, was checked and c
 ## 2. Small features and tuning (a day or so each)
 
 ### Interface
-
-- **Ensure most buttons have tooltips** (Michael, Dec 20). Owner **Herald**. `[decided]` * Built
-  Dec 22 from Michael's edited list (#1253); all the wording is approved. The crime-scene line follows.
 
 - **Move the block headers on the map** (Michael, Dec 20): the Square, Chapel Hill and the Market
   headers go below their blocks; the Docks header stays above. Owner **Herald**. `[decided]` *

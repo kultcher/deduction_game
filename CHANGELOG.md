@@ -20,8 +20,17 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **A disproved alibi costs its liar:** when an NPC saw someone out and a liar says "they were home", the
   liar loses trust. Of 17 test cases, liars who gained trust fell from 5 to 3; a stolen face could explain
   those three. #1252
+- **Impossible towns weigh nothing:** the judge gave a small weight to towns the deal can never make, where a
+  Rumormonger holds a burden alone. Found by Astra (#1245). Private beliefs move by less than 0.01, and no
+  words, votes or outcomes change. Golden re-baselined. #1262
 
-### Evil's behaviour (Beadle)
+### Evil's behaviour (Beadle, Lantern)
+- **Evil's Night Watch bluff splits its watch** about evenly between the frame's home block and that night's
+  murder block, for any evil bluffer (Michael). The murder block is the stronger lie, but always using it
+  would be too obvious. How often the town hears it barely changes, about half the kill nights either way.
+  #1254, #1260
+- **Evil knows what a Revenant's curse proves:** it no longer denies what the whole town saw, such as claiming
+  a cursed soul had been the Clerk. #1261
 - **A Minion backs its Demon's walking claim** with a made-up sighting from its own window. In Beadle's test
   it took suspicion of a Demon claiming the Night Watch from 17% down to 10%. #1246
 - **"X is lying about that reading" no longer proves the speaker evil:** a good soul wrongly named evil now
@@ -30,22 +39,25 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 
 ### What the player sees (Herald, Limner, Astra)
 - **Every button has a tooltip,** or is left bare on purpose, in Michael's wording. The shortcut to a picked
-  building now sits on the map. #1253
+  building now sits on the map. #1253, #1258
 - **Agnes is a moving paper puppet** in conversations, and Constance is calmer to match. #1250
 - **Map:** the Chapel Hill sign and the Town Hall's records marker no longer cover cottages. #1247
 - **Faster votes:** working out how much the player swayed each vote moves to the Grim Reveal. About 5
   seconds less work over six ballots in one test. The influence panel opens at once and fills in as it
   goes, and closing never waits. #1240, #1241
 
+### The case (Quill)
+- **Switching a relay challenge to the Medium no longer accuses them of lying** when the player hadn't chosen
+  that. "Mistaken" stays mistaken, or nothing is chosen, and a case with an unchosen challenge can't be filed.
+  #1256
+
 ### Tests
+- **The Unrequited's withholding suite is fixed.** It had been stale since #1191. #1257
 - **Three agency suites, red since Dec 21, are fixed.** Their checks were stale; the judge hadn't changed.
   #1251
 
-### Decided, not yet built
-- **Evil's Night Watch bluff** splits about evenly between the frame's home block and that night's murder
-  block, for any evil bluffer. The murder block is the stronger lie, but always using it would be too
-  obvious. Beadle (#1254, open).
-- **No extra Minion backing for that bluff:** it adds only 2 to 5 points of suspicion to the framed soul, and
+### Decided against
+- **Extra Minion backing for evil's Night Watch bluff:** it adds only 2 to 5 points of suspicion to the framed soul, and
   one honest "they never left home" roughly halves the damage.
 
 ## Dec 21, 2026

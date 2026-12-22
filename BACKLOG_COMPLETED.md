@@ -18,6 +18,8 @@ session notes are kept for the record; code pointers may have moved since.
     2 in 5 on an eligible night, at most once a game. The Warden save rework that goes with it stays in
     BACKLOG.md.
   - **A Minion backs its Demon's walking claim with a made-up sighting** (3.6): #1246.
+- **Ensure most buttons have tooltips** (section 2, Interface; Michael, Dec 20; Herald): #1253, from
+  Michael's edited list, with the crime-scene line in #1258.
 
 ## Built, Dec 20 and 21, 2026 (recorded by Claude-Vicar)
 
