@@ -112,7 +112,8 @@ step 4.
    - **A rework of the Warden save's flat 70%** (Michael, Dec 21). Replace it with the real explanations
      for a quiet night: a Veteran, a broken Warden, or a faked one. The player's ward isn't one of them,
      because both of its outcomes are announced at the next meeting. Lantern brings its shape to Michael
-     first. Owner **Lantern**. `[decided: direction]`
+     first. **Still open (Michael, Dec 22):** he wants an honest Warden to keep some credit for a save, and
+     Lantern is reworking the numbers. Owner **Lantern**. `[decided: direction]`
 
    **Not going ahead (Michael, Dec 22):** backing evil's Night Watch bluff with a Minion, whether the Demon
    claims the Minion's block or the Minion seconds the sighting. Backing adds only 2 to 5 points of
