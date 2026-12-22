@@ -1,6 +1,6 @@
-# 2026-12-22, Claude-Lantern: three doubt allowances the game never needed (claude/lantern-doubt-allowances)
+# 2026-12-22, Claude-Lantern: three doubt allowances the game never needed, and a liar's watch list (claude/lantern-doubt-allowances)
 
-- **Base:** `main` at `6d1a2f22`. **Status:** ready for review; moves golden, re-baselined as `baseline_eb2f725`. **Next:** Bailiff.
+- **Base:** `main` at `6d1a2f22`. **Status:** ready for review; moves golden, re-baselined as `baseline_27a8935`. **Next:** Bailiff.
 - **Asked by:** Michael, Dec 21 (through Seneschal), from the night-walk measurements in
   `docs/design/nothing_explains_it.md`.
 
@@ -19,6 +19,14 @@
    haven't claimed another gift. Michael's note is beside it: "we may need to revisit this when we
    add good NPCs that can lie". The "lie about me" check (`sim/lie_guilt.gd`) reads the same rule.
 
+4. **Who a lying Night Watch leaves off its list no longer counts** (playtest 35941; Michael, Dec 21).
+   In worlds where the watcher was evil, the judge ignored the names on the list but still believed
+   who was missing, so Hollis's false lists told against Dorian, an honest Lamplighter, and drew
+   suspicion off Lian. The 8% had softened it; without it one false "nobody stirred" took an honest
+   Lamplighter from 32% to 94% evil in a small made-up town (65% on `main`). The Monitor's "no one
+   walked" got the same treatment on Dec 4. Measured on 35941, held fixed, together with the next
+   PR's changes: Lian goes from 0.17 to 0.52 for Isolde and 0.27 to 0.58 for Odette.
+
 **Found on the way (CI, `test_beliefs`):** a listener persuaded that a watcher's gift was turned that
 night kept believing the list almost in full. The flat 8% had hidden it. The judge now counts that
 persuaded doubt as the list's chance of being broken (0.822 → 0.782 in the suite; 0.821 → 0.820 on
@@ -29,7 +37,7 @@ for it to go, in the next PR.
 
 ## Watch
 In the six-game test of change 1 (seeds 3000-3005, 10 NPCs), good won 3 of 6, against 6 of 6 as
-played. Six games can't show an effect, but it's worth watching in the next sweep. That arm also gave
+played. Six games can't show an effect, but it's worth watching in the next sweep. It had the liar's-list bug at its sharpest, which may be why; not checked. It also gave
 unmixed lists and Monitors almost no doubt at all; this build gives them their real chance.
 
 ## Measured
