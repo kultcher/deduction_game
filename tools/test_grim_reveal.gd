@@ -307,8 +307,10 @@ func _check_pending_report(g: Game) -> void:
 	record.pending = [{"task": 1}, {"task": 2}]
 	var overlay = RevealOverlay.open(host, g, DailyGuess.verdict(g), Callable(), true)
 	overlay.show_final()
-	check(overlay._final.find_child("TruthGrid", true, false) != null and overlay._progress != null,
-		"immediate skip shows the town while the report is pending")
+	var early = overlay._influence
+	check(overlay._final.find_child("TruthGrid", true, false) != null and early != null and early.waiting,
+		"immediate skip shows the town, with the influence panel open and waiting on the votes")
+	check(record.pending.size() == 2, "opening the panel doesn't finish the queue on the main thread")
 	overlay._process(0.0)
 	host.remove_child(overlay)
 	overlay.free()
@@ -321,7 +323,8 @@ func _check_pending_report(g: Game) -> void:
 		await process_frame
 		if not overlay.is_processing():
 			break
-	check(record.pending.is_empty() and overlay._final.find_child("YourInfluence", true, false) != null,
+	check(record.pending.is_empty() and overlay._influence != null and not overlay._influence.waiting
+		and overlay._final.is_ancestor_of(overlay._influence),
 		"reopening and watching again attach the completed report")
 	check(record.summarize() == summary, "watching again preserves the report")
 	host.queue_free()
