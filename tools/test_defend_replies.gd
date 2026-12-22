@@ -29,6 +29,16 @@ func _reply(w, listener, ctype: String, subject, stance: String) -> String:
 		[subject.id], a, {"people": [], "listener": {}}, {"selected": ["c1"]}, stance, false, false, "canonical", {})
 	return str(r.get("text", ""))
 
+## A reply on a named route, from a hand-built assessment as above.
+func _route(w, listener, subject, stance: String, status: String, extra: Dictionary) -> String:
+	var rivals: Array = [{"id": extra.rival, "shift": 0.4, "posterior": 0.8}] if extra.has("rival") else []
+	var a: Dictionary = {"agreement": -0.5 if extra.has("rival") else 0.4, "stance": stance, "path_kind": "reading", "assessment": {"status": "ok"},
+		"case_eval": {"consistent": true, "impossible": false, "posterior": 0.5, "movement": [], "rivals": rivals},
+		"reasoning": {"status": status, "support_exhausted": extra.has("rival"), "considered": ["c1"], "ignored": [], "ignored_lines": [],
+			"private_checks": {"fatal": false, "objections": [], "rejected": []}}}
+	return str(Presentations.render_workshop_reply(w, listener, {"type": "good", "a": subject.id, "at": "Original alignment"},
+		[subject.id], a, {"people": [], "listener": {}}, {"selected": ["c1"]}, stance, extra.get("already", false), false, "canonical", {}).get("text", ""))
+
 func _init() -> void:
 	# Any 10-person deal: the check needs a cast, not a scenario.
 	var found: Dictionary = FixtureSeeds.search_deal(func(_g): return {"any": true}, 10)
@@ -50,6 +60,22 @@ func _init() -> void:
 		check(line.call("present_defend_reject", subject) in reject and not (suspect.name in reject), "%s, unmoved by a defence: %s" % [listener.id, reject])
 		var notdemon: String = _reply(w, listener, "notdemon", subject, "partial")
 		check(line.call("present_defend_partial", subject) in notdemon, "%s, the same for 'isn't the Demon'" % listener.id)
+		# Every other route a clearing case can take (playtest 32927): the voice's clearing line where
+		# it has one, and never its accusing twin.
+		for route in [["present_accept_open", "accept", "provisional", {}], ["present_accept_solid", "accept", "entailed_in_attention", {}],
+				["present_defend_partial", "partial", "provisional", {}], ["present_already", "reject", "provisional", {"already": true}],
+				["present_points_elsewhere", "reject", "counterexample_found", {"rival": suspect.id}]]:
+			var said: String = _route(w, listener, subject, route[1], route[2], route[3])
+			var want_key: String = Presentations.clear_key(listener.id, route[0])
+			var fill := func(k: String) -> String: return str(v.get(k, "@none")).replace("{target}", subject.name).replace("{rival}", suspect.name)
+			check(fill.call(want_key) in said and (want_key == route[0] or not (fill.call(route[0]) in said)), "%s, %s for a clearing case: %s" % [listener.id, route[0], said])
+		# Told before the town that they're good, they thank the player, good or evil alike.
+		var mine: String = _route(w, listener, listener, "reject", "provisional", {"already": true})
+		var evil_mine: String = str(Presentations.render_evil_override(w, listener, {"type": "good", "a": listener.id}, "partial", false, false, "town", "canonical", {}).get("text", ""))
+		check(mine == evil_mine and str(v["self_support_thanks"]) in mine and not (listener.name in mine), "%s, hearing they're good: %s" % [listener.id, mine])
+		# Evil speaking over its good self uses the same clearing lines.
+		var ev_part: String = str(Presentations.render_evil_override(w, listener, {"type": "good", "a": subject.id}, "partial", false, false, "town", "canonical", {}).get("text", ""))
+		check(line.call("present_defend_partial", subject) in ev_part, "%s, evil and partly moved: %s" % [listener.id, ev_part])
 		# An accusing case still names their own suspect, as before.
 		var accuse: String = _reply(w, listener, "evil", subject, "partial")
 		check(suspect.name in accuse and not (line.call("present_defend_partial", subject) in accuse), "%s, an accusation keeps its line: %s" % [listener.id, accuse])

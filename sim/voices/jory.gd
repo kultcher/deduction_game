@@ -215,6 +215,7 @@ const LINES = {
 	"present_defend_open": "Could be! Could be something else too, so I'm not clearing {target} just yet.",
 	"present_alt_marked": "Especially if {marked} turns out to be Marked!",
 	"present_points_elsewhere": "Wait, doesn't that pull suspicion off {target} and point way harder at {rival}?",
+	"present_points_elsewhere_clear": "Wait, doesn't that kind of work against clearing {target}, and point way harder at {rival}?",
 	"present_weighs_against": "Hold on, those cards actually cut against your take on {target}!",
 	"present_conflict_weighing": "Wait, those reports totally clash, so now I'm trying to figure out who's wrong!",
 	"present_conditional": "Hang on, that only works if your extra guesses are right too!",

@@ -30,6 +30,7 @@ func _init() -> void:
 	_presented(true)
 	_presented(false)
 	_walking_gift()
+	_refused_not_lied()
 	print("Trapped explanation: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -68,6 +69,25 @@ func _helper() -> void:
 	var e = w.evil_team()[0]
 	_out(g, e)
 	_check(MindPress.trapped_explanation(w, e, 1).is_empty(), "an evil NPC never explains its night")
+
+## Owning a night after a home alibi admits the lie; after a refusal, or never having been asked, it
+## doesn't claim one (playtest 32927: Isolde "only lied because I was afraid", having refused).
+func _refused_not_lied() -> void:
+	const Voices = preload("res://sim/dialogue_voices.gd")
+	var g = _game()
+	for n in g.w.npcs.filter(func(x): return Voices.VOICES.has(x.id)):
+		var v: Dictionary = Voices.VOICES[n.id]
+		var lie: String = str(v["trapped_night_out"])
+		var kept: String = str(v.get("trapped_night_out_refused", lie))
+		var accounts := {"lied": {"kind": "alibi", "home": true}, "refused": {"kind": "refusal"}, "unasked": {}}
+		for how in accounts:
+			n.dialogue_memory["night_accounts"] = {"1": accounts[how]} if not accounts[how].is_empty() else {}
+			var said: String = str(MindPress._trapped_line(n, 1).get("text", ""))
+			_check((lie if how == "lied" else kept) in said, "%s, %s: %s" % [n.id, how, said])
+		# Owned once already: whether there was a lie behind it is remembered.
+		n.dialogue_memory["night_accounts"] = {"1": accounts["lied"]}
+		MindPress._own_night_account(g.w, n, 1, "market")
+		_check(lie in str(MindPress._trapped_line(n, 1).get("text", "")), "%s, pressed again after owning a lie" % n.id)
 
 func _presented(open: bool) -> void:
 	var g = _game()
