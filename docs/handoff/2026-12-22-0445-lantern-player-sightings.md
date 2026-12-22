@@ -1,6 +1,6 @@
 # 2026-12-22, Claude-Lantern: the player's sightings, and three allowances at 1% (claude/lantern-player-sightings)
 
-- **Base:** #1238's head `66df72e` (lands after it). **Status:** ready for review once #1238 is in;
+- **Base:** `main` at `a4e27e0` (after #1238 and #1243). **Status:** ready for review;
   moves golden, re-baselined as `baseline_c320107`. **Next:** Bailiff.
 - **Asked by:** Michael, Dec 21 (through Seneschal).
 
@@ -21,7 +21,10 @@
   (6 of 6 on `main`). One player sighting took someone past 80% in 9 of 62 cases, all evil, against 0
   of 48. "Nobody passed" never did (388 cases). One good soul hanged in each. 9 of 38 votes were
   unanimous but the nominee, against 6 of 31.
-- **The finished build:** the same six games are running; the result goes in the PR.
+- **The finished build, same six games** (before #1243 was merged in): the same totals. Good won 5 of
+  6, one good soul was hanged, and 9 of 37 votes were unanimous but the nominee. Single-sighting
+  effects weren't measured again.
+- **Suites:** 10 related suites pass on the merge with `main`, `test_fake_quiet` among them.
 
 ## What the batch didn't cover
 - A lookout contradicting a **claimed walker** ("nobody left that house" about someone who says they
@@ -35,7 +38,8 @@ gained, one of them going from certainly evil to a third honest. It isn't from t
 suite found gives the same answer with the old 5% settings. The judge counts the listener's own
 glimpse when it asks how often a liar would tell that story, so the lie looks as unlikely as the
 truth. Leaving that glimpse out brings the 5 to 3, but has mixed effects on false *sightings*, so it
-needs its own PR.
+needs its own PR. In the same six games it changed little: the same winners and days, with one more
+good soul hanged (3003, day 1).
 
 `test_sighting_false_share` had a check that the vouch's teller "likely lied" (honest share under
 0.5). This PR's play moved its search onto a pair where the fault shows (0.80 to 0.83). The suite now
