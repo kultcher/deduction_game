@@ -55,6 +55,7 @@ var _final: Control
 var _tiles: Dictionary = {}
 var _on_close: Callable
 var _comparison: Thread
+var _closing := false   # Close was pressed while a comparison ran
 var _influence: PanelContainer   # the final screen's influence panel, filled once the votes are weighed
 
 
@@ -97,6 +98,9 @@ func _process(_delta: float) -> void:
 			return
 		g.influence.apply_comparison(_comparison.wait_to_finish())
 		_comparison = null
+	if _closing:
+		_leave()
+		return
 	if g.influence.pending.is_empty():
 		set_process(false)
 		if _influence != null:
@@ -106,6 +110,42 @@ func _process(_delta: float) -> void:
 	if _comparison.start(g.influence.next_comparison()) != OK:
 		_comparison = null
 		g.influence.apply_comparison(g.influence.next_comparison().call())
+
+
+## Votes are still being compared, so nothing else may use the solver: they share its caches.
+func scoring() -> bool:
+	return is_processing()
+
+
+## Closing never waits (Michael, Dec 21): the reveal goes from the screen at once. If a comparison
+## is running, this stays behind, unseen, only to keep clicks from the town until it ends (the
+## case board uses the same solver). It took 2.4 s at worst on a slow machine, a third of a second
+## typically. The rest of the queue waits for the reveal to be opened again.
+func _close() -> void:
+	if _closing:
+		return
+	if _comparison == null:
+		_leave()
+		return
+	_closing = true
+	for child in get_children():
+		if child is CanvasItem:
+			child.hide()
+	Soundtrack.mood(self, "play")
+
+
+## Keys too: a focused button in the town would answer Enter.
+func _input(ev: InputEvent) -> void:
+	if _closing and (ev is InputEventKey or ev is InputEventJoypadButton):
+		get_viewport().set_input_as_handled()
+
+
+func _leave() -> void:
+	set_process(false)
+	var cb: Callable = _on_close
+	queue_free()
+	if cb.is_valid():
+		cb.call()
 
 
 func _build() -> void:
@@ -358,11 +398,7 @@ func _final_screen() -> Control:
 	var close = Button.new()
 	close.name = "Close"
 	close.text = CLOSE
-	close.pressed.connect(func():
-		var cb: Callable = _on_close
-		queue_free()
-		if cb.is_valid():
-			cb.call())
+	close.pressed.connect(_close)
 	buttons.add_child(close)
 	return root
 

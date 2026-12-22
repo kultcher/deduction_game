@@ -530,7 +530,26 @@ func open_reveal() -> void:
 		_reveal_after_pacing = true   # the hanging or the night plays out first
 		return
 	reveal_seen_for = g
-	RevealOverlay.open(self, g, DailyGuess.verdict(g), Callable(), reduced_motion)
+	var reveal := RevealOverlay.open(self, g, DailyGuess.verdict(g), Callable(), reduced_motion)
+	# The reveal compares votes on another thread, with the solver the case board uses too. Behind
+	# it, the board's timers pause (the Workshop re-judges a case 0.45 s after a refresh) and the
+	# screen's refreshes wait (Bailiff on #1240, Dec 22).
+	case_view.process_mode = Node.PROCESS_MODE_DISABLED
+	reveal.tree_exited.connect(func():
+		case_view.process_mode = Node.PROCESS_MODE_INHERIT
+		if _refresh_after_reveal:
+			_refresh_after_reveal = false
+			_refresh_all.call_deferred(), CONNECT_ONE_SHOT)
+
+var _refresh_after_reveal: bool = false
+
+## True while the grim reveal is comparing votes: a refresh waits until it has gone.
+func _held_for_reveal() -> bool:
+	var reveal = get_node_or_null("GrimReveal")
+	if reveal == null or not reveal.scoring():
+		return false
+	_refresh_after_reveal = true
+	return true
 
 ## Closing the meeting: the daily guess comes first, unless it's off for this case.
 func close_meeting() -> void:
@@ -1158,6 +1177,8 @@ var _day_pick: String = ""   # the person you clicked this phase (the profile pa
 var _loc_pick: String = ""   # a building picked on the zoomed block before committing to it (U4)
 
 func _refresh_all() -> void:
+	if _held_for_reveal():
+		return
 	if conversation_finished or _phase_held:
 		# The talk's last answer (or a reading: the records, gossip, a scene's traces) has
 		# already ended the phase in the game, but the screen holds the old one (the clock, the
@@ -1532,6 +1553,8 @@ func _day_sightings_check(refill: Callable) -> CheckBox:
 			_refresh_side())
 	return box
 func _refresh_side() -> void:
+	if _held_for_reveal():
+		return
 	if g == null or side_list == null:
 		return
 	side_list.reset()
