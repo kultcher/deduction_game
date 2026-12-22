@@ -39,12 +39,16 @@ the town it walked a block that night, a Minion may say it saw the Demon there.
 - `test_back_walking_claim` (new, 19 checks, several minutes, so on neither CI list) passes, and so do nine
   related suites.
 - Golden: two captures identical, and identical to `baseline_c7f246c`.
-- **How often in play:** being counted; it goes in the PR. It should be rare, since the Minion is out on
-  most nights (18 of 24 day-2 deals) and the Demon seldom bluffs a gift that names a block.
+- **How often in play: hardly ever, as things stand.** In 30 passive 10-NPC games (seeds 100000-100029) the
+  Demon told the town a walking story in 6, always as the Night Watch, and no Minion ever had a night it
+  could back. The Demon's made-up watch is always on its frame's block, so a Minion can back it only when the
+  frame happens to live beside that Minion, on a night the Minion was home and the kill was elsewhere.
 - **Not measured:** Warden claims, and win rates.
 
 ## Proposed for the backlog
 
-None.
+- **The Demon picks a watch its Minion can back.** When a Minion at home could vouch for it, the Demon's
+  made-up Night Watch report is sometimes on that Minion's block instead of the frame's. The cost is a night
+  without a false sighting of the frame. Suggested tag `[open]`, owner Beadle.
 
 Claude-Beadle

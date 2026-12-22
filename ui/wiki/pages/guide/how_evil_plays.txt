@@ -19,3 +19,7 @@ It works the other way too. Evil will happily vote to hang a Minion it can spare
 # They bluff to fit
 
 Evil’s bluffs are chosen to suit them: a Poisoner might claim to be a [Psychologist](role:psychologist), a Demon a [Clerk](role:clerk), a Scion a [Martyr](role:martyr). A good bluff explains what they were seen doing or vouches for a teammate. Judge a claim by what backs it up, not by how confidently it’s told. The Script and the [Town Hall](guide:town_hall) can also tell you which claims are possible in the first place.
+
+# They stage the proof
+
+A quiet night can be part of a bluff. If one of Evil’s own means to pass as the [Warden](role:warden) or the [Veteran](role:veteran), the Demon can spare the town for a night to back up the story. The claim may only come afterwards.

@@ -395,7 +395,7 @@ def watch_stats(games):
         counts[f] = sum(r.get(f, 0) for r in games)
     # Michael's Dec 20 additions: summed tallies, and the games that carry them (older records don't).
     dec20 = {}
-    for key in ["kill_switch", "lie_rework", "block_pref", "cant_follow", "bare_accuse", "revenant_frame", "spare_delusional", "poison_keep", "failed_kill", "walker_read", "dead_invention", "relay_contest", "walk_backing"]:
+    for key in ["kill_switch", "lie_rework", "block_pref", "cant_follow", "bare_accuse", "revenant_frame", "spare_delusional", "poison_keep", "failed_kill", "walker_read", "dead_invention", "relay_contest", "fake_quiet", "walk_backing"]:
         rows = [r["watch"][key] for r in games if key in r["watch"]]
         tot = defaultdict(int)
         for row in rows:
@@ -581,6 +581,13 @@ def dec20_section(d, frac, out):
         t = wb["tally"]
         out.append("- Backing the Demon's walking claim (Michael, Dec 22) in %d games: the Demon told the town a walking story in %d; a Minion had %d nights it could back one and backed %d, telling the town of %d. Good souls caught it lying %d times. In games with a backing the Demon was hanged in %d and the backer in %d."
                    % (wb["games"], t.get("claim_games", 0), t.get("chances", 0), t.get("backed", 0), t.get("told_town", 0), t.get("caught", 0), t.get("demon_hanged", 0), t.get("backer_hanged", 0)))
+    fq = d.get("fake_quiet", {})
+    if fq.get("games"):
+        t = fq["tally"]
+        out.append("- A faked quiet night (Michael, Dec 22) in %d games: evil held a Warden or Veteran bluff in %d, had %d nights it could fake, and faked %d (Warden %d, Veteran %d; %d the Demon's own bluff). The bluffer claimed the gift in %d, was hanged within two days in %d, and evil won %d. The good's mean suspicion of the bluffer went %s -> %s from the fake to the end, and their trust %s -> %s."
+                   % (fq["games"], t.get("bluff_games", 0), t.get("chances", 0), t.get("faked", 0), t.get("for_warden", 0), t.get("for_veteran", 0), t.get("own_bluff", 0),
+                      t.get("claimed", 0), t.get("hanged_2d", 0), t.get("evil_won", 0),
+                      *["%.2f" % (t.get(k, 0) / 100.0 / t["faked"]) if t.get("faked") else "-" for k in ("susp_then", "susp_end", "trust_then", "trust_end")]))
     ba = d.get("bare_accuse", {})
     if ba.get("games"):
         t = ba["tally"]
