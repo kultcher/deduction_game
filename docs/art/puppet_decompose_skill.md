@@ -14,6 +14,12 @@ So the skill works one layer at a time, and **cuts out** each top layer exactly 
 layers other pieces cover are **rebuilt**, with their hidden parts painted in. Mouth shapes, blink
 frames and expressions are a separate task, later.
 
+**In practice (Michael, Dec 22):** the skill didn't work well as a whole. Directing Nano Banana 3 by
+hand, one piece at a time, did: Agnes's layers came back lined up with her portrait to within a
+pixel or two. Her pieces were named, split and touched up by `tools/art/puppet_agnes_prep.py`,
+and `tools/art/build_puppet_agnes.gd` rigs them. The layer list below is still the guide to what a
+rig needs.
+
 The skill, to paste into the model, follows.
 
 ---

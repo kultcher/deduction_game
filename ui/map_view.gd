@@ -556,7 +556,8 @@ func _draw() -> void:
 				_ui_commands.append({"kind": "rect_outline", "rect": drawn.grow(2), "color": UITheme.color("accent"), "width": 2.0})
 			var marker: String = _action_marker(l)
 			if marker != "":
-				action_markers.append({"art": marker, "at": Vector2(drawn.get_center().x, drawn.position.y + drawn.size.y * 0.25), "loc": l})
+				var drop: float = TOWN_HALL_MARKER_DROP if l == "town_hall" else MARKER_DROP
+				action_markers.append({"art": marker, "at": Vector2(drawn.get_center().x, drawn.position.y + drawn.size.y * drop), "loc": l})
 			# Someone's there you can't see yet: a count, not a name.
 			var unseen = g.unseen_at_ui(l) if g.state in ["day", "talk", "approach"] else 0
 			if unseen > 0:
@@ -728,6 +729,11 @@ func _action_marker(l: String) -> String:
 	if l == "town_hall" and g.w.phase in [C.MORNING, C.AFTERNOON] and g.w.town_hall_uses_left > 0:
 		return "ui/map_markers/town_hall_records"
 	return ""
+
+## Where an action marker's foot stands, as a share of its building's height from the top. The Town
+## Hall's sits lower, on the building, so it doesn't cover the cottage above (Michael, Dec 22).
+const MARKER_DROP = 0.25
+const TOWN_HALL_MARKER_DROP = 0.425
 
 func _queue_action_marker(font, mk: Dictionary) -> void:
 	var t = UITheme.tex(mk.art, 0.25)

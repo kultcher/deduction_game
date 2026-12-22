@@ -70,7 +70,7 @@ static func matches_control(control: Dictionary, proposal: Dictionary) -> bool:
 	return true
 
 
-static func reassess(g, plan: Dictionary, v, removed: Array) -> Dictionary:
+static func reassess(g, plan: Dictionary, v, removed: Array, frozen_nominations = null) -> Dictionary:
 	if not plan.get("ready", false) or plan.owners != v.workshop_state.owners:
 		return {}
 	var state: Dictionary = v.workshop_state
@@ -88,7 +88,10 @@ static func reassess(g, plan: Dictionary, v, removed: Array) -> Dictionary:
 		memory.erase("words")
 		# NPC cases keep their independent grounds. Citing the player's fact does
 		# not establish another way of having heard it.
-		trim_nominations(g, memory, removed)
+		if frozen_nominations == null:
+			trim_nominations(g, memory, removed)
+		else:
+			memory.nominations = frozen_nominations.duplicate(true)
 		for eid in ledger.keys():
 			var kind: String = ledger[eid].get("meta", {}).get("kind", "")
 			if eid.begins_with("workshop:tell:") or (kind == "shared_case" and eid.begins_with("relayed-case:")) \

@@ -4,7 +4,7 @@
 ##   PuppetPortrait.has(id)                 # a rig exists for this character
 ##   var host = PuppetPortrait.make(id)     # add it as a child, then show host.texture()
 ##   host.set_talking(on)                   # while a line is being revealed
-##   host.on_line()                         # a new line: sometimes a nod, a tilt or a shrug
+##   host.on_line()                         # a new line: sometimes a gesture, if the rig allows it
 ##   host.set_active(on)                    # off while the view is hidden: no rendering
 ##   host.set_reduced_motion(on)            # the setting changed mid-conversation
 ## Characters without a rig keep their flat portraits and expressions. A puppet has no
@@ -17,7 +17,7 @@ extends Node
 
 const GameSettings = preload("res://ui/game_settings.gd")
 
-const SCENES = {"constance": "res://ui/puppets/constance.tscn"}
+const SCENES = {"constance": "res://ui/puppets/constance.tscn", "agnes": "res://ui/puppets/agnes.tscn"}
 const CANVAS = Vector2(1024, 1536)
 const RENDER_SCALE = 0.75
 ## How often a new line comes with a gesture, and which: [name, weight].
@@ -71,7 +71,7 @@ func set_talking(on: bool) -> void:
 
 
 func on_line() -> void:
-	if puppet == null or rng.randf() >= GESTURE_CHANCE:
+	if puppet == null or not puppet.line_gestures or rng.randf() >= GESTURE_CHANCE:
 		return
 	var w := PackedFloat32Array(GESTURE_WEIGHTS.map(func(g): return g[1]))
 	puppet.play_gesture(GESTURE_WEIGHTS[rng.rand_weighted(w)][0])

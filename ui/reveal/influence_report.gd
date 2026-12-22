@@ -123,8 +123,11 @@ static func build(g) -> Dictionary:
 	var names := {}
 	for n in g.w.npcs:
 		names[n.id] = n.name
-	return describe(g.influence.events, g.influence.summarize(), names, g.prediction_snapshots,
-		g.w.demon_id, g.w.ward_saves)
+	var waiting: bool = not g.influence.pending.is_empty()
+	var report := describe(g.influence.events, g.influence.summary_so_far() if waiting else g.influence.summarize(), names,
+		g.prediction_snapshots, g.w.demon_id, g.w.ward_saves)
+	report["waiting"] = waiting
+	return report
 
 
 static func describe(events: Array, summary: Dictionary, names: Dictionary, history: Array, demon: String, saves: Array) -> Dictionary:
