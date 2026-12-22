@@ -793,4 +793,4 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   8% error and is doubted only for its watcher's poison or Delusion; a stay-at-home claimant caught
   out after saying "I was home" is a 1-in-50 honest lie, not 1 in 5 (the Unrequited, an excused lie
   and a tolling Sexton excepted); and the Confessor's summons stops excusing people once the living
-  have claimed other gifts. (PR number to follow.)
+  have claimed other gifts. (#1238)
