@@ -459,6 +459,7 @@ static func _watch(w) -> Dictionary:
 ##   is counted apart, not tested.
 ## - `lie_rework`: every made-up reading in an evil soul's log at the end, by its last vet outcome
 ##   (FabricationCheck: ok, slipped, reworked, held, truth); `unvetted` never went through the check.
+##   `shielded` counts lies kept from being swapped for the truth because they shield a teammate.
 ## - `cant_follow`: listeners hearing a presented case afresh (`argument_stance`, not a repeat), and
 ##   how many answered "I lost the thread" (`present_lost_thread`); "that doesn't square with what I
 ##   know" (`present_clashes_own`) is counted apart (Quill).
@@ -639,17 +640,19 @@ static func _watch_dec20(w, turns: Dictionary) -> Dictionary:
 				if w.dlog.entries.any(func(e): return e["type"] == "turned" and int(e.get("day", -1)) == hd):
 					rv.hanged_cursed = 1
 		rv.evil_won = 1 if str(w.winner) == "evil" else 0
-	var lr := {"readings": 0, "unvetted": 0, "ok": 0, "slipped": 0, "reworked": 0, "held": 0, "truth": 0}
+	var lr := {"readings": 0, "unvetted": 0, "ok": 0, "slipped": 0, "reworked": 0, "held": 0, "truth": 0, "shielded": 0}
 	for n in w.npcs:
 		for entry in n.info_log:
 			if not entry.get("fake", false):
 				continue
 			lr.readings += 1
 			var o: String = str(entry.get("vet", {}).get("outcome", ""))
-			if lr.has(o) and o != "readings" and o != "unvetted":
+			if lr.has(o) and not o in ["readings", "unvetted", "shielded"]:
 				lr[o] += 1
 			else:
 				lr.unvetted += 1
+	# Lies that would have been swapped for the truth, kept because they shield a teammate (Michael, Dec 21).
+	lr.shielded = w.dlog.entries.filter(func(e): return str(e.get("data", {}).get("use", "")) == "lie_shields").size()
 	return {"kill_switch": ks, "lie_rework": lr, "block_pref": bp, "cant_follow": cf, "bare_accuse": ba, "revenant_frame": rv, "spare_delusional": sd, "poison_keep": _poison_keep_watch(w), "failed_kill": fk, "walker_read": uw, "dead_invention": _dead_invention_watch(w), "relay_contest": _relay_contest_watch(w), "fake_quiet": _fake_quiet_watch(w), "walk_backing": _walk_backing_watch(w)}
 
 ## Whether taking `part` out of a `kill_choice` think's totals lets someone strictly beat the actual

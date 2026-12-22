@@ -11,6 +11,8 @@ extends SceneTree
 const Game = preload("res://game/game.gd")
 const Evil = preload("res://sim/evil.gd")
 const Mind = preload("res://sim/mind.gd")
+const EvilFrames = preload("res://sim/evil_frames.gd")
+const MindVote = preload("res://sim/mind_vote.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
@@ -139,6 +141,21 @@ func _settled_block() -> void:
 	var self_line: String = str(Mind.settled_remark(w).get("statement", ""))
 	check(want.name in self_line and "innocent soul" in self_line and not (n.name + ".") in self_line,
 		"on the block itself, it names %s and calls itself innocent (%s)" % [want.name, self_line])
+	# From an evil soul that's a lie, and logged as one (Steward A2, Dec 21). Injected: its good self's
+	# wish is written in, as the shadow nomination would record it.
+	var ev = w.living().filter(func(x): return x.is_evil())[0]
+	w.meeting = {"block": ev.id, "block_count": voters, "nominated": [ev.id], "settled_wishes": [{"by": ev.id, "want": want.id, "block": ev.id, "score": 1.0}], "results": [], "pending": {}}
+	check("innocent soul" in str(Mind.settled_remark(w).get("statement", "")) and w.dlog.entries.any(func(e): return str(e.get("actor", "")) == ev.id and str(e.get("data", {}).get("why", "")) == "claiming innocence while on the block"),
+		"an evil soul on the block says it too, and it's logged as a lie")
+	# A dry run never swallows a switch of evil's Revenant frame (Steward A3, Dec 21). Injected: the plan
+	# still names a Revenant frame that no longer holds, so the next look at it is a switch.
+	var was_frame = w.evil_plan.get("revenant_frame", "")
+	w.evil_plan["revenant_frame"] = want.id
+	w.meeting = {"block": "", "block_count": 0, "nominated": [], "results": [], "pending": {}}
+	var plain: Array = w.living_good().filter(func(x): return not x.id in [EvilFrames.frame(w, "demon"), EvilFrames.frame(w, "minion")])
+	MindVote.dry_margin(w, ev, plain[0].id)
+	check(str(w.evil_plan["revenant_frame"]) == want.id, "a dry vote leaves the switch to be noted, and logged, for real")
+	w.evil_plan["revenant_frame"] = was_frame
 	w.meeting = m
 	# One who'd rather hang whoever is on the block records no wish, so it can't claim to want
 	# someone else hanged (Codex on #854).
