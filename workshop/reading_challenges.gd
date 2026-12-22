@@ -139,10 +139,22 @@ const CaseEval = preload("res://workshop/case_eval.gd")
 ## place ("original"). A relay must name one; relays of relays and relayed opinions aren't
 ## cards here, so they stay unsupported.
 const RELAY_ATTRIBUTIONS = ["transmission", "original"]
-## What can be said of the Medium's passing-on: a lie, an honest mistake (named "impaired"
-## there: a failed gift), or a Delusional gift. "Unlikely", and the old name "misled", are
-## about the reading itself, so they belong to the original.
-const TRANSMISSION_MODES = ["lying", "impaired", "delusional"]
+## What can be said of the Medium's passing-on: a lie, or an honest mistake (named "impaired"
+## there: a failed gift). "Unlikely", and the old name "misled", are about the reading itself, so
+## they belong to the original. So does "Delusional all along": it doubts every reading its reader
+## told (reader_group), which leaves out what a Medium passes on, so there it would say no more than
+## Mistaken (a small call of Nov 22, on Michael's behalf; Herald's question on #1253, Dec 22).
+const TRANSMISSION_MODES = ["lying", "impaired"]
+
+## What a call becomes when the player moves it from the dead person's reading to the Medium's
+## passing-on. An honest mistake stays one, "Delusional all along" included, and never turns into an
+## accusation; "" (nothing chosen) where nothing on the script could have fooled the passing-on, for
+## the player to choose (Seneschal, Dec 22). "Unlikely", which only the reading itself can be, becomes
+## a lie, as before.
+static func passing_on_mode(view: Dictionary, card: Dictionary, mode: String) -> String:
+	if canonical(mode) == HONEST or mode == "delusional":
+		return HONEST if honest_allowed(view, card, "transmission") else ""
+	return mode if mode == "" or mode in TRANSMISSION_MODES else "lying"
 
 ## Whether the script can deal Delusional (the view's world options; unknown keeps it).
 static func delusion_possible(view: Dictionary) -> bool:

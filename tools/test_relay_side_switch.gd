@@ -1,0 +1,145 @@
+## Switching which side of a Medium's relay a challenge is about (Seneschal, Dec 22; found from
+## Herald's question on #1253). An honest-mistake call on the dead person's reading ("Mistaken", or
+## "Delusional all along") stays an honest-mistake call when the player moves it to the Medium's
+## passing-on: it never becomes an accusation of lying, and "Delusional all along" isn't kept, since
+## the passing-on doesn't offer it. Where nothing in the script could have fooled the passing-on, the
+## choice is left empty for the player to make.
+## The deals are real: a passive game whose player holds a reading a Medium passed on, found by setup
+## alone (the relay card on the board; each search starts at a seed that fitted on Dec 22, for speed,
+## and goes on from there if play has moved). The clicks go through the Workshop's own handlers.
+extends SceneTree
+const Seeds = preload("res://tools/fixture_seeds.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
+const Editor = preload("res://ui/live_case_workshop.gd")
+const Fields = preload("res://ui/live_workshop_fields.gd")
+const Live = preload("res://game/workshop_canvas.gd")
+const Canvas = preload("res://workshop/canvas_model.gd")
+const RC = preload("res://workshop/reading_challenges.gd")
+const DAY = 3
+const DEAD_SIDE = 211  # the menu's "The dead person lied or was misled" (ui/case_workshop_canvas.gd)
+
+var checks: int = 0
+var fails: int = 0
+
+class StubSession:
+	func validate_case(_choices) -> String:
+		return ""
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		fails += 1
+		print("FAIL: ", message)
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	await _with_delusion()
+	await _nothing_to_blame()
+	print("Relay side switch: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails else 0)
+
+static func _script():
+	var sc = ScriptDef.default_script()
+	sc.forced = ["medium"]
+	return sc
+
+## No Poisoner, Delusional or Ill-Omened on the script: a Marked soul can still have fooled the dead
+## person's gift, but nothing could have fooled the Medium's passing-on.
+static func _marked_only():
+	var sc = _script()
+	sc.minions.erase("poisoner")
+	sc.secrets = sc.secrets.filter(func(s): return s not in ["delusional", "ill_omened"])
+	return sc
+
+## The first relayed reading on the player's board that can be called Mistaken, or {}.
+static func _relay(g) -> Dictionary:
+	var view: Dictionary = Live.view(g)
+	for c in view.get("cards", []):
+		if str(c.get("kind", "")) == "report" and c.has("relay_source") and not c.get("testimony_only", false) and RC.honest_allowed(view, c, "original"):
+			return {"card": str(c.id)}
+	return {}
+
+## The Workshop open on the deal, with the relay's reading challenged on the dead person's side.
+func _open(found: Dictionary):
+	var editor = Editor.new()
+	editor.g = found.g
+	root.add_child(editor)
+	await process_frame
+	for i in range(found.g.board.size()):
+		if Live.Evidence.normalize_card(found.g.board[i]).id == found.card:
+			editor.add_evidence(i + 1)
+	editor.context_id = "e:" + found.card
+	editor._context_action(DEAD_SIDE)
+	return editor
+
+func _challenge(editor, card: String) -> Dictionary:
+	for node in editor.board.nodes.values():
+		if node.get("kind", "") == "modifier" and node.card == card:
+			return node
+	return {}
+
+func _with_delusion() -> void:
+	var found: Dictionary = Seeds.search(DAY, _relay, 7, 100014, 60, _script)
+	check(not found.is_empty(), "found a deal whose player holds a Medium's relayed reading")
+	if found.is_empty():
+		return
+	print("  seed %d, relay %s" % [found.seed, found.card])
+	for start in ["mistaken", "delusional", "lying"]:
+		var editor = await _open(found)
+		var node: Dictionary = _challenge(editor, found.card)
+		check(not node.is_empty() and node.attribution == "original" and RC.canonical(node.mode) == RC.HONEST, "the dead person's side starts as an honest mistake")
+		if node.is_empty():
+			return
+		if start != "mistaken":
+			Fields.set_evidence_field(editor, node.id, "mode:" + start)
+			check(node.mode == start, "the dead person's side can be called %s" % start)
+		Fields.set_evidence_field(editor, node.id, "side:transmission")
+		check(node.attribution == "transmission", "the challenge moves to the Medium's side")
+		var want: String = "lying" if start == "lying" else RC.HONEST
+		check(node.mode == want, "%s, moved to the Medium, is %s (got %s)" % [start, want, node.mode])
+		if start == "delusional":
+			_saved_before(editor, node.id)
+		editor.queue_free()
+		await process_frame
+
+## A canvas saved with "Delusional all along" on the Medium's side, as the switch used to leave it,
+## still loads, with the call as Mistaken.
+func _saved_before(editor, id: String) -> void:
+	var saved: Dictionary = editor.board.export_data()
+	saved.nodes[id].mode = "delusional"
+	var again = Canvas.new(editor.board.view)
+	var why: String = again.restore(saved, StubSession.new())
+	check(why == "" and again.nodes.has(id) and again.nodes[id].mode == RC.HONEST, "an old canvas with the Medium called Delusional loads as Mistaken (%s)" % why)
+
+func _nothing_to_blame() -> void:
+	var found: Dictionary = Seeds.search(DAY, _relay, 7, 100009, 60, _marked_only)
+	check(not found.is_empty(), "found such a deal on a script where nothing fools the passing-on")
+	if found.is_empty():
+		return
+	print("  seed %d, relay %s (nothing to blame)" % [found.seed, found.card])
+	var editor = await _open(found)
+	var node: Dictionary = _challenge(editor, found.card)
+	check(not node.is_empty(), "the reading can be called mistaken on the dead person's side")
+	if node.is_empty():
+		return
+	Fields.set_evidence_field(editor, node.id, "side:transmission")
+	check(node.mode == "", "moved to the Medium, the choice is left empty (got %s)" % node.mode)
+	# An empty choice says nothing to the judge, draws, and survives a save.
+	check("The Medium lied or their gift failed" in editor.board.title(node.id), "the card still names its side: " + editor.board.title(node.id))
+	editor._open_answer(node.id)
+	await process_frame
+	var premise: String = editor.case_root
+	Fields.set_premise_field(editor, premise, "type", "evil")
+	Fields.set_premise_field(editor, premise, "person", editor.board._default_target())
+	var linked: String = editor.board.connect_cards(node.id, premise)
+	check(linked == "", "the challenge links into a premise: " + linked)
+	check(not editor.board.compile(premise).get("reading_challenges", {}).has(found.card), "an empty choice isn't put to the judge")
+	var again = Canvas.new(editor.board.view)
+	var why: String = again.restore(editor.board.export_data(), StubSession.new())
+	check(why == "" and again.nodes.has(node.id) and again.nodes[node.id].mode == "", "a canvas with an empty choice loads (%s)" % why)
+	Fields.set_evidence_field(editor, node.id, "mode:lying")
+	check(node.mode == "lying" and editor.board.compile(premise).get("reading_challenges", {}).has(found.card), "and the player can then choose, which is put to the judge")
+	editor.queue_free()
+	await process_frame

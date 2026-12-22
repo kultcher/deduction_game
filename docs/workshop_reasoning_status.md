@@ -654,6 +654,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   x16.7 above is the case's raw strength without the juror). Someone else's statement as grounds
   is weighed as before. Verified with
   `test_self_clash_challenge`. Golden doesn't move.
+- **2026-12-22 (moving a relay challenge to the Medium; Seneschal, Dec 22):** "Mistaken" on the dead
+  person's reading became a lie call when the player moved the challenge to the Medium, and
+  "Delusional all along" stayed on though that side doesn't offer it. → Both become Mistaken, or
+  nothing chosen where nothing on the script could have fooled the passing-on. An unchosen call isn't
+  put to the judge. Verified with `test_relay_side_switch`. Golden doesn't move.
 - **2026-12-22 (a faked quiet night; Michael, Dec 22; smarter evil 3.4):** The Demon killed every
   night it could, and an evil Veteran had no attack to tell of. → Once a game, behind an evil Warden
   or Veteran bluff, it may walk to a dead soul's home instead, and the bluffer claims the save or the

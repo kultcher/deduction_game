@@ -295,12 +295,12 @@ static func set_evidence_field(m, id: String, field: String) -> void:
 			m._edit()
 		return
 	if kind == "side":
-		# A Medium relay's challenged side. The passing-on takes only a lie or a failed gift,
-		# so a mode about the reading itself becomes a lie.
+		# A Medium relay's challenged side. The passing-on takes only a lie or a failed gift; an
+		# honest-mistake call stays one (ReadingChallenges.passing_on_mode).
 		if node.kind == "modifier" and card.has("relay_source") and value in preload("res://workshop/reading_challenges.gd").RELAY_ATTRIBUTIONS:
 			node["attribution"] = value
-			if value == "transmission" and node.mode not in preload("res://workshop/reading_challenges.gd").TRANSMISSION_MODES:
-				node.mode = "lying"
+			if value == "transmission":
+				node.mode = preload("res://workshop/reading_challenges.gd").passing_on_mode(m.board.view, card, str(node.mode))
 			m._edit()
 		return
 	if kind == "why":
