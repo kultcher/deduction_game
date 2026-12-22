@@ -472,7 +472,7 @@ static func _route_cache_cards(cards: Array, answers: Dictionary, strict_reports
 		elif kind_s == "alibi":
 			out.append(["alibi", night, str(c.get("subject", "")), bool(c.get("known_self", false))])
 		elif kind_s == "coverage":
-			out.append(["coverage", night, str(c.get("block", "")), c.get("excluded", [])])
+			out.append(["coverage", night, str(c.get("block", "")), c.get("excluded", []), float(c.get("hearing_weight", 1.0)) < 1.0])
 		elif is_night_refusal(c):
 			out.append(["refusal", night])
 		elif kind_s == "report":

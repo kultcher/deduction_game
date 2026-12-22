@@ -156,6 +156,12 @@ internal static class LiveActivityKernel
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static double ChanceFor(int cardIdx, int off, int personBit, int[] cardInts, double[] cardDoubles) =>
         (cardInts[off + 18] & personBit) != 0 ? cardInts[off + 19] * 1e-9 : cardDoubles[cardIdx * 2 + 1];
+    // Someone a vigil should have seen leave and didn't: missed at VigilMiss, as far as the listener
+    // credits the player's word, as it does what the vigil did see (Michael, Dec 21: "X did not leave
+    // their home" and "nobody stirred" rest on the player's word alike).
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static double VigilAbsence(int cardIdx, double[] cardDoubles) =>
+        1.0 - cardDoubles[cardIdx * 2] * (1.0 - VigilMiss);
     // How often a good person out still says "home" (live_activity_pack.gd _own_home_out_rate). A
     // holder of the Unrequited has a visit to hide whatever gift they claim (Michael, Dec 21), so
     // their own worlds read the older rate, in slot 19 in billionths.
@@ -752,7 +758,7 @@ internal static class LiveActivityKernel
                                 // (The listener's own home night is soft: a Sleepwalker may walk.)
                                 pathOk = pathOk && !isOut;
                             }
-                            else if (kind == KindCoverage && (cardInts[off + 5] & (1 << i)) == 0)
+                            else if (kind == KindCoverage && cardDoubles[c * 2] >= 1.0 && (cardInts[off + 5] & (1 << i)) == 0)
                             {
                                 pathOk = pathOk && !path.VigilSees(cardInts[off + 10]);
                             }
@@ -1459,7 +1465,7 @@ internal static class LiveActivityKernel
                 }
                 if ((flags & FlagComplete) != 0 && (cardInts[off + 5] & personBit) == 0)
                 {
-                    return !path.VigilSees(cardInts[off + 10]) ? 1.0 : VigilMiss;
+                    return !path.VigilSees(cardInts[off + 10]) ? 1.0 : VigilAbsence(cardIdx, cardDoubles);
                 }
                 return 1.0;
             }
@@ -1467,7 +1473,7 @@ internal static class LiveActivityKernel
             {
                 if ((cardInts[off + 5] & personBit) == 0)
                 {
-                    return !path.VigilSees(cardInts[off + 10]) ? 1.0 : VigilMiss;
+                    return !path.VigilSees(cardInts[off + 10]) ? 1.0 : VigilAbsence(cardIdx, cardDoubles);
                 }
                 return 1.0;
             }

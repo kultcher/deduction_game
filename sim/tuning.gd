@@ -1655,7 +1655,8 @@ class Workshop:
 	## The same for what the player saw themselves (a vigil or a lookout): 0.80 + 0.20 x credibility,
 	## so 82% at the lowest credibility, 90% at the usual 0.5 and 98% at the highest (Michael, Dec 21:
 	## 90% as the baseline, "scaling up toward 98% and down toward 82%"). The game never lets the player
-	## report a false sighting, and no world has the player lying. What a vigil did not see isn't faded.
+	## report a false sighting, and no world has the player lying. What a vigil did not see (someone who
+	## stayed in, or nobody stirring) is heard the same way.
 	const PLAYER_SIGHTING_BASE = 0.80
 	const PLAYER_SIGHTING_SLOPE = 0.20
 

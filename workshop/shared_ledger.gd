@@ -385,7 +385,7 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 				if adapted.has(id):
 					adapted[id]["base_hearing_weight"] = base_sighting_hw
 					adapted[id]["hearing_weight"] = hearing
-			elif not shared and (facts[id].kind in ["sighting", "alibi"] or anon_meeting) and adapted.has(id):
+			elif not shared and (facts[id].kind in ["sighting", "alibi", "vigil"] or anon_meeting) and adapted.has(id):
 				if not ("learned" in owners[id] and facts[id].source == input.listener.id):
 					# What the player saw is heard nearly in full (Michael, Dec 21); anyone else's word fades with trust in them.
 					var heard_as: float = Tuning.Workshop.SIGHTING_TRUST_BASE + Tuning.Workshop.SIGHTING_TRUST_SLOPE * best_trust

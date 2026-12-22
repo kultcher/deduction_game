@@ -503,7 +503,7 @@ not NPC memory of the answer as a fact.
   and where, is doubted only for an evil Confessor: a broken one gets the soul wrong, never the meeting.
 - **What the player saw is heard at 0.80 + 0.20 × credibility** (82% to 98%, 90% at the usual 0.5;
   Michael, Dec 21), not the 0.35 + 0.65 × trust anyone else's sighting gets. A case's own weight still
-  follows credibility too. What a vigil did not see isn't faded.
+  follows credibility too. Who a vigil shows staying in, and a night when nobody stirred, are heard the same way.
 - **Three 5% allowances are 1%** (Michael, Dec 21): a vigil missing someone, an honest claimed walker
   staying home, and a good person out with no reason to be. A Demon's victim stays 95% good.
 - **With a Changeling on the script, any glimpse may be its stolen face, and it wears one a
