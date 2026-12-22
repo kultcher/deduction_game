@@ -23,8 +23,13 @@
 ##   Someone who already put the cards together is owed no move: seed 100014 day 4, lian holds every
 ##   card that weighs anything in their own core, and the case adds nothing. Until Dec 22 this
 ##   compared the whole town's averages, over six listeners on day 1 and two or three by day 4, and
-##   #1209 (a changed day-2 meeting) turned day 4 over at 0.34. At least one such listener must be
-##   found from day 3 on.
+##   #1209 (a changed day-2 meeting) turned day 4 over at 0.34. Only listeners day 1's telling really
+##   moved (by more than 0.01) count, and each of days 3, 4 and 5 must have one somewhere in the
+##   cohort, or that day went unchecked and the suite fails: widen the search then, don't drop the day.
+##   The badge's own share is checked too, over the same listeners: each day is replayed with the case
+##   presented ungraded (no lift), and what the badge adds must also keep 0.4 of what it added on
+##   day 1. The case's own push can hold the first floor up by itself: with the lift switched off on
+##   day 5 alone, greta still kept half of day 1's move (Claude review of #1251, Dec 22).
 ##   The acting layer weakens nothing on day k (the presentation refreshes the cited cards, and
 ##   the lift fades from the day the case is stored, day k); the residual decline is the judge's:
 ##   by then the listener holds more cards and the same ones add less (Lantern, Dec 16; today's arm
@@ -49,7 +54,7 @@ const BADGES = ["strong", "moderate"]
 var today: Dictionary = {}  # seed -> today's move by day, from the layer-off run
 var checks: int = 0
 var fails: int = 0
-var owed: int = 0  # listener-days from day 3 on that the 0.4 floor was checked over (lift on)
+var owed: Dictionary = {}  # day -> listeners the 0.4 floor was checked over (lift on)
 
 
 func check(ok: bool, label: String) -> void:
@@ -80,7 +85,8 @@ func _run() -> void:
 		s += 1
 	check(used > 0, "found at least one deal with a Strong or Moderate case")
 	if S.lift_on():
-		check(owed > 0, "found a listener from day 3 on who hadn't already come to the case's level")
+		for day in range(3, LAST_DAY + 1):
+			check(int(owed.get(day, 0)) > 0, "day %d: found a listener who hadn't already come to the case's level" % day)
 	print("Agency S2 (days 1-%d, lift %s): %d deals, %d checks, %d failures" % [LAST_DAY, S.lift_on(), used, checks, fails])
 
 
@@ -89,6 +95,7 @@ func _deal(seed_v: int) -> bool:
 	moved.resize(LAST_DAY)
 	var rows: Array = []
 	rows.resize(LAST_DAY)
+	var plain: Array = range(LAST_DAY).map(func(_i): return {})  # the same days, the case ungraded
 	var info: Dictionary = {}
 	# The last day first: it's the replay most likely to lose the target to a night kill.
 	for k in [LAST_DAY] + range(1, LAST_DAY):
@@ -110,14 +117,26 @@ func _deal(seed_v: int) -> bool:
 			check(moved[i] >= -0.005, "seed %d: day %d doesn't move listeners backward (%+.4f)" % [seed_v, i + 1, moved[i]])
 			if i >= 2:
 				# The same listeners, and only those the case still has something to bring (see the header).
-				var ids: Array = rows[i].keys().filter(func(l): return rows[0].has(l) and rows[i][l].susp_before < rows[0][l].susp_after)
+				var ids: Array = rows[i].keys().filter(func(l): return rows[0].has(l) and rows[0][l].shift > 0.01 and rows[i][l].susp_before < rows[0][l].susp_after)
 				if ids.is_empty():
 					print("    day %d: every listener had already come to the case's level" % (i + 1))
 					continue
-				owed += ids.size()
+				owed[i + 1] = int(owed.get(i + 1, 0)) + ids.size()
 				var now: float = S.mean(ids.map(func(l): return float(rows[i][l].shift)))
 				var first: float = S.mean(ids.map(func(l): return float(rows[0][l].shift)))
 				print("    day %d: %s move %+.4f, against %+.4f on day 1" % [i + 1, ", ".join(PackedStringArray(ids)), now, first])
+				var added: Array = []
+				for d in [0, i]:
+					if plain[d].is_empty():
+						var u = _replay(seed_v, d + 1, true)
+						check(u != null, "seed %d day %d: the ungraded replay fits" % [seed_v, d + 1])
+						if u == null:
+							return true
+						plain[d] = u.rows
+					added.append(S.mean(ids.map(func(l): return float(rows[d][l].shift) - float(plain[d][l].shift))))
+				print("      of that, the badge adds %+.4f, against %+.4f on day 1" % [added[1], added[0]])
+				check(added[0] > 0.01, "seed %d: the badge adds something on day 1 (%+.4f)" % [seed_v, added[0]])
+				check(added[1] >= 0.4 * added[0], "seed %d: day %d keeps at least 0.4 of what the badge added on day 1 (%+.4f vs %+.4f)" % [seed_v, i + 1, added[1], added[0]])
 				check(now >= 0.4 * first - 0.005, "seed %d: day %d keeps at least 0.4 of day 1's move for %s (%+.4f vs %+.4f)" % [seed_v, i + 1, str(ids), now, first])
 		else:
 			check(moved[i] >= -0.01, "seed %d: day %d doesn't move listeners backward (%+.4f)" % [seed_v, i + 1, moved[i]])
@@ -126,8 +145,10 @@ func _deal(seed_v: int) -> bool:
 
 
 ## One replay: the holder goes public, the case is filed, executions are held, the deal is played to
-## day k's meeting and the case presented. {mean, target, badge, rows (S.present's, by listener)}, or null when the deal doesn't fit.
-func _replay(seed_v: int, k: int):
+## day k's meeting and the case presented. {mean, target, badge, rows (S.present's, by listener)}, or
+## null when the deal doesn't fit. ungraded: the case is presented with no badge, so it gets no lift
+## (a control the game can't produce: the player's case is always graded).
+func _replay(seed_v: int, k: int, ungraded: bool = false):
 	Caches.clear_all()
 	var g = Seeds.play_to_meeting(seed_v, 1, NPCS)
 	if g == null:
@@ -167,5 +188,14 @@ func _replay(seed_v: int, k: int):
 	var lids: Array = S.listeners(g, [holder.id, c.target])
 	if lids.is_empty():
 		return null
+	if ungraded:
+		# The grade the presentation will look up (CaseLift.presentation_cat's key), set to none.
+		var card: Dictionary = g.board[int(filed.num) - 1]
+		CaseLift.clear_cache()
+		CaseLift.presentation_cat(g, card)
+		for key in CaseLift._cache:
+			CaseLift._cache[key] = ""
 	var r: Dictionary = S.present(g, filed.num, c.target, lids)
+	if ungraded:
+		CaseLift.clear_cache()
 	return {"mean": S.mean(lids.map(func(l): return float(r[l].shift))), "target": c.target, "badge": badge, "rows": r}

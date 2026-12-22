@@ -26,12 +26,12 @@
 ## Measured: the mean change in good listeners' suspicion of A and of B (not the Night Watch).
 ##   today and under the lift: the matching trace moves A at least as much as the trace that fits
 ##   neither; it doesn't raise B above the report alone (within 0.005), since it doesn't fit B; and it
-##   sets A apart from B more than the trace that fits neither does. For A, the comparison with the
+##   sets A apart from B at least as much as the trace that fits neither (within 0.005). For A, the comparison with the
 ##   report alone is reported, not asserted: a trace whose places many people frequent adds little
 ##   against A.
 ##   Until Dec 22, B under the matching trace was compared with B under the trace that fits neither.
-##   That one clears both walkers alike, so which of the two lowers B more depends on who else fits
-##   its places: seed 100017 turned over when #1209 changed its day-2 meeting (-0.003 against -0.015),
+##   That one can lower B or raise them, depending on who else fits its places, so it's no yardstick
+##   for B: seed 100017 turned over when #1209 changed its day-2 meeting (-0.003 against -0.015),
 ##   with B no higher than under the report alone.
 ##   Dec 19 (Lantern,
 ##   with the visible-match rule): today seeds 100005, 100012, 100016, matching trace on A +0.008,
@@ -110,7 +110,7 @@ func _deal(seed_v: int) -> bool:
 	print("  seed %d: A %s, B %s; change on A: report %+.4f, match %+.4f, no match %+.4f; on B: report %+.4f, match %+.4f, no match %+.4f" % [
 		seed_v, out.report.a, out.report.b, out.report.da, out.match.da, out["no match"].da, out.report.db, out.match.db, out["no match"].db])
 	check(out.match.da >= out["no match"].da - TOL, "seed %d: the matching trace moves A at least as much as one that fits neither (%+.4f vs %+.4f)" % [seed_v, out.match.da, out["no match"].da])
-	# Against the report alone, not the trace that fits neither, which clears B too (see the header).
+	# Against the report alone, not the trace that fits neither, which can move B either way (see the header).
 	check(out.match.db <= out.report.db + TOL, "seed %d: the matching trace, which doesn't fit B, doesn't raise B above the report alone (%+.4f vs %+.4f)" % [seed_v, out.match.db, out.report.db])
 	check(out.match.da - out.match.db >= out["no match"].da - out["no match"].db - TOL, "seed %d: the matching trace sets A apart from B at least as much as one that fits neither (%+.4f vs %+.4f)" % [
 		seed_v, out.match.da - out.match.db, out["no match"].da - out["no match"].db])
