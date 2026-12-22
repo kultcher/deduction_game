@@ -517,7 +517,7 @@ func _test_voice_pack_completeness_and_symmetry() -> void:
 	for id in CAST_IDS:
 		# A voice may have a second line for a case that clears someone ("_clear") or for a night it
 		# refused to speak of ("_refused"), where its own ordinary line sounds wrong (playtest 32927).
-		var extra: Array = Voices.VOICES[id].keys().filter(func(k): return str(k).ends_with("_clear") or str(k).ends_with("_refused"))
+		var extra: Array = Voices.VOICES[id].keys().filter(func(k): return not ref_keys.has(k) and (str(k).ends_with("_clear") or str(k).ends_with("_refused")))
 		for k in extra:
 			var base: String = str(k).trim_suffix("_clear").trim_suffix("_refused")
 			var slots_of := func(t: String) -> Array: return ["{target}", "{demon}", "{accomplice}", "{rival}"].filter(func(sl): return sl in t)
