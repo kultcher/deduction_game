@@ -1265,8 +1265,8 @@ static func _build_monitor_tables_cs(view: Dictionary, ids: Array, env: Dictiona
 		elif named_role in demon_roles:
 			role_kind = 2
 
-		var rep_err: float = clampf(float(c.get("report_error", Tuning.Workshop.NIGHTWATCH_REPORT_ERROR)), 0.02, 0.45)
-		var b_chance: float = clampf(maxf(float(c.get("broken_chance", 0.0)), rep_err), 0.02, 0.45)
+		var guard: float = Tuning.Workshop.NIGHTWATCH_REPORT_ERROR
+		var b_chance: float = clampf(maxf(float(c.get("broken_chance", 0.0)), float(c.get("report_error", guard))), guard, 0.45)
 		var hw: float = clampf(float(c.get("hearing_weight", 1.0)), 0.0, 1.0)
 		var night_tick: int = night * 4 + 3
 		var night_cursed: bool = has_curse and night_tick >= env.curse_from and night_tick < env.curse_until

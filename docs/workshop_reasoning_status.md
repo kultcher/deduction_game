@@ -18,7 +18,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209. Reading confirmations, an echo of the hanging and the smaller trust (section 2, memory): 21 December 2026, against `main` after #1229 with `claude/lantern-echo-trust`.
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209. Reading confirmations, an echo of the hanging and the smaller trust (section 2, memory): 21 December 2026, against `main` after #1229 with `claude/lantern-echo-trust`. Doubt allowances: the watch reports, "I was home" and the summons (section 4): 22 December 2026, against `main` at `6d1a2f22`.
 
 ## Keeping this current
 
@@ -486,6 +486,21 @@ not NPC memory of the answer as a fact.
   someone with a walk of their own goes there first, then on, and remembers only their own walk.
   So a sighting on a third block doesn't by itself rule someone out as the killer. Nobody has to
   premise the summons (`AddSummons` in `workshop/cs/LiveActivity.cs`).
+  The excuse fades as the town accounts for itself (Michael, Dec 21): while anyone alive that night
+  has claimed or reported as the Confessor, it counts at the script's full chance; otherwise by how
+  many of that night's living haven't claimed another gift, down to none. That takes good people's
+  claims as true: "we may need to revisit this when we add good NPCs that can lie"
+  (`mark_confessor_open` and `summon_share` in `workshop/live_activity_base.gd`).
+- **A good person out who says "I was home"** (or refuses to say) is a 1-in-5 lie for a claimed
+  walker, who hides a gift, and for someone with no claim. With a claimed gift that stays home it's
+  1 in 50, since nothing in the game takes them out and has them hide it (Michael, Dec 21). The older
+  rates stay for the Unrequited, claimed or in the worlds where they hold it; for a lie they've
+  since excused; and for a Sexton on the night they tolled (`_own_home_out_rate` in
+  `workshop/live_activity_pack.gd`).
+- **A Night Watch list or Monitor report** is doubted only as far as its watcher may have been
+  poisoned or Delusional (Michael, Dec 21). The flat 8% error on top is gone
+  (`SourceDoubt.unmixed_error` covers the ones not weighed whole). A Confessor's word on who it met
+  keeps its 8% (`CONFESSOR_REPORT_ERROR`).
 - **With a Changeling on the script, any glimpse may be its stolen face, and it wears one a
   night.** When someone publicly proven innocent was glimpsed that night, the others glimpsed
   that night are more likely to have really been there, unless the listener believes the innocent was
@@ -774,3 +789,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   believed them evil, an impossible "Merrin was the Revenant" included; it now confirms only
   through its content. A confirmation's trust is cut by about a third (small 0.06 → 0.04,
   moderate 0.12 → 0.08, known 0.20 → 0.15).
+- 2026-12-22, doubt allowances (Michael, Dec 21): a Night Watch list or Monitor report lost its flat
+  8% error and is doubted only for its watcher's poison or Delusion; a stay-at-home claimant caught
+  out after saying "I was home" is a 1-in-50 honest lie, not 1 in 5 (the Unrequited, an excused lie
+  and a tolling Sexton excepted); and the Confessor's summons stops excusing people once the living
+  have claimed other gifts. (PR number to follow.)

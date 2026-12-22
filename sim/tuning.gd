@@ -1485,7 +1485,13 @@ class Workshop:
 	## fake readings true 38% of the time (Nov 18).
 	const PSYCH_UNTRUSTED_TRUE = 0.35
 	const OWN_ERR = 0.002
-	const NIGHTWATCH_REPORT_ERROR = 0.08
+	## How far a sound Night Watch list or Monitor report can still be wrong. A numerical guard only
+	## (0.08 until Dec 21): a report's doubt comes from its watcher's poison and Delusional chance,
+	## which is weighed on its own (Michael, Dec 21: remove the 8% floor).
+	const NIGHTWATCH_REPORT_ERROR = 0.005
+	## How far a Confessor's word that it met someone at a place can be wrong. It shared
+	## NIGHTWATCH_REPORT_ERROR until Dec 21; split off unchanged (Michael hasn't ruled on it).
+	const CONFESSOR_REPORT_ERROR = 0.08
 	## Daytime presence (`workshop/day_presence.gd`): how far an NPC's report of where someone
 	## was is trusted (the player's own sightings and watch record are certain).
 	const PRESENCE_TESTIMONY_TRUST = 0.8
@@ -1724,6 +1730,12 @@ class Workshop:
 	## witness's alibi for someone else stays hard. Passed per card via
 	## `workshop/live_activity_pack.gd`.
 	const GOOD_OWN_ALIBI_OUT = 0.2
+	## The same for a good person who claims a gift that stays home: nothing in the game takes them
+	## out and has them hide it, so a caught "home" is very nearly a lie (Michael, Dec 21: the 0.2 is
+	## for walkers, who hide a gift, and for the unclaimed). Not for a holder or claimant of the
+	## Unrequited, a lie since excused (EXCUSED_OWN_ALIBI_OUT), or a Sexton on the night it tolled:
+	## each has a reason, and keeps the older rate. A refusal follows the same rule.
+	const STAY_HOME_ALIBI_OUT = 0.02
 	## While an excuse for a caught "I was home" stands ("Fine, I was out", a walking duty that
 	## fits, "being out isn't wicked"; Beadle's caught-out ladder), that night's own "home"
 	## alibi reads as a good person's at this out-rate instead of GOOD_OWN_ALIBI_OUT (Michael,
@@ -1732,7 +1744,7 @@ class Workshop:
 	## A refusal to say where one was on a night (Michael, Nov 30, playtest 90470) reads as an
 	## answer about that night. When home, the good and the evil refuse alike, so it shows
 	## nothing; when out, it reads like that person's own "I was home", at this power of its
-	## likelihood (GOOD_OWN_ALIBI_OUT for the good, 0.7 for the evil). Refusing while a sighting
+	## likelihood (the good at their own "home" rate above, the evil always). Refusing while a sighting
 	## places one out then costs about this share of a caught "home" lie, in log-odds; with
 	## nothing placing one out it costs little (the Stage 2 demeanor tell stays on top). A
 	## fearful refusal takes CIRCUMSTANTIAL_REFUSAL_FEAR_DISCOUNT on this weight. A refusal is

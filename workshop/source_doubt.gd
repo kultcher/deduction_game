@@ -559,6 +559,25 @@ static func count_broken_chance(view: Dictionary, listener: Dictionary, card: Di
 	var delusional: float = _deal_delusion(view, src) if could_hold_secret("lamplighter", "delusional") else 0.0
 	return 1.0 - (1.0 - poison) * (1.0 - delusional)
 
+## The error a Night Watch list or Monitor report carries into the movement model where nothing
+## mixes it whole: its watcher's poison chance that night, and for another's list the Delusional
+## prior too (the judge weighs a Delusional Monitor, or the listener itself, world by world). With
+## the flat 8% gone (Michael, Dec 21: a list's doubt comes only from its watcher's poison and
+## Delusional chance), a list past the mixing cap, the listener's own, or a Monitor's report would
+## otherwise carry none. 0 for a mixed list or any other card.
+static func unmixed_error(view: Dictionary, listener: Dictionary, card: Dictionary) -> float:
+	if not view.get("live_activity", false) or str(card.get("kind", "")) != "report" or card.get("quoted", false) or card.get("duty_only", false):
+		return 0.0
+	var role: String = str(card.get("role", ""))
+	var src: String = str(card.get("source", ""))
+	if not role in ["nightwatch", "monitor"] or src in ["", "player", "evidence", "town"] or list_broken_chance(view, listener, card) > 0.0:
+		return 0.0
+	var me: String = str(listener.get("id", listener.get("knowledge", {}).get("self", "")))
+	if role == "nightwatch" and src != me:
+		return _list_broken_base(view, listener, card)
+	var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
+	return ReadingChallenges.poison_chance(view, listener, night, "" if src == me else src)
+
 static func _list_broken_base(view: Dictionary, listener: Dictionary, card: Dictionary) -> float:
 	if not list_mix_enabled or not view.get("live_activity", false) or str(card.get("kind", "")) != "report" or str(card.get("role", "")) != "nightwatch" or card.get("quoted", false) or card.get("duty_only", false):
 		return 0.0

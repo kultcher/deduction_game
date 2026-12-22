@@ -150,6 +150,13 @@ internal static class LiveActivityKernel
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static double ChanceFor(int cardIdx, int off, int personBit, int[] cardInts, double[] cardDoubles) =>
         (cardInts[off + 18] & personBit) != 0 ? cardInts[off + 19] * 1e-9 : cardDoubles[cardIdx * 2 + 1];
+    // How often a good person out still says "home" (live_activity_pack.gd _own_home_out_rate). A
+    // holder of the Unrequited has a visit to hide whatever gift they claim (Michael, Dec 21), so
+    // their own worlds read the older rate, in slot 19 in billionths.
+    [System.ThreadStatic] private static bool _unrequitedWorld;
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static double OwnHomeOutRate(int cardIdx, int off, int[] cardInts, double[] cardDoubles) =>
+        _unrequitedWorld ? cardInts[off + 19] * 1e-9 : cardDoubles[cardIdx * 2 + 1];
     private static double FaceClose() => _faceChance < 0.0 ? 1.0 : _faceChance + (1.0 - _faceChance) * _faceProd;
 
     // Movement role codes (slot 7):
@@ -1253,6 +1260,24 @@ internal static class LiveActivityKernel
                     living++;
                 }
             }
+            // The Confessor's own chance of being in play, once nobody alive that night has claimed
+            // it: weighed by how many of the living could still be it (LiveActivityBase.summon_share
+            // and mark_confessor_open; Michael, Dec 21). A mask of -1 is a view with no stamp.
+            int open = cardInts[off + 16];
+            if (open != -1 && share > 0.0)
+            {
+                int alive = 0;
+                for (int p = 0; p < personDeathBeforeNight.Length; p++)
+                {
+                    if (night < personDeathBeforeNight[p])
+                        alive |= 1 << p;
+                }
+                if ((alive & cardInts[off + 17]) == 0)
+                {
+                    double fit = share * BitOperations.PopCount((uint)(open & alive)) / Math.Max(1, living);
+                    share = fit > 0.0 ? fit / (fit + 1.0 - share) : 0.0;
+                }
+            }
             double chance = share <= 0.0 ? 0.0 : share / Math.Max(1, living - 2);
             if (chance <= 0.0)
             {
@@ -1475,7 +1500,7 @@ internal static class LiveActivityKernel
                         }
                         // The card's own good out-rate: GoodOwnAlibiOut, higher while an excuse
                         // for a caught lie stands (LiveAssessment._mark_excuses, packed second).
-                        return !isOut ? 1.0 : cardDoubles[cardIdx * 2 + 1];
+                        return !isOut ? 1.0 : OwnHomeOutRate(cardIdx, off, cardInts, cardDoubles);
                     }
                     // Anyone at home says "home"; one out who is evil says it too (it's hiding
                     // something); a good person out, told on by another, rarely would (Michael,
@@ -1493,7 +1518,7 @@ internal static class LiveActivityKernel
                 {
                     return 1.0;
                 }
-                double refusalBase = currentAlign == AlignGood ? cardDoubles[cardIdx * 2 + 1] : 1.0;
+                double refusalBase = currentAlign == AlignGood ? OwnHomeOutRate(cardIdx, off, cardInts, cardDoubles) : 1.0;
                 return Math.Pow(refusalBase, cardDoubles[cardIdx * 2]);
             }
             case KindReport:
@@ -1724,8 +1749,16 @@ internal static class LiveActivityKernel
         var reportsByNight = BuildReportsByNight(nights, relevantIndices, cardInts);
         for (int p = 0; p < nPeople; p++)
         {
-            outBuf[p] = UnrequitedLikelihood(p, visitChance, nights, reportsByNight, personHomes, personDeathBeforeNight,
-                demonAttackEvents, cardInts, cardDoubles, cardCount);
+            _unrequitedWorld = true;
+            try
+            {
+                outBuf[p] = UnrequitedLikelihood(p, visitChance, nights, reportsByNight, personHomes, personDeathBeforeNight,
+                    demonAttackEvents, cardInts, cardDoubles, cardCount);
+            }
+            finally
+            {
+                _unrequitedWorld = false;
+            }
         }
         return outBuf;
     }

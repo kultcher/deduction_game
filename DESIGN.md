@@ -886,7 +886,8 @@ player's case; it doesn't search for theories.**
   them). The outside suspicion is a flat 0.1 seed, so in practice friendships and
   rivalries are what tilt the prior.
 - **Readings:** the listener's own readings count nearly as fact (error 0.002), others' at
-  error 0.01 (a Night Watch list 0.08), each discounted by source doubt (below). The
+  error 0.01 (a Night Watch list or Monitor report only by its watcher's poison and Delusional
+  chance; Michael, Dec 21), each discounted by source doubt (below). The
   Seer's red herring is averaged over every possible herring, including Marked's 50%.
 - **Soft testimony:** a good source's claims bind; an evil source's role declaration may
   be a bluff (bluff weight 0.92, so bare claims count weakly). One lie never voids every

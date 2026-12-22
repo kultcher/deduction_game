@@ -9,6 +9,7 @@ const DayPresence = preload("res://workshop/day_presence.gd")
 const Chronology = preload("res://workshop/chronology.gd")
 const VIGIL_MISS = Tuning.Workshop.VIGIL_MISS
 const GOOD_OWN_ALIBI_OUT = Tuning.Workshop.GOOD_OWN_ALIBI_OUT
+const STAY_HOME_ALIBI_OUT = Tuning.Workshop.STAY_HOME_ALIBI_OUT
 
 ## The chance this case dealt a Changeling (docs/design/changeling.md): the minions a town
 ## deals over the script's minion list; 0 when it isn't on the list. Public: the script.
@@ -47,8 +48,44 @@ static func summon_share(view: Dictionary, night: int) -> float:
 	var share: float = float(view.get("confessor_share", 0.0))
 	if share <= 0.0 or night < 1:
 		return 0.0
-	var living: int = view.get("people", []).filter(func(p): return History.alive_at_night(view, str(p.get("id", "")), night)).size()
-	return share / float(maxi(1, living - 2))
+	var living: Array = view.get("people", []).map(func(p): return str(p.get("id", ""))).filter(func(id): return History.alive_at_night(view, id, night))
+	if view.has("confessor_open") and not living.any(func(id): return id in view.confessor_told):
+		var fit: float = share * float(living.filter(func(id): return id in view.confessor_open).size()) / float(maxi(1, living.size()))
+		share = fit / (fit + 1.0 - share) if fit > 0.0 else 0.0
+	return share / float(maxi(1, living.size() - 2))
+
+## Who could still be the Confessor (Michael, Dec 21, option B of docs/design/nothing_explains_it.md):
+## stamps `view` with "confessor_told", who has claimed or reported as the Confessor, and
+## "confessor_open", who hasn't claimed another gift. While anyone in the first is alive on a night,
+## the summons keeps the script's full chance that night. Otherwise the chance a Confessor was dealt
+## is weighed by how many of that night's living are still open, so the summons fades to nothing as
+## the town accounts for itself. `claimed` is {person: [roles they've claimed or reported as]}.
+## It takes a good person's claim as true: "we may need to revisit this when we add good NPCs that
+## can lie" about their gift (Michael, Dec 21).
+static func mark_confessor_open(view: Dictionary, claimed: Dictionary) -> void:
+	if float(view.get("confessor_share", 0.0)) <= 0.0:
+		return
+	var ids: Array = view.get("people", []).map(func(p): return str(p.get("id", "")))
+	view["confessor_told"] = ids.filter(func(id): return "confessor" in claimed.get(id, []))
+	view["confessor_open"] = ids.filter(func(id): return claimed.get(id, []).is_empty())
+
+## The gifts each person has claimed or reported under, as a view holds them: its own claim and
+## report cards (told in private counts), and the public claims.
+static func claimed_gifts(view: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	var add := func(who: String, role: String) -> void:
+		if who != "" and role != "":
+			if not out.has(who):
+				out[who] = []
+			if role not in out[who]:
+				out[who].append(role)
+	for c in view.get("cards", []):
+		if str(c.get("kind", "")) in ["claim", "report"] and not c.get("quoted", false) and not c.get("testimony_only", false):
+			add.call(str(c.get("source", "")), str(c.get("role", "")))
+	for ev in view.get("public_claim_events", []):
+		if not ev.get("subjects", []).is_empty():
+			add.call(str(ev.subjects[0]), str(ev.get("data", {}).get("role", "")))
+	return out
 
 ## What the route check reads of the summons, for the key of anything that keeps its answer or a
 ## role fit built on it (Codex on #914): the blocks each person could be called to, [] on scripts
