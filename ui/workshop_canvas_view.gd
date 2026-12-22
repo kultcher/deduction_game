@@ -895,7 +895,7 @@ func _draw_evidence(id: String, rect: Rect2) -> void:
 	if role_icon != null:
 		draw_texture_rect(role_icon, Rect2(rect.position + Vector2(x, 8) * zoom, Vector2(24, 24) * zoom), false)
 		x += 28.0
-	var title: String = ("Challenge · " if node.kind == "modifier" else "") + model.title(id).trim_prefix("Misled reading").trim_prefix("Suspected lie").trim_prefix("Unlikely reading")
+	var title: String = ("Challenge · " if node.kind == "modifier" else "") + model.title(id).trim_prefix("Misled reading").trim_prefix("Suspected lie")
 	if node.kind == "modifier":
 		title = "Challenge"
 	var time_text: String = CardLayout.time_text(self, card)

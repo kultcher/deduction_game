@@ -184,8 +184,8 @@ static func native_conclusion(g, conclusion: Dictionary) -> Dictionary:
 			result["card"] = reports[0].n
 	return result
 
-## Draft wording, for Michael (Dec 22).
-const UNCHOSEN_CHALLENGE = "Choose how the Medium passed it on wrong, or remove that challenge, before filing."
+## Wording Michael's (Dec 22).
+const UNCHOSEN_CHALLENGE = "Choose what went wrong with the Medium's account, or remove that challenge, before filing."
 
 static func status(g, value: Dictionary) -> Dictionary:
 	var input = snapshot(g, value)

@@ -62,15 +62,14 @@ static func evidence_layout(m, id: String) -> Dictionary:
 		# One honest-mistake label for "misled" and "failed gift" (Nov 18), named and tipped
 		# in ReadingChallenges.
 		var RCh = preload("res://workshop/reading_challenges.gd")
-		for mode in [RCh.HONEST, "lying", "unlikely"]:
-			var label: String = {"lying": "Lying", RCh.HONEST: RCh.HONEST_LABEL, "unlikely": "Unlikely"}[mode]
+		for mode in [RCh.HONEST, "lying"]:
+			var label: String = {"lying": "Lying", RCh.HONEST: RCh.HONEST_LABEL}[mode]
 			var w: float = 84.0
-			var disabled: bool = (mode == "unlikely" and (card.get("role", "") != "surveyor" or not card.get("data", {}).has("count"))) \
-				or (side == "transmission" and mode not in preload("res://workshop/reading_challenges.gd").TRANSMISSION_MODES) \
+			var disabled: bool = (side == "transmission" and mode not in preload("res://workshop/reading_challenges.gd").TRANSMISSION_MODES) \
 				or (mode == RCh.HONEST and not RCh.honest_allowed(m.model.view, card, side))
 			var is_on: bool = RCh.canonical(node.mode) == mode or (mode == RCh.HONEST and node.mode == "delusional")
 			els.append({"t": "chip", "rect": Rect2(x, y, w, 26), "text": label, "on": is_on, "disabled": disabled, "field": "mode:" + mode,
-				"tip": {"lying": "The reader is lying about this result.", RCh.HONEST: RCh.HONEST_TIP, "unlikely": "The reading is possible but unlikely as stated (Surveyor counts)."}[mode]})
+				"tip": {"lying": "The reader is lying about this result.", RCh.HONEST: RCh.HONEST_TIP}[mode]})
 			x += w + 8.0
 		y += 36.0
 		# Mistaken's cause (Michael, Nov 22): that night only, or Delusional all along, where

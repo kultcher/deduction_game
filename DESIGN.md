@@ -826,7 +826,7 @@ The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd
   and is a separate retractable contribution.
 - **Links** between evidence and the premise; contradicting statements merge into a
   contradiction card that offers the challenges.
-- **Challenges** on a card: Mistaken, Lying, or (Surveyor counts only) Unlikely. A
+- **Challenges** on a card: Mistaken or Lying. A
   gift reading against an alibi offers both explanations ("the alibi is false" / "the report
   is false"). The reading labels (Michael, Nov 18): **Mistaken**, an honest mistake (the old
   "misled" and "failed gift", merged, since the town can rarely prove a Poisoner; it covers any
@@ -904,7 +904,7 @@ player's case; it doesn't search for theories.**
 - **Source doubt** (`workshop/source_doubt.gd`): caught lies and impossible claims in the
   listener's view (a unique gift clash, a false sighting of the listener, a Gravedigger
   report about a cursed Revenant) and accepted honest-error challenges ("misled on night
-  N", impaired, unlikely) lower how much a source's readings count, per night or for every
+  N", impaired) lower how much a source's readings count, per night or for every
   night. An accepted "lying" challenge doesn't: the reading keeps full reliability, so its
   clash with the grounds counts against the reader in the worlds where they're good (#123). Poison belongs
   to the night, not the person; a good NPC never doubts their own honesty but can accept
