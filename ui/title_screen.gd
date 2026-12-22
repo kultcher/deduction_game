@@ -70,6 +70,7 @@ func _init() -> void:
 	_button("New case", func(): new_case_requested.emit())
 	_button("How to play", func(): how_to_play_requested.emit())
 	tutorial_button = _button(TUTORIAL_LABEL, func(): tutorial_requested.emit())
+	tutorial_button.tooltip_text = preload("res://ui/term_defs.gd").TIPS.title_tutorial
 	_button("Settings", func(): settings_requested.emit())
 	_button("Credits", func(): credits_requested.emit())   # release readiness (Dec 19)
 	_button("Quit", func(): quit_requested.emit())

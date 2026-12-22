@@ -5,6 +5,7 @@
 extends "res://tools/test_connections_cases.gd"  # for _file, which files a case as the board does
 
 const Activity = preload("res://workshop/live_activity.gd")
+const Seeds = preload("res://tools/fixture_seeds.gd")
 const Social = preload("res://sim/social.gd")
 const W = Tuning.Workshop
 
@@ -12,89 +13,131 @@ const W = Tuning.Workshop
 
 func _init() -> void:
 	_heard()
-	_passed_on()
 	_role_cache()
 	_kernel()
 	print("Player sightings: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
 
-## A real deal (seed 3, 10 people): the player shows one good listener what a vigil gave, in the
-## card shapes the game writes (game_day_night.gd), at three credibilities.
-func _heard() -> void:
-	for cred in [Tuning.Trust.CRED_MIN, 0.5, Tuning.Trust.CRED_MAX]:
-		for quiet in [false, true]:
+## A real lookout: a passive game to the first night that can have one, the player keeping watch over a
+## block, and the card the game then puts on the board. quiet: a watch on which nobody stirred, else one
+## that saw someone go out. {g, num, seen (whom the case will name)}, or {} if no seed in range has one.
+func _night(quiet: bool) -> Dictionary:
+	for seed_v in range(Seeds.SEEDS_FROM, Seeds.SEEDS_FROM + 12):
+		for block in C.BLOCKS:
 			var g = Game.new()
 			g.detailed_logging = false
-			g.new_case(3, 10)
-			var n = g.w.living_good()[0]
-			var seen = g.w.living_good()[1]
-			g.w.day = 2
-			g.w.phase = C.MORNING
-			var card: Dictionary = {"kind": "vigil", "source": "player", "subject": [], "block": seen.home_block, "day": 1, "phase": C.NIGHT, "text": "nobody stirred"} if quiet \
-				else {"kind": "sighting", "source": "player", "subject": [seen.id], "block": seen.home_block, "day": 1, "phase": C.NIGHT, "vigil": true, "text": "seen leaving"}
-			var num: int = GameBoard.add_card(g, card)
-			_texts[num] = card.text
+			g.new_case(seed_v, 7)
+			var guard := 0
+			while g.state != "over" and guard < 300 and not (g.state == "night" and g.w.day >= 1):
+				guard += 1
+				match g.state:   # passively, as FixtureSeeds.play_to_meeting plays
+					"approach": g.command("decline")
+					"meeting": g.command("done" if g.town_quiet else "wait")
+					"talk": g.command("bye")
+					"nomination": g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
+					"night": g.command("sleep")
+					_: g.command("wait")
+			if g.state != "night":
+				break
+			g.command("lookout %s" % block)
+			g.command("sleep")
+			if g.w.game_over:
+				continue
+			var cards: Array = g.board.filter(func(c): return _is_lookout(c, quiet))
+			if cards.is_empty():
+				continue
+			var card: Dictionary = cards[0]
+			var here: Array = g.w.living().filter(func(m): return m.home_block == str(card.block)) if quiet else card.subject.map(func(i): return g.w.by_id[i])
+			here = here.filter(func(m): return m.alive)
+			if here.is_empty() or g.w.living_good().filter(func(m): return m != here[0]).size() < 2:
+				continue
+			_texts[int(card.n)] = str(card.text)
+			return {"g": g, "num": int(card.n), "seen": here[0], "night": 1, "label": "seed %d, %s" % [seed_v, block]}
+	return {}
+
+
+## A lookout's own card for night 1, of the kind asked for.
+func _is_lookout(c: Dictionary, quiet: bool) -> bool:
+	if str(c.get("source", "")) != "player" or int(c.get("day", -1)) != 1 or int(c.get("phase", -1)) != C.NIGHT:
+		return false
+	return str(c.kind) == "vigil" if quiet else str(c.kind) == "sighting" and bool(c.get("vigil", false))
+
+
+## `n`'s mind as it stands, and back again, so one real night serves several cases.
+func _mind_of(n) -> Array:
+	return [n.ledger.duplicate(true), n.workshop_state.duplicate(true), n.hearsay.duplicate(true), n.credibility]
+
+
+func _restore(g, n, was: Array) -> void:
+	n.ledger = was[0].duplicate(true)
+	n.workshop_state = was[1].duplicate(true)
+	n.hearsay = was[2].duplicate(true)
+	n.credibility = was[3]
+	g._workshop_evaluations.erase(n.id + ":good")
+	g._workshop_plans.erase(n.id + ":good")
+
+
+## How `n` hears the lookout's card once their beliefs are refreshed at credibility `cred`: [the weight],
+## or [] when they don't hold it.
+func _weight(g, n, cred: float, quiet: bool) -> Array:
+	n.credibility = cred
+	g._workshop_evaluations.erase(n.id + ":good")
+	g.w.defer_beliefs = false
+	Mind.refresh_beliefs(g.w, n, " (test)")
+	var view: Dictionary = g._workshop_plans.get(n.id + ":good", {}).get("prepared", {}).get("view", {})
+	return view.get("cards", []).filter(func(c): return str(c.get("source", "")) == "player" and str(c.get("kind", "")) == ("coverage" if quiet else "sighting") and int(c.get("night", -1)) == 1) \
+		.map(func(c): return float(c.get("hearing_weight", 1.0)))
+
+
+## The player shows one good listener what a real lookout gave, at three credibilities; then the same
+## passed on by another NPC (review of #1249): never above the player's own word, and heard from both,
+## the player's own word, a case since taken back included. The relay's weight is set by hand, since how
+## far a listener trusts a relayer is the deal's; everything else is filed and told as the game does it.
+func _heard() -> void:
+	for quiet in [false, true]:
+		var what: String = "nobody stirred" if quiet else "seen leaving"
+		var f: Dictionary = _night(quiet)
+		check(not f.is_empty(), "(fixture) a real lookout: %s (%s)" % [what, f.get("label", "none found")])
+		if f.is_empty():
+			continue
+		var g = f.g
+		var good: Array = g.w.living_good().filter(func(m): return m != f.seen)
+		var n = good[0]
+		var teller = good[1]
+		var was: Array = _mind_of(n)
+		for cred in [Tuning.Trust.CRED_MIN, 0.5, Tuning.Trust.CRED_MAX]:
+			_restore(g, n, was)
+			var filed: int = _file(g, "evil", f.seen.id, [f.num])
 			n.credibility = cred
-			var filed: int = _file(g, "evil", seen.id, [num])
 			GamePresentation._evaluate_deduction(g, n, g.board[filed - 1], 1.0, false)
-			n.credibility = cred
-			g._workshop_evaluations.erase(n.id + ":good")
-			g.w.defer_beliefs = false
-			Mind.refresh_beliefs(g.w, n, " (test)")
-			var view: Dictionary = g._workshop_plans.get(n.id + ":good", {}).get("prepared", {}).get("view", {})
-			var got: Array = view.get("cards", []).filter(func(c): return str(c.get("source", "")) == "player" and str(c.get("kind", "")) == ("coverage" if quiet else "sighting") and int(c.get("night", -1)) == 1)
 			var want: float = W.PLAYER_SIGHTING_BASE + W.PLAYER_SIGHTING_SLOPE * cred
-			check(got.size() == 1 and is_equal_approx(float(got[0].get("hearing_weight", 1.0)), want),
-				"%s, credibility %.1f: heard at %.2f (%s)" % ["nobody stirred" if quiet else "seen leaving", cred, want, str(got.map(func(c): return c.get("hearing_weight", "in full")))])
-
-
-## Passed on by another NPC (review of #1249): never above the player's own word, and heard from
-## both, the player's own word. The case is filed and relayed the way the game does it.
-func _passed_on() -> void:
-	for quiet in [true, false]:
-		for told in [0.1, 1.0]:
-			for direct in ["", "told", "withdrawn"]:   # by the player too; and the case then taken back
-				if direct != "" and (told == 1.0 or (direct == "told" and not quiet)):
-					continue  # a strong relay can't pull the player's own word down; the sighting repeats the quiet case
-				var g = Game.new()
-				g.detailed_logging = false
-				g.new_case(3, 7)
-				var good: Array = g.w.living_good()
-				var n = good[0]
-				var seen = good[1]
-				var teller = good[2]
-				g.w.day = 2
-				g.w.phase = C.MORNING
-				var card: Dictionary = {"kind": "vigil", "source": "player", "subject": [], "block": seen.home_block, "day": 1, "phase": C.NIGHT, "text": "nobody stirred"} if quiet \
-					else {"kind": "sighting", "source": "player", "subject": [seen.id], "block": seen.home_block, "day": 1, "phase": C.NIGHT, "vigil": true, "text": "seen leaving"}
-				var num: int = GameBoard.add_card(g, card)
-				_texts[num] = card.text
-				var filed: int = _file(g, "evil", seen.id, [num])
-				n.credibility = 0.5
-				if direct != "":
-					GamePresentation._evaluate_deduction(g, n, g.board[filed - 1], 1.0, false)
-				Social._deliver(g.w, teller, n, {"kind": "case", "about": seen.id, "card": g.board[filed - 1], "from": "player", "key": "case:test"})
-				var weighed: bool = false
-				for eid in n.ledger:
-					if str(n.ledger[eid].get("meta", {}).get("kind", "")) == "shared_case":
-						n.ledger[eid].weight = told
-						weighed = true
-				if direct == "withdrawn":
-					GamePresentation.workshop_withdraw_public(g, filed)
-					check(not n.workshop_state.get("presentations", {}).has(str(filed)) and n.ledger.keys().any(func(k): return str(k).begins_with("tell:kept:%d:" % filed)),
-						"passed on: the player's case is taken back, its evidence kept")
-				check(weighed, "passed on: the case reached the listener through another NPC")
-				n.credibility = 0.5
-				g._workshop_evaluations.erase(n.id + ":good")
-				g.w.defer_beliefs = false
-				Mind.refresh_beliefs(g.w, n, " (test)")
-				var view: Dictionary = g._workshop_plans.get(n.id + ":good", {}).get("prepared", {}).get("view", {})
-				var got: Array = view.get("cards", []).filter(func(c): return str(c.get("source", "")) == "player" and str(c.get("kind", "")) == ("coverage" if quiet else "sighting") and int(c.get("night", -1)) == 1)
-				var own: float = W.PLAYER_SIGHTING_BASE + W.PLAYER_SIGHTING_SLOPE * 0.5
-				var want: float = own if direct != "" else minf(own, told)
-				check(got.size() == 1 and is_equal_approx(float(got[0].get("hearing_weight", 1.0)), want),
-					"%s, passed on at %.1f%s: heard at %.2f (%s)" % ["nobody stirred" if quiet else "seen leaving", told, {"": "", "told": " and told by the player too", "withdrawn": " and told by the player, who then took the case back"}[direct], want, str(got.map(func(c): return c.get("hearing_weight", "in full")))])
+			var got: Array = _weight(g, n, cred, quiet)
+			check(got.size() == 1 and is_equal_approx(got[0], want), "%s, credibility %.1f: heard at %.2f (%s)" % [what, cred, want, str(got)])
+		for way in [["", 0.1], ["", 1.0], ["told", 0.1], ["withdrawn", 0.1]]:
+			var direct: String = way[0]
+			var told: float = way[1]
+			_restore(g, n, was)
+			var filed: int = _file(g, "evil", f.seen.id, [f.num])
+			n.credibility = 0.5
+			if direct != "":
+				GamePresentation._evaluate_deduction(g, n, g.board[filed - 1], 1.0, false)
+			Social._deliver(g.w, teller, n, {"kind": "case", "about": f.seen.id, "card": g.board[filed - 1], "from": "player", "key": "case:test"})
+			var weighed: bool = false
+			for eid in n.ledger:
+				if str(n.ledger[eid].get("meta", {}).get("kind", "")) == "shared_case":
+					n.ledger[eid].weight = told
+					weighed = true
+			if direct == "withdrawn":
+				GamePresentation.workshop_withdraw_public(g, filed)
+				check(not n.workshop_state.get("presentations", {}).has(str(filed)) and n.ledger.keys().any(func(k): return str(k).begins_with("tell:kept:%d:" % filed)),
+					"passed on: the player's case is taken back, its evidence kept")
+			check(weighed, "passed on: the case reached the listener through another NPC")
+			var own: float = W.PLAYER_SIGHTING_BASE + W.PLAYER_SIGHTING_SLOPE * 0.5
+			var want: float = own if direct != "" else minf(own, told)
+			var got: Array = _weight(g, n, 0.5, quiet)
+			check(got.size() == 1 and is_equal_approx(got[0], want), "%s, passed on at %.1f%s: heard at %.2f (%s)" % [what, told,
+				{"": "", "told": " and told by the player too", "withdrawn": " and told by the player, who then took the case back"}[direct], want, str(got)])
 
 
 ## A quiet lookout heard in part and heard in full are different entries in the role-fit cache

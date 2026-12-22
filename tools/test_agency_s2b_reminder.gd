@@ -20,7 +20,12 @@
 ## target and the projected vote margin before and after; listeners starting 0.05-0.15 below the
 ## line are reported in full.
 ##   today: a pure reminder moves about nothing (each holder's shift within 0.03; a case whose
-##   badge decayed can nudge someone back a little: -0.023 on seed 100010)
+##   badge decayed can nudge someone back a little: -0.023 on seed 100010), unless the case's own
+##   cards lean away from its target for that holder, as under the lift below: presenting it again
+##   restores what that push has lost to its fade, and lowers them by no more than that (in log-odds:
+##   the push after the reminder less the first telling's push just before it, within 0.05). A
+##   reminder counted afresh on top of the first telling fails. Seed 100014 day 2, lian: push -0.64, shift -0.039, once #1209 changed
+##   that deal's day-2 meeting (Dec 22)
 ##   under the lift: no holder moves backward (shift >= -0.005) unless the case's own cards, as
 ##   that holder weighs them, lean away from its target (its stored push on the target is below
 ##   zero; Lantern, Dec 19). Presenting it again restores that push from its fade, so such a
@@ -127,6 +132,9 @@ func _copy(seed_v: int, day: int) -> bool:
 	if holders.is_empty():
 		print("  (seed %d: no listener holds every card on day %d)" % [seed_v, day])
 		return false
+	var faded: Dictionary = {}  # each holder's push from the day-1 telling, as it stands before the reminder
+	for l in holders:
+		faded[l] = _case_push(g, l, first.num, c.target)
 	var r: Dictionary = S.present(g, again.num, c.target, holders)
 	print("  seed %d, reminder on day %d: target %s, badge %s on day 1, %s now; %d listeners hold every card" % [seed_v, day, c.target, badge1, badge, holders.size()])
 	var t: Array = near.get(day, [0, 0])
@@ -139,16 +147,27 @@ func _copy(seed_v: int, day: int) -> bool:
 				t[1] += 1
 			print("    near: %s margin %+.3f -> %+.3f, suspicion %.3f -> %.3f, %s (%s)" % [l, float(mb), float(row.margin_after), row.susp_before, row.susp_after,
 				"carried" if row.flip else "not carried", row.stance])
+		var push: float = _case_push(g, l, again.num, c.target)
 		if S.lift_on():
-			var push: float = _case_push(g, l, again.num, c.target)
 			if push < 0.0:
 				print("    %s: the case's own push on %s is %+.3f for them; shift %+.4f (reported)" % [l, c.target, push, row.shift])
 			else:
 				check(row.shift >= -0.005, "seed %d day %d: %s doesn't move backward (%+.4f; case push %+.3f)" % [seed_v, day, l, row.shift, push])
+		elif push < 0.0 and row.shift < -0.03:
+			# The cards lean away from the target for this holder (Lantern's Dec 19 rule, in today's arm).
+			var moved: float = _log_odds(row.susp_after) - _log_odds(row.susp_before)
+			var restored: float = push - float(faded[l])
+			print("    %s: the case's own push on %s is %+.3f for them, %+.3f before the reminder; shift %+.4f, %+.3f in log-odds" % [l, c.target, push, faded[l], row.shift, moved])
+			check(moved >= restored - 0.05, "seed %d day %d: a reminder moves %s back no more than the push it restores (%+.3f vs %+.3f)" % [seed_v, day, l, moved, restored])
 		else:
 			check(absf(row.shift) <= 0.03, "seed %d day %d: a pure reminder moves %s about nothing (%+.4f)" % [seed_v, day, l, row.shift])
 	near[day] = t
 	return true
+
+
+static func _log_odds(p: float) -> float:
+	var q: float = clampf(p, 0.0001, 0.9999)
+	return log(q / (1.0 - q))
 
 
 ## The stored push on `target` (log-odds) that filed case `num` gives listener `lid` at its latest

@@ -9,6 +9,7 @@ const CardList = preload("res://ui/card_list.gd")
 const MapView = preload("res://ui/map_view.gd")
 const MeetingView = preload("res://ui/meeting_view.gd")
 const UITheme = preload("res://ui/theme.gd")
+const TermDefs = preload("res://ui/term_defs.gd")
 const ScrollCue = preload("res://ui/scroll_cue.gd")
 const NewCaseScreen = preload("res://ui/new_case_screen.gd")
 const ProfilePanel = preload("res://ui/profile_panel.gd")
@@ -28,6 +29,7 @@ const GameSettings = preload("res://ui/game_settings.gd")
 
 static func build(m) -> void:
 	preload("res://ui/column_menus.gd").watch(m)
+	preload("res://ui/tooltip_wrap.gd").watch(m)
 	var bg = ColorRect.new()
 	bg.color = UITheme.color("bg")
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -55,16 +57,18 @@ static func build(m) -> void:
 	top.add_child(left_spacer)
 	var town_tab = m._button(top, "Town", func(): pass)
 	town_tab.name = "TownTab"
+	town_tab.tooltip_text = TermDefs.TIPS.town_tab
 	town_tab.toggle_mode = true
 	town_tab.button_pressed = true
 	# It marks where you are and stays pressed: the case board covers this bar, so the tab is only
 	# ever clicked from the town, where a click used to unpress it and do nothing (Michael, Dec 20).
 	town_tab.toggled.connect(func(_on: bool): town_tab.set_pressed_no_signal(true))
 	m.case_board_button = m._button(top, "Case board", m._open_case_view)
-	m._button(top, Toolkit.TITLE, func(): Toolkit.toggle(m))   # the player's own abilities (Michael, Dec 6)
+	m.case_board_button.tooltip_text = TermDefs.TIPS.case_board
+	m._button(top, Toolkit.TITLE, func(): Toolkit.toggle(m)).tooltip_text = TermDefs.TIPS.apparatus   # the player's own abilities (Michael, Dec 6)
 	m._button(top, "Notes", m._toggle_notes)
-	m._button(top, "Roles", func(): Roles.toggle(m))
-	m._button(top, "Help", m._show_help)
+	m._button(top, "Roles", func(): Roles.toggle(m)).tooltip_text = TermDefs.TIPS.roles
+	m._button(top, "Help", m._show_help).tooltip_text = TermDefs.TIPS.help
 	var spacer = Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(spacer)
@@ -103,6 +107,11 @@ static func build(m) -> void:
 	mp.add_separator()
 	mp.add_item(m.MAIN_MENU, m.MoreItem.MAIN_MENU)   # Michael, Dec 6
 	mp.add_item(m.EXIT_GAME, m.MoreItem.EXIT)   # the last entry (Michael, Nov 22)
+	# Settings, Credits and Exit Game stay bare (Michael, Dec 22).
+	for tip in [[m.MoreItem.NEW_CASE, "more_new_case"], [m.MoreItem.SIDEBAR, "more_sidebar"],
+			[m.MoreItem.SUSPICIONS, "more_suspicions"], [m.MoreItem.MANUAL, "more_manual"],
+			[m.MoreItem.SAVE_LOG, "more_save_log"], [m.MoreItem.MAIN_MENU, "more_main_menu"]]:
+		mp.set_item_tooltip(mp.get_item_index(tip[0]), TermDefs.TIPS[tip[1]])
 	mp.set_meta("column_footnote", GameSettings.version_label())
 	m.more_popup = mp
 	mp.id_pressed.connect(func(i):
@@ -170,19 +179,49 @@ static func build(m) -> void:
 	m.conversation_view.file_target = func(): return m.case_board_button   # where a filed card flies (Michael, Dec 20)
 	m.travel_button = Button.new()
 	m.travel_button.name = "TravelButton"
+	m.travel_button.tooltip_text = TermDefs.TIPS.travel
 	m.travel_button.visible = false
-	m.travel_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	m.travel_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	m.travel_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	m.travel_button.offset_top = -14
-	m.travel_button.offset_bottom = -14
 	m.travel_button.add_theme_font_size_override("font_size", 19)
 	m.travel_button.pressed.connect(m._on_travel_pressed)
+	# [Travel to the block] › [what you'd do at the building picked on it], at the map's foot
+	# (playtest 35941, U4; Michael, Dec 22: on the map, not in the actions column). The second
+	# step wraps above the map's edge when the map is narrow.
+	m.travel_row = HFlowContainer.new()
+	m.travel_row.name = "TravelRow"
+	m.travel_row.alignment = FlowContainer.ALIGNMENT_CENTER
+	m.travel_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.travel_row.add_theme_constant_override("h_separation", 8)
+	m.travel_row.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	m.travel_row.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	m.travel_row.offset_left = 8
+	m.travel_row.offset_right = -8
+	m.travel_row.offset_top = -14
+	m.travel_row.offset_bottom = -14
+	m.travel_row.add_child(m.travel_button)
+	m.shortcut_step = HBoxContainer.new()
+	m.shortcut_step.name = "ShortcutStep"
+	m.shortcut_step.visible = false
+	m.shortcut_step.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.shortcut_step.add_theme_constant_override("separation", 8)
+	m.travel_row.add_child(m.shortcut_step)
+	var step_mark := Label.new()
+	step_mark.text = "›"
+	step_mark.add_theme_font_size_override("font_size", 26)
+	step_mark.add_theme_color_override("font_color", UITheme.color("accent"))
+	step_mark.add_theme_color_override("font_outline_color", UITheme.color("bg"))
+	step_mark.add_theme_constant_override("outline_size", 8)
+	m.shortcut_step.add_child(step_mark)
+	m.shortcut_button = Button.new()
+	m.shortcut_button.name = "ShortcutButton"
+	m.shortcut_button.add_theme_font_size_override("font_size", 19)
+	m.shortcut_button.pressed.connect(m._on_shortcut_pressed)
+	m.shortcut_step.add_child(m.shortcut_button)
 	# Once committed to the Square in the evening: straight to the tavern's gossip, in
 	# the Travel button's place (Michael, Nov 29; Square-committed, Dec 1).
 	m.gossip_button = Button.new()
 	m.gossip_button.name = "GossipButton"
 	m.gossip_button.text = "Listen to the gossip"
+	m.gossip_button.tooltip_text = TermDefs.control_tip(m.gossip_button.text)
 	m.gossip_button.visible = false
 	m.gossip_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	m.gossip_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -204,7 +243,7 @@ static func build(m) -> void:
 	m.town_hall_button.offset_bottom = -14
 	m.town_hall_button.add_theme_font_size_override("font_size", 19)
 	m.town_hall_button.pressed.connect(func(): m.go_then("town_hall", "records"))
-	m.map_stage.add_child(m.travel_button)
+	m.map_stage.add_child(m.travel_row)
 	m.map_stage.add_child(m.gossip_button)
 	m.map_stage.add_child(m.town_hall_button)
 	# While the town meets, the meeting circle takes the map's place.
@@ -316,6 +355,7 @@ static func build(m) -> void:
 	logbox.add_child(logpanel)
 	m.log_panel = logpanel
 	m.out = FormattedTextLabel.new()
+	m.out.card_link_tip = TermDefs.TIPS.log_card_link
 	m.out.manual_requested.connect(m.open_field_manual)
 	m.out.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	m.out.custom_minimum_size = Vector2(0, 160)

@@ -260,6 +260,7 @@ func _build() -> void:
 	_skip = Button.new()
 	_skip.name = "Skip"
 	_skip.text = SKIP
+	_skip.tooltip_text = preload("res://ui/term_defs.gd").TIPS.reveal_skip
 	_skip.flat = true
 	# A flat button takes the plaque's ink colour, which all but vanished on the dark shade; it's
 	# light text on navy, like the lead line above (Herald, Dec 19 scale and resolution pass).

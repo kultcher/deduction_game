@@ -14,7 +14,8 @@ const GAP := 10.0   # between the label and the tag
 const INSET := 8.0  # from the button's right edge
 
 
-## Tag button `b` (idempotent) and give it the tooltip. The button widens to fit its label and
+## Tag button `b` (idempotent) and give it the tooltip, under any line of its own the button
+## already has (a promise's; Michael, Dec 22). The button widens to fit its label and
 ## the tag, so the tag never covers the words.
 static func mark(b: Button) -> void:
 	if b == null or b.has_node(NAME):
@@ -42,7 +43,7 @@ static func mark(b: Button) -> void:
 	tag.grow_vertical = Control.GROW_DIRECTION_BOTH
 	tag.offset_right = -INSET
 	b.add_child(tag)
-	b.tooltip_text = TIP
+	b.tooltip_text = TIP if b.tooltip_text == "" else b.tooltip_text + "\n" + TIP
 	_fit(b, tag)
 	# The label's width depends on the theme's font, known once the button is in the tree.
 	if not b.is_inside_tree():

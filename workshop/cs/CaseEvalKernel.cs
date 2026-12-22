@@ -390,16 +390,24 @@ internal static class CaseEvalKernel
         // A leading marker quad [-2, -2, k, 0] says the next k quads are the background's own
         // (a presented case's public claims, read by the baseline fit) and the rest the case's
         // (its cited cards plus the background). Classes then split on each, so worlds the two
-        // fits read differently never share a representative (Codex on #814). Without the
-        // marker the array is the case's alone, as before.
+        // fits read differently never share a representative (Codex on #814). Its fourth slot
+        // says how many quads after those are the case's readings taken as bare claims (the
+        // declaration-only check, CaseEval._fits_over), split on by a bit of their own (#1245).
+        // Without the marker the array is the case's alone, as before.
         int[] bgSpecs = null;
+        int[] toldSpecs = null;
         if (forbiddenSpecs.Length >= 4 && forbiddenSpecs[0] == -2 && forbiddenSpecs[1] == -2)
         {
             int bgLen = forbiddenSpecs[2] * 4;
-            bgSpecs = forbiddenSpecs[4..(4 + bgLen)];
-            forbiddenSpecs = forbiddenSpecs[(4 + bgLen)..];
+            int toldLen = forbiddenSpecs[3] * 4;
+            if (bgLen > 0)
+                bgSpecs = forbiddenSpecs[4..(4 + bgLen)];
+            if (toldLen > 0)
+                toldSpecs = forbiddenSpecs[(4 + bgLen)..(4 + bgLen + toldLen)];
+            forbiddenSpecs = forbiddenSpecs[(4 + bgLen + toldLen)..];
         }
-        bool hasForbidden = isLive && rolesOn && (forbiddenSpecs.Length > 0 || (bgSpecs != null && bgSpecs.Length > 0));
+        bool hasForbidden = isLive && rolesOn && (forbiddenSpecs.Length > 0 || bgSpecs != null || toldSpecs != null);
+        long forbiddenStates = 2L * (bgSpecs != null ? 2L : 1L) * (toldSpecs != null ? 2L : 1L);
 
         long[] worlds = SolverContext.ResolveWorlds(universeHandle, Array.Empty<int>(), fallbackWorlds);
         int n = worlds.Length;
@@ -426,7 +434,7 @@ internal static class CaseEvalKernel
             }
             if (hasForbidden)
             {
-                rmBound *= 2L;
+                rmBound *= forbiddenStates;
             }
         }
         bool wide = k > MaxPackedDigits;
@@ -522,16 +530,20 @@ internal static class CaseEvalKernel
             {
                 long hit = RoleConstraintsKernel.HasForbiddenPair(
                     new WorldEntry(worlds[i]), forbiddenSpecs, isLive, false, hasCurse, curseFrom, curseUntil) ? 1L : 0L;
+                long state = hit;
                 if (bgSpecs != null)
                 {
                     long bgHit = RoleConstraintsKernel.HasForbiddenPair(
                         new WorldEntry(worlds[i]), bgSpecs, isLive, false, hasCurse, curseFrom, curseUntil) ? 1L : 0L;
-                    rms[i] = rms[i] * 4L + bgHit * 2L + hit;
+                    state += bgHit * 2L;
                 }
-                else
+                // A world a claim already rules out weighs nothing either way: no split needed.
+                if (toldSpecs != null && hit == 0L && RoleConstraintsKernel.HasForbiddenPair(
+                        new WorldEntry(worlds[i]), toldSpecs, isLive, false, hasCurse, curseFrom, curseUntil))
                 {
-                    rms[i] = rms[i] * 2L + hit;
+                    state += forbiddenStates / 2L;
                 }
+                rms[i] = rms[i] * forbiddenStates + state;
             }
         }
 

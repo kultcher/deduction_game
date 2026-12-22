@@ -8,7 +8,10 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. A lie call on a speaker's own
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. A lying Lamplighter's spare
+counts (section 4): 22 December 2026, against `main` with #1262. What a Revenant's curse
+proves to the town, as evil reckons it (section 4): 22 December 2026, against `11fc9388`. Burdens the deal
+never gives (section 4): 22 December 2026, against `11fc9388`. A lie call on a speaker's own
 clashing statements (section 3): 21 December 2026, against `9fc7b243`. A listener's own burden
 (section 4): 20 December 2026, against `638c9cde`. Reading confirmations (section 2,
 “Memory that persists”) and the Confessor's summons (section 4): 10 December 2026, against `main`
@@ -520,6 +523,15 @@ not NPC memory of the answer as a fact.
   rates stay for the Unrequited, claimed or in the worlds where they hold it; for a lie they've
   since excused; and for a Sexton on the night they tolled (`_own_home_out_rate` in
   `workshop/live_activity_pack.gd`).
+- **What a fallen curse proves, to evil's estimate of the town too.** A Revenant's curse, beside the vote
+  and the hanging it fell on, proves the hanged soul was evil and that someone who voted for it has
+  turned. Townsfolk's own views read that from the public record, and so does the view evil uses to guess
+  what the town thinks (`ReasonAttribution.public_view_from_world`, read by `FabricationCheck`,
+  `EvilFrames` and `LieGuilt`). Both take the vote through `PublicEvidence.vote_record`.
+- **A burden the deal never puts on a gift is impossible for whoever told a reading of that gift, too,**
+  not only for whoever claimed it by name: a Rumormonger never holds a burden alone, and the Unrequited
+  never has a night-walking gift (`ScriptDef.PLACEMENT_RULES`). The judge weighs worlds in groups, and
+  every world in a group is now possible or impossible alike (`test_grouped_worlds`).
 - **A Night Watch list or Monitor report** is doubted only as far as its watcher may have been
   poisoned or Delusional (Michael, Dec 21). The flat 8% error on top is gone
   (`SourceDoubt.unmixed_error` covers the ones not weighed whole). From a watcher taken for evil, a
@@ -660,6 +672,12 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   x16.7 above is the case's raw strength without the juror). Someone else's statement as grounds
   is weighed as before. Verified with
   `test_self_clash_challenge`. Golden doesn't move.
+- **2026-12-22 (moving a relay challenge to the Medium; Seneschal, Dec 22):** "Mistaken" on the dead
+  person's reading became a lie call when the player moved the challenge to the Medium, and
+  "Delusional all along" stayed on though that side doesn't offer it. → Both become Mistaken,
+  except that plain Mistaken leaves nothing chosen where nothing on the script could have fooled the
+  passing-on. "Unlikely" became a lie call too, and now leaves nothing chosen. A case with an
+  unchosen call can't be filed. Verified with `test_relay_side_switch`. Golden doesn't move.
 - **2026-12-22 (a faked quiet night; Michael, Dec 22; smarter evil 3.4):** The Demon killed every
   night it could, and an evil Veteran had no attack to tell of. → Once a game, behind an evil Warden
   or Veteran bluff, it may walk to a dead soul's home instead, and the bluffer claims the save or the
@@ -848,3 +866,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   makes a false "they were home" look as unlikely from a liar as from an honest soul. (#1252)
 - 2026-12-22, a liar's third Lamplighter count (Michael, Dec 21): counts past the two weighed as sound or
   broken no longer count against anyone in worlds where their teller is evil. (#1255)
+- 2026-12-22, evil knows what a Revenant's curse proves (found by Beadle): evil's estimate of the town
+  dropped the vote's record, so it threw the curse out and took the hanged Revenant for possibly innocent.
+  → It accepts the curse, as the town does. Townsfolk's beliefs are unchanged. (#1261)
+- 2026-12-22, no legal world stands for an impossible one (Astra, #1245): a world with a lone burden on a
+  Rumormonger who told a reading could carry a small weight. → It carries none. Beliefs move by less than
+  a point; nothing said or done changed in golden. (#1262)

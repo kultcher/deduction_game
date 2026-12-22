@@ -85,7 +85,7 @@ func _question(card: Dictionary) -> void:
 				session.case_data.cards.append(card.id)
 			if active_line != "":
 				_active_choices().cards.append(card.id)
-			_edit())
+			_edit()).tooltip_text = preload("res://ui/term_defs.gd").TIPS.use_card
 		_label(box, "Answers on a card outside this case or line have no effect.", 14, "muted")
 	var role: String = card.get("role", "")
 	if card.kind == "secret_claim":

@@ -1,7 +1,7 @@
 # "Nothing Explains This, So She's Lying" (Dec 21)
 
 **Status:** decided (Michael, Dec 21; see below, and "Michael's decisions on the batch" at the end
-of §7). Nothing is on main yet: Lantern is building the settled changes. Written by Claude-Vicar, based on `main` `edcca191`, at Michael's request (Dec 21,
+of §7). The settled changes are on main (#1238 and #1249). Written by Claude-Vicar, based on `main` `edcca191`, at Michael's request (Dec 21,
 from playtest 35941, relayed by Seneschal).
 
 > **Corrected (Dec 21, from Lantern's replays of 35941):** the first version blamed the 1-in-20 walk
@@ -378,23 +378,23 @@ not the fade, when the judge can't imagine the player lying?
 | Change | Decision |
 |---|---|
 | NPC sightings heard in full (V2) | **Backlog,** `[tentative]`, Lantern. The real version needs a solver change, and the batch's approximation barely moved NPC sightings. |
-| The 8% floor on Night Watch and Monitor reports | **Remove.** Lantern is building it. |
-| The 20% "I was home" allowance, for walkers only | **Build,** with exceptions for the Unrequited, a lie since excused, and a Sexton on the night they tolled. It goes by the gift claimed, not the role held. |
-| The Confessor fix (B) | **Build,** with his note: revisit it when good NPCs can lie. |
+| The 8% floor on Night Watch and Monitor reports | **Removed** (#1238). |
+| The 20% "I was home" allowance, for walkers only | **Build,** with exceptions for the Unrequited, a lie since excused, and a Sexton on the night they tolled. It goes by the gift claimed, not the role held. Built (#1238): 1 in 50 with a stay-at-home claim. |
+| The Confessor fix (B) | **Built** (#1238), with his note: revisit it when good NPCs can lie. |
 | Honest claims followed in full | **After the other changes land, then A/B test.** |
 | The clash-lift | **Dropped.** |
 | The player's sightings (V1) | **Heard at 90% by a listener who gives the player average credibility,** up to 98% at the highest and down to 82% at the lowest. |
 | The innocent walk (A) | **5% down to 1%.** Built and tested with the player's sightings, since it does almost nothing alone. |
 | The player's lookout missing someone | **5% down to 1%.** What the lookout did *not* see ("X did not leave their home", "nobody stirred") is scaled by credibility too, the same as a sighting. |
-| Who a Night Watch's list leaves out | **If the watcher is taken for evil, it says next to nothing,** as with the Monitor since Dec 4 (#1238, open; found from 35941). A similar small fix to old Lamplighter counts follows. |
+| Who a Night Watch's list leaves out | **If the watcher is taken for evil, it says next to nothing,** as with the Monitor since Dec 4 (built, #1238; found from 35941). A similar small fix to old Lamplighter counts follows. |
 | An honest walker staying home | **5% down to 1%.** |
 | A Demon's victim being evil | **Stays at 5%.** |
-| The Confessor's 8% error rate | **Leaning to remove:** poison and Delusion should cover it, as with the Night Watch. Lantern checks the facts first. |
+| The Confessor's 8% error rate | **Removed** (#1249): poison and Delusion cover it, as with the Night Watch. |
 | The 30% on a passed-on "home" | **Open.** He asked for its history. |
 | The Warden save's 70% | **Rework,** alongside the faked quiet night (smarter_evil.md §3.4; Lantern). Replace it with the real explanations for a quiet night: a Veteran, a broken Warden, or a faked one. |
 
 **Approved to land (Michael, later on Dec 21),** the 1% walker changes included, after he saw the
-results. "Honest claims followed in full" still waits for its A/B test. The rows from the player's
+results, and merged: #1238, then #1249 for the player's sightings and the 1% allowances. "Honest claims followed in full" still waits for its A/B test. The rows from the player's
 sightings down came after Lantern's audit of other extra-doubt allowances.
 
 **The player's sightings, his direction:** "The player knows that they are infallible and good, but the
@@ -407,3 +407,10 @@ because of the player's occult knowledge.
   who left and who stayed, so both rest on the player's word alike.
 - **If this proves too powerful:** "the solution … is to change Lookout, not how NPCs reason about
   facts."
+
+### False alibis (Michael, Dec 22; #1252)
+
+A liar caught out by what an NPC saw for itself shouldn't gain trust. Before, someone who said "they were
+home" about a soul the listener had seen out often lost nothing, and sometimes gained. Fixed, except that in
+3 of 17 test cases the liar still doesn't lose any, where a Changeling's stolen face could explain the
+sighting.
