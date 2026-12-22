@@ -942,7 +942,9 @@ static func _walk_backing_watch(w) -> Dictionary:
 		var nd: int = int(str(k).get_slice(":", 1))
 		out.told_town += int(m.beliefs.any(func(b): return b.get("backs", false) and int(b.get("day", -1)) == nd and m.told_to.has("town|sighting:%s:%s:%d:%d:%s" % [m.id, b.who, nd, C.NIGHT, b.block])))
 		out.caught += w.dlog.entries.filter(func(e): return e["type"] == "npc_trust" and str(e.get("target", "")) == m.id and str(e["data"].get("why", "")) == "caught_lying_about_other" and int(e["data"].get("night", -1)) == nd).size()
-		out.backer_hanged += int(str(m.death_cause) == "executed")
+		# Once a game, however many nights it backed (Codex on #1246).
+		if str(m.death_cause) == "executed":
+			out.backer_hanged = 1
 	if out.backed > 0:
 		out.demon_hanged = int(str(d.death_cause) == "executed")
 	return out
