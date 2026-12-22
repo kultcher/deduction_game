@@ -3,8 +3,8 @@
 ## swapped for one of its gift's readings that evil knows to be true, when that one is safe too
 ## (FabricationCheck._truth_instead, believed_true).
 ##   godot --headless --path . --script res://tools/test_truth_little_gain.gd
-## The deal is a passive 10-NPC game at a meeting, found with FixtureSeeds (setup only: an evil soul
-## bluffing the Seer in public with no rival claimant, and three living good souls). The readings checked are ones an evil Seer bluffer
+## The deal is a passive 10-NPC game at a meeting, found with FixtureSeeds (setup only: a Minion dealt the
+## Seer as its bluff, no rival claimant, and good souls the rule's conditions hold for: `_fits`). The readings checked are ones an evil Seer bluffer
 ## could make (a pair of good souls), stamped as evil's fabrications are; the alternatives are given
 ## as its bluff rule would give them.
 extends SceneTree
@@ -47,6 +47,9 @@ func _fits(w, n, goods: Array) -> Dictionary:
 			var truth: Dictionary = FabricationCheck.assess(w, n, _seer(w, pair, false), rest)
 			if not safe.call(truth):
 				continue
+			# Nor may the plain lie shield a teammate itself, or it's rightly kept.
+			if w.evil_team().any(func(m): return m.id != n.id and lie.after.has(m.id) and float(truth.after.get(m.id, 0.0)) - float(lie.after[m.id]) >= little):
+				continue
 			for f in rest:
 				if push.call(lie, f) >= little:
 					continue
@@ -57,19 +60,21 @@ func _fits(w, n, goods: Array) -> Dictionary:
 	return {}
 
 func _init() -> void:
-	var found: Dictionary = {}
-	for day in [2, 3]:
-		found = FixtureSeeds.search(day, func(g):
-			# An evil soul already bluffing the Seer in public, with no one else claiming it.
-			var evil: Array = g.w.living().filter(func(m): return m.is_evil() and m.claim_public and m.claimed_role == "seer" and str(g.w.evil_plan["bluffs"].get(m.id, "")) == "seer")
-			var rivals: bool = evil.size() > 0 and g.w.living().any(func(m): return m != evil[0] and m.claim_public and m.claimed_role == "seer")
-			var goods: Array = g.w.living_good()
-			if evil.is_empty() or rivals or goods.size() < 3 or evil[0].id == g.w.demon_id:
-				return {}
-			var fit: Dictionary = _fits(g.w, evil[0], goods.map(func(m): return m.id))
-			return {} if fit.is_empty() else {"n": evil[0].id, "goods": fit.pair + [fit.frame], "cover": fit.cover}, 10)
-		if not found.is_empty():
-			break
+	# The script deals the Demon a Clerk bluff and a Minion the Seer's, so the search is short.
+	var script := func():
+		var sc = preload("res://sim/script_def.gd").default_script()
+		sc.forced_bluffs = ["clerk", "seer"]
+		return sc
+	var found: Dictionary = FixtureSeeds.search(2, func(g):
+		var evil: Array = g.w.living().filter(func(m): return m.is_evil() and m.id != g.w.demon_id and str(g.w.evil_plan["bluffs"].get(m.id, "")) == "seer" and str(m.claimed_role) in ["", "seer"])
+		var goods: Array = g.w.living_good()
+		if evil.is_empty() or goods.size() < 3 or g.w.living().any(func(m): return m != evil[0] and m.claimed_role == "seer"):
+			return {}
+		# It claims the Seer before the town, if it hasn't yet, as any bluffer comes to.
+		if not evil[0].claim_public:
+			FixtureSeeds.inject_claim(evil[0], "seer")
+		var fit: Dictionary = _fits(g.w, evil[0], goods.map(func(m): return m.id))
+		return {} if fit.is_empty() else {"n": evil[0].id, "goods": fit.pair + [fit.frame], "cover": fit.cover}, 10, FixtureSeeds.SEEDS_FROM, 40, script)
 	check(not found.is_empty(), "a 10-NPC deal with evil bluffing the Seer in public, unchallenged, and three living good souls")
 	if found.is_empty():
 		_done()

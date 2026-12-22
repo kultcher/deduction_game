@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Base** | main at `f32b6522` |
+| **Base** | main at `3b3072d` |
 | **Status** | Built; PR open for Codex and Bailiff |
 | **Next actor** | Bailiff |
 | **Golden** | No change |
@@ -34,13 +34,14 @@
 - "Unless the town's view moves a lot" means it has changed sides. That needs no new number.
 - A verdict evil has settled but not said aloud isn't kept past the day.
 - The town's talk of someone fading over the days doesn't count as changing sides; only something newly said
-  does (review of #1248).
+  does. Nor does one of its accusers turning evil since (reviews of #1248).
 
 ## Also fixed
 
-`test_truth_little_gain` had started failing on main after #1238, apart from this change. It assumed a lie
-about the first two good souls was harmless to evil, which is no longer so in that deal. It now picks readings
-that meet the rule's conditions, measured with the check's own sums.
+`test_truth_little_gain` had started failing on main after #1238, apart from this change, and moved again after
+#1249. It searched for a rare deal and assumed a lie about its first two good souls was harmless to evil. Now
+the script deals a Minion the Seer bluff, and the test picks readings that meet the rule's conditions, measured
+with the check's own sums. It takes about 80 seconds, down from 5 minutes or more.
 
 ## Measured
 
@@ -56,7 +57,7 @@ that meet the rule's conditions, measured with the check's own sums.
 - **The shielding case is rare:** it never came up in these games. The sweep now counts it.
 - **The three confrontation answers** come out near a third each for good and evil (300 seeded draws each,
   `test_confront_secret`).
-- Golden: identical to `baseline_2948602`, on current main with #1238 and #1246 merged in.
+- Golden: identical to `baseline_c320107`, on current main with #1238, #1246 and #1249 merged in.
 - Suites: confront, better-hanged, taking stock, truth-little-gain, sweep taps, evil play, meeting flow and
   NPC questions.
 - **Not measured:** win rates, or how a player reads the new answers.
