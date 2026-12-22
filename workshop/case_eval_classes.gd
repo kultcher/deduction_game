@@ -84,6 +84,9 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		key_input.append(["listener", str(view.get("own_home", {}).get("self", ""))])
 	if cards.any(func(c): return c.get("testimony_only", false)):
 		key_input.append(cards.map(func(c): return [c.get("testimony_only", false), c.get("reported_at")]))
+	elif view.get("chronology", {}).has("curse"):
+		# Under a curse, when something was said decides whether its teller was still good.
+		key_input.append(cards.map(func(c): return c.get("reported_at")))
 	if cards.any(func(c): return c.get("role", "") in ["augur", "psychologist"]) and not case_data.get("reading_challenges", {}).is_empty():
 		# A challenged Augur or Psychologist reading drops its factor (_augur_factors, _psych_factors).
 		key_input.append(case_data.get("reading_challenges", {}).keys())
@@ -282,11 +285,18 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_fp: Strin
 	# cite), behind a marker quad CaseEvalKernel reads. With none, the case's alone, as before.
 	var spec_cards: Array = cards + (PublicEvidence.claim_cards(view, cards) if PublicEvidence.claims_public else [])
 	var forbidden_specs: PackedInt32Array = Solver.Roles.forbidden_specs(ids, spec_cards) if (live and roles_on) else PackedInt32Array()
-	if live and roles_on and PublicEvidence.claims_public:
-		var bg_specs: PackedInt32Array = Solver.Roles.forbidden_specs(ids, PublicEvidence.claim_cards(view, []))
-		if not bg_specs.is_empty():
-			var marked := PackedInt32Array([-2, -2, bg_specs.size() / 4, 0])
+	if live and roles_on:
+		var bg_specs: PackedInt32Array = Solver.Roles.forbidden_specs(ids, PublicEvidence.claim_cards(view, [])) if PublicEvidence.claims_public else PackedInt32Array()
+		# A reading whose content fails is read again as a bare claim of its gift (_fits_over), which the
+		# placement table can rule out: a Rumormonger holds no lone burden, a night walker isn't the
+		# Unrequited. Classes split on that too, or a legal world stood for an impossible one and gave it a
+		# small weight (Astra, #1245; Michael, Dec 22). A bit of its own: failing it mustn't touch a
+		# reading whose content holds.
+		var told_specs: PackedInt32Array = Solver.Roles.forbidden_specs(ids, declared_cards(cards.filter(func(card): return card.kind == "report")))
+		if not bg_specs.is_empty() or not told_specs.is_empty():
+			var marked := PackedInt32Array([-2, -2, bg_specs.size() / 4, told_specs.size() / 4])
 			marked.append_array(bg_specs)
+			marked.append_array(told_specs)
 			marked.append_array(forbidden_specs)
 			forbidden_specs = marked
 	var curr_conv: bool = Solver._curse_active_at(view, "Current alignment")
@@ -1658,6 +1668,18 @@ static func _personal_fits(view: Dictionary, cc: Dictionary, cards: Array, perso
 		_fits_cache[key] = out
 	return out
 
+## `cards` with every report read as a bare claim of its gift, for the declaration-only check.
+static func declared_cards(cards: Array) -> Array:
+	var claims: Array = []
+	for card in cards:
+		var claim: Dictionary = card
+		if card.kind == "report":
+			claim = card.duplicate()
+			claim.kind = "claim"
+			claim.data = {}
+		claims.append(claim)
+	return claims
+
 static func _fits_over(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary, classes, w_all: PackedFloat64Array = PackedFloat64Array()) -> PackedFloat64Array:
 	var out = PackedFloat64Array()
 	out.resize(cc.team.size())
@@ -1688,14 +1710,7 @@ static func _fits_over(view: Dictionary, cc: Dictionary, cards: Array, knowledge
 	# Only classes that fail the content check need the declaration-only check.
 	var declarations = PackedByteArray()
 	if live and t.has(0.0) and cards.any(func(card): return card.kind == "report"):
-		var claims: Array = []
-		for card in cards:
-			var claim: Dictionary = card
-			if card.kind == "report":
-				claim = card.duplicate()
-				claim.kind = "claim"
-				claim.data = {}
-			claims.append(claim)
+		var claims: Array = declared_cards(cards)
 		var failed: Array = []
 		var at: PackedInt32Array = PackedInt32Array()
 		var failed_cc_idx := PackedInt32Array()
