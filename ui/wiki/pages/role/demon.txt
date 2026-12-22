@@ -1,1 +1,3 @@
 The standard night-walking Demon. Night sightings, Lookouts and [Traces](guide:traces) can all catch it.
+
+It can also attack someone who is already dead. No one dies that night, and the visit leaves no Trace, but the Demon still has to leave home and walk there, so a night sighting or a Lookout can still catch it. See [Quiet nights](guide:demons).

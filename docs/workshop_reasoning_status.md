@@ -337,6 +337,11 @@ Recency is attention-only (`sim/recency.gd`):
   is idle) and the Demon spares them. It ends when a reading from a poisoned night still came out true
   against evil, the gift is spent for good, or evil takes them for Delusional. Evil's choices only: no
   good mind's beliefs change.
+- **A faked quiet night** (`evil_plan.fake_quiet`; Michael, Dec 22; smarter evil 3.4): evil remembers
+  the night the Demon walked to a dead soul's home instead of killing, for whose bluff, and whom it
+  spared. It happens once a game. A Warden bluffer's door that night and a Veteran bluffer's made-up
+  attack follow from it. The judge has no explanation of its own for a faked night yet: it reads one
+  as any quiet night (Lantern's Warden-save rework is to come).
 - **A relayed dead reading, contested** (`RelayContest`; Michael, Dec 21): when a living soul answers
   a late relay with a different version of the dead's reading, each listener keeps only one version,
   never both (two from the same dead soul, night and gift would read as the dead contradicting
@@ -628,6 +633,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   x16.7 above is the case's raw strength without the juror). Someone else's statement as grounds
   is weighed as before. Verified with
   `test_self_clash_challenge`. Golden doesn't move.
+- **2026-12-22 (a faked quiet night; Michael, Dec 22; smarter evil 3.4):** The Demon killed every
+  night it could, and an evil Veteran had no attack to tell of. → Once a game, behind an evil Warden
+  or Veteran bluff, it may walk to a dead soul's home instead, and the bluffer claims the save or the
+  attack. An evil Warden also drops a save at a door where it has heard the player's ward stood.
+  Verified with `test_fake_quiet`.
 - **2026-12-21 (a relayed dead reading, contested; Michael, Dec 21):** A late relay of a dead soul's
   reading went unanswered, even by someone the dead told otherwise. → That soul (or an evil soul
   answering a true relay against evil) answers before the town, and each listener keeps one version
