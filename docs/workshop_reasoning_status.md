@@ -853,4 +853,4 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   makes a false "they were home" look as unlikely from a liar as from an honest soul. (#1252)
 - 2026-12-22, no legal world stands for an impossible one (Astra, #1245): a world with a lone burden on a
   Rumormonger who told a reading could carry a small weight. → It carries none. Beliefs move by less than
-  a point; nothing said or done changed in golden.
+  a point; nothing said or done changed in golden. (#1262)
