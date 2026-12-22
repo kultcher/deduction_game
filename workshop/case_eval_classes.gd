@@ -1431,7 +1431,7 @@ static func _route_trusted(cards: Array, listener: Dictionary) -> Array:
 			if trust < 1.0 - 1e-12:
 				copy = card.duplicate()
 				copy["route_trust"] = clampf(trust, 0.0, 1.0)
-			if is_save(card) and not card.get("quoted", false) and not card.get("testimony_only", false):
+			if is_save(card) and not card.get("quoted", false) and not card.get("testimony_only", false) and card.get("save_best", true):
 				var told: float = float(tellers[card.id]) if routed else reading_hearing(card, listener)
 				if is_same(copy, card):
 					copy = card.duplicate()
@@ -1445,7 +1445,8 @@ static func _route_trusted(cards: Array, listener: Dictionary) -> Array:
 
 ## What a claimed save says for its teller (Michael, Dec 22): at most Tuning.Roles.WARDEN_SAVE_CREDIT
 ## times as likely to be real, scaled by how much the save counts for (_route_trusted). Evil seldom
-## fakes a quiet night. Once per Warden, from their best save, so telling of more doesn't pile up.
+## fakes a quiet night. Once per Warden, from their best save, so telling of more doesn't pile up:
+## the listener's view names that save ("save_best"), and `best` covers a view built by hand.
 static func _save_factors(view: Dictionary, cards: Array, live: bool) -> Array:
 	var best: Dictionary = {}
 	for card in cards:

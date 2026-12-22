@@ -244,10 +244,9 @@ func _run() -> void:
 	var full_view := {"world_options": {"modifiers": ["delusional"]}, "script_minions": ["brute"]}
 	var count := {"kind": "report", "role": "surveyor", "data": {"count": 1}}
 	var relayed: Dictionary = count.merged({"relay_source": "medium"})
-	check(Workshop.challenge_refusals(bare_view, {"kind": "report", "role": "clerk", "data": {}}, "")[2] == TermDefs.TIPS.why_not_unlikely, "only a Surveyor's count can be unlikely")
-	check(Workshop.challenge_refusals(bare_view, count, "")[3] == TermDefs.TIPS.why_not_delusional, "no Delusional burden on the script")
-	check(Workshop.challenge_refusals(full_view, count, "") == ["", "", "", ""], "a Surveyor's count with Delusional about: every choice is open")
-	check(Workshop.challenge_refusals(full_view, relayed, "transmission").slice(2) == [TermDefs.TIPS.why_not_relayed, TermDefs.TIPS.why_not_relayed], "the passing-on isn't the reading")
+	check(Workshop.challenge_refusals(bare_view, count, "")[2] == TermDefs.TIPS.why_not_delusional, "no Delusional burden on the script")
+	check(Workshop.challenge_refusals(full_view, count, "") == ["", "", ""], "a Surveyor's count with Delusional about: every choice is open")
+	check(Workshop.challenge_refusals(full_view, relayed, "transmission")[2] == TermDefs.TIPS.why_not_relayed, "the passing-on isn't the reading")
 	var marked_view := {"world_options": {"modifiers": ["marked"]}, "script_minions": ["brute"]}
 	var seen: Dictionary = {"kind": "report", "role": "seer", "data": {"pair": ["agnes", "greta"], "yes": true}, "relay_source": "medium"}
 	check(Workshop.challenge_refusals(marked_view, seen, "original")[0] == "" and Workshop.challenge_refusals(marked_view, seen, "transmission")[0] == TermDefs.TIPS.why_not_relayed, "a Marked soul could fool the reading, not its passing-on")

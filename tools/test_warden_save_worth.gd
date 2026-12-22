@@ -10,6 +10,7 @@ const Tuning = preload("res://sim/tuning.gd")
 const LiveActivity = preload("res://workshop/live_activity.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
 const Solver = preload("res://workshop/solver.gd")
+const Connections = preload("res://workshop/connections.gd")
 const History = preload("res://workshop/live_history.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 
@@ -101,6 +102,7 @@ func _judged() -> void:
 	_check(lift > 1.1 and lift <= Tuning.Roles.WARDEN_SAVE_CREDIT + 0.01, "and lifts its Warden by no more than the credit (x%.2f)" % lift)
 	var two: Dictionary = _good(_view([claim, _save(), _save(2, "p")]), ["w"])
 	_check(two.w <= one.w + 0.01, "a second save adds nothing more for the Warden (%.3f, %.3f)" % [one.w, two.w])
+	_nights_apart(claim)
 	var vet_claim: Dictionary = _card("cx", "x", "claim", "veteran")
 	var vb: Dictionary = _good(_view([claim, vet_claim]), ["w", "t"])
 	var va: Dictionary = _good(_view([claim, vet_claim, _save()]), ["w", "t"])
@@ -110,6 +112,28 @@ func _judged() -> void:
 	_check(absf(na.w - nb.w) < 0.01 and absf(na.t - nb.t) < 0.01, "with the Demon known to be elsewhere it says nothing of either (%.3f -> %.3f, %.3f -> %.3f)" % [nb.w, na.w, nb.t, na.t])
 	var wary: Dictionary = _good(_view([claim, _save()]), ["w", "t"], 0.5)
 	_check(wary.t < one.t and wary.w < one.w and wary.w >= before.w - 0.01, "a listener who doubts the telling takes less from it, and doesn't hold it against the Warden")
+
+## Where the Demon's kind is unknown, a listener weighs each night by itself (Connections.items), so
+## the credit must still come once (Codex on #1270). Both saves name the listener, whom it knows to be
+## good, so all they can move is what it thinks of the Warden.
+func _nights_apart(claim: Dictionary) -> void:
+	var chance := func(saves: Array) -> float:
+		var view: Dictionary = _view([claim] + saves, {"script_demons": ["demon", "daykiller"]})
+		var case_data: Dictionary = Solver.empty_case()
+		case_data.conclusion = {"type": "evil", "target": "w", "at": view.alignment_epoch}
+		var rel: Dictionary = {}
+		for c in view.cards:
+			rel[c.id] = 1.0
+		var r: Dictionary = Connections.refresh(view, case_data, {"id": "me", "trust": 0.5, "insight": 0.5, "suspicion": {}, "npc_trust": {},
+			"knowledge": {"self": "me", "good": ["me"], "own_reports": []}, "reading_reliability": rel}, view.cards.map(func(c): return c.id), {})
+		_nights = r.items.filter(func(i): return str(i.key).begins_with("night:")).size()
+		return 1.0 - float(r.posterior.w)
+	var none: float = chance.call([])
+	var one: float = chance.call([_save(1, "me")])
+	var two: float = chance.call([_save(1, "me"), _save(2, "me")])
+	_check(_nights == 2 and one > none and two <= one + 0.005, "nights weighed apart (%d): a second save still adds nothing for the Warden (%.3f, %.3f, %.3f)" % [_nights, none, one, two])
+
+var _nights: int = 0
 
 ## Through the game: a real Warden tells the good soul it guarded of a quiet night. The night is set
 ## on a fresh deal rather than played, as playing to one takes over a minute: a guard, nobody dead,

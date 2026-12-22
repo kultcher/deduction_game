@@ -59,7 +59,7 @@ godot --headless --path . --script res://tools/explain_case.gd -- logs/case_1391
 
 - `--add X`: add every report of person X (or a fact-id prefix) to the case first.
 - `--drop`: also try the case with each card removed, to see which cards carry it.
-- `--challenge X=MODE`: also try it with X's reports challenged (`lying`, `misled`, `unlikely`).
+- `--challenge X=MODE`: also try it with X's reports challenged (`lying`, `misled`).
 
 **Belief mode** answers "why does each mind suspect this person this much?". At a seq, it
 removes each thing a mind has heard (each ledger entry: reading, claim, defence,

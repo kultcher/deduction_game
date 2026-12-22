@@ -391,7 +391,7 @@ not the fade, when the judge can't imagine the player lying?
 | A Demon's victim being evil | **Stays at 5%.** |
 | The Confessor's 8% error rate | **Removed** (#1249): poison and Delusion cover it, as with the Night Watch. |
 | The 30% on a passed-on "home" | **Open.** He asked for its history. |
-| The Warden save's 70% | **Rework,** alongside the faked quiet night (smarter_evil.md §3.4; Lantern). Replace it with the real explanations for a quiet night: a Veteran, a broken Warden, or a faked one. |
+| The Warden save's 70% | **Rework approved** (Michael, Dec 22; Lantern is building it): a save counts for whatever the other explanations of the quiet night leave over. See smarter_evil.md §3.4. |
 
 **Approved to land (Michael, later on Dec 21),** the 1% walker changes included, after he saw the
 results, and merged: #1238, then #1249 for the player's sightings and the 1% allowances. "Honest claims followed in full" still waits for its A/B test. The rows from the player's

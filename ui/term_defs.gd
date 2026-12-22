@@ -220,7 +220,6 @@ const TIPS = {
 	"challenge_side": "Challenge the report as it reached you, or the reading it came from.",
 	"challenge_how": "How you think the reading went wrong.",
 	"why_not_mistaken": "Nothing in this script could have fooled this reading.",
-	"why_not_unlikely": "Only a Surveyor's count can be called unlikely.",
 	"why_not_delusional": "This script has no Delusional burden.",
 	"why_not_relayed": "Only for the reading itself, not how it was passed on.",
 	"use_card": "Bring this card into the case, so your answers about it count.",

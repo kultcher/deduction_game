@@ -227,12 +227,16 @@ static func quiet_rivals(view: Dictionary, claimed: Dictionary, warden: String, 
 ## - "save_share", on a claimed save: the same before anyone knows the guarded person is good, since
 ##   the guard only explains the quiet if they are. It's how much the save counts for.
 ## Both are 0 on a night the Demon is known to have gone to a door, the player's ward's included.
+## - "save_best", true on each Warden's most telling save (the latest of equals) and false on their
+##   others: the one that may credit its teller (CaseEval._save_factors). Picked here, over every card
+##   the listener holds, as the judge weighs each night apart on some scripts (Codex on #1270).
 static func mark_guards(view: Dictionary, cards: Array, claimed: Dictionary) -> void:
 	if not cards.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "warden"):
 		return
 	var busy: Dictionary = guard_nights(view).busy
 	var n: int = view.get("people", []).size()
 	var good: float = clampf(1.0 - float(view.get("evil_count", 0)) / float(maxi(1, n - 1)), 0.0, 1.0)
+	var best: Dictionary = {}
 	for card in cards:
 		if str(card.get("kind", "")) != "report" or str(card.get("role", "")) != "warden":
 			continue
@@ -241,6 +245,15 @@ static func mark_guards(view: Dictionary, cards: Array, claimed: Dictionary) -> 
 		card["guard_share"] = 0.0 if busy.has(night) else 1.0 / (1.0 + rivals)
 		if bool(card.get("data", {}).get("saved", false)):
 			card["save_share"] = 0.0 if busy.has(night) else good / maxf(good + rivals, 1e-9)
+			card["save_best"] = false
+			if card.get("quoted", false) or card.get("testimony_only", false) or card.has("relay_source"):
+				continue
+			var src: String = str(card.get("source", ""))
+			var rank: Array = [card.save_share, night, str(card.get("id", ""))]
+			if not best.has(src) or rank > best[src][0]:
+				best[src] = [rank, card]
+	for src in best:
+		best[src][1]["save_best"] = true
 
 ## The demon slot's movement likelihood, mixed over the script's demon types. A day-killer
 ## kills without walking, so at night it's out like a minion. The type is one hidden fact for

@@ -38,6 +38,7 @@ Agents run in separate sessions and do not share memory. **Handoff entries in
 | **Herald** | UI, case board, Workshop UI, art integration, dialogue and voices (`docs/DIALOGUE_DESIGN.md`), onboarding and the guided tutorial. |
 | **Limner** (visuals) | Shaders, portrait art treatment (`docs/line_boil.md`), animation, art pipeline. Presentation only; never alters simulation or golden. |
 | **Vicar** (design) | Design discussion, `DESIGN.md`, and `docs/design/` proposals. Writes no game code. |
+| **Dot** (docs upkeep) | Keeps `DESIGN.md` and `TUNING_NARRATIVE.md` true to the code after each batch of merges. Markdown only; never records open work as finished; keeps Michael's dated decisions. Branches: `dot/<topic>`. Vicar still owns `DESIGN.md`'s shape and design reasoning. |
 | **Coroner** (per playtest) | Playtest review (`docs/playtests/<seed>.md`). Routes findings to owning leads; changes no game code. |
 | **Tally** (on request) | Balance sweeps and analysis. |
 | **Steward** (scheduled) | Maintenance sweeps on Monday mornings (`docs/maintenance/<date>.md`) and doc-only fixes (Michael, Dec 16: the Thursday run is off). |
@@ -102,6 +103,8 @@ python3 tools/tuning_index.py                                      # after editi
 - **Codex reviews every PR when it opens.** Reply on each finding's review thread, fix or
   explain, resolve it, then comment `@codex review` (the one `@` mention allowed in GitHub
   text). Follow-up commits touching only strings, docs, or tests need no new review.
+- **When Codex is over its usage limit,** a fresh Claude review by someone who didn't write the code
+  stands in, to the same standard, until Codex is back (Michael, Dec 22). Bailiff arranges it.
 - **Workshop/reasoning status:** any PR that changes premises, NPC attention or memory,
   card answers, solver assumptions, or interlinked premises updates
   `docs/workshop_reasoning_status.md` in the same PR, following that file's update rule.

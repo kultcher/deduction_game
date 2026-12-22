@@ -101,9 +101,9 @@ func _context(id: String) -> void:
 				context_menu.add_item("Challenge: " + board.RELAY_SIDE_TEXT[entry[1]], entry[0])
 				context_menu.set_item_disabled(context_menu.get_item_index(entry[0]), report.kind != "report" or report.get("testimony_only", false))
 		else:
-			for entry in [[200, preload("res://workshop/reading_challenges.gd").HONEST_LABEL.to_lower(), "misled"], [201, "lying", "lying"], [202, "unlikely reading", "unlikely"]]:
+			for entry in [[200, preload("res://workshop/reading_challenges.gd").HONEST_LABEL.to_lower(), "misled"], [201, "lying", "lying"]]:
 				context_menu.add_item("Challenge: " + entry[1], entry[0])
-				context_menu.set_item_disabled(context_menu.get_item_index(entry[0]), report.kind != "report" or report.get("unweighable", false) or (entry[2] == "unlikely" and (report.get("role", "") != "surveyor" or not report.get("data", {}).has("count"))))
+				context_menu.set_item_disabled(context_menu.get_item_index(entry[0]), report.kind != "report" or report.get("unweighable", false))
 	if board.nodes[id].kind == "modifier":
 		context_menu.add_item("Remove modifier (keep evidence and links)", 203)
 	if board.nodes[id].kind == "contradiction":
@@ -123,8 +123,8 @@ func _context(id: String) -> void:
 	context_menu.popup()
 
 func _context_action(action: int) -> void:
-	if action in [200, 201, 202]:
-		var error = board.add_modifier(context_id, ["misled", "lying", "unlikely"][action - 200])
+	if action in [200, 201]:
+		var error = board.add_modifier(context_id, ["misled", "lying"][action - 200])
 		_session_changed()
 		if error != "":
 			status.text = error

@@ -44,7 +44,7 @@ static func _non_curse_executed_mask(view: Dictionary, ids: Array) -> int:
 	return mask
 
 const _LISTENER_ONLY_CARD_KEYS: Array = [
-	"hearing_weight", "base_hearing_weight", "route_trust", "guard_share", "save_share", "save_credit",
+	"hearing_weight", "base_hearing_weight", "route_trust", "guard_share", "save_share", "save_best", "save_credit",
 	"broken_chance", "count_mix", "count_rest", "accuracy_origin", "route_origin",
 	"self_doubt", "report_error", "out_rate", "answer_weight",
 ]
