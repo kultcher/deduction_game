@@ -82,11 +82,13 @@ func _refused_not_lied() -> void:
 		var accounts := {"lied": {"kind": "alibi", "home": true}, "refused": {"kind": "refusal"}, "unasked": {}}
 		for how in accounts:
 			n.dialogue_memory["night_accounts"] = {"1": accounts[how]} if not accounts[how].is_empty() else {}
+			n.dialogue_memory.erase("tics")   # the cap on "dear" and the like would trim a repeat
 			var said: String = str(MindPress._trapped_line(n, 1).get("text", ""))
 			_check((lie if how == "lied" else kept) in said, "%s, %s: %s" % [n.id, how, said])
 		# Owned once already: whether there was a lie behind it is remembered.
 		n.dialogue_memory["night_accounts"] = {"1": accounts["lied"]}
 		MindPress._own_night_account(g.w, n, 1, "market")
+		n.dialogue_memory.erase("tics")
 		_check(lie in str(MindPress._trapped_line(n, 1).get("text", "")), "%s, pressed again after owning a lie" % n.id)
 
 func _presented(open: bool) -> void:
