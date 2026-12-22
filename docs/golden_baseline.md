@@ -71,7 +71,7 @@ to Argon".
 ### Current baseline (Dec 22, evil stands by what it said at a meeting): `baseline_e545bbc`
 
 `tools/golden/baseline_e545bbc/` is a local Linux capture of `claude/beadle-32927-fixes` at `e545bbc` (on #1262), captured twice and identical. It is `baseline_fb68b30` with three fixes from playtest 32927 (Michael, Dec 22): evil looks at what it has said aloud at the meeting before it speaks up, answers a case, nominates or votes; "They told me the same thing" answers only a relay told at the same meeting; and evil nominating someone names a reading it has already told the town. The meeting's record also gains a new entry (`evil_side`), so every seed differs in that entry. In the three below, evil had spoken against someone at the meeting and then spoke up for them; now it keeps quiet.
-- **692 (10 NPCs):** on day 1 Constance (the Poisoner) no longer speaks up for Merrin after speaking against them, and the vote on Merrin gets 4 of 10 instead of 1 (it still fails). On day 3 the town now hangs Hollis (the Demon, 5 votes) instead of Constance (7 votes). Still running at day 4.
+- **692 (10 NPCs):** on day 2 Constance (the Poisoner) no longer speaks up for Merrin after speaking against them, and the vote on Merrin gets 4 of 10 instead of 1 (it still fails). On day 3 the town now hangs Hollis (the Demon, 5 votes) instead of Constance (7 votes). Still running at day 4.
 - **900 (7 NPCs):** on day 2 Kiran no longer speaks up for Greta. No hanging through day 4, as before.
 - **98933 (10 NPCs):** on day 3 Agnes no longer brings out a reading that clears Isolde. Agnes is still hanged that day by 5 votes; still running at day 4.
 - **42 and 54875:** play is identical to `baseline_fb68b30`.
