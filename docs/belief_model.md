@@ -602,8 +602,10 @@ and doubted the watcher in general.
   - the Delusional prior the listener applies to its own gift (`DELUSIONAL_SELF_DOUBT`), when
     Delusional is on the script and a Night Watch can hold it.
   - See `SourceDoubt.list_broken_chance`. A list past the mixing cap, the listener's own list, and a Monitor's report aren't mixed whole, so they carry the same chance name by name (`SourceDoubt.unmixed_error`, Dec 21).
-- **An evil watcher.** In a world where the watcher is evil, the sighting contest already lets
-  an evil teller say anything.
+- **An evil watcher.** In a world where the watcher is evil, the sighting contest lets an evil
+  teller say anything, about everyone the list names and everyone it leaves out. Until Dec 22 only
+  the names were contested, so a liar's "nobody stirred" still told against an honest walker even
+  in worlds where it was lying (playtest 35941, Hollis's lists on Dorian; Michael, Dec 21).
 - **How it's weighed.** The judge weighs sound against broken by fit. The movement factor is
   built with and without the list, and the kernel mixes the two in each world where the watcher
   is good (`LiveActivity._list_mix`, `LiveActivityKernel.ScoreMixed`). The kernel's scores are

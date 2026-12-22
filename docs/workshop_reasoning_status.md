@@ -499,7 +499,9 @@ not NPC memory of the answer as a fact.
   `workshop/live_activity_pack.gd`).
 - **A Night Watch list or Monitor report** is doubted only as far as its watcher may have been
   poisoned or Delusional (Michael, Dec 21). The flat 8% error on top is gone
-  (`SourceDoubt.unmixed_error` covers the ones not weighed whole). A Confessor's word on who it met
+  (`SourceDoubt.unmixed_error` covers the ones not weighed whole). From a watcher taken for evil, a
+  list says next to nothing, about those it leaves out as much as those it names
+  (`_sighting_contests`; playtest 35941). A Confessor's word on who it met
   keeps its 8% (`CONFESSOR_REPORT_ERROR`).
 - **With a Changeling on the script, any glimpse may be its stolen face, and it wears one a
   night.** When someone publicly proven innocent was glimpsed that night, the others glimpsed
@@ -793,4 +795,5 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   8% error and is doubted only for its watcher's poison or Delusion; a stay-at-home claimant caught
   out after saying "I was home" is a 1-in-50 honest lie, not 1 in 5 (the Unrequited, an excused lie
   and a tolling Sexton excepted); and the Confessor's summons stops excusing people once the living
-  have claimed other gifts. (#1238)
+  have claimed other gifts. And a list from a watcher taken for evil no longer counts against whoever
+  it leaves out (playtest 35941). (#1238)

@@ -383,8 +383,12 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 			# a vouch held as hard fact whoever told it, so no contradiction could fall on its
 			# teller). The subject's own word stays priced by alignment in _observed.
 			named = [c.get("subject", "")]
-		elif c.kind == "report" and str(c.get("role", "")) == "nightwatch" and c.get("data") is Dictionary:
-			named = c.data.get("seen", [])
+		elif c.kind == "report" and str(c.get("role", "")) == "nightwatch" and c.get("data") is Dictionary and not c.get("duty_only", false):
+			# A list speaks of everyone: who it leaves out as much as who it names. An evil watcher
+			# can leave out whom it likes, so its silence is contested too, as the Monitor's is below.
+			# Before, "nobody stirred" from a known liar still told against an honest Lamplighter
+			# (playtest 35941, Hollis's lists on Dorian; Michael, Dec 21).
+			named = ids.filter(func(x): return x != str(c.get("source", "")))
 		elif c.kind == "report" and str(c.get("role", "")) == "confessor" and c.get("data") is Dictionary \
 				and bool(c.data.get("good", false)) and C.LOCATIONS.has(str(c.data.get("loc", ""))):
 			# A Confessor's word places the soul it names at the meeting block (the summons):
