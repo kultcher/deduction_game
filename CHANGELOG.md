@@ -23,6 +23,9 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Impossible towns weigh nothing:** the judge gave a small weight to towns the deal can never make, where a
   Rumormonger holds a burden alone. Found by Astra (#1245). Private beliefs move by less than 0.01, and no
   words, votes or outcomes change. Golden re-baselined. #1262
+- **A liar's third Lamplighter count says nothing** to someone sure it's a lie. Before, counts past the first
+  two Night Watch lists and counts were read as true even then. Michael accepted that a game with many
+  counts runs about 10% slower. Golden re-baselined. #1255
 
 ### Evil's behaviour (Beadle, Lantern)
 - **Evil's Night Watch bluff splits its watch** about evenly between the frame's home block and that night's
@@ -57,8 +60,6 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   #1251
 
 ### Decided, not yet built
-- **A liar's third Lamplighter count says nothing** to someone sure it's a lie. It goes in even though games
-  with many counts run about 10% slower. Lantern (#1255, open).
 - **The "Unlikely" challenge is removed.** Quill.
 - **Evil's bare accusations** get another nudge toward 1.5 times good's rate. Beadle.
 - **The Warden save rework** is still open: Michael wants an honest Warden to keep some credit for a save.
