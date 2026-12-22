@@ -576,7 +576,7 @@ static func unmixed_error(view: Dictionary, listener: Dictionary, card: Dictiona
 	if role == "nightwatch" and src != me:
 		return _list_broken_base(view, listener, card)
 	var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
-	return ReadingChallenges.poison_chance(view, listener, night, "" if src == me else src)
+	return maxf(ReadingChallenges.poison_chance(view, listener, night, "" if src == me else src), _argued_doubt(listener, card))
 
 static func _list_broken_base(view: Dictionary, listener: Dictionary, card: Dictionary) -> float:
 	if not list_mix_enabled or not view.get("live_activity", false) or str(card.get("kind", "")) != "report" or str(card.get("role", "")) != "nightwatch" or card.get("quoted", false) or card.get("duty_only", false):
@@ -588,7 +588,15 @@ static func _list_broken_base(view: Dictionary, listener: Dictionary, card: Dict
 	var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
 	var poison: float = ReadingChallenges.poison_chance(view, listener, night, src)
 	var delusional: float = _deal_delusion(view, src) if could_hold_secret("nightwatch", "delusional") else 0.0
-	return 1.0 - (1.0 - poison) * (1.0 - delusional)
+	return maxf(1.0 - (1.0 - poison) * (1.0 - delusional), _argued_doubt(listener, card))
+
+## How sure the listener is, from arguments it took to heart ("their gift was turned that night"),
+## that this reading's gift failed: its honest doubt of the reading (SharedLedger._doubt_adjusted),
+## without how the reading reached it (CaseEval._with_reading_doubt keeps the two apart as
+## "gift_doubt"). Without it a listener persuaded that a watcher was poisoned kept believing the
+## list; the flat 8% had hidden that (Dec 22; test_beliefs).
+static func _argued_doubt(listener: Dictionary, card: Dictionary) -> float:
+	return clampf(float(listener.get("gift_doubt", listener.get("reading_doubt", {})).get(card.get("id", ""), 0.0)), 0.0, 1.0)
 
 ## Another reader's chance of being the Delusional by the deal alone (RoleConstraints._deal_share,
 ## over the worlds the listener's own-burden knowledge allows): the shared Delusion doubt's prior

@@ -19,6 +19,11 @@
    haven't claimed another gift. Michael's note is beside it: "we may need to revisit this when we
    add good NPCs that can lie". The "lie about me" check (`sim/lie_guilt.gd`) reads the same rule.
 
+**Found on the way (CI, `test_beliefs`):** a listener persuaded that a watcher's gift was turned that
+night kept believing the list almost in full. The flat 8% had hidden it. The judge now counts that
+persuaded doubt as the list's chance of being broken (0.822 → 0.782 in the suite; 0.821 → 0.820 on
+`main`).
+
 The Confessor's own 8% was split off unchanged as `CONFESSOR_REPORT_ERROR`; Michael has since asked
 for it to go, in the next PR.
 

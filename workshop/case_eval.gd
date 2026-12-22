@@ -265,6 +265,7 @@ static func _with_reading_doubt(view: Dictionary, listener: Dictionary, cards: A
 	if teller_rel.is_empty():
 		return listener
 	var out: Dictionary = listener.duplicate()
+	out["gift_doubt"] = doubts  # the gift's own doubt, before the hearing joined it (SourceDoubt._argued_doubt)
 	out["reading_doubt"] = merged
 	out["reading_teller_rel"] = teller_rel
 	return out
