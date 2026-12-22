@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Base** | main at `3b3072d` |
+| **Base** | main at `643d96c` |
 | **Status** | Built; PR open for review |
 | **Next actor** | Bailiff |
 | **Golden** | No change |
@@ -34,11 +34,13 @@ evil Night Watch.
 | The planter rewrote the report | 15 | 4 |
 | Nights a Minion could back the Demon's walk (#1246) | 0 | 0 |
 
+- **These figures come from before the review fixes,** which stop a few more rewrites. A rerun on current main, before
+  and after, goes in the PR.
 - **It was already close to even,** because the planter's rewrite did much of the work.
 - Evil won 21 games before and 18 after. Thirty games is too few to read anything into that.
 - `test_watch_bluff_split` (new, 16 checks): both draws, each exception, the planter, and 400 draws at about
   half. It takes about 80 seconds, so it is not on the fast list.
-- Golden: two captures identical, and identical to `baseline_c320107`.
+- Golden: identical to `baseline_c320107` with main merged in (one capture; two identical ones before the merge).
 
 ## The backed-up sighting test
 
