@@ -476,6 +476,11 @@ not NPC memory of the answer as a fact.
   now costs its teller, unless a Changeling's stolen face explains the glimpse just as well
   (`_disproved_vouches`; Michael, Dec 22). A person's own word about its own night is
   still priced by its alignment (`_sighting_contests` in `workshop/live_activity_factors.gd`).
+- **Every count from an evil Lamplighter says nothing.** The judge weighs up to two Night Watch lists and
+  counts as sound or broken, lists first. A teller's counts past those two are weighed together: in
+  full where the teller is good, as nothing where it's evil (`_spare_counts` in
+  `workshop/live_activity_factors.gd`; Michael, Dec 21). An honest teller's extra counts carry no chance
+  of poison or Delusion.
 - **A Lamplighter's count against its teller's own word.** A count is mixed as sound or broken
   (poisoned, Delusional) in a good teller's world, and says nothing in an evil one. The sound
   branch is ruled out when no route fits the count and the certain evidence: the count itself,
@@ -827,3 +832,5 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   Confessor's word on whom it met loses its 8% error. (#1249)
 - 2026-12-22, a disproved vouch costs its liar (Michael, Dec 22): the listener's own glimpse no longer
   makes a false "they were home" look as unlikely from a liar as from an honest soul.
+- 2026-12-22, a liar's third Lamplighter count (Michael, Dec 21): counts past the two weighed as sound or
+  broken no longer count against anyone in worlds where their teller is evil.
