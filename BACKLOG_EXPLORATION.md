@@ -32,6 +32,10 @@ needed; **[deferred]** = held for bigger design work.
   7. Expanded tells and slips
   8. Ask people to corroborate gossip
   9. The Augur
+  10. The Changeling wears the Demon's face on purpose
+  11. The Revenant frame's follow-ups
+  12. NPCs search for totems
+  13. Should a bus earn evil trust?
 - [Numbers](#numbers)
   1. Storyteller control over trace types
   2. Window sightings rise as the town grows watchful
@@ -213,6 +217,31 @@ needed; **[deferred]** = held for bigger design work.
     Owner: **Beadle**, with **Lantern** for the belief weight.
 
     [open]
+
+- **The Changeling wears the Demon's face on purpose** (Michael, Dec 6, via Seneschal; from the
+  #769 review; moved here from Smarter evil, Michael, Dec 21). Today `Changeling.pick_face()`
+  (`sim/roles/changeling.gd`) picks the living scapegoat or the most-suspected good soul and
+  explicitly skips `o.is_evil()`. A deliberate strategy would sometimes wear the Demon's face: when
+  the Demon is under suspicion, being "seen" far from the kill block muddies the case against it, at
+  the cost of drawing eyes to the Demon. It needs a rule for when that pays, and a logged reason. The
+  rest of the Changeling's work is built and closed (Dec 18). Owner **Beadle**. `[tentative]`
+  (Michael, Dec 18)
+
+- **The Revenant frame's follow-ups,** after a playtest (moved here from Smarter evil, Michael, Dec 21):
+  the Revenant that "stops defending" itself, or "provokes". Not chosen yet (Michael, Dec 18). Owner
+  **Beadle**. `[tentative]`
+
+- **NPCs search for totems** (from "Revenant seeks execution", playtest 55774; moved here from Smarter
+  evil, Michael, Dec 21). Not built. Tentative (Michael, Dec 19). The Revenant can hide a new totem
+  each day, and the burned-totem notice warns of it; whether the totem search can keep pace is a
+  balance question (54875; folded in from BACKLOG_WATCH, Michael, Dec 20). A Revenant re-hiding its
+  totem where the last one was burned stays as is (Michael, Dec 21; playtest 73956). Owner
+  **Beadle**. `[tentative]`
+
+- **Should a bus earn evil trust?** Left for now (Michael, Dec 18). Lantern's sweep, passive and bot
+  halves, agrees: a bus buys at most a day's small cover, and the Demon voting against its Minion
+  costs it. Revisit after a playtest. Moved here with the three above when Smarter evil was narrowed
+  (Dec 21; a small call, not Michael's). `[watch]`
 
 ## Numbers
 

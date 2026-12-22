@@ -112,6 +112,35 @@ func _run() -> void:
 	g = scene.g   # a fresh case after the trip to the title
 	g.log_dir = "user://test_logs"
 
+	# Replay tutorial, from the Diabologue (Michael, Dec 21; maintenance report A-H1).
+	scene.open_field_manual()
+	await _frames()
+	scene.get_node("FieldManual").find_child("ReplayTutorial", true, false).pressed.emit()
+	await _frames()
+	var replay_ask = scene.get_node_or_null("QuitConfirm")
+	check(replay_ask != null and replay_ask.visible and scene.g == g and scene.tutorial == null, "mid-case, Replay tutorial asks before the case is lost")
+	if replay_ask != null:
+		check(replay_ask.find_children("*", "Label", true, false)[0].text == "Start the tutorial? This case isn't saved.", "it says the case isn't saved")
+		replay_ask.hide()   # Stay
+		await _frames()
+		check(scene.g == g and scene.tutorial == null, "Stay keeps the case")
+	scene._replay_tutorial()
+	await _frames()
+	scene.get_node("QuitConfirm").find_child("Quit", true, false).pressed.emit()
+	await _frames()
+	check(scene.tutorial != null and scene.g != g, "saying yes starts the tutorial")
+	scene.show_main_menu()
+	await _frames()
+	check(title.visible and scene.tutorial == null, "back at the title")
+	scene._replay_tutorial()
+	await _frames()
+	check(not title.visible and scene.tutorial != null and scene.get_node_or_null("QuitConfirm") == null, "from the title, it closes the title and starts without asking")
+	scene._end_tutorial()
+	scene._new_case()
+	await _frames()
+	g = scene.g
+	g.log_dir = "user://test_logs"
+
 	# The More menu.
 	var mp: PopupMenu = scene.more_popup
 	var items: Array = []
