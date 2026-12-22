@@ -70,7 +70,7 @@ to Argon".
 
 ### Current baseline (Dec 22, a liar's third Lamplighter count): `baseline_9c9358c`
 
-`tools/golden/baseline_9c9358c/` is a local Linux capture of `claude/lantern-third-count` at `9c9358c` (on main `588a180`, after #1252), captured twice and identical. It is `baseline_c320107` with one change Michael asked for (Dec 21): Lamplighter counts past the two the judge weighs as sound or broken say nothing in worlds where their teller is evil. Before, they were believed outright.
+`tools/golden/baseline_9c9358c/` is a local Linux capture of `claude/lantern-third-count` at `9c9358c` (on main `588a180`, after #1252), captured twice and identical; captured twice more with #1248 merged in, the same. It is `baseline_c320107` with one change Michael asked for (Dec 21): Lamplighter counts past the two the judge weighs as sound or broken say nothing in worlds where their teller is evil. Before, they were believed outright.
 - **692 (10 NPCs):** diverges at record 180 (day 2). The vote on Hollis still fails 3 of 10, with Lian voting yes instead of Constance. Constance (the Poisoner) is still hanged on day 3 by 7 votes; still running at day 4.
 - **42, 900, 54875 and 98933:** identical to `baseline_c320107`.
 
