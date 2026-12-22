@@ -72,6 +72,8 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		key_input.append(cards.map(func(c): return c.get("out_rate", -1.0)))
 	if cards.any(func(c): return c.has("report_error")):
 		key_input.append(cards.map(func(c): return c.get("report_error", -1.0)))  # an unmixed list's doubt (_list_broken)
+	if cards.any(func(c): return c.get("count_rest", false)):
+		key_input.append(["count_rest", cards.map(func(c): return c.get("count_rest", false))])
 	if cards.any(func(c): return c.has("broken_chance")):
 		# A count mixed with no broken chance is still mixed (its evil teller says nothing).
 		key_input.append(cards.map(func(c): return [c.get("broken_chance", 0.0), c.get("count_mix", false)]))
@@ -1441,6 +1443,11 @@ static func _list_broken(view: Dictionary, cards: Array, listener: Dictionary) -
 			mixed["broken_chance"] = SourceDoubt.count_broken_chance(view, listener, card)
 			mixed["count_mix"] = true
 			out.append(mixed)
+			continue
+		if counts.any(func(c): return str(c.get("id", "")) == str(card.get("id", ""))):
+			var spare: Dictionary = card.duplicate()
+			spare["count_rest"] = true   # past the cap: only its evil teller is allowed for (_spare_counts)
+			out.append(spare)
 			continue
 		if str(card.get("id", "")) in nw_ids:
 			var copy: Dictionary = card.duplicate()

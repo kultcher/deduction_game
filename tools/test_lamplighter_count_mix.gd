@@ -43,7 +43,51 @@ func _init() -> void:
 	# With a Changeling on the script, as in 73956: any glimpse may be a stolen face, but a count
 	# of nobody is still ruled out by the teller's own glimpse of anyone (someone wore the face).
 	_own_sighting(_deal(true), " (a Changeling on the script)")
+	_third_count(_deal())
 	_done()
+
+
+## Three counts, so one is past the mixing cap (Michael, Dec 21). In worlds where the teller is evil,
+## the oldest, with everyone else's home alibi, must point at nobody: the odds between two suspects in
+## those worlds are the same with it and without it. A good teller's worlds still read it.
+func _third_count(f: Dictionary) -> void:
+	if f.is_empty():
+		check(false, "(fixture) a deal for the third count")
+		return
+	var g = f.g
+	var lamp = f.lamp
+	var s = f.subject
+	g.w.day = 4
+	for d in [1, 2, 3]:
+		GameBoard.add_card(g, {"kind": "info", "source": lamp.id, "role": "lamplighter", "day": d, "phase": C.NIGHT, "data": {"count": 1}, "text": "L: night %d, 1 other out (third)" % d})
+	for n in g.w.npcs:
+		if n.alive and n != s and n != lamp:
+			GameBoard.add_card(g, {"kind": "alibi", "subject": [n.id], "source": n.id, "day": 1, "phase": C.NIGHT, "home": true, "block": n.home_block, "text": "%s: home (third)" % n.name})
+	var view: Dictionary = Live.view(g)
+	var CE = load("res://workshop/case_eval.gd")
+	var listener: Dictionary = {"id": f.witness.id}
+	var all: Array = view.cards.filter(func(c): return str(c.get("text", "")).ends_with("(third)"))
+	var cards: Array = CE._list_broken(view, all, listener)
+	var rest: Array = cards.filter(func(c): return c.get("count_rest", false))
+	check(rest.size() == 1 and int(rest[0].get("night", -1)) == 1, "of three counts, the oldest is past the cap (%s)" % str(rest.map(func(c): return c.get("night"))))
+	if rest.size() != 1:
+		return
+	var others: Array = cards.filter(func(c): return str(c.id) != str(rest[0].id))
+	var ids: Array = view.people.map(func(p): return str(p.id))
+	var with_f: Dictionary = LiveActivity.factors(view, cards, {})[0]
+	var spare: Dictionary = with_f.get("list_mix", {})
+	check(int(spare.get("watcher", -1)) == ids.find(lamp.id) and float(spare.get("broken", -1.0)) == 0.0 and bool(spare.get("count", false)),
+		"it is weighed as saying nothing where its teller is evil, and in full where good")
+	if spare.is_empty():
+		return
+	# Who it singles out, by the branch: in the evil teller's, no more than without the count.
+	var prof := func(fac: Dictionary) -> Array: return fac.profiles.map(func(p): return [p.good, p.demon])
+	var y: int = ids.find(s.id)
+	var evil: Array = prof.call(spare.alt)
+	var good: Array = prof.call(spare.next)
+	var none: Array = prof.call(LiveActivity.factors(view, others, {})[0])
+	check(is_equal_approx(evil[y][0], none[y][0]) and is_equal_approx(evil[y][1], none[y][1]) and not is_equal_approx(good[y][0], none[y][0]),
+		"the one soul left without an alibi: evil teller %s, no count %s, good teller %s" % [evil[y], none[y], good[y]])
 
 
 ## The count plus everyone else's home alibi, about the one left without one: mixed, the case is

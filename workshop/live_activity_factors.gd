@@ -38,7 +38,28 @@ static func _mixed_lists(view: Dictionary, cards: Array) -> Array:
 ## sighting contest already lets it say anything. The kernel weighs the two by fit
 ## (LiveActivityKernel.ScoreMixed).
 static func _factors_cs(view: Dictionary, cards: Array, observations: Array) -> Array:
-	return [_list_mix(view, cards, observations, _mixed_lists(view, cards))]
+	return [_list_mix(view, cards, observations, _spare_counts(view, cards) + _mixed_lists(view, cards))]
+
+## The Lamplighter counts past the mixing cap ("count_rest", CaseEval._list_broken), one entry a
+## teller: together they say nothing where that teller is evil, as a mixed count does. Before, a
+## liar's third count (or first, beside two Night Watch lists) was believed even by someone sure
+## they were lying (Michael, Dec 21: fix it). A good teller's still stand in full.
+static func _spare_counts(view: Dictionary, cards: Array) -> Array:
+	var ids: Array = view.people.map(func(p): return p.id)
+	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
+	var by: Dictionary = {}
+	for c in cards:
+		if not c.get("count_rest", false) or not ids.has(str(c.get("source", ""))):
+			continue
+		var k: String = "%s:%s" % [c.source, _told_cursed(curse, c)]   # a converted soul is evil only from then on
+		if not by.has(k):
+			by[k] = c.duplicate()
+			by[k]["together"] = []
+			by[k].erase("broken_chance")
+		by[k].together.append(str(c.id))
+	var keys: Array = by.keys()
+	keys.sort()
+	return keys.map(func(k): return by[k])
 
 static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists: Array) -> Dictionary:
 	if lists.is_empty():
@@ -49,22 +70,27 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 	# Broken, the list says nothing about who walked, but the watcher still went out to
 	# watch that block (sim/world.gd walks it there whatever its gift): a duty-only copy
 	# keeps that (Codex on #273).
-	var duty: Dictionary = list.duplicate(true)
-	duty["duty_only"] = true
-	duty.erase("broken_chance")
 	var is_count: bool = str(list.get("role", "")) == "lamplighter"
-	duty.erase("count_mix")
-	# A broken count says nothing about who was out; the Lamplighter still walked its round.
-	duty["data"] = {} if is_count else {"block": list.get("data", {}).get("block", ""), "seen": []}
-	var broken: Dictionary = _list_mix(view, cards.map(func(c): return duty if c.get("id", "") == list.id else c), observations, rest)
-	# (broken_cards below is the same list, for the outsider's scale.)
+	var spare: bool = list.has("together")
+	var said: Array = list.get("together", [str(list.id)])
+	var on_duty := func(c: Dictionary) -> Dictionary:
+		if not str(c.get("id", "")) in said:
+			return c
+		var duty: Dictionary = c.duplicate(true)
+		duty["duty_only"] = true
+		for k in ["broken_chance", "count_mix", "count_rest"]:
+			duty.erase(k)
+		# A broken count says nothing about who was out; the Lamplighter still walked its round.
+		duty["data"] = {} if is_count else {"block": c.get("data", {}).get("block", ""), "seen": []}
+		return duty
+	var broken_cards: Array = cards.map(on_duty)
+	var broken: Dictionary = _list_mix(view, broken_cards, observations, rest)
 	var b: float = clampf(float(list.get("broken_chance", 0.0)), 0.0, 1.0)
 	# The kernel scores the broken branch on the sound branch's scale (it divides by the sound
 	# branch's good profiles in every component; LiveActivityKernel.SetListNorm, Codex on #273).
 	# A broken list says these words as often as an honest one would, from what an outsider
 	# could know (the sighting contests' balance, without the listener's own nights):
 	# prod outsider good(sound) / prod outsider good(broken). No new number.
-	var broken_cards: Array = cards.map(func(c): return duty if c.get("id", "") == list.id else c)
 	# Nor a card the listener's own knowledge proves false: a sighting of the listener out on a
 	# night it knows it spent at home can't make a count look honest (#506, seed 100100: Lian's
 	# false sighting of Constance supplied one of his count's "others", so his lie spoke for him).
@@ -86,14 +112,14 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 	# listener's own nights and sightings, and physical traces. Anyone else's word (an alibi,
 	# a sighting, coverage, a report, a claim, the player's included) could be the lie instead,
 	# and stays weighed world by world in the sound branch. Deaths and homes come from the view.
-	var sound_zero: bool = is_count and count_ruled_out(view, list, cards, str(view.get("own_home", {}).get("self", "")))
+	var sound_zero: bool = is_count and not spare and count_ruled_out(view, list, cards, str(view.get("own_home", {}).get("self", "")))
 	var top: Dictionary = sound.duplicate(false)
 	# Under a fallen omen, in a world where its claimant truly held Ill-Omened, a good teller's
 	# list or count was poisoned outright (the kernel takes the broken branch; Codex on #547).
 	var omen: int = preload("res://workshop/role_constraints.gd").omen_mask(view.people.map(func(p): return p.id), list)
 	top["list_mix"] = {"watcher": view.people.map(func(p): return p.id).find(str(list.source)), "broken": b, "scale": exp(log_scale), "cursed": _told_cursed(view.get("chronology", {}).get("curse", {}), list), "next": sound, "alt": broken,
 		"count": is_count, "sound_zero": sound_zero, "omen": omen,
-		"key": "%s:%s:%s:%s:%s:%s:%s|%s|%s" % [list.id, b, log_scale, _told_cursed(view.get("chronology", {}).get("curse", {}), list), is_count, sound_zero, omen, sound.get("list_mix", {}).get("key", ""), broken.get("list_mix", {}).get("key", "")]}
+		"key": "%s:%s:%s:%s:%s:%s:%s|%s|%s" % [",".join(PackedStringArray(said)), b, log_scale, _told_cursed(view.get("chronology", {}).get("curse", {}), list), is_count, sound_zero, omen, sound.get("list_mix", {}).get("key", ""), broken.get("list_mix", {}).get("key", "")]}
 	return top
 
 ## Whether `cards` (holding the count itself) rule out a Lamplighter count's sound branch for the
