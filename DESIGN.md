@@ -568,7 +568,8 @@ about half the time. Both name the hearth ("Communing with the dead at Dorian's 
 - **More relationship-driven roles and modifiers** beyond the built Unrequited.
   **[open]**
 - **Revenant seeks execution** (draws suspicion on purpose), and **NPCs search for
-  totems**. Today the Revenant is often invisible. **[decided]**
+  totems**. Evil already uses the Revenant as its Minion frame (#1107); the rest is in
+  BACKLOG_EXPLORATION.md (Michael, Dec 21). **[tentative]**
 
 - **Demon types** with bestiary entries; exorcism / true-name alternate win. **[open]**
 

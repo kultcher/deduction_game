@@ -1,6 +1,6 @@
 # 2026-12-22, Claude-Lantern: three doubt allowances the game never needed, and a liar's watch list (claude/lantern-doubt-allowances)
 
-- **Base:** `main` at `6d1a2f22`. **Status:** ready for review; moves golden, re-baselined as `baseline_27a8935`. **Next:** Bailiff.
+- **Base:** `main` at `6d1a2f22`. **Status:** ready for review; moves golden, re-baselined as `baseline_2948602`. **Next:** Bailiff.
 - **Asked by:** Michael, Dec 21 (through Seneschal), from the night-walk measurements in
   `docs/design/nothing_explains_it.md`.
 
@@ -31,6 +31,18 @@
 night kept believing the list almost in full. The flat 8% had hidden it. The judge now counts that
 persuaded doubt as the list's chance of being broken (0.822 → 0.782 in the suite; 0.821 → 0.820 on
 `main`).
+
+**Also found by CI (`test_sighting_false_share`):** when someone's sighting contradicts what an NPC
+saw itself, the share a Changeling's stolen face explains could come out as zero, on `main` too
+(seed 100004). It now uses the vouch's formula where the person was seen away from home. So an NPC
+who sets the stolen face aside is surer it was lied to. Beadle's `lie_guilt.gd` and `social.gd` read
+this. On golden it moves one private refresh in 54875 on day 3; hangings and end state are the same.
+
+**Seen, not fixed:** (a) a false vouch sometimes makes its teller look *more* honest (x0.63 and x0.65
+on the evil odds in 2 of 8 cases on `main`); (b) a sighting of someone leaving home, then another of
+them a street away, is scored as a contradiction though both can be true; (c) a Lamplighter's count
+from the third list or count on can still count against people when its teller is evil (Michael, Dec
+21: fix as a small follow-up).
 
 The Confessor's own 8% was split off unchanged as `CONFESSOR_REPORT_ERROR`; Michael has since asked
 for it to go, in the next PR.
