@@ -435,7 +435,7 @@ static func _rebut_pair_reading(w, n, r: Dictionary, lines: Array) -> void:
 		text = ("%s's reading put me with %s, and %s is proven good. That leaves me, and it's wrong." if sure else "%s's reading put me with %s, who's proven good. I don't know what %s saw, but it isn't me.") % ([liar.name, other.name, other.name] if sure else [liar.name, other.name, liar.name])
 	lines.append(say_voiced(n, key, text, slots))
 	if n.is_evil():
-		w.dlog.think(n.id, "lie", "Told the town %s's reading of it and %s was false, as its good self would." % [liar.name, other.name], {"lie": true})
+		w.dlog.think(n.id, "lie", "Told the town %s's reading of it and %s was false, as its good self would." % [liar.name, other.name], {"lie": true, "why": "denying a reading that points at it"})
 	w.dlog.add("rebut_pair_reading", n.id, liar.id, {"other": other.id, "proof": str(r.proof), "sure": sure},
 		"%s answers %s's reading before the town: not it, and %s %s." % [n.name, liar.name, other.name, "died to the Demon" if dead else "was proven innocent"])
 
@@ -2045,6 +2045,8 @@ static func settled_remark(w) -> Dictionary:
 	if x["block"] == n.id:
 		# The one on the block doesn't name themself as the town's choice (Michael, Dec 21;
 		# playtest 73956). Text only: who speaks, and when, is unchanged.
+		if n.is_evil():
+			w.dlog.think(n.id, "lie", "On the block, calls itself an innocent soul before the town.", {"lie": true, "why": "claiming innocence while on the block"})  # Steward A2, Dec 21
 		return say_voiced(n, "settled_on_block_self", "It's plain to me it's %s, but instead the town is set on hanging an innocent soul." % want_name,
 			{"want": want_name})
 	return say_voiced(n, "settled_on_block", "I think we should be hanging %s, but looks like the town is set on %s." % [want_name, block_name],
