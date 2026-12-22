@@ -68,7 +68,13 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 22, the player's sightings and three 1% allowances): `baseline_c320107`
+### Current baseline (Dec 22, no legal world standing for an impossible one): `baseline_1fa8d67`
+
+`tools/golden/baseline_1fa8d67/` is a local Linux capture of `claude/lantern-fallback-burden` at `1fa8d67` (on main `11fc938`), captured twice and identical. It is `baseline_c320107` with one fault fixed in the case judge (Astra, #1245): a world where a Rumormonger holds a lone burden, which the deal never makes, could share a group with a legal one and take a small weight from it.
+- **54875, 692 and 98933 (10 NPCs):** only private beliefs move, from day 1, by at most 0.009 (692, Lian). In 54875 one listener also stores reasons about three people it stored none for before (day 3). No words, votes, hangings, kills or outcomes change.
+- **42 and 900 (7 NPCs):** identical to `baseline_c320107`.
+
+### Previous baseline (Dec 22, the player's sightings and three 1% allowances): `baseline_c320107` (replaced Dec 22)
 
 `tools/golden/baseline_c320107/` is a local Linux capture of `claude/lantern-player-sightings` at `c320107` (on #1238's head `66df72e`), captured twice and identical. It is `baseline_2948602` plus three changes Michael approved (Dec 21): the player's sightings, and the player's word that nobody passed, are heard at 0.80 + 0.20 x credibility; the home-block vigil's miss, a claimed walker staying home and a stay-at-home soul's stray walk go from 5% to 1%; and the Confessor's reading has no flat 8% doubt. The golden player shares no sightings and no golden seed has a Confessor on its script, so the 1% allowances are what move it.
 - **692 (10 NPCs):** on day 3 the town now hangs Constance (the Poisoner, 7 votes) instead of Hollis (the Demon, 5 votes). Still running at day 4.
