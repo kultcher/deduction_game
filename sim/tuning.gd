@@ -1390,7 +1390,7 @@ class Evil:
 	## better-hanged rule's heat gate (Michael chose it, Dec 20); −3.0 approved by Michael (Dec 20).
 	const KILL_INFERRED_DELUSIONAL = -3.0
 	## A claimant evil is keeping poisoned (smarter evil 3.2, Michael, Dec 20; POISON_KEEP_* below):
-	## spared like a frame, while a Poisoner lives. Proposed, awaiting Michael's approval.
+	## spared like a frame, while a Poisoner lives. Approved by Michael (Dec 20-21; #1187).
 	const KILL_KEEP_POISONED = -4.0
 	const KILL_BETTER_HANGED_MIN_HEAT = 0.35
 	const KILL_VETERAN_SPENT = 0.3
@@ -1428,7 +1428,7 @@ class Evil:
 	const POISON_WARDEN_OTHER = 1.2
 	const POISON_NOISE = 1.5
 	## Poison rather than kill a strong ongoing gift (Michael, Dec 20; smarter evil 3.2;
-	## Evil.update_poison_keep). Values proposed, awaiting Michael's approval:
+	## Evil.update_poison_keep). All four values approved by Michael (Dec 20-21; #1187):
 	## - POISON_KEEP_CHANCE: the once-per-claimant draw to commit, the first night a case holds. Half
 	##   the time, so the town can't read evil's plan from it.
 	## - POISON_KEEP_MIN_CLEARS: shared readings, all true clears, before the "only cleared good

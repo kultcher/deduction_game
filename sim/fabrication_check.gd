@@ -268,7 +268,8 @@ static func _vet_pointless(w, n, entry: Dictionary, alternatives: Callable, scap
 ## later" and the counter-claimer check were not). A fresh lie that's safe but barely moves the town
 ## against its frame (by less than LIE_GAINS_LITTLE in the town's chance) is swapped for one of its
 ## rule's readings that evil knows to be true (`believed_true`): the cheapest that is safe for the
-## team and doesn't point straight at a teammate.
+## team and doesn't point straight at a teammate. The lie stands when it shields a teammate: when the
+## truth would leave one more suspected than the lie does, by as much (Michael, Dec 21; Steward A1).
 ## Its reason is logged; the entry stays a made-up one for the reveal. {} keeps the lie.
 static func _truth_instead(w, n, entry: Dictionary, alternatives: Callable, scapegoat: String) -> Dictionary:
 	if scapegoat == "" or believed_true(w, entry) != 0:
@@ -301,9 +302,14 @@ static func _truth_instead(w, n, entry: Dictionary, alternatives: Callable, scap
 			continue
 		if float(b.lift) < best_lift:
 			best_lift = float(b.lift)
-			best = {"entry": e2, "why": str(alt.get("why", ""))}
+			best = {"entry": e2, "why": str(alt.get("why", "")), "after": b.after}
 	if best.is_empty():
 		return {}
+	for id in best["after"]:
+		if id != n.id and id != scapegoat and a.after.has(id) and w.by_id[id].is_evil() and float(best.after[id]) - float(a.after[id]) >= Tuning.Evil.LIE_GAINS_LITTLE:
+			w.dlog.think(n.id, "plan", "Evil: keeps its made-up %s reading, though it does little against %s: the truth would leave %s more suspected." % [C.role_name(str(entry.get("role", ""))), _name(w, scapegoat), _name(w, id)],
+				{"use": "lie_shields", "shields": id})
+			return {}
 	var t: Dictionary = best["entry"]
 	t["vet"] = {"outcome": "truth", "lift": best_lift, "lie_push": snappedf(push, 0.001)}
 	w.dlog.think(n.id, "lie", "Its made-up %s reading would barely move the town against %s, so it told the truth instead: %s" % [C.role_name(str(entry.get("role", ""))), _name(w, scapegoat), str(t.get("text", ""))],

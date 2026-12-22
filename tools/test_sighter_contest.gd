@@ -91,6 +91,7 @@ func _init() -> void:
 	Activity.teller_place = true
 	_teller_place_check(view, cards, w_a_demon, w_c_demon, w_neither, r_on)
 	_teller_place_converted()
+	_disproved_vouch_checks()
 	print("Sighter contest: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -202,3 +203,55 @@ func _converted_checks() -> void:
 			check(r > 0.01, "curse, %s: the converted sighter can explain the clash (%.4f of the subject-Demon world)" % [label, r])
 		else:
 			check(is_equal_approx(r, r_base), "curse, %s: testimony from their good days stays honest (%.6f, as with c never turned %.6f)" % [label, r, r_base])
+
+
+## A vouch the listener's own eyes disprove (Michael, Dec 22; review of #1252): c says a, who claims a
+## gift that stays home, was home; the listener b saw a on the Square. How often a liar would say it
+## (C) must come out as if b had seen nothing, since c couldn't know. With no Changeling on the script
+## the glimpse can't be a stolen face, and it came back as a forced outing. The made-up town above:
+## the sum is the movement model's own, and a direct reading of it is what's checked.
+func _disproved_vouch_checks() -> void:
+	var at: Dictionary = {"day": 1, "phase": "night"}
+	var base: Dictionary = {"role": "", "data": {}, "night": 1, "observed_at": at}
+	var claim: Dictionary = base.merged({"id": "cl", "fact_id": "cl", "kind": "claim", "source": "a", "subject": "a", "subjects": ["a"], "role": "surveyor", "block": ""}, true)
+	var direct: Dictionary = base.merged({"id": "v", "fact_id": "v", "kind": "alibi", "source": "c", "subject": "a", "subjects": ["a"], "block": "hill", "hearing_weight": 1.0}, true)
+	var relayed: Dictionary = direct.merged({"source": "a", "relay_source": "c", "relay_observed_at": {"day": 2, "phase": "night"}}, true)
+	var saw: Dictionary = base.merged({"id": "me", "fact_id": "me", "kind": "sighting", "source": "b", "subject": "a", "subjects": ["a"], "block": "square", "hearing_weight": 1.0}, true)
+	var list: Dictionary = base.merged({"id": "me", "fact_id": "me", "kind": "report", "source": "b", "subject": "", "subjects": [], "role": "nightwatch", "block": "", "data": {"block": "square", "seen": ["a"]}}, true)
+	# Someone else's night, so there's movement to weigh even when b saw nothing.
+	var else_: Dictionary = base.merged({"id": "e1", "fact_id": "e1", "kind": "sighting", "source": "e", "subject": "d", "subjects": ["d"], "block": "docks", "hearing_weight": 1.0}, true)
+	for minions in [["poisoner"], ["poisoner", "changeling"]]:
+		var view: Dictionary = _view()
+		view["script_minions"] = minions
+		view["own_home"] = {"self": "b", "block": "market", "nights": {}}
+		var face: String = "with a Changeling on the script" if "changeling" in minions else "with no Changeling"
+		for vouch in [direct, relayed]:
+			var kind: String = "a relayed vouch" if vouch.has("relay_source") else "a vouch"
+			var unseen: float = _balance(view, [claim, else_, vouch], "c")
+			for own in [saw, list]:
+				var got: float = _balance(view, [claim, else_, vouch, own], "c")
+				check(unseen > 0.5 and is_equal_approx(got, unseen), "%s the listener's own %s disproves, %s: a liar tells it as often as if unseen (%.4f, unseen %.4f)" % [
+					kind, "Night Watch list" if own.kind == "report" else "glimpse", face, got, unseen])
+		# The same cards for someone else: b's sighting is then only another's word, and stays in. Cached
+		# factors must not cross between the two.
+		var other: Dictionary = view.duplicate()
+		other["own_home"] = {"self": "d", "block": "market", "nights": {}}
+		var cards: Array = [claim, direct, saw]
+		var mine: float = _balance(view, cards, "c")
+		var theirs: float = _balance(other, cards, "c", false)
+		check(not is_equal_approx(mine, theirs) and is_equal_approx(_balance(view, cards, "c", false), mine) and is_equal_approx(_balance(other, cards, "c"), theirs),
+			"%s: the listener who saw it and one who only heard of it don't share a cached answer (%.4f, %.4f)" % [face, mine, theirs])
+
+
+## C for the contest over a where `teller` alone is the liar; `fresh` clears the caches first.
+func _balance(view: Dictionary, cards: Array, teller: String, fresh: bool = true) -> float:
+	if fresh:
+		Caches.clear_all()
+		Activity.cache.clear()
+	var ids: Array = view.people.map(func(p): return p.id)
+	var f: Array = Activity.factors(view, cards, {})
+	for ct in (f[0].get("contests", []) if not f.is_empty() else []):
+		var j: int = ct.sighters.find(ids.find(teller))
+		if int(ct.person) == ids.find("a") and j >= 0:
+			return float(ct.subsets[(1 << j) - 1].c)
+	return -1.0

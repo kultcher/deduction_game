@@ -56,6 +56,8 @@ static func _factors_dispatch(view: Dictionary, cards: Array, value: Dictionary)
 			# A count's impossibility reads the listener's own sightings (certain_for_count;
 			# Codex on #346): key on who is listening, even with no home nights in the input.
 			input.append(str(view.get("own_home", {}).get("self", "")))
+	# The sighting contests read which sightings are the listener's own (_disproved_vouches).
+	input.append({"listener": str(view.get("own_home", {}).get("self", ""))})
 	# The order the cards came in: the factor build reads the whole list, and its sums follow
 	# that order, so the same cards in another order can score a last bit apart. Keyed on the
 	# movement cards alone, a hit could return the other order's factor, and beliefs then
