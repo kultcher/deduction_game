@@ -81,11 +81,7 @@ static func capture(g, selected: Array, listener_id: String = "", venue: String 
 			input.public_events[-1].at = {"day": event.day, "phase": "evening"}
 			input.public_events[-1]["data"] = {"condemned": str(event.get("condemned", "")), "saved": bool(event.get("saved", false))}
 		if event.kind == "vote":
-			input.public_events[-1]["data"] = {}
-			for field in ["nominee", "nominator", "yes", "no", "player_yes", "count", "threshold", "outcome"]:
-				if event.get("data", {}).has(field):
-					var value = event.data[field]
-					input.public_events[-1].data[field] = value.duplicate(true) if value is Array else value
+			input.public_events[-1]["data"] = preload("res://workshop/public_evidence.gd").vote_record(event.get("data", {}))
 	# Public role claims are public record for a presented case (Michael, Dec 7): each person's
 	# latest. Kept beside the public events, not among them: only a case put to a juror reads
 	# them (PublicEvidence.presented), never an NPC's own refresh.

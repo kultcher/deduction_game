@@ -8,8 +8,9 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. Burdens the deal never
-gives (section 4): 22 December 2026, against `11fc9388`. A lie call on a speaker's own
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. What a Revenant's curse
+proves to the town, as evil reckons it (section 4): 22 December 2026, against `11fc9388`. Burdens the deal
+never gives (section 4): 22 December 2026, against `11fc9388`. A lie call on a speaker's own
 clashing statements (section 3): 21 December 2026, against `9fc7b243`. A listener's own burden
 (section 4): 20 December 2026, against `638c9cde`. Reading confirmations (section 2,
 “Memory that persists”) and the Confessor's summons (section 4): 10 December 2026, against `main`
@@ -515,6 +516,11 @@ not NPC memory of the answer as a fact.
   rates stay for the Unrequited, claimed or in the worlds where they hold it; for a lie they've
   since excused; and for a Sexton on the night they tolled (`_own_home_out_rate` in
   `workshop/live_activity_pack.gd`).
+- **What a fallen curse proves, to evil's estimate of the town too.** A Revenant's curse, beside the vote
+  and the hanging it fell on, proves the hanged soul was evil and that someone who voted for it has
+  turned. Townsfolk's own views read that from the public record, and so does the view evil uses to guess
+  what the town thinks (`ReasonAttribution.public_view_from_world`, read by `FabricationCheck`,
+  `EvilFrames` and `LieGuilt`). Both take the vote through `PublicEvidence.vote_record`.
 - **A burden the deal never puts on a gift is impossible for whoever told a reading of that gift, too,**
   not only for whoever claimed it by name: a Rumormonger never holds a burden alone, and the Unrequited
   never has a night-walking gift (`ScriptDef.PLACEMENT_RULES`). The judge weighs worlds in groups, and
@@ -851,6 +857,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   Confessor's word on whom it met loses its 8% error. (#1249)
 - 2026-12-22, a disproved vouch costs its liar (Michael, Dec 22): the listener's own glimpse no longer
   makes a false "they were home" look as unlikely from a liar as from an honest soul. (#1252)
+- 2026-12-22, evil knows what a Revenant's curse proves (found by Beadle): evil's estimate of the town
+  dropped the vote's record, so it threw the curse out and took the hanged Revenant for possibly innocent.
+  → It accepts the curse, as the town does. Townsfolk's beliefs are unchanged. (#1261)
 - 2026-12-22, no legal world stands for an impossible one (Astra, #1245): a world with a lone burden on a
   Rumormonger who told a reading could carry a small weight. → It carries none. Beliefs move by less than
   a point; nothing said or done changed in golden. (#1262)
