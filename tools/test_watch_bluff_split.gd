@@ -4,7 +4,7 @@
 ##   - with no kill, or a Demon frame no sighting could hold on (proven innocent, or having denied the last
 ##     plant), always the home block; a block the player asked for comes first;
 ##   - the day's planter doesn't rewrite a home-block night to the murder block, so what the town hears
-##     stays split. It still may on a night with no draw (a scripted case).
+##     stays split; nor one the player asked for, or made while a denial held. It still may in a scripted case.
 ## The deal is found by setup alone; the bluff is set by hand, on a deal where nobody holds or claims it.
 ##   godot --headless --path . --script res://tools/test_watch_bluff_split.gd
 extends SceneTree
@@ -79,9 +79,12 @@ func _run() -> void:
 	roll = 0.0
 	var asked_block: String = C.BLOCKS.keys().filter(func(b): return b != found.kill)[0]
 	check(report.call([asked_block]).data.block == asked_block, "a block the player asked for comes first")
-	# Injected: the Demon frame denied a plant today; then, a night with no kill (its scene is taken away).
-	plan["plant_denied"] = {found.df: w.day}
-	check(report.call([]).data.block == w.by_id[frame].home_block, "not on a frame who has just denied the last plant")
+	# Injected: the Demon frame's denial and its day; then, a night with no kill (its scene is taken away).
+	# The report is told the day after its night, so that's the day the cooldown is judged on.
+	plan["plant_denied"] = {found.df: nd + 1 - Tuning.Evil.PLANT_DENIAL_COOLDOWN_DAYS}
+	check(report.call([]).data.block == w.by_id[frame].home_block, "not on a frame still in its cooldown on the day it's told")
+	plan["plant_denied"] = {found.df: nd - Tuning.Evil.PLANT_DENIAL_COOLDOWN_DAYS}
+	check(report.call([]).data.block == found.kill, "but again once the cooldown is over that day")
 	plan["plant_denied"] = {}
 	var scenes: Dictionary = w.scenes
 	w.scenes = {}
@@ -91,17 +94,26 @@ func _run() -> void:
 	for x in w.evil_team():
 		x.silenced = x != m
 	var was_log: Array = m.info_log.duplicate()
-	for case_ in [[0.99, false], [-1.0, true]]:
-		roll = case_[0]
-		var e: Dictionary = Evil._stamp_fake(w, report.call([]) if case_[0] >= 0.0 else home.duplicate(true), "nightwatch", false)
+	# Each report, then the next morning's plan. The denial is over by then, so the planter is free to plant.
+	var late: int = nd + 1 - Tuning.Evil.PLANT_DENIAL_COOLDOWN_DAYS
+	for case_ in [
+			{"label": "leaves a home-block night's report", "roll": 0.99, "asked": [], "denied": {}, "scripted": {}, "at_kill": false},
+			{"label": "leaves a report on the block the player asked for", "roll": 0.0, "asked": [asked_block], "denied": {}, "scripted": {}, "at_kill": false},
+			{"label": "leaves a report made while the frame's denial held", "roll": 0.0, "asked": [], "denied": {found.df: late}, "scripted": {}, "at_kill": false},
+			{"label": "still rewrites one in a scripted case", "roll": 0.0, "asked": [], "denied": {}, "scripted": {"test": {}}, "at_kill": true}]:
+		roll = case_.roll
+		w.scripted = case_.scripted
+		plan["plant_denied"] = case_.denied
+		var e: Dictionary = Evil._stamp_fake(w, report.call(case_.asked), "nightwatch", false)
+		plan["plant_denied"] = {}
 		e["day"] = nd
 		e["fake"] = true
-		if case_[0] < 0.0:
-			plan["watch_split"] = {}
 		m.info_log = was_log + [e]
 		plan["fake_sightings"].erase("%s:%d" % [m.id, nd])
 		Evil.plan_daily_frame(w)
-		check((str(e.data.block) == found.kill) == bool(case_[1]), "the planter %s its report" % ("rewrites an undrawn night's" if case_[1] else "leaves a home-block night's"))
+		check((str(e.data.block) == found.kill) == bool(case_.at_kill), "the planter %s (%s)" % [case_.label, e.text])
+		check(str(plan["fake_watch"][str(nd)]) == str(e.data.block), "and where it says it kept watch matches the report")
+	w.scripted = {}
 	# Fixed cohort: 400 nights' draws for one bluffer, against the half Michael set.
 	w.decision_draw_override = Callable()
 	plan["watch_split"] = {}

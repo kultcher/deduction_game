@@ -220,6 +220,12 @@ func generate_bluff_reading(w, n, plan: Dictionary, s: String, _mate, asked: Arr
 	# home block (Michael, Dec 22; Evil.watches_the_kill). A block the player asked it to watch comes first.
 	var ev = load("res://sim/evil.gd")
 	var at_kill: bool = asked.is_empty() and ev.watches_the_kill(w, n, w.day)
+	# Kept for every report, asked for or not drawn too: the day's planter leaves a home night's alone (review
+	# of #1254). A scripted case keeps none, and is planted as before.
+	if w.scripted.is_empty():
+		if not plan.has("watch_split"):
+			plan["watch_split"] = {}
+		plan["watch_split"]["%s:%d" % [n.id, w.day]] = at_kill
 	if at_kill:
 		s = load("res://sim/evil_frames.gd").plant_target(w, false, n.id)
 	var sg_valid: bool = s != "" and s != n.id and w.by_id.has(s)

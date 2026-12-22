@@ -15,9 +15,13 @@
   applies to Minions and the Demon, drawn once a night from the seed, with the draw logged.
 - **Always the home block** with no kill, in a scripted case, and when the Demon frame is proven innocent or has
   just denied a planted sighting. A block the player asked for still comes first.
-- **The day's planter** no longer rewrites a home-block report to the murder block, or the town would hear the
+- **The day's planter** no longer rewrites a home-block report to the murder block, nor one the player asked
+  for or one made while a denial held, or the town would hear the
   murder block far more than half the time. The Dec 10 rule, preferring a sighting at the kill, still picks
   among the stories that can be told; I found no conflict with it.
+
+- **Fixed on the way:** when the planter does rewrite a report, where the bluffer says it kept watch now
+  follows it. It used to keep naming the old block.
 
 ## Measured
 
@@ -32,7 +36,8 @@ evil Night Watch.
 
 - **It was already close to even,** because the planter's rewrite did much of the work.
 - Evil won 21 games before and 18 after. Thirty games is too few to read anything into that.
-- `test_watch_bluff_split` (new, 9 checks): both draws, each exception, the planter, and 400 draws at about half.
+- `test_watch_bluff_split` (new, 16 checks): both draws, each exception, the planter, and 400 draws at about
+  half. It takes about 80 seconds, so it is not on the fast list.
 - Golden: two captures identical, and identical to `baseline_c320107`.
 
 ## The backed-up sighting test

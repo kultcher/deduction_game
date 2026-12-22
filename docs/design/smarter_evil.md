@@ -255,8 +255,9 @@ the Square says "yes, I saw them on the Square".
   | Honest soul: the Night Watch there | 32% | 14% | - |
   | Honest soul: the framed soul there | 37% | 16% | - |
 
-  - **A witness who contradicts it** takes back about 2 points from the framed soul, and barely touches the
-    Minion.
+  - **A witness who contradicts it** (six deals, on main with #1252): a neighbour saying the framed soul never
+    left home halves it, 25% to 12%, and the bluffer rises from 18% to 26%. "I saw them on another street"
+    takes back only about 3 points, since it still puts them out at night.
   - **Afterwards, backing costs the Minion about 3 points** more than staying quiet, whether the bluffer is
     proven evil or the framed soul proven good.
 - **On hold: claiming a Minion's own block** so it can be backed. Michael decides from the above. No Minion had

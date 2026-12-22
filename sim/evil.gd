@@ -494,7 +494,7 @@ static func watches_the_kill(w, n, nd: int) -> bool:
 	if w.evil_plan["watch_split"].has(key):
 		return bool(w.evil_plan["watch_split"][key])
 	var df: String = EvilFrames.plant_target(w, false, n.id)
-	if not w.scripted.is_empty() or strike_block(w, nd) == "" or df == "" or df == n.id or not w.by_id[df].alive or proven_innocent(w, df) or plant_cooling(w, df):
+	if not w.scripted.is_empty() or strike_block(w, nd) == "" or df == "" or df == n.id or not w.by_id[df].alive or proven_innocent(w, df) or plant_cooling(w, df, nd + 1):
 		return false
 	var r := RandomNumberGenerator.new()
 	r.seed = hash([w.seed_value, n.id, nd, "watch_bluff_at_kill"])
@@ -521,8 +521,9 @@ static func frame_fits_kill(w, s: String, nd: int, block: String) -> bool:
 ## The frame publicly denied a planted sighting within the cooldown (PLANT_DENIAL_COOLDOWN_DAYS):
 ## evil makes up no new sighting of them today, planted or on demand (Michael, Dec 21; playtest
 ## 35941; Codex on #1226: the on-demand route too).
-static func plant_cooling(w, sid: String) -> bool:
-	return int(w.evil_plan.get("plant_denied", {}).get(sid, -99)) >= w.day - Tuning.Evil.PLANT_DENIAL_COOLDOWN_DAYS
+## `day`: as of that day (a night's report is told the day after); -1 for today.
+static func plant_cooling(w, sid: String, day: int = -1) -> bool:
+	return int(w.evil_plan.get("plant_denied", {}).get(sid, -99)) >= (day if day >= 0 else int(w.day)) - Tuning.Evil.PLANT_DENIAL_COOLDOWN_DAYS
 
 ## Phase 4.3: Select at most one daily_planter from Day 2 onward (day 1 for a delayed Demon) to seed a plausible
 ## murder-block sighting of the scapegoat into town whispers, using ONLY Evil's own intel
@@ -631,6 +632,8 @@ static func plan_daily_frame(w) -> void:
 				var old_bw: Dictionary = bw.duplicate(true)
 				bw["data"] = {"block": death_block, "seen": [sg_id]}
 				bw["text"] = "I watched %s: I saw %s out" % [C.block_name(death_block), sg.name]
+				# Where it says it kept watch follows the report (review of #1254: it kept the old block).
+				plan["fake_watch"][str(nd)] = death_block
 				# Its good self plays from its readings as its own: give it the rewritten one too, as
 				# _rework_untold does. Left alone, it kept the first version and argued from it
 				# (playtest 35941, B2: Hollis nominated Nisha on "my own watch saw them out", from a
