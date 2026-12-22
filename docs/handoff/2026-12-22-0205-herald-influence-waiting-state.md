@@ -47,6 +47,6 @@ a slow machine. Bailiff agreed the fix belongs here.
 - Tests: `test_grim_reveal` (Close returns at once, keeps clicks off, goes once), and the new
   `test_reveal_solver_hold` on the real main screen (fast list).
 - **The keyboard** (Quill's review): Enter on a town button that still had focus could open the
-  case board behind the reveal. The reveal now takes the focus (Next, then Close), brings it back
-  if Tab walks it out, and swallows keys aimed outside it. `_open_case_view` also refuses while
+  case board behind the reveal. The reveal now takes the focus (Next, then Close), brings it back after each key
+  press if Tab walks it out, and swallows keys aimed outside it. `_open_case_view` also refuses while
   votes are compared.

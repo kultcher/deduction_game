@@ -77,12 +77,10 @@ static func open(parent: Control, game, verdict: Dictionary, on_close: Callable 
 ## The reveal has its own music (Michael, Dec 20); leaving it goes back to the title's or the
 ## playlist's, whichever screen is showing.
 func _enter_tree() -> void:
-	get_viewport().gui_focus_changed.connect(_on_focus_changed)
 	Soundtrack.mood(self, "end")
 
 
 func _exit_tree() -> void:
-	get_viewport().gui_focus_changed.disconnect(_on_focus_changed)
 	# Finish at most the current voter. Reopening the reveal resumes the rest.
 	if _comparison != null:
 		g.influence.apply_comparison(_comparison.wait_to_finish())
@@ -144,7 +142,9 @@ func _input(ev: InputEvent) -> void:
 		return
 	if _closing or not _has_focus():
 		get_viewport().set_input_as_handled()
-		_take_focus()
+	# Once the key has done its work: Tab can walk out to the town's buttons. Once a key, never on
+	# the focus changing, which two reveals (a test's) would answer to each other for ever.
+	_take_focus.call_deferred()
 
 
 func _has_focus() -> bool:
@@ -160,12 +160,6 @@ func _take_focus() -> void:
 	var to: Button = _final.find_child("Close", true, false) if _final != null else _next
 	if to != null and to.is_visible_in_tree():
 		to.grab_focus(true)
-
-
-## Tab can walk out to the town's buttons: bring it back.
-func _on_focus_changed(_to: Control) -> void:
-	if not _has_focus():
-		_take_focus.call_deferred()
 
 
 func _leave() -> void:
