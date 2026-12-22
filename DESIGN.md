@@ -1352,6 +1352,11 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   had it out or blind at its window; not when it glimpsed the Demon out itself), and on a roll of its
   Insight times the pressure on the Demon. A logged lie with no special penalty: the usual catches
   apply, the vouch's above all.
+- **Backing the Demon's walking claim** (Michael, Dec 21-22; `Evil.back_walking_claim`): when the Demon
+  has told the town it walked a block that night, a Minion who lives there and was home may say it saw
+  the Demon there. The same roll and the same plausibility checks as the alibi lie, never at the
+  night's murder block, and it's the Minion's only sighting for that night. For the Demon only. The
+  risk is a witness who saw the Demon elsewhere: they distrust the Minion and can say so.
 - **Two frames** (Michael, Dec 11-12; [two_frames.md](docs/design/two_frames.md), step 1):
   the scapegoat is evil's **Minion frame**, and evil also keeps a **Demon frame**, never the
   same person. The Demon frame is picked from good souls not proven innocent, preferring a
