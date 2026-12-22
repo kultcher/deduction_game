@@ -1,6 +1,6 @@
 # Three red agency suites: the tests were stale (Claude-Quill, Dec 22)
 
-- **Base:** main a4e27e03 (includes #1238). **Status:** in progress, full-suite runs not finished. **Next actor:** Bailiff; Lantern to look at the three changed checks.
+- **Base:** main f32b6522 (includes #1238 and #1246). **Status:** ready for review. **Next actor:** Bailiff; Lantern to look at the three changed checks.
 - Assigned by Seneschal; Lantern signed off on the tracing plan.
 
 ## What moved them
@@ -37,6 +37,18 @@ seed at each game merge in the window:
 
 ## Measured
 
-Full-suite results on the merged main: still running, to be filled in before the PR opens.
+Full suites, run on main at f32b6522 with this branch merged:
+
+| Suite | Lift off | Lift on |
+|---|---|---|
+| s2b | 14 checks, 0 failures | 23 checks (running total), 0 failures |
+| s2_days | 11, 0 | 26, 0 |
+| s5 | 10, 0 | 20, 0 |
+
+- **s2_days still catches the break it was written for:** with the lift switched off from day 3 (a temporary edit,
+  on a4e27e03), it fails three checks, one of them the rewritten 0.4 floor (+0.020 against +0.095 on day 1).
+- I made no such deliberate break for s2b or s5.
+- **s2_days is thin:** only seed 100014 fits its setup, and on days 4 and 5 the floor rests on one listener, greta.
+- s5's B check was tight at seed 100017 with the lift off: +0.0002 against +0.0000 for the report alone (allowed 0.005).
 
 Tests only: no game code, no golden change.
