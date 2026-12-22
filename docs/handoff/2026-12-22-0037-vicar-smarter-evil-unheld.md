@@ -1,13 +1,14 @@
 # Smarter evil off hold; stale entries cleaned up
 
 **Base:** `main` `6d1a2f22`. **Status:** added to docs-only PR #1237. **Next actor:** Bailiff to
-merge. Beadle builds 3.4 and tests 3.6; Lantern reworks the Warden
+merge. Beadle builds 3.4 and tests 3.6; Herald
+drafts 3.4's wiki note for Michael; Lantern reworks the Warden
 save's 70%.
 
 **What changed,** from Michael's Dec 21 evening decisions, relayed by Seneschal:
 - The hold is lifted for smarter evil only, in `BACKLOG.md` and `docs/design/smarter_evil.md`.
-- 3.4 (a faked quiet night) moves ahead, with the Warden save's flat 70% reworked alongside it. How
-  often evil fakes one goes to Michael first.
+- 3.4 (a faked quiet night) is approved to build, with its rate, conditions and role text in the design
+  note, and the Warden save's flat 70% reworked alongside it.
 - 3.6 is being tested, then built or dropped on the result.
 - The Changeling's Demon face, the Revenant follow-ups and the totem search move to
   `BACKLOG_EXPLORATION.md`, still tentative. DESIGN.md still called two of them decided; it now matches.

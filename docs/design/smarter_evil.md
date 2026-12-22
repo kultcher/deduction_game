@@ -56,7 +56,7 @@ Each notes what already exists nearby.
 - **3.3, a reading invented for the dead:** built (#1209, merged), at a 50% chance, the same as good's
   relay. A living soul the dead told otherwise can contest it, and evil may contest true readings
   (#1234, merged).
-- **3.4, a faked quiet night:** decided and moving ahead: option (c), with no trace. A rework of the
+- **3.4, a faked quiet night:** approved to build: 1 in 5 on an eligible night, once a game, no trace. A rework of the
   Warden save's 70% goes with it.
 - **3.5, reading an unclaimed walker:** built, with no guardrails (#1206, merged).
 - **3.6, corroborating a teammate's walking claim:** Beadle is running the test.
@@ -143,8 +143,17 @@ person when they would have had the reading.
 
 ### 3.4 A faked quiet night, behind a Warden or Veteran bluff
 
-**Decided, moving ahead (Michael, Dec 21; Beadle):** option (c), with no trace. How often evil fakes one
-goes to Michael first.
+**Approved to build (Michael, Dec 21, evening; Beadle):** option (c), with no trace.
+- **How often:** a 1 in 5 chance on each eligible night, at most once a game.
+- **An eligible night** needs all of these:
+  - the ordinary Demon, not another Demon type;
+  - night 2 or later, with five or more alive;
+  - a living Warden or Veteran bluffer, whose gift no good soul has claimed;
+  - nobody evil badly needs dead.
+- **The bluffs:** a Veteran bluffer gets a new attack story. A Warden bluffer doesn't name the frame at
+  the door.
+- **The Demon's role text:** "Can attack someone who is already dead to fake a quiet night." Herald
+  drafts a fuller wiki note for Michael's approval.
 - **With it: the Warden save's flat 70%** (Michael, Dec 21; Lantern). Replace it with the real
   explanations for a quiet night: a Veteran, a broken Warden, or a faked one. The player's ward isn't
   one of them, because both of its outcomes are announced at the next meeting.
@@ -156,11 +165,8 @@ block, but "kills" someone already dead.
 - **The bluffs it backs:**
   - a Veteran bluffer can claim the attack and point toward the Demon frame's block;
   - a Warden bluffer can claim whom it guarded.
-- **Optional:**
-  - the visit leaves an extra trace at that place. **Not chosen:** option (c) leaves no trace.
-  - A Warden bluffer names the Demon frame as a night sighting. A walker is seen by someone out
-    on its route about half the time, so this fits only when the guarded door lies on the frame's
-    plausible route.
+- **Considered and not chosen (Michael, Dec 21):** an extra trace from the visit, and a Warden bluffer
+  naming the Demon frame as a night sighting.
 - **Interacts with:** the Warden's quiet-night credit and the delayed-kill logic of the
   Breathstealer (see "Breathstealer integration and support"), and the judge's reading of quiet
   nights.

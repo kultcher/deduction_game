@@ -102,8 +102,9 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **The Confessor's 8% error rate** likely goes too, once Lantern has checked the facts.
 - **Honest claims followed in full:** after the changes above land, then an A/B test.
 - None of the belief changes above is final until Michael has seen the test results.
-- **A faked quiet night** behind an evil Warden or Veteran bluff, with no trace (Beadle), and the Warden
-  save's flat 70% replaced by the real explanations for a quiet night (Lantern).
+- **A faked quiet night** behind an evil Warden or Veteran bluff: a 1 in 5 chance on an eligible night, at
+  most once a game, with no trace (Beadle). Alongside it, the Warden save's flat 70% is replaced by the real
+  explanations for a quiet night (Lantern).
 - **The hold is lifted for smarter evil only;** it stays for other new backlog work.
 - **Log hiding and unhiding a card** (Herald, `[open]`).
 
