@@ -72,6 +72,7 @@ static func request(host: Control, g, id: String, go: Callable) -> void:
 	var skip := CheckBox.new()
 	skip.name = "DontShow"
 	skip.text = "Don't show again"
+	skip.tooltip_text = preload("res://ui/term_defs.gd").TIPS.dont_ask
 	box.add_child(skip)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_END

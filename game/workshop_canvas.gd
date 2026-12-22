@@ -184,6 +184,9 @@ static func native_conclusion(g, conclusion: Dictionary) -> Dictionary:
 			result["card"] = reports[0].n
 	return result
 
+## Draft wording, for Michael (Dec 22).
+const UNCHOSEN_CHALLENGE = "Choose how the Medium passed it on wrong, or remove that challenge, before filing."
+
 static func status(g, value: Dictionary) -> Dictionary:
 	var input = snapshot(g, value)
 	# Use a synthetic profile for capability checks, without running the expensive
@@ -216,6 +219,11 @@ static func status(g, value: Dictionary) -> Dictionary:
 	var blocked = not supports(g, value).issues.is_empty() or value.cards.is_empty()
 	if value.cards.is_empty():
 		issues.append("Connect evidence to the selected premise before filing.")
+	# A challenge moved to a Medium's side with nothing chosen (ReadingChallenges.passing_on_mode):
+	# filed, its reading would count as if the player trusted it (Claude review of #1256, Dec 22).
+	if value.get("reading_challenges", {}).values().any(func(ch): return str(ch.get("mode", "")) == ""):
+		blocked = true
+		issues = [UNCHOSEN_CHALLENGE] + issues.filter(func(i): return i != Assess.INVALID_CHALLENGE)
 	return {"ready": prepared.ready and not blocked, "audience_ready": audience_ready, "blocked": blocked, "issues": issues}
 
 static func file(g, value: Dictionary, previous: int = 0) -> int:

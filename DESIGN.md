@@ -185,8 +185,7 @@ it means the game must teach its own way of thinking and make evidence very read
   Evil's invented sightings follow the same rule.
 - **How night sightings count** (shared judge, `workshop/live_activity.gd`): a movement
   model gives each possible world a likelihood for every sighting and trace. Good people
-  are out about 5% of nights with no walking gift (to drop to about 1 in 100: Michael,
-  Dec 21, `docs/design/nothing_explains_it.md`, option A, not yet built), always on a
+  are out about 1% of nights with no walking gift (Michael, Dec 21; #1249), almost always on a
   walking-gift duty, and on most nights as the Unrequited (its visit); no other secret takes
   a good soul out (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions); minions about 25%; the Demon goes to the victim's home on
   kill nights by the direct way, never a detour (Michael, Nov 17: the live Demon never
@@ -1360,6 +1359,10 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   had it out or blind at its window; not when it glimpsed the Demon out itself), and on a roll of its
   Insight times the pressure on the Demon. A logged lie with no special penalty: the usual catches
   apply, the vouch's above all.
+- **Where evil's Night Watch says it watched** (Michael, Dec 22; `Evil.watches_the_kill`): on a night with
+  a kill, about half the time the murder block, with the Demon frame seen there, and otherwise the frame's
+  home block. The murder is the stronger lie, but too obvious every time. The day's planter doesn't rewrite a
+  home-block report to the murder block.
 - **Backing the Demon's walking claim** (Michael, Dec 21-22; `Evil.back_walking_claim`): when the Demon
   has told the town it walked a block that night, a Minion who lives there and was home may say it saw
   the Demon there. The same roll and the same plausibility checks as the alibi lie, never at the

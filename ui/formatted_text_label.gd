@@ -5,10 +5,16 @@ signal manual_requested(id: String)
 
 var manual_under_pointer := false
 var card_links_require_modifier := false
+## Shown over a link to a card. A role or term in the link keeps its own tooltip: Godot asks
+## _get_tooltip only where the text has no hint.
+var card_link_tip := ""
+var _over_card := false
 
 func _init() -> void:
-	meta_hover_started.connect(func(meta): manual_under_pointer = not manual_id(meta).is_empty())
-	meta_hover_ended.connect(func(_meta): manual_under_pointer = false)
+	meta_hover_started.connect(func(meta):
+		manual_under_pointer = not manual_id(meta).is_empty()
+		_over_card = int(meta.get("card", 0)) > 0 if meta is Dictionary else str(meta).begins_with("card:"))
+	meta_hover_ended.connect(func(_meta): reset_hover())
 	mouse_exited.connect(reset_hover)
 	visibility_changed.connect(func():
 		if not is_visible_in_tree():
@@ -20,6 +26,10 @@ func _init() -> void:
 
 func reset_hover() -> void:
 	manual_under_pointer = false
+	_over_card = false
+
+func _get_tooltip(_at: Vector2) -> String:
+	return card_link_tip if _over_card and card_link_tip != "" else tooltip_text
 
 func opens_manual(meta) -> bool:
 	return not manual_id(meta).is_empty() and (
