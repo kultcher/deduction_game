@@ -837,4 +837,4 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   stray walks by the good, missed vigils and claimed walkers staying home go from 5% to 1%; and a
   Confessor's word on whom it met loses its 8% error. (#1249)
 - 2026-12-22, a disproved vouch costs its liar (Michael, Dec 22): the listener's own glimpse no longer
-  makes a false "they were home" look as unlikely from a liar as from an honest soul.
+  makes a false "they were home" look as unlikely from a liar as from an honest soul. (#1252)
