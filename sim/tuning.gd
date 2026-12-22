@@ -1734,7 +1734,7 @@ class Workshop:
 	## 1%). With the walker-claim split below, an empty vigil on a claimed walker's block would be
 	## about 50:1 against the claim if the player's word were taken in full. Heard at 90%
 	## (PLAYER_SIGHTING_BASE), it's about 8.5:1 at the usual credibility, a little under the 10.5:1 of
-	## the flat 5%, and above it from a credibility of about 0.8. If absences prove too strong, "the solution ... is to change Lookout,
+	## the flat 5%, and above it from a credibility of about 0.62. If absences prove too strong, "the solution ... is to change Lookout,
 	## not how NPCs reason about facts" (Michael, Dec 21).
 	## Passed to `workshop/cs/LiveActivity.cs` via `SolverBackend.sync_tuning()`.
 	const VIGIL_MISS = 0.01

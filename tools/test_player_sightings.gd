@@ -54,10 +54,12 @@ func _heard() -> void:
 func _passed_on() -> void:
 	for quiet in [true, false]:
 		for told in [0.1, 1.0]:
-			for direct in [false, true]:
+			for direct in ["", "told", "withdrawn"]:   # by the player too; and the case then taken back
+				if direct != "" and (told == 1.0 or (direct == "told" and not quiet)):
+					continue  # a strong relay can't pull the player's own word down; the sighting repeats the quiet case
 				var g = Game.new()
 				g.detailed_logging = false
-				g.new_case(3, 10)
+				g.new_case(3, 7)
 				var good: Array = g.w.living_good()
 				var n = good[0]
 				var seen = good[1]
@@ -70,7 +72,7 @@ func _passed_on() -> void:
 				_texts[num] = card.text
 				var filed: int = _file(g, "evil", seen.id, [num])
 				n.credibility = 0.5
-				if direct:
+				if direct != "":
 					GamePresentation._evaluate_deduction(g, n, g.board[filed - 1], 1.0, false)
 				Social._deliver(g.w, teller, n, {"kind": "case", "about": seen.id, "card": g.board[filed - 1], "from": "player", "key": "case:test"})
 				var weighed: bool = false
@@ -78,6 +80,10 @@ func _passed_on() -> void:
 					if str(n.ledger[eid].get("meta", {}).get("kind", "")) == "shared_case":
 						n.ledger[eid].weight = told
 						weighed = true
+				if direct == "withdrawn":
+					GamePresentation.workshop_withdraw_public(g, filed)
+					check(not n.workshop_state.get("presentations", {}).has(str(filed)) and n.ledger.keys().any(func(k): return str(k).begins_with("tell:kept:%d:" % filed)),
+						"passed on: the player's case is taken back, its evidence kept")
 				check(weighed, "passed on: the case reached the listener through another NPC")
 				n.credibility = 0.5
 				g._workshop_evaluations.erase(n.id + ":good")
@@ -86,9 +92,9 @@ func _passed_on() -> void:
 				var view: Dictionary = g._workshop_plans.get(n.id + ":good", {}).get("prepared", {}).get("view", {})
 				var got: Array = view.get("cards", []).filter(func(c): return str(c.get("source", "")) == "player" and str(c.get("kind", "")) == ("coverage" if quiet else "sighting") and int(c.get("night", -1)) == 1)
 				var own: float = W.PLAYER_SIGHTING_BASE + W.PLAYER_SIGHTING_SLOPE * 0.5
-				var want: float = own if direct else minf(own, told)
+				var want: float = own if direct != "" else minf(own, told)
 				check(got.size() == 1 and is_equal_approx(float(got[0].get("hearing_weight", 1.0)), want),
-					"%s, passed on at %.1f%s: heard at %.2f (%s)" % ["nobody stirred" if quiet else "seen leaving", told, " and told by the player too" if direct else "", want, str(got.map(func(c): return c.get("hearing_weight", "in full")))])
+					"%s, passed on at %.1f%s: heard at %.2f (%s)" % ["nobody stirred" if quiet else "seen leaving", told, {"": "", "told": " and told by the player too", "withdrawn": " and told by the player, who then took the case back"}[direct], want, str(got.map(func(c): return c.get("hearing_weight", "in full")))])
 
 
 ## A quiet lookout heard in part and heard in full are different entries in the role-fit cache

@@ -377,7 +377,10 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 			if player_saw and adapted.has(id):
 				var player_says: float = clampf(float(adapted[id].get("hearing_weight", 1.0)) * (Tuning.Workshop.PLAYER_SIGHTING_BASE + Tuning.Workshop.PLAYER_SIGHTING_SLOPE * player_cred),
 					Tuning.Workshop.SIGHTING_HEARING_FLOOR, 1.0)
-				if shared and owners[id].all(func(owner): return owner.begins_with("share:") or owner.begins_with("testimony:")):
+				# Evidence kept from a case the player withdrew (GamePresentation._keep_receipts) names no
+				# teller: it's still the player's own word.
+				if shared and owners[id].all(func(owner): return (owner.begins_with("share:") or owner.begins_with("testimony:")) \
+						and ledger[owner.substr(owner.find(":") + 1)].meta.has("workshop_teller")):
 					player_says = minf(player_says, hearing)
 				if shared:
 					adapted[id]["base_hearing_weight"] = player_says

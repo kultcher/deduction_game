@@ -9,9 +9,9 @@
    that nobody passed, at 0.80 + 0.20 x credibility: 90% at the usual standing, never certain.
    **"Nobody passed" ends up slightly weaker at the usual standing:** it used to be heard in full with
    a 5% miss. Against a claimed walker it goes from about 10.5:1 to 8.5:1, and is stronger only from a
-   credibility of about 0.8. Michael approved the 90% for absences too (Dec 21).
+   credibility of about 0.62. Michael approved the 90% for absences too (Dec 21).
    Passed on by an NPC, neither is heard above the player's own word, and heard from both, the
-   player's own word counts (review of #1249).
+   player's own word counts, a case since withdrawn included (review of #1249).
 2. **Three allowances go from 5% to 1%:** a vigil on someone's own block missing them, a claimed
    walker having stayed home, and a stay-at-home soul being out for no reason.
 3. **A Confessor's word on whom it met, and where, has no flat 8% doubt** and no 2% floor. Only an evil

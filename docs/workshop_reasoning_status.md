@@ -512,7 +512,8 @@ not NPC memory of the answer as a fact.
   Michael, Dec 21), not the 0.35 + 0.65 × trust anyone else's sighting gets. A case's own weight still
   follows credibility too. Who a vigil shows staying in, and a night when nobody stirred, are heard the same way:
   at the usual standing that's a little weaker than before (about 1 in 9 that the lookout missed
-  someone, was 1 in 20), and stronger only once the listener credits the player at about 0.8 or more.
+  someone, was 1 in 20). Against a claimed walker it's stronger than before from a credibility of about
+  0.62, and against anyone else from 0.8.
   Passed on by an NPC, neither is heard above the player's own word; heard from both, the player's own
   word counts.
 - **Three 5% allowances are 1%** (Michael, Dec 21): a vigil missing someone, an honest claimed walker
