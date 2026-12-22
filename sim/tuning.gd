@@ -1493,11 +1493,10 @@ class Workshop:
 	const OWN_ERR = 0.002
 	## How far a sound Night Watch list or Monitor report can still be wrong. A numerical guard only
 	## (0.08 until Dec 21): a report's doubt comes from its watcher's poison and Delusional chance,
-	## which is weighed on its own (Michael, Dec 21: remove the 8% floor).
+	## which is weighed on its own (Michael, Dec 21: remove the 8% floor). A Confessor's word on whom it
+	## met reads it too: a poisoned or Delusional Confessor gets the soul's goodness wrong, never whom it
+	## met or where, so only an evil one's word is doubted there (Michael, Dec 21).
 	const NIGHTWATCH_REPORT_ERROR = 0.005
-	## How far a Confessor's word that it met someone at a place can be wrong. It shared
-	## NIGHTWATCH_REPORT_ERROR until Dec 21; split off unchanged (Michael hasn't ruled on it).
-	const CONFESSOR_REPORT_ERROR = 0.08
 	## Daytime presence (`workshop/day_presence.gd`): how far an NPC's report of where someone
 	## was is trusted (the player's own sightings and watch record are certain).
 	const PRESENCE_TESTIMONY_TRUST = 0.8
@@ -1659,6 +1658,13 @@ class Workshop:
 	const SIGHTING_TRUST_BASE = 0.35
 	const SIGHTING_TRUST_SLOPE = 0.65
 	const SIGHTING_HEARING_FLOOR = 0.10
+	## The same for what the player saw themselves (a vigil or a lookout): 0.80 + 0.20 x credibility,
+	## so 82% at the lowest credibility, 90% at the usual 0.5 and 98% at the highest (Michael, Dec 21:
+	## 90% as the baseline, "scaling up toward 98% and down toward 82%"). The game never lets the player
+	## report a false sighting, and no world has the player lying. What a vigil did not see (someone who
+	## stayed in, or nobody stirring) is heard the same way.
+	const PLAYER_SIGHTING_BASE = 0.80
+	const PLAYER_SIGHTING_SLOPE = 0.20
 
 	## Witness source quality & reading challenge penalties (`workshop/reading_challenges.gd`, `workshop/support_model.gd`)
 	const WITNESS_QUALITY_BASE = 0.2
@@ -1724,10 +1730,14 @@ class Workshop:
 	const CHANCE_CONTENT_FLOOR = 0.01
 	## A player vigil that should have seen someone and didn't: the town's allowance that
 	## the Demonologist missed them (the player can't be wrong; the town doesn't know that).
-	## With the walker-claim split below, an empty vigil on a claimed walker's block is about
-	## 10:1 against the claim (strong, not certain).
+	## 0.05 until Dec 22 (Michael, Dec 21: this, WALKER_CLAIM_HOME and STAY_HOME_WALK go from 5% to
+	## 1%). With the walker-claim split below, an empty vigil on a claimed walker's block would be
+	## about 50:1 against the claim if the player's word were taken in full. Heard at 90%
+	## (PLAYER_SIGHTING_BASE), it's about 8.5:1 at the usual credibility, a little under the 10.5:1 of
+	## the flat 5%, and above it from a credibility of about 0.62. If absences prove too strong, "the solution ... is to change Lookout,
+	## not how NPCs reason about facts" (Michael, Dec 21).
 	## Passed to `workshop/cs/LiveActivity.cs` via `SolverBackend.sync_tuning()`.
-	const VIGIL_MISS = 0.05
+	const VIGIL_MISS = 0.01
 	## A good person who was out at night still telling the town "I was home": a person's
 	## guess that most honest people out admit it, and some are hiding a gift or a secret (or
 	## are a Sleepwalker who believes it). So a caught "home" lie from someone who could be
@@ -1764,8 +1774,15 @@ class Workshop:
 	## secret's outing, so a missed vigil barely touched the claim). The night secret's 0.02 share
 	## now stays home: 0.03 + 0.02 (Michael, Dec 21: night secrets abandoned for strictly mechanical
 	## solutions). Passed to `LiveActivity.cs` via `SolverBackend.sync_tuning()`.
-	const WALKER_CLAIM_GIFT = 0.95
-	const WALKER_CLAIM_HOME = 0.05
+	## 0.95 / 0.05 until Dec 22 (Michael, Dec 21: 5% to 1%).
+	const WALKER_CLAIM_GIFT = 0.99
+	const WALKER_CLAIM_HOME = 0.01
+	## How often a good person with no reason to be out is out anyway: 1 night in 100 (0.05 until
+	## Dec 22; Michael, Dec 21, option A of docs/design/nothing_explains_it.md). Passed to
+	## `LiveActivity.cs` via `SolverBackend.sync_tuning()`.
+	const STAY_HOME_WALK = 0.01
+	## Someone the Demon killed was good. The Demon only ever picks the good, but the town keeps this
+	## doubt so the dead aren't proven good and their readings near-certain (Michael, Dec 21: leave it).
 	const DEMON_VICTIM_GOOD = 0.95
 	const REFUSAL_LR = 1.5
 

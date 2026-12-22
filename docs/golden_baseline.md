@@ -68,7 +68,13 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 22, three doubt allowances and the liar's watch list): `baseline_2948602`
+### Current baseline (Dec 22, the player's sightings and three 1% allowances): `baseline_c320107`
+
+`tools/golden/baseline_c320107/` is a local Linux capture of `claude/lantern-player-sightings` at `c320107` (on #1238's head `66df72e`), captured twice and identical. It is `baseline_2948602` plus three changes Michael approved (Dec 21): the player's sightings, and the player's word that nobody passed, are heard at 0.80 + 0.20 x credibility; the home-block vigil's miss, a claimed walker staying home and a stay-at-home soul's stray walk go from 5% to 1%; and the Confessor's reading has no flat 8% doubt. The golden player shares no sightings and no golden seed has a Confessor on its script, so the 1% allowances are what move it.
+- **692 (10 NPCs):** on day 3 the town now hangs Constance (the Poisoner, 7 votes) instead of Hollis (the Demon, 5 votes). Still running at day 4.
+- **42, 900, 54875 and 98933:** private beliefs move from day 1. The hangings, votes and end state are the same as `baseline_2948602`.
+
+### Previous baseline (Dec 22, three doubt allowances and the liar's watch list): `baseline_2948602` (replaced Dec 22)
 
 `tools/golden/baseline_2948602/` is a local Linux capture of `claude/lantern-doubt-allowances` at `2948602` (on main `6d1a2f22`), captured twice and identical. It is `baseline_c7f246c` plus four changes to the movement model that Michael approved (Dec 21): in worlds where a Night Watch is evil, who its list leaves out no longer counts (playtest 35941), and a stolen face excuses a contradicted sighting as it does a vouch; a Night Watch list or Monitor report is doubted only for its watcher's poison and Delusional chance, with no flat 8% on top; a good person with a stay-at-home claim who was out and said "I was home" counts as a 1-in-50 lie instead of 1 in 5 (the Unrequited, an excused lie and a tolling Sexton excepted); and the Confessor's summons fades as the living claim other gifts. No golden seed has a Confessor on its script, so the first two move them.
 - **692 (10 NPCs):** on day 3 the town now hangs Hollis (the Demon, 5 votes) instead of Odette (good, Sexton, 6 votes). Still running at day 4.

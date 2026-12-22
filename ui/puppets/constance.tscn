@@ -47,10 +47,13 @@ script = ExtResource("1_ax0b2")
 stepped = false
 body_sway = 0.2
 head_sway = 0.6
+talk_nod = 0.0
+talk_bob = 4.0
 blink_every = Vector2(3, 7)
 mouth_rate = 7.0
 tempo = 0.75
 gaze_range = Vector2(10, 2)
+line_gestures = false
 
 [node name="Body" type="Node2D" parent="." unique_id=943222411]
 position = Vector2(512, 1536)
