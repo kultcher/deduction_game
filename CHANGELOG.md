@@ -62,8 +62,9 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 ### Decided, not yet built
 - **The "Unlikely" challenge is removed.** Quill.
 - **Evil's bare accusations** get another nudge toward 1.5 times good's rate. Beadle.
-- **The Warden save rework** is still open: Michael wants an honest Warden to keep some credit for a save.
-  Lantern is reworking the numbers.
+- **The Warden save rework:** a save counts for whatever the other explanations of a quiet night leave over,
+  not a flat 70%, and earns an honest Warden some credit once. Lantern is building it, and smarter evil
+  closes when it merges.
 
 ### How the team works
 - **When Codex is over its usage limit,** a fresh Claude review stands in for it (Michael). **Dot,** who keeps

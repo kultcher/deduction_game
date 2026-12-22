@@ -10,8 +10,8 @@ actor:** Bailiff to merge.
   carry the same two, shortened to fit (Seneschal asked for them to match).
 - `CHANGELOG.md`, `BACKLOG.md` and `docs/design/smarter_evil.md` record his other decisions: #1255 goes in
   despite the slowdown (Lantern; now merged); the "Unlikely" challenge is removed (Quill); evil's bare accusations get
-  another nudge toward 1.5 times good's rate (Beadle); the Warden save rework stays open, with an honest
-  Warden keeping some credit for a save (Lantern).
+  another nudge toward 1.5 times good's rate (Beadle); the Warden save
+  rework is approved, and Lantern is building it. Smarter evil closes when it merges.
 
 **Measured:** nothing; docs only.
 
