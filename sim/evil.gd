@@ -1933,9 +1933,29 @@ static func fake_quiet_target(w, kill_t: String) -> String:
 	var dead = w.decision_pick(d, "fake_quiet_home", pick.homes)
 	var st: Dictionary = standing_among_good(w, w.by_id[pick.who])  # for the sweep's before and after only
 	plan["fake_quiet"] = {"night": w.day, "who": pick.who, "role": pick.role, "dead": dead.id, "spared": kill_t, "susp": st.susp, "trust": st.trust}
-	w.dlog.add("fake_quiet", d.id, dead.id, {"night": w.day, "bluffer": pick.who, "bluff": pick.role, "spared": kill_t},
+	return dead.id
+
+## Where the faked night goes once the Poisoner's target is known. A Poisoner bluffing the Warden is out at
+## its target's block, and can only have guarded a door there: if that's the block the Demon was to visit, a
+## sighting of the Demon would fit the save. The Demon goes to another dead soul's home, or, with none on
+## another block, gives the fake up and kills as usual; it may still fake one later (Codex on #1243).
+## Returns the dead soul visited, or "" when the fake is given up. Logged here, once it's settled.
+static func settle_fake_quiet(w, poison_t: String) -> String:
+	var fq: Dictionary = w.evil_plan["fake_quiet"]
+	var d = w.demon()
+	var m = w.by_id[fq.who]
+	if m != d and str(m.role) == "poisoner" and str(fq.role) == "warden" and w.by_id.has(poison_t) and w.by_id[poison_t].home_block == w.by_id[fq.dead].home_block:
+		var off: Array = _fake_quiet_homes(w, d, m, "warden").filter(func(x): return x.home_block != w.by_id[poison_t].home_block)
+		if off.is_empty():
+			w.evil_plan.erase("fake_quiet")
+			w.dlog.think(d.id, "fake_quiet", "Gives up faking a quiet night: %s, who would claim the save, is out on the only block with a dead soul's home." % m.name, {"bluffer": m.id, "poison": poison_t})
+			return ""
+		fq["dead"] = w.decision_pick(d, "fake_quiet_home", off).id
+	var dead = w.by_id[fq.dead]
+	var kill_t: String = str(fq.spared)
+	w.dlog.add("fake_quiet", d.id, dead.id, {"night": w.day, "bluffer": fq.who, "bluff": fq.role, "spared": kill_t},
 		"%s fakes a quiet night at the home of %s, already dead, to back %s's bluff as the %s. %s would have died." % [d.name, dead.name,
-		"its own" if pick.who == d.id else w.by_id[pick.who].name, C.role_name(pick.role), w.by_id[kill_t].name if w.by_id.has(kill_t) else "Someone"])
+		"its own" if fq.who == d.id else m.name, C.role_name(fq.role), w.by_id[kill_t].name if w.by_id.has(kill_t) else "Someone"])
 	return dead.id
 
 ## How the living good see n: their mean suspicion of it and trust in it. Measurement only.

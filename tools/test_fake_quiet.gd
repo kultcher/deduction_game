@@ -35,13 +35,15 @@ func _init() -> void:
 	for role in ["warden", "veteran"]:
 		for by_demon in [false, true]:
 			_case(role, by_demon)
+	_poisoner()
 	print("Fake quiet night: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
 
 ## A game at nightfall on day 2 or later: the ordinary Demon, a living Minion, a dead soul, five or more
-## alive, `role` neither in play nor claimed, and nobody evil badly needs dead.
-func _find(role: String, by_demon: bool) -> Dictionary:
+## alive, `role` neither in play nor claimed, and nobody evil badly needs dead. `keep`, when given, is
+## one more condition on the world and the Minion; `script` makes the script it's dealt from.
+func _find(role: String, by_demon: bool, keep: Callable = Callable(), script = null) -> Dictionary:
 	return Seeds.search(2, func(g):
 		var guard := 0
 		while g.state != "night" and g.state != "over" and guard < 200:
@@ -62,9 +64,9 @@ func _find(role: String, by_demon: bool) -> Dictionary:
 			return {}
 		if role == "veteran" and Evil._fake_attack_block(w, m) == "":
 			return {}
-		if Evil._fake_quiet_homes(w, d, m, role).is_empty():
+		if Evil._fake_quiet_homes(w, d, m, role).is_empty() or (keep.is_valid() and not keep.call(w, m)):
 			return {}
-		return {"m": m.id}, 7, Seeds.SEEDS_FROM, 60)
+		return {"m": m.id}, 7, Seeds.SEEDS_FROM, 60, script)
 
 
 func _case(role: String, by_demon: bool) -> void:
@@ -111,6 +113,66 @@ func _case(role: String, by_demon: bool) -> void:
 		_warden(w, d, m, night, home, tag)
 	else:
 		_veteran(w, m, night, tag)
+
+
+## The usual script, with the Poisoner its only Minion.
+static func _poisoner_script():
+	var sc = preload("res://sim/script_def.gd").default_script()
+	sc.minions = ["poisoner"]
+	return sc
+
+
+## A Poisoner bluffing the Warden is out at its target's block, so it can only have guarded a door there:
+## never the block the Demon walks to (Codex on #1243). The Demon goes to another dead soul's home, or
+## gives the fake up and kills.
+func _poisoner() -> void:
+	var found: Dictionary = _find("warden", false, func(w, m): return m.role == "poisoner" and w.living_good().size() > 3, _poisoner_script)
+	check(not found.is_empty(), "Poisoner: a deal for it (setup only)")
+	if found.is_empty():
+		return
+	var g = found.g
+	var w = g.w
+	var d = w.demon()
+	var m = w.by_id[found.m]
+	var plan: Dictionary = w.evil_plan
+	for x in w.evil_team():
+		if str(plan["bluffs"].get(x.id, "")) in ["warden", "veteran"]:
+			plan["bluffs"][x.id] = "clerk"
+	plan["bluffs"][m.id] = "warden"
+	roll = 0.0
+	w.decision_draw_override = func(_day, _phase, _who, topic, _target, _event, draw, _size):
+		return roll if topic == "fake_quiet" else draw
+	var victim: String = w.living_good()[0].id
+	var first: String = Evil.fake_quiet_target(w, victim)
+	check(first != "", "Poisoner: the Demon means to fake a night for it")
+	if first == "":
+		return
+	var block: String = w.by_id[first].home_block
+	# Injected: the Poisoner's target lives on the dead soul's block.
+	var target: String = w.living_good()[1].id
+	w.by_id[target].home_block = block
+	var elsewhere: Array = w.living_good().filter(func(l): return not l.home_block in [block, m.home_block])
+	check(not elsewhere.is_empty() and Evil.settle_fake_quiet(w, elsewhere[0].id) == first, "Poisoner: out on another block, nothing changes")
+	# Injected: a dead soul on another block, so the Demon has somewhere else to go. It may be dead already.
+	var other = elsewhere[0]
+	other.alive = false
+	var moved: String = Evil.settle_fake_quiet(w, target)
+	check(moved != "" and w.by_id[moved].home_block != block and str(plan["fake_quiet"].dead) == moved, "Poisoner: out on the Demon's block, the Demon goes to another")
+	other.alive = true
+	plan.erase("fake_quiet")
+	# No other dead soul's home to go to, played through the game: the Poisoner's target is the script's.
+	# Injected: the dead on other blocks are taken to have lived on this one.
+	for x in w.npcs:
+		if not x.alive:
+			x.home_block = block
+	w.scripted = {"poison": {str(w.day): target}}
+	var night: int = w.day
+	var log_was: int = w.dlog.entries.size()
+	g.command("sleep")
+	check(not plan.has("fake_quiet") and not w.dlog.entries.slice(log_was).any(func(e): return e["type"] == "fake_quiet"), "Poisoner: with nowhere else to go, the Demon gives the fake up")
+	check(w.dlog.entries.slice(log_was).any(func(e): return e["type"] == "think" and str(e["data"].get("poison", "")) == target), "Poisoner: with its reason logged")
+	check(str(m.history.get(w.time_key(night, C.NIGHT), "")) == "night:" + block, "Poisoner: (setup) it was out on that block")
+	check(w.dlog.entries.slice(log_was).any(func(e): return e["type"] in ["kill", "kill_failed"]), "Poisoner: and goes for its kill as usual")
 
 
 ## Each condition alone stops it, with the draw at yes.

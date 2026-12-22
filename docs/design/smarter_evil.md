@@ -168,6 +168,8 @@ block, but "kills" someone already dead.
 - **The bluffs it backs:**
   - a Veteran bluffer can claim the attack and point toward the Demon frame's block;
   - a Warden bluffer can claim whom it guarded.
+- **A Poisoner bluffing the Warden** is out at its target's block and can only claim a door there, so
+  the Demon visits a dead soul's home on another block, or kills as usual if there's none.
 - **Considered and not chosen (Michael, Dec 21):** an extra trace from the visit, and a Warden bluffer
   naming the Demon frame as a night sighting.
 - **Interacts with:** the Warden's quiet-night credit and the delayed-kill logic of the

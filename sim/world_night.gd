@@ -59,6 +59,7 @@ func resolve_night() -> void:
 	# A faked quiet night (Michael, Dec 22; smarter evil 3.4): behind a teammate's (or its own) Warden
 	# or Veteran bluff, the Demon walks to a dead soul's home instead, and nobody dies.
 	var feint_t: String = Evil.fake_quiet_target(self, kill_t) if kill_t != "" and not first and not brute_active and ScriptedCase.night_choice(self, "kills") == "" else ""
+	var spared: String = kill_t
 	if feint_t != "":
 		kill_t = ""
 	var poisoner = living_with_role("poisoner")
@@ -68,6 +69,10 @@ func resolve_night() -> void:
 		var s_poison: String = ScriptedCase.night_choice(self, "poison")
 		if s_poison != "" and by_id.has(s_poison):
 			poison_t = s_poison
+	if feint_t != "":
+		feint_t = Evil.settle_fake_quiet(self, poison_t)
+		if feint_t == "":
+			kill_t = spared
 	var warden = living_with_role("warden")
 	var warden_t = ""
 	if warden and not warden.is_evil():

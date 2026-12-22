@@ -112,9 +112,9 @@ func warden_door(w, n, nd: int) -> String:
 	# walked to: a sighting of the Demon there would then fit the story.
 	var fq: Dictionary = w.evil_plan.get("fake_quiet", {})
 	if int(fq.get("night", -1)) == nd and str(fq.get("who", "")) == n.id and n.id != w.demon_id and w.by_id.has(fq.get("dead", "")):
-		var off: Array = cands.filter(func(m): return m.home_block != w.by_id[fq.dead].home_block)
-		if not off.is_empty():
-			cands = off
+		cands = cands.filter(func(m): return m.home_block != w.by_id[fq.dead].home_block)
+		if cands.is_empty():
+			cands = w.living().filter(func(m): return m != n and m.home_block != w.by_id[fq.dead].home_block)
 	if cands.is_empty():
 		cands = w.living().filter(func(m): return m != n)
 	var guarded: String = w.decision_pick(n, "bluffed_guard_door", cands).id if not cands.is_empty() else ""

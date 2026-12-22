@@ -35,6 +35,10 @@ to claim.
   frame at the door (Michael, Dec 22).
 - **The Demon's text**, Michael's wording: "Can attack someone who is already dead to fake a quiet
   night." It shows for the ordinary Demon only; the Hexer and the Breathstealer have their own.
+- **A Poisoner bluffing the Warden** (Codex on #1243): it's out at its target's block, so it can only
+  claim a door there. If the Demon was to visit that block, the Demon goes to another dead soul's home.
+  With none on another block, it gives up the fake and kills as usual, and may fake a later night
+  (`Evil.settle_fake_quiet`).
 - **Sweep counter:** `watch.fake_quiet`.
 
 ## Measured
@@ -45,7 +49,7 @@ to claim.
   which works out at a third of those games, or **about 1 in 13 of all 10-NPC games** (worked out from
   the same nights, not re-run). My proposal estimated
   1 in 10 at a chance of 1 in 4; it missed how often a reading already points at evil by then.
-- `test_fake_quiet` (new, 72 checks, several minutes, so on neither CI list), passing: both bluffs,
+- `test_fake_quiet` (new, 80 checks, several minutes, so on neither CI list), passing: both bluffs,
   held by a Minion and by the Demon. Each condition alone stops it; the night is played through the
   game; the door, the save and its withdrawal; the attack and its block.
 - Eight related suites pass, with `test_playtest_52102` updated for the Demon's new text.
