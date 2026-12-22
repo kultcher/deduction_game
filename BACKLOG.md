@@ -77,6 +77,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 - [6. The connections model: open items](#6-the-connections-model-open-items)
   1. Gift doubt for readings the judge doesn't check
   2. Evil's invented content that echoes a public claim shouldn't count as a lucky hit
+  3. Doubt in an NPC's sighting means "they might be lying"
 
 Tags: **[decided]** = direction agreed, ready to build; **[open]** = path not chosen yet;
 **[watch]** = no change, keep an eye on it; **[tentative]** = proposal for later design or
@@ -562,6 +563,13 @@ Tier 3 file splits, which closed on Dec 13 when #995 merged (BACKLOG_COMPLETED.m
   Dec 21). When a made-up reading or sighting from evil only repeats something already claimed in
   public, the judge shouldn't credit it as a true reading that happened to land. Owner
   **Lantern**. `[open]`
+
+- **Doubt in an NPC's sighting means "they might be lying"** (Michael, Dec 21; added at his request
+  during the hold). Today a doubted witness's sighting partly counts as "said nothing". The real
+  version hears NPC sightings in full, and moves the doubted share onto worlds where the witness is
+  lying. It needs a solver change. Lantern's approximation barely moved NPC sightings: listeners left
+  at 80% or more by one sighting went from 6 of 107 to 2 of 167. See V2 in
+  `docs/design/nothing_explains_it.md` §7. Owner **Lantern**. `[tentative]`
 
 ## Closed
 

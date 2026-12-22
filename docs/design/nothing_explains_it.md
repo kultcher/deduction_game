@@ -1,7 +1,7 @@
 # "Nothing Explains This, So She's Lying" (Dec 21)
 
-**Status:** decided (Michael, Dec 21; see below). Nothing is built yet: A and B are with Lantern,
-test first. Written by Claude-Vicar, based on `main` `edcca191`, at Michael's request (Dec 21,
+**Status:** decided (Michael, Dec 21; see below, and "Michael's decisions on the batch" at the end
+of §7). Nothing is on main yet: Lantern is building the settled changes. Written by Claude-Vicar, based on `main` `edcca191`, at Michael's request (Dec 21,
 from playtest 35941, relayed by Seneschal).
 
 > **Corrected (Dec 21, from Lantern's replays of 35941):** the first version blamed the 1-in-20 walk
@@ -120,7 +120,7 @@ world needs a good soul's false claim. The game doesn't produce that (Delusion a
 world should cost about what it costs in play.
 - Lantern should check first whether the judge already prices a good soul's false gift claim.
   If it does, this is a narrow bug fix rather than a new rule.
-- **Approved to measure (Michael, Dec 21):** the Confessor fix, in which the summons excuse
+- **Approved to measure, then to build (Michael, Dec 21; see §7):** the Confessor fix, in which the summons excuse
   fades once no one can still be the Confessor. His note: "we may need to revisit this when we
   add good NPCs that can lie." Once good souls can lie about their gift, a false claim is no
   longer near-impossible, and this pricing has to follow it.
@@ -272,9 +272,12 @@ only shows a strong case once the fade question is settled. See §7.
 4. Should evil learn to avoid or answer being seen out (Beadle, after A)? If yes, I'll add it
    to smarter_evil.md as §3.7, `[tentative]`.
 
-## 7. The hearing fade (follow-up, Dec 21; waiting on Michael)
+## 7. The hearing fade (follow-up, Dec 21)
 
-**Where it stands (Michael, Dec 21):**
+Michael's decisions are at the end of this section. What comes before them is the record of how he got
+there.
+
+**Where it stood before the batch (Michael, Dec 21):**
 - **V1, the player's sightings heard in full: waiting.** Lantern runs a batch first: as played,
   A + V1, and A + V2. Michael decides after it.
 - **V2, in two forms.** The real V2 moves a witness's doubted share onto worlds where the
@@ -335,7 +338,7 @@ Lantern's corrected re-test (relayed by Seneschal, Dec 21):
      the fade.
 
 
-### Lantern's batch results (Dec 21; findings only, Michael hasn't decided)
+### Lantern's batch results (Dec 21)
 
 **What one sighting does on its own,** beside the claims alone, as the share of listeners it leaves
 at 80% or more on its subject:
@@ -367,5 +370,24 @@ only, and honest claims followed in full.
   already suspects, so these games understate how often a real player's lookout would catch an
   innocent walker. Every setting was run before #1224.
 
-**The question this leaves for Michael:** what should supply doubt in the player's own sightings, if
+**The question this left for Michael:** what should supply doubt in the player's own sightings, if
 not the fade, when the judge can't imagine the player lying?
+
+### Michael's decisions on the batch (Dec 21, evening; relayed by Seneschal)
+
+| Change | Decision |
+|---|---|
+| NPC sightings heard in full (V2) | **Backlog,** `[tentative]`, Lantern. The real version needs a solver change, and the batch's approximation barely moved NPC sightings. |
+| The 8% floor on Night Watch and Monitor reports | **Remove.** Lantern is building it. |
+| The 20% "I was home" allowance, for walkers only | **Build,** with exceptions for the Unrequited, a lie since excused, and a Sexton on the night they tolled. It goes by the gift claimed, not the role held. |
+| The Confessor fix (B) | **Build,** with his note: revisit it when good NPCs can lie. |
+| Honest claims followed in full | **After the other changes land, then A/B test.** |
+| The clash-lift | **Dropped.** |
+| The player's sightings (V1) | **Direction given, number not settled.** Not a build yet. |
+
+**The player's sightings, his direction:** "The player knows that they are infallible and good, but the
+town doesn't. They have some trust in the player due to their station/expertise, but some distrust"
+because of the player's occult knowledge.
+- **The aim:** "about 1/3 of the total doubt that an NPC would have in another townsfolk (weighing
+  poison/delusion/evil)".
+- **Before going ahead,** he has asked how this relates to credibility.

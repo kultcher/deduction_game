@@ -84,16 +84,21 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   #1228
 - **A hold on new backlog work** for all leads until Michael lifts it; assigned work continues.
   #1223
-- **Eight role pitches recorded,** one from each lead, raw and undeveloped, for Michael to work on
-  later (`docs/design/role_pitches_dec21.md`). #1232
+- **Eight role pitches recorded,** one from each lead, then refined with Michael; none is an approved
+  design yet (`docs/design/role_pitches_dec21.md`). #1232, #1236
 - **Recorded:** Michael's 35941 rulings (#1217), his other Dec 21 decisions (#1211), and a test-first
   item, evil corroborating a teammate's walking claim (#1222).
 
 ### Decided, not yet built
-- **The Confessor fix, approved to measure:** the summons excuse fades once no one can still be
-  the Confessor (to revisit when good NPCs can lie).
-- **The innocent-walk allowance cut to about 1 in 100,** test first (Lantern), and excuses that need
-  a holder priced (B). The bigger lever, the hearing fade, waits on Michael.
+- **The Confessor fix:** the summons excuse fades once no one can still be the Confessor (to revisit
+  when good NPCs can lie). Lantern.
+- **No 8% minimum doubt on Night Watch and Monitor reports.** Lantern.
+- **"I was home" is doubted as a routine lie only for claimed walkers,** with exceptions for the
+  Unrequited, a lie since excused, and a Sexton on the night they tolled. Lantern.
+- **The innocent-walk allowance cut to about 1 in 100,** test first. Lantern.
+- **Honest claims followed in full:** after the changes above land, then an A/B test.
+- **Doubt in the player's own sightings:** the direction is about a third of the doubt an NPC would
+  have in another townsperson. The number isn't settled.
 - **Log hiding and unhiding a card** (Herald, `[open]`).
 
 ## Dec 20, 2026
