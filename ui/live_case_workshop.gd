@@ -770,15 +770,15 @@ func _refresh_case() -> void:
 			side_option.item_selected.connect(func(i): Fields.set_evidence_field(self, mod_id, "side:" + sides[i]))
 		# One honest-mistake label for "misled" and "failed gift" (Nov 18), named in ReadingChallenges.
 		var RCh = preload("res://workshop/reading_challenges.gd")
-		var option = _option(case_box, [RCh.NIGHT_ONLY_LABEL if RCh.delusion_possible(board.view) else RCh.HONEST_LABEL, "Suspected lie", "Unlikely reading", RCh.HONEST_LABEL + ": " + RCh.DELUSION_ALL_ALONG_LABEL.to_lower()])
+		var option = _option(case_box, [RCh.NIGHT_ONLY_LABEL if RCh.delusion_possible(board.view) else RCh.HONEST_LABEL, "Suspected lie", RCh.HONEST_LABEL + ": " + RCh.DELUSION_ALL_ALONG_LABEL.to_lower()])
 		option.tooltip_text = TermDefs.TIPS.challenge_how
-		option.select(["impaired", "lying", "unlikely", "delusional"].find(RCh.canonical(node.mode)))
+		option.select(["impaired", "lying", "delusional"].find(RCh.canonical(node.mode)))
 		# "Delusional all along" (Michael, Nov 22) where the script can deal Delusional.
 		var why: Array = challenge_refusals(board.view, _report(node.card), str(node.get("attribution", "")))
 		for i in range(why.size()):
 			option.set_item_disabled(i, why[i] != "")
 			option.set_item_tooltip(i, why[i])
-		option.item_selected.connect(func(i): Fields.set_evidence_field(self, mod_id, "mode:" + ["impaired", "lying", "unlikely", "delusional"][i]))
+		option.item_selected.connect(func(i): Fields.set_evidence_field(self, mod_id, "mode:" + ["impaired", "lying", "delusional"][i]))
 	elif node.kind == "contradiction":
 		_clear(case_box)
 		var doubtable: bool = board.report_doubtable(answer_id)
@@ -796,23 +796,19 @@ func _refresh_case() -> void:
 		_button(case_box, "Restore separate cards", func(): board.unmerge(answer_id); answer_window.hide(); _session_changed()).tooltip_text = TermDefs.TIPS.unmerge
 
 ## Why each way of challenging this reading is greyed, or "" where it's open, in the dropdown's
-## order: mistaken, a lie, unlikely, delusional all along (wording Michael, Dec 22). `side`: which
+## order: mistaken, a lie, delusional all along (wording Michael, Dec 22). `side`: which
 ## part of a Medium's relay is challenged.
 static func challenge_refusals(view: Dictionary, card: Dictionary, side: String) -> Array:
 	var RCh = preload("res://workshop/reading_challenges.gd")
 	var passed_on: bool = card.has("relay_source") and side == "transmission"
-	var out: Array = ["", "", "", ""]
+	var out: Array = ["", "", ""]
 	if not RCh.honest_allowed(view, card, side):
 		# On a relay, what can't touch the passing-on may still have fooled the reading itself.
 		out[0] = TermDefs.TIPS.why_not_relayed if passed_on and RCh.honest_allowed(view, card, "original") else TermDefs.TIPS.why_not_mistaken
-	if card.get("role", "") != "surveyor" or not card.get("data", {}).has("count"):
-		out[2] = TermDefs.TIPS.why_not_unlikely
+	if not RCh.delusion_possible(view):
+		out[2] = TermDefs.TIPS.why_not_delusional
 	elif passed_on:
 		out[2] = TermDefs.TIPS.why_not_relayed
-	if not RCh.delusion_possible(view):
-		out[3] = TermDefs.TIPS.why_not_delusional
-	elif passed_on:
-		out[3] = TermDefs.TIPS.why_not_relayed
 	return out
 
 func _file() -> int:
