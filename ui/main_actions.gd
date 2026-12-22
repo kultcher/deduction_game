@@ -313,33 +313,10 @@ static func day(m, w) -> void:
 			# A click on a spot now picks it for a shortcut
 			# rather than going straight there (playtest 35941, U4; wording Michael, Dec 21).
 			hint(m, "Click a spot on the block for a shortcut there, or a person to inspect their profile.")
-			var picked_loc: String = m._loc_pick if m._loc_pick != "" and w.loc_block(m._loc_pick) == zb else ""
-			var shortcut: Dictionary = place_shortcut(m, picked_loc)
-			if shortcut.is_empty():
-				m._button(m.actions, "Visit %s" % C.block_name(zb), func():
-					preload("res://ui/travel_confirm.gd").request(m, m.g, zb, func(): m._run("go " + zb)))
-			else:
-				# A building picked on the block: [Visit the block] > [what you'd do there]. Both do
-				# what they say; the second walks there and does it in one go (playtest 35941, U4).
-				var crumb := HFlowContainer.new()   # wraps in a narrow column
-				crumb.add_theme_constant_override("h_separation", 6)
-				m.actions.add_child(crumb)
-				m._button(crumb, "Visit %s" % C.block_name(zb), func():
-					preload("res://ui/travel_confirm.gd").request(m, m.g, zb, func(): m._run("go " + zb)))
-				var sep := Label.new()
-				sep.text = "›"
-				sep.add_theme_color_override("font_color", UITheme.color("accent"))
-				crumb.add_child(sep)
-				var cmds: Array = shortcut["cmds"]
-				var sb = m._button(crumb, shortcut["label"], func():
-					preload("res://ui/travel_confirm.gd").request(m, m.g, zb, func(): m._run_seq(cmds)))
-				sb.disabled = bool(shortcut.get("disabled", false))
-				# The reason it's greyed, or what it does: a search, the gossip and the records say so by
-				# their label, and "Go to" is a visit to the block at that spot.
-				if str(shortcut.get("tip", "")) != "":
-					sb.tooltip_text = str(shortcut["tip"])
-				elif sb.tooltip_text == "":
-					sb.tooltip_text = TermDefs.control_tip("Visit")
+			# The shortcut itself sits on the map, beside "Travel to <block>" (Michael, Dec 22):
+			# _sync_travel_button in ui/main.gd.
+			m._button(m.actions, "Visit %s" % C.block_name(zb), func():
+				preload("res://ui/travel_confirm.gd").request(m, m.g, zb, func(): m._run("go " + zb)))
 			for sid in w.scenes:
 				if w.scenes[sid].get("block", "") == zb:
 					var scene_id: String = sid

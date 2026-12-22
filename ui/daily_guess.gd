@@ -315,6 +315,7 @@ func _circle(i: int) -> Dictionary:
 	root.add_child(name_label)
 	var types = OptionButton.new()
 	types.name = "Type"
+	types.tooltip_text = TermDefs.TIPS.guess_kind
 	types.add_item(TYPE_PLACEHOLDER)
 	types.set_item_metadata(0, "")
 	for t in _slots[i].types:

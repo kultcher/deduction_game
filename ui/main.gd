@@ -70,6 +70,9 @@ var case_state = CaseState.new()   # view, filters and selection shared by every
 var map
 var map_stage: Control
 var travel_button: Button   # "Travel to <block>" at the foot of a block's close-up (Michael, Nov 28)
+var travel_row: HFlowContainer   # that button, then the shortcut for a building picked on the block (Michael, Dec 22)
+var shortcut_step: HBoxContainer
+var shortcut_button: Button
 var gossip_button: Button   # "Listen to the gossip" once committed to the Square, evenings (Dec 1)
 var town_hall_button: Button   # "Check the Town Hall Records (n/3)" once committed to the Square, morning/afternoon (Dec 1)
 var conversation_view
@@ -1378,6 +1381,34 @@ func _sync_travel_button() -> void:
 		if travel_button.text != label:
 			travel_button.text = label
 		travel_button.set_meta("block", zb)
+	_sync_shortcut(zb if show else "")
+
+## The second step beside "Travel to <block>": what you'd do at the building picked there.
+func _sync_shortcut(zb: String) -> void:
+	var picked: String = _loc_pick if zb != "" and _loc_pick != "" and g.w.loc_block(_loc_pick) == zb else ""
+	var shortcut: Dictionary = Actions.place_shortcut(self, picked)
+	shortcut_step.visible = not shortcut.is_empty()
+	if shortcut.is_empty():
+		return
+	if shortcut_button.text != shortcut["label"]:
+		shortcut_button.text = shortcut["label"]
+	# Greyed before its travel can run when the tutorial forbids it (Codex on #1215).
+	var held: String = tutorial.button_block(shortcut["label"]) if tutorial != null and tutorial.active() else ""
+	shortcut_button.disabled = held != "" or bool(shortcut.get("disabled", false))
+	# Why it's greyed, or what it does; "Go to" is a visit to the block at that spot.
+	var tip: String = held if held != "" else str(shortcut.get("tip", ""))
+	if tip == "":
+		tip = TermDefs.control_tip(shortcut["label"])
+	shortcut_button.tooltip_text = tip if tip != "" else TermDefs.control_tip("Visit")
+
+func _on_shortcut_pressed() -> void:
+	if _cmd_busy or g == null or _loc_pick == "":
+		return
+	var shortcut: Dictionary = Actions.place_shortcut(self, _loc_pick)
+	if shortcut.is_empty() or shortcut.get("disabled", false):
+		return
+	var cmds: Array = shortcut["cmds"]
+	preload("res://ui/travel_confirm.gd").request(self, g, g.w.loc_block(_loc_pick), func(): _run_seq(cmds))
 
 func _on_travel_pressed() -> void:
 	if _cmd_busy or g == null or not travel_button.has_meta("block"):
@@ -1482,8 +1513,8 @@ func _on_map_clicked(kind: String, id: String) -> void:
 				map.refresh()
 			elif not g.moved and map.zoom_block == target_block and kind in ["location", "scene"]:
 				# On the block you're looking at, a building is picked before committing to the
-				# block: the actions offer [Visit the block] > [what you'd do there], the second a
-				# shortcut (playtest 35941, U4).
+				# block: the map's foot offers [Travel to the block] > [what you'd do there], the
+				# second a shortcut (playtest 35941, U4).
 				_loc_pick = id
 				Actions.refresh(self)
 			return

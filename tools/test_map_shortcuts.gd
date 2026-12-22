@@ -1,6 +1,6 @@
 ## Playtest 35941 (Michael, Dec 21): on a zoomed block, a building is picked before committing to
-## the block, and the actions offer [Visit the block] > [what you'd do there] (U4); "Search here"
-## names the place (U5).
+## the block, and the map's foot offers [Travel to the block] > [what you'd do there] (U4; on the
+## map, Michael, Dec 22); "Search here" names the place (U5).
 ##   godot --headless --path . --script res://tools/test_map_shortcuts.gd
 extends SceneTree
 
@@ -47,24 +47,36 @@ func _run() -> void:
 	main._on_map_clicked("location", "town_hall")
 	await process_frame
 	_check(main._loc_pick == "town_hall" and not g.moved, "clicking the Town Hall picks it, committing nothing")
-	var crumb: Node = null
-	for ch in main.actions.get_children():
-		if ch is HFlowContainer and _buttons(ch).size() == 2:
-			crumb = ch
-	_check(crumb != null, "the actions show a two-step crumb")
-	if crumb != null:
-		var bs: Array = _buttons(crumb)
-		_check(bs[0].text == "Visit %s" % C.block_name("square"), "first: visit the block (%s)" % bs[0].text)
-		_check(bs[1].text == "Check the Town Hall records", "then the shortcut (%s)" % bs[1].text)
-		# The tutorial greys the crumb's buttons too: a step that only allows visiting the block
-		# must grey the shortcut before its travel can run (Codex on #1215). A one-step tutorial
-		# stands in for a real step; the real ones need the tutorial's own deal.
-		var tut = preload("res://ui/tutorial.gd").new([{"text": "Visit the block.", "buttons": ["Visit "]}])
-		tut.m = main
-		tut.index = 0
-		tut.decorate(main)
-		_check(bs[1].disabled and not bs[0].disabled, "a tutorial step that allows only Visit greys the shortcut, not the visit")
-		tut.free()
+	var bs: Array = [main.travel_button, main.shortcut_button]
+	_check(bs.all(func(b): return b.is_visible_in_tree()) and main.map_stage.is_ancestor_of(bs[1]), "the map's foot shows both steps")
+	_check(bs[0].text == "Travel to %s" % C.block_name("square"), "first: travel to the block (%s)" % bs[0].text)
+	_check(bs[1].text == "Check the Town Hall records" and not bs[1].disabled, "then the shortcut (%s)" % bs[1].text)
+	var left: Array = _buttons(main.actions).map(func(b): return b.text)
+	_check(left.count("Visit %s" % C.block_name("square")) == 1 and not left.has(bs[1].text), "the actions column keeps its single Visit (%s)" % str(left))
+	# Both stay inside the map when it's narrow: the second step wraps to its own line.
+	var stage: Control = main.map_stage
+	for w in [900.0, 330.0]:
+		stage.size.x = w
+		for _i in range(3):
+			main.travel_row.queue_sort()
+			await process_frame
+		var bounds: Rect2 = stage.get_global_rect()
+		_check(bs.all(func(b): return bounds.encloses(b.get_global_rect())), "both steps fit a map %d wide" % int(stage.size.x))
+	# The tutorial greys the shortcut too: a step that only allows visiting the block must stop it
+	# before its travel can run (Codex on #1215). A one-step tutorial stands in for a real step;
+	# the real ones need the tutorial's own deal.
+	var tut = preload("res://ui/tutorial.gd").new([{"text": "Visit the block.", "buttons": ["Visit ", "Travel "]}])
+	var before = main.tutorial
+	main.tutorial = tut
+	tut.m = main
+	tut.index = 0
+	main._sync_travel_button()
+	_check(tut.active() and bs[1].disabled and not bs[0].disabled, "a tutorial step that allows only the visit greys the shortcut")
+	main.tutorial = before
+	tut.free()
+	main._loc_pick = ""
+	main._sync_travel_button()
+	_check(bs[0].is_visible_in_tree() and not bs[1].is_visible_in_tree(), "nothing picked: only Travel")
 	# The shortcut's commands walk there and act; a crime scene's is its search.
 	var sc: Dictionary = MainActions.place_shortcut(main, "town_hall")
 	_check(sc.cmds == ["go town_hall", "records"], "the records shortcut goes, then reads")

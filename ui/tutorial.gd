@@ -320,12 +320,10 @@ func decorate(main) -> void:
 	var step: Dictionary = current()
 	if step.is_empty():
 		return
-	var unlocked_btns: Array = step.get("unlock_buttons", [])
 	for parent in [main.actions, main.conversation_view.controls]:
 		if parent == null:
 			continue
-		# Buttons one level down too: the map's shortcut crumb sits in its own row, and a
-		# forbidden shortcut must be greyed before its travel can run (Codex on #1215).
+		# Buttons one level down too, for any that sit in a row of their own (Codex on #1215).
 		var btns: Array = []
 		for child in parent.get_children():
 			if child is Button:
@@ -335,18 +333,25 @@ func decorate(main) -> void:
 		for b in btns:
 			if b.is_queued_for_deletion():
 				continue
-			if _matches(b.text, off_buttons) and not _matches(b.text, unlocked_btns):
+			var held: String = button_block(b.text)
+			if held != "":
 				b.disabled = true
-				b.tooltip_text = Text.OFF_REASON
-				continue
-			var explicitly_greyed: bool = step.has("grey") and _matches(b.text, step["grey"])
-			var implicitly_greyed: bool = step.has("buttons") and not _matches(b.text, step["buttons"]) and not _matches(b.text, ALWAYS_BUTTONS)
-			if explicitly_greyed or implicitly_greyed:
-				b.disabled = true
-				b.tooltip_text = reason(step)
+				b.tooltip_text = held
 			if step.has("highlight") and _matches(b.text, step["highlight"]) and not b.disabled:
 				b.add_theme_stylebox_override("normal", _highlight_style())
 				b.set_meta("tutorial_highlight", true)
+
+## Why this step greys an action button with this label, or "" if it's live. The map's shortcut
+## asks too (ui/main.gd _sync_shortcut).
+func button_block(label: String) -> String:
+	var step: Dictionary = current()
+	if step.is_empty():
+		return ""
+	if _matches(label, off_buttons) and not _matches(label, step.get("unlock_buttons", [])):
+		return Text.OFF_REASON
+	var explicitly_greyed: bool = step.has("grey") and _matches(label, step["grey"])
+	var implicitly_greyed: bool = step.has("buttons") and not _matches(label, step["buttons"]) and not _matches(label, ALWAYS_BUTTONS)
+	return reason(step) if explicitly_greyed or implicitly_greyed else ""
 
 ## Greys out submenu buttons inside a picker popup when the step names `popup_buttons`.
 func decorate_popup(root: Node) -> void:

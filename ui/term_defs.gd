@@ -174,6 +174,7 @@ const TIPS = {
 	"reveal_details": "The day-by-day record of whom each case and claim swayed.",
 	"cutscene_skip": "Skip the rest of this scene. (Esc does the same.)",
 	# Your suspicions, confirmations and settings.
+	"guess_kind": "Your private guess at which kind they are. The town never sees it.",
 	"one_demon_kind": "This script has only one kind.",
 	"guess_confirm": "Lock in your guesses. You can change the Demon only twice a case.",
 	"guess_skip": "Close without changing your guesses.",

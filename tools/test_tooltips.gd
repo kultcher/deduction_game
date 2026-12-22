@@ -120,11 +120,11 @@ func _run() -> void:
 	await _frames(3)
 	scan("a block", m, names)
 	m._loc_pick = "tavern"
-	MainActions.refresh(m)
-	check(tip(m.actions, "Listen to the gossip") == "The gossip is in the evening.", "a greyed shortcut says why")
+	m._sync_travel_button()
+	check(tip(m.travel_row, "Listen to the gossip") == "The gossip is in the evening.", "a greyed shortcut says why")
 	m._loc_pick = "town_hall"
-	MainActions.refresh(m)
-	check(tip(m.actions, "Check the Town Hall records").begins_with("Learn two roles"), "an open one says what it does")
+	m._sync_travel_button()
+	check(tip(m.travel_row, "Check the Town Hall records").begins_with("Learn two roles"), "an open one says what it does")
 
 	# A place with someone free to talk to.
 	var who = null
@@ -240,11 +240,10 @@ func _run() -> void:
 	m.out.meta_hover_ended.emit("card:1")
 	check(m.out._get_tooltip(Vector2.ZERO) == "", "and stops once the pointer leaves")
 
-	# Your suspicions: "What kind?" explains itself only while it's given.
-	# Its enabled wording waits on Michael (Dec 22).
+	# Your suspicions: each circle, kind and choice.
 	var guess = preload("res://ui/daily_guess.gd").open(m, func(_ok): pass, func(): pass)
 	await _frames(2)
-	check(scan("your suspicions", guess, ["", "What kind?"] + names) >= 5, "the suspicions window's buttons were read")
+	check(scan("your suspicions", guess, [""] + names) >= 5, "the suspicions window's buttons were read")
 	# A long tooltip wraps rather than running across the screen; a short one keeps its size.
 	for long in [true, false]:
 		var label := Label.new()
