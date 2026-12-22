@@ -95,11 +95,12 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **No 8% minimum doubt on Night Watch and Monitor reports.** Lantern.
 - **"I was home" is doubted as a routine lie only for claimed walkers,** with exceptions for the
   Unrequited, a lie since excused, and a Sexton on the night they tolled. Lantern.
-- **The innocent-walk allowance cut to about 1 in 100,** to be tested with the change to the player's
-  sightings (below), since it does almost nothing alone. Lantern.
+- **The player's sightings heard at 90%,** to build and test. Lantern.
+- **Three allowances cut from 5% to 1%,** tested with it: an innocent walk with no walking gift, an
+  honest walker staying home, and the player's lookout missing someone. Lantern.
+- **The Confessor's 8% error rate** likely goes too, once Lantern has checked the facts.
 - **Honest claims followed in full:** after the changes above land, then an A/B test.
-- **Doubt in the player's own sightings:** the direction is about a third of the doubt an NPC would
-  have in another townsperson. The number isn't settled.
+- None of these is final until Michael has seen the test results.
 - **Log hiding and unhiding a card** (Herald, `[open]`).
 
 ## Dec 20, 2026

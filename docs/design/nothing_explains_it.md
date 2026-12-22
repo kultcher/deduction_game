@@ -383,12 +383,21 @@ not the fade, when the judge can't imagine the player lying?
 | The Confessor fix (B) | **Build,** with his note: revisit it when good NPCs can lie. |
 | Honest claims followed in full | **After the other changes land, then A/B test.** |
 | The clash-lift | **Dropped.** |
-| The player's sightings (V1) | **Direction given, number not settled.** Not a build yet. |
-| The innocent walk at about 1 in 100 (A) | **Still approved, test first.** Not in Lantern's current builds: it does almost nothing until the player's sightings are heard more fully, so it's tested with that change once Michael settles the number (Seneschal). |
+| The player's sightings (V1) | **Heard at 90%.** Seneschal reads this as a flat 90% for every listener, and is confirming that with him. |
+| The innocent walk (A) | **5% down to 1%.** Built and tested with the player's sightings, since it does almost nothing alone. |
+| The player's lookout missing someone | **5% down to 1%.** |
+| An honest walker staying home | **5% down to 1%.** |
+| A Demon's victim being evil | **Stays at 5%.** |
+| The Confessor's 8% error rate | **Leaning to remove:** poison and Delusion should cover it, as with the Night Watch. Lantern checks the facts first. |
+| The 30% on a passed-on "home" | **Open.** He asked for its history. |
+| The Warden save's 70% | **Open.** He asked for its history. |
+
+**All of this is built and tested first. None of it is final until he has seen the results.** The last
+eight rows came later the same evening, after Lantern's audit of other extra-doubt allowances.
 
 **The player's sightings, his direction:** "The player knows that they are infallible and good, but the
 town doesn't. They have some trust in the player due to their station/expertise, but some distrust"
 because of the player's occult knowledge.
 - **The aim:** "about 1/3 of the total doubt that an NPC would have in another townsfolk (weighing
   poison/delusion/evil)".
-- **Before going ahead,** he has asked how this relates to credibility.
+- He first asked how this relates to credibility, then settled on 90% to build and test.
