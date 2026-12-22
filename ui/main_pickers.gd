@@ -12,16 +12,26 @@ const MindPodium = preload("res://sim/mind_podium.gd")
 const CardList = preload("res://ui/card_list.gd")
 const EvidenceContext = preload("res://ui/evidence_context.gd")
 const OptionBadge = preload("res://ui/option_badge.gd")
+const ColumnMenus = preload("res://ui/column_menus.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 
 static func show(m, content: Control, anchor: Control) -> void:
-	# Clicking the same button again closes its menu.
+	# Clicking the same button again closes its menu, and that click doesn't open it again. A
+	# picker with no anchor (the card pickers) was opened by the button just clicked, which has
+	# the focus.
+	var opener = anchor if anchor != null else m.get_viewport().gui_get_focus_owner()
+	if opener is BaseButton and ColumnMenus.reopening(m.popup, opener.get_instance_id()):
+		m._popup_anchor = null
+		content.queue_free()
+		return
 	if m.popup.visible and anchor != null and anchor == m._popup_anchor:
 		m.popup.hide()
 		m._popup_anchor = null
 		content.queue_free()
 		return
 	m._popup_anchor = anchor
+	if opener is BaseButton:
+		ColumnMenus.opened_by(m.popup, opener)
 	var original_content = content
 	content = preload("res://ui/column_menus.gd").balance(content)
 	if content != original_content:

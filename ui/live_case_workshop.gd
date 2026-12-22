@@ -343,6 +343,9 @@ func refresh() -> void:
 func _open_add_profile_menu() -> void:
 	if board == null or board.view.people.is_empty():
 		return
+	var opener: Button = tools.get_node("AddProfileInfo")
+	if preload("res://ui/column_menus.gd").reopening(field_menu, opener.get_instance_id()):
+		return
 	field_menu.clear()
 	var values: Array = []
 	for person in board.view.people:
@@ -358,6 +361,7 @@ func _open_add_profile_menu() -> void:
 	_field_target = {"id": "", "field": "new_profile_person", "values": values}
 	field_menu.position = Vector2i(get_viewport().get_mouse_position())
 	field_menu.reset_size()
+	preload("res://ui/column_menus.gd").opened_by(field_menu, opener)
 	field_menu.popup()
 
 func add_profile_info(person_id: String, facet: String = "home_work") -> String:
