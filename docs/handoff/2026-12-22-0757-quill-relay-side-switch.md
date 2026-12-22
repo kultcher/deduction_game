@@ -39,7 +39,8 @@ The first two were reproduced on a real deal (seed 100014) before the fix; the t
 - New suite `test_relay_side_switch`: 29 checks pass. On the unfixed code, the switch checks fail as described above. It takes about
   25 seconds, too slow for the fast list, so it runs on main and on PRs that change it.
 - 14 related Workshop and challenge suites pass locally on the final code (and `test_roles_dead` before the review fixes).
-- One golden capture on the final code: identical on all five seeds. NPCs don't make this switch.
+- Two golden captures in parallel on the final code (5b981929): identical to each other and to baseline_c320107 on all
+  five seeds, at `--tol 0`. NPCs don't make this switch.
 
 ## Small calls and wording
 
