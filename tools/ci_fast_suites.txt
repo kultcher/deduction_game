@@ -223,6 +223,7 @@ test_relayed_alibi
 test_repeat_answers
 test_response_bundles
 test_reveal_card
+test_reveal_solver_hold
 test_revenant_non_curse
 test_revenant_votes
 test_review_fixes

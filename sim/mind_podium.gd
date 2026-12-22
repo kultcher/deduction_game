@@ -542,6 +542,7 @@ static func _town_hears(w, d, facts: Array) -> void:
 	for f in facts:
 		var kind: String = f.get("kind", "")
 		if kind == "sighting":
+			load("res://sim/evil.gd").note_walk_told(w, d, f)
 			_social().deliver_public_sighting(w, d, f)
 			continue
 		if not (kind in ["alibi", "refusal", "hint", "secret"]):

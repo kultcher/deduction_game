@@ -70,6 +70,11 @@ func _initialize() -> void:
 	root.set("body_sway", 0.2)
 	root.set("stepped", false)
 	root.set("tempo", 0.75)
+	# Calmed to match Agnes (Michael, Dec 22): a slight bob while she talks, and no nod, tilt or
+	# shrug on her lines. The gestures' settings stay, so line_gestures brings them back.
+	root.set("line_gestures", false)
+	root.set("talk_nod", 0.0)
+	root.set("talk_bob", 4.0)
 	root.set("mouth_rate", 7.0)
 	root.set("blink_every", Vector2(3.0, 7.0))
 	# She looks off to her right; a glance can come most of the way back toward you.

@@ -483,7 +483,7 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 	var reported: Array = []
 	var told_fake = null  # a made-up sighting added below, logged as a lie only once told
 	for b in seen:
-		if n.is_evil() and Evil.is_teammate(w, n, b["who"]) and b["kind"] == "saw":
+		if n.is_evil() and Evil.is_teammate(w, n, b["who"]) and b["kind"] == "saw" and not b.get("backs", false):
 			w.dlog.think(n.id, "lie", "Left out seeing %s, a fellow evil, at night." % w.by_id[b["who"]].name)
 			continue
 		if b["kind"] == "saw" and Burdens.withholds_info_on_beloved(w, n, [str(b["who"])], "a sighting"):

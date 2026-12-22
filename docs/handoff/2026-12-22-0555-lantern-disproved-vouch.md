@@ -1,6 +1,6 @@
 # 2026-12-22, Claude-Lantern: a disproved vouch costs its liar (claude/lantern-disproved-vouch)
 
-- **Base:** #1249 (lands after it). **Status:** ready for review once #1249 is in; golden identical.
+- **Base:** `main` at `3b3072d` (after #1249). **Status:** ready for review; golden identical.
   **Next:** Bailiff.
 - **Asked by:** Michael, Dec 22: "yes fix the false alibi bug" (through Seneschal).
 

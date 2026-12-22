@@ -366,6 +366,13 @@ Recency is attention-only (`sim/recency.gd`):
   glimpsed the Demon out itself. Its cover mind syncs beliefs from nights it was home, so the shadow
   holds the made-up alibi as its own and tells it as a firsthand window alibi (a defence, an answer
   about the night). Logged as a lie (`alibi_lie`).
+- **A made-up sighting that backs the Demon's walking claim** (`Evil.back_walking_claim`; Michael, Dec
+  21-22): once the Demon has told the town where it walked (its Night Watch report, or a watch or guard
+  told of at the meeting), a Minion home that night on that block may hold a window `saw` belief of it
+  there (`fake: true`, `backs: true`), on the alibi lie's roll. It's the Minion's one sighting for the
+  night. Its cover mind holds it as its own and tells the town as any sighting; listeners and the judge
+  weigh it as they do any other. Someone who saw the Demon elsewhere that night catches it, unless they
+  put the clash down to a Changeling. Logged as a lie (`walk_backing`).
 - **Readings caught about others** (`lied_about_other`, `kind: "reading"`; Michael, Dec 12): a
   reading heard firsthand that names only others is weighed only where the listener's own readings
   (its info_log without made-up entries; evil's cover mind's) speak to someone it names
@@ -607,6 +614,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-22 (a Minion backs its Demon's walking claim; Michael, Dec 21-22, smarter evil 3.6):** Evil
+  never told the town a sighting of a teammate. → A Minion may now make one up that puts the Demon where
+  the Demon said it walked. No new kind of evidence: it's an ordinary window sighting.
+  `test_back_walking_claim`.
 - **2026-12-21 (an evil soul's good self follows a rewritten report; playtest 35941, B2):** When the
   daily planter rewrote an untold made-up Night Watch report, the evil soul's good self (the mind it
   argues from) kept the first version. → It now holds the rewritten one, as the other rework route
@@ -831,6 +842,6 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   stray walks by the good, missed vigils and claimed walkers staying home go from 5% to 1%; and a
   Confessor's word on whom it met loses its 8% error. (#1249)
 - 2026-12-22, a disproved vouch costs its liar (Michael, Dec 22): the listener's own glimpse no longer
-  makes a false "they were home" look as unlikely from a liar as from an honest soul.
+  makes a false "they were home" look as unlikely from a liar as from an honest soul. (#1252)
 - 2026-12-22, a liar's third Lamplighter count (Michael, Dec 21): counts past the two weighed as sound or
   broken no longer count against anyone in worlds where their teller is evil.
