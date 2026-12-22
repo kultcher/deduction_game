@@ -60,6 +60,11 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 		if v.id == w.demon_id and demon_on_block and not scion_safe and evil_yes and not Evil.is_teammate(w, v, nominee) and have + 1 + remaining_possible >= target_votes:
 			w.dlog.think(v.id, "team_survival", "Demon on the block backs counter-nominee %s: survival overrides cover." % nominee)
 			return true
+		# Having spoken up for them at this meeting, a yes would be the odd thing out: its word is its cover
+		# now (Michael, Dec 22; playtest 32927). Saving its Demon from the block still comes first.
+		if Evil.said_side(w, v, nominee) == "for" and not (evil_yes and Evil.demon_needs_rescue(w)):
+			w.dlog.think(v.id, "vote", "no on %s. Evil: spoke up for them at this meeting, and votes as it spoke." % nominee, {"evil": true, "use": "said_for"})
+			return false
 		# Shadow self (step 2): vote as their good self would, unless breaking cover is worth it.
 		# A dry run (refresh false) doesn't wake the shadow, whose sync and creation would stay behind.
 		var sh_yes = shadow_eval(w, v, func(sh): return vote(w, sh, nominee, nominator, player_yes, statement, yes_so_far)) if refresh else null
