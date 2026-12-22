@@ -1441,6 +1441,11 @@ class Evil:
 	## evil soul could pass on a reading a dead soul never gave, the chance it does, drawn once per evil
 	## soul and dead soul. Michael set 0.5 (Dec 20) and will tune it from the sweep's count.
 	const DEAD_INVENTION_CHANCE = 0.5
+	## Where an evil soul bluffing the Night Watch says it watched, on a night with a kill (Michael, Dec 22;
+	## Evil.watches_the_kill): the chance it's the murder block, with the Demon frame seen there, rather than
+	## the frame's home block. "More or less alternate": the murder is the stronger lie, but too obvious
+	## every time.
+	const WATCH_BLUFF_AT_KILL = 0.5
 	## A faked quiet night (Michael, Dec 22; smarter evil 3.4; Evil.fake_quiet_target): the chance the
 	## Demon gives up its kill, on a night when an evil soul's Warden or Veteran bluff could use it.
 	## Raised from 0.2 (Michael, Dec 21): few nights qualify, and 0.4 shows it in about 1 game in 13.
