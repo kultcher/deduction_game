@@ -194,7 +194,7 @@ func _run() -> void:
 	check(scene.map._action_marker("town_hall") != "", "the map marker stays on a day already read (greyed when drawn)")
 	g.w.town_hall_day = -1   # once a day (Michael, Dec 6): as if the next day
 	scene._sync_travel_button()
-	check(not scene.town_hall_button.disabled and scene.town_hall_button.tooltip_text == "", "the next day it's open again")
+	check(not scene.town_hall_button.disabled and scene.town_hall_button.tooltip_text.begins_with("Learn two roles"), "the next day it's open again")
 	scene.town_hall_button.pressed.emit()
 	await _frames(8)
 	check(g.w.town_hall_uses_left == 1, "pressing it at the Town Hall consults without walking (uses left %d)" % g.w.town_hall_uses_left)

@@ -10,6 +10,7 @@ signal fullscreen_toggled
 const GameSettings = preload("res://ui/game_settings.gd")
 const Fields = preload("res://ui/live_workshop_fields.gd")
 const UITheme = preload("res://ui/theme.gd")
+const TermDefs = preload("res://ui/term_defs.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const WorkshopSolver = preload("res://workshop/solver.gd")
 var g
@@ -164,10 +165,10 @@ func _ready() -> void:
 	add_profile_btn.tooltip_text = "Adds a townsfolk profile card with selectable Home & Work, Haunts, Personality, and Bonds facets."
 	var add_circ_btn = _button(tools, "Add Circumstantial Evidence", add_circumstantial_hub)
 	add_circ_btn.name = "AddCircumstantialHub"
-	add_circ_btn.tooltip_text = "Adds a Stage 2 Circumstantial Evidence hub (+0.015 max per incident, +0.045 cap per suspect) to group social framing and impressions under a Premise."
+	add_circ_btn.tooltip_text = TermDefs.TIPS.add_circumstantial
 	var trace_solver_btn = _button(tools, "Trace Solver", func(): trace_solver_requested.emit({}))
 	trace_solver_btn.name = "OpenTraceSolver"
-	trace_solver_btn.tooltip_text = "Opens the 2-row x N-night Trace Solver matrix to cross-reference crime-scene tokens and scents and commit a bundled Trace Chain node."
+	trace_solver_btn.tooltip_text = TermDefs.TIPS.open_trace_solver
 	var loc_solver_btn = _button(tools, "Whereabouts Solver", func(): location_solver_requested.emit({}))
 	loc_solver_btn.name = "OpenLocationSolver"
 	loc_solver_btn.tooltip_text = "Opens the Whereabouts panel to cross-reference who was where on a day and commit one Whereabouts card citing your record of that day."
@@ -177,8 +178,9 @@ func _ready() -> void:
 	tools.add_child(tools_spacer)
 	undo_button = _button(tools, "Undo remove", _undo_remove)
 	undo_button.disabled = true
-	_button(tools, "All cards", func(): canvas.fit_case(true))
-	_button(tools, "Fit case", func(): canvas.fit_case())
+	undo_button.tooltip_text = TermDefs.TIPS.undo_remove
+	_button(tools, "All cards", func(): canvas.fit_case(true)).tooltip_text = TermDefs.TIPS.all_cards
+	_button(tools, "Fit case", func(): canvas.fit_case()).tooltip_text = TermDefs.TIPS.fit_case
 	fullscreen_btn = _button(tools, "Fullscreen", func(): fullscreen_toggled.emit())
 	fullscreen_btn.name = "WorkshopFullscreen"
 	fullscreen_btn.tooltip_text = "Give the Workshop the whole window (and back). Drag on empty canvas to box-select cards (drag one to move them all, Delete to remove them); right-drag to pan."
@@ -595,7 +597,7 @@ func _sync() -> void:
 	# directly instead of the old Present button's state.
 	var premise_ok: bool = board.nodes[board.selected].kind == "premise" and not board.nodes[board.selected].get("conclusion", {}).is_empty()
 	file_button.disabled = not premise_ok
-	file_button.tooltip_text = FILE_NEEDS_CASE if file_button.disabled else ""
+	file_button.tooltip_text = FILE_NEEDS_CASE if file_button.disabled else TermDefs.TIPS.file_case
 	if premise_ok:
 		var compiled: Dictionary = board.compile(board.selected)
 		var check = Live.status(g, compiled)
@@ -678,7 +680,7 @@ func _refresh_case() -> void:
 					answer_window.hide()
 					_session_changed()
 					if why != "":
-						status.text = why)
+						status.text = why).tooltip_text = TermDefs.TIPS.doubt_report
 			_button(case_box, "Remove the contradiction", func(): board.remove_contradiction(contradicted); answer_window.hide(); _session_changed())
 		_button(case_box, "Done", func(): answer_window.hide(); _session_changed())
 	elif node.kind == "profile_info":
@@ -692,6 +694,7 @@ func _refresh_case() -> void:
 			cb.text = "%s — %s" % [board.PROFILE_FACET_NAMES[f], fdata.get("summary", "Unknown")]
 			cb.button_pressed = f in node.get("facets", [])
 			cb.disabled = not fdata.get("unlocked", false)
+			cb.tooltip_text = TermDefs.TIPS.facet_locked if cb.disabled else ""
 			var facet_key: String = f
 			cb.toggled.connect(func(_on):
 				board.toggle_profile_facet(answer_id, facet_key)
@@ -701,7 +704,7 @@ func _refresh_case() -> void:
 		if available_ids != node.get("receipt_ids", []):
 			_button(case_box, "Include newly learned profile details", func():
 				board.sync_profile_node(answer_id)
-				_edit())
+				_edit()).tooltip_text = TermDefs.TIPS.facet_sync
 		_button(case_box, "Done", func(): answer_window.hide(); _session_changed())
 	elif node.kind == "circumstantial":
 		_clear(case_box)
@@ -729,7 +732,7 @@ func _refresh_case() -> void:
 		if latest_tc.receipt_ids != node.get("receipt_ids", []):
 			_button(case_box, "Sync newly learned haunts", func():
 				board.sync_trace_chain(answer_id)
-				_edit())
+				_edit()).tooltip_text = TermDefs.TIPS.haunts_sync
 		var sel_copy: Dictionary = node.get("selected_by_night", {}).duplicate(true)
 		_button(case_box, "Edit selection in Trace Solver", func():
 			answer_window.hide()
@@ -747,7 +750,7 @@ func _refresh_case() -> void:
 		if wres.log_ids != node.get("log_ids", []) or wres.report_ids != node.get("report_ids", []):
 			_button(case_box, "Sync the day's newer record", func():
 				board.sync_whereabouts(answer_id)
-				_edit())
+				_edit()).tooltip_text = TermDefs.TIPS.record_sync
 		var q_copy: Dictionary = node.get("question", {}).duplicate(true)
 		_button(case_box, "Open in Whereabouts", func():
 			answer_window.hide()
@@ -762,18 +765,19 @@ func _refresh_case() -> void:
 		if relay:
 			var sides: Array = ["transmission", "original"]
 			var side_option = _option(case_box, sides.map(func(s): return board.RELAY_SIDE_TEXT[s]))
+			side_option.tooltip_text = TermDefs.TIPS.challenge_side
 			side_option.select(maxi(0, sides.find(str(node.get("attribution", "original")))))
 			side_option.item_selected.connect(func(i): Fields.set_evidence_field(self, mod_id, "side:" + sides[i]))
 		# One honest-mistake label for "misled" and "failed gift" (Nov 18), named in ReadingChallenges.
 		var RCh = preload("res://workshop/reading_challenges.gd")
 		var option = _option(case_box, [RCh.NIGHT_ONLY_LABEL if RCh.delusion_possible(board.view) else RCh.HONEST_LABEL, "Suspected lie", "Unlikely reading", RCh.HONEST_LABEL + ": " + RCh.DELUSION_ALL_ALONG_LABEL.to_lower()])
+		option.tooltip_text = TermDefs.TIPS.challenge_how
 		option.select(["impaired", "lying", "unlikely", "delusional"].find(RCh.canonical(node.mode)))
 		# "Delusional all along" (Michael, Nov 22) where the script can deal Delusional.
-		option.set_item_disabled(3, not RCh.delusion_possible(board.view) or (relay and str(node.get("attribution", "")) == "transmission"))
-		option.set_item_disabled(0, not preload("res://workshop/reading_challenges.gd").honest_allowed(board.view, _report(node.card), str(node.get("attribution", ""))))
-		option.set_item_disabled(2, _report(node.card).get("role", "") != "surveyor" or not _report(node.card).get("data", {}).has("count"))
-		if relay and str(node.get("attribution", "")) == "transmission":
-			option.set_item_disabled(2, true)
+		var why: Array = challenge_refusals(board.view, _report(node.card), str(node.get("attribution", "")))
+		for i in range(why.size()):
+			option.set_item_disabled(i, why[i] != "")
+			option.set_item_tooltip(i, why[i])
 		option.item_selected.connect(func(i): Fields.set_evidence_field(self, mod_id, "mode:" + ["impaired", "lying", "unlikely", "delusional"][i]))
 	elif node.kind == "contradiction":
 		_clear(case_box)
@@ -788,8 +792,28 @@ func _refresh_case() -> void:
 				answer_window.hide()
 				_session_changed()
 				if why != "":
-					status.text = why)
-		_button(case_box, "Restore separate cards", func(): board.unmerge(answer_id); answer_window.hide(); _session_changed())
+					status.text = why).tooltip_text = TermDefs.TIPS.doubt_report
+		_button(case_box, "Restore separate cards", func(): board.unmerge(answer_id); answer_window.hide(); _session_changed()).tooltip_text = TermDefs.TIPS.unmerge
+
+## Why each way of challenging this reading is greyed, or "" where it's open, in the dropdown's
+## order: mistaken, a lie, unlikely, delusional all along (wording Michael, Dec 22). `side`: which
+## part of a Medium's relay is challenged.
+static func challenge_refusals(view: Dictionary, card: Dictionary, side: String) -> Array:
+	var RCh = preload("res://workshop/reading_challenges.gd")
+	var passed_on: bool = card.has("relay_source") and side == "transmission"
+	var out: Array = ["", "", "", ""]
+	if not RCh.honest_allowed(view, card, side):
+		# On a relay, what can't touch the passing-on may still have fooled the reading itself.
+		out[0] = TermDefs.TIPS.why_not_relayed if passed_on and RCh.honest_allowed(view, card, "original") else TermDefs.TIPS.why_not_mistaken
+	if card.get("role", "") != "surveyor" or not card.get("data", {}).has("count"):
+		out[2] = TermDefs.TIPS.why_not_unlikely
+	elif passed_on:
+		out[2] = TermDefs.TIPS.why_not_relayed
+	if not RCh.delusion_possible(view):
+		out[3] = TermDefs.TIPS.why_not_delusional
+	elif passed_on:
+		out[3] = TermDefs.TIPS.why_not_relayed
+	return out
 
 func _file() -> int:
 	if g.w != case_world:

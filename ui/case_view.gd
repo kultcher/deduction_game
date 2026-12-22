@@ -18,6 +18,7 @@ const EvidenceContext = preload("res://ui/evidence_context.gd")
 const Metrics = preload("res://game/case_metrics.gd")
 const CaseState = preload("res://ui/case_state.gd")
 const UITheme = preload("res://ui/theme.gd")
+const TermDefs = preload("res://ui/term_defs.gd")
 const CardModel = preload("res://game/card_model.gd")
 const BoardView = preload("res://ui/board_view.gd")
 const DeductionTray = preload("res://ui/deduction_tray.gd")
@@ -128,6 +129,7 @@ func build(font: Font) -> void:
 		b.toggle_mode = true
 		b.add_theme_font_size_override("font_size", 20)
 		b.set_meta("view", v)
+		b.tooltip_text = TermDefs.TIPS["view_" + v]
 		view_tabs.append(b)
 	var controls = HBoxContainer.new()
 	controls.add_theme_constant_override("separation", 18)
@@ -152,6 +154,7 @@ func build(font: Font) -> void:
 	match_opt.tooltip_text = "Any: match any selected filter. All: match each selected filter group. Applies to both cards and the grid."
 	hidden_check = CheckBox.new()
 	hidden_check.text = "Show hidden"
+	hidden_check.tooltip_text = TermDefs.TIPS.show_hidden
 	hidden_check.toggled.connect(func(on):
 		g.show_hidden = on
 		_refresh_cards()
@@ -175,16 +178,16 @@ func build(font: Font) -> void:
 	var navigation = HBoxContainer.new()
 	navigation.alignment = BoxContainer.ALIGNMENT_END
 	controls.add_child(navigation)
-	_btn(navigation, "◀", func(): _goto_day(board.day_in_view() - 1))
+	_btn(navigation, "◀", func(): _goto_day(board.day_in_view() - 1)).tooltip_text = TermDefs.TIPS.day_before
 	day_label = Label.new()
 	day_label.custom_minimum_size.x = 82
 	day_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	day_label.add_theme_color_override("font_color", UITheme.color("accent"))
 	navigation.add_child(day_label)
-	_btn(navigation, "▶", func(): _goto_day(board.day_in_view() + 1))
-	_btn(navigation, "Fit day", func(): _goto_day(board.day_in_view()))
-	_btn(navigation, "Fit selection", func(): board.fit_selection())
-	_btn(navigation, "Whole case", func(): board.fit_all())
+	_btn(navigation, "▶", func(): _goto_day(board.day_in_view() + 1)).tooltip_text = TermDefs.TIPS.day_after
+	_btn(navigation, "Fit day", func(): _goto_day(board.day_in_view())).tooltip_text = TermDefs.TIPS.fit_day
+	_btn(navigation, "Fit selection", func(): board.fit_selection()).tooltip_text = TermDefs.TIPS.fit_selection
+	_btn(navigation, "Whole case", func(): board.fit_all()).tooltip_text = TermDefs.TIPS.whole_case
 	canvas = Control.new()
 	canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	canvas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -216,9 +219,10 @@ func build(font: Font) -> void:
 		var key: String = entry[0]
 		var toggle = _btn(dock, entry[1], func(): set_panel_open(key, not panels[key].visible))
 		toggle.toggle_mode = true
+		toggle.tooltip_text = TermDefs.TIPS["dock_" + key]
 		panel_buttons[key] = toggle
 	_btn(dock, "Notes", func(): notes_requested.emit())
-	_btn(dock, "Roles", func(): roles_requested.emit())
+	_btn(dock, "Roles", func(): roles_requested.emit()).tooltip_text = TermDefs.TIPS.roles
 	card_menu = PopupMenu.new()
 	card_menu.id_pressed.connect(_on_card_action)
 	add_child(card_menu)
@@ -583,6 +587,7 @@ func _meta(o: OptionButton) -> String:
 func _multi(parent: Node, title: String, store: Dictionary) -> MenuButton:
 	var mb = MenuButton.new()
 	mb.text = title + " ▾"
+	mb.tooltip_text = TermDefs.TIPS["filter_" + title.to_lower()]
 	mb.flat = false
 	var pm: PopupMenu = mb.get_popup()
 	pm.hide_on_checkable_item_selection = false

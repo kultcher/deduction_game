@@ -422,6 +422,7 @@ ui/text_terms.gd, text_formatter.gd, rich_text_renderer.gd, formatted_text_label
    inline_icons.gd, log_text.gd
                   shared text system (coloured names and roles, inline icons)
 ui/term_defs.gd   the mechanics terms and control tooltips (learning resources)
+ui/tooltip_wrap.gd  wraps long tooltips
 ui/headline_overlay.gd  headline notices   ui/decision_window.gd  the decision inspector
 ui/theme.gd       papercraft theme      tools/dialogue_preview.gd  voice comparison
 tools/cli.gd      terminal frontend      tools/autoplay.gd, analyst.gd  bot player

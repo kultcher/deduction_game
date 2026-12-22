@@ -116,6 +116,7 @@ func _make_topics() -> Tree:
 	tree.hide_root = true
 	tree.select_mode = Tree.SELECT_ROW
 	tree.allow_search = false
+	tree.auto_tooltip = false   # rows would repeat their own words (Michael, Dec 22)
 	var ink := UITheme.color("ink")
 	var edge := UITheme.color("border")
 	tree.add_theme_stylebox_override("panel", UITheme.flat(UITheme.color("paper"), edge, 1, 4, 10))
@@ -169,6 +170,7 @@ func _make_landing() -> ScrollContainer:
 		var tutorial := Button.new()
 		tutorial.name = "ReplayTutorial"
 		tutorial.text = "Replay tutorial"
+		tutorial.tooltip_text = preload("res://ui/term_defs.gd").TIPS.replay_tutorial
 		tutorial.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		tutorial.pressed.connect(func():
 			var start: Callable = replay_tutorial
@@ -209,7 +211,6 @@ func _make_card(section: Dictionary) -> Control:
 	body.add_child(_card_label(entry.get("description", ""), UITheme.serif(), 17, "ink_soft"))
 	var press := Button.new()
 	press.flat = true
-	press.tooltip_text = section.title
 	press.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var over := UITheme.flat(Color(UITheme.color("accent"), 0.3), UITheme.color("red"), 2, 4, 0)
 	for style in ["normal", "disabled"]:
@@ -276,7 +277,6 @@ func _add_topic(parent: TreeItem, node: Dictionary, depth: int) -> void:
 	var item := _topics.create_item(parent)
 	item.set_text(0, ("%s  %s" % [node.number, node.title]) if not node.number.is_empty() else node.title)
 	item.set_metadata(0, node.id)
-	item.set_tooltip_text(0, node.title)
 	if depth == 0:
 		item.set_custom_font(0, UITheme.font_face(UITheme.serif(), true))
 	for child in node.children:
