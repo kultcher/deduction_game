@@ -242,7 +242,8 @@ the Square says "yes, I saw them on the Square".
 - **Built: the split.** Anyone evil bluffing the Night Watch says it watched the murder block on about half
   the nights with a kill, else the frame's home block (`WATCH_BLUFF_AT_KILL` 0.5). In 30 games (10-NPC,
   passive) the town heard the murder block on 15 of 30 kill nights, against 16 of 36 before: the planter's
-  rewrite already did much of it. Rewrites fell from 15 to 4.
+  rewrite already did much of it. Rewrites fell from 15 to 4. (Counted before the review fixes in #1254, which
+  stop a few more rewrites; a recount is running.)
 - **Tested: a backed-up murder-block sighting.** Seven real day-2 deals, the Demon bluffing the Night Watch,
   mean suspicion among the living good:
 

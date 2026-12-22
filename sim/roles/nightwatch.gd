@@ -294,7 +294,9 @@ func night_duty_alibi(w, n, nd: int, was_out: bool, block: String, mind, block_n
 		return {}
 	var watch_b: String = block
 	if n.is_evil():
-		watch_b = w.evil_plan["fake_watch"][str(nd)]
+		# Its own report first: two evil Night Watches may have watched different blocks, and `fake_watch`
+		# keeps one a night (review of #1254).
+		watch_b = str(fake_watch_entry(n, nd).get("data", {}).get("block", w.evil_plan["fake_watch"][str(nd)]))
 		var where: String = n.history.get(w.time_key(nd, 3), "home:" + n.home_block)
 		w.dlog.think(n.id, "lie", "Claimed to have kept watch on %s, though they were %s." % [content().block_name(watch_b), ("out on " + content().block_name(where.split(":")[1])) if where.begins_with("night:") else "at home"], {"lie": true})
 	return {

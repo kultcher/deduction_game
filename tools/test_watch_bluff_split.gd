@@ -94,7 +94,8 @@ func _run() -> void:
 	for x in w.evil_team():
 		x.silenced = x != m
 	var was_log: Array = m.info_log.duplicate()
-	# Each report, then the next morning's plan. The denial is over by then, so the planter is free to plant.
+	# Each report, then the next morning's plan. Injected: the denial is cleared before it, so only the stored
+	# night stops the planter.
 	var late: int = nd + 1 - Tuning.Evil.PLANT_DENIAL_COOLDOWN_DAYS
 	for case_ in [
 			{"label": "leaves a home-block night's report", "roll": 0.99, "asked": [], "denied": {}, "scripted": {}, "at_kill": false},
@@ -114,6 +115,15 @@ func _run() -> void:
 		check((str(e.data.block) == found.kill) == bool(case_.at_kill), "the planter %s (%s)" % [case_.label, e.text])
 		check(str(plan["fake_watch"][str(nd)]) == str(e.data.block), "and where it says it kept watch matches the report")
 	w.scripted = {}
+	# Two evil Night Watches on one night: each says it kept watch where its own report says. Injected: the
+	# night's shared record is the other's.
+	var own: Dictionary = Evil._stamp_fake(w, home.duplicate(true), "nightwatch", false)
+	own["day"] = nd
+	own["fake"] = true
+	m.info_log = was_log + [own]
+	plan["fake_watch"][str(nd)] = found.kill
+	var said: Dictionary = C.role_def("nightwatch").night_duty_alibi(w, m, nd, false, m.home_block, load("res://sim/mind.gd"), func(b): return C.block_name(b))
+	check(str(said.get("vantage", "")) == str(home.data.block) and str(said.fact.block) == str(home.data.block), "with another evil Night Watch about, it says it watched where its own report does (%s)" % str(said.get("vantage", "")))
 	# Fixed cohort: 400 nights' draws for one bluffer, against the half Michael set.
 	w.decision_draw_override = Callable()
 	plan["watch_split"] = {}
