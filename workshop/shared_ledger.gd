@@ -370,7 +370,19 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 			# An unnamed meeting is heard like an unnamed sighting (Codex on #602): seen in the
 			# evening, it's an evening card the movement model weighs by its hearing weight.
 			var anon_meeting: bool = facts[id].kind == "conversation" and card_ref.get("testimony_only", false)
-			if shared and (facts[id].kind == "sighting" or anon_meeting or card_ref.get("admitted", false)):
+			# What the player saw, or watched for and didn't: heard nearly in full, by the listener's
+			# credibility in the player (Michael, Dec 21). Passed on by someone else, it's never heard above
+			# the player's own word; heard from both, the player's own word counts (review of #1249).
+			var player_saw: bool = str(facts[id].source) == "player" and facts[id].kind in ["sighting", "vigil"] and not card_ref.get("testimony_only", false)
+			if player_saw and adapted.has(id):
+				var player_says: float = clampf(float(adapted[id].get("hearing_weight", 1.0)) * (Tuning.Workshop.PLAYER_SIGHTING_BASE + Tuning.Workshop.PLAYER_SIGHTING_SLOPE * player_cred),
+					Tuning.Workshop.SIGHTING_HEARING_FLOOR, 1.0)
+				if shared and owners[id].all(func(owner): return owner.begins_with("share:") or owner.begins_with("testimony:")):
+					player_says = minf(player_says, hearing)
+				if shared:
+					adapted[id]["base_hearing_weight"] = player_says
+				adapted[id]["hearing_weight"] = player_says
+			elif shared and (facts[id].kind == "sighting" or anon_meeting or card_ref.get("admitted", false)):
 				var base_sighting_hw: float = 1.0 if ("learned" in owners[id] and facts[id].source == input.listener.id) else hearing
 				hearing = base_sighting_hw
 				if not ("learned" in owners[id] and facts[id].source == input.listener.id) and facts[id].source not in ["", "player", "evidence", "town"]:
@@ -385,12 +397,9 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 				if adapted.has(id):
 					adapted[id]["base_hearing_weight"] = base_sighting_hw
 					adapted[id]["hearing_weight"] = hearing
-			elif not shared and (facts[id].kind in ["sighting", "alibi", "vigil"] or anon_meeting) and adapted.has(id):
+			elif not shared and (facts[id].kind in ["sighting", "alibi"] or anon_meeting) and adapted.has(id):
 				if not ("learned" in owners[id] and facts[id].source == input.listener.id):
-					# What the player saw is heard nearly in full (Michael, Dec 21); anyone else's word fades with trust in them.
 					var heard_as: float = Tuning.Workshop.SIGHTING_TRUST_BASE + Tuning.Workshop.SIGHTING_TRUST_SLOPE * best_trust
-					if str(facts[id].source) == "player":
-						heard_as = Tuning.Workshop.PLAYER_SIGHTING_BASE + Tuning.Workshop.PLAYER_SIGHTING_SLOPE * player_cred
 					adapted[id]["hearing_weight"] = clampf(float(adapted[id].get("hearing_weight", 1.0)) * heard_as, Tuning.Workshop.SIGHTING_HEARING_FLOOR, 1.0)
 			if facts[id].kind not in ["info", "claim"]:
 				continue

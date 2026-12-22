@@ -510,7 +510,11 @@ not NPC memory of the answer as a fact.
   and where, is doubted only for an evil Confessor: a broken one gets the soul wrong, never the meeting.
 - **What the player saw is heard at 0.80 + 0.20 × credibility** (82% to 98%, 90% at the usual 0.5;
   Michael, Dec 21), not the 0.35 + 0.65 × trust anyone else's sighting gets. A case's own weight still
-  follows credibility too. Who a vigil shows staying in, and a night when nobody stirred, are heard the same way.
+  follows credibility too. Who a vigil shows staying in, and a night when nobody stirred, are heard the same way:
+  at the usual standing that's a little weaker than before (about 1 in 9 that the lookout missed
+  someone, was 1 in 20), and stronger only once the listener credits the player at about 0.8 or more.
+  Passed on by an NPC, neither is heard above the player's own word; heard from both, the player's own
+  word counts.
 - **Three 5% allowances are 1%** (Michael, Dec 21): a vigil missing someone, an honest claimed walker
   staying home, and a good person out with no reason to be. A Demon's victim stays 95% good.
 - **With a Changeling on the script, any glimpse may be its stolen face, and it wears one a
@@ -813,6 +817,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   have claimed other gifts. And a list from a watcher taken for evil no longer counts against whoever
   it leaves out (playtest 35941). (#1238)
 - 2026-12-22, the player's sightings and three 1% allowances (Michael, Dec 21): what the player's
-  lookout saw, and who it shows staying in, is heard at 82% to 98% by credibility, not 41% to 94%;
+  lookout saw is heard at 82% to 98% by credibility, not 41% to 94%, and so is who it shows staying
+  in, which was heard in full with a 5% miss;
   stray walks by the good, missed vigils and claimed walkers staying home go from 5% to 1%; and a
   Confessor's word on whom it met loses its 8% error. (#1249)

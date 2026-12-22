@@ -1731,8 +1731,10 @@ class Workshop:
 	## A player vigil that should have seen someone and didn't: the town's allowance that
 	## the Demonologist missed them (the player can't be wrong; the town doesn't know that).
 	## 0.05 until Dec 22 (Michael, Dec 21: this, WALKER_CLAIM_HOME and STAY_HOME_WALK go from 5% to
-	## 1%). With the walker-claim split below, an empty vigil on a claimed walker's block is about
-	## 50:1 against the claim. If absences prove too strong, "the solution ... is to change Lookout,
+	## 1%). With the walker-claim split below, an empty vigil on a claimed walker's block would be
+	## about 50:1 against the claim if the player's word were taken in full. Heard at 90%
+	## (PLAYER_SIGHTING_BASE), it's about 8.5:1 at the usual credibility, a little under the 10.5:1 of
+	## the flat 5%, and above it from a credibility of about 0.8. If absences prove too strong, "the solution ... is to change Lookout,
 	## not how NPCs reason about facts" (Michael, Dec 21).
 	## Passed to `workshop/cs/LiveActivity.cs` via `SolverBackend.sync_tuning()`.
 	const VIGIL_MISS = 0.01
