@@ -105,6 +105,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **A faked quiet night** behind an evil Warden or Veteran bluff: a 1 in 5 chance on an eligible night, at
   most once a game, with no trace (Beadle). Alongside it, the Warden save's flat 70% is replaced by the real
   explanations for a quiet night (Lantern).
+- **A Minion backs the Demon's walking claim with a made-up sighting,** after the faked quiet night. In
+  Beadle's test it took suspicion of a Demon claiming the Night Watch from 17% down to 10%. Beadle.
 - **The hold is lifted for smarter evil only;** it stays for other new backlog work.
 - **Log hiding and unhiding a card** (Herald, `[open]`).
 

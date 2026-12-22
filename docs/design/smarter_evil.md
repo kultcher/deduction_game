@@ -7,9 +7,9 @@ accusations (#1106); the Revenant as the Minion frame (#1107); truth when the li
 3.4 and 3.6 in section 3.
 
 **Update (Michael, Dec 21, evening): smarter evil is off hold.** 3.1, 3.2, 3.3 and 3.5 are built. 3.4
-is moving ahead, and 3.6 is being tested. The Changeling's Demon face, the Revenant follow-ups and the
+is approved to build, and 3.6 after it. The Changeling's Demon face, the Revenant follow-ups and the
 totem search moved to BACKLOG_EXPLORATION.md, still tentative. **The backlog item closes when 3.4 (with
-the Warden save rework) and 3.6 (tested, then built or dropped on the result) are done.** Owner:
+the Warden save rework) and 3.6 are built.** Owner:
 Beadle, with Lantern and Quill.
 Written by Claude-Vicar, Dec 18; updated Dec 21.
 
@@ -59,7 +59,8 @@ Each notes what already exists nearby.
 - **3.4, a faked quiet night:** approved to build: 1 in 5 on an eligible night, once a game, no trace. A rework of the
   Warden save's 70% goes with it.
 - **3.5, reading an unclaimed walker:** built, with no guardrails (#1206, merged).
-- **3.6, corroborating a teammate's walking claim:** Beadle is running the test.
+- **3.6, corroborating a teammate's walking claim:** tested, and approved to build after 3.4, for the
+  Demon's claims only to start with.
 - **The cap on doubted readings** is held.
 
 ### 3.1 Spare the Delusional
@@ -196,9 +197,17 @@ Evil backs a teammate's walking bluff with a made-up sighting. For example, a De
 Night Watch says it watched the Square while really killing on the Docks, and a Minion who lives on
 the Square says "yes, I saw them on the Square".
 
-- **Beadle is running the test (Dec 21).**
-- **Test first:** does this ever help the bluff, or does it only make the Demon look more
-  suspicious? Build it only if it helps. `[decided: test first]`
+- **Tested, and approved to build (Michael, Dec 21, evening; Beadle, after 3.4):** for the Demon's claims
+  only, to start with. `[decided]`
+- **Beadle's test:** a day-2 meeting, with the Demon claiming the Night Watch. Suspicion of the Demon:
+
+  | | Before the claim | After the claim | Once backed |
+  |---|---|---|---|
+  | Main test | 14% | 17% | 10% |
+  | With an honest witness | 18% | 27% | 18% |
+
+  The Minion's own suspicion rose about 3 points.
+- **Not tested:** Warden or Lamplighter claims, a neighbour who contradicts the story, and win rates.
 - **Nearby today:** evil's alibi lie (#1004), where a Minion on its Demon's block may say it saw the
   Demon stay in, and the existing catches for a sighting a listener can contradict.
 
@@ -217,7 +226,7 @@ the Square says "yes, I saw them on the Square".
 
 - **Done:** the two surveys and the bare-accusation measurement (#1098), with Michael's rulings
   above (Dec 18).
-- **Now (Dec 21):** Beadle builds 3.4, with Lantern on the Warden save's 70%, and tests 3.6. Each piece
+- **Now (Dec 21):** Beadle builds 3.4, with Lantern on the Warden save's 70%, then 3.6. Each piece
   goes in its own PR, naming any new constant.
 - **Moved out (Michael, Dec 21):** the Changeling face, the Revenant follow-ups and the totem search are
   in BACKLOG_EXPLORATION.md, still tentative.

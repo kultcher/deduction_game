@@ -108,8 +108,7 @@ step 4.
    [BACKLOG_EXPLORATION.md](BACKLOG_EXPLORATION.md#npc-behaviour) (Michael, Dec 21).
 
    **Closes when (Michael, Dec 21)** the two pieces left are done: the faked quiet night, with the
-   Warden save rework; and the corroborated walking claim, tested, then built or dropped on the
-   result.
+   Warden save rework; and the corroborated walking claim, tested and approved to build.
 
    - **A faked quiet night, behind a Warden or Veteran bluff** (design note §3.4). Approved
      to build (Michael, Dec 21): option (c), with no trace. When an evil soul is bluffing the Warden or the
@@ -125,9 +124,10 @@ step 4.
 
    - **Evil corroborates a teammate's walking claim with a made-up sighting** (Michael, Dec 21). For
      example, a Demon bluffing the Night Watch says it watched the Square while really killing on the
-     Docks, and a Minion who lives on the Square says "yes, I saw them on the Square". **Test first**
-     whether this ever helps the bluff, or only makes the Demon look more suspicious; build it only
-     if it helps. Owner **Beadle**, who is running the test now (Dec 21). `[decided: test first]`
+     Docks, and a Minion who lives on the Square says "yes, I saw them on the Square". **Tested, and
+     approved to build** (Michael, Dec 21), after the faked quiet night, for the Demon's claims only to
+     start with. In Beadle's test, backing the claim took suspicion of the Demon from 17% down to 10%
+     (design note §3.6). Owner **Beadle**. `[decided]`
 
    **Kept as is:** the Clerk's evil blend at a fixed 0.35 (Michael, Nov 18 on #264; kept Dec 18).
 
