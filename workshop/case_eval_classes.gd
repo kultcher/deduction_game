@@ -81,8 +81,8 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 			# Whether a count is impossible reads the listener's own sightings (certain_for_count;
 			# Codex on #346), even for a listener with no home nights to key on below.
 			key_input.append(str(view.get("own_home", {}).get("self", "")))
-	if cards.any(func(c): return c.get("kind", "") == "sighting"):
-		# So do the sighting contests (LiveActivity._disproved_vouches).
+	if cards.any(func(c): return c.get("kind", "") == "sighting" or str(c.get("role", "")) == "nightwatch"):
+		# So do the sighting contests, and which list is the listener's own (LiveActivity._disproved_vouches).
 		key_input.append(["listener", str(view.get("own_home", {}).get("self", ""))])
 	if cards.any(func(c): return c.get("testimony_only", false)):
 		key_input.append(cards.map(func(c): return [c.get("testimony_only", false), c.get("reported_at")]))
