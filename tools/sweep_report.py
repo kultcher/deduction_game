@@ -395,7 +395,7 @@ def watch_stats(games):
         counts[f] = sum(r.get(f, 0) for r in games)
     # Michael's Dec 20 additions: summed tallies, and the games that carry them (older records don't).
     dec20 = {}
-    for key in ["kill_switch", "lie_rework", "block_pref", "cant_follow", "bare_accuse", "revenant_frame", "spare_delusional", "poison_keep", "failed_kill", "walker_read", "dead_invention", "relay_contest"]:
+    for key in ["kill_switch", "lie_rework", "block_pref", "cant_follow", "bare_accuse", "revenant_frame", "spare_delusional", "poison_keep", "failed_kill", "walker_read", "dead_invention", "relay_contest", "walk_backing"]:
         rows = [r["watch"][key] for r in games if key in r["watch"]]
         tot = defaultdict(int)
         for row in rows:
@@ -576,6 +576,11 @@ def dec20_section(d, frac, out):
                                  % (cn, rn, n, t.get(p + "sided_teller", 0), t.get(p + "sided_answer", 0), t.get(p + "sided_neither", 0)))
         out.append("- Contesting a relayed dead reading (Michael, Dec 21) in %d games: %s. Evil had %d chances to answer a true relay and took %d."
                    % (rc["games"], "; ".join(parts) if parts else "no answers", t.get("evil_chances", 0), t.get("evil_took", 0)))
+    wb = d.get("walk_backing", {})
+    if wb.get("games"):
+        t = wb["tally"]
+        out.append("- Backing the Demon's walking claim (Michael, Dec 22) in %d games: the Demon told the town a walking story in %d; a Minion had %d nights it could back one and backed %d, telling the town of %d. Good souls caught it lying %d times. In games with a backing the Demon was hanged in %d and the backer in %d."
+                   % (wb["games"], t.get("claim_games", 0), t.get("chances", 0), t.get("backed", 0), t.get("told_town", 0), t.get("caught", 0), t.get("demon_hanged", 0), t.get("backer_hanged", 0)))
     ba = d.get("bare_accuse", {})
     if ba.get("games"):
         t = ba["tally"]
