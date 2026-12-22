@@ -420,7 +420,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 			if bool(card_is_nw_ll[i]):
 				var role_str: String = str(c.get("role", ""))
 				if role_str == "nightwatch":
-					card_nw_broken[i] = float(SourceDoubt.list_mix_chance(view, listener, c))
+					card_nw_broken[i] = float(SourceDoubt.list_broken_chance(view, listener, c))
 				if role_str != "lamplighter":
 					card_unmixed_err[i] = float(SourceDoubt.unmixed_error(view, listener, c))
 				else:
@@ -584,7 +584,7 @@ static func _mix_key_fast_inner(ctx: Dictionary, idxs: Array, cards: Array, list
 	var lists_mixed := 0
 	var counts: Array = []
 	for pos in idxs:
-		if float(card_nw_broken[pos]) >= 0.0:
+		if float(card_nw_broken[pos]) > 0.0:
 			lists_mixed += 1
 		elif bool(card_ll_mixable[pos]):
 			counts.append([int(card_ll_night[pos]), str(cards_arr[pos].get("id", "")), pos])
@@ -600,7 +600,7 @@ static func _mix_key_fast_inner(ctx: Dictionary, idxs: Array, cards: Array, list
 		if count_pos.has(pos):
 			var c: Dictionary = cards_arr[pos]
 			mixed.append([str(c.get("id", "")), float(card_ll_broken[pos]), true])
-		elif float(card_nw_broken[pos]) >= 0.0:
+		elif float(card_nw_broken[pos]) > 0.0:
 			var c: Dictionary = cards_arr[pos]
 			mixed.append([str(c.get("id", "")), float(card_nw_broken[pos]), false])
 		elif bool(card_native_mixed[pos]):

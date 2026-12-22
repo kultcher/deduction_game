@@ -520,29 +520,17 @@ static var list_mix_enabled: bool = true
 const LIST_MIX_MAX = 2
 
 static func list_broken_chance(view: Dictionary, listener: Dictionary, card: Dictionary) -> float:
-	return maxf(0.0, list_mix_chance(view, listener, card))
-
-## list_broken_chance for a list the movement model mixes whole, 0 included; -1 for one it doesn't.
-## The latest lists are mixed even with no chance of being broken, because in a world where its
-## watcher is evil a list says nothing, of those it leaves out as much as those it names (playtest
-## 35941, Hollis's lists on Dorian; Michael, Dec 21). A Lamplighter's count is mixed the same way.
-static func list_mix_chance(view: Dictionary, listener: Dictionary, card: Dictionary) -> float:
-	if not _list_mixable(view, listener, card) or not _mix_selected(view, listener, card):
-		return -1.0
-	return _list_broken_base(view, listener, card)
-
-static func _list_mixable(view: Dictionary, listener: Dictionary, card: Dictionary) -> bool:
-	if not list_mix_enabled or not view.get("live_activity", false) or str(card.get("kind", "")) != "report" or str(card.get("role", "")) != "nightwatch" or card.get("quoted", false) or card.get("duty_only", false):
-		return false
-	var src: String = str(card.get("source", ""))
-	return not src in ["", "player", "evidence", "town", str(listener.get("id", listener.get("knowledge", {}).get("self", "")))]
+	var b: float = _list_broken_base(view, listener, card)
+	if b <= 0.0:
+		return 0.0
+	return b if _mix_selected(view, listener, card) else 0.0
 
 ## Whether a Night Watch list is among the LIST_MIX_MAX mixed lists of the view (latest
 ## nights first). Counts take only the slots the lists leave, chosen among the judged cards
 ## (CaseEval._list_broken), so a town with both roles mixes no more subsets than before
 ## (Lantern, Nov 19) and the choice depends only on what's judged (the connections cache).
 static func _mix_selected(view: Dictionary, listener: Dictionary, card: Dictionary) -> bool:
-	var mixable: Array = view.get("cards", []).filter(func(c): return _list_mixable(view, listener, c))
+	var mixable: Array = view.get("cards", []).filter(func(c): return str(c.get("role", "")) == "nightwatch" and _list_broken_base(view, listener, c) > 0.0)
 	mixable.sort_custom(func(a, b2): return int(a.get("night", -1)) > int(b2.get("night", -1)) or (int(a.get("night", -1)) == int(b2.get("night", -1)) and str(a.get("id", "")) < str(b2.get("id", ""))))
 	var keep: Array = mixable.slice(0, LIST_MIX_MAX).map(func(c): return str(c.get("id", "")))
 	if not view.get("cards", []).any(func(c): return str(c.get("id", "")) == str(card.get("id", ""))):
@@ -582,7 +570,7 @@ static func unmixed_error(view: Dictionary, listener: Dictionary, card: Dictiona
 		return 0.0
 	var role: String = str(card.get("role", ""))
 	var src: String = str(card.get("source", ""))
-	if not role in ["nightwatch", "monitor"] or src in ["", "player", "evidence", "town"] or list_mix_chance(view, listener, card) >= 0.0:
+	if not role in ["nightwatch", "monitor"] or src in ["", "player", "evidence", "town"] or list_broken_chance(view, listener, card) > 0.0:
 		return 0.0
 	var me: String = str(listener.get("id", listener.get("knowledge", {}).get("self", "")))
 	if role == "nightwatch" and src != me:
@@ -591,9 +579,12 @@ static func unmixed_error(view: Dictionary, listener: Dictionary, card: Dictiona
 	return maxf(ReadingChallenges.poison_chance(view, listener, night, "" if src == me else src), _argued_doubt(listener, card))
 
 static func _list_broken_base(view: Dictionary, listener: Dictionary, card: Dictionary) -> float:
-	if not _list_mixable(view, listener, card):
+	if not list_mix_enabled or not view.get("live_activity", false) or str(card.get("kind", "")) != "report" or str(card.get("role", "")) != "nightwatch" or card.get("quoted", false) or card.get("duty_only", false):
 		return 0.0
 	var src: String = str(card.get("source", ""))
+	var me: String = str(listener.get("id", listener.get("knowledge", {}).get("self", "")))
+	if src == "" or src == me or src in ["player", "evidence", "town"]:
+		return 0.0
 	var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
 	var poison: float = ReadingChallenges.poison_chance(view, listener, night, src)
 	var delusional: float = _deal_delusion(view, src) if could_hold_secret("nightwatch", "delusional") else 0.0

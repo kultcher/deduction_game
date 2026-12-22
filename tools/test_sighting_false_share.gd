@@ -51,7 +51,9 @@ func _main() -> void:
 				var who: String = str(c.get("subjects", [c.get("subject", "")])[0])
 				var y = w.by_id.get(who)
 				var block: String = str(c.get("block", ""))
-				if y == null or not y.alive or y.is_evil() or block == "":
+				# Off Y's own block: seen leaving home, Y could have gone on to wherever the lie puts it, so
+				# nothing would need a stolen face to explain it (#1238; the vouch below asks the same).
+				if y == null or not y.alive or y.is_evil() or block == "" or block == str(y.home_block):
 					continue
 				var liars: Array = w.evil_team().filter(func(m): return m.alive and m.id != who and m.id != n.id)
 				if liars.is_empty():
@@ -68,7 +70,7 @@ func _main() -> void:
 	var plan: Dictionary = g._workshop_plans.get(n.id + ":good", {})
 	var other: String = ""
 	for b in C.BLOCKS:
-		if str(b) != found.block:
+		if str(b) != found.block and str(b) != str(w.by_id[found.who].home_block):
 			other = str(b)
 			break
 	var lie: Dictionary = {"id": "test_lie", "kind": "sighting", "source": found.liar, "subject": found.who, "subjects": [found.who],

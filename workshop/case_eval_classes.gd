@@ -1418,12 +1418,10 @@ static func _list_broken(view: Dictionary, cards: Array, listener: Dictionary) -
 	var SourceDoubt = preload("res://workshop/source_doubt.gd")
 	var by_card: Dictionary = listener.get("challenge_reports", {})
 	var nw_broken := func(c: Dictionary) -> float:
-		var b: float = SourceDoubt.list_mix_chance(view, listener, c)
+		var b: float = SourceDoubt.list_broken_chance(view, listener, c)
 		var cr: float = clampf(float(by_card.get(c.id, 1.0)), 0.0, 1.0)
-		if b < 0.0:
-			return b if cr >= 1.0 else 1.0 - cr
 		return 1.0 - (1.0 - b) * cr if cr < 1.0 else b
-	var nw_candidates: Array = cards.filter(func(c): return c.get("kind", "") == "report" and str(c.get("role", "")) == "nightwatch" and not c.get("quoted", false) and not c.get("duty_only", false) and nw_broken.call(c) >= 0.0)
+	var nw_candidates: Array = cards.filter(func(c): return c.get("kind", "") == "report" and str(c.get("role", "")) == "nightwatch" and not c.get("quoted", false) and not c.get("duty_only", false) and nw_broken.call(c) > 0.0)
 	var by_latest_night := func(a, b2): return int(a.get("night", -1)) > int(b2.get("night", -1)) or (int(a.get("night", -1)) == int(b2.get("night", -1)) and str(a.get("id", "")) < str(b2.get("id", "")))
 	nw_candidates.sort_custom(by_latest_night)
 	var nw_ids: Array = nw_candidates.slice(0, SourceDoubt.LIST_MIX_MAX).map(func(c): return str(c.get("id", "")))

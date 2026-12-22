@@ -25,7 +25,7 @@ static func _mixed_lists(view: Dictionary, cards: Array) -> Array:
 	# step 1), whatever its broken chance: in a world where its teller is evil it says nothing
 	# (CaseEval._list_broken stamps `count_mix`). Lists and counts share one cap.
 	var lists: Array = cards.filter(func(c): return c.get("kind", "") == "report" and not c.get("quoted", false) and not c.get("duty_only", false) and ids.has(str(c.get("source", ""))) \
-		and ((str(c.get("role", "")) == "nightwatch" and (c.has("broken_chance") or not c.get("omen_claimants", []).is_empty())) or (str(c.get("role", "")) == "lamplighter" and c.get("count_mix", false))))
+		and ((str(c.get("role", "")) == "nightwatch" and (float(c.get("broken_chance", 0.0)) > 0.0 or not c.get("omen_claimants", []).is_empty())) or (str(c.get("role", "")) == "lamplighter" and c.get("count_mix", false))))
 	# At most SourceDoubt.LIST_MIX_MAX carry a broken chance (SourceDoubt.list_broken_chance
 	# picks them, so a list left out keeps the old fallback); the cap here is only a guard.
 	lists.sort_custom(func(a, b): return int(a.get("night", -1)) > int(b.get("night", -1)) or (int(a.get("night", -1)) == int(b.get("night", -1)) and str(a.id) < str(b.id)))
@@ -34,10 +34,8 @@ static func _mixed_lists(view: Dictionary, cards: Array) -> Array:
 ## The movement factor, mixed over each list being sound or broken: in a world where the
 ## watcher is good, the list is sound (every name at its small error) with chance 1 - b, or
 ## broken (it says nothing about who walked) with chance b, the watcher's poison and
-## Delusional priors; a broken list clears nobody. In a world where the watcher is evil the list
-## says nothing either, of those it leaves out as much as those it names, so the kernel takes the
-## broken branch there, as for a Lamplighter's count (playtest 35941: "nobody stirred" from a known
-## liar still told against an honest Lamplighter; Michael, Dec 21). The kernel weighs the two by fit
+## Delusional priors; a broken list clears nobody. In a world where the watcher is evil the
+## sighting contest already lets it say anything. The kernel weighs the two by fit
 ## (LiveActivityKernel.ScoreMixed).
 static func _factors_cs(view: Dictionary, cards: Array, observations: Array) -> Array:
 	return [_list_mix(view, cards, observations, _mixed_lists(view, cards))]
@@ -344,12 +342,12 @@ static func _guard_alt(items: Array, env: Dictionary, packed: Dictionary, includ
 ## likely as an honest one on average and the priors decide. Without this, a sighting
 ## against a person's own home alibi convicted the alibi-giver alone (Tally, Nov 11: evil's
 ## fake sightings of good stay-at-homes). At most SIGHTER_CONTEST_MAX sighters a person,
-## the most-cited first. The Scion's split branches keep their usual profiles.
+## the most-cited first, and one watcher whose list leaves the person out. The Scion's split branches keep their usual profiles.
 static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, cards: Array, checked: Array, profiles: Array, guard_items: Array = []) -> Array:
 	var n: int = ids.size()
 	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
 	var by_person: Dictionary = {}   # person idx -> {sighter idx: count}
-	var left_out: Array = []   # [person idx, tellers] of unmixed lists that don't name them
+	var silent: Dictionary = {}   # person idx -> {watcher idx: count}, whose lists leave them out
 	var cursed_by: Dictionary = {}   # "person:sighter" -> they told some of these while converted
 	for c in checked:
 		if c.get("quoted", false):
@@ -387,14 +385,19 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 			# teller). The subject's own word stays priced by alignment in _observed.
 			named = [c.get("subject", "")]
 		elif c.kind == "report" and str(c.get("role", "")) == "nightwatch" and c.get("data") is Dictionary and not c.get("duty_only", false):
+			# A list speaks of everyone: who it leaves out as much as who it names. An evil watcher can
+			# leave out whom it likes, so its silence is contested too, as the Monitor's is below. Before,
+			# "nobody stirred" from a known liar still told against an honest Lamplighter (playtest 35941,
+			# Hollis's lists on Dorian; Michael, Dec 21).
 			named = c.data.get("seen", [])
-			if not c.has("broken_chance"):
-				# A list mixed whole says nothing where its watcher is evil (_list_mix). One past the
-				# mixing cap is contested about those it leaves out too, but after anyone who told
-				# something of them: the cap on sighters mustn't cut a liar who named them.
-				for x in ids:
-					if not x in named and x != str(c.get("source", "")):
-						left_out.append([ids.find(x), tellers])
+			for x in range(ids.size()):
+				if not ids[x] in named and not x in tellers:
+					if not silent.has(x):
+						silent[x] = {}
+					for ti in tellers:
+						silent[x][ti] = int(silent[x].get(ti, 0)) + 1
+						if _told_cursed(curse, c):
+							cursed_by["%d:%d" % [x, ti]] = true
 		elif c.kind == "report" and str(c.get("role", "")) == "confessor" and c.get("data") is Dictionary \
 				and bool(c.data.get("good", false)) and C.LOCATIONS.has(str(c.data.get("loc", ""))):
 			# A Confessor's word places the soul it names at the meeting block (the summons):
@@ -417,12 +420,9 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 				by_person[pi][ti] = int(by_person[pi].get(ti, 0)) + 1
 				if _told_cursed(curse, c):
 					cursed_by["%d:%d" % [pi, ti]] = true
-	for lo in left_out:
-		for ti in lo[1]:
-			if lo[0] != ti:
-				if not by_person.has(lo[0]):
-					by_person[lo[0]] = {}
-				by_person[lo[0]][ti] = int(by_person[lo[0]].get(ti, 0))  # 0: sorted after every sighter
+	for x in silent:
+		if not by_person.has(x):
+			by_person[x] = {}
 	if by_person.is_empty():
 		return []
 	var has_curse: bool = env.has_curse
@@ -537,6 +537,12 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 		var sighters: Array = counts.keys()
 		sighters.sort_custom(func(a, b): return counts[a] > counts[b] or (counts[a] == counts[b] and a < b))
 		sighters = sighters.slice(0, Tuning.Workshop.SIGHTER_CONTEST_MAX)
+		# A watcher whose list leaves this person out gets a place of its own, so it never pushes out
+		# someone who told something of them: that liar's word would then stand (#1238).
+		var quiet: Dictionary = silent.get(pi, {})
+		var watchers: Array = quiet.keys().filter(func(t): return not t in sighters)
+		watchers.sort_custom(func(a, b): return quiet[a] > quiet[b] or (quiet[a] == quiet[b] and a < b))
+		sighters += watchers.slice(0, 1)
 		var k: int = sighters.size()
 		var subsets: Array = []
 		for m in range(1, 1 << k):
@@ -959,8 +965,10 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 		# branch's (SetListNorm), or an outer mix's when this factor is itself normed.
 		var next_h: int = _ensure_factor_handle(mix.next, norm, depth + 1)
 		var alt_h: int = _ensure_factor_handle(mix.alt, norm if norm != 0 else own_scale, depth + 1)
-		# An evil teller's list or count says nothing (the kernel's evilTakesAlt; _factors_cs).
-		bridge.LiveAttachCountMix(h, int(mix.watcher), float(mix.broken), float(mix.get("scale", 1.0)), bool(mix.get("cursed", false)), next_h, alt_h, bool(mix.get("sound_zero", false)), int(mix.get("omen", 0)))
+		if mix.get("count", false):
+			bridge.LiveAttachCountMix(h, int(mix.watcher), float(mix.broken), float(mix.get("scale", 1.0)), bool(mix.get("cursed", false)), next_h, alt_h, bool(mix.get("sound_zero", false)), int(mix.get("omen", 0)))
+		else:
+			bridge.LiveAttachListMix(h, int(mix.watcher), float(mix.broken), float(mix.get("scale", 1.0)), bool(mix.get("cursed", false)), next_h, alt_h, int(mix.get("omen", 0)))
 	_factor_handles[hkey] = h
 	# Never clear C#'s movement/case arenas mid-compile: earlier factors or presence weights
 	# in the same compile loop would become stale (Bailiff on #1047). Defer to compile entry.

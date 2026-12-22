@@ -501,7 +501,7 @@ not NPC memory of the answer as a fact.
   poisoned or Delusional (Michael, Dec 21). The flat 8% error on top is gone
   (`SourceDoubt.unmixed_error` covers the ones not weighed whole). From a watcher taken for evil, a
   list says next to nothing, about those it leaves out as much as those it names
-  (`_list_mix`; playtest 35941). A Confessor's word on who it met
+  (`_sighting_contests`; playtest 35941). A Confessor's word on who it met
   keeps its 8% (`CONFESSOR_REPORT_ERROR`).
 - **With a Changeling on the script, any glimpse may be its stolen face, and it wears one a
   night.** When someone publicly proven innocent was glimpsed that night, the others glimpsed
