@@ -12,6 +12,7 @@ const MindPodium = preload("res://sim/mind_podium.gd")
 const CardList = preload("res://ui/card_list.gd")
 const EvidenceContext = preload("res://ui/evidence_context.gd")
 const OptionBadge = preload("res://ui/option_badge.gd")
+const TermDefs = preload("res://ui/term_defs.gd")
 
 static func show(m, content: Control, anchor: Control) -> void:
 	# Clicking the same button again closes its menu.
@@ -65,18 +66,18 @@ static func nomination_menu(m, anchor: Control, id: String) -> void:
 			m.popup.hide()
 			m._run("nominate %s #%d" % [id, deck.n]))
 		Sfx.mark(go, "none")   # the nomination's staff strike carries it (sfx catalog §6; Michael, Dec 20)
-		# Not the general Nominate line: this button names its case (Michael, Dec 20, tooltip catalog;
-		# its own wording waits on his breakdown).
-		go.tooltip_text = public_tip if m.g.already_public(deck) else ""
+		# Its own line, not the general Nominate one (Michael, Dec 20 and 22); a case the town has
+		# already heard says that instead.
+		if m.g.already_public(deck):
+			go.tooltip_text = public_tip
 		m._button(v, "Update case #%d in the Workshop first" % deck.n, func():
 			m.popup.hide()
 			m._open_live_workshop(deck.n))
 	var others: Array = m.g.cases_naming(id).filter(func(c): return deck.is_empty() or c.n != deck.n).map(func(c): return c.n)
 	if not others.is_empty():
-		var other = m._button(v, "Nominate on another case…", func():
+		m._button(v, "Nominate on another case…", func():
 			m.popup.hide()
 			card(m, "Nominate %s on which case?" % who.name, func(c): return c.n in others, func(num, _x): m._run("nominate %s #%d" % [id, num]), false))
-		other.tooltip_text = ""   # as above: not the general Nominate line (Michael, Dec 20)
 	if deck.is_empty():
 		m._button(v, "File a case against %s in the Workshop" % who.name, func():
 			m.popup.hide()
@@ -122,6 +123,10 @@ static func press_menu(m, anchor: Control, id: String) -> void:
 		press_card_btn.tooltip_text = "No cards on the board give %s something specific to answer." % t.name
 	show(m, v, anchor)
 
+## A role named in a picker shows its own description, as the script editor does (Michael, Dec 22).
+static func role_tip(role: String) -> String:
+	return str(C.ROLES.get(role, {}).get("desc", ""))
+
 static func column(title: String) -> VBoxContainer:
 	var v = VBoxContainer.new()
 	var l = Label.new()
@@ -144,7 +149,7 @@ static func ask_gift(m, anchor: Control) -> void:
 	for r in m.g.w.case_script.town:
 		m._button(gifts, C.role_name(r), func():
 			m.popup.hide()
-			m._run("ask are " + C.role_name(r).to_lower()))
+			m._run("ask are " + C.role_name(r).to_lower())).tooltip_text = role_tip(r)
 	h.add_child(gifts)
 	show(m, h, anchor)
 
@@ -205,9 +210,11 @@ static func offer(m, anchor: Control) -> void:
 		for i in range(open.size()):
 			var idx: int = i + 1
 			# Only there while an apology is owed (Michael, Dec 18: mark contextual options).
-			OptionBadge.mark(m._button(col, Game.grievance_text(open[i]), func():
+			var sorry = m._button(col, Game.grievance_text(open[i]), func():
 				m.popup.hide()
-				m._run("apologise %d" % idx)))
+				m._run("apologise %d" % idx))
+			sorry.tooltip_text = TermDefs.TIPS.apologise
+			OptionBadge.mark(sorry)
 		var h = HBoxContainer.new()
 		h.add_theme_constant_override("separation", 16)
 		h.add_child(v)
@@ -290,7 +297,7 @@ static func ask_about(m, anchor: Control) -> void:
 	for r in m.g.w.case_script.town:
 		m._button(gifts, C.role_name(r), func():
 			m.popup.hide()
-			m._run("ask about " + C.role_name(r).to_lower()))
+			m._run("ask about " + C.role_name(r).to_lower())).tooltip_text = role_tip(r)
 	h.add_child(gifts)
 	show(m, h, anchor)
 
@@ -376,6 +383,7 @@ static func card(m, title: String, keep: Callable, cb: Callable, allow_none: boo
 		mode = OptionButton.new()
 		for choice in ["Let them read it", "Speak for…", "Speak against…"]:
 			mode.add_item(choice)
+		mode.tooltip_text = TermDefs.TIPS.card_stance
 		row.add_child(mode)
 		who = OptionButton.new()
 		for n in m.g.w.living():

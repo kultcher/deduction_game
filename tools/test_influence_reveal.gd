@@ -43,7 +43,7 @@ func _check_waiting(report: Dictionary) -> void:
 		"the finished votes and stories replace the waiting lines")
 	check(panel.selected == 0 and panel.plots == plots and stories.custom_minimum_size.y == PanelUI.STORIES_HELD,
 		"the chosen day, the charts and the held space stay")
-	check(not toggle.disabled and toggle.tooltip_text == "" and ledger.get_child_count() == report.details.size() + 2,
+	check(not toggle.disabled and toggle.tooltip_text == preload("res://ui/term_defs.gd").TIPS.reveal_details and ledger.get_child_count() == report.details.size() + 2,
 		"the details open up")
 	var fresh := PanelUI.new()
 	fresh.build(report)

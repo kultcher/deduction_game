@@ -584,6 +584,7 @@ func _build_panel() -> void:
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.mouse_default_cursor_shape = Control.CURSOR_MOVE
 	panel.gui_input.connect(_on_panel_gui_input)
+	panel.tooltip_text = preload("res://ui/term_defs.gd").TIPS.note_drag
 	layer.add_child(panel)
 	_build_extras(layer)
 	var col := VBoxContainer.new()
@@ -1167,7 +1168,7 @@ func decorate_case_board() -> void:
 					and ed.board.nodes[ed.board.selected].kind == "premise" \
 					and not ed.board.nodes[ed.board.selected].get("conclusion", {}).is_empty()
 				ed.file_button.disabled = not premise_ok
-				ed.file_button.tooltip_text = ed.FILE_NEEDS_CASE if ed.file_button.disabled else ""
+				ed.file_button.tooltip_text = ed.FILE_NEEDS_CASE if ed.file_button.disabled else preload("res://ui/term_defs.gd").TIPS.file_case
 
 ## Board numbers for the player's Night 1 Market lookout on Hollis and Hollis's Night 1 alibi.
 func hollis_n1_cards(g) -> Array[int]:

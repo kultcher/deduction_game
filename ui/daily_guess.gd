@@ -11,6 +11,7 @@ extends Control
 const C = preload("res://sim/content.gd")
 const CaseMetrics = preload("res://game/case_metrics.gd")
 const UITheme = preload("res://ui/theme.gd")
+const TermDefs = preload("res://ui/term_defs.gd")
 const PortraitFx = preload("res://ui/portrait_fx.gd")
 
 ## Wording (Michael, Nov 21: all approved; "we can tweak it later if needed").
@@ -243,11 +244,13 @@ func build(dont_ask: Callable) -> void:
 	var confirm_button = Button.new()
 	confirm_button.name = "Confirm"
 	confirm_button.text = CONFIRM
+	confirm_button.tooltip_text = TermDefs.TIPS.guess_confirm
 	confirm_button.pressed.connect(confirm)
 	buttons.add_child(confirm_button)
 	var skip = Button.new()
 	skip.name = "Skip"
 	skip.text = SKIP
+	skip.tooltip_text = TermDefs.TIPS.guess_skip
 	skip.pressed.connect(func(): _finish(false))
 	buttons.add_child(skip)
 	# A box to tick, taken up when you Confirm or Skip (Michael, Nov 29: it showed as bare text
@@ -255,6 +258,7 @@ func build(dont_ask: Callable) -> void:
 	var off = CheckBox.new()
 	off.name = "DontAsk"
 	off.text = DONT_ASK
+	off.tooltip_text = TermDefs.TIPS.guess_dont_ask
 	# It sits on the dark panel (Michael's playtest): light text, the theme draws the box.
 	for k in ["font_color", "font_focus_color", "font_pressed_color"]:
 		off.add_theme_color_override(k, UITheme.color("text"))
@@ -321,6 +325,7 @@ func _circle(i: int) -> Dictionary:
 		# One Demon type on the script: it's given, so the button shows it and doesn't open.
 		types.select(1)
 		types.disabled = true
+		types.tooltip_text = TermDefs.TIPS.one_demon_kind
 	root.add_child(types)
 	return {"root": root, "face": face, "name": name_label, "types": types}
 

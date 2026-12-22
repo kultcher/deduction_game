@@ -87,6 +87,7 @@ func _build() -> void:
 	_skip = Button.new()
 	_skip.name = "Skip"
 	_skip.text = SKIP
+	_skip.tooltip_text = preload("res://ui/term_defs.gd").TIPS.cutscene_skip
 	_skip.flat = true
 	_skip.add_theme_color_override("font_color", UITheme.color("muted"))
 	_skip.anchor_left = 0.9

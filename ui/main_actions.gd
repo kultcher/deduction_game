@@ -24,6 +24,7 @@ const Pickers = preload("res://ui/main_pickers.gd")
 const OptionBadge = preload("res://ui/option_badge.gd")
 const FreeTag = preload("res://ui/free_tag.gd")
 const UITheme = preload("res://ui/theme.gd")
+const TermDefs = preload("res://ui/term_defs.gd")
 ## A Lookout request on a suspect: agree or decline (Michael, Nov 29, approved).
 const LOOKOUT_AGREE = "Watch %s tonight"
 const LOOKOUT_DECLINE = "Not tonight"
@@ -155,8 +156,8 @@ static func _build(m) -> void:
 				# Taking stock of yesterday's hanging: say where you stand before the town, or carry on
 				# and keep quiet (docs/design/npc_questions.md, stage 2b; wording Michael, Dec 17).
 				var hanged: String = w.by_id[str(m.g.stock_beat["target"])].name
-				m._button(m.actions, "Say %s was one of them" % hanged, func(): m._run("agree"))
-				m._button(m.actions, "Say %s was innocent" % hanged, func(): m._run("disagree"))
+				m._button(m.actions, "Say %s was one of them" % hanged, func(): m._run("agree")).tooltip_text = TermDefs.TIPS.say_evil
+				m._button(m.actions, "Say %s was innocent" % hanged, func(): m._run("disagree")).tooltip_text = TermDefs.TIPS.say_good
 				# While the town takes stock, only the answers and keeping quiet show: the meeting's
 				# other options wait (playtest 35941, U7; as an NPC's private question, #1196).
 				m._button(m.actions, "Let the town speak (wait)", func(): m._run("wait"))
@@ -304,6 +305,7 @@ static func day(m, w) -> void:
 				var talk = m._button(m.actions, "Talk to %s" % picked.name, func():
 					preload("res://ui/talk_confirm.gd").request(m, m.g, picked.id, func(): talk_to_person(m, picked.id)), C.npc_color(picked.id))
 				talk.disabled = picked.busy_with != ""
+				talk.tooltip_text = TermDefs.TIPS.talk_busy if talk.disabled else TermDefs.TIPS.talk_chosen
 		if m.map.zoom_block != "" and C.BLOCKS.has(m.map.zoom_block):
 			# Zoomed in on a block: go there (its busiest spot; the other is a free step away),
 			# to its crime scene, or back out.
@@ -332,11 +334,16 @@ static func day(m, w) -> void:
 				var sb = m._button(crumb, shortcut["label"], func():
 					preload("res://ui/travel_confirm.gd").request(m, m.g, zb, func(): m._run_seq(cmds)))
 				sb.disabled = bool(shortcut.get("disabled", false))
-				sb.tooltip_text = str(shortcut.get("tip", ""))
+				# The reason it's greyed, or what it does: a search, the gossip and the records say so by
+				# their label, and "Go to" is a visit to the block at that spot.
+				if str(shortcut.get("tip", "")) != "":
+					sb.tooltip_text = str(shortcut["tip"])
+				elif sb.tooltip_text == "":
+					sb.tooltip_text = TermDefs.control_tip("Visit")
 			for sid in w.scenes:
 				if w.scenes[sid].get("block", "") == zb:
 					var scene_id: String = sid
-					m._button(m.actions, "Go to %s (crime scene)" % w.scenes[scene_id]["name"], func(): m._run("go " + scene_id))
+					m._button(m.actions, "Go to %s (crime scene)" % w.scenes[scene_id]["name"], func(): m._run("go " + scene_id)).tooltip_text = TermDefs.TIPS.go_to_scene
 			m._button(m.actions, "Back to town view", func():
 				m.map.zoom_to("")
 				refresh(m))
@@ -357,10 +364,11 @@ static func day(m, w) -> void:
 	var here: Array = GameDayNight._present(m.g, m.g.loc)
 	for n in here:
 		if n.busy_with == "":
-			m._button(m.actions, "Talk to %s" % n.name, func(): m._run("talk " + n.id), C.npc_color(n.id))
+			m._button(m.actions, "Talk to %s" % n.name, func(): m._run("talk " + n.id), C.npc_color(n.id)).tooltip_text = TermDefs.TIPS.talk_here
 		else:
 			var b = m._button(m.actions, "%s is deep in conversation" % n.name, func(): pass, C.npc_color(n.id))
 			b.disabled = true
+			b.tooltip_text = TermDefs.TIPS.talk_busy_here
 	# Moving within the block is always free now (#586), so the rest of the block is a step away.
 	for l in w.locations_on(w.loc_block(m.g.loc)):
 		if l == m.g.loc or l.begins_with("home_"):
@@ -368,7 +376,7 @@ static func day(m, w) -> void:
 		var who: Array = GameDayNight._present(m.g, l).filter(func(x): return x.busy_with == "")
 		if not who.is_empty():
 			for n in who:
-				m._button(m.actions, "Talk to %s (at %s)" % [n.name, w.loc_name(l)], func(): m._run("talk " + n.id), C.npc_color(n.id))
+				m._button(m.actions, "Talk to %s (at %s)" % [n.name, w.loc_name(l)], func(): m._run("talk " + n.id), C.npc_color(n.id)).tooltip_text = TermDefs.TIPS.talk_across
 	if not m.g.loc.begins_with("home_") and not C.is_player_building(m.g.loc):
 		# Named for the place (Michael, Dec 21; playtest 35941, U5).
 		m._button(m.actions, "Search %s" % w.loc_name(m.g.loc), func(): m._run("search"))

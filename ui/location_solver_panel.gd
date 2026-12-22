@@ -51,11 +51,13 @@ func _init() -> void:
 	add_child(pick_row)
 	question_pick = OptionButton.new()
 	question_pick.name = "QuestionPick"
+	question_pick.tooltip_text = preload("res://ui/term_defs.gd").TIPS.where_question
 	question_pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	question_pick.item_selected.connect(_on_question_picked)
 	pick_row.add_child(question_pick)
 	place_pick = OptionButton.new()
 	place_pick.name = "PlacePick"
+	place_pick.tooltip_text = preload("res://ui/term_defs.gd").TIPS.where_place
 	for l in LocationSolver.DayPresence.PLACES:
 		place_pick.add_item(C.loc_name(l))
 		place_pick.set_item_metadata(place_pick.item_count - 1, l)
@@ -190,6 +192,7 @@ func _rebuild(view: Dictionary, res: Dictionary) -> void:
 	for row in res.get("rows", []):
 		var nb = Button.new()
 		nb.text = str(row.name)
+		nb.tooltip_text = preload("res://ui/term_defs.gd").TIPS.where_person
 		nb.flat = true
 		nb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		nb.custom_minimum_size = Vector2(NAME_W, 0)

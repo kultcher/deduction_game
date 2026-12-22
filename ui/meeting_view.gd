@@ -673,6 +673,12 @@ func _draw_tally() -> void:
 
 # ---------------------------------------------------------------- input
 
+func _get_tooltip(at: Vector2) -> String:
+	# While the votes are counted, a click finishes the count instead.
+	if not animating() and _hits.any(func(h): return h["id"] != "" and h["rect"].has_point(at)):
+		return preload("res://ui/term_defs.gd").TIPS.circle_person
+	return ""
+
 func _gui_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 		if animating():

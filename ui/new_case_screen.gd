@@ -87,6 +87,7 @@ func _init() -> void:
 
 	v.add_child(_label("Town population", 18, UITheme.color("ink")))
 	size_opt = OptionButton.new()
+	size_opt.tooltip_text = preload("res://ui/term_defs.gd").TIPS.town_size
 	for n in [7, 10]:
 		var cfg: Dictionary = C.SETUPS[n]
 		size_opt.add_item("%d townsfolk  (%d gifts · %d minion%s · 1 demon)" % [n, cfg.town, cfg.minions, "" if cfg.minions == 1 else "s"])
@@ -371,6 +372,7 @@ func _refresh() -> void:
 	notes.text = "\n".join(PackedStringArray(lines))
 	notes.add_theme_color_override("font_color", UITheme.color("red") if not res.errors.is_empty() else UITheme.color("ink"))
 	start_btn.disabled = not res.errors.is_empty()
+	start_btn.tooltip_text = preload("res://ui/term_defs.gd").TIPS.start_blocked if start_btn.disabled else ""
 
 
 func _label(t: String, size: int, col: Color) -> Label:

@@ -69,8 +69,48 @@ static func mistaken_tip(causes: Array) -> String:
 	var listed: String = names[0] if names.size() == 1 else "%s or %s" % [", ".join(PackedStringArray(names.slice(0, names.size() - 1))), names[-1]]
 	return head + " Something fooled the gift; in this town that could be %s." % listed
 
-## Tooltips for action buttons, by the start of the button's label.
+## Tooltips for action buttons, by the start of the button's label; the first match wins, so a
+## longer label goes above a shorter one it starts with. Wording edited and approved by Michael,
+## Dec 22 (playtest_inputs/tooltips_2026-12-22), who also chose which buttons stay bare. The rule
+## for those: the label says it all, with no hidden cost.
 const CONTROLS = [
+	["Nominate on case", "Nominate them on this filed case. The town hears it before the vote."],
+	["Nominate on another case", "Choose a different filed case to nominate on."],
+	# The day.
+	["Find", "Show their block on the map. This spends nothing."],
+	["Visit", "Spend the phase on this block. You can't move to a different block until next phase."],
+	["Examine", "Look closer at this block. Does not commit you to spend the phase there."],
+	["Wait", "Pass the phase without doing anything."],
+	["Listen to the gossip", "Learn a mix of random unsourced information. Spends the current phase."],
+	["Check the Town Hall records", "Learn two roles, one of which is in play. Spends the phase. 3 uses per case."],
+	["Search", "Search this place for traces or information about haunts. Spends the phase."],
+	# A conversation.
+	["Ask about others", "Ask what they make of the case or of someone, or whether they've heard of a gift. Costs a question."],
+	["Ask about", "Ask what their gift is, or whether they hold a particular one. Costs a question."],
+	["Offer", "Offer to use your Apparatus to help them, or offer an apology."],
+	["Ask where they were", "Ask where they were at a given time, and whom they saw. Costs a question."],
+	["Ask them to use their gift", "Ask them to aim their gift where you choose tonight. Costs a question."],
+	["Ask why they suspect", "Ask for the reason they only hinted at in the meeting. Costs a question."],
+	["Present a card", "Ask them to answer or opine on a piece of evidence. Costs a question."],
+	["Watch", "Agree to keep a lookout on them tonight."],
+	["Promise", "Give your word. They will trust you less if you break the promise."],
+	["Name someone", "Choose whom to name in your answer."],
+	["Tell them what your Lookout saw", "Share that night's sighting as your answer."],
+	["a lookout on someone you suspect", "Promise to watch whomever they name tonight."],
+	["Without a card", "Go ahead without showing a card."],
+	# The meeting and the vote.
+	["Finish the count", "Skip ahead to the vote's result."],
+	["Update case", "Open the Workshop to revise your case before presenting it."],
+	["File a case against", "Open the Workshop with a case against them already begun."],
+	["Press a card from case", "Choose a card from the case before the town to put to them."],
+	["Press them with a card", "Choose any card that gives them something to answer."],
+	# The night.
+	["Keep your word: ward", "Spend your ward on the door you promised. One use per case."],
+	["Keep your word: lookout", "Watch the block you promised to watch. You see who leaves their homes in the night."],
+	# The case closed.
+	["The grim reveal", "Watch the reveal of who everyone truly was, again."],
+	["Show every lie", "List every lie told this case, and why, in the log."],
+	["Show who told whom what", "List what was said to whom this case, in the log."],
 	["Let the town speak", "Let the next townsperson have their say. It costs you nothing."],
 	["Nominate", "Put someone forward to be hanged. The town then votes."],
 	["Close the meeting", "End the meeting, once the town has fallen quiet."],
@@ -86,6 +126,103 @@ const CONTROLS = [
 	["Take back a case", "Withdraw a case you've presented, in public. If the town still thinks it wrong at dawn, it may cost you some of their trust."],
 	["Show the grimoire", "See who everyone truly was."],
 ]
+
+## Tooltips the screens set themselves: buttons outside the action pane, and labels that mean
+## different things in different places ("Talk to Agnes"). Wording as above (Michael, Dec 22).
+const TIPS = {
+	# Title, new case and script editor.
+	"title_tutorial": "Play a short, guided first case.",
+	"town_size": "Seven townsfolk is the gentler start. Ten is the full town, with two minions.",
+	"start_blocked": "Fix the script's errors first.",
+	"role_filter": "Show only roles with this tag.",
+	"script_reset": "Throw away your changes and start again from The Usual Sinners.",
+	# The top bar and the More menu.
+	"town_tab": "The town: where you are now.",
+	"case_board": "Every card you've gathered, laid out by day, place and person.",
+	"apparatus": "Your tools, how they work, and how many uses of each are left.",
+	"roles": "The script: every gift, burden, minion and demon that may be in play.",
+	"help": "Open the Diabologue: the in-game Wiki.",
+	"more_new_case": "Leave this case and set up a new one. Progress will be lost!",
+	"more_sidebar": "Show or hide the cards selection by the text log.",
+	"more_suspicions": "Record whom you think the Demon and the Minion(s) are.",
+	"more_manual": "The in-game Wiki.",
+	"more_save_log": "Save a record of this case to a file, to send with playtest notes.",
+	"more_main_menu": "Return to the title screen. Progress will be lost!",
+	# The day.
+	"travel": "Go to this block. Spends the phase.",
+	"talk_chosen": "Walk over and talk to them. Spends the phase.",
+	"talk_busy": "They're talking with someone else.",
+	"talk_here": "Talk to them. Spends the phase.",
+	"talk_busy_here": "They're talking with someone else. Try them later.",
+	"talk_across": "Approach them and start a conversation. Spends the phase.",
+	"go_to_scene": "Go and search the scene of the killing. Spends the phase.",
+	# Townsfolk and profile.
+	"tab_claims": "Everything you've heard them say.",
+	"tab_about_them": "What others have said about them.",
+	"profile_card_link": "Click to find this card on the case board. Right-click for more.",
+	"log_card_link": "Open this card on the case board.",
+	# Conversation pickers.
+	"apologise": "Make amends for this. Costs a question.",
+	"card_stance": "Just show the card, or use it to speak for or against someone.",
+	# The meeting.
+	"say_evil": "Tell the town you think the hanged soul was evil. The town remembers who said what.",
+	"say_good": "Tell the town you think the hanged soul was good. The town remembers who said what.",
+	"circle_person": "Click to see their profile.",
+	"speech_next": "Click to go on.",
+	# The reveal and the cutscenes.
+	"reveal_skip": "Jump to the full grimoire.",
+	"reveal_details": "The day-by-day record of whom each case and claim swayed.",
+	"cutscene_skip": "Skip the rest of this scene. (Esc does the same.)",
+	# Your suspicions, confirmations and settings.
+	"one_demon_kind": "This script has only one kind.",
+	"guess_confirm": "Lock in your guesses. You can change the Demon only twice a case.",
+	"guess_skip": "Close without changing your guesses.",
+	"guess_dont_ask": "Stop this opening after each meeting. You can still open it from the More menu.",
+	"dont_ask": "You can turn this back on in More > Settings.",
+	"ui_scale": "Make every word and button larger or smaller.",
+	"reduced_motion": "Reduce animations on the map, scene changes and character portraits.",
+	# The case board.
+	"view_places": "Who was seen where, laid out by place and day.",
+	"view_statements": "What people have said: claims, readings, opinions and accusations.",
+	"view_process": "What the town has done: nominations, hangings, deaths and curses.",
+	"filter_kinds": "Show only the kinds of card you tick.",
+	"filter_people": "Show only cards about the people you tick.",
+	"filter_places": "Show only cards about the places you tick.",
+	"show_hidden": "Also show the cards you've hidden.",
+	"day_before": "The day before.",
+	"day_after": "The day after.",
+	"fit_day": "Fit the whole of this day on screen.",
+	"fit_selection": "Zoom to the cards you've selected.",
+	"whole_case": "Fit every day of the case on screen.",
+	"dock_cards": "A list of every card, to search and sort.",
+	"dock_profile": "The chosen person's profile, as a panel you can move.",
+	"dock_traces": "Match each night's traces to who could have left them.",
+	"dock_whereabouts": "Who was where on a given day, from what you've seen and been told.",
+	"where_question": "Choose whose movements, and on which day.",
+	"where_place": "Choose the place to check.",
+	"where_person": "Show their profile.",
+	# The Case Workshop and its answer window.
+	"add_circumstantial": "Add a place to gather the softer signs against someone, how they've behaved and what's said of them, under one premise.",
+	"open_trace_solver": "Open the Trace Solver: match each night's traces to who could have left them, then add the chain to your case.",
+	"undo_remove": "Bring back the last card you removed.",
+	"all_cards": "Zoom out to show every card in the Workshop.",
+	"fit_case": "Zoom to the case you've selected.",
+	"file_case": "File this case so you can present it at the meeting. Filing again after a change updates it.",
+	"card_answer": "Answer what this card asks of you, or look at it closely.",
+	"card_link": "Link this card to another: click here, then on the card it bears on.",
+	"facet_locked": "You haven't learned this about them yet.",
+	"facet_sync": "Add what you've learned about them since this card was made.",
+	"haunts_sync": "Add the haunts you've learned of since.",
+	"record_sync": "Add the sightings you've heard of since.",
+	"unmerge": "Split this back into its two cards.",
+	"doubt_report": "Doubt the report, rather than the reading it contradicts.",
+	"challenge_side": "Challenge the report as it reached you, or the reading it came from.",
+	"challenge_how": "How you think the reading went wrong.",
+	"use_card": "Bring this card into the case, so your answers about it count.",
+	# The Diabologue and the tutorial.
+	"replay_tutorial": "Close the Diabologue and play the guided first case again.",
+	"note_drag": "Drag to move this note.",
+}
 
 ## The tooltip for a button labelled `text`, or "". A prefix matches only as whole words, so
 ## the role "Warden" in a picker no longer takes the Ward tooltip (Michael, Dec 20, tooltip catalog).
