@@ -186,6 +186,20 @@ func _run() -> void:
 	MainActions.refresh(m)
 	scan("taking stock", m.actions)
 	g.stock_beat = {}
+	# Someone who can't be chosen says why (set by hand, in the state the game leaves).
+	who.silenced = true
+	Pickers.people(m, null, "Call on whom?", func(_id): pass, func(n): return GameMeeting.call_on_rejection(g, n))
+	await menu("call on whom", m, names)
+	var mute := button(m.popup, who.name)
+	check(mute != null and mute.disabled and mute.tooltip_text == "%s's voice has been stolen; they can't answer." % who.name, "a silenced person is greyed, with the reason")
+	who.silenced = false
+	g.w.meeting["nominated"].append(who.id)
+	Pickers.people(m, null, "Nominate whom?", func(_id): pass, func(n): return g.w.can_nominate("player", n.id))
+	await menu("nominate whom", m, names)
+	var named := button(m.popup, who.name)
+	check(named != null and named.disabled and named.tooltip_text == "%s has already been nominated today." % who.name, "so is one already nominated")
+	check(m.popup.find_children("*", "Button", true, false).any(func(b): return b.text in names and not b.disabled and b.tooltip_text == ""), "the rest can be chosen")
+	g.w.meeting["nominated"].erase(who.id)
 	Pickers.nomination_menu(m, null, who.id)
 	await menu("a nomination's menu", m, names)
 	m.popup.hide()
@@ -224,6 +238,16 @@ func _run() -> void:
 	for b in ed.tools.get_children():
 		if b is Button:
 			check(not ("0.0" in b.tooltip_text) and not ("Stage 2" in b.tooltip_text), "\"%s\" is explained in game terms" % b.text)
+	# "Challenge: how": each greyed choice has its reason, from the script and the reading alone.
+	var Workshop = preload("res://ui/live_case_workshop.gd")
+	var bare_view := {"world_options": {"modifiers": [], "minions": []}}
+	var full_view := {"world_options": {"modifiers": ["delusional"], "minions": []}}
+	var count := {"kind": "report", "role": "surveyor", "data": {"count": 1}}
+	var relayed: Dictionary = count.merged({"relay_source": "medium"})
+	check(Workshop.challenge_refusals(bare_view, {"kind": "report", "role": "clerk", "data": {}}, "")[2] == TermDefs.TIPS.why_not_unlikely, "only a Surveyor's count can be unlikely")
+	check(Workshop.challenge_refusals(bare_view, count, "")[3] == TermDefs.TIPS.why_not_delusional, "no Delusional burden on the script")
+	check(Workshop.challenge_refusals(full_view, count, "") == ["", "", "", ""], "a Surveyor's count with Delusional about: every choice is open")
+	check(Workshop.challenge_refusals(full_view, relayed, "transmission").slice(2) == [TermDefs.TIPS.why_not_relayed, TermDefs.TIPS.why_not_relayed], "the passing-on isn't the reading")
 	# The Answer and Link buttons are drawn on the card; the topmost card under the pointer answers.
 	preload("res://ui/live_workshop_fields.gd").add_premise(ed)
 	var card_id: String = ed.board.nodes.keys()[0]

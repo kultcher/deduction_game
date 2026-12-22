@@ -175,8 +175,7 @@ The last item before Dec 21, Succession breaks earlier clears, was checked and c
 ### Interface
 
 - **Ensure most buttons have tooltips** (Michael, Dec 20). Owner **Herald**. `[decided]` * Built
-  Dec 22 from Michael's edited list. Left: the reasons for greyed names in the
-  meeting's pickers and greyed choices in "Challenge: how", waiting on wording.
+  Dec 22 from Michael's edited list.
 
 - **Move the block headers on the map** (Michael, Dec 20): the Square, Chapel Hill and the Market
   headers go below their blocks; the Docks header stays above. Owner **Herald**. `[decided]` *

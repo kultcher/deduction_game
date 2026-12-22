@@ -301,13 +301,16 @@ static func ask_about(m, anchor: Control) -> void:
 	h.add_child(gifts)
 	show(m, h, anchor)
 
-static func people(m, anchor: Control, title: String, cb: Callable, allowed: Callable) -> void:
+## `refusal`: why someone can't be chosen, or "" if they can. The reason is their tooltip, in the
+## words the game refuses the typed command with (Michael, Dec 22).
+static func people(m, anchor: Control, title: String, cb: Callable, refusal: Callable) -> void:
 	var v = column(title)
 	for n in m.g.w.living():
 		var b = m._button(v, n.name, func():
 			m.popup.hide()
 			cb.call(n.id), C.npc_color(n.id))
-		b.disabled = not allowed.call(n)
+		b.tooltip_text = str(refusal.call(n))
+		b.disabled = b.tooltip_text != ""
 	show(m, v, anchor)
 
 static func list(m, anchor: Control, title: String, items: Array) -> void:

@@ -172,7 +172,7 @@ static func _build(m) -> void:
 			call.disabled = GameMeeting.called_on_today(m.g)
 			if call.disabled:
 				call.tooltip_text = GameMeeting.CALLED_ALREADY
-			call.pressed.connect(func(): Pickers.people(m, call, "Call on whom?", func(id): m._run("call " + id), func(n): return GameMeeting.call_on_rejection(m.g, n) == ""))
+			call.pressed.connect(func(): Pickers.people(m, call, "Call on whom?", func(id): m._run("call " + id), func(n): return GameMeeting.call_on_rejection(m.g, n)))
 			# Take back a filed case in public (BACKLOG "Believable public revisions", Nov 18).
 			var taking: Callable = func(c): return Pickers.can_take_back(m.g, c)
 			var take_back = m._button(m.actions, "Take back a case…", func(): Pickers.card(m, "Take back a case in public",
@@ -192,7 +192,7 @@ static func _build(m) -> void:
 			nom.disabled = "player" in w.meeting.get("nominators", [])
 			if nom.disabled:
 				nom.tooltip_text = "No nominations remaining"
-			nom.pressed.connect(func(): Pickers.people(m, nom, "Nominate whom?", func(id): Pickers.nomination_menu(m, nom, id), func(n): return w.can_nominate("player", n.id) == ""))
+			nom.pressed.connect(func(): Pickers.people(m, nom, "Nominate whom?", func(id): Pickers.nomination_menu(m, nom, id), func(n): return w.can_nominate("player", n.id)))
 			var done = m._button(m.actions, "Close the meeting", func(): m.close_meeting())
 			done.disabled = not m.g.town_quiet
 			if not m.g.town_quiet:
@@ -260,7 +260,7 @@ static func _build(m) -> void:
 			vig.pressed.connect(func(): Pickers.list(m, vig, "Watch which block?", C.BLOCKS.keys().map(func(b): return [C.block_name(b), "lookout " + b, null])))
 			if w.tools["ward"] > 0:
 				var wd = m._button(m.actions, "Ward someone… (%s)" % Pickers.ward_remaining(m), func(): pass)
-				wd.pressed.connect(func(): Pickers.people(m, wd, "Ward whom?", func(id): Pickers.confirm_ward(m, id), func(n): return n.alive))
+				wd.pressed.connect(func(): Pickers.people(m, wd, "Ward whom?", func(id): Pickers.confirm_ward(m, id), func(_n): return ""))
 			m._button(m.actions, "Sleep", func(): m._run("sleep"))
 		"over":
 			m.action_title.text = "The case is closed."
@@ -402,7 +402,7 @@ static func question_buttons(m, n, rq: Dictionary) -> void:
 			var title: String = "Your top suspect" if rq.get("q", "") == "suspect" else "Someone you're sure is good"
 			var pb = m._button(m.actions, "Name someone…  ▸", func(): pass, C.npc_color(n.id))
 			FreeTag.mark(pb)
-			pb.pressed.connect(func(): Pickers.people(m, pb, title, func(id): m._run("answer " + id), func(_p): true))
+			pb.pressed.connect(func(): Pickers.people(m, pb, title, func(id): m._run("answer " + id), func(_p): return ""))
 		"yesno":
 			var yes_lbl: String = "Yes, I'd vote to hang %s" % by[tid].name if rq.get("q", "") == "vote" else "Yes, I believe %s" % by[tid].name
 			var no_lbl: String = "No, I wouldn't" if rq.get("q", "") == "vote" else "No, I doubt %s" % by[tid].name

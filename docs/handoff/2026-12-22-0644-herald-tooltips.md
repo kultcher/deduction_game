@@ -3,7 +3,7 @@
 - **Agent:** Claude-Herald
 - **Base:** main at 3b3072d5
 - **Status:** PR open; presentation lane (`ui/` and tests only).
-- **Next actor:** Bailiff. Michael still has the greyed-out reasons to settle (below); they don't block this.
+- **Next actor:** Bailiff.
 
 Builds the tooltip list Michael finished editing on Dec 22
 (`playtest_inputs/tooltips_2026-12-22/tooltips.md` on `claude/lucid-ptolemy-c9d27r`; the rows he
@@ -40,7 +40,8 @@ that both steps fit the map at its 500 px minimum.
 - A filed case the town has already heard keeps that warning on "Nominate on case #N".
 - The map's "Go to <place>" is newer than the list; it uses "Visit"'s line.
 
-## Waiting on Michael
+## Greyed-out choices say why (Michael, Dec 22: all six approved)
 
-- Why a name is greyed in the meeting's people pickers, and why a choice is greyed in "Challenge:
-  how". Drafts sent through Seneschal; those entries show no reason yet.
+A name greyed in "Call on whom?" or "Nominate whom?" gives the sentence the game refuses the typed
+command with. "Challenge: how" gives a reason for each greyed choice
+(`challenge_refusals` in `ui/live_case_workshop.gd`); which choices are greyed hasn't changed.

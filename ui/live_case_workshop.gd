@@ -774,11 +774,10 @@ func _refresh_case() -> void:
 		option.tooltip_text = TermDefs.TIPS.challenge_how
 		option.select(["impaired", "lying", "unlikely", "delusional"].find(RCh.canonical(node.mode)))
 		# "Delusional all along" (Michael, Nov 22) where the script can deal Delusional.
-		option.set_item_disabled(3, not RCh.delusion_possible(board.view) or (relay and str(node.get("attribution", "")) == "transmission"))
-		option.set_item_disabled(0, not preload("res://workshop/reading_challenges.gd").honest_allowed(board.view, _report(node.card), str(node.get("attribution", ""))))
-		option.set_item_disabled(2, _report(node.card).get("role", "") != "surveyor" or not _report(node.card).get("data", {}).has("count"))
-		if relay and str(node.get("attribution", "")) == "transmission":
-			option.set_item_disabled(2, true)
+		var why: Array = challenge_refusals(board.view, _report(node.card), str(node.get("attribution", "")))
+		for i in range(why.size()):
+			option.set_item_disabled(i, why[i] != "")
+			option.set_item_tooltip(i, why[i])
 		option.item_selected.connect(func(i): Fields.set_evidence_field(self, mod_id, "mode:" + ["impaired", "lying", "unlikely", "delusional"][i]))
 	elif node.kind == "contradiction":
 		_clear(case_box)
@@ -795,6 +794,25 @@ func _refresh_case() -> void:
 				if why != "":
 					status.text = why).tooltip_text = TermDefs.TIPS.doubt_report
 		_button(case_box, "Restore separate cards", func(): board.unmerge(answer_id); answer_window.hide(); _session_changed()).tooltip_text = TermDefs.TIPS.unmerge
+
+## Why each way of challenging this reading is greyed, or "" where it's open, in the dropdown's
+## order: mistaken, a lie, unlikely, delusional all along (wording Michael, Dec 22). `side`: which
+## part of a Medium's relay is challenged.
+static func challenge_refusals(view: Dictionary, card: Dictionary, side: String) -> Array:
+	var RCh = preload("res://workshop/reading_challenges.gd")
+	var passed_on: bool = card.has("relay_source") and side == "transmission"
+	var out: Array = ["", "", "", ""]
+	if not RCh.honest_allowed(view, card, side):
+		out[0] = TermDefs.TIPS.why_not_mistaken
+	if card.get("role", "") != "surveyor" or not card.get("data", {}).has("count"):
+		out[2] = TermDefs.TIPS.why_not_unlikely
+	elif passed_on:
+		out[2] = TermDefs.TIPS.why_not_relayed
+	if not RCh.delusion_possible(view):
+		out[3] = TermDefs.TIPS.why_not_delusional
+	elif passed_on:
+		out[3] = TermDefs.TIPS.why_not_relayed
+	return out
 
 func _file() -> int:
 	if g.w != case_world:
