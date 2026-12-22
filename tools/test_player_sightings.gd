@@ -5,12 +5,15 @@
 extends "res://tools/test_connections_cases.gd"  # for _file, which files a case as the board does
 
 const Activity = preload("res://workshop/live_activity.gd")
+const Social = preload("res://sim/social.gd")
 const W = Tuning.Workshop
 
 
 
 func _init() -> void:
 	_heard()
+	_passed_on()
+	_role_cache()
 	_kernel()
 	print("Player sightings: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
@@ -44,6 +47,64 @@ func _heard() -> void:
 			var want: float = W.PLAYER_SIGHTING_BASE + W.PLAYER_SIGHTING_SLOPE * cred
 			check(got.size() == 1 and is_equal_approx(float(got[0].get("hearing_weight", 1.0)), want),
 				"%s, credibility %.1f: heard at %.2f (%s)" % ["nobody stirred" if quiet else "seen leaving", cred, want, str(got.map(func(c): return c.get("hearing_weight", "in full")))])
+
+
+## Passed on by another NPC (review of #1249): never above the player's own word, and heard from
+## both, the player's own word. The case is filed and relayed the way the game does it.
+func _passed_on() -> void:
+	for quiet in [true, false]:
+		for told in [0.1, 1.0]:
+			for direct in ["", "told", "withdrawn"]:   # by the player too; and the case then taken back
+				if direct != "" and (told == 1.0 or (direct == "told" and not quiet)):
+					continue  # a strong relay can't pull the player's own word down; the sighting repeats the quiet case
+				var g = Game.new()
+				g.detailed_logging = false
+				g.new_case(3, 7)
+				var good: Array = g.w.living_good()
+				var n = good[0]
+				var seen = good[1]
+				var teller = good[2]
+				g.w.day = 2
+				g.w.phase = C.MORNING
+				var card: Dictionary = {"kind": "vigil", "source": "player", "subject": [], "block": seen.home_block, "day": 1, "phase": C.NIGHT, "text": "nobody stirred"} if quiet \
+					else {"kind": "sighting", "source": "player", "subject": [seen.id], "block": seen.home_block, "day": 1, "phase": C.NIGHT, "vigil": true, "text": "seen leaving"}
+				var num: int = GameBoard.add_card(g, card)
+				_texts[num] = card.text
+				var filed: int = _file(g, "evil", seen.id, [num])
+				n.credibility = 0.5
+				if direct != "":
+					GamePresentation._evaluate_deduction(g, n, g.board[filed - 1], 1.0, false)
+				Social._deliver(g.w, teller, n, {"kind": "case", "about": seen.id, "card": g.board[filed - 1], "from": "player", "key": "case:test"})
+				var weighed: bool = false
+				for eid in n.ledger:
+					if str(n.ledger[eid].get("meta", {}).get("kind", "")) == "shared_case":
+						n.ledger[eid].weight = told
+						weighed = true
+				if direct == "withdrawn":
+					GamePresentation.workshop_withdraw_public(g, filed)
+					check(not n.workshop_state.get("presentations", {}).has(str(filed)) and n.ledger.keys().any(func(k): return str(k).begins_with("tell:kept:%d:" % filed)),
+						"passed on: the player's case is taken back, its evidence kept")
+				check(weighed, "passed on: the case reached the listener through another NPC")
+				n.credibility = 0.5
+				g._workshop_evaluations.erase(n.id + ":good")
+				g.w.defer_beliefs = false
+				Mind.refresh_beliefs(g.w, n, " (test)")
+				var view: Dictionary = g._workshop_plans.get(n.id + ":good", {}).get("prepared", {}).get("view", {})
+				var got: Array = view.get("cards", []).filter(func(c): return str(c.get("source", "")) == "player" and str(c.get("kind", "")) == ("coverage" if quiet else "sighting") and int(c.get("night", -1)) == 1)
+				var own: float = W.PLAYER_SIGHTING_BASE + W.PLAYER_SIGHTING_SLOPE * 0.5
+				var want: float = own if direct != "" else minf(own, told)
+				check(got.size() == 1 and is_equal_approx(float(got[0].get("hearing_weight", 1.0)), want),
+					"%s, passed on at %.1f%s: heard at %.2f (%s)" % ["nobody stirred" if quiet else "seen leaving", told, {"": "", "told": " and told by the player too", "withdrawn": " and told by the player, who then took the case back"}[direct], want, str(got.map(func(c): return c.get("hearing_weight", "in full")))])
+
+
+## A quiet lookout heard in part and heard in full are different entries in the role-fit cache
+## (review of #1249): the routes it keeps read which.
+func _role_cache() -> void:
+	var c: Dictionary = {"id": "v", "kind": "coverage", "source": "player", "night": 1, "block": "hill", "hearing_weight": 1.0}
+	var part: Dictionary = c.duplicate()
+	part["hearing_weight"] = 0.9
+	var Roles = preload("res://workshop/role_constraints.gd")
+	check(Roles._role_cache_card_tuples([c]) != Roles._role_cache_card_tuples([part]), "the role-fit cache tells a lookout heard in part from one heard in full")
 
 
 ## How far an absence rules out a walk, by how it's heard. a lives on the watched hill; the Demon
