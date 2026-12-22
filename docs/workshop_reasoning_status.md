@@ -846,4 +846,4 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - 2026-12-22, a disproved vouch costs its liar (Michael, Dec 22): the listener's own glimpse no longer
   makes a false "they were home" look as unlikely from a liar as from an honest soul. (#1252)
 - 2026-12-22, a liar's third Lamplighter count (Michael, Dec 21): counts past the two weighed as sound or
-  broken no longer count against anyone in worlds where their teller is evil.
+  broken no longer count against anyone in worlds where their teller is evil. (#1255)
