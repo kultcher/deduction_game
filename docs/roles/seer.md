@@ -1,6 +1,6 @@
 # Seer
 
-**Status:** first draft, for Michael's comments (Dec 22, 2026). The leads haven't checked it yet.
+**Status:** Michael has read it (Dec 22, 2026), and his comments are in. The leads haven't checked it yet.
 Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated.
@@ -68,8 +68,8 @@ A "no" says nothing about Minions.
 
 If A is Marked, A may have misregistered, though B may still be the Demon or the Red Herring.
 
-**A, named in a "no":** B isn't the Demon and I'm not the Red Herring, unless the Seer is poisoned,
-Delusional or lying.
+**A, named in a "no":** B isn't the Demon, and neither of us is the Red Herring. That holds unless the Seer is
+poisoned, Delusional or lying.
 
 ## Choosing whom to look at
 
@@ -199,6 +199,9 @@ A doubted "no" can only mean a broken gift, so that's when it says its gift may 
 
 - **The judge** weighs every possible Red Herring evenly, rather than guessing at one. A Marked soul counts
   at 65%. If a hanged soul may have been the Demon and a Scion risen since, it weighs that too.
+- **A "no" rules out the Demon, not evil.** For anyone who believes it, both people's chance of being the *Demon*
+  falls to almost nothing. Their suspicion falls too, but only by the part that came from maybe being the
+  Demon. The chance that they're a Minion stays.
 - **The Seer's own "no"** marks both people as cleared. They drop to the back of its picks, and it's less
   ready to nominate them.
 - **A nominee named in one "yes"** points at the other of the pair, if they suspect the other at least as
@@ -272,4 +275,5 @@ evil's frame.
 | 3 | A "no" leaves room for poison or Delusion | Its picks and nominations treat both people as cleared for the rest of the case. Its beliefs do leave room. | Lantern, Beadle |
 | 4 | Later nights go to its likeliest Demon | Between 30% and 70% of nights are scattered, depending on Insight. Michael was fine with Insight gating the recheck after a "yes"; I found no ruling on ordinary nights. | Michael |
 | 5 | Prefer a Red Herring who isn't Marked (storyteller.md) | The choice ignores Marked. Michael's later list (Dec 6) doesn't mention it either. | Quill |
-| 6 | Not ruled | If the Revenant's curse turns the Red Herring evil, they still register, but the judge only considers good people as the Red Herring. From reading the code, not tested. | Lantern |
+| 6 | A "no" says nothing about Minions | The Seer is a flat 20 points less ready to *nominate* anyone it has cleared, even someone it suspects of being a Minion. Its beliefs don't do this. | Beadle, Michael |
+| 7 | Not ruled | If the Revenant's curse turns the Red Herring evil, they still register, but the judge only considers good people as the Red Herring. From reading the code, not tested. | Lantern |

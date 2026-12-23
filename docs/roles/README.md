@@ -14,8 +14,8 @@ Start with [general_rules.md](general_rules.md), which every role builds on.
 | Role | Status |
 |---|---|
 | [General rules](general_rules.md) | Michael's first comments are in (Dec 22); the leads haven't checked it |
-| [Seer](seer.md) | First draft, with Michael |
+| [Seer](seer.md) | Michael's comments are in (Dec 22); the leads haven't checked it |
+| [Dowser](dowser.md) | First draft, with Michael |
 
-The rest follow one at a time, each after Michael has commented on the last. Until then, the Dowser is in
-[reading_interpretation.md](../design/reading_interpretation.md), and the Storyteller's choices for every
-role are in [storyteller.md](../design/storyteller.md).
+The rest follow one at a time, each after Michael has commented on the last. The Storyteller's
+choices for every role are in [storyteller.md](../design/storyteller.md).
