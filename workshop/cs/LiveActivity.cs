@@ -3675,6 +3675,8 @@ internal static class LiveActivityKernel
         PackedCardsBuf buf,
         int[] personDeaths,
         double faceShare,
+        int faceEnds,
+        double faceAfterEnd,
         int innocentsMask,
         int[] faceIdleByRole,
         double nwErr,
@@ -3755,7 +3757,8 @@ internal static class LiveActivityKernel
                     continue;
                 }
                 var ri = RoleOf(who, -1, 0, 0, false, ints, cardCount);
-                bool hasRole = ri.RoleToken > 0;
+                // RoleOf returns -5 for an implicit Medium inferred from an unquoted relay (Codex on #1338).
+                bool hasRole = ri.RoleToken != 0;
                 double strength = 0.0;
                 if (hasRole)
                 {
@@ -3862,7 +3865,8 @@ internal static class LiveActivityKernel
                 {
                     continue;
                 }
-                if (tolledNights.Contains(cNight))
+                double effShare = cNight >= faceEnds ? faceShare * faceAfterEnd : faceShare;
+                if (tolledNights.Contains(cNight) || effShare <= 0.0)
                 {
                     ints[off + 1] = flags & ~FlagMayBeFace;
                     ints[off + 18] = 0;
@@ -3878,7 +3882,7 @@ internal static class LiveActivityKernel
                         living++;
                     }
                 }
-                double fc = Clamp01(faceShare / Math.Max(1, living - 1));
+                double fc = Clamp01(effShare / Math.Max(1, living - 1));
                 double used = usedByNight.TryGetValue(cNight, out double uv) ? uv : 0.0;
                 double fcRest = fc / (1.0 + fc * used);
                 ints[off + 1] = flags | FlagMayBeFace;
@@ -3896,7 +3900,8 @@ internal static class LiveActivityKernel
             }
             else if (kind == KindReport && ints[off + 7] == MoveRoleNightwatch)
             {
-                if (tolledNights.Contains(cNight))
+                double effShare = cNight >= faceEnds ? faceShare * faceAfterEnd : faceShare;
+                if (tolledNights.Contains(cNight) || effShare <= 0.0)
                 {
                     ints[off + 18] = 0;
                     ints[off + 19] = 0;
@@ -3911,7 +3916,7 @@ internal static class LiveActivityKernel
                         living++;
                     }
                 }
-                double fc = Clamp01(faceShare / Math.Max(1, living - 1));
+                double fc = Clamp01(effShare / Math.Max(1, living - 1));
                 double used = usedByNight.TryGetValue(cNight, out double uv) ? uv : 0.0;
                 double fcRest = fc / (1.0 + fc * used);
                 double clampedRest = Math.Clamp(Math.Max(rawErr, fcRest), nwErr, 0.45);
@@ -4009,6 +4014,8 @@ internal static class LiveActivityKernel
         double goodOwnAlibiOut,
         double stayHomeAlibiOut,
         double faceShare,
+        int faceEnds,
+        double faceAfterEnd,
         int innocentsMask,
         int[] faceIdleByRole,
         double[] baseCardReportErrs,
@@ -4118,7 +4125,7 @@ internal static class LiveActivityKernel
             PackedCardsBuf told = FilterPackedCards(baseInts, baseDoubles, baseCardCount, summonCount, kept);
             if (removedFace)
             {
-                RecomputeFaceFields(told, personDeaths, faceShare, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
+                RecomputeFaceFields(told, personDeaths, faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
             }
             if (removedRole)
             {
@@ -4222,7 +4229,7 @@ internal static class LiveActivityKernel
                         }
                         if (removedFace)
                         {
-                            RecomputeFaceFields(outBuf, personDeaths, faceShare, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, keptExt);
+                            RecomputeFaceFields(outBuf, personDeaths, faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, keptExt);
                         }
                         if (removedRole)
                         {
@@ -4235,7 +4242,7 @@ internal static class LiveActivityKernel
                     PackedCardsBuf toldOut = FilterPackedCards(baseInts, baseDoubles, baseCardCount, summonCount, kept);
                     if (removedFace)
                     {
-                        RecomputeFaceFields(toldOut, personDeaths, faceShare, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
+                        RecomputeFaceFields(toldOut, personDeaths, faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
                     }
                     if (removedRole)
                     {
@@ -4307,7 +4314,7 @@ internal static class LiveActivityKernel
                         }
                         if (removedFace)
                         {
-                            RecomputeFaceFields(outBuf, personDeaths, faceShare, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, keptExt);
+                            RecomputeFaceFields(outBuf, personDeaths, faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, keptExt);
                         }
                         if (removedRole)
                         {
@@ -4320,7 +4327,7 @@ internal static class LiveActivityKernel
                     PackedCardsBuf toldOut = FilterPackedCards(baseInts, baseDoubles, baseCardCount, summonCount, kept);
                     if (removedFace)
                     {
-                        RecomputeFaceFields(toldOut, personDeaths, faceShare, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
+                        RecomputeFaceFields(toldOut, personDeaths, faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
                     }
                     if (removedRole)
                     {

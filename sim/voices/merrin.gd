@@ -374,6 +374,9 @@ const LINES = {
 	"ward_thanks_quiet": "And the Demon stayed away, heaven be praised!",
 	"ward_thanks_other_victim": "Oh, but it could do nothing for poor {name}, heaven help them!",
 	"sighting_borrowed_face": "But {name} is proven good! Then what was it I saw, wearing that dear face like a mask?",
+	"own_face_watch": "I watched {block} {when}, and beheld myself, walking! A Changeling goes about in my face! Oh, it chills the blood!",   # Michael, Dec 22
+	"own_face_seen": "I saw my own face upon {block} {when}, and no soul of mine behind it! A Changeling walks among us!",   # Michael, Dec 22
+	"own_face_answer": "It was not I on {block} {when}! It was a Changeling, and I saw it with these very eyes, wearing my face!",   # Michael, Dec 22
 	"ward_thanks_attacked": "And the Demon came for me! Came for me! I'd be dead without that ward!",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "Oh, watch {name}! See if they slip out on {block} tonight, heaven help us!",
@@ -393,6 +396,7 @@ const LINES = {
 	"confront_suggest_confessor": ["Seen on {night}? The Confessor's work, not mine!"],
 	"confront_suggest_changeling": ["It was not I on {block}! Could something have worn my face? I shudder to think of it!"],   # Michael, Dec 22
 	"suggest_changeling_public": "I was safe at home on {night}! Then who walked {block}? Dare I say it... a Changeling, in my face?",   # Michael, Dec 22
+	"suggest_changeling_public_again": "Again I say it, I was at home on {night}! Might not a Changeling have walked {block} in my place?",   # Michael, Dec 23
 	"confront_deny": ["No! Whatever {reader} says about {night}, it is false!"],
 	"confront_deny_plain": ["A false reading! I am not evil, I swear it!"],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading named me with {dead}, and the Demon took {dead}! Now it points at me! A cruel falsehood!"],   # Michael, Dec 12

@@ -370,6 +370,9 @@ const LINES = {
 	"ward_thanks_quiet": "The Demon didn't come for me, thank heaven.",
 	"ward_thanks_other_victim": "I only wish it could have spared {name} too.",
 	"sighting_borrowed_face": "But {name} is proven good. Please, if that wasn't them, who was looking out from their face?",
+	"own_face_watch": "I watched {block} {when}, and I saw myself out there. Please believe me, a Changeling is wearing my face.",   # Michael, Dec 22
+	"own_face_seen": "I saw someone on {block} {when}, and they had my face. It frightens me. It must be a Changeling.",   # Michael, Dec 22
+	"own_face_answer": "That wasn't me on {block} {when}. It was a Changeling. I saw it too, with my own face, and I haven't slept well since.",   # Michael, Dec 22
 	"ward_thanks_attacked": "And it saved me. The Demon came for me, and I'd be dead without it.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "If you would... watch {name}. See if they go out on {block} tonight. I'm sorry to ask.",
@@ -389,6 +392,7 @@ const LINES = {
 	"confront_suggest_confessor": ["If I was seen on {night}, it was the Confessor. Not me, I swear it."],
 	"confront_suggest_changeling": ["It wasn't me on {block} on {night}. What if something wore my face? It frightens me."],   # Michael, Dec 22
 	"suggest_changeling_public": "I was home on {night}, I promise. If someone saw me on {block}... oh, what if something was wearing my face?",   # Michael, Dec 22
+	"suggest_changeling_public_again": "I can only say it again: I was home on {night}. Please, couldn't it have been a Changeling on {block}?",   # Michael, Dec 23
 	"confront_deny": ["No. Please. Whatever {reader} says about {night}, it isn't true."],
 	"confront_deny_plain": ["That reading isn't right. I'm not evil, I promise."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading named me with poor {dead}, and the Demon took {dead}. It points at me now, and it's wrong, I swear it."],   # Michael, Dec 12

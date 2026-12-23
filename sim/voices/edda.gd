@@ -368,6 +368,9 @@ const LINES = {
 	"ward_thanks_quiet": "Demon didn't trouble me, as it turned out.",
 	"ward_thanks_other_victim": "Shame it did nothing for {name}.",
 	"sighting_borrowed_face": "But {name}'s proven good, and I know what I saw. So who'd gone and borrowed their face?",
+	"own_face_watch": "I was watching {block} {when} and saw myself stroll by. I know where I was standing, so that's a Changeling in my face.",   # Michael, Dec 22
+	"own_face_seen": "On {block} {when}, I saw someone going about with my face on. That'll be a Changeling, and a cheeky one.",   # Michael, Dec 22
+	"own_face_answer": "That was no more me on {block} {when} than the kettle was. A Changeling had my face on, and I saw it go by.",   # Michael, Dec 22
 	"ward_thanks_attacked": "Just as well, because the Demon came for me, and I'd be dead without it.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "Watch {name}, then. See if they stir from {block} tonight.",
@@ -387,6 +390,7 @@ const LINES = {
 	"confront_suggest_confessor": ["If anyone saw me on {night}, that's the Confessor's doing."],
 	"confront_suggest_changeling": ["Weren't me on {block} that night, dear. I do wonder if something borrowed my face."],   # Michael, Dec 22
 	"suggest_changeling_public": "I was home on {night}, not traipsing about {block}. Makes me wonder if something's borrowed my face.",   # Michael, Dec 22
+	"suggest_changeling_public_again": "Same as I told you before: home on {night}. If that was my face on {block}, maybe something had borrowed it.",   # Michael, Dec 23
 	"confront_deny": ["No, dear. Whatever {reader} says about {night}, it isn't so."],
 	"confront_deny_plain": ["That reading's wrong, love. I'm not evil."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading put me with {dead}, and the Demon took {dead}. Leaves me, and it's wrong. Let's not waste the evening."],   # Michael, Dec 12

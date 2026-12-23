@@ -174,13 +174,16 @@ const LIST_KEYS: Array = ["lines", "derived", "arguments", "circumstantial", "te
 const MAP_KEYS: Array = ["positions", "answers", "reasons", "citations", "faults", "challenges", "reading_challenges"]
 
 const CONTEXT_KINDS: Array = ["claim", "secret_claim", "context"]
-const NIGHT_KINDS: Array = ["sighting", "alibi", "coverage", "refusal"]  # a refusal only with its night (is_night)
+const NIGHT_KINDS: Array = ["sighting", "alibi", "coverage", "refusal", "own_face"]  # a refusal only with its night (is_night)
 ## Reports read with their night's movement cards. A Warden's guard is one: on a quiet night
 ## it says the Demon came to the guarded door (LiveActivity._quiet_guards), which only means
 ## something beside who was seen near that block that night. Alone it moved no one (Quill,
 ## Nov 19: a guard cited with a sighting on the guarded block counted as the sighting alone,
-## while the Test juror, judging the case whole, counted both).
-const NIGHT_ROLES: Array = ["lamplighter", "nightwatch", "warden"]
+## while the Test juror, judging the case whole, counted both). A Confessor's reading is one too: it
+## says where the soul it called was that night. Read apart, "I was home" counted against the
+## Confessor once for the reading and again for any sighting it explains, and a lookout showing the
+## soul going out never vouched for it (playtest 84166, Fenwick on Odette; Michael, Dec 22).
+const NIGHT_ROLES: Array = ["lamplighter", "nightwatch", "warden", "confessor"]
 const TRACE_KINDS: Array = ["trace"]
 ## What the Hexer factor reads besides the profile cards (LiveActivity: presence_cards).
 const DAY_KINDS: Array = ["location", "watch_log", "evening"]
@@ -882,7 +885,9 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 		for k in night_keys:
 			for id in nights[k]:
 				placed[id] = true
-			out.append({"key": "night:%d" % k, "ids": nights[k], "ctx": explain.call(nights[k], ["claim", "secret_claim"]), "kind": "unit"})
+			# "I saw my own face" on another night still says a Changeling is about (Michael, Dec 22).
+			var faces: Array = held.filter(func(id): return by_id[id].kind == "own_face" and id not in nights[k])
+			out.append({"key": "night:%d" % k, "ids": nights[k], "ctx": explain.call(nights[k], ["claim", "secret_claim"]) + faces, "kind": "unit"})
 		for id in held:
 			if by_id[id].kind in TRACE_KINDS and not placed.has(id):
 				placed[id] = true

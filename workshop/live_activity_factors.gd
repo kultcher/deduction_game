@@ -399,7 +399,7 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 		var seen_meta: Dictionary = {}
 		for c in cards:
 			var ck: String = str(c.get("kind", ""))
-			if ck in ["sighting", "alibi", "coverage", "secret_claim", "trace"] or is_night_refusal(c) or c.has("relay_source") or bool(c.get("known_self", false)) \
+			if ck in ["sighting", "alibi", "coverage", "secret_claim", "trace", "own_face"] or is_night_refusal(c) or c.has("relay_source") or bool(c.get("known_self", false)) \
 					or (ck in ["report", "claim"] and _move_role_code(str(c.get("role", ""))) != 6):
 				contest_cards.append(c)
 			elif ck in ["report", "claim"]:
@@ -514,12 +514,149 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 	var bridge = SolverBackend._bridge()
 	var private_ids: Array = cards.filter(func(x): return x.get("known_self", false)).map(func(x): return str(x.get("id", "")))
 	var disproved: Dictionary = _disproved_vouches(view, checked)
-	var batch_out: Array = _sighting_contests_cs_batch(view, ids, env, cards, curse, profiles, guard_items, by_person, silent, cursed_by, private_ids, disproved, has_curse, stride, bridge)
+	# Own-face rules read own_faces/share_told/face_told/says_there (PR #1340); keep one copy
+	# of those rules in GDScript (Lantern on #1338).
+	var has_own_face: bool = float(env.get("face", {}).get("share", 0.0)) > 0.0 and cards.any(func(c): return str(c.get("kind", "")) == "own_face" and not bool(c.get("quoted", false)))
+	var batch_out: Array = _sighting_contests_slow(view, ids, env, cards, checked, curse, profiles, guard_items, by_person, silent, cursed_by, private_ids, disproved, has_curse, stride, bridge) if has_own_face \
+		else _sighting_contests_cs_batch(view, ids, env, cards, curse, profiles, guard_items, by_person, silent, cursed_by, private_ids, disproved, has_curse, stride, bridge)
 	if cr_key != "":
 		if _contests_result_cache.size() >= 2048:
 			SolverBackend.evict_half(_contests_result_cache)
 		_contests_result_cache[cr_key] = batch_out
 	return batch_out
+
+
+## GDScript fallback for sighting contests when an unquoted own_face claim is in play
+## with a Changeling on the script (Lantern on #1338). Also used as the parity test oracle.
+static func _sighting_contests_slow(
+	view: Dictionary,
+	ids: Array,
+	env: Dictionary,
+	cards: Array,
+	checked: Array,
+	curse: Dictionary,
+	profiles: Array,
+	guard_items: Array,
+	by_person: Dictionary,
+	silent: Dictionary,
+	cursed_by: Dictionary,
+	private_ids: Array,
+	disproved: Dictionary,
+	has_curse: bool,
+	stride: int,
+	bridge
+) -> Array:
+	var n: int = ids.size()
+	var alt_cache: Dictionary = {}
+	var guard_cache: Dictionary = {}
+	var minus_cache: Dictionary = {}
+	var told_cache: Dictionary = {}
+	var outsider_cache: Dictionary = {}
+	var outsider_with: Dictionary = {}
+	var outsider_profiles: Callable = func(private: Array) -> PackedFloat64Array:
+		var pkey: String = str(private)
+		if not outsider_with.has(pkey):
+			var outside: Array = (checked if private.size() == private_ids.size() else _with_forced(view, cards.filter(func(x): return str(x.get("id", "")) not in private))) \
+				.filter(func(x): return str(x.get("id", "")) not in private)
+			var p_out: Dictionary = _pack_activity_cards(ids, env.homes, outside, {}, {}, curse, env.get("summon", []), env.get("face", {}))
+			outsider_with[pkey] = bridge.LiveAllProfiles(env.has_curse, env.homes, env.deaths, env.demon_events, env.has_curse, env.curse_from, env.curse_until,
+				p_out.ints, p_out.doubles)
+		return outsider_with[pkey]
+	var evil_n: float = float(view.get("evil_count", 1))
+	var weights: Array = [maxf(0.0, 1.0 - evil_n / float(n)), maxf(0.0, evil_n - 1.0) / float(n), 1.0 / float(n)]
+	var alt_of: Callable = func(pi: int, full: Array, cursed: int) -> Dictionary:
+		var private: Array = private_ids.duplicate()
+		for t in full + ([cursed] if cursed >= 0 else []):
+			for id in disproved.get("%s:%s" % [ids[pi], ids[t]], []):
+				if not id in private:
+					private.append(id)
+		private.sort()
+		var key: String = str([full, cursed])
+		if not alt_cache.has(key):
+			var full_ids: Array = full.map(func(x): return ids[x])
+			var cursed_id: String = ids[cursed] if cursed >= 0 else ""
+			var minus: Array = cards.filter(func(c):
+				var src: String = str(c.get("source", ""))
+				var rel: String = str(c.get("relay_source", "~"))
+				var movement: bool = c.kind == "sighting" or (c.kind == "report" and str(c.get("role", "")) in ["nightwatch", "confessor"]) or _monitor_nobody(c)
+				if c.kind == "alibi" and c.has("relay_source") and not c.get("quoted", false):
+					return not (rel in full_ids or (rel == cursed_id and _told_cursed(curse, c)))
+				if c.kind == "alibi" and not c.get("quoted", false) and str(c.get("subject", "")) != src:
+					return not (src in full_ids or (src == cursed_id and _told_cursed(curse, c)))
+				return not (movement and (src in full_ids or rel in full_ids or ((src == cursed_id or rel == cursed_id) and _told_cursed(curse, c)))))
+			told_cache[key] = minus
+			minus = _with_forced(view, minus)
+			var packed_minus: Dictionary = _pack_activity_cards(ids, env.homes, minus, {}, {}, curse, env.get("summon", []), env.get("face", {}))
+			alt_cache[key] = bridge.LiveAllProfiles(
+				has_curse, env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
+				packed_minus.ints, packed_minus.doubles)
+			if not guard_items.is_empty():
+				guard_cache[key] = _guard_alt(guard_items, env, packed_minus, has_curse, stride)
+			minus_cache[key] = minus
+		var out_key: String = key + str(private)
+		if not private.is_empty() and not outsider_cache.has(out_key):
+			var minus_out: Array = minus_cache[key].filter(func(x): return str(x.get("id", "")) not in private) if private.size() == private_ids.size() \
+				else _with_forced(view, told_cache[key].filter(func(x): return str(x.get("id", "")) not in private))
+			var packed_out: Dictionary = _pack_activity_cards(ids, env.homes, minus_out, {}, {}, curse, env.get("summon", []), env.get("face", {}))
+			outsider_cache[out_key] = bridge.LiveAllProfiles(
+				has_curse, env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
+				packed_out.ints, packed_out.doubles)
+		var raw: PackedFloat64Array = alt_cache[key]
+		var b: int = pi * stride
+		var alt: Array = [raw[b], raw[b + 1], raw[b + 2], raw[b + 3] if has_curse else 0.0]
+		var with_c: Array = [float(profiles[pi].good), float(profiles[pi].minion), float(profiles[pi].demon)]
+		var alt_c: Array = alt
+		if not private.is_empty():
+			var raw_o: PackedFloat64Array = outsider_cache[out_key]
+			var out_w: PackedFloat64Array = outsider_profiles.call(private)
+			with_c = [out_w[b], out_w[b + 1], out_w[b + 2]]
+			alt_c = [raw_o[b], raw_o[b + 1], raw_o[b + 2]]
+		var c: float = 0.0
+		for a in range(3):
+			c += weights[a] * (with_c[a] / alt_c[a] if alt_c[a] > 1e-30 else 1.0)
+		var out_sub: Dictionary = {"alt": alt, "c": c}
+		if guard_cache.has(key):
+			out_sub["guard_alt"] = guard_cache[key].map(func(col): return col[pi])
+		return out_sub
+	var out: Array = []
+	var persons: Array = by_person.keys()
+	persons.sort()
+	for pi in persons:
+		var counts: Dictionary = by_person[pi]
+		var sighters: Array = counts.keys()
+		sighters.sort_custom(func(a, b): return counts[a] > counts[b] or (counts[a] == counts[b] and a < b))
+		sighters = sighters.slice(0, Tuning.Workshop.SIGHTER_CONTEST_MAX)
+		var quiet: Dictionary = silent.get(pi, {})
+		var watchers: Array = quiet.keys().filter(func(t): return not t in sighters)
+		watchers.sort_custom(func(a, b): return quiet[a] > quiet[b] or (quiet[a] == quiet[b] and a < b))
+		sighters += watchers.slice(0, 1)
+		var k: int = sighters.size()
+		var subsets: Array = []
+		for m in range(1, 1 << k):
+			var full: Array = []
+			for j in range(k):
+				if m & (1 << j):
+					full.append(sighters[j])
+			full.sort()
+			subsets.append(alt_of.call(pi, full, -1))
+		var conv: Array = []
+		for j in range(k):
+			if not cursed_by.has("%d:%d" % [pi, sighters[j]]):
+				conv.append([])
+				continue
+			var per: Array = []
+			for m in range(1, 1 << k):
+				if not (m & (1 << j)):
+					continue
+				var full: Array = []
+				for jj in range(k):
+					if jj != j and m & (1 << jj):
+						full.append(sighters[jj])
+				full.sort()
+				per.append(alt_of.call(pi, full, sighters[j]))
+			conv.append(per)
+		out.append({"person": pi, "sighters": sighters, "subsets": subsets, "converted": conv})
+	return out
 
 
 ## Single C# batch for sighting contests: handles alt_of, quiet-night guards (Codex on #243),
@@ -547,6 +684,8 @@ static func _sighting_contests_cs_batch(
 	assert(n <= 30)
 	var face_cfg: Dictionary = env.get("face", {})
 	var face_share: float = float(face_cfg.get("share", 0.0))
+	var face_ends: int = int(face_cfg.get("ends", 2147483647))
+	var face_after_end: float = float(face_cfg.get("after_end", 0.0))
 	var innocents_mask: int = 0
 	var face_idle := PackedInt32Array([-1, -1, -1, -1, -1, -1, -1, -1, -1, -1])
 	var id_idx: Dictionary = {}
@@ -615,7 +754,10 @@ static func _sighting_contests_cs_batch(
 		var meta: int = 0
 		if face_share > 0.0 and ck == "report" and str(c.get("role", "")) == "sexton" and not bool(c.get("quoted", false)):
 			meta |= 1
-		elif innocents_mask != 0:
+		if innocents_mask != 0:
+			# Removing an unquoted relay can take away its teller's implicit Medium role (Codex on #1338).
+			if ri >= 0 and (innocents_mask & (1 << ri)) != 0 and not bool(c.get("quoted", false)):
+				meta |= 1
 			if si >= 0 and (innocents_mask & (1 << si)) != 0 and (ck in ["report", "claim", "secret_claim"] or c.has("hearing_weight")):
 				meta |= 1
 			elif ck == "sighting" and not bool(c.get("quoted", false)):
@@ -771,7 +913,7 @@ static func _sighting_contests_cs_batch(
 	var flat: PackedFloat64Array = bridge.LiveComputeContestBatch(
 		has_curse, env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
 		nw_err, GOOD_OWN_ALIBI_OUT, STAY_HOME_ALIBI_OUT,
-		face_share, innocents_mask, face_idle, card_raw_err, card_meta,
+		face_share, face_ends, face_after_end, innocents_mask, face_idle, card_raw_err, card_meta,
 		int(packed_base.base_cards), int(packed_base.summon_count), int(packed_base.next_inc_tok),
 		packed_base.ints, packed_base.doubles,
 		card_rem_mask, card_cur_mask,

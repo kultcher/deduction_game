@@ -617,6 +617,8 @@ public partial class SolverBridge : RefCounted
         double goodOwnAlibiOut,
         double stayHomeAlibiOut,
         double faceShare,
+        int faceEnds,
+        double faceAfterEnd,
         int innocentsMask,
         int[] faceIdleByRole,
         double[] baseCardReportErrs,
@@ -637,7 +639,7 @@ public partial class SolverBridge : RefCounted
         LiveActivityKernel.ComputeContestBatch(
             includeConverted, personHomes, personDeaths, demonEvents, hasCurse, curseFrom, curseUntil,
             nwErr, goodOwnAlibiOut, stayHomeAlibiOut,
-            faceShare, innocentsMask, faceIdleByRole, baseCardReportErrs, cardMeta,
+            faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, baseCardReportErrs, cardMeta,
             baseCardCount, summonCount, nextIncTok, baseInts, baseDoubles,
             cardRemoveMask, cardCursedMask,
             delayedDemon, guardNights, guardTargets, altQueries, outQueries, outPrivCards);

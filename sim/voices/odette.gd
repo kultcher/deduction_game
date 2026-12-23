@@ -368,6 +368,9 @@ const LINES = {
 	"ward_thanks_quiet": "The Demon didn't bother with me, as it happens.",
 	"ward_thanks_other_victim": "A pity it couldn't do anything for {name}.",
 	"sighting_borrowed_face": "But {name}'s proven good, so someone else was wearing their face. I'd call it flattering, if it weren't so ghastly.",
+	"own_face_watch": "I watched {block} {when} and saw myself go by. I didn't care for the walk. A Changeling is wearing my face.",   # Michael, Dec 22
+	"own_face_seen": "I saw myself on {block} {when}. One likes to think one is unique. It was a Changeling.",   # Michael, Dec 22
+	"own_face_answer": "That was a Changeling on {block} {when}. I saw it wearing my face, so I can hardly have been behind it.",   # Michael, Dec 22
 	"ward_thanks_attacked": "As it turns out, the Demon did come for me, so I'd be dead without it. How very inconvenient that would have been.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "If you insist, watch {name}. See if they wander off {block} tonight.",
@@ -387,6 +390,7 @@ const LINES = {
 	"confront_suggest_confessor": ["If I was seen on {night}, you saw the Confessor. I was otherwise engaged."],
 	"confront_suggest_changeling": ["It wasn't me on {block}. I suppose something may have worn my face. I'd have chosen a better night."],   # Michael, Dec 22
 	"suggest_changeling_public": "I was home on {night}. If I was also on {block}, I suspect something's been borrowing my face. It has taste, at least.",   # Michael, Dec 22
+	"suggest_changeling_public_again": "I've said I was home on {night}, and repetition won't improve it. Perhaps that was a Changeling on {block}. Do consider it.",   # Michael, Dec 23
 	"confront_deny": ["No. Whatever {reader} says about {night}, it simply isn't so."],
 	"confront_deny_plain": ["That reading is wrong. I'm not evil, however disappointing that may be."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading put me with {dead}, and the Demon took {dead}. So now it's me. How tidy. It's false."],   # Michael, Dec 12

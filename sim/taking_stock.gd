@@ -89,6 +89,10 @@ static func town_band(w, t_id: String) -> String:
 static func stated(w, n, t, aloud: bool = false) -> Dictionary:
 	if w.proven_good(t.id):
 		return {"band": "good_sure", "lie": false, "why": "proved good"}  # nobody argues with a proof
+	# Nor with a Revenant's curse that fell before everyone (playtest 38229, finding 2: Kiran, Isolde and Jory each
+	# counted none of the evil hanged after Merrin's, which gave all three away).
+	if revealed_evil(w, t.id):
+		return {"band": "evil_sure", "lie": false, "why": "its curse named it before the town"}
 	if not n.is_evil():
 		return {"band": band(_questions().level(w, n, t.id)), "lie": false, "why": ""}
 	var said: Dictionary = w.evil_plan.get("stock_said", {}).get(n.id, {})

@@ -388,6 +388,9 @@ const LINES = {
 	"ward_thanks_quiet": "And happily, the Demon never took the stage at my door.",
 	"ward_thanks_other_victim": "But it did nothing for poor {name}, and there's no fine way to say that.",
 	"sighting_borrowed_face": "And yet {name} is proven good! So who was playing the part of {name} that night?",
+	"own_face_watch": "I kept watch on {block} {when}, and there upon the stage walked... myself! A Changeling is playing me!",   # Michael, Dec 22
+	"own_face_seen": "On {block} {when}, I saw a figure with a most familiar face: mine! A Changeling, playing me!",   # Michael, Dec 22
+	"own_face_answer": "The figure on {block} {when} was my understudy, a Changeling in my face! I watched the performance myself!",   # Michael, Dec 22
 	"ward_thanks_attacked": "And what timing! The Demon came for me, and but for that ward, this would be my final bow.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "Then train your eyes on {name}, friend! See if they creep from {block} tonight!",
@@ -407,6 +410,7 @@ const LINES = {
 	"confront_suggest_confessor": ["Seen out on {night}? Then you saw the Confessor's handiwork, not mine."],
 	"confront_suggest_changeling": ["It wasn't me on {block} on {night}. Might someone have worn my face like a costume?"],   # Michael, Dec 22
 	"suggest_changeling_public": "On {block} on {night}? I was at home, friends! Might some Changeling have been playing my part?",   # Michael, Dec 22
+	"suggest_changeling_public_again": "My lines haven't changed, friends: on {night} I was at home! Perhaps a Changeling took my part on {block}?",   # Michael, Dec 23
 	"confront_deny": ["No, my friend. Whatever {reader} says about {night}, it never happened."],
 	"confront_deny_plain": ["A false reading, my friends! I'm no villain."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading cast me alongside {dead}, and the Demon took {dead}. So the finger swings to me, and it's a false one."],   # Michael, Dec 12

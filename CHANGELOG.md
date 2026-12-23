@@ -71,6 +71,17 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   nothing. #1301
 - **The value-tally suite is fixed.** It had failed since #1308, by relying on who survived one game. #1321
 
+### Decided, not yet built
+- **What evil hears in private counts just as it would in public** (Michael), for the Poisoner's choice and the Demon's
+  kill. A gift told in private is worth what a claimed one is, and a spent one stops drawing poison. The separate
+  scores for private readings, sightings, hints and suspicions go. That ends the Dec 22 exception under which a reading
+  told to evil in private still drew the Demon. Beadle.
+- **Every Demon uses roughly the same priorities** for whom it wants dead, unless its own mechanics call for something
+  else (Michael). The Hexer has a shorter list of its own today. Beadle.
+- **A Hot that leaves only one person who could be the Augur** makes them the Demon's first target (Michael). Beadle.
+- **Evil can keep a Night Watch or a Confessor poisoned** instead of killing them (Michael), as it can a Seer, Dowser or
+  Magistrate today. Beadle.
+
 ## Dec 22, 2026
 
 ### Belief (Lantern)

@@ -368,6 +368,9 @@ const LINES = {
 	"ward_thanks_quiet": "Demon didn't come.",
 	"ward_thanks_other_victim": "Didn't help {name}, though. Wish it had.",
 	"sighting_borrowed_face": "But {name}'s proven good. So who was wearing that face?",
+	"own_face_watch": "Watched {block} {when}. Saw myself walk past. A Changeling's got my face.",   # Michael, Dec 22
+	"own_face_seen": "Saw my own face on {block} {when}. Wasn't me. A Changeling.",   # Michael, Dec 22
+	"own_face_answer": "Wasn't me on {block} {when}. A Changeling. I saw it go by.",   # Michael, Dec 22
 	"ward_thanks_attacked": "Good thing. Demon came for me. I'd be dead.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "{name}. Watch their door on {block} tonight.",
@@ -387,6 +390,7 @@ const LINES = {
 	"confront_suggest_confessor": ["Seen out on {night}? Confessor's work. Not mine."],
 	"confront_suggest_changeling": ["Wasn't me on {block}. Something with my face, maybe."],   # Michael, Dec 22
 	"suggest_changeling_public": "Wasn't me on {block} on {night}. I was home. Changeling, maybe.",   # Michael, Dec 22
+	"suggest_changeling_public_again": "Said it already. Home on {night}. Maybe a Changeling was on {block}.",   # Michael, Dec 23
 	"confront_deny": ["No. Not so."],
 	"confront_deny_plain": ["Wrong. I'm not evil."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading had me and {dead}. Demon took {dead}. Leaves me. It's wrong."],   # Michael, Dec 12
