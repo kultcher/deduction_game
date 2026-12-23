@@ -393,6 +393,11 @@ Recency is attention-only (`sim/recency.gd`):
 - **Night answers already given** (`dialogue_memory`): an NPC remembers which nights it has
   confessed its secret for (`secret_confessed_nights`), and its account of each night
   (`night_accounts`).
+  - Once it has owned a routine walk, that explains every night it could have walked (Michael, Dec 22): a claimed
+    gift that walks nightly, or an Unrequited love (`BorrowedFace.routine_covers`). It calls no sighting or Night
+    Watch list of such a night false, good or evil. A gift that walks only on some nights (the Sexton's,
+    `RoleDef.walks_some_nights`) explains only the night it owned. A denial names its night where its own
+    account of that night is "home".
   - The same secret confessed for another night is said as a repeat ("Again, I …";
     `MindAnswers.private_secret_line`).
   - A home alibi after a home account of the night before is prefixed "The same as the night
@@ -918,3 +923,5 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - 2026-12-23, a Confessor's own summons (playtest 84166): a Confessor could hold a sighting of the person it called
   that night, and that person took it for a lie. → It holds none, and a sighting of them from a Confessor who has
   told of calling them isn't taken as a lie (`LieGuilt.told_summons`).
+- 2026-12-23, admitting a night out (playtest 84166; Michael, Dec 22): someone could own a walk and then call a list
+  showing it false. → A walk they've owned is never called false, and a routine one explains every night.
