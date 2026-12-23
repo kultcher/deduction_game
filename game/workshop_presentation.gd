@@ -651,17 +651,21 @@ static func _acting_chance(g, listener_key: String, subject: String) -> float:
 static func _judged_items(g, listener_key: String) -> Array:
 	return g._workshop_evaluations.get(listener_key, {}).get("proposal", {}).get("connections", {}).get("items", [])
 
-## How much more the items holding any of these cards say against `target` in `after` than the same items
-## did in `before`, in the judge's log-odds (attention included, the acting squash not). A card the
-## listener already held counts only for what hearing it again adds. Log only.
+## How much more the items holding any of these cards say against `target` in `after` than their cards did
+## in `before`, in the judge's log-odds (attention included, the acting squash not). A card the listener
+## already held counts only for what hearing it again adds. Matched by card, not by key: a teller's second
+## reading makes a new item of both, and the first one's weight has to come off (Codex on #1301). Log only.
 static func cards_push(before: Array, after: Array, ids: Array, target: String) -> float:
-	var was: Dictionary = {}
-	for it in before:
-		was[it.key] = float(it.lean.get(target, 0.0))
+	var touched: Dictionary = {}
 	var out: float = 0.0
 	for it in after:
 		if it.cards.any(func(id): return id in ids):
-			out += float(it.lean.get(target, 0.0)) - float(was.get(it.key, 0.0))
+			out += float(it.lean.get(target, 0.0))
+			for id in it.cards:
+				touched[id] = true
+	for it in before:
+		if it.cards.any(func(id): return touched.has(id)):
+			out -= float(it.lean.get(target, 0.0))
 	return out
 
 static func bounded_suspicion(n, subject: String, missing: float = 0.1) -> float:
