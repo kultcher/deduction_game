@@ -100,7 +100,7 @@ func _run() -> void:
 	_check(canvas.pan == pan1, "...which doesn't move the view")
 	_button(canvas, to, false, true)
 	_check(canvas.group.size() >= 2 and canvas.box_from == null, "releasing selects the cards inside the box (%d)" % canvas.group.size())
-	# Dragging a card out past the left edge still removes it with the tools column
+	# Dragging a card out past the left edge still removes it, with nothing drawn over that edge now
 	# floating over the canvas (Dec 7): the strip sits under the buttons, so its
 	# label is drawn clear of the column instead.
 	var removed: Array = []

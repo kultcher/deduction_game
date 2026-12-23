@@ -97,6 +97,10 @@ func _run() -> void:
 	check(not ed.note.visible, "adding a card says nothing: the card shows it")
 	ed._begin_link(card)
 	check(ed.note.visible and "Esc" in ed.status.text and (ed._note_fade == null or not ed._note_fade.is_valid()), "while linking, the note says what to click and stays")
+	# The first note of all: a wrapping label with no width yet measured as a column of words.
+	check(ed.note.size.y < 60.0, "the first note is one line tall (%.0f px)" % ed.note.size.y)
+	await _frames(3)
+	check(ed.note.size.y < 60.0, "and stays so (%.0f px)" % ed.note.size.y)
 	var esc := InputEventKey.new()
 	esc.keycode = KEY_ESCAPE
 	esc.pressed = true
@@ -111,6 +115,9 @@ func _run() -> void:
 	check(ed.note.visible and ed.status.text == "These cards are already linked." and ed._note_fade != null and ed._note_fade.is_valid(), "a refused link says why, then fades")
 	var over_canvas: Rect2 = ed.canvas.get_global_rect()
 	check(over_canvas.encloses(ed.note.get_global_rect()), "the note sits over the cards (%s in %s)" % [ed.note.get_global_rect(), over_canvas])
+	ed.say("A long refusal, " + "with a good many words in it, ".repeat(12) + "wraps.")
+	await _frames(3)
+	check(ed.note.size.y > 60.0 and ed.note.size.y < 200.0 and ed.note.size.x < 660.0 and over_canvas.encloses(ed.note.get_global_rect()), "a long one wraps, and stays over the cards (%s)" % ed.note.get_global_rect())
 	# A second premise is selected: the button files the card it's on, not the selection.
 	var other: String = ed.board.add_blank_premise(Vector2(700, 40))
 	ed.board.selected = other

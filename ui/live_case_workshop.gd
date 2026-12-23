@@ -246,6 +246,7 @@ func _ready() -> void:
 	note.add_child(status)
 	note.hide()
 	add_child(note)
+	note.resized.connect(_seat_note)
 	context_menu = PopupMenu.new()
 	_add_subwindow(context_menu)
 	context_menu.id_pressed.connect(_context_action)
@@ -316,8 +317,16 @@ func _place_note() -> void:
 	var font: Font = status.get_theme_font("font")
 	var text_w: float = font.get_string_size(status.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 4.0
 	var width: float = minf(text_w, minf(NOTE_WIDTH, canvas.size.x - 60.0))
-	status.custom_minimum_size = Vector2(width, font.get_multiline_string_size(status.text, HORIZONTAL_ALIGNMENT_LEFT, width, 16).y)
+	# A label that wraps measures as a column of single words until it has a width, so a note that
+	# fits on one line doesn't wrap, and one that doesn't is given its width before it's measured.
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if text_w > width else TextServer.AUTOWRAP_OFF
+	status.custom_minimum_size.x = width
+	status.size = Vector2(width, 0.0)
 	note.reset_size()
+	_seat_note()
+
+## Centred at the foot of the canvas; again when a wrapped note settles at its height.
+func _seat_note() -> void:
 	var origin: Vector2 = canvas.get_global_position() - get_global_position()
 	note.position = origin + Vector2((canvas.size.x - note.size.x) / 2.0, canvas.size.y - note.size.y - 14.0)
 

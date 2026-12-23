@@ -1,5 +1,5 @@
 ## Michael's Nov 30 UI fixes (his wife's playtest): Clemency from the start of a nomination;
-## File / update case greyed out until a case is selected; a block reading names who lives
+## A premise's File button greyed out until it argues something; a block reading names who lives
 ## there; the board outlines where the player was each phase and kept each lookout.
 ##   godot --headless --path . --script res://tools/test_ui_nov30.gd
 extends SceneTree
