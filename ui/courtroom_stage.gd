@@ -510,6 +510,8 @@ func _fill_room() -> void:
 	room_grid.visible = narrow()
 	# The shortest view (150%) gives the heading's line to the speech, which names who it's about.
 	room_heading.visible = not (narrow() and size.y < SHORT_VIEW)
+	# There the rows touch as well: eight long answers ("I don't see it, but I'd hang them") need it.
+	room_grid.add_theme_constant_override("v_separation", 0 if size.y < SHORT_VIEW else 2)
 	if narrow():
 		_fill_room_grid(people)
 		_lay_out_room()

@@ -172,6 +172,8 @@ const LINES = {
 	"chime_partly": "Maybe. Not sure.",
 	"chime_unconvinced": "Don't see it.",
 	"chime_other": "Don't see it. I'd say {name}.",
+	"chime_no_hang": "Agreed. Wouldn't hang them.",   # Michael, Dec 22
+	"chime_would_hang": "Not sure about that. Still hanging them.",   # Michael, Dec 22
 	"augur_reading_hot": "Hot. At {building}, the {phase} of {day}. The Demon was there.",
 	"augur_reading_warm": "Warm. At {building}, the {phase} of {day}. Evil close by.",
 	"augur_reading_cold": "Cold. At {building}, the {phase} of {day}. Nothing near.",
@@ -205,7 +207,7 @@ const LINES = {
 	"present_partial_near": "Nearly there on {target}. One more thing and I'd vote against them.",   # Michael, Dec 15
 	"present_partial_far": "Moves me a bit. Still a long way off voting against {target}.",   # Michael, Dec 15
 	"present_accept_no_hang": "You've moved me. Not enough to hang {target}.",   # Michael, Dec 22
-	"present_reject_would_hang": "Nothing new there. I'll still vote to hang {target}.",   # Michael, Dec 22
+	"present_reject_would_hang": "Not sure that adds up. I'll still vote to hang {target}.",   # Michael, Dec 22
 	"present_unmoved": "Doesn't change my read on {target}.",
 	"present_already": "Already had {target} pegged there.",
 	"present_alt_accept": "Could still see {demon} as the Demon and {accomplice} in on it. Even so, changes how I see {target}.",

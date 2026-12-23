@@ -173,6 +173,8 @@ const LINES = {
 	"chime_partly": "Perhaps... but please, let's be sure.",
 	"chime_unconvinced": "Please, I don't think that's so.",
 	"chime_other": "Please, I don't think so. I fear {name}.",
+	"chime_no_hang": "I believe it. But please, no rope.",   # Michael, Dec 22
+	"chime_would_hang": "I doubt it. I'd still hang them, forgive me.",   # Michael, Dec 22
 	"augur_reading_hot": "It was Hot. In the {phase} of {day}, at {building}, the Demon was there with me. Forgive me, I'm still shaking.",
 	"augur_reading_warm": "It was Warm. In the {phase} of {day}, at {building}, evil was near. I felt it.",
 	"augur_reading_cold": "It was Cold. In the {phase} of {day}, at {building}, no evil came near me, I'm sure of it.",
