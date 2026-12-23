@@ -1,8 +1,8 @@
-## Builds a paper puppet from layers cut straight out of a portrait (Limner, Dec 23): Edda and Nisha so
-## far. Claude-Artisan's papercraft cutter makes the layers (docs/art/papercraft_cutter.md); copy its
+## Builds a paper puppet from layers cut straight out of a portrait (Limner, Dec 23): Edda, Nisha
+## and Constance so far. Claude-Artisan's papercraft cutter makes the layers (docs/art/papercraft_cutter.md); copy its
 ## puppet/ folder, PNGs and manifest.json, to assets/art/puppets/<id>/. The layers are cropped to their
 ## art, a fraction of the memory of full-canvas ones, and the manifest says where each goes, what it
-## moves with, and how it bends, blinks or glances. Then:
+## moves with, and how it bends, sways, blinks or glances. Then:
 ##   godot --headless --path . --script res://tools/art/build_puppet_cut.gd -- edda nisha
 ## writes ui/puppets/<id>.tscn. Everyone moves as Michael asked on Dec 22: talking with a slight bob,
 ## blinks, glances and a slow idle; no nod, tilt or shrug.
@@ -73,6 +73,9 @@ func _build(id: String) -> void:
 			# The rig's breeze peaks at 2.25 times the amount.
 			s.set_meta("bend", {"root_px": _v(l.bend.root) - at, "reach_px": l.bend.reach,
 				"amount": l.bend.degrees / 2.25, "stiffness": 45.0})
+		if l.has("sway"):           # hangs and swings stiffly, like an earring
+			s.set_meta("sway", l.sway.degrees)
+			s.set_meta("period", l.sway.period)
 		if l.has("lid"):
 			var lid = {"left_px": l.lid.corners[0] - l.x, "right_px": l.lid.corners[1] - l.x, "skew": l.lid.skew, "drop_px": l.lid.drop}
 			if l.lid.has("mask"):
