@@ -65,6 +65,9 @@ func _game(sd: int):
 	if not ("confessor" in w.case_script.town):
 		w.case_script.town.append("confessor")
 	w.case_script.secrets = []
+	# Without a Changeling on the script, so the summons is the only excuse to give (test_blame_changeling
+	# has the choice between them).
+	w.case_script.minions.erase("changeling")
 	return g
 
 func _place_of(n) -> String:

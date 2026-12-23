@@ -127,6 +127,7 @@ func _init() -> void:
 	var all_face := true
 	for d in range(2, 22):
 		w.day = d
+		plain.dialogue_memory.erase("face_blamed")  # a fresh soul each time: once given, an answer stands (Michael, Dec 22)
 		var g: Dictionary = Confront.sighting(w, plain, 1, plain.home_block, reader.name)
 		if not g.is_empty():
 			guesses += 1

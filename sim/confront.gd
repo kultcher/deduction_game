@@ -86,26 +86,95 @@ static func _owned(w, n, ba: Dictionary, reader: String) -> Dictionary:
 	ba["done"] = true
 	return ba
 
+## Whether "something wore my face" can explain a townsperson's sighting of `n` out on `block` on night
+## `nd`: a Changeling on the script, no Sexton's toll `n` knows of (it walks as itself while the bell holds),
+## and `n` doesn't know the Changeling was dead by then.
+static func changeling_fits(w, n, nd: int, block: String) -> bool:
+	return w.case_script != null and "changeling" in w.case_script.minions and block != "" \
+		and not load("res://sim/borrowed_face.gd").known_toll(w, n, nd) and not knows_changeling_dead(w, n, nd)
+
+## Whether `n` really knows the Changeling was dead by night `nd` (Michael, Dec 22): from its own Gravedigger's
+## or Executor's reading, or one it has heard from someone publicly proven good. No one else's word is enough
+## (Lantern's test, as the judge has it). Hanged on day D it's gone from night D; killed in the night, from the
+## next.
+static func knows_changeling_dead(w, n, nd: int) -> bool:
+	var known: Array = n.info_log.duplicate()
+	for src_id in n.known_claims:
+		if w.proven_good(str(src_id)):
+			known.append_array(n.known_claims[src_id].get("readings", []))
+	return known.any(func(e):
+		if not (e is Dictionary) or not (str(e.get("role", "")) in ["gravedigger", "executor"]) or str(e.get("data", {}).get("role", "")) != "changeling":
+			return false
+		var dead = w.by_id.get(str(e.data.get("executed", e.data.get("target", ""))))
+		return dead != null and not dead.alive and (int(dead.death_day) < nd or (int(dead.death_day) == nd and str(dead.death_cause) == "executed")))
+
+## Whether `n` has blamed a stolen face for being seen on night `nd`. It keeps to that: it doesn't call a
+## witness of the same night a liar afterwards.
+static func blamed_face(n, nd: int) -> bool:
+	return bool(n.dialogue_memory.get("face_blamed", {}).get(str(nd), false))
+
+## What `n` settled on for that night (true: a stolen face; false: some other answer), kept from then on, so
+## it never calls the witness a liar one day and blames the Changeling for the same sighting the next.
+static func _settle(n, nd: int, blamed: bool) -> void:
+	var told: Dictionary = n.dialogue_memory.get("face_blamed", {})
+	told[str(nd)] = blamed
+	n.dialogue_memory["face_blamed"] = told
+
+static func _settled(n, nd: int) -> bool:
+	return n.dialogue_memory.get("face_blamed", {}).has(str(nd))
+
+static func _blame(w, n, nd: int, slots: Dictionary, public: bool) -> Dictionary:
+	_settle(n, nd, true)
+	var to: String = " (told the town)" if public else ""
+	var data: Dictionary = {"answer": "changeling", "public": public}
+	if n.is_evil() and str(n.history.get(w.time_key(nd, C.NIGHT), "home")).begins_with("night:"):
+		data.merge({"lie": true, "why": "denying a true sighting of its night's work"})
+		w.dlog.think(n.id, "lie", "Seen out on night %d: says it was home and blames the Changeling%s." % [nd, to], data)
+	else:
+		w.dlog.think(n.id, "confront", "Seen out on night %d, when I was home: perhaps the Changeling wore my face%s." % [nd, to], data)
+	return _line(n, "suggest_changeling", slots)
+
+## Before the town, denying `witness`'s sighting of it on night `nd` or defending itself against one: the
+## stolen-face guess, or {} to say what it would have said (Michael, Dec 22: beside "you're lying" at the
+## meeting and the Confessor's summons at a nomination). An even draw where it fits, on its own seeded stream
+## as in private, so it takes no new constant and moves nothing else. Speech only: no card, no extra relief.
+## Never against the player's own lookout, which a stolen face can't fool: the caller sees to it.
+static func town_blames_face(w, n, nd: int, block: String, witness: String) -> Dictionary:
+	if not changeling_fits(w, n, nd, block):
+		return {}
+	if not _settled(n, nd):
+		_settle(n, nd, _pick(w, n, [true, false], ["town_sighting", nd]))
+	if not blamed_face(n, nd):
+		return {}
+	return _blame(w, n, nd, {"night": C.public_nights(C.ordinal_night(nd)), "block": C.block_name(block), "reader": witness}, true)
+
 ## Pressed with a sighting of them out on `block` on night `nd`, which they've answered with "I
 ## was home", told by `witness` (a name): a Changeling or Confessor guess in place of "the witness
 ## is lying", where the script allows one and the draw picks it. {} to keep "the witness is lying".
 static func sighting(w, n, nd: int, block: String, witness: String) -> Dictionary:
 	var opts: Array = ["lying"]
-	if w.case_script != null and "changeling" in w.case_script.minions and block != "":
+	if changeling_fits(w, n, nd, block) and (blamed_face(n, nd) or not _settled(n, nd)):
 		opts.append("changeling")
 	var loc: String = _cx().excuse_place(w, n, nd, block)
 	if loc != "":
 		opts.append("confessor")
 	if opts.size() == 1:
+		_settle(n, nd, false)
 		return {}
 	var pick: String = _pick(w, n, opts, ["sighting", witness, nd, block])
+	if "changeling" in opts and blamed_face(n, nd):
+		pick = "changeling"  # its story so far
+	if pick != "changeling":
+		_settle(n, nd, false)
 	if pick == "lying":
 		return {}
 	var slots: Dictionary = {"night": C.ordinal_night(nd), "block": C.block_name(block), "reader": witness}
+	if pick == "changeling":
+		return _blame(w, n, nd, slots, false)
 	if n.is_evil():
-		w.dlog.think(n.id, "lie", "Seen out on night %d: says it was home and blames the %s." % [nd, "Changeling" if pick == "changeling" else "Confessor's summons"], {"lie": true, "why": "denying a true sighting of its night's work", "answer": pick})
+		w.dlog.think(n.id, "lie", "Seen out on night %d: says it was home and blames the Confessor's summons." % nd, {"lie": true, "why": "denying a true sighting of its night's work", "answer": pick})
 	else:
-		w.dlog.think(n.id, "confront", "Seen out on night %d, when I was home: perhaps the %s." % [nd, "Changeling wore my face" if pick == "changeling" else "Confessor summoned me"])
+		w.dlog.think(n.id, "confront", "Seen out on night %d, when I was home: perhaps the Confessor summoned me." % nd)
 	return _line(n, "suggest_" + pick, slots)
 
 ## The approved lines and plain forms (Michael, Dec 12; Herald's drafts).
