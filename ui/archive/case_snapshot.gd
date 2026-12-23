@@ -58,18 +58,23 @@ static func facts(g, plan: Dictionary, report: Dictionary, kind: String) -> Dict
 		"won": w.winner == "good", "day": w.day, "ending": w.end_reason,
 		"good_alive": w.living_good().size(), "good_total": w.npcs.size() - evil.size(),
 		"evil_alive": evil.filter(func(n): return n.alive).size(), "evil_total": evil.size(),
-		"people": w.npcs.map(func(n): return _person(n, steps[n.id])),
+		"people": w.npcs.map(func(n): return _person(w, n, steps[n.id])),
 		"demon": w.demon_id, "first_demon": _first_demon(w), "minions": w.minion_ids.duplicate(),
 		"bluffs": w.bluffs.map(func(r): return {"role": r, "used_by": _users(w, evil, r)}),
 		"nominations": _nominations(g), "votes": _votes(g), "demon_lookouts": _demon_lookouts(w),
-		"spoiled": g.prediction_spoiled, "identified": _identified(g), "influence": _influence(report)}
+		"spoiled": g.prediction_spoiled, "identified": _identified(g), "influence": _influence(report), "notes": g.case_notes}
 
 
-static func _person(n, step: Dictionary) -> Dictionary:
+static func _person(w, n, step: Dictionary) -> Dictionary:
 	return {"id": n.id, "name": n.name, "role": n.role, "role_text": step.role_text, "evil": n.is_evil(),
 		"alive": n.alive, "burden": n.secret_mod, "claimed": n.claimed_role if _told(n) else "",
-		"death_cause": n.death_cause if not n.alive else "", "death_day": n.death_day if not n.alive else -1,
+		"death_cause": n.death_cause if not n.alive else "", "death_day": n.death_day if not n.alive else -1, "lies": _lies(w, n.id),
 		"guess": step.get("guess", ""), "guess_correct": step.get("guess_correct", false)}
+
+
+## Every lie they told, as CaseMetrics.lies_told counts them for the whole town (the "Best Liar": Michael, Dec 23).
+static func _lies(w, id: String) -> int:
+	return w.dlog.entries.filter(func(e): return e["actor"] == id and e["type"] == "think" and e["data"].get("topic", "") == "lie").size()
 
 
 ## They've told someone a role: the town, or you (as RevealPlan.key_moments counts it).

@@ -408,8 +408,16 @@ The last item before Dec 21, Succession breaks earlier clears, was checked and c
     - **Left out:** the tutorial, headless and test games.
     - **Status:** saving each finished case and reopening its reveal is built. The screens wait for
       Michael's look at the mockup.
-    - **Waiting on Michael:** how a replayed seed counts, unfinished cases, importing old logs, and which
-      extra figures to include.
+    - **Rules (Michael, Dec 23):** every attempt at a case is kept, but only the first counts toward the
+      figures (the same seed, town size and script). Unfinished cases aren't kept. Old logs are
+      imported, marked as such, without the reveal button.
+    - **Also on each case:** date played, "Play this case again", the player's notes, a favourite star,
+      and final guesses beside the truth. The list filters by script, result and Storyteller.
+    - **Also in the summary:** Fastest Catch (the earliest day the Demon was hanged), The One That Got
+      Away (losses where the player had named the Demon), Unluckiest Soul (who dies most), Best Liar
+      (the most lies by one person in a case), win streaks, and the record for each script. Best Ally and
+      Worst Enemy go by win or loss rate, with at least three games together, for people as well as
+      roles. Left out: Closest Call and Most Fooled By.
   - **The case history** (Michael's idea, Nov 27): a post-game breakdown, possibly built on the
     logging. The player's influence in it is designed in
     [docs/design/player_influence.md](docs/design/player_influence.md) (#1069), and its first

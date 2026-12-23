@@ -132,7 +132,7 @@ var notes_dir: String = CaseNotesStore.NOTES_DIR
 var _notes_key: String = ""
 var archive_dir: String = CaseArchive.default_dir()
 var script_is_dynamic: bool = false   # the script came from the New Case screen's Dynamic pick
-var _archived: Dictionary = {}        # {"g", "id", "when"}: the finished case in the archive
+var _archived: Dictionary = {}        # {"g", "id", "when", "case"}: the finished case in the archive, as last saved
 var roles_win: Window
 var toolkit_win: Window   # ui/main_toolkit.gd
 var toolkit_box: VBoxContainer
@@ -583,7 +583,8 @@ func _archive_case(again: bool = false) -> void:
 		var when: int = int(Time.get_unix_time_from_system())
 		_archived = {"g": g, "when": when, "id": CaseArchive.new_id(_notes_key, when)}
 	var kind: String = "default" if g.w.case_script == null or g.w.case_script.is_default() else ("dynamic" if script_is_dynamic else "custom")
-	CaseArchive.save(_archived.id, _archived.when, CaseSnapshot.build(g, DailyGuess.verdict(g), kind), archive_dir)
+	_archived["case"] = CaseSnapshot.build(g, DailyGuess.verdict(g), kind)
+	CaseArchive.save(_archived.id, _archived.when, _archived.case, archive_dir)
 
 
 var _refresh_after_reveal: bool = false
@@ -636,6 +637,9 @@ func _on_notes_changed() -> void:
 	g.case_notes = notes_edit.text
 	if _notes_key != "":
 		CaseNotesStore.save_notes(_notes_key, g.case_notes, notes_dir)
+	if _archived.get("g") == g:
+		_archived.case.facts.notes = g.case_notes   # written after the case ended
+		CaseArchive.save(_archived.id, _archived.when, _archived.case, archive_dir)
 ## The Notes button: a second click while the window is open puts it away again.
 func _toggle_notes() -> void:
 	if notes_win.visible:

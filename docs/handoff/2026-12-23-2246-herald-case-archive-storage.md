@@ -23,7 +23,7 @@
 
 Seed, population, Storyteller setting, the whole script and its kind (default, custom, dynamic), build,
 result, day, ending, how many of each side lived, everyone's true role, burden, claim and fate, your
-guesses, the Demon's bluffs and which of evil claimed them, your nominations and votes against good
+guesses and notes, how many lies each person told, the Demon's bluffs and which of evil claimed them, your nominations and votes against good
 and evil, lookouts that saw the Demon, and the influence figures.
 
 ## To move to profiles later (not moved here)
@@ -40,6 +40,8 @@ Notes (`user://notes`), settings (`user://settings.cfg`, read in six places), cu
 - `test_grim_reveal`, `test_reveal_card` and `test_reveal_solver_hold` pass.
 - Golden wasn't run: nothing under `sim/`, `game/` or `workshop/` changes, and nothing there reads the archive.
 
-## Open, with Michael
+## Decided by Michael (Dec 23), for the screens
 
-How a replayed seed counts, unfinished cases, importing old logs, and which extra figures to include.
+Every attempt at a case is kept, but only the first counts toward the figures (the same seed, town size
+and script: `case_key`). Unfinished cases aren't kept. Old logs are to be imported, marked as such, with
+no reveal. The agreed extras and figures are in the backlog item.

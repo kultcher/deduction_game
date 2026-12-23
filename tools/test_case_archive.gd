@@ -11,6 +11,7 @@ const RevealOverlay = preload("res://ui/reveal/reveal_overlay.gd")
 const DailyGuess = preload("res://ui/daily_guess.gd")
 const C = preload("res://sim/content.gd")
 const DIR := "user://test_case_archive"
+const NOTES := "Edda was \"home\".\nSo was I."
 
 var checks = 0
 var fails = 0
@@ -91,6 +92,7 @@ func _run() -> void:
 	g.new_case(3, 7)
 	_play(g)
 	check(g.state == "over", "the case played to its end")
+	g.case_notes = NOTES
 	g.influence = Waiting.new(g.influence)
 	var pending: int = g.influence.pending.size()
 	check(pending == 1, "a vote is still waiting to be weighed")
@@ -120,6 +122,8 @@ func _check_facts(g, f: Dictionary) -> void:
 	check(f.won == (w.winner == "good") and f.day == w.day and f.ending == w.end_reason, "won or lost, how and on which day")
 	check(f.good_alive == w.living_good().size() and f.good_alive + f.evil_alive == w.living().size(), "how many of each side were left")
 	check(f.people.size() == 7 and f.people.all(func(p): return p.role == w.by_id[p.id].role and p.evil == w.by_id[p.id].is_evil() and p.alive == w.by_id[p.id].alive), "everyone's true role")
+	check(f.people.map(func(p): return p.lies).reduce(func(a, b): return a + b, 0) == g.case_summary.lies_told and g.case_summary.lies_told > 0, "every lie is counted against whoever told it (%d)" % g.case_summary.lies_told)
+	check(f.notes == NOTES, "the player's notes come with it")
 	check(f.bluffs.map(func(b): return b.role) == w.bluffs, "the Demon's bluffs")
 	for b in f.bluffs:
 		check(b.used_by.all(func(who): return w.by_id[who].is_evil() and (w.by_id[who].claimed_role == b.role or w.public_claims.any(func(pc): return pc.who == who and pc.role == b.role))), "%s: only evil who claimed it used it" % b.role)
@@ -197,6 +201,12 @@ func _check_screen() -> void:
 		check(Archive.list(DIR).cases.size() == (0 if tutorial else 1), "the tutorial's case isn't kept" if tutorial else "a finished case is kept, once")
 	m._archive_case(true)
 	check(Archive.list(DIR).cases.size() == 1, "saving it again after the reveal keeps the one entry")
+	m.notes_dir = DIR + "_notes"
+	m.notes_edit.text = "Hindsight."
+	m._on_notes_changed()
+	check(Archive.list(DIR).cases.size() == 1 and Archive.list(DIR).cases[0].notes == "Hindsight.", "notes written after the end reach its entry")
+	preload("res://ui/case_notes_store.gd").save_notes(m._notes_key, "", m.notes_dir)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(m.notes_dir))
 	m._new_case()
 	m._refresh_all()
 	check(Archive.list(DIR).cases.size() == 1, "an unfinished case isn't kept")
