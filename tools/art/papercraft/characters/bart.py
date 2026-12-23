@@ -112,7 +112,7 @@ MOUTH = dict(
         ("small", dict(opn=3.5)),
         ("open", dict(opn=7, teeth=2, lift=1)),
         ("wide", dict(opn=10, teeth=3, lift=0)),
-        ("oh", dict(opn=10, lift=1, u0=0.15, u1=0.8)),
+        ("oh", dict(opn=10, lift=1, gap=(0.15, 0.85))),
     ],
 )
 
