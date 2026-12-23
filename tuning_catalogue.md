@@ -499,7 +499,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `NOMINATION_SETTLED_DAMP` | `0.3` |  | `sim/mind_meeting.gd` |
 | `NOMINATION_CONFIDENCE_SCALE` | `0.20` |  | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/autoplay.gd` |
 | `NOMINATION_PARANOIA_SCALE` | `0.5` |  | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/autoplay.gd` |
-| `NOMINATION_OWN_CLEAR_RELIEF` | `0.2` |  | `sim/mind_meeting.gd`, `tools/autoplay.gd` |
+| `NOMINATION_OWN_CLEAR_RELIEF` | `0.2` |  | `sim/mind_meeting.gd` |
 | `NOMINATION_COOLOFF_SELF` | `0.28` |  | `sim/evil.gd`, `sim/mind_meeting.gd` |
 | `NOMINATION_COOLOFF_ROOM` | `0.10` |  | `sim/evil.gd`, `sim/mind_meeting.gd` |
 | `EVIL_COUNTER_MIN_HEAT` | `0.40` |  | `sim/mind_meeting.gd` |

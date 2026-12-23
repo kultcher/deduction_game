@@ -113,6 +113,71 @@ func _run() -> void:
 	check(Evil.invention_night(killed_like, 1) == 0 and Evil.invention_night(killed_like, 0) == -1, "a talk on day 1 could tell the first night's; on day 0, nothing")
 	check(Evil.invention_night(killed_like, 4) == -1, "no talk after its death")
 
+	# None of them clears the Demon frame, as no evil plant does (Michael, Dec 12). Drawn afresh many times,
+	# beside what the gifts alone would have offered. The frame is set directly, to a living good soul.
+	var frame_was: String = str(w.evil_plan.get("demon_frame", ""))
+	w.evil_plan["demon_frame"] = w.living_good()[0].id
+	# For the check, the town has heard a reading that names the Demon, so half the offers clear the Demon
+	# beside a good soul, who may be the frame, and the script holds only gifts that do so (restored below).
+	# Nobody has claimed those gifts yet.
+	var log_was: Array = w.public_log.duplicate()
+	var claims_was: Array = w.public_claims
+	w.public_claims = []
+	w.public_event("reading", [w.demon_id], w.living_good()[1].id)
+	var town_was: Array = w.case_script.town
+	w.case_script.town = ["seer", "dowser", "surveyor"].filter(func(r): return not (r in w.bluffs))
+	var offered: int = 0
+	var cleared: int = 0
+	for i in range(60):
+		for role in Evil.fitting_dead_gifts(w, n):
+			var at: int = Evil.invention_night(dd, int(dd.death_day), role)
+			var aim: String = preload("res://sim/evil_frames.gd").bluff_target(w, role, false, n.id)
+			if at < 0 or aim == "":
+				continue
+			var raw: Dictionary = Evil._fake_dead_reading(w, n, dd, role, aim, at, true)
+			if not raw.is_empty() and preload("res://sim/evil_frames.gd").clears_demon_frame(w, raw["entry"]):
+				offered += 1
+		w.evil_plan["dead_inventions"].erase(key)
+		var again: Dictionary = Evil.dead_invention(w, n)
+		if not again.is_empty() and preload("res://sim/evil_frames.gd").clears_demon_frame(w, again["entry"]):
+			cleared += 1
+	check(offered > 0 and cleared == 0, "no invention clears the Demon frame (%d of 60 did; the gifts offered %d that would)" % [cleared, offered])
+	# One made before the frame moved to someone it clears is kept quiet while that lasts, in talk, at the
+	# meeting, and as the answer to a true relay (the stand-in review of #1291). The frame is moved directly.
+	var RC = preload("res://sim/relay_contest.gd")
+	var held: Dictionary = {}
+	for i in range(60):
+		w.evil_plan["demon_frame"] = ""
+		w.evil_plan["dead_inventions"].erase(key)
+		held = Evil.dead_invention(w, n)
+		if not held.is_empty() and str(held["dead"]) == dd.id and held["entry"]["data"].get("yes", true) == false:
+			break
+		held = {}
+	check(not held.is_empty(), "an invented Seer 'no', made while there was no Demon frame")
+	if not held.is_empty():
+		var pair: Array = held["entry"]["data"]["pair"].filter(func(x): return not w.by_id[x].is_evil())
+		w.evil_plan["demon_frame"] = pair[0]
+		var later: Dictionary = Evil.dead_invention(w, n)
+		check(later.is_empty() or str(later.get("dead", "")) != dd.id, "the frame moved to someone it clears: it isn't told")
+		var h_night: int = int(held["night"])
+		check(RC._evil_version(w, n, dd, "seer", h_night).is_empty(), "nor used to answer a true relay")
+		w.evil_plan["demon_frame"] = w.living_good().filter(func(x): return not (x.id in pair))[0].id
+		check(str(Evil.dead_invention(w, n).get("dead", "")) == dd.id, "the frame moved off them again: it can be told")
+		# With nothing committed, a fresh answer is checked too.
+		w.evil_plan["dead_inventions"].erase(key)
+		var bad: int = 0
+		for i in range(200):
+			w.evil_plan["demon_frame"] = w.living_good()[i % w.living_good().size()].id
+			var v: Dictionary = RC._evil_version(w, n, dd, "seer", h_night)
+			if not v.is_empty() and preload("res://sim/evil_frames.gd").clears_demon_frame(w, v["entry"]):
+				bad += 1
+		check(bad == 0, "none of 200 fresh answers to a true relay clears the frame (%d did)" % bad)
+	w.case_script.town = town_was
+	w.public_log = log_was
+	w.public_claims = claims_was
+	w.evil_plan["demon_frame"] = frame_was
+	w.evil_plan["dead_inventions"].erase(key)
+
 	rec = Evil.dead_invention(w, n)
 	if rec.is_empty() or str(rec.get("dead", "")) != dd.id:
 		check(false, "drawn yes: an invention for the dead (none fit: %s)" % str(rec))
