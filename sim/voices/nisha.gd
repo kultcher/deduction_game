@@ -202,6 +202,8 @@ const LINES = {
 	"present_partial_short": "It gives me pause about {target}, but not yet cause to hang them.",   # Michael, Dec 15
 	"present_partial_near": "That very nearly persuades me. One more sound point, and I'd vote against {target}.",   # Michael, Dec 15
 	"present_partial_far": "It moves me slightly, but I'm a long way from voting against {target}.",   # Michael, Dec 15
+	"present_accept_no_hang": "Your case holds. But it's one thing to believe it, and another to hang {target} on it.",   # Michael, Dec 22
+	"present_reject_would_hang": "This case adds little. I have my own reasons, and I already mean to vote for hanging {target}.",   # Michael, Dec 22
 	"present_unmoved": "Those reports don't shift my read on {target}.",
 	"present_already": "That's already baked into my current read on {target}.",
 	"present_alt_accept": "The possibility of {demon} as the Demon and {accomplice} evil too still stands, though the weight of it shifts my read on {target}.",

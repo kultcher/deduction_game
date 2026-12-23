@@ -500,7 +500,7 @@ func _scale_snapshot() -> Dictionary:
 		for o in others:
 			var act: float = Mind.action_susp(n, o.id)
 			top_action = maxf(top_action, act)
-			var own_clear: float = Tuning.Meeting.NOMINATION_OWN_CLEAR_RELIEF if n.cleared.has(o.id) else 0.0
+			var own_clear: float = load("res://sim/mind_meeting.gd").own_clear_relief(n, o.id)
 			var cooloff: float = Mind.nomination_cooloff(w, n.id, o.id)
 			top_nom_score = maxf(top_nom_score, act - own_clear - cooloff)
 		# End-of-day score readiness, including cooloff and own-clear relief.

@@ -143,7 +143,11 @@ static func _shadow_unclear(w, s, gone: Dictionary) -> void:
 		return out
 	var still: Dictionary = clears.call(s.info_log)
 	for id in clears.call([gone]):
-		if not still.has(id) and not w.proven_good(id):
+		if w.proven_good(id):
+			continue
+		if still.has(id):
+			s.cleared[id] = still[id]  # what's left may clear less: a Seer's "no" rules out only the Demon
+		else:
 			s.cleared.erase(id)
 
 ## A made-up reading n has begun keeping quiet, unheard (`hold` false), drops out of what its good

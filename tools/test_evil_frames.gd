@@ -7,6 +7,7 @@
 extends SceneTree
 const FabricationCheck = preload("res://sim/fabrication_check.gd")
 
+const C = preload("res://sim/content.gd")
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const EvilFrames = preload("res://sim/evil_frames.gd")
 const Evil = preload("res://sim/evil.gd")
@@ -63,6 +64,83 @@ func _init() -> void:
 	check(EvilFrames.clears_demon_frame(w, {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": true}}), "a Magistrate's 'same side' between a good soul and the Demon frame would clear it")
 	check(not EvilFrames.clears_demon_frame(w, {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": false}}), "'different teams' there doesn't")
 	check(EvilFrames.clears_demon_frame(w, {"role": "magistrate", "data": {"nominator": mate_id, "nominee": df, "same": false}}), "'different teams' beside one of evil's own would")
+	# A Surveyor's "same" or "mixed" on the Demon frame's block (Vicar's surveyor.md, Part 3), whoever lives
+	# there: "same" beside only good neighbours clears them, and "mixed" there doesn't.
+	var near: Array = w.npcs.filter(func(m): return m.id != df and m.home_block == w.by_id[df].home_block)
+	var homes: Dictionary = {}
+	for m in near:
+		homes[m.id] = m.home_block
+	# Homes are moved for the check, so the block holds the Demon frame and one good soul, then restored.
+	var df_blk: String = w.by_id[df].home_block
+	var elsewhere: String = w.npcs.filter(func(m): return m.home_block != df_blk)[0].home_block
+	for m in near:
+		m.home_block = elsewhere
+	var og = w.by_id[other_good]
+	var og_home: String = homes.get(other_good, og.home_block)
+	og.home_block = df_blk
+	check(EvilFrames.clears_demon_frame(w, {"role": "surveyor", "data": {"block": df_blk, "same": true}}), "a Surveyor's 'same' on the Demon frame's block would clear it")
+	check(not EvilFrames.clears_demon_frame(w, {"role": "surveyor", "data": {"block": df_blk, "same": false}}), "'mixed' there doesn't")
+	check(not EvilFrames.clears_demon_frame(w, {"role": "surveyor", "data": {"block": elsewhere, "same": true}}), "nor does 'same' on another block")
+	check(EvilFrames.clears_demon_frame(w, {"role": "medium", "data": {"dead": "x", "item": {"type": "reading", "entry": {"role": "surveyor", "data": {"block": df_blk, "same": true}}}}}), "a dead Surveyor's 'same', relayed, would clear it too")
+	# The neighbour turned by a curse since: the reading still says what it said on the first night. The turn is
+	# set directly.
+	var og_was: Array = [og.alignment, og.turned, og.turned_day]
+	og.alignment = "evil"
+	og.turned = true
+	og.turned_day = 2
+	check(og.is_evil() and EvilFrames.clears_demon_frame(w, {"role": "surveyor", "day": 0, "data": {"block": df_blk, "same": true}}), "a neighbour turned since: 'same' would still clear the frame")
+	check(not EvilFrames.clears_demon_frame(w, {"role": "surveyor", "day": 0, "data": {"block": df_blk, "same": false}}), "and 'mixed' still doesn't")
+	check(EvilFrames.clears_demon_frame(w, {"role": "magistrate", "day": 1, "data": {"nominator": other_good, "nominee": df, "same": true}}), "nor does the turn change what a Magistrate's day-1 'same side' says")
+	og.alignment = og_was[0]
+	og.turned = og_was[1]
+	og.turned_day = og_was[2]
+	# Beside one of evil's own (Michael, Dec 22): "same" is kept, and so is "mixed", unless it's the Demon.
+	var sv = C.role_def("surveyor")
+	var dm = w.demon()
+	var mn = w.evil_team().filter(func(m): return m != dm)[0]
+	og.home_block = elsewhere
+	var ev_homes: Array = [dm.home_block, mn.home_block]
+	for pair in [[mn, dm, false], [dm, mn, true]]:
+		pair[0].home_block = df_blk
+		pair[1].home_block = elsewhere
+		check(not EvilFrames.clears_demon_frame(w, {"role": "surveyor", "day": 0, "data": {"block": df_blk, "same": true}}), "'same' beside %s is kept" % ("the Demon" if pair[2] else "a Minion"))
+		check(EvilFrames.clears_demon_frame(w, {"role": "surveyor", "day": 0, "data": {"block": df_blk, "same": false}}) == pair[2], "'mixed' beside %s is %s" % (["the Demon", "avoided"] if pair[2] else ["a Minion", "kept"]))
+		check(sv.mixed_points_at_demon(w, df_blk) == pair[2], "and only the Demon's block counts as pointing at it")
+	# The first Demon gone and another in its place since: the block it lived on still counts (the stand-in review
+	# of #1291). Set directly.
+	var was_ids: Array = [w.demon_id, w.first_demon_id]
+	w.first_demon_id = dm.id
+	w.demon_id = mn.id
+	check(EvilFrames.clears_demon_frame(w, {"role": "surveyor", "day": 0, "data": {"block": df_blk, "same": false}}) and sv.mixed_points_at_demon(w, df_blk), "'mixed' beside the first Demon is avoided after a Scion takes over")
+	w.demon_id = was_ids[0]
+	w.first_demon_id = was_ids[1]
+	# Two of evil's own with the frame, neither the Demon: "mixed" puts the frame on the good side.
+	var third = w.living_good().filter(func(m): return m.id != df and m != og)[0]
+	var third_was: Array = [third.home_block, third.alignment]
+	dm.home_block = elsewhere
+	mn.home_block = df_blk
+	third.home_block = df_blk
+	third.alignment = "evil"
+	check(EvilFrames.clears_demon_frame(w, {"role": "surveyor", "day": 0, "data": {"block": df_blk, "same": false}}), "'mixed' on a block of three with two Minions would clear the frame")
+	third.home_block = third_was[0]
+	third.alignment = third_was[1]
+	dm.home_block = df_blk
+	mn.home_block = elsewhere
+	# The bluffer's own draft, on the first night: never "mixed" about the frame and the Demon alone.
+	var sv_day: int = w.day
+	w.day = 0
+	var drafts := {"same": 0, "mixed": 0}
+	for i in range(80):
+		var g: Dictionary = sv.generate_bluff_reading(w, mn, w.evil_plan, df, dm, [])
+		if not g.is_empty() and str(g["entry"]["data"]["block"]) == df_blk:
+			drafts["same" if g["entry"]["data"]["same"] else "mixed"] += 1
+	check(drafts["same"] > 0 and drafts["mixed"] == 0, "80 drafts: %s about the block the frame shares with the Demon alone" % str(drafts))
+	w.day = sv_day
+	dm.home_block = ev_homes[0]
+	mn.home_block = ev_homes[1]
+	og.home_block = og_home
+	for id in homes:
+		w.by_id[id].home_block = homes[id]
 	# Relayed by a Medium, the same reading clears the same way (Codex on #955).
 	check(EvilFrames.clears_demon_frame(w, {"role": "medium", "data": {"dead": "x", "item": {"type": "reading", "entry": {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": true}}}}}), "a Medium relaying that 'same side' would clear it too")
 	check(not EvilFrames.clears_demon_frame(w, {"role": "medium", "data": {"dead": "x", "item": {"type": "reading", "entry": {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": false}}}}}), "and relaying 'different teams' there doesn't")

@@ -73,6 +73,8 @@ const BATCH5_SLOTS = {
 	"present_partial_short": {"target": "Edda"},
 	"present_partial_near": {"target": "Edda"},
 	"present_partial_far": {"target": "Edda"},
+	"present_accept_no_hang": {"target": "Edda"},
+	"present_reject_would_hang": {"target": "Edda"},
 	"present_unmoved": {"target": "Edda"},
 	"present_already": {"target": "Edda"},
 	"present_alt_accept": {"demon": "Fenwick", "accomplice": "Odette", "target": "Edda"},
@@ -514,7 +516,7 @@ func _test_support_lines() -> void:
 func _test_voice_pack_completeness_and_symmetry() -> void:
 	var ref_keys: Array = Voices.VOICES["agnes"].keys()
 	ref_keys.sort()
-	_check(ref_keys.size() == 415, "Agnes voice pack contains all 415 keys (got %d; +1 present_self_unsure (Michael, Dec 22), +1 meeting_relay_contest (Michael, Dec 21), +3 present_defend_partial/reject/open (Michael, Dec 21; playtest 35941, B1), +2 vote_yes_swing_close and vote_yes_close (Michael, Dec 18), +9 meeting beat, citations and answer disclosures (Michael, Dec 17), +17 taking stock (Michael, Dec 17), +15 NPC questions (Michael, Dec 17), +1 nominate_withheld_revenant (Michael, Dec 15), +3 present_partial_short/near/far (Michael, Dec 15), -1 role_query_not_me_leadin (unread since #990), +7 confront, +2 rebut_seen_out, +4 rebut_reading, +2 rebut_seen_elsewhere, +1 anger_broke_lookout, +1 sighting_borrowed_face, -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes, +9 support)" % ref_keys.size())
+	_check(ref_keys.size() == 417, "Agnes voice pack contains all 417 keys (got %d; +2 present_accept_no_hang and present_reject_would_hang (Michael, Dec 22), +1 present_self_unsure (Michael, Dec 22), +1 meeting_relay_contest (Michael, Dec 21), +3 present_defend_partial/reject/open (Michael, Dec 21; playtest 35941, B1), +2 vote_yes_swing_close and vote_yes_close (Michael, Dec 18), +9 meeting beat, citations and answer disclosures (Michael, Dec 17), +17 taking stock (Michael, Dec 17), +15 NPC questions (Michael, Dec 17), +1 nominate_withheld_revenant (Michael, Dec 15), +3 present_partial_short/near/far (Michael, Dec 15), -1 role_query_not_me_leadin (unread since #990), +7 confront, +2 rebut_seen_out, +4 rebut_reading, +2 rebut_seen_elsewhere, +1 anger_broke_lookout, +1 sighting_borrowed_face, -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes, +9 support)" % ref_keys.size())
 	for id in CAST_IDS:
 		# A voice may have a second line for a case that clears someone ("_clear") or for a night it
 		# refused to speak of ("_refused"), where its own ordinary line sounds wrong (playtest 32927).
@@ -959,10 +961,11 @@ func _test_all_15_voices_slice5_keys() -> void:
 	var agnes_table: Dictionary = Voices.VOICES["agnes"]
 	var total_str: int = 0
 	var dear_str: int = 0
+	var endearment := RegEx.create_from_string("\\b(dear|love)\\b")   # whole words: {beloved} is a name slot
 	for k in agnes_table:
 		if agnes_table[k] is String:
 			total_str += 1
 			var low: String = String(agnes_table[k]).to_lower()
-			if "dear" in low or "love" in low:
+			if endearment.search(low) != null:
 				dear_str += 1
 	_check(total_str > 0 and float(dear_str) / float(total_str) <= 0.30, "Agnes endearment ratio remains restrained (<= 30%%)")

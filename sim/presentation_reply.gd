@@ -77,6 +77,10 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 		if sr != null and sr.get("blocked", false):
 			return {"blocked": true, "lines": sr.get("lines", []), "facts": [], "agreement": 0.0}
 		workshop_covered = sr != null and sr.get("workshop", false)
+		if target == n and workshop_covered and sr["dialogue"].get("same_again", false):
+			# Told the same thing about itself again: "same as before", as a good soul says, not the
+			# denial word for word (playtest 38229, finding 1).
+			approved["voiced_text"] = sr["dialogue"]["voiced_text"]
 		if target != n and sr != null and sr.has("dialogue"):
 			var mine: Dictionary = sr["dialogue"]
 			mine_answer = mine
