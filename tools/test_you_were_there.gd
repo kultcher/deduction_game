@@ -2,7 +2,7 @@
 ## they say so. Asked about people you'd already seen, they name them all the same, with no new card.
 ##   godot --headless --path . --script res://tools/test_you_were_there.gd
 extends SceneTree
-const Game = preload("res://game/game.gd")
+const Fixtures = preload("res://tools/fixture_seeds.gd")
 const GameBoard = preload("res://game/game_board.gd")
 const Mind = preload("res://sim/mind.gd")
 const Voices = preload("res://sim/dialogue_voices.gd")
@@ -19,21 +19,24 @@ func _said(r: Dictionary) -> String:
 	return " ".join(PackedStringArray(r.lines.map(func(l): return str(l.get("text", "")))))
 
 func _init() -> void:
-	var g = Game.new()
-	g.new_case(98933, 10)
-	if g.state == "approach":
-		g.command("decline")
+	# A first morning with someone out somewhere and someone else out on another block.
+	var deal: Dictionary = Fixtures.search_deal(func(game) -> Dictionary:
+		if game.state == "approach":
+			game.command("decline")
+		var out: Array = game.w.living().filter(func(n): return not n.at_home() and n.loc != "")
+		for a in out:
+			for b in out:
+				if game.w.loc_block(a.loc) != game.w.loc_block(b.loc):
+					return {"there": a, "away": b}
+		return {}, 10)
+	check(not deal.is_empty(), "a deal with two people out on different blocks")
+	if deal.is_empty():
+		quit(1)
+		return
+	var g = deal.g
 	var w = g.w
-	# The first morning, spent somewhere in company, with someone else out elsewhere.
-	var there = null
-	var away = null
-	for n in w.living():
-		if not n.at_home() and there == null and n.loc != "":
-			there = n
-	for n in w.living():
-		if not n.at_home() and n.loc != there.loc and w.loc_block(n.loc) != w.loc_block(there.loc):
-			away = n
-			break
+	var there = deal.there
+	var away = deal.away
 	var place: String = there.loc
 	g.command("go " + w.loc_name(place).trim_prefix("the "))
 	check(g.loc == place and w.player_visits.get(w.time_key(), []) == [place], "the town remembers where you spent the morning (%s)" % str(w.player_visits))

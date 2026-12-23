@@ -27,6 +27,6 @@ doing two jobs. Michael's decisions are from Dec 22.
 ## Measured
 
 - Golden: identical to `baseline_7ea42ee` at `--tol 0`.
-- New suite `test_you_were_there` (11 checks, 8 s, on the fast list). `test_evidence_cards` checks that a
+- New suite `test_you_were_there` (12 checks, 8 s, on the fast list). `test_evidence_cards` checks that a
   pair you saw talking is named with no new card; it caught one in the first version.
 - 13 dialogue, evidence and conversation suites pass, and the tutorial walkthrough.
