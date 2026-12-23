@@ -182,6 +182,7 @@ test_owned_outing_defence
 test_pacing
 test_paper_puppet
 test_partial_vote_reply
+test_past_cases
 test_peer_role_gossip
 test_place_icons
 test_planter_cooldown

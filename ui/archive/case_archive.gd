@@ -36,12 +36,30 @@ static func save(id: String, when: int, snapshot: Dictionary, dir: String = defa
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
 	var head: Dictionary = {"id": id, "played_at": when}
 	head.merge(snapshot.facts)
+	var before = _line(id, 0, dir)
+	if before != null and before.has("favorite"):
+		head["favorite"] = before.favorite   # the player's star, which the snapshot doesn't know
+	return _write(id, JSON.stringify(head, "", false, true), JSON.stringify(snapshot.reveal, "", false, true), dir)
+
+
+## Stars a case, or takes the star off (Michael, Dec 23). Its reveal is copied over as it stands.
+static func set_favorite(id: String, on: bool, dir: String = default_dir()) -> bool:
+	var head = _line(id, 0, dir) if _active(dir) else null
+	if head == null:
+		return false
+	head["favorite"] = on
+	var f := FileAccess.open(_path(id, dir), FileAccess.READ)
+	f.get_line()
+	return _write(id, JSON.stringify(head, "", false, true), f.get_line(), dir)
+
+
+static func _write(id: String, head: String, reveal_line: String, dir: String) -> bool:
 	var path: String = ProjectSettings.globalize_path(_path(id, dir))
 	var f := FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_line(JSON.stringify(head, "", false, true))
-	f.store_line(JSON.stringify(snapshot.reveal, "", false, true))
+	f.store_line(head)
+	f.store_line(reveal_line)
 	var ok: bool = f.get_error() == OK
 	f.close()
 	if not ok:

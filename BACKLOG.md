@@ -147,8 +147,8 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
      button to replay the grim reveal; and a "Details" dropdown with everyone's true role and icon, the
      Demon's bluffs, and which ones evil used.
    - **Left out:** the tutorial, headless and test games.
-   - **Status:** saving each finished case and reopening its reveal is built. The screens wait for
-     Michael's look at the mockup.
+   - **Status:** saving each finished case, its reveal and the Past Cases screen are built. Left:
+     importing old logs.
    - **Rules (Michael, Dec 23):** every attempt at a case is kept, but only the first counts toward the
      figures (the same seed, town size and script). Unfinished cases aren't kept. Old logs are
      imported, marked as such, without the reveal button.

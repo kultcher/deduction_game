@@ -454,6 +454,27 @@ func _set_reduced_motion(on: bool) -> void:
 		headlines.reduced_motion = on   # the headline clouds fade in place
 
 ## The credits and licences (release readiness, Dec 19), from the title screen or More.
+## Past Cases, over the title screen (Michael, Dec 23).
+func open_archive() -> void:
+	if has_node("PastCases"):
+		return
+	var screen = preload("res://ui/archive/archive_screen.gd").open(self, archive_dir, reduced_motion)
+	screen.closed.connect(func(): title_screen.open())
+	screen.play_requested.connect(func(facts: Dictionary):
+		screen.queue_free()
+		title_screen.hide()
+		_replay_case(facts))
+
+## Deals an archived case again: its seed, town size, script and Storyteller. The New Case screen's own
+## choices stay as the player left them.
+func _replay_case(facts: Dictionary) -> void:
+	var usual: Array = [new_case_screen.storyteller, new_case_screen.dynamic_mode]
+	new_case_screen.storyteller = facts.storyteller
+	new_case_screen.dynamic_mode = facts.script_kind == "dynamic"
+	_on_new_case_start(facts.people.size(), preload("res://sim/script_def.gd").from_dict(facts.script), facts.seed)
+	new_case_screen.storyteller = usual[0]
+	new_case_screen.dynamic_mode = usual[1]
+
 func open_credits() -> void:
 	preload("res://ui/credits_panel.gd").open(self)
 
