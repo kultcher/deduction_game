@@ -56,7 +56,7 @@ const LINES = {
 	"vote_yes_swing_close": "Voted to hang {nominee}! Only just, though: {reason}.",   # Michael, Dec 18
 	"vote_yes_close": "Aye! Though I nearly went the other way!",   # the closeness was the voter's own (Michael, Dec 21; playtest 73956)
 	"call_on_share": "Oh! Since you ask—there's something I haven't said:",
-	"call_on_nothing": "That's everything, I swear! Told the town all of it.",
+	"call_on_nothing": "That's all you're getting from me!",
 	"withheld_defer_friend": "There's more, but it's about a friend, so—let me be sure first, okay?",
 	"withheld_defer_burden": "Can't. It isn't mine alone to tell.",
 	"withheld_defer_distrust": "I'll share it when I want to, {asker}, not because you asked!",
@@ -225,6 +225,7 @@ const LINES = {
 	"present_partial_attention": "Full disclosure, I didn't manage to mash every single card together at once!",
 	"present_false_self": "Whoa, me?! No way, I was living my own night, I know that's wrong!",
 	"present_false_known": "Hold up, that clashes with stuff I actually know firsthand!",
+	"present_self_unsure": "Me? I don't think so! I'd have noticed, wouldn't I?",
 	"present_circumstantial_only": "Yeah, getting caught out like that looks super sketchy, even if sneaking around doesn't automatically prove someone's evil!",
 	"present_move_trace_lean": "Who went where definitely tips the odds your way, even if it's circumstantial, not total proof!",
 	"present_seen_elsewhere": "Plus, {subject} getting spotted elsewhere {when} makes it tough for them to be that killer!",

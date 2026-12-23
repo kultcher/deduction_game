@@ -75,7 +75,7 @@ const LINES = {
 	"vote_yes_swing_close": "I voted to hang {nominee}, though by a whisker: {reason}.",   # Michael, Dec 18
 	"vote_yes_close": "Aye, though for me the tale nearly turned the other way!",   # Michael, Dec 18
 	"call_on_share": "Since you ask, a chapter I've not yet read aloud:",
-	"call_on_nothing": "The tale is told in full, my friend; there are no pages left.",
+	"call_on_nothing": "That's all the tale I'm willing to tell, my friend. There'll be no encore.",
 	"withheld_defer_friend": "There's more, but it touches a dear friend, and I'll not misread the scene. Let me be sure.",
 	"withheld_defer_burden": "It isn't mine alone to tell. Some stories belong to others.",
 	"withheld_defer_distrust": "I'll tell it when the moment's right, {asker}, not on your cue.",
@@ -244,6 +244,7 @@ const LINES = {
 	"present_partial_attention": "I confess I didn't weave every side-thread of your tale together at once.",
 	"present_false_self": "Me, the villain of the piece?! Madness! I know my own part firsthand.",
 	"present_false_known": "Alas, your script collides with something I know for certain myself.",
+	"present_self_unsure": "A curious part to cast me in. I don't know the role, but I can't swear I'm not playing it.",
 	"present_circumstantial_only": "Oh, a broken alibi raises an eyebrow alright, though skulking in the wings isn't proof of a dark pact by itself!",
 	"present_move_trace_lean": "The footfalls tilt the story neatly toward your telling, persuasive if not final proof!",
 	"present_seen_elsewhere": "Mind you, {subject}'s cameo elsewhere {when} argues strongly against them striking the blow!",

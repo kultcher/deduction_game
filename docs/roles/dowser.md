@@ -1,7 +1,7 @@
 # Dowser
 
-**Status:** first draft, for Michael's comments (Dec 22, 2026). Beadle has
-checked behaviour and evil's side by reading the code; Lantern and Quill haven't checked their parts yet.
+**Status:** Michael has read it and had no notes (Dec 22, 2026). Beadle has
+checked behaviour and evil's side, Quill the Storyteller and broken readings, and Lantern the judge.
 Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated.
@@ -110,12 +110,17 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 
 **If the gift is broken,** the count is a wrong one (`mistaken_count`):
 - **When the Storyteller leans evil,** it's what a bluffer would say: one off the truth, and in a crowd of four
-  or more, only one *over* where that's possible.
+  or more, only one *over* where that's possible. On Balanced this happens 65% of the time (`LEAN_SHARE`), and
+  the rest fall under "otherwise"; on Spiteful it's every time. Quill's example: with one evil in a crowd of
+  five, leaning evil on Balanced, it said 2 about 83% of the time.
 - **Otherwise** it's one of those half the time, and another wrong count the other half.
-- **It avoids counts higher than the number of evil in town** when another wrong count is available.
+- **It avoids counts higher than the number of living evil in town** when another wrong count is available.
 - **With evil's Demon frame in the crowd,** it's at least 1, even if that means telling the truth.
+- **The Mark plays no part.** A broken count is worked out from who is really evil.
 
-A Dowser poisoned at night has a broken reading the next day.
+A Dowser poisoned at night has a broken reading the next day. The Storyteller's lean carries over too, so on
+Balanced a day 1 reading always falls under the evil lean, and from day 4 it's neutral
+([when it leans](general_rules.md#when-the-storyteller-leans)).
 
 ## Claiming the gift
 
@@ -127,10 +132,12 @@ some days give it no crowd to read. It hasn't been measured since.*
 
 ## How others take it
 
+- **A reading thought broken** [counts as saying nothing](general_rules.md#how-far-people-trust-what-they-learn).
 - **The judge** weighs which of the crowd could be evil in each possible town, with a Marked soul counting 65%
   of the time.
 - **The smaller the crowd, the louder the count.** "1 of these 2" lifts a person by about 6 to 8 points of
-  suspicion. "1 of these 3" lifts them by about 1. (Measured Nov 14.)
+  suspicion. "1 of these 3" lifts them by about 1. (Measured Nov 14, so treat it as old:
+  much has changed since.)
 - **A "0" speaks for everyone in the crowd.** Unlike the Seer's "no", it clears them of being *any* kind of
   evil. The Dowser keeps no separate list of cleared people, so its nominations follow its beliefs alone.
 - **A nominee named in a pair** points at the other, if they suspect them at least as much as the Dowser.
@@ -185,6 +192,7 @@ time it reads 0 around the Demon. Otherwise it reads 1 around evil's frame.
 | `DOWSER.bluff_pad_prob` | 0.75 | In a crowd of four or more, how often a bluffer adds one |
 | `DOWSER.bluff_two_evil_prob` | 0.35 | In such a crowd with no evil in it, how often it says 2 instead of 1 |
 | `DOWSER.ally_hot_heat` | 0.35 | How suspected a teammate must be before a bluffer won't frame the other half of the pair |
+| `Storyteller.LEAN_SHARE` | 0.65 | How often a broken count follows an evil lean on Balanced |
 | `Setup.MARKED_CHECK_CHANCE` | 0.65 | A Marked soul registering, for the judge and under a neutral lean |
 | `Storyteller.MARKED_CHECK_EVIL`, `MARKED_CHECK_GOOD` | 0.8, 0.5 | The same when the Storyteller leans |
 | `Storyteller.MISTAKEN_PLAUSIBLE_SHARE` | 0.5 | How often a broken count is a believable one, when the Storyteller doesn't lean evil |

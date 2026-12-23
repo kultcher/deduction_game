@@ -56,7 +56,7 @@ const LINES = {
 	"vote_yes_swing_close": "I voted to hang {nominee}. Only just: {reason}.",   # Michael, Dec 18
 	"vote_yes_close": "Aye. My own reckoning was close.",   # the closeness was the voter's own (Michael, Dec 21; playtest 73956)
 	"call_on_share": "Since you ask, here's something I haven't said:",
-	"call_on_nothing": "You've had everything I know.",
+	"call_on_nothing": "I've said what I'm willing to say.",
 	"withheld_defer_friend": "There's more, but it touches a friend. I'll confirm it first.",
 	"withheld_defer_burden": "It isn't mine alone to tell.",
 	"withheld_defer_distrust": "I'll share it when it's useful, {asker}, not because you asked.",
@@ -225,6 +225,7 @@ const LINES = {
 	"present_partial_attention": "Didn't cross-check every secondary card in that bundle.",
 	"present_false_self": "Dead wrong. That's about me, and I know my own ground firsthand.",
 	"present_false_known": "Fails against facts I know firsthand.",
+	"present_self_unsure": "I don't see it in myself. That's not proof either way.",
 	"present_circumstantial_only": "Flags suspicious behavior and breaks the home alibi, yes. Circumstantial lead, though, not proof of evil.",
 	"present_move_trace_lean": "Who could have been where favors your explanation, though it stays circumstantial.",
 	"present_seen_elsewhere": "{subject} spotted elsewhere {when} argues hard against them making that kill.",

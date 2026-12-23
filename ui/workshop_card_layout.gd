@@ -86,7 +86,12 @@ static func evidence_layout(m, id: String) -> Dictionary:
 	var positive: Array = answer.get("positive", [])
 	var marked: Array = answer.get("marked", [])
 	var role: String = card.get("role", "")
-	if card.kind == "report" and role in m.PAIR_ROLES and card.get("data", {}).has("pair"):
+	if card.get("duty_only", false):
+		# A night's account ("out on the lamp route"), not that night's reading: only its own words.
+		# Read as a reading it said "0 others out that night", or "Nobody seen" (Michael, Dec 22;
+		# playtest 32927, card 90). A Sexton's toll keeps its Details, as its reading has.
+		details = role == "sexton"
+	elif card.kind == "report" and role in m.PAIR_ROLES and card.get("data", {}).has("pair"):
 		var pair: Array = card.data.pair
 		var subject: String = ""
 		var icon = null

@@ -331,7 +331,8 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
     Seer's is. Leaning evil, each broken gift gives Michael's answer:
     - **Dowser:** a bluffing Dowser's count, one off the truth (only one over in a crowd of four
       or more).
-    - **Surveyor:** an all-good block, read as not sharing an alignment.
+    - **Surveyor:** an all-good block, read as not sharing an alignment. On any other block it's
+      wrong three times in four, as under neutral (Michael, Dec 22).
     - **Magistrate:** a trusted good soul and an evil one "share an alignment"; a trusted good
       soul nominating another good soul, or a highly suspected good soul nominating a trusted
       one or an evil one, "do not".
@@ -412,7 +413,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Rumormonger | Starts knowing that one of two people carries a particular secret (two, not one: secret-holders are good, so one name would clear them). |
 | Seer | Each night picks two people; learns if either is the demon. One good soul reads falsely as the demon (the red herring), and a Marked soul may. Picks scale with Insight (sharp Seers re-check suspects and pair them with someone unchecked). |
 | Sexton | Once per case, from night 1, may toll the church bell at the start of night and walk through every block. For that night and the next day the bell suppresses minion abilities: including poison, a Changeling's disguise, a Brute's hunt, and the Revenant's and Scion's abilities. The toll is not public: the Sexton keeps it quiet while the bell holds (refusing, never lying, when asked where they were) unless pressed hard, and is open about it from the morning after it wears off. Evil plays the bell only once a Sexton has told the town of it (no Scion fallback; a Revenant isn't worth hanging). A poisoned Sexton walks and tolls for nothing. |
-| Surveyor | Starts knowing whether all the residents of one random block (not their own, with at least two residents) share the same alignment. Marked registers as evil 50% of the time. |
+| Surveyor | Starts knowing whether all the residents of one random block (not their own, with at least two residents) share the same alignment. A Marked resident can register as evil, at the Storyteller's rate (80% leaning evil, 50% leaning good). |
 | Veteran | The first attack fails; they learn the block the attacker came from, its home (Michael, Dec 8). A second attack kills. |
 | Warden | Each night from the first kill night (not night 0, when there is no kill to stop) guards one other person's door against the demon. Stands at the door, so can be seen, framed and hunted. After a quiet night they may believe they made a save (see below). |
 
@@ -424,17 +425,35 @@ plans; evil bluffers answer the same way and fake the result.
 **Warden saves.** After a quiet night (Demon alive) on which a good Warden guarded
 someone, the Warden believes they made the save with confidence 1 / (1 + living public
 Veteran claims other than themselves). At 0.5 or more they believe it: their trust in the
-protectee rises, and if they trust the protectee enough they tell them. A Warden report
-of a save holds only in worlds where the protectee is good, at reduced reliability (a save
-is an inference, not something seen). Protections rank Player Ward > Warden > Veteran (Michael,
+protectee rises, and if they trust the protectee enough they tell them.
+
+What a listener makes of a claimed save (Michael, Dec 22; it was a flat 70%) depends on what else
+could explain the quiet night:
+- **A Veteran.** A living Veteran claimant, good or evil, explains it as well as the guard does. With
+  no claimant, the chance that an unclaimed one is in town counts instead, and fades as the living
+  claim other gifts (the Confessor's summons' rule).
+- **The Demon never came.** On a script with a Hexer, whose hex can find nobody, the chance the Demon
+  is one counts too.
+- **The player's ward.** If it stopped the Demon that night, everyone hears at the next meeting and the
+  save counts for nothing.
+- **A broken Warden** is the listener's usual doubt about a reading, **and a lying one** says nothing
+  about anyone.
+
+Whatever is left speaks for the person guarded, never against the Warden. It also makes the Warden
+themself likelier to be real, up to 1.5 times (`WARDEN_SAVE_CREDIT`), because evil seldom fakes a
+quiet night. That's scaled by how much the save counts, and given once per Warden, from their best
+save, so telling of more doesn't pile up. **No extra credit for a quiet first night** (Michael,
+Dec 22): evil can't fake one before anyone has died, but noticing that is sharper reasoning than most
+people would manage.
+
+Protections rank Player Ward > Warden > Veteran (Michael,
 Dec 12): on a night the player's ward stopped the Demon at the door the Warden guarded, the save
 is the ward's, and the Warden earns no credit, not even in its own record.
 The judge also reads the quiet as the Demon's route: any Warden guard report on a night
 the Demon killed nobody, whether or not it claims a save, places the Demon's walk that
 night at the guarded door in worlds where the Warden and the guarded person are both
-good. It's the same route reasoning as the player's scorched sigil, at the save's
-reliability, divided by 1 + the other living Veteran claimants (`LiveActivity._quiet_guards`),
-and scaled by the listener's own trust in the reading: its honest doubt of it (a poisoned or
+good. It's the same route reasoning as the player's scorched sigil, as far as none of the other
+explanations above accounts for the quiet (`LiveActivity._quiet_guards`, `quiet_rivals`), and scaled by the listener's own trust in the reading: its honest doubt of it (a poisoned or
 misled night) and any challenge that holds (`CaseEval._route_trusted`; Michael, Nov 18).
 A quiet night can also be faked (Michael, Dec 22; smarter evil 3.4; `Evil.fake_quiet_target`).
 Behind an evil soul's Warden or Veteran bluff, the ordinary Demon may give up its kill once a game
@@ -1500,9 +1519,10 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   gift. Hearsay and sightings through a borrowed face don't trigger that inference.
 - **Poisoner sense** (Michael, Dec 22; playtest 32927): someone the poison would do nothing to tonight
   (a spent gift, judged from public claims, or someone evil takes to be Delusional) is chosen only when
-  nobody else is left. It always walks, since poisoning isn't an optional ability. It weighs the gift
-  someone claims and what it has learned of them in private, not who has accused evil in public or
-  shared a reading that points at evil; the Demon's kill weighs those. It poisons a suspected Warden on
+  nobody else is left. It always walks, since poisoning isn't an optional ability, unless the Demon's
+  victim is the last good soul. It weighs the gift someone claims and what it has learned of them (told
+  in private, or a sighting of evil told to the town), not who has accused evil in public or shared a
+  reading that points at evil; the Demon's kill weighs those. It poisons a suspected Warden on
   nights the Demon goes for someone prominent, and can poison a claimed Veteran first so the kill lands.
 - **On the block**, with no Scion fallback, the Demon backs any live counter-nomination
   (survival overrides cover) and may cast the vote that ties and clears its minion.

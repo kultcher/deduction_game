@@ -6,6 +6,7 @@ static var _factor_handles: Dictionary = {}
 static var _factor_handle_cap: int = 1024
 static var _factor_clear_pending: bool = false
 static var _contest_prof_cache: Dictionary = {}
+static var _scion_side_cache: Dictionary = {}
 static var _mru_factor = null
 static var _mru_handle: int = -1
 static var _mru_epoch: int = -1
@@ -195,8 +196,6 @@ static func own_glimpse_of_other(c: Dictionary, night_key: String, me: String, t
 		return false
 	return c.get("subjects", [c.get("subject", "")]).any(func(p): return str(p) != "" and str(p) != src and str(p) != teller)
 
-## Sum of log good profiles of a card list's plain profiles (no contests or guards: they don't
-## touch the good column), with the outings it forces.
 static func _log_good_of_memo(view: Dictionary, cards: Array, memo: Dictionary) -> float:
 	var key: String = "|".join(PackedStringArray(cards.map(func(c): return str(c.get("id", "")) + (":d" if bool(c.get("duty_only", false)) else ""))))
 	if memo.has(key):
@@ -205,6 +204,8 @@ static func _log_good_of_memo(view: Dictionary, cards: Array, memo: Dictionary) 
 	memo[key] = v
 	return v
 
+## Sum of log good profiles of a card list's plain profiles (no contests or guards: they don't
+## touch the good column), with the outings it forces.
 static func _log_good_of(view: Dictionary, cards: Array) -> float:
 	var checked: Array = cards.duplicate()
 	var movement: Dictionary = _routes_dispatch(view, cards, {}, {}, false)
@@ -303,9 +304,8 @@ const QUIET_GUARD_MAX = 3
 ## A Warden's guard of a door on a night the Demon killed nobody (BACKLOG "Quiet-night
 ## evidence argued by the player"; DESIGN "Warden saves"). Where the Warden and the guarded
 ## person are both good, the quiet is the guard holding, so the Demon walked to that door:
-## the same route reasoning as a player's held ward (the scorched sigil), at the reliability
-## of a Warden's claimed save, shared with any other living Veteran claimant who could have
-## turned the Demon instead (1 / (1 + Veteran claims), as the Warden's own belief). The
+## the same route reasoning as a player's held ward (the scorched sigil), as far as nothing else
+## explains the quiet: a Veteran, claimed or not, or a Demon that needn't come (quiet_rivals). The
 ## kernel mixes the Demon's profile over which guards held (GuardedDemon). Returns
 ## {"items": [{source, target, night, r}], "alt": [the demon profile per subset]}, or {}.
 ## The guards in a card list that the route reads, as ids: {report (card id), source,
@@ -316,10 +316,10 @@ static func quiet_guard_cards(view: Dictionary, cards: Array) -> Array:
 	var d_map: Dictionary = view.get("timeline", {}).get("deaths", {})
 	# The nights the Demon walked; with a delayed Demon, its visit nights (guard_nights).
 	var busy: Dictionary = guard_nights(view).busy
-	var vets: Array = []
-	for card in cards:
-		if card.get("kind", "") in ["claim", "report"] and str(card.get("role", "")) == "veteran" and not card.get("quoted", false) and str(card.get("source", "")) in ids and str(card.source) not in vets:
-			vets.append(str(card.source))
+	# A view built by hand carries no stamps (mark_guards): weigh the rivals from these cards.
+	var claimed: Dictionary = {}
+	if cards.any(func(c): return str(c.get("role", "")) == "warden" and not c.has("guard_share")):
+		claimed = claimed_gifts({"cards": cards})
 	var out: Array = []
 	var seen: Dictionary = {}
 	for card in cards:
@@ -335,9 +335,9 @@ static func quiet_guard_cards(view: Dictionary, cards: Array) -> Array:
 		if seen.has(key):
 			continue
 		seen[key] = true
-		var others: int = vets.filter(func(v): return v != src and night < int(d_map.get(v, 2147483647))).size()
+		var share: float = float(card.guard_share) if card.has("guard_share") else 1.0 / (1.0 + quiet_rivals(view, claimed, src, night))
 		out.append({"report": str(card.get("id", "")), "source": src, "target": tgt, "night": night, "saved": bool(data.get("saved", false)),
-			"r": Tuning.Roles.WARDEN_SAVE_RELIABILITY / (1.0 + others) * clampf(float(card.get("route_trust", 1.0)), 0.0, 1.0)})
+			"r": share * clampf(float(card.get("route_trust", 1.0)), 0.0, 1.0)})
 	out.sort_custom(func(x, y): return x.night > y.night or (x.night == y.night and x.source < y.source))
 	# The cap first, then the skip: leaving one guard out mustn't let a capped-out one in
 	# (Codex on #243).
@@ -485,6 +485,33 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 	# impossible, and the invented one with it (Beadle, Nov 17: an evil Medium's
 	# invented relay of a home-staying listener counted almost nothing against them).
 	var private_ids: Array = cards.filter(func(x): return x.get("known_self", false)).map(func(x): return str(x.get("id", "")))
+	# Precompute env + per-card digests once per call so subset cache keys avoid re-hashing full dicts.
+	var env_key: String = SolverBackend.cache_key([ids, env, curse])
+	var card_sig_by_id: Dictionary = {}
+	var ambig_id: Dictionary = {}
+	for ci in range(cards.size()):
+		var cid: String = str(cards[ci].get("id", ""))
+		var csig: String = SolverBackend.cache_key(cards[ci])
+		if ambig_id.has(cid):
+			continue
+		if card_sig_by_id.has(cid) and str(card_sig_by_id[cid]) != csig:
+			ambig_id[cid] = true
+			card_sig_by_id.erase(cid)
+		else:
+			card_sig_by_id[cid] = csig
+	var sigs_of: Callable = func(cs: Array) -> Array:
+		var out_s: Array = []
+		out_s.resize(cs.size())
+		for i in range(cs.size()):
+			var x: Dictionary = cs[i]
+			var xid: String = str(x.get("id", ""))
+			if xid.begins_with("inferred-out:") and str(x.get("source", "")) == "evidence":
+				out_s[i] = "io:%s:%s" % [x.get("subject", ""), x.get("night", -1)]
+			elif card_sig_by_id.has(xid):
+				out_s[i] = card_sig_by_id[xid]
+			else:
+				out_s[i] = SolverBackend.cache_key(x)
+		return out_s
 	var outsider_cache: Dictionary = {}  # same keys, without the private cards
 	var outsider_with: Dictionary = {}   # private ids -> everyone's profiles without those cards
 	# So does what the listener saw for itself, where it disproves a teller's vouch: the liar didn't
@@ -496,7 +523,7 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 		if not outsider_with.has(pkey):
 			var outside: Array = (checked if private.size() == private_ids.size() else _with_forced(view, cards.filter(func(x): return str(x.get("id", "")) not in private))) \
 				.filter(func(x): return str(x.get("id", "")) not in private)
-			var ow_key: String = SolverBackend.cache_key([ids, env, curse, outside])
+			var ow_key: String = SolverBackend.cache_key([env_key, sigs_of.call(outside)])
 			if _contest_prof_cache.has(ow_key):
 				outsider_with[pkey] = _contest_prof_cache[ow_key]
 				SolverBackend.lru_touch(_contest_prof_cache, ow_key, outsider_with[pkey])
@@ -504,7 +531,7 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 				var p_out: Dictionary = _pack_activity_cards(ids, env.homes, outside, {}, {}, curse, env.get("summon", []), env.get("face", {}))
 				outsider_with[pkey] = bridge.LiveAllProfiles(env.has_curse, env.homes, env.deaths, env.demon_events, env.has_curse, env.curse_from, env.curse_until,
 					p_out.ints, p_out.doubles)
-				if _contest_prof_cache.size() >= 512:
+				if _contest_prof_cache.size() >= 8192:
 					SolverBackend.evict_half(_contest_prof_cache)
 				_contest_prof_cache[ow_key] = outsider_with[pkey]
 		return outsider_with[pkey]
@@ -533,29 +560,27 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 				return not (movement and (src in full_ids or rel in full_ids or ((src == cursed_id or rel == cursed_id) and _told_cursed(curse, c)))))
 			told_cache[key] = minus
 			minus = _with_forced(view, minus)  # Forced outings re-inferred from what's left.
-			if guard_items.is_empty():
-				var alt_pkey: String = SolverBackend.cache_key([ids, env, curse, minus])
-				if _contest_prof_cache.has(alt_pkey):
-					var alt_hit: PackedFloat64Array = _contest_prof_cache[alt_pkey]
-					SolverBackend.lru_touch(_contest_prof_cache, alt_pkey, alt_hit)
-					alt_cache[key] = alt_hit
-				else:
-					var packed: Dictionary = _pack_activity_cards(ids, env.homes, minus, {}, {}, curse, env.get("summon", []), env.get("face", {}))
-					var alt_raw: PackedFloat64Array = bridge.LiveAllProfiles(
-						has_curse, env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
-						packed.ints, packed.doubles)
-					if _contest_prof_cache.size() >= 512:
-						SolverBackend.evict_half(_contest_prof_cache)
-					_contest_prof_cache[alt_pkey] = alt_raw
-					alt_cache[key] = alt_raw
+			var alt_pkey: String = SolverBackend.cache_key([env_key, sigs_of.call(minus)])
+			var packed_minus: Dictionary = {}
+			if _contest_prof_cache.has(alt_pkey):
+				var alt_hit: PackedFloat64Array = _contest_prof_cache[alt_pkey]
+				SolverBackend.lru_touch(_contest_prof_cache, alt_pkey, alt_hit)
+				alt_cache[key] = alt_hit
 			else:
-				var packed: Dictionary = _pack_activity_cards(ids, env.homes, minus, {}, {}, curse, env.get("summon", []), env.get("face", {}))
-				alt_cache[key] = bridge.LiveAllProfiles(
+				packed_minus = _pack_activity_cards(ids, env.homes, minus, {}, {}, curse, env.get("summon", []), env.get("face", {}))
+				var alt_raw: PackedFloat64Array = bridge.LiveAllProfiles(
 					has_curse, env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
-					packed.ints, packed.doubles)
+					packed_minus.ints, packed_minus.doubles)
+				if _contest_prof_cache.size() >= 8192:
+					SolverBackend.evict_half(_contest_prof_cache)
+				_contest_prof_cache[alt_pkey] = alt_raw
+				alt_cache[key] = alt_raw
+			if not guard_items.is_empty():
+				if packed_minus.is_empty():
+					packed_minus = _pack_activity_cards(ids, env.homes, minus, {}, {}, curse, env.get("summon", []), env.get("face", {}))
 				# With quiet-night guards, the same alternative with each guard subset's attacks
 				# (Codex on #243): removing a witness's sightings keeps the guards' evidence.
-				guard_cache[key] = _guard_alt(guard_items, env, packed, has_curse, stride)
+				guard_cache[key] = _guard_alt(guard_items, env, packed_minus, has_curse, stride)
 			minus_cache[key] = minus
 		var out_key: String = key + str(private)
 		if not private.is_empty() and not outsider_cache.has(out_key):
@@ -563,7 +588,7 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 			# in, where no stolen face was possible, the glimpse came back as "someone was out".
 			var minus_out: Array = minus_cache[key].filter(func(x): return str(x.get("id", "")) not in private) if private.size() == private_ids.size() \
 				else _with_forced(view, told_cache[key].filter(func(x): return str(x.get("id", "")) not in private))
-			var out_pkey: String = SolverBackend.cache_key([ids, env, curse, minus_out])
+			var out_pkey: String = SolverBackend.cache_key([env_key, sigs_of.call(minus_out)])
 			if _contest_prof_cache.has(out_pkey):
 				var out_hit: PackedFloat64Array = _contest_prof_cache[out_pkey]
 				SolverBackend.lru_touch(_contest_prof_cache, out_pkey, out_hit)
@@ -573,7 +598,7 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 				var out_raw: PackedFloat64Array = bridge.LiveAllProfiles(
 					has_curse, env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
 					packed_out.ints, packed_out.doubles)
-				if _contest_prof_cache.size() >= 512:
+				if _contest_prof_cache.size() >= 8192:
 					SolverBackend.evict_half(_contest_prof_cache)
 				_contest_prof_cache[out_pkey] = out_raw
 				outsider_cache[out_key] = out_raw
@@ -1108,6 +1133,41 @@ static func _scion_succession_splits_cs(view: Dictionary, ids: Array, env: Dicti
 		return out
 	var bridge = SolverBackend._bridge()
 	var n: int = ids.size()
+	var curse_dict: Dictionary = view.get("chronology", {}).get("curse", {})
+	var sc_env_key: String = SolverBackend.cache_key([ids, env, curse_dict])
+	var ta_key: Array = view.get("trace_assessments", []).map(func(ta): return str(ta.get("digest", "")) if ta is Dictionary and str(ta.get("digest", "")) != "" else ta)
+	var haunts_key: Dictionary = view.get("regular_haunts", {})
+	var sc_card_sigs: Array = []
+	sc_card_sigs.resize(cards.size())
+	for ci in range(cards.size()):
+		sc_card_sigs[ci] = SolverBackend.cache_key(cards[ci])
+	var side_eval := func(side_cards: Array, side_sigs: Array) -> Dictionary:
+		var sk: String = SolverBackend.cache_key([sc_env_key, side_sigs, ta_key, haunts_key, guard_items])
+		if _scion_side_cache.has(sk):
+			var hit: Dictionary = _scion_side_cache[sk]
+			SolverBackend.lru_touch(_scion_side_cache, sk, hit)
+			return hit
+		var t0: int = Time.get_ticks_usec() if SolverBackend.profiling_enabled else 0
+		var rmap: Dictionary = {}
+		var packed: Dictionary = _pack_activity_cards(ids, env.homes, side_cards, {}, rmap, curse_dict, env.get("summon", []), env.get("face", {}))
+		var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
+		SolverBackend.record_boundary_call("LiveActivity.scion_split_profiles", pack_u)
+		var raw_p: PackedFloat64Array = bridge.LiveAllProfiles(
+			false, env.homes, env.deaths, env.demon_events, env.has_curse, env.curse_from, env.curse_until,
+			packed.ints, packed.doubles
+		)
+		var profs: Array = []
+		profs.resize(n)
+		for i in range(n):
+			var b: int = i * 3
+			profs[i] = {"good": raw_p[b], "minion": raw_p[b + 1], "demon": raw_p[b + 2]}
+		var scenes: Array = _build_scene_tables_cs(view, ids, env, side_cards, packed)
+		var g_alt: Array = _guard_alt(guard_items, env, packed, false, 3) if not guard_items.is_empty() else []
+		var entry: Dictionary = {"profiles": profs, "scenes": scenes, "guard_alt": g_alt}
+		if _scion_side_cache.size() >= 2048:
+			SolverBackend.evict_half(_scion_side_cache)
+		_scion_side_cache[sk] = entry
+		return entry
 	for day_str in execs:
 		var exec_day: int = int(day_str)
 		if not nights.any(func(ng): return ng < exec_day):
@@ -1118,48 +1178,32 @@ static func _scion_succession_splits_cs(view: Dictionary, ids: Array, env: Dicti
 				alive_before += 1
 		if alive_before < 5:
 			continue
-		var pre_cards: Array = cards.filter(func(c): return c.get("night", -1) < 0 or c.night < exec_day)
-		var post_cards: Array = cards.filter(func(c): return c.get("night", -1) < 0 or c.night >= exec_day)
-		var t0: int = Time.get_ticks_usec() if SolverBackend.profiling_enabled else 0
-		var rmap_pre: Dictionary = {}
-		var rmap_post: Dictionary = {}
-		var p_pre: Dictionary = _pack_activity_cards(ids, env.homes, pre_cards, {}, rmap_pre, view.get("chronology", {}).get("curse", {}), env.get("summon", []), env.get("face", {}))
-		var p_post: Dictionary = _pack_activity_cards(ids, env.homes, post_cards, {}, rmap_post, view.get("chronology", {}).get("curse", {}), env.get("summon", []), env.get("face", {}))
-		var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
-		SolverBackend.record_boundary_call("LiveActivity.scion_split_profiles", pack_u)
-
-		var raw_pre: PackedFloat64Array = bridge.LiveAllProfiles(
-			false, env.homes, env.deaths, env.demon_events, env.has_curse, env.curse_from, env.curse_until,
-			p_pre.ints, p_pre.doubles
-		)
-		var raw_post: PackedFloat64Array = bridge.LiveAllProfiles(
-			false, env.homes, env.deaths, env.demon_events, env.has_curse, env.curse_from, env.curse_until,
-			p_post.ints, p_post.doubles
-		)
-		var pre_profiles: Array = []
-		var post_profiles: Array = []
-		pre_profiles.resize(n)
-		post_profiles.resize(n)
+		var pre_cards: Array = []
+		var pre_sigs: Array = []
+		var post_cards: Array = []
+		var post_sigs: Array = []
+		for ci in range(cards.size()):
+			var c: Dictionary = cards[ci]
+			var ng: int = int(c.get("night", -1))
+			if ng < 0 or ng < exec_day:
+				pre_cards.append(c)
+				pre_sigs.append(sc_card_sigs[ci])
+			if ng < 0 or ng >= exec_day:
+				post_cards.append(c)
+				post_sigs.append(sc_card_sigs[ci])
+		var pre_side: Dictionary = side_eval.call(pre_cards, pre_sigs)
+		var post_side: Dictionary = side_eval.call(post_cards, post_sigs)
 		var alive_mask: int = 0
 		for i in range(n):
 			if exec_day < env.deaths[i]:
 				alive_mask |= (1 << i)
-			var b: int = i * 3
-			pre_profiles[i] = {"good": raw_pre[b], "minion": raw_pre[b + 1], "demon": raw_pre[b + 2]}
-			post_profiles[i] = {"good": raw_post[b], "minion": raw_post[b + 1], "demon": raw_post[b + 2]}
-		var pre_scenes: Array = _build_scene_tables_cs(view, ids, env, pre_cards, p_pre)
-		var post_scenes: Array = _build_scene_tables_cs(view, ids, env, post_cards, p_post)
-		# The quiet-night guards on each side (Codex on #243): the same subsets as the direct
-		# branch, against each side's own cards.
-		var pre_guard_alt: Array = _guard_alt(guard_items, env, p_pre, false, 3) if not guard_items.is_empty() else []
-		var post_guard_alt: Array = _guard_alt(guard_items, env, p_post, false, 3) if not guard_items.is_empty() else []
 		for exec_id in execs[day_str]:
 			var idx: int = ids.find(exec_id)
 			if idx >= 0:
-				var split: Dictionary = {"exec_day": exec_day, "executed_idx": idx, "alive_demon_mask": alive_mask, "pre_profiles": pre_profiles, "post_profiles": post_profiles, "pre_scenes": pre_scenes, "post_scenes": post_scenes}
+				var split: Dictionary = {"exec_day": exec_day, "executed_idx": idx, "alive_demon_mask": alive_mask, "pre_profiles": pre_side.profiles, "post_profiles": post_side.profiles, "pre_scenes": pre_side.scenes, "post_scenes": post_side.scenes}
 				if not guard_items.is_empty():
-					split["pre_guard_alt"] = pre_guard_alt
-					split["post_guard_alt"] = post_guard_alt
+					split["pre_guard_alt"] = pre_side.guard_alt
+					split["post_guard_alt"] = post_side.guard_alt
 				out.append(split)
 	return out
 

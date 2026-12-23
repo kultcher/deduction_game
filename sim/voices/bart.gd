@@ -56,7 +56,7 @@ const LINES = {
 	"vote_yes_swing_close": "Voted to hang {nominee}. Only just: {reason}.",   # Michael, Dec 18
 	"vote_yes_close": "Aye. Nearly didn't.",   # the closeness was the voter's own (Michael, Dec 21; playtest 73956)
 	"call_on_share": "Since you ask. There's this:",
-	"call_on_nothing": "Told the town all I know.",
+	"call_on_nothing": "Said all I'm saying.",
 	"withheld_defer_friend": "There's more. Touches a friend. I'll be sure first.",
 	"withheld_defer_burden": "Not mine alone to tell.",
 	"withheld_defer_distrust": "I'll say it when I choose, {asker}. Not at your asking.",
@@ -224,6 +224,7 @@ const LINES = {
 	"present_partial_attention": "Didn't weigh every piece you threw in there.",
 	"present_false_self": "Pointing that at me? Dead wrong, and I know where I stood.",
 	"present_false_known": "Clashes with what I know firsthand.",
+	"present_self_unsure": "Can't see it in myself.",
 	"present_circumstantial_only": "Gives cause to watch closely, aye, even caught out of bed. Still circumstantial, not proof of evil.",
 	"present_move_trace_lean": "Who went where leans your way. Circumstantial, mind, not hard proof.",
 	"present_seen_elsewhere": "{subject} seen elsewhere {when} cuts against them being that killer.",

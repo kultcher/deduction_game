@@ -12,7 +12,8 @@ gift:
 
 1. Someone the poison would do nothing to tonight is chosen only when nobody else is left. That's a spent
    gift, judged by public claims, or someone evil takes to be Delusional.
-2. It always walks, even with nobody useful left: "it's not an optional ability".
+2. It always walks, even with nobody useful left: "it's not an optional ability". The one exception was there before:
+   when the Demon's victim is the last good soul, there's nobody to visit.
 3. Accusing or voting against evil in public no longer counts, nor does having shared a reading that points
    at evil. The gift someone claims covers it. The Demon's kill still weighs both.
 
@@ -34,7 +35,8 @@ gift:
   evil knew nothing about.
 - **Nobody is lost by dropping the shared reading.** All 11 times someone had shared a reading against evil,
   they had also claimed their gift in public.
-- **What the Poisoner learns in private** decided 5 nights, each time among people who hadn't claimed.
+- **What the Poisoner has learned of people itself** (told in private, or a sighting of evil told to the
+  town) decided 5 nights, each time among people who hadn't claimed.
 - Golden, captured twice and identical: 692 and 98933 change, and 42, 900 and 54875 don't.
 
 ## Not measured

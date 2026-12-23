@@ -56,7 +56,7 @@ const LINES = {
 	"vote_yes_swing_close": "I voted to hang {nominee}, but only just, honestly: {reason}.",   # Michael, Dec 18
 	"vote_yes_close": "Aye. I think. It was very close for me.",   # Michael, Dec 18
 	"call_on_share": "Right—since you ask, there's something I haven't actually said yet:",
-	"call_on_nothing": "I've told the town everything. Honestly. I know that's what someone hiding something would say.",
+	"call_on_nothing": "I've said everything I'm willing to say. Which sounds bad. It's still true.",
 	"withheld_defer_friend": "There's more, but it involves someone I care about, so—let me be sure first. Sorry.",
 	"withheld_defer_burden": "It isn't mine alone to tell. That sounds dramatic. It's true, though.",
 	"withheld_defer_distrust": "I'll share it, {asker}, just—not because you asked. When I'm ready.",
@@ -226,6 +226,7 @@ const LINES = {
 	"present_partial_attention": "I couldn't quite keep every single card straight at the same time, sorry.",
 	"present_false_self": "Wait, me?! No, I know where I was and what I am, so that part can't be right!",
 	"present_false_known": "Sorry, that goes straight against something I know firsthand.",
+	"present_self_unsure": "About me? I don't think so. I mean, I'd know. Probably.",
 	"present_circumstantial_only": "Okay, getting caught out like that definitely looks bad and makes me nervous, even if lying about bed isn't proof someone's evil.",
 	"present_move_trace_lean": "Looking at the streets definitely makes your version feel likelier, even if it's still circumstantial.",
 	"present_seen_elsewhere": "Though {subject} getting seen somewhere else {when} makes it way harder for them to be that killer, right?",

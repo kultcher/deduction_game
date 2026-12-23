@@ -304,6 +304,7 @@ test_walker_self_conviction
 test_ward_thanks
 test_warden_challenge
 test_warden_quiet_route
+test_warden_save_worth
 test_warden_saves
 test_wave_once
 test_withdraw_ui
@@ -322,6 +323,7 @@ test_workshop_efficiency
 test_workshop_factor_cache
 test_workshop_hints
 test_workshop_integration
+test_workshop_layout
 test_workshop_live
 test_workshop_live_activity
 test_workshop_live_cognition

@@ -8,7 +8,9 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. A lying Lamplighter's spare
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. A night's account asks nothing
+(section 3): 22 December 2026, against `37c293fd`. What a Warden's
+save is worth (section 4): 22 December 2026, against `a8bf2917`. A lying Lamplighter's spare
 counts (section 4): 22 December 2026, against `main` with #1262. What a Revenant's curse
 proves to the town, as evil reckons it (section 4): 22 December 2026, against `11fc9388`. Burdens the deal
 never gives (section 4): 22 December 2026, against `11fc9388`. A lie call on a speaker's own
@@ -344,7 +346,7 @@ Recency is attention-only (`sim/recency.gd`):
   the night the Demon walked to a dead soul's home instead of killing, for whose bluff, and whom it
   spared. It happens once a game. A Warden bluffer's door that night and a Veteran bluffer's made-up
   attack follow from it. The judge has no explanation of its own for a faked night yet: it reads one
-  as any quiet night (Lantern's Warden-save rework is to come).
+  as any quiet night.
 - **What evil has said at this meeting** (`Evil.said_side`; Michael, Dec 22; playtest 32927): evil
   remembers the side it last took aloud about each person, for or against, by speaking up, answering a
   case or accusing. It lasts for that meeting. Speaking up, answering a case, nominating and voting look
@@ -429,6 +431,10 @@ scoped reply says the conclusion follows only if the player's choices are grante
 not change the evidence posterior or standing suspicion. In particular, the Town Hall
 `in_play_role` answer does not condition the shared belief refresh.
 
+A night's account asks for no answer ("out on the lamp route", "keeping watch over the Square": a
+report with `duty_only`, no result). It says where the teller was and why, so its card shows only its
+own words, with nobody to pick. How it's weighed is unchanged: it places the teller out that night.
+
 Exceptions, because they compile into another mechanism:
 
 - A Psychologist `false_slot` plus `false_reason` answer becomes a reading challenge or
@@ -492,6 +498,14 @@ not NPC memory of the answer as a fact.
   outright. A Night Watch's own list counts as its own glimpse
   (`_disproved_vouches`; Michael, Dec 22). A person's own word about its own night is
   still priced by its alignment (`_sighting_contests` in `workshop/live_activity_factors.gd`).
+- **A Warden's claimed save counts as far as nothing else explains the quiet night** (Michael, Dec 22;
+  before, a flat 70%). The rivals are a living Veteran claimant (an equal explanation), or with none
+  the chance of an unclaimed Veteran, fading as others claim, and the chance the Demon is a Hexer. It
+  counts for nothing on a night the Demon is known to have gone to a door, the player's ward's
+  included. What's left speaks for the person guarded and for the Demon's route, never against the
+  Warden, who gets one credit apart: up to 1.5 times as likely to be real, once, from their best save.
+  A quiet first night earns no more, on purpose (`LiveActivity.quiet_rivals`, `mark_guards`;
+  `CaseEval._save_factors`). The Warden's own belief in its save is separate (section 2).
 - **Every count from an evil Lamplighter says nothing.** The judge weighs up to two Night Watch lists and
   counts as sound or broken, lists first. A teller's counts past those two are weighed together: in
   full where the teller is good, as nothing where it's evil (`_spare_counts` in
@@ -633,6 +647,15 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-22 (a night's account isn't a reading; playtest 32927):** A Lamplighter's or Night Watch's
+  account of a night was drawn as that night's reading: "0 others out that night" or "Nobody seen", and
+  the card asked who else was out, or why. → It shows only what they said, and asks nothing. Weighing
+  is unchanged. `test_duty_account_card`. (#1278)
+- **2026-12-22 (what a Warden's save is worth; Michael, Dec 22):** A claimed save counted at a flat 70%
+  toward the guarded person being good, whatever else could explain the quiet night and even when the
+  player's ward had stopped the Demon at another door. → It counts as far as nothing else explains the
+  quiet, and gives the Warden one credit of at most 1.5 times (section 4). Verified with
+  `test_warden_save_worth` and `test_warden_quiet_route`.
 - **2026-12-22 (a Minion backs its Demon's walking claim; Michael, Dec 21-22, smarter evil 3.6):** Evil
   never told the town a sighting of a teammate. → A Minion may now make one up that puts the Demon where
   the Demon said it walked. No new kind of evidence: it's an ordinary window sighting.
@@ -676,6 +699,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   x16.7 above is the case's raw strength without the juror). Someone else's statement as grounds
   is weighed as before. Verified with
   `test_self_clash_challenge`. Golden doesn't move.
+- **2026-12-23 (a cleared card answer; playtest 32927, case #92; Herald):** Picking a face on a card and
+  clearing it again left an empty answer in the case, which counted as a choice. A listener could say the
+  case holds "if I grant your extra choices", and the Test juror could blame "your chosen explanation". →
+  An answer that chooses nothing is left out when the case is compiled, so the case is the same as if the
+  card were never touched. Verified with `test_carried_answers`. Golden doesn't move.
 - **2026-12-22 ("Unlikely" removed; Michael, Dec 22):** A Surveyor's count could be called unlikely, but
   no gift has given one since the Surveyor began saying whether a block's folk share an alignment. →
   The call is gone from the menus and the judge. A reading can be called Mistaken or a lie. Golden

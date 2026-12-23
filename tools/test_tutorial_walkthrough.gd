@@ -29,6 +29,11 @@ func _initialize() -> void:
 
 ## A command as the main scene runs it in the tutorial: refused with the step's reason, or run
 ## and then handed to the step list. The meeting is played out unstreamed.
+## Where a premise's File button is on screen.
+func _file_rect(ed, premise: String) -> Rect2:
+	var r: Rect2 = ed.canvas.file_rect(ed.canvas._screen(ed.canvas.world_rect(premise)))
+	return Rect2(r.position + ed.canvas.get_global_position(), r.size)
+
 func act(cmd: String) -> String:
 	var why: String = t.refuse(cmd)
 	if why != "":
@@ -244,7 +249,7 @@ func _run() -> void:
 	var p_after: Rect2 = t.spotlight_rect()
 	check(id() == "d2_workshop_premise" and ed.board.selected == sel_p and p_before.has_area() and p_after.position != p_before.position, "d2_workshop_premise highlights the premise dynamically as the card moves")
 	ed.remove_node(sel_p)
-	check(ed.board.nodes.has(sel_p) and ed.file_button.disabled, "d2_workshop_premise blocks removing cards and filing prematurely")
+	check(ed.board.nodes.has(sel_p) and ed.file_state(sel_p).disabled, "d2_workshop_premise blocks removing cards and filing prematurely")
 	var LiveFields = preload("res://ui/live_workshop_fields.gd")
 	LiveFields.set_premise_field(ed, sel_p, "person", "hollis")
 	LiveFields.set_premise_field(ed, sel_p, "type", "evil")
@@ -262,10 +267,10 @@ func _run() -> void:
 	ed.board.connect_cards(unlinked[1], sel_p)
 	ed._edit()
 	_note_step()
-	check(id() == "d2_workshop_badge" and t.spotlight_rect().has_area() and ed.canvas.badges.has(sel_p) and ed.file_button.disabled, "linking both cards opens d2_workshop_badge with the juror badge shown and filing still locked")
+	check(id() == "d2_workshop_badge" and t.spotlight_rect().has_area() and ed.canvas.badges.has(sel_p) and ed.file_state(sel_p).disabled, "linking both cards opens d2_workshop_badge with the juror badge shown and filing still locked")
 	ack()
 	_note_step()
-	check(id() == "d2_workshop_file" and t.spotlight_rect().encloses(ed.file_button.get_global_rect()) and not ed.file_button.disabled, "d2_workshop_file enables and highlights the file case button")
+	check(id() == "d2_workshop_file" and t.spotlight_rect().encloses(_file_rect(ed, sel_p)) and not ed.file_state(sel_p).disabled, "d2_workshop_file enables and highlights the file case button")
 	var filed: int = ed._file()
 	await process_frame
 	_note_step()

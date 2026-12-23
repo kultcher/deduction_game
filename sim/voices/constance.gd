@@ -56,7 +56,7 @@ const LINES = {
 	"vote_yes_swing_close": "I voted to hang {nominee}, though only narrowly: {reason}.",   # Michael, Dec 18
 	"vote_yes_close": "Aye, though I confess it was a near thing.",   # Michael, Dec 18
 	"call_on_share": "Since you ask, there is a matter I have not yet put before the town:",
-	"call_on_nothing": "I have told the town everything I know.",
+	"call_on_nothing": "I have said all I intend to say.",
 	"withheld_defer_friend": "There is more, but it concerns someone close to me, and I will be certain before I speak.",
 	"withheld_defer_burden": "It is not mine alone to tell.",
 	"withheld_defer_distrust": "I will disclose it at a time of my choosing, {asker}, not at your request.",
@@ -224,6 +224,7 @@ const LINES = {
 	"present_partial_attention": "I confess I have not weighed every item in that bundle together.",
 	"present_false_self": "You level that at me in error; I know my own conduct firsthand.",
 	"present_false_known": "Your explanation contradicts facts within my own direct knowledge.",
+	"present_self_unsure": "I do not recognise that in myself, though I cannot rule it out.",
 	"present_circumstantial_only": "That discrepancy warrants suspicion, even a false claim of remaining indoors, yet circumstantial conduct is not proof of evil.",
 	"present_move_trace_lean": "The movement coverage inclines me toward your reading, though as circumstantial support rather than proof.",
 	"present_seen_elsewhere": "That {subject} was observed elsewhere {when} weighs against their being that night's killer.",

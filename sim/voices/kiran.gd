@@ -56,7 +56,7 @@ const LINES = {
 	"vote_yes_swing_close": "I voted to hang {nominee}, though I'd only just put my coin down: {reason}.",   # Michael, Dec 18
 	"vote_yes_close": "Aye, though it was a close call for me.",   # Michael, Dec 18
 	"call_on_share": "Since you ask so nicely, there's a little something I've kept back:",
-	"call_on_nothing": "Alas, you've had all of me there is to have.",
+	"call_on_nothing": "Alas, that's all of me you're getting today.",
 	"withheld_defer_friend": "There's more, but it touches a dear friend, and I'd hate to be careless with it. Give me time.",
 	"withheld_defer_burden": "It isn't mine alone to tell, I'm afraid. How tantalising for you.",
 	"withheld_defer_distrust": "I'll share it when it suits me, {asker}, not when it suits you.",
@@ -224,6 +224,7 @@ const LINES = {
 	"present_partial_attention": "I didn't try pricing every side-card in that spread at once.",
 	"present_false_self": "Flattering to be cast as the monster, really, except I know my own hand firsthand.",
 	"present_false_known": "Nice try, except that runs straight into something I know for a fact.",
+	"present_self_unsure": "News to me, and I'm usually the first to hear about myself.",
 	"present_circumstantial_only": "A busted alibi is a nasty tell, I'll grant you, though folks bluff for plenty of reasons short of being evil.",
 	"present_move_trace_lean": "The street coverage leans the odds your way: strong persuasion, not a cold lock.",
 	"present_seen_elsewhere": "Worth noting {subject} was clocked elsewhere {when}, which cuts against them making that hit.",
