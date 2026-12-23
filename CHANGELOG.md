@@ -8,6 +8,14 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 23, 2026
+
+### What the player sees (Herald)
+- **Workshop Undo keeps what you've done since** (Michael). It brings back only what the last removal took. After a
+  clear, the old case comes back beside the new one. #1295
+- **Passing on a Confessor's reading** no longer copies the Confessor's own turn of phrase. Tavern gossip had carried
+  Odette's "Disappointingly pure, as it happens" word for word, which could give the reader away. #1299
+
 ## Dec 22, 2026
 
 ### Belief (Lantern)
@@ -61,6 +69,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   last resort. It always walks, and accusing evil in public, or sharing a reading against it, no longer draws it.
   In 32927 it spent three nights on Lian's spent gift. Scoring 68 nights both ways, it hit a working gift on 43,
   up from 37. Golden re-baselined. #1288
+- **A Seer's own "no" no longer makes it slower to nominate** that person (Michael), who could still be a Minion. It
+  looks rare: it changed no nomination over 13 meetings. #1291
+- **Evil's made-up readings never clear the person it's framing as the Demon,** as Michael ruled on Dec 12. Surveyor
+  bluffs slipped past the check, and readings invented for the dead had no check at all. #1291
 
 ### The Storyteller (Quill)
 - **On Friendly, the Seer's Red Herring is a weighted draw** (Michael), no longer the Martyr whenever there is one.
@@ -96,6 +108,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   from the curse keeps the old answer for now. #1284
 - **Called on with nothing to tell,** people say a version of "I've said all I'm willing to say", whether good or
   evil. In 32927 Merrin claimed to have laid everything bare without having claimed anything. #1281
+- **A case against the listener gets the same answer from good and evil.** Told a "suspicious" case about themselves,
+  a good soul weighed it and an evil one denied it, which gave them away in playtest 38229. Now both deny it. #1296
+- **Two new replies are written, not said yet:** "You've moved me. Not enough to hang them", and its opposite, in all
+  fifteen voices. Michael approved them. #1298
 - **Agnes is a moving paper puppet** in conversations, and Constance is calmer to match. #1250
 - **Map:** the Chapel Hill sign and the Town Hall's records marker no longer cover cottages. #1247
 - **Faster votes:** working out how much the player swayed each vote moves to the Grim Reveal. About 5
@@ -106,6 +122,7 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Less rework in the judge and the movement reasoning:** facts a case never uses no longer make it start
   over. Argon measured the five golden games about 16% faster. No change to what anyone thinks or does. #1264
 - **Movement reasoning reuses more of its work:** replaying playtest 32927 took about 10% less time. #1276
+- **Fewer beliefs are worked out again when only the time of day has changed.** No change to anyone's thinking. #1287
 
 ### The case (Quill)
 - **Switching a relay challenge to the Medium no longer accuses them of lying** when the player hadn't chosen
@@ -123,8 +140,6 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   #1251
 
 ### Decided, not yet built
-- **A Seer's own "no" no longer makes it slower to nominate** that person, who could still be a Minion. Built by Beadle in
-  #1291, not merged.
 - **The Demon's kill:** a shared reading that points at evil stops counting, and a spent gift makes someone a less
   likely victim. Open hostility to evil still counts. The Demon spares someone it's keeping poisoned twice as
   strongly. Beadle.
@@ -132,7 +147,6 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Evil never takes an Archivist for Delusional** while Marked is on the script. Beadle.
 - **Evil's Surveyor bluff,** when the person it's framing shares a block with a teammate: "same" is favoured if that
   teammate is the Demon. If only those two live there, "mixed" is avoided for the Demon's sake. Beadle.
-- **Workshop Undo** brings back what was removed and keeps anything added since. Herald.
 - **Evil drops a Lamplighter bluff once it learns a Night Watch is in play,** if it hasn't claimed yet. A rumour or a
   reading naming two people is enough. It prefers a spare gift that stays home at night; with none left, it guesses
   at one nobody seems to hold. In 84166 the Demon claimed Lamplighter when the Night Watch's lists had already ruled
@@ -141,11 +155,11 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   bluffers do the same with invented ones. Beadle.
 - **On a bigger block shared by the framed person and the Demon,** evil's Surveyor bluff says "same" 65% of the time.
   Beadle.
-- **Two clearer replies to a case:** someone who agrees but wouldn't vote to hang, and someone who turns it down but
-  would. Herald.
+- **Two clearer replies to a case** (written, #1298): when to say them is still to be built. Beadle.
 - **The Warden stays as it is:** a claimed save lifts people less in real games than in the test town, and that's fine.
-- **To the backlog:** a Case Workshop tutorial that builds a few cases of varying complexity, and a Warden allowing for a Hexer before it believes in its own save. Honest claims followed in
-  full goes to the exploration backlog, since testing it barely moved anyone's beliefs.
+- **To the backlog:** a Case Workshop tutorial that builds a few cases of varying complexity, and a Warden
+  allowing for a Hexer before it believes in its own save. The exploration backlog gets evil clearing a good soul to
+  gain credibility. Honest claims followed in full goes there too, since testing it barely moved anyone's beliefs.
 
 ### How the team works
 - **When Codex is over its usage limit,** a fresh Claude review stands in for it (Michael). **Dot,** who keeps
