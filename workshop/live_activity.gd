@@ -77,7 +77,7 @@ static func _factors_dispatch(view: Dictionary, cards: Array, value: Dictionary)
 		return hit
 	var result: Array = _factors_cs(view, cards, observations)
 	_ensure_factor_handle(result[0])
-	if cache.size() >= 512:
+	if cache.size() >= 1024:
 		SolverBackend.evict_half(cache)
 	cache[key] = result
 	return result
