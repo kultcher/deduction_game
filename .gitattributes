@@ -1,2 +1,3 @@
 assets/ export-ignore
 tools/golden/ export-ignore
+*.town binary
