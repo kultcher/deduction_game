@@ -71,6 +71,12 @@ it means the game must teach its own way of thinking and make evidence very read
 5. **The player builds the case.** Deduction is expressed by assembling evidence into
    arguments and persuading the town, not by the game drawing conclusions. NPCs must not
    out-deduce the player.
+
+   **But when the evidence really has closed in on evil, the town should be able to see it**
+   (Astra, endorsed by Michael, Dec 23). Playtest 84166 is the example to preserve: "a game where we
+   want the solver to be powerful enough to recognize that the walls have closed in on evil. Any
+   future changes intended to make the town less independently competent should ideally preserve this
+   kind of ending." See [the review](docs/playtests/84166.md).
 6. **Hindsight reveal.** End of case shows the full grimoire: who was what, who was
    poisoned when, and every lie.
 
