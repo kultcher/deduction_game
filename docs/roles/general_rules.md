@@ -1,7 +1,7 @@
 # The rules every role shares
 
 **Status:** first draft, for Michael's comments (Dec 22, 2026). The leads haven't checked it yet.
-Written by Claude-Vicar.
+Written by Claude-Vicar. Michael's first comments are in (Dec 22).
 
 This is what every person in town reasons from, whatever their role. Each role's own file starts from
 here.
@@ -34,9 +34,10 @@ here.
 - **The player's public acts:** nominations, votes and presented cases.
 - **Public special events:**
   - a Martyr's sacrifice proves both people good;
-  - a quiet night means someone was protected, the Demon held back, or it attacked someone
-    already dead to fake one (Michael, Dec 21);
-  - kill-scene traces.
+  - a quiet night means someone was protected, or the Demon attacked someone already dead to fake
+    one (Michael, Dec 21).
+- **Kill-scene traces are not public.** Only the player finds them. An NPC learns of one when the player
+  shows it to them or presents it in a case (Michael, Dec 22; checked in the code).
 
 ## 2. What everyone knows about themselves
 
@@ -49,8 +50,9 @@ here.
 - **Their feelings:** trust, suspicion and grievances toward each person.
 - **Their dealings with the player:** promises made and whether they were kept, wards and
   clemency.
-- **The exception:** a Delusional person doesn't know it. To them, their own readings look
-  like anyone's.
+- **The exception: hidden burdens.** Whoever holds one doesn't know it, and to them everything looks
+  ordinary. Delusional is the only one today, but more will likely be added (Michael, Dec 22). A
+  Delusional person's readings look to them like anyone's.
 
 ## 3. Firsthand and always true
 
@@ -67,14 +69,14 @@ here.
 - **The vote record:** who was nominated, who voted, and how many votes put someone on the
   block or clear it. By design, the judge gives votes no weight on alignment (Lantern's
   check, Nov 21).
-- **Silencing:** who was silenced, and so that a Breathstealer is in play.
+- **Silencing:** who was silenced. Today that proves a Breathstealer is in play, since nothing else
+  silences. More sources of silence are planned, so it won't always (Michael, Dec 22).
 - **The Revenant's curse:** that it happened, and so that the person just hanged was the
   Revenant and evil, and that someone has been turned. Nobody knows who, so it's "one more
   evil", not a named person.
 - **The player's promises:** whether the player kept their promise to them.
 - **The Veteran's attack:** a Veteran knows it was attacked, and the block the attacker came
   through.
-- **Traces found when searching.**
 
 ## 4. Firsthand but not always true
 
@@ -88,8 +90,9 @@ here.
 - **How many evil are alive.** The bounds are known: the starting count, plus anyone turned by
   the curse. Which of the dead were evil isn't.
 - **Anyone else's role or alignment,** short of proof (a Martyr's sacrifice, the curse).
-- **Whether you're the Red Herring,** or Marked and misregistered in a particular reading.
+- **Whether you're the Red Herring.**
 - **Whether an unclaimed burden holder exists,** and who it is.
+- **Whether you hold a hidden burden,** if the script has one.
 - **Whether you were visited by the Confessor:** the visited person never knows (Michael,
   Nov 21).
 - **Whether the Sexton's bell held, for good:** never certain under any circumstances (Michael,
@@ -106,13 +109,14 @@ here.
 - **The team's plan:** the scapegoat, and what was agreed at evil meetings.
 - **When its abilities fail in an obvious way** (Michael, Nov 21): a Revenant's curse that
   doesn't happen, or a silencing that doesn't land. That can tell it the Sexton's bell held,
-  or that its Minion was blocked.
+  or that a Minion's ability was blocked.
 - **What evil does *not* know:**
   - **everyone's roles** (Michael, Nov 21). It can be fairly confident in the claims of people
     it knows are good, since good lies sparingly;
   - who holds a burden;
   - who the Red Herring is;
-  - whether a reading against a teammate came from Marked or from chance.
+  - why a reading was wrong, when someone it knows is good reads as evil or as the Demon. It could be
+    Marked, the Red Herring or a Delusional teller (Michael, Dec 22).
 
 ## 7. Passing information on (Michael, Nov 28)
 
@@ -127,7 +131,10 @@ role, not only the Seer.
   (at least 0.7 trust), so the town is pointed the right way without exposing the holder.
   - It seeds 35% of the time, or half as often again when the reading points at someone it
     suspects of being the Demon.
-  - The person seeded passes it on 40% of the time.
+  - The person seeded passes it on 40% of the time. This is only for a reading passed on quietly like
+    this, not for the dead's (below).
+- **The dead's readings travel more freely** (as built, Nov 5). What a dead person told someone is no
+  longer theirs to keep, so it's passed on readily, and more so the more they trusted the dead.
 - **"Ask about <person>" is separate from that person's gossip.** What an NPC brings up goes by
   role:
   - asked "are you the Seer, or have you heard of one", an NPC that has heard a Seer reading
@@ -175,6 +182,8 @@ These are the values behind the rules above. `sim/tuning.gd` is the source of tr
 | A holder does so | 35% per reading and listener | `Social.SEED_CHANCE` |
 | The same, when it points at their suspected Demon | about 53% | `Social.SEED_DEMON_BOOST` (× 1.5) |
 | The person told passes it on | 40% per person they talk with | `Social.SEED_RELAY_CHANCE` |
+| A reading from someone now dead, in private | No fixed chance: it competes with whatever else they could say, and counts for more the more they trusted the dead | `Social.SHARE_DEAD_RELAY_SLOPE` |
+| The same, told to the town at a meeting | About 77% at middling trust in the dead, 94% at 0.7. If not, it may come at a later meeting. | `Meeting.LATE_RELAY_BASE`, `_TRUST_SLOPE` |
 | Asked about a gift, evil passes on a reading of it | 25%, and never one pointing at the Demon | `Social.EVIL_RELAY_SURFACE` |
 
 ---

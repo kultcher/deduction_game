@@ -5,7 +5,7 @@ for by Michael (Dec 22, 2026), because role behaviour and interactions are hard 
 
 Start with [general_rules.md](general_rules.md), which every role builds on.
 
-**How each file is laid out:**
+**How each file is laid out** (Michael approved this layout, Dec 22):
 1. **How it should work,** from a person's point of view. These are Michael's rulings, dated.
 2. **How it works today,** checked against a named commit. `sim/tuning.gd` stays the source of truth for
    values.
@@ -13,7 +13,7 @@ Start with [general_rules.md](general_rules.md), which every role builds on.
 
 | Role | Status |
 |---|---|
-| [General rules](general_rules.md) | First draft, with Michael |
+| [General rules](general_rules.md) | Michael's first comments are in (Dec 22); the leads haven't checked it |
 | [Seer](seer.md) | First draft, with Michael |
 
 The rest follow one at a time, each after Michael has commented on the last. Until then, the Dowser is in
