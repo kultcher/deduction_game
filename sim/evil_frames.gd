@@ -346,6 +346,10 @@ static func clears_demon_frame(w, e: Dictionary) -> bool:
 				return true
 			if lvl == "cold" and w.loc_block(at) == w.loc_block(loc):
 				return true
+	# A Surveyor's "same" or "mixed" about the Demon frame's block, by the same rule as its broken
+	# reading's (Vicar's docs/roles/surveyor.md, Part 3; Michael's Dec 12 rule).
+	if str(e.get("role", "")) == "surveyor" and data.has("same"):
+		return C.role_def("surveyor").clears_demon_frame(w, str(data.get("block", "")), bool(data["same"]))
 	if str(e.get("role", "")) == "magistrate" and data.has("same"):
 		var pair: Array = [str(data.get("nominator", "")), str(data.get("nominee", ""))]
 		if d in pair:

@@ -63,6 +63,27 @@ func _init() -> void:
 	check(EvilFrames.clears_demon_frame(w, {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": true}}), "a Magistrate's 'same side' between a good soul and the Demon frame would clear it")
 	check(not EvilFrames.clears_demon_frame(w, {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": false}}), "'different teams' there doesn't")
 	check(EvilFrames.clears_demon_frame(w, {"role": "magistrate", "data": {"nominator": mate_id, "nominee": df, "same": false}}), "'different teams' beside one of evil's own would")
+	# A Surveyor's "same" or "mixed" on the Demon frame's block (Vicar's surveyor.md, Part 3), whoever lives
+	# there: "same" beside only good neighbours clears them, and "mixed" there doesn't.
+	var near: Array = w.npcs.filter(func(m): return m.id != df and m.home_block == w.by_id[df].home_block)
+	var homes: Dictionary = {}
+	for m in near:
+		homes[m.id] = m.home_block
+	# Homes are moved for the check, so the block holds the Demon frame and one good soul, then restored.
+	var df_blk: String = w.by_id[df].home_block
+	var elsewhere: String = w.npcs.filter(func(m): return m.home_block != df_blk)[0].home_block
+	for m in near:
+		m.home_block = elsewhere
+	var og = w.by_id[other_good]
+	var og_home: String = homes.get(other_good, og.home_block)
+	og.home_block = df_blk
+	check(EvilFrames.clears_demon_frame(w, {"role": "surveyor", "data": {"block": df_blk, "same": true}}), "a Surveyor's 'same' on the Demon frame's block would clear it")
+	check(not EvilFrames.clears_demon_frame(w, {"role": "surveyor", "data": {"block": df_blk, "same": false}}), "'mixed' there doesn't")
+	check(not EvilFrames.clears_demon_frame(w, {"role": "surveyor", "data": {"block": elsewhere, "same": true}}), "nor does 'same' on another block")
+	check(EvilFrames.clears_demon_frame(w, {"role": "medium", "data": {"dead": "x", "item": {"type": "reading", "entry": {"role": "surveyor", "data": {"block": df_blk, "same": true}}}}}), "a dead Surveyor's 'same', relayed, would clear it too")
+	og.home_block = og_home
+	for id in homes:
+		w.by_id[id].home_block = homes[id]
 	# Relayed by a Medium, the same reading clears the same way (Codex on #955).
 	check(EvilFrames.clears_demon_frame(w, {"role": "medium", "data": {"dead": "x", "item": {"type": "reading", "entry": {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": true}}}}}), "a Medium relaying that 'same side' would clear it too")
 	check(not EvilFrames.clears_demon_frame(w, {"role": "medium", "data": {"dead": "x", "item": {"type": "reading", "entry": {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": false}}}}}), "and relaying 'different teams' there doesn't")

@@ -97,7 +97,7 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 
 
 ## Whether a parity reading of `blk` would clear evil's Demon frame living there (Michael, Dec 12;
-## Beadle's EvilFrames.clears_demon_frame doesn't read parity): "same" when every other resident
+## EvilFrames.clears_demon_frame asks this for evil's made-up readings): "same" when every other resident
 ## is good, or "not the same" when every other resident is evil, puts the frame on the good side.
 static func clears_demon_frame(w, blk: String, same: bool) -> bool:
 	var df: String = load("res://sim/evil_frames.gd").frame(w, "demon")

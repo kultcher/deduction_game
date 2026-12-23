@@ -838,7 +838,9 @@ static func dead_invention(w, n, told: Callable = Callable()) -> Dictionary:
 				continue
 			r = _fake_dead_reading(w, n, dd, role, s_read, night, true)
 			# Only a reading for the night it could have been told (some factories pick their own date).
-			if not r.is_empty() and int(r.get("entry", {}).get("day", -1)) == night and not (bool(r.get("frames", false)) and EvilFrames.all_braked(w, n.id)):
+			# Nor one that clears the Demon frame, as no evil plant does (Michael, Dec 12).
+			if not r.is_empty() and int(r.get("entry", {}).get("day", -1)) == night and not (bool(r.get("frames", false)) and EvilFrames.all_braked(w, n.id)) \
+					and not EvilFrames.clears_demon_frame(w, r["entry"]):
 				break
 			r = {}
 		if r.is_empty():
