@@ -1456,9 +1456,8 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   Evil knows its own team, so a reading that holds one of them still points at the innocent
   beside them. It's a lean, not a rule (`FRAME_READING_LEAN`, fading as public clears do), and
   evil notices each reading on the Demon's Insight roll, so sharper evil follows them more often.
-  **The brakes** (step 3): once the town already suspects a frame plenty (its chance that they're
-  evil, read from what's been told in public as the check on made-up readings reads it, reaches
-  `FRAME_PLENTY`), evil's next lies, plants and accusations go to the other frame; with both
+  **The brakes** (step 3): once the town already suspects a frame plenty (`FRAME_ACCUSERS` people,
+  evil's own included, have accused them in public since yesterday; Michael, Dec 23), evil's next lies, plants and accusations go to the other frame; with both
   suspected plenty, they spare everyone: a made-up reading that would add to either frame is
   swapped for another of the gift's readings that adds to neither, evil plants nothing, accuses
   no one, and an evil Medium frames nobody. Evil still votes to hang either frame. The Demon

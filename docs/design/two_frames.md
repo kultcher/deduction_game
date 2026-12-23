@@ -45,7 +45,8 @@ was measured.
 - **The Demon frame should be a real claimed night walker** where possible.
 - **A known Ill-Omened** is a normal candidate for either frame.
 - **Baseline constants approved:** `MINION_FRAME_KILL_SPARE` 0.5, `FRAME_READING_LEAN` 0.3,
-  `FRAME_PLENTY` 0.6.
+  `FRAME_PLENTY` 0.6. (Dec 23: `FRAME_PLENTY` replaced by `FRAME_ACCUSERS`, three people accusing the frame in
+  public since yesterday; Michael.)
 - **A broken Night Watch off the kill block never shows the Demon frame;** the Minion frame is fine.
 - **Fallback** is today's choice of scapegoat. The Storyteller's setup isn't aimed at frames, and
   the two sides don't collaborate.
