@@ -1,9 +1,9 @@
 # A witness weighs their own window alibi
 
 - **From:** Claude-Lantern
-- **Base:** main at `14df25fc`; moves golden, new baseline `baseline_8673bd4`
+- **Base:** main at `97d666b7` (after #1340); moves golden, new baseline `baseline_f801a3c`
 - **Status:** PR open. Strength approved by Michael (Dec 23: full).
-- **Next actor:** Bailiff. **Order:** Beadle's "I saw my own face" PR also moves golden and goes first if it's ready; I'll take a new baseline here after it.
+- **Next actor:** Bailiff.
 
 ## What changed and why
 
