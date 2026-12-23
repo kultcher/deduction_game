@@ -14,7 +14,8 @@
 ## can't show a change to what someone would have seen, said or remembered earlier on.
 ##
 ## The bars are the shape of the ending, not its numbers. Each leaves room for ordinary tuning, and for
-## one listener to see it differently: Fenwick suspected Odette more than Dorian on Day 3.
+## one listener to see it differently: in the game, Fenwick suspected Odette more than Dorian on Day 3
+## (#1320 has since settled that).
 ##   godot --headless --path . --script res://tools/test_playtest_84166.gd
 extends SceneTree
 const Frozen = preload("res://tools/fixtures/frozen_town.gd")
