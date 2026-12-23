@@ -26,4 +26,4 @@ move my line on Kiran", said by Kiran), where an evil one denied it, so the repl
 **Known gap:** someone turned and since restored is good, and knows the claim is true. They keep the ordinary
 answer they have today, by name, until it's designed. Raised with Vicar.
 
-**Tested:** `test_defend_replies` compares good and evil word for word in every voice of its cast. Golden: see below.
+**Tested:** `test_defend_replies` compares good and evil word for word in every voice of its cast. Six more suites pass. Golden identical to `baseline_da8a966` at `--tol 0` on all five seeds, before #1270 was merged in; CI compares it on the current baseline.
