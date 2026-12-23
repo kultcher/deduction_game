@@ -369,6 +369,7 @@ const LINES = {
 	"sighting_borrowed_face": "But {name} is proven good. Please, if that wasn't them, who was looking out from their face?",
 	"own_face_watch": "I watched {block} {when}, and I saw myself out there. Please believe me, a Changeling is wearing my face.",   # Michael, Dec 22
 	"own_face_seen": "I saw someone on {block} {when}, and they had my face. It frightens me. It must be a Changeling.",   # Michael, Dec 22
+	"own_face_answer": "That wasn't me on {block} {when}. It was a Changeling. I saw it too, with my own face, and I haven't slept well since.",   # Michael, Dec 22
 	"ward_thanks_attacked": "And it saved me. The Demon came for me, and I'd be dead without it.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "If you would... watch {name}. See if they go out on {block} tonight. I'm sorry to ask.",
