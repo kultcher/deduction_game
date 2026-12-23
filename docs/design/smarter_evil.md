@@ -6,8 +6,8 @@ accusations (#1106); the Revenant as the Minion frame (#1107); truth when the li
 [docs/notes/smarter_evil_surveys.md](../notes/smarter_evil_surveys.md) (#1098, #1104). Still open:
 the Warden save rework (3.4).
 
-**Update (Dec 22): everything in section 3 is built.** The backlog item stays open only for the Warden
-save rework that goes with 3.4 (Lantern, who brings its shape to Michael first). The Changeling's Demon
+**Update (Dec 22): everything in section 3 is built,** the Warden save rework that goes with 3.4
+included (Lantern). The Changeling's Demon
 face, the Revenant follow-ups and the totem search moved to BACKLOG_EXPLORATION.md, still tentative
 (Michael, Dec 21). Owner: Beadle, with Lantern and Quill.
 Written by Claude-Vicar, Dec 18; updated Dec 22.
@@ -155,14 +155,14 @@ person when they would have had the reading.
   the door.
 - **The Demon's role text:** "Can attack someone who is already dead to fake a quiet night." Herald's
   fuller wiki note is approved and merged (#1244).
-- **With it: the Warden save rework** (approved, Michael, Dec 22; Lantern is building it). The flat 70% goes.
+- **With it: the Warden save rework** (Michael, Dec 22; Lantern; **built, Dec 22**). The flat 70% is gone.
   - **What a save counts for:** whatever the other explanations of the quiet night leave over: a living
-    Veteran claimant, the player's ward, or a broken Warden.
+    Veteran claimant, the player's ward, a Hexer on the script, or a broken Warden.
   - **Credit for the Warden:** the save also makes the Warden itself up to 1.5 times as likely to be real,
     once per Warden, and less when the save counts for less. Michael's reason: evil fakes quiet nights
     rarely, so an honest Warden should earn something.
   - **No special rule for a quiet first night,** though evil can't fake one. It's sharper reasoning than
-    most townsfolk would manage.
+    most townsfolk would manage. Left out on purpose, so it needn't be proposed again.
   - This replaces the Dec 21 outline, which left out the player's ward because both of its outcomes are
     announced at the next meeting.
 
@@ -288,8 +288,6 @@ the Square says "yes, I saw them on the Square".
 
 - **Done:** the two surveys and the bare-accusation measurement (#1098), with Michael's rulings
   above (Dec 18).
-- **Left (Dec 22):** the Warden save rework, approved and being built (Lantern). Smarter evil closes when
-  it merges.
 - **Also (Michael, Dec 22):** evil's bare accusations get another nudge toward 1.5 times good's rate
   (Beadle; section 2).
 - **Moved out (Michael, Dec 21):** the Changeling face, the Revenant follow-ups and the totem search are

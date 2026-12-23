@@ -202,6 +202,59 @@ static func day_demon_share(view: Dictionary) -> float:
 			day += 1
 	return float(day) / float(demons.size())
 
+## What else could explain a quiet night a Warden stood guard (the Warden-save rework; Michael,
+## Dec 22, replacing a flat 70%), each counted against the guard's own 1:
+## - each living Veteran claimant, good or evil: an equal explanation;
+## - with none, the chance an unclaimed Veteran is in town, fading as the living claim other gifts
+##   (the Confessor's summons' rule, summon_share);
+## - the chance the Demon is one that needn't come at all (a Hexer whose hex found nobody).
+## A broken Warden is the listener's doubt of the reading, and a lying one the worlds where it's
+## evil, so neither is counted here. Nor is a quiet first night, though evil can't fake one: left
+## out on purpose (Michael, Dec 22), as sharper reasoning than most people would manage.
+static func quiet_rivals(view: Dictionary, claimed: Dictionary, warden: String, night: int) -> float:
+	var living: Array = view.get("people", []).map(func(p): return str(p.get("id", ""))).filter(func(id): return id != warden and History.alive_at_night(view, id, night))
+	var told: int = living.filter(func(id): return "veteran" in claimed.get(id, [])).size()
+	var out: float = float(told)
+	if told == 0 and not living.is_empty():
+		var share: float = clampf(float(view.get("veteran_share", 0.0)), 0.0, 1.0)
+		var fit: float = share * float(living.filter(func(id): return claimed.get(id, []).is_empty()).size()) / float(living.size())
+		out = fit / (fit + 1.0 - share) if fit > 0.0 else 0.0
+	return out + day_demon_share(view)
+
+## Stamps each Warden report in `cards` with what its guard is worth on that night:
+## - "guard_share": the chance the guard is what kept the night quiet, where the Warden and the
+##   guarded person are both good (the Demon's route: LiveActivity.quiet_guard_cards);
+## - "save_share", on a claimed save: the same before anyone knows the guarded person is good, since
+##   the guard only explains the quiet if they are. It's how much the save counts for.
+## Both are 0 on a night the Demon is known to have gone to a door, the player's ward's included.
+## - "save_best", true on each Warden's most telling save (the latest of equals) and false on their
+##   others: the one that may credit its teller (CaseEval._save_factors). Picked here, over every card
+##   the listener holds, as the judge weighs each night apart on some scripts (Codex on #1270).
+static func mark_guards(view: Dictionary, cards: Array, claimed: Dictionary) -> void:
+	if not cards.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "warden"):
+		return
+	var busy: Dictionary = guard_nights(view).busy
+	var n: int = view.get("people", []).size()
+	var good: float = clampf(1.0 - float(view.get("evil_count", 0)) / float(maxi(1, n - 1)), 0.0, 1.0)
+	var best: Dictionary = {}
+	for card in cards:
+		if str(card.get("kind", "")) != "report" or str(card.get("role", "")) != "warden":
+			continue
+		var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
+		var rivals: float = quiet_rivals(view, claimed, str(card.get("source", "")), night)
+		card["guard_share"] = 0.0 if busy.has(night) else 1.0 / (1.0 + rivals)
+		if bool(card.get("data", {}).get("saved", false)):
+			card["save_share"] = 0.0 if busy.has(night) else good / maxf(good + rivals, 1e-9)
+			card["save_best"] = false
+			if card.get("quoted", false) or card.get("testimony_only", false) or card.has("relay_source"):
+				continue
+			var src: String = str(card.get("source", ""))
+			var rank: Array = [card.save_share, night, str(card.get("id", ""))]
+			if not best.has(src) or rank > best[src][0]:
+				best[src] = [rank, card]
+	for src in best:
+		best[src][1]["save_best"] = true
+
 ## The demon slot's movement likelihood, mixed over the script's demon types. A day-killer
 ## kills without walking, so at night it's out like a minion. The type is one hidden fact for
 ## the whole case, and in any world only the demon's own movement factor depends on it, so

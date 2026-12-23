@@ -243,9 +243,9 @@ static func hear_defence(w, n, whos, card: Dictionary) -> Dictionary:
 		var r = w.rng.randf()
 		w.observe_decision(n, "defence_reply", r < (0.6 if who.is_evil() else 0.7), {"probability": 0.6 if who.is_evil() else 0.7, "draw": r, "comparison": "<", "inputs": {}}, who.id)
 		if who.is_evil():
-			lines.append(_mind().say_voiced(n, "present_accept_open" if r < 0.6 else "present_partial", "Fair enough. I'll think better of %s." % who.name if r < 0.6 else "Maybe. I'll keep an open mind about %s." % who.name, {"target": who.name}))
+			lines.append(_mind().say_voiced(n, Presentations.clear_key(n.id, "present_accept_open") if r < 0.6 else "present_defend_partial", "Fair enough. I'll think better of %s." % who.name if r < 0.6 else "Maybe. I'll keep an open mind about %s." % who.name, {"target": who.name}))
 		else:
-			lines.append(_mind().say_voiced(n, "present_partial" if r < 0.7 else "present_unmoved", "Maybe. I'll keep an open mind about %s." % who.name if r < 0.7 else "That doesn't clear %s." % who.name, {"target": who.name}))
+			lines.append(_mind().say_voiced(n, "present_defend_partial" if r < 0.7 else "present_unmoved", "Maybe. I'll keep an open mind about %s." % who.name if r < 0.7 else "That doesn't clear %s." % who.name, {"target": who.name}))
 		var dr = shadow_eval(w, n, func(sh): return hear_defence(w, sh, whos, card)) if C.SHADOW_SELF else null
 		if dr != null:
 			# Evil would rather a good person stay suspect: worth more if they're a threat.
@@ -265,7 +265,7 @@ static func hear_defence(w, n, whos, card: Dictionary) -> Dictionary:
 	if times > 0:
 		lines.append(_mind().say_voiced(n, "present_repeat_private", "You've told me that already."))
 	else:
-		lines.append(_mind().say_voiced(n, "present_partial", "Maybe. I'll keep an open mind about %s." % gname, {"target": gname}))
+		lines.append(_mind().say_voiced(n, "present_defend_partial", "Maybe. I'll keep an open mind about %s." % gname, {"target": gname}))
 	return {"lines": lines, "facts": [], "repeated": times > 0}
 
 ## A card that implicates one of several people (a Seer "yes" on two): the case is split

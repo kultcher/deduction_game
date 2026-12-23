@@ -124,7 +124,7 @@ static func evidence_layout(m, id: String) -> Dictionary:
 	elif card.kind == "report" and role in ["dowser", "lamplighter"]:
 		var group: Array = card.data.get("group", []) if role == "dowser" else m.model.view.people.map(func(p): return p.id).filter(func(p): return p != card.source)
 		var count: int = int(card.data.get("count", 0))
-		els.append({"t": "label", "at": Vector2(16, y + 14), "text": ("%d evil among them" % count) if role == "dowser" else ("%d others out that night" % count)})
+		els.append({"t": "label", "at": Vector2(16, y + 14), "text": ("%d evil among them" % count) if role == "dowser" else ("%d other%s out that night" % [count, "" if count == 1 else "s"])})
 		y += 26.0
 		var per_row: int = 5
 		for i in range(group.size()):
