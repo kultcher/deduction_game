@@ -60,7 +60,7 @@ func _check_walker(label: String, view: Dictionary, cards: Array, person: Dictio
 	var cs_minion: float = _score_cs(view, cards, {"evil": (1 << 0) | (1 << 6), "demon": 6, "marked": -1})
 	var cs_demon: float = _score_cs(view, cards, {"evil": (1 << 0) | (1 << 6), "demon": 0, "marked": -1})
 	var cs_m_ratio: float = cs_minion / maxf(cs_good, 1e-12)
-	_check(cs_demon >= 0.0, "%s: the Demon's column scores (%.3g)" % [label, cs_demon])
+	_check(cs_demon >= 0.0, "%s: the Demon's column scores (%s)" % [label, String.num_scientific(cs_demon)])
 	_check(cs_m_ratio < 1.25, "%s: honest own report is near-neutral (minion/good=%.3fx)" % [label, cs_m_ratio])
 
 
