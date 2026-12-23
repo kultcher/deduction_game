@@ -21,7 +21,7 @@ const DEFEND_LINES = {
 }
 ## Every case that speaks for someone. Some voices' replies are written for an accusation ("darkens
 ## my view of Agnes"); a voice whose line sounds wrong here has a second one under the same key
-## with "_clear", and the rest use the ordinary line (playtest 32927).
+## with "_clear", and the rest use the ordinary line (playtest 32927; lines approved by Michael, Dec 22).
 const CLEARING_TYPES = ["good", "notdemon", "marked", "truthful", "misled"]
 ## Premises the "seen elsewhere / the traces" movement notes can speak to: whether someone is
 ## on the killer's side. Role, secret, Marked and misled premises don't.
@@ -452,7 +452,10 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 	# fit premises about whether someone is the killer's side (premises pass step 1; playtest
 	# issue #5: "Dorian is the Warden" drew a killer clause).
 	if primary_key not in ["present_false_self", "present_false_known", "present_conditional"] and ctype in MOVEMENT_NOTE_TYPES:
-		_append_movement_notes(w, listener.id, ctype, stance_subject, ev, parts, used_circumstantial, allow_lean)
+		# "The movements lean your way" contradicts a reply that has just said the evidence points
+		# the other way (Michael, Dec 22; playtest 32927).
+		var against: bool = primary_key in ["present_points_elsewhere", "present_weighs_against"]
+		_append_movement_notes(w, listener.id, ctype, stance_subject, ev, parts, used_circumstantial, allow_lean and not against)
 
 	var joined: String = " ".join(PackedStringArray(parts.filter(func(s): return str(s).strip_edges() != "")))
 	if joined == "":

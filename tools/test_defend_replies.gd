@@ -33,10 +33,10 @@ func _reply(w, listener, ctype: String, subject, stance: String) -> String:
 func _route(w, listener, subject, stance: String, status: String, extra: Dictionary) -> String:
 	var rivals: Array = [{"id": extra.rival, "shift": 0.4, "posterior": 0.8}] if extra.has("rival") else []
 	var a: Dictionary = {"agreement": -0.5 if extra.has("rival") else 0.4, "stance": stance, "path_kind": "reading", "assessment": {"status": "ok"},
-		"case_eval": {"consistent": true, "impossible": false, "posterior": 0.5, "movement": [], "rivals": rivals},
+		"case_eval": {"consistent": true, "impossible": false, "posterior": 0.5, "movement": extra.get("movement", []), "rivals": rivals},
 		"reasoning": {"status": status, "support_exhausted": extra.has("rival"), "considered": ["c1"], "ignored": [], "ignored_lines": [],
 			"private_checks": {"fatal": false, "objections": [], "rejected": []}}}
-	return str(Presentations.render_workshop_reply(w, listener, {"type": "good", "a": subject.id, "at": "Original alignment"},
+	return str(Presentations.render_workshop_reply(w, listener, {"type": extra.get("ctype", "good"), "a": subject.id, "at": "Original alignment"},
 		[subject.id], a, {"people": [], "listener": {}}, {"selected": ["c1"]}, stance, extra.get("already", false), false, "canonical", {}).get("text", ""))
 
 func _init() -> void:
@@ -69,6 +69,14 @@ func _init() -> void:
 			var want_key: String = Presentations.clear_key(listener.id, route[0])
 			var fill := func(k: String) -> String: return str(v.get(k, "@none")).replace("{target}", subject.name).replace("{rival}", suspect.name)
 			check(fill.call(want_key) in said and (want_key == route[0] or not (fill.call(route[0]) in said)), "%s, %s for a clearing case: %s" % [listener.id, route[0], said])
+		# "The movements lean your way" never follows "those point away from that", whatever the
+		# case argues; after a reply that isn't against it, it's still said (Michael, Dec 22).
+		var moved := ["Movement / trace: near the scene"]
+		for ctype in ["good", "evil"]:
+			var lean: String = str(v[Presentations.clear_key(listener.id, "present_move_trace_lean") if ctype == "good" else "present_move_trace_lean"])
+			var against: String = _route(w, listener, subject, "reject", "counterexample_found", {"rival": suspect.id, "movement": moved, "ctype": ctype})
+			var agreed: String = _route(w, listener, subject, "accept", "provisional", {"movement": moved, "ctype": ctype})
+			check(not (lean in against) and lean in agreed, "%s, %s: movements lean only when the evidence does: %s" % [listener.id, ctype, against])
 		# Told before the town that they're good, they thank the player, good or evil alike.
 		var mine: String = _route(w, listener, listener, "reject", "provisional", {"already": true})
 		var evil_mine: String = str(Presentations.render_evil_override(w, listener, {"type": "good", "a": listener.id}, "partial", false, false, "town", "canonical", {}).get("text", ""))
