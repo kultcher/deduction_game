@@ -140,7 +140,9 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, mate, _asked: Ar
 		blk = sg.home_block
 		var res_sg: Array = w.npcs.filter(func(m): return m.home_block == blk)
 		var has_mate: bool = res_sg.any(func(m): return m.is_evil())
-		same = false if not has_mate else w.chance(0.35)
+		# Beside the Demon it leans to "same", which speaks for them both (Michael, Dec 22).
+		var has_demon: bool = res_sg.any(func(m): return m.id == w.demon_id)
+		same = false if not has_mate else w.chance(Tuning.Roles.SURVEYOR_SAME_WITH_DEMON if has_demon else 0.35)
 		why = "cast doubt on %s's street" % s
 		if mixed_points_at_demon(w, blk):
 			same = true
