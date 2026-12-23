@@ -132,6 +132,18 @@ static func burden_claimers(w, kind: String) -> Array:
 			out.append("%s (told you)" % w.by_id[id].name)
 	return out
 
+## The bold word a role's text leads with, or "". Night Walker marks whoever goes out at night by gift,
+## burden or evil work: those with `night_walk`, and three that walk without it (Michael, Dec 22). The
+## Confessor's summoned aren't marked: anyone can be called out. Never the Hexer, which stays in.
+const NIGHT_WALKERS = ["demon", "breathstealer", "unrequited"]
+
+static func keyword(r: String) -> String:
+	if r in ScriptDef.HIDDEN_SECRETS:
+		return "Hidden:"   # a hidden burden's tag (Michael, Nov 21), bold since Dec 22
+	if r == "sexton":
+		return "Night Walker (one-time)."   # out only on the night its bell tolls
+	return "Night Walker." if r in NIGHT_WALKERS or bool(C.ROLES.get(r, {}).get("night_walk", false)) else ""
+
 static func team_icon_material(team_color: Color) -> ShaderMaterial:
 	if _icon_shader == null:
 		_icon_shader = Shader.new()
@@ -200,13 +212,19 @@ static func group(w, parent: Container, title: String, roles: Array, team: Strin
 		nm.add_theme_font_size_override("font_size", 16)
 		nm.add_theme_color_override("font_color", team_color)
 		col.add_child(nm)
-		var d = Label.new()
+		var d = RichTextLabel.new()
 		d.name = "Desc_" + r
-		# A hidden burden's rules text leads with its tag (Michael, Nov 21: "Hidden: ...").
-		d.text = C.ROLES[r]["desc"] if C.ROLES.has(r) else (("Hidden: " if r in ScriptDef.HIDDEN_SECRETS else "") + C.SECRET_MODS[r]["desc"])
+		d.bbcode_enabled = true
+		d.fit_content = true
+		d.scroll_active = false
+		d.mouse_filter = Control.MOUSE_FILTER_IGNORE   # the page scrolls under it, as it did over a Label
+		var lead: String = keyword(r)
+		d.text = ("[b]%s[/b] " % lead if lead != "" else "") + str(C.ROLES[r]["desc"] if C.ROLES.has(r) else C.SECRET_MODS[r]["desc"])
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		d.add_theme_font_size_override("font_size", 14)
-		d.add_theme_color_override("font_color", UITheme.color("ink_soft"))
+		UITheme.rich_text_fonts(d, UITheme.serif())
+		for size_name in ["normal_font_size", "bold_font_size"]:
+			d.add_theme_font_size_override(size_name, 14)
+		d.add_theme_color_override("default_color", UITheme.color("ink_soft"))
 		col.add_child(d)
 		var who: Array = []
 		if w == null:

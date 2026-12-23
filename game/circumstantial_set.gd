@@ -75,7 +75,7 @@ static func gather(g, view: Dictionary, person: String) -> Array:
 		if c.get("deleted", false):
 			continue
 		var whom: String = ""
-		var item: Dictionary = {"id": Live.Evidence.normalize_card(c).id, "kind": str(c.get("kind", "")), "day": int(c.get("day", 0)),
+		var item: Dictionary = {"id": "", "kind": str(c.get("kind", "")), "day": int(c.get("day", 0)),
 			"when": "Day %d" % int(c.get("day", 0)), "before": "", "name": "", "after": "", "toward": "", "counts": false}
 		if item.kind == "nomination" and str(c.get("vote_outcome", "")) == "struck" and str(c.get("nominator", "")) == person:
 			whom = str(c.nominee)
@@ -87,6 +87,7 @@ static func gather(g, view: Dictionary, person: String) -> Array:
 			item.before = "Accused"
 		if whom in ["", person]:
 			continue
+		item.id = Live.Evidence.normalize_card(c).id   # not cheap, so only once a card is wanted
 		item.name = whom
 		item.toward = whom
 		out.append(item)

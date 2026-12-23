@@ -94,6 +94,16 @@ func _spoken_text(d: Dictionary, nm: Callable, speaker: String = "") -> String:
 	return Dialogue.voice_line(speaker, "confessor_reading_remembered", plain, {"name": who, "place": place}) if speaker != "" and place != "" else plain
 
 
+## Passed on, only what was read, never the reader's own flourish: gossip had "Disappointingly pure,
+## as it happens" (playtest 84166, note 2), and a relay "…in the night. they don't remember who"
+## (playtest 38229, note 3).
+func retold_text(w, e: Dictionary) -> String:
+	var d: Dictionary = e.get("data", {})
+	if not bool(d.get("forgot", false)) and str(d.get("target", "")) == "":
+		return super(w, e)
+	return _spoken_text(d, func(id: String) -> String: return w.by_id[id].name if w.by_id.has(id) else id)
+
+
 func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 	if w.day < min_gift_day:
 		return {}

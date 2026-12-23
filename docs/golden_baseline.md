@@ -68,11 +68,19 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 23, a Seer's "no" and the Demon-frame check): `baseline_7ea42ee`
+### Current baseline (Dec 23, the Demon's kill, poison-keep and the Poisoner): `baseline_abe687d`
+
+`tools/golden/baseline_abe687d/` is a local Linux capture of `claude/beadle-kill-choice` at `abe687d` (on #1291), captured twice and identical. It is `baseline_7ea42ee` with Michael's Dec 22 decisions: the Demon no longer counts a shared reading that points at evil and takes 2 off for a gift used up for good, the poison-keep spare goes from −4 to −8, the Poisoner ignores sightings told to the town, evil never takes an Archivist for Delusional while Marked is on the script, and a Surveyor bluffer leans to "same" on a block its frame shares with the Demon.
+- **42 (7 NPCs):** the Demon kills Dorian on night 3 instead of Nisha. Same hanging; still running at day 4.
+- **692 (10 NPCs):** the Demon kills Agnes on night 2 instead of Lian. Hollis is still hanged on day 2, but nobody is on day 3, where Constance (the Poisoner) was. Still running at day 4.
+- **98933 (10 NPCs):** nobody dies on night 3, where Odette did. Same hanging; still running at day 4.
+- **900 and 54875:** identical to `baseline_7ea42ee`.
+
+### Previous baseline (Dec 23, a Seer's "no" and the Demon-frame check): `baseline_7ea42ee` (replaced Dec 23)
 
 `tools/golden/baseline_7ea42ee/` is a local Linux capture of `claude/beadle-seer-no-nominate` at `7ea42ee` (on main after #1288 and #1285), captured twice and identical. **No play changes on any seed:** with `--ignore engine,cleared` all five are identical to `baseline_b613192`. What moves is one field in each mind's record: someone a Seer's own "no" cleared is now marked `"demon"` (not the Demon, though maybe a Minion) instead of `true`.
 
-### Previous baseline (Dec 23, whom the Poisoner visits): `baseline_b613192` (replaced Dec 23)
+### Earlier baseline (Dec 23, whom the Poisoner visits): `baseline_b613192` (replaced Dec 23)
 
 `tools/golden/baseline_b613192/` is a local Linux capture of `claude/beadle-poisoner-choice` at `b613192` (on the bare-accusation branch, #1282), captured twice and identical. It is `baseline_db23eb0` with Michael's Dec 22 decisions on how the Poisoner chooses: someone the poison would do nothing to is chosen only when nobody else is left, and acting against evil in public, or having shared a reading that points at evil, no longer counts.
 - **692 (10 NPCs):** the Poisoner's visits differ from night 1. Hollis (the Demon) is now hanged on day 2 by 5 votes instead of day 3, and Constance (the Poisoner) on day 3 by 6. The case is still running at day 4; before, good won on day 3.

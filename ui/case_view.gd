@@ -311,6 +311,9 @@ func build(font: Font) -> void:
 	trace_solver.commit_requested.connect(func(sel_map: Dictionary):
 		open_workshop_trace_chain(sel_map))
 	traces_panel.content.add_child(trace_solver)
+	# Tall enough to show its buttons without scrolling (Michael, Dec 22; playtests 84166 and 38229).
+	traces_panel.content.minimum_size_changed.connect(traces_panel.fit_contents)
+	traces_panel.visibility_changed.connect(traces_panel.fit_contents)
 	workshop.trace_solver_requested.connect(func(sel_map: Dictionary):
 		if not sel_map.is_empty():
 			trace_solver.set_selection(sel_map)
@@ -622,7 +625,7 @@ func _store(title: String) -> Dictionary:
 func _fill_kinds() -> void:
 	var kp: PopupMenu = kind_menu.get_popup()
 	kp.clear()
-	for k in CardModel.VIEW_KINDS[state.view]:
+	for k in CardModel.VIEW_KINDS[state.view].filter(func(x): return not CardModel.FILED_UNDER.has(x)):
 		kp.add_check_item(k)
 		kp.set_item_metadata(kp.item_count - 1, k)
 	_fill_kinds_view = state.view
