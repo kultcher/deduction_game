@@ -57,6 +57,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Evil accuses without a reason less often:** with nothing to go on, it now holds its tongue about two times in
   three, up from a little over half. The aim is 1.5 times good's rate (Michael), from about 1.65 to 1.7 in the
   latest sweeps. The new value is an estimate until the next sweep. Golden re-baselined. #1282
+- **The Poisoner stops wasting its poison** (Michael). A spent gift, or someone evil takes for Delusional, is now a
+  last resort. It always walks, and accusing evil in public, or sharing a reading against it, no longer draws it.
+  In 32927 it spent three nights on Lian's spent gift. Scoring 68 nights both ways, it hit a working gift on 43,
+  up from 37. Golden re-baselined. #1288
 
 ### The Storyteller (Quill)
 - **On Friendly, the Seer's Red Herring is a weighted draw** (Michael), no longer the Martyr whenever there is one.
@@ -116,9 +120,6 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   #1251
 
 ### Decided, not yet built
-- **How the Poisoner chooses:** it always walks, and turns to a spent gift or someone it takes for Delusional
-  only when nobody else is left. Hostility to evil in public, or having shared a reading against evil, no
-  longer draws it. Built by Beadle, not merged.
 - **A Seer's own "no" no longer makes it slower to nominate** that person, who could still be a Minion. Beadle.
 
 ### How the team works
