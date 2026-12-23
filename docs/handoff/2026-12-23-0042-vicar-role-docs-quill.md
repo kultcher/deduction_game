@@ -20,6 +20,8 @@ in.
   **For the leads, from Part 3:** #1, a Surveyor bluff can clear the Demon frame, because
   `EvilFrames.clears_demon_frame` doesn't read parity (Beadle).
 - **`DESIGN.md`:** the Surveyor's row gave the old 50% rate for a Marked resident.
+- **`BACKLOG.md`:** a new `[open]` item, accepted by Michael (Dec 22, through Seneschal): what someone freed from
+  the Revenant's curse says when told they were turned.
 - **`CHANGELOG.md`:** everything merged since `a8bf2917`: #1235, #1264, #1266, #1267, #1268, #1269, #1270,
   #1271, #1272, #1273, #1274 and #1275. "Unlikely" moves out of "Decided, not yet built", and the Poisoner's new targeting goes in.
 
