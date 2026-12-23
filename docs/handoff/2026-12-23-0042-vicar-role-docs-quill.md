@@ -1,12 +1,14 @@
 # Role docs: Quill's checks; changelog to #1275
 
 **Base:** `main` `21d8ef98`. **Status:** docs only, ready for review. **Next actor:** Bailiff to merge.
-Michael, through Seneschal: the Friendly Red Herring (Seer, Part 3, #8). Lantern still has the belief parts to
+Quill to build the Friendly Red Herring draw, and Beadle to remove the Seer's nomination reluctance. Lantern still has the belief parts to
 check.
 
 **What changed:**
 - **`docs/roles/seer.md`:** how the Red Herring is chosen on each Storyteller setting, and a new row in Part 3:
-  on Friendly it's always the Martyr when the town has one. Not ruled, and nothing changed in the code.
+  on Friendly it's always the Martyr when the town has one. Michael has since ruled
+  on it (Dec 22, through Seneschal): a weighted draw, also recorded in `docs/design/storyteller.md`. #6 (the
+  Seer's reluctance to nominate someone it cleared) is decided too: it goes. Neither is built yet.
 - **`docs/roles/dowser.md`:** a broken count follows an evil lean 65% of the time on Balanced, ignores the
   Mark, and is capped by the living evil.
 - **`docs/roles/general_rules.md`:** a short section on when the Storyteller leans, and the Marked rates split

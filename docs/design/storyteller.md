@@ -394,6 +394,11 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
   2. higher-value ongoing roles, or the Ill-Omened;
   3. first-night roles;
   4. the Martyr, almost never.
+
+  That order is for an evil lean. **On Friendly (Michael, Dec 22):** a weighted draw, heavily against the most
+  powerful roles (Night Watch, Seer, Dowser and the like). It can be the Martyr sometimes. Otherwise it prefers
+  first-night roles, or "soft" information roles like the Psychologist. Quill is building it; until then,
+  Friendly always takes the Martyr when there is one.
 - **A Marked soul checked by the Seer** usually registers as the Demon: about 80% of the time, as a baseline. (Superseded later on Dec 6: 65% under a neutral lean, 80% under an evil lean and 50% under a good lean, matching the judge's 65%.)
 - **The judge reads that registration at 65%** (Michael, Dec 6, later): "it fires more often than not, but by no means a guarantee", as Clocktower players think of it. The Storyteller's own baseline stays at about 80%. Lantern builds it.
 
