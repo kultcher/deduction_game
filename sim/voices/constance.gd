@@ -385,7 +385,8 @@ const LINES = {
 	"confront_reader_lying": ["{reader}'s account is false. I would examine their motive."],
 	"confront_gift_turned": ["{reader} reports honestly, I expect, but the gift itself has been turned."],
 	"confront_suggest_confessor": ["Any sighting of me on {night} is the Confessor's doing, not my own."],
-	"confront_suggest_changeling": ["The figure on {block} on {night} wore my face. It was not I."],
+	"confront_suggest_changeling": ["It was not I on {block} on {night}. I wonder whether something wore my likeness."],   # Michael, Dec 22
+	"suggest_changeling_public": "On {night} I was at home, not on {block}. I must ask whether something went abroad in my likeness.",   # Michael, Dec 22
 	"confront_deny": ["That is not so, whatever {reader} says of {night}."],
 	"confront_deny_plain": ["That reading is mistaken. I am not evil."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading paired me with {dead}, whom the Demon has since killed. It now indicts me, and it is false."],   # Michael, Dec 12
