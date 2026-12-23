@@ -1397,7 +1397,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   and evil's accusations, nominations and whispers, to the frame evil is pushing: the
   Minion frame while more than five live, the Demon frame from five alive. Evil votes to hang
   either. **No evil plant clears the Demon frame** (a Seer "no", a Dowser's 0, a Clerk's
-  word): the liar tells another of its gift's readings, or keeps that one quiet. Either frame
+  word, a Surveyor's "same", or a reading invented for the dead): the liar tells another of its gift's readings, or keeps that one quiet. Either frame
   proven innocent is replaced the same evening. Each liar's frame memory is kept per frame.
   A scripted case that fixes only the scapegoat keeps one frame, as before.
   **Choosing from readings** (step 2): each morning, a true reading the town has heard that
