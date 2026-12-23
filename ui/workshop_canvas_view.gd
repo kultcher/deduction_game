@@ -55,6 +55,7 @@ var file_state: Callable    # (id) -> {label, disabled, tip, number}: how a prem
 var answer_buttons: Dictionary = {}   # id -> screen rect of the card's Details button
 var badges: Dictionary = {}   # id -> {category, text, reason, ready, issues} from the test juror
 var clashing: Dictionary = {} # card ids the test juror says clash with the chosen explanation
+var gather_set: Callable     # (person) -> their circumstantial record (game/circumstantial_set.gd), for a card that holds some
 var detail_label: Callable    # (node) -> {text, icon}: the premise's extra field, if any
 const PREMISE_H = 236.0
 const STRENGTH_COLORS = {"empty": Color("8a8378"), "contradicts": Color("b55a4c"), "none": Color("8a8378"), "weak": Color("c98a3d"), "moderate": Color("c9b03d"), "strong": Color("5f9a55"), "damning": Color("3e7f47")}
@@ -791,14 +792,17 @@ func _draw_circumstantial(id: String, rect: Rect2) -> void:
 	var head = Rect2(rect.position, Vector2(rect.size.x, 40 * zoom))
 	draw_rect(head, header)
 	var orphan: bool = model.hub_premise_targets(id).is_empty()
-	var chip_text: String = "Needs a premise" if orphan else ("Stage 2 · %d" % lay.incoming_count)
+	var of_person: bool = model.nodes[id].get("person", "") != ""
+	var chip_text: String = "Needs a premise" if orphan else ("%d item%s" % [lay.incoming_count, "" if lay.incoming_count == 1 else "s"] if of_person else "Stage 2 · %d" % lay.incoming_count)
 	var chip_col: Color = Color("c98a3d") if orphan else Color("3e665f")
 	var cw: float = font.get_string_size(chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 14.0
-	draw_string(font, rect.position + Vector2(12, 25) * zoom, "Circumstantial Hub", HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - (cw + 22) * zoom, _fs(15), ink)
+	draw_string(font, rect.position + Vector2(12, 25) * zoom, model.title(id) if of_person else "Circumstantial Hub", HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - (cw + 22) * zoom, _fs(15), ink)
 	var chip = Rect2(rect.position + Vector2(WIDTH - cw - 8, 9) * zoom, Vector2(cw, 22) * zoom)
 	draw_style_box(CanvasSkin.flat(chip_col, chip_col.darkened(0.25), 1, 9, 0), chip)
 	draw_string(font, chip.position + Vector2(7, 16) * zoom, chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(12), Color("fbf6ea"))
-	tips.append({"rect": chip, "text": "Link this hub into an accusatory Premise card so its supporting material is evaluated." if orphan else "Connected to a Premise: logical cards keep full Stage 1 weight; social framing adds up to +0.015 per incident (+0.045 cap)."})
+	if of_person:
+		tips.append({"rect": rect, "text": "\n".join(PackedStringArray(CardLayout.circumstantial_lines(self, id)))})
+	tips.append({"rect": chip, "text": TermDefs.TIPS.circ_orphan if orphan and of_person else TermDefs.TIPS.circ_card if of_person else "Link this hub into an accusatory Premise card so its supporting material is evaluated." if orphan else "Connected to a Premise: logical cards keep full Stage 1 weight; social framing adds up to +0.015 per incident (+0.045 cap)."})
 	var y: float = 54.0
 	for ln in lay.lines:
 		draw_string(font, rect.position + Vector2(16, y + 11) * zoom, ln, HORIZONTAL_ALIGNMENT_LEFT, (WIDTH - 32) * zoom, _fs(13), ink)
