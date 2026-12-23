@@ -11,8 +11,11 @@
   - A card brings in the people it names as well as whoever told it: "Agnes or Jory is the Scion" leans on
     the Demon having killed Jory.
   - Someone the Demon came for but who was warded is its own kind (`demon_came`), since the judge weighs it the same.
-  - A public claim is listed only for a reading's teller or someone placed somewhere at night, and never when the
-    case cites that claim itself.
+  - A public claim is listed only for a reading's teller, the Medium who passed one on, or someone placed somewhere
+    at night. What the case already shows as its own card (that claim, that death) isn't listed as well.
+  - The person a premise is about is listed too, once the case has a card: the judge weighs their killing most of all.
+  - A vote brings in who was nominated and by whom, not every voter.
+- **Review:** Codex was over its limit, so a Claude review stood in (Dec 23). All seven findings were real and are fixed.
 - **For Michael, through Seneschal:** under this rule the outline is rare. Today only a challenge moved to a
   Medium's side with nothing chosen blocks a case.
 - **Checked:** `test_case_assumptions` (new, on the frozen 84166 town) and `test_relay_side_switch`. No local

@@ -86,6 +86,14 @@ func _with_delusion() -> void:
 	if found.is_empty():
 		return
 	print("  seed %d, relay %s" % [found.seed, found.card])
+	# A relayed reading rests on the Medium as well as the dead soul whose reading it was (Michael, Dec 23).
+	var Assumes = preload("res://workshop/case_assumptions.gd")
+	var view: Dictionary = Live.view(found.g)
+	var passed: Dictionary = view.cards.filter(func(c): return str(c.id) == found.card)[0]
+	var rests_on: Array = Assumes._people(passed, view.people.map(func(p): return str(p.id)))
+	check(passed.source in rests_on and passed.relay_source in rests_on, "it rests on the dead soul and the Medium (%s)" % [rests_on])
+	check(Assumes._via(passed, passed.relay_source) == "passed_on" and Assumes._via(passed, passed.source) == "teller", "and knows which of them passed it on")
+	check(Assumes._leans_on_gift(passed, passed.relay_source), "it leans on the Medium's claimed gift")
 	for start in ["mistaken", "delusional", "lying"]:
 		var editor = await _open(found)
 		var node: Dictionary = _challenge(editor, found.card)

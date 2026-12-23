@@ -54,6 +54,7 @@ func _run() -> void:
 	if not claim.is_empty():
 		_link(model, claim[0].id, root)
 		check(_one(Assumptions.of_case(model, root), "public_claim", "jory").is_empty(), "a claim cited in the case isn't assumed too")
+	_kinds_of_card(view)
 	# Proof of innocence settles it, so the killing isn't listed beside it. No Martyr is on this script: the
 	# event is put in by hand, to read the rule off a real board.
 	view.timeline.events.append({"kind": "martyr", "subjects": ["jory", "lian"], "by": "jory", "at": {"day": 3, "phase": "evening"}})
@@ -62,6 +63,64 @@ func _run() -> void:
 	# The judge weighs these already: listing them leaves the case as it was.
 	check(model.compile(root).cards.size() == 4, "listing them adds no card to the case (%d)" % model.compile(root).cards.size())
 	_done()
+
+## Who each kind of card brings in (the stand-in review of #1352). The cards are the board's own.
+func _kinds_of_card(view: Dictionary) -> void:
+	var trace: Array = view.cards.filter(func(c): return c.kind == "trace" and c.data.victim == "isolde")
+	var hit: Dictionary = _one(_only(view, trace, "kiran"), "demon_kill", "isolde")
+	check(hit.get("via", "") == "named" and hit.get("day", -1) == 1, "a trace at Isolde's brings in the killing it was left by (%s)" % hit)
+	# A killing's Whereabouts: none of its records need name the victim.
+	var model = Canvas.new(view)
+	var root: String = model.add_premise("agnes", "evil", Vector2.ZERO)
+	var where: String = model.add_whereabouts({"kind": "kill", "victim": "jory", "day": 2, "night": 2})
+	check(where != "", "the board can ask who was about when Jory was killed")
+	if where != "":
+		model.connect_cards(where, root)
+		hit = _one(Assumptions.of_case(model, root), "demon_kill", "jory")
+		check(hit.get("node", "") == where or where in hit.get("also", []), "its Whereabouts brings in Jory's killing (%s)" % hit)
+	# Night cards, and the gifts that can explain them.
+	var seen: Array = view.cards.filter(func(c): return c.kind == "sighting" and c.source == "kiran" and c.subject == "jory" and c.night == 0)
+	var found: Array = _only(view, seen, "agnes")
+	check(not _one(found, "public_claim", "jory").is_empty() and not _one(found, "public_claim", "kiran").is_empty(), "a night sighting leans on the gifts both it and its teller claimed")
+	var met: Array = view.cards.filter(func(c): return c.kind == "report" and c.role == "confessor" and c.data.target == "fenwick")
+	check(_one(_only(view, met, "agnes"), "public_claim", "fenwick").get("role", "") == "clerk", "a Confessor's meeting leans on the gift of the soul it met")
+	# A vote rests on who was nominated and by whom, not on every voter.
+	var vote: Array = view.cards.filter(func(c): return c.get("context_kind", "") == "vote" and "jory" in c.data.yes and c.data.nominee != "jory")
+	check(_one(_only(view, vote, "agnes"), "demon_kill", "jory").is_empty(), "a vote Jory only cast doesn't bring Jory in")
+	# The person the premise is about.
+	var about: Dictionary = _one(_only(view, met, "jory"), "demon_kill", "jory")
+	check(about.get("via", "") == "premise", "a case about Jory takes Jory's killing for granted, though no card names Jory (%s)" % about)
+	# A death the case shows as its own card isn't assumed as well.
+	var death: Array = view.cards.filter(func(c): return c.get("context_kind", "") == "death" and c.subject == "isolde")
+	check(_one(_only(view, trace + death, "kiran"), "demon_kill", "isolde").is_empty(), "nor is a death the case already cites")
+	# A premise with nothing claimed yet: the claim linked to it is still the player's own card.
+	var lists: Array = view.cards.filter(func(c): return c.kind == "report" and c.source == "jory")
+	var claim: Array = view.cards.filter(func(c): return c.kind == "claim" and c.source == "jory")
+	model = Canvas.new(view)
+	var blank: String = model.add_blank_premise(Vector2.ZERO)
+	for c in lists + claim:
+		_link(model, c.id, blank)
+	found = Assumptions.of_case(model, blank)
+	check(_one(found, "public_claim", "jory").is_empty() and not _one(found, "demon_kill", "jory").is_empty(), "a blank premise knows which claims it cites")
+	# Not on this board, so made from its cards: a reading Lian passes on without knowing whose it was, and a ward.
+	var told: Dictionary = lists[0].duplicate(true)
+	told.merge({"id": "told", "source": "lian", "testimony_only": true}, true)
+	check(Assumptions._via(told, "lian") == "passed_on" and not Assumptions._leans_on_gift(told, "lian"), "someone passing on a reading that isn't theirs claims no gift by it")
+	var warded: Dictionary = view.duplicate(true)
+	warded.timeline.events.append({"kind": "ward_announced", "subjects": ["kiran"], "by": "kiran", "at": {"day": 4, "phase": "unknown"}, "data": {"night": 3}})
+	hit = _one(_only(warded, seen, "agnes"), "demon_came", "kiran")
+	check(hit.get("day", -1) == 3, "a ward is dated by the night the Demon came, not the morning it was told (%s)" % hit)
+
+
+## The assumptions of a case holding just `cards`, that `target` is evil.
+func _only(view: Dictionary, cards: Array, target: String) -> Array:
+	check(not cards.is_empty(), "the board holds that card")
+	var model = Canvas.new(view)
+	var root: String = model.add_premise(target, "evil", Vector2.ZERO)
+	for c in cards:
+		_link(model, c.id, root)
+	return Assumptions.of_case(model, root)
+
 
 func _link(model, card_id: String, root: String) -> void:
 	var why: String = model.connect_cards("e:" + card_id, root)

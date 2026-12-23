@@ -11,44 +11,70 @@ const RC = preload("res://workshop/reading_challenges.gd")
 ## "node" (the canvas card that brought it in), "also" (other canvas cards that would have), "via", "card_kind",
 ## "day", "role"}:
 ## - kind: "demon_kill", "demon_came" (warded), "proven_innocent" or "public_claim";
-## - via: "teller" (the card is their word) or "named" (the card is about them);
+## - via: "teller" (the card is their word), "passed_on" (they passed on someone else's), "named" (the card is
+##   about them) or "premise" (only the premise names them; card_kind is then "premise");
 ## - card_kind: the kind of card that brought it in ("report" for a reading, "sighting", ...);
+## - day: the night the Demon came, or the day of the proof or claim;
 ## - role: the gift claimed ("" unless kind is "public_claim").
-## Someone proven innocent isn't listed as a Demon's victim too: the proof settles it.
+## Someone proven innocent isn't listed as a Demon's victim too: the proof settles it. What the case already
+## shows as a card of its own (that claim, that death) isn't assumed as well.
 static func of_case(model, root: String) -> Array:
 	var view: Dictionary = model.view
 	var ids: Array = view.get("people", []).map(func(p): return str(p.id))
 	var events: Array = view.get("timeline", {}).get("events", [])
 	var innocent: Array = PublicEvidence.known_good(events, ids)
 	var victims: Array = PublicEvidence.demon_victims(events, ids)
-	var found: Dictionary = {}
-	var order: Array = []
-	var cited: Array = model.compile(root).cards.map(func(id): return Solver.card_by_id(view, id))
+	var in_case: Array = model.ancestors(root)
+	# Not compile(): a premise with nothing claimed yet compiles to no cards, though they're linked to it.
+	var cited: Array = model._evidence(in_case).map(func(id): return Solver.card_by_id(view, id))
 	var claims: Dictionary = {}   # by person, less those the case cites itself (PublicEvidence.claim_cards)
 	for c in PublicEvidence.claim_cards(view, cited):
 		claims[c.source] = c
-	for node_id in model.ancestors(root):
+	var shown_deaths: Array = []
+	for node_id in in_case:
+		if model.nodes[node_id].kind == "evidence":
+			var shown: Dictionary = Solver.card_by_id(view, model.nodes[node_id].card)
+			if shown.get("context_kind", "") == "death":
+				shown_deaths.append(str(shown.get("subject", "")))
+	var found: Dictionary = {}
+	var order: Array = []
+	var add := func(kind: String, person: String, node_id: String, via: String, card_kind: String, day: int, role: String = "") -> void:
+		var key: String = kind + ":" + person
+		if found.has(key):
+			if node_id != found[key].node and node_id not in found[key].also:
+				found[key].also.append(node_id)
+			return
+		found[key] = {"id": "assumed:" + key, "kind": kind, "person": person, "node": node_id, "also": [],
+			"via": via, "card_kind": card_kind, "day": day, "role": role}
+		order.append(key)
+	var standing := func(person: String, node_id: String, via: String, card_kind: String) -> void:
+		if person in innocent:
+			add.call("proven_innocent", person, node_id, via, card_kind, _day(events, "martyr", person))
+		elif person in victims and person not in shown_deaths:
+			var killed: int = _day(events, "demon_death", person)
+			if killed >= 0:
+				add.call("demon_kill", person, node_id, via, card_kind, killed)
+			else:
+				add.call("demon_came", person, node_id, via, card_kind, _day(events, PublicEvidence.WARD_ANNOUNCED, person))
+	for node_id in in_case:
 		for card in _cards(model, node_id):
-			var teller: String = str(card.get("source", ""))
+			var kind: String = str(card.get("kind", ""))
 			for person in _people(card, ids):
-				var via: String = "teller" if person == teller else "named"
-				var add := func(kind: String, day: int, role: String = "") -> void:
-					var key: String = kind + ":" + person
-					if found.has(key):
-						if node_id != found[key].node and node_id not in found[key].also:
-							found[key].also.append(node_id)
-						return
-					found[key] = {"id": "assumed:" + key, "kind": kind, "person": person, "node": node_id, "also": [],
-						"via": via, "card_kind": str(card.get("kind", "")), "day": day, "role": role}
-					order.append(key)
-				if person in innocent:
-					add.call("proven_innocent", _day(events, ["martyr"], person))
-				elif person in victims:
-					var killed: int = _day(events, ["demon_death"], person)
-					add.call("demon_kill" if killed >= 0 else "demon_came", killed if killed >= 0 else _day(events, [PublicEvidence.WARD_ANNOUNCED], person))
-				# A claimed gift matters to a reading's teller and to someone's movements at night.
-				if claims.has(person) and ((via == "teller" and card.get("kind", "") == "report") or _places(card, person)):
-					add.call("public_claim", int(claims[person].observed_at.get("day", -1)), str(claims[person].role))
+				standing.call(person, node_id, _via(card, person), kind)
+				if claims.has(person) and _leans_on_gift(card, person):
+					add.call("public_claim", person, node_id, _via(card, person), kind, int(claims[person].observed_at.get("day", -1)), str(claims[person].role))
+		# The Whereabouts of a killing is about its victim, whom none of its records need name.
+		if model.nodes[node_id].kind == "whereabouts":
+			var victim: String = str(model.nodes[node_id].get("question", {}).get("victim", ""))
+			if victim in ids:
+				standing.call(victim, node_id, "named", "whereabouts")
+	# The people the premises are about, last: a card that names them says more about why it's here.
+	if not cited.is_empty():
+		for node_id in in_case:
+			if model.nodes[node_id].kind == "premise":
+				var about: String = str(model.nodes[node_id].get("conclusion", {}).get("target", ""))
+				if about in ids:
+					standing.call(about, node_id, "premise", "premise")
 	return order.map(func(k): return found[k])
 
 
@@ -74,34 +100,64 @@ static func _cards(model, node_id: String) -> Array:
 	return model._evidence([node_id]).map(func(id): return Solver.card_by_id(model.view, id)).filter(func(c): return not c.is_empty())
 
 
-## Everyone a card rests on: its teller, then whoever it names.
+## Everyone a card rests on: its teller and whoever passed it on, then whoever it names. A vote rests on who
+## was nominated and by whom, not on each of the town's voters.
 static func _people(card: Dictionary, ids: Array) -> Array:
 	var out: Array = []
 	var add := func(p) -> void:
 		if str(p) in ids and str(p) not in out:
 			out.append(str(p))
 	add.call(card.get("source", ""))
-	for p in card.get("subjects", [card.get("subject", "")]):
-		add.call(p)
+	add.call(card.get("relay_source", ""))
+	if str(card.get("context_kind", "")) not in ["vote", "nomination_struck"]:
+		for p in card.get("subjects", [card.get("subject", "")]):
+			add.call(p)
 	var data: Dictionary = card.get("data", {}) if card.get("data", {}) is Dictionary else {}
 	for field in ["pair", "group", "trio", "seen"]:
 		if data.get(field) is Array:
 			for p in data[field]:
 				add.call(p)
-	for field in ["target", "nominator", "nominee", "chosen"]:
+	for field in ["target", "nominator", "nominee", "chosen", "victim"]:
 		add.call(data.get(field, ""))
 	return out
 
 
-## Whether a card says where `person` was at night.
+## How a card brings `person` in. An account whose teller can't say whose reading it was (testimony_only) is
+## passed on, as a Medium's is.
+static func _via(card: Dictionary, person: String) -> String:
+	if person == str(card.get("relay_source", "")) or (person == str(card.get("source", "")) and card.get("testimony_only", false)):
+		return "passed_on"
+	return "teller" if person == str(card.get("source", "")) else "named"
+
+
+## Whether the gift `person` claimed matters to what a card says: they read it with that gift (a Medium
+## passed it on with theirs), or it places them somewhere at night, where a gift can explain a walk.
+static func _leans_on_gift(card: Dictionary, person: String) -> bool:
+	var kind: String = str(card.get("kind", ""))
+	if card.get("testimony_only", false):
+		return person != str(card.get("source", "")) and _places(card, person)   # its teller doesn't claim that gift
+	if kind == "report" and person in [str(card.get("source", "")), str(card.get("relay_source", ""))]:
+		return true
+	return _places(card, person)
+
+
+## Whether a card says where `person` was at night. Someone who saw another out by night says where they were too.
 static func _places(card: Dictionary, person: String) -> bool:
-	if card.get("kind", "") in ["sighting", "alibi"]:
-		return int(card.get("night", -1)) >= 0 and person in card.get("subjects", [card.get("subject", "")])
-	return card.get("kind", "") == "report" and card.get("role", "") == "nightwatch" and person in card.get("data", {}).get("seen", [])
+	var kind: String = str(card.get("kind", ""))
+	if int(card.get("night", -1)) < 0:
+		return false
+	if kind in ["sighting", "alibi", "own_face"]:
+		return person in card.get("subjects", [card.get("subject", "")]) or (kind != "alibi" and person == str(card.get("source", "")))
+	if kind != "report":
+		return false
+	var data: Dictionary = card.get("data", {}) if card.get("data", {}) is Dictionary else {}
+	return (str(card.get("role", "")) == "nightwatch" and person in data.get("seen", [])) \
+		or (str(card.get("role", "")) == "confessor" and str(data.get("loc", "")) != "" and person == str(data.get("target", "")))
 
 
-static func _day(events: Array, kinds: Array, person: String) -> int:
+## The night the Demon came for them (a ward is announced the day after), or the day of another public event.
+static func _day(events: Array, kind: String, person: String) -> int:
 	for e in events:
-		if str(e.get("kind", "")) in kinds and person in e.get("subjects", []):
-			return int(e.get("at", {}).get("day", -1))
+		if str(e.get("kind", "")) == kind and person in e.get("subjects", []):
+			return int(e.get("data", {}).get("night", e.get("at", {}).get("day", -1)))
 	return -1
