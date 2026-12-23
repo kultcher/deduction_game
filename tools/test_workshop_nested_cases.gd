@@ -69,13 +69,13 @@ func _challenges(g, listener, target, fact: String) -> void:
 	var board = Canvas.new(Live.view(g))
 	var root: String = board.selected
 	board.nodes[root].conclusion = {"type": "evil", "target": target.id, "at": "Original alignment"}
-	board.add_modifier("e:" + fact, "unlikely")
+	board.add_modifier("e:" + fact, "lying")
 	board.connect_cards(board.selected, root)
 	var child = Live.file(g, board.compile(root))
 	var parent = GameBoard.file_deduction(g, {"type": "evil", "a": target.id}, [child])
 	var input = GamePresentation.workshop_snapshot(g, [parent], listener.id)
 	var prepared = Live.Assess.prepare(input)
-	check(prepared.ready and prepared.case.reading_challenges.get(fact, {}).get("mode", "") == "unlikely", "nested reading challenges retain their exact source and scope")
+	check(prepared.ready and prepared.case.reading_challenges.get(fact, {}).get("mode", "") == "lying", "nested reading challenges retain their exact source and scope")
 	var corrupt = input.duplicate(true)
 	corrupt.arguments.filter(func(a): return a.board_number == child)[0].workshop_case.reading_challenges[fact].mode = "invented"
 	check(not Live.Assess.prepare(corrupt).ready, "an invalid child challenge cannot hide behind a supported parent")

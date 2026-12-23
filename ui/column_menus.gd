@@ -9,6 +9,47 @@ const RECLICK_MS = 250
 ## the button (a held click's release can come well after the panel closed).
 const RECLICK_HOLD_MS = 1500
 
+## For a menu opened from code rather than by a MenuButton or dropdown of its own. A click on what
+## opened it closes it (the click outside), then arrives as a fresh press and used to open it again
+## (Michael, Dec 22; playtest 32927: the menus in a conversation, after #1212 fixed only the
+## dropdowns). Call `reopening` before opening: true means this press only closed the menu, so
+## stop. Then `opened`: `key` says what opened it, and `over` whether the pointer is on it.
+static func reopening(menu: Window, key) -> bool:
+	# Still up when the press arrives: this press closes it.
+	var opener: Array = menu.get_meta("opener", [])
+	if opener.size() == 2 and str(opener[0]) == str(key) and (is_open(menu) if menu is PopupMenu else menu.visible):
+		if menu is PopupMenu:
+			close(menu)
+		else:
+			menu.hide()
+		if menu.has_meta("closed_by_opener"):
+			menu.remove_meta("closed_by_opener")
+		return true
+	var closed: Array = menu.get_meta("closed_by_opener", [])
+	if menu.has_meta("closed_by_opener"):
+		menu.remove_meta("closed_by_opener")
+	return closed.size() == 2 and str(closed[0]) == str(key) and Time.get_ticks_msec() - int(closed[1]) < RECLICK_HOLD_MS
+
+static func opened(menu: Window, key, over: Callable) -> void:
+	menu.set_meta("opener", [key, over])
+	if menu is PopupMenu:
+		return   # its panel of buttons reports the close (show_columns)
+	if not menu.has_meta("opener_watched"):
+		menu.set_meta("opener_watched", true)
+		menu.popup_hide.connect(func(): note_closed(menu))
+
+## A button, or any control, that opens a menu.
+static func opened_by(menu: Window, opener: Control) -> void:
+	var held = weakref(opener)
+	opened(menu, opener.get_instance_id(), func():
+		var o = held.get_ref()
+		return o != null and o.is_visible_in_tree() and o.get_global_rect().has_point(o.get_global_mouse_position()))
+
+static func note_closed(menu: Window) -> void:
+	var opener: Array = menu.get_meta("opener", [])
+	if opener.size() == 2 and mouse_down() and opener[1].call():
+		menu.set_meta("closed_by_opener", [opener[0], Time.get_ticks_msec()])
+
 static func watch(node: Node) -> void:
 	var tree = node.get_tree()
 	if tree.has_meta("column_menus_installed"):
@@ -30,6 +71,17 @@ static func bind(menu: PopupMenu) -> void:
 		# Not by timing alone: a slow or held click lands long after the panel closed, and
 		# reopened it (playtest 35941, U1/U2). If the closing click was on the button itself,
 		# that click only closes it, however long it took.
+		# And the press can arrive before the panel closes: a MenuButton or dropdown opens on the
+		# press itself, while its panel is still up. That press closes it (playtest 32927; the two
+		# marks below cover the other order).
+		var panel = menu.get_meta("column_popup") if menu.has_meta("column_popup") else null
+		if _owned_by_button(menu) and is_instance_valid(panel) and panel.visible:
+			(func():
+				close(menu)
+				# This press has done its closing: the next one opens the menu.
+				menu.set_meta("column_closed_at", -RECLICK_MS)
+				menu.set_meta("column_closed_on_button", -RECLICK_HOLD_MS)).call_deferred()
+			return
 		var closed_by_button: bool = Time.get_ticks_msec() - int(menu.get_meta("column_closed_on_button", -RECLICK_HOLD_MS)) < RECLICK_HOLD_MS
 		if _owned_by_button(menu) and (closed_by_button or Time.get_ticks_msec() - int(menu.get_meta("column_closed_at", -RECLICK_MS)) < RECLICK_MS):
 			menu.set_meta("column_closed_at", -RECLICK_MS)
@@ -104,6 +156,8 @@ static func show_columns(menu: PopupMenu) -> void:
 	owner.add_child(popup)
 	menu.set_meta("column_popup", popup)
 	popup.popup_hide.connect(popup.queue_free, CONNECT_ONE_SHOT)
+	popup.popup_hide.connect(func():
+		if is_instance_valid(menu): note_closed(menu), CONNECT_ONE_SHOT)
 	popup.popup_hide.connect(func():
 		if is_instance_valid(menu) and _owned_by_button(menu):
 			menu.set_meta("column_closed_at", Time.get_ticks_msec())

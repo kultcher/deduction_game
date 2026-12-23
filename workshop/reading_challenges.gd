@@ -7,7 +7,8 @@ const LiveFactors = preload("res://workshop/live_activity_factors.gd")
 static var cache: Dictionary = {}
 static var fraction_cache: Dictionary = {}
 static var _index_cache: Dictionary = {}
-const MODES = ["misled", "lying", "unlikely", "impaired", "delusional"]
+## ("unlikely", a call on a Surveyor's count, was removed on Dec 22 (Michael): no gift gives one.)
+const MODES = ["misled", "lying", "impaired", "delusional"]
 ## One honest-mistake call (Michael, Nov 18, via Seneschal): "misled" and "failed gift"
 ## ("impaired") are one label. The reading is wrong, but its teller is honest: a failed
 ## gift, a misleading registration, or a cause the caller can't name. It doubts the
@@ -140,8 +141,8 @@ const CaseEval = preload("res://workshop/case_eval.gd")
 ## cards here, so they stay unsupported.
 const RELAY_ATTRIBUTIONS = ["transmission", "original"]
 ## What can be said of the Medium's passing-on: a lie, or an honest mistake (named "impaired"
-## there: a failed gift). "Unlikely", and the old name "misled", are about the reading itself, so
-## they belong to the original. So does "Delusional all along": it doubts every reading its reader
+## there: a failed gift). The old name "misled" is about the reading itself, so it belongs to
+## the original. So does "Delusional all along": it doubts every reading its reader
 ## told (reader_group), which leaves out what a Medium passes on, so there it would say no more than
 ## Mistaken (a small call of Nov 22, on Michael's behalf; Herald's question on #1253, Dec 22).
 const TRANSMISSION_MODES = ["lying", "impaired"]
@@ -149,9 +150,8 @@ const TRANSMISSION_MODES = ["lying", "impaired"]
 ## What a call becomes when the player moves it from the dead person's reading to the Medium's
 ## passing-on. An honest mistake stays one, "Delusional all along" included, and never turns into an
 ## accusation. It becomes "" (nothing chosen) where nothing on the script could have fooled the
-## passing-on, and so does "unlikely", which only the reading itself can be: the player chooses, so
-## the game never picks an accusation they didn't make (Seneschal, Dec 22; "unlikely" used to become
-## a lie). A lie stays a lie.
+## passing-on: the player chooses, so the game never picks an accusation they didn't make
+## (Seneschal, Dec 22). A lie stays a lie.
 static func passing_on_mode(view: Dictionary, card: Dictionary, mode: String) -> String:
 	if canonical(mode) == HONEST or mode == "delusional":
 		return HONEST if honest_allowed(view, card, "transmission") else ""
@@ -188,7 +188,7 @@ static func valid(view: Dictionary, id: String, value) -> bool:
 	# A Mistaken call needs a cause the script allows that could reach this reading (Nov 18).
 	if value is Dictionary and canonical(value.get("mode", "")) == HONEST and not honest_allowed(view, card, str(value.get("attribution", ""))):
 		return false
-	return value is Dictionary and value.get("mode") in MODES and card.get("kind") == "report" and not card.get("testimony_only", false) and (value.mode != "unlikely" or (card.get("role") == "surveyor" and card.get("data", {}).has("count"))) and value.get("supports", []) is Array and value.get("supports", []).all(func(root): return root != id and not Solver.card_by_id(view, root).is_empty())
+	return value is Dictionary and value.get("mode") in MODES and card.get("kind") == "report" and not card.get("testimony_only", false) and value.get("supports", []) is Array and value.get("supports", []).all(func(root): return root != id and not Solver.card_by_id(view, root).is_empty())
 
 static func quality(listener: Dictionary, source: String) -> float:
 	if source == listener.id or source == "evidence":
@@ -334,16 +334,14 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 				strength = 0.0
 			else:
 				strength = share
-		var supported = (fraction == 0.0 and has_reference) or conflict or (challenge.mode == "unlikely" and fraction < 0.05 and has_reference)
+		var supported = (fraction == 0.0 and has_reference) or conflict
 		var accuracy_agreement = 0.0
 		var multiplier = 1.0
 		var note = "You question that report, but the cited evidence does not establish a problem."
 		if supported:
-			accuracy_agreement = 0.8 * strength if conflict else (0.9 if fraction == 0.0 else 0.6)
-			multiplier = 1.0 - (0.65 * strength if conflict else (0.75 if fraction == 0.0 else 0.35))
-			note = "The report conflicts with the cited evidence. Its contents deserve less weight; the cause remains uncertain." if conflict else ("That report cannot fit the established facts under its good, healthy-source assumptions." if fraction == 0.0 else "That count requires an unusually restrictive town layout. I will treat it with some caution, though it may be accurate.")
-		elif challenge.mode == "unlikely":
-			note = "That count fits ordinary town layouts. Calling it unlikely supplies no reason to discount it."
+			accuracy_agreement = 0.8 * strength if conflict else 0.9
+			multiplier = 1.0 - (0.65 * strength if conflict else 0.75)
+			note = "The report conflicts with the cited evidence. Its contents deserve less weight; the cause remains uncertain." if conflict else "That report cannot fit the established facts under its good, healthy-source assumptions."
 		var registration: bool = false
 		if challenge.mode == HONEST and report.role == "seer" and report.data.yes:
 			var joint = Solver.solve(view, grounds + [report], {}, {}, listener.knowledge)
@@ -444,7 +442,7 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 						m_card.night = int(m_card.get("relay_observed_at", {}).get("day", -1))
 					if not m_card.is_empty():
 						candidates.merge(poisoner_candidates(view, m_card, value, cards))
-			elif challenge.mode in ["unlikely", "delusional"]:
+			elif challenge.mode == "delusional":
 				cause_agreement = maxf(cause_agreement, g_agree)
 			backfire = graded.backfire
 		# Citing less credible grounds against a more credible reading backfires.
@@ -456,7 +454,7 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 		# with the grounds weighs against that world. Discounting the reading's reliability
 		# would make it fit everywhere and throw that clash away (belief-model plan, Phase 1).
 		# So an accepted "lying" challenge leaves the reading and its source's other readings
-		# at full reliability; honest-error modes (misled, impaired, unlikely, Delusional)
+		# at full reliability; honest-error modes (misled, impaired, Delusional)
 		# still discount them. The reply and the floor nudge (Jury) still use the result.
 		if challenge.mode != "lying":
 			for member in group:

@@ -151,6 +151,7 @@ test_meeting_m2d
 test_meeting_pickers_35941
 test_meeting_ring_widest
 test_meeting_stage
+test_menu_reclick
 test_mistake_signpost
 test_monitor_nobody_contest
 test_more_menu
