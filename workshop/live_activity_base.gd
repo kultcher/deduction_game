@@ -64,6 +64,32 @@ static func own_faces(cards: Array, skip: Dictionary = {}) -> Dictionary:
 static func share_told(share: float, own: Dictionary) -> float:
 	return share + (1.0 - share) * float(own.any) if share > 0.0 else 0.0
 
+## Whether `cards` have `person` saying they were out on `block` on `night` themselves: their own word, or
+## the place their gift took them. A sighting of them there fits what they say, so their own stolen face
+## has nothing to explain, and it still speaks for them (Beadle, seed 813025: a Night Watch reported on its
+## watch lost that support by telling of the face it met). `residents`: who lives on `block`, for a Warden's door.
+static func says_there(cards: Array, person: String, night: int, block: String, residents: Array) -> bool:
+	for c in cards:
+		if str(c.get("source", "")) != person or bool(c.get("quoted", false)) or c.has("relay_source") or int(c.get("night", -1)) != night:
+			continue
+		if str(c.get("kind", "")) == "sighting" and bool(c.get("admitted", false)) and str(c.get("block", "")) == block:
+			return true
+		if str(c.get("kind", "")) != "report" or not c.get("data") is Dictionary:
+			continue
+		match str(c.get("role", "")):
+			"lamplighter", "sexton":
+				return true  # they walk every block
+			"nightwatch", "medium":
+				if str(c.data.get("block", c.get("block", ""))) == block:
+					return true
+			"warden":
+				if str(c.data.get("target", "")) in residents:
+					return true
+			"confessor":
+				if C.LOCATIONS.has(str(c.data.get("loc", ""))) and C.loc_block(str(c.data.loc)) == block:
+					return true
+	return false
+
 ## The chance `night`'s face was `person`'s, or anyone's else ("" or someone who told of none), given the
 ## chance `fc` before that night's own-face words were heard. One face a night: where a witness is
 ## believed, nobody else's was worn.

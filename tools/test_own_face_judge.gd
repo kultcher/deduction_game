@@ -80,6 +80,17 @@ func _init() -> void:
 	print("c, seen another night: x%.2f; with d's own face told x%.2f" % [n0, n1])
 	check(n1 < n0 and n1 > 1.0, "on another night a sighting tells a little less, not nothing")
 	check(is_equal_approx(_lr([own], "d"), 1.0) and is_equal_approx(_lr([own], "c"), 1.0), "by itself the claim says nothing of its teller or anyone else")
+	# A Night Watch reported on its own watch: the sighting backs its word, face or no face (Beadle,
+	# seed 813025). Reported off it, the face explains the clash.
+	var watch: Dictionary = {"id": "nw", "fact_id": "nw", "kind": "report", "role": "nightwatch", "source": "d", "night": 1, "data": {"block": "docks", "seen": []}, "observed_at": {"day": 1, "phase": "night"}, "hearing_weight": 0.8}
+	var off_watch: Dictionary = _card("so", "sighting", "a", "d", 1, "hill")
+	var w0: float = _lr([watch, seen_d], "d")
+	var w1: float = _lr([watch, seen_d, own], "d")
+	var o0: float = _lr([watch, off_watch], "d")
+	var o1: float = _lr([watch, off_watch, own], "d")
+	print("a Night Watch seen on its watch: x%.2f, with its own face told x%.2f; seen elsewhere x%.2f, told x%.2f" % [w0, w1, o0, o1])
+	check(w0 < 0.7 and w1 < 0.7, "seen where it says it was, telling of the face doesn't cost it that support")
+	check(o0 > 2.0 and log(o1) < 0.5 * log(o0), "seen elsewhere, the face explains it")
 	# Off a Changeling script, and on a night the bell tolled.
 	var none: Array = ["poisoner", "revenant", "scion"]
 	check(is_equal_approx(_lr([seen_d, home_d], "d", none), _lr([seen_d, home_d, own], "d", none)), "with no Changeling on the script it changes nothing")
@@ -98,8 +109,9 @@ func _init() -> void:
 		check("of" in it.ids or "of" in it.ctx, "%s is read with the claim" % it.key)
 	# Hanged on day 2 and known for the Changeling: no stolen face from that night on (Michael, Dec 22).
 	var grave: Dictionary = {"id": "gd", "fact_id": "gd", "kind": "report", "role": "gravedigger", "source": "b", "night": 2, "data": {"executed": "f", "role": "changeling"}, "observed_at": {"day": 2, "phase": "night"}}
-	var ends := func(me: String, victim_day: int = 2, role: String = "changeling", proven: String = "") -> int:
+	var ends := func(me: String, victim_day: int = 2, role: String = "changeling", proven: String = "", via: String = "b") -> int:
 		var g2: Dictionary = grave.duplicate(true)
+		g2["provenance"] = {"original_source": "b", "via": via}
 		g2.data["role"] = role
 		var v: Dictionary = _view([g2])
 		v.timeline.deaths["f"] = victim_day
@@ -110,6 +122,7 @@ func _init() -> void:
 	check(ends.call("b") == 2, "the one who read it knows: no faces from the night of the hanging")
 	check(ends.call("c") == -1, "someone who only heard it doesn't really know")
 	check(ends.call("c", 2, "changeling", "b") == 2, "unless the reader has since been proven innocent")
+	check(ends.call("c", 2, "changeling", "b", "e") == -1, "but not when someone else passed it on")
 	check(ends.call("b", 2, "poisoner") == -1, "a hanged Poisoner ends nothing")
 	var later: Dictionary = _view([seen_c2, home_c2])
 	later["faces_end"] = 2
