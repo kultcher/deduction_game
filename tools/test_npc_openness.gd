@@ -137,6 +137,17 @@ func _late_relay_at_meeting() -> void:
 	var f3: Array = []
 	MindMeeting._late_relay(w, third, l3, f3)
 	_check(not l3.is_empty() and "Before" in str(l3[0].get("statement", "")), "told a different reading, it tells it in full")
+	# At a later meeting, "They told me the same thing" would answer whoever spoke last, so the same reading
+	# is told in full again (Michael, Dec 22; playtest 32927, where Hollis said it a day after Agnes).
+	w.open_meeting()
+	var fourth = goods[6]
+	fourth.known_claims[dead.id] = {"role": "seer", "readings": [entry.duplicate(true)], "via": dead.id, "first_claimed_day": 0}
+	fourth.npc_trust[dead.id] = 1.0
+	fourth.traits["privacy"] = 0.0
+	var l4: Array = []
+	var f4: Array = []
+	MindMeeting._late_relay(w, fourth, l4, f4)
+	_check(not l4.is_empty() and "Before" in str(l4[0].get("statement", "")), "at a later meeting, the same reading is told in full: %s" % (str(l4[0].get("statement", "")) if not l4.is_empty() else "(nothing)"))
 
 func _no_self_agreement() -> void:
 	var g = _game()

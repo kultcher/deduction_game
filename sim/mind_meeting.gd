@@ -594,6 +594,10 @@ static func _offer_late(w, n, src, e: Dictionary, lines: Array, facts: Array, li
 	if not decide(w, n, "late_relay", parts, "Tell the town what %s told them before dying (%s, day %d)?" % [src_id, str(e.get("role", "")), int(e.get("day", -1))]):
 		return false # they may yet, at a later meeting
 	n.told_to[key] = true
+	# Who has told it at this meeting, for "They told me the same thing" (_late_relay_told_by).
+	if not w.meeting.has("late_told"):
+		w.meeting["late_told"] = {}
+	w.meeting["late_told"][key] = w.meeting["late_told"].get(key, []) + [n.id]
 	if lie_why == "":
 		MindWithheld.note_shared(w, n, e, "public")  # a late reading held back from a Call on, now told (Codex on #588)
 	var rn: String = C.role_name(e["role"])
@@ -640,13 +644,16 @@ static func _offer_late(w, n, src, e: Dictionary, lines: Array, facts: Array, li
 		w.dlog.think(n.id, "relay", "Tells the town %s's private %s reading, heard before they died." % [src_id, e["role"]], {"src": src_id})
 	return true
 
-## Who has already told the town this same reading of the late src at a late relay (same night,
-## gift and content), or "": the earlier teller marked it told (town|late), and its own copy matches.
+## Who has already told the town this same reading of the late src at a late relay at this meeting (same
+## night, gift and content), or "": its own copy matches. One told at an earlier meeting is given in full
+## again: "They told me the same thing" would answer whoever spoke last (Michael, Dec 22; playtest 32927:
+## Hollis said it a day after Agnes, straight after answering Isolde).
 static func _late_relay_told_by(w, n, src, e: Dictionary) -> String:
 	var key: String = "town|late:%s:%d:%s" % [src.id, int(e.get("day", -1)), str(e.get("role", ""))]
 	var mine: String = JSON.stringify(e.get("data", {}), "", true)
-	for m in w.npcs:
-		if m == n or not m.told_to.has(key):
+	for id in w.meeting.get("late_told", {}).get(key, []):
+		var m = w.by_id[id]
+		if m == n:
 			continue
 		for o in m.known_claims.get(src.id, {}).get("readings", []):
 			if o is Dictionary and int(o.get("day", -2)) == int(e.get("day", -1)) and str(o.get("role", "")) == str(e.get("role", "")) and JSON.stringify(o.get("data", {}), "", true) == mine:
@@ -1706,6 +1713,7 @@ static func _accusation_body(w, n, t, s2: float, why: String, lines: Array, fact
 			line = say_voiced(n, "meeting_accuse_vibes", canonical_accuse, {"target": t.name})
 	if w.meeting.has("accusations"):
 		w.meeting["accusations"].append({"by": n.id, "target": t.id})
+	Evil.note_said(w, n, t.id, "against")
 	# The kind of accusation said, for the sweep's bare-accusation count (Michael, Dec 20; #1106's
 	# 1.5x target). Log only.
 	w.dlog.add("accusation_line", n.id, t.id, {"kind": kind, "evil": n.is_evil()})
@@ -2097,7 +2105,13 @@ static func _omen_push_ready(w, n, id: String) -> bool:
 	return float(ready["score"]) >= thr
 
 static func _evil_nomination(w, n, m: Dictionary, block: String):
-	return _evil_nomination_choice(w, n, m, block)
+	var pick = _evil_nomination_choice(w, n, m, block)
+	# Nor does it nominate anyone it has spoken up for at this meeting (Evil.said_side; Michael, Dec 22),
+	# unless it would be saving its Demon from the block.
+	if pick != null and Evil.said_side(w, n, str(pick["nominee"])) == "for" and not Evil.demon_needs_rescue(w):
+		w.dlog.think(n.id, "nominate", "Evil: spoke up for %s at this meeting, so it doesn't nominate them." % pick["nominee"], {"use": "said_for", "target": pick["nominee"]})
+		return null
+	return pick
 
 static func _evil_nomination_choice(w, n, m: Dictionary, block: String):
 	var ev = Evil.evil_nomination(w, n)
@@ -2175,6 +2189,11 @@ static func next_nomination(w):
 	var nom = w.by_id[c["by"]]
 	var t = w.by_id[c["nominee"]]
 	var why: String = Evil.cite(w, nom, Evil.bluff_reason(w, nom, t) if nom.is_evil() else citable_reason(w, nom, t.id, "town"))
+	if why == "" and Evil.told_town_against(w, nom, t.id):
+		# The town has heard its reading against them, so it can't say it has no better reason (Michael,
+		# Dec 22; playtest 32927: Isolde nominated Hollis with none, after two public sightings of them).
+		why = Evil.OWN_READING_REASON
+		w.dlog.think(nom.id, "nominate", "Evil: names the reading against %s it has already told the town." % t.id, {"use": "told_reading", "target": t.id})
 	c["speech"] = decision_line(nom, {"kind": "nomination", "target": t.name,
 		"reason_text": (why[0].to_upper() + why.substr(1) + ".") if why != "" else ""}, "town")
 	var cs = _nomination().nomination_case(w, nom, t, why)
