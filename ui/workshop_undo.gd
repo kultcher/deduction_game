@@ -25,15 +25,22 @@ static func restore(board, before: Dictionary, after: Dictionary) -> void:
 	var kept: Array = board.nodes.keys()
 	for id in back:
 		board.nodes[id] = before.nodes[id].duplicate(true)
-	for link in after.links:
-		if not before.links.has(link):
-			board.links.erase(link)   # a string the removal tied in place of the ones it cut
+	var bridges: Array = after.links.filter(func(e): return not before.links.has(e) and board.links.has(e))
+	for link in bridges:
+		board.links.erase(link)   # a string the removal tied in place of the ones it cut
 	for link in before.links:
 		if not after.links.has(link):
 			var tied: Dictionary = link.duplicate(true)
 			tied.from = stands.get(link.from, link.from)
 			tied.to = stands.get(link.to, link.to)
+			# A reading challenged since supports the old premise through that challenge too.
+			var mark: String = _challenge(board.nodes, tied.from)
+			if mark not in ["", tied.to] and tied.kind != "contradicts" and _challenge(before.nodes, link.from) == "":
+				tied.from = mark
 			_tie(board, tied)
+	for link in bridges:
+		if board.nodes.has(link.from) and not board._reaches(link.from, link.to):
+			_tie(board, link.duplicate(true))   # what it stood in for couldn't come back
 	_mend(board, back, before)
 	if not board.nodes.has(board.selected) or not back.is_empty():
 		board.selected = before.selected if board.nodes.has(before.selected) else board.nodes.keys()[0]
@@ -58,6 +65,13 @@ static func _newer(board, node: Dictionary, after: Dictionary) -> String:
 	# The reading itself was added again, and left unchallenged.
 	if node.kind == "modifier" and board.nodes.has("e:" + node.card) and not after.nodes.has("e:" + node.card):
 		return "e:" + node.card
+	return ""
+
+## The challenge on reading `id` among `nodes`, or "".
+static func _challenge(nodes: Dictionary, id: String) -> String:
+	for key in nodes:
+		if nodes[key].kind == "modifier" and "e:" + nodes[key].card == id:
+			return key
 	return ""
 
 static func _tie(board, link: Dictionary) -> void:

@@ -212,6 +212,23 @@ func _run() -> void:
 		await _frames(2)
 		var got: Array = ed.board.compile(pid).reading_challenges.values().map(func(c): return c.mode)
 		check(_marks(ed, reading) == ([mark] if mode != "" else []) and got == ([mode] if mode != "" else []) and ed.board.ancestors(pid).has(reading), "after a clear, the newer case's %s stands, and the old premise keeps the reading (%s)" % [mode if mode != "" else "unchallenged reading", got])
+	# Unchallenged in the old case, challenged in the new one: both cases have the challenge (Codex on #1295).
+	ed.clear_button.pressed.emit()
+	ed.add_evidence(count)
+	ed.board.add_modifier(reading, "lying")
+	var late_mark: String = ed.board.selected
+	ed.undo_button.pressed.emit()
+	await _frames(2)
+	check(ed.board.compile(pid).reading_challenges.values().map(func(c): return c.mode) == ["lying"] and ed.board.links.filter(func(e): return e.from == reading).map(func(e): return e.to) == [late_mark], "a reading challenged since is challenged in the old case too")
+	# The old premise removed, its reading challenged, then Undo: the same.
+	ed.board.remove_modifier(late_mark)
+	ed.remove_node(pid)
+	ed.board.add_modifier(reading, "misled")
+	late_mark = ed.board.selected
+	ed.undo_button.pressed.emit()
+	await _frames(2)
+	check(ed.board.compile(pid).reading_challenges.values().map(func(c): return c.mode) == ["misled"], "and so with a premise removed on its own")
+	ed.board.remove_modifier(late_mark)
 	# A challenge removed, its reading linked elsewhere, then Undo: the new string runs through it.
 	ed.board.add_modifier(reading, "lying")
 	var back_mark: String = ed.board.selected
@@ -264,6 +281,21 @@ func _run() -> void:
 	ed.undo_button.pressed.emit()
 	await _frames(2)
 	check(nodes.keys().all(func(id): return ed.board.nodes.has(id)) and ed.board.nodes.has(added), "which still brings everything back")
+	# A card held the premise up through a challenge. That goes, a new one is made that leads back to
+	# the card, and the old string would now be a circle: the card still supports the premise.
+	ed.clear_button.pressed.emit()
+	ed.add_evidence(count)
+	ed.add_evidence(number)
+	var held: String = ed.board.add_blank_premise(Vector2(60, 60))
+	ed.board.connect_cards(reading, held)
+	ed.board.add_modifier(reading, "lying")
+	ed.board.connect_cards(card, ed.board.selected)
+	ed.remove_node(ed.board.selected)
+	ed.board.add_modifier(reading, "misled")
+	ed.board.connect_cards(ed.board.selected, card)
+	ed.undo_button.pressed.emit()
+	await _frames(2)
+	check(ed.board.ancestors(held).has(card) and ed.board.ancestors(held).has(reading), "a card whose old string can't come back keeps the one that stood in for it")
 
 	# The tutorial's lock.
 	ed.file_lock = "Not yet."
