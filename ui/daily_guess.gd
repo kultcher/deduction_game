@@ -373,6 +373,7 @@ func _open_picker(i: int, anchor: Control) -> void:
 		b.expand_icon = true
 		b.custom_minimum_size = Vector2(PICKER_PORTRAIT_SIZE + 24, PICKER_PORTRAIT_SIZE + 28)
 		b.text = n.name
+		preload("res://ui/name_colours.gd").ink(b, n.id)
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		var ok: bool = pickable(g, _slots[i].role, n.id)
