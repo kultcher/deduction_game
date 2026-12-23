@@ -1,0 +1,322 @@
+[
+ {
+  "name": "coat",
+  "x": 293,
+  "y": 577,
+  "w": 680,
+  "h": 948,
+  "group": "body"
+ },
+ {
+  "name": "hair_back",
+  "x": 593,
+  "y": 45,
+  "w": 316,
+  "h": 533,
+  "group": "head"
+ },
+ {
+  "name": "hair_curl_r1",
+  "x": 721,
+  "y": 157,
+  "w": 228,
+  "h": 206,
+  "group": "head"
+ },
+ {
+  "name": "hair_back_2",
+  "x": 153,
+  "y": -9,
+  "w": 767,
+  "h": 650,
+  "group": "head"
+ },
+ {
+  "name": "hair_top",
+  "x": 163,
+  "y": -27,
+  "w": 600,
+  "h": 328,
+  "group": "head"
+ },
+ {
+  "name": "neck",
+  "x": 471,
+  "y": 419,
+  "w": 252,
+  "h": 472,
+  "group": "body"
+ },
+ {
+  "name": "shirt",
+  "x": 425,
+  "y": 596,
+  "w": 445,
+  "h": 704,
+  "group": "body"
+ },
+ {
+  "name": "bib",
+  "x": 291,
+  "y": 685,
+  "w": 632,
+  "h": 841,
+  "group": "body"
+ },
+ {
+  "name": "coat_2",
+  "x": 62,
+  "y": 609,
+  "w": 952,
+  "h": 916,
+  "group": "body"
+ },
+ {
+  "name": "hand",
+  "x": 155,
+  "y": 1460,
+  "w": 111,
+  "h": 65,
+  "group": "body"
+ },
+ {
+  "name": "coat_3",
+  "x": 21,
+  "y": 577,
+  "w": 503,
+  "h": 948,
+  "group": "body"
+ },
+ {
+  "name": "eyes",
+  "x": 321,
+  "y": 285,
+  "w": 220,
+  "h": 131,
+  "group": "head"
+ },
+ {
+  "name": "left_iris",
+  "x": 335,
+  "y": 344,
+  "w": 32,
+  "h": 53,
+  "group": "head"
+ },
+ {
+  "name": "right_iris",
+  "x": 444,
+  "y": 308,
+  "w": 37,
+  "h": 59,
+  "group": "head"
+ },
+ {
+  "name": "left_lid",
+  "x": 317,
+  "y": 270,
+  "w": 78,
+  "h": 142,
+  "group": "head"
+ },
+ {
+  "name": "right_lid",
+  "x": 430,
+  "y": 236,
+  "w": 112,
+  "h": 150,
+  "group": "head"
+ },
+ {
+  "name": "face_base",
+  "x": 310,
+  "y": 185,
+  "w": 366,
+  "h": 401,
+  "group": "head"
+ },
+ {
+  "name": "left_crease",
+  "x": 328,
+  "y": 331,
+  "w": 62,
+  "h": 38,
+  "group": "head"
+ },
+ {
+  "name": "right_crease",
+  "x": 439,
+  "y": 294,
+  "w": 92,
+  "h": 34,
+  "group": "head"
+ },
+ {
+  "name": "left_lash",
+  "x": 317,
+  "y": 270,
+  "w": 78,
+  "h": 142,
+  "group": "head"
+ },
+ {
+  "name": "right_lash",
+  "x": 430,
+  "y": 236,
+  "w": 112,
+  "h": 150,
+  "group": "head"
+ },
+ {
+  "name": "left_brow",
+  "x": 308,
+  "y": 283,
+  "w": 56,
+  "h": 51,
+  "group": "head"
+ },
+ {
+  "name": "right_brow",
+  "x": 398,
+  "y": 251,
+  "w": 122,
+  "h": 45,
+  "group": "head"
+ },
+ {
+  "name": "nose",
+  "x": 374,
+  "y": 367,
+  "w": 70,
+  "h": 93,
+  "group": "head"
+ },
+ {
+  "name": "mouth_0",
+  "x": 376,
+  "y": 430,
+  "w": 146,
+  "h": 112,
+  "group": "head"
+ },
+ {
+  "name": "hair_side",
+  "x": 541,
+  "y": 211,
+  "w": 318,
+  "h": 273,
+  "group": "head"
+ },
+ {
+  "name": "hair_curl_r2",
+  "x": 751,
+  "y": 260,
+  "w": 211,
+  "h": 221,
+  "group": "head"
+ },
+ {
+  "name": "hair_curl_r3",
+  "x": 649,
+  "y": 89,
+  "w": 259,
+  "h": 193,
+  "group": "head"
+ },
+ {
+  "name": "hair_side_2",
+  "x": 487,
+  "y": 215,
+  "w": 267,
+  "h": 184,
+  "group": "head"
+ },
+ {
+  "name": "ear",
+  "x": 622,
+  "y": 303,
+  "w": 107,
+  "h": 143,
+  "group": "head"
+ },
+ {
+  "name": "hair_side_3",
+  "x": 468,
+  "y": 130,
+  "w": 387,
+  "h": 248,
+  "group": "head"
+ },
+ {
+  "name": "hair_bang",
+  "x": 410,
+  "y": 114,
+  "w": 203,
+  "h": 205,
+  "group": "head"
+ },
+ {
+  "name": "hair_curl_l2",
+  "x": 123,
+  "y": 363,
+  "w": 220,
+  "h": 233,
+  "group": "head"
+ },
+ {
+  "name": "hair_curl_l3",
+  "x": 184,
+  "y": 375,
+  "w": 209,
+  "h": 272,
+  "group": "head"
+ },
+ {
+  "name": "hair_curl_l4",
+  "x": 146,
+  "y": 277,
+  "w": 152,
+  "h": 211,
+  "group": "head"
+ },
+ {
+  "name": "hair_curl_l1",
+  "x": 80,
+  "y": 178,
+  "w": 243,
+  "h": 299,
+  "group": "head"
+ },
+ {
+  "name": "hair_curl_l4_2",
+  "x": 150,
+  "y": 190,
+  "w": 209,
+  "h": 344,
+  "group": "head"
+ },
+ {
+  "name": "hair_front_l",
+  "x": 177,
+  "y": 115,
+  "w": 274,
+  "h": 274,
+  "group": "head"
+ },
+ {
+  "name": "hair_top_2",
+  "x": 365,
+  "y": -35,
+  "w": 421,
+  "h": 284,
+  "group": "head"
+ },
+ {
+  "name": "hair_bang_2",
+  "x": 347,
+  "y": 71,
+  "w": 353,
+  "h": 246,
+  "group": "head"
+ }
+]

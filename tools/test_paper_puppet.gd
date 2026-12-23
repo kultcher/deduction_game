@@ -9,6 +9,8 @@
 ##     puppet alone; an item clears it; she talks while her line is revealed.
 ##   - Agnes (Dec 22): her rig has its art, blinks, uses her mouth set and bobs slightly while she
 ##     talks, returns to rest after, and never gestures on a line.
+##   - Edda (Dec 23): her cropped layers sit where her manifest says, her lids slide shut, her curls
+##     bend and hold still under reduced motion, and two copies of her don't share a blink.
 ##   godot --headless --path . --script res://tools/test_paper_puppet.gd
 extends SceneTree
 
@@ -36,6 +38,7 @@ func _run() -> void:
 	await _test_reduced()
 	await _test_view()
 	await _test_agnes()
+	await _test_edda()
 	print("%d checks, %d failed" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)
 
@@ -269,4 +272,63 @@ func _test_agnes() -> void:
 		host.on_line()
 		gestured = gestured or host.puppet.gesture != ""
 	_check(not gestured, "Agnes: a new line never brings a nod, tilt or shrug (Michael, Dec 22)")
+	host.queue_free()
+
+func _test_edda() -> void:
+	_check(PuppetPortrait.has("edda"), "Edda has a rig")
+	var p = load("res://ui/puppets/edda.tscn").instantiate()
+	var q = load("res://ui/puppets/edda.tscn").instantiate()
+	for x in [p, q]:
+		root.add_child(x)
+		x.set_process(false)
+	await process_frame
+	var layers: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/puppets/edda/manifest.json"))
+	var placed = p.pieces.size() == layers.size()
+	for i in range(mini(p.pieces.size(), layers.size())):
+		var s: Sprite2D = p.pieces.filter(func(e): return e.sprite.z_index == (i + 1) * 2)[0].sprite
+		var at: Vector2 = p.global_transform.affine_inverse() * s.global_transform * s.offset
+		placed = placed and at.distance_to(Vector2(layers[i].x, layers[i].y)) < 0.01 and s.texture.get_size() == Vector2(layers[i].w, layers[i].h)
+	_check(placed, "Edda: every cropped layer sits where her manifest says (%d)" % layers.size())
+	var lid = _sprite(p, "LeftLid")
+	var curl = _sprite(p, "HairCurlR1")
+	var shut = 0.0
+	var bent = 0.0
+	var step = 0.0
+	var last = 0.0
+	p.next_blink = 1.0
+	for i in range(30 * 6):
+		p.advance(1.0 / 30.0)
+		shut = maxf(shut, float(lid.material.get_shader_parameter("blink")))
+		var b: float = rad_to_deg(float(curl.material.get_shader_parameter("bend")))
+		bent = maxf(bent, absf(b))
+		step = maxf(step, absf(b - last))
+		last = b
+	_check(shut > 0.95, "Edda: her lids slide all the way shut in a blink (%.2f)" % shut)
+	_check(bent > 0.5 and bent < 5.0 and step < 0.4, "Edda: her curls bend gently (%.1f degrees, at most %.2f a frame)" % [bent, step])
+	p._start_blink()
+	p.advance(0.09)
+	q.advance(0.01)
+	_check(float(lid.material.get_shader_parameter("blink")) > 0.9 and float(_sprite(q, "LeftLid").material.get_shader_parameter("blink")) == 0.0,
+		"Edda: one copy blinking leaves another's eyes open")
+	p.advance(1.0)
+	_check(float(lid.material.get_shader_parameter("blink")) == 0.0, "Edda: and her eyes open again")
+	p.set_reduced_motion(true)
+	p.talking = true
+	var still = true
+	var blinked = false
+	for i in range(30 * 8):
+		p.advance(1.0 / 30.0)
+		still = still and float(curl.material.get_shader_parameter("bend")) == 0.0
+		blinked = blinked or float(lid.material.get_shader_parameter("blink")) > 0.9
+	_check(still and blinked, "Edda, reduced motion: her curls hold still, and she still blinks")
+	p.queue_free()
+	q.queue_free()
+	var host = PuppetPortrait.make("edda", false)
+	root.add_child(host)
+	await process_frame
+	var gestured = false
+	for i in range(40):
+		host.on_line()
+		gestured = gestured or host.puppet.gesture != ""
+	_check(not gestured, "Edda: a new line never brings a nod, tilt or shrug (Michael, Dec 22)")
 	host.queue_free()
