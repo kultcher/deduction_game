@@ -318,6 +318,11 @@ static func called_as(w, id: String) -> String:
 		return ""
 	return "minion" if minion else "demon"
 
+## The Demon, now or on the first night, when a Surveyor reads: a Scion may have taken over since (the stand-in
+## review of #1291). `first_demon_id` is empty in some hand-made worlds.
+static func was_demon(w, id: String) -> bool:
+	return id != "" and id in [str(w.demon_id), str(w.first_demon_id)]
+
 ## A plant that would clear the Demon frame (Michael, Dec 12): no evil plant does. Seer "no", a
 ## Dowser's 0, a Clerk's or Archivist's word for them, anything the reading speaks for. A
 ## Magistrate's parity reading clears them too when, by what evil knows of the other party, it
@@ -349,9 +354,11 @@ static func clears_demon_frame(w, e: Dictionary) -> bool:
 	# A Surveyor's "same" or "mixed" about the Demon frame's block, by the same rule as its broken
 	# reading's (Vicar's docs/roles/surveyor.md, Part 3; Michael's Dec 12 rule).
 	# Beside a teammate the Demon frame isn't cleared by "same" (Michael, Dec 22: keep it), nor by "mixed"
-	# where only evil's own live with them, unless one is the Demon, whom it would point at.
+	# where the two live alone, unless the teammate is the Demon, whom it would point at. With more of evil's
+	# own there, "mixed" does clear them (the stand-in review of #1291).
 	if str(e.get("role", "")) == "surveyor" and data.has("same"):
-		if not bool(data["same"]) and w.demon() != null and w.demon().home_block != str(data.get("block", "")):
+		var on_blk: Array = w.npcs.filter(func(m): return m.home_block == str(data.get("block", "")))
+		if not bool(data["same"]) and on_blk.size() == 2 and not on_blk.any(func(m): return was_demon(w, m.id)):
 			return false
 		return C.role_def("surveyor").clears_demon_frame(w, str(data.get("block", "")), bool(data["same"]))
 	if str(e.get("role", "")) == "magistrate" and data.has("same"):

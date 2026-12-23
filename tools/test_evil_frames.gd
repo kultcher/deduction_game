@@ -106,6 +106,26 @@ func _init() -> void:
 		check(not EvilFrames.clears_demon_frame(w, {"role": "surveyor", "day": 0, "data": {"block": df_blk, "same": true}}), "'same' beside %s is kept" % ("the Demon" if pair[2] else "a Minion"))
 		check(EvilFrames.clears_demon_frame(w, {"role": "surveyor", "day": 0, "data": {"block": df_blk, "same": false}}) == pair[2], "'mixed' beside %s is %s" % (["the Demon", "avoided"] if pair[2] else ["a Minion", "kept"]))
 		check(sv.mixed_points_at_demon(w, df_blk) == pair[2], "and only the Demon's block counts as pointing at it")
+	# The first Demon gone and another in its place since: the block it lived on still counts (the stand-in review
+	# of #1291). Set directly.
+	var was_ids: Array = [w.demon_id, w.first_demon_id]
+	w.first_demon_id = dm.id
+	w.demon_id = mn.id
+	check(EvilFrames.clears_demon_frame(w, {"role": "surveyor", "day": 0, "data": {"block": df_blk, "same": false}}) and sv.mixed_points_at_demon(w, df_blk), "'mixed' beside the first Demon is avoided after a Scion takes over")
+	w.demon_id = was_ids[0]
+	w.first_demon_id = was_ids[1]
+	# Two of evil's own with the frame, neither the Demon: "mixed" puts the frame on the good side.
+	var third = w.living_good().filter(func(m): return m.id != df and m != og)[0]
+	var third_was: Array = [third.home_block, third.alignment]
+	dm.home_block = elsewhere
+	mn.home_block = df_blk
+	third.home_block = df_blk
+	third.alignment = "evil"
+	check(EvilFrames.clears_demon_frame(w, {"role": "surveyor", "day": 0, "data": {"block": df_blk, "same": false}}), "'mixed' on a block of three with two Minions would clear the frame")
+	third.home_block = third_was[0]
+	third.alignment = third_was[1]
+	dm.home_block = df_blk
+	mn.home_block = elsewhere
 	# The bluffer's own draft, on the first night: never "mixed" about the frame and the Demon alone.
 	var sv_day: int = w.day
 	w.day = 0

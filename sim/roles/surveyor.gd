@@ -121,9 +121,10 @@ static func clears_demon_frame(w, blk: String, same: bool) -> bool:
 ## the demon is on the block").
 static func mixed_points_at_demon(w, blk: String) -> bool:
 	var res: Array = w.npcs.filter(func(m): return m.home_block == blk)
-	if res.size() != 2 or not res.any(func(m): return m.id == w.demon_id):
+	var EF = load("res://sim/evil_frames.gd")
+	if res.size() != 2 or not res.any(func(m): return EF.was_demon(w, m.id)):
 		return false
-	return res.any(func(m): return load("res://sim/evil_frames.gd").is_frame(w, m.id))
+	return res.any(func(m): return EF.is_frame(w, m.id))
 
 
 func generate_bluff_reading(w, n, _plan: Dictionary, s: String, mate, _asked: Array) -> Dictionary:

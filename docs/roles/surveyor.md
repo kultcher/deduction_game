@@ -1,6 +1,7 @@
 # Surveyor
 
-**Status:** first draft, for Michael's comments (Dec 22, 2026). Quill has confirmed row 4 of Part 3, and Lantern the judge; the leads haven't checked the rest yet.
+**Status:** Michael has read it and had no notes (Dec 22, 2026). Beadle has checked behaviour and evil's side, Quill
+the Storyteller, and Lantern the judge.
 Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated.
