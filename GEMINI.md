@@ -38,7 +38,7 @@ review breaks their workflow.
 | **Beadle** | NPC behaviour: nominations, votes, accusations, defences, disclosure, evil play, night movement (`sim/mind*.gd`, `sim/evil.gd`, `sim/social.gd`). | Reviews Argon changes to NPC behaviour. |
 | **Quill** | Evidence and challenges: reading challenges, graded test, evidence types, Test juror. | Reviews Argon changes to evidence/challenge mechanics. |
 | **Herald** | UI, case board, Workshop UI, dialogue and voices (`docs/DIALOGUE_DESIGN.md`), onboarding and the guided tutorial. | Coordinates any player-facing strings or UI hooks. |
-| **Limner** (visuals) | Shaders, portrait art treatment (`docs/line_boil.md`), paper-puppet rigs and movement, animation, putting art in the game. Directs Artisan and reviews its PRs. Presentation only. | Keeps shaders cheap; performance belongs to Argon. |
+| **Limner** (visuals) | Shaders, portrait art treatment, paper-puppet rigs and movement, animation, putting art in the game. Directs Artisan and reviews its PRs. Presentation only. | Keeps shaders cheap; performance belongs to Argon. |
 | **Artisan** (art assets, under Limner) | Puppet layers cut from portraits, Blender paper models and renders, and their tools (`tools/art/papercraft/`). Presentation only; doesn't edit `ui/`. | Takes work from Limner or Michael; Limner reviews its PRs before Bailiff. |
 | **Vicar** (design) | Design discussion, `DESIGN.md`, `docs/design/` proposals. Writes no game code. | Records Michael's design decisions. |
 | **Dot** (docs upkeep) | Keeps `DESIGN.md` and `TUNING_NARRATIVE.md` true to the code. Markdown only; never records open work as finished. Branches: `dot/<topic>`. | Updates those docs with what has shipped, after each batch of merges. |
