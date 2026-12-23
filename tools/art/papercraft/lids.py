@@ -31,8 +31,10 @@ for s, side in (("l", "left"), ("r", "right")):
         continue
     lash = P["lash_" + s]["paths"][0]
     lx = np.array(lash)[:, 0]
-    name, k = getattr(K, "OPENINGS", {}).get(s, ("face", 1 if s == "l" else 2))
-    hole = P[name]["paths"][k]
+    # the eye opening: the one already in LIDS, or OPENINGS for a new character, or the face's own holes
+    opening = getattr(K, "LIDS", {}).get(side + "_lid", {}).get("opening")
+    opening = opening or getattr(K, "OPENINGS", {}).get(s, ("face", 1 if s == "l" else 2))
+    hole = P[opening[0]]["paths"][opening[1]] if isinstance(opening, tuple) else opening
     hx = np.array(hole)[:, 0]
     xs = np.arange(max(lx.min(), hx.min()) + 2, min(lx.max(), hx.max()) - 1)
     mid = span(lash, xs).mean(1)
@@ -61,7 +63,7 @@ for s, side in (("l", "left"), ("r", "right")):
     col = tuple(int(v) for v in np.percentile(np.concatenate(up), 65, 0))
     print(
         f'    "{side}_lid": dict(\n        canvas=({x0}, {y0}, {x1 - x0}, {y1 - y0}),\n'
-        f"        line={line},\n        opening={(name, k)},\n        colour={col},\n"
+        f"        line={line},\n        opening={opening},\n        colour={col},\n"
         f'        lash="{side}_lash",\n        corners=({c0}, {c1}),\n        skew={skew:.2f},\n'
         f"        drop={drop:.0f},\n    ),  # off by {e.mean():.1f}, {e.max():.1f}"
     )
