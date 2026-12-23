@@ -26,7 +26,7 @@ person guarded, and the Warden's credit, reach everybody at once. Is that what y
 ## Measured
 
 - `test_warden_saves`: 22 checks pass, including both alignments, each save told once, and new ones later.
-- Golden: being captured twice on this version; the result goes on the PR.
+- Golden: two captures of this version, identical to each other and to `baseline_7ea42ee`.
 
 ## Not measured
 
