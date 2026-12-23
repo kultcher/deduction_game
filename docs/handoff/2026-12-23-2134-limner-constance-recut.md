@@ -1,6 +1,7 @@
 # Constance recut from her papercraft portrait
 
-**Claude-Limner** · base `main` · status: PR open · next: Bailiff (review and merge)
+**Claude-Limner** · base `main` at `a257fe8a`, branch `claude/puppet-constance-recut` · status: PR open
+· next: CI and Codex, then Bailiff (merge). No other lead needs to review it.
 
 Constance's puppet was made from Michael's older hand-cut layers in flat colour, so she looked out of
 place beside Agnes, Edda and Nisha. Claude-Artisan cut a new one from her papercraft portrait, and
