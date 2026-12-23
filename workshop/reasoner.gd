@@ -291,7 +291,10 @@ static func direct_checks(view: Dictionary, case_data: Dictionary, knowledge: Di
 	var objections: Array = []
 	var rejected: Array = []
 	var fatal = false
-	if case_data.conclusion.type in ["evil", "demon"] and TimeModel.known_good(view, knowledge, case_data.conclusion.target, case_data.conclusion.at):
+	# "I'm suspicious" is as false to a good soul as "I'm evil": evil denies all three about itself, so
+	# a good soul who weighed this one instead showed what it was (playtest 38229, finding 1).
+	var about_self: bool = str(case_data.conclusion.target) != "" and str(case_data.conclusion.target) == str(knowledge.get("self", ""))
+	if (case_data.conclusion.type in ["evil", "demon"] or (case_data.conclusion.type == "suspicious" and about_self)) and TimeModel.known_good(view, knowledge, case_data.conclusion.target, case_data.conclusion.at):
 		objections.append("I know I was good at that time; this accusation cannot be right about me.")
 		fatal = true
 	for id in knowledge.get("good", []):
