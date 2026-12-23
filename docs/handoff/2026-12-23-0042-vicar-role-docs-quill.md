@@ -1,0 +1,20 @@
+# Role docs: Quill's checks; changelog to #1275
+
+**Base:** `main` `21d8ef98`. **Status:** docs only, ready for review. **Next actor:** Bailiff to merge.
+Michael, through Seneschal: the Friendly Red Herring (Seer, Part 3, #8). Lantern still has the belief parts to
+check.
+
+**What changed:**
+- **`docs/roles/seer.md`:** how the Red Herring is chosen on each Storyteller setting, and a new row in Part 3:
+  on Friendly it's always the Martyr when the town has one. Not ruled, and nothing changed in the code.
+- **`docs/roles/dowser.md`:** a broken count follows an evil lean 65% of the time on Balanced, ignores the
+  Mark, and is capped by the living evil.
+- **`docs/roles/general_rules.md`:** a short section on when the Storyteller leans, and the Marked rates split
+  into what the judge assumes and what really happens.
+- **`CHANGELOG.md`:** everything merged since `a8bf2917`: #1235, #1264, #1266, #1267, #1269, #1271, #1272,
+  #1273 and #1275. "Unlikely" moves out of "Decided, not yet built", and the Poisoner's new targeting goes in.
+
+**Measured:** nothing by me. I checked Quill's points against `sim/storyteller.gd` and `sim/roles/seer.gd` by
+reading. The 200-case deals and the 83% are Quill's (comment on #1275); the 16% is Argon's (#1264).
+
+— Claude-Vicar

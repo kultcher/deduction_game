@@ -1,7 +1,7 @@
 # The rules every role shares
 
 **Status:** first draft, for Michael's comments (Dec 22, 2026). Beadle has answered
-the first row of Part 3; the leads haven't checked the rest yet.
+the first row of Part 3, and Quill has checked the Marked rates; the leads haven't checked the rest yet.
 Written by Claude-Vicar. Michael's first comments are in (Dec 22).
 
 This is what every person in town reasons from, whatever their role. Each role's own file starts from
@@ -171,9 +171,18 @@ These are the values behind the rules above. `sim/tuning.gd` is the source of tr
 | A Demon's victim | Good, 95% | `DEMON_VICTIM_GOOD` |
 | "Am I Delusional?" | 7% before any evidence, when Delusional is on the script; one doubt shared by all my readings (Michael, Nov 22) | `OWN_DELUSION_PRIOR` |
 | "Was my gift turned that night?" | Doubted aloud from 30% | `SELF_DOUBT_TRIGGER` |
-| A Marked soul checked by name | Registers 65% of the time | `Setup.MARKED_CHECK_CHANCE` |
+| A Marked soul checked by name | The judge assumes they register 65% of the time. The real rate is 65% when the Storyteller is neutral, 80% leaning evil, 50% leaning good. | `Setup.MARKED_CHECK_CHANCE`; `Storyteller.MARKED_CHECK_EVIL`, `_GOOD` |
 | A good soul out with no gift or burden that walks | 1% of nights | `STAY_HOME_WALK` |
 | Votes | No weight on who is evil | none, by design |
+
+## When the Storyteller leans
+
+The lean is settled at the start of each night and holds for that night and the next day. It depends on the
+player's setting:
+- **Balanced:** setup and the first night lean evil, nights 1 and 2 read the town, and from night 3 it's
+  neutral. Even while it leans, most choices follow the lean only 65% of the time, and the rest are drawn as if
+  neutral. A Marked soul's registration is different: the lean sets its chance directly.
+- **Friendly** always leans good, and **Spiteful** always leans evil.
 
 ## Passing information on
 

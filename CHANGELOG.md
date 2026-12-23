@@ -43,16 +43,28 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 ### What the player sees (Herald, Limner, Astra)
 - **Every button has a tooltip,** or is left bare on purpose, in Michael's wording. The shortcut to a picked
   building now sits on the map. #1253, #1258
+- **A menu's own button closes it, and it stays closed,** for conversation, meeting and night menus, "More ▾"
+  and every dropdown. #1212 was meant to fix this and didn't. Michael is checking this one himself. #1271
+- **Playtest 32927's smaller fixes:** names appear in their own colours in the Lookout result, the People
+  filter, menus and Your suspicions. A long speech stops above the cards it files, and the case window fits
+  its list instead of filling the screen. #1272
 - **Agnes is a moving paper puppet** in conversations, and Constance is calmer to match. #1250
 - **Map:** the Chapel Hill sign and the Town Hall's records marker no longer cover cottages. #1247
 - **Faster votes:** working out how much the player swayed each vote moves to the Grim Reveal. About 5
   seconds less work over six ballots in one test. The influence panel opens at once and fills in as it
   goes, and closing never waits. #1240, #1241
 
+### Speed (Argon)
+- **Less rework in the judge and the movement reasoning:** facts a case never uses no longer make it start
+  over. Argon measured the five golden games about 16% faster. No change to what anyone thinks or does. #1264
+
 ### The case (Quill)
 - **Switching a relay challenge to the Medium no longer accuses them of lying** when the player hadn't chosen
   that. "Mistaken" stays mistaken, or nothing is chosen, and a case with an unchosen challenge can't be filed.
   #1256
+- **The "Unlikely" challenge is gone.** It was made for a Surveyor's count, and no gift gives one any more. A
+  reading can still be called mistaken, Delusional all along or a lie. When a challenge to the Medium has
+  nothing chosen, the filing line now uses Michael's wording. #1267
 
 ### Tests
 - **The Unrequited's withholding suite is fixed.** It had been stale since #1191. #1257
@@ -60,7 +72,9 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   #1251
 
 ### Decided, not yet built
-- **The "Unlikely" challenge is removed.** Quill.
+- **How the Poisoner chooses:** it always walks, and turns to a spent gift or someone it takes for Delusional
+  only when nobody else is left. Hostility to evil in public, or having shared a reading against evil, no
+  longer draws it. Built by Beadle, not merged.
 - **Evil's bare accusations** get another nudge toward 1.5 times good's rate. Beadle.
 - **The Warden save rework:** a save counts for whatever the other explanations of a quiet night leave over,
   not a flat 70%, and earns an honest Warden some credit once. Lantern is building it, and smarter evil
@@ -69,6 +83,11 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 ### How the team works
 - **When Codex is over its usage limit,** a fresh Claude review stands in for it (Michael). **Dot,** who keeps
   the core docs true to the game, is now in CLAUDE.md's agent table.
+- **Role reference docs** have started in `docs/roles/`: how each role should reason, how it works today, and
+  where the two differ. The general rules, the Seer and the Dowser are in. #1275
+- **Playtest 32927 is reviewed** (10 people; good won on day 5). #1266
+- **`DESIGN.md` and `TUNING_NARRATIVE.md` caught up** with evil's new behaviour and with what counts as
+  circumstantial evidence. #1235, #1269, #1273
 
 ### Decided against
 - **Extra Minion backing for evil's Night Watch bluff:** it adds only 2 to 5 points of suspicion to the framed soul, and
