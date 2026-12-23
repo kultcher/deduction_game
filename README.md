@@ -71,7 +71,7 @@ with the mouse; the typed prompt still works as a fallback.
   handle; **More > Case Workshop** opens it). Double-click or drag board cards onto it;
   drag them back out to remove them. Build a case there: a premise (click its fields to
   choose who and what), linked evidence cards with their answers clicked on the card,
-  challenges (misled, lying, unlikely), and a test-juror strength label (with a "No new
+  challenges (mistaken, lying), and a test-juror strength label (with a "No new
   info" note when the town already has what the case says), then **File case** to get a
   presentable card. Left-drag on empty canvas to box-select cards, right-drag to pan. See [Building a case](#how-to-play) below.
 - **Debug** shows what NPCs privately make of things (each card's influence on those who've

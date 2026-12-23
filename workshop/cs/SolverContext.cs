@@ -209,6 +209,119 @@ internal static class SolverContext
 
     private static readonly List<RoleConstraintMemoEntry> RoleConstraintMemos = new(256);
 
+    internal readonly struct ProfileCacheKey : IEquatable<ProfileCacheKey>
+    {
+        public readonly bool IncludeConverted;
+        public readonly int[] Homes;
+        public readonly int[] Deaths;
+        public readonly int[] DemonEvents;
+        public readonly bool HasCurse;
+        public readonly int CurseFrom;
+        public readonly int CurseUntil;
+        public readonly int[] CardInts;
+        public readonly double[] CardDoubles;
+        private readonly int _hash;
+
+        public ProfileCacheKey(
+            bool includeConverted,
+            int[] homes,
+            int[] deaths,
+            int[] demonEvents,
+            bool hasCurse,
+            int curseFrom,
+            int curseUntil,
+            int[] cardInts,
+            double[] cardDoubles)
+        {
+            IncludeConverted = includeConverted;
+            Homes = homes;
+            Deaths = deaths;
+            DemonEvents = demonEvents;
+            HasCurse = hasCurse;
+            CurseFrom = curseFrom;
+            CurseUntil = curseUntil;
+            CardInts = cardInts;
+            CardDoubles = cardDoubles;
+            int h = 17;
+            unchecked
+            {
+                h = h * 31 + (includeConverted ? 1 : 0);
+                h = h * 31 + (hasCurse ? 1 : 0);
+                h = h * 31 + curseFrom;
+                h = h * 31 + curseUntil;
+                h = h * 31 + homes.Length;
+                for (int i = 0; i < homes.Length; i++) h = h * 31 + homes[i];
+                h = h * 31 + deaths.Length;
+                for (int i = 0; i < deaths.Length; i++) h = h * 31 + deaths[i];
+                h = h * 31 + demonEvents.Length;
+                for (int i = 0; i < demonEvents.Length; i++) h = h * 31 + demonEvents[i];
+                h = h * 31 + cardInts.Length;
+                for (int i = 0; i < cardInts.Length; i++) h = h * 31 + cardInts[i];
+                h = h * 31 + cardDoubles.Length;
+                for (int i = 0; i < cardDoubles.Length; i++)
+                {
+                    long bits = BitConverter.DoubleToInt64Bits(cardDoubles[i]);
+                    h = h * 31 + (int)(bits ^ (bits >> 32));
+                }
+            }
+            _hash = h;
+        }
+
+        public bool Equals(ProfileCacheKey other)
+        {
+            if (_hash != other._hash
+                || IncludeConverted != other.IncludeConverted
+                || HasCurse != other.HasCurse
+                || CurseFrom != other.CurseFrom
+                || CurseUntil != other.CurseUntil
+                || Homes.Length != other.Homes.Length
+                || Deaths.Length != other.Deaths.Length
+                || DemonEvents.Length != other.DemonEvents.Length
+                || CardInts.Length != other.CardInts.Length
+                || CardDoubles.Length != other.CardDoubles.Length)
+                return false;
+            if (!Homes.AsSpan().SequenceEqual(other.Homes)) return false;
+            if (!Deaths.AsSpan().SequenceEqual(other.Deaths)) return false;
+            if (!DemonEvents.AsSpan().SequenceEqual(other.DemonEvents)) return false;
+            if (!CardInts.AsSpan().SequenceEqual(other.CardInts)) return false;
+            for (int i = 0; i < CardDoubles.Length; i++)
+            {
+                if (BitConverter.DoubleToInt64Bits(CardDoubles[i]) != BitConverter.DoubleToInt64Bits(other.CardDoubles[i]))
+                    return false;
+            }
+            return true;
+        }
+
+        public override bool Equals(object? obj) => obj is ProfileCacheKey other && Equals(other);
+        public override int GetHashCode() => _hash;
+    }
+
+    private const int LiveProfilesCacheCap = 4096;
+    private static readonly Dictionary<ProfileCacheKey, double[]> LiveProfilesCache = new(512);
+
+    public static bool TryGetLiveProfiles(in ProfileCacheKey key, out double[] result) =>
+        LiveProfilesCache.TryGetValue(key, out result!);
+
+    public static void StoreLiveProfiles(in ProfileCacheKey key, double[] result)
+    {
+        if (LiveProfilesCache.Count >= LiveProfilesCacheCap)
+        {
+            LiveProfilesCache.Clear();
+        }
+        // Snapshot input arrays so callers mutating pooled arrays can never corrupt keys.
+        var owned = new ProfileCacheKey(
+            key.IncludeConverted,
+            (int[])key.Homes.Clone(),
+            (int[])key.Deaths.Clone(),
+            (int[])key.DemonEvents.Clone(),
+            key.HasCurse,
+            key.CurseFrom,
+            key.CurseUntil,
+            (int[])key.CardInts.Clone(),
+            (double[])key.CardDoubles.Clone());
+        LiveProfilesCache[owned] = result;
+    }
+
     public static void Clear()
     {
         UniverseStride3Cache.Clear();
@@ -224,6 +337,7 @@ internal static class SolverContext
         CompiledCases.TrimExcess();
         RoleConstraintMemos.Clear();
         RoleConstraintMemos.TrimExcess();
+        LiveProfilesCache.Clear();
     }
 
     public static int CachedUniverseCount => UniverseStride3Cache.Count;

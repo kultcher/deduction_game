@@ -3,6 +3,7 @@
 ## card. Split from ui/live_case_workshop.gd (Tier 2, Nov 20); each takes the editor as `m`.
 extends RefCounted
 
+const ColumnMenus = preload("res://ui/column_menus.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 
 # ------------------------------------------------------------ premises on the card
@@ -145,6 +146,9 @@ static func detail_label(m, node: Dictionary) -> Dictionary:
 
 static func field_popup(m, id: String, field: String) -> void:
 	var node: Dictionary = m.board.nodes[id]
+	# A click on the field whose menu is open only closes it (ui/column_menus.gd).
+	if ColumnMenus.reopening(m.field_menu, id + "|" + field):
+		return
 	if node.kind == "trace_chain":
 		if field == "sync_trace_chain":
 			m.board.sync_trace_chain(id)
@@ -175,6 +179,7 @@ static func field_popup(m, id: String, field: String) -> void:
 			m.canvas.queue_redraw()
 			m.field_menu.position = Vector2i(m.get_viewport().get_mouse_position())
 			m.field_menu.reset_size()
+			_field_opened(m, id, field)
 			m.field_menu.popup()
 		elif field.begins_with("facet:"):
 			m.board.toggle_profile_facet(id, field.trim_prefix("facet:"))
@@ -250,7 +255,13 @@ static func field_popup(m, id: String, field: String) -> void:
 	m.canvas.queue_redraw()
 	m.field_menu.position = Vector2i(m.get_viewport().get_mouse_position())
 	m.field_menu.reset_size()
+	_field_opened(m, id, field)
 	m.field_menu.popup()
+
+static func _field_opened(m, id: String, field: String) -> void:
+	var canvas = m.canvas
+	ColumnMenus.opened(m.field_menu, id + "|" + field, func():
+		return is_instance_valid(canvas) and canvas.fields.get(id, []).any(func(f): return f.field == field and f.rect.has_point(canvas.get_local_mouse_position())))
 
 static func field_chosen(m, index: int) -> void:
 	if m._field_target.is_empty() or index < 0 or index >= m._field_target.values.size():
@@ -289,14 +300,13 @@ static func set_evidence_field(m, id: String, field: String) -> void:
 	m.board.selected = id
 	if kind == "mode":
 		var passing_on: bool = str(node.get("attribution", "")) == "transmission"
-		if node.kind == "modifier" and not (value == "unlikely" and (card.get("role", "") != "surveyor" or not card.get("data", {}).has("count"))) \
-				and not (passing_on and value not in preload("res://workshop/reading_challenges.gd").TRANSMISSION_MODES):
+		if node.kind == "modifier" and not (passing_on and value not in preload("res://workshop/reading_challenges.gd").TRANSMISSION_MODES):
 			node.mode = value
 			m._edit()
 		return
 	if kind == "side":
 		# A Medium relay's challenged side. The passing-on takes only a lie or a failed gift; an
-		# honest-mistake call stays one, and "unlikely" leaves nothing chosen (ReadingChallenges.passing_on_mode).
+		# honest-mistake call stays one, or leaves nothing chosen (ReadingChallenges.passing_on_mode).
 		if node.kind == "modifier" and card.has("relay_source") and value in preload("res://workshop/reading_challenges.gd").RELAY_ATTRIBUTIONS:
 			node["attribution"] = value
 			if value == "transmission":
