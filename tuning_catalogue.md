@@ -149,7 +149,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SEXTON` | `{ "toll_few_left": 0.35, "toll_per_dead": 0.1, # Telling of the toll. The bel...` |  | `sim/roles/sexton.gd` |
 | `REGISTRAR` | `{ "public_threat_bonus": 0.75, # the Demon's extra interest in a claimed Regi...` |  | `sim/roles/registrar.gd` |
 | `PSYCHOLOGIST` | `{ "conversation_nudge": 0.5, }` |  | `sim/roles/psychologist.gd` |
-| `HEXER` | `{"phase_probs": [0.25, 0.4, 0.6], "threat_slope": 0.3, "busy_slope": 0.08, "o...` | The Hexer, a day-killing demon (sim/roles/daykiller.gd): its chance to hex where it stands, by phase, before threat and crowd; the evening floor so it isn't trapped by its own schedule. | `sim/roles/daykiller.gd`, `workshop/live_activity_factors.gd` |
+| `SURVEYOR_SAME_WITH_DEMON` | `0.65` | The Hexer, a day-killing demon (sim/roles/daykiller.gd): its chance to hex where it stands, by phase, before threat and crowd; the evening floor so it isn't trapped by its own schedule. A Surveyor bluffer speaking of the block its frame shares with the Demon says "same" this often, "mixed" the rest (Michael, Dec 22), against 35% beside any other teammate. On a block of just the two it never says "mixed" (surveyor.gd mixed_points_at_demon). | `sim/roles/surveyor.gd` |
+| `HEXER` | `{"phase_probs": [0.25, 0.4, 0.6], "threat_slope": 0.3, "busy_slope": 0.08, "o...` |  | `sim/roles/daykiller.gd`, `workshop/live_activity_factors.gd` |
 | `BREATHSTEALER` | `{ # Nov 14 (Michael: silence on about 90% of days): it hunts in free phases (...` |  | `sim/roles/breathstealer.gd` |
 | `REVENANT` | `{ "place_totem_probs": [0.45, 0.6, 1.0], "curse_voter_eff": 0.15, "evil_vote_...` |  | `sim/roles/revenant.gd` |
 | `WARDEN_SAVE_BELIEF_MIN` | `0.5` | Warden credit for quiet nights (Oct 30): belief = 1 / (1 + known alternatives). | `sim/roles/warden.gd`, `sim/world_night.gd` |
