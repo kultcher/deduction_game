@@ -1,4 +1,4 @@
-"""Turns the traced outline text (see edda_shapes.py) into point lists.
+"""Turns the traced outline text (see characters/) into point lists.
 
 One piece per line, back to front:  name|colour|thickness|group|outline[|hole|hole...]
 Outline points are image pixels, "x,y x,y ...", joined by a smooth curve.
@@ -92,3 +92,11 @@ def load(text):
             dict(name=f[0], col=f[1], h=float(f[2]), group=f[3], paths=[path(s) for s in f[4:]])
         )
     return P
+
+
+def character(name):
+    """The character's module, e.g. character("edda")."""
+    import importlib, os, sys
+
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    return importlib.import_module("characters." + name)

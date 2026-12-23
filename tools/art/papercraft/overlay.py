@@ -1,4 +1,4 @@
-"""Step 1 check: draws the traced outlines over the portrait.  overlay.py <work dir>
+"""Step 1 check: draws the traced outlines over the portrait.  overlay.py <character> <work dir>
 
 Writes o_head.png and o_body.png, and grid.png: the bare portrait under a 25 px grid, for tracing.
 """
@@ -6,11 +6,13 @@ Writes o_head.png and o_body.png, and grid.png: the bare portrait under a 25 px 
 import sys, os
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from edda_shapes import P
+from outline import character
+
+K, b = character(sys.argv[1]), sys.argv[2]
+P = K.P
 from PIL import Image, ImageDraw
 import colorsys
 
-b = sys.argv[1]
 src = Image.open(b + "/src.png").convert("RGBA")
 im = Image.new("RGBA", src.size, (70, 110, 140, 255))
 im.alpha_composite(src)

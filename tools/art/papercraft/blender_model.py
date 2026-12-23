@@ -1,14 +1,16 @@
 """The Blender model: every piece as a bevelled sheet of paper, stacked in depth.
 
-blender_model.py <work dir> <size %> <samples> <render.png> [model.glb]
+blender_model.py <character> <work dir> <size %> <samples> <render.png> [model.glb]
 With a .glb it exports the geometry instead of rendering. Needs prep.py run first, and the bpy module.
 """
 
 import bpy, json, sys, math, os
 
-b, scale, spp, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
+b, scale, spp, out = sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from edda_shapes import FRECK
+from outline import character
+
+FRECK = getattr(character(sys.argv[1]), "FRECK", [])
 
 P = json.load(open(b + "/pieces.json"))
 W, H = 1024, 1536
@@ -158,7 +160,7 @@ r.resolution_x, r.resolution_y, r.resolution_percentage = W, H, scale
 r.film_transparent = True
 sc.view_settings.view_transform = "Standard"
 r.filepath = out
-if len(sys.argv) > 5:
+if len(sys.argv) > 6:
     bpy.ops.object.select_all(action="DESELECT")
     for o in O:
         o.select_set(True)
@@ -173,7 +175,7 @@ if len(sys.argv) > 5:
                     c = o.data.vertices[lp.vertex_index].co
                     u.data[lp.index].uv = (c.x / (W * U), c.y / (H * U))
     bpy.ops.export_scene.gltf(
-        filepath=sys.argv[5], use_selection=True, export_yup=True, export_materials="NONE"
+        filepath=sys.argv[6], use_selection=True, export_yup=True, export_materials="NONE"
     )
     print(
         "tris",

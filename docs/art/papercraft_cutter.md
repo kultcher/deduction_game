@@ -1,58 +1,56 @@
 # Papercraft cutter: from a portrait to moving layers
 
-How Edda's portrait was cut into layers and rigged, and how the same outlines became a Blender
+How a portrait is cut into layers and rigged, and how Edda's outlines also became a Blender
 model (Claude-Artisan, Dec 23). No image model was used: every visible pixel comes from the
 portrait, and hidden parts are filled by script. The scripts are in `tools/art/papercraft/`.
 
-This is **Edda's pipeline, not yet a general tool.** The outlines are hers, and `cut.py` and
-`parts.py` name her pieces and pixel positions. In `cut.py`, those places are marked `EDDA`.
+Everything done by eye for one character lives in `characters/<name>.py`: the outlines, and the
+numbers the scripts use. The scripts themselves name no character. Two exist so far:
+
+| Character | Traced pieces | Layers in the puppet | State |
+|---|---|---|---|
+| Edda | 123 (traced for the Blender model too) | 45 | Finished first pass |
+| Nisha | 29 (only what moves, and what it uncovers) | 26 | First cut, not polished |
 
 ## Run it
 
-The input is `assets/art/portraits_paper/edda.webp` (1024×1536, transparent background). Work in a
-folder outside the repo. In a Python environment:
+The input is the character's `assets/art/portraits_paper/<name>.webp` (1024×1536, transparent
+background). Work in a folder outside the repo. In a Python environment:
 
 ```sh
 pip install numpy scipy opencv-python-headless pillow    # add bpy for the Blender model
 
-T=tools/art/papercraft; W=/tmp/edda; mkdir -p $W
-python3 -c "from PIL import Image; Image.open('assets/art/portraits_paper/edda.webp').save('$W/src.png')"
-python3 $T/overlay.py $W               # check the outlines: o_head.png, o_body.png, grid.png
-python3 $T/prep.py $W                  # colours, depths, paper textures
-python3 $T/cut.py $W                   # 38 layers in cutout/, plus layers.json
-python3 $T/parts.py $W $W/puppet       # eyelids and mouths
+N=edda; T=tools/art/papercraft; W=/tmp/$N; mkdir -p $W
+python3 -c "from PIL import Image; Image.open('assets/art/portraits_paper/$N.webp').save('$W/src.png')"
+python3 $T/overlay.py $N $W     # check the outlines: o_head.png, o_body.png, grid.png
+python3 $T/prep.py $N $W        # colours, depths, paper textures
+python3 $T/cut.py $N $W         # the layers, in cutout/
+python3 $T/parts.py $N $W       # eyelids and mouths, in parts/
+python3 $T/pack.py $N $W        # everything the rig needs, in puppet/, with manifest.json
+python3 $T/nudge.py $N $W       # nudge.png: the puppet in six moved poses
 ```
+
+The top of `pack.py` explains each field in `manifest.json`.
 
 The Blender model, after `prep.py`:
 
 ```sh
-python3 $T/blender_model.py $W 50 12 $W/r.png              # quick render: size %, samples
-python3 $T/calibrate.py $W $W/r.png && python3 $T/prep.py $W   # match colours; do this twice
-python3 $T/blender_model.py $W 100 32 $W/final.png         # final render
-python3 $T/blender_model.py $W 100 1 x $W/papercraft.glb   # or export the geometry
+python3 $T/blender_model.py $N $W 50 12 $W/r.png              # quick render: size %, samples
+python3 $T/calibrate.py $W $W/r.png && python3 $T/prep.py $N $W   # match colours; do this twice
+python3 $T/blender_model.py $N $W 100 32 $W/final.png         # final render
+python3 $T/blender_model.py $N $W 100 1 x $W/papercraft.glb   # or export the geometry
 ```
 
-`godot/` holds the demo project's rig: the scene builder, the puppet script and two shaders. It's
-for reference. A `.gdignore` keeps the game from importing it. To run it, make a separate project:
-
-| Put this | Here |
-|---|---|
-| `project.godot` | the project's root |
-| `build_scenes.gd` | `tools/` |
-| `puppet.gd`, both `.gdshader` files, everything from `$W/puppet` | `puppet/` |
-| everything from `$W/cutout` | `cutout/` |
-| `papercraft.glb`, `pieces.json`, `paper_grain.png`, `paper_normal.png`, `face_paint.png` | `model/` |
-
-Then run `godot --headless --path . --import`, and
-`godot --headless --path . --script res://tools/build_scenes.gd`.
-The first import complains that `puppet.tscn` is missing; the second command makes it. Checked in
-Godot 4.5 and 4.7.2 (the standard build, not .NET).
+`godot/` holds the first demo's rig (scene builder, puppet script, bend and eyelid shaders), for
+reference. It expects the layer names used at commit `305f6d9`, so it won't run on `pack.py`'s
+output. To run the demo, check out that commit and follow its copy of this guide. A `.gdignore`
+keeps the game from importing any of this folder.
 
 ## The steps, in order
 
 | Step | What happens | Automatic? |
 |---|---|---|
-| 1. Trace | Write each paper piece's outline as points, back to front, in `edda_shapes.py` | **By eye.** 123 pieces, read off enlarged crops under a pixel grid, checked with `overlay.py` |
+| 1. Trace | Write each paper piece's outline as points, back to front, in `characters/<name>.py` | **By eye.** 123 pieces, read off enlarged crops under a pixel grid, checked with `overlay.py` |
 | 2. Stack | List order decides what covers what | **By eye.** So is each piece's thickness |
 | 3. Group | Decide which pieces move together. Neighbours in the list with the same group become one layer | **By eye** |
 | 4. Measure | Take each piece's colour from its visible pixels, and pack the depths for the model | Automatic (`prep.py`) |
@@ -60,9 +58,10 @@ Godot 4.5 and 4.7.2 (the standard build, not .NET).
 | 6. Tidy the edges | Smooth ragged cuts, join crumbs to a neighbour, give each curl its own dark paper edge | Automatic, but which pieces are curls, and the thresholds, were **set by eye** |
 | 7. Fill what's hidden | See below | Automatic, but the skin sample and repaint margins were **chosen by eye** |
 | 8. Make new parts | Eyelids and mouths | Drawn by script from shapes **designed by eye** |
-| 9. Rig | Pivots, sway, blink and gaze distances | Built by script, with every number **by eye** |
+| 9. Pack | Pivots, sway, blink and gaze distances, written to `manifest.json` | Automatic (`pack.py`), with every number **by eye** |
+| 10. Nudge | Draw it tilted, shifted, glancing, blinking and talking | Automatic (`nudge.py`), judged **by eye** |
 
-**Pivots** are in `PIVOTS` in `build_scenes.gd`, in portrait pixels: curls at the root, irises at
+**Pivots** are in `RIG` in the character file, in portrait pixels: curls at the root, irises at
 their centre, and the head at the throat under the jaw (585, 560).
 
 **Restack check:** `cut.py` stacks the layers again and compares them with the portrait. Edda's
@@ -126,22 +125,35 @@ cast a small shadow. They swap like stop-motion mouths, with no in-betweens.
 
 - Head tilt is capped at 4° in the rig. Larger moves would show the filled areas.
 - Shadows are baked into the portrait, so they don't follow a moving piece.
-- Layers are cropped, with offsets in `layers.json`, and use their own names. The game's rig
-  expects full-canvas layers with names like `left_iris`, so Edda's need converting first.
+- Layers are cropped, with offsets in `manifest.json`. The game's rig needs support for that
+  (Limner is adding it).
 - The talking in the demo is a made-up pattern, not timed to dialogue.
 - Speed on a real graphics card hasn't been measured. Renders here used a software renderer.
 
+## What Nisha showed
+
+She was the test of whether the method carries over to another character.
+- **29 outlines were enough.** Her restack differs from the portrait by about 0.2 out of 255, as
+  close as Edda's.
+- **Tracing each loose lock with its own dark edge** did away with the curl-edge step.
+- **Put a seam on a real paper edge.** The braid moves with the body and tucks under the lowest lock
+  at her nape. If it moved with the head, a 2° tilt would swing its tip about 27 px.
+- **Loose outlines are fine against the empty background, but not under a layer that moves.** The
+  shawl's ran under a lock's tip, which left a teal ghost when the lock swung.
+- **The far eye sits behind the bridge of the nose,** so its eye, lid, lash and brow go under
+  `face_base`, with the far side's skin as its own layer (`face_far`).
+- **A face in profile needs its own mouth shapes,** since the lips are part of the outline. The upper
+  lip juts forward (`lean`), and lip shadows stop at the edge of the face.
+
+Still to do on her: slightly ragged edges close up, a faint line under the jaw when it lifts, and
+the braid's shadow, which stays on the shawl when the braid swings wide.
+
 ## For the next character
 
-1. **Move Edda's details out of the code.** Curl list, skin patch, eye and lip positions, margins
-   and pivots belong in one file per character, beside the outlines. Do this first.
-2. **Trace only what moves, plus what it uncovers.** 123 pieces were for the Blender model. A puppet
-   needs far fewer: the coat could have been two or three.
-3. **Trace the dark paper edge as part of each loose piece.** That replaces the curl-edge step,
-   the most fragile part of `cut.py`.
-4. **Test in motion from the first cut.** Render a nudged pose every time, not only the restack.
-5. **Use the game's layer names and canvas from the start,** so the result fits the existing rig.
-6. **Combine the two routes.** Where a hidden part needs real painting, use a directed image-model
+1. **Start from `characters/nisha.py`,** not Edda's. Trace only what moves and what it uncovers.
+2. **Trace the dark paper edge as part of each loose piece.**
+3. **Run `nudge.py` from the first cut,** and look close up at every seam.
+4. **Combine the two routes.** Where a hidden part needs real painting, use a directed image-model
    layer (`docs/art/puppet_decompose_skill.md`) and keep the script for the exact cut-outs.
-7. **Pick portraits that suit it:** flat paper colours, clear edges, a transparent background. Fine
+5. **Pick portraits that suit it:** flat paper colours, clear edges, a transparent background. Fine
    loose hair, lace or painterly shading would be much harder to cut this way.

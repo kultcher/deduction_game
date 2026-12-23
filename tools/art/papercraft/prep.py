@@ -1,4 +1,4 @@
-"""Step 2: colours, stacking heights and paper textures.  prep.py <work dir>
+"""Step 2: colours, stacking heights and paper textures.  prep.py <character> <work dir>
 
 Reads src.png (the portrait, transparent background); writes pieces.json, lab.npy (which piece owns
 each pixel) and the paper_*.png and face_paint.png textures. Uses corr.json from calibrate.py if there.
@@ -6,11 +6,14 @@ each pixel) and the paper_*.png and face_paint.png textures. Uses corr.json from
 
 import sys, os
 
-b = sys.argv[1]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from outline import character
+
+K, b = character(sys.argv[1]), sys.argv[2]
 import json
 import numpy as np, cv2
-from edda_shapes import P, FRECK
+
+P = K.P
 
 src = cv2.imread(b + "/src.png", -1)
 rgb = src[..., 2::-1].astype(np.float32)
@@ -118,7 +121,7 @@ k = 0.22
 v = np.dstack([-gx * k, gy * k, np.ones_like(gx)])
 v /= np.linalg.norm(v, axis=2, keepdims=True)
 cv2.imwrite(b + "/paper_normal.png", ((v * 0.5 + 0.5) * 255).astype(np.uint8)[..., ::-1])
-# face paint: multiplicative soft shading seen in the source (socket plane, nose blush)
+# face paint, for the Blender model only: soft shading laid over the face
 f = np.ones((H, W, 3), np.float32)
 
 
@@ -134,19 +137,6 @@ def soft(poly, sig, col, edge=None):
     f *= 1 - m[..., None] * (1 - np.array(col, np.float32))
 
 
-ridge = [
-    (357, 308),
-    (368, 317),
-    (378, 330),
-    (387, 346),
-    (392, 362),
-    (392, 380),
-    (386, 402),
-    (378, 424),
-]
-sock = ridge + [(330, 430), (300, 330), (330, 300)]
-strip = [(x + 2, y) for x, y in ridge] + [(x - 9, y + 3) for x, y in ridge[::-1]]
-soft(strip, 5, (0.80, 0.72, 0.64), sock)
-soft([(425, 372), (560, 360), (560, 405), (470, 412)], 22, (0.99, 0.93, 0.87))
-soft([(340, 410), (372, 410), (372, 440), (342, 440)], 12, (0.99, 0.93, 0.87))
+for a in getattr(K, "FACE_PAINT", []):
+    soft(*a)
 cv2.imwrite(b + "/face_paint.png", (f * 255).astype(np.uint8)[..., ::-1])

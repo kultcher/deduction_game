@@ -1,4 +1,8 @@
-"""Edda's 120-odd paper pieces, traced by eye over a pixel grid. Format: outline.py."""
+"""Everything about Edda that was done by eye: outlines, stacking, and the numbers the scripts use.
+
+The outline format is described in outline.py. All positions are pixels in her portrait. "left" and
+"right" in layer names are the viewer's.
+"""
 
 from outline import load
 
@@ -147,3 +151,139 @@ FRECK = [
     (357, 440),
 ]
 P = load(S)
+
+ridge = [
+    (357, 308),
+    (368, 317),
+    (378, 330),
+    (387, 346),
+    (392, 362),
+    (392, 380),
+    (386, 402),
+    (378, 424),
+]
+sock = ridge + [(330, 430), (300, 330), (330, 300)]
+strip = [(x + 2, y) for x, y in ridge] + [(x - 9, y + 3) for x, y in ridge[::-1]]
+# soft shading for the Blender model's face: polygon, softness, tint, optional clip
+FACE_PAINT = [
+    (strip, 5, (0.80, 0.72, 0.64), sock),
+    ([(425, 372), (560, 360), (560, 405), (470, 412)], 22, (0.99, 0.93, 0.87)),
+    ([(340, 410), (372, 410), (372, 440), (342, 440)], 12, (0.99, 0.93, 0.87)),
+]
+
+# --- cutting (cut.py). Names ending up in tuples of prefixes match groups that start with them.
+SMOOTH = ("hair", "coat", "shirt", "bib", "neck", "hand")  # groups whose cut edges are smoothed
+CRUMBS = ("hair", "coat", "neck", "shirt", "bib")  # groups whose loose crumbs join a neighbour
+TIDY = ("hair", "coat", "neck")  # groups that drop stray islands of painted-in paper
+TUCK = ("hair", "neck")  # groups that run a little further under what covers them
+PAD = ("hair",)  # groups with a clear margin, for bending
+FADE = {}  # px over which a group's hidden fill fades to its clean colour (9 if not listed)
+CURLS = dict(  # loose curls that take their dark paper edge from the pieces behind them
+    names=("r10", "r12", "r8", "l5", "l7", "l8"), behind_groups=("hair_back",), behind=("l6b", "l8")
+)
+TRACED = ("face_eyes", "iris_l", "iris_r")  # pieces that keep the traced outline
+EDGE_FIXES = [("face", ("neck", "collar_in_l", "hb_right", "l11"), 2.3, (0, 541, 507, 1536))]
+GRAIN = (522, 425)  # corner of an 80 px patch of clean cheek
+NAMES = {  # a group's 1st, 2nd... run in the stack -> layer name, where the group's own won't do
+    "face": "eyes",
+    "face_2": "face_base",
+    "eye_l": "left_iris",
+    "eye_r": "right_iris",
+    "lid_l": "left_lid_fold",
+    "lid_r": "right_lid_fold",
+    "lid_l_2": "left_lash",
+    "lid_r_2": "right_lash",
+    "brow_l": "left_brow",
+    "brow_r": "right_brow",
+    "mouth": "mouth_0",
+}
+REPAINT = {  # layer: [(pieces, px around them)] repainted because those pieces move
+    "eyes": [(("iris",), 5), (("lash",), 4)],
+    "face_base": [(("brow", "lip"), 9), (("lash",), 7), (("iris",), 4)],
+    "left_lid_fold": [(("lash",), 7)],
+    "right_lid_fold": [(("lash",), 7)],
+}
+FLAT = ("eyes",)  # repainted in the plain clean colour, not a blur of what's around
+
+# --- new parts (parts.py)
+LIDS = {
+    "left_lid": dict(
+        canvas=(317, 270, 78, 142),
+        line=[(327, 360), (337, 352), (351, 347.5), (366, 349), (378, 356), (385, 365)],
+        opening=("face", 1),
+        colour=(238, 170, 113),
+        lash="left_lash",
+        corners=(327, 385),
+        skew=1.0,
+        drop=42,
+    ),
+    "right_lid": dict(
+        canvas=(430, 236, 112, 150),
+        line=[(440, 328), (446, 323), (458, 316), (480, 312.5), (510, 317), (531, 323)],
+        opening=("face", 2),
+        colour=(238, 170, 113),
+        lash="right_lash",
+        corners=(440, 531),
+        skew=0.72,
+        drop=47,
+    ),
+}
+MOUTH = dict(
+    canvas=(376, 430, 146, 112),
+    start=(391, 485),
+    length=121,
+    slope=(-34, 116),
+    # along the lip line (0..1): the upper lip's top, the line between the lips, how the mouth
+    # opens, and the lower lip's thickness
+    top=[(0, 1), (0.14, -3), (0.24, -5), (0.32, -3), (0.42, -5), (0.62, -3), (0.82, -1), (1, 0)],
+    line=[(0, 2), (0.25, 7), (0.5, 9), (0.75, 7), (1, 1)],
+    opening=[(0, 0), (0.15, 0.52), (0.42, 1), (0.7, 0.78), (0.9, 0.32), (1, 0)],
+    lower=[(0, 0), (0.1, 0.3), (0.35, 1), (0.65, 0.75), (0.9, 0.2), (1, 0)],
+    colours=dict(
+        hole=(74, 24, 20),
+        tongue=(196, 84, 66),
+        teeth=(246, 222, 192),
+        lower=(228, 125, 85),
+        upper=(186, 88, 54),
+    ),
+    shapes=[  # mouth_1 to mouth_4
+        ("small", dict(opn=9, u0=0.03, u1=0.95, teeth=5)),
+        ("open", dict(opn=25, u0=0.05, u1=0.93, teeth=7, tongue=1, lift=1)),
+        ("wide", dict(opn=15, u0=0, u1=1, teeth=10, lift=1)),
+        ("oh", dict(opn=22, u0=0.24, u1=0.76, round_=1, thick=10)),
+    ],
+)
+
+# --- the rig (pack.py puts this in manifest.json)
+RIG = dict(
+    head_pivot=(585, 560),
+    body=("coat", "neck", "shirt", "bib", "coat_2", "hand", "coat_3"),
+    split={"eyes": (("left_eye", 400), ("right_eye", 1024))},  # one layer -> several, cut at x
+    pivots={
+        "hair_curl_l4_2": (300, 250),
+        "hair_curl_r1": (805, 230),
+        "hair_curl_r2": (810, 338),
+        "hair_curl_r3": (745, 195),
+        "hair_curl_l1": (262, 260),
+        "hair_curl_l2": (270, 432),
+        "hair_curl_l3": (310, 450),
+        "hair_front_l": (390, 188),
+        "hair_bang_2": (402, 190),
+        "left_iris": (350.5, 370),
+        "right_iris": (462, 337),
+        "mouth_0": (448, 478),
+    },
+    bend={  # layers that bend from their pivot: degrees at the tip in a breeze
+        "hair_curl_l1": 3,
+        "hair_curl_l2": 3,
+        "hair_curl_l3": 3,
+        "hair_curl_l4_2": 1,
+        "hair_curl_r1": 3,
+        "hair_curl_r2": 3,
+        "hair_curl_r3": 2,
+        "hair_front_l": 1,
+        "hair_bang_2": 1,
+    },
+    gaze={"left_iris": (17, 7), "right_iris": (36, 7)},  # furthest an iris slides
+    lids_above={"left_lid": "right_iris", "right_lid": "right_iris"},  # a lid plate sits just above
+)
