@@ -36,7 +36,8 @@ town's side in place of evil's.
 *Michael, Dec 22, unless another date is given.*
 
 - **It always walks.** "It's not an optional ability."
-- **It doesn't waste poison.** A spent gift is a last resort, and so is someone evil takes for Delusional.
+- **It doesn't waste poison.** A spent gift is a last resort, and so is someone evil takes for Delusional. That
+  includes a spent gift it was told about in private (Dec 23).
 - **It goes by the gift someone claims,** not by who has turned on evil. Accusing or voting against evil in public
   "doesn't really matter", and a shared reading against evil is "covered approximately by 'claimed information gift'".
 - **It ignores a sighting of evil told to the whole town.**
@@ -192,7 +193,7 @@ kill.
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 3 | Not ruled: a gift the Poisoner was told about in private | Whether a gift is spent goes by public claims only. So someone who privately tells it "I'm the Clerk" looks *more* worth poisoning (1.5), though that gift is long spent. Beadle confirms it from the code, and would treat a gift told in private as if it were claimed in public. | Michael, Beadle |
+| 3 | A spent gift it was told about in private is a last resort too (Dec 23) | Decided, not built yet. Whether a gift is spent goes by public claims only. So someone who privately tells it "I'm the Clerk" looks *more* worth poisoning (1.5), though that gift is long spent. Beadle confirms it from the code, and would treat a gift told in private as if it were claimed in public. | Beadle |
 | 4 | Keep a "strong ongoing gift" poisoned (Dec 20) | It can only happen to a Seer, a Dowser or a Magistrate. Evil has to check their readings against what it knows, and those are the only ongoing gifts it checks. A Night Watch, Confessor or Augur is never kept. Beadle confirms it from the code: evil could judge all three, but it's a real addition. | Michael, Beadle |
 | 5 | Not ruled | Nothing steers its bluff toward a gift that walks, so it may claim to stay home while being seen out most nights. For the Changeling, which also walks every night, Michael chose no steering either way (Dec 12). | Michael |
 

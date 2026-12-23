@@ -71,6 +71,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   nothing. #1301
 - **The value-tally suite is fixed.** It had failed since #1308, by relying on who survived one game. #1321
 
+### Decided, not yet built
+- **The Poisoner stops poisoning a spent gift it was told about in private** (Michael). Today it counts a gift as spent
+  only if it was claimed in public, so someone who quietly says "I'm the Clerk" becomes a likelier target. Beadle.
+
 ## Dec 22, 2026
 
 ### Belief (Lantern)
