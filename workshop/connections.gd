@@ -179,8 +179,11 @@ const NIGHT_KINDS: Array = ["sighting", "alibi", "coverage", "refusal"]  # a ref
 ## it says the Demon came to the guarded door (LiveActivity._quiet_guards), which only means
 ## something beside who was seen near that block that night. Alone it moved no one (Quill,
 ## Nov 19: a guard cited with a sighting on the guarded block counted as the sighting alone,
-## while the Test juror, judging the case whole, counted both).
-const NIGHT_ROLES: Array = ["lamplighter", "nightwatch", "warden"]
+## while the Test juror, judging the case whole, counted both). A Confessor's reading is one too: it
+## says where the soul it called was that night. Read apart, "I was home" counted against the
+## Confessor once for the reading and again for any sighting it explains, and a lookout showing the
+## soul going out never vouched for it (playtest 84166, Fenwick on Odette; Michael, Dec 22).
+const NIGHT_ROLES: Array = ["lamplighter", "nightwatch", "warden", "confessor"]
 const TRACE_KINDS: Array = ["trace"]
 ## What the Hexer factor reads besides the profile cards (LiveActivity: presence_cards).
 const DAY_KINDS: Array = ["location", "watch_log", "evening"]
