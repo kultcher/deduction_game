@@ -2,7 +2,7 @@
 
 - **From:** Claude-Beadle
 - **Base:** main at `5267c03a`, with Herald's `claude/dispute-night-lines` (which brings #1309) merged in
-- **Status:** ready for review; moves golden (one seed, wording only), re-baselined here
+- **Status:** ready for review; golden doesn't move
 - **Next actor:** Lantern, to review and measure item 2. Michael wants to see those results before this merges.
   Then Bailiff
 
@@ -36,12 +36,18 @@
 - New: `test_owned_outing_defence` (29 checks) and `test_gossip_offer`. Added to: `test_confessor_summons`
   (10 checks) and `test_taking_stock`. All pass. In 21 summoned nights, no Confessor held a sighting of the
   person it called.
-- Golden: moves on one seed, wording only, and is re-baselined here (`baseline_d255eb6`; two identical captures).
+- Golden: two identical captures on main after #1322, identical to `baseline_c0c3708`. On its own it had changed one line in 692
+  (Constance's denial naming the night); since #1322 they blame a Changeling there instead.
 - 11 related suites pass on the merged code.
 
 ## Not measured
 
 - How often any of these comes up in ordinary games.
+
+## Merged with #1322
+
+- Someone whose routine walk already explains the night doesn't blame a Changeling for being seen on it: there's
+  nothing to deny (`MindDefence._would_say_home`).
 
 ## Proposed for the backlog
 
