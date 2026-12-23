@@ -53,5 +53,21 @@ func _init() -> void:
 	witness.death_cause = "executed"
 	check(not (line in CaseMetrics.demon_evidence(w, []).reachable), "nor can a Medium reach someone hanged")
 	medium.role = old_role
+	# The summary's lie counts (Michael, Dec 22; playtests 38229 and 84166). Logged as Social logs
+	# them: one lie told to three people is one lie, heard three times. A made-up reading that was only
+	# prepared and an honest false reading are on the "Every lie and false reading" page, but aren't told lies.
+	var told_before: int = CaseMetrics.lies_told(w)
+	var heard_before: int = CaseMetrics.exchange_stats(w).lies_heard
+	w.dlog.think(demon.id, "lie", "Told the town it saw %s, though it never did." % good[0].name, {"lie": true})
+	for l in good.slice(0, 3):
+		w.dlog.add("npc_share", demon.id, l.id, {"kind": "sighting", "lie": true}, "a lie")
+	w.dlog.add("npc_share", good[0].id, good[1].id, {"kind": "sighting", "lie": false}, "the truth")
+	w.dlog.add("fake_info", demon.id, "", {"text": "made up, untold", "day": 1, "role": "seer"}, "prepares")
+	w.dlog.add("info", good[0].id, "", {"text": "wrong, and honest", "day": 1, "role": "seer", "true": false}, "misled")
+	check(CaseMetrics.lies_told(w) == told_before + 1, "one lie told is one lie, however many heard it")
+	check(CaseMetrics.exchange_stats(w).lies_heard == heard_before + 3, "and counts once for each person who heard it")
+	var page: Array = Array(preload("res://game/game_screens.gd")._lies(g).split("\n")).slice(1)
+	check(page.filter(func(l): return not ("false reading:" in l or "fabricated:" in l)).size() == CaseMetrics.lies_told(w), "the total is the lies on the dev page (%d lines)" % page.size())
+	check(CaseMetrics.summarize(w, {}, false).lies_told == CaseMetrics.lies_told(w), "and it's in the case summary")
 	print("case metrics dead: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
