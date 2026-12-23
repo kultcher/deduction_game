@@ -17,4 +17,4 @@ counted any sighting they'd passed on.
   record are unchanged. The lie's logged reason follows the new wording.
 
 **Tested:** `test_call_on_respond` (17), `test_call_on` (13), `test_dialogue_voices`, `test_tooltips`.
-Golden: see the PR.
+Golden identical to `baseline_da8a966` at `--tol 0` on all five seeds.
