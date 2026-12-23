@@ -72,8 +72,12 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **The value-tally suite is fixed.** It had failed since #1308, by relying on who survived one game. #1321
 
 ### Decided, not yet built
-- **The Poisoner stops poisoning a spent gift it was told about in private** (Michael). Today it counts a gift as spent
-  only if it was claimed in public, so someone who quietly says "I'm the Clerk" becomes a likelier target. Beadle.
+- **What evil hears in private counts just as it would in public** (Michael), for the Poisoner's choice and the Demon's
+  kill. A gift told in private is worth what a claimed one is, and a spent one stops drawing poison. The separate
+  scores for private readings, sightings, hints and suspicions go. Beadle.
+- **A Hot that leaves only one person who could be the Augur** makes them the Demon's first target (Michael). Beadle.
+- **Evil can keep a Night Watch or a Confessor poisoned** instead of killing them (Michael), as it can a Seer, Dowser or
+  Magistrate today. Beadle.
 
 ## Dec 22, 2026
 

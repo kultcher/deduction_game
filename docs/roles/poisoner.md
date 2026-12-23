@@ -1,6 +1,6 @@
 # Poisoner
 
-**Status:** first draft, for Michael's comments (Dec 22, 2026). Beadle has checked how it chooses and
+**Status:** Michael has read it, and his comments are in (Dec 23, 2026). Beadle has checked how it chooses and
 behaves. Lantern hasn't checked how the town reckons with it.
 Written by Claude-Vicar.
 
@@ -41,8 +41,12 @@ town's side in place of evil's.
 - **It goes by the gift someone claims,** not by who has turned on evil. Accusing or voting against evil in public
   "doesn't really matter", and a shared reading against evil is "covered approximately by 'claimed information gift'".
 - **It ignores a sighting of evil told to the whole town.**
+- **What it hears in private counts just as it would in public,** no more and no less (Dec 23). Told a gift in private, it
+  weighs that gift as if it had been claimed before the town. Told a suspicion, a sighting or a reading in private, it
+  ignores it, as it does in public. The same goes for the Demon's kill, by the Demon's own list.
 - **It can keep a strong gift poisoned instead of having it killed** (Dec 20). A living Seer who misleads is worth
   more to evil than a dead one.
+  This covers a Night Watch and a Confessor too (Dec 23), as well as a Seer, Dowser or Magistrate.
 
 ## What the town can work out
 
@@ -72,7 +76,9 @@ town's side in place of evil's.
 1. Last night's poison wears off.
 2. The Sexton may toll the bell.
 3. The Demon chooses its victim, then the Poisoner chooses its own.
-4. Everyone walks. The Poisoner goes straight to its victim's block, and can be seen there like anyone else.
+4. Everyone walks. The Poisoner goes to its victim's block, and can be seen on its way like anyone else. **If the
+   Confessor calls someone who is walking anyway, they go to the Confessor's meeting place first,** then carry on with
+   their usual walk. That includes the Poisoner.
 5. The poison lands, unless the bell holds. The Poisoner still walks under the bell.
 6. The Warden's guard goes up. A Warden poisoned tonight guards nothing.
 7. The night's readings come in, and then the kill.
@@ -98,7 +104,8 @@ do nothing to:
   with no hanging that day, a Veteran, a Sexton;
 - someone evil takes for Delusional.
 
-Evil goes by *public* claims here, and assumes an unclaimed gift works.
+Evil goes by *public* claims here, and assumes an unclaimed gift works. *Changing: claims it was told in private will
+count the same (Part 3, row 3).*
 
 **Within a group:**
 
@@ -110,19 +117,7 @@ Evil goes by *public* claims here, and assumes an unclaimed gift works.
 | They claim the Warden | 3.0 |
 | They claim the Sexton | 2.0, but always in the last group |
 | They're a likely Warden, and the Demon has a victim tonight | 2.5 if the victim claims an information gift, otherwise 1.2 |
-| What the Poisoner has learned of them in private, itself or from a teammate | Up to 3.0 |
 | Luck | 0 to 1.5 |
-
-**What it has learned** in private adds up from the list below. A sighting told to the whole town doesn't count
-(#1300).
-
-| | Points |
-|---|---|
-| They told it a reading or a sighting against evil | 2.0 |
-| They told it their gift | 1.5 |
-| They told it they suspect an evil soul | 1.0 |
-| They were out near it at night, and may have seen it | 1.0 |
-| They hinted at their gift | 0.5 |
 
 **On the first night** it knows nothing, so it's luck alone.
 
@@ -177,7 +172,6 @@ kill.
 | `Evil.KILL_INFO_CLAIM`, `KILL_IDENTIFIER_BONUS` | 3.0, 1.0 | An information gift, and one that can point at evil |
 | `Evil.KILL_CLAIM_BY_ROLE` | see above | The gifts worth something else |
 | `Evil.POISON_WARDEN_INFO`, `POISON_WARDEN_OTHER` | 2.5, 1.2 | A likely Warden in the way of tonight's kill |
-| `Evil.INTEL_THREAT_CAP` | 3.0 | The most that what it has learned can add |
 | `Evil.POISON_NOISE` | 1.5 | Luck |
 | `Evil.POISON_KEEP_CHANCE`, `POISON_KEEP_MIN_CLEARS`, `POISON_KEEP_BONUS` | 0.5, 2, 4.0 | Keeping someone poisoned |
 | `Evil.KILL_KEEP_POISONED` | −8.0 | How far the Demon spares them |
@@ -193,8 +187,9 @@ kill.
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 3 | A spent gift it was told about in private is a last resort too (Dec 23) | Decided, not built yet. Whether a gift is spent goes by public claims only. So someone who privately tells it "I'm the Clerk" looks *more* worth poisoning (1.5), though that gift is long spent. Beadle confirms it from the code, and would treat a gift told in private as if it were claimed in public. | Beadle |
-| 4 | Keep a "strong ongoing gift" poisoned (Dec 20) | It can only happen to a Seer, a Dowser or a Magistrate. Evil has to check their readings against what it knows, and those are the only ongoing gifts it checks. A Night Watch, Confessor or Augur is never kept. Beadle confirms it from the code: evil could judge all three, but it's a real addition. | Michael, Beadle |
-| 5 | Not ruled | Nothing steers its bluff toward a gift that walks, so it may claim to stay home while being seen out most nights. For the Changeling, which also walks every night, Michael chose no steering either way (Dec 12). | Michael |
+| 3 | What it hears in private counts just as it would in public (Dec 23). So a gift told in private is worth what a claimed one is, and is a last resort once spent. | Decided, not built yet. Today it has a separate list for what it learns in private: up to 3.0 for being told a reading, a sighting, a gift, a hint or a suspicion, or for having someone near it at night. All of that goes. Whether a gift is spent goes by public claims only. | Beadle |
+| 4 | Evil can keep a Night Watch or a Confessor poisoned too (Dec 23) | Decided, not built yet. It can only happen to a Seer, a Dowser or a Magistrate, because those are the only ongoing gifts whose readings evil checks against what it knows. Evil can only check a Night Watch's list against where its own people were, not the good names on it, and what it can tell from a Confessor is still to be looked at (Beadle). It won't make evil take either for Delusional. | Beadle |
 
 *Rows 1 and 2, on town-wide sightings and sparing someone kept poisoned, are built (#1300).*
+
+*Row 5, on whether its bluff should favour a gift that walks: nothing changes (Michael, Dec 23).*

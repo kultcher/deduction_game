@@ -66,6 +66,8 @@ here.
 - **Walking every block** (Michael, Nov 21): the Lamplighter walks every block every night, and
   the Sexton does on the night it tolls. A night sighting of either, on any block, on a night
   they walk, can't be wrong because of where it was.
+- **Someone called out by another gift goes there first** (Michael, Dec 23). If the Confessor calls a person who walks
+  anyway, they go to the meeting place first, then carry on with their usual walk. So they can be seen on either.
 - **The witness alibi:** a neighbour at home sometimes notices someone stayed in (20%). It's
   weak, but true.
 - **The vote record:** who was nominated, who voted, and how many votes put someone on the
