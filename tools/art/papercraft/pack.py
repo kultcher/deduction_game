@@ -11,6 +11,7 @@ Writes puppet/<layer>.png and puppet/manifest.json, back to front. Positions are
                and t = 0 (open) to 1 (shut), it slides down t * drop * sin(pi * u**skew) ** 0.8
   sway         for a rigid piece that hangs from its pivot: degrees each way, and period in seconds
   gaze         the furthest an iris slides, in x and y
+  jaw          for a beard or tuft below the lip: how far it drops with the mouth wide open
 
 SUPPLIED in the character file is art used as it was given: {layer: full-canvas picture, from the
 repo's root}. It replaces that layer; mouth_1 and up are added after mouth_0. MATCH = {layer prefix: piece}
@@ -51,6 +52,8 @@ def add(name, x, y, w, h, src=None, img=None):
         e["bend"] = dict(root=list(p), reach=round(far * 0.8, 1), degrees=R["bend"][name])
     if name in R.get("sway", {}):
         e["sway"] = dict(zip(("degrees", "period"), R["sway"][name]))
+    if name in R.get("jaw", {}):
+        e["jaw"] = R["jaw"][name]
     if name in R["gaze"]:
         e["gaze"] = list(R["gaze"][name])
     n = lash.get(name, name)
