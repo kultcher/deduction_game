@@ -142,7 +142,7 @@ that order is used depends on the player's Storyteller setting:
   cases with a good Seer and a Martyr, and it was the Martyr in all 200 (against 14 on Balanced and none on
   Spiteful).
 
-*Changing on Friendly (Michael, Dec 22; built in #1279, not merged yet):* a weighted draw replaces "the worst for
+*Changing on Friendly (Michael, Dec 22, who also approved these weights; built in #1279, not merged yet):* a weighted draw replaces "the worst for
 evil" (`Storyteller.RED_HERRING_GOOD_WEIGHTS`). Balanced and Spiteful stay as they are.
 
 | Weight | Who |
@@ -151,7 +151,7 @@ evil" (`Storyteller.RED_HERRING_GOOD_WEIGHTS`). Balanced and Spiteful stay as th
 | 0.5 | The Martyr, and everyone not listed here. The Lamplighter is here because it walks. |
 | 0.15 | Night Watch, Dowser, Confessor |
 
-Someone Unrequited or Ill-Omened is never above 0.5. That and the Lamplighter are Quill's small calls.
+Someone Unrequited or Ill-Omened is never above 0.5. That and the Lamplighter were Quill's small calls.
 
 ## Choosing the pair
 

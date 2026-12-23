@@ -15,9 +15,10 @@ check.
   into what the judge assumes and what really happens.
 - **`docs/roles/surveyor.md`:** new, a first draft with Michael (section 2.3 of the held
   `claude/vicar-reading-held`, plus how the code works and evil's side). Michael had no notes on the Dowser.
+  **Decided by Michael (Dec 22, through
+  Seneschal):** #3, a broken Surveyor is sometimes right (Quill is building it); #4, the judge keeps 65%.
   **For the leads, from Part 3:** #1, a Surveyor bluff can clear the Demon frame, because
-  `EvilFrames.clears_demon_frame` doesn't read parity (Beadle); #4, a Marked resident really registers 80% of
-  the time on Balanced where the judge assumes 65% (Lantern, once Michael has seen it).
+  `EvilFrames.clears_demon_frame` doesn't read parity (Beadle).
 - **`DESIGN.md`:** the Surveyor's row gave the old 50% rate for a Marked resident.
 - **`CHANGELOG.md`:** everything merged since `a8bf2917`: #1235, #1264, #1266, #1267, #1268, #1269, #1270,
   #1271, #1272, #1273, #1274 and #1275. "Unlikely" moves out of "Decided, not yet built", and the Poisoner's new targeting goes in.

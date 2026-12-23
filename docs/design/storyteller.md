@@ -426,6 +426,9 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 **Batch 3 (built, #849; Michael, Dec 6–7):** a Marked soul reads as evil at the lean's Marked rate (65% neutral, 80% evil, 50% good; the old rate with the Storyteller off). Broken readings never lean good.
 - **Broken, neutral:** wrong three times in four.
 - **Broken, leaning evil:** picks a block where everyone is good, and says its folk don't share an alignment.
+  Built so that any other block is always answered wrongly too. **Michael, Dec 22:** any other block should be
+  wrong three times in four, about 9 times in 10 overall, so the answer can't simply be turned around. Quill is
+  building it.
 
 ## Veteran
 
