@@ -109,6 +109,7 @@ const LINES = {
 	"protect_wait_tomorrow": "Please keep your promise tonight, and if I see the dawn, I'll find you and tell you everything.",
 	"protect_kept_word": "Thank heaven, you kept your word! Now I'll gladly keep mine.",
 	"trapped_night_out": "Please don't hate me—yes, I was out! I only lied because I was afraid, not because I did anything wrong!",
+	"trapped_night_out_refused": "Please don't hate me—yes, I was out! I only kept it back because I was afraid, not because I did anything wrong!",
 	"sleepwalk_excuse": "I truly don't remember stepping outside... though heaven help me, I have been known to sleepwalk.",
 	"confess_secret_private": "...Forgive me, I wasn't home. I {secret}—please, keep it quiet so no one is hurt.",
 	"confess_secret_public": "Please believe me, I wasn't out for anything wicked! I {secret}.",
@@ -203,6 +204,7 @@ const LINES = {
 	"present_partial_far": "It moves me a little, but I'm still a long way from voting against {target}.",   # Michael, Dec 15
 	"present_unmoved": "I've listened carefully, yet those reports still don't bring me to change my view of {target}.",
 	"present_already": "I'm afraid I had already come to that same heavy thought about {target}.",
+	"present_already_clear": "I'm glad to say I had already come to that same gentler thought about {target}.",
 	"present_alt_accept": "I still fear {demon} could be the Demon and {accomplice} caught up in evil too, yet even so, what you've shown changes how I see {target}.",
 	"present_alt_partial": "That moves me a little on {target}, forgive me, though I'm still more afraid {demon} is the Demon and {accomplice} is evil too.",
 	"present_alt_reject": "Forgive me, those same accounts still fit my fear that {demon} is the Demon, with {accomplice} likely evil too.",

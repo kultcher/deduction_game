@@ -104,7 +104,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		var result: Dictionary = cached_repeat.result.duplicate(true)
 		var text = "I heard you say that at the meeting. My assessment is unchanged." if existing.venue != "private" else "You've heard this from me already. My assessment is unchanged."
 		var rep_tic_mem: Dictionary = Mind._tic_memory(n) if (speak and not n.silenced and not n.is_shadow) else {}
-		var rep_line: Dictionary = Presentations.render_repeat(n, existing.venue != "private", text, rep_tic_mem)
+		var rep_line: Dictionary = Presentations.render_repeat(n, existing.venue != "private", text, rep_tic_mem, "good" if direction == "defend" else str(card.get("conclusion", {}).get("type", "")))
 		result.lines = [rep_line] if speak and not n.silenced else []
 		result.repeated = true
 		result.dialogue.special = text
@@ -423,7 +423,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	elif self_support:
 		spoken_line = Presentations.render_self_support(n, self_support_variant, base_canonical, tic_mem)
 	elif repeated_same_audience:
-		spoken_line = Presentations.render_repeat(n, venue != "private", base_canonical, tic_mem)
+		spoken_line = Presentations.render_repeat(n, venue != "private", base_canonical, tic_mem, str(root.conclusion.get("type", "")))
 	else:
 		spoken_line = Presentations.render_workshop_reply(g.w, n, root.conclusion, targets, assessment, plan.prepared.view, snapshot, voiced_stance, already_aligned and not fell, fresh.is_empty() and not fell, base_canonical, tic_mem, _partial_vote_gap(g, n, root.conclusion, targets, voiced_stance))
 		if hub_voiced_tail != "":

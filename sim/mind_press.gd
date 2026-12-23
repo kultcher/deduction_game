@@ -310,10 +310,11 @@ static func _soft_tier(w, n, night: int) -> Dictionary:
 	var where: String = str(n.history.get(w.time_key(night, C.NIGHT), ""))
 	if night not in n.lied_nights:
 		n.lied_nights.append(night)
+	var owned: Dictionary = _trapped_line(n, night)   # before the account below replaces what they said
 	_own_night_account(w, n, night, where.substr(6))
 	# The reason kept back with the whereabouts refusal, not the gift refusal: some voices'
 	# gift refusals name a gift the player never asked about (Herald, Nov 19).
-	var lines: Array = [say_voiced(n, "trapped_night_out", "Fine, I was out. Doesn't mean I was doing anything wrong."), whereabouts_refusal(n, night)]
+	var lines: Array = [owned, whereabouts_refusal(n, night)]
 	var facts: Array = [_excuse_fact(w, n, night, "admit")]
 	if n.is_evil():
 		w.dlog.think(n.id, "admit_out", "Caught out on night %d: owns the night and keeps its planned %s bluff back for now." % [night, C.role_name(str(w.evil_plan["bluffs"].get(n.id, "")))], {"why": "caught out of a home alibi; a walking bluff would explain the night"})
@@ -393,7 +394,7 @@ static func _pressed_caught_out(w, n, night: int, contra: Dictionary) -> Diction
 		return {}
 	_note_press(n, night)
 	_dialogue().on_question(w, n)
-	var lines: Array = [say_voiced(n, "trapped_night_out", "Fine, I was out. Doesn't mean I was doing anything wrong.")]
+	var lines: Array = [_trapped_line(n, night)]
 	var facts: Array = []
 	# Pressed again about the same night (Michael, Nov 20): each earlier press makes giving the
 	# reason likelier, until it comes out.
@@ -498,13 +499,14 @@ static func _evil_caught_out(w, n, night: int, presses: int = 0) -> Dictionary:
 	if claimed_walk or (not n.claim_public and n.max_tier < 3 and _bluff_outing(w, n, night)):
 		return {}
 	_dialogue().on_question(w, n)
+	var owned: Dictionary = _trapped_line(n, night)   # before the account below replaces what they said
 	_own_night_account(w, n, night, str(n.history.get(w.time_key(night, C.NIGHT), "")).substr(6))
 	if presses > 0:
 		var backed: Dictionary = _backup_walking_gift(w, n, night)
 		if not backed.is_empty():
 			return backed
 	w.dlog.think(n.id, "admit_out", "Caught out of a home alibi on night %d: owns the night and keeps the reason (evil work)." % night, {"why": "a case broke its home alibi; nothing it could claim explains the night"})
-	return {"lines": [say_voiced(n, "trapped_night_out", "Fine, I was out. Doesn't mean I was doing anything wrong.")],
+	return {"lines": [owned],
 		"facts": [_excuse_fact(w, n, night, "not_wicked")]}
 
 ## Evil pressed again about a night it owned with nothing to tell (Michael, Nov 20): it may
@@ -571,10 +573,25 @@ static func spare_walking_gifts(w, n, night: int) -> Array:
 
 ## The night is owned now: a later question about it, in private or at the podium, gets the
 ## plain "I was out" account rather than the home alibi it replaced (Codex on #261).
+## "Fine, I was out". A voice whose line owns up to a lie has another for someone who had refused to
+## say, or hadn't been asked (playtest 32927: Isolde said "I only lied because I was afraid" after
+## a refusal).
+static func _trapped_line(n, night: int) -> Dictionary:
+	var said: Dictionary = n.dialogue_memory.get("night_accounts", {}).get(str(night), {})
+	var lied: bool = str(said.get("kind", "")) == "alibi" and (bool(said.get("home", false)) or bool(said.get("after_lie", false)))
+	var key: String = "trapped_night_out"
+	if not lied and Dialogue.has_voice(n.id) and Dialogue.Voices.VOICES[n.id].has(key + "_refused"):
+		key += "_refused"
+	return say_voiced(n, key, "Fine, I was out. Doesn't mean I was doing anything wrong.")
+
 static func _own_night_account(_w, n, nd: int, block: String) -> void:
 	var accounts: Dictionary = n.dialogue_memory.get("night_accounts", {})
+	var before: Dictionary = accounts.get(str(nd), {})
+	var after_lie: bool = str(before.get("kind", "")) == "alibi" and (bool(before.get("home", false)) or bool(before.get("after_lie", false)))
 	accounts[str(nd)] = {"kind": "alibi", "subject": [n.id], "home": false, "day": nd, "phase": C.NIGHT, "source": n.id, "block": block,
 		"text": "%s says they were out on %s on night %d." % [n.name, C.block_name(block), nd]}
+	if after_lie:
+		accounts[str(nd)]["after_lie"] = true   # they had said they were home (_trapped_line)
 	n.dialogue_memory["night_accounts"] = accounts
 
 ## `seen`: pressed with a sighting of them, so a home alibi acknowledges it (playtest 58715, note 5).

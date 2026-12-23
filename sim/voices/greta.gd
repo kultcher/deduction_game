@@ -203,6 +203,7 @@ const LINES = {
 	"present_partial_far": "It moves me a little. I'm still a long way off voting against {target}.",   # Michael, Dec 15
 	"present_unmoved": "That pile of talk doesn't change my mind about {target} one bit.",
 	"present_already": "I already had {target} marked down for that before you walked over.",
+	"present_already_clear": "I'd already worked that out about {target} before you walked over.",
 	"present_alt_accept": "Look, {demon} could still be the Demon with {accomplice} dirty too, yet I won't lie: this does change how I look at {target}.",
 	"present_alt_partial": "You've moved me an inch on {target}, though right now I still think {demon} is the Demon and {accomplice} is likely evil too.",
 	"present_alt_reject": "Doesn't buy my vote: I'm still looking hardest at {demon} as the Demon, and {accomplice} is likely evil too.",

@@ -109,6 +109,7 @@ const LINES = {
 	"protect_wait_tomorrow": "Keep your word tonight, please, and I'll find you first thing tomorrow and tell you everything!",
 	"protect_kept_word": "You actually kept your word! Thank you—here's what I promised.",
 	"trapped_night_out": "Okay, fine, I was out! I know lying about it looks terrible, sorry, but it doesn't mean I was doing anything evil!",
+	"trapped_night_out_refused": "Okay, fine, I was out! I know not telling you looks terrible, sorry, but it doesn't mean I was doing anything evil!",
 	"sleepwalk_excuse": "I swear I don't remember going out! Though, um, I have been known to sleepwalk sometimes...",
 	"confess_secret_private": "...Okay, I wasn't home! I {secret}—sorry, it's embarrassing, please keep it quiet!",
 	"confess_secret_public": "I wasn't out for anything evil, I swear! I {secret}!",
@@ -203,6 +204,7 @@ const LINES = {
 	"present_partial_far": "It nudges me a little, but I'm a long way from voting against {target}, sorry.",   # Michael, Dec 15
 	"present_unmoved": "Sorry, even looking at those together, it still doesn't really shift me on {target}.",
 	"present_already": "Honestly, I'd already talked myself into that same worry about {target}.",
+	"present_already_clear": "Honestly, I'd already talked myself out of that worry about {target}.",
 	"present_alt_accept": "I keep worrying {demon} could still be the Demon with {accomplice} evil too, yet honestly, laying this out really does change how I see {target}.",
 	"present_alt_partial": "Okay, that nudges me a little on {target}, though I'm still more afraid {demon} is the Demon and {accomplice} is evil too.",
 	"present_alt_reject": "Sorry, I'm still way more suspicious that {demon} is the Demon, and {accomplice} is probably evil too.",
