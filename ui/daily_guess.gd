@@ -353,10 +353,14 @@ func _refresh_circle(i: int) -> void:
 			c.types.select(k)
 
 func _open_picker(i: int, anchor: Control) -> void:
+	# A click on the circle whose picker is open only closes it (ui/column_menus.gd).
+	if _picker != null and preload("res://ui/column_menus.gd").reopening(_picker, anchor.get_instance_id()):
+		return
 	if _picker != null:
 		_picker.queue_free()
 	_picker = PopupPanel.new()
 	_picker.name = "Picker"
+	preload("res://ui/column_menus.gd").opened_by(_picker, anchor)
 	add_child(_picker)
 	var box = VBoxContainer.new()
 	_picker.add_child(box)
