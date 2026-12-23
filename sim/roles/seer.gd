@@ -22,7 +22,8 @@ func _init() -> void:
 
 ## The Red Herring is the Storyteller's choice (Phase 2). Leaning evil, it prefers, in order
 ## (Michael, Dec 6): a night-walker (a walking gift or the Unrequited), an ongoing gift or the
-## Ill-Omened, a first-night gift; the Martyr almost never. Otherwise drawn evenly.
+## Ill-Omened, a first-night gift; the Martyr almost never. Leaning good, a weighted draw against
+## the strongest gifts (Michael, Dec 23; red_herring_good_weight). Otherwise drawn evenly.
 func setup_world(w, holder) -> void:
 	# With the Storyteller active, it chooses once the deal is done (the Burden placed):
 	# Storyteller.after_deal -> choose_red_herring (Codex on #799). A Seer made after the deal
@@ -40,7 +41,7 @@ func setup_world(w, holder) -> void:
 func choose_red_herring(w, holder) -> void:
 	var cands = w.npcs.filter(func(m): return m != holder and not m.is_evil())
 	var pick = w.storyteller.choose(w, "seer_red_herring", cands, func(m): return red_herring_value(m),
-		{"for": holder.id}, true)
+		{"for": holder.id}, true, false, Callable(), func(m): return red_herring_good_weight(m))
 	holder.red_herring = pick.id
 
 
@@ -56,6 +57,25 @@ static func red_herring_value(m) -> float:
 	if rd != null and rd.first_night:
 		return 1.0
 	return 0.0
+
+
+## How likely `m` is to be the Red Herring when the Storyteller leans good, against the others
+## (Michael, Dec 23; Tuning.Storyteller.RED_HERRING_GOOD_WEIGHTS). It replaced "whoever helps evil
+## least", which was the Martyr every time one was in town, and so a giveaway. Someone the Unrequited
+## or Ill-Omened burden makes useful to evil is never better than middling, whatever their gift.
+static func red_herring_good_weight(m) -> float:
+	var weights: Dictionary = Tuning.Storyteller.RED_HERRING_GOOD_WEIGHTS
+	var role: String = str(m.role)
+	if role == "martyr":
+		return float(weights["martyr"])
+	var worth: float = load("res://sim/evil.gd").public_claim_value(role, 1)
+	if worth >= Tuning.Evil.KILL_INFO_CLAIM + Tuning.Evil.KILL_IDENTIFIER_BONUS:
+		return float(weights["strong"])
+	var rd = content().role_def(role)
+	if rd != null and rd.kind == "info" and not rd.night_walk and worth < Tuning.Evil.KILL_INFO_CLAIM \
+			and not (str(m.secret_mod) in ["unrequited", "ill_omened"]):
+		return float(weights["soft"])
+	return float(weights["middle"])
 
 
 ## A "yes" the Seer doubts doesn't mean a turned gift: the Red Herring is part of the gift, so every
