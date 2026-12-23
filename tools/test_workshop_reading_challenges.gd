@@ -239,7 +239,7 @@ func _ui() -> void:
 	editor.board.selected = premise
 	var filed: int = editor._file()
 	check(filed > 0 and g.board[filed - 1].workshop_case.reading_challenges.size() == 1, "UI filing retains modifier semantics")
-	check(editor.status.text.contains(str(number)), "filing feedback lists included originals")
+	check(number in Live.supports(g, g.board[filed - 1].workshop_case).numbers and editor.status.text.contains("#%d" % filed), "the filed case holds the original, and the note gives its number")
 	editor.refresh()
 	check(editor.board.nodes.has(modifier), "live refresh retains attached modifier")
 	editor._context(modifier)

@@ -936,9 +936,13 @@ func spotlight_rects() -> Array[Rect2]:
 	if key == "workshop_file_button":
 		var cv7 = m.get("case_view") if m != null else null
 		if cv7 != null and cv7.is_visible_in_tree() and cv7.workshop != null and not cv7.workshop.is_collapsed() and cv7.workshop.editor != null:
-			var fb = cv7.workshop.editor.file_button
-			if fb is Control and fb.is_visible_in_tree():
-				out.append(fb.get_global_rect().grow(6))
+			var ed7 = cv7.workshop.editor
+			var hollis: String = find_premise_id(ed7, "hollis", "evil", false)
+			if hollis != "" and ed7.canvas.is_visible_in_tree():
+				var file_r: Rect2 = ed7.canvas.file_rect(ed7.canvas._screen(ed7.canvas.world_rect(hollis)))
+				var gr7: Rect2 = _clipped_global(ed7.canvas, file_r, 6.0)
+				if gr7.has_area():
+					out.append(gr7)
 		return out
 	var c: Control = target(key)
 	if c != null:
@@ -1153,10 +1157,10 @@ func decorate_case_board() -> void:
 				_set_gate_btn(ch, gate != "", gate != "", tip)
 	if cv.workshop != null and cv.workshop.editor != null:
 		var ed = cv.workshop.editor
-		if ed.tools != null:
+		if ed.top_row != null:
 			var lock_tools: bool = gate.begins_with("workshop_")
-			for ch in ed.tools.get_children():
-				if not (ch is Button):
+			for ch in ed.top_row.get_children() + ed.bottom_row.get_children():
+				if not (ch is Button) or ch == ed.debug_menu:
 					continue
 				if ch.text in ["All cards", "Fit case", "Fullscreen", "Exit fullscreen"]:
 					_set_gate_btn(ch, false, false, tip)
@@ -1164,16 +1168,8 @@ func decorate_case_board() -> void:
 					_set_gate_btn(ch, lock_tools or ed._undo.is_empty(), lock_tools, tip)
 				else:
 					_set_gate_btn(ch, lock_tools, lock_tools, tip)
-		if ed.file_button != null:
-			if gate != "" and gate != "workshop_file":
-				ed.file_button.disabled = true
-				ed.file_button.tooltip_text = tip
-			else:
-				var premise_ok: bool = ed.board != null and ed.board.nodes.has(ed.board.selected) \
-					and ed.board.nodes[ed.board.selected].kind == "premise" \
-					and not ed.board.nodes[ed.board.selected].get("conclusion", {}).is_empty()
-				ed.file_button.disabled = not premise_ok
-				ed.file_button.tooltip_text = ed.FILE_NEEDS_CASE if ed.file_button.disabled else preload("res://ui/term_defs.gd").TIPS.file_case
+		ed.file_lock = tip if gate != "" and gate != "workshop_file" else ""
+		ed.canvas.queue_redraw()
 
 ## Board numbers for the player's Night 1 Market lookout on Hollis and Hollis's Night 1 alibi.
 func hollis_n1_cards(g) -> Array[int]:

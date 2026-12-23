@@ -209,7 +209,7 @@ func _question(card: Dictionary) -> void:
 				values[i] = "" if index == 0 else choices[index - 1]
 				var chosen: Array = values.filter(func(v): return v is String and v != "")
 				if chosen.size() != _unique(chosen).size():
-					status.text = "That answer already fills a slot. Leave this slot unknown or choose another."
+					say("That answer already fills a slot. Leave this slot unknown or choose another.")
 					_refresh_case()
 					return
 				var updated: Dictionary = current.answers.get(card.id, {}).duplicate(true)
@@ -288,6 +288,12 @@ func _question(card: Dictionary) -> void:
 		_label(box, explanation, 16, "muted")
 	else:
 		_label(box, "This statement can support an explanation or conflict with another report. No additional answer is required.", 16, "muted")
+
+## Tell the player something: why a thing was refused ("refuse"), what was done ("done"), or what to
+## do next ("guide"). The live Workshop shows it as a note over the cards.
+func say(text_value: String, _kind: String = "refuse") -> void:
+	if status != null:
+		status.text = text_value
 
 func _unique(values: Array) -> Array:
 	var result: Array = []

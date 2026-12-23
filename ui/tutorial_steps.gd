@@ -159,8 +159,8 @@ func prepare_workshop_premise(main) -> void:
 	if pid != "":
 		ed._select_card(pid)
 	if ed.canvas != null:
-		ed.canvas.fit_case(true, ed.canvas.INITIAL_ZOOM, ed.canvas.overlay_width)
-		ed.canvas.call_deferred("fit_case", true, ed.canvas.INITIAL_ZOOM, ed.canvas.overlay_width)
+		ed.canvas.fit_case(true, ed.canvas.INITIAL_ZOOM)
+		ed.canvas.call_deferred("fit_case", true, ed.canvas.INITIAL_ZOOM)
 
 func show_workshop_badge(main) -> void:
 	if main == null or main.get("case_view") == null or main.case_view.workshop == null:
