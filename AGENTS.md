@@ -46,7 +46,8 @@ Agents run in separate sessions and do not share memory. **Handoff entries in
 - **New backlog items are proposed, never added directly.** Don't edit `BACKLOG.md` to
   add a new item (even as `[open]`). List proposals under "Proposed for the backlog" in
   your handoff entry (short title, what you saw and where, suggested tag and owner) for
-  Seneschal and Michael. Updating or closing an existing item you worked on is fine.
+  Seneschal and Michael. Once Michael accepts an item, whoever owns it adds it.
+  Updating or closing an existing item you worked on is fine.
 - **Overlapping files:** if your PR touches the same files as another agent's open PR,
   state which PR merges first in your handoff entry.
 

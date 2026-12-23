@@ -29,6 +29,10 @@ const VIEW_KINDS = {
 		"opinion", "accusation", "secret", "nomination", "execution", "death", "quiet", "martyr", "curse", "curse_lifted", "omen", "silenced", "knell", "deduction"],
 }
 
+## Kinds with no filter of their own: they show under another's. A scorched sigil is what a ward
+## leaves when someone is attacked, so "ward" shows both (Michael, Dec 22).
+const FILED_UNDER = {"scorched_sigil": "ward"}
+
 ## Facts that can reach you more than once (told privately, then publicly; relayed by
 ## someone else): repeats add a disclosure to the existing card instead of a new card.
 const MERGE_KINDS = ["claim", "info", "town_hall", "sighting", "alibi", "home", "work", "haunt", "trait", "bond"]

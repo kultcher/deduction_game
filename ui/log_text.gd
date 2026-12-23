@@ -144,6 +144,12 @@ func _drop_command_brackets(text: String) -> String:
 			break
 	return out
 
+## A Revenant's curse taking hold stands apart from the lines around it: space above and below, bold
+## and bright red. Names and gifts in it keep their own colours and icons (Michael, Dec 22; playtest
+## 38229, day 3).
+const CURSE_LINE = "a cold wind moans through Hollowmere. A curse has taken"
+const CURSE_RED = Color("ff5a4d")
+
 func _append_line(label: RichTextLabel, line: String) -> void:
 	if line.begins_with("> "):
 		label.add_text("\n")
@@ -163,6 +169,9 @@ func _append_line(label: RichTextLabel, line: String) -> void:
 	elif body.begins_with("=== "):
 		_icon(label, "ui/moon" if "Night" in body else "ui/wax_seal" if "meeting" in body else "ui/sun", 20)
 		_append(label, body.trim_prefix("=== ").trim_suffix(" ==="), {"base_color": UITheme.color("accent"), "bold": true})
+	elif CURSE_LINE in body:
+		label.add_text("\n")
+		_append(label, body, {"base_color": CURSE_RED, "bold": true})
 	else:
 		if "was killed" in body:
 			_icon(label, "ui/raven", 20)
@@ -190,6 +199,8 @@ func _append_line(label: RichTextLabel, line: String) -> void:
 			label.push_italics()
 			_append(label, cap, {"base_color": Color("8a8f99")})
 			label.pop()
+	if CURSE_LINE in body:
+		label.add_text("\n")
 
 func _append(label: RichTextLabel, text: String, context: Dictionary = {}) -> void:
 	var style = {"icon_size": 20}

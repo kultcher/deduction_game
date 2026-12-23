@@ -80,7 +80,18 @@ func _sheet() -> void:
 	_check(claims != null and a.name in claims.text and b.name in claims.text, "a double claim shows both names on the sheet")
 	if "delusional" in w.case_script.secrets:
 		var d = scene.roles_box.find_child("Desc_delusional", true, false)
-		_check(d != null and d.text.begins_with("Hidden: "), "the hidden burden carries its tag")
+		_check(d != null and d.text.begins_with("[b]Hidden:[/b] "), "the hidden burden carries its tag, in bold")
+	# Night Walker leads the text of everyone who goes out at night by gift, burden or evil work, and
+	# the Sexton's says it's once (Michael, Dec 22).
+	var C = preload("res://sim/content.gd")
+	var walkers: Array = (C.ROLES.keys() + C.SECRET_MOD_LIST).filter(func(r): return MainRoles.keyword(r) == "Night Walker.")
+	walkers.sort()
+	_check(walkers == ["breathstealer", "brute", "changeling", "confessor", "demon", "lamplighter", "medium", "nightwatch", "poisoner", "unrequited", "warden"], "Night Walker marks the right roles: %s" % [walkers])
+	_check(MainRoles.keyword("sexton") == "Night Walker (one-time)." and MainRoles.keyword("daykiller") == "" and MainRoles.keyword("seer") == "", "the Sexton's is one-time; the Hexer and the Seer have none")
+	for r in w.case_script.town:
+		var desc = scene.roles_box.find_child("Desc_" + r, true, false)
+		var lead: String = MainRoles.keyword(r)
+		_check(desc != null and desc.get_parsed_text() == (lead + " " if lead != "" else "") + str(C.ROLES[r].desc) and desc.size.y >= desc.get_content_height(), "%s's text shows in full on the sheet" % r)
 	_check(w.rng.state == rng, "the sheet moves no RNG")
 	scene.queue_free()
 

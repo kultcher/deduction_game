@@ -189,6 +189,7 @@ test_playtest_32927_ui
 test_playtest_52102
 test_playtest_89077
 test_playtest_90470
+test_playtest_dec22_ui
 test_playtest_release
 test_playtest_ui_nov22
 test_points_elsewhere

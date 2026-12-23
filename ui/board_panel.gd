@@ -6,6 +6,9 @@ const UITheme = preload("res://ui/theme.gd")
 
 var content: VBoxContainer
 var minimum_panel_size = Vector2(340, 240)
+var scroll: ScrollContainer
+var _sized_by_player = false
+var _fitting = false
 var _dragging = false
 var _resizing = false
 
@@ -36,7 +39,7 @@ func build(title: String) -> void:
 	close.add_theme_color_override("font_pressed_color", UITheme.color("accent"))
 	close.pressed.connect(hide)
 	header.add_child(close)
-	var scroll = ScrollContainer.new()
+	scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_child(scroll)
@@ -80,9 +83,26 @@ func move_to(at: Vector2) -> void:
 	position = at.clamp(Vector2.ZERO, limit)
 
 func resize_to(wanted: Vector2) -> void:
+	_sized_by_player = true
 	var bounds = get_parent_control().size
 	custom_minimum_size = minimum_panel_size.min(bounds)
 	size = wanted.clamp(custom_minimum_size, (bounds - position).max(custom_minimum_size))
+	move_to(position)
+
+## Tall enough for all of its contents, so nothing at the bottom has to be scrolled to, as far as the
+## canvas allows. A panel the player has resized keeps their size.
+func fit_contents() -> void:
+	if _sized_by_player or _fitting or not is_visible_in_tree():
+		return
+	_fitting = true
+	# Wrapped text asks for far too much until it knows how wide it is.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_fitting = false
+	if _sized_by_player or not visible:
+		return
+	var needed: float = size.y - scroll.size.y + content.get_combined_minimum_size().y
+	size.y = minf(maxf(needed, get_meta("initial_size", size).y), get_parent_control().size.y)
 	move_to(position)
 
 func fit_inside() -> void:
