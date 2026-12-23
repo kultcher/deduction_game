@@ -86,6 +86,9 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **The Case Workshop has a new layout** (Michael approved the mockup): adding and solver tools sit beside the title,
   and Clear Workshop, Undo, All cards, Fit case and Fullscreen along the bottom. Each premise has its own File
   case button, short notes appear over the cards, and clearing doesn't ask, since Undo brings everything back. #1280
+- **A Circumstantial Evidence panel** (Solver Tools in the Workshop): pick a person, see how they've voted, nominated,
+  talked and refused, tick what to use, and add it as one card. It weighs the same as linking those cards by hand.
+  Accusations are listed for reference only. #1286
 - **A Lamplighter's or Night Watch's account of their own night** no longer shows as an empty reading ("0 others
   out"). The card shows only where they were and why. #1278
 - **Told something about themselves, good and evil answer alike:** cursed, carrying a burden, or readings that don't
@@ -130,17 +133,28 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Evil's Surveyor bluff,** when the person it's framing shares a block with a teammate: "same" is favoured if that
   teammate is the Demon. If only those two live there, "mixed" is avoided for the Demon's sake. Beadle.
 - **Workshop Undo** brings back what was removed and keeps anything added since. Herald.
+- **Evil drops a Lamplighter bluff once it learns a Night Watch is in play,** if it hasn't claimed yet. A rumour or a
+  reading naming two people is enough. It prefers a spare gift that stays home at night; with none left, it guesses
+  at one nobody seems to hold. In 84166 the Demon claimed Lamplighter when the Night Watch's lists had already ruled
+  it out. The Sexton isn't covered. Beadle.
+- **Wardens tell the town their saves,** when they claim and at the next meeting for each new one. Evil's Warden
+  bluffers do the same with invented ones. Beadle.
+- **On a bigger block shared by the framed person and the Demon,** evil's Surveyor bluff says "same" 65% of the time.
+  Beadle.
+- **Two clearer replies to a case:** someone who agrees but wouldn't vote to hang, and someone who turns it down but
+  would. Herald.
 - **The Warden stays as it is:** a claimed save lifts people less in real games than in the test town, and that's fine.
-- **To the backlog:** a Warden allowing for a Hexer before it believes in its own save. Honest claims followed in
+- **To the backlog:** a Case Workshop tutorial that builds a few cases of varying complexity, and a Warden allowing for a Hexer before it believes in its own save. Honest claims followed in
   full goes to the exploration backlog, since testing it barely moved anyone's beliefs.
 
 ### How the team works
 - **When Codex is over its usage limit,** a fresh Claude review stands in for it (Michael). **Dot,** who keeps
   the core docs true to the game, is now in CLAUDE.md's agent table.
 - **Role reference docs** have started in `docs/roles/`: how each role should reason, how it works today, and
-  where the two differ. The general rules, the Seer, the Dowser and a
-  first draft of the Surveyor are in. #1275, #1277
-- **Playtest 32927 is reviewed** (10 people; good won on day 5). #1266
+  where the two differ. The general rules, the Seer, the Dowser and
+  the Surveyor are in, with a first draft of the Poisoner. #1275, #1277, #1293
+- **Playtests reviewed:** 32927 (10 people; good won on day 5), 84166 (good won on day 4) and 38229 (evil won on
+  night 5). #1266, #1294
 - **`DESIGN.md` and `TUNING_NARRATIVE.md` caught up** with evil's new behaviour and with what counts as
   circumstantial evidence. #1235, #1269, #1273
 
