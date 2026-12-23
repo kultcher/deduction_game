@@ -1,6 +1,7 @@
 # Seer
 
-**Status:** Michael has read it (Dec 22, 2026), and his comments are in. The leads haven't checked it yet.
+**Status:** Michael has read it (Dec 22, 2026), and his comments are in. Beadle has checked
+behaviour and evil's side by reading the code; Lantern and Quill haven't checked their parts yet.
 Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated.
@@ -218,12 +219,18 @@ that can identify evil. Only a claimed Night Watch is worth more, at 4.5. A shar
 adds 2.0.
 
 **Sparing it.** Evil may leave a Seer alive because:
+- the Seer is evil's Demon frame, and a murder would all but prove them good;
 - it takes the Seer for Delusional, after a false "no" with no other explanation;
 - it's keeping the Seer poisoned. That needs a Poisoner, and either a reading that came out wrong while
   poisoned or two that only cleared good people. Then it's a coin flip whether evil commits to it.
 
 **Poisoning it.** The same 4.0 and 2.0 apply, plus some luck. Once evil has committed to keeping the Seer
 poisoned, that adds another 4.0.
+
+*Changing (Michael, Dec 22; built, not merged yet):* for the Poisoner, a shared reading that points at evil no
+longer counts, nor does accusing or voting against evil in public. Both still count for the Demon's kill.
+Someone the poison would do nothing to is picked only when nobody else is left: a spent gift, or someone evil
+takes for Delusional. The other values may still move.
 
 **Bluffing it** (`generate_bluff_reading`):
 
@@ -271,9 +278,9 @@ evil's frame.
 | | Should | Does today | Who |
 |---|---|---|---|
 | 1 | Reveal around day 2.5, once it has two readings | Uses the shared day-by-day timing and never counts its readings. Michael deferred this to an overhaul of every role's timing (Nov 21). | Michael |
-| 2 | Look for protection before revealing | Not built. It's in the backlog, decided in direction. | Beadle |
-| 3 | A "no" leaves room for poison or Delusion | Its picks and nominations treat both people as cleared for the rest of the case. Its beliefs do leave room. | Lantern, Beadle |
+| 2 | Look for protection before revealing | Not built, Beadle confirms. It's in the backlog, decided in direction. | Beadle |
+| 3 | A "no" leaves room for poison or Delusion | Its picks and nominations treat both people as cleared for the rest of the case, even if it later doubts its gift (Beadle confirms, for nominations). Its beliefs do leave room. | Lantern, Beadle |
 | 4 | Later nights go to its likeliest Demon | Between 30% and 70% of nights are scattered, depending on Insight. Michael was fine with Insight gating the recheck after a "yes"; I found no ruling on ordinary nights. | Michael |
 | 5 | Prefer a Red Herring who isn't Marked (storyteller.md) | The choice ignores Marked. Michael's later list (Dec 6) doesn't mention it either. | Quill |
-| 6 | A "no" says nothing about Minions | The Seer is a flat 20 points less ready to *nominate* anyone it has cleared, even someone it suspects of being a Minion. Its beliefs don't do this. | Beadle, Michael |
+| 6 | A "no" says nothing about Minions | The Seer is a flat 20 points less ready to *nominate* anyone it has cleared, even someone it suspects of being a Minion. Its beliefs don't do this. Beadle confirms it and found no decision behind it; it looks like a leftover from before Oct 20. With Michael. | Beadle, Michael |
 | 7 | Not ruled | If the Revenant's curse turns the Red Herring evil, they still register, but the judge only considers good people as the Red Herring. From reading the code, not tested. | Lantern |

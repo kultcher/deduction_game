@@ -1,6 +1,7 @@
 # The rules every role shares
 
-**Status:** first draft, for Michael's comments (Dec 22, 2026). The leads haven't checked it yet.
+**Status:** first draft, for Michael's comments (Dec 22, 2026). Beadle has answered
+the first row of Part 3; the leads haven't checked the rest yet.
 Written by Claude-Vicar. Michael's first comments are in (Dec 22).
 
 This is what every person in town reasons from, whatever their role. Each role's own file starts from
@@ -195,6 +196,6 @@ code, so an entry missing here isn't proof the two agree.
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | Evil reasons that a good claim of one of its bluff roles is a lie | Marked unverified on Nov 21, and still not checked | Beadle |
+| 1 | Evil reasons that a good claim of one of its bluff roles is a lie | Not built (Beadle, Dec 22). When the Demon or Poisoner weighs a public claim, it takes it at face value and never compares it with evil's own bluffs. | Beadle |
 | 2 | Agreement with other readings lowers doubt in my own gift | The shared Delusion doubt does this across nights. Confidence built up on earlier days still isn't remembered once its evidence is forgotten. | Lantern |
 | 3 | A quiet night can be a faked one | Built (#1243). How much a Warden's save counts for is being reworked now. | Lantern |

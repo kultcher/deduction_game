@@ -1,6 +1,7 @@
 # Dowser
 
-**Status:** first draft, for Michael's comments (Dec 22, 2026). The leads haven't checked it yet.
+**Status:** first draft, for Michael's comments (Dec 22, 2026). Beadle has
+checked behaviour and evil's side by reading the code; Lantern and Quill haven't checked their parts yet.
 Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated.
@@ -147,11 +148,17 @@ some days give it no crowd to read. It hasn't been measured since.*
 1.0 for one that can identify evil. A shared reading that points at evil adds 2.0.
 
 **Sparing it.** Evil may leave a Dowser alive because:
+- the Dowser is evil's Demon frame, and a murder would all but prove them good;
 - it takes the Dowser for Delusional, after a shared count it knows is wrong with no other explanation. A
   count that's too high doesn't prove it if someone in the crowd has claimed the Mark;
 - it's keeping the Dowser poisoned, under the same rules as for the [Seer](seer.md#evil-and-the-seer).
 
 **Poisoning it.** The same 4.0 and 2.0 apply, plus some luck.
+
+*Changing (Michael, Dec 22; built, not merged yet):* for the Poisoner, a shared reading that points at evil no
+longer counts, nor does accusing or voting against evil in public. Both still count for the Demon's kill.
+Someone the poison would do nothing to is picked only when nobody else is left: a spent gift, or someone evil
+takes for Delusional. The other values may still move.
 
 **Bluffing it** (`generate_bluff_reading`). It has to meet the same conditions as a real Dowser, on the same
 crowd:
