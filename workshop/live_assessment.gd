@@ -76,7 +76,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 			cards.append(activity)
 			continue
 		if e.kind != "info" or e.content.get("role", "") not in ROLES:
-			if e.kind in ["home", "work", "haunt", "trait", "bond", "conversation", "sighting", "alibi", "totem", "trace", "vigil", "quiet", "death", "execution", "martyr", "knell", "secret", "silenced", "refusal", "hint", "nomination"]:
+			if e.kind in ["home", "work", "haunt", "trait", "bond", "conversation", "sighting", "alibi", "own_face", "totem", "trace", "vigil", "quiet", "death", "execution", "martyr", "knell", "secret", "silenced", "refusal", "hint", "nomination"]:
 				result.issues.append("Incomplete or invalid %s card (%s)." % [e.kind, e.id])
 			else:
 				result.issues.append("The %s card%s isn't supported yet (%s)." % [e.kind, " (" + str(e.content.get("role")) + ")" if e.content.has("role") else "", e.id])
@@ -170,10 +170,12 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 		gifts[str(snapshot.listener.id)] = [own_gift]
 	LiveActivity.mark_confessor_open(view, gifts)
 	LiveActivity.mark_guards(view, cards, gifts)
+	LiveActivity.mark_faces_end(view, str(snapshot.get("listener", {}).get("id", "")))
+	LiveActivity.mark_unworn_faces(view)
 	if bool(snapshot.get("presented", false)) and not view.public_claim_events.is_empty():
 		view.timeline.events.append_array(view.public_claim_events)
 		view.world_options["roles"] = true  # the claims are role evidence, cited or not (Codex on #814)
-	if cards.any(func(c): return c.has("relay_source") or c.kind in ["sighting", "alibi", "coverage", "evening", "trace", "quiet", "event", "secret_claim", "attack"] or c.get("role") in ["nightwatch", "warden", "veteran", "lamplighter", "medium", "sexton", "martyr"]) \
+	if cards.any(func(c): return c.has("relay_source") or c.kind in ["sighting", "alibi", "own_face", "coverage", "evening", "trace", "quiet", "event", "secret_claim", "attack"] or c.get("role") in ["nightwatch", "warden", "veteran", "lamplighter", "medium", "sexton", "martyr"]) \
 			or (LiveActivity.day_demon_share(view) > 0.0 and LiveActivity.has_day_evidence(cards)):
 		view["live_activity"] = true
 		view.world_options["roles"] = true

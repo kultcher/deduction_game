@@ -402,6 +402,8 @@ ui/paper_puppet.gd, puppet_portrait.gd, puppets/
 ui/main_toolkit.gd  the player's own abilities window (the Ward, Clemency, the Lookout)
 ui/deliberating_overlay.gd  the progress card shown while a slow command runs
 ui/case_notes_store.gd  the player's free-form notes, saved per case (number, town size, script)
+ui/player_profile.gd    whose saved things these are: one default profile until profiles arrive
+ui/archive/             finished cases kept as files (case_archive.gd) and the plain data in them (case_snapshot.gd)
 ui/tutorial_steps.gd, tutorial_text.gd
                   the guided first case's steps, and the narrator's words (sim/tutorial_case.gd
                   is the case itself)
