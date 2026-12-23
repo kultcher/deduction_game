@@ -49,7 +49,8 @@ func _find() -> Dictionary:
 				continue
 			# No gift the listener has heard it claim or read: the reading claims no second one.
 			var claimed: Array = plan.prepared.view.cards.filter(func(c): return str(c.get("kind", "")) in ["claim", "report"]).map(func(c): return str(c.get("source", "")))
-			var cands: Array = w.npcs.filter(func(m): return m.alive and m != x and Mind.susp(x, m.id) < 0.35 and m.role != "archivist" and not m.id in claimed)
+			var cands: Array = w.npcs.filter(func(m): return m.alive and m != x and Mind.susp(x, m.id) < 0.35 and m.role != "archivist" and not m.id in claimed \
+				and m.id != str(x.beloved))  # an Unrequited tells nobody its distrust of its beloved
 			cands.sort_custom(func(a, b): return a.id < b.id)
 			# The control: the living soul it suspects most, whom a reading may well be right about.
 			var others: Array = w.npcs.filter(func(m): return m.alive and m != x and not cands.slice(0, 1).has(m))

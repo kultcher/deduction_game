@@ -147,7 +147,7 @@ func _drop_command_brackets(text: String) -> String:
 ## A Revenant's curse taking hold stands apart from the lines around it: space above and below, bold
 ## and bright red. Names and gifts in it keep their own colours and icons (Michael, Dec 22; playtest
 ## 38229, day 3).
-const CURSE_LINE = "a cold wind moans through Hollowmere. A curse has taken"
+const CURSE_LINE = "a cold wind moans through Hollowmere. A Revenant's curse has taken"   # wording approved (Michael, Dec 22)
 const CURSE_RED = Color("ff5a4d")
 
 func _append_line(label: RichTextLabel, line: String) -> void:

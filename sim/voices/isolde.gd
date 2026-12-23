@@ -90,6 +90,7 @@ const LINES = {
 	"defence_misled": "Nobody has to be lying! {source}'s gift could have been turned in the dark—please remember that!",
 	"defence_true_sighting": "{source} isn't wrong, I was out that night. Please, let me explain.",
 	"defence_desperation": "Please, I don't know why suspicion has fallen on me, and I'm terrified, but I know I'm not evil!",
+	"defence_framed": "Please, someone evil wants me blamed for this. Don't let them use you to hang me.",   # Michael, Dec 22
 	"offer_thanks": "Oh, thank you, truly! Just knowing you're watching over me helps me breathe a little easier.",
 	"distrust_action": "Please understand why I'm frightened to trust you—{action}",
 	"distrust_outsider": "You're an outsider, forgive me, and I'm not sure I can trust you yet.",
@@ -175,6 +176,7 @@ const LINES = {
 	"augur_reading_warm": "It was Warm. In the {phase} of {day}, at {building}, evil was near. I felt it.",
 	"augur_reading_cold": "It was Cold. In the {phase} of {day}, at {building}, no evil came near me, I'm sure of it.",
 	"day_only_here": "Only the neighbors who are right here with us now.",
+	"day_you_were_there": "You were there too. Is something wrong? You're not feeling ill, are you?",   # Michael, Dec 22
 	"duty_warden": "Keeping guard outside {target}'s door, praying no harm came near them.",
 	"duty_nightwatch": "Keeping quiet watch over {block}, as my gift asks.",
 	"nightwatch_withhold": "Please understand—naming where I watched is all I dare share just yet.",
