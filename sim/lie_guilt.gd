@@ -70,6 +70,17 @@ static func _face_roll(w, n, teller_id: String, night: int) -> float:
 	return r.randf()
 
 
+## Whether `teller_id` has told of calling `n` out that night, as the Confessor (true or made up). Then a sighting
+## of `n` out is that summons, never a lie to it (docs/design/lied_about_me.md). Read from what's been told, since
+## a meeting's facts reach the listener's own record only once the speaker is done (playtest 84166: Fenwick's
+## trust in Odette collapsed between the two).
+static func told_summons(w, n, teller_id: String, night: int) -> bool:
+	if not w.by_id.has(teller_id):
+		return false
+	var t = w.by_id[teller_id]
+	return t.claim_public and str(t.claimed_role) == "confessor" and t.info_log.any(func(e): return str(e.get("role", "")) == "confessor" \
+		and bool(e.get("shared", false)) and int(e.get("day", -1)) == night and str(e.get("data", {}).get("target", "")) == n.id)
+
 ## How sure `n` is that `teller_id`'s claim about it was a lie: 1 - the honest-mistake share,
 ## or -1 when the claim isn't provably false to it. `claim`: {"kind": "sighting", "night"} (a
 ## sighting of it out) or {"kind": "nightwatch", "night", "seen"} (a Night Watch list).
@@ -77,6 +88,8 @@ static func guilt(w, n, teller_id: String, claim: Dictionary) -> float:
 	var night: int = int(claim.get("night", -1))
 	var card: Dictionary
 	var nightwatch: bool = str(claim.get("kind", "")) == "nightwatch"
+	if not nightwatch and told_summons(w, n, teller_id, night):
+		return -1.0
 	if nightwatch:
 		card = {"kind": "report", "role": "nightwatch", "source": teller_id, "night": night,
 			"data": {"seen": claim.get("seen", []).duplicate()}}
