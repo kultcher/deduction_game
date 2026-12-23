@@ -331,7 +331,8 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
     Seer's is. Leaning evil, each broken gift gives Michael's answer:
     - **Dowser:** a bluffing Dowser's count, one off the truth (only one over in a crowd of four
       or more).
-    - **Surveyor:** an all-good block, read as not sharing an alignment.
+    - **Surveyor:** an all-good block, read as not sharing an alignment. On any other block it's
+      wrong three times in four, as under neutral (Michael, Dec 22).
     - **Magistrate:** a trusted good soul and an evil one "share an alignment"; a trusted good
       soul nominating another good soul, or a highly suspected good soul nominating a trusted
       one or an evil one, "do not".
@@ -1521,9 +1522,13 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   misleading the town, evil may prefer recurring poison to a kill. Conversely, seeing an
   unclaimed good soul out firsthand can raise their kill priority as a possible walking
   gift. Hearsay and sightings through a borrowed face don't trigger that inference.
-- **Poisoner sense:** skips gifts poisoning wouldn't stop tonight (judged from public
-  claims); poisons a suspected Warden on nights the demon goes for someone prominent; can
-  poison a claimed Veteran first so the kill lands.
+- **Poisoner sense** (Michael, Dec 22; playtest 32927): someone the poison would do nothing to tonight
+  (a spent gift, judged from public claims, or someone evil takes to be Delusional) is chosen only when
+  nobody else is left. It always walks, since poisoning isn't an optional ability, unless the Demon's
+  victim is the last good soul. It weighs the gift someone claims and what it has learned of them (told
+  in private, or a sighting of evil told to the town), not who has accused evil in public or shared a
+  reading that points at evil; the Demon's kill weighs those. It poisons a suspected Warden on
+  nights the Demon goes for someone prominent, and can poison a claimed Veteran first so the kill lands.
 - **On the block**, with no Scion fallback, the Demon backs any live counter-nomination
   (survival overrides cover) and may cast the vote that ties and clears its minion.
 

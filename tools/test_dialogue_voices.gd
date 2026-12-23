@@ -92,6 +92,7 @@ const BATCH5_SLOTS = {
 	"present_lost_thread": {},
 	"present_partial_attention": {},
 	"present_false_self": {},
+	"present_self_unsure": {},
 	"present_false_known": {},
 	"present_circumstantial_only": {},
 	"present_move_trace_lean": {},
@@ -513,7 +514,7 @@ func _test_support_lines() -> void:
 func _test_voice_pack_completeness_and_symmetry() -> void:
 	var ref_keys: Array = Voices.VOICES["agnes"].keys()
 	ref_keys.sort()
-	_check(ref_keys.size() == 414, "Agnes voice pack contains all 414 keys (got %d; +1 meeting_relay_contest (Michael, Dec 21), +3 present_defend_partial/reject/open (Michael, Dec 21; playtest 35941, B1), +2 vote_yes_swing_close and vote_yes_close (Michael, Dec 18), +9 meeting beat, citations and answer disclosures (Michael, Dec 17), +17 taking stock (Michael, Dec 17), +15 NPC questions (Michael, Dec 17), +1 nominate_withheld_revenant (Michael, Dec 15), +3 present_partial_short/near/far (Michael, Dec 15), -1 role_query_not_me_leadin (unread since #990), +7 confront, +2 rebut_seen_out, +4 rebut_reading, +2 rebut_seen_elsewhere, +1 anger_broke_lookout, +1 sighting_borrowed_face, -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes, +9 support)" % ref_keys.size())
+	_check(ref_keys.size() == 415, "Agnes voice pack contains all 415 keys (got %d; +1 present_self_unsure (Michael, Dec 22), +1 meeting_relay_contest (Michael, Dec 21), +3 present_defend_partial/reject/open (Michael, Dec 21; playtest 35941, B1), +2 vote_yes_swing_close and vote_yes_close (Michael, Dec 18), +9 meeting beat, citations and answer disclosures (Michael, Dec 17), +17 taking stock (Michael, Dec 17), +15 NPC questions (Michael, Dec 17), +1 nominate_withheld_revenant (Michael, Dec 15), +3 present_partial_short/near/far (Michael, Dec 15), -1 role_query_not_me_leadin (unread since #990), +7 confront, +2 rebut_seen_out, +4 rebut_reading, +2 rebut_seen_elsewhere, +1 anger_broke_lookout, +1 sighting_borrowed_face, -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes, +9 support)" % ref_keys.size())
 	for id in CAST_IDS:
 		# A voice may have a second line for a case that clears someone ("_clear") or for a night it
 		# refused to speak of ("_refused"), where its own ordinary line sounds wrong (playtest 32927).

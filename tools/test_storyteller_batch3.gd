@@ -170,7 +170,8 @@ func _init() -> void:
 			_check(framed / 400.0 > Tuning.Storyteller.LEAN_SHARE - 0.06 and made_up / 200.0 > Tuning.Storyteller.LEAN_SHARE - 0.06, "leaning evil, a passer is framed as a Minion (%.2f) and an empty night gets a Poisoner or Changeling (%.2f)" % [framed / 400.0, made_up / 200.0])
 
 	# ---- 6. The Surveyor: leaning evil, a broken Surveyor picks an all-good block when it can and
-	# says its folk don't share an alignment.
+	# says its folk don't share an alignment. On any other block it's wrong three times in four, not
+	# always (Michael, Dec 22), so the reading can't simply be turned round.
 	var Sur = C.role_def("surveyor")
 	var sv = goods[2]
 	sv.poisoned = true
@@ -189,6 +190,24 @@ func _init() -> void:
 		_check(on_good / 300.0 > Tuning.Storyteller.LEAN_SHARE - 0.06 and said_mixed == on_good, "leaning evil, a broken Surveyor reads an all-good block (%.2f) as not sharing an alignment (%d of %d)" % [on_good / 300.0, said_mixed, on_good])
 	else:
 		print("NOTE: no all-good block eligible for the Surveyor in this deal")
+	# The Demon frame's block is left out: its guard turns some answers (test_storyteller_demon_frame).
+	var other_blocks: Array = eligible.filter(func(b): return b not in good_blocks and not Sur.clears_demon_frame(w, b, true) and not Sur.clears_demon_frame(w, b, false))
+	_check(not other_blocks.is_empty(), "the deal has a block with an evil resident for the Surveyor to read")
+	# Balanced leaning evil still reads other blocks sometimes; Spiteful, only when no all-good one is there.
+	for mode in ["evil", "neutral"]:
+		_lean(w, mode)
+		if mode == "evil":
+			st.mode = "auto"
+			st.lean = Storyteller.EVIL
+		var read_other: int = 0
+		var wrong_other: int = 0
+		for i in 6000:
+			var e: Dictionary = Sur.generate_reading(w, sv, {}, null)
+			if str(e.data.block) in other_blocks:
+				read_other += 1
+				if not bool(e["true"]):
+					wrong_other += 1
+		_check(read_other > 300 and absf(wrong_other / maxf(1.0, read_other) - Tuning.Storyteller.SEER_BROKEN_WRONG) < 0.07, "%s: on a block with an evil resident, a broken Surveyor is wrong at %.2f (%d of %d)" % [mode, Tuning.Storyteller.SEER_BROKEN_WRONG, wrong_other, read_other])
 	sv.poisoned = false
 
 	# ---- 7. A broken Registrar keeps no Marked note for the reveal (Codex on #849): its answer

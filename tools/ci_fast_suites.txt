@@ -193,6 +193,7 @@ test_points_elsewhere
 test_poison_chance
 test_poison_keep
 test_poison_outing
+test_poisoner_choice
 test_premise_centring
 test_premise_migration
 test_premise_step1

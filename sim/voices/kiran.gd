@@ -224,6 +224,7 @@ const LINES = {
 	"present_partial_attention": "I didn't try pricing every side-card in that spread at once.",
 	"present_false_self": "Flattering to be cast as the monster, really, except I know my own hand firsthand.",
 	"present_false_known": "Nice try, except that runs straight into something I know for a fact.",
+	"present_self_unsure": "News to me, and I'm usually the first to hear about myself.",
 	"present_circumstantial_only": "A busted alibi is a nasty tell, I'll grant you, though folks bluff for plenty of reasons short of being evil.",
 	"present_move_trace_lean": "The street coverage leans the odds your way: strong persuasion, not a cold lock.",
 	"present_seen_elsewhere": "Worth noting {subject} was clocked elsewhere {when}, which cuts against them making that hit.",

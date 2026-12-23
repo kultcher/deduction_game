@@ -226,6 +226,7 @@ const LINES = {
 	"present_partial_attention": "I couldn't hold every single report in mind at once, forgive me.",
 	"present_false_self": "Please, not me! I know my own heart and my own steps, so that cannot be true.",
 	"present_false_known": "I can't accept that explanation; it goes against what I know firsthand.",
+	"present_self_unsure": "I don't feel that in myself. Could I be wrong about my own heart?",
 	"present_circumstantial_only": "Finding someone out when they said they were home is troubling, forgive me, yet people hide harmless secrets too; it doesn't prove evil.",
 	"present_move_trace_lean": "The paths through the dark do lean toward your view, though it isn't certain proof.",
 	"present_seen_elsewhere": "Still, {subject} being seen elsewhere {when} makes it hard to think they struck that blow.",

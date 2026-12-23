@@ -220,6 +220,36 @@ static func render_repeat(n, from_meeting: bool, canonical: String, tic_memory: 
 	return {"speaker": n.id, "name": n.name, "text": voiced, "statement": canonical}
 
 
+## How anyone answers a case about themselves that neither speaks for them nor calls them evil:
+## "present_false_self" (a flat denial), "present_self_unsure", or "" to answer it as any other case.
+## Good and evil answer alike, so the reply doesn't show which they are (Michael, Dec 22):
+## - "was turned": a soul knows its own side, so everyone denies it. One turned and since freed
+##   remembers nothing of it, so a flat denial could be wrong: it keeps its ordinary answer until that's
+##   designed (BACKLOG, Dec 22).
+## - "carries a hidden burden" (only Delusional can be argued, which hides from its holder): unsure,
+##   unless they know of a burden of their own, or have claimed one: there's one to a soul.
+## - "readings that don't fit together": unsure, but told they lied, they deny it.
+static func about_self_key(w, n, conclusion: Dictionary) -> String:
+	match str(conclusion.get("type", "")):
+		"turned":
+			return "" if not n.is_evil() and int(n.freed_day) >= 0 else "present_false_self"
+		"secret_mod":
+			var knows: bool = (n.secret_mod != "" and bool(n.burden_self_known)) or preload("res://sim/burdens.gd").claimed_by(w, n) != ""
+			return "present_false_self" if knows else "present_self_unsure"
+		"inconsistent":
+			return "present_false_self" if str(conclusion.get("cause", "any")) == "lying" else "present_self_unsure"
+	return ""
+
+## A filed case's conclusion with the cause its premise named, which the board's plain form leaves out.
+static func with_cause(conclusion: Dictionary, workshop_case) -> Dictionary:
+	var cause: String = str(workshop_case.get("conclusion", {}).get("cause", "")) if workshop_case is Dictionary else ""
+	return conclusion if cause == "" else conclusion.merged({"cause": cause})
+
+static func render_about_self(n, key: String, canonical: String, tic_memory: Dictionary) -> Dictionary:
+	var voiced: String = Dialogue.apply_tics(n.id, Dialogue.voice_line(n.id, key, canonical), tic_memory)
+	return _attach_expression(n.id, {"speaker": n.id, "name": n.name, "text": voiced, "statement": canonical}, key)
+
+
 static func render_self_support(n, variant: String, canonical: String, tic_memory: Dictionary) -> Dictionary:
 	var key_map = {
 		"thanks": "self_support_thanks",
@@ -283,6 +313,9 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 	# that speaks for them: "you were turned" or "you hide a burden" earns no thanks (Codex on #1274).
 	if stance_subject == listener.id and ctype in CLEARING_TYPES:
 		return render_self_support(listener, "thanks", canonical, tic_memory)
+	var self_key: String = about_self_key(w, listener, root_conclusion) if stance_subject == listener.id else ""
+	if self_key != "":   # even when the case holds something they know is wrong: evil couldn't match that denial
+		return render_about_self(listener, self_key, canonical, tic_memory)
 	var target_label: String = _target_label(w, targets, stance_subject)
 	var reasoning: Dictionary = assessment.get("reasoning", {})
 	var private_checks: Dictionary = reasoning.get("private_checks", {})
@@ -504,8 +537,8 @@ static func render_evil_override(w, n, conclusion: Dictionary, stance: String, a
 	if target_id == n.id:
 		# Anything but a case that speaks for it is denied, as a good soul denies a false one (Codex on #1274).
 		if not (ctype in CLEARING_TYPES):
-			var self_def: String = Dialogue.apply_tics(n.id, Dialogue.voice_line(n.id, "present_false_self", canonical), tic_memory)
-			return _attach_expression(n.id, {"speaker": n.id, "name": n.name, "text": self_def, "statement": canonical}, "present_false_self")
+			var self_key: String = about_self_key(w, n, conclusion)
+			return render_about_self(n, self_key if self_key != "" else "present_false_self", canonical, tic_memory)
 		return render_self_support(n, "thanks", canonical, tic_memory)
 	var target_label: String = w.by_id[target_id].name if (target_id != "" and w.by_id.has(target_id)) else "that"
 	var key: String = "present_unmoved"

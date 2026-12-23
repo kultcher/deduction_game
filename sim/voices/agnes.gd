@@ -225,6 +225,7 @@ const LINES = {
 	"present_partial_attention": "Mind you, I couldn't hold every piece of that together at once.",
 	"present_false_self": "Now stop right there: this is about me, and I know firsthand that isn't true.",
 	"present_false_known": "That doesn't square with what I know for a fact myself.",
+	"present_self_unsure": "You may see something in me that I don't. I can't say you're right.",
 	"present_circumstantial_only": "Catching someone out like that is fair cause for worry, mind you, though secrets aren't proof of evil by themselves.",
 	"present_move_trace_lean": "The night paths you've pieced together tip the scales toward your view, even if they don't prove it outright.",
 	"present_seen_elsewhere": "Mind you, {subject} being spotted elsewhere {when} makes it hard to picture them doing that killing.",

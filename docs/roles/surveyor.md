@@ -1,11 +1,11 @@
 # Surveyor
 
-**Status:** first draft, for Michael's comments (Dec 22, 2026). Quill has confirmed rows 3
-and 4 of Part 3, and Lantern the judge; the leads haven't checked the rest yet.
+**Status:** first draft, for Michael's comments (Dec 22, 2026). Quill has confirmed row 4 of Part 3, and Lantern the judge; the leads haven't checked the rest yet.
 Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated.
-- **Part 2 is how it works today,** read from the code at `37c293fd` (Dec 22).
+- **Part 2 is how it works today,** read from the code at `37c293fd` (Dec 22), with
+  #1285 added.
 - **Part 3 is where the two differ.** Nothing there has been settled in either direction.
 
 The rules every role shares are in [general_rules.md](general_rules.md).
@@ -97,8 +97,12 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 
 ## Evil's side
 
-Nothing has been ruled for the Surveyor alone. The general rule applies: **no evil bluff clears the Demon frame**
+The general rule applies: **no evil bluff clears the Demon frame**
 (Dec 12).
+
+**When the person it's framing shares a block with a teammate** (Dec 22):
+- "Same" is allowed, and favoured if the Demon is the one living there.
+- If only those two live there, "mixed" is allowed, but avoided if the Demon is the teammate.
 
 ---
 
@@ -135,11 +139,14 @@ soul in turn as the Surveyor. A small sample: read it as rough.*
 
 | Setting | The block | The answer |
 |---|---|---|
-| Spiteful | One where everyone is good, if there is one | Always wrong |
-| Balanced | The same 65% of the time (`LEAN_SHARE`), otherwise at random | Always wrong |
+| Spiteful | One where everyone is good, if there is one | An all-good block is always "mixed". Any other is wrong 75% of the time. |
+| Balanced | The same 65% of the time (`LEAN_SHARE`), otherwise at random | The same |
 | Friendly | At random | Wrong 75% of the time |
 
-- **Last,** an answer that would clear evil's Demon frame is turned around, even if that makes it true.
+- **Overall** it's wrong 92% of the time on Balanced, 96% on Spiteful and 80% on Friendly (Quill, 50 dealt towns). Changed
+  in #1285 (Michael, Dec 22); before, it was always wrong on the first two.
+- **Last,** an answer that would clear evil's Demon frame is turned around, even if that makes it true. That's why these run
+  a little over 75%.
 - **The Mark plays no part** in a broken answer.
 
 ## Claiming the gift
@@ -182,10 +189,11 @@ day 1 meeting, 89% by day 2 and 99% by day 3. Worked out from the constants, not
 for a shared reading that points at evil never applies either, because the reading names no one. What's left is
 what could draw a kill on anyone: public hostility to evil, living alone, luck and so on.
 
-**Poisoning it.** Only the first night matters, and nobody has claimed by then, so the Poisoner hits it by luck.
-After that its gift counts as spent.
+*Changing (Michael, Dec 22; decided, not live yet):* a spent gift takes 2 off, so a Surveyor who has claimed is less
+likely to be killed than someone with no claim. The 2.0 goes for every role.
 
-*Changing (Michael, Dec 22; built, not merged yet):* a spent gift is picked only when nobody else is left.
+**Poisoning it.** Only the first night matters, and nobody has claimed by then, so the Poisoner hits it by luck.
+After that its gift counts as spent, and it's picked only when nobody better is left (Michael, Dec 22; #1288).
 
 **Taking it for Delusional.** Evil doesn't. It checks shared readings from the Seer, Dowser, Archivist and
 Magistrate against what it knows, but not the Surveyor's.
@@ -217,12 +225,11 @@ flips) are written into `surveyor.gd`, not in `tuning.gd`.
 | Constant | Value | What it does |
 |---|---|---|
 | `Roles.ONE_SHOT_GIFT_CLAIM` | 0.3 | How much readier a once-only gift is to be claimed |
-| `Storyteller.SEER_BROKEN_WRONG` | 0.75 | How often a broken Surveyor is wrong when the Storyteller doesn't lean evil. Shared with the Seer, Magistrate and Registrar. |
+| `Storyteller.SEER_BROKEN_WRONG` | 0.75 | How often a broken Surveyor is wrong, except on an all-good block when the Storyteller leans evil. Shared with the Seer, Magistrate and Registrar. |
 | `Storyteller.LEAN_SHARE` | 0.65 | How often a broken Surveyor gets an all-good block on Balanced |
 | `Setup.MARKED_CHECK_CHANCE` | 0.65 | A Marked soul registering, for the judge |
 | `Storyteller.MARKED_CHECK_EVIL`, `MARKED_CHECK_GOOD` | 0.8, 0.5 | A Marked soul registering when the Storyteller leans |
 | `Evil.KILL_SPENT_INFO_CLAIM` | 0.0 | What its claim is worth to the Demon from day 1 |
-| `Evil.POISON_GIFT_SPENT` | −3.5 | How much less the Poisoner wants it after the first night |
 
 **Tests:** it has no suite of its own. `test_roles_official`, `test_block_reading_subjects`,
 `test_storyteller_batch3` and `test_storyteller_demon_frame` cover parts of it.
@@ -233,8 +240,9 @@ flips) are written into `surveyor.gd`, not in `tuning.gd`.
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | No evil bluff clears the Demon frame (Dec 12) | A Surveyor bluff can. The check that stops other bluffs doesn't understand "same" and "mixed"; only the broken gift has its own. In my sample, 7% of first drafts in a town of seven and 4% in a town of ten cleared the frame, and the check caught none. A liar's later self-check could still change some. An invented dead Surveyor's reading isn't covered either. | Beadle |
+| 1 | No evil bluff clears the Demon frame (Dec 12) | A Surveyor bluff can. The check that stops other bluffs doesn't understand "same" and "mixed"; only the broken gift has its own. In my sample, 7% of first drafts in a town of seven and 4% in a town of ten cleared the frame, and the check caught none. A liar's later self-check could still change some. An invented dead Surveyor's reading isn't covered either. Beadle confirmed it, and the fix is in #1291, not merged yet. | Beadle |
 | 2 | Likely to reveal on day 1 | About 45% at the day 1 meeting with middling traits, so slightly more often day 2. Reveal timing for every role is deferred to an overhaul. | Michael |
-| 3 | When the first night leans evil, an all-good block is always called mixed, and any other block is wrong three times in four: about 9 times in 10 overall (Michael, Dec 22) | Always wrong on Balanced and Spiteful, except to protect the Demon frame, so the answer can simply be turned around. Quill confirmed it (2,168 of 2,168 draws on Balanced, about 80% on Friendly) and is building the change. | Quill |
 | 4 | The judge assumes 65% for every reader, whatever the Storyteller's setting (Michael, Dec 6; confirmed for the Surveyor, Dec 22) | As ruled. The real rate for the Surveyor is 80% on Balanced and Spiteful, and 50% on Friendly, because it only reads on the first night. So people underrate the Mark as the reason for a "mixed" on Balanced and Spiteful, and overrate it on Friendly. Accepted: matching the real rate would tell the town which setting is on. | Nobody |
-| 5 | Not ruled | When the person evil is framing shares a block with a teammate, the bluffer usually says "mixed", which is true. On a two-person block that points at the teammate as much as at the frame. | Beadle |
+| 5 | With the framed person and a teammate on one block, "same" is favoured when the Demon lives there. On a two-person block, "mixed" is avoided when the teammate is the Demon (Michael, Dec 22) | "Mixed" 65% of the time and "same" 35%, whoever the teammate is. Decided, not built yet. | Beadle |
+
+*Row 3, on a broken Surveyor always being wrong, is built (#1285).*

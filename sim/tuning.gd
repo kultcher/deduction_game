@@ -159,9 +159,10 @@ class Storyteller:
 	## "about half"; confirmed Dec 8).
 	const MISTAKEN_PLAUSIBLE_SHARE = 0.5
 	## A broken Seer's yes-or-no comes out wrong this often under a neutral lean, so poison
-	## usually does something without making the answer simply invertible; leaning evil, it's
-	## always wrong (Michael, Dec 6).
+	## usually does something without making the answer simply invertible (Michael, Dec 6).
 	## Also every other broken yes-or-no gift: the Surveyor, Magistrate and Registrar (Michael, Dec 7).
+	## Leaning evil, a gift with an answer of its own gives that instead (the Surveyor's only for an
+	## all-good block; Michael, Dec 22).
 	const SEER_BROKEN_WRONG = 0.75
 	## A broken Gravedigger or Executor reading a Martyr who died in someone's place (proven before
 	## the town) still names the Martyr, but this often names a wrong, good role instead (Michael,
@@ -1432,8 +1433,6 @@ class Evil:
 	const KILL_PROOF_HEEDLESS = 0.5
 
 	## Poisoner target scoring
-	const POISON_GIFT_SPENT = -3.5
-	const POISON_HOSTILITY_SCALE = 0.6
 	const POISON_WARDEN_INFO = 2.5
 	const POISON_WARDEN_OTHER = 1.2
 	const POISON_NOISE = 1.5
