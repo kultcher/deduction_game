@@ -1395,6 +1395,9 @@ class Evil:
 	## goes to the other frame; with both this suspected, its lies and accusations spare everyone.
 	## Noticed on the Demon's Insight roll (FABRICATION_NOTICE_BASE + _INSIGHT x Insight) each day.
 	const FRAME_PLENTY = 0.6
+	## The chance evil says it saw its own stolen face, for each night that would pay: it was out on work it can't
+	## explain, on a Changeling script with no Changeling of its own alive (Michael, Dec 22). Once a game at most.
+	const OWN_FACE_FAKE_CHANCE = 0.25
 	## Better hanged than killed (Michael, Dec 6): someone who has claimed a burden before the
 	## town, or whom a shared Rumormonger reading names, is worth less to the Demon's kill the
 	## more the town suspects them: KILL_BETTER_HANGED x the town's heat on them (so -1.5 at
