@@ -188,15 +188,15 @@ preview_cottage = "lian"
 [node name="Signs" type="Node2D" parent="." unique_id=965973074]
 
 [node name="market" type="Node2D" parent="Signs" unique_id=449093972]
-position = Vector2(330, 30)
+position = Vector2(533, 226)
 script = ExtResource("4_7gxkj")
 
 [node name="hill" type="Node2D" parent="Signs" unique_id=1416439916]
-position = Vector2(957, 62)
+position = Vector2(1198, 342)
 script = ExtResource("4_7gxkj")
 
 [node name="square" type="Node2D" parent="Signs" unique_id=1476231058]
-position = Vector2(1260, 420)
+position = Vector2(1191, 790)
 script = ExtResource("4_7gxkj")
 
 [node name="docks" type="Node2D" parent="Signs" unique_id=670646906]

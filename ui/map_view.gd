@@ -432,20 +432,33 @@ func _draw_art(tex, rect: Rect2, mode: String = "contain", tint: Color = Color.W
 	draw_texture_rect(tex, r, false, tint)
 	return r
 
-func _sign(font, text: String, center: Vector2, fs: int, active: bool = false, is_obstacle: bool = true) -> Rect2:
+static var block_tint := Color(1.0, 0.98, 0.66)
+static var block_fs := 17.0
+static var block_bold := 0.6
+static var _bold: FontVariation
+static func block_font() -> Font:
+	_bold = FontVariation.new()
+	_bold.base_font = UITheme.plaque_font()
+	_bold.variation_embolden = block_bold
+	return _bold
+
+func _sign(font, text: String, center: Vector2, fs: int, active: bool = false, is_obstacle: bool = true, block: bool = false) -> Rect2:
 	# Room for the plaque's end caps (about 0.57 fs a side) and a little air: Berenika runs wide (Limner).
 	var w = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + fs * 2.1
 	var h = fs * 1.9
 	var r = Rect2(center - Vector2(w / 2.0, h / 2.0), Vector2(w, h))
 	if is_obstacle:
 		_label_obstacles.append(r)
-	_ui_commands.append({"kind": "sign", "rect": r, "text": text, "fs": fs, "active": active})
+	_ui_commands.append({"kind": "sign", "rect": r, "text": text, "fs": fs, "active": active, "block": block})
 	return r
 
-func _draw_sign_on(canvas: Control, font, r: Rect2, text: String, fs: int, active: bool) -> void:
+func _draw_sign_on(canvas: Control, font, r: Rect2, text: String, fs: int, active: bool, block: bool = false) -> void:
 	var h: float = r.size.y
 	var plaque = UITheme.nine("ui/plaque_red" if active else "ui/plaque_cream", h, [h * 0.3, h * 0.25, h * 0.3, h * 0.25])
 	if plaque != null:
+		if block and not active:
+			plaque = plaque.duplicate()
+			plaque.modulate_color = block_tint
 		canvas.draw_style_box(plaque, r)
 	else:
 		canvas.draw_rect(r, UITheme.color("paper"))
@@ -614,7 +627,7 @@ func _draw() -> void:
 					_hits.append({"rect": HR, "kind": "home", "id": n.id, "label": "%s's home" % n.name, "hint": home_hint})
 		# The block's name on a sign.
 		var sign_at: Vector2 = _p(_px(MAP_SIGNS[b])) + Vector2(0, _fs(16)) if BESPOKE else Vector2(R.get_center().x, R.position.y + _fs(16))
-		_sign(font, C.block_name(b).trim_prefix("the "), sign_at, _fs(15), b == selected_block)
+		_sign(block_font(), C.block_name(b).trim_prefix("the "), sign_at, _fs(block_fs), b == selected_block, true, true)
 	_queue_selection_marks()
 	# Reserve the back control before placing names (it is painted afterwards).
 	if zoom_block != "": _label_obstacles.append(Rect2(0, 0, 150, 46))
@@ -651,7 +664,7 @@ func _draw_ui_overlay() -> void:
 	for cmd in _ui_commands:
 		match cmd["kind"]:
 			"sign":
-				_draw_sign_on(canvas, font, cmd["rect"], cmd["text"], cmd["fs"], cmd["active"])
+				_draw_sign_on(canvas, block_font() if cmd.get("block", false) else font, cmd["rect"], cmd["text"], cmd["fs"], cmd["active"], cmd.get("block", false))
 			"rect_outline":
 				canvas.draw_rect(cmd["rect"], cmd["color"], false, cmd["width"])
 			"hover_box":
