@@ -36,6 +36,10 @@ Existing values only:
 So a voice against is still the exception, at about 1 nomination in 7, and the votes hardly change. More of the new
 voices speak against good nominees than evil ones, and more of them come from evil.
 
+- Ten suites that cover nominations and speaking up pass.
+- Golden: two identical captures. Only 54875 plays differently: on day 3 the town hangs Agnes instead of Jory, so good no
+  longer wins that day.
+
 ## Not measured
 
 - Games with a player. Someone who backs a reason the town has already heard still can't say so; Seneschal is asking
