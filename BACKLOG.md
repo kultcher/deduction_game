@@ -44,6 +44,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     3. Answering an accusing reading at the podium
     4. More NPC questions
     5. What the player says at the meeting counts as their word
+    6. What someone freed from the Revenant's curse says when told they were turned
   - [Numbers](#numbers)
     1. Evaluate lowering `SUSPECT_NAMING_FLOOR` to the new nomination floor
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
@@ -219,6 +220,16 @@ The last item before Dec 21, Succession breaks earlier clears, was checked and c
   same NPC the opposite and nobody notices. NPCs who heard the public answer should be able to catch the
   contradiction, as they already do for private answers. Any new wording goes to Michael as a draft. Not
   scheduled. Owner: **Beadle**. `[decided]`
+- **What someone freed from the Revenant's curse says when told they were turned** (Michael, Dec 22, from
+  Herald). Once the totem is burned they're good again and remember nothing of it, so they can't own up
+  unprompted. What's open is their answer when the player puts "you were turned by the curse" to them.
+  - **Proposed, not decided (Vicar):** they admit to nights they can't account for, without confirming it, and
+    evil can sometimes bluff the same answer once the curse has lifted. It rewards a player who worked it out,
+    and stays a clue rather than proof.
+  - **Until then,** they answer as now: like any other listener, speaking of themselves by name.
+  - **Everyone else** flatly denies having been turned (agreed Dec 22; Herald is building it).
+
+  Owners: **Herald** (the lines), with **Beadle** (evil's bluff). `[open]`
 
 ### Numbers
 

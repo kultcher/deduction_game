@@ -1,7 +1,8 @@
 # The rules every role shares
 
 **Status:** first draft, for Michael's comments (Dec 22, 2026). Beadle has answered
-the first row of Part 3; the leads haven't checked the rest yet.
+the first row of Part 3, Quill has checked the Marked rates, and Lantern what the judge
+uses. Row 2 of Part 3 is unchecked.
 Written by Claude-Vicar. Michael's first comments are in (Dec 22).
 
 This is what every person in town reasons from, whatever their role. Each role's own file starts from
@@ -171,9 +172,24 @@ These are the values behind the rules above. `sim/tuning.gd` is the source of tr
 | A Demon's victim | Good, 95% | `DEMON_VICTIM_GOOD` |
 | "Am I Delusional?" | 7% before any evidence, when Delusional is on the script; one doubt shared by all my readings (Michael, Nov 22) | `OWN_DELUSION_PRIOR` |
 | "Was my gift turned that night?" | Doubted aloud from 30% | `SELF_DOUBT_TRIGGER` |
-| A Marked soul checked by name | Registers 65% of the time | `Setup.MARKED_CHECK_CHANCE` |
+| A Marked soul checked by name | The judge assumes they register 65% of the time. The real rate is 65% when the Storyteller is neutral, 80% leaning evil, 50% leaning good. | `Setup.MARKED_CHECK_CHANCE`; `Storyteller.MARKED_CHECK_EVIL`, `_GOOD` |
 | A good soul out with no gift or burden that walks | 1% of nights | `STAY_HOME_WALK` |
 | Votes | No weight on who is evil | none, by design |
+
+**A reading the listener thinks was broken counts as saying nothing.** The judge never turns it round, though a
+broken gift is usually wrong, and it doesn't know which way the Storyteller leans.
+
+**A quiet night has one more cause** when a Hexer is on the script: its hex found nobody. A Warden's claimed save
+counts only as far as nothing else explains the night (DESIGN.md, "Warden saves").
+
+## When the Storyteller leans
+
+The lean is settled at the start of each night and holds for that night and the next day. It depends on the
+player's setting:
+- **Balanced:** setup and the first night lean evil, nights 1 and 2 read the town, and from night 3 it's
+  neutral. Even while it leans, most choices follow the lean only 65% of the time, and the rest are drawn as if
+  neutral. A Marked soul's registration is different: the lean sets its chance directly.
+- **Friendly** always leans good, and **Spiteful** always leans evil.
 
 ## Passing information on
 
@@ -191,11 +207,10 @@ These are the values behind the rules above. `sim/tuning.gd` is the source of tr
 
 # Part 3. Where they differ
 
-I compared the values above, and these three points. I haven't traced every line of Part 1 through the
+I compared the values above, and these two points. I haven't traced every line of Part 1 through the
 code, so an entry missing here isn't proof the two agree.
 
 | | Should | Does today | Who |
 |---|---|---|---|
 | 1 | Evil reasons that a good claim of one of its bluff roles is a lie | Not built (Beadle, Dec 22). When the Demon or Poisoner weighs a public claim, it takes it at face value and never compares it with evil's own bluffs. | Beadle |
 | 2 | Agreement with other readings lowers doubt in my own gift | The shared Delusion doubt does this across nights. Confidence built up on earlier days still isn't remembered once its evidence is forgotten. | Lantern |
-| 3 | A quiet night can be a faked one | Built (#1243). How much a Warden's save counts for is being reworked now. | Lantern |
