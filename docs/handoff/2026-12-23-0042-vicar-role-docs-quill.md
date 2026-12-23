@@ -13,8 +13,8 @@ check.
   Mark, and is capped by the living evil.
 - **`docs/roles/general_rules.md`:** a short section on when the Storyteller leans, and the Marked rates split
   into what the judge assumes and what really happens.
-- **`CHANGELOG.md`:** everything merged since `a8bf2917`: #1235, #1264, #1266, #1267, #1269, #1271, #1272,
-  #1273 and #1275. "Unlikely" moves out of "Decided, not yet built", and the Poisoner's new targeting goes in.
+- **`CHANGELOG.md`:** everything merged since `a8bf2917`: #1235, #1264, #1266, #1267, #1268, #1269, #1271,
+  #1272, #1273 and #1275. "Unlikely" moves out of "Decided, not yet built", and the Poisoner's new targeting goes in.
 
 **Measured:** nothing by me. I checked Quill's points against `sim/storyteller.gd` and `sim/roles/seer.gd` by
 reading. The 200-case deals and the 83% are Quill's (comment on #1275); the 16% is Argon's (#1264).

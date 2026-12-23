@@ -39,6 +39,15 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **"X is lying about that reading" no longer proves the speaker evil:** a good soul wrongly named evil now
   gives the same answers. Evil keeps a lie that shields its own team, and holds to its verdict on a hanged
   soul from day to day. Missing lie logs are filled in. #1248
+- **Evil stands by what it said at a meeting.** In playtest 32927 Isolde defended Merrin, then voted to hang
+  them. Now evil won't speak against, nominate or vote to hang someone it spoke up for at that meeting, unless
+  that saves its Demon from the block, nor speak up for someone it spoke against. A case can still change its
+  mind, and its answer says so. Golden re-baselined: in one of the five games a day-3 hanging moves from the
+  Poisoner to the Demon. #1268
+- **Evil nominating someone cites the made-up reading** it has already told the town, instead of "I can't say
+  better than that". #1268
+- **"They told me the same thing" answers only a relay from the same meeting.** On a later day the reading is
+  told in full. This one covers everyone, not only evil. #1268
 
 ### What the player sees (Herald, Limner, Astra)
 - **Every button has a tooltip,** or is left bare on purpose, in Michael's wording. The shortcut to a picked
