@@ -12,7 +12,7 @@ const Jury = preload("res://workshop/jury.gd")
 const OwnGiftDoubt = preload("res://workshop/own_gift_doubt.gd")
 const Gifts = preload("res://sim/gifts.gd")
 const Chronology = preload("res://workshop/chronology.gd")
-const Tuning = preload("res://sim/tuning.gd")
+const Activity = preload("res://workshop/live_activity.gd")
 
 ## One shared belief refresh: prepare the plan ("before"), then re-prepare with its source
 ## doubt if that changed and apply it ("after"). One call since meeting plan M2's cleanup.
@@ -437,6 +437,10 @@ static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Diction
 			for p in plan.prepared.view.get("people", []):
 				if str(p.get("id", "")) == str(data.get("target", "")):
 					card["block"] = str(p.get("home", ""))
+			# What else could explain the quiet night, as LiveAssessment.prepare weighs it.
+			var gifts: Dictionary = Activity.claimed_gifts(plan.prepared.view)
+			gifts[n.id] = [n.role]
+			Activity.mark_guards(plan.prepared.view, [card], gifts)
 		# A reading observed inside a fallen Ill-Omened window carries the claimants it could
 		# have fallen under, as LiveAssessment.prepare marks them (Codex on #771), so the role
 		# check reads its poisoning in the worlds where one of them held the burden.
@@ -465,8 +469,6 @@ static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Diction
 		var prev_doubt: Dictionary = plan.input.listener.get("source_doubt", plan.input.listener.get("discounted", {}))
 		var previous: float = maxf(float(prev_doubt.get("%s:%d" % [teller_id, day], 0.0)), float(prev_doubt.get(teller_id + ":*", 0.0)))
 		judged.prepared.listener.reading_reliability[card.id] = 1.0 - previous
-		if role == "warden" and bool(data.get("saved", false)):
-			judged.prepared.listener.reading_reliability[card.id] *= Tuning.Roles.WARDEN_SAVE_RELIABILITY
 	# Judged as the belief refresh judges: with the listener's source doubt applied, so its
 	# honest doubt about a reading (poison, Delusion argued) reaches the role check, from the
 	# refresh's independent suspicion baseline, without its own effects (Codex on #771).

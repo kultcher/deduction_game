@@ -9,7 +9,8 @@ It records **current behaviour**, not proposals. Design intent and history live 
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
 **Last verified:** 8 December 2026, against `main` at `fab62b4a`. A night's account asks nothing
-(section 3): 22 December 2026, against `37c293fd`. A lying Lamplighter's spare
+(section 3): 22 December 2026, against `37c293fd`. What a Warden's
+save is worth (section 4): 22 December 2026, against `a8bf2917`. A lying Lamplighter's spare
 counts (section 4): 22 December 2026, against `main` with #1262. What a Revenant's curse
 proves to the town, as evil reckons it (section 4): 22 December 2026, against `11fc9388`. Burdens the deal
 never gives (section 4): 22 December 2026, against `11fc9388`. A lie call on a speaker's own
@@ -345,7 +346,7 @@ Recency is attention-only (`sim/recency.gd`):
   the night the Demon walked to a dead soul's home instead of killing, for whose bluff, and whom it
   spared. It happens once a game. A Warden bluffer's door that night and a Veteran bluffer's made-up
   attack follow from it. The judge has no explanation of its own for a faked night yet: it reads one
-  as any quiet night (Lantern's Warden-save rework is to come).
+  as any quiet night.
 - **What evil has said at this meeting** (`Evil.said_side`; Michael, Dec 22; playtest 32927): evil
   remembers the side it last took aloud about each person, for or against, by speaking up, answering a
   case or accusing. It lasts for that meeting. Speaking up, answering a case, nominating and voting look
@@ -497,6 +498,14 @@ not NPC memory of the answer as a fact.
   outright. A Night Watch's own list counts as its own glimpse
   (`_disproved_vouches`; Michael, Dec 22). A person's own word about its own night is
   still priced by its alignment (`_sighting_contests` in `workshop/live_activity_factors.gd`).
+- **A Warden's claimed save counts as far as nothing else explains the quiet night** (Michael, Dec 22;
+  before, a flat 70%). The rivals are a living Veteran claimant (an equal explanation), or with none
+  the chance of an unclaimed Veteran, fading as others claim, and the chance the Demon is a Hexer. It
+  counts for nothing on a night the Demon is known to have gone to a door, the player's ward's
+  included. What's left speaks for the person guarded and for the Demon's route, never against the
+  Warden, who gets one credit apart: up to 1.5 times as likely to be real, once, from their best save.
+  A quiet first night earns no more, on purpose (`LiveActivity.quiet_rivals`, `mark_guards`;
+  `CaseEval._save_factors`). The Warden's own belief in its save is separate (section 2).
 - **Every count from an evil Lamplighter says nothing.** The judge weighs up to two Night Watch lists and
   counts as sound or broken, lists first. A teller's counts past those two are weighed together: in
   full where the teller is good, as nothing where it's evil (`_spare_counts` in
@@ -642,6 +651,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   account of a night was drawn as that night's reading: "0 others out that night" or "Nobody seen", and
   the card asked who else was out, or why. → It shows only what they said, and asks nothing. Weighing
   is unchanged. `test_duty_account_card`. (#1278)
+- **2026-12-22 (what a Warden's save is worth; Michael, Dec 22):** A claimed save counted at a flat 70%
+  toward the guarded person being good, whatever else could explain the quiet night and even when the
+  player's ward had stopped the Demon at another door. → It counts as far as nothing else explains the
+  quiet, and gives the Warden one credit of at most 1.5 times (section 4). Verified with
+  `test_warden_save_worth` and `test_warden_quiet_route`.
 - **2026-12-22 (a Minion backs its Demon's walking claim; Michael, Dec 21-22, smarter evil 3.6):** Evil
   never told the town a sighting of a teammate. → A Minion may now make one up that puts the Demon where
   the Demon said it walked. No new kind of evidence: it's an ordinary window sighting.
