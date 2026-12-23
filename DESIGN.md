@@ -825,10 +825,12 @@ The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd
   stay legal.
 - **Profile Info** node: a person's unlocked profile facets (home, work, haunts, traits,
   bonds), the premises traces are read against.
-- **Circumstantial Evidence** hub: soft patterns (shared a location with a silencing,
-  pressure tells, corroborated walking routes) that add at most +0.015 per incident and
-  +0.045 per target across all active cases. It needs a premise, can't carry a case alone,
-  and is a separate retractable contribution.
+- **Circumstantial Evidence** hub: soft patterns (nominating or voting to hang someone the
+  listener trusts, voting to spare or talking with someone they suspect, a friend who is a
+  suspect or a rival the Demon killed, a refusal to answer, a guarded or easily rattled
+  manner) that add at most +0.015 per incident and +0.045 per target across all active
+  cases. It needs a premise, can't carry a case alone, and is a separate retractable
+  contribution. Accusations and opinions aren't evidence and can't be cited.
 - **Links** between evidence and the premise; contradicting statements merge into a
   contradiction card that offers the challenges.
 - **Challenges** on a card: Mistaken or Lying. A
