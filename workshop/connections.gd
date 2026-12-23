@@ -179,8 +179,11 @@ const NIGHT_KINDS: Array = ["sighting", "alibi", "coverage", "refusal", "own_fac
 ## it says the Demon came to the guarded door (LiveActivity._quiet_guards), which only means
 ## something beside who was seen near that block that night. Alone it moved no one (Quill,
 ## Nov 19: a guard cited with a sighting on the guarded block counted as the sighting alone,
-## while the Test juror, judging the case whole, counted both).
-const NIGHT_ROLES: Array = ["lamplighter", "nightwatch", "warden"]
+## while the Test juror, judging the case whole, counted both). A Confessor's reading is one too: it
+## says where the soul it called was that night. Read apart, "I was home" counted against the
+## Confessor once for the reading and again for any sighting it explains, and a lookout showing the
+## soul going out never vouched for it (playtest 84166, Fenwick on Odette; Michael, Dec 22).
+const NIGHT_ROLES: Array = ["lamplighter", "nightwatch", "warden", "confessor"]
 const TRACE_KINDS: Array = ["trace"]
 ## What the Hexer factor reads besides the profile cards (LiveActivity: presence_cards).
 const DAY_KINDS: Array = ["location", "watch_log", "evening"]
@@ -2082,15 +2085,27 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 			core_wo = _no_core(seeds_wo, first_wo)
 			core_wo["members"] = members_wo
 			core_wo["rebuilt"] = false
-			var own_wo: Dictionary = lean(run, first_wo)
-			if not own_wo.impossible:
-				for p in others:
-					var settled: bool = run.baseline[p] <= FIXED or run.baseline[p] >= 1.0 - FIXED
-					if not settled and (own_wo.chance[p] <= FIXED or own_wo.chance[p] >= 1.0 - FIXED):
-						core_wo.proved[p] = own_wo.chance[p]
-			var seed_set_wo: Dictionary = pool(seeds_wo.map(func(k): return new_by_key[k]))
-			var seed_value_wo: Dictionary = set_value(run, seed_set_wo.ids, seed_set_wo.ctx)
-			if seed_value_wo.impossible:
+			if not verify_fresh and first_wo == core_res.get("firsthand", []):
+				core_wo.proved = core_res.get("proved", {}).duplicate()
+			else:
+				var own_wo: Dictionary = lean(run, first_wo)
+				if not own_wo.impossible:
+					for p in others:
+						var settled: bool = run.baseline[p] <= FIXED or run.baseline[p] >= 1.0 - FIXED
+						if not settled and (own_wo.chance[p] <= FIXED or own_wo.chance[p] >= 1.0 - FIXED):
+							core_wo.proved[p] = own_wo.chance[p]
+			var seed_same: bool = not verify_fresh and seeds_wo == core_res.get("seed", [])
+			if seed_same:
+				for sk in seeds_wo:
+					if not old_by_key.has(sk) or not same_item.call(new_by_key[sk], old_by_key[sk]):
+						seed_same = false
+						break
+			var seed_impossible: bool = false
+			if not seed_same:
+				var seed_set_wo: Dictionary = pool(seeds_wo.map(func(k): return new_by_key[k]))
+				var seed_value_wo: Dictionary = set_value(run, seed_set_wo.ids, seed_set_wo.ctx)
+				seed_impossible = bool(seed_value_wo.impossible)
+			if seed_impossible:
 				core_wo.impossible = true
 			else:
 				var all_wo: Dictionary = pool(core_keys_wo.map(func(k): return new_by_key[k]))

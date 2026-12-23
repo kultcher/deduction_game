@@ -105,7 +105,7 @@ static func _get_cache_entry(view: Dictionary, ids: Array, cards: Array, knowled
 	input.append(Activity.summon_reach(view))  # the routes it's built on (Codex on #914)
 	var key: String = SolverBackend.cache_key(input)
 	if not cache.has(key):
-		if cache.size() >= 512:
+		if cache.size() >= 2048:
 			cache.clear()
 			bridge.RoleClearMemos()
 		var slot: int = int(bridge.RoleCreateMemo())
@@ -222,7 +222,7 @@ static func _fits_weights_dispatch(view: Dictionary, universe: Array, cards: Arr
 		var hit: PackedFloat64Array = bridge.RoleTryLookupMemoByHandle(int(entry.slot), ids.size(), u_handle, sub_indices, fallback_all, int(entry.marked_mask), int(entry.mediums))
 		if not hit.is_empty():
 			return hit
-	var res: PackedFloat64Array = _eval_cs_weights(view, ids, universe, u_handle, sub_indices, cards, knowledge, answers, bluffs, true, int(entry.slot))
+	var res: PackedFloat64Array = _eval_cs_weights(view, ids, universe, u_handle, sub_indices, cards, knowledge, answers, bluffs, true, int(entry.slot), int(entry.marked_mask), int(entry.mediums))
 	entry["populated"] = true
 	return res
 
@@ -249,7 +249,7 @@ static func _pack_worlds_if_needed(fn_name: String, universe: Array, u_handle: i
 	SolverBackend.record_boundary_call(fn_name, pack_u)
 	return packed
 
-static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowledge: Dictionary, answers: Dictionary, bluffs: bool, use_coarse_memo: bool) -> Dictionary:
+static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowledge: Dictionary, answers: Dictionary, bluffs: bool, use_coarse_memo: bool, pre_marked_m: int = -1, pre_mediums_mask: int = -1) -> Dictionary:
 	var live_cards: Array = _live_cards(cards)
 	var routes_avail: bool = Activity.available(view)
 	var routes_okay: bool = true
@@ -301,11 +301,15 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 		pub_roles[pr_pos + 1] = _intern_role(role_map, str(pub_roles_dict[person]))
 		pr_pos += 2
 
-	var marked_m: int = marked_mask(ids, cards)
-	var mediums_mask: int = relay_mediums(ids, cards)
+	var marked_m: int = pre_marked_m if pre_marked_m >= 0 else marked_mask(ids, cards)
+	var mediums_mask: int = pre_mediums_mask if pre_mediums_mask >= 0 else relay_mediums(ids, cards)
 	var omen_all: int = 0
 	for oc in cards:
-		omen_all |= omen_mask(ids, oc)
+		if oc.has("omen_claimants"):
+			for ocl in oc.omen_claimants:
+				var oi: int = int(id_idx.get(str(ocl), -1))
+				if oi >= 0:
+					omen_all |= 1 << oi
 
 	var non_curse_exec: int = _non_curse_executed_mask(view, ids)
 	var non_curse_rev_milli: int = int(round(Tuning.Workshop.REVENANT_NON_CURSE_WEIGHT * 1000.0))
@@ -373,8 +377,14 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 			flags |= (1 << 2)
 		if bool(card.get("content_only", false)):
 			flags |= (1 << 16) # RoleConstraints.FlagContentOnly
-		if omen_mask(ids, card) != 0:
-			flags |= (1 << 18) # RoleConstraints.FlagOmenWindow
+		if card.has("omen_claimants"):
+			var c_omen: int = 0
+			for ocl in card.omen_claimants:
+				var oi: int = int(id_idx.get(str(ocl), -1))
+				if oi >= 0:
+					c_omen |= 1 << oi
+			if c_omen != 0:
+				flags |= (1 << 18) # RoleConstraints.FlagOmenWindow
 
 		var src_str: String = str(card.get("source", ""))
 		var src_idx: int = int(id_idx.get(src_str, -1))
@@ -596,8 +606,8 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 	SolverBackend.record_boundary_call("RoleConstraints.fits_weights", pack_u)
 	return {"header": header, "pub_roles": pub_roles, "forced_lamp": forced_lamp, "card_ints": card_ints, "live_cards": live_cards, "role_map": role_map, "id_idx": id_idx}
 
-static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_handle: int, sub_indices: PackedInt32Array, cards: Array, knowledge: Dictionary, answers: Dictionary, bluffs: bool, use_coarse_memo: bool, memo_slot: int = -1) -> PackedFloat64Array:
-	var packed: Dictionary = _pack_eval_inputs(view, ids, cards, knowledge, answers, bluffs, use_coarse_memo)
+static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_handle: int, sub_indices: PackedInt32Array, cards: Array, knowledge: Dictionary, answers: Dictionary, bluffs: bool, use_coarse_memo: bool, memo_slot: int = -1, pre_marked_m: int = -1, pre_mediums_mask: int = -1) -> PackedFloat64Array:
+	var packed: Dictionary = _pack_eval_inputs(view, ids, cards, knowledge, answers, bluffs, use_coarse_memo, pre_marked_m, pre_mediums_mask)
 	var fallback_worlds: PackedInt64Array = _pack_worlds_if_needed("RoleConstraints.fits_weights", universe, u_handle)
 	if memo_slot >= 0:
 		return SolverBackend._bridge().RoleFitsWeightsMemoByHandle(memo_slot, u_handle, sub_indices, fallback_worlds, packed.header, packed.pub_roles, packed.forced_lamp, packed.card_ints)

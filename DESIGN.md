@@ -71,6 +71,12 @@ it means the game must teach its own way of thinking and make evidence very read
 5. **The player builds the case.** Deduction is expressed by assembling evidence into
    arguments and persuading the town, not by the game drawing conclusions. NPCs must not
    out-deduce the player.
+
+   **But when the evidence really has closed in on evil, the town should be able to see it**
+   (Astra, endorsed by Michael, Dec 23). Playtest 84166 is the example to preserve: "a game where we
+   want the solver to be powerful enough to recognize that the walls have closed in on evil. Any
+   future changes intended to make the town less independently competent should ideally preserve this
+   kind of ending." See [the review](docs/playtests/84166.md).
 6. **Hindsight reveal.** End of case shows the full grimoire: who was what, who was
    poisoned when, and every lie.
 
@@ -378,7 +384,9 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
     top three, by the same ranking as the nightly read.
   - **The player's setting** (Michael, Dec 6; renamed Dec 7), chosen before the case on the
     options screen and fixed for it:
-    - **Friendly:** a full good lean all case.
+    - **Friendly:** a full good lean all case. The Seer's Red Herring is a weighted draw,
+      favoring first-night and soft information gifts, not automatically the Martyr; the
+      strongest information gifts are disfavored (#1279).
     - **Balanced:** the nightly read; the default.
     - **Spiteful:** a full evil lean all case.
 
@@ -425,7 +433,9 @@ plans; evil bluffers answer the same way and fake the result.
 **Warden saves.** After a quiet night (Demon alive) on which a good Warden guarded
 someone, the Warden believes they made the save with confidence 1 / (1 + living public
 Veteran claims other than themselves). At 0.5 or more they believe it: their trust in the
-protectee rises, and if they trust the protectee enough they tell them.
+protectee rises, and if they trust the protectee enough they tell them. Coming out before the
+town, a Warden tells of the saves so far, and once out tells each new one at the next meeting. An evil
+Warden bluff tells its made-up ones the same way (Michael, Dec 22).
 
 What a listener makes of a claimed save (Michael, Dec 22; it was a flat 70%) depends on what else
 could explain the quiet night:
@@ -786,7 +796,8 @@ The meeting's `present` is the same act in public.
   over the board's right edge: a handle by default, free drag with snaps at half and full
   width. Double-click, drag or right-click adds a card; dragging it back out (or
   right-click) removes it, with one step of undo. Clear Workshop takes everything off,
-  and Undo brings it back. Add Premise, Add Profile Info and Solver Tools (Circumstantial
+  and Undo restores only what that removal took, preserving cards, links, and filings
+  made since (#1295). Add Premise, Add Profile Info and Solver Tools (Circumstantial
   Evidence, Trace Solver, Whereabouts Solver) sit beside the title, the view buttons along the
   bottom, and each premise files its own case (Michael, Dec 22).
 - **Filed cases** wait in a fold-up tray under the grid and pin to the board where
@@ -871,7 +882,9 @@ The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd
   `HONEST_TIP` there. Mistaken is allowed only where a cause the script allows could have
   fooled that gift (`honest_allowed`): poison or Delusion any reading, a Red Herring only
   the Seer's, Marked any of its gifts' readings but one that only speaks for people. With none, the option
-  is off.
+  is off. Switching a relayed-reading challenge from the deceased reader to the Medium
+  never silently chooses lying; if no applicable challenge remains selected, filing is
+  blocked until the player chooses one or removes it (#1256, #1267).
 - **Premise → card links** mean "this card's line runs through that premise", and the
   canvas labels them "given <premise>" (#159, triage 5.1).
 - **File case** turns it into a presentable case, usable as a premise later.
@@ -1018,8 +1031,14 @@ player's case; it doesn't search for theories.**
   held or the same grounds already known). The scoped reply supplies reasons, not the
   verdict. Partial agreement is not a promise to vote; the reply can say how short the
   case left them. Evil speaking through cover uses the same reply family, with its
-  cover's vote margin rather than its real intentions (#1056). During the meeting
-  refreshes are held until each speaker's turn.
+  cover's vote margin rather than its real intentions (#1056). On an accusation against
+  one other living villager, replies can explicitly distinguish agreement without a yes
+  vote from rejecting the case while still intending to hang on prior grounds (#1314,
+  #1318); both full replies and short public reactions can do this. Non-evidential vote
+  reluctance isn't presented as a call for more evidence. During the meeting
+  refreshes are held until each speaker's turn. A case that has convinced someone isn't
+  called too complicated merely because explanation search ran out; that reply is reserved
+  for unmoved listeners overwhelmed by a case beyond their report capacity (#1313).
 - **Cost model:** cost ≈ listeners × refreshes × evaluations × cost per evaluation. A
   per-world fact is cheap; new hidden state multiplies everything. Speed budget (user's
   machine): meeting entry and presenting about 2 s, nominations under 1 s.
@@ -1263,6 +1282,10 @@ true: open or pressed ones own up, the rest stonewall. A good walker pressed wit
 sighting, or disclosing a walking gift later, owns the earlier lie ("So yes: I was out…").
 Evil with a planned walking bluff does the same in private, for the nights its bluffed duty
 accounts for, so neither the reveal nor the owned lie is a tell.
+A person claiming home can also blame a Changeling for a townsperson's sighting in
+public, including at a nomination (#1322). Both sides can use the excuse, but not against
+the player's Lookout, or if they know the Changeling was already dead. It adds no evidence
+beyond a plain denial, and they keep to one account for that night.
 
 ### The town talks (NPC to NPC)
 
@@ -1497,6 +1520,8 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
 - **Lamplighter bluff (#1198):** builds a count from known and claimed walkers, not the
   true number out, and keeps a small adjustment while its justification holds. The
   Storyteller also uses the claim-based count to choose plausible broken readings.
+  Past the judge's mixing cap, a Lamplighter count told by evil says nothing; a good
+  teller's spare count is still taken in full (#1255).
 - **Planted sightings (#1226):** a public denial stops fresh invented sightings against
   that frame the following day. When a kill-site sighting is available, evil favors a
   planter who lives on the murder block.
@@ -1538,18 +1563,18 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
 
 ### Decided and open directions (evil)
 
-- **Evil backs into a bluff** in four cases:
+- **Evil backs into a bluff** in five cases:
   - **Its planned gift is taken:** if it hasn't claimed yet and someone else claims its gift first, it takes a
     spare from evil's bluff list (`switch_taken_bluff`, #390).
   - **Caught out at night:** pressed again about a night out, it may claim a walking gift that explains it, in
     private or at the podium. Only from its own spares; with none, it stays put.
   - **A deliberate double claim:** a Minion may take a gift it has heard someone claim, to cast doubt on them.
   - **The Martyr's declaration:** an evil soul that declares switches its bluff to Martyr.
-
-  **Decided, not live (Michael, Dec 22):** before claiming, evil drops a planned Lamplighter once it learns a Night
-  Watch is in play. A rumour or a reading naming two people is enough. It prefers a spare that stays home at night;
-  with no spare, it guesses at a gift from the claims it knows, keeping an accidental double claim unlikely. The
-  Sexton isn't covered.
+  - **A Night Watch is in play** (Michael, Dec 22; `sim/lamp_bluff.gd`): before claiming, evil drops a planned
+    Lamplighter once it learns of one. A claim, a rumour, or a reading naming two people is enough, but not one
+    evil made up or broke. It takes a spare that stays home at night first, otherwise the next on its list. With
+    no spare it guesses at a gift on the script that it has no sign anyone holds, leaving hinted gifts for last.
+    The Sexton isn't covered.
 
   **Not going ahead:** switching just because another gift would serve better (closed unbuilt, Michael, Nov 20).
 - **Throw a teammate under the bus** beyond what the override gives: a pressured minion
@@ -1616,7 +1641,10 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
      gives their account of that night instead (#134); against a reading, *red herring* (named in two+ shared Seer yeses),
      *pair_other*, *lying* (if confident) or *misled*; else a plea. Reveals, confessions
      and reading challenges enter listeners' ledgers as undoable claims and challenges;
-     pleas and rival suggestions are speech. **Block safety:** while someone else is
+     pleas and rival suggestions are speech. A nominee with no better defence may say
+     they are being framed if they suspect the nominator is evil or caught the main
+     evidence as a lie. Evil applies the same test through cover, and neither uses it
+     against the player's nomination (#1316). **Block safety:** while someone else is
      firmly on the block, defence reveals and confessions are damped. Evil uses its bluff
      and has no secret.
    - **Podium press:** ask the nominee one public question about their role/readings, a

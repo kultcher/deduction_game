@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "I was out because I'm the {role}. That accounts for my nights.",
 	"defence_lying": "Then {source} is lying. Stop taking their word and look at who benefits.",
 	"defence_lying_alone": "{source} is lying. Stop taking their word and look at who benefits.",
+	"defence_lying_night": "{source}'s word on {when} is false. I was home that night. Find out why they said it.",   # Michael, Dec 22
 	"press_witness_lying": "{witness} is lying.",
 	"defence_lied": "{source} lied. Their being dead doesn't change it.",
 	"doubt_own_gift": "My readings don't hold up. Something may have turned my gift.",
@@ -172,6 +173,8 @@ const LINES = {
 	"chime_partly": "Maybe. Needs checking.",
 	"chime_unconvinced": "Doesn't hold.",
 	"chime_other": "Doesn't hold. Look at {name}.",
+	"chime_no_hang": "Agreed. Not enough to hang.",   # Michael, Dec 22
+	"chime_would_hang": "Not convinced. Voting to hang anyway.",   # Michael, Dec 22
 	"augur_reading_hot": "Hot. In the {phase} of {day}, at {building}, the Demon was there with me.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was near.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no evil near me.",
@@ -205,7 +208,7 @@ const LINES = {
 	"present_partial_near": "Close. A little more and I'd vote against {target}.",   # Michael, Dec 15
 	"present_partial_far": "Moves me slightly. Still a long way from voting against {target}.",   # Michael, Dec 15
 	"present_accept_no_hang": "Agreed. Not enough to hang {target}.",   # Michael, Dec 22
-	"present_reject_would_hang": "That doesn't help. I'm voting to hang {target} regardless.",   # Michael, Dec 22
+	"present_reject_would_hang": "I'm not convinced by that. I'm voting to hang {target} regardless.",   # Michael, Dec 22
 	"present_unmoved": "Those reports don't change my assessment of {target}.",
 	"present_already": "Already factored that in on {target}.",
 	"present_alt_accept": "{demon} as the Demon with {accomplice} evil too still fits the order of events, though on weight of evidence this shifts my read on {target}.",
@@ -383,7 +386,8 @@ const LINES = {
 	"confront_reader_lying": ["{reader}'s lying. Look at them, not me."],
 	"confront_gift_turned": ["{reader}'s gift is turned. Don't build on it."],
 	"confront_suggest_confessor": ["If I was seen on {night}, that's the Confessor. Not me."],
-	"confront_suggest_changeling": ["Not me on {block}. Something's wearing my face. Find it."],
+	"confront_suggest_changeling": ["Not me on {block}. Something might be wearing my face. Look into it."],   # Michael, Dec 22
+	"suggest_changeling_public": "Not me on {block} on {night}. I was home. Might be a Changeling. Worth checking.",   # Michael, Dec 22
 	"confront_deny": ["No. Whatever {reader} says about {night}, it's wrong."],
 	"confront_deny_plain": ["That reading's wrong. I'm not evil. Move on."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading had me with {dead}. The Demon took {dead}. That leaves me. It's wrong. Look at {liar}."],   # Michael, Dec 12

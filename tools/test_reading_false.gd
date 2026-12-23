@@ -32,6 +32,7 @@ func check(ok: bool, label: String) -> void:
 func _init() -> void:
 	_main()
 	_seer_checks()
+	_warden_check()
 	print("Reading false: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -73,11 +74,6 @@ func _main() -> void:
 	var rumour: Dictionary = {"day": 0, "phase": 3, "role": "rumormonger", "data": {"pair": [x.id, found.y], "secret": secret}}
 	var r_res: Dictionary = LieGuilt.reading_false(w, x, a.id, rumour)
 	check(not r_res.is_empty() and float(r_res.p_false) > 0.3, "a Rumormonger's secret I know I don't hold, on me and another: its content is checked (%s)" % [r_res])
-	# A Warden's guard walks to its target's home (Codex on #771): a built report places it there,
-	# so a good Warden guarding me remains a fair explanation.
-	var guard: Dictionary = {"day": 1, "phase": 3, "role": "warden", "data": {"target": x.id, "saved": false}}
-	var g_res: Dictionary = LieGuilt.reading_false(w, x, a.id, guard)
-	check(not g_res.is_empty() and float(g_res.honest_share) > 0.05, "a Warden's guard of me, built from its entry, keeps its honest teller (%s)" % [g_res])
 	# A reading observed inside a fallen Ill-Omened window carries its claimants, as
 	# LiveAssessment marks the plan's own (Codex on #771): poison can only add an honest
 	# explanation, never make the reading more surely false.
@@ -254,3 +250,31 @@ func _seer_checks() -> void:
 	bare.world_options["identities"] = false
 	bare["cards"] = [{"id": "sx", "kind": "report", "source": a.id, "role": "seer", "data": {"pair": [x.id, found.z], "yes": true}, "observed_at": {"day": 0, "phase": "night"}}]
 	check(SourceDoubt.reading_false_share(bare, bare.cards[0], xplan.prepared.listener).is_empty(), "with no identities in the view, a Seer reading is unscored, never proven false")
+
+
+## A Warden's guard walks to its target's home (Codex on #771): a built report places it there, so a good
+## Warden guarding me remains a fair explanation. Its own case, with a teller the listener doesn't suspect: in the
+## case above, the teller came to be the Demon, whom the listener's own readings pointed at, and little honest
+## share was left for any claim of theirs (seed 100000, Dec 23).
+func _warden_check() -> void:
+	var found: Dictionary = Seeds.search(2, func(g):
+		var w = g.w
+		if not "warden" in w.case_script.town:
+			return {}
+		for x in w.living_good():
+			var plan: Dictionary = g._workshop_plans.get(x.id + ":good", {})
+			if plan.is_empty() or not plan.get("ready", false):
+				continue
+			var claimed: Array = plan.prepared.view.cards.filter(func(c): return str(c.get("kind", "")) in ["claim", "report"]).map(func(c): return str(c.get("source", "")))
+			for a in w.npcs:
+				if a.alive and a != x and not a.id in claimed and Mind.susp(x, a.id) < 0.05:
+					return {"x": x.id, "a": a.id}
+		return {})
+	check(not found.is_empty(), "found a listener and an unclaimed teller it doesn't suspect")
+	if found.is_empty():
+		return
+	var w = found.g.w
+	Mind.flush_beliefs(w)
+	var guard: Dictionary = {"day": 1, "phase": 3, "role": "warden", "data": {"target": found.x, "saved": false}}
+	var g_res: Dictionary = LieGuilt.reading_false(w, w.by_id[found.x], found.a, guard)
+	check(not g_res.is_empty() and float(g_res.honest_share) > 0.05, "a Warden's guard of me, built from its entry, keeps its honest teller (%s)" % [g_res])

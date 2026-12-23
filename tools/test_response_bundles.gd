@@ -120,6 +120,15 @@ func _run() -> void:
 	var big: Dictionary = Bundles.arrange(many, "nobody", "The room")[0]
 	check(Bundles.arrange(many, "nobody").filter(func(s): return s is Dictionary and s.has("speaker") and not s.get("bundled", false)).size() == 1, "one stance, one full answer")
 	check(big.room.people.size() == 7 and big.room.heading == "The room", "the strip has the heading and everyone else (%d)" % big.room.people.size())
+	# How they'd vote, when it parts from what they make of the case (Michael, Dec 22).
+	var agrees: Dictionary = _e("bart", 0.5, "accept", "Full.", 0.2, 0.5, 1, {"vote_reply": "no_hang"})
+	var refuses: Dictionary = _e("odette", 0.5, "reject", "Full.", 0.0, 0.5, 2, {"vote_reply": "would_hang"})
+	check(Bundles.chime(agrees, 0) == "Agreed. Wouldn't hang them." and Bundles.room_kind(agrees) == "convinced", "one who agrees but wouldn't hang says both, among the convinced")
+	check(Bundles.chime(refuses, 0) == "It seems thin to me. I'd hang them anyway." and Bundles.room_kind(refuses) == "unconvinced", "one who turns it down but would hang says both, among the unconvinced")
+	check(Bundles.chime(_e("bart", 0.5, "accept", "Full.", 0.2, 0.5, 1), 0) == "Aye.", "without it, the line is the usual one")
+	for v in preload("res://sim/dialogue_voices.gd").VOICES:
+		for key in ["chime_no_hang", "chime_would_hang"]:
+			check(str(preload("res://sim/dialogue_voices.gd").VOICES[v].get(key, "")).length() in range(12, 48), "%s has a short %s" % [v, key])
 	check(Bundles.agreement_line("bart", 0) == "Aye." and Bundles.agreement_line("bart", 1) == "Same.", "agreement lines alternate in the speaker's voice")
 
 	# A real meeting: every listener's answer is said once, as a representative, a bundled log
@@ -180,6 +189,38 @@ func _run() -> void:
 	stage._fill_room()
 	var widths: Array = stage.room_row.get_children().filter(func(b): return not b.is_queued_for_deletion()).map(func(b): return b.get_child(1).custom_minimum_size.x)
 	check(widths.size() == 2 and is_equal_approx(widths[0], widths[1]) and widths[0] >= stage.ROOM_TEXT_FLOOR, "every column in the strip is one width, so the portraits are evenly spaced (%s)" % str(widths))
+	# At a larger UI scale the view is narrow (125% and 150%: about 580x530 and 500x386): the strip holds
+	# everyone inside it, with every word, and leaves room for the speech (Michael, Dec 22: "check that
+	# they fit the strip at every UI scale").
+	var holder := Control.new()
+	root.add_child(holder)
+	stage.reparent(holder)
+	stage.votes_for = func() -> String: return "7 to put Lian on the block instead of Constance; 6 to tie (no one will be executed)."
+	stage.set_status("Town Speaks")
+	var crowd: Array = []
+	for c in ["agnes", "bart", "constance", "dorian", "edda", "fenwick", "hollis", "isolde"]:
+		# Each person's own longest short answer.
+		var longest: String = ""
+		var voice: Dictionary = preload("res://sim/dialogue_voices.gd").VOICES[c]
+		for k in voice:
+			if str(k).begins_with("chime_") and str(voice[k]).replace("{name}", "Constance").length() > longest.length():
+				longest = str(voice[k]).replace("{name}", "Constance")
+		crowd.append({"speaker": c, "name": c, "text": longest, "own": longest})
+	for view in [Vector2(974, 721), Vector2(582, 530), Vector2(500, 386)]:
+		holder.size = view
+		stage.room = {"heading": "On the claim about Lian:", "people": crowd}
+		stage._fill_room()
+		for i in 3:
+			await process_frame
+		var strip: Rect2 = stage.room_panel.get_rect()
+		var shown: Array = (stage.room_grid if stage.narrow() else stage.room_row).get_children().filter(func(b): return not b.is_queued_for_deletion())
+		var words: Array = shown.map(func(b): return b.get_child(1))
+		check(shown.size() == crowd.size() and Rect2(Vector2.ZERO, view).encloses(strip), "at %s everyone's in the strip, inside the view (%s)" % [view, strip])
+		check(words.all(func(l): return l.get_visible_line_count() == l.get_line_count()), "with every word")
+		var talk: Rect2 = stage.bubble.get_rect()
+		check(talk.size.y >= 80.0 and talk.end.y <= strip.position.y and stage.status_pill.get_rect().end.y <= talk.position.y + 1.0, "and the speech has its room between (%s)" % talk)
+		check(stage.controls.get_rect().position.y >= talk.end.y - 1.0 and stage.controls.get_children().filter(func(c): return c.visible).all(func(c): return stage.controls.position.y + c.position.y + c.size.y <= strip.position.y + 1.0), "with the buttons on one line under it")
+	stage.votes_for = Callable()
 	stage.room = stage.current.room
 	stage._fill_room()
 	stage.advance()

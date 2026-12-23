@@ -35,6 +35,7 @@ test_card_wording_fixes
 test_carried_answers
 test_case_eval
 test_case_metrics_dead
+test_case_reply_vote
 test_case_script
 test_caught_lie_softening
 test_caught_lying
@@ -90,6 +91,8 @@ test_fixes_crowd_augur_lovers_pan
 test_fixture_claims
 test_forced_bluffs
 test_framed_defence
+test_framed_plea
+test_frameless_bluffs
 test_gift_doubt
 test_gift_doubt_good
 test_gossip_tiers

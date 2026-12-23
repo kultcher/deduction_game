@@ -5,7 +5,7 @@ behaves. Lantern hasn't checked how the town reckons with it.
 Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated.
-- **Part 2 is how it works today,** read from the code at `59d402bb` (Dec 22).
+- **Part 2 is how it works today,** read from the code at `59d402bb` (Dec 22), with #1300 added.
 - **Part 3 is where the two differ.** Nothing there has been settled in either direction.
 
 The rules every role shares are in [general_rules.md](general_rules.md). Evil roles use the same layout, with the
@@ -109,10 +109,11 @@ Evil goes by *public* claims here, and assumes an unclaimed gift works.
 | They claim the Warden | 3.0 |
 | They claim the Sexton | 2.0, but always in the last group |
 | They're a likely Warden, and the Demon has a victim tonight | 2.5 if the victim claims an information gift, otherwise 1.2 |
-| What the Poisoner has learned of them, from its own ears and eyes or from a teammate | Up to 3.0 |
+| What the Poisoner has learned of them in private, itself or from a teammate | Up to 3.0 |
 | Luck | 0 to 1.5 |
 
-**What it has learned** adds up from:
+**What it has learned** in private adds up from the list below. A sighting told to the whole town doesn't count
+(#1300).
 
 | | Points |
 |---|---|
@@ -136,7 +137,7 @@ Evil considers this for a good person who has publicly claimed a gift that keeps
   start pointing at good people.
 
 The first night either is true, evil tosses a coin and sticks to the answer. If it commits, the Poisoner leans to
-them (4.0) and the Demon spares them (−4.0) while the Poisoner lives. It gives up when:
+them (4.0) and the Demon spares them (−8.0) while the Poisoner lives. It gives up when:
 - a reading from a poisoned night still came out true and pointed at evil;
 - the gift is spent;
 - evil starts to take them for Delusional.
@@ -178,7 +179,7 @@ kill.
 | `Evil.INTEL_THREAT_CAP` | 3.0 | The most that what it has learned can add |
 | `Evil.POISON_NOISE` | 1.5 | Luck |
 | `Evil.POISON_KEEP_CHANCE`, `POISON_KEEP_MIN_CLEARS`, `POISON_KEEP_BONUS` | 0.5, 2, 4.0 | Keeping someone poisoned |
-| `Evil.KILL_KEEP_POISONED` | −4.0 | How far the Demon spares them |
+| `Evil.KILL_KEEP_POISONED` | −8.0 | How far the Demon spares them |
 | `Workshop.SELF_DOUBT_TRIGGER` | 0.3 | When a reader doubts their gift aloud |
 | `Workshop.CHALLENGE_POISONER_SCALE` | 0.12 | How far a mistaken reading points at whoever was seen there |
 
@@ -191,8 +192,8 @@ kill.
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | Ignores a sighting of evil told to the whole town (Dec 22) | Still counts it, at 2.0. Decided, and built on a branch; not merged. | Beadle |
-| 2 | The Demon spares someone kept poisoned twice as strongly (Dec 22) | −4.0; going to −8.0. Decided, and built on a branch; not merged. | Beadle |
 | 3 | Not ruled: a gift the Poisoner was told about in private | Whether a gift is spent goes by public claims only. So someone who privately tells it "I'm the Clerk" looks *more* worth poisoning (1.5), though that gift is long spent. Beadle confirms it from the code, and would treat a gift told in private as if it were claimed in public. | Michael, Beadle |
 | 4 | Keep a "strong ongoing gift" poisoned (Dec 20) | It can only happen to a Seer, a Dowser or a Magistrate. Evil has to check their readings against what it knows, and those are the only ongoing gifts it checks. A Night Watch, Confessor or Augur is never kept. Beadle confirms it from the code: evil could judge all three, but it's a real addition. | Michael, Beadle |
 | 5 | Not ruled | Nothing steers its bluff toward a gift that walks, so it may claim to stay home while being seen out most nights. For the Changeling, which also walks every night, Michael chose no steering either way (Dec 12). | Michael |
+
+*Rows 1 and 2, on town-wide sightings and sparing someone kept poisoned, are built (#1300).*

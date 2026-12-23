@@ -10,11 +10,66 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 
 ## Dec 23, 2026
 
-### What the player sees (Herald)
+### Evil's behaviour (Beadle)
+- **Whom the Demon kills** (Michael). Having shared a reading that points at evil no longer counts, because the gift
+  someone claims covers it, and a murder makes the town believe the victim's old readings more. One told to evil in
+  private still counts until its owner claims. Someone whose gift is used up for good is a poorer victim, except the
+  Veteran and Sexton. The Demon spares someone evil is keeping poisoned much more often. Scoring 82 kill nights both
+  ways, the victim changed on 7. Golden re-baselined. #1300
+- **The Poisoner ignores sightings of evil told to the whole town** (Michael). Ones told to it in private still count.
+  #1300
+- **Evil never takes an Archivist for Delusional** while Marked is on the script (Michael), since a Marked soul shown
+  as a Minion looks just the same. #1300
+- **Evil's Surveyor bluff about a block its frame shares with the Demon** says "same" 65% of the time, up from 35%, and
+  always when only those two live there (Michael). #1300
+- **Evil drops a planned Lamplighter bluff once it learns a Night Watch is in play** (Michael), since a real one can
+  show its made-up counts wrong. A claim, a reading or a Clerk's pair is enough. It prefers a spare gift that stays
+  home at night. With no spare, it guesses at a gift it has no sign anyone holds. Not measured in ordinary games. #1308
+
+### What people say and do at the meeting (Beadle)
+- **Wardens tell the town their saves** (Michael), when they come out and at the next meeting for each new one. Evil's
+  Warden bluffers tell made-up ones the same way. #1304
+- **Replies say when the vote doesn't match the answer:** "You've moved me. Not enough to hang Nisha", or "Nothing new
+  there. I'll still vote to hang Nisha". They're rare, 10 of 171 answers in test games. #1314, #1318
+- **A few more voices against a nominee.** Someone speaks against in about 1 nomination in 7, up from 1 in 12, and the
+  votes hardly change. Most of the new voices are evil's, or against good nominees. Golden re-baselined: one good win
+  on day 3 no longer comes that day. #1323
+- **"I'm being framed":** a nominee may say so, naming nobody, when it takes its nominator for evil or has caught a lie
+  at the heart of the case. Never when the player nominates it. Golden re-baselined. #1316
+- **Blaming a Changeling in public:** someone seen out who says they were home may tell the town that something wore
+  their face. It comes up about twice a game, from good and evil about equally, and is no better a defence than a plain
+  denial. Golden re-baselined. #1322
+
+### What the player sees (Herald, Quill)
+- **"On the block" has its own section in the meeting view,** with the person's portrait, name and votes. The curse
+  line now names the Revenant. #1311
+- **"I couldn't follow this case" is said only of a case that's too big** (Michael). Across six playtests it would
+  have been said once instead of 19 times. #1313
+- **"Already heard" and "Mostly heard"** sit beside a case's badge when the town knew most of it already. In 38229 a
+  Strong case barely moved anyone for that reason. #1306
+- **"You were there!"** answers a question about a time and place you shared with them. People you'd already seen are
+  named like anyone else. #1309
+- **The room strip fits at 125% and 150% UI scale,** in two columns, so nobody's short reply runs off the edge. #1315
+- **"Night Walker."** in bold leads the script page's text for everyone who goes out at night, and "Night Walker
+  (one-time)." the Sexton's. #1303
+- **Playtest fixes:** the Case Board's `ward` filter now also shows scorched sigils. A Revenant's curse stands out in
+  the text log, in bold red. The Trace Solver opens tall enough to use without scrolling. #1302
 - **Workshop Undo keeps what you've done since** (Michael). It brings back only what the last removal took. After a
   clear, the old case comes back beside the new one. #1295
 - **Passing on a Confessor's reading** no longer copies the Confessor's own turn of phrase. Tavern gossip had carried
   Odette's "Disappointingly pure, as it happens" word for word, which could give the reader away. #1299
+
+### Speed (Argon)
+- **The judge reuses more of its work,** for about 1% off a passive game. No change to what anyone thinks or does. #1319
+- **What each role costs in speed is measured:** burdens more than double the judge's work, and the Night Watch is the
+  dearest gift. #1317
+
+### Tests and logs
+- **The end-of-case summary counts every lie told.** Its old figure was a count per listener, not a
+  total: 38229 showed 13 where 34 were told. #1312
+- **The log shows how far a case's own cards moved each listener.** A Strong case in 38229 had looked as if it did
+  nothing. #1301
+- **The value-tally suite is fixed.** It had failed since #1308, by relying on who survived one game. #1321
 
 ## Dec 22, 2026
 
@@ -139,23 +194,7 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Three agency suites, red since Dec 21, are fixed.** Their checks were stale; the judge hadn't changed.
   #1251
 
-### Decided, not yet built
-- **The Demon's kill:** a shared reading that points at evil stops counting, and a spent gift makes someone a less
-  likely victim. Open hostility to evil still counts. The Demon spares someone it's keeping poisoned twice as
-  strongly. Beadle.
-- **The Poisoner** also ignores sightings of evil told to the whole town. Beadle.
-- **Evil never takes an Archivist for Delusional** while Marked is on the script. Beadle.
-- **Evil's Surveyor bluff,** when the person it's framing shares a block with a teammate: "same" is favoured if that
-  teammate is the Demon. If only those two live there, "mixed" is avoided for the Demon's sake. Beadle.
-- **Evil drops a Lamplighter bluff once it learns a Night Watch is in play,** if it hasn't claimed yet. A rumour or a
-  reading naming two people is enough. It prefers a spare gift that stays home at night; with none left, it guesses
-  at one nobody seems to hold. In 84166 the Demon claimed Lamplighter when the Night Watch's lists had already ruled
-  it out. The Sexton isn't covered. Beadle.
-- **Wardens tell the town their saves,** when they claim and at the next meeting for each new one. Evil's Warden
-  bluffers do the same with invented ones. Beadle.
-- **On a bigger block shared by the framed person and the Demon,** evil's Surveyor bluff says "same" 65% of the time.
-  Beadle.
-- **Two clearer replies to a case** (written, #1298): when to say them is still to be built. Beadle.
+### Other decisions
 - **The Warden stays as it is:** a claimed save lifts people less in real games than in the test town, and that's fine.
 - **To the backlog:** a Case Workshop tutorial that builds a few cases of varying complexity, and a Warden
   allowing for a Hexer before it believes in its own save. The exploration backlog gets evil clearing a good soul to

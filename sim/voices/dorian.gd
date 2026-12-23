@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "I was only out at night because I'm the {role}! I wasn't doing anything wrong, I swear!",
 	"defence_lying": "Then {source} is lying! I don't know how to say it any plainer—ask why they're framing me!",
 	"defence_lying_alone": "{source} is lying! I don't know how to say it any plainer: ask why they're framing me!",
+	"defence_lying_night": "{source}'s wrong about {when}. No, not wrong, lying! I was home that night. Please, ask them why they'd say that!",   # Michael, Dec 22
 	"press_witness_lying": "{witness} is lying, honestly, I wasn't there!",
 	"defence_lied": "{source} lied. I'm sorry, I know they're gone, but they did!",
 	"doubt_own_gift": "I'm sorry, I keep going over my readings and they feel wrong. What if something's turned my gift?",
@@ -172,6 +173,8 @@ const LINES = {
 	"chime_partly": "Probably? Sorry, some doubts.",
 	"chime_unconvinced": "Sorry, I just don't see it.",
 	"chime_other": "Sorry, no. I keep coming to {name}.",
+	"chime_no_hang": "I believe it. I couldn't hang them, though.",   # Michael, Dec 22
+	"chime_would_hang": "I don't quite see it, but I'd hang them. Sorry.",   # Michael, Dec 22
 	"augur_reading_hot": "Hot. It was Hot. In the {phase} of {day}, at {building}, the Demon was there, with me. I can't stop thinking about it.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, something evil was close. Too close.",
 	"augur_reading_cold": "Cold, thank goodness. In the {phase} of {day}, at {building}, nothing evil came near me.",
@@ -384,7 +387,8 @@ const LINES = {
 	"confront_reader_lying": ["{reader}'s lying. Sorry, but they are."],
 	"confront_gift_turned": ["I don't think {reader}'s lying, exactly. I think their gift's been turned."],
 	"confront_suggest_confessor": ["If I was seen on {night}, that was the Confessor. Not me. Honestly."],
-	"confront_suggest_changeling": ["That wasn't me on {block} on {night}. Someone wore my face, which is a horrible sentence."],
+	"confront_suggest_changeling": ["That wasn't me on {block} on {night}. Could someone have worn my face? What a horrible sentence."],   # Michael, Dec 22
+	"suggest_changeling_public": "I was home on {night}, I swear! So who was that on {block}? You don't think... something with my face?",   # Michael, Dec 22
 	"confront_deny": ["No. Sorry. Whatever {reader} says about {night}, it's wrong."],
 	"confront_deny_plain": ["That's, sorry, that's wrong. I'm not evil. Honestly."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["I know how this sounds. {liar}'s reading had me with {dead}, the Demon took {dead}, and that leaves me. It's wrong."],   # Michael, Dec 12

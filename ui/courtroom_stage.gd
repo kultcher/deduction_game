@@ -42,6 +42,8 @@ const ROOM_TEXT_W := 128.0
 const ROOM_TEXT_FLOOR := 96.0
 const ROOM_TEXT_MIN_W := 72.0
 const ROOM_TEXT_SIZE := 13
+const ROOM_GRID_TEXT_SIZE := 12
+const ROOM_GRID_FACE := 24.0
 ## Height kept for the controls between the speech and the room strip.
 const ROOM_CONTROLS_H := 44.0
 ## Room left above the status line for the breadcrumbs that sit over its box (Michael, Dec 6).
@@ -65,6 +67,7 @@ var auto_toggle: CheckBox
 var room_panel: PanelContainer
 var room_heading: Label
 var room_row: HBoxContainer
+var room_grid: GridContainer   # the strip in a narrow view: two columns, each line beside its portrait
 var room: Dictionary = {}      # what the strip is showing: {heading, people}
 var bubble: PanelContainer
 var controls: HFlowContainer
@@ -166,7 +169,7 @@ void fragment() {
 	votes_line.clip_text = true   # its height is _fit_pill's, not what a width of nothing once asked for
 	votes_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(votes_line)
-	resized.connect(_fit_pill)
+	resized.connect(_on_resized)
 	bubble = PanelContainer.new()
 	bubble.anchor_left = 0.46
 	bubble.anchor_top = 0.14
@@ -244,6 +247,11 @@ void fragment() {
 	room_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	room_row.add_theme_constant_override("separation", 8)
 	room_box.add_child(room_row)
+	room_grid = GridContainer.new()
+	room_grid.columns = 2
+	room_grid.add_theme_constant_override("h_separation", 8)
+	room_grid.add_theme_constant_override("v_separation", 2)
+	room_box.add_child(room_grid)
 	gui_input.connect(_on_input)
 	hide()
 
@@ -373,6 +381,9 @@ func hold_for(seconds: float) -> void:
 const NARROW_PILL := 490.0
 ## The least height left for the speech before the votes needed go: the bar under the circle has them.
 const SPEECH_ROOM := 150.0
+## Below this, the bar over the speech gives up its phase line too.
+const TIGHT_SPEECH := 110.0
+const SHORT_VIEW := 450.0
 
 func narrow() -> bool:
 	return size.x * 0.52 < NARROW_PILL
@@ -392,10 +403,21 @@ func _fit_pill() -> void:
 	style.content_margin_top = PILL_CRUMB_ROOM + (BlockPanel.LINE_HEIGHT if narrow() else 0.0)
 	var wide: float = size.x * 0.52
 	var tall: float = maxf(size.y * 0.10, style.content_margin_top + 34.0)
+	# Where the speech has to end: above the strip, when it's up.
+	var foot: float = size.y * 0.68
+	if room_panel.visible:
+		foot = size.y - room_panel.get_combined_minimum_size().y - 6.0 - ROOM_CONTROLS_H
+	# With little room left, the phase goes, and the speaker's name (the breadcrumbs say it).
+	var tight: bool = narrow() and foot - size.y * 0.04 - tall < TIGHT_SPEECH
+	if tight:
+		tall -= 26.0
+		style.content_margin_top -= 26.0
+	status_pill.visible_ratio = 0.0 if tight else 1.0
+	speaker_label.visible = not tight
 	var votes_h: float = 0.0
 	if votes_line.text != "":
 		votes_h = votes_line.get_theme_font("font").get_multiline_string_size(votes_line.text, HORIZONTAL_ALIGNMENT_CENTER, wide - 24.0, 14).y + 8.0
-	votes_line.visible = votes_h > 0.0 and size.y * 0.66 - tall - votes_h >= SPEECH_ROOM
+	votes_line.visible = votes_h > 0.0 and foot - size.y * 0.04 - tall - votes_h >= SPEECH_ROOM
 	if votes_line.visible:
 		votes_line.position = Vector2(size.x * 0.46 + 12.0, size.y * 0.02 + tall - 1.0)
 		votes_line.size = Vector2(wide - 24.0, votes_h - 6.0)
@@ -477,12 +499,23 @@ func _next() -> void:
 
 
 func _fill_room() -> void:
-	for ch in room_row.get_children():
-		room_row.remove_child(ch)
-		ch.queue_free()
+	for row in [room_row, room_grid]:
+		for ch in row.get_children():
+			row.remove_child(ch)
+			ch.queue_free()
 	var people: Array = room.get("people", [])
 	room_panel.visible = not people.is_empty()
 	room_heading.text = str(room.get("heading", ""))
+	room_row.visible = not narrow()
+	room_grid.visible = narrow()
+	# The shortest view (150%) gives the heading's line to the speech, which names who it's about.
+	room_heading.visible = not (narrow() and size.y < SHORT_VIEW)
+	# There the rows touch as well: eight long answers ("I don't see it, but I'd hang them") need it.
+	room_grid.add_theme_constant_override("v_separation", 0 if size.y < SHORT_VIEW else 2)
+	if narrow():
+		_fill_room_grid(people)
+		_lay_out_room()
+		return
 	var widest: float = ROOM_TEXT_W
 	if size.x > 0.0 and not people.is_empty():
 		widest = clampf((size.x * 0.97 - 16.0 - 8.0 * (people.size() - 1)) / people.size(), ROOM_TEXT_MIN_W, ROOM_TEXT_W)
@@ -515,6 +548,41 @@ func _fill_room() -> void:
 	_lay_out_room()
 
 
+## In a narrow view (a larger UI scale, the Steam Deck's default among them) a row of columns ran off
+## both edges and rose over the speech. Two columns, each line beside a small portrait, hold ten people.
+func _fill_room_grid(people: Array) -> void:
+	var font: Font = room_heading.get_theme_font("font")
+	var wide: float = floorf((size.x * 0.97 - 16.0 - 8.0) / 2.0) - ROOM_GRID_FACE - 6.0
+	for a in people:
+		var box = HBoxContainer.new()
+		box.add_theme_constant_override("separation", 6)
+		box.mouse_filter = Control.MOUSE_FILTER_STOP
+		box.tooltip_text = "%s: %s" % [str(a.get("name", "")), str(a.get("own", ""))]
+		var face = PortraitBadge.new()
+		face.custom_minimum_size = Vector2(ROOM_GRID_FACE, ROOM_GRID_FACE)
+		face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		face.show_person(str(a.get("speaker", "")), true)
+		box.add_child(face)
+		var said = Label.new()
+		said.text = str(a.get("text", ""))
+		said.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		said.clip_text = true   # its height is measured here, not by a label with no width yet
+		said.add_theme_constant_override("line_spacing", 0)
+		said.add_theme_font_size_override("font_size", ROOM_GRID_TEXT_SIZE)
+		said.custom_minimum_size = Vector2(wide, font.get_multiline_string_size(said.text, HORIZONTAL_ALIGNMENT_LEFT, wide, ROOM_GRID_TEXT_SIZE).y + 2.0)
+		said.add_theme_color_override("font_color", UITheme.ink_of(C.npc_color(str(a.get("speaker", "")))))
+		said.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(said)
+		room_grid.add_child(box)
+
+func _on_resized() -> void:
+	if not _built:
+		return
+	if not room.is_empty():
+		_fill_room()   # it may have become narrow, or stopped being
+	_fit_pill()
+
 ## With the strip up, the speech and the controls make way above it; without, they keep their
 ## usual place.
 func _lay_out_room() -> void:
@@ -525,6 +593,9 @@ func _lay_out_room() -> void:
 		controls.anchor_bottom = 0.98
 		controls.offset_top = 0.0
 		controls.offset_bottom = 0.0
+		controls.anchor_left = 0.46
+		controls.alignment = FlowContainer.ALIGNMENT_BEGIN
+		_fit_pill()
 		return
 	var h: float = room_panel.get_combined_minimum_size().y + 6.0
 	room_panel.offset_bottom = -6.0
@@ -534,6 +605,10 @@ func _lay_out_room() -> void:
 	controls.anchor_bottom = 1.0
 	controls.offset_top = -(h + ROOM_CONTROLS_H - 4.0)
 	controls.offset_bottom = -h
+	# One line of buttons, however narrow: they may start over the portrait.
+	controls.anchor_left = 0.03 if narrow() else 0.46
+	controls.alignment = FlowContainer.ALIGNMENT_END if narrow() else FlowContainer.ALIGNMENT_BEGIN
+	_fit_pill()
 
 
 func _finish(was_busy: bool) -> void:

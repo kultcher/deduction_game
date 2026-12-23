@@ -194,6 +194,9 @@ static func _pick_item(w, s, l):
 			var of_reading: bool = str(r.get("kind", "night")) == "reading"
 			if not of_reading and not _told(s, l, akey_r):
 				cands.append([lw, {"kind": "alibi", "about": s.id, "block": s.home_block, "day": nd_r, "from": s.id, "key": akey_r, "lied_about_me": liar_id}])
+			# Having put it down to a stolen face, it doesn't go on to call the witness a liar for it (Michael, Dec 22).
+			if not of_reading and load("res://sim/confront.gd").blamed_face(s, nd_r):
+				continue
 			if not _told(s, l, "opinion:" + liar_id):
 				var why_r: String = "claimed a reading about me that I know is false" if of_reading else "said I was out on night %d, and I was home" % nd_r
 				cands.append([lw, {"kind": "opinion", "about": liar_id, "why": why_r, "from": s.id,

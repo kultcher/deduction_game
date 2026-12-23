@@ -106,17 +106,22 @@ func _played() -> void:
 	check(absf(_sum("rapport") - d_trust) < 1e-6, "seed %d: rapport's sources add up to its movement" % seed_v)
 	check(absf(_sum("credibility") - d_cred) < 1e-6, "seed %d: credibility's sources add up to its movement" % seed_v)
 	check(absf(_sum("npc_trust") - d_npc) < 1e-6, "seed %d: NPC trust's sources add up to its movement" % seed_v)
-	_controlled(g)
+	_controlled()
 
 
-## Each attribution checked through controlled inputs on the played game's own people, not on what
-## this deal happened to do (Codex on #1150).
-func _controlled(g) -> void:
+## Each attribution checked through controlled inputs on a real town's people, not on what a deal
+## happened to do (Codex on #1150). A town of its own, at its day-2 meeting: the played game above may
+## leave fewer than two good souls alive, as it did once evil's bluffs changed (#1308).
+func _controlled() -> void:
+	ValueTally.on = false
+	var found: Dictionary = Seeds.search(2, func(x): return {"ok": true} if x.w.living_good().size() >= 2 else {}, NPCS)
+	ValueTally.on = true
+	check(not found.is_empty(), "a day-2 town with two living good souls to work with")
+	if found.is_empty():
+		return
+	var g = found.g
 	var w = g.w
 	var good: Array = w.living_good()
-	check(good.size() >= 2, "two living good souls to work with")
-	if good.size() < 2:
-		return
 	var l = good[0]
 	var o = good[1]
 	# NPC trust: a real agreement (Social.agreement_trust) is noted at its actual change.

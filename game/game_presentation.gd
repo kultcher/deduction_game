@@ -642,7 +642,11 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 		var after: float = WP.bounded_suspicion(mind, target, 0.0)
 		var vote_after = _vote_on(g, n, target)
 		var standing: Dictionary = WP.room_standing(kind, before, after, bool(r.get("masked", false)))
-		answers.append({"id": n.id, "name": n.name, "lines": r.get("lines", []), "facts": r.get("facts", []),
+		# Whether its answer says how it would vote (Presentations.render_workshop_reply): in the strip too.
+		var said_vote: String = ""
+		if not r.get("lines", []).is_empty() and r.lines[0] is Dictionary:
+			said_vote = str(r.lines[0].get("vote_reply", ""))
+		answers.append({"id": n.id, "name": n.name, "lines": r.get("lines", []), "facts": r.get("facts", []), "vote_reply": said_vote,
 			"agreement": float(r.get("agreement", 0.0)), "stance": str(r.get("dialogue", {}).get("stance", "")),
 			# Movement toward the case's claim: a clearing case (good, Marked) is persuasive when
 			# suspicion falls (Codex on #806), as WorkshopPresentation.belief_toward has it.

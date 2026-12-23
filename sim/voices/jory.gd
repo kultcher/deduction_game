@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "I was out at night because I'm the {role}! That's the whole reason!",
 	"defence_lying": "Wait—then {source} is lying! Straight up lying! Ask why they're pointing at me!",
 	"defence_lying_alone": "{source} is lying! Straight up lying! Ask why they're pointing at me!",
+	"defence_lying_night": "{source}'s word on {when}? Made up! I was home that night! Ask why they're pointing at me!",   # Michael, Dec 22
 	"press_witness_lying": "{witness}'s lying! They never saw me!",
 	"defence_lied": "{source} lied! I know they're gone, but they did!",
 	"doubt_own_gift": "Wait, my readings feel all wrong! What if something messed with my gift?",
@@ -171,6 +172,8 @@ const LINES = {
 	"chime_partly": "Maybe! Not sure yet.",
 	"chime_unconvinced": "Huh. Doubt it.",
 	"chime_other": "Not seeing it. What about {name}?",
+	"chime_no_hang": "Yep! Not hanging them, though.",   # Michael, Dec 22
+	"chime_would_hang": "Eh, not sold on it. Hanging them anyway!",   # Michael, Dec 22
 	"augur_reading_hot": "Hot! In the {phase} of {day}, at {building}, the Demon was right there with me!",
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil was close!",
 	"augur_reading_cold": "Cold! In the {phase} of {day}, at {building}, nothing evil anywhere near me!",
@@ -204,7 +207,7 @@ const LINES = {
 	"present_partial_near": "Ooh, nearly got me! A little more and I'd vote against {target}!",   # Michael, Dec 15
 	"present_partial_far": "Moves me a smidge, but I'm a long way from voting against {target}.",   # Michael, Dec 15
 	"present_accept_no_hang": "All right, you've sold me! Still not voting to hang {target}, though.",   # Michael, Dec 22
-	"present_reject_would_hang": "Didn't need that one! I'm already voting to hang {target}.",   # Michael, Dec 22
+	"present_reject_would_hang": "Eh, I'm not sold on that one. I'm already voting to hang {target}, though!",   # Michael, Dec 22
 	"present_unmoved": "Eh, I see where you're going, it just doesn't really change my mind on {target}.",
 	"present_already": "Oh, I was already right there with you on {target}!",
 	"present_alt_accept": "Okay, {demon} could still totally be the Demon with {accomplice} evil too, right? Still, looking at all this, it really changes how I see {target}!",
@@ -383,7 +386,8 @@ const LINES = {
 	"confront_reader_lying": ["{reader}'s lying!"],
 	"confront_gift_turned": ["{reader}'s gift is turned! Has to be!"],
 	"confront_suggest_confessor": ["Out on {night}? Confessor! Not me!"],
-	"confront_suggest_changeling": ["Not me on {block}! Someone wore my face!"],
+	"confront_suggest_changeling": ["Not me on {block}! Maybe someone wore my face?"],   # Michael, Dec 22
+	"suggest_changeling_public": "I was home on {night}! Maybe that was a Changeling on {block}? It could've been!",   # Michael, Dec 22
 	"confront_deny": ["No! Not true!"],
 	"confront_deny_plain": ["Wrong reading! Not evil!"],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading had me and {dead}. Demon took {dead}. Not me! Wrong!"],   # Michael, Dec 12
