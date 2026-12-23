@@ -18,6 +18,9 @@ numbers the scripts use. The scripts themselves name no character. The ones so f
 | Dorian | 21 | 24 | First cut |
 | Isolde | 22 | 24 | First cut |
 | Agnes | 19 | 22 | First cut, with supplied mouths |
+| Greta | 21 | 23 | First cut |
+| Odette | 17 | 20 | First cut |
+| Kiran | 24 | 27 | First cut |
 
 ## Run it
 
@@ -209,3 +212,9 @@ Her hair is pinned up, so only her head, eyes, mouth and earrings move.
    layer (`docs/art/puppet_decompose_skill.md`) and keep the script for the exact cut-outs.
 5. **Pick portraits that suit it:** flat paper colours, clear edges, a transparent background. Fine
    loose hair, lace or painterly shading would be much harder to cut this way.
+- **Curls too fine to separate move as one mass.** Odette's puff and the side by her far cheek each bend a
+  little, with the seam between them kept short and set in a dark gap.
+- **Don't repaint around a curl's root** when it runs on into hair of the same colour: the repaint draws a line
+  across it.
+- **Facial hair gets its own layer over the mouth.** Kiran's moustache stays still and the mouth opens beneath
+  it. The tuft on his chin looks best dropping about 4 px with the open mouths.
