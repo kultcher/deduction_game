@@ -364,8 +364,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `TRUST_VOTED_FOR` | `0.03` |  | `sim/world_meeting.gd` |
 | `TRUST_ACCUSED_ME` | `0.1` |  | `sim/mind_meeting.gd`, `sim/social.gd`, `tools/fixture_seeds.gd` |
 | `TRUST_LIED_ABOUT_ME_SHARE` | `0.95` | Lied about to its face, an NPC loses this share of its trust in the liar, scaled by how sure it is that it wasn't an honest slip (sim/lie_guilt.gd; Michael, Nov 30). TRUST_ACCUSED_ME stays the floor, so a likely honest slip still costs that much. | `sim/social.gd` |
-| `LIE_PROVEN_MIN` | `0.9` | A reading about it that its own judge finds this likely false (the reading left out; LieGuilt.reading_false) counts as a lie told about it, scaled as above by how likely the teller is evil all the same (Michael, Dec 6). Below it, the reading may just be wrong. | `sim/social.gd` |
-| `LIE_PROVEN_LIFT` | `3.0` | ...and only when what it knows lifts the reading's odds of being false at least this many times over a blank view's (the people, the script and its own self; no cards, deaths or events: SourceDoubt's p_false_prior). A Seer's "yes" on it and one other soul is false about 8 times in 9 on the base rate alone, so it is no proof; a pair with the Demon's victim, or a Martyr naming it alive, lifts the odds tenfold and more (Michael, Dec 6; Lantern, #778). | `sim/social.gd` |
+| `LIE_PROVEN_MIN` | `0.9` | A reading about it that its own judge finds this likely false (the reading left out; LieGuilt.reading_false) counts as a lie told about it, scaled as above by how likely the teller is evil all the same (Michael, Dec 6). Below it, the reading may just be wrong. | `sim/mind_defence.gd`, `sim/social.gd` |
+| `LIE_PROVEN_LIFT` | `3.0` | ...and only when what it knows lifts the reading's odds of being false at least this many times over a blank view's (the people, the script and its own self; no cards, deaths or events: SourceDoubt's p_false_prior). A Seer's "yes" on it and one other soul is false about 8 times in 9 on the base rate alone, so it is no proof; a pair with the Demon's victim, or a Martyr naming it alive, lifts the odds tenfold and more (Michael, Dec 6; Lantern, #778). | `sim/mind_defence.gd`, `sim/social.gd` |
 | `APPROACH_PHASE_CHANCE` | `0.4` |  | `sim/social_approaches.gd` |
 | `APPROACH_SCORE_THRESHOLD` | `0.35` |  | `sim/social_approaches.gd` |
 | `APPROACH_NOISE` | `0.2` |  | `sim/social_approaches.gd` |
@@ -423,7 +423,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SUPPORT_DANGER_PER_ACCUSER` | `0.15` |  | `sim/mind_support.gd` |
 | `SUPPORT_REVEAL_COST_SCALE` | `3.0` | How much the bystander's own reveal cost (Mind.reveal_cost, tuned for accusations, where a reading's strength sits beside it) counts against speaking up for someone. | `sim/mind_support.gd` |
 | `SUPPORT_HINT_FRACTION` | `0.5` |  | `sim/mind_support.gd` |
-| `SUPPORT_PILE_ON_MIN_SUSP` | `0.45` |  | `sim/mind_support.gd` |
+| `SUPPORT_PILE_ON_MIN_SUSP` | `0.35` | Was 0.45, set before the Dec 16 acting layer lowered everyone's suspicion; the vote's own bar came down then and this one didn't (Beadle, Dec 23; Muse on 38229 and 84166: hardly anyone spoke against a nominee). | `sim/mind_support.gd` |
 | `SUPPORT_PILE_ON_BASE` | `-0.8` |  | `sim/mind_support.gd` |
 | `SUPPORT_PILE_ON_SLOPE` | `4.0` |  | `sim/mind_support.gd` |
 | `PROTECT_VALUE_ONGOING` | `1.2` | What the nominee's role is still worth (RoleDef.score_protect_value). | `sim/role_def.gd` |
@@ -436,7 +436,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `VOUCH_MAX_SUSP` | `0.25` |  | `sim/mind_support.gd` |
 | `VOUCH_BASE` | `-0.4` |  | `sim/mind_support.gd` |
 | `VIBES_TRUST_MIN` | `0.55` | Plain liking or distrust, said aloud; a small social nudge, not evidence. Dec 10 (playtest 73881: 2 speeches in 46 offers; Michael asked for more without spam): trust was 0.62, so mostly close friends qualified; base was -0.9, so most of them stayed quiet anyway. | `sim/mind_support.gd` |
-| `VIBES_SUSP_MIN` | `0.55` |  | `sim/mind_support.gd` |
+| `VIBES_SUSP_MIN` | `0.45` | Was 0.55; lowered for the same reason as SUPPORT_PILE_ON_MIN_SUSP (Beadle, Dec 23). | `sim/mind_support.gd` |
 | `VIBES_BASE` | `-0.5` |  | `sim/mind_support.gd` |
 | `VIBES_SWAY` | `0.04` |  | `sim/mind_meeting.gd`, `tools/judge_inspector.gd` |
 | `SUPPORT_EVIL_DEFEND_STAKES` | `0.3` | Evil bystanders: the worth of defending a teammate in danger, or of piling onto the scapegoat, before cover (Mind.evil_override). Words are the cheap place to keep cover, so speaking up for a teammate is rare until the team is desperate (a Demon's stakes 0.6 against caution 0.8 falling to 0.45). | `sim/mind_support.gd` |

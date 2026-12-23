@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "I only stepped out at night because I'm the {role}—please, I meant no harm to anyone!",
 	"defence_lying": "I hate to accuse a neighbor, truly, but if {source} said that, then {source} is lying!",
 	"defence_lying_alone": "I hate to accuse a neighbour, truly, but {source} is lying!",
+	"defence_lying_night": "I hate to say it, but {source}'s word on {when} isn't true. I was home that night. Please, ask them why they'd say it.",   # Michael, Dec 22
 	"press_witness_lying": "I... {witness} must be lying. I wasn't there, I swear it.",
 	"defence_lied": "Heaven forgive me for speaking ill of the dead, but {source} lied!",
 	"doubt_own_gift": "Oh, my readings frighten me. I fear something has turned my gift against us.",
@@ -172,6 +173,8 @@ const LINES = {
 	"chime_partly": "Perhaps... but please, let's be sure.",
 	"chime_unconvinced": "Please, I don't think that's so.",
 	"chime_other": "Please, I don't think so. I fear {name}.",
+	"chime_no_hang": "I believe it. But please, no rope.",   # Michael, Dec 22
+	"chime_would_hang": "I doubt it. I'd still hang them, forgive me.",   # Michael, Dec 22
 	"augur_reading_hot": "It was Hot. In the {phase} of {day}, at {building}, the Demon was there with me. Forgive me, I'm still shaking.",
 	"augur_reading_warm": "It was Warm. In the {phase} of {day}, at {building}, evil was near. I felt it.",
 	"augur_reading_cold": "It was Cold. In the {phase} of {day}, at {building}, no evil came near me, I'm sure of it.",
@@ -384,7 +387,8 @@ const LINES = {
 	"confront_reader_lying": ["{reader} isn't telling the truth. I don't know why."],
 	"confront_gift_turned": ["I'm sure {reader} isn't lying, but their gift's been turned."],
 	"confront_suggest_confessor": ["If I was seen on {night}, it was the Confessor. Not me, I swear it."],
-	"confront_suggest_changeling": ["It wasn't me on {block} on {night}. Something wore my face. It frightens me."],
+	"confront_suggest_changeling": ["It wasn't me on {block} on {night}. What if something wore my face? It frightens me."],   # Michael, Dec 22
+	"suggest_changeling_public": "I was home on {night}, I promise. If someone saw me on {block}... oh, what if something was wearing my face?",   # Michael, Dec 22
 	"confront_deny": ["No. Please. Whatever {reader} says about {night}, it isn't true."],
 	"confront_deny_plain": ["That reading isn't right. I'm not evil, I promise."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading named me with poor {dead}, and the Demon took {dead}. It points at me now, and it's wrong, I swear it."],   # Michael, Dec 12

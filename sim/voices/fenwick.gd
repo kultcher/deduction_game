@@ -98,6 +98,7 @@ const LINES = {
 	"defence_reveal": "If I was abroad beneath the moon, it is because I am the {role}! That was my work!",
 	"defence_lying": "Then {source} is spinning a darker tale than I ever did! They are lying—ask yourselves why!",
 	"defence_lying_alone": "{source} is spinning a darker tale than I ever did! They are lying; ask yourselves why!",
+	"defence_lying_night": "{source}'s tale of {when} is pure invention! I was at home that night. Now, why would they cast me in it?",   # Michael, Dec 22
 	"press_witness_lying": "Saw me? {witness}? A lie, plain and simple!",
 	"defence_lied": "Our late {source} spun a false tale, alas! They lied!",
 	"doubt_own_gift": "Alas, my readings ring false, like a ballad sung off-key! I fear some foul hand has turned my gift.",
@@ -190,6 +191,8 @@ const LINES = {
 	"chime_partly": "A fine tale, though I've my doubts!",
 	"chime_unconvinced": "A pretty tale, and no more!",
 	"chime_other": "Pretty tale! I'd cast {name} instead.",
+	"chime_no_hang": "A true tale, but no gallows!",   # Michael, Dec 22
+	"chime_would_hang": "A shaky tale, but the gallows all the same!",   # Michael, Dec 22
 	"augur_reading_hot": "Hot, friends! In the {phase} of {day}, at {building}, the Demon shared the very stage with me!",
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil lurked just off stage.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no villain set foot in my scene.",
@@ -402,7 +405,8 @@ const LINES = {
 	"confront_reader_lying": ["{reader} is spinning you a tale, my friend, and a poor one."],
 	"confront_gift_turned": ["{reader} believes every word, I'm sure. Their gift has simply been turned."],
 	"confront_suggest_confessor": ["Seen out on {night}? Then you saw the Confessor's handiwork, not mine."],
-	"confront_suggest_changeling": ["Whoever walked {block} on {night} wore my face like a costume. It wasn't me."],
+	"confront_suggest_changeling": ["It wasn't me on {block} on {night}. Might someone have worn my face like a costume?"],   # Michael, Dec 22
+	"suggest_changeling_public": "On {block} on {night}? I was at home, friends! Might some Changeling have been playing my part?",   # Michael, Dec 22
 	"confront_deny": ["No, my friend. Whatever {reader} says about {night}, it never happened."],
 	"confront_deny_plain": ["A false reading, my friends! I'm no villain."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading cast me alongside {dead}, and the Demon took {dead}. So the finger swings to me, and it's a false one."],   # Michael, Dec 12

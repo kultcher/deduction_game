@@ -102,50 +102,20 @@ static func _attribute_refresh_impl(
 
 	var belief_scale: float = Tuning.Workshop.JURY_BELIEF_SCALE if bool(listener.get("per_card_source_trust", false)) else 1.0
 
-	# Precompute full posterior weights, single-report class weights, and leave-one-out
-	# class posteriors ONCE per refresh rather than repeating role-table solves per suspect.
-	var errs: Array = []
-	for r_card in cc.reports:
-		errs.append(CaseEval.reading_error(view, r_card, eval_listener, own_ids))
-	var fits_full: PackedFloat64Array = _apply_curse_good(view, cc, CaseEval._class_fits(view, cc, attended, knowledge), knowledge)
-	var like_full: PackedFloat64Array = CaseEval._class_like(cc, errs, -1)
-	var move_full: PackedFloat64Array = cc.move if cc.movement_ok else PackedFloat64Array()
-	if not cc.movement_ok:
-		move_full.resize(nc)
-		move_full.fill(0.0)
-	var test_full: PackedFloat64Array = CaseEval._test_like(view, cc, eval_listener, own_ids)
-
+	# Compute full LOO baselines and single-report class weights lazily on demand: when
+	# _connections_drop answers every LOO candidate and few reports match active suspects,
+	# skipping the eager CaseEval._class_fits / _subset_fits passes avoids most of the cost.
 	var attended_map: Dictionary = {}
 	for ac in attended:
-		attended_map[str(ac.get("id", ""))] = true
+		attended_map[str(ac.get("id", ""))] = ac
 
 	var single_report_pre: Dictionary = {}
-	for card in attended:
-		if card.get("quoted", false) or str(card.get("kind", "")) != "report":
-			continue
-		var sc_role: String = str(card.get("role", ""))
-		if sc_role in ["nightwatch", "lamplighter"] or card.get("duty_only", false):
-			continue
-		var sc_id: String = str(card.get("id", ""))
-		var r_tab: PackedByteArray = Solver.report_table(view, card)
-		var v_tab: PackedByteArray = CaseEval._valid_table(view, card)
-		var sc_err: float = CaseEval.reading_error(view, card, eval_listener, own_ids)
-		var sc_q: float = CaseEval.chance_content(view, card)
-		var f_one: PackedFloat64Array = _subset_fits(view, cc, [card], knowledge)
-		var w_one: PackedFloat64Array = PackedFloat64Array()
-		w_one.resize(nc)
-		for c_idx in range(nc):
-			var u_idx: int = cc.rep[c_idx]
-			var st: int = 0 if r_tab[u_idx] == 1 else (1 if v_tab[u_idx] == 1 else 2)
-			w_one[c_idx] = cc.count[c_idx] * team_prior[cc.team[c_idx]] * f_one[c_idx] * CaseEval._factor(st, sc_err, sc_q)
-		single_report_pre[sc_id] = {"w_one": w_one, "err": sc_err}
 
 	# Leave-one-out posteriors are computed lazily, once per card per refresh, and only
 	# for suspects whose single-card reasons don't already explain the shift (each one
 	# can re-solve role constraints, the dominant refresh cost).
 	var loo_ctx: Dictionary = {"view": view, "cc": cc, "attended": attended, "knowledge": knowledge,
-		"errs": errs, "team_prior": team_prior, "fits_full": fits_full, "like_full": like_full,
-		"move_full": move_full, "test_full": test_full, "nc": nc, "memo": {}}
+		"eval_listener": eval_listener, "own_ids": own_ids, "team_prior": team_prior, "nc": nc, "memo": {}}
 	loo_ctx["cx"] = cx  # the belief model's own inputs (Jury), for _connections_drop
 	loo_ctx["cx_memo"] = {}
 	# The card sets the belief model weighed together, so a joint reason names only a pairing
@@ -201,6 +171,20 @@ static func _attribute_refresh_impl(
 					# A report the listener isn't attending to isn't cited (purge 6a: the headline
 					# route that let a duller listener cite one is gone).
 					continue
+				if not single_report_pre.has(cid):
+					var acard: Dictionary = attended_map[cid]
+					var r_tab: PackedByteArray = Solver.report_table(view, acard)
+					var v_tab: PackedByteArray = CaseEval._valid_table(view, acard)
+					var sc_err: float = CaseEval.reading_error(view, acard, eval_listener, own_ids)
+					var sc_q: float = CaseEval.chance_content(view, acard)
+					var f_one: PackedFloat64Array = _subset_fits(view, cc, [acard], knowledge)
+					var w_one: PackedFloat64Array = PackedFloat64Array()
+					w_one.resize(nc)
+					for c_idx in range(nc):
+						var u_idx: int = cc.rep[c_idx]
+						var st: int = 0 if r_tab[u_idx] == 1 else (1 if v_tab[u_idx] == 1 else 2)
+						w_one[c_idx] = cc.count[c_idx] * team_prior[cc.team[c_idx]] * f_one[c_idx] * CaseEval._factor(st, sc_err, sc_q)
+					single_report_pre[cid] = {"w_one": w_one, "err": sc_err}
 				var rep_item: Dictionary = _score_single_report(view, cc, reps, team_prior, card, pid, p_idx, pr0, listener, eval_listener, own_ids, knowledge, self_id, belief_scale, single_report_pre.get(cid, {}))
 				if not rep_item.is_empty():
 					_put_item(items_by_id, rep_item)

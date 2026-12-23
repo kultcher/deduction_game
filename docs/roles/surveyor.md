@@ -6,7 +6,7 @@ Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated.
 - **Part 2 is how it works today,** read from the code at `37c293fd` (Dec 22), with
-  #1285 added.
+  #1285, #1291 and #1300 added.
 - **Part 3 is where the two differ.** Nothing there has been settled in either direction.
 
 The rules every role shares are in [general_rules.md](general_rules.md).
@@ -187,12 +187,10 @@ day 1 meeting, 89% by day 2 and 99% by day 3. Worked out from the constants, not
 
 ## Evil and the Surveyor
 
-**Killing it.** From day 1 on, its claim is worth nothing to the Demon, since what it knows is already out. The 2.0
-for a shared reading that points at evil never applies either, because the reading names no one. What's left is
-what could draw a kill on anyone: public hostility to evil, living alone, luck and so on.
-
-*Changing (Michael, Dec 22; decided, not live yet):* a spent gift takes 2 off, so a Surveyor who has claimed is less
-likely to be killed than someone with no claim. The 2.0 goes for every role.
+**Killing it.** From day 1 on, its claim is worth nothing to the Demon, since what it knows is already out, and a
+spent gift takes 2.0 off (Michael, Dec 22; #1300). So a Surveyor who has claimed is less likely to be killed than
+someone with no claim. What could still draw a kill is what could draw one on anyone: public hostility to evil,
+living alone, luck and so on.
 
 **Poisoning it.** Only the first night matters, and nobody has claimed by then, so the Poisoner hits it by luck.
 After that its gift counts as spent, and it's picked only when nobody better is left (Michael, Dec 22; #1288).
@@ -205,7 +203,7 @@ have drawn, in this order:
 
 | When | Block | What it says |
 |---|---|---|
-| 60% of the time, if the person it's framing lives on a block it can use | Theirs | "Mixed" if everyone there is good. If a teammate lives there too, "mixed" 65% of the time and "same" 35%. |
+| 60% of the time, if the person it's framing lives on a block it can use | Theirs | "Mixed" if everyone there is good. If a Minion lives there too, "mixed" 65% of the time and "same" 35%. If the Demon does, it's the other way round, and always "same" when only those two live there (#1300). |
 | Otherwise, half the time, if a teammate lives on a block it can use | The teammate's | "Same" |
 | Otherwise | At random | Either, on a coin flip |
 
@@ -232,6 +230,8 @@ flips) are written into `surveyor.gd`, not in `tuning.gd`.
 | `Setup.MARKED_CHECK_CHANCE` | 0.65 | A Marked soul registering, for the judge |
 | `Storyteller.MARKED_CHECK_EVIL`, `MARKED_CHECK_GOOD` | 0.8, 0.5 | A Marked soul registering when the Storyteller leans |
 | `Evil.KILL_SPENT_INFO_CLAIM` | 0.0 | What its claim is worth to the Demon from day 1 |
+| `Evil.KILL_GIFT_SPENT` | −2.0 | What a spent gift takes off |
+| `Roles.SURVEYOR_SAME_WITH_DEMON` | 0.65 | How often its bluff says "same" about a block its frame shares with the Demon |
 
 **Tests:** it has no suite of its own. `test_roles_official`, `test_block_reading_subjects`,
 `test_storyteller_batch3` and `test_storyteller_demon_frame` cover parts of it.
@@ -244,7 +244,6 @@ flips) are written into `surveyor.gd`, not in `tuning.gd`.
 |---|---|---|---|
 | 2 | Likely to reveal on day 1 | About 45% at the day 1 meeting with middling traits, so slightly more often day 2. Reveal timing for every role is deferred to an overhaul. | Michael |
 | 4 | The judge assumes 65% for every reader, whatever the Storyteller's setting (Michael, Dec 6; confirmed for the Surveyor, Dec 22) | As ruled. The real rate for the Surveyor is 80% on Balanced and Spiteful, and 50% on Friendly, because it only reads on the first night. So people underrate the Mark as the reason for a "mixed" on Balanced and Spiteful, and overrate it on Friendly. Accepted: matching the real rate would tell the town which setting is on. | Nobody |
-| 5 | With the framed person and a teammate on one block, "same" is favoured when the Demon lives there (65% to 35% on a block of three or more). On a two-person block, "mixed" is avoided when the teammate is the Demon (Michael, Dec 22) | "Mixed" 65% of the time and "same" 35%, whoever the teammate is. Decided, not built yet. | Beadle |
 
-*Row 1, on a bluff clearing the Demon frame, is fixed (#1291). Row 3, on a broken Surveyor always being wrong, is
-built (#1285).*
+*Fixed or built since: row 1, a bluff clearing the Demon frame (#1291); row 3, a broken Surveyor always being wrong
+(#1285); row 5, its bluff on a block shared with a teammate (#1300).*

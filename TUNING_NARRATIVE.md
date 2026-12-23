@@ -146,7 +146,9 @@ secret) and asks, for each world, how well everything the NPC holds fits:
   nearly certain (an error rate of 0.2%); readings they heard from others at 1%; a Night
   Watch list or Monitor report is instead doubted according to the watcher's possible
   poison or Delusional state, with a tiny error guard (#1238). A broken or lying
-  list does not clear people omitted from it.
+  list does not clear people omitted from it. Lamplighter counts beyond the judge's
+  joint true-or-broken mixing limit are also discarded in worlds where their teller
+  was evil; they still count in full where the teller was good (#1255).
 - **A role claim** fits a world if the claimant really holds that gift there, or is evil
   there and could be bluffing it. A bluff is weighted at 0.92 of a true claim, so a bare
   claim is weak evidence. The deal's hard restrictions still apply even when an
@@ -337,7 +339,11 @@ player with high rapport and low credibility is liked and ignored.
 
 In the Case Workshop you pick a **premise** (someone is evil, the Demon, a minion, lied,
 was misled, and so on), add **cards**, click their **answers** (which of the Seer pair,
-which blocks), and add **challenges** (misled, lying, unlikely). A neutral **test juror**
+which blocks), and add **challenges** (Mistaken, Lying, Delusional all along).
+Unlikely was removed because no live reading needs the old Surveyor-count challenge.
+Switching a challenge from the dead reader to the Medium keeps a compatible choice or
+leaves it unset; an unset challenge prevents filing (#1256, #1267).
+A neutral **test juror**
 (public facts, default trust) labels how hard the case lands on a neutral **acting** listener while you build. It isn't
 an omniscient correctness rating, a guarantee for a specific villager, or a forecast of
 how many votes you'll move. It also tells you when a card clashes, which card weakened
@@ -351,6 +357,9 @@ Two extra nodes:
   trusts, they were seen talking with someone the listener suspects, they refused to
   answer): at most +0.015 per incident and +0.045 per target across all your
   active cases. It needs a premise, can't carry a case on its own, and is kept separate so it can be withdrawn cleanly.
+  The Circumstantial Evidence solver tool lets you select conduct from one villager and
+  bundle it as one card, at the same weight as the individual evidence. Accusations are
+  visible for reference only (#1286).
 
 Tavern rumours can't be used: they have no source to weigh.
 
@@ -366,6 +375,9 @@ What matters for play:
 - **What a case adds:** knowledge the listener did not have, a fresh look at cited cards,
   the joint push from reading them together, and badge-based lift. A case may use only
   public cards and still help the town act on them. "Already heard" is not "no influence."
+  "Mostly heard" warns that at least half the case's strength is already public and
+  its remaining contribution would earn a lower grade; the strength badge itself
+  is unchanged (#1306).
 - **Replies match acting suspicion, not the vote.** The stance follows the actual change
   in the direction argued; the scoped read supplies reasons. For eligible single-target
   partial replies where the vote is still short, a dry vote can distinguish being close
@@ -374,7 +386,15 @@ What matters for play:
   the line is not an alignment tell or a promise about evil's real ballot. When a
   public response group includes someone whose dry vote changed, the summary
   prefers one of those listeners as its full speaker. Evil is read through cover
-  here as well; this changes whose reaction you hear, not the vote.
+  here as well; this changes whose reaction you hear, not the vote. For eligible
+  accusations about one other living villager, full and short replies can also distinguish
+  agreement without an intended yes from rejecting a case while already intending to
+  vote yes. A non-evidence reason to hold back a vote, such as fear of a curse, does not
+  call for more evidence via that reply (#1314, #1318). A listener who is convinced or
+  partly convinced does not say they couldn't follow merely because explanation search
+  ran out; that line is for an unmoved listener whose case exceeds their report capacity
+  (#1313). A case about the listener uses the same self-defence reply family for both
+  alignments, and repeated cases are recognized by both (#1284, #1296).
 - **The premise doesn't steer the belief.** If your case says "Isolde is evil" but the
   cards point at Dorian, Dorian rises, because it reads the evidence, not your framing.
   People the case doesn't touch don't move at all. The preview's collateral warning ("this
@@ -569,7 +589,12 @@ or "they were misled". Reveals, confessions and challenges enter listeners' ledg
 claims and challenges the model weighs; pleas are just speech and barely move anyone.
 A cap keeps a single reveal or confession from undoing a strong case on its own. **Block safety:** when
 someone else is already firmly on the block, a nominee is less likely to burn a secret or
-reveal a gift to save themselves (they don't need to).
+reveal a gift to save themselves (they don't need to). A nominee may say they are being
+framed, without naming a suspect, if they suspect the nominator is evil or have caught
+the main evidence as a lie. Good and evil cover use the same rule; not against a player
+nomination (#1316). A villager denying a townsperson's sighting may blame a Changeling
+in public, unless they know it was already dead; the excuse never rebuts the player's
+Lookout and does not create a new piece of evidence (#1322).
 
 ---
 
@@ -605,7 +630,9 @@ A good NPC nominates the top candidate whose action score clears a bar:
 So Day 1 needs about 0.52 from a middling NPC, Day 3 about 0.42, Day 5 the base floor of 0.32,
 lower still for the confident and as deaths mount. After a failed vote, renominating the
 same person the next day is harder (more so for the same nominator), easing late in the
-game.
+game. A Seer who read someone as not the Demon can still nominate them as a possible
+Minion without an extra role-specific reluctance; its ordinary suspicion already reflects
+the reading (#1291).
 
 ### Voting
 
@@ -721,7 +748,10 @@ only when
   away.
 
 Without a Scion to fall back on, a Demon on the block backs any live counter-nomination:
-survival beats cover.
+survival beats cover. At a meeting an evil soul also remembers its last spoken stance
+on each person: having defended them it won't speak against, nominate, or vote to hang
+unless needed to save its Demon on the block; having accused them it won't defend them.
+A case can change its mind and it then uses the revised stance (#1268).
 
 ### The scapegoat and the frame
 
@@ -795,6 +825,9 @@ among living good villagers, teammates' walking bluffs, and the Demon when it
 walks or has a walking bluff. It leaves itself out and keeps the same small offset
 while the reason for it holds. Without an evil count to borrow, the Storyteller also
 uses that baseline to pick a plausible wrong count for a broken Lamplighter (#1198).
+Before committing to the bluff, evil drops a planned Lamplighter if it learns that a
+real Night Watch is in play, preferring a spare stay-at-home gift. It won't abandon a
+claim already told to someone or a deliberate double claim (#1308).
 
 Evil can relay an invented reading from an unclaimed dead good soul it really spoke
 with. The invented gift can't be publicly claimed or an evil bluff, and the reading
@@ -807,14 +840,17 @@ executed soul's evil alignment, just as good villagers do (#1261).
 
 ### The night
 
-**The kill** scores each candidate: +3 for a public info claim (0 once a first-night gift is spent, and its shared readings
-no longer count as implicating evil),
-+2 for readings implicating evil, hostility, +0.7 for living alone, +1.5 from temperament
+**The kill** scores each candidate: +3 for a public info claim (0 once a first-night gift is spent),
+public hostility, sightings of evil, +0.7 for living alone, +1.5 from temperament
 (vengeful toward the distrusted, cunning toward the scapegoat's block, hungry at random),
 a penalty to keep the Demon frame alive while more than four live (half as large for the
 Minion scapegoat), −1.5 for someone spared by Clemency, −10 after a failed attempt on them, −0.8 for a likely warded door, and a penalty for a Ward **you promised** an evil NPC (the team shares it). A promised
 Lookout does not deter the Demon. Random noise only
 matters between close candidates, and 3% of nights the Demon skips its top three.
+A gift permanently spent makes its holder a less attractive target, except a Veteran
+or Sexton, which have their own rules. Readings already shared with the town and pointing
+at evil no longer add kill priority; a reading told privately to evil by an unclaimed
+reader can still count (#1300).
 The failed-kill penalty can lift once there is no living suspect at the door, no
 living Warden claimant, and no room for an unclaimed Warden. The Veteran's own
 spent escape doesn't keep the penalty in place (#1199).
@@ -856,9 +892,23 @@ needs killing. A Warden bluff may claim the save, or a Veteran bluff may report
 an attack; the Warden can withdraw a claim when the player's ward contradicts it.
 A quiet night alone is not proof of a save (#1243).
 
+**Warden reports and saves.** A Warden who goes public reports the saves they think they
+made and tells new ones at later meetings; a bluffer does the same (#1304). The judge
+credits a claimed save only as far as alternative explanations for that quiet night
+are absent. A living Veteran claimant, an unclaimed Veteran still possible given the
+claims, or a possible Hexer reduces it; knowing the Demon went to a door that night,
+including through the player's ward, displaces the claimed save. The remaining weight
+speaks for the guarded person and makes the Warden likelier to be the true claimant,
+scaled by the strength of the best save only (not stacked across multiple saves).
+The route inference uses the same alternatives. A broken or lying Warden's report
+is handled by the usual doubt. No extra credit just for the first quiet night (#1270).
+
 **The Poisoner** goes to someone its poison can't hurt tonight (a spent gift, or someone
-evil takes to be Delusional) only when nobody else is left. It favours a suspected
-Warden when the Demon is going for someone prominent, and can disable a known Veteran.
+evil takes to be Delusional) only when nobody else is left. It always walks unless the
+Demon is taking the last good soul. It favors gifts it can actually impair and private
+intel, not a villager's accusations, votes, shared readings or public sightings against
+evil. It favors a suspected Warden when the Demon goes for someone prominent, and can
+disable a known Veteran (#1288, #1300).
 
 **The Breathstealer** is an experimental delayed Demon, not the old daytime Minion.
 Its successful night visit silences the victim the next day and kills them the following

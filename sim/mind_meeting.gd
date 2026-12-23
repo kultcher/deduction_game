@@ -344,19 +344,27 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 			if not w.evil_plan.has("plant_denied"):
 				w.evil_plan["plant_denied"] = {}
 			w.evil_plan["plant_denied"][n.id] = w.day
-		if sure:
+		# On a script with a Changeling it may blame a stolen face instead of the witness (Michael, Dec 22).
+		var face: Dictionary = load("res://sim/confront.gd").town_blames_face(w, n, nd, blk, liar.name)
+		if not face.is_empty():
+			lines.append(face)
+		elif sure:
 			lines.append(say_voiced(n, "rebut_lied_about_me", "%s says I was out %s. I was home, and %s knows it." % [liar.name, when, liar.name], slots))
 		else:
 			lines.append(say_voiced(n, "rebut_lied_about_me_unsure", "%s says I was out %s. I was home. I can't think why they'd say otherwise." % [liar.name, when], slots))
 		if not str(n.history.get(w.time_key(nd, C.NIGHT), "home")).begins_with("home"):
 			var fresh: bool = n.dialogue_memory.has("fresh_cover:%d" % nd)
-			w.dlog.think(n.id, "lie", "Told the town %s lied about seeing it out %s, though it was out." % [liar.name, when], {"lie": true,
-				"why": "seen out truly, it calls the sighting a lie to hide it" if fresh else "its cover says it was home"})
+			if face.is_empty():
+				w.dlog.think(n.id, "lie", "Told the town %s lied about seeing it out %s, though it was out." % [liar.name, when], {"lie": true,
+					"why": "seen out truly, it calls the sighting a lie to hide it" if fresh else "its cover says it was home"})
 			if not (nd in n.lied_nights):
 				n.lied_nights.append(nd)
 		var alibi: Dictionary = {"kind": "alibi", "subject": [n.id], "home": true, "day": nd, "phase": C.NIGHT, "source": n.id,
 			"block": n.home_block, "public": true, "rebuts": liar.id,
 			"text": "%s says they were home (on %s) on night %d, and that %s lied about seeing them out." % [n.name, C.block_name(n.home_block), nd, liar.name]}
+		if not face.is_empty():
+			alibi.erase("rebuts")
+			alibi["text"] = "%s says they were home (on %s) on night %d." % [n.name, C.block_name(n.home_block), nd]
 		var accts: Dictionary = n.dialogue_memory.get("night_accounts", {})
 		accts[str(nd)] = alibi.duplicate(true)
 		n.dialogue_memory["night_accounts"] = accts
@@ -803,6 +811,7 @@ static func _change_bluff(w, n, old: String, new: String, keep_told: bool = fals
 	var keep: Array = []
 	var removed_before: int = 0
 	var told: Array = []
+	var dropped: Array = []  # [reading, whether anyone could know of it]
 	for i in range(n.info_log.size()):
 		var e: Dictionary = n.info_log[i]
 		if e.get("fake", false) and e.get("role", "") == old:
@@ -812,9 +821,19 @@ static func _change_bluff(w, n, old: String, new: String, keep_told: bool = fals
 				continue
 			if i < cursor:
 				removed_before += 1
+			dropped.append([e, Evil._lie_committed(n, i)])
 			continue
 		keep.append(e)
 	n.info_log = keep
+	# The end-of-case reveal lists the lies told, so a reading nobody will ever hear leaves it; the log keeps
+	# it under its own name (Bailiff, Dec 23: a dropped Lamplighter count was listed as told). Matched by night too:
+	# the same count can come up twice, once told (Bailiff on #1326).
+	for d in dropped:
+		if not d[1]:
+			for le in w.dlog.entries:
+				if le["type"] == "fake_info" and le["actor"] == n.id and str(le["data"].get("role", "")) == old and str(le["data"].get("text", "")) == str(d[0].get("text", "")) \
+						and int(le["data"].get("day", -1)) == int(d[0].get("day", -1)) and le["data"].has("phase") == d[0].has("phase"):
+					le["type"] = "fake_info_dropped"
 	if n.shadow_seen is Dictionary and n.shadow_seen.has("fake"):
 		n.shadow_seen["fake"] = cursor - removed_before
 	w.evil_plan["bluffs"][n.id] = new

@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "I braved the night only because I am the {role}! I was doing my duty in the gloom!",
 	"defence_lying": "Then {source} speaks with the serpent's own tongue! They are lying to send me to the gallows!",
 	"defence_lying_alone": "{source} speaks with the serpent's own tongue! They are lying to send me to the gallows!",
+	"defence_lying_night": "{source}'s word on {when} is a wicked falsehood! I was home that night, behind my own door! Why would they say such a thing?",   # Michael, Dec 22
 	"press_witness_lying": "{witness} saw no such thing!",
 	"defence_lied": "{source} lied, and now they carry the lie to the grave!",
 	"doubt_own_gift": "Woe! My readings are rotten at the root, I fear. Something may have turned my gift!",
@@ -171,6 +172,8 @@ const LINES = {
 	"chime_partly": "Perhaps, yet dread gnaws at me!",
 	"chime_unconvinced": "No, no, this cannot be!",
 	"chime_other": "Not that! I dread it's {name}!",
+	"chime_no_hang": "True, alas! But not the gallows!",   # Michael, Dec 22
+	"chime_would_hang": "Can it be so? Yet to the gallows with them!",   # Michael, Dec 22
 	"augur_reading_hot": "Hot! Hot! In the {phase} of {day}, at {building}, the Demon was there with me! Heaven help us!",
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil was close by! I knew it!",
 	"augur_reading_cold": "Cold, thank heaven. In the {phase} of {day}, at {building}, no evil came near me.",
@@ -206,7 +209,7 @@ const LINES = {
 	"present_partial_near": "Oh, that very nearly persuades me! A little more, and I'd vote against {target}!",   # Michael, Dec 15
 	"present_partial_far": "It stirs me a little, but I'm a long way yet from voting against {target}!",   # Michael, Dec 15
 	"present_accept_no_hang": "Oh, you've swayed me, you have! But to hang {target}? I can't, not on this!",   # Michael, Dec 22
-	"present_reject_would_hang": "That tells me nothing new, and it hardly matters! I already mean to see {target} hang!",   # Michael, Dec 22
+	"present_reject_would_hang": "I wonder at that, truly, but it hardly matters! I already mean to see {target} hang!",   # Michael, Dec 22
 	"present_unmoved": "Even with all those whispers laid out, my sense of {target} remains unmoved!",
 	"present_already": "My poor nerves had already reached that very conclusion about {target}!",
 	"present_alt_accept": "True, {demon} may yet be the fiend with {accomplice} in league beside them, yet even so, my view of {target} has darkened!",
@@ -388,7 +391,8 @@ const LINES = {
 	"confront_reader_lying": ["{reader} lies! I can see it in their eyes!"],
 	"confront_gift_turned": ["{reader}'s gift is turned! A dark sign, if ever there was one!"],
 	"confront_suggest_confessor": ["Seen on {night}? The Confessor's work, not mine!"],
-	"confront_suggest_changeling": ["Something wore my face on {block}! I shudder to think of it!"],
+	"confront_suggest_changeling": ["It was not I on {block}! Could something have worn my face? I shudder to think of it!"],   # Michael, Dec 22
+	"suggest_changeling_public": "I was safe at home on {night}! Then who walked {block}? Dare I say it... a Changeling, in my face?",   # Michael, Dec 22
 	"confront_deny": ["No! Whatever {reader} says about {night}, it is false!"],
 	"confront_deny_plain": ["A false reading! I am not evil, I swear it!"],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading named me with {dead}, and the Demon took {dead}! Now it points at me! A cruel falsehood!"],   # Michael, Dec 12
