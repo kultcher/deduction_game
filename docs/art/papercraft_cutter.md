@@ -14,7 +14,7 @@ numbers the scripts use. The scripts themselves name no character. The ones so f
 | Constance | 19 | 23 | Polished after a look in the rig |
 | Jory | 19 | 22 | First cut |
 | Merrin | 21 | 24 | First cut |
-| Lian | 19 | 23 | First cut |
+| Lian | 19 | 22 | Polished after a look in the rig |
 
 ## Run it
 
