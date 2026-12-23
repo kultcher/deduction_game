@@ -1,0 +1,87 @@
+Does the judge actually understand it?
+Yes. Very convincingly.
+
+Here's the Inspector's isolated evaluation of the combined evidence for each target. I've converted these into probability of goodness for readability.
+Listener	Odette good	Edda good
+Lian	99.3%	96.0%
+Fenwick	96.7%	92.7%
+Kiran	99.9%	97.3%
+Edda	99.6%	—
+Odette	—	96.1%
+These are the evidence evaluations with their supporting context, separate from each NPC's ongoing worldview.
+
+Both versions received a Moderate badge.
+
+I find that grade particularly interesting given how strongly the evidence fits when evaluated together. The Test juror and these listener-specific evaluations use different knowledge and grading criteria, so the numbers alone don't establish a grading bug.
+
+But this would be an excellent example to investigate for whether the badge adequately reflects the quality of a complex argument.
+Which parts of the chain mattered?
+Establishing Odette's innocence
+Here's what happens when individual cards are removed from the Odette version, looking at Lian and Fenwick.
+Evidence removed	Lian's belief Odette is evil	Fenwick's belief Odette is evil
+Nothing	0.7%	3.3%
+Chronicler reading	3.6%	19.6%
+Fenwick's confession	0.7%	11.4%
+Rumormonger reading	19.4%	42.4%
+Second Lookout	1.3%	19.7%
+Edda's confession	2.9%	9.4%
+First Lookout	0.8%	3.3%
+Again, the Rumormonger reading is doing enormous work.
+
+For Fenwick, removing it takes Odette from practically cleared to a serious suspect.
+
+And unlike the Nisha case, the second Lookout is independently valuable here, particularly to Fenwick.
+Establishing Edda's innocence
+Evidence removed	Lian's belief Edda is evil	Fenwick's belief Edda is evil
+Nothing	4.0%	7.3%
+Chronicler reading	19.7%	13.7%
+Rumormonger reading	10.9%	24.9%
+Odette's confession of Edda	48.3%	66.0%
+First Lookout	3.9%	6.9%
+This is almost exactly the pattern I'd expect.
+
+Odette's confession is the foundation of Edda's defense. The other evidence establishes why that confession deserves to be believed.
+
+Even more interestingly, the first Lookout on its own actually makes Edda look worse. For Lian, adding that Lookout to the isolated background context raises Edda's estimated guilt from 75.8% to 84.2%.
+
+Once the confession and corroborating readings are introduced, that suspicious outing has a coherent innocent explanation.
+
+It's a very nice example of evidence being recontextualized.
+3. But did the actual NPCs follow the argument?
+Here's where things get considerably more complicated.
+The hypothetical Odette presentation
+Listener	Acting belief Odette evil before	After
+Lian	15.2%	14.7%
+Fenwick	91.5%	89.3%
+Kiran	2.9%	2.6%
+Edda	3.0%	4.1%
+Three people had essentially already cleared Odette, so there's relatively little room to persuade them.
+
+But look at Fenwick.
+
+The evidence evaluated together puts Odette at 3.3% evil.
+
+His actual ongoing belief after hearing the argument is 89.3% evil.
+
+That's an enormous discrepancy.
+Why Fenwick hates Odette
+Remember his testimony?
+“Odette tells a story I don't recognise. I was home on the second night.”
+
+Of course, he genuinely believes that. He was summoned by the Confessor and doesn't remember leaving.
+
+He followed that with:
+“Friends, my instincts seldom miss a sour note, and Odette rings false to me!”
+
+The Inspector confirms two major contributors to his suspicion of Odette.
+- Odette's combined Confessor reports contribute approximately +1.40 log-odds against her.
+- The collected movement evidence contributes another +1.53 log-odds against her after the presentation.
+Your argument itself contributes a substantial −1.05 log-odds in Odette's favor. But that's insufficient to overcome the weight of his existing suspicions.
+
+This is particularly interesting because the solver explicitly understands that someone summoned by the Confessor will believe they stayed home.
+
+I'd want Lantern to dig into this one.
+
+I can absolutely accept a stubborn Fenwick who thinks Odette is manufacturing an elaborate story about him. But I'm less comfortable with a listener who can evaluate essentially the same body of evidence as overwhelmingly exculpatory in one context while remaining almost certain of guilt in another.
+
+This is probably the strongest example yet of the issue we've been discussing around adopting a coherent theory rather than independently accumulating evidence.
