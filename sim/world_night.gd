@@ -480,6 +480,18 @@ func night_face_of(id: String, block: String = "") -> String:
 		return id
 	return changeling_face
 
+## `o` met the Changeling in o's own face on `block` tonight (Michael, Dec 22). Certain, for the one who saw
+## it: it knows a Changeling walks, and that a sighting of itself that night may be the Changeling's. One a
+## night; `how` is "window", "street" or "watch" (a Night Watch at work, which counts over a passing glimpse).
+func note_own_face(o, walker_id: String, block: String, how: String) -> void:
+	for b in o.beliefs:
+		if b.get("kind", "") == "own_face" and int(b.get("day", -1)) == day:
+			if how == "watch":
+				b.merge({"how": how, "block": block}, true)
+			return
+	o.beliefs.append({"kind": "own_face", "who": o.id, "loc": "", "block": block, "day": day, "phase": C.NIGHT, "how": how, "really": walker_id})
+	dlog.add("own_face", o.id, walker_id, {"block": block, "how": how}, "%s met the Changeling on %s in its own face." % [o.name, C.block_name(block)])
+
 func _night_sightings() -> void:
 	player_vigil_seen = []
 	for wk in night_walkers:
@@ -491,9 +503,8 @@ func _night_sightings() -> void:
 			# In a trance on the Confessor's summons, it remembers nothing of the night.
 			if o.summoned_nights.has(day) and not _walked_on_own(o):
 				continue
-			# Where o would see it, before any draw; never in o's own face (the stolen face's owner
-			# sees nothing where the Changeling wears them, but can see it leave home on its own
-			# block, where it walks as itself: Codex on #971).
+			# Where o would see it, before any draw. Where the Changeling wears o's own face, o meets itself
+			# (Michael, Dec 22); on its own block it walks as itself, so o can see it leave home (Codex on #971).
 			var where = ""
 			var p_saw: float = 0.0
 			if o.out_last_night and o.night_block in path:
@@ -504,7 +515,14 @@ func _night_sightings() -> void:
 				if not is_mon and not (o.breath_doom_night == day and wn == demon()):
 					where = o.home_block
 					p_saw = Tuning.Setup.NIGHT_SIGHTING_WINDOW_CHANCE
-			if where == "" or night_face_of(wn.id, where) == o.id:
+			if where == "":
+				continue
+			if night_face_of(wn.id, where) == o.id:
+				# As likely as any glimpse, on a draw of its own, so nobody else's night moves with it.
+				var fr := RandomNumberGenerator.new()
+				fr.seed = hash([seed_value, "own_face", day, o.id])
+				if fr.randf() < p_saw:
+					note_own_face(o, wn.id, where, "street" if o.out_last_night else "window")
 				continue
 			var saw = chance(p_saw)
 			if saw:
