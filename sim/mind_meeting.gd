@@ -826,11 +826,13 @@ static func _change_bluff(w, n, old: String, new: String, keep_told: bool = fals
 		keep.append(e)
 	n.info_log = keep
 	# The end-of-case reveal lists the lies told, so a reading nobody will ever hear leaves it; the log keeps
-	# it under its own name (Bailiff, Dec 23: a dropped Lamplighter count was listed as told).
+	# it under its own name (Bailiff, Dec 23: a dropped Lamplighter count was listed as told). Matched by night too:
+	# the same count can come up twice, once told (Bailiff on #1326).
 	for d in dropped:
 		if not d[1]:
 			for le in w.dlog.entries:
-				if le["type"] == "fake_info" and le["actor"] == n.id and str(le["data"].get("role", "")) == old and str(le["data"].get("text", "")) == str(d[0].get("text", "")):
+				if le["type"] == "fake_info" and le["actor"] == n.id and str(le["data"].get("role", "")) == old and str(le["data"].get("text", "")) == str(d[0].get("text", "")) \
+						and int(le["data"].get("day", -1)) == int(d[0].get("day", -1)) and le["data"].has("phase") == d[0].has("phase"):
 					le["type"] = "fake_info_dropped"
 	if n.shadow_seen is Dictionary and n.shadow_seen.has("fake"):
 		n.shadow_seen["fake"] = cursor - removed_before

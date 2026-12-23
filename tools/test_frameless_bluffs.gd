@@ -45,6 +45,7 @@ func _init() -> void:
 	# An error gives no reading at all (and the test runner fails on its text).
 	check(made.has("seer"), "a Seer bluffer still has something to tell")
 	_dropped_bluff()
+	_same_count_twice()
 	print("Frameless bluffs: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -66,3 +67,29 @@ func _dropped_bluff() -> void:
 	var before: int = listed.call("fake_info")
 	load("res://sim/mind_meeting.gd")._change_bluff(w, f.n, old, "clerk" if old != "clerk" else "dowser")
 	check(before > 0 and listed.call("fake_info") == 0 and listed.call("fake_info_dropped") == before, "changing its bluff takes them off the reveal's list (%d, as the %s)" % [before, old])
+
+## The same count on two nights, the first told: a Lamplighter's words don't name the night, so dropping the untold
+## one must leave the told one on the list (Bailiff on #1326). Told readings stay when evil keeps its story, and one
+## somebody has heard is listed even when it doesn't.
+func _same_count_twice() -> void:
+	for keeps in [true, false]:
+		var f: Dictionary = Seeds.search_deal(func(g): return {"n": g.w.minion()} if g.w.minion() != null else {}, 10)
+		var w = f.g.w
+		var n = f.n
+		w.evil_plan["bluffs"][n.id] = "lamplighter"
+		w.day = 1
+		load("res://sim/evil.gd").make_fake_info(w)
+		var made: Array = n.info_log.filter(func(e): return e.get("fake", false) and e.get("role", "") == "lamplighter")
+		check(made.size() == 1, "a Lamplighter bluffer has made up a count")
+		if made.size() != 1:
+			continue
+		# The next night's count is injected, as a copy: the game can give the same number twice, but only by chance.
+		var second: Dictionary = made[0].duplicate(true)
+		second["day"] = int(made[0]["day"]) + 1
+		n.info_log.append(second)
+		w.dlog.add("fake_info", n.id, "", second.duplicate(true), "the same count again")
+		made[0]["shared"] = true
+		n.told_to["%s|reading:%d:lamplighter" % [w.living_good()[0].id, int(made[0]["day"])]] = true
+		load("res://sim/mind_meeting.gd")._change_bluff(w, n, "lamplighter", "clerk", keeps)
+		var days: Callable = func(kind): return w.dlog.entries.filter(func(e): return e["type"] == kind and e["actor"] == n.id and str(e["data"].get("role", "")) == "lamplighter").map(func(e): return int(e["data"]["day"]))
+		check(days.call("fake_info") == [int(made[0]["day"])] and days.call("fake_info_dropped") == [int(second["day"])], "the told count stays on the list and only the untold one leaves (%s)" % ("keeping its story" if keeps else "dropping it"))

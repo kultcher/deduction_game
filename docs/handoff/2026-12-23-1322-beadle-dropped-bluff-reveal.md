@@ -13,7 +13,7 @@ Main's full CI was red on two suites since #1308 (Bailiff, Dec 23).
   never told stayed on the end-of-case list of lies. They now leave it, and the log keeps them under their own name
   (`fake_info_dropped`). The fix is in `MindMeeting._change_bluff`, so it covers every way evil changes a bluff: the
   Lamplighter drop, a bluff someone claimed first, a double claim, and backing into a walking gift. A reading someone
-  could know of stays listed.
+  could know of stays listed, even when an untold one from another night has the same words (Bailiff on #1326).
 - **The search moved: `test_reading_false`.** Its Warden check reused a case where the teller is now the Demon, whom the
   listener's own readings already pointed at, so little honest share was left for any claim of theirs. It now finds its own
   case, with a teller the listener doesn't suspect. The rule it checks is unchanged.
