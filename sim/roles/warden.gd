@@ -229,6 +229,7 @@ func _tell_saves(w, n, lines: Array, facts: Array, mind) -> void:
 			continue
 		told[str(nd)] = sv.target
 		var fact: Dictionary = guard_fact(w, n, nd, sv.target, C.block_name)
+		_town_hears_save(w, n, fact, mind)
 		fact["public"] = true
 		facts.append(fact)
 		(night_after if quiet_night_of(sv, nd) != nd else same_night).append("%s %s" % [w.by_id[sv.target].name, C.spoken_when(nd, w.day)])
@@ -244,6 +245,19 @@ func _tell_saves(w, n, lines: Array, facts: Array, mind) -> void:
 	if not night_after.is_empty():
 		var a: String = " and ".join(PackedStringArray(night_after))
 		lines.append(mind.say_voiced(n, "warden_saves_claim_delayed", "Nobody died the night after I kept %s safe. I believe the Demon came for them and my watch turned it away." % a, {"saves": a}))
+
+
+## Every listener holds the save as the one guarded does when told in private (Mind.tell_save): the same card, so
+## someone told already hears it once, weighed by their trust in the teller as the podium's receipts are. The
+## meeting's own delivery passes on only sightings of other people (Codex on #1304).
+func _town_hears_save(w, n, fact: Dictionary, mind) -> void:
+	var card: Dictionary = fact.duplicate(true)
+	card["learned"] = [{"day": w.day, "phase": w.phase, "via": n.id}]
+	var receipt: Dictionary = mind.WorkshopLedger.Evidence.normalize_card(card)
+	for l in w.living():
+		if l != n:
+			mind.ledger_hear(w, l, "heard:" + receipt.id, [], 0.5 + 0.5 * l.npc_trust.get(n.id, 0.5), [n.id, int(fact["day"]), "report"],
+				{"kind": "tell", "workshop_card": receipt, "workshop_teller": n.id, "workshop_public": true})
 
 
 func answer_gift_custom(w, n, first_time: bool, tier: int, lines: Array, facts: Array, mind, night_name_fn: Callable, block_name_fn: Callable) -> Dictionary:

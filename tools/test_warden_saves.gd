@@ -7,6 +7,7 @@ extends SceneTree
 const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const Seeds = preload("res://tools/fixture_seeds.gd")
 
 var checks = 0
 var fails = 0
@@ -100,6 +101,10 @@ func _town_hears_of_it() -> void:
 		MM._go_public(w, n, lines, facts)
 		var cards: Array = facts.filter(func(f): return f.get("save_claim", false))
 		_check(cards.size() == 1 and str(cards[0]["guard_claim"]) == str(n.warden_log["1"]) and bool(cards[0].get("public", false)), "%s coming out tells the town of its save" % tag)
+		# Not only the player's card: every listener holds the save (Codex on #1304).
+		var holds: Callable = func(l) -> int: return Seeds.held_cards(l.shadow if l.is_evil() else l, func(c): return str(c.content.get("guard_claim", "")) == str(n.warden_log["1"]) and str(c.source) == n.id and bool(c.content.get("save_claim", false))).size()
+		var others: Array = w.living().filter(func(l): return l != n)
+		_check(others.all(func(l): return holds.call(l) == 1), "%s: all %d listeners hold the save, once each" % [tag, others.size()])
 		var keys: Array = cards[0].keys() if not cards.is_empty() else []
 		keys.sort()
 		kinds.append([keys, lines.size()])

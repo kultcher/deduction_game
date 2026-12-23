@@ -13,6 +13,8 @@
   asked.
 - An evil Warden bluff tells its made-up saves the same way, with the same lines and the same card, so the
   telling gives nothing away.
+- Every listener receives the save as the person guarded does in private: the same card, weighed by their trust
+  in the Warden. The first version gave it only to the player (Codex on #1304).
 - The lines are the ones already approved for telling the Demonologist (`warden_saves_claim` and
   `warden_saves_claim_delayed`). No new wording.
 
@@ -23,8 +25,8 @@ person guarded, and the Warden's credit, reach everybody at once. Is that what y
 
 ## Measured
 
-- `test_warden_saves`: 20 checks pass, including both alignments, each save told once, and new ones later.
-- Golden: one capture, identical to `baseline_7ea42ee`. Nothing changes in those five games.
+- `test_warden_saves`: 22 checks pass, including both alignments, each save told once, and new ones later.
+- Golden: being captured twice on this version; the result goes on the PR.
 
 ## Not measured
 
