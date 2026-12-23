@@ -208,7 +208,7 @@ static func tell_hearsay(w, n, i: int) -> Dictionary:
 	if h["kind"] == "reading" and src != null and hides_source(w, n, h):
 		var ea: Dictionary = h["entry"]
 		var role_a: String = C.role_name(ea["role"])
-		var rd_a: String = reading_clause(ea)
+		var rd_a: String = reading_clause(w, ea)
 		return {"lines": [Mind.say_voiced(n, "gossip_reading_anon", "Word reached me of a %s's reading: %s." % [role_a, rd_a], {"role": role_a, "reading": rd_a})],
 			"facts": [anon_reading_fact(w, n, src, ea)]}
 	if h["kind"] == "reading" and src != null:
@@ -218,7 +218,7 @@ static func tell_hearsay(w, n, i: int) -> Dictionary:
 		f["text"] = "Via %s: " % n.name + f["text"]
 		var out_facts_r: Array = [f] + PsychologistRole.companion_facts(w, src, e, n.id)
 		var role_s: String = C.role_name(e["role"])
-		var report_s: String = C.third_person(e["text"])
+		var report_s: String = reading_clause(w, e)
 		var reading_fallback: String = "%s told me their gift is %s, and that %s." % [src.name, role_s, report_s]
 		return {"lines": [Mind.say_voiced(n, "gossip_reading", reading_fallback, {"source": src.name, "role": role_s, "report": report_s})], "facts": out_facts_r}
 	if h["kind"] in ["role_claim", "role_hint"] and src != null and hides_source(w, n, h):
@@ -528,7 +528,7 @@ static func tiered_heard(w, n, role: String) -> Dictionary:
 				for rk in item["rkeys"]:
 					_mark_told(n, rk, 3)
 				for e in item["readings"]:
-					var said_rd: String = reading_clause(e)
+					var said_rd: String = reading_clause(w, e)
 					add.call("They said %s." % said_rd, "role_query_reading", {"reading": said_rd})
 					var f = Mind.info_fact(w, who, e)
 					f["via"] = n.id
@@ -546,7 +546,7 @@ static func tiered_heard(w, n, role: String) -> Dictionary:
 			facts.append({"kind": "claim", "role": role, "subject": [], "source": "rumour", "anonymous": true, "via": n.id,
 				"text": "Via %s: someone privately claims to be the %s." % [n.name, rn]})
 		for e in item["readings"]:
-			var clause: String = reading_clause(e)
+			var clause: String = reading_clause(w, e)
 			add.call("I've not met the %s myself, but word of its reading reached me: %s." % [rn, clause], "role_query_reading_anon", {"role": rn, "reading": clause})
 			facts.append(anon_reading_fact(w, n, item["src"], e))
 	# The dead: named, in full, whatever the tier.
@@ -560,7 +560,7 @@ static func tiered_heard(w, n, role: String) -> Dictionary:
 		facts.append({"kind": "claim", "subject": [dw.id], "role": role, "source": dw.id, "via": n.id, "private": true,
 			"text": "Via %s: the late %s claimed to be the %s." % [n.name, dw.name, rn]})
 		for e in item["readings"]:
-			var said_d: String = reading_clause(e)
+			var said_d: String = reading_clause(w, e)
 			add.call("They said %s." % said_d, "role_query_reading", {"reading": said_d})
 			var fd = Mind.info_fact(w, dw, e)
 			fd["via"] = n.id

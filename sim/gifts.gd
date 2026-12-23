@@ -80,6 +80,12 @@ static func subjects(e: Dictionary) -> Array:
 static func _names(ids: Array, nm: Callable) -> String:
 	return " / ".join(PackedStringArray(ids.map(nm)))
 
+## A reading as someone other than its reader passes it on: what was read, without the reader's own
+## flourishes (RoleDef.retold_text). Still first person; C.third_person turns it.
+static func retold_text(w, e: Dictionary) -> String:
+	var rdef = C.role_def(str(e.get("role", "")))
+	return rdef.retold_text(w, e) if rdef != null else str(e.get("text", ""))
+
 ## A one-line summary for the board (names via nm: id -> display name).
 static func short_text(role: String, d: Dictionary, src: String, nm: Callable) -> String:
 	var rdef = C.role_def(role)

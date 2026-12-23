@@ -205,6 +205,12 @@ func short_text(_d: Dictionary, src: String, _nm: Callable) -> String:
 	return "%s %s reading" % [src, display_name]
 
 
+## A reading's wording when someone other than its reader passes it on, still in the first person.
+## A role whose readings are kept in the reader's own voice gives the plain wording here.
+func retold_text(_w, e: Dictionary) -> String:
+	return str(e.get("text", ""))
+
+
 # ---------------------------------------------------------------- belief & social weights (mind.gd)
 
 ## First-hearing non-suspicion side effects when a reading enters a listener's ledger.
