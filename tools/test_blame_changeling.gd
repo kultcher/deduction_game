@@ -15,7 +15,7 @@ const Confront = preload("res://sim/confront.gd")
 const C = preload("res://sim/content.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
-const PLAIN: String = "Something wore my face"
+const PLAIN: String = "Could something have worn my face"
 
 var checks: int = 0
 var fails: int = 0
@@ -133,6 +133,7 @@ func _night_watch() -> void:
 		var r: Dictionary = _defend(s)
 		check((PLAIN in _text(r.lines)) == blames, "a Night Watch's list, %s: %s" % ["blames a stolen face" if blames else "answers otherwise", _text(r.lines)])
 		if blames:
+			check(r.facts.any(func(f): return f.get("kind", "") == "alibi" and bool(f.get("home", false))), "and the town hears it was home")
 			check(not ("lying" in r.moves) and not ("misled" in r.moves), "and doesn't call the watcher wrong as well (%s)" % str(r.moves))
 
 func _meeting() -> void:

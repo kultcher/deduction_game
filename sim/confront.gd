@@ -132,7 +132,7 @@ static func _blame(w, n, nd: int, slots: Dictionary, public: bool) -> Dictionary
 		w.dlog.think(n.id, "lie", "Seen out on night %d: says it was home and blames the Changeling%s." % [nd, to], data)
 	else:
 		w.dlog.think(n.id, "confront", "Seen out on night %d, when I was home: perhaps the Changeling wore my face%s." % [nd, to], data)
-	return _line(n, "suggest_changeling", slots)
+	return _line(n, "suggest_changeling_public" if public else "suggest_changeling", slots)
 
 ## Before the town, denying `witness`'s sighting of it on night `nd` or defending itself against one: the
 ## stolen-face guess, or {} to say what it would have said (Michael, Dec 22: beside "you're lying" at the
@@ -188,7 +188,11 @@ static func _line(n, kind: String, slots: Dictionary) -> Dictionary:
 		"gift_turned":
 			return M.say_voiced(n, "confront_gift_turned", "I don't doubt %s believes it, but their gift has been turned against them." % reader, slots)
 		"suggest_changeling":
-			return M.say_voiced(n, "confront_suggest_changeling", "Whoever was on %s on %s, it wasn't me. Something wore my face." % [slots.get("block", ""), night], slots)
+			return M.say_voiced(n, "confront_suggest_changeling", "It wasn't me on %s on %s. Could something have worn my face?" % [slots.get("block", ""), night], slots)
+		"suggest_changeling_public":
+			# Sure of being home, only wondering about the Changeling (Michael, Dec 22). It says "I was home", so
+			# no home alibi goes with it.
+			return M.say_voiced(n, "suggest_changeling_public", "I was home on %s. Could something have worn my face on %s?" % [night, slots.get("block", "")], slots)
 		"suggest_confessor":
 			return M.say_voiced(n, "confront_suggest_confessor", "If someone saw me out on %s, they saw the Confessor's work, not mine." % night, slots)
 	# The denial names the reader and the night; without both it can't, so it says less

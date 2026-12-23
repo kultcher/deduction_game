@@ -83,16 +83,15 @@ static func told_other_account(d, nd: int) -> bool:
 ## Evil's lie: it was home that night, and the summons explains the sighting. Logged as a lie
 ## with its reason; its account of that night becomes "home".
 static func evil_excuse(w, d, nd: int, loc: String) -> Dictionary:
-	var out: Dictionary = says_home(w, d, nd)
-	out["lines"].append(excuse_line(w, d, nd, loc))
+	var lines: Array = [load("res://sim/mind_podium.gd")._home_alibi(w, d, nd), excuse_line(w, d, nd, loc)]
+	var home: Dictionary = says_home(w, d, nd)
 	w.dlog.think(d.id, "lie", "Seen out on night %d, it says it was home and blames the Confessor's summons (it meets at %s, a place of its own)." % [nd, C.loc_name(loc)], {"lie": true})
-	return out
+	return {"lines": lines, "facts": [home]}
 
-## It tells the town it was home that night, and that becomes its account of it: owning the walk later is a
-## changed story. {lines, facts}.
+## The town hears it was home that night (whatever words said so), and that becomes its account of it: owning
+## the walk later is a changed story. The fact.
 static func says_home(w, d, nd: int) -> Dictionary:
 	var Podium = load("res://sim/mind_podium.gd")
-	var line: Dictionary = Podium._home_alibi(w, d, nd)
 	var home: Dictionary = Podium._alibi_home(d, nd)
 	var accounts: Dictionary = d.dialogue_memory.get("night_accounts", {})
 	accounts[str(nd)] = home
@@ -101,7 +100,7 @@ static func says_home(w, d, nd: int) -> Dictionary:
 		d.lied_nights.append(nd)
 	# The town hears its home account as any account given before it (Codex on #643).
 	Podium._town_hears(w, d, [home])
-	return {"lines": [line], "facts": [home]}
+	return home
 
 ## Its reading for night nd, or {}.
 static func _reading_of(c, nd: int) -> Dictionary:

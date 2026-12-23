@@ -560,9 +560,8 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			var witness: String = _face_witness(w, out_items, xnd)
 			var face: Dictionary = Confront.town_blames_face(w, d, xnd, xp[4], witness) if witness != "" and _would_say_home(w, d, xnd) else {}
 			if not face.is_empty():
-				var home_s: Dictionary = ConfessorExcuse.says_home(w, d, xnd)
-				lines.append_array(home_s["lines"] + [face])
-				facts.append_array(home_s["facts"])
+				lines.append(face)  # says it was home
+				facts.append(ConfessorExcuse.says_home(w, d, xnd))
 				moves.append("dispute_night")
 				move_strengths["dispute_night"] = 1.0
 				move_scales["dispute_night"] = absf(float(Tuning.Meeting.DEFENCE_PLEA_RELIEF))
@@ -615,6 +614,8 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 				var witness_h: String = _face_witness(w, out_items, hnd)
 				var face_h: Dictionary = Confront.town_blames_face(w, d, hnd, sblk, witness_h) if witness_h != "" else {}
 				if not face_h.is_empty():
+					# It says "I was home" itself, so it stands in for the plain home account just given.
+					lines.resize(lines.size() - acct.get("lines", []).size())
 					lines.append(face_h)
 				elif gloc != "":
 					lines.append(ConfessorExcuse.excuse_line(w, d, hnd, gloc))
@@ -759,9 +760,8 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 						and not out_items.any(func(x): return str(x.get("eid", "")).begins_with("sighting:player:%s:%d:" % [d.id, wnd])):
 					var face_w: Dictionary = Confront.town_blames_face(w, d, wnd, str(dd.get("block", "")), src.name)
 					if not face_w.is_empty():
-						var home_w: Dictionary = ConfessorExcuse.says_home(w, d, wnd)
-						lines.append_array(home_w["lines"] + [face_w])
-						facts.append_array(home_w["facts"])
+						lines.append(face_w)
+						facts.append(ConfessorExcuse.says_home(w, d, wnd))
 						moves.append("dispute_night")
 						move_strengths["dispute_night"] = 1.0
 						move_scales["dispute_night"] = absf(float(Tuning.Meeting.DEFENCE_PLEA_RELIEF))
