@@ -282,7 +282,8 @@ func _test_edda() -> void:
 		root.add_child(x)
 		x.set_process(false)
 	await process_frame
-	var layers: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/puppets/edda/manifest.json"))
+	var layers: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/puppets/edda/manifest.json")).layers
+	layers = layers.filter(func(l): return l.name == "mouth_0" or not l.name.begins_with("mouth_"))   # the rest are its frames
 	var placed = p.pieces.size() == layers.size()
 	for i in range(mini(p.pieces.size(), layers.size())):
 		var s: Sprite2D = p.pieces.filter(func(e): return e.sprite.z_index == (i + 1) * 2)[0].sprite

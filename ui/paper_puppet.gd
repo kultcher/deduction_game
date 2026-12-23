@@ -366,6 +366,9 @@ func _mouth() -> void:
 		else:
 			mouth_frame = 0
 		s.texture = frames[mouth_frame]
+		# Cropped shapes (Edda, Dec 23) each sit at their own spot.
+		if s.has_meta("frame_offsets"):
+			s.offset = s.get_meta("frame_offsets")[mouth_frame]
 
 # --- Running the scene by itself (F6) ---------------------------------------------------
 
