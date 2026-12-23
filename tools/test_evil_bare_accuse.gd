@@ -90,8 +90,10 @@ func _init() -> void:
 		var n = w.by_id[str(bare["n"])]
 		w.decision_draw_override = Callable(self, "_steer")
 		hold_draw = 0.0
+		# It may have held its tongue in play already, so count only this one.
+		var held_before: int = _logged(w, n.id, "bare_accuse_held")
 		var r = MindMeeting._public_accusation(w, n)
-		_check(r == null and _logged(w, n.id, "bare_accuse_held") == 1, "holding its tongue: no accusation, and the reason is logged")
+		_check(r == null and _logged(w, n.id, "bare_accuse_held") == held_before + 1, "holding its tongue: no accusation, and the reason is logged")
 		hold_draw = 1.0
 		r = MindMeeting._public_accusation(w, n)
 		var text: String = str(r.get("line", {}).get("statement", r.get("line", {}).get("text", ""))) if r != null else ""
@@ -109,11 +111,12 @@ func _init() -> void:
 		var t = w.by_id[str(bor["t"])]
 		w.decision_draw_override = Callable(self, "_steer")
 		hold_draw = 0.0  # would hold, if it had nothing: borrowing comes first
+		var held_before: int = _logged(w, n.id, "bare_accuse_held")
 		var r = MindMeeting._public_accusation(w, n)
 		var line: Dictionary = r.get("line", {}) if r != null else {}
 		var said: String = str(line.get("statement", line.get("text", "")))
 		_check(r != null and not said.contains("Something's off") and _logged(w, n.id, "borrowed_reason") >= 1,
 			"it borrows the town's reason against %s rather than hold its tongue (%s)" % [t.name, said])
-		_check(_logged(w, n.id, "bare_accuse_held") == 0, "and never holds its tongue when it has a reason")
+		_check(_logged(w, n.id, "bare_accuse_held") == held_before, "and never holds its tongue when it has a reason")
 	print("Evil bare accusations: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
