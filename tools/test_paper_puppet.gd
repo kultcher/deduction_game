@@ -13,6 +13,8 @@
 ##     says, lids slide shut, curls bend and hold still under reduced motion, irises round out as
 ##     they turn to face you, and two copies don't share a blink. Constance's
 ##     earrings swing.
+##   - everyone with a rig: all the art loads, five mouth shapes, both eyes blink and glance the same
+##     way, no gestures on a line, and no two pieces share a place in the stack.
 ##   godot --headless --path . --script res://tools/test_paper_puppet.gd
 extends SceneTree
 
@@ -44,6 +46,7 @@ func _run() -> void:
 	await _test_cut("nisha", "HairCurlR")
 	await _test_cut("constance", "")
 	await _test_earrings()
+	await _test_everyone()
 	print("%d checks, %d failed" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)
 
@@ -375,3 +378,29 @@ func _test_earrings() -> void:
 		_check(low < -3.0 and high > 3.0 and low > -5.0 and high < 5.0 and is_zero_approx(e.rotation),
 			"Constance: %s swings both ways, and hangs still under reduced motion (%.1f to %.1f degrees)" % [side, low, high])
 	p.queue_free()
+
+## A quick check of every registered rig, so a new character can't go in half-built.
+func _test_everyone() -> void:
+	for id in PuppetPortrait.SCENES:
+		var p = load(PuppetPortrait.SCENES[id]).instantiate()
+		root.add_child(p)
+		p.set_process(false)
+		await process_frame
+		var stack = {}
+		var art = true
+		for e in p.pieces:
+			art = art and e.sprite.texture != null
+			stack[e.sprite.z_index] = true
+		var frames: Array = _sprite(p, "Mouth").get_meta("frames")
+		var left: Vector2 = _sprite(p, "LeftIris").get_meta("gaze")
+		var right: Vector2 = _sprite(p, "RightIris").get_meta("gaze")
+		p._start_blink()
+		p.advance(0.09)
+		var shut = true
+		for side in ["LeftLid", "RightLid"]:
+			var lid = _sprite(p, side)
+			shut = shut and (float(lid.material.get_shader_parameter("blink")) > 0.9 if lid.has_meta("lid")
+				else lid.texture == lid.get_meta("shut"))
+		_check(art and stack.size() == p.pieces.size() and frames.size() == 5 and frames.all(func(f): return f != null)
+			and left.x * right.x > 0.0 and shut and not p.line_gestures, "%s: the rig is complete" % id.capitalize())
+		p.queue_free()
