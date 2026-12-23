@@ -223,8 +223,9 @@ static func render_repeat(n, from_meeting: bool, canonical: String, tic_memory: 
 ## How anyone answers a case about themselves that neither speaks for them nor calls them evil:
 ## "present_false_self" (a flat denial), "present_self_unsure", or "" to answer it as any other case.
 ## Good and evil answer alike, so the reply doesn't show which they are (Michael, Dec 22):
-## - "was turned": a soul knows its own side, so everyone denies it. One turned and since restored
-##   knows it's true, and keeps its ordinary answer until that's designed.
+## - "was turned": a soul knows its own side, so everyone denies it. One turned and since freed
+##   remembers nothing of it, so a flat denial could be wrong: it keeps its ordinary answer until that's
+##   designed (BACKLOG, Dec 22).
 ## - "carries a hidden burden" (only Delusional can be argued, which hides from its holder): unsure,
 ##   unless they know of a burden of their own, or have claimed one: there's one to a soul.
 ## - "readings that don't fit together": unsure, but told they lied, they deny it.

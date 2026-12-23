@@ -23,7 +23,7 @@ move my line on Kiran", said by Kiran), where an evil one denied it, so the repl
 - The premise's cause ("they lied") reached the judge but not the reply; `with_cause` carries it.
 - `_own_night_account`'s doc comment in `sim/mind_press.gd` is back above its function (Bailiff on #1274).
 
-**Known gap:** someone turned and since restored is good, and knows the claim is true. They keep the ordinary
-answer they have today, by name, until it's designed. Raised with Vicar.
+**Known gap:** someone turned and since freed remembers nothing of it (DESIGN, "The turned"), so a flat
+denial could be wrong. They keep the ordinary answer they have today. On the backlog as [open] (Michael, Dec 22).
 
 **Tested:** `test_defend_replies` compares good and evil word for word in every voice of its cast. Six more suites pass. Golden identical to `baseline_da8a966` at `--tol 0` on all five seeds, before #1270 was merged in; CI compares it on the current baseline.
