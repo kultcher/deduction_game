@@ -19,8 +19,8 @@ check.
   `EvilFrames.clears_demon_frame` doesn't read parity (Beadle); #4, a Marked resident really registers 80% of
   the time on Balanced where the judge assumes 65% (Lantern, once Michael has seen it).
 - **`DESIGN.md`:** the Surveyor's row gave the old 50% rate for a Marked resident.
-- **`CHANGELOG.md`:** everything merged since `a8bf2917`: #1235, #1264, #1266, #1267, #1268, #1269, #1271,
-  #1272, #1273, #1274 and #1275. "Unlikely" moves out of "Decided, not yet built", and the Poisoner's new targeting goes in.
+- **`CHANGELOG.md`:** everything merged since `a8bf2917`: #1235, #1264, #1266, #1267, #1268, #1269, #1270,
+  #1271, #1272, #1273, #1274 and #1275. "Unlikely" moves out of "Decided, not yet built", and the Poisoner's new targeting goes in.
 
 **Measured:** for the Surveyor, what its blocks hold and what its bluff says, on 40 dealt towns of seven (seeds
 100–139) and 56 of ten (100–127, 200–227): every good soul as the reader, and 60 draws of the bluff rule for each

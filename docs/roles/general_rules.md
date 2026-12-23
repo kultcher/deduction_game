@@ -207,4 +207,4 @@ code, so an entry missing here isn't proof the two agree.
 |---|---|---|---|
 | 1 | Evil reasons that a good claim of one of its bluff roles is a lie | Not built (Beadle, Dec 22). When the Demon or Poisoner weighs a public claim, it takes it at face value and never compares it with evil's own bluffs. | Beadle |
 | 2 | Agreement with other readings lowers doubt in my own gift | The shared Delusion doubt does this across nights. Confidence built up on earlier days still isn't remembered once its evidence is forgotten. | Lantern |
-| 3 | A quiet night can be a faked one | Built (#1243). How much a Warden's save counts for is being reworked now. | Lantern |
+| 3 | A quiet night can be a faked one | Built (#1243). A Warden's save now counts only as far as nothing else explains the quiet night (#1270). No difference left that I know of. | Lantern |

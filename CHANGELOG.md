@@ -20,6 +20,12 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **A disproved alibi costs its liar:** when an NPC saw someone out and a liar says "they were home", the
   liar loses trust. Of 17 test cases, liars who gained trust fell from 5 to 3; a stolen face could explain
   those three. #1252
+- **A Warden's "I guarded Lian and nobody died" is weighed against what else could explain the quiet night,**
+  instead of counting at a flat 70%. A Veteran in town, or a Hexer on the script, makes it count for less. If
+  the player's ward stopped the Demon at another door, it counts for nothing. A believed save also makes the
+  Warden a little more trusted, once. In one hand-set town the person guarded came out 81% likely good (86%
+  before), 76% with a Veteran claimed, and 67% when the ward explained the night. A quiet first night earns
+  nothing extra, on purpose (Michael). This was the last piece of smarter evil. #1270
 - **Impossible towns weigh nothing:** the judge gave a small weight to towns the deal can never make, where a
   Rumormonger holds a burden alone. Found by Astra (#1245). Private beliefs move by less than 0.01, and no
   words, votes or outcomes change. Golden re-baselined. #1262
@@ -93,9 +99,6 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   the Psychologist. Today it's always the Martyr if there is one. Built by Quill in #1279, not merged.
 - **A Seer's own "no" no longer makes it slower to nominate** that person, who could still be a Minion. Beadle.
 - **Evil's bare accusations** get another nudge toward 1.5 times good's rate. Beadle.
-- **The Warden save rework:** a save counts for whatever the other explanations of a quiet night leave over,
-  not a flat 70%, and earns an honest Warden some credit once. Lantern is building it, and smarter evil
-  closes when it merges.
 
 ### How the team works
 - **When Codex is over its usage limit,** a fresh Claude review stands in for it (Michael). **Dot,** who keeps
