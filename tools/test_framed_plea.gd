@@ -27,6 +27,7 @@ func _init() -> void:
 	for evil in [false, true]:
 		_case(evil)
 	_lie()
+	_evil_by_a_reading()
 	for id in Voices.VOICES:
 		if not Voices.VOICES[id].has("defence_framed"):
 			check(false, "%s has the line" % id)
@@ -74,9 +75,40 @@ func _lie() -> void:
 	d.dialogue_memory["lied_about_me"] = [{"liar": "x", "night": 1, "day": 2, "kind": "night"}]
 	var lie: Dictionary = {"eid": "sighting:x:%s:1:docks" % d.id, "contrib": 0.3}
 	var other: Dictionary = {"eid": "info:y:1:seer", "contrib": 0.2}
-	check(MindDefence._main_evidence_a_lie(d, [other, lie]), "the main evidence against it is a lie it caught")
-	check(MindDefence._main_evidence_a_lie(d, [{"eid": "info:x:1:nightwatch", "contrib": 0.3}]), "a made-up list counts too")
+	check(MindDefence._main_evidence_a_lie(found.g.w, d, [other, lie]), "the main evidence against it is a lie it caught")
+	check(MindDefence._main_evidence_a_lie(found.g.w, d, [{"eid": "info:x:1:nightwatch", "contrib": 0.3}]), "a made-up list counts too")
 	lie.contrib = 0.1
-	check(not MindDefence._main_evidence_a_lie(d, [other, lie]), "a lie that isn't the main evidence doesn't count")
-	check(not MindDefence._main_evidence_a_lie(d, [{"eid": "sighting:x:%s:2:docks" % d.id, "contrib": 0.3}]), "nor the same teller about another night")
-	check(not MindDefence._main_evidence_a_lie(d, []), "nor nothing at all")
+	check(not MindDefence._main_evidence_a_lie(found.g.w, d, [other, lie]), "a lie that isn't the main evidence doesn't count")
+	check(not MindDefence._main_evidence_a_lie(found.g.w, d, [{"eid": "sighting:x:%s:2:docks" % d.id, "contrib": 0.3}]), "nor the same teller about another night")
+	check(not MindDefence._main_evidence_a_lie(found.g.w, d, []), "nor nothing at all")
+
+
+## Main evidence that is a reading naming an evil soul: evil counts it a lie where its good self's judge finds it
+## all but proven false, the same test that has a good soul catch one (Bailiff on #1316). The judge's answer is
+## set by hand; its own reasoning is test_reading_lie's.
+func _evil_by_a_reading() -> void:
+	var found: Dictionary = Seeds.search_deal(func(dg):
+		var m = dg.w.minion()
+		return {} if m == null or m.shadow == null else {"d": m, "a": dg.w.living_good()[0], "z": dg.w.living_good()[1]}, 10)
+	var w = found.g.w
+	w.day = 2
+	var asked: Array = []
+	var judge := {"p_false": 0.99, "p_false_prior": 0.5, "honest_share": 0.2}
+	w.workshop_reading_false = func(n, teller, _e): asked.append([n, teller]); return judge
+	var e: Dictionary = {"day": 1, "phase": 3, "role": "archivist", "data": {"pair": [found.d.id, found.z.id], "role": found.d.role}, "text": "test"}
+	found.a.info_log = [e]
+	var items: Array = [{"eid": MindDefence.info_eid(found.a.id, e), "contrib": 0.3}]
+	check(MindDefence._main_evidence_a_lie(w, found.d, items) and asked == [[found.d.shadow, found.a.id]], "evil counts a reading its good self would know false as a lie, asking that self")
+	judge["p_false"] = 0.6
+	check(not MindDefence._main_evidence_a_lie(w, found.d, items), "but not one that may be right")
+	judge.merge({"p_false": 0.99, "honest_share": 1.0}, true)
+	check(not MindDefence._main_evidence_a_lie(w, found.d, items), "nor one it puts down to an honest mistake")
+	# A sighting: only where its account of that night is home.
+	judge["honest_share"] = 0.0
+	found.d.traits["confidence"] = 1.0  # a stolen face, if one's possible, is set aside
+	found.d.npc_trust[found.a.id] = 0.0
+	found.d.history[w.time_key(1, 3)] = "night:docks"
+	var saw: Array = [{"eid": "sighting:%s:%s:1:docks" % [found.a.id, found.d.id], "contrib": 0.3}]
+	check(not MindDefence._main_evidence_a_lie(w, found.d, saw), "evil seen out, with no account given, doesn't call it a lie")
+	found.d.dialogue_memory["night_accounts"] = {"1": {"kind": "alibi", "home": true, "source": found.d.id}}
+	check(MindDefence._main_evidence_a_lie(w, found.d, saw), "having said it was home, it does, as its good self would")

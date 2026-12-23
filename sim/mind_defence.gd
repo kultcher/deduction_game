@@ -807,7 +807,7 @@ static func _says_framed(w, d, nominator_id: String, items: Array) -> bool:
 	var why: String = ""
 	if susp(judge, nominator_id) >= Tuning.Meeting.SUSPECT_NAMING_FLOOR:
 		why = "takes the nominator for evil"
-	elif _main_evidence_a_lie(d, items):
+	elif _main_evidence_a_lie(w, d, items):
 		why = "the main evidence against it is a lie it caught"
 	if why == "":
 		return false
@@ -824,8 +824,10 @@ static func _says_framed(w, d, nominator_id: String, items: Array) -> bool:
 
 
 ## Whether the heaviest item against d comes from someone it caught lying about it, about that same night
-## or reading (Social.caught_lying).
-static func _main_evidence_a_lie(d, items: Array) -> bool:
+## or reading (Social.caught_lying). Evil keeps no such record of what's true about it, so it asks whether
+## its good self would have caught a lie there: otherwise only a good soul could say it's framed over a
+## reading, and the line would clear them (Bailiff on #1316).
+static func _main_evidence_a_lie(w, d, items: Array) -> bool:
 	var top: Dictionary = {}
 	for x in items:
 		if top.is_empty() or float(x.get("contrib", 0.0)) > float(top.get("contrib", 0.0)):
@@ -833,7 +835,33 @@ static func _main_evidence_a_lie(d, items: Array) -> bool:
 	var ep: PackedStringArray = str(top.get("eid", "")).split(":")
 	if ep.size() < 4 or ep[0] not in ["sighting", "info"]:
 		return false
-	return d.dialogue_memory.get("lied_about_me", []).any(func(r): return str(r.get("liar", "")) == ep[1] and str(ep[3 if ep[0] == "sighting" else 2]) == str(int(r.get("night", -1))))
+	var caught: bool = d.dialogue_memory.get("lied_about_me", []).any(func(r): return str(r.get("liar", "")) == ep[1] and str(ep[3 if ep[0] == "sighting" else 2]) == str(int(r.get("night", -1))))
+	return caught or (d.is_evil() and _good_self_catches_lie(w, d, ep))
+
+
+## Whether evil's good self would have caught the sighting or reading `ep` (its id's parts) as a lie about it, by
+## the tests a good soul uses (Social.caught_lying, Social._proof_lift). A sighting counts only where evil's own
+## account says it was home that night.
+static func _good_self_catches_lie(w, d, ep: PackedStringArray) -> bool:
+	if d.shadow == null or not w.by_id.has(ep[1]):
+		return false
+	var LieGuilt = load("res://sim/lie_guilt.gd")
+	if ep[0] == "sighting":
+		var nd: int = int(ep[3])
+		return _meeting().says_home(w, d, nd) and LieGuilt.guilt(w, d, ep[1], {"kind": "sighting", "night": nd, "block": ep[4] if ep.size() >= 5 else ""}) > 0.0
+	for e in w.by_id[ep[1]].info_log:
+		if info_eid(ep[1], e) != ":".join(ep):
+			continue
+		if str(e.get("role", "")) == "nightwatch":
+			var seen: Array = e.get("data", {}).get("seen", [])
+			var nw: int = int(e.get("day", -1))
+			return d.id in seen and _meeting().says_home(w, d, nw) and LieGuilt.guilt(w, d, ep[1], {"kind": "nightwatch", "night": nw, "block": str(e.data.get("block", "")), "seen": seen}) > 0.0
+		if not (d.id in Gifts.subjects(e)):
+			return false
+		var rf: Dictionary = LieGuilt.reading_false(w, d.shadow, ep[1], e)
+		return not rf.is_empty() and float(rf.get("p_false", 0.0)) >= Tuning.Social.LIE_PROVEN_MIN \
+			and load("res://sim/social.gd")._proof_lift(rf) >= Tuning.Social.LIE_PROVEN_LIFT and float(rf.get("honest_share", 1.0)) < 1.0
+	return false
 
 
 static func defence_line(w, n) -> Dictionary:
