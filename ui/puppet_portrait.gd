@@ -17,7 +17,8 @@ extends Node
 
 const GameSettings = preload("res://ui/game_settings.gd")
 
-const SCENES = {"constance": "res://ui/puppets/constance.tscn", "agnes": "res://ui/puppets/agnes.tscn"}
+const SCENES = {"constance": "res://ui/puppets/constance.tscn", "agnes": "res://ui/puppets/agnes.tscn",
+	"edda": "res://ui/puppets/edda.tscn", "nisha": "res://ui/puppets/nisha.tscn"}
 const CANVAS = Vector2(1024, 1536)
 const RENDER_SCALE = 0.75
 ## How often a new line comes with a gesture, and which: [name, weight].
