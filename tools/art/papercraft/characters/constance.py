@@ -55,14 +55,14 @@ FINE = {
     "left_earring": 1.6,
     "right_earring": 1.6,
 }
-EDGE_FIXES = [("face", ("neck",), 3, (425, 540, 590, 660))]
+EDGE_FIXES = [("face", ("neck",), 3, (410, 515, 590, 660))]
 GRAIN = (465, 420)
 NAMES = {"face": "face_base", "mouth": "mouth_0"}
 REPAINT = {
     "hair": [(("neck", "ruff", "collar"), 4), (("drop",), 5)],
     "left_eye": [(("iris_l",), 5), (("lash_l",), 4)],
     "right_eye": [(("iris_r",), 5), (("lash_r",), 4)],
-    "face_base": [(("brow_l", "lips"), 6), (("brow_r",), 3), (("lash", "drop_l"), 5), (("iris",), 4)],
+    "face_base": [(("brow_l", "lips"), 6), (("brow_r",), 3), (("lash", "drop_l"), 5), (("iris",), 4), (("eye_r",), 2)],
     "right_ear": [(("drop_r",), 5)],
 }
 FLAT = ("left_eye", "right_eye")
@@ -73,7 +73,7 @@ LIDS = {
         canvas=(440, 325, 125, 90),
         line=[(464, 377), (485, 373), (505, 372), (528, 375), (542, 384), (551, 391)],
         opening=("face", 1),
-        colour=(248, 180, 134),
+        colour=(243, 173, 128),
         lash="left_lash",
         corners=(451, 551),
         skew=1.0,
@@ -83,11 +83,11 @@ LIDS = {
         canvas=(600, 340, 108, 85),
         line=[(610, 400), (620, 393), (632, 390), (645, 390), (660, 395), (676, 400), (692, 397)],
         opening=("face", 2),
-        colour=(246, 176, 130),
+        colour=(238, 167, 122),
         lash="right_lash",
-        corners=(611, 698),
-        skew=1.0,
-        drop=28,
+        corners=(611, 690),
+        skew=0.85,
+        drop=26,
     ),
 }
 # Downturned at both ends, as in the portrait. The shapes follow Michael's own set for her older
