@@ -16,6 +16,8 @@
 ##     while talking, the first at rest) and `frame_weights`; `gaze`, `nod` and `shrug` (see
 ##     Glances and Gestures below).
 ##     Or, for eyelids that slide shut (Edda, Dec 23), `lid`: the settings of puppets/lid.gdshader;
+##     for an iris drawn narrow, looking aside, `gaze_round`: {width (how many times wider it is
+##     when it faces you), at (how far it has slid by then, canvas px)};
 ##     and for a curl that bends from its root instead of swaying stiffly, `bend`: {root_px and
 ##     reach_px (as in puppets/bend.gdshader), amount (degrees per unit of breeze), stiffness}.
 ## Pieces under Head turn with the head around Head's position; everything under Body
@@ -286,7 +288,13 @@ func _pose(ts_real: float) -> void:
 			rot += (_hash(k + 5.0) - 0.5) * 0.5
 		s.rotation = p.rest_rot + deg_to_rad(rot)
 		if s.has_meta("gaze"):
-			nudge += _gaze() * Vector2(s.get_meta("gaze"))
+			var look: Vector2 = _gaze() * Vector2(s.get_meta("gaze"))
+			nudge += look
+			if s.has_meta("gaze_round"):
+				# An iris at the side of the eye is turned away, so it's drawn narrow; looking at you
+				# it's round. It widens as it slides, or she looks like a cat (Michael, Dec 23).
+				var r: Dictionary = s.get_meta("gaze_round")
+				s.scale.x = p.rest_scale.x * lerpf(1.0, r.width, smoothstep(0.0, 1.0, absf(look.x) / r.at))
 		if s.has_meta("nod"):
 			nudge += Vector2(s.get_meta("nod")) * _ch.nod
 		if s.has_meta("shrug"):

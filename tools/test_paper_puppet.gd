@@ -313,6 +313,17 @@ func _test_edda() -> void:
 		"Edda: one copy blinking leaves another's eyes open")
 	p.advance(1.0)
 	_check(float(lid.material.get_shader_parameter("blink")) == 0.0, "Edda: and her eyes open again")
+	# Looking aside, her iris is as drawn; facing you it's round, not a cat's (Michael, Dec 23).
+	var iris = _sprite(q, "RightIris")
+	var round_at = func(k: float) -> float:
+		q.next_gaze = 999.0
+		q.gaze_from = q.gaze_range * Vector2(k, 0.0)
+		q.gaze_to = q.gaze_from
+		q.advance(0.01)
+		return iris.scale.x * iris.texture.get_width() / iris.texture.get_height()
+	var drawn: float = float(iris.texture.get_width()) / iris.texture.get_height()
+	_check(is_equal_approx(round_at.call(0.0), drawn) and round_at.call(0.5) > drawn and absf(round_at.call(1.0) - 0.95) < 0.01,
+		"Edda: her iris is as drawn at rest, and rounds out as it turns to you (%.2f to %.2f)" % [drawn, round_at.call(1.0)])
 	p.set_reduced_motion(true)
 	p.talking = true
 	var still = true

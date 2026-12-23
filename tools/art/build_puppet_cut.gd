@@ -14,6 +14,9 @@ const SETTINGS = {"head_sway": 0.6, "body_sway": 0.2, "stepped": false, "tempo":
 	# A share of how far each iris may go (the manifest's `gaze`), always back toward the viewer.
 	"gaze_range": Vector2(0.55, 0.3), "gaze_back": 0.0}
 ## Rest, small, open, wide, oh: weighted toward the small ones, so the wide shapes are accents.
+## How round an iris is when it faces you: its width as a share of its height.
+const NEAR_ROUND = 0.95
+const FAR_ROUND = 0.8
 const MOUTH_WEIGHTS = [0.9, 2.2, 1.6, 0.8, 0.7]
 
 func _initialize() -> void:
@@ -43,6 +46,12 @@ func _build(id: String) -> void:
 	body.add_child(head)
 	var nodes = [body, head]
 	var mouths: Array = m.layers.filter(func(l): return l.name.begins_with("mouth_"))
+	# The nearer eye is the one with the wider opening.
+	var open = {}
+	for l in m.layers:
+		if l.has("lid"):
+			open[l.name.get_slice("_", 0)] = l.lid.corners[1] - l.lid.corners[0]
+	var near: String = ("right" if open.right > open.left else "left") + "_iris"
 	var z = 0
 	for l in m.layers:
 		var nm: String = l.name
@@ -71,6 +80,11 @@ func _build(id: String) -> void:
 			s.set_meta("lid", lid)
 		if l.has("gaze"):
 			s.set_meta("gaze", _v(l.gaze))
+			# Round by the end of a full glance. The far eye is foreshortened, so a little less so.
+			var share: float = NEAR_ROUND if l.name == near else FAR_ROUND
+			var wide: float = share * l.h / l.w
+			if wide > 1.0:
+				s.set_meta("gaze_round", {"width": wide, "at": absf(l.gaze[0]) * SETTINGS.gaze_range.x})
 		if nm == "mouth_0":
 			s.name = "Mouth"
 			var frames: Array[Texture2D] = []
