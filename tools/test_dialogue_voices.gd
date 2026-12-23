@@ -515,7 +515,14 @@ func _test_voice_pack_completeness_and_symmetry() -> void:
 	ref_keys.sort()
 	_check(ref_keys.size() == 414, "Agnes voice pack contains all 414 keys (got %d; +1 meeting_relay_contest (Michael, Dec 21), +3 present_defend_partial/reject/open (Michael, Dec 21; playtest 35941, B1), +2 vote_yes_swing_close and vote_yes_close (Michael, Dec 18), +9 meeting beat, citations and answer disclosures (Michael, Dec 17), +17 taking stock (Michael, Dec 17), +15 NPC questions (Michael, Dec 17), +1 nominate_withheld_revenant (Michael, Dec 15), +3 present_partial_short/near/far (Michael, Dec 15), -1 role_query_not_me_leadin (unread since #990), +7 confront, +2 rebut_seen_out, +4 rebut_reading, +2 rebut_seen_elsewhere, +1 anger_broke_lookout, +1 sighting_borrowed_face, -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes, +9 support)" % ref_keys.size())
 	for id in CAST_IDS:
-		var ks: Array = Voices.VOICES[id].keys().filter(func(k): return k != "target_epithets")
+		# A voice may have a second line for a case that clears someone ("_clear") or for a night it
+		# refused to speak of ("_refused"), where its own ordinary line sounds wrong (playtest 32927).
+		var extra: Array = Voices.VOICES[id].keys().filter(func(k): return not ref_keys.has(k) and (str(k).ends_with("_clear") or str(k).ends_with("_refused")))
+		for k in extra:
+			var base: String = str(k).trim_suffix("_clear").trim_suffix("_refused")
+			var slots_of := func(t: String) -> Array: return ["{target}", "{demon}", "{accomplice}", "{rival}"].filter(func(sl): return sl in t)
+			_check(ref_keys.has(base) and slots_of.call(str(Voices.VOICES[id][k])) == slots_of.call(str(Voices.VOICES[id].get(base, ""))), "%s's %s stands in for a line with the same names" % [id, k])
+		var ks: Array = Voices.VOICES[id].keys().filter(func(k): return k != "target_epithets" and not extra.has(k))
 		ks.sort()
 		_check(ks == ref_keys, "%s shares identical key schema with Agnes" % id)
 

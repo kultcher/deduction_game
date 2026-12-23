@@ -3,7 +3,7 @@
 ## still short of voting to hang the case's one subject says so, by how far short it is:
 ## present_partial_near (within PARTIAL_NEAR_GAP of the yes line), present_partial_short
 ## (between), present_partial_far (beyond PARTIAL_FAR_GAP). One who would vote yes, a case for
-## innocence, or a case about two people keeps the plain present_partial.
+## innocence takes present_defend_partial; a case about two people keeps the plain present_partial.
 ## WorkshopPresentation._partial_vote_gap reads the gap from MindVote.dry_vote, which must leave
 ## the game as it found it.
 extends SceneTree
@@ -33,7 +33,7 @@ func _init() -> void:
 	check(Presentations._partial_key("evil", ["x"], near) == "present_partial_near", "just short of the yes line: near")
 	check(Presentations._partial_key("demon", ["x"], mid) == "present_partial_short", "between: the base line")
 	check(Presentations._partial_key("suspicious", ["x"], far) == "present_partial_far", "a long way short: far")
-	check(Presentations._partial_key("good", ["x"], far) == "present_partial", "a case for innocence: the plain partial reply")
+	check(Presentations._partial_key("good", ["x"], far) == "present_defend_partial", "a case for innocence: its own partial reply")
 	check(Presentations._partial_key("evil", ["x", "y"], far) == "present_partial", "a case about two people: the plain partial reply")
 	check(Presentations._partial_key("evil", [], far) == "present_partial_far", "a filed case (no targets; its subject is the conclusion's): far")
 

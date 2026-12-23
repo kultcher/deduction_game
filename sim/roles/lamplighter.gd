@@ -18,7 +18,8 @@ func _init() -> void:
 
 
 func short_text(d: Dictionary, _src: String, _nm: Callable) -> String:
-	return "%d others out" % d.get("count", 0)
+	var count: int = int(d.get("count", 0))
+	return "%d other%s out" % [count, "" if count == 1 else "s"]
 
 
 func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:

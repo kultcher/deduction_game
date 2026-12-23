@@ -8,7 +8,8 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. A lying Lamplighter's spare
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. What a Warden's
+save is worth (section 4): 22 December 2026, against `a8bf2917`. A lying Lamplighter's spare
 counts (section 4): 22 December 2026, against `main` with #1262. What a Revenant's curse
 proves to the town, as evil reckons it (section 4): 22 December 2026, against `11fc9388`. Burdens the deal
 never gives (section 4): 22 December 2026, against `11fc9388`. A lie call on a speaker's own
@@ -21,7 +22,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209. Reading confirmations, an echo of the hanging and the smaller trust (section 2, memory): 21 December 2026, against `main` after #1229 with `claude/lantern-echo-trust`. Doubt allowances: the watch reports, "I was home" and the summons (section 4): 22 December 2026, against `main` at `6d1a2f22`.
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209. Reading confirmations, an echo of the hanging and the smaller trust (section 2, memory): 21 December 2026, against `main` after #1229 with `claude/lantern-echo-trust`. Doubt allowances: the watch reports, "I was home" and the summons (section 4): 22 December 2026, against `main` at `6d1a2f22`. What evil has said at this meeting (section 2): 22 December 2026, against `main` after #1262.
 
 ## Keeping this current
 
@@ -344,7 +345,11 @@ Recency is attention-only (`sim/recency.gd`):
   the night the Demon walked to a dead soul's home instead of killing, for whose bluff, and whom it
   spared. It happens once a game. A Warden bluffer's door that night and a Veteran bluffer's made-up
   attack follow from it. The judge has no explanation of its own for a faked night yet: it reads one
-  as any quiet night (Lantern's Warden-save rework is to come).
+  as any quiet night.
+- **What evil has said at this meeting** (`Evil.said_side`; Michael, Dec 22; playtest 32927): evil
+  remembers the side it last took aloud about each person, for or against, by speaking up, answering a
+  case or accusing. It lasts for that meeting. Speaking up, answering a case, nominating and voting look
+  at it before contradicting it. Evil's choices only: no belief changes.
 - **A relayed dead reading, contested** (`RelayContest`; Michael, Dec 21): when a living soul answers
   a late relay with a different version of the dead's reading, each listener keeps only one version,
   never both (two from the same dead soul, night and gift would read as the dead contradicting
@@ -488,6 +493,14 @@ not NPC memory of the answer as a fact.
   outright. A Night Watch's own list counts as its own glimpse
   (`_disproved_vouches`; Michael, Dec 22). A person's own word about its own night is
   still priced by its alignment (`_sighting_contests` in `workshop/live_activity_factors.gd`).
+- **A Warden's claimed save counts as far as nothing else explains the quiet night** (Michael, Dec 22;
+  before, a flat 70%). The rivals are a living Veteran claimant (an equal explanation), or with none
+  the chance of an unclaimed Veteran, fading as others claim, and the chance the Demon is a Hexer. It
+  counts for nothing on a night the Demon is known to have gone to a door, the player's ward's
+  included. What's left speaks for the person guarded and for the Demon's route, never against the
+  Warden, who gets one credit apart: up to 1.5 times as likely to be real, once, from their best save.
+  A quiet first night earns no more, on purpose (`LiveActivity.quiet_rivals`, `mark_guards`;
+  `CaseEval._save_factors`). The Warden's own belief in its save is separate (section 2).
 - **Every count from an evil Lamplighter says nothing.** The judge weighs up to two Night Watch lists and
   counts as sound or broken, lists first. A teller's counts past those two are weighed together: in
   full where the teller is good, as nothing where it's evil (`_spare_counts` in
@@ -629,6 +642,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-22 (what a Warden's save is worth; Michael, Dec 22):** A claimed save counted at a flat 70%
+  toward the guarded person being good, whatever else could explain the quiet night and even when the
+  player's ward had stopped the Demon at another door. → It counts as far as nothing else explains the
+  quiet, and gives the Warden one credit of at most 1.5 times (section 4). Verified with
+  `test_warden_save_worth` and `test_warden_quiet_route`.
 - **2026-12-22 (a Minion backs its Demon's walking claim; Michael, Dec 21-22, smarter evil 3.6):** Evil
   never told the town a sighting of a teammate. → A Minion may now make one up that puts the Demon where
   the Demon said it walked. No new kind of evidence: it's an ordinary window sighting.

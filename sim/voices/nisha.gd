@@ -109,6 +109,7 @@ const LINES = {
 	"protect_wait_tomorrow": "Execute your end of the agreement tonight, and I'll find you tomorrow with the full disclosure.",
 	"protect_kept_word": "You honored the agreement last night. Here is the disclosure I promised.",
 	"trapped_night_out": "I'll concede the contradiction: I was out. That falsifies my home alibi, not my innocence.",
+	"trapped_night_out_refused": "I'll concede it: I was out, and I withheld that. Withholding it doesn't disprove my innocence.",
 	"sleepwalk_excuse": "I have no recollection of leaving home—though I have a history of sleepwalking, which would account for the sighting.",
 	"confess_secret_private": "...To resolve the sighting without muddying the board: I wasn't home. I {secret}. Keep that private.",
 	"confess_secret_public": "My night movement had a non-evil cause: I {secret}.",

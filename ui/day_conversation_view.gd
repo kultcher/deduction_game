@@ -25,6 +25,7 @@ const NAME_RULE_COLOR = Color("bd8748")
 ## The card a line files, shown on the dialogue paper's lower-right corner (Michael, Dec 20,
 ## option A of the mock-up): the board's card paper, a little turned, with its number and kind.
 ## Its size, its overhang past the paper's corner, its turn, and how many cards fan behind it.
+const CARD_ROOM_SLACK := 10.0   # the paper's own margin clears this much, less the cards' tilt
 const CARD_TAG_SIZE = Vector2(138, 92)
 const CARD_TAG_OVERHANG = Vector2(13, 8)
 const CARD_TAG_TURN = -7.0
@@ -79,6 +80,7 @@ var case_script: Callable   # -> the case's script, for the hint caption's gifts
 var file_target: Callable
 var _flight_layer: CanvasLayer   # the filed card flies here, above the conversation
 var card_tag: Control
+var card_room: Control   # the space they take, while a line has cards
 ## The room the talk happens in (Nov 8): a papercraft interior behind the portrait for the
 ## town's buildings, softened and dimmed so the portrait reads first. Homes, crime scenes and
 ## anywhere without art keep the blurred map.
@@ -193,6 +195,14 @@ void fragment() {
 	reveal_hint.add_theme_color_override("font_color", Color("795b42"))
 	reveal_hint.mouse_filter = Control.MOUSE_FILTER_PASS
 	content.add_child(reveal_hint)
+	# Room at the paper's foot for the cards a line files, so a long speech scrolls above them
+	# instead of running underneath (Michael, Dec 22; playtest 32927).
+	card_room = Control.new()
+	card_room.name = "CardRoom"
+	card_room.custom_minimum_size.y = maxf(0.0, CARD_TAG_SIZE.y - CARD_TAG_OVERHANG.y - CARD_ROOM_SLACK)
+	card_room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card_room.hide()
+	content.add_child(card_room)
 	_build_card_tag()
 	var control_scroll = ScrollContainer.new()
 	control_scroll.anchor_left = 0.47
@@ -484,6 +494,7 @@ func consume(events: Array) -> void:
 func _render() -> void:
 	speech.reset_hover()
 	speech.clear()
+	card_room.visible = not line_cards.is_empty()
 	var text = "\n\n".join(PackedStringArray(lines))
 	renderer.append_to(speech, formatter.format_text(text, {
 		"surface": "paper", "speaker_id": person_id, "font_size": 20, "icon_size": 20}))

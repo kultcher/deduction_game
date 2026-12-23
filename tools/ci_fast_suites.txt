@@ -80,6 +80,7 @@ test_evidence_honesty
 test_evidence_stats
 test_evidence_watch
 test_evil_frames
+test_evil_keeps_word
 test_evil_owned_lie
 test_execution_aftermath
 test_factor_norm_handles
@@ -182,6 +183,7 @@ test_plaque_menus
 test_player_failed_gift
 test_player_sightings
 test_playtest_23973
+test_playtest_32927_ui
 test_playtest_52102
 test_playtest_89077
 test_playtest_90470
@@ -301,6 +303,7 @@ test_walker_self_conviction
 test_ward_thanks
 test_warden_challenge
 test_warden_quiet_route
+test_warden_save_worth
 test_warden_saves
 test_wave_once
 test_withdraw_ui

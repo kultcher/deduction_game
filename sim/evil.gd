@@ -925,6 +925,15 @@ static func note_told_town(w, holder_id: String, e: Dictionary) -> void:
 		w.evil_plan["told_town"] = {}
 	w.evil_plan["told_town"]["%s:%d:%s" % [holder_id, int(e.get("day", -1)), str(e.get("role", ""))]] = true
 
+## Evil soul n has told the town a made-up reading of its own that points at `target`.
+static func told_town_against(w, n, target: String) -> bool:
+	if not n.is_evil() or not n.claim_public:
+		return false
+	for e in n.info_log:
+		if e.get("fake", false) and target in Gifts.implicated(e) and told_town(w, n.id, int(e.get("day", -1)), str(e.get("role", ""))):
+			return true
+	return false
+
 static func told_town(w, holder_id: String, night: int, role: String) -> bool:
 	return w.evil_plan.get("told_town", {}).has("%s:%d:%s" % [holder_id, night, role])
 
@@ -1295,6 +1304,28 @@ static func public_hostility(w, n) -> float:
 			if w.by_id.has(sid) and w.by_id[sid].is_evil():
 				h += Tuning.Evil.PUBLIC_HOSTILITY_VOTE_WEIGHT if e["kind"] == "vote_yes" else 1.0
 	return minf(h, Tuning.Evil.PUBLIC_HOSTILITY_CAP)
+
+## Which side evil soul `n` has taken aloud about `target` at this meeting: "for", "against", or "" (Michael,
+## Dec 22; playtest 32927: Isolde spoke up for Merrin and rejected the case against her, then voted to
+## hang her). The latest counts, so a case it accepts aloud is how it changes its mind. Speaking up,
+## answering a case, nominating and voting all look here before they contradict it; each used to weigh
+## breaking cover afresh. Kept on the meeting, so it lasts for that meeting alone.
+static func said_side(w, n, target: String) -> String:
+	return str(w.meeting.get("evil_side", {}).get(n.id, {}).get(target, "")) if n.is_evil() else ""
+
+static func note_said(w, n, target: String, side: String) -> void:
+	if not n.is_evil() or side == "" or target in ["", n.id] or not w.meeting.has("nominated"):
+		return
+	if not w.meeting.has("evil_side"):
+		w.meeting["evil_side"] = {}
+	if not w.meeting["evil_side"].has(n.id):
+		w.meeting["evil_side"][n.id] = {}
+	w.meeting["evil_side"][n.id][target] = side
+
+## Its Demon is on the block, and no Scion would take its place: saving it outranks what was said.
+static func demon_needs_rescue(w) -> bool:
+	var block: String = str(w.meeting.get("block", ""))
+	return block != "" and block == w.demon_id and not scion_fallback_active(w)
 
 ## True if an info result points toward the evil team.
 static func info_implicates(w, e: Dictionary) -> bool:
@@ -3009,6 +3040,8 @@ static func cite(w, n, why: String) -> String:
 		return ""
 	return why
 
+const OWN_READING_REASON = "my own reading pointed at them"
+
 ## A reason evil can give for distrusting someone, grounded only in an active bluff:
 ## a fabricated reading (own or teammate's) already shared that names them, or a fake
 ## sighting of them this NPC has told the player. "" if none (then they stay vague).
@@ -3017,7 +3050,7 @@ static func _bluff_reason_options(w, n, t) -> Array:
 	for e in n.info_log:
 		var d: Dictionary = e["data"]
 		if e.get("fake", false) and e["shared"] and t.id in Gifts.implicated(e):
-			opts.append("my own reading pointed at them")
+			opts.append(OWN_READING_REASON)
 	for mt in mates(w, n):
 		for e in mt.info_log:
 			if e.get("fake", false) and e["shared"] and t.id in Gifts.implicated(e):
