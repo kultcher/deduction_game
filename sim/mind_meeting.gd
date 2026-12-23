@@ -293,6 +293,9 @@ static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
 ## lie it says home and rebuts a true sighting; else it leaves it to its defences. The decision
 ## stands for that night, so it is taken once.
 static func says_home(w, v, nd: int, decide_now: bool = false) -> bool:
+	# A routine walk it has owned explains every night it could have walked: nothing to deny (Michael, Dec 22).
+	if load("res://sim/borrowed_face.gd").routine_covers(w, v, nd):
+		return false
 	var home: bool = str(v.history.get(w.time_key(nd, C.NIGHT), "home:" + v.home_block)).begins_with("home")
 	if not v.is_evil():
 		return home

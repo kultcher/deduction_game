@@ -441,5 +441,9 @@ func _beat_gate(g, t) -> void:
 	var curse_e := {"day": int(u.death_day), "kind": "curse", "subjects": [u.id], "by": u.id}
 	g.w.public_log.append(curse_e)
 	_check(Stock.revealed_evil(g.w, u.id) and Stock.beat_target(g.w) == null, "a revealed Revenant: no beat on its hanging")
+	# And nobody argues with it, evil included, whatever it settled on before (playtest 38229, finding 2).
+	for m in g.w.living():
+		var said_rv: Dictionary = Stock.stated(g.w, m, u, true)
+		_check(str(said_rv["band"]) == "evil_sure" and not bool(said_rv["lie"]), "%s (%s) counts the revealed Revenant among the evil hanged" % [m.id, m.alignment])
 	g.w.public_log.erase(curse_e)
 	beat_draw = -1.0

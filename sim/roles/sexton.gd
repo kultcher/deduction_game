@@ -14,6 +14,7 @@ func _init() -> void:
 	kind = "protect"
 	tags = ["protection"]  # not a night_walker for the deal's band: it walks once per case, on the toll night
 	night_walk = false # only walks on the night the bell is tolled
+	walks_some_nights = true
 	desc = "Once per case (not night 0), at the start of night, may toll the church bell and walk through every parish: all minion abilities are suppressed until the next night."
 	shape = "NIGHT_EVENT"
 	evening_or_night = true

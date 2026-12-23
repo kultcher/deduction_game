@@ -528,6 +528,11 @@ func _night_sightings() -> void:
 			if saw:
 				# The face it shows where it's seen: its own on its own block (Michael, Dec 12).
 				var shown = by_id[night_face_of(wn.id, where)]
+				# The Confessor meets the one it calls; it doesn't glimpse them besides. Told as a sighting, the
+				# summons looked like a lie to the one it named (playtest 84166). A Changeling in their face there
+				# looks no different to it: it called them, and there they are.
+				if o.role == "confessor" and str(o.confessor_last) == shown.id and shown.summoned_nights.has(day):
+					continue
 				# From home you see the street from your window; out, you see them in passing.
 				var how = "street" if o.out_last_night else "window"
 				var detail = "leaving_home" if (how == "window" and where == wn.home_block and shown == wn) else "street"

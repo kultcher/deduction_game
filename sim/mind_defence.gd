@@ -119,6 +119,32 @@ static func _day_when(w, sd: int, sp: int) -> String:
 		return "yesterday " + ph
 	return "the %s %s" % [C.ORDINALS[clampi(sd - 1, 0, C.ORDINALS.size() - 1)], ph]
 
+## The Night Watch list inside rd that shows d out ({} if none): rd itself, or the one a Medium relays.
+static func _list_showing(d, rd: Dictionary) -> Dictionary:
+	if str(rd.get("role", "")) == "medium":
+		var item: Dictionary = rd.get("data", {}).get("item", {})
+		return _list_showing(d, item.get("entry", {})) if str(item.get("type", "")) == "reading" else {}
+	return rd if d.id in rd.get("data", {}).get("seen", []) else {}
+
+static func _account_of(d, night: int) -> Dictionary:
+	return d.dialogue_memory.get("night_accounts", {}).get(str(night), {})
+
+## Whether reading rd only shows d out at night, and what d has said explains it: it admitted that night (in
+## this defence or before it), or a routine it has owned covers it (BorrowedFace.routine_covers). Then d has
+## nothing to call false, good or evil alike (Michael, Dec 22; playtest 84166: Nisha owned up to a walk to
+## Fenwick's door, then said Jory had made his list up).
+static func outing_explained(w, d, rd: Dictionary) -> bool:
+	var list: Dictionary = _list_showing(d, rd)
+	if list.is_empty():
+		return false
+	var night: int = int(list.get("day", -1))
+	var acct: Dictionary = _account_of(d, night)
+	return str(acct.get("kind", "")) == "secret" or (str(acct.get("kind", "")) == "alibi" and not bool(acct.get("home", true))) \
+		or load("res://sim/borrowed_face.gd").routine_covers(w, d, night)
+
+static func _was_out(w, d, rd: Dictionary) -> bool:
+	return str(d.history.get(w.time_key(int(_list_showing(d, rd).get("day", -1)), C.NIGHT), "")).begins_with("night:")
+
 ## The night a good defender was framed on: every sighting against them names a night
 ## they (honestly) spent at home. -1 if evil, if any sighting is of a real outing, or if
 ## no sighting names a night. Anyone recorded as out is not framed.
@@ -191,7 +217,8 @@ static func _face_lines(w, d, nd: int, face: Dictionary) -> Array:
 ## otherwise. Not with a gift that accounts for its nights another way (a Night Watch at its window).
 static func _would_say_home(w, d, nd: int) -> bool:
 	var out: bool = str(d.history.get(w.time_key(nd, C.NIGHT), "")).begins_with("night:")
-	if ConfessorExcuse.told_other_account(d, nd) or (out and not d.is_evil()):
+	# Nor where a routine walk it has owned explains the night: nothing to deny.
+	if ConfessorExcuse.told_other_account(d, nd) or (out and not d.is_evil()) or load("res://sim/borrowed_face.gd").routine_covers(w, d, nd):
 		return false
 	return not (d.claim_public and C.has_role_def(d.claimed_role) and C.role_def(d.claimed_role).uses_night_duty_alibi(w, d, nd, out))
 
@@ -661,6 +688,8 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 					continue
 				for en in sn.info_log:
 					if info_eid(sn.id, en) == x["eid"] and _reading_known_to_defender(d, sn.id, en, disclosed_facts):
+						if outing_explained(w, d, en) and not (moves.is_empty() and _was_out(w, d, en)):
+							continue  # what it has said explains that outing: on to what else accuses it
 						rd = en
 						src_id = sn.id
 				if not rd.is_empty():
@@ -743,10 +772,15 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			# A good defender who knows the sighting is true (they were out that night) owns it and gives their account,
 			# rather than calling the watcher a liar (Case 12926: Nisha, the Sexton, out
 			# tolling the bell, called Fenwick's and Hollis's sightings fabricated).
+			# So does anyone, good or evil, who has already admitted that outing (playtest 84166).
+			# (One whose routine explains the night, and who was out, gets here only with nothing else said.)
+			var owned: bool = outing_explained(w, d, rd)
 			var saw_me_true: bool = false
-			if not d.is_evil() and bool(rd.get("true", false)) and d.id in dd.get("seen", []):
+			if owned or (not d.is_evil() and bool(rd.get("true", false)) and d.id in dd.get("seen", [])):
 				var nd_s: int = int(rd.get("day", -1))
-				saw_me_true = nd_s >= 0 and str(d.history.get(w.time_key(nd_s, C.NIGHT), "")).begins_with("night:")
+				if str(rd.get("role", "")) == "medium":
+					nd_s = int(dd.get("item", {}).get("entry", {}).get("day", nd_s))
+				saw_me_true = owned or (nd_s >= 0 and str(d.history.get(w.time_key(nd_s, C.NIGHT), "")).begins_with("night:"))
 				if saw_me_true and moves.size() < 2 and not ("dispute_night" in moves):
 					lines.append(say_voiced(d, "defence_true_sighting", "%s saw true: I was out that night. Hear why from me." % src.name, {"source": src.name}))
 					var acct_s: Dictionary = load("res://sim/mind_podium.gd").press_night(w, d, nd_s, true, true)
@@ -776,11 +810,19 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 						said = true
 				saw_me_true = said
 			if not saw_me_true and moves.size() < 2 and not ("red_herring" in moves) and not ("pair_other" in moves) and not ("group_other" in moves):
-				if hinge_at >= 0:
+				# A list of a night it says it spent at home: its denial names that night (Michael, Dec 22), since
+				# it may just have owned another.
+				var denied: Dictionary = _list_showing(d, rd)
+				var night_named: bool = not denied.is_empty() and src.alive and trait_of(d, "confidence") > 0.6 \
+					and str(_account_of(d, int(denied.get("day", -1))).get("kind", "")) == "alibi" and bool(_account_of(d, int(denied.get("day", -1))).get("home", false))
+				if hinge_at >= 0 and not night_named:
 					lines[hinge_at] = say_voiced(d, "defence_case_hinge_reading_wrong", "Your whole case rests on %s's reading, and that reading is wrong." % src.name, {"source": src.name})
 				if trait_of(d, "confidence") > 0.6:
 					var lie_key: String = "lying:" + src_id
-					if _meeting()._said_by_other(w, d, lie_key) != "":
+					if night_named:
+						var when_d: String = C.public_nights(C.spoken_night(int(denied["day"]), w.day))
+						lines.append(say_voiced(d, "defence_lying_night", "%s's word on %s is false: I was home that night, and you should ask yourselves why they'd say otherwise." % [src.name, when_d], {"source": src.name, "when": when_d}))
+					elif _meeting()._said_by_other(w, d, lie_key) != "":
 						lines.append(say_voiced(d, "defence_lying_echo", "%s again? Then %s is lying about me too." % [src.name, src.name], {"source": src.name}))
 					elif not src.alive:
 						# Past tense for a source who has since died (23973: Kiran, killed the night before).

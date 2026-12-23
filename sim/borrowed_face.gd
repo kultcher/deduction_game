@@ -72,6 +72,18 @@ static func walks_on(w, role: String, night: int) -> bool:
 			return night >= 1
 	return true
 
+## Whether what `o` has said takes it out as a matter of routine explains `night` too (Michael, Dec 22:
+## "for routine walkers, they can let their routine walking excuse speak for all nights"): a claimed gift that
+## walks every night it can, on a night it could, or a claimed Unrequited love, which visits every night until
+## its spell breaks. Then a sighting of it out that night is nothing to deny, good or evil. A gift out only on
+## some nights (RoleDef.walks_some_nights) explains only the night it owned.
+static func routine_covers(w, o, night: int) -> bool:
+	var role: String = str(o.claimed_role)
+	if C.has_role_def(role) and not C.role_def(role).walks_some_nights and walks_on(w, role, night):
+		return true
+	return o.id in Burdens.claimants(w, "unrequited") and not _visits_ended(o, night)
+
+
 ## Whether `n` knows of a reason for `o` to have been out, or can't rule one out: no gift claimed
 ## that it knows of, a claimed gift that walks that night, a secret
 ## errand told to the town or to `n`, a Confessor's summons, or `o` having owned to being out that
