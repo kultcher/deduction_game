@@ -2023,6 +2023,20 @@ static func _fake_attack_block(w, m) -> String:
 			return w.by_id[f].home_block
 	return ""
 
+## Why poisoning n tonight would do nothing, as far as evil knows: "gift_spent" (gift_live_tonight), or
+## "seems_delusional" (its readings already mislead; inferred_delusional). "" when it would.
+static func poison_wasted_on(w, n) -> String:
+	if not gift_live_tonight(w, n):
+		return "gift_spent"
+	return "seems_delusional" if inferred_delusional(w, n) else ""
+
+## Whom the Poisoner visits tonight. It weighs the gift someone claims, what it has learned of them in
+## private, a claimant evil is keeping poisoned, a Warden in the way of tonight's kill, and chance.
+## Michael, Dec 22 (playtest 32927, where it spent three nights on Lian's spent gift):
+##   - someone it would do nothing to (poison_wasted_on) is chosen only when nobody else is left;
+##   - it always walks: "it's not an optional ability". With nobody useful left it still picks someone;
+##   - accusing or voting against evil in public, and having shared a reading that points at evil, don't
+##     count here: the gift someone claims covers it. The Demon's kill still weighs both.
 static func choose_poison_target(w, exclude: String = "") -> String:
 	var m = w.living_with_role("poisoner")
 	if m == null:
@@ -2046,15 +2060,13 @@ static func choose_poison_target(w, exclude: String = "") -> String:
 	var observed = {}
 	var best = ""
 	var best_s = -99.0
+	var best_wasted: bool = true
 	for n in w.living_good():
 		if n.id == exclude:
 			continue
 		var parts = _public_threat(w, n)
-		if not gift_live_tonight(w, n):
-			parts["gift_spent"] = Tuning.Evil.POISON_GIFT_SPENT  # poisoning them tonight would change nothing
-		var hostile = public_hostility(w, n)
-		if hostile > 0.0:
-			parts["publicly_against_us"] = snappedf(hostile * Tuning.Evil.POISON_HOSTILITY_SCALE, 0.01)
+		parts.erase("implicates_us")  # the Demon's reason, not the Poisoner's (Michael, Dec 22)
+		var wasted: String = poison_wasted_on(w, n)
 		var known = intel_threat(m, n.id)
 		if known > 0.0:
 			parts["known_threat"] = known
@@ -2072,9 +2084,16 @@ static func choose_poison_target(w, exclude: String = "") -> String:
 		if w.dlog.live_feed != null and w.dlog.live_feed.enabled:
 			observed[n.id] = {"score": total, "raw_draw": noise_draw, "noise": parts["noise"], "parts": parts.duplicate()}
 		scores[n.id] = {"total": snappedf(total, 0.01), "parts": parts}
-		if total > best_s:
+		if wasted != "":
+			scores[n.id]["wasted"] = wasted
+		# Anyone the poison would work on comes before anyone it wouldn't, whatever they score.
+		if best == "" or (best_wasted and wasted == "") or (best_wasted == (wasted != "") and total > best_s):
 			best_s = total
 			best = n.id
+			best_wasted = wasted != ""
+	for id in observed.keys():
+		if scores[id].has("wasted") != best_wasted:
+			observed.erase(id)  # never in the running tonight
 	w.observe_ranked(m, "poison_ranking", observed, best, Tuning.Evil.POISON_NOISE)
 	w.dlog.think(m.id, "poison_choice", "Poisoner targets %s (score %.2f)%s." % [best, best_s,
 		" (blind guess on the first night)" if w.day == 0 else ""], {"scores": scores})
