@@ -415,6 +415,9 @@ func choose_chance(w, kind: String, p: float, evil_if_true: bool, ctx: Dictionar
 ## (tests, tutorials, sweeps: "each choice is the world's own draw, as before Phase 2"). Without
 ## one, off draws at the judge's rate. (Bailiff, Dec 7: since #799 an off Storyteller drew the
 ## Gravedigger's and Executor's Marked charge at 65%, not their 30%.)
+## The judge keeps the neutral rate for every reader, though a first-night reading usually falls
+## under a lean, where a Marked soul registers more often (or less, for a Friendly Storyteller):
+## left as it is on purpose (Michael, Dec 22).
 func marked_check(w, reader, subject, _as_what: String, off_rate: float = -1.0) -> bool:
 	if mode == "off" and off_rate >= 0.0:
 		return w.chance(off_rate)

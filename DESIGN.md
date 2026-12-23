@@ -331,7 +331,8 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
     Seer's is. Leaning evil, each broken gift gives Michael's answer:
     - **Dowser:** a bluffing Dowser's count, one off the truth (only one over in a crowd of four
       or more).
-    - **Surveyor:** an all-good block, read as not sharing an alignment.
+    - **Surveyor:** an all-good block, read as not sharing an alignment. On any other block it's
+      wrong three times in four, as under neutral (Michael, Dec 22).
     - **Magistrate:** a trusted good soul and an evil one "share an alignment"; a trusted good
       soul nominating another good soul, or a highly suspected good soul nominating a trusted
       one or an evil one, "do not".

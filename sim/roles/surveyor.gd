@@ -65,8 +65,9 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 		blk = w.pick(eligible)
 	var res: Array = w.npcs.filter(func(m): return m.home_block == blk)
 	# Batch 3 (Michael, Dec 6-7): a Marked resident registers at the Storyteller's per-lean rate; a
-	# broken answer is wrong three times in four (leaning evil: "not the same" on an all-good
-	# block, else the wrong answer). Off: always the opposite, as before.
+	# broken answer is wrong three times in four. Leaning evil, an all-good block always reads "not
+	# the same"; any other block keeps the three in four, so a first-night poisoned Surveyor isn't
+	# simply invertible (Michael, Dec 22). Off: always the opposite, as before.
 	var reg_evil_cnt: int = res.filter(func(m): return st.registers_evil(w, n, m) if st != null else w.registers_evil(m)).size()
 	var true_evil_cnt: int = res.filter(func(m): return m.is_evil()).size()
 	var same: bool = (reg_evil_cnt == 0 or reg_evil_cnt == res.size())
@@ -75,7 +76,7 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	var subjects: Array = res.map(func(m): return m.id)
 	if broken and active:
 		var all_good: bool = true_evil_cnt == 0
-		same = st.broken_yes_no(w, "surveyor_broken", n, truth_same, false if all_good else (not truth_same), subjects, {"block": blk})
+		same = st.broken_yes_no(w, "surveyor_broken", n, truth_same, false if all_good else null, subjects, {"block": blk})
 		# No broken reading clears evil's Demon frame (Michael, Dec 12): a parity answer that puts
 		# it on the good side, by its neighbours' alignments, is turned.
 		if clears_demon_frame(w, blk, same):
