@@ -306,7 +306,8 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			other_slot_by_src[src_idx] = out_i
 			var o_off: int = out_i * _CARD_STRIDE
 			card_ints[o_off] = 8
-			card_ints[o_off + 1] = (1 << 3) if has_hw else 0
+			# Preserve FlagRoleIsNightWalk (bit 9) on the compacted card (Lantern on #1264).
+			card_ints[o_off + 1] = ((1 << 3) if has_hw else 0) | ((1 << 9) if bool(C.ROLES.get(role_str, {}).get("night_walk", false)) else 0)
 			card_ints[o_off + 2] = src_idx
 			card_ints[o_off + 3] = -1
 			card_ints[o_off + 7] = 6
@@ -594,14 +595,64 @@ static func _route_cache_cards(cards: Array, answers: Dictionary, strict_reports
 					out.append(["r_night", night])
 	return out
 
+## Single-pass equivalent of view.people.map(func(p): return _move_role_code(role_of(cards, p.id, knowledge))).
+static func _all_move_role_codes(ids: Array, cards: Array, knowledge: Dictionary) -> PackedInt32Array:
+	var n: int = ids.size()
+	var codes := PackedInt32Array()
+	codes.resize(n)
+	var assigned := PackedByteArray()
+	assigned.resize(n)
+	var id_to_idx: Dictionary = {}
+	for i in range(n):
+		id_to_idx[ids[i]] = i
+	var remaining: int = n
+	var self_id = knowledge.get("self", "")
+	if self_id is String and id_to_idx.has(self_id):
+		var self_i: int = int(id_to_idx[self_id])
+		codes[self_i] = _move_role_code(str(knowledge.get("own_role", "")))
+		assigned[self_i] = 1
+		remaining -= 1
+	for card in cards:
+		if remaining <= 0:
+			break
+		if bool(card.get("quoted", false)):
+			continue
+		if card.has("relay_source"):
+			var r_id = card.get("relay_source")
+			if id_to_idx.has(r_id):
+				var ri: int = int(id_to_idx[r_id])
+				if assigned[ri] == 0:
+					codes[ri] = 5  # _move_role_code("medium")
+					assigned[ri] = 1
+					remaining -= 1
+		if not bool(card.get("testimony_only", false)):
+			var k: String = str(card.get("kind", ""))
+			if k == "claim" or k == "report":
+				var s_id = card.get("source", "")
+				if id_to_idx.has(s_id):
+					var si: int = int(id_to_idx[s_id])
+					if assigned[si] == 0:
+						codes[si] = _move_role_code(str(card.role))
+						assigned[si] = 1
+						remaining -= 1
+	return codes
+
 static func _routes_dispatch(view: Dictionary, cards: Array, answers: Dictionary, knowledge: Dictionary, strict_reports: bool) -> Dictionary:
 	if not _has_route_night(cards):
 		return {"okay": true, "nights": {}, "forced_lamp": []}
 	# Checked list of fields read by _routes_cs / LiveEvaluateRoutes (note: re-check if
 	# future lie-about-me work adds knowledge.evil to LiveEvaluateRoutes).
-	var ids: Array = view.people.map(func(p): return p.id)
+	var people: Array = view.people
+	var ids: Array = []
+	var people_homes: Array = []
+	ids.resize(people.size())
+	people_homes.resize(people.size())
+	for pi in range(people.size()):
+		var p: Dictionary = people[pi]
+		var pid = p.id
+		ids[pi] = pid
+		people_homes[pi] = [pid, p.get("home", "")]
 	var has_changeling: bool = changeling_share(view) > 0.0
-	var people_homes: Array = view.people.map(func(p): return [p.id, p.get("home", "")])
 	var deaths: Dictionary = view.get("timeline", {}).get("deaths", {})
 	var route_knowledge: Array = [
 		str(knowledge.get("self", "")) if knowledge.get("self") is String else "",
@@ -609,7 +660,7 @@ static func _routes_dispatch(view: Dictionary, cards: Array, answers: Dictionary
 		knowledge.get("own_outings", {}),
 	]
 	# EvaluateRoutes reads only each person's movement role code (0..9), never the role name.
-	var person_roles: Array = view.people.map(func(p): return _move_role_code(role_of(cards, p.id, knowledge)))
+	var person_roles: PackedInt32Array = _all_move_role_codes(ids, cards, knowledge)
 	# EvaluateRoutes reads no face chance ([18]/[19] or a sighting's second slot), so the
 	# proven innocent stay out of this key (Argon on #911).
 	var input = [people_homes, deaths, person_roles, _route_cache_cards(cards, answers, strict_reports, has_changeling, ids), route_knowledge, strict_reports, has_changeling,
@@ -620,7 +671,7 @@ static func _routes_dispatch(view: Dictionary, cards: Array, answers: Dictionary
 		SolverBackend.lru_touch(route_cache, key, hit)
 		return hit
 	var result: Dictionary = _routes_cs(view, cards, answers, knowledge, strict_reports)
-	if route_cache.size() >= 1024:
+	if route_cache.size() >= 4096:
 		SolverBackend.evict_half(route_cache)
 	route_cache[key] = result
 	return result
