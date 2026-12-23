@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "I braved the night only because I am the {role}! I was doing my duty in the gloom!",
 	"defence_lying": "Then {source} speaks with the serpent's own tongue! They are lying to send me to the gallows!",
 	"defence_lying_alone": "{source} speaks with the serpent's own tongue! They are lying to send me to the gallows!",
+	"defence_lying_night": "{source}'s word on {when} is a wicked falsehood! I was home that night, behind my own door! Why would they say such a thing?",   # Michael, Dec 22
 	"press_witness_lying": "{witness} saw no such thing!",
 	"defence_lied": "{source} lied, and now they carry the lie to the grave!",
 	"doubt_own_gift": "Woe! My readings are rotten at the root, I fear. Something may have turned my gift!",

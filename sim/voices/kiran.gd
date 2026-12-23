@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "If I was out after dark, it's because I'm the {role}. Mystery solved.",
 	"defence_lying": "Then {source} is dealing from the bottom of the deck. They're lying—ask yourselves why.",
 	"defence_lying_alone": "{source} is dealing from the bottom of the deck. They're lying; ask yourselves why.",
+	"defence_lying_night": "{source}'s word on {when} is a marked card. I was home that night. Ask yourselves what they stand to win.",   # Michael, Dec 22
 	"press_witness_lying": "I'd swear {witness} never laid eyes on me.",
 	"defence_lied": "{source} played a crooked card before they went. They lied.",
 	"doubt_own_gift": "I'd not bet on my own readings just now. Feels like someone's marked the cards on my gift.",

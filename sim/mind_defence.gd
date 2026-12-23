@@ -13,7 +13,7 @@ const Confront = preload("res://sim/confront.gd")
 ##             (normal claim effects), plus an excuse for the sightings;
 ##   secret    a good NPC's personal reason for being out, confessed;
 ##   red_herring / pair_other / misled / lying   against a reading that names them;
-##   fear / desperation   when there's nothing else ("I know I'm not evil").
+##   fear / desperation / framed   when there's nothing else ("I know I'm not evil", "I'm being framed").
 ## Each underlying defence has one stable ledger identity, independently of the
 ## day it is repeated. A challenge to a different original reading is distinct.
 ## weighed by the listener's regard for the defender and the defender's credibility, so
@@ -803,8 +803,12 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			lines.append(say_voiced(d, "defence_fear_plea", "If I say what I am, I'll be dead by morning. But I'm not what you think."))
 			moves.append("fear")
 		else:
-			lines.append(say_voiced(d, "defence_desperation", "I don't know what's going on, but I know I'm not evil."))
-			moves.append("desperation")
+			if _says_framed(w, d, nominator_id, items):
+				lines.append(say_voiced(d, "defence_framed", "Someone evil wants me blamed for this. Don't fall for it."))
+				moves.append("framed")
+			else:
+				lines.append(say_voiced(d, "defence_desperation", "I don't know what's going on, but I know I'm not evil."))
+				moves.append("desperation")
 		move_strengths[moves[0]] = 1.0
 		move_scales[moves[0]] = absf(float(Tuning.Meeting.DEFENCE_PLEA_RELIEF))
 		defence_scopes[moves[0]] = {"type": "plea"}
@@ -848,6 +852,76 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 	if not omen.is_empty():
 		moves.push_front("ill_omened")
 	return {"lines": lines, "facts": facts, "moves": moves}
+
+## With nothing to show, whether d says it's being framed rather than that it doesn't know what's going on
+## (Michael, Dec 22): when it takes its nominator for evil, or the main evidence against it is a lie it has
+## caught. Then its composure and confidence decide, the average of the two being its chance: even for an
+## average soul, likelier for a bold and steady one. Never when the player nominates it: the town knows the
+## player is good, so evil wouldn't be the one framing it. Evil judges as its good self does, from what that
+## self believes of the nominator and the lies told about it.
+static func _says_framed(w, d, nominator_id: String, items: Array) -> bool:
+	if nominator_id == "player" or not w.by_id.has(nominator_id):
+		return false
+	var judge = d.shadow if d.is_evil() and d.shadow != null else d
+	var why: String = ""
+	if susp(judge, nominator_id) >= Tuning.Meeting.SUSPECT_NAMING_FLOOR:
+		why = "takes the nominator for evil"
+	elif _main_evidence_a_lie(w, d, items):
+		why = "the main evidence against it is a lie it caught"
+	if why == "":
+		return false
+	var p: float = clampf((trait_of(d, "confidence") + trait_of(d, "composure")) / 2.0, 0.0, 1.0)
+	# Its own seeded draw: only the words turn on it, so it mustn't move the game's shared draws (a kill, a vote).
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([w.seed_value, "defence_framed", w.day, d.id, nominator_id])
+	var draw: float = r.randf()
+	if w.decision_draw_override.is_valid():
+		draw = w.decision_draw_override.call(w.day, w.phase, d.id, "defence_framed", nominator_id, "", draw, 0)
+	w.dlog.think(d.id, "defence_framed", "%s, since it %s." % ["Says it's being framed" if draw < p else "Doesn't say it's being framed, though it could", why],
+		{"why": why, "chance": p, "draw": draw})
+	return draw < p
+
+
+## Whether the heaviest item against d comes from someone it caught lying about it, about that same night
+## or reading (Social.caught_lying). Evil keeps no such record of what's true about it, so it asks whether
+## its good self would have caught a lie there: otherwise only a good soul could say it's framed over a
+## reading, and the line would clear them (Bailiff on #1316).
+static func _main_evidence_a_lie(w, d, items: Array) -> bool:
+	var top: Dictionary = {}
+	for x in items:
+		if top.is_empty() or float(x.get("contrib", 0.0)) > float(top.get("contrib", 0.0)):
+			top = x
+	var ep: PackedStringArray = str(top.get("eid", "")).split(":")
+	if ep.size() < 4 or ep[0] not in ["sighting", "info"]:
+		return false
+	var caught: bool = d.dialogue_memory.get("lied_about_me", []).any(func(r): return str(r.get("liar", "")) == ep[1] and str(ep[3 if ep[0] == "sighting" else 2]) == str(int(r.get("night", -1))))
+	return caught or (d.is_evil() and _good_self_catches_lie(w, d, ep))
+
+
+## Whether evil's good self would have caught the sighting or reading `ep` (its id's parts) as a lie about it, by
+## the tests a good soul uses (Social.caught_lying, Social._proof_lift). A sighting counts only where evil's own
+## account says it was home that night.
+static func _good_self_catches_lie(w, d, ep: PackedStringArray) -> bool:
+	if d.shadow == null or not w.by_id.has(ep[1]):
+		return false
+	var LieGuilt = load("res://sim/lie_guilt.gd")
+	if ep[0] == "sighting":
+		var nd: int = int(ep[3])
+		return _meeting().says_home(w, d, nd) and LieGuilt.guilt(w, d, ep[1], {"kind": "sighting", "night": nd, "block": ep[4] if ep.size() >= 5 else ""}) > 0.0
+	for e in w.by_id[ep[1]].info_log:
+		if info_eid(ep[1], e) != ":".join(ep):
+			continue
+		if str(e.get("role", "")) == "nightwatch":
+			var seen: Array = e.get("data", {}).get("seen", [])
+			var nw: int = int(e.get("day", -1))
+			return d.id in seen and _meeting().says_home(w, d, nw) and LieGuilt.guilt(w, d, ep[1], {"kind": "nightwatch", "night": nw, "block": str(e.data.get("block", "")), "seen": seen}) > 0.0
+		if not (d.id in Gifts.subjects(e)):
+			return false
+		var rf: Dictionary = LieGuilt.reading_false(w, d.shadow, ep[1], e)
+		return not rf.is_empty() and float(rf.get("p_false", 0.0)) >= Tuning.Social.LIE_PROVEN_MIN \
+			and load("res://sim/social.gd")._proof_lift(rf) >= Tuning.Social.LIE_PROVEN_LIFT and float(rf.get("honest_share", 1.0)) < 1.0
+	return false
+
 
 static func defence_line(w, n) -> Dictionary:
 	if n.silenced:

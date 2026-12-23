@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "I was out in the dark because I'm the {role}. That's all there was to it.",
 	"defence_lying": "It breaks my heart to say it, but {source} is lying to you—ask yourselves why.",
 	"defence_lying_alone": "It breaks my heart to say it, but {source} is lying to you; ask yourselves why.",
+	"defence_lying_night": "{source}'s word on {when} isn't true. I was home that night, and it breaks my heart to ask why they'd say otherwise.",   # Michael, Dec 22
 	"press_witness_lying": "It pains me, but {witness} is lying about seeing me.",
 	"defence_lied": "It breaks my heart to speak so of the dead, but {source} lied to you.",
 	"doubt_own_gift": "I don't like it, love: my readings don't sit right. I fear something's got at my gift.",
