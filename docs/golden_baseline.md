@@ -68,7 +68,14 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 23, evil accuses on nothing less often): `baseline_db23eb0`
+### Current baseline (Dec 23, whom the Poisoner visits): `baseline_b613192`
+
+`tools/golden/baseline_b613192/` is a local Linux capture of `claude/beadle-poisoner-choice` at `b613192` (on the bare-accusation branch, #1282), captured twice and identical. It is `baseline_db23eb0` with Michael's Dec 22 decisions on how the Poisoner chooses: someone the poison would do nothing to is chosen only when nobody else is left, and acting against evil in public, or having shared a reading that points at evil, no longer counts.
+- **692 (10 NPCs):** the Poisoner's visits differ from night 1. Hollis (the Demon) is now hanged on day 2 by 5 votes instead of day 3, and Constance (the Poisoner) on day 3 by 6. The case is still running at day 4; before, good won on day 3.
+- **98933 (10 NPCs):** the visits differ from night 2. Agnes is still hanged on day 3 by 5 votes; still running at day 4.
+- **42, 900 and 54875:** identical to `baseline_db23eb0`.
+
+### Previous baseline (Dec 23, evil accuses on nothing less often): `baseline_db23eb0` (replaced Dec 23)
 
 `tools/golden/baseline_db23eb0/` is a local Linux capture of `claude/beadle-bare-accuse-065` at `db23eb0` (on #1268; #1274, merged in since, isn't meant to move golden), captured twice and identical. It is `baseline_da8a966` with `BARE_ACCUSE_HOLD` 0.55 → 0.65 (Michael, Dec 22): with no reason to give, evil holds its tongue about two times in three instead of a little over half.
 - **692 (10 NPCs):** on day 2 Hollis (the Demon) no longer accuses Odette on nothing, and Fenwick claims the Seer instead. Hollis is still hanged on day 3 by 5 votes, but good now wins there. Before, the case was still running at day 4.
@@ -76,7 +83,7 @@ to Argon".
 - **42 (7 NPCs):** accusations differ from day 3. Kiran is still hanged that day by 4 votes; still running at day 4.
 - **54875 and 98933:** identical to `baseline_da8a966`.
 
-### Previous baseline (Dec 22, evil stands by what it said at a meeting): `baseline_da8a966` (replaced Dec 23)
+### Earlier baseline (Dec 22, evil stands by what it said at a meeting): `baseline_da8a966` (replaced Dec 23)
 
 `tools/golden/baseline_da8a966/` is a local Linux capture of `claude/beadle-32927-fixes` at `da8a966` (on #1262; #1267, merged in since, doesn't move golden), captured twice and identical. It is `baseline_fb68b30` with three fixes from playtest 32927 (Michael, Dec 22): evil looks at what it has said aloud at the meeting before it speaks up, answers a case, nominates or votes; "They told me the same thing" answers only a relay told at the same meeting; and evil nominating someone names a reading it has already told the town. The meeting's record also gains a new entry (`evil_side`), so every seed differs in that entry. In the three below, evil had spoken against someone at the meeting and then spoke up for them; now it keeps quiet.
 - **692 (10 NPCs):** on day 2 Constance (the Poisoner) no longer speaks up for Merrin after speaking against them, and the vote on Merrin gets 4 of 10 instead of 1 (it still fails). On day 3 the town now hangs Hollis (the Demon, 5 votes) instead of Constance (7 votes). Still running at day 4.

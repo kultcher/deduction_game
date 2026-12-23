@@ -1433,8 +1433,6 @@ class Evil:
 	const KILL_PROOF_HEEDLESS = 0.5
 
 	## Poisoner target scoring
-	const POISON_GIFT_SPENT = -3.5
-	const POISON_HOSTILITY_SCALE = 0.6
 	const POISON_WARDEN_INFO = 2.5
 	const POISON_WARDEN_OTHER = 1.2
 	const POISON_NOISE = 1.5

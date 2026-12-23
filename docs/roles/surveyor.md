@@ -225,7 +225,6 @@ flips) are written into `surveyor.gd`, not in `tuning.gd`.
 | `Setup.MARKED_CHECK_CHANCE` | 0.65 | A Marked soul registering, for the judge |
 | `Storyteller.MARKED_CHECK_EVIL`, `MARKED_CHECK_GOOD` | 0.8, 0.5 | A Marked soul registering when the Storyteller leans |
 | `Evil.KILL_SPENT_INFO_CLAIM` | 0.0 | What its claim is worth to the Demon from day 1 |
-| `Evil.POISON_GIFT_SPENT` | −3.5 | How much less the Poisoner wants it after the first night |
 
 **Tests:** it has no suite of its own. `test_roles_official`, `test_block_reading_subjects`,
 `test_storyteller_batch3` and `test_storyteller_demon_frame` cover parts of it.
