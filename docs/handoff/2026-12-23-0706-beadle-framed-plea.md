@@ -20,6 +20,9 @@ more for a bold and steady one. No new number. It carries the same weight as the
 **Never when the player nominates them.** The town knows the player is good (Michael).
 
 **Evil judges as its good self does,** from what that self believes of the nominator. So it isn't a flat 50/50.
+Over a reading that names it, or a sighting on a night it says it was home, evil asks whether that self would have
+caught it as a lie, by the tests a good soul uses. At first only a good soul could say it's framed over a reading,
+which would have helped clear them (Bailiff on #1316).
 
 The choice uses its own seeded draw. With the shared one, a different line changed whom the Demon killed.
 
@@ -27,8 +30,8 @@ The choice uses its own seeded draw. With the shared one, a different line chang
 
 - 8 passive 10-NPC games (seeds 520000 on), before the draw was separated: 30 such pleas, 4 of them "I'm being
   framed" (3 good, 1 evil).
-- `test_framed_plea` (new, 17 checks) passes.
-- Golden: two identical captures.
+- `test_framed_plea` (new, 22 checks) passes.
+- Golden: two identical captures, and evil's own check on readings changed nothing in them.
 
 ## Notes
 

@@ -2082,15 +2082,27 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 			core_wo = _no_core(seeds_wo, first_wo)
 			core_wo["members"] = members_wo
 			core_wo["rebuilt"] = false
-			var own_wo: Dictionary = lean(run, first_wo)
-			if not own_wo.impossible:
-				for p in others:
-					var settled: bool = run.baseline[p] <= FIXED or run.baseline[p] >= 1.0 - FIXED
-					if not settled and (own_wo.chance[p] <= FIXED or own_wo.chance[p] >= 1.0 - FIXED):
-						core_wo.proved[p] = own_wo.chance[p]
-			var seed_set_wo: Dictionary = pool(seeds_wo.map(func(k): return new_by_key[k]))
-			var seed_value_wo: Dictionary = set_value(run, seed_set_wo.ids, seed_set_wo.ctx)
-			if seed_value_wo.impossible:
+			if not verify_fresh and first_wo == core_res.get("firsthand", []):
+				core_wo.proved = core_res.get("proved", {}).duplicate()
+			else:
+				var own_wo: Dictionary = lean(run, first_wo)
+				if not own_wo.impossible:
+					for p in others:
+						var settled: bool = run.baseline[p] <= FIXED or run.baseline[p] >= 1.0 - FIXED
+						if not settled and (own_wo.chance[p] <= FIXED or own_wo.chance[p] >= 1.0 - FIXED):
+							core_wo.proved[p] = own_wo.chance[p]
+			var seed_same: bool = not verify_fresh and seeds_wo == core_res.get("seed", [])
+			if seed_same:
+				for sk in seeds_wo:
+					if not old_by_key.has(sk) or not same_item.call(new_by_key[sk], old_by_key[sk]):
+						seed_same = false
+						break
+			var seed_impossible: bool = false
+			if not seed_same:
+				var seed_set_wo: Dictionary = pool(seeds_wo.map(func(k): return new_by_key[k]))
+				var seed_value_wo: Dictionary = set_value(run, seed_set_wo.ids, seed_set_wo.ctx)
+				seed_impossible = bool(seed_value_wo.impossible)
+			if seed_impossible:
 				core_wo.impossible = true
 			else:
 				var all_wo: Dictionary = pool(core_keys_wo.map(func(k): return new_by_key[k]))

@@ -176,6 +176,10 @@ func _gates() -> void:
 	w.public_event("martyr_declared", [gd.id], "town", {"saved": true})
 	check(not Confront.changeling_fits(w, d, 2, s.blk), "one proven good does")
 	check(Confront.sighting(w, d, 2, s.blk, s.wit.name).is_empty(), "nor is it said in private then")
+	w.public_log = w.public_log.filter(func(e): return e["kind"] != "martyr_declared")
+	check(Confront.changeling_fits(w, d, 2, s.blk), "without that proof, it fits again")
+	w.public_event("demon_death", [gd.id], "town")
+	check(not Confront.changeling_fits(w, d, 2, s.blk), "and the word of one the Demon killed settles it too")
 	# Private and public keep to one story.
 	var p: Dictionary = _scene(false)
 	_settle(p, true)

@@ -94,13 +94,15 @@ static func changeling_fits(w, n, nd: int, block: String) -> bool:
 		and not load("res://sim/borrowed_face.gd").known_toll(w, n, nd) and not knows_changeling_dead(w, n, nd)
 
 ## Whether `n` really knows the Changeling was dead by night `nd` (Michael, Dec 22): from its own Gravedigger's
-## or Executor's reading, or one it has heard from someone publicly proven good. No one else's word is enough
+## or Executor's reading, or one it has heard from someone publicly proven innocent (a Martyr's save,
+## the Demon's victim). No one else's word is enough
 ## (Lantern's test, as the judge has it). Hanged on day D it's gone from night D; killed in the night, from the
 ## next.
 static func knows_changeling_dead(w, n, nd: int) -> bool:
 	var known: Array = n.info_log.duplicate()
+	var BorrowedFace = load("res://sim/borrowed_face.gd")
 	for src_id in n.known_claims:
-		if w.proven_good(str(src_id)):
+		if BorrowedFace.proven(w, str(src_id)):
 			known.append_array(n.known_claims[src_id].get("readings", []))
 	return known.any(func(e):
 		if not (e is Dictionary) or not (str(e.get("role", "")) in ["gravedigger", "executor"]) or str(e.get("data", {}).get("role", "")) != "changeling":
