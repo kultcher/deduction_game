@@ -388,7 +388,8 @@ const LINES = {
 	"confront_reader_lying": ["{reader} lies! I can see it in their eyes!"],
 	"confront_gift_turned": ["{reader}'s gift is turned! A dark sign, if ever there was one!"],
 	"confront_suggest_confessor": ["Seen on {night}? The Confessor's work, not mine!"],
-	"confront_suggest_changeling": ["Something wore my face on {block}! I shudder to think of it!"],
+	"confront_suggest_changeling": ["It was not I on {block}! Could something have worn my face? I shudder to think of it!"],   # Michael, Dec 22
+	"suggest_changeling_public": "I was safe at home on {night}! Then who walked {block}? Dare I say it... a Changeling, in my face?",   # Michael, Dec 22
 	"confront_deny": ["No! Whatever {reader} says about {night}, it is false!"],
 	"confront_deny_plain": ["A false reading! I am not evil, I swear it!"],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading named me with {dead}, and the Demon took {dead}! Now it points at me! A cruel falsehood!"],   # Michael, Dec 12
