@@ -3930,10 +3930,68 @@ internal static class LiveActivityKernel
         }
     }
 
+    private static void RecomputeOwnHomeOutRates(
+        PackedCardsBuf buf,
+        int[] cardMeta,
+        int[] srcOrigIdx,
+        double goodOwnAlibiOut,
+        double stayHomeAlibiOut)
+    {
+        int cardCount = buf.CardCount;
+        int[] ints = buf.Ints;
+        double[] doubles = buf.Doubles;
+        for (int c = 0; c < cardCount; c++)
+        {
+            int origIdx = srcOrigIdx[c];
+            if (origIdx < 0 || (cardMeta[origIdx] & 4) == 0)
+            {
+                continue;
+            }
+            int off = c * CardStride;
+            int who = ints[off + 3] >= 0 ? ints[off + 3] : ints[off + 2];
+            var ri = RoleOf(who, -1, 0, 0, false, ints, cardCount);
+            if (ri.RoleToken == 0 || ri.IsNightWalk)
+            {
+                doubles[c * 2 + 1] = goodOwnAlibiOut;
+                continue;
+            }
+            int cNight = ints[off + 9];
+            bool useGood = false;
+            for (int j = 0; j < cardCount; j++)
+            {
+                int jOff = j * CardStride;
+                int jFlags = ints[jOff + 1];
+                if ((jFlags & FlagQuoted) != 0)
+                {
+                    continue;
+                }
+                int jKind = ints[jOff];
+                if (jKind == KindSecretClaim && (jFlags & FlagClaimWalks) != 0)
+                {
+                    int jWho = ints[jOff + 3] >= 0 ? ints[jOff + 3] : ints[jOff + 2];
+                    if (jWho == who)
+                    {
+                        useGood = true;
+                        break;
+                    }
+                }
+                else if (jKind == KindReport && ints[jOff + 7] == MoveRoleSexton
+                    && ints[jOff + 2] == who && ints[jOff + 17] == cNight)
+                {
+                    useGood = true;
+                    break;
+                }
+            }
+            doubles[c * 2 + 1] = useGood ? goodOwnAlibiOut : stayHomeAlibiOut;
+        }
+    }
+
     /// <summary>
     /// Batched sighting-contest evaluation over uncompacted base cards (cards 0..baseCardCount-1,
     /// followed by summonCount summon cards). Eliminates GDScript subset filtering, double packing,
     /// and per-subset boundary round-trips for alt_of, _guard_alt, and outsider_profiles.
+    /// cardMeta bits: 1 = affectsFace, 2 = affectsRole, 4 = dynamicOutRate (alibi/refusal without out_rate).
+    /// outQueries stride-4: [altIdx, privStart, privCount, isFullPriv], indexing into outPrivCards.
     /// Returned flat buffer layout:
     ///   [0 .. A*n*stride - 1]: alt profiles
     ///   [.. + A*guardSubsets*n]: guard demon columns (guardSubsets = (1&lt;&lt;G)-1 when G&gt;0 else 0)
@@ -3948,11 +4006,13 @@ internal static class LiveActivityKernel
         int curseFrom,
         int curseUntil,
         double nwErr,
+        double goodOwnAlibiOut,
+        double stayHomeAlibiOut,
         double faceShare,
         int innocentsMask,
         int[] faceIdleByRole,
         double[] baseCardReportErrs,
-        int[] cardAffectsFace,
+        int[] cardMeta,
         int baseCardCount,
         int summonCount,
         int nextIncTok,
@@ -3960,17 +4020,17 @@ internal static class LiveActivityKernel
         double[] baseDoubles,
         int[] cardRemoveMask,
         int[] cardCursedMask,
-        int[] cardPrivBit,
         bool delayedDemon,
         int[] guardNights,
         int[] guardTargets,
         int[] altQueries,
-        int[] outQueries)
+        int[] outQueries,
+        int[] outPrivCards)
     {
         int n = personHomes.Length;
         int stride = includeConverted ? 4 : 3;
         int aCount = altQueries.Length / 2;
-        int oCount = outQueries.Length / 3;
+        int oCount = outQueries.Length / 4;
         int gCount = guardNights.Length;
         int gSubs = gCount > 0 ? ((1 << gCount) - 1) : 0;
 
@@ -3981,7 +4041,17 @@ internal static class LiveActivityKernel
 
         int[] routeHeader = new int[] { n, 0, -1, 0, 0, 0 };
         var keepBuf = new int[baseCardCount];
-        bool needFaceCheck = faceShare > 0.0 && innocentsMask != 0;
+        bool needFaceCheck = faceShare > 0.0;
+        bool hasDynamicOutRate = false;
+        for (int c = 0; c < baseCardCount; c++)
+        {
+            if ((cardMeta[c] & 4) != 0)
+            {
+                hasDynamicOutRate = true;
+                break;
+            }
+        }
+        var privExcl = new bool[baseCardCount];
 
         // Cache base (unfiltered) forced-out buffer lazily for altIdx == -1, isFullPriv != 0.
         bool hasBaseMinus = false;
@@ -4025,13 +4095,19 @@ internal static class LiveActivityKernel
             int cursedBit = cursedIdx >= 0 ? (1 << cursedIdx) : 0;
             int k = 0;
             bool removedFace = false;
+            bool removedRole = false;
             for (int c = 0; c < baseCardCount; c++)
             {
                 if ((cardRemoveMask[c] & fullMask) != 0 || (cursedBit != 0 && (cardCursedMask[c] & cursedBit) != 0))
                 {
-                    if (needFaceCheck && cardAffectsFace[c] != 0)
+                    int meta = cardMeta[c];
+                    if (needFaceCheck && (meta & 1) != 0)
                     {
                         removedFace = true;
+                    }
+                    if (hasDynamicOutRate && (meta & 2) != 0)
+                    {
+                        removedRole = true;
                     }
                     continue;
                 }
@@ -4043,6 +4119,10 @@ internal static class LiveActivityKernel
             if (removedFace)
             {
                 RecomputeFaceFields(told, personDeaths, faceShare, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
+            }
+            if (removedRole)
+            {
+                RecomputeOwnHomeOutRates(told, cardMeta, kept, goodOwnAlibiOut, stayHomeAlibiOut);
             }
             PackedCardsBuf minus = WithForcedOutings(told, summonCount, routeHeader, personHomes, personDeaths, nwErr, nextIncTok);
             toldByAlt[a] = told;
@@ -4070,9 +4150,14 @@ internal static class LiveActivityKernel
         int outBase = altLen + guardLen;
         for (int o = 0; o < oCount; o++)
         {
-            int altIdx = outQueries[o * 3];
-            int privMask = outQueries[o * 3 + 1];
-            bool isFullPriv = outQueries[o * 3 + 2] != 0;
+            int altIdx = outQueries[o * 4];
+            int privStart = outQueries[o * 4 + 1];
+            int privCount = outQueries[o * 4 + 2];
+            bool isFullPriv = outQueries[o * 4 + 3] != 0;
+            for (int pi = 0; pi < privCount; pi++)
+            {
+                privExcl[outPrivCards[privStart + pi]] = true;
+            }
             PackedCardsBuf outBuf;
             if (altIdx >= 0)
             {
@@ -4081,22 +4166,19 @@ internal static class LiveActivityKernel
                 int cursedBit = cursedIdx >= 0 ? (1 << cursedIdx) : 0;
                 int k = 0;
                 bool removedFace = false;
+                bool removedRole = false;
                 for (int c = 0; c < baseCardCount; c++)
                 {
-                    if ((cardRemoveMask[c] & fullMask) != 0 || (cursedBit != 0 && (cardCursedMask[c] & cursedBit) != 0))
+                    if ((cardRemoveMask[c] & fullMask) != 0 || (cursedBit != 0 && (cardCursedMask[c] & cursedBit) != 0) || privExcl[c])
                     {
-                        if (needFaceCheck && cardAffectsFace[c] != 0)
+                        int meta = cardMeta[c];
+                        if (needFaceCheck && (meta & 1) != 0)
                         {
                             removedFace = true;
                         }
-                        continue;
-                    }
-                    int pb = cardPrivBit[c];
-                    if (pb >= 0 && (privMask & (1 << pb)) != 0)
-                    {
-                        if (needFaceCheck && cardAffectsFace[c] != 0)
+                        if (hasDynamicOutRate && (meta & 2) != 0)
                         {
-                            removedFace = true;
+                            removedRole = true;
                         }
                         continue;
                     }
@@ -4130,7 +4212,7 @@ internal static class LiveActivityKernel
                         Array.Copy(baseDoubles, baseCardCount * 2, dstDoubles, (k + forcedTail) * 2, summonCount * 2);
                     }
                     outBuf = new PackedCardsBuf(dstInts, dstDoubles, k + forcedTail);
-                    if (removedFace)
+                    if (removedFace || removedRole)
                     {
                         int[] keptExt = new int[k + forcedTail];
                         Array.Copy(kept, 0, keptExt, 0, k);
@@ -4138,7 +4220,14 @@ internal static class LiveActivityKernel
                         {
                             keptExt[k + fi] = -1;
                         }
-                        RecomputeFaceFields(outBuf, personDeaths, faceShare, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, keptExt);
+                        if (removedFace)
+                        {
+                            RecomputeFaceFields(outBuf, personDeaths, faceShare, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, keptExt);
+                        }
+                        if (removedRole)
+                        {
+                            RecomputeOwnHomeOutRates(outBuf, cardMeta, keptExt, goodOwnAlibiOut, stayHomeAlibiOut);
+                        }
                     }
                 }
                 else
@@ -4148,6 +4237,10 @@ internal static class LiveActivityKernel
                     {
                         RecomputeFaceFields(toldOut, personDeaths, faceShare, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
                     }
+                    if (removedRole)
+                    {
+                        RecomputeOwnHomeOutRates(toldOut, cardMeta, kept, goodOwnAlibiOut, stayHomeAlibiOut);
+                    }
                     outBuf = WithForcedOutings(toldOut, summonCount, routeHeader, personHomes, personDeaths, nwErr, nextIncTok);
                 }
             }
@@ -4155,14 +4248,19 @@ internal static class LiveActivityKernel
             {
                 int k = 0;
                 bool removedFace = false;
+                bool removedRole = false;
                 for (int c = 0; c < baseCardCount; c++)
                 {
-                    int pb = cardPrivBit[c];
-                    if (pb >= 0 && (privMask & (1 << pb)) != 0)
+                    if (privExcl[c])
                     {
-                        if (needFaceCheck && cardAffectsFace[c] != 0)
+                        int meta = cardMeta[c];
+                        if (needFaceCheck && (meta & 1) != 0)
                         {
                             removedFace = true;
+                        }
+                        if (hasDynamicOutRate && (meta & 2) != 0)
+                        {
+                            removedRole = true;
                         }
                         continue;
                     }
@@ -4199,7 +4297,7 @@ internal static class LiveActivityKernel
                         Array.Copy(baseDoubles, baseCardCount * 2, dstDoubles, (k + forcedTail) * 2, summonCount * 2);
                     }
                     outBuf = new PackedCardsBuf(dstInts, dstDoubles, k + forcedTail);
-                    if (removedFace)
+                    if (removedFace || removedRole)
                     {
                         int[] keptExt = new int[k + forcedTail];
                         Array.Copy(kept, 0, keptExt, 0, k);
@@ -4207,7 +4305,14 @@ internal static class LiveActivityKernel
                         {
                             keptExt[k + fi] = -1;
                         }
-                        RecomputeFaceFields(outBuf, personDeaths, faceShare, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, keptExt);
+                        if (removedFace)
+                        {
+                            RecomputeFaceFields(outBuf, personDeaths, faceShare, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, keptExt);
+                        }
+                        if (removedRole)
+                        {
+                            RecomputeOwnHomeOutRates(outBuf, cardMeta, keptExt, goodOwnAlibiOut, stayHomeAlibiOut);
+                        }
                     }
                 }
                 else
@@ -4217,8 +4322,16 @@ internal static class LiveActivityKernel
                     {
                         RecomputeFaceFields(toldOut, personDeaths, faceShare, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
                     }
+                    if (removedRole)
+                    {
+                        RecomputeOwnHomeOutRates(toldOut, cardMeta, kept, goodOwnAlibiOut, stayHomeAlibiOut);
+                    }
                     outBuf = WithForcedOutings(toldOut, summonCount, routeHeader, personHomes, personDeaths, nwErr, nextIncTok);
                 }
+            }
+            for (int pi = 0; pi < privCount; pi++)
+            {
+                privExcl[outPrivCards[privStart + pi]] = false;
             }
             double[] prof = ProfilesCached(includeConverted, personHomes, personDeaths, demonEvents, hasCurse, curseFrom, curseUntil, outBuf);
             Array.Copy(prof, 0, result, outBase + o * n * stride, n * stride);

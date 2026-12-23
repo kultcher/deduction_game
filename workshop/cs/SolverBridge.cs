@@ -614,11 +614,13 @@ public partial class SolverBridge : RefCounted
         int curseFrom,
         int curseUntil,
         double nwErr,
+        double goodOwnAlibiOut,
+        double stayHomeAlibiOut,
         double faceShare,
         int innocentsMask,
         int[] faceIdleByRole,
         double[] baseCardReportErrs,
-        int[] cardAffectsFace,
+        int[] cardMeta,
         int baseCardCount,
         int summonCount,
         int nextIncTok,
@@ -626,18 +628,19 @@ public partial class SolverBridge : RefCounted
         double[] baseDoubles,
         int[] cardRemoveMask,
         int[] cardCursedMask,
-        int[] cardPrivBit,
         bool delayedDemon,
         int[] guardNights,
         int[] guardTargets,
         int[] altQueries,
-        int[] outQueries) =>
+        int[] outQueries,
+        int[] outPrivCards) =>
         LiveActivityKernel.ComputeContestBatch(
-            includeConverted, personHomes, personDeaths, demonEvents, hasCurse, curseFrom, curseUntil, nwErr,
-            faceShare, innocentsMask, faceIdleByRole, baseCardReportErrs, cardAffectsFace,
+            includeConverted, personHomes, personDeaths, demonEvents, hasCurse, curseFrom, curseUntil,
+            nwErr, goodOwnAlibiOut, stayHomeAlibiOut,
+            faceShare, innocentsMask, faceIdleByRole, baseCardReportErrs, cardMeta,
             baseCardCount, summonCount, nextIncTok, baseInts, baseDoubles,
-            cardRemoveMask, cardCursedMask, cardPrivBit,
-            delayedDemon, guardNights, guardTargets, altQueries, outQueries);
+            cardRemoveMask, cardCursedMask,
+            delayedDemon, guardNights, guardTargets, altQueries, outQueries, outPrivCards);
 
     public static void LiveAttachListMix(int factorHandle, int watcher, double broken, double altScale, bool toldCursed, int nextHandle, int altHandle, int omenMask) =>
         LiveActivityKernel.AttachListMix(factorHandle, watcher, broken, altScale, toldCursed, nextHandle, altHandle, false, false, omenMask);
