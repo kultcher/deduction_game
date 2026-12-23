@@ -98,9 +98,9 @@ SUPPLIED = {
     n: f"tools/art/papercraft/supplied/agnes/{n}.png"
     for n in ("mouth_1", "mouth_2", "mouth_3", "mouth_4")
 }
-# her smile crease is redder in those four than in the portrait, so it flashed as she spoke. Only its colour
-# is shifted, to match; remove this line to use the pictures untouched.
-MATCH = {"mouth_": "crease"}
+# Her smile crease is redder in those four than in the portrait, so it shows as she speaks. {"mouth_": "crease"}
+# shifts only its colour, to match. Off: they're Michael's pictures, and it's Michael's call.
+MATCH = {}
 
 # --- the rig (pack.py)
 RIG = dict(
