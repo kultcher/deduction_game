@@ -109,8 +109,9 @@ func _init() -> void:
 		check("of" in it.ids or "of" in it.ctx, "%s is read with the claim" % it.key)
 	# Hanged on day 2 and known for the Changeling: no stolen face from that night on (Michael, Dec 22).
 	var grave: Dictionary = {"id": "gd", "fact_id": "gd", "kind": "report", "role": "gravedigger", "source": "b", "night": 2, "data": {"executed": "f", "role": "changeling"}, "observed_at": {"day": 2, "phase": "night"}}
-	var ends := func(me: String, victim_day: int = 2, role: String = "changeling", proven: String = "") -> int:
+	var ends := func(me: String, victim_day: int = 2, role: String = "changeling", proven: String = "", via: String = "b") -> int:
 		var g2: Dictionary = grave.duplicate(true)
+		g2["provenance"] = {"original_source": "b", "via": via}
 		g2.data["role"] = role
 		var v: Dictionary = _view([g2])
 		v.timeline.deaths["f"] = victim_day
@@ -121,6 +122,7 @@ func _init() -> void:
 	check(ends.call("b") == 2, "the one who read it knows: no faces from the night of the hanging")
 	check(ends.call("c") == -1, "someone who only heard it doesn't really know")
 	check(ends.call("c", 2, "changeling", "b") == 2, "unless the reader has since been proven innocent")
+	check(ends.call("c", 2, "changeling", "b", "e") == -1, "but not when someone else passed it on")
 	check(ends.call("b", 2, "poisoner") == -1, "a hanged Poisoner ends nothing")
 	var later: Dictionary = _view([seen_c2, home_c2])
 	later["faces_end"] = 2

@@ -334,6 +334,10 @@ static func mark_faces_end(view: Dictionary, me: String) -> void:
 		if str(c.get("kind", "")) != "report" or not str(c.get("role", "")) in ["gravedigger", "executor"] or bool(c.get("quoted", false)) \
 				or c.has("relay_source") or bool(c.get("testimony_only", false)) or not str(c.get("source", "")) in sure:
 			continue
+		# Passed on by someone else, it's only as good as they are (as Confront.knows_changeling_dead has it).
+		var via: String = str(c.get("provenance", {}).get("via", ""))
+		if via != "" and via != str(c.source):
+			continue
 		var data: Dictionary = c.get("data", {})
 		if str(data.get("role", "")) != "changeling":
 			continue
