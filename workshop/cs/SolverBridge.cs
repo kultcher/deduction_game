@@ -539,10 +539,21 @@ public partial class SolverBridge : RefCounted
         int curseFrom,
         int curseUntil,
         int[] cardInts,
-        double[] cardDoubles) =>
-        LiveActivityKernel.ComputeAllProfiles(
+        double[] cardDoubles)
+    {
+        var key = new SolverContext.ProfileCacheKey(
             includeConverted, personHomes, personDeathBeforeNight, demonAttackEvents,
             hasCurse, curseFrom, curseUntil, cardInts, cardDoubles);
+        if (SolverContext.TryGetLiveProfiles(in key, out double[] cached))
+        {
+            return cached;
+        }
+        double[] result = LiveActivityKernel.ComputeAllProfiles(
+            includeConverted, personHomes, personDeathBeforeNight, demonAttackEvents,
+            hasCurse, curseFrom, curseUntil, cardInts, cardDoubles);
+        SolverContext.StoreLiveProfiles(in key, result);
+        return result;
+    }
 
     public static double LiveCrossingProbability(
         int personIdx,

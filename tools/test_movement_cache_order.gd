@@ -70,5 +70,41 @@ func _init() -> void:
 	LiveActivity.cache.clear()
 	var fresh_b: Array = LiveActivity.factors(view, reordered + [bond], {})
 	check(var_to_bytes(with_b) == var_to_bytes(fresh_b), "and what it returns is what a fresh build of that list gives, to the bit")
+
+	# Regression (Codex on #1264): compacted MoveRoleOther claims and Medium relays of the same
+	# speaker's same role must keep matching role tokens and aggregate hearing strength in BOTH
+	# card orders, including when the speaker died before the relay.
+	var dead_seer: Dictionary = {"id": x.id, "home": x.home_block}
+	var r_view: Dictionary = {
+		"live_activity": true,
+		"people": view.people.map(func(p): return {"id": p.id, "home": p.get("home", "")}),
+		"timeline": {"deaths": {x.id: 2}, "events": []},
+		"chronology": {},
+		"regular_haunts": {},
+	}
+	var weak_claim: Dictionary = {"id": "rc1", "kind": "claim", "source": x.id, "role": "seer", "hearing_weight": 0.4}
+	var public_claim: Dictionary = {"id": "rc2", "kind": "claim", "source": x.id, "role": "seer"}
+	var relay_08: Dictionary = {"id": "rr1", "kind": "report", "source": x.id, "relay_source": y.id, "role": "seer", "night": 1, "hearing_weight": 0.8, "relay_observed_at": {"day": 2}}
+	var relay_04: Dictionary = {"id": "rr2", "kind": "report", "source": x.id, "relay_source": y.id, "role": "seer", "night": 1, "hearing_weight": 0.4, "relay_observed_at": {"day": 2}}
+	var seen_x: Dictionary = {"id": "rs1", "kind": "sighting", "source": z.id, "subject": x.id, "subjects": [x.id], "block": other, "night": 1}
+	# Order 1: weak claim (0.4) followed by stronger relay (0.8) -> RoleHearing must be 0.8, not 0.4.
+	var ref_08_claim: Dictionary = {"id": "rc_ref08", "kind": "claim", "source": x.id, "role": "seer", "hearing_weight": 0.8}
+	var ref_08: float = LiveActivity._likelihood(r_view, [ref_08_claim, relay_08, seen_x], dead_seer, "good")
+	var got_08: float = LiveActivity._likelihood(r_view, [weak_claim, relay_08, seen_x], dead_seer, "good")
+	var only_04: float = LiveActivity._likelihood(r_view, [weak_claim, relay_04, seen_x], dead_seer, "good")
+	check(is_equal_approx(got_08, ref_08) and not is_equal_approx(got_08, only_04),
+		"weak claim (0.4) followed by stronger relay (0.8) preserves 0.8 hearing strength (got %.6f, ref %.6f, 0.4-only %.6f)" % [got_08, ref_08, only_04])
+	# Order 2: relay (0.4) followed by public claim (default 1.0) -> RoleHearing must be 1.0, not 0.4.
+	var ref_10: float = LiveActivity._likelihood(r_view, [public_claim, relay_04, seen_x], dead_seer, "good")
+	var got_10: float = LiveActivity._likelihood(r_view, [relay_04, public_claim, seen_x], dead_seer, "good")
+	check(is_equal_approx(got_10, ref_10) and not is_equal_approx(got_10, only_04),
+		"relay (0.4) followed by public claim (1.0) preserves 1.0 hearing strength (got %.6f, ref %.6f, 0.4-only %.6f)" % [got_10, ref_10, only_04])
+	# Verify duplicate default hearing weight case (Codex finding #1, confirmed non-issue).
+	var w_report: Dictionary = {"id": "rw1", "kind": "report", "source": x.id, "role": "seer", "night": 1, "hearing_weight": 0.4}
+	var got_dup10: float = LiveActivity._likelihood(r_view, [w_report, public_claim, seen_x], dead_seer, "good")
+	var ref_dup10: float = LiveActivity._likelihood(r_view, [public_claim, seen_x], dead_seer, "good")
+	var only_w04: float = LiveActivity._likelihood(r_view, [w_report, seen_x], dead_seer, "good")
+	check(is_equal_approx(got_dup10, ref_dup10) and not is_equal_approx(got_dup10, only_w04),
+		"weighted report (0.4) followed by unweighted public claim (1.0) keeps 1.0 strength (got %.6f, ref %.6f, 0.4-only %.6f)" % [got_dup10, ref_dup10, only_w04])
 	print("Movement cache order: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
