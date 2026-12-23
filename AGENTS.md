@@ -36,7 +36,8 @@ Agents run in separate sessions and do not share memory. **Handoff entries in
 | **Beadle** | NPC behaviour: nominations, votes, accusations, defences, disclosure, evil play, night movement (`sim/mind*.gd`, `sim/evil.gd`, `sim/social.gd`). |
 | **Quill** | Evidence and challenges: reading challenges, graded test, evidence types, Test juror. |
 | **Herald** | UI, case board, Workshop UI, art integration, dialogue and voices (`docs/DIALOGUE_DESIGN.md`), onboarding and the guided tutorial. |
-| **Limner** (visuals) | Shaders, portrait art treatment (`docs/line_boil.md`), animation, art pipeline. Presentation only; never alters simulation or golden. |
+| **Limner** (visuals) | Shaders, portrait art treatment, paper-puppet rigs and movement, animation, putting art in the game. Directs Artisan and reviews its PRs. Presentation only; never alters simulation or golden. |
+| **Artisan** (art assets, under Limner) | Puppet layers cut from portraits, Blender paper models and renders, and their tools (`tools/art/papercraft/`). Takes work from Limner or Michael. Presentation only; doesn't edit `ui/`. Limner reviews its PRs before Bailiff. |
 | **Vicar** (design) | Design discussion, `DESIGN.md`, and `docs/design/` proposals. Writes no game code. |
 | **Dot** (docs upkeep) | Keeps `DESIGN.md` and `TUNING_NARRATIVE.md` true to the code after each batch of merges. Markdown only; never records open work as finished; keeps Michael's dated decisions. Branches: `dot/<topic>`. Vicar still owns `DESIGN.md`'s shape and design reasoning. |
 | **Coroner** (per playtest) | Playtest review (`docs/playtests/<seed>.md`). Routes findings to owning leads; changes no game code. |
