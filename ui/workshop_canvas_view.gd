@@ -784,10 +784,10 @@ func _draw_circumstantial(id: String, rect: Rect2) -> void:
 	var head = Rect2(rect.position, Vector2(rect.size.x, 40 * zoom))
 	draw_rect(head, header)
 	var orphan: bool = model.hub_premise_targets(id).is_empty()
-	var chip_text: String = "Needs a premise" if orphan else ("Stage 2 · %d" % lay.incoming_count)
+	var chip_text: String = "Needs a premise" if orphan else ("%d items" % (4 if model.nodes[id].has("mock") else lay.incoming_count))
 	var chip_col: Color = Color("c98a3d") if orphan else Color("3e665f")
 	var cw: float = font.get_string_size(chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 14.0
-	draw_string(font, rect.position + Vector2(12, 25) * zoom, "Circumstantial Hub", HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - (cw + 22) * zoom, _fs(15), ink)
+	draw_string(font, rect.position + Vector2(12, 25) * zoom, str(model.nodes[id].get("mock_title", "Circumstantial Hub")), HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - (cw + 22) * zoom, _fs(15), ink)
 	var chip = Rect2(rect.position + Vector2(WIDTH - cw - 8, 9) * zoom, Vector2(cw, 22) * zoom)
 	draw_style_box(CanvasSkin.flat(chip_col, chip_col.darkened(0.25), 1, 9, 0), chip)
 	draw_string(font, chip.position + Vector2(7, 16) * zoom, chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(12), Color("fbf6ea"))

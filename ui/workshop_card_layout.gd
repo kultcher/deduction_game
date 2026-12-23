@@ -346,7 +346,9 @@ static func profile_layout(m, id: String) -> Dictionary:
 static func circumstantial_layout(m, id: String) -> Dictionary:
 	var incoming: Array = m.model.links.filter(func(e): return e.to == id and m.model.nodes.has(e.from)).map(func(e): return e.from)
 	var lines: Array = []
-	if incoming.is_empty():
+	if m.model.nodes[id].has("mock"):
+		lines = m.model.nodes[id].mock.map(func(t): return "• " + t)
+	elif incoming.is_empty():
 		lines.append("Link sightings, conversations, votes, or profile bonds/traits here.")
 		lines.append("Then link this hub into an accusatory Premise.")
 	else:
