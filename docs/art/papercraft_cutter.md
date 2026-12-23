@@ -15,6 +15,9 @@ numbers the scripts use. The scripts themselves name no character. The ones so f
 | Jory | 19 | 22 | First cut |
 | Merrin | 21 | 24 | First cut |
 | Lian | 19 | 23 | First cut |
+| Dorian | 21 | 24 | First cut |
+| Isolde | 22 | 24 | First cut |
+| Agnes | 19 | 22 | First cut, with supplied mouths |
 
 ## Run it
 
@@ -190,6 +193,12 @@ Her hair is pinned up, so only her head, eyes, mouth and earrings move.
   each outline on under whatever covers it.
 - **A lock that loops back behind other hair** needs its hidden end traced too, and a smaller swing.
 - **Keep the eye whites inside the face's edge** on the far eye, or a white sliver shows past it.
+
+- **Art that was supplied is used as it is.** List it under `SUPPLIED`, and set `MOUTH = None` if that covers
+  the talking mouths. Agnes's mouths each carry a smile crease, so the portrait's own crease is cut into
+  `mouth_0` and off the face.
+- **Don't repaint a wide band of skin** just so a lock can bend over it: it leaves a torn edge. Keep that
+  lock still instead.
 
 ## For the next character
 

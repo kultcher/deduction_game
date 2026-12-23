@@ -11,6 +11,9 @@ Writes puppet/<layer>.png and puppet/manifest.json, back to front. Positions are
                and t = 0 (open) to 1 (shut), it slides down t * drop * sin(pi * u**skew) ** 0.8
   sway         for a rigid piece that hangs from its pivot: degrees each way, and period in seconds
   gaze         the furthest an iris slides, in x and y
+
+SUPPLIED in the character file is art used as it was given: {layer: full-canvas picture, from the
+repo's root}. It replaces that layer; mouth_1 and up are added after mouth_0.
 """
 
 import sys, os
@@ -26,6 +29,8 @@ out = b + "/puppet"
 shutil.rmtree(out, ignore_errors=True)
 os.makedirs(out)
 parts = json.load(open(b + "/parts/parts.json"))
+GIVEN = getattr(K, "SUPPLIED", {})
+REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), *[os.pardir] * 3)
 lash = {k["lash"]: n for n, k in K.LIDS.items()}
 layers = []
 
@@ -54,6 +59,12 @@ def add(name, x, y, w, h, src=None, img=None):
     layers.append(e)
 
 
+def supplied(name):
+    im = cv2.imread(os.path.join(REPO, GIVEN[name]), -1)
+    x, y, w, h = cv2.boundingRect((im[..., 3] > 0).astype("uint8"))
+    add(name, x, y, w, h, img=im[y : y + h, x : x + w])
+
+
 def part(name, key):
     q = parts[key]
     add(name, q["x"], q["y"], q["w"], q["h"], f"{b}/parts/{name}.png")
@@ -61,7 +72,9 @@ def part(name, key):
 
 for l in json.load(open(b + "/cutout/layers.json")):
     n, f = l["name"], f"{b}/cutout/{l['name']}.png"
-    if n in lash:
+    if n in GIVEN:
+        supplied(n)
+    elif n in lash:
         part(n, lash[n])
     elif n in R.get("split", {}):
         im, x = cv2.imread(f, -1), l["x"]
@@ -76,8 +89,10 @@ for l in json.load(open(b + "/cutout/layers.json")):
             part(name, name)
             shutil.copy(f"{b}/parts/{name}_mask.png", out)
     if n == "mouth_0":
-        for i in range(len(K.MOUTH["shapes"])):
+        for i in range(len(K.MOUTH["shapes"]) if K.MOUTH else 0):
             part(f"mouth_{i + 1}", "mouths")
+        for name in sorted(k for k in GIVEN if k.startswith("mouth_")):
+            supplied(name)
 json.dump(
     dict(
         character=sys.argv[1], canvas=[1024, 1536], head_pivot=list(R["head_pivot"]), layers=layers
