@@ -1,7 +1,7 @@
 # A Confessor's reading is weighed with that night's movements
 
 - **From:** Claude-Lantern
-- **Base:** main at `26773536` or later (merged in at `fcfdaa8e`); golden identical to `baseline_8b42529`
+- **Base:** main at `1f4e8211` (merged in at `46e7ba81`); golden identical to `baseline_c0c3708`
 - **Status:** PR open. **Hold for Michael:** he asked to see the before and after first (sent Dec 23).
 - **Next actor:** Michael, through Seneschal; then Bailiff
 
@@ -25,7 +25,7 @@ A Confessor's reading now joins its night's movements, as a Night Watch's list d
 | Named by a bluffer (13) | 71% | 70% |
 | Not named, bluffer (30) | 55% | 59% |
 
-- **Golden:** two captures at `fcfdaa8e`, identical to each other and to `baseline_8b42529` on all five seeds at `--tol 0`.
+- **Golden:** two captures at `46e7ba81`, identical to each other and to `baseline_c0c3708` on all five seeds at `--tol 0`.
 - **Tests:** `test_confessor_rework` and `test_connections_pairings`. Two new checks fail without the change.
 - **Not measured:** votes, who wins, speed.
 
