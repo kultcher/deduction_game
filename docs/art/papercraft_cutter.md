@@ -32,6 +32,11 @@ python3 $T/nudge.py $N $W       # nudge.png: the puppet in six moved poses
 
 The top of `pack.py` explains each field in `manifest.json`.
 
+**Into the game:** copy the `puppet/` folder to `assets/art/puppets/<id>/`, then run
+`godot --headless --path . --script res://tools/art/build_puppet_cut.gd -- <id>`. That builder is
+Limner's, and turns the manifest into the rig, `ui/puppets/<id>.tscn`. **Cut each iris as it's drawn,
+with its pivot at its centre:** the rig widens it around that point as the eyes turn to face you.
+
 The Blender model, after `prep.py`:
 
 ```sh
@@ -132,7 +137,7 @@ cast a small shadow. They swap like stop-motion mouths, with no in-betweens.
 - Head tilt is capped at 4° in the rig. Larger moves would show the filled areas.
 - Shadows are baked into the portrait, so they don't follow a moving piece.
 - Layers are cropped, with offsets in `manifest.json`. The game's rig needs support for that
-  (Limner is adding it).
+  (Limner's `build_puppet_cut.gd`).
 - The talking in the demo is a made-up pattern, not timed to dialogue.
 - Speed on a real graphics card hasn't been measured. Renders here used a software renderer.
 
