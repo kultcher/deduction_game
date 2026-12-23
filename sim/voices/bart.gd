@@ -390,6 +390,7 @@ const LINES = {
 	"confront_suggest_confessor": ["Seen out on {night}? Confessor's work. Not mine."],
 	"confront_suggest_changeling": ["Wasn't me on {block}. Something with my face, maybe."],   # Michael, Dec 22
 	"suggest_changeling_public": "Wasn't me on {block} on {night}. I was home. Changeling, maybe.",   # Michael, Dec 22
+	"suggest_changeling_public_again": "Said it already. Home on {night}. Maybe a Changeling was on {block}.",   # Michael, Dec 23
 	"confront_deny": ["No. Not so."],
 	"confront_deny_plain": ["Wrong. I'm not evil."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading had me and {dead}. Demon took {dead}. Leaves me. It's wrong."],   # Michael, Dec 12

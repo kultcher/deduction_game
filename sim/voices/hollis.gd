@@ -390,6 +390,7 @@ const LINES = {
 	"confront_suggest_confessor": ["A sighting of me on {night} is better explained by the Confessor than by me."],
 	"confront_suggest_changeling": ["It was not I on {block} on {night}. Something may have worn my face; I can think of no better account."],   # Michael, Dec 22
 	"suggest_changeling_public": "I was at home on {night}. If I was seen on {block}, I can only suppose that something may have worn my face.",   # Michael, Dec 22
+	"suggest_changeling_public_again": "As I have stated, I was at home on {night}. A Changeling on {block} remains a possibility, and no one has excluded it.",   # Michael, Dec 23
 	"confront_deny": ["That is not so, whatever {reader} says of {night}."],
 	"confront_deny_plain": ["The reading is in error. I am not evil."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading included {dead} and me. The Demon killed {dead}; by elimination it now names me. The reading is false."],   # Michael, Dec 12

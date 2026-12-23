@@ -144,7 +144,15 @@ static func _blame(w, n, nd: int, slots: Dictionary, public: bool) -> Dictionary
 		w.dlog.think(n.id, "lie", "Seen out on night %d: says it was home and blames the Changeling%s." % [nd, to], data)
 	else:
 		w.dlog.think(n.id, "confront", "Seen out on night %d, when I was home: perhaps the Changeling wore my face%s." % [nd, to], data)
-	return _line(n, "suggest_changeling_public" if public else "suggest_changeling", slots)
+	if not public:
+		return _line(n, "suggest_changeling", slots)
+	# The same answer for the same night twice at one meeting comes in other words (Michael, Dec 23): "I've told
+	# you once". Another night's is new to the town, so it's said the first way.
+	var told: Dictionary = n.dialogue_memory.get("face_blamed_town", {})
+	var again: bool = int(told.get(str(nd), -1)) == int(w.day)
+	told[str(nd)] = int(w.day)
+	n.dialogue_memory["face_blamed_town"] = told
+	return _line(n, "suggest_changeling_public_again" if again else "suggest_changeling_public", slots)
 
 ## One who met its own stolen face that night doesn't guess: it says so, every time (Michael, Dec 22). Before the
 ## town, only where telling it gives nothing away (OwnFace). {} for anyone else.
@@ -229,6 +237,8 @@ static func _line(n, kind: String, slots: Dictionary) -> Dictionary:
 			# Sure of being home, only wondering about the Changeling (Michael, Dec 22). It says "I was home", so
 			# no home alibi goes with it.
 			return M.say_voiced(n, "suggest_changeling_public", "I was home on %s. Could something have worn my face on %s?" % [night, slots.get("block", "")], slots)
+		"suggest_changeling_public_again":
+			return M.say_voiced(n, "suggest_changeling_public_again", "I've said I was home on %s. Could something have worn my face on %s?" % [night, slots.get("block", "")], slots)
 		"suggest_confessor":
 			return M.say_voiced(n, "confront_suggest_confessor", "If someone saw me out on %s, they saw the Confessor's work, not mine." % night, slots)
 	# The denial names the reader and the night; without both it can't, so it says less

@@ -68,10 +68,10 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 23, "I saw my own face"): `baseline_c680981`
+### Current baseline (Dec 23, blaming a Changeling twice at one meeting): `baseline_58ebdd1`
 
-`tools/golden/baseline_c680981/` is a local Linux capture of `claude/beadle-own-face` at `c680981` (main after #1323 merged in), captured twice and identical. It is `baseline_450752b` with people meeting the Changeling in their own stolen face, telling of it, and evil lying about it (Michael, Dec 22).
-- **692 (10 NPCs):** Constance (the Poisoner) says on day 2 that a Changeling wore their face the night before. Hollis (the Demon) gets one vote fewer that day, so nobody hangs; Hollis is hanged on day 3 by 5 votes and good wins. Before, Hollis was hanged on day 2 and the case was still running at day 4.
+`tools/golden/baseline_58ebdd1/` is a local Linux capture of `claude/beadle-changeling-again` at `58ebdd1` (main at `4aaae9cb`), captured twice and identical. It is `baseline_450752b` with a second wording for someone who blames a Changeling for the same night again at one meeting (Michael, Dec 23). Only two lines change.
+- **692 (10 NPCs), days 2 and 3:** Constance (evil), nominated after denying Bartholomew's sighting that way at the same meeting, repeats it in other words.
 - **42, 900, 54875 and 98933:** identical to `baseline_450752b`.
 
 ### Previous baseline (Dec 23, a few more voices against a nominee): `baseline_450752b` (replaced Dec 23)

@@ -391,6 +391,7 @@ const LINES = {
 	"confront_suggest_confessor": ["If I was seen out on {night}, that was the Confessor's doing, not mine."],
 	"confront_suggest_changeling": ["I was home on {night}. Could something have been wearing my face on {block}?"],   # Michael, Dec 22
 	"suggest_changeling_public": "I was home on {night}. Could it be that something wore my face on {block}?",   # Michael, Dec 22
+	"suggest_changeling_public_again": "I've told you once, I was home on {night}. I still can't help wondering if something wore my face on {block}.",   # Michael, Dec 23
 	"confront_deny": ["No, dear. Whatever {reader} says about {night}, it isn't so."],
 	"confront_deny_plain": ["No, dear. That reading is wrong. I'm not evil."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading put me with poor {dead}, and the Demon took {dead}. So it points at me, and it's wrong."],   # Michael, Dec 12
