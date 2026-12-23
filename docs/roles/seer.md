@@ -243,13 +243,13 @@ adds 2.0.
 - it's keeping the Seer poisoned. That needs a Poisoner, and either a reading that came out wrong while
   poisoned or two that only cleared good people. Then it's a coin flip whether evil commits to it.
 
-**Poisoning it.** The same 4.0 and 2.0 apply, plus some luck. Once evil has committed to keeping the Seer
-poisoned, that adds another 4.0.
+**Poisoning it.** The same 4.0 for its claim applies, plus what the Poisoner
+has learned of them itself (up to 3.0, such as 2.0 for hearing of a reading against evil) and some luck. Once
+evil has committed to keeping the Seer poisoned, that adds another 4.0.
 
-*Changing (Michael, Dec 22; built, not merged yet):* for the Poisoner, a shared reading that points at evil no
-longer counts, nor does accusing or voting against evil in public. Both still count for the Demon's kill.
-Someone the poison would do nothing to is picked only when nobody else is left: a spent gift, or someone evil
-takes for Delusional. The other values may still move.
+A shared reading that points at evil doesn't count for the Poisoner, nor does accusing or voting against evil in
+public; those only draw the Demon's kill. If evil takes the Seer for Delusional, it's poisoned only when nobody
+better is left (Michael, Dec 22; #1288).
 
 **Bluffing it** (`generate_bluff_reading`):
 

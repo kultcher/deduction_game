@@ -186,9 +186,7 @@ for a shared reading that points at evil never applies either, because the readi
 what could draw a kill on anyone: public hostility to evil, living alone, luck and so on.
 
 **Poisoning it.** Only the first night matters, and nobody has claimed by then, so the Poisoner hits it by luck.
-After that its gift counts as spent.
-
-*Changing (Michael, Dec 22; built, not merged yet):* a spent gift is picked only when nobody else is left.
+After that its gift counts as spent, and it's picked only when nobody better is left (Michael, Dec 22; #1288).
 
 **Taking it for Delusional.** Evil doesn't. It checks shared readings from the Seer, Dowser, Archivist and
 Magistrate against what it knows, but not the Surveyor's.
