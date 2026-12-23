@@ -439,7 +439,7 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 		if believed_stance in ["accept", "partial"]:
 			# The case still moved them: after "it clashes with what I know", not "Fits what I
 			# know" (playtest 23973: Bart). After "I lost the thread" the usual line stands.
-			var b_key: String = ("present_clashes_moved" if clashes else "present_accept_open") if believed_stance == "accept" else _partial_key(ctype, targets, vote_gap)
+			var b_key: String = ("present_clashes_moved" if clashes else _accept_key("present_accept_open", vote)) if believed_stance == "accept" else _partial_key(ctype, targets, vote_gap)
 			parts.append(_clash_follow(listener, b_key, ctype, target_label))
 	elif agreement <= -0.2 or (status == "counterexample_found" and bool(reasoning.get("support_exhausted", false))):
 		var rival_id: String = ""
