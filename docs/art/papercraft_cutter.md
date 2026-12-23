@@ -200,6 +200,9 @@ Her hair is pinned up, so only her head, eyes, mouth and earrings move.
 - **Art that was supplied is used as it is.** List it under `SUPPLIED`, and set `MOUTH = None` if that covers
   the talking mouths. Agnes's mouths each carry a smile crease, so the portrait's own crease is cut into
   `mouth_0` and off the face.
+  Michael's originals are kept in `supplied/agnes/`. `MATCH` shifts the colour of a separate shape in them, here
+  the crease, to the portrait's; take the line out to use them untouched.
+- **If you raise a lid's `drop` by hand,** make its `canvas` taller too, or the closed lash is cut off flat.
 - **Don't repaint a wide band of skin** just so a lock can bend over it: it leaves a torn edge. Keep that
   lock still instead.
 

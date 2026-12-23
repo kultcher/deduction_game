@@ -53,14 +53,17 @@ FINE = {
     "right_brow": 1.6,
     "mouth_0": 1.2,
 }
-EDGE_FIXES = [("face", ("neck", "clothes"), 4, (480, 405, 760, 550))]
+EDGE_FIXES = [
+    ("face", ("neck", "clothes"), 4, (480, 405, 760, 550)),
+    ("lash_l", ("face",), 18, (601, 305, 616, 308)),
+]
 GRAIN = (650, 470, 50)
 NAMES = {"face": "face_base", "mouth": "mouth_0"}
 REPAINT = {
     "left_eye": [(("iris_l",), 5), (("lash_l",), 4)],
     "right_eye": [(("iris_r",), 5), (("lash_r",), 3)],
-    "face_base": [(("brow",), 5), (("lips", "crease"), 7), (("lash",), 4), (("iris",), 3)],
-    "clothes": [(("drop",), 6), (("pendant",), 2)],
+    "face_base": [(("brow",), 5), (("lips", "crease"), 7), (("lash",), 6), (("iris",), 3)],
+    "clothes": [(("drop",), 3), (("pendant",), 2)],
     "hair": [(("neck",), 4)],
     "hair_curl": [(("lash_r",), 4)],
     "hair_bun": [(("drop", "neck"), 5)],
@@ -70,7 +73,7 @@ FLAT = ("left_eye", "right_eye")
 # --- new parts (parts.py); the lids are from lids.py
 LIDS = {
     "left_lid": dict(
-        canvas=(579, 246, 134, 82),
+        canvas=(579, 246, 134, 116),
         line=[(591, 305), (607, 306), (622, 305), (638, 297), (653, 290), (669, 284), (684, 283), (700, 282)],
         opening=('face', 1),
         colour=(214, 130, 76),
@@ -80,7 +83,7 @@ LIDS = {
         drop=41,
     ),
     "right_lid": dict(
-        canvas=(726, 247, 65, 79),
+        canvas=(726, 247, 65, 96),
         line=[(739, 300), (744, 293), (750, 288), (756, 285), (761, 284), (767, 285), (772, 286), (778, 283)],
         opening=('face', 2),
         colour=(211, 124, 70),
@@ -92,9 +95,12 @@ LIDS = {
 }
 MOUTH = None
 SUPPLIED = {
-    n: f"assets/art/puppets/agnes/{n}.png"
+    n: f"tools/art/papercraft/supplied/agnes/{n}.png"
     for n in ("mouth_1", "mouth_2", "mouth_3", "mouth_4")
 }
+# her smile crease is redder in those four than in the portrait, so it flashed as she spoke. Only its colour
+# is shifted, to match; remove this line to use the pictures untouched.
+MATCH = {"mouth_": "crease"}
 
 # --- the rig (pack.py)
 RIG = dict(
