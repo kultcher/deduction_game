@@ -177,7 +177,7 @@ func _test_reduced() -> void:
 	p.queue_free()
 
 func _test_view() -> void:
-	_check(PuppetPortrait.has("constance") and not PuppetPortrait.has("bart"), "Constance has a rig; a character without one (Bartholomew) doesn't")
+	_check(PuppetPortrait.has("constance") and not PuppetPortrait.has("stranger"), "Constance has a rig; someone unknown doesn't")
 	var view = ConversationView.new()
 	root.add_child(view)
 	await process_frame
@@ -198,8 +198,9 @@ func _test_view() -> void:
 	_check(host.puppet.reduced, "turning on reduced motion mid-conversation reaches her puppet (Codex on #784)")
 	view.set_reduced_motion(false)
 	_check(not host.puppet.reduced, "and turning it off again")
-	view.begin("bart", "Bartholomew")
-	_check(view.puppet_host == null and not (view.portrait.texture is ViewportTexture), "Bartholomew keeps his portrait")
+	# The whole cast has rigs now (Dec 23), so an unknown id stands in for a character without one.
+	view.begin("stranger", "A stranger")
+	_check(view.puppet_host == null and not (view.portrait.texture is ViewportTexture), "someone without a rig gets no puppet, and Constance's is cleared")
 	view.begin("constance", "Constance")
 	view.show_item("A torn glove", null, "Found by the well.")
 	_check(view.puppet_host == null, "an item clears the puppet")
@@ -400,6 +401,8 @@ func _test_beard() -> void:
 
 ## A quick check of every registered rig, so a new character can't go in half-built.
 func _test_everyone() -> void:
+	var cast = Array(DirAccess.get_files_at("res://assets/art/portraits_paper")).filter(func(f): return f.ends_with(".webp")).map(func(f): return f.get_basename())
+	_check(cast.size() >= 15 and cast.all(func(c): return PuppetPortrait.has(c)), "everyone with a paper portrait has a rig (%s)" % [cast.filter(func(c): return not PuppetPortrait.has(c))])
 	for id in PuppetPortrait.SCENES:
 		var p = load(PuppetPortrait.SCENES[id]).instantiate()
 		root.add_child(p)

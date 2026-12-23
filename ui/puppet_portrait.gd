@@ -21,7 +21,8 @@ const SCENES = {"constance": "res://ui/puppets/constance.tscn", "agnes": "res://
 	"edda": "res://ui/puppets/edda.tscn", "nisha": "res://ui/puppets/nisha.tscn",
 	"jory": "res://ui/puppets/jory.tscn", "merrin": "res://ui/puppets/merrin.tscn", "lian": "res://ui/puppets/lian.tscn",
 	"dorian": "res://ui/puppets/dorian.tscn", "isolde": "res://ui/puppets/isolde.tscn",
-	"greta": "res://ui/puppets/greta.tscn", "odette": "res://ui/puppets/odette.tscn", "kiran": "res://ui/puppets/kiran.tscn"}
+	"greta": "res://ui/puppets/greta.tscn", "odette": "res://ui/puppets/odette.tscn", "kiran": "res://ui/puppets/kiran.tscn",
+	"bart": "res://ui/puppets/bart.tscn", "fenwick": "res://ui/puppets/fenwick.tscn", "hollis": "res://ui/puppets/hollis.tscn"}
 const CANVAS = Vector2(1024, 1536)
 const RENDER_SCALE = 0.75
 ## How often a new line comes with a gesture, and which: [name, weight].
