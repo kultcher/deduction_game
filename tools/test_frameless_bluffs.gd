@@ -44,5 +44,25 @@ func _init() -> void:
 		check(ok, "%s: %s" % [r, said if said != "" else "no reading"])
 	# An error gives no reading at all (and the test runner fails on its text).
 	check(made.has("seer"), "a Seer bluffer still has something to tell")
+	_dropped_bluff()
 	print("Frameless bluffs: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
+
+## Evil that changes a bluff before telling anyone its readings: they leave the end-of-case list of lies told, and
+## the log keeps them under their own name (Bailiff, Dec 23). test_lamp_bluff_drop has the Lamplighter's own case.
+func _dropped_bluff() -> void:
+	var f: Dictionary = Seeds.search_deal(func(g):
+		var w = g.w
+		w.day = 1
+		load("res://sim/evil.gd").make_fake_info(w)
+		var who: Array = w.evil_team().filter(func(m): return m.info_log.any(func(e): return e.get("fake", false) and not e.get("shared", false) and not e.get("unlisted", false)))
+		return {} if who.is_empty() else {"n": who[0]}, 10)
+	check(not f.is_empty(), "an evil soul that has made up a reading")
+	if f.is_empty():
+		return
+	var w = f.g.w
+	var old: String = str(w.evil_plan["bluffs"][f.n.id])
+	var listed: Callable = func(kind): return w.dlog.entries.filter(func(e): return e["type"] == kind and e["actor"] == f.n.id and str(e["data"].get("role", "")) == old).size()
+	var before: int = listed.call("fake_info")
+	load("res://sim/mind_meeting.gd")._change_bluff(w, f.n, old, "clerk" if old != "clerk" else "dowser")
+	check(before > 0 and listed.call("fake_info") == 0 and listed.call("fake_info_dropped") == before, "changing its bluff takes them off the reveal's list (%d, as the %s)" % [before, old])

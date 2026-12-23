@@ -22,7 +22,8 @@ Main's full CI was red on two suites since #1308 (Bailiff, Dec 23).
 
 - The Warden rule over 50 listener-and-teller pairs in 9 deals: the honest share is above the check's bar in 47, and at
   least 0.38 for every teller the listener didn't suspect.
-- `test_lamp_bluff_drop` has four new checks, which fail without the fix. It's on the fast list, so PRs run it.
+- `test_lamp_bluff_drop` has new checks for the Lamplighter's case; two of them fail without the fix. It's too slow for
+  the fast list, so `test_frameless_bluffs`, which is on it, has a quick general check that PRs will run.
 - On current main `test_fabrication_check` passes even without the fix: its games no longer reach the fault.
 - Golden: two identical captures, identical to `baseline_450752b`.
 
