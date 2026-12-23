@@ -2,6 +2,7 @@
 ## (split from `sim/mind_meeting.gd`).
 extends "res://sim/mind_meeting_base.gd"
 const ConfessorExcuse = preload("res://sim/confessor_excuse.gd")
+const Confront = preload("res://sim/confront.gd")
 
 
 # ---------------------------------------------------------------- the defence
@@ -12,7 +13,7 @@ const ConfessorExcuse = preload("res://sim/confessor_excuse.gd")
 ##             (normal claim effects), plus an excuse for the sightings;
 ##   secret    a good NPC's personal reason for being out, confessed;
 ##   red_herring / pair_other / misled / lying   against a reading that names them;
-##   fear / desperation   when there's nothing else ("I know I'm not evil").
+##   fear / desperation / framed   when there's nothing else ("I know I'm not evil", "I'm being framed").
 ## Each underlying defence has one stable ledger identity, independently of the
 ## day it is repeated. A challenge to a different original reading is distinct.
 ## weighed by the listener's regard for the defender and the defender's credibility, so
@@ -192,6 +193,29 @@ static func _sighting_block(out_items: Array, hinge: Dictionary, nd: int) -> Str
 		if p.size() >= 5 and p[0] == "sighting" and int(p[3]) == nd:
 			return p[4]
 	return ""
+
+## The townsperson whose sighting of night `nd` is among the items against them; "" for none, or if the
+## player's own lookout saw them too, since a stolen face can't fool that (Michael, Dec 22).
+static func _face_witness(w, out_items: Array, nd: int) -> String:
+	var who: String = ""
+	for x in out_items:
+		var p: PackedStringArray = str(x.get("eid", "")).split(":")
+		if p.size() < 5 or p[0] != "sighting" or int(p[3]) != nd:
+			continue
+		if p[1] == "player":
+			return ""
+		if who == "" and w.by_id.has(p[1]):
+			who = w.by_id[p[1]].name
+	return who
+
+## Whether they'd tell the town they were home on night `nd`: the good if they were, evil unless it has said
+## otherwise. Not with a gift that accounts for its nights another way (a Night Watch at its window).
+static func _would_say_home(w, d, nd: int) -> bool:
+	var out: bool = str(d.history.get(w.time_key(nd, C.NIGHT), "")).begins_with("night:")
+	# Nor where a routine walk it has owned explains the night: nothing to deny.
+	if ConfessorExcuse.told_other_account(d, nd) or (out and not d.is_evil()) or load("res://sim/borrowed_face.gd").routine_covers(w, d, nd):
+		return false
+	return not (d.claim_public and C.has_role_def(d.claimed_role) and C.role_def(d.claimed_role).uses_night_duty_alibi(w, d, nd, out))
 
 static func framed_night_of(w, d, out_items: Array) -> int:
 	if d.is_evil():
@@ -551,13 +575,26 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 	# script and it was seen on the block of one of its own places (docs/design/confessor_rework.md).
 	var excuse_night: int = -1
 	var excuse_block: String = ""
-	if not day_first and moves.is_empty() and not out_items.is_empty() and framed_night < 0 and d.is_evil() and str(w.evil_plan["bluffs"].get(d.id, "")) != "confessor":
+	# Or, with a Changeling on it, that something wore its face, as a good soul seen while at home may (2c).
+	if not day_first and moves.is_empty() and not out_items.is_empty() and framed_night < 0 and d.is_evil():
 		for x in out_items:
 			var xp: PackedStringArray = str(x.get("eid", "")).split(":")
 			if xp.size() < 5 or xp[0] != "sighting":
 				continue
 			var xnd: int = int(xp[3])
 			if not str(d.history.get(w.time_key(xnd, C.NIGHT), "")).begins_with("night:"):
+				continue
+			var witness: String = _face_witness(w, out_items, xnd)
+			var face: Dictionary = Confront.town_blames_face(w, d, xnd, xp[4], witness) if witness != "" and _would_say_home(w, d, xnd) else {}
+			if not face.is_empty():
+				lines.append(face)  # says it was home
+				facts.append(ConfessorExcuse.says_home(w, d, xnd))
+				moves.append("dispute_night")
+				move_strengths["dispute_night"] = 1.0
+				move_scales["dispute_night"] = absf(float(Tuning.Meeting.DEFENCE_PLEA_RELIEF))
+				defence_scopes["dispute_night"] = {"type": "plea"}
+				break
+			if str(w.evil_plan["bluffs"].get(d.id, "")) == "confessor":
 				continue
 			var xloc: String = ConfessorExcuse.excuse_place(w, d, xnd, xp[4])
 			if xloc == "" or ConfessorExcuse.told_other_account(d, xnd):
@@ -596,12 +633,18 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			var acct: Dictionary = load("res://sim/mind_podium.gd").press_night(w, d, hnd, true)
 			lines.append_array(acct.get("lines", []))
 			facts.append_array(acct.get("facts", []))
-			# Sure it was home yet seen out: perhaps the Confessor called it (an honest guess; no
-			# one remembers a summons).
+			# Sure it was home yet seen out: perhaps something wore its face (Michael, Dec 22), or the
+			# Confessor called it (an honest guess; no one remembers a summons).
 			if str(acct.get("outcome", "")) == "home" and not str(d.history.get(w.time_key(hnd, C.NIGHT), "")).begins_with("night:"):
 				var sblk: String = _sighting_block(out_items, hinge, hnd)
 				var gloc: String = ConfessorExcuse.excuse_place(w, d, hnd, sblk)
-				if gloc != "":
+				var witness_h: String = _face_witness(w, out_items, hnd)
+				var face_h: Dictionary = Confront.town_blames_face(w, d, hnd, sblk, witness_h) if witness_h != "" else {}
+				if not face_h.is_empty():
+					# It says "I was home" itself, so it stands in for the plain home account just given.
+					lines.resize(lines.size() - acct.get("lines", []).size())
+					lines.append(face_h)
+				elif gloc != "":
 					lines.append(ConfessorExcuse.excuse_line(w, d, hnd, gloc))
 					excuse_night = hnd
 					excuse_block = sblk
@@ -742,6 +785,23 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 					move_strengths["dispute_night"] = 1.0
 					move_scales["dispute_night"] = absf(float(Tuning.Meeting.DEFENCE_PLEA_RELIEF))
 					defence_scopes["dispute_night"] = {"type": "plea"}
+			# Named by a Night Watch as out on a night it says it was home: a stolen face, perhaps, in place
+			# of "they're lying" (Michael, Dec 22). Having blamed one already, it leaves the watcher be.
+			if not saw_me_true and str(rd.get("role", "")) == "nightwatch" and d.id in dd.get("seen", []):
+				var wnd: int = int(rd.get("day", -1))
+				var said: bool = Confront.blamed_face(d, wnd) and "dispute_night" in moves
+				if not said and moves.size() < 2 and not ("dispute_night" in moves) and _would_say_home(w, d, wnd) \
+						and not out_items.any(func(x): return str(x.get("eid", "")).begins_with("sighting:player:%s:%d:" % [d.id, wnd])):
+					var face_w: Dictionary = Confront.town_blames_face(w, d, wnd, str(dd.get("block", "")), src.name)
+					if not face_w.is_empty():
+						lines.append(face_w)
+						facts.append(ConfessorExcuse.says_home(w, d, wnd))
+						moves.append("dispute_night")
+						move_strengths["dispute_night"] = 1.0
+						move_scales["dispute_night"] = absf(float(Tuning.Meeting.DEFENCE_PLEA_RELIEF))
+						defence_scopes["dispute_night"] = {"type": "plea"}
+						said = true
+				saw_me_true = said
 			if not saw_me_true and moves.size() < 2 and not ("red_herring" in moves) and not ("pair_other" in moves) and not ("group_other" in moves):
 				# A list of a night it says it spent at home: its denial names that night (Michael, Dec 22), since
 				# it may just have owned another.
@@ -785,8 +845,12 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			lines.append(say_voiced(d, "defence_fear_plea", "If I say what I am, I'll be dead by morning. But I'm not what you think."))
 			moves.append("fear")
 		else:
-			lines.append(say_voiced(d, "defence_desperation", "I don't know what's going on, but I know I'm not evil."))
-			moves.append("desperation")
+			if _says_framed(w, d, nominator_id, items):
+				lines.append(say_voiced(d, "defence_framed", "Someone evil wants me blamed for this. Don't fall for it."))
+				moves.append("framed")
+			else:
+				lines.append(say_voiced(d, "defence_desperation", "I don't know what's going on, but I know I'm not evil."))
+				moves.append("desperation")
 		move_strengths[moves[0]] = 1.0
 		move_scales[moves[0]] = absf(float(Tuning.Meeting.DEFENCE_PLEA_RELIEF))
 		defence_scopes[moves[0]] = {"type": "plea"}
@@ -830,6 +894,76 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 	if not omen.is_empty():
 		moves.push_front("ill_omened")
 	return {"lines": lines, "facts": facts, "moves": moves}
+
+## With nothing to show, whether d says it's being framed rather than that it doesn't know what's going on
+## (Michael, Dec 22): when it takes its nominator for evil, or the main evidence against it is a lie it has
+## caught. Then its composure and confidence decide, the average of the two being its chance: even for an
+## average soul, likelier for a bold and steady one. Never when the player nominates it: the town knows the
+## player is good, so evil wouldn't be the one framing it. Evil judges as its good self does, from what that
+## self believes of the nominator and the lies told about it.
+static func _says_framed(w, d, nominator_id: String, items: Array) -> bool:
+	if nominator_id == "player" or not w.by_id.has(nominator_id):
+		return false
+	var judge = d.shadow if d.is_evil() and d.shadow != null else d
+	var why: String = ""
+	if susp(judge, nominator_id) >= Tuning.Meeting.SUSPECT_NAMING_FLOOR:
+		why = "takes the nominator for evil"
+	elif _main_evidence_a_lie(w, d, items):
+		why = "the main evidence against it is a lie it caught"
+	if why == "":
+		return false
+	var p: float = clampf((trait_of(d, "confidence") + trait_of(d, "composure")) / 2.0, 0.0, 1.0)
+	# Its own seeded draw: only the words turn on it, so it mustn't move the game's shared draws (a kill, a vote).
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([w.seed_value, "defence_framed", w.day, d.id, nominator_id])
+	var draw: float = r.randf()
+	if w.decision_draw_override.is_valid():
+		draw = w.decision_draw_override.call(w.day, w.phase, d.id, "defence_framed", nominator_id, "", draw, 0)
+	w.dlog.think(d.id, "defence_framed", "%s, since it %s." % ["Says it's being framed" if draw < p else "Doesn't say it's being framed, though it could", why],
+		{"why": why, "chance": p, "draw": draw})
+	return draw < p
+
+
+## Whether the heaviest item against d comes from someone it caught lying about it, about that same night
+## or reading (Social.caught_lying). Evil keeps no such record of what's true about it, so it asks whether
+## its good self would have caught a lie there: otherwise only a good soul could say it's framed over a
+## reading, and the line would clear them (Bailiff on #1316).
+static func _main_evidence_a_lie(w, d, items: Array) -> bool:
+	var top: Dictionary = {}
+	for x in items:
+		if top.is_empty() or float(x.get("contrib", 0.0)) > float(top.get("contrib", 0.0)):
+			top = x
+	var ep: PackedStringArray = str(top.get("eid", "")).split(":")
+	if ep.size() < 4 or ep[0] not in ["sighting", "info"]:
+		return false
+	var caught: bool = d.dialogue_memory.get("lied_about_me", []).any(func(r): return str(r.get("liar", "")) == ep[1] and str(ep[3 if ep[0] == "sighting" else 2]) == str(int(r.get("night", -1))))
+	return caught or (d.is_evil() and _good_self_catches_lie(w, d, ep))
+
+
+## Whether evil's good self would have caught the sighting or reading `ep` (its id's parts) as a lie about it, by
+## the tests a good soul uses (Social.caught_lying, Social._proof_lift). A sighting counts only where evil's own
+## account says it was home that night.
+static func _good_self_catches_lie(w, d, ep: PackedStringArray) -> bool:
+	if d.shadow == null or not w.by_id.has(ep[1]):
+		return false
+	var LieGuilt = load("res://sim/lie_guilt.gd")
+	if ep[0] == "sighting":
+		var nd: int = int(ep[3])
+		return _meeting().says_home(w, d, nd) and LieGuilt.guilt(w, d, ep[1], {"kind": "sighting", "night": nd, "block": ep[4] if ep.size() >= 5 else ""}) > 0.0
+	for e in w.by_id[ep[1]].info_log:
+		if info_eid(ep[1], e) != ":".join(ep):
+			continue
+		if str(e.get("role", "")) == "nightwatch":
+			var seen: Array = e.get("data", {}).get("seen", [])
+			var nw: int = int(e.get("day", -1))
+			return d.id in seen and _meeting().says_home(w, d, nw) and LieGuilt.guilt(w, d, ep[1], {"kind": "nightwatch", "night": nw, "block": str(e.data.get("block", "")), "seen": seen}) > 0.0
+		if not (d.id in Gifts.subjects(e)):
+			return false
+		var rf: Dictionary = LieGuilt.reading_false(w, d.shadow, ep[1], e)
+		return not rf.is_empty() and float(rf.get("p_false", 0.0)) >= Tuning.Social.LIE_PROVEN_MIN \
+			and load("res://sim/social.gd")._proof_lift(rf) >= Tuning.Social.LIE_PROVEN_LIFT and float(rf.get("honest_share", 1.0)) < 1.0
+	return false
+
 
 static func defence_line(w, n) -> Dictionary:
 	if n.silenced:

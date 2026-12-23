@@ -68,13 +68,22 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 23, a routine walk explains every night): `baseline_d255eb6`
+### Current baseline (Dec 23, blaming a Changeling in public): `baseline_c0c3708`
 
-`tools/golden/baseline_d255eb6/` is a local Linux capture of `claude/beadle-stock-and-gossip` at `d255eb6` (main after #1300 merged in), captured twice and identical. It is `baseline_abe687d` with the playtest 84166 and 38229 fixes (Michael, Dec 22). Only words change: someone who calls a Night Watch's list false, having said they were home that night, now names the night.
-- **692 (10 NPCs):** Constance (the Poisoner) says "Bartholomew's account of last night is false. I was at home that night…" where it said "Bartholomew is lying about me…", on days 2 and 3. Same hanging; still running at day 4.
-- **42, 900, 54875 and 98933:** identical to `baseline_abe687d`.
+`tools/golden/baseline_c0c3708/` is a local Linux capture of `claude/beadle-blame-changeling` at `c0c3708` with main after #1316 and #1319 merged in, captured twice and identical. It is `baseline_8b42529` with someone seen out at night able to blame a Changeling before the town (Michael, Dec 22). Only what's said about those sightings changes, and the home account that goes with it no longer says the witness lied. Every hanging and winner is the same.
+- **54875 (10 NPCs), days 2 and 3:** Lian, reported out by Odette and then Agnes, says it might have been a Changeling instead of calling each a liar.
+- **692 (10 NPCs), days 2 and 3:** Constance (evil) does the same about Bartholomew's sightings, when denying them and when nominated.
+- **42, 900 and 98933:** identical to `baseline_8b42529`.
 
-### Previous baseline (Dec 23, the Demon's kill, poison-keep and the Poisoner): `baseline_abe687d` (replaced Dec 23)
+### Previous baseline (Dec 23, "I'm being framed"): `baseline_8b42529` (replaced Dec 23)
+
+`tools/golden/baseline_8b42529/` is a local Linux capture of `claude/beadle-framed-defence` at `8b42529` (main after #1311 merged in), captured twice and identical. It is `baseline_abe687d` with a second plea for a nominee who has nothing to show (Michael, Dec 22). Only words change: one line in each of three games. The choice has its own seeded draw, so no kill, vote or hanging moves.
+- **42 (7 NPCs), day 2:** Kiran says evil has stacked the hand, instead of "I don't know what's going on".
+- **54875 (10 NPCs), day 2:** Constance says evil arranged the accusation.
+- **692 (10 NPCs), day 3:** Odette says they're being framed.
+- **900 and 98933:** identical to `baseline_abe687d`.
+
+### Earlier baseline (Dec 23, the Demon's kill, poison-keep and the Poisoner): `baseline_abe687d` (replaced Dec 23)
 
 `tools/golden/baseline_abe687d/` is a local Linux capture of `claude/beadle-kill-choice` at `abe687d` (on #1291), captured twice and identical. It is `baseline_7ea42ee` with Michael's Dec 22 decisions: the Demon no longer counts a shared reading that points at evil and takes 2 off for a gift used up for good, the poison-keep spare goes from −4 to −8, the Poisoner ignores sightings told to the town, evil never takes an Archivist for Delusional while Marked is on the script, and a Surveyor bluffer leans to "same" on a block its frame shares with the Demon.
 - **42 (7 NPCs):** the Demon kills Dorian on night 3 instead of Nisha. Same hanging; still running at day 4.

@@ -387,7 +387,8 @@ const LINES = {
 	"confront_reader_lying": ["{reader} isn't telling the truth. I don't know why."],
 	"confront_gift_turned": ["I'm sure {reader} isn't lying, but their gift's been turned."],
 	"confront_suggest_confessor": ["If I was seen on {night}, it was the Confessor. Not me, I swear it."],
-	"confront_suggest_changeling": ["It wasn't me on {block} on {night}. Something wore my face. It frightens me."],
+	"confront_suggest_changeling": ["It wasn't me on {block} on {night}. What if something wore my face? It frightens me."],   # Michael, Dec 22
+	"suggest_changeling_public": "I was home on {night}, I promise. If someone saw me on {block}... oh, what if something was wearing my face?",   # Michael, Dec 22
 	"confront_deny": ["No. Please. Whatever {reader} says about {night}, it isn't true."],
 	"confront_deny_plain": ["That reading isn't right. I'm not evil, I promise."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading named me with poor {dead}, and the Demon took {dead}. It points at me now, and it's wrong, I swear it."],   # Michael, Dec 12
