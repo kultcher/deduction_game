@@ -14,7 +14,7 @@
 2. **Evil's Surveyor bluffs never clear its Demon frame** (Michael's Dec 12 rule; Vicar found the gap). The
    check now understands "same" and "mixed", for a bluffer and for a dead Surveyor's reading.
    - By Michael's ruling (Dec 22), when the Demon frame shares a block with a teammate, "same" is kept, and
-     so is "mixed", unless the teammate is the Demon.
+     so is "mixed" when the two live alone, unless the teammate is the Demon, now or on the first night.
    - When only someone evil frames and the Demon live on a block, a bluffer never calls it "mixed" and says
      "same" instead.
    - The check goes by who was evil on the first night, so a later curse on a neighbour doesn't change it.
