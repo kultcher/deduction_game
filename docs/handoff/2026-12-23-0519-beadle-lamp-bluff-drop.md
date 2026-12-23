@@ -30,6 +30,9 @@ An evil soul planning to claim the Lamplighter drops it once it learns a Night W
   list.
 - Golden: two captures with main merged in after #1300, identical to each other and to `baseline_abe687d`.
 
+- `test_reading_lie`: its deal changed, because in seed 100000 the Demon now drops its Lamplighter after hearing the
+  Night Watch's reading. The next deal had an Unrequited lied to by its beloved, so the search now rules that out.
+
 ## Not measured
 
 - How often it comes up in ordinary games, or how often a guess turns out to be a gift someone really holds.
