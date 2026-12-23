@@ -281,6 +281,21 @@ static func _loo_post(ctx: Dictionary, cand: Dictionary) -> PackedFloat64Array:
 		return ctx.memo[l_cid]
 	var cc: Dictionary = ctx.cc
 	var attended: Array = ctx.attended
+	if not ctx.has("fits_full"):
+		var errs: Array = []
+		for r_card in cc.reports:
+			errs.append(CaseEval.reading_error(ctx.view, r_card, ctx.eval_listener, ctx.own_ids))
+		var fits_full: PackedFloat64Array = _apply_curse_good(ctx.view, cc, CaseEval._class_fits(ctx.view, cc, attended, ctx.knowledge), ctx.knowledge)
+		var like_full: PackedFloat64Array = CaseEval._class_like(cc, errs, -1)
+		var move_full: PackedFloat64Array = cc.move if cc.movement_ok else PackedFloat64Array()
+		if not cc.movement_ok:
+			move_full.resize(ctx.nc)
+			move_full.fill(0.0)
+		ctx["errs"] = errs
+		ctx["fits_full"] = fits_full
+		ctx["like_full"] = like_full
+		ctx["move_full"] = move_full
+		ctx["test_full"] = CaseEval._test_like(ctx.view, cc, ctx.eval_listener, ctx.own_ids)
 	var rep_idx: int = -1
 	for j in range(cc.reports.size()):
 		if str(cc.reports[j].get("id", "")) == l_cid:
