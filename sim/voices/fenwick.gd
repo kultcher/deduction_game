@@ -98,6 +98,7 @@ const LINES = {
 	"defence_reveal": "If I was abroad beneath the moon, it is because I am the {role}! That was my work!",
 	"defence_lying": "Then {source} is spinning a darker tale than I ever did! They are lying—ask yourselves why!",
 	"defence_lying_alone": "{source} is spinning a darker tale than I ever did! They are lying; ask yourselves why!",
+	"defence_lying_night": "{source}'s tale of {when} is pure invention! I was at home that night. Now, why would they cast me in it?",   # Michael, Dec 22
 	"press_witness_lying": "Saw me? {witness}? A lie, plain and simple!",
 	"defence_lied": "Our late {source} spun a false tale, alas! They lied!",
 	"doubt_own_gift": "Alas, my readings ring false, like a ballad sung off-key! I fear some foul hand has turned my gift.",

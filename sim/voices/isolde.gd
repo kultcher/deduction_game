@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "I only stepped out at night because I'm the {role}—please, I meant no harm to anyone!",
 	"defence_lying": "I hate to accuse a neighbor, truly, but if {source} said that, then {source} is lying!",
 	"defence_lying_alone": "I hate to accuse a neighbour, truly, but {source} is lying!",
+	"defence_lying_night": "I hate to say it, but {source}'s word on {when} isn't true. I was home that night. Please, ask them why they'd say it.",   # Michael, Dec 22
 	"press_witness_lying": "I... {witness} must be lying. I wasn't there, I swear it.",
 	"defence_lied": "Heaven forgive me for speaking ill of the dead, but {source} lied!",
 	"doubt_own_gift": "Oh, my readings frighten me. I fear something has turned my gift against us.",
