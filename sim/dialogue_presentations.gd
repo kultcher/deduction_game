@@ -520,6 +520,11 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 		joined = canonical
 	joined = Dialogue.apply_tics(listener.id, joined, tic_memory)
 	var line: Dictionary = {"speaker": listener.id, "name": listener.name, "text": joined, "statement": canonical, "reply_key": primary_key, "reply_named": named, "reply_suspects": suspects}
+	# Whether the reply says how they'd vote, first or after another clause: the short answer in the room
+	# strip then says it of the same people (ResponseBundles.CHIME_VOTES; Michael, Dec 22).
+	var vote_key: String = _accept_key("", vote) + _reject_key("", vote)
+	if vote_key != "" and parts.has(_reply_line(listener.id, ctype, vote_key, canonical, {"target": target_label})):
+		line["vote_reply"] = vote
 	return _attach_expression(listener.id, line, primary_key)
 
 
