@@ -22,6 +22,7 @@ No game code changes, and nothing in the game reads this folder.
 
 - Rebuilt from this branch: all 77 files for the three match the art in #1341 exactly.
 - Edda's and Nisha's output is identical before and after the script changes.
+- `lids.py` runs on all six characters. Codex found it failed on Nisha, whose eyes are set up differently; fixed.
 - At rest, the restacked layers differ from the portraits by about 0.15 to 0.2 out of 255 on average.
 - Six still test poses each, looked at close up. Limner ran them in the game's rig and asked for one fix, a torn
   edge at Lian's jaw, which is in: the curl there now stays still with her front hair.
