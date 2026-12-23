@@ -348,7 +348,7 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 				notes.append(POINTS_ELSEWHERE_TIP % Solver.person_name(model.view, str(conclusion.get("target", ""))))
 			if badge.get("town_note", "") != "":
 				# The one warning shown beside the strength itself (connections model only).
-				chip_text += " · " + {"refresh": "Refresh", "presses": "No new belief"}.get(badge.get("town_note_kind", ""), "No new info")
+				chip_text += " · " + {"refresh": "Refresh", "presses": "No new belief", "mostly": "Mostly heard"}.get(badge.get("town_note_kind", ""), "Already heard")
 				notes.append(badge.town_note)
 			if badge.get("raises_text", "") != "":
 				notes.append(badge.raises_text)

@@ -450,11 +450,13 @@ static func _counted_plan(plan: Dictionary, counted: Array) -> Dictionary:
 ## How an average listener takes `value`: {ready, issues, before, after (the subject's
 ## chance of being evil), chance_before, chance (the premise's chance, its side of that),
 ## lr (the odds ratio of chance over chance_before)}.
-static func listener_reading(g, value: Dictionary) -> Dictionary:
+## `baseline`: "without_cards", the badge's; or "marginal", from what the town has heard already
+## (partly_known_note).
+static func listener_reading(g, value: Dictionary, baseline: String = "without_cards") -> Dictionary:
 	var Connections = preload("res://workshop/connections.gd")
 	# The case against a town that hasn't heard its cards (Lantern's "without_cards"): how strong
 	# the case is as heard, not what presenting it adds (that's the town note's question).
-	var pj: Dictionary = Connections.judge_for_profile(g, value, {"baseline": "without_cards"})
+	var pj: Dictionary = Connections.judge_for_profile(g, value, {"baseline": baseline})
 	if not pj.get("ready", false):
 		return {"ready": false, "issues": pj.get("issues", ["This case can't be weighed as the town would hear it."])}
 	var conclusion: Dictionary = value.get("conclusion", {})
@@ -926,7 +928,7 @@ static func town_note(g, value: Dictionary, little: float = NOTE_ADDS_LITTLE) ->
 		return {}
 	var name: String = Solver.person_name(view, target)
 	if float(run.baseline[target]) <= Connections.FIXED or float(run.baseline[target]) >= 1.0 - Connections.FIXED:
-		return {"kind": "settled", "adds": 0.0, "text": "No new info: the public record already settles %s." % name}
+		return {"kind": "settled", "adds": 0.0, "text": "Already heard: the public record already settles %s." % name}
 	var by_id: Dictionary = {}
 	for c in view.cards:
 		by_id[c.id] = c
@@ -1003,11 +1005,48 @@ static func town_note(g, value: Dictionary, little: float = NOTE_ADDS_LITTLE) ->
 				latest = c
 		if draft.suspicious and _would_press(run, entry, target, _neutral_posterior(run, values, before)) and not _pressure_spent(g, target, roots.numbers):
 			return {"kind": "presses", "adds": adds, "text": "Adds no new belief (you've put these cards to the town in case #%d), but still presses %s." % [latest.number, name]}
-		return {"kind": "repeat", "adds": adds, "text": "No new info: you've already put these cards to the town (case #%d)." % latest.number}
+		return {"kind": "repeat", "adds": adds, "text": "Already heard: you've already put these cards to the town (case #%d)." % latest.number}
 	var shared_with: Array = earlier.filter(func(c): return counting.has(c.key) and c.cards.any(func(id): return id in argued))
 	if int(entry.get("shared", 0)) >= 2 and not shared_with.is_empty():
-		return {"kind": "none", "adds": adds, "text": "No new info: the town already counts these cards, and what they add together you've mostly argued in case #%d." % shared_with[-1].number}
-	return {"kind": "none", "adds": adds, "text": "No new info: the town already counts these cards, and together they add little."}
+		return {"kind": "none", "adds": adds, "text": "Already heard: the town already counts these cards, and what they add together you've mostly argued in case #%d." % shared_with[-1].number}
+	return {"kind": "none", "adds": adds, "text": "Already heard: the town already counts these cards, and together they add little."}
+
+
+## The milder level, "Mostly heard" (Michael, Dec 22; playtest 38229, case #156: a Strong badge on a case
+## whose main card the town already had, which moved nobody much). For when town_note() has nothing to say:
+## a case that brings something new, or public cards that add something together. It shows when both hold:
+## - what's left, from what the town has heard already, would earn a lower grade than the badge;
+## - at least half the case's strength is already heard. Without this, a case just over a grade's line
+##   would be called mostly heard for a sliver of it (Quill's small call).
+## It says nothing about how far the case will move anyone: what's new may meet something a listener
+## privately knows (playtest 84166, case #76: it took Kiran from 62% to 98%).
+## The grades compared are the strengths alone. The badge's top tier reads how sure the town ends up, not
+## how far the case moves it, so by that measure a case the town already believed would never drop.
+## `lr`: the badge's own ratio (test_juror's), to save judging it twice. Returns {} or {"kind": "mostly",
+## "text", "badge", "left": the two grades}.
+const GRADES = ["contradicts", "none", "weak", "moderate", "strong"]
+static func mostly_heard_note(g, value: Dictionary, lr: float = -1.0) -> Dictionary:
+	# A reading challenge isn't in what the town has heard: no note rather than a wrong one, as town_note.
+	if value.get("cards", []).is_empty() or not value.get("reading_challenges", {}).is_empty():
+		return {}
+	var CaseEval = preload("res://workshop/case_eval.gd")
+	if lr < 0.0:
+		var whole: Dictionary = listener_reading(g, value)
+		if not whole.ready:
+			return {}
+		lr = float(whole.lr)
+	var badge: String = CaseEval.category(lr)
+	if GRADES.find(badge) < GRADES.find("weak"):
+		return {}   # nothing to drop from
+	var rest: Dictionary = listener_reading(g, value, "marginal")
+	if not rest.ready:
+		return {}
+	var left: String = CaseEval.category(float(rest.lr))
+	if GRADES.find(left) >= GRADES.find(badge):
+		return {}
+	if log(maxf(float(rest.lr), 0.001)) > 0.5 * log(lr):
+		return {}
+	return {"kind": "mostly", "badge": badge, "left": left, "text": "Mostly heard: the town has already weighed much of this case. Only what's new in it will count for more."}
 
 
 ## Would this "suspicious" entry press its subject noticeably (NOTE_PRESSES or more at a
