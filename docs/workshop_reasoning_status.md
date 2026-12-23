@@ -23,7 +23,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209. Reading confirmations, an echo of the hanging and the smaller trust (section 2, memory): 21 December 2026, against `main` after #1229 with `claude/lantern-echo-trust`. Doubt allowances: the watch reports, "I was home" and the summons (section 4): 22 December 2026, against `main` at `6d1a2f22`. What evil has said at this meeting (section 2): 22 December 2026, against `main` after #1262. A “suspicious” case about the listener (section 1): 23 December 2026, against `main` at `59d402bb` with #1296. Evil's inference over an Archivist (section 2): 23 December 2026, against `main` after #1291. Evil's memory of a hinted family (section 2): 23 December 2026, against `main` after #1300. A Warden's saves told to the town (section 2): 23 December 2026, against `main` at `e007299e`. One's own stolen face, and a known dead Changeling (section 4): 23 December 2026, against `main` at `621b5074`. Blaming a stolen face (section 4): 23 December 2026, against `main` at `72715095` with #1316.
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209. Reading confirmations, an echo of the hanging and the smaller trust (section 2, memory): 21 December 2026, against `main` after #1229 with `claude/lantern-echo-trust`. Doubt allowances: the watch reports, "I was home" and the summons (section 4): 22 December 2026, against `main` at `6d1a2f22`. What evil has said at this meeting (section 2): 22 December 2026, against `main` after #1262. A “suspicious” case about the listener (section 1): 23 December 2026, against `main` at `59d402bb` with #1296. Evil's inference over an Archivist (section 2): 23 December 2026, against `main` after #1291. Evil's memory of a hinted family (section 2): 23 December 2026, against `main` after #1300. A Warden's saves told to the town (section 2): 23 December 2026, against `main` at `e007299e`. Blaming a stolen face (section 4): 23 December 2026, against `main` at `72715095` with #1316. A Confessor's reading read with its night (section 2): 23 December 2026, against `main` at `40f6acb9`. One's own stolen face, and a known dead Changeling (section 4): 23 December 2026, against `main` at `14df25fc`. One's own stolen face, and a known dead Changeling (section 4): 23 December 2026, against `main` at `621b5074`.
 
 ## Keeping this current
 
@@ -122,7 +122,8 @@ Standing suspicion comes from `workshop/connections.gd`:
 
 - Every held card counts at its single-card value, scaled by **attention** (below). Nothing
   expires from the held set.
-- Built-in pairings are weighed together: a night's movement cards, an Augur day, a
+- Built-in pairings are weighed together: a night's movement cards (a Confessor's reading of that night
+  among them), an Augur day, a
   Psychologist reading with its statements, a trace with profile context, one teller's
   readings of one gift, and a double claim.
 - Each NPC has a **core**: its firsthand readings and sightings, plus items worth enough
@@ -592,10 +593,13 @@ not NPC memory of the answer as a fact.
   proven good (`Confront.town_blames_face`, `Confront.knows_changeling_dead`).
 
 - **"I saw my own face"** (Michael, Dec 22). A witness who met the Changeling wearing their face is
-  certain of it; anyone they tell believes it as far as they believe them. To that extent a Changeling is
-  in play and that night's one face was the witness's: a sighting of them that night hardly tells against
-  them, the others seen that night were likelier really there, and other nights' sightings tell a little
-  less. It earns the teller no trust, and it excuses only what clashes with their own account: seen where
+  certain of it; anyone they tell believes it as far as they trust them, and someone who doesn't trust them
+  at all, not at all (Michael, Dec 23; most other words are half believed from anyone). To that extent a
+  Changeling is in play and that night's one face was the witness's: the others seen that night were
+  likelier really there, and other nights' sightings of other people tell a little less. A sighting of the
+  teller that night tells less against them, but their face is at most three times as likely as usual to be
+  the one worn (`OWN_FACE_EXCUSE_MAX`; Michael, Dec 23), so it still counts; what was seen of them on other
+  nights counts as it did. It earns the teller no trust, and it excuses only what clashes with their own account: seen where
   they say they were anyway, the sighting still speaks for them (`says_there`). (`own_faces` in `workshop/live_activity_base.gd`.)
   Seen from the window, it's told at the next meeting; on a watch, once that night's list is told; met out of
   doors, once they've owned the walk. In private, they tell the player when asked about that night. Reported seen
@@ -937,6 +941,14 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - 2026-12-23, a "suspicious" case about the listener (playtest 38229): a good soul weighed it like a case about
   anyone else, while evil denied it. → Both deny it, as they do "evil", and its evidence no longer moves a good
   soul's trust either way. (#1296)
+- 2026-12-23, how far "I saw my own face" excuses its teller (Michael, Dec 23): the claim took away 53% to 110%
+  of what a report of its teller had added, a liar's as much as an honest witness's (eight games). → It's
+  believed only as far as the teller is trusted, it leaves reports of the teller on other nights alone, and
+  it makes their face at most three times as likely as usual to be the one worn. In those games it then took
+  away 16% to 62%. Verified with `test_own_face_judge`.
+- 2026-12-23, "I saw my own face" and a dead Changeling (Michael, Dec 22): nobody could tell of meeting their own
+  stolen face, and a sighting allowed for one even after the Changeling was hanged. → The claim is weighed as far as
+  its teller is believed, and a listener who really knows the Changeling is dead allows for no more faces.
 - 2026-12-23, evil drops a Lamplighter bluff (Michael, Dec 22; #1308): evil kept the bluff whatever it heard, and
   forgot which family a hint named. → It drops the bluff once it learns a Night Watch is in play, and leaves
   hinted families for last if it has to guess at another gift.
@@ -946,6 +958,6 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - 2026-12-23, blaming a Changeling (Michael, Dec 22): only in private did someone seen out guess that something wore
   their face, chosen afresh each time, even after the Changeling was known dead. → They may say it before the town
   too, keep to the answer they gave for that night, and stop once they really know the Changeling was dead by then.
-- 2026-12-23, "I saw my own face" and a dead Changeling (Michael, Dec 22): nobody could tell of meeting their own
-  stolen face, and a sighting allowed for one even after the Changeling was hanged. → The claim is weighed as far as
-  its teller is believed, and a listener who really knows the Changeling is dead allows for no more faces.
+- 2026-12-23, a Confessor's reading joins its night (playtest 84166; Michael, Dec 22): weighed by itself, it set the
+  soul it named's "I was home" against the Confessor once, and any sighting it explains did so again; a lookout
+  showing that soul out never spoke for it. → It is read with that night's movements, like a Night Watch's list.

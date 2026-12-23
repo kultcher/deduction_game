@@ -41,8 +41,9 @@ static func face_chance(share: float, deaths: PackedInt32Array, night: int) -> f
 
 ## "I saw my own face" (Michael, Dec 22): the Changeling, met in the street wearing the witness's own face.
 ## What `cards` say of it, as {"any": the best belief in any of them, "nights": {night: {witness: belief}}},
-## a belief being how far the listener credits the teller (its hearing weight; the witness's own card in
-## full). To that extent a Changeling is in play, and that night's one face was the witness's. Never a
+## a belief being how far the listener credits the teller: its trust in them, less any doubt of them, and no
+## part of it given to someone it doesn't trust at all (SharedLedger, Michael, Dec 23); the witness's own
+## card in full. To that extent a Changeling is in play, and that night's one face was the witness's. Never a
 ## quoted card, and none on `skip` nights (a Sexton's toll leaves the Changeling no face to wear).
 static func own_faces(cards: Array, skip: Dictionary = {}) -> Dictionary:
 	var out: Dictionary = {"any": 0.0, "nights": {}}
@@ -60,8 +61,12 @@ static func own_faces(cards: Array, skip: Dictionary = {}) -> Dictionary:
 		out.nights[night][who] = maxf(float(out.nights[night].get(who, 0.0)), told)
 	return out
 
-## The Changeling's share once `own` (own_faces) is heard: certain as far as it's believed.
-static func share_told(share: float, own: Dictionary) -> float:
+## The Changeling's share once `own` (own_faces) is heard: certain as far as it's believed. Reports of
+## someone who told of their own face (among `about`) keep the share as it was: the claim answers for
+## that night alone, and never softens what was seen of its teller on the others (Michael, Dec 23).
+static func share_told(share: float, own: Dictionary, about: Array = []) -> float:
+	if about.any(func(p): return own.nights.values().any(func(told): return told.has(p))):
+		return share
 	return share + (1.0 - share) * float(own.any) if share > 0.0 else 0.0
 
 ## Whether `cards` have `person` saying they were out on `block` on `night` themselves: their own word, or
@@ -92,7 +97,9 @@ static func says_there(cards: Array, person: String, night: int, block: String, 
 
 ## The chance `night`'s face was `person`'s, or anyone's else ("" or someone who told of none), given the
 ## chance `fc` before that night's own-face words were heard. One face a night: where a witness is
-## believed, nobody else's was worn.
+## believed, nobody else's was worn. Someone else's word for it makes their face at most
+## OWN_FACE_EXCUSE_MAX times as likely to be the one worn as anybody's was (Michael, Dec 23), so a report of
+## them still counts; the witness, who met it, is certain.
 static func face_told(fc: float, own: Dictionary, night: int, person: String = "") -> float:
 	var told: Dictionary = own.nights.get(night, {})
 	var rest: float = 1.0
@@ -100,7 +107,10 @@ static func face_told(fc: float, own: Dictionary, night: int, person: String = "
 		if who != person:
 			rest *= 1.0 - float(told[who])
 	var mine: float = float(told.get(person, 0.0))
-	return rest * (mine + (1.0 - mine) * fc)
+	var worn: float = mine + (1.0 - mine) * fc
+	if mine < 1.0:
+		worn = minf(worn, Tuning.Workshop.OWN_FACE_EXCUSE_MAX * fc)
+	return rest * worn
 
 ## The Confessor's summons (docs/design/confessor_rework.md): on a script that can deal a
 ## Confessor, each night from the first anyone, evil too, may be the one it summons, about one in

@@ -387,7 +387,7 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, mate, asked: Arr
 			pair.append(w.pick(fill))
 		yes = s in pair
 		why = "looked where asked; %s" % ["framed evil's scapegoat" if yes else "made up a reading that harmed nobody"]
-	elif w.by_id[s].alive and (w.day % 2 == 1 or w.day == 0 or late) and not others_s.is_empty():
+	elif s != "" and w.by_id[s].alive and (w.day % 2 == 1 or w.day == 0 or late) and not others_s.is_empty():
 		pair = [s, w.pick(others_s)]
 		yes = true
 		why = "said %s, evil's scapegoat, read as the Demon" % s

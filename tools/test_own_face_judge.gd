@@ -1,7 +1,9 @@
 ## "I saw my own face" in the judge (Michael, Dec 22): the Changeling, met wearing the witness's face.
 ##   - that night's one face was the witness's: a sighting of them then stops telling against them,
 ##     and everyone else seen that night was likelier really there;
-##   - on other nights a Changeling is certain, so a sighting tells a little less;
+##   - on other nights a Changeling is certain, so a sighting tells a little less, but not one of the teller;
+##   - someone else's word makes the teller's face at most OWN_FACE_EXCUSE_MAX times likelier than usual to
+##     have been the one worn, so a report of them still counts (Michael, Dec 23);
 ##   - all of it only as far as the teller is believed, and nothing off a Changeling script, on a
 ##     night the Sexton tolled, or from the claim by itself.
 ## The cards are set by hand on a bare town: the judge's rule is under test, not a game's deal.
@@ -16,6 +18,8 @@ const Seeds = preload("res://tools/fixture_seeds.gd")
 const Bridge = preload("res://game/workshop_bridge.gd")
 const Evidence = preload("res://workshop/live_evidence.gd")
 const Connections = preload("res://workshop/connections.gd")
+const Mind = preload("res://sim/mind.gd")
+const Tuning = preload("res://sim/tuning.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -71,6 +75,20 @@ func _init() -> void:
 	check(d0 > 2.0 and log(d1) < 0.25 * log(d0), "a sighting of the one whose face was worn hardly tells against them")
 	check(d1 >= 1.0, "but the claim earns its teller no credit: a liar gains an excuse, not trust")
 	check(dh < d0 and dh > d1, "half believed, it's between the two")
+	# Heard from someone else it's held to a few times the usual allowance, however well believed (Michael, Dec 23).
+	var trusted: Dictionary = _card("of", "own_face", "d", "d", 1, "docks", 0.95)
+	var dt: float = _lr([seen_d, home_d, trusted], "d")
+	var usual: float = Live.view_face_chance(_view([]), 1, "d")
+	var told_fc: float = Live.view_face_chance(_view([trusted]), 1, "d")
+	print("d, told by someone trusted: x%.2f; the chance it was their face %.3f, usually %.3f" % [dt, told_fc, usual])
+	check(is_equal_approx(told_fc, Tuning.Workshop.OWN_FACE_EXCUSE_MAX * usual), "a trusted teller's face is at most three times as likely as usual to be the one worn")
+	check(log(dt) > 0.25 * log(d0) and dt < d0, "so a report of them still tells against them, though less")
+	check(is_equal_approx(_lr([seen_d, home_d, _card("of", "own_face", "d", "d", 1, "docks", 0.0)], "d"), d0), "and someone nobody believes gains nothing")
+	# It answers for that night alone: what was seen of its teller on another night stands.
+	var seen_d2: Dictionary = _card("sd2", "sighting", "b", "d", 2, "docks")
+	var home_d2: Dictionary = _card("hd2", "alibi", "d", "d", 2, "square")
+	check(is_equal_approx(_lr([seen_d2, home_d2], "d"), _lr([seen_d2, home_d2, trusted], "d")), "a report of its teller on another night counts as it did")
+	check(is_equal_approx(Live.view_face_chance(_view([trusted]), 2, "d"), Live.view_face_chance(_view([]), 2, "d")), "asked directly too")
 	var c0: float = _lr([seen_c, home_c], "c")
 	var c1: float = _lr([seen_c, home_c, own], "c")
 	print("c, seen the same night: x%.2f; with d's own face told x%.2f" % [c0, c1])
@@ -150,5 +168,22 @@ func _init() -> void:
 	check(mine.call().size() == 1 and mine.call()[0].id == told.id, "the witness's memory is the same card its spoken words make")
 	n.beliefs[-1]["fake"] = true
 	check(mine.call().is_empty(), "a made-up one never reaches the judge")
+	# Told to the town (as MindPodium._town_hears delivers it), a listener believes it as far as it trusts the teller.
+	var g = f.g
+	var l = g.w.living_good().filter(func(o): return o.id != n.id)[0]
+	var believed := func(trust: float) -> float:
+		l.npc_trust[n.id] = trust
+		Mind.ledger_hear(g.w, l, "podium:%s:%s" % [n.id, told.id], [], 0.5 + 0.5 * trust, [n.id, -1, "report"],
+			{"kind": "tell", "podium": "own_face", "text": "told", "workshop_card": told, "workshop_teller": n.id, "workshop_public": true})
+		l.ledger["podium:%s:%s" % [n.id, told.id]].weight = 0.5 + 0.5 * trust
+		Mind.refresh_beliefs(g.w, l, "test")
+		Mind.flush_beliefs(g.w)
+		var cards: Array = g._workshop_plans[l.id + ":good"].prepared.view.cards.filter(func(c): return c.kind == "own_face")
+		check(cards.size() == 1 and is_equal_approx(float(cards[0].base_hearing_weight), minf(trust, 0.999)), "and its base is that belief before any doubt of the teller")
+		return float(cards[0].hearing_weight) if cards.size() == 1 else -1.0
+	for t in [0.0, 0.4, 1.0]:
+		var b: float = believed.call(t)
+		print("trust %.1f: believed %.3f" % [t, b])
+		check(absf(b - t) < 0.002 and b < 1.0, "trusted at %.1f, believed as far" % t)
 	print("Own face in the judge: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
