@@ -75,7 +75,7 @@ const LINES = {
 	"vote_yes_swing_close": "I voted to hang {nominee}, though by a whisker: {reason}.",   # Michael, Dec 18
 	"vote_yes_close": "Aye, though for me the tale nearly turned the other way!",   # Michael, Dec 18
 	"call_on_share": "Since you ask, a chapter I've not yet read aloud:",
-	"call_on_nothing": "The tale is told in full, my friend; there are no pages left.",
+	"call_on_nothing": "That's all the tale I'm willing to tell, my friend. There'll be no encore.",
 	"withheld_defer_friend": "There's more, but it touches a dear friend, and I'll not misread the scene. Let me be sure.",
 	"withheld_defer_burden": "It isn't mine alone to tell. Some stories belong to others.",
 	"withheld_defer_distrust": "I'll tell it when the moment's right, {asker}, not on your cue.",
