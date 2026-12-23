@@ -1063,6 +1063,11 @@ static func share_intel(w, a, b, how: String) -> void:
 			gave_b += 1
 	w.dlog.add("evil_share", a.id, b.id, {"how": how, "a_gave": gave_a, "b_gave": gave_b},
 		"Evil %s: %s and %s pool what they know (%d + %d items)." % [how, a.name, b.name, gave_a, gave_b])
+	for m in [a, b]:
+		_lamp().drop(w, m)
+
+static func _lamp():
+	return load("res://sim/lamp_bluff.gd")
 
 static func unshared_intel(a, b) -> int:
 	var c = 0
@@ -2173,6 +2178,7 @@ static func _make_fake_info_for_phase(w, day_only: bool) -> void:
 	for n in w.evil_team():
 		if not plan["bluffs"].has(n.id):
 			continue
+		_lamp().drop(w, n)  # before it makes up another count (Michael, Dec 22)
 		var bluff: String = plan["bluffs"][n.id]
 		# Each made-up reading aims at its gift's frame (two frames, section 3): a Seer "yes" or an
 		# Augur at the Demon frame, an Archivist at the Minion frame, the rest at the frame evil is
@@ -3290,6 +3296,7 @@ static func evil_hear_accusation(w, n, suspect, card: Dictionary, relevance: flo
 static func intel_from_share(w, m, speaker, item: Dictionary) -> void:
 	var about: String = item.get("about", "")
 	note_heard(w, m, speaker, item)
+	_lamp().drop(w, m)  # it may have just learned that a Night Watch is in play (Michael, Dec 22)
 	match item["kind"]:
 		"reading":
 			if info_implicates(w, item["entry"]):
