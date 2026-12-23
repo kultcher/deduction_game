@@ -9,8 +9,8 @@ Herald have the decisions to build. Lantern to check "How the town reckons with 
 - **`CHANGELOG.md`:** evil's Lamplighter bluff, Wardens telling their saves, the Surveyor bluff on a bigger block, and
   the two clearer replies to a case; #1286 and #1294.
 - **`docs/roles/surveyor.md`, `poisoner.md`:** the bigger-block rule, and Beadle's checks.
-
-**Not done:** DESIGN.md's "Evil backs into a bluff" is out of date. I'll correct it once Beadle confirms what exists.
+- **`DESIGN.md`:** "Evil backs into a bluff" now says what exists, as Beadle confirmed from the code. The wider
+  version was closed unbuilt on Nov 20.
 
 **Measured:** nothing by me. The seven cards are read from the log on `claude/lucid-ptolemy-c9d27r`; the percentages
 are Astra's.
