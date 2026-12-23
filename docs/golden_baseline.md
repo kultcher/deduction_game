@@ -68,14 +68,20 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 23, a few more voices against a nominee): `baseline_450752b`
+### Current baseline (Dec 23, "I saw my own face"): `baseline_c680981`
+
+`tools/golden/baseline_c680981/` is a local Linux capture of `claude/beadle-own-face` at `c680981` (main after #1323 merged in), captured twice and identical. It is `baseline_450752b` with people meeting the Changeling in their own stolen face, telling of it, and evil lying about it (Michael, Dec 22).
+- **692 (10 NPCs):** Constance (the Poisoner) says on day 2 that a Changeling wore their face the night before. Hollis (the Demon) gets one vote fewer that day, so nobody hangs; Hollis is hanged on day 3 by 5 votes and good wins. Before, Hollis was hanged on day 2 and the case was still running at day 4.
+- **42, 900, 54875 and 98933:** identical to `baseline_450752b`.
+
+### Previous baseline (Dec 23, a few more voices against a nominee): `baseline_450752b` (replaced Dec 23)
 
 `tools/golden/baseline_450752b/` is a local Linux capture of `claude/beadle-speak-up-bars` at `450752b` with main after #1322 merged in, captured twice and identical. It is `baseline_c0c3708` with bystanders speaking against a nominee at a lower suspicion (`VIBES_SUSP_MIN` 0.55 → 0.45, `SUPPORT_PILE_ON_MIN_SUSP` 0.45 → 0.35).
 - **54875 (10 NPCs):** play differs from day 2. Isolde is still hanged on day 2 by 7 votes; on day 3 the town hangs Agnes by 6 votes instead of Jory by 5, so good no longer wins that day and the Demon kills Dorian on night 3. Still running at day 4.
 - **42, 692 and 98933:** nothing anyone says or does changes, and no suspicion moves. Some people work out their reasons at an earlier nomination, since they now consider speaking.
 - **900:** identical to `baseline_c0c3708`.
 
-### Previous baseline (Dec 23, blaming a Changeling in public): `baseline_c0c3708` (replaced Dec 23)
+### Earlier baseline (Dec 23, blaming a Changeling in public): `baseline_c0c3708` (replaced Dec 23)
 
 `tools/golden/baseline_c0c3708/` is a local Linux capture of `claude/beadle-blame-changeling` at `c0c3708` with main after #1316 and #1319 merged in, captured twice and identical. It is `baseline_8b42529` with someone seen out at night able to blame a Changeling before the town (Michael, Dec 22). Only what's said about those sightings changes, and the home account that goes with it no longer says the witness lied. Every hanging and winner is the same.
 - **54875 (10 NPCs), days 2 and 3:** Lian, reported out by Odette and then Agnes, says it might have been a Changeling instead of calling each a liar.
