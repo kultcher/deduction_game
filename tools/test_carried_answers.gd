@@ -63,6 +63,16 @@ func _run() -> void:
 		cleared = board.apply_answer(card, cleared, "pick", b.id)
 	check(cleared.has("positive") and cleared.get("positive", []).is_empty(), "clicking the picked face round clears the pick, leaving empty lists")
 	check(board.carried_answers({report_id: cleared}, {"38": {report_id: cleared.duplicate(true)}}, [78]).is_empty(), "a cleared selection isn't carried (Codex on #244)")
+	# Filed, it's the same case as one whose card was never answered (playtest 32927, case #92).
+	var kept: Dictionary = board.nodes["e:" + report_id].answers.duplicate(true)
+	board.nodes["e:" + report_id].answers = {}
+	var untouched: Dictionary = board.compile(second_root)
+	board.nodes["e:" + report_id].answers = {report_id: cleared.duplicate(true)}
+	check(board.compile(second_root) == untouched and untouched.answers.is_empty(), "a cleared answer compiles as no answer: %s" % str(board.compile(second_root).answers))
+	# A choice with no person in it is still an answer.
+	board.nodes["e:" + report_id].answers = {report_id: {"positive": [], "registration": "red_herring"}}
+	check(board.compile(second_root).answers.has(report_id), "a choice that names no person is kept")
+	board.nodes["e:" + report_id].answers = kept
 
 	# The earliest earlier case is named when several share the answer.
 	filed["12"] = first.answers.duplicate(true)
