@@ -811,6 +811,7 @@ static func _change_bluff(w, n, old: String, new: String, keep_told: bool = fals
 	var keep: Array = []
 	var removed_before: int = 0
 	var told: Array = []
+	var dropped: Array = []  # [reading, whether anyone could know of it]
 	for i in range(n.info_log.size()):
 		var e: Dictionary = n.info_log[i]
 		if e.get("fake", false) and e.get("role", "") == old:
@@ -820,9 +821,17 @@ static func _change_bluff(w, n, old: String, new: String, keep_told: bool = fals
 				continue
 			if i < cursor:
 				removed_before += 1
+			dropped.append([e, Evil._lie_committed(n, i)])
 			continue
 		keep.append(e)
 	n.info_log = keep
+	# The end-of-case reveal lists the lies told, so a reading nobody will ever hear leaves it; the log keeps
+	# it under its own name (Bailiff, Dec 23: a dropped Lamplighter count was listed as told).
+	for d in dropped:
+		if not d[1]:
+			for le in w.dlog.entries:
+				if le["type"] == "fake_info" and le["actor"] == n.id and str(le["data"].get("role", "")) == old and str(le["data"].get("text", "")) == str(d[0].get("text", "")):
+					le["type"] = "fake_info_dropped"
 	if n.shadow_seen is Dictionary and n.shadow_seen.has("fake"):
 		n.shadow_seen["fake"] = cursor - removed_before
 	w.evil_plan["bluffs"][n.id] = new
