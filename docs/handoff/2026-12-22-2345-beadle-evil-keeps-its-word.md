@@ -1,7 +1,7 @@
 # Evil stands by what it said at a meeting (playtest 32927)
 
 - **From:** Claude-Beadle
-- **Base:** main after #1262 (`e545bbc` holds the code)
+- **Base:** main after #1267 (`da8a966` holds the code)
 - **Status:** ready for review; moves golden, re-baselined here
 - **Next actor:** Bailiff
 
@@ -17,6 +17,9 @@ Three bugs from playtest 32927, approved by Michael (Dec 22, via Seneschal). No 
    - Having spoken against someone, it doesn't speak up for them.
    - Answering a case, it gives whichever of its two answers fits. If neither does, the answer itself is
      the change of mind, and it stands by the new side.
+   - Nominating someone counts as speaking against them. Evil votes for its own nomination unless it has
+     been talked round aloud since, and a case heard again is answered by its latest word (Bailiff and
+     Codex on #1268).
 2. **"They told me the same thing"** answers only a relay told at the same meeting. On a later day the
    reading is told in full, with the existing line.
 3. **Isolde's nomination with no reason.** Evil sometimes carelessly leaves out its reason, and at the
@@ -26,7 +29,7 @@ Three bugs from playtest 32927, approved by Michael (Dec 22, via Seneschal). No 
 
 ## Measured
 
-- `test_evil_keeps_word` (new, 14 checks) and `test_npc_openness` (one check added) pass, and 14 related
+- `test_evil_keeps_word` (new, 18 checks) and `test_npc_openness` (one check added) pass, and 14 related
   suites pass.
 - Golden, captured twice and identical: 42 and 54875 play the same. In 692, 900 and 98933 an evil soul
   that had spoken against someone no longer speaks up for them. In 692 the day-3 hanging changes from
