@@ -120,7 +120,19 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   #1251
 
 ### Decided, not yet built
-- **A Seer's own "no" no longer makes it slower to nominate** that person, who could still be a Minion. Beadle.
+- **A Seer's own "no" no longer makes it slower to nominate** that person, who could still be a Minion. Built by Beadle in
+  #1291, not merged.
+- **The Demon's kill:** a shared reading that points at evil stops counting, and a spent gift makes someone a less
+  likely victim. Open hostility to evil still counts. The Demon spares someone it's keeping poisoned twice as
+  strongly. Beadle.
+- **The Poisoner** also ignores sightings of evil told to the whole town. Beadle.
+- **Evil never takes an Archivist for Delusional** while Marked is on the script. Beadle.
+- **Evil's Surveyor bluff,** when the person it's framing shares a block with a teammate: "same" is favoured if that
+  teammate is the Demon. If only those two live there, "mixed" is avoided for the Demon's sake. Beadle.
+- **Workshop Undo** brings back what was removed and keeps anything added since. Herald.
+- **The Warden stays as it is:** a claimed save lifts people less in real games than in the test town, and that's fine.
+- **To the backlog:** a Warden allowing for a Hexer before it believes in its own save. Honest claims followed in
+  full goes to the exploration backlog, since testing it barely moved anyone's beliefs.
 
 ### How the team works
 - **When Codex is over its usage limit,** a fresh Claude review stands in for it (Michael). **Dot,** who keeps
