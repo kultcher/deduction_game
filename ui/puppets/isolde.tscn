@@ -28,7 +28,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/puppets/isolde/hair_strand.png" id="26_repcy"]
 [ext_resource type="Texture2D" path="res://assets/art/puppets/isolde/clothes.png" id="27_n1t62"]
 
-[node name="Isolde" type="Node2D" unique_id=2067296945]
+[node name="Isolde" type="Node2D" unique_id=1671422886]
 script = ExtResource("1_ce5k4")
 stepped = false
 body_sway = 0.2
@@ -43,13 +43,13 @@ gaze_range = Vector2(0.55, 0.3)
 gaze_back = 0.0
 line_gestures = false
 
-[node name="Body" type="Node2D" parent="." unique_id=1752295885]
+[node name="Body" type="Node2D" parent="." unique_id=1079253871]
 position = Vector2(512, 1519)
 
-[node name="Head" type="Node2D" parent="Body" unique_id=982864739]
+[node name="Head" type="Node2D" parent="Body" unique_id=1551022684]
 position = Vector2(33, -989)
 
-[node name="HairCurl1" type="Sprite2D" parent="Body/Head" unique_id=1535313192]
+[node name="HairCurl1" type="Sprite2D" parent="Body/Head" unique_id=1163127235]
 z_index = 2
 position = Vector2(-353, -285)
 texture = ExtResource("2_n4gxf")
@@ -63,7 +63,7 @@ metadata/bend = {
 "stiffness": 45.0
 }
 
-[node name="HairCurl2" type="Sprite2D" parent="Body/Head" unique_id=1586914694]
+[node name="HairCurl2" type="Sprite2D" parent="Body/Head" unique_id=249690640]
 z_index = 4
 position = Vector2(-342, -145)
 texture = ExtResource("3_m8d46")
@@ -77,7 +77,7 @@ metadata/bend = {
 "stiffness": 45.0
 }
 
-[node name="HairCurl3" type="Sprite2D" parent="Body/Head" unique_id=54739815]
+[node name="HairCurl3" type="Sprite2D" parent="Body/Head" unique_id=2005662106]
 z_index = 6
 position = Vector2(207, -145)
 texture = ExtResource("4_n3d1k")
@@ -91,7 +91,7 @@ metadata/bend = {
 "stiffness": 45.0
 }
 
-[node name="Hair" type="Sprite2D" parent="Body/Head" unique_id=2115159868]
+[node name="Hair" type="Sprite2D" parent="Body/Head" unique_id=381245718]
 z_index = 8
 position = Vector2(-56, -241)
 texture = ExtResource("5_p4ut4")
@@ -99,7 +99,7 @@ centered = false
 offset = Vector2(-326, -285)
 metadata/depth = 0
 
-[node name="HairLock1" type="Sprite2D" parent="Body/Head" unique_id=1054196479]
+[node name="HairLock1" type="Sprite2D" parent="Body/Head" unique_id=1418575038]
 z_index = 12
 position = Vector2(-293, -98)
 texture = ExtResource("6_2b2xv")
@@ -113,7 +113,7 @@ metadata/bend = {
 "stiffness": 45.0
 }
 
-[node name="HairLock2" type="Sprite2D" parent="Body/Head" unique_id=137137271]
+[node name="HairLock2" type="Sprite2D" parent="Body/Head" unique_id=1503523072]
 z_index = 14
 position = Vector2(-233, -42)
 texture = ExtResource("7_xu5yr")
@@ -127,7 +127,7 @@ metadata/bend = {
 "stiffness": 45.0
 }
 
-[node name="LeftEye" type="Sprite2D" parent="Body/Head" unique_id=1092677817]
+[node name="LeftEye" type="Sprite2D" parent="Body/Head" unique_id=921988128]
 z_index = 16
 position = Vector2(-240, -141)
 texture = ExtResource("8_0a6kt")
@@ -135,7 +135,7 @@ centered = false
 offset = Vector2(-31, -24)
 metadata/depth = 0
 
-[node name="LeftIris" type="Sprite2D" parent="Body/Head" unique_id=232090425]
+[node name="LeftIris" type="Sprite2D" parent="Body/Head" unique_id=1393220346]
 z_index = 18
 position = Vector2(-248, -143)
 texture = ExtResource("9_yq7uk")
@@ -144,7 +144,7 @@ offset = Vector2(-19, -22)
 metadata/depth = 0
 metadata/gaze = Vector2(14, -1)
 
-[node name="LeftLid" type="Sprite2D" parent="Body/Head" unique_id=1660931723]
+[node name="LeftLid" type="Sprite2D" parent="Body/Head" unique_id=784226704]
 z_index = 20
 position = Vector2(-254, -153)
 texture = ExtResource("10_dhtui")
@@ -159,7 +159,7 @@ metadata/lid = {
 "skew": 1.95
 }
 
-[node name="RightEye" type="Sprite2D" parent="Body/Head" unique_id=1501050486]
+[node name="RightEye" type="Sprite2D" parent="Body/Head" unique_id=270092584]
 z_index = 22
 position = Vector2(-129, -169)
 texture = ExtResource("12_xmkmr")
@@ -167,7 +167,7 @@ centered = false
 offset = Vector2(-45, -30)
 metadata/depth = 0
 
-[node name="RightIris" type="Sprite2D" parent="Body/Head" unique_id=1343197551]
+[node name="RightIris" type="Sprite2D" parent="Body/Head" unique_id=374984615]
 z_index = 24
 position = Vector2(-147, -169)
 texture = ExtResource("13_2aqrm")
@@ -180,7 +180,7 @@ metadata/gaze_round = {
 "width": 1.130952380952381
 }
 
-[node name="RightLid" type="Sprite2D" parent="Body/Head" unique_id=125530269]
+[node name="RightLid" type="Sprite2D" parent="Body/Head" unique_id=773665616]
 z_index = 26
 position = Vector2(-131, -183)
 texture = ExtResource("14_n4ny8")
@@ -195,7 +195,7 @@ metadata/lid = {
 "skew": 0.85
 }
 
-[node name="FaceBase" type="Sprite2D" parent="Body/Head" unique_id=2101954827]
+[node name="FaceBase" type="Sprite2D" parent="Body/Head" unique_id=1702854364]
 z_index = 28
 position = Vector2(-111, -142)
 texture = ExtResource("16_wogcp")
@@ -203,7 +203,7 @@ centered = false
 offset = Vector2(-206, -183)
 metadata/depth = 0
 
-[node name="LeftLash" type="Sprite2D" parent="Body/Head" unique_id=705021147]
+[node name="LeftLash" type="Sprite2D" parent="Body/Head" unique_id=1008067038]
 z_index = 30
 position = Vector2(-254, -153)
 texture = ExtResource("17_bbheg")
@@ -217,7 +217,7 @@ metadata/lid = {
 "skew": 1.95
 }
 
-[node name="RightLash" type="Sprite2D" parent="Body/Head" unique_id=1501277609]
+[node name="RightLash" type="Sprite2D" parent="Body/Head" unique_id=1319971467]
 z_index = 32
 position = Vector2(-131, -183)
 texture = ExtResource("18_pdhmj")
@@ -231,7 +231,7 @@ metadata/lid = {
 "skew": 0.85
 }
 
-[node name="LeftBrow" type="Sprite2D" parent="Body/Head" unique_id=859427165]
+[node name="LeftBrow" type="Sprite2D" parent="Body/Head" unique_id=2136760882]
 z_index = 34
 position = Vector2(-280, -191)
 texture = ExtResource("19_k3aju")
@@ -239,7 +239,7 @@ centered = false
 offset = Vector2(-27, -18)
 metadata/depth = 0
 
-[node name="RightBrow" type="Sprite2D" parent="Body/Head" unique_id=1130700526]
+[node name="RightBrow" type="Sprite2D" parent="Body/Head" unique_id=807604112]
 z_index = 36
 position = Vector2(-162, -218)
 texture = ExtResource("20_ohepv")
@@ -247,7 +247,7 @@ centered = false
 offset = Vector2(-66, -18)
 metadata/depth = 0
 
-[node name="Mouth" type="Sprite2D" parent="Body/Head" unique_id=1638817851]
+[node name="Mouth" type="Sprite2D" parent="Body/Head" unique_id=528587356]
 z_index = 38
 position = Vector2(-149, -23)
 texture = ExtResource("21_wfafu")
@@ -258,7 +258,7 @@ metadata/frames = Array[Texture2D]([ExtResource("21_wfafu"), ExtResource("22_moc
 metadata/frame_offsets = Array[Vector2]([Vector2(-31, -16), Vector2(-40, -25), Vector2(-40, -25), Vector2(-40, -25), Vector2(-40, -25)])
 metadata/frame_weights = [0.9, 2.2, 1.6, 0.8, 0.7]
 
-[node name="HairStrand" type="Sprite2D" parent="Body/Head" unique_id=1669622727]
+[node name="HairStrand" type="Sprite2D" parent="Body/Head" unique_id=1391934588]
 z_index = 40
 position = Vector2(-37, -202)
 texture = ExtResource("26_repcy")
@@ -272,7 +272,7 @@ metadata/bend = {
 "stiffness": 45.0
 }
 
-[node name="Clothes" type="Sprite2D" parent="Body" unique_id=1915291470]
+[node name="Clothes" type="Sprite2D" parent="Body" unique_id=308301010]
 z_index = 10
 position = Vector2(2, -587)
 texture = ExtResource("27_n1t62")
