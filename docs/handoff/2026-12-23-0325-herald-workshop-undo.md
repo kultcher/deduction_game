@@ -27,7 +27,11 @@ No wording changed.
 
 ## Measured
 
-RESULTS
+- `test_workshop_layout`: 35 checks, 8 of them new. They cover a new case after a clear, both filings,
+  no overlap, a card in both cases, a card added after a removal, and clearing an empty Workshop.
+- 31 suites passed locally: the Workshop and tutorial ones, plus the Case Board and dialogue suites
+  that PR CI skips. `test_ui` failed at first because of #1286's new panel; it's fixed there (1fbddd68).
+- Golden: identical to `baseline_b613192` at `--tol 0`.
 
 - Looked at a rendered 1920x1080 fullscreen Workshop: a cleared, filed case brought back beside a new one.
 - Not tested by hand: undoing a removal after the remaining cards were linked differently.
