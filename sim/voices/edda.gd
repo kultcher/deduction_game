@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "Of course I was out after dark, dear—I'm the {role}. That's the work.",
 	"defence_lying": "Well, if that's what {source} says, then {source} is lying through their teeth.",
 	"defence_lying_alone": "{source} is lying through their teeth, and that's the long and short of it.",
+	"defence_lying_night": "{source}'s word on {when} is a bad egg. I was home that night, and I'd like to know why they'd tell you different.",   # Michael, Dec 22
 	"press_witness_lying": "{witness} never saw me. That's a lie.",
 	"defence_lied": "{source} lied, rest them, and that's the long and short of it.",
 	"doubt_own_gift": "My readings have gone sour somehow. I fear something's soured the gift itself.",
@@ -90,6 +91,7 @@ const LINES = {
 	"defence_misled": "A good gift can go sour in the night, friends—{source}'s sight could have been turned.",
 	"defence_true_sighting": "{source}'s got that right, I was out that night. Here's how it was.",
 	"defence_desperation": "I don't know what's got everyone looking my way tonight, dear, but I know my own soul: I'm not evil.",
+	"defence_framed": "This is evil's cooking, and I'm what's been put in the pot. Don't swallow it.",   # Michael, Dec 22
 	"offer_thanks": "Well, aren't you a comfort, dear. I'll sleep a little easier tonight.",
 	"distrust_action": "A burned hand remembers the kettle, dear—I don't trust you. {action}",
 	"distrust_outsider": "You're an outsider to us, dear, and I'm not sure I can trust you yet.",
@@ -174,6 +176,7 @@ const LINES = {
 	"augur_reading_warm": "It ran Warm. In the {phase} of {day}, at {building}, evil was about, near enough.",
 	"augur_reading_cold": "It ran Cold. In the {phase} of {day}, at {building}, no evil came near me.",
 	"day_only_here": "Nobody you aren't looking at right now.",
+	"day_you_were_there": "You were right there yourself, you goose. Are you getting enough sleep?",   # Michael, Dec 22
 	"duty_warden": "Planted right outside {target}'s door to keep trouble out.",
 	"duty_nightwatch": "Keeping an eye over {block} on night watch.",
 	"nightwatch_withhold": "You can have my post; who strolled past it stays with me for now.",

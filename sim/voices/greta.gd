@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "I was out at night because I'm the {role}. There's nothing sinister about it.",
 	"defence_lying": "Then {source} is lying to your faces, and you'd better ask who they're covering for.",
 	"defence_lying_alone": "{source} is lying to your faces, and you'd better ask who they're covering for.",
+	"defence_lying_night": "{source}'s lying about {when}. I was home that night. So who are they covering for?",   # Michael, Dec 22
 	"press_witness_lying": "{witness} is lying about seeing me.",
 	"defence_lied": "{source} lied. Being dead doesn't make them honest.",
 	"doubt_own_gift": "Don't take my readings as gospel. Something's been at my gift, I'd wager.",
@@ -90,6 +91,7 @@ const LINES = {
 	"defence_misled": "Did none of you stop to think {source}'s gift was poisoned or turned?",
 	"defence_true_sighting": "{source} isn't lying. I was out. Here's why.",
 	"defence_desperation": "I don't know who's muddying the water here, but you're wasting a rope on me—I'm not evil.",
+	"defence_framed": "I'm being framed, and you're all standing there letting evil do it. Use your heads.",   # Michael, Dec 22
 	"offer_thanks": "Hmph. Keep that word and maybe you'll earn some credit with me. I'll sleep easier.",
 	"distrust_action": "Why would I trust you now? {action}",
 	"distrust_outsider": "You're an outsider, I'm not sure I can trust you.",
@@ -174,6 +176,7 @@ const LINES = {
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was close.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, nothing evil near me.",
 	"day_only_here": "Nobody you can't see with your own two eyes right here.",
+	"day_you_were_there": "You were there. Are you testing me, or did you forget?",   # Michael, Dec 22
 	"duty_warden": "Posted at {target}'s door so the Demon couldn't get past me.",
 	"duty_nightwatch": "Watching {block}, like my gift demands.",
 	"nightwatch_withhold": "Telling you where I stood is plenty. Who walked past stays mine for now.",

@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "My nocturnal presence is accounted for by my office: I am the {role}.",
 	"defence_lying": "Since the proposition is false on my own knowledge, {source} is necessarily lying.",
 	"defence_lying_alone": "I know that to be false, so {source} must be lying.",
+	"defence_lying_night": "{source}'s account of {when} is false, for I was at home that night. One must ask why they claim otherwise.",   # Michael, Dec 22
 	"press_witness_lying": "{witness}'s account is false; they could not have seen me.",
 	"defence_lied": "I know it to be false, so {source} lied, whatever we owe the dead.",
 	"doubt_own_gift": "I must qualify my own readings: something about them is amiss, and I fear my gift has been turned.",
@@ -90,6 +91,7 @@ const LINES = {
 	"defence_misled": "A simpler hypothesis is epistemic interference: {source}'s gift could well have been turned.",
 	"defence_true_sighting": "{source}'s observation is accurate: I was out that night. Permit me to account for it.",
 	"defence_desperation": "I cannot account for the suspicion directed at me, but one fact is certain: I am not evil.",
+	"defence_framed": "The case against me is evil's contrivance. To hang me would be to finish its work.",   # Michael, Dec 22
 	"offer_thanks": "A most welcome precaution, Demonologist. I shall rest considerably easier.",
 	"distrust_action": "My confidence in your good faith is regrettably low. {action}",
 	"distrust_outsider": "As you are an outsider to the town, I am not yet sure I can trust you.",
@@ -174,6 +176,7 @@ const LINES = {
 	"augur_reading_warm": "My reading was Warm: in the {phase} of {day}, at {building}, evil was in close proximity.",
 	"augur_reading_cold": "My reading was Cold: in the {phase} of {day}, at {building}, no evil approached me.",
 	"day_only_here": "No one apart from those currently co-present.",
+	"day_you_were_there": "You were present yourself. I confess I don't see what the question is meant to establish.",   # Michael, Dec 22
 	"duty_warden": "Stationed at {target}'s threshold in fulfillment of my office.",
 	"duty_nightwatch": "Maintaining nocturnal surveillance over {block}.",
 	"nightwatch_withhold": "Disclosing my station does not oblige me to disclose its observations prematurely.",

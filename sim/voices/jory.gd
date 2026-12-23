@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "I was out at night because I'm the {role}! That's the whole reason!",
 	"defence_lying": "Wait—then {source} is lying! Straight up lying! Ask why they're pointing at me!",
 	"defence_lying_alone": "{source} is lying! Straight up lying! Ask why they're pointing at me!",
+	"defence_lying_night": "{source}'s word on {when}? Made up! I was home that night! Ask why they're pointing at me!",   # Michael, Dec 22
 	"press_witness_lying": "{witness}'s lying! They never saw me!",
 	"defence_lied": "{source} lied! I know they're gone, but they did!",
 	"doubt_own_gift": "Wait, my readings feel all wrong! What if something messed with my gift?",
@@ -90,6 +91,7 @@ const LINES = {
 	"defence_misled": "Hey, what if {source}'s gift got poisoned or turned? That happens, right?",
 	"defence_true_sighting": "Yep, {source} saw right, I was out! Here's the thing, though.",
 	"defence_desperation": "Look, I don't know why everyone's looking at me, but I know I'm not evil!",
+	"defence_framed": "It's a frame-up! Evil wants me gone, so don't help it!",   # Michael, Dec 22
 	"offer_thanks": "Wait, seriously? Awesome! I'll sleep way easier tonight, thanks!",
 	"distrust_action": "Hold on, I don't trust you after that! {action}",
 	"distrust_outsider": "Look, you're an outsider, I'm not sure I can trust you yet.",
@@ -174,6 +176,7 @@ const LINES = {
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil was close!",
 	"augur_reading_cold": "Cold! In the {phase} of {day}, at {building}, nothing evil anywhere near me!",
 	"day_only_here": "Nobody except who's literally right here!",
+	"day_you_were_there": "You were there! You saw me! Is this a trick question?",   # Michael, Dec 22
 	"duty_warden": "Posted right outside {target}'s door on guard duty!",
 	"duty_nightwatch": "Out watching {block} on Night Watch duty!",
 	"nightwatch_withhold": "Okay, you know where I watched, I'm just holding back who I spotted for now!",

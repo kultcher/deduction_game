@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "If I was out after dark, it's because I'm the {role}. Mystery solved.",
 	"defence_lying": "Then {source} is dealing from the bottom of the deck. They're lying—ask yourselves why.",
 	"defence_lying_alone": "{source} is dealing from the bottom of the deck. They're lying; ask yourselves why.",
+	"defence_lying_night": "{source}'s word on {when} is a marked card. I was home that night. Ask yourselves what they stand to win.",   # Michael, Dec 22
 	"press_witness_lying": "I'd swear {witness} never laid eyes on me.",
 	"defence_lied": "{source} played a crooked card before they went. They lied.",
 	"doubt_own_gift": "I'd not bet on my own readings just now. Feels like someone's marked the cards on my gift.",
@@ -90,6 +91,7 @@ const LINES = {
 	"defence_misled": "Before you fit the noose, consider whether {source}'s gift was turned for the night.",
 	"defence_true_sighting": "{source} called it straight: I was out that night. Here's the hand I was playing.",
 	"defence_desperation": "I'm out of clever answers, friends: I don't know what's going on, but I know I'm not evil.",
+	"defence_framed": "This hand's been stacked, friends, and evil dealt it. Don't play it for them.",   # Michael, Dec 22
 	"offer_thanks": "Playing my bodyguard tonight, Demonologist? Chivalry isn't dead after all—I'll sleep easier.",
 	"distrust_action": "You've made trusting you a rather poor bet, my friend. {action}",
 	"distrust_outsider": "You're an outsider holding the rope, so I'm not sure I can trust you.",
@@ -174,6 +176,7 @@ const LINES = {
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was in the game, near enough.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no evil came near my hand.",
 	"day_only_here": "Only the charming crowd standing right here.",
+	"day_you_were_there": "And so were you. Here I thought I'd made an impression.",   # Michael, Dec 22
 	"duty_warden": "Playing doorkeeper at {target}'s threshold, as a good Warden should.",
 	"duty_nightwatch": "Keeping watch over {block} from the shadows.",
 	"nightwatch_withhold": "I'll give you my vantage point; the guest list stays up my sleeve for now.",

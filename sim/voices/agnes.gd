@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "I was out in the dark because I'm the {role}. That's all there was to it.",
 	"defence_lying": "It breaks my heart to say it, but {source} is lying to you—ask yourselves why.",
 	"defence_lying_alone": "It breaks my heart to say it, but {source} is lying to you; ask yourselves why.",
+	"defence_lying_night": "{source}'s word on {when} isn't true. I was home that night, and it breaks my heart to ask why they'd say otherwise.",   # Michael, Dec 22
 	"press_witness_lying": "It pains me, but {witness} is lying about seeing me.",
 	"defence_lied": "It breaks my heart to speak so of the dead, but {source} lied to you.",
 	"doubt_own_gift": "I don't like it, love: my readings don't sit right. I fear something's got at my gift.",
@@ -91,6 +92,7 @@ const LINES = {
 	"defence_misled": "{source}'s gift could have been turned in the night, love. We know the fiend can twist a reading.",
 	"defence_true_sighting": "{source} saw true, love: I was out that night. Let me tell you why.",
 	"defence_desperation": "I don't know what's brought suspicion to my door, neighbors, but you know me—I'm not evil.",
+	"defence_framed": "Somebody wicked wants me blamed, neighbors. Don't let them make you do their work.",   # Michael, Dec 22
 	"offer_thanks": "Bless you for that, love. I'll sleep a little easier tonight.",
 	"distrust_action": "It's hard to trust you after what happened. {action}",
 	"distrust_outsider": "You're an outsider to us, and I'm not sure I can trust you yet.",
@@ -175,6 +177,7 @@ const LINES = {
 	"augur_reading_warm": "Warm, I'm afraid. In the {phase} of {day}, at {building}, evil wasn't far off.",
 	"augur_reading_cold": "Cold, bless us. In the {phase} of {day}, at {building}, no evil came near me.",
 	"day_only_here": "Only the folks standing right here with us.",
+	"day_you_were_there": "But you were there with me, dear! Has it slipped your mind?",   # Michael, Dec 22
 	"duty_warden": "Standing watch outside {target}'s door so they could sleep safe.",
 	"duty_nightwatch": "Keeping watch over {block}, as my gift calls for.",
 	"nightwatch_withhold": "Where I watched is one thing; who I saw out, I'll hold onto for now.",

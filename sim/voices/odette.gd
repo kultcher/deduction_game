@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "If I was out after dark, it is because I'm the {role}. Do try to connect the dots.",
 	"defence_lying": "Then {source} is lying, and I suggest you ask why before you embarrass yourselves further.",
 	"defence_lying_alone": "{source} is lying, and I suggest you ask why before you embarrass yourselves further.",
+	"defence_lying_night": "{source}'s word on {when} is false. I was home that night, which is far less exciting, and you should ask why they'd improve on it.",   # Michael, Dec 22
 	"press_witness_lying": "{witness} is lying, and not even well.",
 	"defence_lied": "Death doesn't make {source} any less of a liar.",
 	"doubt_own_gift": "I wouldn't trust my readings just now. I suspect something's been tampering with my gift.",
@@ -90,6 +91,7 @@ const LINES = {
 	"defence_misled": "Has it occurred to anyone that {source}'s gift might have been turned, or is thinking out of style today?",
 	"defence_true_sighting": "{source} saw true, I was out that night. Do let me explain before you draw conclusions.",
 	"defence_desperation": "I don't pretend to know what's going on in this circus, but I know I'm not evil.",
+	"defence_framed": "I'm being framed, and not even cleverly. I'd hate to be hanged by evil's second-rate work.",   # Michael, Dec 22
 	"offer_thanks": "Well, how unexpectedly gallant of you. I may actually sleep a little easier.",
 	"distrust_action": "Do forgive my lack of warmth, but I don't trust you. {action}",
 	"distrust_outsider": "You're an outsider, and I'm not in the habit of trusting strangers.",
@@ -174,6 +176,7 @@ const LINES = {
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was near enough to be tiresome.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, evil didn't trouble me.",
 	"day_only_here": "Nobody you can't count for yourself right here.",
+	"day_you_were_there": "You were there. I do hope your notes are better than your memory.",   # Michael, Dec 22
 	"duty_warden": "Spending a glamorous night standing guard outside {target}'s door.",
 	"duty_nightwatch": "Keeping watch over {block}, thrilling as damp cobblestones are.",
 	"nightwatch_withhold": "Knowing where I stood is quite enough; who wandered by can wait.",

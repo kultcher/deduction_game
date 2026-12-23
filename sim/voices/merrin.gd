@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "I braved the night only because I am the {role}! I was doing my duty in the gloom!",
 	"defence_lying": "Then {source} speaks with the serpent's own tongue! They are lying to send me to the gallows!",
 	"defence_lying_alone": "{source} speaks with the serpent's own tongue! They are lying to send me to the gallows!",
+	"defence_lying_night": "{source}'s word on {when} is a wicked falsehood! I was home that night, behind my own door! Why would they say such a thing?",   # Michael, Dec 22
 	"press_witness_lying": "{witness} saw no such thing!",
 	"defence_lied": "{source} lied, and now they carry the lie to the grave!",
 	"doubt_own_gift": "Woe! My readings are rotten at the root, I fear. Something may have turned my gift!",
@@ -90,6 +91,7 @@ const LINES = {
 	"defence_misled": "Have we forgotten that dark arts curdle honest sight?! {source}'s gift could have been turned!",
 	"defence_true_sighting": "{source} beheld me truly, I was abroad that night! Hear the reason, I beg you.",
 	"defence_desperation": "Heaven witness my tears, I don't know what madness has seized this hall, but I know I'm not evil!",
+	"defence_framed": "Evil's own hand is in this! It has painted me a villain, and I beg you, do not believe it!",   # Michael, Dec 22
 	"offer_thanks": "Oh, bless your soul! A shield against the prowling dark—I might actually close my eyes tonight!",
 	"distrust_action": "How dare I trust you after such a blow?! {action}",
 	"distrust_outsider": "You are an outsider cloaked in mystery, and I'm not sure I can trust you!",
@@ -174,6 +176,7 @@ const LINES = {
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil was close by! I knew it!",
 	"augur_reading_cold": "Cold, thank heaven. In the {phase} of {day}, at {building}, no evil came near me.",
 	"day_only_here": "None save the souls standing right beside us!",
+	"day_you_were_there": "You were there! You stood among us! Heavens, what has befallen your memory?",   # Michael, Dec 22
 	"duty_warden": "Barring {target}'s door with my own trembling frame against the fiend!",
 	"duty_nightwatch": "Keeping perilous watch over {block} in the dead of night!",
 	"nightwatch_withhold": "Ask not whom I glimpsed there yet—naming my post is peril enough!",

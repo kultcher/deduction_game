@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "I was abroad at night because I am the {role}, discharging my proper duty.",
 	"defence_lying": "If {source} makes that claim against me, then {source} is lying, and you ought to examine their motive.",
 	"defence_lying_alone": "{source} is lying about me, and you ought to examine their motive.",
+	"defence_lying_night": "{source}'s account of {when} is false. I was at home that night, and you ought to examine why they say otherwise.",   # Michael, Dec 22
 	"press_witness_lying": "{witness} did not see me. They are lying.",
 	"defence_lied": "{source} lied about me, and death does not make it any less a lie.",
 	"doubt_own_gift": "I must be honest: my readings trouble me. I fear something has corrupted my gift.",
@@ -90,6 +91,7 @@ const LINES = {
 	"defence_misled": "Consider whether {source}'s gift was corrupted—even an honest sight may be turned.",
 	"defence_true_sighting": "{source} reports accurately: I was abroad that night. Allow me to account for it.",
 	"defence_desperation": "Whatever suspicions have been raised here, my conscience is clean: I am not evil.",
+	"defence_framed": "Evil has arranged this accusation. I ask that you not lend it your votes.",   # Michael, Dec 22
 	"offer_thanks": "That is a conscientious offer, Demonologist. I shall rest easier for it.",
 	"distrust_action": "You have given me little cause to trust you. {action}",
 	"distrust_outsider": "You are an outsider to this parish, and I am not yet sure I can trust you.",
@@ -174,6 +176,7 @@ const LINES = {
 	"augur_reading_warm": "My reading ran Warm: in the {phase} of {day}, at {building}, evil was near me.",
 	"augur_reading_cold": "My reading ran Cold: in the {phase} of {day}, at {building}, no evil came near me.",
 	"day_only_here": "No one beyond those presently before your eyes.",
+	"day_you_were_there": "As you ought to recall, for you were there yourself.",   # Michael, Dec 22
 	"duty_warden": "Standing guard before {target}'s threshold, as my office requires.",
 	"duty_nightwatch": "Keeping watch over {block} in accordance with my duty.",
 	"nightwatch_withhold": "My post is one matter; whom I observed there, I am not yet prepared to disclose.",
