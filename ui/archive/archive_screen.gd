@@ -24,7 +24,7 @@ const ALLY_NOTE := "Allies were good in those cases, and enemies evil. At least 
 const NOT_COUNTED := "Played before, not counted"
 const OLD_LOG := "From an old log"
 const MONTHS := ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-## DRAFT (not in the mockup): what shows where there's nothing to show.
+## Approved by Michael, Dec 23: what shows where there's nothing to show.
 const EMPTY := "No finished cases yet."
 const NO_MATCH := "No cases match."
 const NOBODY_YET := "Not enough cases yet"

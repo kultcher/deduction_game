@@ -23,7 +23,7 @@
 - Ties on rate go to whoever has more games, then by name.
 - The star is kept in the case's own file, and survives the case being saved again.
 
-## Wording not in the mockup (drafts for Michael)
+## Wording not in the mockup (approved by Michael, Dec 23)
 
 "No finished cases yet.", "No cases match.", "Not enough cases yet", "This case's reveal can't be read.",
 and tooltips on "Past cases" and "Play again". The title button is "Past cases", to match "New case".
