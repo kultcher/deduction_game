@@ -68,7 +68,15 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 23, a few more voices against a nominee): `baseline_450752b`
+### Current baseline (Dec 23, a witness's own window alibi): `baseline_8673bd4`
+
+`tools/golden/baseline_8673bd4/` is a local Linux capture of `claude/witness-window-alibi` at `8673bd4` with main after #1320 merged in, captured twice and identical. It is `baseline_450752b` with someone who watched a neighbour go in for the night weighing that themselves, in full (playtest 38229; Michael, Dec 22 and 23).
+- **54875 (10 NPCs):** play differs from day 2. Isolde (the Changeling) is hanged on day 3 by 7 votes instead of day 2, and Agnes (the Revenant) isn't hanged on day 3. Still running at day 4.
+- **692 (10 NPCs):** Nisha nominates Merrin on day 1, which nobody did before. Hollis (the Demon) is hanged on day 3 by 5 votes to 3 instead of day 2 by 5 to 4. Still running at day 4.
+- **98933 (10 NPCs):** on day 3 Hollis nominates Agnes (the Poisoner) instead of Odette; the same five votes hang Agnes.
+- **42 and 900:** the same words and outcomes; in 900 some private beliefs move.
+
+### Previous baseline (Dec 23, a few more voices against a nominee): `baseline_450752b` (replaced Dec 23)
 
 `tools/golden/baseline_450752b/` is a local Linux capture of `claude/beadle-speak-up-bars` at `450752b` with main after #1322 merged in, captured twice and identical. It is `baseline_c0c3708` with bystanders speaking against a nominee at a lower suspicion (`VIBES_SUSP_MIN` 0.55 → 0.45, `SUPPORT_PILE_ON_MIN_SUSP` 0.45 → 0.35).
 - **54875 (10 NPCs):** play differs from day 2. Isolde is still hanged on day 2 by 7 votes; on day 3 the town hangs Agnes by 6 votes instead of Jory by 5, so good no longer wins that day and the Demon kills Dorian on night 3. Still running at day 4.
