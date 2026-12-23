@@ -73,6 +73,8 @@ func _build(id: String) -> void:
 			# The rig's breeze peaks at 2.25 times the amount.
 			s.set_meta("bend", {"root_px": _v(l.bend.root) - at, "reach_px": l.bend.reach,
 				"amount": l.bend.degrees / 2.25, "stiffness": 45.0})
+		if l.has("jaw"):            # a beard or tuft that drops as the mouth opens
+			s.set_meta("jaw", l.jaw)
 		if l.has("sway"):           # hangs and swings stiffly, like an earring
 			s.set_meta("sway", l.sway.degrees)
 			s.set_meta("period", l.sway.period)

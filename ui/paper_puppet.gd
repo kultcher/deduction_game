@@ -16,6 +16,7 @@
 ##     while talking, the first at rest) and `frame_weights`; `gaze`, `nod` and `shrug` (see
 ##     Glances and Gestures below).
 ##     Or, for eyelids that slide shut (Edda, Dec 23), `lid`: the settings of puppets/lid.gdshader;
+##     for a beard or chin tuft, `jaw`: how far it drops (canvas px) when the mouth is wide open;
 ##     for an iris drawn narrow, looking aside, `gaze_round`: {width (how many times wider it is
 ##     when it faces you), at (how far it has slid by then, canvas px)};
 ##     and for a curl that bends from its root instead of swaying stiffly, `bend`: {root_px and
@@ -355,6 +356,10 @@ func _blink() -> void:
 			else:
 				s.texture = s.get_meta("shut") if (shut or half) else p.open
 
+## How open each mouth shape is (rest, small, open, wide, oh), for pieces with `jaw` metadata.
+const JAW = [0.0, 0.3, 0.8, 1.0, 0.9]
+var _jaw = 0.0
+
 func _mouth() -> void:
 	for p in pieces:
 		var s: Sprite2D = p.sprite
@@ -377,6 +382,11 @@ func _mouth() -> void:
 		# Cropped shapes (Edda, Dec 23) each sit at their own spot.
 		if s.has_meta("frame_offsets"):
 			s.offset = s.get_meta("frame_offsets")[mouth_frame]
+	# A beard follows the lower lip, a touch behind it (Kiran, Dec 23).
+	_jaw = lerpf(_jaw, JAW[mouth_frame] if mouth_frame < JAW.size() else 0.0, 0.5)
+	for p in pieces:
+		if p.sprite.has_meta("jaw"):
+			p.sprite.position.y += float(p.sprite.get_meta("jaw")) * _jaw
 
 # --- Running the scene by itself (F6) ---------------------------------------------------
 
