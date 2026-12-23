@@ -335,6 +335,7 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 	var suspects: Array = []
 	var used_circumstantial: bool = false
 	var allow_lean: bool = true
+	var ran_out: bool = false   # no "I didn't combine it all" on top of this route
 
 	if bool(private_checks.get("fatal", false)):
 		var obj0: String = str(private_checks.get("objections", [""])[0]) if not private_checks.get("objections", []).is_empty() else ""
@@ -430,13 +431,31 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 		# empty from the start): it clashes with their own beliefs, not "too many pieces"
 		# (Case 12926: 3-report case, 9-12 accepted cards of their own).
 		var clashes: bool = status == "unresolved" and bool(reasoning.get("support_exhausted", false)) and int(reasoning.get("support_tested", 0)) == 0
-		primary_key = "present_clashes_own" if clashes else "present_lost_thread"
-		parts.append(_reply_line(listener.id, ctype, primary_key, canonical if not clashes else "That doesn't square with what I already know; I can't make it all fit together, though I'm not saying you're wrong."))
-		if believed_stance in ["accept", "partial"]:
-			# The case still moved them: after "it clashes with what I know", not "Fits what I
-			# know" (playtest 23973: Bart). After "I lost the thread" the usual line stands.
-			var b_key: String = ("present_clashes_moved" if clashes else "present_accept_open") if believed_stance == "accept" else _partial_key(ctype, targets, vote_gap)
-			parts.append(_clash_follow(listener, b_key, ctype, target_label))
+		if clashes:
+			primary_key = "present_clashes_own"
+			parts.append(_reply_line(listener.id, ctype, primary_key, "That doesn't square with what I already know; I can't make it all fit together, though I'm not saying you're wrong."))
+			if believed_stance in ["accept", "partial"]:
+				# The case still moved them: after "it clashes with what I know", not "Fits what I
+				# know" (playtest 23973: Bart).
+				var b_key: String = "present_clashes_moved" if believed_stance == "accept" else _partial_key(ctype, targets, vote_gap)
+				parts.append(_clash_follow(listener, b_key, ctype, target_label))
+		else:
+			# They ran out of tries at fitting everything they hold together, usually two dozen cards or
+			# more, whatever the size of the case. "Too many pieces to follow" blames the case, so it's
+			# said only when the case has more reports than they can take in at once (their Insight's
+			# attention), and never by someone it convinced or partly convinced (Michael, Dec 22, "Approve
+			# Quill's fix"; playtest 38229: said of a 3-report case by two who then agreed with it).
+			ran_out = true
+			var too_big: bool = snapshot.get("selected", []).size() > int(reasoning.get("limits", {}).get("cards", 1 << 30))
+			if believed_stance == "accept":
+				primary_key = "present_accept_open"
+			elif believed_stance == "partial":
+				primary_key = _partial_key(ctype, targets, vote_gap)
+			elif too_big:
+				primary_key = "present_lost_thread"
+			else:
+				primary_key = "present_already" if already_aligned else "present_unmoved"
+			parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"target": target_label}))
 	elif agreement <= -0.2 or (status == "counterexample_found" and bool(reasoning.get("support_exhausted", false))):
 		var rival_id: String = ""
 		if believed_stance != "accept":
@@ -476,7 +495,7 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 					primary_key = "present_unmoved"
 					parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"target": target_label}))
 
-	if bounded and primary_key not in ["present_lost_thread", "present_clashes_own", "present_false_self", "present_false_known"]:
+	if bounded and not ran_out and primary_key not in ["present_clashes_own", "present_false_self", "present_false_known"]:
 		var ignored_arr: Array = reasoning.get("ignored", [])
 		var pres_rep: Array = snapshot.get("selected", []) if snapshot.has("selected") else view.get("listener", {}).get("knowledge", {}).get("presented_reports", [])
 		var ignored_presented: bool = ignored_arr.any(func(id): return id in pres_rep)
