@@ -55,10 +55,16 @@ func _test_seer_no_doesnt_hold_back() -> void:
 	n.suspicion[target.id] = Tuning.Meeting.NOMINATION_BASE + 0.05
 	var nom = Mind._good_nomination(w, n, w.meeting, "")
 	_check(nom != null and nom["nominee"] == target.id, "a Seer nominates someone its no named, if it suspects them enough")
+	# Injected: one soul never holds both gifts. It's here to check that the stronger mark wins, whichever
+	# comes first.
 	C.role_def("registrar").on_reading_heard(n, n, {"role": "registrar", "day": 1, "data": {"target": target.id, "roles": ["clerk", "dowser", "warden"], "yes": true}}, true)
 	_check(Mind._good_nomination(w, n, w.meeting, "") == null, "a Registrar's match still holds it back")
 	C.role_def("seer").on_reading_heard(n, n, {"role": "seer", "day": 2, "data": {"pair": [target.id, other.id], "yes": false}}, true)
 	_check(Mind._good_nomination(w, n, w.meeting, "") == null, "and a later no doesn't undo that")
+	# The match dropped from its log, the "no" left: what remains says less (MindShadow._shadow_unclear).
+	n.info_log = [{"role": "seer", "day": 2, "data": {"pair": [target.id, other.id], "yes": false}}]
+	preload("res://sim/mind_shadow.gd")._shadow_unclear(w, n, {"role": "registrar", "day": 1, "data": {"target": target.id, "roles": ["clerk", "dowser", "warden"], "yes": true}})
+	_check(str(n.cleared.get(target.id, "")) == "demon", "with only the no left, they're cleared of being the Demon alone")
 
 func _test_baseline_slope_and_confidence_scaling() -> void:
 	var g = _game(2601, 7)

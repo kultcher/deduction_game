@@ -67,7 +67,8 @@ static func find(w, teller, src, e: Dictionary, relay_true: bool) -> Dictionary:
 			continue  # it couldn't say the dead told it anything about that night
 		var key: String = "%s:%s:%d:%s" % [m.id, src.id, night, role]
 		if recs.has(key):
-			if bool(recs[key].get("on", false)):
+			# Not once the Demon frame has moved to someone it clears (the stand-in review of #1291).
+			if bool(recs[key].get("on", false)) and not load("res://sim/evil_frames.gd").clears_demon_frame(w, recs[key]["entry"]):
 				return {"who": m.id, "entry": recs[key]["entry"], "evil": true, "why": str(recs[key].get("why", ""))}
 			continue
 		var alt: Dictionary = _evil_version(w, m, src, role, night)
@@ -90,7 +91,9 @@ static func _evil_version(w, m, src, role: String, night: int) -> Dictionary:
 	var EvilFrames = load("res://sim/evil_frames.gd")
 	var inv: Dictionary = w.evil_plan.get("dead_inventions", {}).get("%s:%s" % [m.id, src.id], {})
 	if bool(inv.get("on", false)) and int(inv.get("night", -2)) == night and str(inv.get("entry", {}).get("role", "")) == role:
-		return {"entry": inv["entry"], "why": str(inv.get("why", ""))}
+		# One that clears the Demon frame now is kept quiet; a different one would contradict it if it's been
+		# told (the stand-in review of #1291).
+		return {} if EvilFrames.clears_demon_frame(w, inv["entry"]) else {"entry": inv["entry"], "why": str(inv.get("why", ""))}
 	var s_read: String = EvilFrames.bluff_target(w, role, false, m.id)
 	if s_read == "":
 		s_read = str(w.evil_plan.get("scapegoat", ""))
@@ -102,6 +105,9 @@ static func _evil_version(w, m, src, role: String, night: int) -> Dictionary:
 	# Some factories pick their own date (the Executor's, by a death): only an answer about the
 	# contested night (Codex on #1234, as Evil.dead_invention checks).
 	if int(r.get("entry", {}).get("day", -1)) != night:
+		return {}
+	# No evil plant clears the Demon frame (Michael, Dec 12).
+	if EvilFrames.clears_demon_frame(w, r["entry"]):
 		return {}
 	return {"entry": r["entry"], "why": "the true reading pointed at us; " + str(r.get("why", ""))}
 

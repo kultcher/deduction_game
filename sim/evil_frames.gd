@@ -355,7 +355,8 @@ static func clears_demon_frame(w, e: Dictionary) -> bool:
 		if d in pair:
 			var other: String = pair[1] if pair[0] == d else pair[0]
 			if w.by_id.has(other):
-				return bool(data["same"]) != bool(w.by_id[other].is_evil())
+				# As they stood at that nomination, before any curse since (the stand-in review of #1291).
+				return bool(data["same"]) != bool(load("res://sim/fabrication_check.gd").evil_as_taken(w.by_id[other], e))
 	return false
 
 ## Proven innocent before the town: a Martyr's save, or a ward announced to have stopped the

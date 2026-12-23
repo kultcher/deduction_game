@@ -100,6 +100,8 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 ## Whether a parity reading of `blk` would clear evil's Demon frame living there (Michael, Dec 12;
 ## EvilFrames.clears_demon_frame asks this for evil's made-up readings): "same" when every other resident
 ## is good, or "not the same" when every other resident is evil, puts the frame on the good side.
+## By who was evil on the first night, when the reading is taken, since evil's own are looked at again
+## days later, after a Revenant's curse may have turned a neighbour (the stand-in review of #1291).
 static func clears_demon_frame(w, blk: String, same: bool) -> bool:
 	var df: String = load("res://sim/evil_frames.gd").frame(w, "demon")
 	if df == "" or not w.by_id.has(df) or w.by_id[df].home_block != blk:
@@ -107,9 +109,11 @@ static func clears_demon_frame(w, blk: String, same: bool) -> bool:
 	var others: Array = w.npcs.filter(func(m): return m.home_block == blk and m.id != df)
 	if others.is_empty():
 		return false
+	var FC = load("res://sim/fabrication_check.gd")
+	var taken: Dictionary = {"role": "surveyor", "day": 0}
 	if same:
-		return others.all(func(m): return not m.is_evil())
-	return others.all(func(m): return m.is_evil())
+		return others.all(func(m): return not FC.evil_as_taken(m, taken))
+	return others.all(func(m): return FC.evil_as_taken(m, taken))
 
 
 func generate_bluff_reading(w, n, _plan: Dictionary, s: String, mate, _asked: Array) -> Dictionary:

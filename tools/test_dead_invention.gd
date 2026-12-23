@@ -142,6 +142,36 @@ func _run() -> void:
 		if not again.is_empty() and preload("res://sim/evil_frames.gd").clears_demon_frame(w, again["entry"]):
 			cleared += 1
 	check(offered > 0 and cleared == 0, "no invention clears the Demon frame (%d of 60 did; the gifts offered %d that would)" % [cleared, offered])
+	# One made before the frame moved to someone it clears is kept quiet while that lasts, in talk, at the
+	# meeting, and as the answer to a true relay (the stand-in review of #1291). The frame is moved directly.
+	var RC = preload("res://sim/relay_contest.gd")
+	var held: Dictionary = {}
+	for i in range(60):
+		w.evil_plan["demon_frame"] = ""
+		w.evil_plan["dead_inventions"].erase(key)
+		held = Evil.dead_invention(w, n)
+		if not held.is_empty() and str(held["dead"]) == dd.id and held["entry"]["data"].get("yes", true) == false:
+			break
+		held = {}
+	check(not held.is_empty(), "an invented Seer 'no', made while there was no Demon frame")
+	if not held.is_empty():
+		var pair: Array = held["entry"]["data"]["pair"].filter(func(x): return not w.by_id[x].is_evil())
+		w.evil_plan["demon_frame"] = pair[0]
+		var later: Dictionary = Evil.dead_invention(w, n)
+		check(later.is_empty() or str(later.get("dead", "")) != dd.id, "the frame moved to someone it clears: it isn't told")
+		var h_night: int = int(held["night"])
+		check(RC._evil_version(w, n, dd, "seer", h_night).is_empty(), "nor used to answer a true relay")
+		w.evil_plan["demon_frame"] = w.living_good().filter(func(x): return not (x.id in pair))[0].id
+		check(str(Evil.dead_invention(w, n).get("dead", "")) == dd.id, "the frame moved off them again: it can be told")
+		# With nothing committed, a fresh answer is checked too.
+		w.evil_plan["dead_inventions"].erase(key)
+		var bad: int = 0
+		for i in range(200):
+			w.evil_plan["demon_frame"] = w.living_good()[i % w.living_good().size()].id
+			var v: Dictionary = RC._evil_version(w, n, dd, "seer", h_night)
+			if not v.is_empty() and preload("res://sim/evil_frames.gd").clears_demon_frame(w, v["entry"]):
+				bad += 1
+		check(bad == 0, "none of 200 fresh answers to a true relay clears the frame (%d did)" % bad)
 	w.case_script.town = town_was
 	w.public_log = log_was
 	w.public_claims = claims_was

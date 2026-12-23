@@ -816,7 +816,10 @@ static func dead_invention(w, n, told: Callable = Callable()) -> Dictionary:
 			continue
 		var key: String = "%s:%s" % [n.id, dd.id]
 		if recs.has(key):
-			if bool(recs[key].get("on", false)) and not (told.is_valid() and bool(told.call(recs[key]))):
+			# The Demon frame may have moved since it was made, to someone it clears: then it's kept quiet
+			# while that lasts (Michael's Dec 12 rule; the stand-in review of #1291).
+			if bool(recs[key].get("on", false)) and not (told.is_valid() and bool(told.call(recs[key]))) \
+					and not EvilFrames.clears_demon_frame(w, recs[key]["entry"]):
 				return recs[key]
 			continue
 		var talked: int = int(n.talked_with.get(dd.id, -1))

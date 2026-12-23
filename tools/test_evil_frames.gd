@@ -81,6 +81,18 @@ func _init() -> void:
 	check(not EvilFrames.clears_demon_frame(w, {"role": "surveyor", "data": {"block": df_blk, "same": false}}), "'mixed' there doesn't")
 	check(not EvilFrames.clears_demon_frame(w, {"role": "surveyor", "data": {"block": elsewhere, "same": true}}), "nor does 'same' on another block")
 	check(EvilFrames.clears_demon_frame(w, {"role": "medium", "data": {"dead": "x", "item": {"type": "reading", "entry": {"role": "surveyor", "data": {"block": df_blk, "same": true}}}}}), "a dead Surveyor's 'same', relayed, would clear it too")
+	# The neighbour turned by a curse since: the reading still says what it said on the first night. The turn is
+	# set directly.
+	var og_was: Array = [og.alignment, og.turned, og.turned_day]
+	og.alignment = "evil"
+	og.turned = true
+	og.turned_day = 2
+	check(og.is_evil() and EvilFrames.clears_demon_frame(w, {"role": "surveyor", "day": 0, "data": {"block": df_blk, "same": true}}), "a neighbour turned since: 'same' would still clear the frame")
+	check(not EvilFrames.clears_demon_frame(w, {"role": "surveyor", "day": 0, "data": {"block": df_blk, "same": false}}), "and 'mixed' still doesn't")
+	check(EvilFrames.clears_demon_frame(w, {"role": "magistrate", "day": 1, "data": {"nominator": other_good, "nominee": df, "same": true}}), "nor does the turn change what a Magistrate's day-1 'same side' says")
+	og.alignment = og_was[0]
+	og.turned = og_was[1]
+	og.turned_day = og_was[2]
 	og.home_block = og_home
 	for id in homes:
 		w.by_id[id].home_block = homes[id]
