@@ -10,7 +10,24 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 
 ## Dec 23, 2026
 
+### Evil's behaviour (Beadle)
+- **Whom the Demon kills** (Michael). Having shared a reading that points at evil no longer counts, because the gift
+  someone claims covers it, and a murder makes the town believe the victim's old readings more. One told to evil in
+  private still counts until its owner claims. Someone whose gift is used up for good is a poorer victim, except the
+  Veteran and Sexton. The Demon spares someone evil is keeping poisoned much more often. Scoring 82 kill nights both
+  ways, the victim changed on 7. Golden re-baselined. #1300
+- **The Poisoner ignores sightings of evil told to the whole town** (Michael). Ones told to it in private still count.
+  #1300
+- **Evil never takes an Archivist for Delusional** while Marked is on the script (Michael), since a Marked soul shown
+  as a Minion looks just the same. #1300
+- **Evil's Surveyor bluff about a block its frame shares with the Demon** says "same" 65% of the time, up from 35%, and
+  always when only those two live there (Michael). #1300
+
 ### What the player sees (Herald)
+- **"Night Walker."** in bold leads the script page's text for everyone who goes out at night, and "Night Walker
+  (one-time)." the Sexton's. #1303
+- **Playtest fixes:** the Case Board's `ward` filter now also shows scorched sigils. A Revenant's curse stands out in
+  the text log, in bold red. The Trace Solver opens tall enough to use without scrolling. #1302
 - **Workshop Undo keeps what you've done since** (Michael). It brings back only what the last removal took. After a
   clear, the old case comes back beside the new one. #1295
 - **Passing on a Confessor's reading** no longer copies the Confessor's own turn of phrase. Tavern gossip had carried
@@ -140,21 +157,12 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   #1251
 
 ### Decided, not yet built
-- **The Demon's kill:** a shared reading that points at evil stops counting, and a spent gift makes someone a less
-  likely victim. Open hostility to evil still counts. The Demon spares someone it's keeping poisoned twice as
-  strongly. Beadle.
-- **The Poisoner** also ignores sightings of evil told to the whole town. Beadle.
-- **Evil never takes an Archivist for Delusional** while Marked is on the script. Beadle.
-- **Evil's Surveyor bluff,** when the person it's framing shares a block with a teammate: "same" is favoured if that
-  teammate is the Demon. If only those two live there, "mixed" is avoided for the Demon's sake. Beadle.
 - **Evil drops a Lamplighter bluff once it learns a Night Watch is in play,** if it hasn't claimed yet. A rumour or a
   reading naming two people is enough. It prefers a spare gift that stays home at night; with none left, it guesses
   at one nobody seems to hold. In 84166 the Demon claimed Lamplighter when the Night Watch's lists had already ruled
-  it out. The Sexton isn't covered. Beadle.
+  it out. The Sexton isn't covered. Built by Beadle in #1308, not merged.
 - **Wardens tell the town their saves,** when they claim and at the next meeting for each new one. Evil's Warden
-  bluffers do the same with invented ones. Beadle.
-- **On a bigger block shared by the framed person and the Demon,** evil's Surveyor bluff says "same" 65% of the time.
-  Beadle.
+  bluffers do the same with invented ones. Built by Beadle in #1304, not merged.
 - **Two clearer replies to a case** (written, #1298): when to say them is still to be built. Beadle.
 - **The Warden stays as it is:** a claimed save lifts people less in real games than in the test town, and that's fine.
 - **To the backlog:** a Case Workshop tutorial that builds a few cases of varying complexity, and a Warden
