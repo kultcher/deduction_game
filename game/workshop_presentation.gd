@@ -170,6 +170,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	var acting_before: float = _acting_chance(g, listener_key, stance_subject)
 	# What they believed before this case, for its claims' credibility snapshot (Muse #6; Codex on #959).
 	var beliefs_then: Dictionary = preload("res://game/credibility.gd").beliefs_now(n)
+	var items_before: Array = _judged_items(g, listener_key)
 	var initial_span = Profiler.open("initial_refresh")
 	Mind.refresh_beliefs(g.w, n, " (interpreted presentation)")
 	Profiler.close(initial_span)
@@ -180,6 +181,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		state.attention_focus = previous_focus
 		Mind.refresh_beliefs(g.w, n, " (presentation refused: no shared plan)")
 		return _unavailable(g, n, card, "ownership", state.get("issues", ["Ownership was not activated."]))
+	var items_after: Array = _judged_items(g, listener_key)   # read here: later refreshes in this command move them again
 	var plan: Dictionary = g._workshop_plans[listener_key]
 	var next_sd: Dictionary = state.get("source_doubt", {})
 	var next_th: Dictionary = state.get("theories", {})
@@ -470,6 +472,11 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	for ce in g._workshop_evaluations.get(listener_key, {}).get("proposal", {}).get("connections", {}).get("cases", {}).get("entries", []):
 		if str(ce.get("key", "")) == "case:" + str(key):
 			stance_data["case_push"] = float(ce.get("lean", {}).get(push_target, 0.0))
+	# How far the case's own cards moved the listener on its target. `case_push` is only what the case adds
+	# beyond them, so it's 0 for a case made of sightings, traces and kills, which are always judged
+	# together: that read as "this case did nothing" (playtest 38229, case #156; Lantern and Quill). Log only.
+	if push_target != n.id:
+		stance_data["cards_push"] = cards_push(items_before, items_after, snapshot.selected, push_target)
 	if stance_after >= 0.0:
 		# The values the voiced stance was read from, before later refreshes in this command (the
 		# trust cost, a smear's backlash) move the belief again: the I2 probe's reject_reason reads
@@ -676,6 +683,38 @@ static func held_back_chance(posterior: Dictionary, withheld: Dictionary, target
 ## (proposal.connections.posterior), or -1 if it has none. Log only.
 static func _acting_chance(g, listener_key: String, subject: String) -> float:
 	return float(g._workshop_evaluations.get(listener_key, {}).get("proposal", {}).get("connections", {}).get("posterior", {}).get(subject, -1.0))
+
+## The items the listener's last connections refresh judged (each [{"key", "cards", "lean"}]). Log only.
+static func _judged_items(g, listener_key: String) -> Array:
+	return g._workshop_evaluations.get(listener_key, {}).get("proposal", {}).get("connections", {}).get("items", [])
+
+## How much more the items connected to these cards say against `target` in `after` than in `before`, in
+## the judge's log-odds (attention included, the acting squash not). A card the listener already held
+## counts only for what hearing it again adds. Items are matched by card, not by key, and the set of cards
+## grows until it holds every item it touches on either side, so whatever didn't change cancels: a
+## teller's second reading makes a new item of both, and a Hexer's "day" item overlaps the ordinary items
+## of its cards (Codex on #1301, twice). Log only.
+static func cards_push(before: Array, after: Array, ids: Array, target: String) -> float:
+	var touched: Dictionary = {}
+	for it in after:
+		if it.cards.any(func(id): return id in ids):
+			for id in it.cards:
+				touched[id] = true
+	var size: int = -1
+	while size != touched.size():
+		size = touched.size()
+		for it in before + after:
+			if it.cards.any(func(id): return touched.has(id)):
+				for id in it.cards:
+					touched[id] = true
+	var out: float = 0.0
+	for it in after:
+		if it.cards.any(func(id): return touched.has(id)):
+			out += float(it.lean.get(target, 0.0))
+	for it in before:
+		if it.cards.any(func(id): return touched.has(id)):
+			out -= float(it.lean.get(target, 0.0))
+	return out
 
 static func bounded_suspicion(n, subject: String, missing: float = 0.1) -> float:
 	return clampf(float(n.suspicion.get(subject, missing)), 0.0, Tuning.Mind.MAX_SUSPICION)
