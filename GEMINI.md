@@ -57,6 +57,7 @@ review breaks their workflow.
 - **New backlog items are proposed, never added.** Don't edit `BACKLOG.md` to add an item,
   even as `[open]`. List proposals under "Proposed for the backlog" in your handoff entry
   (short title, what you saw and where, suggested tag and owner) for Seneschal and Michael.
+  Once Michael accepts an item, whoever owns it adds it.
   Updating or closing an existing item you worked on is fine.
 
 ## Local Windows environment & commands
