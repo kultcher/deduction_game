@@ -18,7 +18,9 @@ town records are unchanged.
 ## Measured
 
 - `test_blame_changeling` has the new cases: said twice, another night, and the next day's meeting, for good and evil.
-- Golden: GOLDEN_RESULT
+- Golden: two identical captures; two lines change, both Constance's in 692, and nothing else in any game. Re-baselined as
+  `baseline_58ebdd1`.
+- `test_dialogue_voices`, `test_dialogue`, `test_confessor_excuse` and `test_framed_plea` pass
 
 ## Proposed for the backlog
 
