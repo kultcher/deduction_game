@@ -1539,6 +1539,12 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   three that are close enough to choose between, it marks down a death that would prove too much: the town trusts a murdered soul's
   readings, so each death is judged by how guilty it would leave evil looking, on the readings
   already shared (Michael, Dec 10; playtest 73881, note 8).
+  - **The same for every Demon (Michael, Dec 23):** "the general demon priority should be roughly the same for all demons,
+    unless their specific mechanics demand otherwise." The Breathstealer already picks its night victim by this list. The
+    Hexer has a shorter one for where it hexes, which looks only at claims and shared readings: decided, not brought into
+    line yet. The random victim among a hexed place's regulars is its own mechanic.
+  - **What evil hears in private counts just as it would in public** (Michael, Dec 23): decided, not live yet. That ends
+    the exception above for a reading told in private.
 - **After a failed kill**, the Demon avoids trying the same door while a protector might
   still save the target. A living person glimpsed there, a living Warden claimant, or
   room on the script for an unclaimed Warden can keep the penalty in place. The Demon

@@ -97,6 +97,7 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		MindWithheld.meeting_press(w, n, lines, facts)
 		_late_relay(w, n, lines, facts)
 		_volunteer_night_sightings(w, n, lines, facts)
+		load("res://sim/own_face.gd").tell_town(w, n, lines, facts)
 		st["reactive"].erase(n.id)
 		st["spoke_ids"][n.id] = true
 		# What the town learned (the silence check): gift claims, shared readings (a reading

@@ -472,6 +472,7 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 		if _night_gift_result(w, n, nd, duty_role, lines, facts):
 			# The watch result was just told in words and on the board: the night's
 			# sightings are that result, so they aren't rolled for or told again.
+			load("res://sim/own_face.gd").answer(w, n, nd, vantage, false, lines, facts)
 			return {"lines": lines, "facts": facts}
 	# Asking for whereabouts must not disclose a watch result the gift question withheld.
 	if C.has_role_def(n.claimed_role):
@@ -479,6 +480,8 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 		if withhold_msg != "":
 			lines.append(say_voiced(n, "nightwatch_withhold", withhold_msg))
 			return {"lines": lines, "facts": facts}
+	# Its own stolen face, met that night, comes before who else it saw (Michael, Dec 22).
+	var own_face: bool = load("res://sim/own_face.gd").answer(w, n, nd, vantage, refused_whereabouts, lines, facts)
 	var seen: Array = n.beliefs.filter(func(b): return b["kind"] in ["saw", "stayed_in"] and b["day"] == nd and b["phase"] == C.NIGHT)
 	var reported: Array = []
 	var told_fake = null  # a made-up sighting added below, logged as a lie only once told
@@ -530,7 +533,7 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 			Evil.note_told_sighting(w, n, told_fake)
 	# Some alibi wordings already say they saw nobody ("didn't see a soul"): don't repeat it.
 	var said_nobody: bool = lines.any(func(l): return l is Dictionary and SAW_NOBODY_MARKERS.any(func(m): return m in str(l.get("text", "")).to_lower()))
-	if reported.is_empty() and not (was_out and not n.is_evil()) and not said_nobody:
+	if reported.is_empty() and not own_face and not (was_out and not n.is_evil()) and not said_nobody:
 		lines.append(say_voiced(n, "night_saw_nobody", "I saw nobody."))
 	var groups: Array = []
 	for b in reported:
