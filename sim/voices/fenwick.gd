@@ -234,6 +234,7 @@ const LINES = {
 	"present_defend_open": "A plausible reading, but not the only one; I won't clear {target} on this alone.",
 	"present_alt_marked": "All the more if {marked} is our unwitting Marked soul!",
 	"present_points_elsewhere": "Far from pinning {target}, those clues swing the spotlight straight toward {rival}!",
+	"present_points_elsewhere_clear": "Far from clearing {target}, those clues swing the spotlight straight toward {rival}!",
 	"present_weighs_against": "Alas, those clues point away from that conclusion on {target}!",
 	"present_conflict_weighing": "Those tales collide head-on, so I'm weighing which narrator has led us astray.",
 	"present_conditional": "The finale only lands if we grant the extra leaps you've written in!",
