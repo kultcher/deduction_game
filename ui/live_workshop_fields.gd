@@ -11,7 +11,7 @@ const Live = preload("res://game/workshop_canvas.gd")
 ## Add a premise. Blank unless a claim type was preselected (scripted callers).
 static func add_premise(m) -> void:
 	if m.board.nodes.values().filter(func(n): return n.kind == "premise").size() >= 12:
-		m.status.text = "A case board holds up to twelve premises."
+		m.say("A case board holds up to twelve premises.")
 		return
 	var at: Vector2 = (m.canvas.size / 2.0 - m.canvas.pan) / m.canvas.zoom - Vector2(150, 110)
 	if m.premise_type.selected >= 0:

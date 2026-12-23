@@ -123,6 +123,8 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 		# The chance a Confessor is dealt (WorkshopBridge.confessor_share): its summons is a
 		# reason for the good to be out at night (LiveActivity, the Confessor rework).
 		"confessor_share": float(snapshot.rules.get("confessor_share", 0.0)),
+		# The chance a Veteran is dealt: another reason for a quiet night (LiveActivity.quiet_rivals).
+		"veteran_share": float(snapshot.rules.get("veteran_share", 0.0)),
 		"script_demons": snapshot.rules.get("demons", ["demon"]).duplicate(),
 		"declared_demon_type": str(snapshot.rules.get("declared_demon", "")),
 		"timeline": History.from_events(snapshot.public_events),
@@ -167,6 +169,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 	if own_gift != "":
 		gifts[str(snapshot.listener.id)] = [own_gift]
 	LiveActivity.mark_confessor_open(view, gifts)
+	LiveActivity.mark_guards(view, cards, gifts)
 	if bool(snapshot.get("presented", false)) and not view.public_claim_events.is_empty():
 		view.timeline.events.append_array(view.public_claim_events)
 		view.world_options["roles"] = true  # the claims are role evidence, cited or not (Codex on #814)
@@ -490,10 +493,6 @@ static func _listener(snapshot: Dictionary, cards: Array) -> Dictionary:
 			reliability[card.id] = 1.0 - maxf(float(s_doubt.get("%s:%d" % [card.relay_source, card.relay_observed_at.day], 0.0)), float(s_doubt.get(card.relay_source + ":*", 0.0)))
 		if card.id in src.get("disowned_reports", []):
 			reliability[card.id] = 0.0
-		elif card.get("role", "") == "warden" and card.get("data", {}).get("saved", false):
-			# A save is the Warden's inference from a quiet night, not something they saw: an
-			# unknown ward, an unclaimed Veteran, or their own failed gift could explain it.
-			reliability[card.id] *= Tuning.Roles.WARDEN_SAVE_RELIABILITY
 		elif card.get("testimony_only", false):
 			# A relay told at the meeting counts at RELAY_WEIGHT; one passed on in private keeps
 			# its hearsay weight in the ledger and counts in full here (Michael, Nov 28: hearsay

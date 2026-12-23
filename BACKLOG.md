@@ -12,7 +12,7 @@ lifts the hold. Work already assigned continues. **Lifted for smarter evil only*
 evening); it stays for everything else.
 
 **Priority (Michael, Dec 11):** the items in the [Priority section](#priority-michael-dec-11)
-come first. What's left: smarter evil's Warden save rework (off hold, Dec 21) and the Brute (held).
+come first. What's left: the Brute (held).
 
 **Priorities (Michael, Nov 20 reprioritization):** clear section 2 (small features and
 tuning) as far as possible, plus "Graded gossip". The rest of sections 3 and 4 waits.
@@ -44,6 +44,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     3. Answering an accusing reading at the podium
     4. More NPC questions
     5. What the player says at the meeting counts as their word
+    6. What someone freed from the Revenant's curse says when told they were turned
   - [Numbers](#numbers)
     1. Evaluate lowering `SUSPECT_NAMING_FLOOR` to the new nomination floor
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
@@ -98,20 +99,14 @@ step 4.
 ## Priority (Michael, Dec 11)
 
 **Michael, Dec 11; cleaned Dec 18 and Dec 19.** The rest of the Dec 11 slate is built and closed
-(in BACKLOG_COMPLETED.md). What's left: smarter evil's Warden save rework, and the Brute, held.
+(in BACKLOG_COMPLETED.md). What's left: the Brute, held.
 
-1. **Smarter evil** (merged by Michael, Dec 11). Design note, with every ruling:
+1. **Smarter evil** (merged by Michael, Dec 11). **All built; closed Dec 22** with the Warden save rework
+   (Lantern). Design note, with every ruling:
    [docs/design/smarter_evil.md](docs/design/smarter_evil.md). The decided pieces are built and
    closed (BACKLOG_COMPLETED.md), including all five Dec 18 ideas and the Minion backing its Demon's
    walking claim. The tentative pieces moved to
    [BACKLOG_EXPLORATION.md](BACKLOG_EXPLORATION.md#npc-behaviour) (Michael, Dec 21).
-
-   **It stays open only for the Warden save rework,** and closes when that merges (Michael, Dec 22):
-
-   - **The Warden save rework** (approved, Michael, Dec 22; being built). The flat 70% goes. A save counts
-     for whatever the other explanations of the quiet night leave over: a living Veteran claimant, the
-     player's ward, or a broken Warden. It also makes the Warden itself up to 1.5 times as likely to be
-     real, once per Warden. Details in the design note, §3.4. Owner **Lantern**. `[decided]`
 
    **Not going ahead (Michael, Dec 22):** backing evil's Night Watch bluff with a Minion, whether the Demon
    claims the Minion's block or the Minion seconds the sighting. Backing adds only 2 to 5 points of
@@ -225,6 +220,16 @@ The last item before Dec 21, Succession breaks earlier clears, was checked and c
   same NPC the opposite and nobody notices. NPCs who heard the public answer should be able to catch the
   contradiction, as they already do for private answers. Any new wording goes to Michael as a draft. Not
   scheduled. Owner: **Beadle**. `[decided]`
+- **What someone freed from the Revenant's curse says when told they were turned** (Michael, Dec 22, from
+  Herald). Once the totem is burned they're good again and remember nothing of it, so they can't own up
+  unprompted. What's open is their answer when the player puts "you were turned by the curse" to them.
+  - **Proposed, not decided (Vicar):** they admit to nights they can't account for, without confirming it, and
+    evil can sometimes bluff the same answer once the curse has lifted. It rewards a player who worked it out,
+    and stays a clue rather than proof.
+  - **Until then,** they answer as now: like any other listener, speaking of themselves by name.
+  - **Everyone else** flatly denies having been turned (agreed Dec 22; Herald is building it).
+
+  Owners: **Herald** (the lines), with **Beadle** (evil's bluff). `[open]`
 
 ### Numbers
 

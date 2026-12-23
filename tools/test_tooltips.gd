@@ -235,7 +235,7 @@ func _run() -> void:
 	await _frames(6)
 	check(scan("the Workshop", m.case_view.workshop.editor, names) >= 8, "the Workshop's buttons were read")
 	var ed = m.case_view.workshop.editor
-	for b in ed.tools.get_children():
+	for b in ed.top_row.get_children() + ed.bottom_row.get_children():
 		if b is Button:
 			check(not ("0.0" in b.tooltip_text) and not ("Stage 2" in b.tooltip_text), "\"%s\" is explained in game terms" % b.text)
 	# "Challenge: how": each greyed choice has its reason, from the script and the reading alone.

@@ -169,6 +169,15 @@ class Storyteller:
 	## under an evil lean, when it always names the Martyr (Michael, Dec 11: "don't use this chance
 	## during an evil lean").
 	const MARTYR_BROKEN_WRONG = 0.1
+	## Leaning good (the Friendly setting), how likely each kind of soul is to be the Seer's Red Herring,
+	## against the others (Michael, Dec 22: "weight heavily against the most powerful/high priority
+	## roles"; "fine if it goes on the Martyr sometimes, but other than that prefer first-night roles
+	## or 'soft' info roles like the Psychologist"). The kinds are read from what a claim of the role
+	## is worth to the Demon (Evil.public_claim_value; Seer.red_herring_good_weight):
+	## - soft: information worth less than an ordinary gift, on someone who doesn't walk at night;
+	## - martyr; middle: everyone else;
+	## - strong: worth an identifier's claim or more (Night Watch, Dowser, Confessor).
+	const RED_HERRING_GOOD_WEIGHTS = {"soft": 1.0, "martyr": 0.5, "middle": 0.5, "strong": 0.15}
 	## A phantom Changeling (C16; Michael, Dec 12): a broken Night Watch away from the kill block
 	## names one face twice, as if a Changeling wore it, when the script has a Changeling and none
 	## is alive. This often under an evil lean ("rare enough as it is"); never leaning good.
@@ -394,7 +403,7 @@ class Roles:
 	const WARDEN_SAVE_BELIEF_MIN = 0.5
 	const WARDEN_SAVE_TRUST = 0.1   # trust gained (x belief) by the Warden in the protectee, and back if believed
 	const WARDEN_TELL_TRUST = 0.6   # the Warden tells the protectee when trusting them at least this much
-	const WARDEN_SAVE_RELIABILITY = 0.7  # how far the model trusts a claimed save (an inference, not a sighting)
+	const WARDEN_SAVE_CREDIT = 1.5  # at most this many times as likely to be a real Warden for a save it tells of (Michael, Dec 22)
 
 # ---------------------------------------------------------------- 3. NPC Mind, Belief Ledger & Credence
 class Mind:

@@ -20,6 +20,12 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **A disproved alibi costs its liar:** when an NPC saw someone out and a liar says "they were home", the
   liar loses trust. Of 17 test cases, liars who gained trust fell from 5 to 3; a stolen face could explain
   those three. #1252
+- **A Warden's "I guarded Lian and nobody died" is weighed against what else could explain the quiet night,**
+  instead of counting at a flat 70%. A Veteran in town, or a Hexer on the script, makes it count for less. If
+  the player's ward stopped the Demon at another door, it counts for nothing. A believed save also makes the
+  Warden a little more trusted, once. In one hand-set town the person guarded came out 81% likely good (86%
+  before), 76% with a Veteran claimed, and 67% when the ward explained the night. A quiet first night earns
+  nothing extra, on purpose (Michael). This was the last piece of smarter evil. #1270
 - **Impossible towns weigh nothing:** the judge gave a small weight to towns the deal can never make, where a
   Rumormonger holds a burden alone. Found by Astra (#1245). Private beliefs move by less than 0.01, and no
   words, votes or outcomes change. Golden re-baselined. #1262
@@ -39,20 +45,45 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **"X is lying about that reading" no longer proves the speaker evil:** a good soul wrongly named evil now
   gives the same answers. Evil keeps a lie that shields its own team, and holds to its verdict on a hanged
   soul from day to day. Missing lie logs are filled in. #1248
+- **Evil stands by what it said at a meeting.** In playtest 32927 Isolde defended Merrin, then voted to hang
+  them. Now evil won't speak against, nominate or vote to hang someone it spoke up for at that meeting, unless
+  that saves its Demon from the block, nor speak up for someone it spoke against. A case can still change its
+  mind, and its answer says so. Golden re-baselined: in one of the five games a day-3 hanging moves from the
+  Poisoner to the Demon. #1268
+- **Evil nominating someone cites the made-up reading** it has already told the town, instead of "I can't say
+  better than that". #1268
+- **"They told me the same thing" answers only a relay from the same meeting.** On a later day the reading is
+  told in full. This one covers everyone, not only evil. #1268
 
 ### What the player sees (Herald, Limner, Astra)
 - **Every button has a tooltip,** or is left bare on purpose, in Michael's wording. The shortcut to a picked
   building now sits on the map. #1253, #1258
+- **A menu's own button closes it, and it stays closed,** for conversation, meeting and night menus, "More ▾"
+  and every dropdown. #1212 was meant to fix this and didn't. Michael is checking this one himself. #1271
+- **Playtest 32927's smaller fixes:** names appear in their own colours in the Lookout result, the People
+  filter, menus and Your suspicions. A long speech stops above the cards it files, and the case window fits
+  its list instead of filling the screen. #1272
+- **Replies to an "X is good" case speak about clearing them,** where several voices still answered as if you'd
+  accused them. This also closes a tell: told before the town that they were good, a good soul spoke of itself
+  by name and an evil one thanked you. Now both thank you. Dorian, Isolde, Lian and Nisha no longer own up to a
+  night lie they haven't told, and a Lamplighter card says "1 other out". Every line approved by Michael. #1274
 - **Agnes is a moving paper puppet** in conversations, and Constance is calmer to match. #1250
 - **Map:** the Chapel Hill sign and the Town Hall's records marker no longer cover cottages. #1247
 - **Faster votes:** working out how much the player swayed each vote moves to the Grim Reveal. About 5
   seconds less work over six ballots in one test. The influence panel opens at once and fills in as it
   goes, and closing never waits. #1240, #1241
 
+### Speed (Argon)
+- **Less rework in the judge and the movement reasoning:** facts a case never uses no longer make it start
+  over. Argon measured the five golden games about 16% faster. No change to what anyone thinks or does. #1264
+
 ### The case (Quill)
 - **Switching a relay challenge to the Medium no longer accuses them of lying** when the player hadn't chosen
   that. "Mistaken" stays mistaken, or nothing is chosen, and a case with an unchosen challenge can't be filed.
   #1256
+- **The "Unlikely" challenge is gone.** It was made for a Surveyor's count, and no gift gives one any more. A
+  reading can still be called mistaken, Delusional all along or a lie. When a challenge to the Medium has
+  nothing chosen, the filing line now uses Michael's wording. #1267
 
 ### Tests
 - **The Unrequited's withholding suite is fixed.** It had been stale since #1191. #1257
@@ -60,15 +91,25 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   #1251
 
 ### Decided, not yet built
-- **The "Unlikely" challenge is removed.** Quill.
+- **How the Poisoner chooses:** it always walks, and turns to a spent gift or someone it takes for Delusional
+  only when nobody else is left. Hostility to evil in public, or having shared a reading against evil, no
+  longer draws it. Built by Beadle, not merged.
+- **The Red Herring on Friendly** becomes a weighted draw, heavily against powerful roles such as the Night
+  Watch and Dowser. It can be the Martyr sometimes, and otherwise prefers first-night roles or softer ones like
+  the Psychologist. Today it's always the Martyr if there is one. Built by Quill in #1279, not merged.
+- **A broken Surveyor is no longer always wrong** when the first night leans evil. An all-good block is still
+  always called mixed, but any other is wrong three times in four, about 9 times in 10 overall. Quill.
+- **A Seer's own "no" no longer makes it slower to nominate** that person, who could still be a Minion. Beadle.
 - **Evil's bare accusations** get another nudge toward 1.5 times good's rate. Beadle.
-- **The Warden save rework:** a save counts for whatever the other explanations of a quiet night leave over,
-  not a flat 70%, and earns an honest Warden some credit once. Lantern is building it, and smarter evil
-  closes when it merges.
 
 ### How the team works
 - **When Codex is over its usage limit,** a fresh Claude review stands in for it (Michael). **Dot,** who keeps
   the core docs true to the game, is now in CLAUDE.md's agent table.
+- **Role reference docs** have started in `docs/roles/`: how each role should reason, how it works today, and
+  where the two differ. The general rules, the Seer and the Dowser are in. #1275
+- **Playtest 32927 is reviewed** (10 people; good won on day 5). #1266
+- **`DESIGN.md` and `TUNING_NARRATIVE.md` caught up** with evil's new behaviour and with what counts as
+  circumstantial evidence. #1235, #1269, #1273
 
 ### Decided against
 - **Extra Minion backing for evil's Night Watch bluff:** it adds only 2 to 5 points of suspicion to the framed soul, and

@@ -56,7 +56,7 @@ const LINES = {
 	"vote_yes_swing_close": "Voted to hang {nominee}! Only just, though: {reason}.",   # Michael, Dec 18
 	"vote_yes_close": "Aye! Though I nearly went the other way!",   # the closeness was the voter's own (Michael, Dec 21; playtest 73956)
 	"call_on_share": "Oh! Since you ask—there's something I haven't said:",
-	"call_on_nothing": "That's everything, I swear! Told the town all of it.",
+	"call_on_nothing": "That's all you're getting from me!",
 	"withheld_defer_friend": "There's more, but it's about a friend, so—let me be sure first, okay?",
 	"withheld_defer_burden": "Can't. It isn't mine alone to tell.",
 	"withheld_defer_distrust": "I'll share it when I want to, {asker}, not because you asked!",
