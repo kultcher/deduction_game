@@ -164,9 +164,9 @@
    "lid": {
     "corners": [
      655,
-     725
+     706
     ],
-    "skew": 0.85,
+    "skew": 0.8,
     "drop": 27,
     "mask": "right_lid_mask.png"
    }
@@ -217,9 +217,9 @@
    "lid": {
     "corners": [
      655,
-     725
+     706
     ],
-    "skew": 0.85,
+    "skew": 0.8,
     "drop": 27
    }
   },
