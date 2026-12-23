@@ -212,6 +212,33 @@ func _run() -> void:
 		await _frames(2)
 		var got: Array = ed.board.compile(pid).reading_challenges.values().map(func(c): return c.mode)
 		check(_marks(ed, reading) == ([mark] if mode != "" else []) and got == ([mode] if mode != "" else []) and ed.board.ancestors(pid).has(reading), "after a clear, the newer case's %s stands, and the old premise keeps the reading (%s)" % [mode if mode != "" else "unchallenged reading", got])
+	# A challenge removed, its reading linked elsewhere, then Undo: the new string runs through it.
+	ed.board.add_modifier(reading, "lying")
+	var back_mark: String = ed.board.selected
+	ed.remove_node(back_mark)
+	ed.board.connect_cards(reading, added)
+	ed.undo_button.pressed.emit()
+	await _frames(2)
+	check(ed.board.links.filter(func(e): return e.from == reading).map(func(e): return e.to) == [back_mark] and ed.board.links.any(func(e): return e.from == back_mark and e.to == added), "a string tied since runs through the challenge that came back")
+	# A contradiction whose cards also support each other's premises: not a circle (Codex on #1295).
+	# Meanwhile a string tied straight from the challenged reading is nothing to do with this undo.
+	ed.board.connect_cards(reading, fresh_id)
+	var alibi: int = GameBoard.add_card(g, {"kind": "alibi", "source": subject.id, "subject": [subject.id], "home": true, "day": 1, "phase": 3, "block": subject.home_block, "text": "%s says they were home on night 1." % subject.name})
+	ed.refresh()
+	var home: String = ed.add_evidence(alibi)
+	ed.board.links = ed.board.links.filter(func(e): return e.from != card and e.to != card)
+	ed.board.connect_cards(card, pid)
+	ed.board.connect_cards(home, added)
+	ed.board.connect_cards(added, card)
+	ed.board.connect_cards(home, card)
+	var tied: Array = ed.board.links.duplicate(true)
+	var strife: Array = tied.filter(func(e): return e.kind == "contradicts")
+	check(strife.size() == 1 and ed.board._reaches(strife[0].to, strife[0].from), "a contradiction set against a path of support (%s)" % str(tied.map(func(e): return [e.from.left(8), e.to.left(8), e.kind])))
+	ed.remove_node(home)
+	ed.undo_button.pressed.emit()
+	await _frames(2)
+	check(ed.board.links.size() == tied.size() and tied.all(func(e): return ed.board.links.has(e)), "comes back with its card, and every other string is as it was")
+	ed.remove_node(home)
 	# So with a person's profile card and a circumstantial card for the same people.
 	var info: String = ed.board.add_profile_info(subject.id)
 	var circ: String = ed.board.add_circumstantial_set(subject.id, "", [ed.board.nodes[card].card])

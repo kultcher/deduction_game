@@ -34,7 +34,7 @@ static func restore(board, before: Dictionary, after: Dictionary) -> void:
 			tied.from = stands.get(link.from, link.from)
 			tied.to = stands.get(link.to, link.to)
 			_tie(board, tied)
-	_mend(board)
+	_mend(board, back, before)
 	if not board.nodes.has(board.selected) or not back.is_empty():
 		board.selected = before.selected if board.nodes.has(before.selected) else board.nodes.keys()[0]
 	board.serial = maxi(int(board.serial), int(before.serial))
@@ -64,11 +64,15 @@ static func _tie(board, link: Dictionary) -> void:
 	if link.from == link.to or not board.nodes.has(link.from) or not board.nodes.has(link.to) \
 			or board.nodes[link.from].has("merged") or board.nodes[link.to].has("merged"):
 		return
-	if not board.links.any(func(e): return e.from == link.from and e.to == link.to) and not board._reaches(link.to, link.from):
+	# A contradiction isn't support, so it can't make a circle (CanvasModel.connect_cards; Codex on #1295).
+	var disputes: bool = link.kind == "contradicts"
+	if board.links.any(func(e): return e.from == link.from and e.to == link.to and (e.kind == "contradicts") == disputes):
+		return
+	if disputes or not board._reaches(link.to, link.from):
 		board.links.append(link)
 
 ## Two rules of the canvas that restoring card by card can break.
-static func _mend(board) -> void:
+static func _mend(board, back: Array, before: Dictionary) -> void:
 	# A merged pair (drafts from before) comes back whole, or as its two cards.
 	for id in board.nodes.keys():
 		if board.nodes[id].kind == "contradiction":
@@ -82,17 +86,18 @@ static func _mend(board) -> void:
 	for n in board.nodes.values():
 		if n.has("merged") and not board.nodes.has(n.merged):
 			n.erase("merged")
-	# A challenged reading supports things through its challenge, as add_modifier ties it.
-	for id in board.nodes.keys():
-		if board.nodes[id].kind != "modifier":
+	# A reading whose challenge comes back supports whatever it's been linked to since through that
+	# challenge, as add_modifier ties it. Every other string stays as the player left it.
+	for id in back:
+		if not board.nodes.has(id) or board.nodes[id].kind != "modifier":
 			continue
 		var reading: String = "e:" + board.nodes[id].card
 		if not board.nodes.has(reading):
 			_drop(board, id)
 			continue
-		var past: Array = board.links.filter(func(e): return e.from == reading and e.to != id)
-		board.links = board.links.filter(func(e): return e.from != reading or e.to == id)
-		for link in past:
+		var since: Array = board.links.filter(func(e): return e.from == reading and e.to != id and e.kind != "contradicts" and not before.links.has(e))
+		for link in since:
+			board.links.erase(link)
 			link.from = id
 			_tie(board, link)
 

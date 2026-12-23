@@ -30,9 +30,9 @@ No wording changed.
 
 ## Measured
 
-- `test_workshop_layout`: 42 checks, 15 of them new. They cover a new case after a clear, both filings,
+- `test_workshop_layout`: 45 checks, 18 of them new. They cover a new case after a clear, both filings,
   no overlap, a card in both cases, a card added after a removal, and clearing an empty Workshop,
-  challenges, profile cards and circumstantial cards.
+  challenges, contradictions, profile cards and circumstantial cards.
 - 31 suites passed locally: the Workshop and tutorial ones, plus the Case Board and dialogue suites
   that PR CI skips. `test_ui` failed at first because of #1286's new panel; it's fixed there (1fbddd68).
 - Golden: identical to `baseline_b613192` at `--tol 0`.
