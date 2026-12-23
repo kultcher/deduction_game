@@ -1,0 +1,145 @@
+## The Case Workshop's layout (Michael, Dec 22-23; playtest 32927): what adds things shares the title's
+## row, the rest runs along the bottom, each premise has its own File button, and a refusal or a filing
+## is a note over the cards that fades. The drawn buttons are clicked as the canvas hears them.
+##   godot --headless --path . --script res://tools/test_workshop_layout.gd
+extends SceneTree
+const GameBoard = preload("res://game/game_board.gd")
+const TermDefs = preload("res://ui/term_defs.gd")
+var checks := 0
+var fails := 0
+var ed
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		fails += 1
+
+func _init() -> void:
+	_run.call_deferred()
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+func _click(at: Vector2) -> void:
+	for down in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = down
+		e.position = at
+		ed.canvas._gui_input(e)
+	ed.canvas.queue_redraw()
+	await _frames(3)
+
+func _names(row: Node) -> Array:
+	return row.get_children().filter(func(c): return c is Button and c.visible).map(func(b): return b.text)
+
+func _run() -> void:
+	root.size = Vector2i(1920, 1080)
+	var m = load("res://ui/main.tscn").instantiate()
+	root.add_child(m)
+	await _frames(3)
+	m.title_screen.hide()
+	m.show_script_at_start = false
+	m._new_case()
+	m.roles_win.hide()
+	var g = m.g
+	if g.state == "approach":
+		m._run("decline")
+		m.finish_streaming()
+	# A lookout's sighting, as the player's own watch would file it.
+	var subject = g.w.living()[0]
+	var number: int = GameBoard.add_card(g, {"kind": "sighting", "source": "player", "subject": [subject.id], "day": 1, "phase": 3, "block": "market", "text": "You saw %s in the Market." % subject.name})
+	m.case_view.visible = true
+	m.case_view.refresh()
+	m.case_view.open_workshop()
+	await _frames(12)
+	ed = m.case_view.workshop.editor
+
+	# The rows.
+	check(_names(ed.top_row) == ["Add Premise", "Add Profile Info", "Solver Tools ▾"], "beside the title: %s" % str(_names(ed.top_row)))
+	check(_names(ed.bottom_row) == ["Clear Workshop", "Undo", "All cards", "Fit case", "Fullscreen"], "along the bottom: %s" % str(_names(ed.bottom_row)))
+	var pop: PopupMenu = ed.solver_menu.get_popup()
+	check(range(pop.item_count).map(func(i): return pop.get_item_text(i)) == ["Circumstantial Evidence", "Trace Solver", "Whereabouts Solver"], "Solver Tools lists all three")
+	check(range(pop.item_count).all(func(i): return pop.get_item_tooltip(i) != ""), "each with its tooltip")
+	var asked := []
+	ed.trace_solver_requested.connect(func(_s): asked.append("trace"))
+	ed.location_solver_requested.connect(func(_q): asked.append("where"))
+	pop.id_pressed.emit(ed.SolverItem.TRACE)
+	pop.id_pressed.emit(ed.SolverItem.WHEREABOUTS)
+	check(asked == ["trace", "where"], "and opens them (%s)" % str(asked))
+	check(ed.selection_label.global_position.y == ed.context_label.global_position.y and ed.support_label.get_parent() == ed.context_label.get_parent(), "Selected and Ready share the Context row")
+	for width in [0.5, 0.36]:
+		m.case_view.workshop.set_fraction(width)
+		await _frames(6)
+		var right: float = ed.get_global_rect().end.x
+		var over: Array = (ed.top_row.get_children() + ed.bottom_row.get_children()).filter(func(c): return c.visible and c.get_global_rect().end.x > right)
+		check(over.is_empty(), "nothing runs off a drawer %d%% wide" % int(width * 100))
+	m.case_view.workshop.set_fraction(0.5)
+	await _frames(6)
+
+	# A blank premise can't be filed, and says why.
+	var pid: String = ed.board.selected
+	check(ed.canvas.file_buttons.has(pid) and ed.file_state(pid).disabled and ed.canvas._get_tooltip(ed.canvas.file_buttons[pid].get_center()) == ed.FILE_NEEDS_CASE, "a blank premise's File button is greyed and says why")
+	var before: int = g.board.size()
+	await _click(ed.canvas.file_buttons[pid].get_center())
+	check(g.board.size() == before, "clicking it files nothing")
+
+	# File, then update, from the card.
+	ed.board.nodes[pid].erase("draft")
+	ed.board.nodes[pid].erase("pick")
+	ed.board.nodes[pid].conclusion = {"type": "evil", "target": subject.id, "at": ed.board.view.alignment_epoch}
+	var card: String = ed.add_evidence(number)
+	ed._session_changed()
+	ed.canvas.fit_case(true)
+	await _frames(3)
+	check(not ed.note.visible, "adding a card says nothing: the card shows it")
+	ed._begin_link(card)
+	check(ed.note.visible and "Esc" in ed.status.text and (ed._note_fade == null or not ed._note_fade.is_valid()), "while linking, the note says what to click and stays")
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	ed.canvas._gui_input(esc)
+	check(not ed.note.visible and ed.canvas.linking == "", "Esc clears it")
+	ed._begin_link(card)
+	ed._select_card(pid)
+	check(not ed.note.visible and ed.board.links.size() == 1, "a link made says nothing: the string shows it")
+	ed._begin_link(card)
+	ed._select_card(pid)
+	await _frames(2)
+	check(ed.note.visible and ed.status.text == "These cards are already linked." and ed._note_fade != null and ed._note_fade.is_valid(), "a refused link says why, then fades")
+	var over_canvas: Rect2 = ed.canvas.get_global_rect()
+	check(over_canvas.encloses(ed.note.get_global_rect()), "the note sits over the cards (%s in %s)" % [ed.note.get_global_rect(), over_canvas])
+	# A second premise is selected: the button files the card it's on, not the selection.
+	var other: String = ed.board.add_blank_premise(Vector2(700, 40))
+	ed.board.selected = other
+	ed.canvas.fit_case(true)
+	ed._session_changed()
+	await _frames(3)
+	await _click(ed.canvas.file_buttons[pid].get_center())
+	var filed: int = int(ed.files.get(pid, 0))
+	check(filed > 0 and g.board[filed - 1].conclusion.a == subject.id, "the button on the card files that case")
+	check(ed.status.text.begins_with("Filed as case #%d." % filed) and ed.note.visible, "and the note says so: %s" % ed.status.text)
+	check(ed.file_state(pid).label == "Update case" and ed.file_state(pid).number == filed and ed.file_state(other).label == "File case", "it now reads Update case; the other premise's still reads File case")
+	await _click(ed.canvas.file_buttons[pid].get_center())
+	check(ed.status.text.begins_with("Updated case #"), "again, it updates: %s" % ed.status.text)
+
+	# Clear and undo.
+	var nodes: Dictionary = ed.board.nodes.duplicate(true)
+	var links: Array = ed.board.links.duplicate(true)
+	var files: Dictionary = ed.files.duplicate(true)
+	var cards: int = g.board.size()
+	ed.clear_button.pressed.emit()
+	await _frames(3)
+	check(ed.board.nodes.size() == 1 and ed.board.nodes.values()[0].get("draft", false) and ed.board.links.is_empty() and not ed.undo_button.disabled, "Clear Workshop leaves one blank premise, without asking")
+	check(g.board.size() == cards and not g.board[filed - 1].get("deleted", false) and ed.file_state(ed.board.selected).label == "File case", "the filed case stays filed, and the blank premise isn't it")
+	ed.undo_button.pressed.emit()
+	await _frames(3)
+	check(JSON.stringify(ed.board.nodes) == JSON.stringify(nodes) and ed.board.links == links and ed.files == files and ed.undo_button.disabled, "Undo brings everything back, filings too")
+
+	# The tutorial's lock.
+	ed.file_lock = "Not yet."
+	check(ed.file_state(pid).disabled and ed.file_state(pid).tip == "Not yet.", "a locked File button says why")
+	print("Workshop layout: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails else 0)

@@ -56,7 +56,7 @@ func _select_card(id: String) -> void:
 		var error: String = board.connect_cards(from, id)
 		Sfx.cue(self, "link" if error == "" else "refuse")   # the string tied (sfx catalog §3; Michael, Dec 19)
 		_session_changed()
-		status.text = error if error != "" else "Connected. The link's evidence is shared, not counted again."
+		say(error)   # "" clears the note: the string on the canvas shows the link (Michael, Dec 22)
 		return
 	board.selected = id
 	if board.nodes[id].kind == "premise" and not board.nodes[id].conclusion.is_empty():
@@ -67,7 +67,7 @@ func _select_card(id: String) -> void:
 func _begin_link(id: String) -> void:
 	canvas.linking = id
 	canvas.queue_redraw()
-	status.text = "Linking from %s. Click a destination card; Esc cancels." % board.title(id)
+	say("Linking from %s. Click a destination card; Esc cancels." % board.title(id), "guide")
 
 func _open_answer(id: String) -> void:
 	# Premises have no Details entry (Dec 1): their fields on the card are the editor.
@@ -127,13 +127,13 @@ func _context_action(action: int) -> void:
 		var error = board.add_modifier(context_id, ["misled", "lying"][action - 200])
 		_session_changed()
 		if error != "":
-			status.text = error
+			say(error)
 	elif action in [210, 211]:
 		# The passing-on starts as a lie, the original as an honest mistake; the card's chips change it.
 		var error_r = board.add_modifier(context_id, "lying" if action == 210 else "misled", "transmission" if action == 210 else "original")
 		_session_changed()
 		if error_r != "":
-			status.text = error_r
+			say(error_r)
 	elif action == 203:
 		board.remove_modifier(context_id)
 		_session_changed()

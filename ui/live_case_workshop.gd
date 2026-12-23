@@ -23,9 +23,13 @@ var filed_row: HFlowContainer
 var undo_button: Button
 var _undo: Dictionary = {}
 var fullscreen_btn: Button
-var tools: VBoxContainer   # the left buttons column, floating over the canvas (Dec 7)
+var top_row: HFlowContainer      # the title, and what adds things to the case (Michael, Dec 22)
+var bottom_row: HFlowContainer   # clear, undo and the view buttons, along the bottom
+var solver_menu: MenuButton
+var clear_button: Button
+var note: PanelContainer         # why something was refused, or what was filed, over the cards
+var _note_fade: Tween
 var _initial_fit_running := false   # a first-open fit is already waiting (Dec 7)
-const TOOLS_INSET := 8.0   # px between the canvas edge and the floating tools column
 var _numbers_key = []
 var _numbers: Array = []
 var field_menu: PopupMenu
@@ -44,8 +48,11 @@ var files: Dictionary = {}
 ## can name the answers it carries over from an earlier one.
 var filed_answers: Dictionary = {}
 
-var file_button: Button
-const FILE_NEEDS_CASE = "Select a case to file it."   # Approved by Michael (Nov 30)
+## Each premise has its own File button, drawn on its card (Michael, Dec 22). While this isn't "",
+## they're all locked, and it says why (the tutorial).
+var file_lock: String = ""
+const FILE_NEEDS_CASE = "Choose who and what you're arguing first."   # DRAFT, for Michael (was "Select a case to file it.")
+enum SolverItem { CIRCUMSTANTIAL, TRACE, WHEREABOUTS }
 
 ## The claim menu (premises pass step 2): one entry per question the solver asks. "Is
 ## Marked" was "holds a secret" with Marked (its own premise again in the burdens prototype); "bluffing" and "told the truth" were "evil" and
@@ -107,15 +114,35 @@ func _ready() -> void:
 	add_child(margin)
 	var page = VBoxContainer.new()
 	margin.add_child(page)
-	var title_row = HBoxContainer.new()
+	var title_row = HFlowContainer.new()
+	title_row.add_theme_constant_override("h_separation", 10)
 	page.add_child(title_row)
+	top_row = title_row
 	var title = _label(title_row, "Case Workshop", 28, "accent")
 	UITheme.set_headline(title, 28)   # Michael, Nov 29
+	_one_line(title)
 	title.tooltip_text = "Build a case: add a premise, bring in cards from the board (double-click or drag them here), link them, answer their questions, then file and present it.\nDrag a card back out to the left, or right-click it, to remove it. Drafts are kept for this case only."
 	title.mouse_filter = Control.MOUSE_FILTER_PASS
-	var title_space = Control.new()
-	title_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_row.add_child(title_space)
+	# What adds things to the case shares the title's row, the rest runs along the bottom, and the
+	# canvas has the whole width between (Michael, Dec 22). Both rows wrap when the drawer is narrow.
+	var add_button = _button(title_row, "Add Premise", func(): Fields.add_premise(self))
+	add_button.tooltip_text = "Adds a blank premise. Click its fields to choose who and what you're arguing."
+	var add_profile_btn = _button(title_row, "Add Profile Info", _open_add_profile_menu)
+	add_profile_btn.name = "AddProfileInfo"
+	add_profile_btn.tooltip_text = "Adds a townsfolk profile card with selectable Home & Work, Haunts, Personality, and Bonds facets."
+	solver_menu = MenuButton.new()
+	solver_menu.name = "SolverTools"
+	solver_menu.text = "Solver Tools ▾"
+	solver_menu.flat = false
+	solver_menu.tooltip_text = TermDefs.TIPS.solver_tools
+	var sp: PopupMenu = solver_menu.get_popup()
+	for item in [["Circumstantial Evidence", SolverItem.CIRCUMSTANTIAL, TermDefs.TIPS.add_circumstantial],
+			["Trace Solver", SolverItem.TRACE, TermDefs.TIPS.open_trace_solver],
+			["Whereabouts Solver", SolverItem.WHEREABOUTS, "Opens the Whereabouts panel to cross-reference who was where on a day and commit one Whereabouts card citing your record of that day."]]:
+		sp.add_item(item[0], item[1])
+		sp.set_item_tooltip(sp.get_item_index(item[1]), item[2])
+	sp.id_pressed.connect(_solver_action)
+	title_row.add_child(solver_menu)
 	debug_menu = MenuButton.new()
 	debug_menu.text = "Debug ▾"
 	debug_menu.flat = false
@@ -130,24 +157,9 @@ func _ready() -> void:
 	dp.add_item("Show recorded listener breakdowns", DebugItem.WHY_SHOW)
 	dp.id_pressed.connect(_debug_action)
 	title_row.add_child(debug_menu)
-	# The toolbar floats over the canvas (Dec 7), it is not a column beside it:
-	# there is no solid background behind the buttons to remove — the "solid" was
-	# the screen navy plus the buttons' own opaque cream plaques. The column is a
-	# child of the editor (drawn over the canvas, which now spans the page), the
-	# container and its spacer are click-through so canvas drag-pan, box-select
-	# and card clicks still work underneath, and only the buttons take input.
-	# The add-things buttons run down from the top, the view/undo buttons anchor
-	# to the bottom, and a flexible spacer between the sections pushes the second
-	# group down. The Debug menu (title row), the filed-cases row and the bottom
-	# actions row stay where they were.
-	var body_row = HBoxContainer.new()
-	body_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	page.add_child(body_row)
-	tools = VBoxContainer.new()
-	tools.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(tools)
-	_layout_tools.call_deferred()
-	resized.connect(_layout_tools)
+	for b in title_row.get_children():
+		if b is Button:
+			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	# Kept off-screen for callers that still set a person/type before _add_premise.
 	premise_person = OptionButton.new()
 	premise_type = OptionButton.new()
@@ -157,41 +169,17 @@ func _ready() -> void:
 	# Hidden children, so they're freed with the page (orphans leaked their popups' viewports at exit).
 	for hidden in [premise_person, premise_type]:
 		hidden.visible = false
-		tools.add_child(hidden)
-	var add_button = _button(tools, "Add premise", func(): Fields.add_premise(self))
-	add_button.tooltip_text = "Adds a blank premise. Click its fields to choose who and what you're arguing."
-	var add_profile_btn = _button(tools, "Add Townsfolk Profile Info", _open_add_profile_menu)
-	add_profile_btn.name = "AddProfileInfo"
-	add_profile_btn.tooltip_text = "Adds a townsfolk profile card with selectable Home & Work, Haunts, Personality, and Bonds facets."
-	var add_circ_btn = _button(tools, "Add Circumstantial Evidence", add_circumstantial_hub)
-	add_circ_btn.name = "AddCircumstantialHub"
-	add_circ_btn.tooltip_text = TermDefs.TIPS.add_circumstantial
-	var trace_solver_btn = _button(tools, "Trace Solver", func(): trace_solver_requested.emit({}))
-	trace_solver_btn.name = "OpenTraceSolver"
-	trace_solver_btn.tooltip_text = TermDefs.TIPS.open_trace_solver
-	var loc_solver_btn = _button(tools, "Whereabouts Solver", func(): location_solver_requested.emit({}))
-	loc_solver_btn.name = "OpenLocationSolver"
-	loc_solver_btn.tooltip_text = "Opens the Whereabouts panel to cross-reference who was where on a day and commit one Whereabouts card citing your record of that day."
-	var tools_spacer = Control.new()
-	tools_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	tools_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tools.add_child(tools_spacer)
-	undo_button = _button(tools, "Undo remove", _undo_remove)
-	undo_button.disabled = true
-	undo_button.tooltip_text = TermDefs.TIPS.undo_remove
-	_button(tools, "All cards", func(): canvas.fit_case(true)).tooltip_text = TermDefs.TIPS.all_cards
-	_button(tools, "Fit case", func(): canvas.fit_case()).tooltip_text = TermDefs.TIPS.fit_case
-	fullscreen_btn = _button(tools, "Fullscreen", func(): fullscreen_toggled.emit())
-	fullscreen_btn.name = "WorkshopFullscreen"
-	fullscreen_btn.tooltip_text = "Give the Workshop the whole window (and back). Drag on empty canvas to box-select cards (drag one to move them all, Delete to remove them); right-drag to pan."
-	# Buttons expand to fill the column width, so the column is one even width.
-	for child in tools.get_children():
-		if child is Button:
-			child.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		add_child(hidden)
 	var right = VBoxContainer.new()
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body_row.add_child(right)
-	context_label = _label(right, "", 16)
+	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page.add_child(right)
+	var info = HFlowContainer.new()
+	info.add_theme_constant_override("h_separation", 22)
+	right.add_child(info)
+	context_label = _one_line(_label(info, "", 16))
+	selection_label = _one_line(_label(info, "", 16))
+	support_label = _one_line(_label(info, "", 15, "accent"))
+	support_label.name = "EvaluatorSupport"
 	filed_row = HFlowContainer.new()
 	right.add_child(filed_row)
 	canvas = CanvasView.new()
@@ -205,10 +193,13 @@ func _ready() -> void:
 	canvas.cards_dropped.connect(func(numbers): cards_dropped.emit(numbers))
 	canvas.removal_requested.connect(remove_node)
 	canvas.group_removal_requested.connect(remove_nodes)
+	canvas.file_requested.connect(file_premise)
+	canvas.link_cancelled.connect(func(): say(""))
+	canvas.file_state = file_state
 	canvas.field_requested.connect(func(id, field): Fields.field_popup(self, id, field))
 	canvas.detail_label = func(node): return Fields.detail_label(self, node)
 	canvas.tooltip_text = "Case Workshop"
-	canvas.resized.connect(_layout_tools)
+	canvas.resized.connect(_place_note)
 	field_menu = PopupMenu.new()
 	_add_subwindow(field_menu)
 	field_menu.id_pressed.connect(func(index): Fields.field_chosen(self, index))
@@ -232,16 +223,29 @@ func _ready() -> void:
 	juror_timer.wait_time = 0.45
 	juror_timer.timeout.connect(_run_test_juror)
 	add_child(juror_timer)
-	var actions = HFlowContainer.new()
-	right.add_child(actions)
-	selection_label = _label(actions, "", 17)
-	file_button = _button(actions, "File / update case", _file)
-	file_button.name = "FileLiveCase"
-	Sfx.mark(file_button, "none")   # _file() plays the seal, or the refusal (sfx catalog §3)
-	support_label = _label(right, "", 15, "accent")
-	support_label.name = "EvaluatorSupport"
-	support_label.custom_minimum_size.y = 24
-	status = _label(right, "", 15, "muted")
+	bottom_row = HFlowContainer.new()
+	bottom_row.add_theme_constant_override("h_separation", 10)
+	right.add_child(bottom_row)
+	clear_button = _button(bottom_row, "Clear Workshop", clear_workshop)
+	clear_button.tooltip_text = TermDefs.TIPS.clear_workshop
+	undo_button = _button(bottom_row, "Undo", _undo_remove)
+	undo_button.disabled = true
+	undo_button.tooltip_text = TermDefs.TIPS.undo_remove
+	_button(bottom_row, "All cards", func(): canvas.fit_case(true)).tooltip_text = TermDefs.TIPS.all_cards
+	_button(bottom_row, "Fit case", func(): canvas.fit_case()).tooltip_text = TermDefs.TIPS.fit_case
+	fullscreen_btn = _button(bottom_row, "Fullscreen", func(): fullscreen_toggled.emit())
+	fullscreen_btn.name = "WorkshopFullscreen"
+	fullscreen_btn.tooltip_text = "Give the Workshop the whole window (and back). Drag on empty canvas to box-select cards (drag one to move them all, Delete to remove them); right-drag to pan."
+	note = PanelContainer.new()
+	note.name = "WorkshopNote"
+	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status = Label.new()
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status.add_theme_font_size_override("font_size", 16)
+	status.add_theme_color_override("font_color", Color("2c2720"))
+	note.add_child(status)
+	note.hide()
+	add_child(note)
 	context_menu = PopupMenu.new()
 	_add_subwindow(context_menu)
 	context_menu.id_pressed.connect(_context_action)
@@ -267,6 +271,56 @@ func _ready() -> void:
 	_window_body(preview_window).add_child(result_output)
 	refresh()
 
+## A label on one line, as wide as its text, for the rows that wrap.
+func _one_line(label: Label) -> Label:
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	label.size_flags_horizontal = Control.SIZE_FILL
+	return label
+
+func _solver_action(item: int) -> void:
+	match item:
+		SolverItem.CIRCUMSTANTIAL:
+			add_circumstantial_hub()
+		SolverItem.TRACE:
+			trace_solver_requested.emit({})
+		SolverItem.WHEREABOUTS:
+			location_solver_requested.emit({})
+
+const NOTE_EDGES = {"refuse": Color("b55a4c"), "done": Color("5f9a55"), "guide": Color("c9a24a")}
+const NOTE_WIDTH = 620.0
+
+## A short note over the bottom of the cards: red-edged for a refusal, green for something done.
+## They fade; "guide" (what to click next) stays until it's done or cancelled. "" clears it. What the
+## canvas already shows, a card added or a link tied, isn't said (Michael, Dec 22).
+func say(text_value: String, kind: String = "refuse") -> void:
+	status.text = text_value
+	if _note_fade != null:
+		_note_fade.kill()
+	note.visible = text_value != ""
+	if text_value == "":
+		return
+	note.modulate.a = 1.0
+	note.add_theme_stylebox_override("panel", UITheme.flat(Color("f3e9d2"), NOTE_EDGES.get(kind, NOTE_EDGES.refuse), 2, 6, 10))
+	_place_note()
+	if kind == "guide" or not is_inside_tree():
+		return
+	_note_fade = create_tween()
+	_note_fade.tween_interval(3.0 + text_value.length() * 0.05)   # time to read it
+	if not GameSettings.reduced_motion():
+		_note_fade.tween_property(note, "modulate:a", 0.0, 0.6)
+	_note_fade.tween_callback(note.hide)
+
+func _place_note() -> void:
+	if note == null or not note.visible or canvas.size.x <= 0.0:
+		return
+	var font: Font = status.get_theme_font("font")
+	var text_w: float = font.get_string_size(status.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 4.0
+	var width: float = minf(text_w, minf(NOTE_WIDTH, canvas.size.x - 60.0))
+	status.custom_minimum_size = Vector2(width, font.get_multiline_string_size(status.text, HORIZONTAL_ALIGNMENT_LEFT, width, 16).y)
+	note.reset_size()
+	var origin: Vector2 = canvas.get_global_position() - get_global_position()
+	note.position = origin + Vector2((canvas.size.x - note.size.x) / 2.0, canvas.size.y - note.size.y - 14.0)
+
 func refresh() -> void:
 	if canvas == null:
 		return
@@ -280,6 +334,7 @@ func refresh() -> void:
 		# Nothing from the previous case's board carries over: its undo snapshot and the
 		# box selection hold node ids the new board may reuse.
 		_undo = {}
+		say("")
 		if undo_button != null:
 			undo_button.disabled = true
 		if canvas.get("group") != null:
@@ -343,7 +398,7 @@ func refresh() -> void:
 func _open_add_profile_menu() -> void:
 	if board == null or board.view.people.is_empty():
 		return
-	var opener: Button = tools.get_node("AddProfileInfo")
+	var opener: Button = top_row.get_node("AddProfileInfo")
 	if preload("res://ui/column_menus.gd").reopening(field_menu, opener.get_instance_id()):
 		return
 	field_menu.clear()
@@ -522,8 +577,7 @@ func _bg_add(index: int, from: bool) -> void:
 	if index < 0 or index >= _bg_people.size():
 		return
 	var person: String = _bg_people[index]
-	var ids: Array = add_evidence_many(readings_for(person, from))
-	status.text = "Added %d reading%s %s %s." % [ids.size(), "" if ids.size() == 1 else "s", "from" if from else "about", g.w.by_id[person].name]
+	add_evidence_many(readings_for(person, from))
 
 ## A person's voting and nomination record (Michael, Dec 7): every vote card where they voted
 ## for or against, or made the nomination, in board order.
@@ -541,23 +595,7 @@ func votes_for(person: String) -> Array:
 func _bg_add_votes(index: int) -> void:
 	if index < 0 or index >= _bg_people.size():
 		return
-	var person: String = _bg_people[index]
-	var ids: Array = add_evidence_many(votes_for(person))
-	status.text = "Added %d vote%s from %s's record." % [ids.size(), "" if ids.size() == 1 else "s", g.w.by_id[person].name]
-
-## Keep the floating tools column over the canvas's top-left corner, sized to the
-## widest button and the canvas height, and tell the canvas where the column ends
-## (its drag-out-to-remove label is drawn clear of it). Runs on resize and after
-## layout; a no-op until the canvas has a size.
-func _layout_tools() -> void:
-	if tools == null or canvas == null or not is_inside_tree():
-		return
-	if canvas.size.x <= 0.0 or canvas.size.y <= 0.0:
-		return
-	var origin: Vector2 = canvas.get_global_position() - get_global_position()
-	tools.position = origin + Vector2(TOOLS_INSET, TOOLS_INSET)
-	tools.size = Vector2(tools.get_combined_minimum_size().x, canvas.size.y - TOOLS_INSET * 2.0)
-	canvas.overlay_width = TOOLS_INSET + tools.size.x
+	add_evidence_many(votes_for(_bg_people[index]))
 
 ## Fit the fresh case's first view. The fit needs the canvas laid out at its open
 ## size, so it waits for the sheet to actually open: fitting one frame after refresh
@@ -577,7 +615,6 @@ func _wait_for_open_and_fit() -> void:
 		if not is_instance_valid(canvas):
 			break
 		if canvas.visible and canvas.size.x > 0.0 and canvas.size.y > 0.0:
-			_layout_tools()
 			canvas.fit_case_initial()
 			break
 	_initial_fit_running = false
@@ -596,12 +633,7 @@ func _sync() -> void:
 		return
 	session.case_data = board.compile(case_root)
 	selection_label.text = "Selected: " + board.title(board.selected)
-	# Filing needs a case selected: greyed out until one is, and the tooltip says why (Nov 30).
-	# Presenting is by typed command now (Dec 1), so the File button reads the premise check
-	# directly instead of the old Present button's state.
-	var premise_ok: bool = board.nodes[board.selected].kind == "premise" and not board.nodes[board.selected].get("conclusion", {}).is_empty()
-	file_button.disabled = not premise_ok
-	file_button.tooltip_text = FILE_NEEDS_CASE if file_button.disabled else TermDefs.TIPS.file_case
+	var premise_ok: bool = _fileable(board.selected)
 	if premise_ok:
 		var compiled: Dictionary = board.compile(board.selected)
 		var check = Live.status(g, compiled)
@@ -653,7 +685,6 @@ func _edit() -> void:
 	board.version += 1
 	_session_changed()
 	_refresh_case()
-	status.text = "Draft updated. File and present it again to replace the previous argument for that listener."
 
 func _refresh_case() -> void:
 	if answer_id == "" or not board.nodes.has(answer_id):
@@ -684,7 +715,7 @@ func _refresh_case() -> void:
 					answer_window.hide()
 					_session_changed()
 					if why != "":
-						status.text = why).tooltip_text = TermDefs.TIPS.doubt_report
+						say(why)).tooltip_text = TermDefs.TIPS.doubt_report
 			_button(case_box, "Remove the contradiction", func(): board.remove_contradiction(contradicted); answer_window.hide(); _session_changed())
 		_button(case_box, "Done", func(): answer_window.hide(); _session_changed())
 	elif node.kind == "profile_info":
@@ -796,7 +827,7 @@ func _refresh_case() -> void:
 				answer_window.hide()
 				_session_changed()
 				if why != "":
-					status.text = why).tooltip_text = TermDefs.TIPS.doubt_report
+					say(why)).tooltip_text = TermDefs.TIPS.doubt_report
 		_button(case_box, "Restore separate cards", func(): board.unmerge(answer_id); answer_window.hide(); _session_changed()).tooltip_text = TermDefs.TIPS.unmerge
 
 ## Why each way of challenging this reading is greyed, or "" where it's open, in the dropdown's
@@ -815,12 +846,34 @@ static func challenge_refusals(view: Dictionary, card: Dictionary, side: String)
 		out[2] = TermDefs.TIPS.why_not_relayed
 	return out
 
+## Whether premise `id` argues something yet, so it can be filed.
+func _fileable(id: String) -> bool:
+	return board.nodes.has(id) and board.nodes[id].kind == "premise" and not board.nodes[id].get("conclusion", {}).is_empty()
+
+## How premise `id`'s card draws its File button: {label, disabled, tip, number}.
+func file_state(id: String) -> Dictionary:
+	var number: int = int(files.get(id, 0))
+	var tip: String = TermDefs.TIPS.file_case
+	if file_lock != "":
+		tip = file_lock
+	elif not _fileable(id):
+		tip = FILE_NEEDS_CASE
+	return {"label": "Update case" if number > 0 else "File case", "disabled": file_lock != "" or not _fileable(id), "tip": tip, "number": number}
+
+func file_premise(id: String) -> void:
+	if file_state(id).disabled:
+		return
+	board.selected = id
+	_file()
+	_sync()
+	canvas.queue_redraw()
+
 func _file() -> int:
 	if g.w != case_world:
 		refresh()
 		return -1
 	if board.nodes[board.selected].kind != "premise" or board.nodes[board.selected].conclusion.is_empty():
-		status.text = "Select a premise with a claim to file."
+		say(FILE_NEEDS_CASE)
 		Sfx.cue(self, "refuse")
 		return -1
 	var value = board.compile(board.selected)
@@ -833,20 +886,20 @@ func _file() -> int:
 		preload("res://ui/tutorial.gd").note(g, "file", [value, previous])
 	if number > 0:
 		files[board.selected] = number
-		var originals: Array = Live.supports(g, value).numbers
-		status.text = "Filed / updated case #%d with originals %s. %d disconnected evidence cards are scratch work. Nobody's beliefs change until presentation." % [number, str(originals), board.nodes.values().filter(func(n): return n.kind == "evidence" and n.card not in value.cards).size()]
+		var filed_text: String = ("Updated case #%d." if previous > 0 else "Filed as case #%d.") % number + " No one's beliefs change until you present it."
 		var carried: Array = board.carried_answers(value.get("answers", {}), filed_answers, revisions(g, number))
 		filed_answers[str(number)] = value.get("answers", {}).duplicate(true)
 		var carried_note_text: String = carried_note(carried) if not carried.is_empty() else ""
 		if carried_note_text != "":
-			status.text += " " + carried_note_text
+			filed_text += " " + carried_note_text
 		if not weakens.is_empty():
-			status.text = str(weakens.text) + ". " + status.text
+			filed_text = str(weakens.text) + ". " + filed_text
+		say(filed_text, "done")
 		_store()
 		Sfx.cue(self, "file")   # the wax seal pressed (sfx catalog §3; Michael, Dec 19)
 		filed.emit()
 	else:
-		status.text = g.last_error
+		say(g.last_error)
 		Sfx.cue(self, "refuse")
 	return number
 
@@ -897,7 +950,7 @@ func _preview_effectiveness() -> void:
 func _withdraw_window() -> void:
 	var number: int = files.get(board.selected, 0)
 	if number <= 0:
-		status.text = "Select a filed premise to withdraw its endorsement."
+		say("Select a filed premise to withdraw its endorsement.")
 		return
 	var window = Window.new()
 	window.title = "Developer withdrawal · case #%d" % number
@@ -910,7 +963,7 @@ func _withdraw_window() -> void:
 	_button(body, "Withdraw for selected listener", func():
 		g.workshop_retract(number, g.w.npcs[person.selected].id)
 		preload("res://ui/tutorial.gd").note(g, "retract", [number, g.w.npcs[person.selected].id])
-		status.text = "Endorsement withdrawn for " + g.w.npcs[person.selected].name
+		say("Endorsement withdrawn for " + g.w.npcs[person.selected].name, "done")
 		window.queue_free())
 	window.popup_centered_clamped()
 
@@ -935,7 +988,7 @@ func _debug_action(id: int) -> void:
 ## the test juror, where the probability goes instead, and each card's status and share.
 func _why_test_juror() -> void:
 	if board.nodes[board.selected].kind != "premise" or board.nodes[board.selected].conclusion.is_empty():
-		status.text = "Select a premise to explain."
+		say("Select a premise to explain.")
 		return
 	result_output.text = "Working out why…"
 	preview_window.popup_centered_clamped()
@@ -958,7 +1011,7 @@ func _refresh_filed() -> void:
 	var shown: Array = files.keys().filter(func(id): return board.nodes.has(id) and files[id] > 0)
 	if shown.is_empty():
 		return
-	_label(filed_row, "Filed:", 15, "muted")
+	_one_line(_label(filed_row, "Filed:", 15, "muted"))
 	for id in shown:
 		var key: String = id
 		var b = _button(filed_row, "#%d %s" % [files[id], board.title(id)], func():
@@ -967,7 +1020,29 @@ func _refresh_filed() -> void:
 		# The release build has no command line (Steward #833 A12, Michael Dec 7).
 		b.tooltip_text = ("Case #%d." % files[id]) if GameSettings.release_ui() else "Case #%d. Present it with `present %d` at the meeting." % [files[id], files[id]]
 		if id == board.selected:
-			b.add_theme_color_override("font_color", WorkshopSkin.color("accent"))
+			b.add_theme_color_override("font_color", Color("7a1f1a"))   # gold on the plaque couldn't be read
+
+## Take every card off the Workshop, leaving one blank premise. It doesn't ask: Undo brings everything
+## back, and filed cases stay filed (Michael, Dec 22).
+func clear_workshop() -> void:
+	if board == null:
+		return
+	_undo = {"canvas": board.export_data(), "root": case_root, "files": files.duplicate(true)}
+	board.nodes = {}
+	board.links = []
+	board.selected = board.add_blank_premise(Vector2(40, 40))
+	board.version += 1
+	case_root = board.selected
+	files = {}
+	answer_window.hide()
+	answer_id = ""
+	canvas.group = []
+	canvas.fresh = {}
+	canvas.linking = ""
+	undo_button.disabled = false
+	_session_changed()
+	canvas.fit_case_initial()
+	say("Workshop cleared. Undo brings it all back.", "done")   # DRAFT, for Michael
 
 ## Remove a card from the canvas (drag out, or right-click). One step of undo.
 func remove_node(id: String) -> void:
@@ -976,16 +1051,14 @@ func remove_node(id: String) -> void:
 	if g != null and g.has_meta("tutorial"):
 		var tut = g.get_meta("tutorial")
 		if tut != null and is_instance_valid(tut) and tut.board_gate().begins_with("workshop_"):
-			status.text = tut.reason(tut.current())
+			say(tut.reason(tut.current()))
 			return
-	var title_text: String = board.title(id)
 	_undo = {"canvas": board.export_data(), "root": case_root, "files": files.duplicate(true)}
 	_remove_one(id)
 	if not board.nodes.has(case_root):
 		case_root = board.selected
 	undo_button.disabled = false
 	_session_changed()
-	status.text = "Removed %s from the Workshop. The original stays on the case board." % title_text
 
 ## Remove a box selection in one step of undo (Nov 10).
 func remove_nodes(ids: Array) -> void:
@@ -994,7 +1067,7 @@ func remove_nodes(ids: Array) -> void:
 	if g != null and g.has_meta("tutorial"):
 		var tut = g.get_meta("tutorial")
 		if tut != null and is_instance_valid(tut) and tut.board_gate().begins_with("workshop_"):
-			status.text = tut.reason(tut.current())
+			say(tut.reason(tut.current()))
 			return
 	var present: Array = ids.filter(func(i): return board.nodes.has(i))
 	if present.is_empty():
@@ -1010,7 +1083,6 @@ func remove_nodes(ids: Array) -> void:
 		case_root = board.selected
 	undo_button.disabled = false
 	_session_changed()
-	status.text = "Removed %d cards from the Workshop. The originals stay on the case board." % present.size()
 
 func _remove_one(id: String) -> void:
 	var node: Dictionary = board.nodes[id]
@@ -1052,7 +1124,7 @@ func _undo_remove() -> void:
 	_undo = {}
 	undo_button.disabled = true
 	_session_changed()
-	status.text = "Restored."
+	say("")
 
 func _extend_context(id: String) -> void:
 	if board.nodes.has(id):

@@ -124,13 +124,13 @@ func _run() -> void:
 	check(floor != null and floor.tooltip_text == "Put a filed case to the whole town. Once per meeting.", "the floor button is 'Present a case…' with its tooltip (%s)" % (floor.tooltip_text if floor != null else "<missing>"))
 	check(not _labels(scene).has("Present a deduction to everyone…"), "the old 'Present a deduction' label is gone")
 
-	# File / update case: greyed out, with a reason, until a case is selected.
+	# A premise's File button: greyed out, with a reason, until it argues something.
 	scene._open_live_workshop()
 	await process_frame
 	var ws = scene.case_view.workshop.editor
 	ws._sync()
-	var fb: Button = ws.file_button
-	check(fb != null and fb.disabled and fb.tooltip_text == ws.FILE_NEEDS_CASE, "File is greyed out with a reason when no case is selected")
+	var filing: Dictionary = ws.file_state(ws.board.selected)
+	check(filing.disabled and filing.tip == ws.FILE_NEEDS_CASE, "File is greyed out with a reason on a blank premise")
 
 	# A block reading names its residents, the dead marked.
 	var blk: String = g.w.npcs[0].home_block

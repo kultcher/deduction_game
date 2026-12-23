@@ -7,6 +7,8 @@ signal context_requested(id: String)
 signal layout_changed
 signal cards_dropped(numbers: Array)     # board cards dragged onto the Workshop
 signal removal_requested(id: String)     # a card dragged out past the left edge
+signal file_requested(id: String)        # a premise's own File button
+signal link_cancelled
 signal field_requested(id: String, field: String)  # a field on a card was clicked
 signal group_removal_requested(ids: Array)   # Delete with a box selection (Nov 10)
 signal background_context_requested(at: Vector2)   # a right-click (not a drag) on empty canvas
@@ -24,9 +26,6 @@ const TermDefs = preload("res://ui/term_defs.gd")
 var model
 var zoom = 0.85
 var pan = Vector2(50, 10)
-## Screen px from the canvas's left edge to the end of the floating tools column
-## (Dec 7): the drag-out-to-remove label is drawn clear of it. 0 when no column floats.
-var overlay_width := 0.0
 var linking = ""
 var hit: Dictionary = {}
 var drag = ""
@@ -51,6 +50,8 @@ var _right_from = null
 var edge_marks: Array = []
 var fields: Dictionary = {}   # id -> [{rect, field}] clickable fields, in screen space
 var tips: Array = []          # [{rect, text}] tooltips for drawn badges and fields
+var file_buttons: Dictionary = {}     # premise id -> screen rect of its File button
+var file_state: Callable    # (id) -> {label, disabled, tip, number}: how a premise draws that button
 var answer_buttons: Dictionary = {}   # id -> screen rect of the card's Details button
 var badges: Dictionary = {}   # id -> {category, text, reason, ready, issues} from the test juror
 var clashing: Dictionary = {} # card ids the test juror says clash with the chosen explanation
@@ -180,6 +181,7 @@ func _draw() -> void:
 	fields.clear()
 	tips.clear()
 	answer_buttons.clear()
+	file_buttons.clear()
 	for id in model.nodes:
 		if not model.nodes[id].has("merged"):
 			hit[id] = _screen(world_rect(id))
@@ -233,7 +235,7 @@ func _draw() -> void:
 		draw_rect(br, Color("7fc4ff"), false, 1.5)
 	if drag_out:
 		draw_rect(Rect2(Vector2.ZERO, Vector2(10, size.y)), Color(0.85, 0.3, 0.25, 0.9))
-		draw_string(font, Vector2(overlay_width + 18, 30), "Release to remove from the Workshop", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 0.75, 0.7))
+		draw_string(font, Vector2(18, 30), "Release to remove from the Workshop", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 0.75, 0.7))
 
 func _draw_card(id: String, rect: Rect2) -> void:
 	var node: Dictionary = model.nodes[id]
@@ -298,6 +300,9 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 	_card_frame(id, rect, paper, Color("665c4c"))
 	draw_rect(Rect2(rect.position, Vector2(rect.size.x, 38 * zoom)), header)
 	var label: String = "Premise" if draft or not conclusion.is_empty() else "Supporting premise"
+	var filing: Dictionary = file_state.call(id) if file_state.is_valid() else {}
+	if int(filing.get("number", 0)) > 0:
+		label = "Case #%d" % int(filing.number)
 	draw_string(font, rect.position + Vector2(14, 25) * zoom, label, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), ink)
 	# Strength chip (test juror) on the header, right-aligned.
 	var badge: Dictionary = badges.get(id, {})
@@ -398,6 +403,14 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 	var link = _link_rect(rect)
 	draw_style_box(CanvasSkin.flat(Color("f1e9d6"), Color("8c795c"), 1, 3, 0), link)
 	draw_string(font, link.position + Vector2(19, 20) * zoom, "Link", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), ink)
+	if not filing.is_empty():
+		var off: bool = filing.disabled
+		var file = file_rect(rect)
+		file_buttons[id] = file
+		draw_style_box(CanvasSkin.flat(Color("d9c9a8") if off else Color("7a3b2e"), Color("a8977a") if off else Color("4d241c"), 1, 3, 0), file)
+		var file_w: float = font.get_string_size(filing.label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		draw_string(font, file.position + Vector2((FILE_W - file_w) / 2.0, 20) * zoom, filing.label, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), Color("8f8266") if off else Color("fbf6ea"))
+		tips.append({"rect": file, "text": filing.tip})
 
 func _fs(base: int) -> int:
 	return maxi(1, roundi(base * zoom))
@@ -441,6 +454,12 @@ func _draw_face(person: String, center: Vector2, radius: float) -> void:
 func _answer_rect(rect: Rect2) -> Rect2:
 	return Rect2(rect.position + Vector2(15 * zoom, rect.size.y - 39 * zoom), Vector2(98, 28) * zoom)
 
+const FILE_W = 112.0
+
+## A premise's File button, in the corner where other cards have Details.
+func file_rect(rect: Rect2) -> Rect2:
+	return Rect2(rect.position + Vector2(12 * zoom, rect.size.y - 39 * zoom), Vector2(FILE_W, 28) * zoom)
+
 func _link_rect(rect: Rect2) -> Rect2:
 	return Rect2(rect.position + Vector2(rect.size.x - 98 * zoom, rect.size.y - 39 * zoom), Vector2(82, 28) * zoom)
 
@@ -476,9 +495,7 @@ func _draw_edge_marks() -> void:
 		edge_marks.append({"rect": r, "ids": buckets[b]})
 		tips.append({"rect": r, "text": "%d card%s this way. Click to look." % [n, "" if n == 1 else "s"]})
 
-## Bring these cards into view, centred in the canvas clear of the floating tools column
-## (overlay_width), keeping the zoom unless they won't fit. Centring on the full canvas left a
-## card partly under the buttons (Michael, Dec 12; the gap Muse noted in docs/handoff/2026-12-08-0119-muse-ui-batch-2.md).
+## Bring these cards into view, centred in the canvas, keeping the zoom unless they won't fit.
 func centre_on(ids: Array) -> void:
 	var bounds = Rect2()
 	var first = true
@@ -490,7 +507,7 @@ func centre_on(ids: Array) -> void:
 	if first:
 		return
 	if size.x > 0.0 and size.y > 0.0:
-		var fit: float = minf((size.x - overlay_width - 100) / bounds.size.x, (size.y - 60) / bounds.size.y)
+		var fit: float = minf((size.x - 100) / bounds.size.x, (size.y - 60) / bounds.size.y)
 		if fit < zoom:
 			zoom = clampf(fit, 0.35, 1.5)
 	pan = view_centre() - bounds.get_center() * zoom
@@ -583,7 +600,9 @@ func _gui_input(event: InputEvent) -> void:
 					field_requested.emit(chosen, f.field)
 					accept_event()
 					return
-			if event.double_click or (answer_buttons.has(chosen) and answer_buttons[chosen].has_point(event.position)):
+			if file_buttons.has(chosen) and file_buttons[chosen].has_point(event.position):
+				file_requested.emit(chosen)
+			elif event.double_click or (answer_buttons.has(chosen) and answer_buttons[chosen].has_point(event.position)):
 				answer_requested.emit(chosen)
 			elif _link_rect(hit[chosen]).has_point(event.position):
 				link_requested.emit(chosen)
@@ -610,6 +629,8 @@ func _gui_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and (linking != "" or not group.is_empty() or box_from != null):
 		# Something to cancel: cancel it and keep the key. With nothing to cancel, Esc goes on
 		# to the Case board (it closes, or leaves fullscreen).
+		if linking != "":
+			link_cancelled.emit()
 		linking = ""
 		group = []
 		box_from = null
@@ -622,15 +643,11 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 		queue_redraw()
 
-## The middle of the canvas clear of the tools column, where fits and centring aim.
+## The middle of the canvas, where fits and centring aim.
 func view_centre() -> Vector2:
-	return Vector2((size.x + overlay_width) / 2.0, size.y / 2.0)
+	return size / 2.0
 
-## left_offset < 0 (the default) keeps the fit clear of the tools column, so "All cards" and
-## "Fit case" don't park a card under the buttons either (Michael, Dec 12).
-func fit_case(all_evidence: bool = false, max_zoom: float = 1.1, left_offset: float = -1.0) -> void:
-	if left_offset < 0.0:
-		left_offset = overlay_width
+func fit_case(all_evidence: bool = false, max_zoom: float = 1.1) -> void:
 	var ids: Array = model.nodes.keys() if all_evidence else model.ancestors(model.selected)
 	var bounds = Rect2()
 	var first = true
@@ -640,20 +657,18 @@ func fit_case(all_evidence: bool = false, max_zoom: float = 1.1, left_offset: fl
 		bounds = world_rect(id) if first else bounds.merge(world_rect(id))
 		first = false
 	if not first:
-		zoom = clampf(minf((size.x - left_offset - 100) / bounds.size.x, (size.y - 60) / bounds.size.y), 0.35, max_zoom)
-		pan = Vector2((size.x + left_offset - bounds.size.x * zoom) / 2.0 - bounds.position.x * zoom, (size.y - bounds.size.y * zoom) / 2.0 - bounds.position.y * zoom)
+		zoom = clampf(minf((size.x - 100) / bounds.size.x, (size.y - 60) / bounds.size.y), 0.35, max_zoom)
+		pan = Vector2((size.x - bounds.size.x * zoom) / 2.0 - bounds.position.x * zoom, (size.y - bounds.size.y * zoom) / 2.0 - bounds.position.y * zoom)
 	queue_redraw()
 
 ## First open of a fresh case (Michael, Dec 7): fit like fit_case, but allow zooming
 ## in to INITIAL_ZOOM — the shared 1.1 cap left the premise card too small to read
 ## on the half-width sheet (it landed ~0.73x). The shared cap is untouched, so the
-## "All cards" / "Fit case" buttons still fit at most 1.1x. The fit also centres on
-## the canvas clear of the floating tools column (left_offset), so the premise
-## doesn't park underneath the buttons with its title clipped.
+## "All cards" / "Fit case" buttons still fit at most 1.1x.
 const INITIAL_ZOOM = 1.25
 
 func fit_case_initial() -> void:
-	fit_case(false, INITIAL_ZOOM, overlay_width)
+	fit_case(false, INITIAL_ZOOM)
 
 func _can_drop_data(_at: Vector2, data) -> bool:
 	return data is Dictionary and data.has("cards")
