@@ -196,7 +196,9 @@ const LINES = {
 	"gift_req_agree_watch": "At your word, I shall keep watch over {block} tonight!",
 	"readings_stand": "All I told you before still stands, alas!",
 	"present_accept_solid": "Every dreadful sign points the selfsame way! There is no denying it now; I am convinced!",
+	"present_accept_solid_clear": "Every sign points the selfsame way, and a merciful way at that! There is no denying it now; I am convinced!",
 	"present_accept_open": "Alas, your grim reckoning fits what I weighed and darkens my view of {target}, even if unseen perils remain!",
+	"present_accept_open_clear": "Heaven be thanked, your reckoning fits what I weighed and lifts some of the shadow from {target}, even if unseen perils remain!",
 	"present_partial": "Oh, that stirs fresh unease in me toward {target}, though I daren't call the matter sealed yet!",
 	"present_partial_short": "Oh, you've given me pause about {target}, but not yet cause to hang them!",   # Michael, Dec 15
 	"present_partial_near": "Oh, that very nearly persuades me! A little more, and I'd vote against {target}!",   # Michael, Dec 15
@@ -204,9 +206,11 @@ const LINES = {
 	"present_unmoved": "Even with all those whispers laid out, my sense of {target} remains unmoved!",
 	"present_already": "My poor nerves had already reached that very conclusion about {target}!",
 	"present_alt_accept": "True, {demon} may yet be the fiend with {accomplice} in league beside them, yet even so, my view of {target} has darkened!",
+	"present_alt_accept_clear": "True, {demon} may yet be the fiend with {accomplice} in league beside them, yet even so, {target} stands in a kinder light to me now!",
 	"present_alt_partial": "That shifts my dread a fraction toward {target}, though I still fear most that {demon} is the Demon and {accomplice} is wicked too!",
 	"present_alt_reject": "No, my darkest suspicion still rests on {demon} as the Demon, and {accomplice} is surely steeped in it too!",
 	"present_alt_accept_solo": "True, {demon} may yet be the fiend, yet even so, my view of {target} has darkened!",
+	"present_alt_accept_solo_clear": "True, {demon} may yet be the fiend, yet even so, {target} stands in a kinder light to me now!",
 	"present_alt_partial_solo": "That shifts my dread a fraction toward {target}, though I still fear most that {demon} is the Demon!",
 	"present_alt_reject_solo": "No, my darkest suspicion still rests on {demon} as the Demon!",
 	# A defence case that doesn't fully persuade (Michael, Dec 21; playtest 35941, B1).
@@ -226,9 +230,11 @@ const LINES = {
 	"present_false_known": "No, that shatters against what I know with my own waking eyes!",
 	"present_circumstantial_only": "Caught creeping abroad after swearing they were abed! A dark sign indeed, though mortal folly can mimic the fiend!",
 	"present_move_trace_lean": "The shadowy paths tip the scales toward your telling, though dread suspicion is not final proof!",
+	"present_move_trace_lean_clear": "The shadowy paths tip the scales toward your telling, though they are not final proof!",
 	"present_seen_elsewhere": "Yet {subject} being glimpsed elsewhere {when} argues fiercely against their hand in that murder!",
 	"present_role_fit": "{subject}'s nocturnal wanderings fit the {role}'s calling, though appearances can deceive!",
 	"present_repeat_meeting": "I heard your warning in the hall! My verdict remains unaltered!",
+	"present_repeat_meeting_clear": "I heard your plea in the hall! My verdict remains unaltered!",
 	"present_repeat_private": "You laid these selfsame signs before me already; my judgment stands!",
 	"self_support_thanks": "Oh, bless your soul for believing me in this suspicious town!",
 	"self_support_weak": "Bless your kindness, though I fear that scrap alone won't clear my name!",

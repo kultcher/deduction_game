@@ -100,12 +100,25 @@ static func _chance_chronicler(view: Dictionary) -> float:
 ## - cards with no report table.
 const ROLE_CONTENT_FIXED = ["nightwatch", "warden", "veteran", "seer", "martyr"]
 
+## Whether `card` is a Warden's claimed save. It speaks only for the person guarded (Michael, Dec 22):
+## its chance of naming someone good is the listener's own (uses_table_chance_content), so what it
+## says of them neither raises nor lowers its teller, whose one credit comes apart (CaseEval._save_factors).
+static func is_save(card: Dictionary) -> bool:
+	return str(card.get("role", "")) == "warden" and str(card.get("kind", "")) == "report" and card.get("data") is Dictionary and bool(card.data.get("saved", false))
+
+## How much a claimed save counts for (LiveActivity.mark_guards); 1 for any other card, or a save in a
+## view built by hand.
+static func save_share(card: Dictionary) -> float:
+	return clampf(float(card.get("save_share", 1.0)), 0.0, 1.0) if is_save(card) else 1.0
+
 ## Whether `card` computes its bluff-fit chance `q` from the world-share of its report table
 ## (weighted by the listener's class weights in `CaseEval.evaluate`), rather than a fixed rule.
 static func uses_table_chance_content(card: Dictionary) -> bool:
 	if card.get("player_word", false):
 		return false
 	var role_id: String = str(card.get("role", ""))
+	if is_save(card):
+		return true
 	if role_id in ROLE_CONTENT_FIXED or role_id == "chronicler":
 		return false
 	var rdef = Solver.C.role_def(role_id)
@@ -124,7 +137,7 @@ static func chance_content(view: Dictionary, card: Dictionary) -> float:
 	if card.get("player_word", false):
 		return 1.0
 	var role_id: String = str(card.get("role", ""))
-	if role_id in ROLE_CONTENT_FIXED:
+	if role_id in ROLE_CONTENT_FIXED and not is_save(card):
 		return _chance_content_fixed(view, card)
 	if role_id == "chronicler":
 		return _chance_chronicler(view)
@@ -185,10 +198,9 @@ static func _chance_content_fixed(view: Dictionary, card: Dictionary) -> float:
 		return 1.0
 	if role_id == "warden":
 		# Ordinary door reports hold in all valid worlds (guard physics live in LiveActivity /
-		# RoleConstraints), so q = 1.0 avoids free honesty credit. Quiet-night save claims
-		# (`data.saved == true`) constrain the saved target to be good in Solver.report_table,
-		# so they keep q = 0.5 (Codex P2 on #726).
-		return 0.5 if bool(d.get("saved", false)) else 1.0
+		# RoleConstraints), so q = 1.0 avoids free honesty credit. A quiet-night save claim is
+		# checked by its table (is_save).
+		return 1.0
 	var rdef = Solver.C.role_def(role_id)
 	if rdef != null:
 		if rdef.shape == "SECRET_PAIR":
@@ -381,6 +393,7 @@ static func reading_error(view: Dictionary, card: Dictionary, listener: Dictiona
 	if (card.has("relay_source") or card.has("route_origin")) and rel.has(card.id) and card.get("accuracy_origin", "") != card.id:
 		r *= float(rel[card.id])  # the hearing route itself
 	r *= float(listener.get("challenge_reports", {}).get(card.id, 1.0)) * float(listener.get("challenge_sources", {}).get(card.get("source", ""), 1.0))
+	r *= save_share(card)  # what else could explain the quiet night
 	if card.kind == "report" and TimeModel.disowned(view, card, listener.get("knowledge", {}).get("known_events", [])):
 		r = 0.0
 	var base_err: float = OWN_ERR if card.id in own_ids else DEFAULT_ERR

@@ -24,10 +24,9 @@ static func view_for(w, n) -> Dictionary:
 	view["own_home"] = {"self": n.id, "block": n.home_block, "nights": nights}
 	var sc = w.case_script
 	var town: Array = sc.town if sc != null else ScriptDef.DEFAULT_TOWN
-	var share: float = 0.0
-	if not town.is_empty() and "confessor" in town:
-		share = clampf(float(C.SETUPS.get(w.n_npcs, {}).get("town", town.size())) / float(town.size()), 0.0, 1.0)
-	view["confessor_share"] = share
+	var dealt: float = clampf(float(C.SETUPS.get(w.n_npcs, {}).get("town", town.size())) / float(town.size()), 0.0, 1.0) if not town.is_empty() else 0.0
+	view["confessor_share"] = dealt if "confessor" in town else 0.0
+	view["veteran_share"] = dealt if "veteran" in town else 0.0  # another reason for a quiet night (LiveActivity.quiet_rivals)
 	# Who could still be the Confessor, as the judge has it (LiveAssessment.prepare; Michael, Dec 21).
 	var gifts: Dictionary = {n.id: [n.role]}
 	for id in n.known_claims:

@@ -154,7 +154,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `WARDEN_SAVE_BELIEF_MIN` | `0.5` | Warden credit for quiet nights (Oct 30): belief = 1 / (1 + known alternatives). | `sim/roles/warden.gd`, `sim/world_night.gd` |
 | `WARDEN_SAVE_TRUST` | `0.1` | trust gained (x belief) by the Warden in the protectee, and back if believed | `sim/mind.gd`, `sim/world_night.gd` |
 | `WARDEN_TELL_TRUST` | `0.6` | the Warden tells the protectee when trusting them at least this much | `sim/world_night.gd` |
-| `WARDEN_SAVE_RELIABILITY` | `0.7` | how far the model trusts a claimed save (an inference, not a sighting) | `game/workshop_ownership.gd`, `workshop/live_activity_factors.gd`, `workshop/live_assessment.gd` |
+| `WARDEN_SAVE_CREDIT` | `1.5` | at most this many times as likely to be a real Warden for a save it tells of (Michael, Dec 22) | `workshop/case_eval_classes.gd` |
 
 ## Mind
 
