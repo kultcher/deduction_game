@@ -14,6 +14,11 @@ const TermDefs = preload("res://ui/term_defs.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const WorkshopSolver = preload("res://workshop/solver.gd")
 var g
+var _top
+var solver_menu
+var note_box: PanelContainer
+var note_text: Label
+var bottom_row: HFlowContainer
 var case_world
 var support_label: Label
 var context_label: Label
@@ -107,12 +112,27 @@ func _ready() -> void:
 	add_child(margin)
 	var page = VBoxContainer.new()
 	margin.add_child(page)
-	var title_row = HBoxContainer.new()
+	var title_row = HFlowContainer.new()
 	page.add_child(title_row)
 	var title = _label(title_row, "Case Workshop", 28, "accent")
 	UITheme.set_headline(title, 28)   # Michael, Nov 29
 	title.tooltip_text = "Build a case: add a premise, bring in cards from the board (double-click or drag them here), link them, answer their questions, then file and present it.\nDrag a card back out to the left, or right-click it, to remove it. Drafts are kept for this case only."
 	title.mouse_filter = Control.MOUSE_FILTER_PASS
+	title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	title.size_flags_horizontal = Control.SIZE_FILL
+	title_row.add_theme_constant_override("h_separation", 10)
+	var gap = Control.new()
+	gap.custom_minimum_size.x = 14
+	title_row.add_child(gap)
+	_top = title_row
+	_button(title_row, "Add Premise", func(): Fields.add_premise(self))
+	_button(title_row, "Add Profile Info", _open_add_profile_menu)
+	solver_menu = MenuButton.new()
+	solver_menu.text = "Solver Tools ▾"
+	solver_menu.flat = false
+	for t in ["Circumstantial Evidence", "Trace Solver", "Whereabouts Solver"]:
+		solver_menu.get_popup().add_item(t)
+	title_row.add_child(solver_menu)
 	var title_space = Control.new()
 	title_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_row.add_child(title_space)
@@ -130,6 +150,8 @@ func _ready() -> void:
 	dp.add_item("Show recorded listener breakdowns", DebugItem.WHY_SHOW)
 	dp.id_pressed.connect(_debug_action)
 	title_row.add_child(debug_menu)
+	for c in title_row.get_children():
+		if c is Button: c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	# The toolbar floats over the canvas (Dec 7), it is not a column beside it:
 	# there is no solid background behind the buttons to remove — the "solid" was
 	# the screen navy plus the buttons' own opaque cream plaques. The column is a
@@ -158,30 +180,15 @@ func _ready() -> void:
 	for hidden in [premise_person, premise_type]:
 		hidden.visible = false
 		tools.add_child(hidden)
-	var add_button = _button(tools, "Add premise", func(): Fields.add_premise(self))
-	add_button.tooltip_text = "Adds a blank premise. Click its fields to choose who and what you're arguing."
-	var add_profile_btn = _button(tools, "Add Townsfolk Profile Info", _open_add_profile_menu)
-	add_profile_btn.name = "AddProfileInfo"
-	add_profile_btn.tooltip_text = "Adds a townsfolk profile card with selectable Home & Work, Haunts, Personality, and Bonds facets."
-	var add_circ_btn = _button(tools, "Add Circumstantial Evidence", add_circumstantial_hub)
-	add_circ_btn.name = "AddCircumstantialHub"
-	add_circ_btn.tooltip_text = TermDefs.TIPS.add_circumstantial
-	var trace_solver_btn = _button(tools, "Trace Solver", func(): trace_solver_requested.emit({}))
-	trace_solver_btn.name = "OpenTraceSolver"
-	trace_solver_btn.tooltip_text = TermDefs.TIPS.open_trace_solver
-	var loc_solver_btn = _button(tools, "Whereabouts Solver", func(): location_solver_requested.emit({}))
-	loc_solver_btn.name = "OpenLocationSolver"
-	loc_solver_btn.tooltip_text = "Opens the Whereabouts panel to cross-reference who was where on a day and commit one Whereabouts card citing your record of that day."
-	var tools_spacer = Control.new()
-	tools_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	tools_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tools.add_child(tools_spacer)
-	undo_button = _button(tools, "Undo remove", _undo_remove)
+	bottom_row = HFlowContainer.new()
+	bottom_row.add_theme_constant_override("h_separation", 10)
+	_button(bottom_row, "Clear Workshop", func(): pass)
+	undo_button = _button(bottom_row, "Undo remove", _undo_remove)
 	undo_button.disabled = true
 	undo_button.tooltip_text = TermDefs.TIPS.undo_remove
-	_button(tools, "All cards", func(): canvas.fit_case(true)).tooltip_text = TermDefs.TIPS.all_cards
-	_button(tools, "Fit case", func(): canvas.fit_case()).tooltip_text = TermDefs.TIPS.fit_case
-	fullscreen_btn = _button(tools, "Fullscreen", func(): fullscreen_toggled.emit())
+	_button(bottom_row, "All cards", func(): canvas.fit_case(true)).tooltip_text = TermDefs.TIPS.all_cards
+	_button(bottom_row, "Fit case", func(): canvas.fit_case()).tooltip_text = TermDefs.TIPS.fit_case
+	fullscreen_btn = _button(bottom_row, "Fullscreen", func(): fullscreen_toggled.emit())
 	fullscreen_btn.name = "WorkshopFullscreen"
 	fullscreen_btn.tooltip_text = "Give the Workshop the whole window (and back). Drag on empty canvas to box-select cards (drag one to move them all, Delete to remove them); right-drag to pan."
 	# Buttons expand to fill the column width, so the column is one even width.
@@ -191,7 +198,18 @@ func _ready() -> void:
 	var right = VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body_row.add_child(right)
-	context_label = _label(right, "", 16)
+	var info = HFlowContainer.new()
+	info.add_theme_constant_override("h_separation", 22)
+	right.add_child(info)
+	context_label = _label(info, "", 16)
+	context_label.size_flags_horizontal = Control.SIZE_FILL
+	context_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	selection_label = _label(info, "", 16)
+	selection_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	selection_label.size_flags_horizontal = Control.SIZE_FILL
+	support_label = _label(info, "", 15, "accent")
+	support_label.size_flags_horizontal = Control.SIZE_FILL
+	support_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	filed_row = HFlowContainer.new()
 	right.add_child(filed_row)
 	canvas = CanvasView.new()
@@ -232,16 +250,20 @@ func _ready() -> void:
 	juror_timer.wait_time = 0.45
 	juror_timer.timeout.connect(_run_test_juror)
 	add_child(juror_timer)
-	var actions = HFlowContainer.new()
-	right.add_child(actions)
-	selection_label = _label(actions, "", 17)
-	file_button = _button(actions, "File / update case", _file)
-	file_button.name = "FileLiveCase"
-	Sfx.mark(file_button, "none")   # _file() plays the seal, or the refusal (sfx catalog §3)
-	support_label = _label(right, "", 15, "accent")
-	support_label.name = "EvaluatorSupport"
-	support_label.custom_minimum_size.y = 24
-	status = _label(right, "", 15, "muted")
+	right.add_child(bottom_row)
+	file_button = _button(tools, "x", _file)
+	file_button.visible = false
+	status = Label.new()
+	add_child(status); status.hide()
+	note_box = PanelContainer.new()
+	note_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	note_box.add_theme_stylebox_override("panel", UITheme.flat(Color("f3e9d2"), Color("b55a4c"), 2, 6, 10))
+	note_text = Label.new()
+	note_text.add_theme_font_size_override("font_size", 16)
+	note_text.add_theme_color_override("font_color", Color("2c2720"))
+	note_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note_box.add_child(note_text)
+	add_child(note_box); note_box.hide()
 	context_menu = PopupMenu.new()
 	_add_subwindow(context_menu)
 	context_menu.id_pressed.connect(_context_action)
@@ -545,6 +567,18 @@ func _bg_add_votes(index: int) -> void:
 ## widest button and the canvas height, and tell the canvas where the column ends
 ## (its drag-out-to-remove label is drawn clear of it). Runs on resize and after
 ## layout; a no-op until the canvas has a size.
+func mock_note(t: String, bad: bool, cr: bool = false) -> void:
+	note_text.text = t
+	note_box.add_theme_stylebox_override("panel", UITheme.flat(Color("f3e9d2"), Color("b55a4c") if bad else Color("5f9a55"), 2, 6, 10))
+	var o: Vector2 = canvas.get_global_position() - get_global_position()
+	var f: Font = note_text.get_theme_font("font")
+	var w: float = minf(f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 8, minf(620.0, canvas.size.x - 60))
+	note_text.custom_minimum_size.x = w
+	note_box.show(); note_box.reset_size()
+	await get_tree().process_frame
+	note_box.reset_size()
+	note_box.position = o + Vector2((canvas.size.x - note_box.size.x) / 2.0, canvas.size.y - note_box.size.y - 14)
+
 func _layout_tools() -> void:
 	if tools == null or canvas == null or not is_inside_tree():
 		return
@@ -553,7 +587,7 @@ func _layout_tools() -> void:
 	var origin: Vector2 = canvas.get_global_position() - get_global_position()
 	tools.position = origin + Vector2(TOOLS_INSET, TOOLS_INSET)
 	tools.size = Vector2(tools.get_combined_minimum_size().x, canvas.size.y - TOOLS_INSET * 2.0)
-	canvas.overlay_width = TOOLS_INSET + tools.size.x
+	canvas.overlay_width = 0.0
 
 ## Fit the fresh case's first view. The fit needs the canvas laid out at its open
 ## size, so it waits for the sheet to actually open: fitting one frame after refresh
@@ -614,6 +648,7 @@ func _sync() -> void:
 	else:
 		support_label.text = ""
 		support_label.tooltip_text = ""
+	canvas.set_meta("files", files)
 	context_label.text = "Context: " + g.state + (" · speaking with " + g.talk_with.name if g.state == "talk" and g.talk_with != null else "")
 	debug_menu.visible = g.debug_overlay
 	var why_i: int = debug_menu.get_popup().get_item_index(DebugItem.WHY_RECORD)
@@ -954,7 +989,8 @@ func _refresh_filed() -> void:
 	var shown: Array = files.keys().filter(func(id): return board.nodes.has(id) and files[id] > 0)
 	if shown.is_empty():
 		return
-	_label(filed_row, "Filed:", 15, "muted")
+	_label(filed_row, "Filed:", 15, "muted").autowrap_mode = TextServer.AUTOWRAP_OFF
+	filed_row.get_child(-1).size_flags_horizontal = Control.SIZE_FILL
 	for id in shown:
 		var key: String = id
 		var b = _button(filed_row, "#%d %s" % [files[id], board.title(id)], func():
@@ -963,7 +999,7 @@ func _refresh_filed() -> void:
 		# The release build has no command line (Steward #833 A12, Michael Dec 7).
 		b.tooltip_text = ("Case #%d." % files[id]) if GameSettings.release_ui() else "Case #%d. Present it with `present %d` at the meeting." % [files[id], files[id]]
 		if id == board.selected:
-			b.add_theme_color_override("font_color", WorkshopSkin.color("accent"))
+			b.add_theme_color_override("font_color", Color("7a1f1a"))
 
 ## Remove a card from the canvas (drag out, or right-click). One step of undo.
 func remove_node(id: String) -> void:

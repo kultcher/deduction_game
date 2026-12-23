@@ -298,6 +298,7 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 	_card_frame(id, rect, paper, Color("665c4c"))
 	draw_rect(Rect2(rect.position, Vector2(rect.size.x, 38 * zoom)), header)
 	var label: String = "Premise" if draft or not conclusion.is_empty() else "Supporting premise"
+	if int(get_meta("files", {}).get(id, 0)) > 0: label = "Case #%d" % int(get_meta("files", {}).get(id, 0))
 	draw_string(font, rect.position + Vector2(14, 25) * zoom, label, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), ink)
 	# Strength chip (test juror) on the header, right-aligned.
 	var badge: Dictionary = badges.get(id, {})
@@ -398,6 +399,13 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 	var link = _link_rect(rect)
 	draw_style_box(CanvasSkin.flat(Color("f1e9d6"), Color("8c795c"), 1, 3, 0), link)
 	draw_string(font, link.position + Vector2(19, 20) * zoom, "Link", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), ink)
+	var num: int = int(get_meta("files", {}).get(id, 0))
+	var can: bool = not draft and not conclusion.is_empty()
+	var fr := Rect2(rect.position + Vector2(12 * zoom, rect.size.y - 39 * zoom), Vector2(112, 28) * zoom)
+	draw_style_box(CanvasSkin.flat(Color("7a3b2e") if can else Color("d9c9a8"), Color("4d241c") if can else Color("a8977a"), 1, 3, 0), fr)
+	var ft: String = "Update case" if num > 0 else "File case"
+	var tw: float = font.get_string_size(ft, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+	draw_string(font, fr.position + Vector2((112 - tw) / 2.0, 20) * zoom, ft, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), Color("fbf6ea") if can else Color("8f8266"))
 
 func _fs(base: int) -> int:
 	return maxi(1, roundi(base * zoom))
