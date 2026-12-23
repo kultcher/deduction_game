@@ -202,7 +202,8 @@ func generate_reading(w, n, ctx: Dictionary, mind) -> Dictionary:
 
 func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: Array) -> Dictionary:
 	# Match the real Medium's public hearth eligibility and revisit policy (INFO_BEFORE_KILL).
-	if w.day == 0 or not w.by_id[s].alive:
+	# Nor with nobody to frame (EvilFrames.bluff_target can be "").
+	if w.day == 0 or s == "" or not w.by_id[s].alive:
 		return {}
 	var cutoff_day: int = w.day if content().INFO_BEFORE_KILL else -1
 	var dead_id: String = pick_targets(w, n, null, cutoff_day)
