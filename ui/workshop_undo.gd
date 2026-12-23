@@ -8,10 +8,14 @@ const GAP = 60.0
 
 static func restore(board, before: Dictionary, after: Dictionary) -> void:
 	var back: Array = []
+	var stands: Dictionary = {}   # a removed card -> the newer one that has its place
 	for id in before.nodes:
 		if not after.nodes.has(id):
-			if not board.nodes.has(id):   # added again since: the newer one stands
+			var newer: String = _newer(board, before.nodes[id], after)
+			if newer == "":
 				back.append(id)
+			else:
+				stands[id] = newer
 		elif before.nodes[id] != after.nodes[id] and board.nodes.has(id) and board.nodes[id] == after.nodes[id]:
 			board.nodes[id] = before.nodes[id].duplicate(true)   # the removal altered it, and nothing has since
 	# The blank premise the removal left in place of the last one, if it's still blank.
@@ -25,16 +29,76 @@ static func restore(board, before: Dictionary, after: Dictionary) -> void:
 		if not before.links.has(link):
 			board.links.erase(link)   # a string the removal tied in place of the ones it cut
 	for link in before.links:
-		if after.links.has(link) or not board.nodes.has(link.from) or not board.nodes.has(link.to):
-			continue
-		if not board.links.any(func(e): return e.from == link.from and e.to == link.to) and not board._reaches(link.to, link.from):
-			board.links.append(link.duplicate(true))
+		if not after.links.has(link):
+			var tied: Dictionary = link.duplicate(true)
+			tied.from = stands.get(link.from, link.from)
+			tied.to = stands.get(link.to, link.to)
+			_tie(board, tied)
+	_mend(board)
 	if not board.nodes.has(board.selected) or not back.is_empty():
 		board.selected = before.selected if board.nodes.has(before.selected) else board.nodes.keys()[0]
 	board.serial = maxi(int(board.serial), int(before.serial))
 	board.version = maxi(int(board.version), int(before.version)) + 1
 	_set_beside(board, back, kept, after)
 	board.migrate_retired_premises()
+
+## The card on the canvas now that has the place of removed card `node`, or "": the same card added
+## again, or another of a kind there's only one of (a reading's challenge, a person's profile card,
+## a circumstantial card for the same two people). The newer one stands (Codex on #1295).
+static func _newer(board, node: Dictionary, after: Dictionary) -> String:
+	if board.nodes.has(node.id):
+		return node.id
+	for id in board.nodes:
+		var n: Dictionary = board.nodes[id]
+		if n.kind != node.kind or n.has("merged"):
+			continue
+		if (n.kind == "modifier" and n.card == node.card) or (n.kind == "profile_info" and n.get("person", "") == node.get("person", "")) \
+				or (n.kind == "circumstantial" and n.get("person", "") != "" and n.get("person", "") == node.get("person", "") and n.get("toward", "") == node.get("toward", "")):
+			return id
+	# The reading itself was added again, and left unchallenged.
+	if node.kind == "modifier" and board.nodes.has("e:" + node.card) and not after.nodes.has("e:" + node.card):
+		return "e:" + node.card
+	return ""
+
+static func _tie(board, link: Dictionary) -> void:
+	if link.from == link.to or not board.nodes.has(link.from) or not board.nodes.has(link.to) \
+			or board.nodes[link.from].has("merged") or board.nodes[link.to].has("merged"):
+		return
+	if not board.links.any(func(e): return e.from == link.from and e.to == link.to) and not board._reaches(link.to, link.from):
+		board.links.append(link)
+
+## Two rules of the canvas that restoring card by card can break.
+static func _mend(board) -> void:
+	# A merged pair (drafts from before) comes back whole, or as its two cards.
+	for id in board.nodes.keys():
+		if board.nodes[id].kind == "contradiction":
+			var there: Array = board.nodes[id].children.filter(func(c): return board.nodes.has(c))
+			if there.size() < board.nodes[id].children.size():
+				_drop(board, id)
+			elif there.any(func(c): return board.nodes[c].get("merged", "") != id):
+				board.unmerge(id)
+			else:
+				board.nodes[id].prior_links = board.nodes[id].prior_links.filter(func(e): return board.nodes.has(e.from) and board.nodes.has(e.to))
+	for n in board.nodes.values():
+		if n.has("merged") and not board.nodes.has(n.merged):
+			n.erase("merged")
+	# A challenged reading supports things through its challenge, as add_modifier ties it.
+	for id in board.nodes.keys():
+		if board.nodes[id].kind != "modifier":
+			continue
+		var reading: String = "e:" + board.nodes[id].card
+		if not board.nodes.has(reading):
+			_drop(board, id)
+			continue
+		var past: Array = board.links.filter(func(e): return e.from == reading and e.to != id)
+		board.links = board.links.filter(func(e): return e.from != reading or e.to == id)
+		for link in past:
+			link.from = id
+			_tie(board, link)
+
+static func _drop(board, id: String) -> void:
+	board.nodes.erase(id)
+	board.links = board.links.filter(func(e): return e.from != id and e.to != id)
 
 static func _blank(board, id: String) -> bool:
 	if not board.nodes.has(id):

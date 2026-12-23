@@ -17,6 +17,9 @@ empty Workshop doesn't use up the undo.
 - **`ui/workshop_undo.gd` (new):** compares the canvas just before and just after the removal, and
   undoes only that difference. Cards, links and filings made since stay. A card that's in both
   cases keeps its newer place. A link that would now make a circle isn't put back.
+- Where the Workshop allows only one of something (a reading's challenge, a person's profile card, a
+  circumstantial card for the same two people), the newer one stands and takes over the old one's
+  links (Codex on #1295).
 - After a clear, the old case comes back to the right of the new one, and the view fits both. A
   single removed card goes back where it was.
 - **Clear Workshop** on a single blank premise does nothing, so the last undo is still there.
@@ -27,11 +30,11 @@ No wording changed.
 
 ## Measured
 
-- `test_workshop_layout`: 35 checks, 8 of them new. They cover a new case after a clear, both filings,
-  no overlap, a card in both cases, a card added after a removal, and clearing an empty Workshop.
+- `test_workshop_layout`: 42 checks, 15 of them new. They cover a new case after a clear, both filings,
+  no overlap, a card in both cases, a card added after a removal, and clearing an empty Workshop,
+  challenges, profile cards and circumstantial cards.
 - 31 suites passed locally: the Workshop and tutorial ones, plus the Case Board and dialogue suites
   that PR CI skips. `test_ui` failed at first because of #1286's new panel; it's fixed there (1fbddd68).
 - Golden: identical to `baseline_b613192` at `--tol 0`.
-
 - Looked at a rendered 1920x1080 fullscreen Workshop: a cleared, filed case brought back beside a new one.
 - Not tested by hand: undoing a removal after the remaining cards were linked differently.

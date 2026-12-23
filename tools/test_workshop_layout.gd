@@ -18,6 +18,9 @@ func check(ok: bool, label: String) -> void:
 func _init() -> void:
 	_run.call_deferred()
 
+func _marks(ed, reading: String) -> Array:
+	return ed.board.nodes.keys().filter(func(id): return ed.board.nodes[id].kind == "modifier" and "e:" + ed.board.nodes[id].card == reading)
+
 func _frames(n: int) -> void:
 	for i in n:
 		await process_frame
@@ -183,6 +186,49 @@ func _run() -> void:
 	ed.undo_button.pressed.emit()
 	await _frames(2)
 	check(ed.board.nodes.has(card) and ed.board.nodes[card].at == [900.0, 900.0] and ed.board.nodes.has(added) and ed.board.links.any(func(e): return e.from == card and e.to == pid), "a removed card goes back where it was, and one added since stays")
+	# A reading has one challenge: a newer one stands, however the old one went (Codex on #1295).
+	var teller = g.w.living()[0]
+	var count: int = GameBoard.add_card(g, {"kind": "info", "source": teller.id, "role": "lamplighter", "day": 1, "phase": 3, "subject": [], "data": {"count": 2}, "class": "speech", "text": "%s's Lamplighter reading: 2 others were out that night." % teller.name})
+	ed.refresh()
+	var reading: String = ed.add_evidence(count)
+	ed.board.connect_cards(reading, pid)
+	check(ed.board.add_modifier(reading, "misled") == "", "the reading can be challenged")
+	var old_mark: String = ed.board.selected
+	ed.remove_node(old_mark)
+	ed.board.add_modifier(reading, "lying")
+	var new_mark: String = ed.board.selected
+	ed.undo_button.pressed.emit()
+	await _frames(2)
+	check(new_mark != old_mark and _marks(ed, reading) == [new_mark] and ed.board.compile(pid).reading_challenges.values().map(func(c): return c.mode) == ["lying"], "a challenge made since stands: %s" % str(ed.board.compile(pid).reading_challenges))
+	check(ed.board.links.filter(func(e): return e.from == reading).map(func(e): return e.to) == [new_mark], "and the reading supports the premise only through it")
+	# The same after a clear, with the reading in both cases, challenged differently, then not at all.
+	for mode in ["misled", ""]:
+		ed.clear_button.pressed.emit()
+		ed.add_evidence(count)
+		if mode != "":
+			ed.board.add_modifier(reading, mode)
+		var mark: String = ed.board.selected if mode != "" else ""
+		ed.undo_button.pressed.emit()
+		await _frames(2)
+		var got: Array = ed.board.compile(pid).reading_challenges.values().map(func(c): return c.mode)
+		check(_marks(ed, reading) == ([mark] if mode != "" else []) and got == ([mode] if mode != "" else []) and ed.board.ancestors(pid).has(reading), "after a clear, the newer case's %s stands, and the old premise keeps the reading (%s)" % [mode if mode != "" else "unchallenged reading", got])
+	# So with a person's profile card and a circumstantial card for the same people.
+	var info: String = ed.board.add_profile_info(subject.id)
+	var circ: String = ed.board.add_circumstantial_set(subject.id, "", [ed.board.nodes[card].card])
+	ed.board.connect_cards(info, pid)
+	ed.board.connect_cards(circ, pid)
+	ed.clear_button.pressed.emit()
+	var info2: String = ed.board.add_profile_info(subject.id)
+	var circ2: String = ed.board.add_circumstantial_set(subject.id, "", [ed.board.nodes[ed.add_evidence(number)].card])
+	ed.undo_button.pressed.emit()
+	await _frames(2)
+	check(info2 != info and circ2 != circ and not ed.board.nodes.has(info) and not ed.board.nodes.has(circ) and [info2, circ2].all(func(id): return ed.board.links.any(func(e): return e.from == id and e.to == pid)), "one profile card and one circumstantial card, the newer, linked to the old premise")
+	var copy = ed.board.get_script().new(ed.board.view)
+	var session = preload("res://workshop/session.gd").new()
+	session.scenario = {"public_view": ed.board.view}
+	var broken: String = copy.restore(ed.board.export_data(), session)
+	check(broken == "", "and the canvas is still a valid one: %s" % broken)
+
 	# Clearing an empty Workshop, which leaves the undo alone.
 	ed.clear_button.pressed.emit()
 	ed.clear_button.pressed.emit()
