@@ -120,6 +120,15 @@ func _run() -> void:
 	var big: Dictionary = Bundles.arrange(many, "nobody", "The room")[0]
 	check(Bundles.arrange(many, "nobody").filter(func(s): return s is Dictionary and s.has("speaker") and not s.get("bundled", false)).size() == 1, "one stance, one full answer")
 	check(big.room.people.size() == 7 and big.room.heading == "The room", "the strip has the heading and everyone else (%d)" % big.room.people.size())
+	# How they'd vote, when it parts from what they make of the case (Michael, Dec 22).
+	var agrees: Dictionary = _e("bart", 0.5, "accept", "Full.", 0.2, 0.5, 1, {"vote_reply": "no_hang"})
+	var refuses: Dictionary = _e("odette", 0.5, "reject", "Full.", 0.0, 0.5, 2, {"vote_reply": "would_hang"})
+	check(Bundles.chime(agrees, 0) == "Agreed. Wouldn't hang them." and Bundles.room_kind(agrees) == "convinced", "one who agrees but wouldn't hang says both, among the convinced")
+	check(Bundles.chime(refuses, 0) == "Unmoved. I'd hang them anyway." and Bundles.room_kind(refuses) == "unconvinced", "one who turns it down but would hang says both, among the unconvinced")
+	check(Bundles.chime(_e("bart", 0.5, "accept", "Full.", 0.2, 0.5, 1), 0) == "Aye.", "without it, the line is the usual one")
+	for v in preload("res://sim/dialogue_voices.gd").VOICES:
+		for key in ["chime_no_hang", "chime_would_hang"]:
+			check(str(preload("res://sim/dialogue_voices.gd").VOICES[v].get(key, "")).length() in range(12, 48), "%s has a short %s" % [v, key])
 	check(Bundles.agreement_line("bart", 0) == "Aye." and Bundles.agreement_line("bart", 1) == "Same.", "agreement lines alternate in the speaker's voice")
 
 	# A real meeting: every listener's answer is said once, as a representative, a bundled log

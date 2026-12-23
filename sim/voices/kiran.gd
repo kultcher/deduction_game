@@ -171,6 +171,8 @@ const LINES = {
 	"chime_partly": "Tempting, but I'd hedge.",
 	"chime_unconvinced": "I wouldn't bet on it.",
 	"chime_other": "I wouldn't bet on it. Try {name}.",
+	"chime_no_hang": "I'll buy it. Not the rope, though.",   # Michael, Dec 22
+	"chime_would_hang": "Weak hand. I'd hang them all the same.",   # Michael, Dec 22
 	"augur_reading_hot": "Hot. In the {phase} of {day}, at {building}, the Demon sat at my very table.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was in the game, near enough.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no evil came near my hand.",
