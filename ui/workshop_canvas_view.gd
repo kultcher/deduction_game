@@ -109,7 +109,7 @@ func body(id: String) -> Array:
 	for fault in node.get("faults", {}).values():
 		result.append("Possible poison: %s (%s)" % [fault.window, "unsupported" if fault.get("basis", "") == "" else "cites " + fault.basis])
 	var slots: Array = node.answers.get(card.id, {}).get("slots", node.answers.get(card.id, {}).get("positive", []))
-	if card.kind == "report" and card.role in ["surveyor", "rumormonger", "dowser", "lamplighter", "clerk", "archivist", "seer", "chronicler", "magistrate", "augur"]:
+	if card.kind == "report" and not card.get("duty_only", false) and card.role in ["surveyor", "rumormonger", "dowser", "lamplighter", "clerk", "archivist", "seer", "chronicler", "magistrate", "augur"]:
 		var count: int = 0
 		if card.role == "seer":
 			count = 1 if card.data.get("yes", false) else 0
