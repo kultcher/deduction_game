@@ -1,24 +1,25 @@
 ## The paper puppets (Limner, Dec 6): the rigs (ui/puppets/, run by ui/paper_puppet.gd) and how the
 ## conversation view shows one (ui/puppet_portrait.gd). The first checks use Agnes's rig:
 ##   - every piece has its art, stacked in order; same clock, same pose;
-##   - blinks run half-shut, shut, half-shut; the mouth moves only while she talks, never the
+##   - in a blink the lids slide shut and open again; the mouth moves only while she talks, never the
 ##     same shape twice running;
 ##   - each gesture returns her exactly to where she'd be without it; there's no turn;
 ##   - reduced motion: she holds still but for blinks and the mouth, and gestures are ignored;
 ##   - the view: a rigged character gets their puppet, others their portraits; expression cues leave the
 ##     puppet alone; an item clears it; she talks while her line is revealed.
-##   - Agnes (Dec 22): her rig has its art, blinks, uses her mouth set and bobs slightly while she
-##     talks, returns to rest after, and never gestures on a line.
-##   - Edda, Nisha and Constance (Dec 23), cut from their portraits: the cropped layers sit where the manifest
+##   - Agnes (Dec 22): she uses her whole mouth set and bobs slightly while she talks, and returns
+##     to rest after.
+##   - Edda, Nisha, Constance, Dorian, Isolde and Agnes (Dec 23), cut from their portraits: the cropped layers sit where the manifest
 ##     says, lids slide shut, curls bend and hold still under reduced motion, irises round out as
 ##     they turn to face you, and two copies don't share a blink. Constance's
 ##     earrings swing.
+##   - Kiran (Dec 23): his chin tuft follows his mouth.
 ##   - everyone with a rig: all the art loads, five mouth shapes, both eyes blink and glance the same
 ##     way, no gestures on a line, and no two pieces share a place in the stack.
 ##   godot --headless --path . --script res://tools/test_paper_puppet.gd
 extends SceneTree
 
-const SCENE = "res://ui/puppets/agnes.tscn"   # full-canvas layers, and lids that swap pictures
+const SCENE = "res://ui/puppets/agnes.tscn"
 const PuppetPortrait = preload("res://ui/puppet_portrait.gd")
 const ConversationView = preload("res://ui/day_conversation_view.gd")
 
@@ -45,7 +46,11 @@ func _run() -> void:
 	await _test_cut("edda", "HairCurlR1")
 	await _test_cut("nisha", "HairCurlR")
 	await _test_cut("constance", "")
+	await _test_cut("dorian", "HairCurl1")
+	await _test_cut("isolde", "HairCurl1")
+	await _test_cut("agnes", "HairCurl")
 	await _test_earrings()
+	await _test_beard()
 	await _test_everyone()
 	print("%d checks, %d failed" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)
@@ -63,23 +68,27 @@ func _pose(p: Node2D) -> Array:
 	for e in p.pieces:
 		var s: Sprite2D = e.sprite
 		out.append([s.name, s.global_position.snapped(Vector2.ONE * 0.001), snappedf(s.global_rotation, 0.00001),
-			s.global_scale.snapped(Vector2.ONE * 0.00001), s.texture.resource_path])
+			s.global_scale.snapped(Vector2.ONE * 0.00001), s.texture.resource_path, _shade(s, "blink"), _shade(s, "bend")])
 	return out
+
+## A lid's or curl's shader value (0 for a piece without it).
+func _shade(s: Sprite2D, what: String) -> float:
+	return float(s.material.get_shader_parameter(what)) if s.has_meta("lid" if what == "blink" else "bend") else 0.0
 
 func _sprite(p: Node2D, n: String) -> Sprite2D:
 	return p.find_child(n, true, false)
 
 func _test_rig() -> void:
 	var p = await _puppet()
-	_check(p.pieces.size() >= 24, "the rig has its pieces (%d)" % p.pieces.size())
+	_check(p.pieces.size() >= 18, "the rig has its pieces (%d)" % p.pieces.size())
 	_check(p.pieces.all(func(e): return e.sprite.texture != null), "every piece has its art")
 	var zs: Array = p.pieces.map(func(e): return e.sprite.z_index)
 	var unique = {}
 	for z in zs:
 		unique[z] = true
 	_check(unique.size() == zs.size() and _sprite(p, "FaceBase").z_index > _sprite(p, "LeftIris").z_index
-		and _sprite(p, "Neck").z_index < _sprite(p, "FaceBase").z_index and _sprite(p, "Curl").z_index == zs.max(),
-		"stacked in order: the irises behind the face, the neck too, the loose curl on top")
+		and _sprite(p, "HairBun").z_index < _sprite(p, "FaceBase").z_index and _sprite(p, "LeftLash").z_index > _sprite(p, "FaceBase").z_index,
+		"stacked in order: the irises and the bun behind the face, the lashes in front")
 	_check(not p.stepped and p.tempo < 1.0, "she moves smoothly and slower than the rig's default")
 	var q = await _puppet()
 	for i in range(90):
@@ -92,16 +101,18 @@ func _test_rig() -> void:
 func _test_blink_and_mouth() -> void:
 	var p = await _puppet()
 	var lid = _sprite(p, "LeftLid")
-	var seen: Array = []
-	for i in range(30 * 8):
-		p.advance(1.0 / 30.0)
-		var f: String = lid.texture.resource_path.get_file().get_basename()
-		if seen.is_empty() or seen[-1] != f:
-			seen.append(f)
-	var first = seen.find("left_lid_shut")
-	_check(first > 0 and seen[first - 1] == "left_lid_half" and seen[first + 1] == "left_lid_half" and seen[first + 2] == "left_lid",
-		"a blink runs half-shut, shut, half-shut, open (%s)" % [seen.slice(0, 6)])
-	_check(seen.count("left_lid_shut") >= 2 and seen.count("left_lid_shut") <= 4, "she blinks every few seconds (%d in 8 s)" % seen.count("left_lid_shut"))
+	var blinks = 0
+	var smooth = true
+	var was = 0.0
+	for i in range(60 * 8):
+		p.advance(1.0 / 60.0)
+		var now = _shade(lid, "blink")
+		if now > 0.95 and was <= 0.95:
+			blinks += 1
+		smooth = smooth and absf(now - was) < 0.5
+		was = now
+	_check(blinks >= 2 and blinks <= 4, "she blinks every few seconds (%d in 8 s)" % blinks)
+	_check(smooth, "her lids slide shut and open, rather than snapping")
 	var mouth = _sprite(p, "Mouth")
 	var rest = mouth.texture
 	var shapes: Array = []
@@ -137,7 +148,9 @@ func _test_gestures() -> void:
 			if _pose(a) != _pose(b):
 				moved = true
 		_check(moved and a.gesture == "", "%s: she moves, and it ends" % g)
-		_check(_pose(a) == _pose(b), "%s: afterwards she's exactly where she'd be without it" % g)
+		# All but her loose curl's bend: it's on a spring, and may still be settling.
+		var strip = func(r): return r.slice(0, 6)
+		_check(_pose(a).map(strip) == _pose(b).map(strip), "%s: afterwards she's exactly where she'd be without it" % g)
 		a.queue_free()
 		b.queue_free()
 
@@ -159,8 +172,7 @@ func _test_reduced() -> void:
 	var blinked = false
 	for i in range(30 * 8):
 		p.advance(1.0 / 30.0)
-		if lid.texture.resource_path.ends_with("_shut.png"):
-			blinked = true
+		blinked = blinked or _shade(lid, "blink") > 0.95
 	_check(blinked, "reduced motion: she still blinks")
 	p.queue_free()
 
@@ -230,24 +242,12 @@ func _test_view() -> void:
 	await process_frame
 
 func _test_agnes() -> void:
-	_check(PuppetPortrait.has("agnes"), "Agnes has a rig")
-	var p = load("res://ui/puppets/agnes.tscn").instantiate()
-	var q = load("res://ui/puppets/agnes.tscn").instantiate()
-	for x in [p, q]:
-		root.add_child(x)
-		x.set_process(false)
-	await process_frame
-	_check(p.pieces.size() >= 24 and p.pieces.all(func(e): return e.sprite.texture != null), "Agnes: every piece has its art (%d)" % p.pieces.size())
-	var zs = {}
-	for e in p.pieces:
-		zs[e.sprite.z_index] = true
-	_check(zs.size() == p.pieces.size() and _sprite(p, "NeckFront").z_index > _sprite(p, "Bun").z_index
-		and _sprite(p, "FaceBase").z_index > _sprite(p, "LeftIris").z_index, "Agnes: the bun hangs behind her throat, her eyes sit behind her face")
 	# p talks for 4 s, q stays silent; the same clock otherwise.
+	var p = await _puppet()
+	var q = await _puppet()
 	var mouth = _sprite(p, "Mouth")
 	var rest = mouth.texture
 	var shapes = {}
-	var lids = {}
 	var bob = 0.0
 	var jump = 0.0
 	var last = 0.0
@@ -266,20 +266,9 @@ func _test_agnes() -> void:
 	for i in range(30 * 6):
 		p.advance(1.0 / 30.0)
 		q.advance(1.0 / 30.0)
-		lids[_sprite(p, "LeftLid").texture.resource_path.get_file()] = true
 	_check(mouth.texture == rest and p._head.position.is_equal_approx(q._head.position), "Agnes: silent, her mouth and head are back at rest")
-	_check(lids.has("left_lid_half.png") and lids.has("left_lid_shut.png"), "Agnes: she blinks")
 	p.queue_free()
 	q.queue_free()
-	var host = PuppetPortrait.make("agnes", false)
-	root.add_child(host)
-	await process_frame
-	var gestured = false
-	for i in range(40):
-		host.on_line()
-		gestured = gestured or host.puppet.gesture != ""
-	_check(not gestured, "Agnes: a new line never brings a nod, tilt or shrug (Michael, Dec 22)")
-	host.queue_free()
 
 ## A puppet cut from a portrait: `curl` is one of its bending pieces.
 func _test_cut(id: String, curl_name: String) -> void:
@@ -326,8 +315,10 @@ func _test_cut(id: String, curl_name: String) -> void:
 	p.advance(1.0)
 	_check(float(lid.material.get_shader_parameter("blink")) == 0.0, who + ": and her eyes open again")
 	# Looking aside, her iris is as drawn; facing you it's round, not a cat's (Michael, Dec 23).
-	if _sprite(q, "RightIris").has_meta("gaze_round"):   # Constance's are drawn round already
-		var iris = _sprite(q, "RightIris")
+	# The nearer eye is the wider one; the far one stays a little narrow.
+	var near = "LeftIris" if _sprite(q, "LeftEye").texture.get_width() > _sprite(q, "RightEye").texture.get_width() else "RightIris"
+	if _sprite(q, near).has_meta("gaze_round"):   # Constance's are drawn round already
+		var iris = _sprite(q, near)
 		var round_at = func(k: float) -> float:
 			q.next_gaze = 999.0
 			q.gaze_from = q.gaze_range * Vector2(k, 0.0)
@@ -379,6 +370,34 @@ func _test_earrings() -> void:
 			"Constance: %s swings both ways, and hangs still under reduced motion (%.1f to %.1f degrees)" % [side, low, high])
 	p.queue_free()
 
+## Kiran's chin tuft drops as his mouth opens and comes back when it shuts; his moustache stays put.
+func _test_beard() -> void:
+	var p = load("res://ui/puppets/kiran.tscn").instantiate()
+	var q = load("res://ui/puppets/kiran.tscn").instantiate()
+	for x in [p, q]:
+		root.add_child(x)
+		x.set_process(false)
+		x.set_reduced_motion(true)   # so only the mouth moves
+	await process_frame
+	var tuft = _sprite(p, "ChinTuft")
+	var drop = 0.0
+	var stray = 0.0
+	p.talking = true
+	for i in range(30 * 4):
+		p.advance(1.0 / 30.0)
+		q.advance(1.0 / 30.0)
+		drop = maxf(drop, tuft.position.y - _sprite(q, "ChinTuft").position.y)
+		stray = maxf(stray, _sprite(p, "Moustache").position.distance_to(_sprite(q, "Moustache").position))
+	p.talking = false
+	for i in range(30):
+		p.advance(1.0 / 30.0)
+		q.advance(1.0 / 30.0)
+	_check(drop > 2.0 and drop <= float(tuft.get_meta("jaw")) and is_zero_approx(stray)
+		and absf(tuft.position.y - _sprite(q, "ChinTuft").position.y) < 0.01,
+		"Kiran: his chin tuft drops as his mouth opens and comes back (%.1f px); his moustache stays put" % drop)
+	p.queue_free()
+	q.queue_free()
+
 ## A quick check of every registered rig, so a new character can't go in half-built.
 func _test_everyone() -> void:
 	for id in PuppetPortrait.SCENES:
@@ -399,8 +418,7 @@ func _test_everyone() -> void:
 		var shut = true
 		for side in ["LeftLid", "RightLid"]:
 			var lid = _sprite(p, side)
-			shut = shut and (float(lid.material.get_shader_parameter("blink")) > 0.9 if lid.has_meta("lid")
-				else lid.texture == lid.get_meta("shut"))
+			shut = shut and _shade(lid, "blink") > 0.9
 		_check(art and stack.size() == p.pieces.size() and frames.size() == 5 and frames.all(func(f): return f != null)
 			and left.x * right.x > 0.0 and shut and not p.line_gestures, "%s: the rig is complete" % id.capitalize())
 		p.queue_free()

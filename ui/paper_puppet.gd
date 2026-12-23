@@ -3,7 +3,7 @@
 ## paper pieces that breathes, sways, blinks, glances, talks and gestures, each piece casting
 ## its own soft shadow. ui/puppet_portrait.gd shows one in the conversation view.
 ##
-## A scene is a rig (ui/puppets/, built by tools/art/build_puppet_cut.gd, or build_puppet_agnes.gd for hers).
+## A scene is a rig (ui/puppets/, built by tools/art/build_puppet_cut.gd).
 ## Every piece is a Sprite2D:
 ##   - its position is its pivot (what it sways or turns around). Move the pivot with the
 ##     editor's pivot tool (V), which shifts Offset so the art stays where it is;
@@ -11,11 +11,10 @@
 ##   - metadata (Inspector, bottom): `depth` (how far it stands off what's beneath: its
 ##     shadow's offset and softness, 0 for none), `sway` (degrees it sways, 0 for none),
 ##     `phase` (where in the sway it starts), `period` (seconds a sway takes, 2.9 if unset;
-##     Constance, Dec 6: her earrings swing quicker than her hair); for eyes or lids `shut`
-##     and `half` (the closed and half-closed textures); for the mouth `frames` (its shapes
-##     while talking, the first at rest) and `frame_weights`; `gaze`, `nod` and `shrug` (see
-##     Glances and Gestures below).
-##     Or, for eyelids that slide shut (Edda, Dec 23), `lid`: the settings of puppets/lid.gdshader;
+##     Constance, Dec 6: her earrings swing quicker than her hair); for the mouth `frames` (its
+##     shapes while talking, the first at rest) and `frame_weights`; `gaze`, `nod` and `shrug`
+##     (see Glances and Gestures below);
+##     for eyelids, which slide shut (Edda, Dec 23), `lid`: the settings of puppets/lid.gdshader;
 ##     for a beard or chin tuft, `jaw`: how far it drops (canvas px) when the mouth is wide open;
 ##     for an iris drawn narrow, looking aside, `gaze_round`: {width (how many times wider it is
 ##     when it faces you), at (how far it has slid by then, canvas px)};
@@ -335,26 +334,16 @@ func _start_blink() -> void:
 	blink_until = t + 0.19
 	next_blink = t + rng.randf_range(blink_every.x, blink_every.y)
 
-## A blink: half-shut, shut, half-shut, for pieces with a `half` texture; just shut otherwise.
+## A blink: the lids slide down in 0.07 s, hold a moment, and come up a little slower.
 func _blink() -> void:
 	if t >= next_blink:
 		_start_blink()
 	var into = t - blink_start
-	var shut = t < blink_until and into >= 0.05 and into < 0.13
-	var half = t < blink_until and not shut
-	# Sliding lids: down in 0.07 s, held a moment, and up a little slower.
 	var slide = clampf(into / 0.07, 0.0, 1.0) * (1.0 - smoothstep(0.11, 0.25, into)) if blink_start >= 0.0 else 0.0
 	for p in pieces:
 		var s: Sprite2D = p.sprite
 		if s.has_meta("lid"):
 			s.material.set_shader_parameter("blink", slide)
-		if s.has_meta("shut"):
-			if not p.has("open"):
-				p.open = s.texture
-			if half and s.has_meta("half"):
-				s.texture = s.get_meta("half")
-			else:
-				s.texture = s.get_meta("shut") if (shut or half) else p.open
 
 ## How open each mouth shape is (rest, small, open, wide, oh), for pieces with `jaw` metadata.
 const JAW = [0.0, 0.3, 0.8, 1.0, 0.9]
