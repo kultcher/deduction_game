@@ -221,7 +221,7 @@ static func status(g, value: Dictionary) -> Dictionary:
 		issues.append("Connect evidence to the selected premise before filing.")
 	# A challenge moved to a Medium's side with nothing chosen (ReadingChallenges.passing_on_mode):
 	# filed, its reading would count as if the player trusted it (Claude review of #1256, Dec 22).
-	if value.get("reading_challenges", {}).values().any(func(ch): return str(ch.get("mode", "")) == ""):
+	if value.get("reading_challenges", {}).values().any(func(ch): return preload("res://workshop/case_assumptions.gd").challenge_unmade(ch)):
 		blocked = true
 		issues = [UNCHOSEN_CHALLENGE] + issues.filter(func(i): return i != Assess.INVALID_CHALLENGE)
 	return {"ready": prepared.ready and not blocked, "audience_ready": audience_ready, "blocked": blocked, "issues": issues}
