@@ -436,15 +436,22 @@ static func view_face_chance(view: Dictionary, night: int, person: String = "") 
 	var share: float = changeling_share(view)
 	if share <= 0.0 or night < 0 or faces_over(view, night):
 		return 0.0
+	# The nights no stolen face was worn, as the movement model has them (_pack_activity_cards): a toll
+	# claimed, or the Changeling known dead. An own-face claim about one says nothing of any night
+	# (Codex on #1340).
+	var none_worn: Dictionary = {}
 	for c in view.get("cards", []):
-		if str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "sexton" and not bool(c.get("quoted", false)) \
-				and int(c.get("night", c.get("data", {}).get("night", -1))) == night:
-			return 0.0
+		if str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "sexton" and not bool(c.get("quoted", false)):
+			none_worn[int(c.get("night", c.get("data", {}).get("night", -1)))] = true
+		elif str(c.get("kind", "")) == "own_face" and faces_over(view, int(c.get("night", -1))):
+			none_worn[int(c.get("night", -1))] = true
+	if none_worn.has(night):
+		return 0.0
 	var d_map: Dictionary = view.get("timeline", {}).get("deaths", {})
 	var deaths := PackedInt32Array()
 	for p in view.get("people", []):
 		deaths.append(int(d_map.get(str(p.get("id", "")), 2147483647)))
-	var own: Dictionary = own_faces(view.get("cards", []))
+	var own: Dictionary = own_faces(view.get("cards", []), none_worn)
 	var fc: float = face_chance(share_told(share, own, [person]), deaths, night)
 	var innocents: Array = face_innocents(view) if person != "" else []
 	if innocents.is_empty():

@@ -119,6 +119,15 @@ func _init() -> void:
 	check(is_equal_approx(_lr([seen_d, home_d, half], "d", ["changeling", "poisoner", "revenant", "scion"], false), dh), "a kept answer isn't used once the teller is believed less")
 	# The rule-only estimate the rest of the game asks (SourceDoubt, trust) agrees.
 	check(Live.view_face_chance(_view([own]), 1, "d") > 0.99 and Live.view_face_chance(_view([own]), 1, "c") < 0.01, "asked directly, that night's face was d's and nobody else's")
+	# A claim about a night no face was worn says nothing of the other nights, asked directly as in the model (Codex on #1340).
+	var clean: float = Live.view_face_chance(_view([]), 2, "c")
+	check(Live.view_face_chance(_view([own]), 2, "c") > clean * 1.2, "told of night 1, a stolen face is likelier on night 2 too")
+	check(is_equal_approx(Live.view_face_chance(_view([own, toll]), 2, "c"), clean), "but not when the Sexton tolled on night 1")
+	check(is_equal_approx(_lr([seen_c2, home_c2, own, toll], "c"), _lr([seen_c2, home_c2, toll], "c")), "nor in the movement model")
+	var late_own: Dictionary = _card("of3", "own_face", "d", "d", 3, "docks")
+	var known_dead: Dictionary = _view([late_own])
+	known_dead["faces_end"] = 3
+	check(is_equal_approx(Live.view_face_chance(known_dead, 2, "c"), clean), "nor when it's about a night the Changeling was known dead")
 	# Before the Demon's type is known each night is weighed apart: the claim is context for the others.
 	var by_id: Dictionary = {}
 	for c in [seen_d, seen_c2, own]:
