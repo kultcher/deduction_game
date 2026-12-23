@@ -30,14 +30,13 @@ No wording changed.
 
 ## Measured
 
-- `test_workshop_layout`: 48 checks, 21 of them new. They cover a new case after a clear, both filings,
+- `test_workshop_layout`: 49 checks, 22 of them new. They cover a new case after a clear, both filings,
   no overlap, a card in both cases, a card added after a removal, and clearing an empty Workshop,
   challenges, contradictions, profile cards and circumstantial cards.
 - 31 suites passed locally: the Workshop and tutorial ones, plus the Case Board and dialogue suites
   that PR CI skips. `test_ui` failed at first because of #1286's new panel; it's fixed there (1fbddd68).
 - Golden: identical to `baseline_b613192` at `--tol 0`.
-- A throwaway probe made about 9,000 random removals, edits and undos. An immediate undo always
-  restored everything exactly. After further edits, nothing newer was lost and every canvas was valid.
-  In 14 cases an old card didn't get back its place under a premise; the four I looked at were all
-  links the newer edits had made circular, which stay refused.
+- A throwaway probe made two runs of about 9,000 random removals, edits and undos, checking every card
+  and link. An immediate undo always restored everything exactly, and nothing newer was lost. In about
+  50 cases an old link didn't come back, each because newer links had made it a circle.
 - Looked at a rendered 1920x1080 fullscreen Workshop: a cleared, filed case brought back beside a new one.

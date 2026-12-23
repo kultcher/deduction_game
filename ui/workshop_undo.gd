@@ -38,6 +38,9 @@ static func restore(board, before: Dictionary, after: Dictionary) -> void:
 			if mark not in ["", tied.to] and tied.kind != "contradicts" and _challenge(before.nodes, link.from) == "":
 				tied.from = mark
 			_tie(board, tied)
+			if tied.from == mark and not board._reaches(mark, tied.to):
+				tied.from = stands.get(link.from, link.from)
+				_tie(board, tied)
 	for link in bridges:
 		if board.nodes.has(link.from) and not board._reaches(link.from, link.to):
 			_tie(board, link.duplicate(true))   # what it stood in for couldn't come back
@@ -112,8 +115,11 @@ static func _mend(board, back: Array, before: Dictionary) -> void:
 		var since: Array = board.links.filter(func(e): return e.from == reading and e.to != id and e.kind != "contradicts" and not before.links.has(e))
 		for link in since:
 			board.links.erase(link)
-			link.from = id
-			_tie(board, link)
+			var through: Dictionary = link.duplicate(true)
+			through.from = id
+			_tie(board, through)
+			if not board._reaches(id, link.to):
+				board.links.append(link)   # that way would be a circle, so it stays as the player tied it
 
 static func _drop(board, id: String) -> void:
 	board.nodes.erase(id)

@@ -296,6 +296,20 @@ func _run() -> void:
 	ed.undo_button.pressed.emit()
 	await _frames(2)
 	check(ed.board.ancestors(held).has(card) and ed.board.ancestors(held).has(reading), "a card whose old string can't come back keeps the one that stood in for it")
+	# A challenge with a second card under it goes; the reading is linked to that card; then Undo. Run
+	# through the challenge the new string would be a circle, so it stays as it was tied (Codex on #1295).
+	ed.clear_button.pressed.emit()
+	ed.add_evidence(count)
+	ed.add_evidence(number)
+	ed.board.connect_cards(reading, ed.board.add_blank_premise(Vector2(60, 60)))
+	ed.board.add_modifier(reading, "lying")
+	var under: String = ed.board.selected
+	ed.board.connect_cards(card, under)
+	ed.remove_node(under)
+	ed.board.connect_cards(reading, card)
+	ed.undo_button.pressed.emit()
+	await _frames(2)
+	check([[reading, under], [card, under], [reading, card]].all(func(p): return ed.board.links.any(func(e): return e.from == p[0] and e.to == p[1])), "a newer string that can't run through the challenge stays as it was")
 
 	# The tutorial's lock.
 	ed.file_lock = "Not yet."
