@@ -1,5 +1,5 @@
-## Builds a paper puppet from layers cut straight out of a portrait (Limner, Dec 23): Edda, Nisha
-## and Constance so far. Claude-Artisan's papercraft cutter makes the layers (docs/art/papercraft_cutter.md); copy its
+## Builds a paper puppet from layers cut straight out of a portrait (Limner, Dec 23): everyone in
+## the cast. Claude-Artisan's papercraft cutter makes the layers (docs/art/papercraft_cutter.md); copy its
 ## puppet/ folder, PNGs and manifest.json, to assets/art/puppets/<id>/. The layers are cropped to their
 ## art, a fraction of the memory of full-canvas ones, and the manifest says where each goes, what it
 ## moves with, and how it bends, sways, blinks or glances. Then:
