@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "My night movement has a straightforward explanation: I was out because I'm the {role}.",
 	"defence_lying": "If that reading is on the board, then {source} is fabricating it. Ask why.",
 	"defence_lying_alone": "That reading is false, so {source} made it up. Ask why.",
+	"defence_lying_night": "{source}'s word on {when} is false: I was home that night. Ask why they'd say otherwise.",   # Michael, Dec 22
 	"press_witness_lying": "{witness}'s claim is false. I wasn't there.",
 	"defence_lied": "That reading was false, so {source} made it up.",
 	"doubt_own_gift": "My readings don't fit together, and the likeliest reason is that something has turned my gift.",
@@ -388,7 +389,8 @@ const LINES = {
 	"confront_reader_lying": ["{reader}'s reading is false. Ask what they stand to gain."],
 	"confront_gift_turned": ["I think {reader} reports it honestly. Their gift has been turned."],
 	"confront_suggest_confessor": ["A sighting of me on {night} fits the Confessor better than it fits me."],
-	"confront_suggest_changeling": ["Whoever was on {block} on {night} wore my face. It wasn't me."],
+	"confront_suggest_changeling": ["It wasn't me on {block} on {night}. Could whoever it was have worn my face?"],   # Michael, Dec 22
+	"suggest_changeling_public": "I was home on {night}, so it wasn't me on {block}. Has anyone considered a Changeling?",   # Michael, Dec 22
 	"confront_deny": ["No. Whatever {reader} says about {night}, it isn't so."],
 	"confront_deny_plain": ["That reading is wrong. I'm not evil."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading named {dead} and me. The Demon took {dead}, so by elimination it names me. It's false."],   # Michael, Dec 12

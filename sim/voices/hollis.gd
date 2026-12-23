@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "My nocturnal presence is accounted for by my office: I am the {role}.",
 	"defence_lying": "Since the proposition is false on my own knowledge, {source} is necessarily lying.",
 	"defence_lying_alone": "I know that to be false, so {source} must be lying.",
+	"defence_lying_night": "{source}'s account of {when} is false, for I was at home that night. One must ask why they claim otherwise.",   # Michael, Dec 22
 	"press_witness_lying": "{witness}'s account is false; they could not have seen me.",
 	"defence_lied": "I know it to be false, so {source} lied, whatever we owe the dead.",
 	"doubt_own_gift": "I must qualify my own readings: something about them is amiss, and I fear my gift has been turned.",
@@ -387,7 +388,8 @@ const LINES = {
 	"confront_reader_lying": ["{reader}'s reading is false. The question is why they'd report it."],
 	"confront_gift_turned": ["{reader} may report faithfully; the gift itself has been turned."],
 	"confront_suggest_confessor": ["A sighting of me on {night} is better explained by the Confessor than by me."],
-	"confront_suggest_changeling": ["The one seen on {block} on {night} wore my face. It was not I."],
+	"confront_suggest_changeling": ["It was not I on {block} on {night}. Something may have worn my face; I can think of no better account."],   # Michael, Dec 22
+	"suggest_changeling_public": "I was at home on {night}. If I was seen on {block}, I can only suppose that something may have worn my face.",   # Michael, Dec 22
 	"confront_deny": ["That is not so, whatever {reader} says of {night}."],
 	"confront_deny_plain": ["The reading is in error. I am not evil."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading included {dead} and me. The Demon killed {dead}; by elimination it now names me. The reading is false."],   # Michael, Dec 12

@@ -30,6 +30,16 @@ static func of_night(n, nd: int) -> Dictionary:
 static func told_town(n, nd: int) -> bool:
 	return n.told_to.has(_key(nd))
 
+## Whether it could speak of `b` before the town now: told already, or free to tell.
+static func can_say(w, n, b: Dictionary) -> bool:
+	return told_town(n, int(b["day"])) or _may_tell_town(w, n, b)
+
+## It has just answered a sighting of night `nd` with it before the town: its own telling this meeting then adds
+## the card without saying it twice.
+static func note_answer(w, n, nd: int, public: bool) -> void:
+	if public:
+		n.dialogue_memory["own_face_answered"] = {"night": nd, "day": w.day}
+
 static func fact(w, n, b: Dictionary) -> Dictionary:
 	return {"kind": "own_face", "source": n.id, "subject": [n.id], "block": b["block"], "day": int(b["day"]), "phase": C.NIGHT,
 		"text": "%s says they saw their own face on %s on night %d, worn by the Changeling." % [n.name, C.block_name(b["block"]), int(b["day"])]}
@@ -66,7 +76,8 @@ static func tell_town(w, n, lines: Array, facts: Array) -> void:
 		n.told_to[_key(nd)] = true
 		var f: Dictionary = fact(w, n, b)
 		f["public"] = true
-		lines.append(line(w, n, b, true))
+		if n.dialogue_memory.get("own_face_answered", {}) != {"night": nd, "day": w.day}:
+			lines.append(line(w, n, b, true))
 		facts.append(f)
 		load("res://sim/mind_podium.gd")._town_hears(w, n, [f])
 		var seen: Dictionary = _seen_out(w, n, nd)

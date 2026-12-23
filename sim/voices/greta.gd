@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "I was out at night because I'm the {role}. There's nothing sinister about it.",
 	"defence_lying": "Then {source} is lying to your faces, and you'd better ask who they're covering for.",
 	"defence_lying_alone": "{source} is lying to your faces, and you'd better ask who they're covering for.",
+	"defence_lying_night": "{source}'s lying about {when}. I was home that night. So who are they covering for?",   # Michael, Dec 22
 	"press_witness_lying": "{witness} is lying about seeing me.",
 	"defence_lied": "{source} lied. Being dead doesn't make them honest.",
 	"doubt_own_gift": "Don't take my readings as gospel. Something's been at my gift, I'd wager.",
@@ -388,7 +389,8 @@ const LINES = {
 	"confront_reader_lying": ["{reader}'s lying. Ask what they gain by it."],
 	"confront_gift_turned": ["{reader}'s gift is turned. Wouldn't be the first."],
 	"confront_suggest_confessor": ["Seen on {night}? That's the Confessor. Look there."],
-	"confront_suggest_changeling": ["Not me on {block}. Someone's wearing my face. Find them."],
+	"confront_suggest_changeling": ["Not me on {block}. Maybe someone's wearing my face. Find out."],   # Michael, Dec 22
+	"suggest_changeling_public": "I was home on {night}, not on {block}. Either someone's lying, or something's going about with my face. Find out which.",   # Michael, Dec 22
 	"confront_deny": ["No. And I'd ask why {reader} says so."],
 	"confront_deny_plain": ["That reading's wrong. I'm not evil. Ask who'd want you to think so."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading had me with {dead}. The Demon took {dead}. Now it points at me. Convenient, and false."],   # Michael, Dec 12
