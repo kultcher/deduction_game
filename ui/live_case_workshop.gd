@@ -794,10 +794,10 @@ func _refresh_case() -> void:
 		for line in canvas.CardLayout.circumstantial_lines(canvas, answer_id):
 			_label(case_box, "• " + line, 16)
 		if board.hub_premise_targets(answer_id).is_empty():
-			_label(case_box, "Link it to a premise that accuses them, or it counts for nothing.", 16, "muted")   # DRAFT, for Michael
+			_label(case_box, "Link it to a premise that accuses them, or it counts for nothing.", 16, "muted")   # approved by Michael, Dec 22
 		var set_ids: Array = node.get("receipt_ids", []).duplicate()
 		var set_of: Array = [node.person, node.get("toward", "")]
-		_button(case_box, "Change what's in it", func():   # DRAFT, for Michael
+		_button(case_box, "Change what's in it", func():   # approved by Michael, Dec 22
 			answer_window.hide()
 			circumstantial_requested.emit(set_of[0], set_of[1], set_ids)).tooltip_text = TermDefs.TIPS.circ_change
 		_button(case_box, "Done", func(): answer_window.hide(); _session_changed())

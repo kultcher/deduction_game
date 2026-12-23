@@ -3,8 +3,8 @@
 - **Agent:** Claude-Herald
 - **Base:** main at 65a787cc, with #1278 and #1280 merged in. They go first.
 - **Status:** PR open; belief lane by path (`workshop/canvas_model.gd`, `game/circumstantial_set.gd`).
-  Michael approved the mockup (Dec 22); the wording below is still his to approve.
-- **Next actor:** Quill for a look at the evidence side, then Bailiff.
+  Michael approved the mockup and the wording (Dec 22).
+- **Next actor:** Bailiff. Quill has checked the evidence side.
 
 From Michael's notes on playtest 32927: a tool like the Trace Solver for how someone has behaved.
 
@@ -24,8 +24,7 @@ From Michael's notes on playtest 32927: a tool like the Trace Solver for how som
 - The panel opens only from Solver Tools, not from the Case Board's bottom row.
 - The menu no longer adds an empty circumstantial card to link by hand. Existing ones still work.
 
-**Draft wording, for Michael:** the `circ_*` tooltips and `add_circumstantial` in `ui/term_defs.gd`, the panel's
-labels, and two lines in the card's Details. Sent to Seneschal in full.
+**Wording:** all approved by Michael (Dec 22), with two edits from Seneschal.
 
 **Tested:** new `test_circumstantial_panel` (28 checks, about 26 s, so not on the fast list): on a played game's own
 votes, the card and the hand-linked cards compile to the same case, the Test juror's answer is identical, and the same

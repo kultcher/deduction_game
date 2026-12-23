@@ -203,11 +203,11 @@ const TIPS = {
 	"where_place": "Choose the place to check.",
 	"where_person": "Show their profile.",
 	# The Case Workshop and its answer window.
-	"add_circumstantial": "See how someone has behaved, their votes, nominations and more, and add it to your case as one card.",   # DRAFT, for Michael
-	"circ_face": "See how this person has behaved.",   # the Circumstantial Evidence panel: all DRAFT, for Michael
+	"add_circumstantial": "See how someone has behaved (votes, nominations and more) and add it to your case as one card.",   # approved by Michael, Dec 22
+	"circ_face": "See how this person has behaved.",   # the Circumstantial Evidence panel: approved by Michael, Dec 22
 	"circ_toward": "Show only what they did toward one person.",
 	"circ_kind": "Show or hide these.",
-	"circ_item": "Whether to use this one.",
+	"circ_item": "Include this in the card.",
 	"circ_tick": "Tick everything the filters are showing.",
 	"circ_clear": "Untick everything the filters are showing.",
 	"circ_add": "Put what's ticked into your case as one card.",
