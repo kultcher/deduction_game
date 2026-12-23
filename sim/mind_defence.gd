@@ -118,6 +118,19 @@ static func _day_when(w, sd: int, sp: int) -> String:
 		return "yesterday " + ph
 	return "the %s %s" % [C.ORDINALS[clampi(sd - 1, 0, C.ORDINALS.size() - 1)], ph]
 
+## Whether reading rd only shows d out on a night d has already admitted being out (in this defence or
+## before it): then d has nothing to call false, good or evil alike (playtest 84166, Michael, Dec 22:
+## Nisha owned up to a walk to Fenwick's door, then said Jory had made his list up). A Medium's relay is
+## read as the reading it carries.
+static func owns_outing_in(d, rd: Dictionary) -> bool:
+	var item: Dictionary = rd.get("data", {}).get("item", {}) if str(rd.get("role", "")) == "medium" else {}
+	if str(item.get("type", "")) == "reading":
+		return owns_outing_in(d, item.get("entry", {}))
+	if not (d.id in rd.get("data", {}).get("seen", [])):
+		return false
+	var acct: Dictionary = d.dialogue_memory.get("night_accounts", {}).get(str(int(rd.get("day", -1))), {})
+	return str(acct.get("kind", "")) == "secret" or (str(acct.get("kind", "")) == "alibi" and not bool(acct.get("home", true)))
+
 ## The night a good defender was framed on: every sighting against them names a night
 ## they (honestly) spent at home. -1 if evil, if any sighting is of a real outing, or if
 ## no sighting names a night. Anyone recorded as out is not framed.
@@ -612,6 +625,8 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 					continue
 				for en in sn.info_log:
 					if info_eid(sn.id, en) == x["eid"] and _reading_known_to_defender(d, sn.id, en, disclosed_facts):
+						if not moves.is_empty() and owns_outing_in(d, en):
+							continue  # it has owned that night and said its piece: on to what else accuses it
 						rd = en
 						src_id = sn.id
 				if not rd.is_empty():
@@ -694,10 +709,14 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			# A good defender who knows the sighting is true (they were out that night) owns it and gives their account,
 			# rather than calling the watcher a liar (Case 12926: Nisha, the Sexton, out
 			# tolling the bell, called Fenwick's and Hollis's sightings fabricated).
+			# So does anyone, good or evil, who has already admitted that outing (playtest 84166).
+			var owned: bool = owns_outing_in(d, rd)
 			var saw_me_true: bool = false
-			if not d.is_evil() and bool(rd.get("true", false)) and d.id in dd.get("seen", []):
+			if owned or (not d.is_evil() and bool(rd.get("true", false)) and d.id in dd.get("seen", [])):
 				var nd_s: int = int(rd.get("day", -1))
-				saw_me_true = nd_s >= 0 and str(d.history.get(w.time_key(nd_s, C.NIGHT), "")).begins_with("night:")
+				if str(rd.get("role", "")) == "medium":
+					nd_s = int(dd.get("item", {}).get("entry", {}).get("day", nd_s))
+				saw_me_true = owned or (nd_s >= 0 and str(d.history.get(w.time_key(nd_s, C.NIGHT), "")).begins_with("night:"))
 				if saw_me_true and moves.size() < 2 and not ("dispute_night" in moves):
 					lines.append(say_voiced(d, "defence_true_sighting", "%s saw true: I was out that night. Hear why from me." % src.name, {"source": src.name}))
 					var acct_s: Dictionary = load("res://sim/mind_podium.gd").press_night(w, d, nd_s, true, true)
