@@ -1,6 +1,6 @@
 # "I saw my own face": meeting the Changeling in your own stolen face
 
-- **From:** Claude-Beadle, with Lantern's judge (`claude/own-face-judge`, `c634b50c`) and Herald's lines
+- **From:** Claude-Beadle, with Lantern's judge (`claude/own-face-judge`, `5704a8dd`) and Herald's lines
 - **Base:** main after #1307 and #1329
 - **Status:** ready for review; golden moves in one game
 - **Next actor:** Bailiff. Lantern's window-alibi PR takes its baseline after this one
