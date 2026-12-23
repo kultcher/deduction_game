@@ -3,9 +3,10 @@
 ## handles (split from `workshop/live_activity.gd`; part of LiveActivity's inheritance chain).
 extends "res://workshop/live_activity_pack.gd"
 static var _factor_handles: Dictionary = {}
-static var _factor_handle_cap: int = 1024
+static var _factor_handle_cap: int = 2048
 static var _factor_clear_pending: bool = false
 static var _contest_prof_cache: Dictionary = {}
+static var _contests_result_cache: Dictionary = {}
 static var _scion_side_cache: Dictionary = {}
 static var _mru_factor = null
 static var _mru_handle: int = -1
@@ -269,7 +270,7 @@ static func _factors_core(view: Dictionary, cards: Array, observations: Array) -
 			profiles[i]["unrequited"] = raw_u[i]
 
 	var guards: Dictionary = _quiet_guards(view, ids, env, cards, packed_checked, stride) if quiet_guards_enabled else {}
-	var contests: Array = _sighting_contests(view, ids, env, cards, checked, profiles, guards.get("items", [])) if sighter_contests_enabled else []
+	var contests: Array = _sighting_contests(view, ids, env, cards, checked, profiles, guards.get("items", []), packed_checked) if sighter_contests_enabled else []
 	var scene_tables: Array = _build_scene_tables_cs(view, ids, env, checked, packed_checked)
 	var monitor_tables: Array = _build_monitor_tables_cs(view, ids, env, checked, packed_checked)
 	var scion_splits: Array = _scion_succession_splits_cs(view, ids, env, checked, guards.get("items", []))
@@ -390,9 +391,27 @@ static func _guard_alt(items: Array, env: Dictionary, packed: Dictionary, includ
 ## against a person's own home alibi convicted the alibi-giver alone (Tally, Nov 11: evil's
 ## fake sightings of good stay-at-homes). At most SIGHTER_CONTEST_MAX sighters a person,
 ## the most-cited first, and one watcher whose list leaves the person out. The Scion's split branches keep their usual profiles.
-static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, cards: Array, checked: Array, profiles: Array, guard_items: Array = []) -> Array:
+static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, cards: Array, checked: Array, profiles: Array, guard_items: Array = [], packed_checked: Dictionary = {}) -> Array:
 	var n: int = ids.size()
 	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
+	var cr_key: String = ""
+	if not packed_checked.is_empty():
+		var contest_cards: Array = []
+		for c in cards:
+			var ck: String = str(c.get("kind", ""))
+			if ck in ["sighting", "alibi", "coverage"] or is_night_refusal(c) or c.has("relay_source") or bool(c.get("known_self", false)) \
+					or (ck in ["report", "claim"] and _move_role_code(str(c.get("role", ""))) != 6):
+				contest_cards.append(c)
+		cr_key = SolverBackend.cache_key([
+			ids, env, curse, int(view.get("evil_count", 1)), view.get("own_home", {}),
+			changeling_share(view) > 0.0, summon_reach(view),
+			packed_checked.ints, packed_checked.doubles,
+			profiles, guard_items, contest_cards
+		])
+		if _contests_result_cache.has(cr_key):
+			var cr_hit: Array = _contests_result_cache[cr_key]
+			SolverBackend.lru_touch(_contests_result_cache, cr_key, cr_hit)
+			return cr_hit
 	var by_person: Dictionary = {}   # person idx -> {sighter idx: count}
 	var silent: Dictionary = {}   # person idx -> {watcher idx: count}, whose lists leave them out
 	var cursed_by: Dictionary = {}   # "person:sighter" -> they told some of these while converted
@@ -471,6 +490,10 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 		if not by_person.has(x):
 			by_person[x] = {}
 	if by_person.is_empty():
+		if cr_key != "":
+			if _contests_result_cache.size() >= 2048:
+				SolverBackend.evict_half(_contests_result_cache)
+			_contests_result_cache[cr_key] = []
 		return []
 	var has_curse: bool = env.has_curse
 	var stride: int = 4 if has_curse else 3
@@ -663,6 +686,10 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 				per.append(alt_of.call(pi, full, sighters[j]))
 			conv.append(per)
 		out.append({"person": pi, "sighters": sighters, "subsets": subsets, "converted": conv})
+	if cr_key != "":
+		if _contests_result_cache.size() >= 2048:
+			SolverBackend.evict_half(_contests_result_cache)
+		_contests_result_cache[cr_key] = out
 	return out
 
 
