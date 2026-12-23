@@ -154,6 +154,8 @@ some days give it no crowd to read. It hasn't been measured since.*
 **Killing it.** A public claim is worth 4.0 to the Demon, the same as a Seer's: 3.0 for an information gift and
 1.0 for one that can identify evil. A shared reading that points at evil adds 2.0.
 
+*Changing (Michael, Dec 22; decided, not live yet):* the same as for the [Seer](seer.md#evil-and-the-seer).
+
 **Sparing it.** Evil may leave a Dowser alive because:
 - the Dowser is evil's Demon frame, and a murder would all but prove them good;
 - it takes the Dowser for Delusional, after a shared count it knows is wrong with no other explanation. A

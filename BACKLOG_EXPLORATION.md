@@ -54,6 +54,7 @@ needed; **[deferred]** = held for bigger design work.
   1. The Test juror reporting a condition separately
 - [The connections model](#the-connections-model)
   1. "Not being seen out" as evidence
+  2. Honest claims followed in full
 - [Social and exploration knobs (from BACKLOG_WATCH)](#social-and-exploration-knobs-from-backlog_watch)
   1. Occasional free arrival search
   2. Diminishing trust changes near extremes
@@ -382,6 +383,16 @@ needed; **[deferred]** = held for bigger design work.
   hub, since it's hard to confirm and subject to chance. From
   [reading_interpretation.md](docs/design/reading_interpretation.md) section 1.3. Owner
   Lantern. **[deferred, Michael, Nov 28]**
+
+- **Honest claims followed in full** (Michael, Dec 22, after Lantern's A/B test). When someone claims a gift,
+  NPCs would fully expect them to walk or stay home as it would; today they only partly expect it. Lantern's
+  test, the same eight ten-soul seeds each way:
+  - Of 684 matched views, all but one moved by less than 2 points.
+  - Good won 7 of 8 against 6 of 8, too few games to separate from luck.
+  - Average suspicion of an evil soul claiming a night-walking gift was 55% against 63%, so it may help evil
+    bluffers, though that isn't firm.
+  - **Lantern wouldn't build it.** A sweep would settle it, but with beliefs moving this little it isn't worth
+    the time. Owner **Lantern**. [tentative]
 
 ## Social and exploration knobs (from BACKLOG_WATCH)
 
