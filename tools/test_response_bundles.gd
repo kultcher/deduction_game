@@ -124,7 +124,7 @@ func _run() -> void:
 	var agrees: Dictionary = _e("bart", 0.5, "accept", "Full.", 0.2, 0.5, 1, {"vote_reply": "no_hang"})
 	var refuses: Dictionary = _e("odette", 0.5, "reject", "Full.", 0.0, 0.5, 2, {"vote_reply": "would_hang"})
 	check(Bundles.chime(agrees, 0) == "Agreed. Wouldn't hang them." and Bundles.room_kind(agrees) == "convinced", "one who agrees but wouldn't hang says both, among the convinced")
-	check(Bundles.chime(refuses, 0) == "Unmoved. I'd hang them anyway." and Bundles.room_kind(refuses) == "unconvinced", "one who turns it down but would hang says both, among the unconvinced")
+	check(Bundles.chime(refuses, 0) == "It seems thin to me. I'd hang them anyway." and Bundles.room_kind(refuses) == "unconvinced", "one who turns it down but would hang says both, among the unconvinced")
 	check(Bundles.chime(_e("bart", 0.5, "accept", "Full.", 0.2, 0.5, 1), 0) == "Aye.", "without it, the line is the usual one")
 	for v in preload("res://sim/dialogue_voices.gd").VOICES:
 		for key in ["chime_no_hang", "chime_would_hang"]:
