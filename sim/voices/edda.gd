@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "Of course I was out after dark, dear—I'm the {role}. That's the work.",
 	"defence_lying": "Well, if that's what {source} says, then {source} is lying through their teeth.",
 	"defence_lying_alone": "{source} is lying through their teeth, and that's the long and short of it.",
+	"defence_lying_night": "{source}'s word on {when} is a bad egg. I was home that night, and I'd like to know why they'd tell you different.",   # Michael, Dec 22
 	"press_witness_lying": "{witness} never saw me. That's a lie.",
 	"defence_lied": "{source} lied, rest them, and that's the long and short of it.",
 	"doubt_own_gift": "My readings have gone sour somehow. I fear something's soured the gift itself.",
@@ -384,7 +385,8 @@ const LINES = {
 	"confront_reader_lying": ["{reader}'s not telling you straight, love."],
 	"confront_gift_turned": ["{reader}'s honest enough, but their gift's been turned."],
 	"confront_suggest_confessor": ["If anyone saw me on {night}, that's the Confessor's doing."],
-	"confront_suggest_changeling": ["Weren't me on {block} that night, dear. Something borrowed my face."],
+	"confront_suggest_changeling": ["Weren't me on {block} that night, dear. I do wonder if something borrowed my face."],   # Michael, Dec 22
+	"suggest_changeling_public": "I was home on {night}, not traipsing about {block}. Makes me wonder if something's borrowed my face.",   # Michael, Dec 22
 	"confront_deny": ["No, dear. Whatever {reader} says about {night}, it isn't so."],
 	"confront_deny_plain": ["That reading's wrong, love. I'm not evil."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading put me with {dead}, and the Demon took {dead}. Leaves me, and it's wrong. Let's not waste the evening."],   # Michael, Dec 12

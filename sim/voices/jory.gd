@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "I was out at night because I'm the {role}! That's the whole reason!",
 	"defence_lying": "Wait—then {source} is lying! Straight up lying! Ask why they're pointing at me!",
 	"defence_lying_alone": "{source} is lying! Straight up lying! Ask why they're pointing at me!",
+	"defence_lying_night": "{source}'s word on {when}? Made up! I was home that night! Ask why they're pointing at me!",   # Michael, Dec 22
 	"press_witness_lying": "{witness}'s lying! They never saw me!",
 	"defence_lied": "{source} lied! I know they're gone, but they did!",
 	"doubt_own_gift": "Wait, my readings feel all wrong! What if something messed with my gift?",
@@ -385,7 +386,8 @@ const LINES = {
 	"confront_reader_lying": ["{reader}'s lying!"],
 	"confront_gift_turned": ["{reader}'s gift is turned! Has to be!"],
 	"confront_suggest_confessor": ["Out on {night}? Confessor! Not me!"],
-	"confront_suggest_changeling": ["Not me on {block}! Someone wore my face!"],
+	"confront_suggest_changeling": ["Not me on {block}! Maybe someone wore my face?"],   # Michael, Dec 22
+	"suggest_changeling_public": "I was home on {night}! Maybe that was a Changeling on {block}? It could've been!",   # Michael, Dec 22
 	"confront_deny": ["No! Not true!"],
 	"confront_deny_plain": ["Wrong reading! Not evil!"],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading had me and {dead}. Demon took {dead}. Not me! Wrong!"],   # Michael, Dec 12
