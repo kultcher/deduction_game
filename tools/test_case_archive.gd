@@ -159,7 +159,7 @@ func _check_log(g, own: Dictionary) -> void:
 		check(Snapshot.plain(read[key]) == own[key], "from its log: %s (%s, saved as %s)" % [key, str(read[key]).left(60), str(own[key]).left(60)])
 	for key in ["name", "role", "role_text", "evil", "alive", "burden", "death_cause", "death_day", "lies"]:
 		check(read.people.map(func(p): return p[key]) == own.people.map(func(p): return p[key]), "from its log: everyone's %s" % key)
-	check(read.bluffs.map(func(b): return b.role) == own.bluffs.map(func(b): return b.role), "from its log: the Demon's bluffs")
+	check(read.bluffs == own.bluffs, "from its log: the Demon's bluffs, and who used them (%s, saved as %s)" % [str(read.bluffs), str(own.bluffs)])
 	var elsewhere: String = DIR + "_import"
 	check(LogImport.unread(elsewhere, LOGS).has(file) and not LogImport.take(file, [own], elsewhere, LOGS), "a case the archive kept itself isn't taken again from its log")
 	check(LogImport.take(file, [], elsewhere, LOGS, DIR + "_none") and Archive.list(elsewhere).cases.size() == 1, "one it doesn't have is")

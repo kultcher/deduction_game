@@ -57,20 +57,21 @@ static func take(file: String, cases: Array, archive_dir: String, logs_dir: Stri
 ## The rest of take(), once the log has been scanned.
 static func keep(file: String, found: Dictionary, cases: Array, archive_dir: String, logs_dir: String = LOGS_DIR, notes_dir: String = CaseNotesStore.NOTES_DIR) -> bool:
 	var path: String = logs_dir + "/" + file
-	var facts: Dictionary = _facts(found.by, found.lies, notes_dir) if not found.is_empty() else {}
+	var facts: Dictionary = _facts(found, notes_dir) if not found.is_empty() else {}
 	if facts.is_empty() or cases.any(func(c): return c.seed == facts.seed and c.get("source", "") != "log"):
 		return false
-	return Archive.save("log-" + facts.case_key, FileAccess.get_modified_time(path), {"facts": facts, "reveal": {}}, archive_dir)
+	# By file, not by case: a copy of an earlier attempt's log is an entry of its own.
+	return Archive.save("log-" + file.trim_suffix(".jsonl").validate_filename(), FileAccess.get_modified_time(path), {"facts": facts, "reveal": {}}, archive_dir)
 
 
 ## A finished case's facts from its log, in the shape CaseSnapshot.facts gives, or {} for a log that isn't
 ## one: unfinished, the tutorial's, a test's (nobody was ever spoken to), or unreadable.
 static func read(path: String, notes_dir: String = CaseNotesStore.NOTES_DIR) -> Dictionary:
 	var found: Dictionary = scan(path)
-	return _facts(found.by, found.lies, notes_dir) if not found.is_empty() else {}
+	return _facts(found, notes_dir) if not found.is_empty() else {}
 
 
-## The events an entry needs, {"by": {type: [events]}, "lies": {id: count}}, or {} for a log that won't
+## The events an entry needs, {"by": {type: [events]}, "lies": {id: count}, "bluffed": {id: role}}, or {} for a log that won't
 ## make one. Text work only, touching nothing shared, so it can run on another thread: a long case's log
 ## takes a second or more.
 static func scan(path: String) -> Dictionary:
@@ -81,6 +82,7 @@ static func scan(path: String) -> Dictionary:
 	for t in NEEDED:
 		by[t] = []
 	var lies := {}
+	var bluffed := {}
 	var spoke := false
 	while not f.eof_reached():
 		var line: String = f.get_line()
@@ -97,14 +99,18 @@ static func scan(path: String) -> Dictionary:
 		var e: Dictionary = Snapshot.plain(parser.data)
 		if lie and e.get("type") == "think":
 			lies[e.actor] = int(lies.get(e.actor, 0)) + 1
+			if e.data.has("true_role") and e.data.has("bluff"):
+				bluffed[e.actor] = str(e.data.bluff)   # a false role claim, said aloud
 		elif by.has(e.get("type")) and e.get("data") is Dictionary:
 			by[e.type].append(e)
 	if by.game_over.is_empty() or by.grimoire.is_empty() or by.case_start.is_empty() or not by.scripted_case.is_empty() or not spoke:
 		return {}
-	return {"by": by, "lies": lies}
+	return {"by": by, "lies": lies, "bluffed": bluffed}
 
 
-static func _facts(by: Dictionary, lies: Dictionary, notes_dir: String) -> Dictionary:
+static func _facts(found: Dictionary, notes_dir: String) -> Dictionary:
+	var by: Dictionary = found.by
+	var lies: Dictionary = found.lies
 	var over: Dictionary = by.game_over[-1]
 	var grim: Dictionary = by.grimoire[0].data
 	var summary: Dictionary = by.case_summary[-1].data if not by.case_summary.is_empty() else {}
@@ -140,6 +146,10 @@ static func _facts(by: Dictionary, lies: Dictionary, notes_dir: String) -> Dicti
 			var s: Dictionary = e.data.npcs[id]
 			if at.has(id) and int(s.get("max_tier", 0)) >= 3:
 				at[id].claimed = str(s.get("claim", ""))
+	# A bluff first told the evening they died is in no snapshot (playtest 84166: Dorian the Lamplighter).
+	for id in found.bluffed:
+		if at.has(id) and at[id].claimed == "":
+			at[id].claimed = found.bluffed[id]
 	var guesses: Dictionary = summary.get("prediction", {}).get("guesses", {}) if summary.get("prediction") is Dictionary else {}
 	for p in people:
 		p.role_text = RevealPlan.SCION_TEXT if p.id == rose else C.role_name(p.role)

@@ -35,5 +35,15 @@
 - `test_case_archive` plays a real case and compares its log's entry with the archive's own, field by field: all
   match. It also covers the skipped kinds.
 - `test_past_cases` opens the screen over an old log. Both suites pass.
-- Read five detailed bot logs of 8 to 22 MB in 0.6 to 1.8 s each, off the main thread, and local test logs in
-  under 0.1 s. Not tried on Michael's own logs.
+- **Michael's real logs** (`playtest_inputs/` on `claude/lucid-ptolemy-c9d27r`): 32927, 35941, 38229, 58715, 73956 and
+  84166 all import, in under 0.1 s each. Results, days and roles of 84166 and 38229 match their write-ups in
+  `docs/playtests/`. The unfinished 35941 retest is skipped. A finished second attempt at 35941, made by editing
+  a copy, is kept but not counted, by when each was played and not by file order.
+- 84166 showed a gap, now fixed: a bluff first told the evening its teller was hanged (Dorian the Lamplighter)
+  read as never used.
+- Read five detailed bot logs of 8 to 22 MB in 0.6 to 1.8 s each, off the main thread.
+
+## Worth knowing
+
+A log is written over when its seed is played again, so an earlier attempt can only be imported if a copy of its
+log is in the folder (any name starting `case_`). "When it was played" is the file's modified time.

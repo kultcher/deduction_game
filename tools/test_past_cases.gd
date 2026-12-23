@@ -6,6 +6,7 @@ extends SceneTree
 
 const Archive = preload("res://ui/archive/case_archive.gd")
 const Record = preload("res://ui/archive/case_record.gd")
+const LogImport = preload("res://ui/archive/log_import.gd")
 const Screen = preload("res://ui/archive/archive_screen.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const C = preload("res://sim/content.gd")
@@ -196,6 +197,16 @@ func _check_old_logs() -> void:
 	for e in events:
 		f.store_line(JSON.stringify({"type": e[0], "actor": e[1], "target": e[2], "day": e[3], "data": e[4], "phase": "Evening", "reason": "", "seq": 1}))
 	f.close()
+	# A copy of an earlier attempt's log beside it is an entry of its own; which counts goes by when each was played.
+	DirAccess.copy_absolute(ProjectSettings.globalize_path(LOGS + "/case_777.jsonl"), ProjectSettings.globalize_path(LOGS + "/case_777 (1).jsonl"))
+	var both: String = DIR + "_both"
+	for file in LogImport.unread(both, LOGS):
+		LogImport.take(file, [], both, LOGS)
+	check(Archive.list(both).cases.size() == 2 and Record.build(Archive.list(both).cases).cases == 1, "two logs of one case are two entries, and one counts")
+	for file in DirAccess.get_files_at(both):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(both + "/" + file))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(both))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(LOGS + "/case_777 (1).jsonl"))
 	var host := Control.new()
 	host.size = Vector2(1920, 1080)
 	root.add_child(host)
