@@ -412,7 +412,8 @@ func _corroboration() -> void:
 	_check("also seen by" in CardList.line_for(g.board[mine - 1]), "the card list says who else saw it")
 	var plain = {"kind": "sighting", "subject": [x], "source": "player", "text": "x"}
 	_check(not g.board[mine - 1].get("corroborated_by", []).is_empty() and plain.get("corroborated_by", []).is_empty(), "corroborated card records its independent witness while an uncorroborated card stays bare")
-	# A witness asked about a pair you saw yourself leaves it out and backs your card instead.
+	# A witness asked about a pair you saw yourself still says so, but it backs your card instead of
+	# making a new one (Michael, Dec 22; they used to leave it out).
 	var seen = GameBoard.seen_pairs(g)
 	_check(not seen.is_empty(), "your own conversation cards are known as seen pairs")
 	var n = w.by_id[ids[4]]
@@ -423,9 +424,11 @@ func _corroboration() -> void:
 	w.phase = 1
 	var r = Mind.answer_today(w, n, "morning", "", seen)
 	var t: String = Speech.said(r["lines"][0])
-	_check(not (w.by_id[x].name + " at") in t, "a pair you saw yourself isn't repeated to you (%s)" % t)
-	_check(r["facts"].any(func(f): return f.get("silent", false)), "...but it's kept as silent backing")
+	_check(w.by_id[x].name in t and w.by_id[y].name in t, "a pair you saw yourself is named like anyone else (%s)" % t)
+	_check(r["facts"].any(func(f): return f.get("silent", false)), "...as silent backing")
+	var had: Array = g.board.filter(func(c): return x in c.get("subject", [])).map(func(c): return c.n)
 	GameBoard._facts(g, r["facts"])
+	_check(g.board.filter(func(c): return x in c.get("subject", [])).map(func(c): return c.n) == had, "...with no new card about them")
 	_check(n.id in g.board[mine - 1].get("corroborated_by", []), "...which lands on your card")
 
 
