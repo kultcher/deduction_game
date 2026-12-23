@@ -178,7 +178,8 @@ it means the game must teach its own way of thinking and make evidence very read
   without a walking gift. A Changeling can put someone else's face on a real outing.
 - A walker can be seen by someone out on their route (50%) or from a home window on it
   (15%). Neighbours at home sometimes notice someone stayed in (20%): a weak, true
-  **witness alibi** card.
+  **witness alibi** card. The witness weighs it too, told or not, as much as those it tells do
+  (Michael, Dec 22; playtest 38229).
 - **Sightings are told from where you say you were.** From home: "from my window, I saw X
   leave their house"; out: "I saw X out on the Docks". Someone who claims home won't report
   what they saw on another block (a rattled few let it slip: a catchable contradiction).
