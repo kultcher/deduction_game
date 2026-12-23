@@ -50,6 +50,7 @@ const CALLOUT_MAX = 3
 var _callouts: Dictionary = {}     # id -> what they say as their vote is counted
 var _callout_on: Dictionary = {}   # id -> true once their vote has landed
 var _heads: Dictionary = {}        # id -> their standee's rect this frame
+var block_panel
 var stage                    # the courtroom stage overlay
 var _deferred: Dictionary = {}   # a vote waiting for the speakers before it
 var _after_count: Array = []     # speech to show once the hand has gone round
@@ -63,6 +64,9 @@ func _init() -> void:
 	add_child(stage)
 	stage.finished.connect(_on_stage_finished)
 	stage.status_for = _status_for
+	block_panel = preload("res://ui/block_panel.gd").new()
+	add_child(block_panel)
+	set_process(true)
 
 func set_game(game) -> void:
 	g = game
@@ -226,7 +230,7 @@ func _status_for(speaker: String) -> String:
 	var parts: Array = [phase]
 	var blk: String = m.get("block", "")
 	if blk != "" and g.w.by_id.has(blk) and phase != "Last Words":
-		parts.append("On the block: %s (%d)" % [g.w.by_id[blk].name, m.get("block_count", 0)])
+		pass
 	if not pend.is_empty() and g.state in ["meeting", "nomination"]:
 		parts.append(g.vote_requirement_text())
 	return " · ".join(PackedStringArray(parts.filter(func(x): return x != "")))
@@ -659,17 +663,16 @@ func _draw_tally() -> void:
 	if animating():
 		pass  # don't give the count away before the hand gets there
 	elif blk != "":
-		lines.append("On the block: %s (%d)" % [g.w.by_id[blk].name, m.get("block_count", 0)])
-	elif m.get("block_count", 0) > 0:
-		lines.append("Block empty after a tie at %d" % m["block_count"])
+		pass
 	# Wrap explanatory counts inside the panel instead of clipping a long one-line strip.
 	var txt = "\n".join(PackedStringArray(lines.filter(func(x): return x != "")))
-	var width = maxf(1.0, size.x - 44.0)
+	var width = maxf(1.0, size.x - 44.0 - 244.0)
 	var height = _font.get_multiline_string_size(txt, HORIZONTAL_ALIGNMENT_CENTER, width, fs).y
-	var r = Rect2(14, size.y - height - 18, width + 16, height + 12)
+	var tall: float = maxf(height + 12, 74.0)
+	var r = Rect2(14, size.y - tall - 6, size.x - 28, tall)
 	draw_rect(r, Color(0.07, 0.09, 0.14, 0.85))
 	draw_rect(r, UITheme.color("border").darkened(0.2), false, 1.0)
-	draw_multiline_string(_font, r.position + Vector2(8, fs + 6), txt, HORIZONTAL_ALIGNMENT_CENTER, width, fs, -1, UITheme.color("accent"))
+	draw_multiline_string(_font, r.position + Vector2(252, (tall - height) * 0.5 + fs * 0.82), txt, HORIZONTAL_ALIGNMENT_CENTER, width, fs, -1, UITheme.color("accent"))
 
 # ---------------------------------------------------------------- input
 
@@ -691,3 +694,12 @@ func _gui_input(ev: InputEvent) -> void:
 				person_clicked.emit(hit["id"])
 				accept_event()
 				return
+
+func _mock_block() -> void:
+	if g == null: return
+	var m: Dictionary = g.w.meeting
+	var b: String = m.get("block", "")
+	var talking: bool = stage.visible
+	block_panel.show_block(b, g.w.by_id[b].name if b != "" else "", int(m.get("block_count", 0)), false)
+	block_panel.size = Vector2(230, 74)
+	block_panel.position = Vector2(size.x * 0.46 + 2, size.y * 0.02 + 1) if talking else Vector2(14, size.y - 80)
