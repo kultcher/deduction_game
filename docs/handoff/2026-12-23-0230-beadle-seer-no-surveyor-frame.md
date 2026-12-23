@@ -13,7 +13,14 @@
    and a Martyr's save still hold a nomination back, as Michael asked for now.
 2. **Evil's Surveyor bluffs never clear its Demon frame** (Michael's Dec 12 rule; Vicar found the gap). The
    check now understands "same" and "mixed", for a bluffer and for a dead Surveyor's reading.
-3. **Readings evil invents for the dead** (`Evil.dead_invention`) had no such check for any gift. They do now.
+   - By Michael's ruling (Dec 22), when the Demon frame shares a block with a teammate, "same" is kept, and
+     so is "mixed", unless the teammate is the Demon.
+   - When only someone evil frames and the Demon live on a block, a bluffer never calls it "mixed" and says
+     "same" instead.
+   - The check goes by who was evil on the first night, so a later curse on a neighbour doesn't change it.
+     The Magistrate's does the same, by the day of the nomination.
+3. **Readings evil invents for the dead** had no such check for any gift. They do now, including evil's answer
+   to a true relay (`RelayContest`), and one already made is kept quiet while the frame is someone it clears.
 
 ## Measured
 
@@ -23,6 +30,11 @@
   alone offered 68 that would.
 - **Golden,** captured twice and identical: no play changes on any seed. Only the mark on someone a Seer
   cleared differs in the record.
+
+## Still to come
+
+- **Favouring "same" on a bigger block the frame shares with the Demon** (Michael, Dec 22) needs a new number.
+  It's proposed to Seneschal and not built.
 
 ## Not measured
 

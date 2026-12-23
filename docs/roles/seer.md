@@ -237,6 +237,10 @@ A doubted "no" can only mean a broken gift, so that's when it says its gift may 
 that can identify evil. Only a claimed Night Watch is worth more, at 4.5. A shared reading that points at evil
 adds 2.0.
 
+*Changing (Michael, Dec 22; decided, not live yet):* the 2.0 for a shared reading goes, and so does counting a
+sighting of evil told to the whole town, for the Poisoner. The Demon will spare someone it's keeping poisoned twice
+as strongly (−4 to −8).
+
 **Sparing it.** Evil may leave a Seer alive because:
 - the Seer is evil's Demon frame, and a murder would all but prove them good;
 - it takes the Seer for Delusional, after a false "no" with no other explanation;
