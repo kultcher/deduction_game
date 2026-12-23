@@ -170,7 +170,7 @@ class Storyteller:
 	## during an evil lean").
 	const MARTYR_BROKEN_WRONG = 0.1
 	## Leaning good (the Friendly setting), how likely each kind of soul is to be the Seer's Red Herring,
-	## against the others (Michael, Dec 23: "weight heavily against the most powerful/high priority
+	## against the others (Michael, Dec 22: "weight heavily against the most powerful/high priority
 	## roles"; "fine if it goes on the Martyr sometimes, but other than that prefer first-night roles
 	## or 'soft' info roles like the Psychologist"). The kinds are read from what a claim of the role
 	## is worth to the Demon (Evil.public_claim_value; Seer.red_herring_good_weight):

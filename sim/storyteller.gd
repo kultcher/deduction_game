@@ -256,7 +256,7 @@ func _count(kind: String, favour: String) -> void:
 ## `weight`: an option's weight in the draw among the pool, whatever the lean (default: even).
 ## Used where Michael wants an option rarer by design (the Archivist's Revenant).
 ## `good_weight`: leaning good, a weighted draw among all the options instead of the lowest score,
-## so the good lean isn't predictable (the Red Herring; Michael, Dec 23).
+## so the good lean isn't predictable (the Red Herring; Michael, Dec 22).
 func choose(w, kind: String, options: Array, score: Callable = Callable(), ctx: Dictionary = {}, setup: bool = false, evil_ability: bool = false, weight: Callable = Callable(), good_weight: Callable = Callable()):
 	if options.is_empty():
 		return null

@@ -23,7 +23,7 @@ func _init() -> void:
 ## The Red Herring is the Storyteller's choice (Phase 2). Leaning evil, it prefers, in order
 ## (Michael, Dec 6): a night-walker (a walking gift or the Unrequited), an ongoing gift or the
 ## Ill-Omened, a first-night gift; the Martyr almost never. Leaning good, a weighted draw against
-## the strongest gifts (Michael, Dec 23; red_herring_good_weight). Otherwise drawn evenly.
+## the strongest gifts (Michael, Dec 22; red_herring_good_weight). Otherwise drawn evenly.
 func setup_world(w, holder) -> void:
 	# With the Storyteller active, it chooses once the deal is done (the Burden placed):
 	# Storyteller.after_deal -> choose_red_herring (Codex on #799). A Seer made after the deal
@@ -60,7 +60,7 @@ static func red_herring_value(m) -> float:
 
 
 ## How likely `m` is to be the Red Herring when the Storyteller leans good, against the others
-## (Michael, Dec 23; Tuning.Storyteller.RED_HERRING_GOOD_WEIGHTS). It replaced "whoever helps evil
+## (Michael, Dec 22; Tuning.Storyteller.RED_HERRING_GOOD_WEIGHTS). It replaced "whoever helps evil
 ## least", which was the Martyr every time one was in town, and so a giveaway. Someone the Unrequited
 ## or Ill-Omened burden makes useful to evil is never better than middling, whatever their gift.
 static func red_herring_good_weight(m) -> float:

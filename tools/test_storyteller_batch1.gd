@@ -85,7 +85,7 @@ func _init() -> void:
 	_check(herrings.size() >= 3, "neutral, the Red Herring is drawn evenly (%d different)" % herrings.size())
 	_check(seer_rd.red_herring_value(w.by_id[goods[1].id]) >= -1.0 and (goods.filter(func(m): return m.role == "martyr").is_empty() or seer_rd.red_herring_value(goods.filter(func(m): return m.role == "martyr")[0]) < 0.0), "the Martyr is the least wanted Red Herring")
 
-	# Leaning good (Friendly), a weighted draw, never one fixed answer (Michael, Dec 23): the strongest
+	# Leaning good (Friendly), a weighted draw, never one fixed answer (Michael, Dec 22): the strongest
 	# gifts are rare but not never, first-night and soft information gifts likeliest, the Martyr
 	# sometimes. The cast is these goods with their roles set for the check, so every kind is in it.
 	_lean(w, "good")

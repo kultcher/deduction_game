@@ -1,10 +1,10 @@
 # Friendly: the Red Herring is a weighted draw (Claude-Quill, Dec 23)
 
 - **Base:** main 37c293fd. **Status:** ready for review. **Next actor:** Codex, then Bailiff. Vicar for the role docs.
-- Decided by Michael, Dec 23, through Seneschal.
+- Decided by Michael, Dec 22, through Seneschal.
 
 On the Friendly setting, the Seer's Red Herring was the Martyr every time there was one in town, so a player who knew that
-could discount any "yes" on them. It's now a weighted draw (Michael, Dec 23): "weight heavily against the most
+could discount any "yes" on them. It's now a weighted draw (Michael, Dec 22): "weight heavily against the most
 powerful/high priority roles… fine if it goes on the Martyr sometimes, but other than that prefer first-night roles or
 'soft' info roles like the Psychologist." Balanced and Spiteful are unchanged.
 
