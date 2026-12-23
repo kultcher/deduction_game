@@ -3514,4 +3514,716 @@ internal static class LiveActivityKernel
         }
         return num / Math.Max(den, 1e-12);
     }
+
+    private readonly struct PackedCardsBuf
+    {
+        public readonly int[] Ints;
+        public readonly double[] Doubles;
+        public readonly int CardCount;
+
+        public PackedCardsBuf(int[] ints, double[] doubles, int cardCount)
+        {
+            Ints = ints;
+            Doubles = doubles;
+            CardCount = cardCount;
+        }
+    }
+
+    private static PackedCardsBuf FilterPackedCards(
+        int[] srcInts,
+        double[] srcDoubles,
+        int baseCount,
+        int summonCount,
+        int[] keepIndices)
+    {
+        int kept = keepIndices.Length;
+        int total = kept + summonCount;
+        int[] dstInts = new int[total * CardStride];
+        double[] dstDoubles = new double[total * 2];
+        for (int i = 0; i < kept; i++)
+        {
+            int si = keepIndices[i];
+            Array.Copy(srcInts, si * CardStride, dstInts, i * CardStride, CardStride);
+            dstDoubles[i * 2] = srcDoubles[si * 2];
+            dstDoubles[i * 2 + 1] = srcDoubles[si * 2 + 1];
+        }
+        if (summonCount > 0)
+        {
+            Array.Copy(srcInts, baseCount * CardStride, dstInts, kept * CardStride, summonCount * CardStride);
+            Array.Copy(srcDoubles, baseCount * 2, dstDoubles, kept * 2, summonCount * 2);
+        }
+        return new PackedCardsBuf(dstInts, dstDoubles, kept);
+    }
+
+    private static PackedCardsBuf WithForcedOutings(
+        PackedCardsBuf told,
+        int summonCount,
+        int[] routeHeader,
+        int[] personHomes,
+        int[] personDeaths,
+        double nwErr,
+        int baseNextIncTok)
+    {
+        int n = personHomes.Length;
+        int[] raw = EvaluateRoutes(routeHeader, personHomes, personDeaths, Array.Empty<int>(), told.Ints, told.Doubles);
+        int flCnt = raw[1];
+        int mPos = 2 + flCnt;
+        int mCnt = raw[mPos];
+        int forcedCount = 0;
+        for (int ni = 0; ni < mCnt; ni++)
+        {
+            int b = mPos + 1 + ni * 3;
+            if (raw[b + 1] > 0)
+            {
+                int mask = raw[b + 2];
+                for (int p = 0; p < n; p++)
+                {
+                    if ((mask & (1 << p)) != 0)
+                    {
+                        forcedCount++;
+                    }
+                }
+            }
+        }
+        if (forcedCount == 0)
+        {
+            return told;
+        }
+        int newCardCount = told.CardCount + forcedCount;
+        int total = newCardCount + summonCount;
+        int[] dstInts = new int[total * CardStride];
+        double[] dstDoubles = new double[total * 2];
+        Array.Copy(told.Ints, 0, dstInts, 0, told.CardCount * CardStride);
+        Array.Copy(told.Doubles, 0, dstDoubles, 0, told.CardCount * 2);
+
+        int wi = told.CardCount;
+        int incTok = baseNextIncTok;
+        for (int ni = 0; ni < mCnt; ni++)
+        {
+            int b = mPos + 1 + ni * 3;
+            int night = raw[b];
+            int compCnt = raw[b + 1];
+            int foMask = raw[b + 2];
+            if (compCnt <= 0)
+            {
+                continue;
+            }
+            for (int p = 0; p < n; p++)
+            {
+                if ((foMask & (1 << p)) == 0)
+                {
+                    continue;
+                }
+                int off = wi * CardStride;
+                dstInts[off] = KindSighting;
+                dstInts[off + 1] = 0;
+                dstInts[off + 2] = -1;
+                dstInts[off + 3] = p;
+                dstInts[off + 4] = 1 << p;
+                dstInts[off + 5] = 0;
+                dstInts[off + 7] = 0;
+                dstInts[off + 8] = 0;
+                dstInts[off + 9] = night;
+                dstInts[off + 10] = -1;
+                dstInts[off + 12] = -1;
+                dstInts[off + 13] = -1;
+                dstInts[off + 14] = -2;
+                dstInts[off + 15] = incTok++;
+                dstDoubles[wi * 2] = 1.0;
+                dstDoubles[wi * 2 + 1] = nwErr;
+                wi++;
+            }
+        }
+        if (summonCount > 0)
+        {
+            Array.Copy(told.Ints, told.CardCount * CardStride, dstInts, newCardCount * CardStride, summonCount * CardStride);
+            Array.Copy(told.Doubles, told.CardCount * 2, dstDoubles, newCardCount * 2, summonCount * 2);
+        }
+        return new PackedCardsBuf(dstInts, dstDoubles, newCardCount);
+    }
+
+    private static double[] ProfilesCached(
+        bool includeConverted,
+        int[] personHomes,
+        int[] personDeaths,
+        int[] demonEvents,
+        bool hasCurse,
+        int curseFrom,
+        int curseUntil,
+        PackedCardsBuf buf)
+    {
+        var key = new SolverContext.ProfileCacheKey(
+            includeConverted, personHomes, personDeaths, demonEvents,
+            hasCurse, curseFrom, curseUntil, buf.Ints, buf.Doubles);
+        if (SolverContext.TryGetLiveProfiles(in key, out double[] cached))
+        {
+            return cached;
+        }
+        double[] res = ComputeAllProfiles(
+            includeConverted, personHomes, personDeaths, demonEvents,
+            hasCurse, curseFrom, curseUntil, buf.Ints, buf.Doubles);
+        SolverContext.StoreLiveProfiles(in key, res);
+        return res;
+    }
+
+    private static int FaceChanceBits(double v) =>
+        (int)Math.Round(v * 1e9, MidpointRounding.AwayFromZero);
+
+    private static double Clamp01(double v) => v < 0.0 ? 0.0 : (v > 1.0 ? 1.0 : v);
+
+    private static void RecomputeFaceFields(
+        PackedCardsBuf buf,
+        int[] personDeaths,
+        double faceShare,
+        int innocentsMask,
+        int[] faceIdleByRole,
+        double nwErr,
+        double[] baseCardReportErrs,
+        int[] srcOrigIdx)
+    {
+        if (faceShare <= 0.0)
+        {
+            return;
+        }
+        int n = personDeaths.Length;
+        int cardCount = buf.CardCount;
+        int[] ints = buf.Ints;
+        double[] doubles = buf.Doubles;
+
+        // Gather tolled nights from unquoted Sexton reports.
+        var tolledNights = new HashSet<int>();
+        for (int c = 0; c < cardCount; c++)
+        {
+            int off = c * CardStride;
+            if (ints[off] == KindReport && ints[off + 7] == MoveRoleSexton && (ints[off + 1] & FlagQuoted) == 0)
+            {
+                int tn = ints[off + 9] >= 0 ? ints[off + 9] : ints[off + 17];
+                tolledNights.Add(tn);
+            }
+        }
+
+        // Compute face_used and glimpsedMask per night from proven innocents.
+        var usedByNight = new Dictionary<int, double>();
+        var glimpsedMaskByNight = new Dictionary<int, int>();
+        double stayHome = StayHomeWalk;
+        double unclaimedWalk = 0.85 * stayHome + 0.15 * 1.0;
+
+        if (innocentsMask != 0)
+        {
+            for (int who = 0; who < n; who++)
+            {
+                int whoBit = 1 << who;
+                if ((innocentsMask & whoBit) == 0)
+                {
+                    continue;
+                }
+                var heard = new Dictionary<int, double>();
+                var knownOut = new Dictionary<int, double>();
+                for (int c = 0; c < cardCount; c++)
+                {
+                    int off = c * CardStride;
+                    int kind = ints[off];
+                    int flags = ints[off + 1];
+                    int nightC = ints[off + 9];
+                    double wc = Clamp01(doubles[c * 2]);
+                    bool subjsHas = (ints[off + 4] & whoBit) != 0;
+                    bool eligible = kind == KindSighting
+                        && (flags & (FlagQuoted | FlagComplete | FlagAdmitted | FlagHasGuardClaim | FlagDutyOnly)) == 0
+                        && ints[off + 2] >= 0;
+                    if (eligible && subjsHas)
+                    {
+                        double prev = heard.TryGetValue(nightC, out double hv) ? hv : 0.0;
+                        heard[nightC] = Math.Max(prev, wc);
+                    }
+                    else if ((flags & FlagQuoted) != 0)
+                    {
+                        continue;
+                    }
+                    else if (kind == KindSighting && (flags & FlagAdmitted) != 0 && subjsHas)
+                    {
+                        double prev = knownOut.TryGetValue(nightC, out double kv) ? kv : 0.0;
+                        knownOut[nightC] = Math.Max(prev, wc);
+                    }
+                    else if (kind == KindReport && ints[off + 7] == MoveRoleConfessor && ints[off + 16] == who)
+                    {
+                        double prev = knownOut.TryGetValue(nightC, out double kv) ? kv : 0.0;
+                        knownOut[nightC] = Math.Max(prev, wc);
+                    }
+                }
+                if (heard.Count == 0)
+                {
+                    continue;
+                }
+                var ri = RoleOf(who, -1, 0, 0, false, ints, cardCount);
+                bool hasRole = ri.RoleToken > 0;
+                double strength = 0.0;
+                if (hasRole)
+                {
+                    bool anyHw = false;
+                    for (int c = 0; c < cardCount; c++)
+                    {
+                        int off = c * CardStride;
+                        if (ints[off + 2] == who && (ints[off + 1] & FlagHasHearingWeight) != 0)
+                        {
+                            anyHw = true;
+                            break;
+                        }
+                    }
+                    strength = anyHw ? RoleHearing(who, ri.RoleToken, ri.MoveRoleCode, ints, doubles, cardCount) : 1.0;
+                }
+                double wHome = hasRole ? (0.85 + ((ri.IsNightWalk ? WalkerClaimHome : 1.0) - 0.85) * strength) : 0.85;
+                double wGift = hasRole ? (0.15 + ((ri.IsNightWalk ? WalkerClaimGift : 0.0) - 0.15) * strength) : 0.15;
+                double walk = wHome * stayHome + wGift * 1.0;
+                double still = unclaimedWalk + (stayHome - unclaimedWalk) * strength;
+                int idleThrough = (ri.MoveRoleCode >= 0 && ri.MoveRoleCode < faceIdleByRole.Length) ? faceIdleByRole[ri.MoveRoleCode] : -1;
+
+                foreach (var kvp in heard)
+                {
+                    int night = kvp.Key;
+                    double hw = kvp.Value;
+                    bool broken = false;
+                    double visitRate = 0.0;
+                    for (int c = 0; c < cardCount; c++)
+                    {
+                        int off = c * CardStride;
+                        if (ints[off] != KindSecretClaim || (ints[off + 1] & FlagQuoted) != 0 || (ints[off + 1] & FlagClaimWalks) == 0)
+                        {
+                            continue;
+                        }
+                        int subj = ints[off + 3] >= 0 ? ints[off + 3] : ints[off + 2];
+                        if (subj != who)
+                        {
+                            continue;
+                        }
+                        if (ints[off + 17] >= 0 && night >= ints[off + 17])
+                        {
+                            broken = true;
+                            break;
+                        }
+                    }
+                    if (!broken)
+                    {
+                        for (int c = 0; c < cardCount; c++)
+                        {
+                            int off = c * CardStride;
+                            if (ints[off] != KindSecretClaim || (ints[off + 1] & FlagQuoted) != 0 || (ints[off + 1] & FlagClaimWalks) == 0)
+                            {
+                                continue;
+                            }
+                            int subj = ints[off + 3] >= 0 ? ints[off + 3] : ints[off + 2];
+                            if (subj != who)
+                            {
+                                continue;
+                            }
+                            int from = ints[off + 18];
+                            int thru = ints[off + 19] >= 0 ? ints[off + 19] : night;
+                            if (night >= from && night <= thru)
+                            {
+                                double ew = Clamp01(doubles[c * 2]);
+                                double vr = stayHome + (0.55 - stayHome) * ew;
+                                if (vr > visitRate)
+                                {
+                                    visitRate = vr;
+                                }
+                            }
+                        }
+                    }
+                    double bRate = night <= idleThrough ? still : walk;
+                    double there = Math.Max(bRate, visitRate) / 4.0;
+                    double q = hw * there + (1.0 - hw);
+                    double toldOut = knownOut.TryGetValue(night, out double tov) ? tov : 0.0;
+                    q = toldOut + (1.0 - toldOut) * q;
+                    if (q >= 1.0)
+                    {
+                        continue;
+                    }
+                    double prevUsed = usedByNight.TryGetValue(night, out double uv) ? uv : 0.0;
+                    usedByNight[night] = prevUsed + (1.0 / Math.Max(q, 0.001) - 1.0);
+                    int prevMask = glimpsedMaskByNight.TryGetValue(night, out int mv) ? mv : 0;
+                    glimpsedMaskByNight[night] = prevMask | whoBit;
+                }
+            }
+        }
+
+        // Update FlagMayBeFace / [18] / [19] / doubles[c*2+1] for sightings and Night Watch reports.
+        for (int c = 0; c < cardCount; c++)
+        {
+            int off = c * CardStride;
+            int kind = ints[off];
+            int flags = ints[off + 1];
+            int cNight = ints[off + 9];
+            int origIdx = srcOrigIdx[c];
+            double rawErr = (origIdx >= 0 && origIdx < baseCardReportErrs.Length) ? baseCardReportErrs[origIdx] : nwErr;
+            if (kind == KindSighting)
+            {
+                bool eligible = (flags & (FlagQuoted | FlagComplete | FlagAdmitted | FlagHasGuardClaim | FlagDutyOnly)) == 0
+                    && ints[off + 2] >= 0;
+                if (!eligible)
+                {
+                    continue;
+                }
+                if (tolledNights.Contains(cNight))
+                {
+                    ints[off + 1] = flags & ~FlagMayBeFace;
+                    ints[off + 18] = 0;
+                    ints[off + 19] = 0;
+                    doubles[c * 2 + 1] = rawErr;
+                    continue;
+                }
+                int living = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    if (cNight < personDeaths[i])
+                    {
+                        living++;
+                    }
+                }
+                double fc = Clamp01(faceShare / Math.Max(1, living - 1));
+                double used = usedByNight.TryGetValue(cNight, out double uv) ? uv : 0.0;
+                double fcRest = fc / (1.0 + fc * used);
+                ints[off + 1] = flags | FlagMayBeFace;
+                doubles[c * 2 + 1] = fcRest;
+                if (fcRest < fc)
+                {
+                    ints[off + 18] = glimpsedMaskByNight.TryGetValue(cNight, out int gm) ? gm : 0;
+                    ints[off + 19] = FaceChanceBits(fc);
+                }
+                else
+                {
+                    ints[off + 18] = 0;
+                    ints[off + 19] = 0;
+                }
+            }
+            else if (kind == KindReport && ints[off + 7] == MoveRoleNightwatch)
+            {
+                if (tolledNights.Contains(cNight))
+                {
+                    ints[off + 18] = 0;
+                    ints[off + 19] = 0;
+                    doubles[c * 2 + 1] = rawErr;
+                    continue;
+                }
+                int living = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    if (cNight < personDeaths[i])
+                    {
+                        living++;
+                    }
+                }
+                double fc = Clamp01(faceShare / Math.Max(1, living - 1));
+                double used = usedByNight.TryGetValue(cNight, out double uv) ? uv : 0.0;
+                double fcRest = fc / (1.0 + fc * used);
+                double clampedRest = Math.Clamp(Math.Max(rawErr, fcRest), nwErr, 0.45);
+                doubles[c * 2 + 1] = clampedRest;
+                if (fcRest < fc)
+                {
+                    ints[off + 18] = glimpsedMaskByNight.TryGetValue(cNight, out int gm) ? gm : 0;
+                    ints[off + 19] = FaceChanceBits(Math.Clamp(Math.Max(rawErr, fc), nwErr, 0.45));
+                }
+                else
+                {
+                    ints[off + 18] = 0;
+                    ints[off + 19] = 0;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Batched sighting-contest evaluation over uncompacted base cards (cards 0..baseCardCount-1,
+    /// followed by summonCount summon cards). Eliminates GDScript subset filtering, double packing,
+    /// and per-subset boundary round-trips for alt_of, _guard_alt, and outsider_profiles.
+    /// Returned flat buffer layout:
+    ///   [0 .. A*n*stride - 1]: alt profiles
+    ///   [.. + A*guardSubsets*n]: guard demon columns (guardSubsets = (1&lt;&lt;G)-1 when G&gt;0 else 0)
+    ///   [.. + O*n*stride]: outsider profiles
+    /// </summary>
+    public static double[] ComputeContestBatch(
+        bool includeConverted,
+        int[] personHomes,
+        int[] personDeaths,
+        int[] demonEvents,
+        bool hasCurse,
+        int curseFrom,
+        int curseUntil,
+        double nwErr,
+        double faceShare,
+        int innocentsMask,
+        int[] faceIdleByRole,
+        double[] baseCardReportErrs,
+        int[] cardAffectsFace,
+        int baseCardCount,
+        int summonCount,
+        int nextIncTok,
+        int[] baseInts,
+        double[] baseDoubles,
+        int[] cardRemoveMask,
+        int[] cardCursedMask,
+        int[] cardPrivBit,
+        bool delayedDemon,
+        int[] guardNights,
+        int[] guardTargets,
+        int[] altQueries,
+        int[] outQueries)
+    {
+        int n = personHomes.Length;
+        int stride = includeConverted ? 4 : 3;
+        int aCount = altQueries.Length / 2;
+        int oCount = outQueries.Length / 3;
+        int gCount = guardNights.Length;
+        int gSubs = gCount > 0 ? ((1 << gCount) - 1) : 0;
+
+        int altLen = aCount * n * stride;
+        int guardLen = aCount * gSubs * n;
+        int outLen = oCount * n * stride;
+        double[] result = new double[altLen + guardLen + outLen];
+
+        int[] routeHeader = new int[] { n, 0, -1, 0, 0, 0 };
+        var keepBuf = new int[baseCardCount];
+        bool needFaceCheck = faceShare > 0.0 && innocentsMask != 0;
+
+        // Cache base (unfiltered) forced-out buffer lazily for altIdx == -1, isFullPriv != 0.
+        bool hasBaseMinus = false;
+        PackedCardsBuf baseMinus = new PackedCardsBuf(Array.Empty<int>(), Array.Empty<double>(), 0);
+        var basePacked = new PackedCardsBuf(baseInts, baseDoubles, baseCardCount);
+
+        var toldByAlt = new PackedCardsBuf[aCount];
+        var minusByAlt = new PackedCardsBuf[aCount];
+
+        // Prebuild guard demon-event arrays once for all alternatives.
+        int[][] guardEvs = gSubs > 0 ? new int[gSubs][] : Array.Empty<int[]>();
+        for (int sub = 1; sub <= gSubs; sub++)
+        {
+            int add = 0;
+            for (int j = 0; j < gCount; j++)
+            {
+                if ((sub & (1 << j)) != 0)
+                {
+                    add += 2;
+                }
+            }
+            int[] evSub = new int[demonEvents.Length + add];
+            Array.Copy(demonEvents, 0, evSub, 0, demonEvents.Length);
+            int ep = demonEvents.Length;
+            for (int j = 0; j < gCount; j++)
+            {
+                if ((sub & (1 << j)) != 0)
+                {
+                    evSub[ep++] = delayedDemon ? -(guardNights[j] + 10) : guardNights[j];
+                    evSub[ep++] = guardTargets[j];
+                }
+            }
+            guardEvs[sub - 1] = evSub;
+        }
+
+        // Step A: alt profiles + guard subsets.
+        for (int a = 0; a < aCount; a++)
+        {
+            int fullMask = altQueries[a * 2];
+            int cursedIdx = altQueries[a * 2 + 1];
+            int cursedBit = cursedIdx >= 0 ? (1 << cursedIdx) : 0;
+            int k = 0;
+            bool removedFace = false;
+            for (int c = 0; c < baseCardCount; c++)
+            {
+                if ((cardRemoveMask[c] & fullMask) != 0 || (cursedBit != 0 && (cardCursedMask[c] & cursedBit) != 0))
+                {
+                    if (needFaceCheck && cardAffectsFace[c] != 0)
+                    {
+                        removedFace = true;
+                    }
+                    continue;
+                }
+                keepBuf[k++] = c;
+            }
+            int[] kept = new int[k];
+            Array.Copy(keepBuf, 0, kept, 0, k);
+            PackedCardsBuf told = FilterPackedCards(baseInts, baseDoubles, baseCardCount, summonCount, kept);
+            if (removedFace)
+            {
+                RecomputeFaceFields(told, personDeaths, faceShare, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
+            }
+            PackedCardsBuf minus = WithForcedOutings(told, summonCount, routeHeader, personHomes, personDeaths, nwErr, nextIncTok);
+            toldByAlt[a] = told;
+            minusByAlt[a] = minus;
+
+            double[] prof = ProfilesCached(includeConverted, personHomes, personDeaths, demonEvents, hasCurse, curseFrom, curseUntil, minus);
+            Array.Copy(prof, 0, result, a * n * stride, n * stride);
+
+            if (gSubs > 0)
+            {
+                int gBase = altLen + a * gSubs * n;
+                for (int s = 0; s < gSubs; s++)
+                {
+                    double[] gp = ProfilesCached(includeConverted, personHomes, personDeaths, guardEvs[s], hasCurse, curseFrom, curseUntil, minus);
+                    int colOff = gBase + s * n;
+                    for (int p = 0; p < n; p++)
+                    {
+                        result[colOff + p] = gp[p * stride + 2];
+                    }
+                }
+            }
+        }
+
+        // Step B: outsider profiles (for private cards and/or disproved vouches).
+        int outBase = altLen + guardLen;
+        for (int o = 0; o < oCount; o++)
+        {
+            int altIdx = outQueries[o * 3];
+            int privMask = outQueries[o * 3 + 1];
+            bool isFullPriv = outQueries[o * 3 + 2] != 0;
+            PackedCardsBuf outBuf;
+            if (altIdx >= 0)
+            {
+                int fullMask = altQueries[altIdx * 2];
+                int cursedIdx = altQueries[altIdx * 2 + 1];
+                int cursedBit = cursedIdx >= 0 ? (1 << cursedIdx) : 0;
+                int k = 0;
+                bool removedFace = false;
+                for (int c = 0; c < baseCardCount; c++)
+                {
+                    if ((cardRemoveMask[c] & fullMask) != 0 || (cursedBit != 0 && (cardCursedMask[c] & cursedBit) != 0))
+                    {
+                        if (needFaceCheck && cardAffectsFace[c] != 0)
+                        {
+                            removedFace = true;
+                        }
+                        continue;
+                    }
+                    int pb = cardPrivBit[c];
+                    if (pb >= 0 && (privMask & (1 << pb)) != 0)
+                    {
+                        if (needFaceCheck && cardAffectsFace[c] != 0)
+                        {
+                            removedFace = true;
+                        }
+                        continue;
+                    }
+                    keepBuf[k++] = c;
+                }
+                int[] kept = new int[k];
+                Array.Copy(keepBuf, 0, kept, 0, k);
+                if (isFullPriv)
+                {
+                    PackedCardsBuf src = minusByAlt[altIdx];
+                    int origToldCount = toldByAlt[altIdx].CardCount;
+                    int forcedTail = src.CardCount - origToldCount;
+                    int total = k + forcedTail + summonCount;
+                    int[] dstInts = new int[total * CardStride];
+                    double[] dstDoubles = new double[total * 2];
+                    for (int i = 0; i < k; i++)
+                    {
+                        int si = kept[i];
+                        Array.Copy(baseInts, si * CardStride, dstInts, i * CardStride, CardStride);
+                        dstDoubles[i * 2] = baseDoubles[si * 2];
+                        dstDoubles[i * 2 + 1] = baseDoubles[si * 2 + 1];
+                    }
+                    if (forcedTail > 0)
+                    {
+                        Array.Copy(src.Ints, origToldCount * CardStride, dstInts, k * CardStride, forcedTail * CardStride);
+                        Array.Copy(src.Doubles, origToldCount * 2, dstDoubles, k * 2, forcedTail * 2);
+                    }
+                    if (summonCount > 0)
+                    {
+                        Array.Copy(baseInts, baseCardCount * CardStride, dstInts, (k + forcedTail) * CardStride, summonCount * CardStride);
+                        Array.Copy(baseDoubles, baseCardCount * 2, dstDoubles, (k + forcedTail) * 2, summonCount * 2);
+                    }
+                    outBuf = new PackedCardsBuf(dstInts, dstDoubles, k + forcedTail);
+                    if (removedFace)
+                    {
+                        int[] keptExt = new int[k + forcedTail];
+                        Array.Copy(kept, 0, keptExt, 0, k);
+                        for (int fi = 0; fi < forcedTail; fi++)
+                        {
+                            keptExt[k + fi] = -1;
+                        }
+                        RecomputeFaceFields(outBuf, personDeaths, faceShare, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, keptExt);
+                    }
+                }
+                else
+                {
+                    PackedCardsBuf toldOut = FilterPackedCards(baseInts, baseDoubles, baseCardCount, summonCount, kept);
+                    if (removedFace)
+                    {
+                        RecomputeFaceFields(toldOut, personDeaths, faceShare, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
+                    }
+                    outBuf = WithForcedOutings(toldOut, summonCount, routeHeader, personHomes, personDeaths, nwErr, nextIncTok);
+                }
+            }
+            else
+            {
+                int k = 0;
+                bool removedFace = false;
+                for (int c = 0; c < baseCardCount; c++)
+                {
+                    int pb = cardPrivBit[c];
+                    if (pb >= 0 && (privMask & (1 << pb)) != 0)
+                    {
+                        if (needFaceCheck && cardAffectsFace[c] != 0)
+                        {
+                            removedFace = true;
+                        }
+                        continue;
+                    }
+                    keepBuf[k++] = c;
+                }
+                int[] kept = new int[k];
+                Array.Copy(keepBuf, 0, kept, 0, k);
+                if (isFullPriv)
+                {
+                    if (!hasBaseMinus)
+                    {
+                        baseMinus = WithForcedOutings(basePacked, summonCount, routeHeader, personHomes, personDeaths, nwErr, nextIncTok);
+                        hasBaseMinus = true;
+                    }
+                    int forcedTail = baseMinus.CardCount - baseCardCount;
+                    int total = k + forcedTail + summonCount;
+                    int[] dstInts = new int[total * CardStride];
+                    double[] dstDoubles = new double[total * 2];
+                    for (int i = 0; i < k; i++)
+                    {
+                        int si = kept[i];
+                        Array.Copy(baseInts, si * CardStride, dstInts, i * CardStride, CardStride);
+                        dstDoubles[i * 2] = baseDoubles[si * 2];
+                        dstDoubles[i * 2 + 1] = baseDoubles[si * 2 + 1];
+                    }
+                    if (forcedTail > 0)
+                    {
+                        Array.Copy(baseMinus.Ints, baseCardCount * CardStride, dstInts, k * CardStride, forcedTail * CardStride);
+                        Array.Copy(baseMinus.Doubles, baseCardCount * 2, dstDoubles, k * 2, forcedTail * 2);
+                    }
+                    if (summonCount > 0)
+                    {
+                        Array.Copy(baseInts, baseCardCount * CardStride, dstInts, (k + forcedTail) * CardStride, summonCount * CardStride);
+                        Array.Copy(baseDoubles, baseCardCount * 2, dstDoubles, (k + forcedTail) * 2, summonCount * 2);
+                    }
+                    outBuf = new PackedCardsBuf(dstInts, dstDoubles, k + forcedTail);
+                    if (removedFace)
+                    {
+                        int[] keptExt = new int[k + forcedTail];
+                        Array.Copy(kept, 0, keptExt, 0, k);
+                        for (int fi = 0; fi < forcedTail; fi++)
+                        {
+                            keptExt[k + fi] = -1;
+                        }
+                        RecomputeFaceFields(outBuf, personDeaths, faceShare, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, keptExt);
+                    }
+                }
+                else
+                {
+                    PackedCardsBuf toldOut = FilterPackedCards(baseInts, baseDoubles, baseCardCount, summonCount, kept);
+                    if (removedFace)
+                    {
+                        RecomputeFaceFields(toldOut, personDeaths, faceShare, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
+                    }
+                    outBuf = WithForcedOutings(toldOut, summonCount, routeHeader, personHomes, personDeaths, nwErr, nextIncTok);
+                }
+            }
+            double[] prof = ProfilesCached(includeConverted, personHomes, personDeaths, demonEvents, hasCurse, curseFrom, curseUntil, outBuf);
+            Array.Copy(prof, 0, result, outBase + o * n * stride, n * stride);
+        }
+
+        return result;
+    }
 }
