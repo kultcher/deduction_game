@@ -680,6 +680,8 @@ static func _press(g, t, r: String) -> void:
 		_:
 			g._err("Press them on what? 'press role', 'press night [N]', 'press card <#>' or 'press skip'.")
 			return
+	# It may have just owned the walk, or told its watch's list, that lets it tell of meeting its own face (Codex on #1340).
+	load("res://sim/own_face.gd").tell_now(g.w, t, res.get("lines", []), res.get("facts", []))
 	# The podium call can replace the pending dict (a dry vote snapshots
 	# w.meeting and restores it): rebind before writing, or the press is lost.
 	nm = g.w.meeting["pending"]

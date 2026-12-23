@@ -7,6 +7,10 @@ extends "res://workshop/shared_ledger_evaluate.gd"
 
 ## `hearing` "private": an anonymous account passed on in private, not told at the meeting
 ## (live_assessment counts it in full; the ledger's trust in the teller is its discount).
+## The most anyone's word for their own stolen face is believed, however trusted: a belief of 1 marks the
+## witness's own memory (LiveActivityBase.face_told).
+const TOLD_NEVER_CERTAIN = 0.999
+
 static func reading(source: String, entry: Dictionary, via: String = "", anonymous: bool = false, hearing: String = "") -> Dictionary:
 	var card = {"kind": "info", "source": source, "role": entry.get("role", ""),
 		"day": entry.get("day", -1), "data": entry.get("data", {}), "text": entry.get("text", "")}
@@ -385,7 +389,7 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 				if shared:
 					adapted[id]["base_hearing_weight"] = player_says
 				adapted[id]["hearing_weight"] = player_says
-			elif shared and (facts[id].kind == "sighting" or anon_meeting or card_ref.get("admitted", false)):
+			elif shared and (facts[id].kind in ["sighting", "own_face"] or anon_meeting or card_ref.get("admitted", false)):
 				var base_sighting_hw: float = 1.0 if ("learned" in owners[id] and facts[id].source == input.listener.id) else hearing
 				hearing = base_sighting_hw
 				if not ("learned" in owners[id] and facts[id].source == input.listener.id) and facts[id].source not in ["", "player", "evidence", "town"]:
@@ -400,10 +404,27 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 				if adapted.has(id):
 					adapted[id]["base_hearing_weight"] = base_sighting_hw
 					adapted[id]["hearing_weight"] = hearing
-			elif not shared and (facts[id].kind in ["sighting", "alibi"] or anon_meeting) and adapted.has(id):
+			elif not shared and (facts[id].kind in ["sighting", "alibi", "own_face"] or anon_meeting) and adapted.has(id):
 				if not ("learned" in owners[id] and facts[id].source == input.listener.id):
 					var heard_as: float = Tuning.Workshop.SIGHTING_TRUST_BASE + Tuning.Workshop.SIGHTING_TRUST_SLOPE * best_trust
 					adapted[id]["hearing_weight"] = clampf(float(adapted[id].get("hearing_weight", 1.0)) * heard_as, Tuning.Workshop.SIGHTING_HEARING_FLOOR, 1.0)
+			# "I saw my own face" excuses its teller whoever they turn out to be, so only trust holds it back:
+			# it's believed as far as they're trusted, and by someone who doesn't trust them, not at all
+			# (Michael, Dec 23). The weight above gives half to anyone's word. Only the witness is certain.
+			if facts[id].kind == "own_face" and adapted.has(id) and bool(adapted[id].get("no_face", false)):
+				adapted[id]["base_hearing_weight"] = 0.0   # no face was worn that night (LiveActivity.mark_unworn_faces)
+				adapted[id]["hearing_weight"] = 0.0
+			elif facts[id].kind == "own_face" and adapted.has(id) and not ("learned" in owners[id] and facts[id].source == input.listener.id):
+				var whole: float = float(adapted[id].get("base_hearing_weight", 0.0))
+				if shared and whole > 0.0:
+					# Trust when it was told (MindPodium._town_hears), less the doubt of its teller since. The base
+					# is the belief before that doubt, as for a sighting.
+					var kept: float = clampf(float(adapted[id].hearing_weight) / whole, 0.0, 1.0)
+					var trusted: float = clampf((whole - rel_base) / rel_slope, 0.0, TOLD_NEVER_CERTAIN)
+					adapted[id]["base_hearing_weight"] = trusted
+					adapted[id]["hearing_weight"] = trusted * kept
+				else:
+					adapted[id]["hearing_weight"] = clampf(best_trust, 0.0, TOLD_NEVER_CERTAIN)
 			if facts[id].kind not in ["info", "claim"]:
 				continue
 			var testimony: bool = adapted.get(id, {}).get("testimony_only", false)
@@ -480,7 +501,7 @@ static func supported(receipt: Dictionary) -> bool:
 	if receipt.get("kind") == "info" and receipt.get("content", {}).get("role") == "medium":
 		var item: Dictionary = receipt.content.get("data", {}).get("item", {})
 		return item.get("type") in ["reading", "sighting", "home", "guard"]
-	return (receipt.get("kind") == "info" and receipt.get("content", {}).get("role") in Assess.ROLES) or (receipt.get("kind") == "claim" and receipt.content.get("role") in Assess.C.GOOD_ROLES) or (receipt.get("kind") == "sighting" and receipt.observed_at.phase in ["morning", "afternoon", "evening", "night"]) or (receipt.get("kind") == "alibi" and receipt.observed_at.phase == "night") or receipt.kind in ["conversation", "home", "work", "haunt", "trait", "bond", "totem", "trace", "vigil", "quiet", "death", "execution", "martyr", "knell", "secret", "silenced", "refusal", "hint", "nomination", "ward", "scorched_sigil", "watch_log"]
+	return (receipt.get("kind") == "info" and receipt.get("content", {}).get("role") in Assess.ROLES) or (receipt.get("kind") == "claim" and receipt.content.get("role") in Assess.C.GOOD_ROLES) or (receipt.get("kind") == "sighting" and receipt.observed_at.phase in ["morning", "afternoon", "evening", "night"]) or (receipt.get("kind") in ["alibi", "own_face"] and receipt.observed_at.phase == "night") or receipt.kind in ["conversation", "home", "work", "haunt", "trait", "bond", "totem", "trace", "vigil", "quiet", "death", "execution", "martyr", "knell", "secret", "silenced", "refusal", "hint", "nomination", "ward", "scorched_sigil", "watch_log"]
 
 static func endorsed_facts(snapshot: Dictionary, number: int, path: Array = []) -> Array:
 	if number in path or path.size() >= 64:

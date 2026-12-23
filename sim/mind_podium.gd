@@ -545,7 +545,7 @@ static func _town_hears(w, d, facts: Array) -> void:
 			load("res://sim/evil.gd").note_walk_told(w, d, f)
 			_social().deliver_public_sighting(w, d, f)
 			continue
-		if not (kind in ["alibi", "refusal", "hint", "secret"]):
+		if not (kind in ["alibi", "refusal", "hint", "secret", "own_face"]):
 			continue
 		var card: Dictionary = f.duplicate(true)
 		card["day"] = int(f.get("day", w.day))

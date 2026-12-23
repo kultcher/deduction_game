@@ -243,6 +243,13 @@ static func _listener(input: Dictionary, n, now: Dictionary, w = null) -> void:
 		# Michael, Dec 13): public deaths and public claims only, the same for every listener.
 		input.listener["spared"] = spared_nights(w)
 	for belief in n.beliefs:
+		# The Changeling, met wearing its own face (Michael, Dec 22): certain, for the one who saw it.
+		# Never a made-up one.
+		if belief.get("kind") == "own_face" and not belief.get("fake", false):
+			var face = {"kind": "own_face", "source": n.id, "subject": [n.id], "day": belief.day, "phase": belief.phase,
+				"block": belief.get("block", ""), "text": "I saw my own face out there."}
+			face["when"] = CardModel.when(face, now.day, now.phase)
+			input.receipts.append({"card": face, "private": true})
 		if belief.get("kind") != "saw":
 			continue
 		var card = {"kind": "sighting", "source": n.id, "subject": [belief.who],
