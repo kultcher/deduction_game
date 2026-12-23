@@ -812,7 +812,15 @@ static func _says_framed(w, d, nominator_id: String, items: Array) -> bool:
 	if why == "":
 		return false
 	var p: float = clampf((trait_of(d, "confidence") + trait_of(d, "composure")) / 2.0, 0.0, 1.0)
-	return w.decision_roll(d, "defence_framed", p, {"why": why, "confidence": trait_of(d, "confidence"), "composure": trait_of(d, "composure")}, nominator_id)
+	# Its own seeded draw: only the words turn on it, so it mustn't move the game's shared draws (a kill, a vote).
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([w.seed_value, "defence_framed", w.day, d.id, nominator_id])
+	var draw: float = r.randf()
+	if w.decision_draw_override.is_valid():
+		draw = w.decision_draw_override.call(w.day, w.phase, d.id, "defence_framed", nominator_id, "", draw, 0)
+	w.dlog.think(d.id, "defence_framed", "%s, since it %s." % ["Says it's being framed" if draw < p else "Doesn't say it's being framed, though it could", why],
+		{"why": why, "chance": p, "draw": draw})
+	return draw < p
 
 
 ## Whether the heaviest item against d comes from someone it caught lying about it, about that same night
