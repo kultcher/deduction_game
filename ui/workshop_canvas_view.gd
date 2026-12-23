@@ -784,7 +784,7 @@ func _draw_circumstantial(id: String, rect: Rect2) -> void:
 	var head = Rect2(rect.position, Vector2(rect.size.x, 40 * zoom))
 	draw_rect(head, header)
 	var orphan: bool = model.hub_premise_targets(id).is_empty()
-	var chip_text: String = "Needs a premise" if orphan else ("%d items" % (4 if model.nodes[id].has("mock") else lay.incoming_count))
+	var chip_text: String = "Needs a premise" if orphan else ("%d items" % (3 if model.nodes[id].has("mock") else lay.incoming_count))
 	var chip_col: Color = Color("c98a3d") if orphan else Color("3e665f")
 	var cw: float = font.get_string_size(chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 14.0
 	draw_string(font, rect.position + Vector2(12, 25) * zoom, str(model.nodes[id].get("mock_title", "Circumstantial Hub")), HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - (cw + 22) * zoom, _fs(15), ink)
