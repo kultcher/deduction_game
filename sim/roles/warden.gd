@@ -201,6 +201,65 @@ func guard_fact(w, n, nd: int, guarded: String, block_name_fn: Callable) -> Dict
 	return fact
 
 
+## Coming out before the town, a Warden tells of its saves, and one already out tells each new one at the next
+## meeting (Michael, Dec 22). It only ever told the person guarded and the Demonologist when asked, though a save
+## is a reason to come out because "the town would want to know the Demon came to that door" (score_public_claim).
+## An evil Warden bluff tells its made-up ones the same way, with the same line and card.
+func on_public_claim(w, n, lines: Array, facts: Array, mind) -> void:
+	_tell_saves(w, n, lines, facts, mind)
+
+
+func on_public_update(w, n, lines: Array, facts: Array, mind) -> void:
+	_tell_saves(w, n, lines, facts, mind)
+
+
+func on_bluff_public(w, n, lines: Array, facts: Array, mind) -> void:
+	_tell_saves(w, n, lines, facts, mind)
+
+
+func _tell_saves(w, n, lines: Array, facts: Array, mind) -> void:
+	var C = content()
+	var told: Dictionary = n.dialogue_memory.get("saves_told_town", {})
+	var saves: Dictionary = told_saves(w, n)
+	var same_night: Array = []
+	var night_after: Array = []
+	for nd in range(0, w.day):
+		var sv: Dictionary = saves.get(str(nd), {})
+		if sv.is_empty() or told.has(str(nd)) or not w.by_id.has(sv.target):
+			continue
+		told[str(nd)] = sv.target
+		var fact: Dictionary = guard_fact(w, n, nd, sv.target, C.block_name)
+		_town_hears_save(w, n, fact, mind)
+		fact["public"] = true
+		facts.append(fact)
+		(night_after if quiet_night_of(sv, nd) != nd else same_night).append("%s %s" % [w.by_id[sv.target].name, C.spoken_when(nd, w.day)])
+	if same_night.is_empty() and night_after.is_empty():
+		return
+	n.dialogue_memory["saves_told_town"] = told
+	if n.is_evil():
+		w.dlog.think(n.id, "lie", "Told the town of %s as its saves, as the Warden: quiet nights it had nothing to do with." % ", ".join(PackedStringArray(same_night + night_after)),
+			{"lie": true, "use": "town_saves", "why": "a Warden with saves to its name is believed, and draws the town's trust"})
+	if not same_night.is_empty():
+		var s: String = " and ".join(PackedStringArray(same_night))
+		lines.append(mind.say_voiced(n, "warden_saves_claim", "Nobody died the nights I kept %s safe. I believe the Demon came for them and my watch turned it away." % s, {"saves": s}))
+	if not night_after.is_empty():
+		var a: String = " and ".join(PackedStringArray(night_after))
+		lines.append(mind.say_voiced(n, "warden_saves_claim_delayed", "Nobody died the night after I kept %s safe. I believe the Demon came for them and my watch turned it away." % a, {"saves": a}))
+
+
+## Every listener holds the save as the one guarded does when told in private (Mind.tell_save): the same card, so
+## someone told already hears it once, weighed by their trust in the teller as the podium's receipts are. The
+## meeting's own delivery passes on only sightings of other people (Codex on #1304).
+func _town_hears_save(w, n, fact: Dictionary, mind) -> void:
+	var card: Dictionary = fact.duplicate(true)
+	card["learned"] = [{"day": w.day, "phase": w.phase, "via": n.id}]
+	var receipt: Dictionary = mind.WorkshopLedger.Evidence.normalize_card(card)
+	for l in w.living():
+		if l != n:
+			mind.ledger_hear(w, l, "heard:" + receipt.id, [], 0.5 + 0.5 * l.npc_trust.get(n.id, 0.5), [n.id, int(fact["day"]), "report"],
+				{"kind": "tell", "workshop_card": receipt, "workshop_teller": n.id, "workshop_public": true})
+
+
 func answer_gift_custom(w, n, first_time: bool, tier: int, lines: Array, facts: Array, mind, night_name_fn: Callable, block_name_fn: Callable) -> Dictionary:
 	var doors: Array = []
 	for nd in range(0, w.day):

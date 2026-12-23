@@ -23,7 +23,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209. Reading confirmations, an echo of the hanging and the smaller trust (section 2, memory): 21 December 2026, against `main` after #1229 with `claude/lantern-echo-trust`. Doubt allowances: the watch reports, "I was home" and the summons (section 4): 22 December 2026, against `main` at `6d1a2f22`. What evil has said at this meeting (section 2): 22 December 2026, against `main` after #1262. A “suspicious” case about the listener (section 1): 23 December 2026, against `main` at `59d402bb` with #1296. A witness's own window alibi (section 4): 23 December 2026, against `main` at `40f6acb9`.
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209. Reading confirmations, an echo of the hanging and the smaller trust (section 2, memory): 21 December 2026, against `main` after #1229 with `claude/lantern-echo-trust`. Doubt allowances: the watch reports, "I was home" and the summons (section 4): 22 December 2026, against `main` at `6d1a2f22`. What evil has said at this meeting (section 2): 22 December 2026, against `main` after #1262. A “suspicious” case about the listener (section 1): 23 December 2026, against `main` at `59d402bb` with #1296. Evil's inference over an Archivist (section 2): 23 December 2026, against `main` after #1291. Evil's memory of a hinted family (section 2): 23 December 2026, against `main` after #1300. A Warden's saves told to the town (section 2): 23 December 2026, against `main` at `e007299e`. A witness's own window alibi (section 4): 23 December 2026, against `main` at `40f6acb9`.
 
 ## Keeping this current
 
@@ -299,6 +299,9 @@ Recency is attention-only (`sim/recency.gd`):
   the protectee more for it (`World._warden_credit`). On a night the player's ward stopped the
   Demon at that same door, the save is the ward's and the Warden remembers none, whether or not
   it hears of the ward (Player Ward > Warden > Veteran; Michael, Dec 12).
+  It remembers which saves it has told the town (`saves_told_town`; Michael, Dec 22): the ones so far
+  when it comes out, then each new one at the next meeting. An evil Warden bluff does the same with its
+  made-up ones. Listeners weigh each as any claimed save (section 4).
 
 - **Lies caught about someone else** (`lied_about_other`; Michael, Dec 12): an NPC that saw Y
   somewhere on a night and heard Y placed elsewhere that night remembers the teller, Y, the night,
@@ -319,7 +322,7 @@ Recency is attention-only (`sim/recency.gd`):
   who was the Demon and their gifts (`World._note_team_then`). It judges a good soul's shared readings
   by that (`FabricationCheck.believed_true`, as taken). A false one that nothing explains (its own
   poison that night, a claimed Ill-Omened hanging, a good soul's claimed Mark leaning it toward evil,
-  a Seer's red herring for a false "yes", or a good soul's claim of the one burden in play) makes evil
+  a Seer's red herring for a false "yes", an Archivist's reading while Marked is on the script, or a good soul's claim of the one burden in play) makes evil
   take the reader for Delusional and spare it at the kill (`Evil.inferred_delusional`,
   `KILL_INFERRED_DELUSIONAL`). Evil's choices only: no good mind's beliefs change.
 - **Evil reading an unclaimed walker** (the walker note's `seen` flag; Michael, Dec 20; smarter evil
@@ -342,6 +345,10 @@ Recency is attention-only (`sim/recency.gd`):
   is idle) and the Demon spares them. It ends when a reading from a poisoned night still came out true
   against evil, the gift is spent for good, or evil takes them for Delusional. Evil's choices only: no
   good mind's beliefs change.
+- **The family of a gift someone hinted at** (Michael, Dec 22; Codex on #1308): evil told a hint in private
+  remembers which family it named, on its record of the threat, and teammates pool it. It's read only when an
+  evil soul drops a Lamplighter bluff, having learned a Night Watch is in play, and has to guess at another
+  gift: hinted families go last (`sim/lamp_bluff.gd`). Evil's choices only: no good mind's beliefs change.
 - **A faked quiet night** (`evil_plan.fake_quiet`; Michael, Dec 22; smarter evil 3.4): evil remembers
   the night the Demon walked to a dead soul's home instead of killing, for whose bluff, and whom it
   spared. It happens once a game. A Warden bluffer's door that night and a Veteran bluffer's made-up
@@ -916,5 +923,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - 2026-12-23, a "suspicious" case about the listener (playtest 38229): a good soul weighed it like a case about
   anyone else, while evil denied it. → Both deny it, as they do "evil", and its evidence no longer moves a good
   soul's trust either way. (#1296)
+- 2026-12-23, evil drops a Lamplighter bluff (Michael, Dec 22; #1308): evil kept the bluff whatever it heard, and
+  forgot which family a hint named. → It drops the bluff once it learns a Night Watch is in play, and leaves
+  hinted families for last if it has to guess at another gift.
+- 2026-12-23, Wardens tell the town their saves (Michael, Dec 22): a Warden told only the person it guarded, and the
+  Demonologist when asked. → It tells the town its saves when it comes out, and each new one after. An evil Warden
+  bluff does the same with its made-up ones.
 - 2026-12-23, a witness's own window alibi (playtest 38229; Michael, Dec 22): someone who watched a neighbour go in
   for the night never weighed it, though everyone they told did. → They weigh it themselves, as much as a listener does.

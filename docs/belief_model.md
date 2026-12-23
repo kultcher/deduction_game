@@ -179,7 +179,7 @@ Small PRs; Bailiff merges. Every PR: golden identical with the switch off, its o
 | 4b | Stored-case rules: reused cards don't stack, the movement connection isn't counted twice, "suspicious" pressure | **Merged, #150** |
 | 6 | Caching: identical beliefs with the cache on and off; timing against today | **Merged, #151.** Halves a game; the cost bar is not met |
 | 4c | Buy-in fade (triage 4.3) | **Merged, #153** |
-| 5.2 | The Workshop's "No new info" note | **Merged, #154** |
+| 5.2 | The Workshop's "Already heard" note | **Merged, #154** |
 | | "Suspicious" pressure from what the cards point at | **Merged, #155** |
 | Default | `CONNECTIONS = true`, seed fixtures found by search, legacy-mechanics tests pinned | **Merged, #160 (Nov 16)** |
 | End to end | The seven prototype criteria through the module on fresh passive seeds, and a new human log | **Not done.** Tally's Nov 14 cells stand in for the paired part (below) |
@@ -341,15 +341,16 @@ Triage 4.2 and 4.4, with two calls Michael made that evening. Switch on only; go
 - **44542, in the game.** Chance Fenwick is evil at dawn of day 2, 0.5 a day → buy-in: Greta 24 → 20%, Hollis 19 → 15%, Jory 33 → 27%, Kiran 37 → 31% (18, 13, 19 and 22% the evening before). The case keeps 0.86–0.9 a day for these four.
 - **It applies to NPC nominators' cases too** (Michael, Nov 14: keep it so). A case can now count for up to 28 days, against 4.
 
-### The Workshop's "No new info" note (#154, merged; Lantern, Nov 14)
+### The Workshop's "Already heard" note ("No new info" until Dec 22; #154, merged; Lantern, Nov 14)
 
 Triage 5.2 with Michael's five rulings of Nov 14. Switch on only; nothing is computed or shown with it off.
 
-- **Where:** on the Test juror's strength chip ("Moderate · No new info"), with the full sentence in its tooltip. The strength itself is unchanged.
+- **Where:** on the Test juror's strength chip ("Moderate · Already heard"), with the full sentence in its tooltip. The strength itself is unchanged.
 - **How:** the game's stored-case rules run for a neutral listener who holds only this case's cards and the cards of the player's public cases, without the watch record. No NPC's knowledge is read.
 - **The notes:**
-  - no note if any card is one the town hasn't heard;
-  - "No new info" when every card is public and together they add under 0.2 log-odds for anyone, when a public case of yours today already holds these cards, or when the public record settles the subject;
+  - never "Already heard" if any card is one the town hasn't heard;
+  - "Mostly heard" (Michael, Dec 22; `mostly_heard_note`) when at least half the case's strength is already heard and what's left would earn a lower grade than the badge;
+  - "Already heard" when every card is public and together they add under 0.2 log-odds for anyone, when a public case of yours today already holds these cards, or when the public record settles the subject;
   - "Adds no new belief, but still presses X" for a "suspicious" repeat;
   - "Refreshes your day-D argument" when the same cards were put to the town on an earlier day.
 - **Limits:** a bigger case on a later day gets no note even if its extra cards add little; "still presses" shows only from 0.15 pressure (#155); the "settled" note is untested.

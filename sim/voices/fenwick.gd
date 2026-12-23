@@ -109,6 +109,7 @@ const LINES = {
 	"defence_misled": "Even the finest instrument can be knocked out of tune—{source}'s gift could have been turned!",
 	"defence_true_sighting": "{source} tells it true: I did tread the boards that night! Hear my side of the scene.",
 	"defence_desperation": "I have no grand speech left in me, neighbors: I don't know what's going on, but I know I'm not evil.",
+	"defence_framed": "This is evil's plot, friends, and I'm its chosen villain. Don't play the part it's written for you!",   # Michael, Dec 22
 	"offer_thanks": "A guardian at the gate! Most generous, my friend—I shall sleep like a king.",
 	"distrust_action": "Forgive the chill in the air, my friend, but I don't trust you. {action}",
 	"distrust_outsider": "You're an outsider with a mysterious past, and I'm not sure I can trust you yet.",
@@ -193,6 +194,7 @@ const LINES = {
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil lurked just off stage.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no villain set foot in my scene.",
 	"day_only_here": "Only the good company you see right before you!",
+	"day_you_were_there": "And who should be there beside me but you! Was my company so dull?",   # Michael, Dec 22
 	"duty_warden": "Standing sentinel at {target}'s door beneath the stars!",
 	"duty_nightwatch": "Keeping faithful watch over {block}!",
 	"nightwatch_withhold": "You have the stage I watched; the players I saw upon it must wait!",
@@ -220,6 +222,8 @@ const LINES = {
 	"present_partial_short": "You've given me pause about {target}! Though not, as yet, cause to send them to the gallows.",   # Michael, Dec 15
 	"present_partial_near": "So very nearly persuaded! One more scene, and I'd vote against {target}.",   # Michael, Dec 15
 	"present_partial_far": "It stirs me a little, but the curtain's a long way yet from falling on {target}.",   # Michael, Dec 15
+	"present_accept_no_hang": "A persuasive tale, and I'm persuaded! But not so far as to hang {target}.",   # Michael, Dec 22
+	"present_reject_would_hang": "I've heard better tales, friend. No matter: I already mean to see {target} hang!",   # Michael, Dec 22
 	"present_unmoved": "A neat bit of staging, yet those accounts don't shift my view of {target}.",
 	"present_already": "You're preaching to the converted on {target}; I'd already written them into that very part!",
 	"present_alt_accept": "Mind you, {demon} could still be our Demon with {accomplice} playing accomplice, yet your case rings true enough to change how I see {target}!",

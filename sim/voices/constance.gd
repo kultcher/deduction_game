@@ -90,6 +90,7 @@ const LINES = {
 	"defence_misled": "Consider whether {source}'s gift was corrupted—even an honest sight may be turned.",
 	"defence_true_sighting": "{source} reports accurately: I was abroad that night. Allow me to account for it.",
 	"defence_desperation": "Whatever suspicions have been raised here, my conscience is clean: I am not evil.",
+	"defence_framed": "Evil has arranged this accusation. I ask that you not lend it your votes.",   # Michael, Dec 22
 	"offer_thanks": "That is a conscientious offer, Demonologist. I shall rest easier for it.",
 	"distrust_action": "You have given me little cause to trust you. {action}",
 	"distrust_outsider": "You are an outsider to this parish, and I am not yet sure I can trust you.",
@@ -174,6 +175,7 @@ const LINES = {
 	"augur_reading_warm": "My reading ran Warm: in the {phase} of {day}, at {building}, evil was near me.",
 	"augur_reading_cold": "My reading ran Cold: in the {phase} of {day}, at {building}, no evil came near me.",
 	"day_only_here": "No one beyond those presently before your eyes.",
+	"day_you_were_there": "As you ought to recall, for you were there yourself.",   # Michael, Dec 22
 	"duty_warden": "Standing guard before {target}'s threshold, as my office requires.",
 	"duty_nightwatch": "Keeping watch over {block} in accordance with my duty.",
 	"nightwatch_withhold": "My post is one matter; whom I observed there, I am not yet prepared to disclose.",
@@ -201,6 +203,8 @@ const LINES = {
 	"present_partial_short": "Your case gives me pause regarding {target}, though it does not yet furnish cause to hang them.",   # Michael, Dec 15
 	"present_partial_near": "That very nearly persuades me. A little more, and I should vote against {target}.",   # Michael, Dec 15
 	"present_partial_far": "It moves me somewhat, yet I remain a considerable distance from voting against {target}.",   # Michael, Dec 15
+	"present_accept_no_hang": "I accept your reasoning, but I cannot in good conscience hang {target} upon it.",   # Michael, Dec 22
+	"present_reject_would_hang": "Your case adds little. My vote to hang {target} was decided on other grounds.",   # Michael, Dec 22
 	"present_unmoved": "Those reports do not suffice to alter my judgment of {target}.",
 	"present_already": "I had already arrived at that assessment of {target} on my own.",
 	"present_alt_accept": "It remains plausible that {demon} is the Demon and {accomplice} evil as well; nonetheless, on balance, your case alters my view of {target}.",

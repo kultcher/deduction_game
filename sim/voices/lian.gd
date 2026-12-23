@@ -90,6 +90,7 @@ const LINES = {
 	"defence_misled": "Account for poison before you waste a vote: {source}'s gift could have been turned.",
 	"defence_true_sighting": "{source}'s sighting is accurate. I was out. Account follows.",
 	"defence_desperation": "I don't have the full picture yet, but I know I'm not evil—don't throw this vote away.",
+	"defence_framed": "I'm being framed. Hanging me only helps evil. Don't.",   # Michael, Dec 22
 	"offer_thanks": "Good. Practical coverage helps—I'll sleep a little easier.",
 	"distrust_action": "Your track record with me is bad: I don't trust you. {action}",
 	"distrust_outsider": "You're an outsider, I'm not sure I can trust you.",
@@ -175,6 +176,7 @@ const LINES = {
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was near.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no evil near me.",
 	"day_only_here": "Nobody beyond who's already standing here.",
+	"day_you_were_there": "You were there. Ask me something you don't know.",   # Michael, Dec 22
 	"duty_warden": "Covering {target}'s door on Warden duty.",
 	"duty_nightwatch": "Posted on {block} keeping Night Watch.",
 	"nightwatch_withhold": "You have my sector. Who moved through it stays off the record for now.",
@@ -202,6 +204,8 @@ const LINES = {
 	"present_partial_short": "Gives me pause on {target}. Not cause to hang them.",   # Michael, Dec 15
 	"present_partial_near": "Close. A little more and I'd vote against {target}.",   # Michael, Dec 15
 	"present_partial_far": "Moves me slightly. Still a long way from voting against {target}.",   # Michael, Dec 15
+	"present_accept_no_hang": "Agreed. Not enough to hang {target}.",   # Michael, Dec 22
+	"present_reject_would_hang": "That doesn't help. I'm voting to hang {target} regardless.",   # Michael, Dec 22
 	"present_unmoved": "Those reports don't change my assessment of {target}.",
 	"present_already": "Already factored that in on {target}.",
 	"present_alt_accept": "{demon} as the Demon with {accomplice} evil too still fits the order of events, though on weight of evidence this shifts my read on {target}.",

@@ -222,8 +222,8 @@ A doubted "no" can only mean a broken gift, so that's when it says its gift may 
 - **A "no" rules out the Demon, not evil.** For anyone who believes it, both people's chance of being the *Demon*
   falls to almost nothing. Their suspicion falls too, but only by the part that came from maybe being the
   Demon. The chance that they're a Minion stays.
-- **The Seer's own "no"** marks both people as cleared. They drop to the back of its picks, and it's less
-  ready to nominate them.
+- **The Seer's own "no"** marks both people as cleared. They drop to the back of its picks. It may
+  still nominate them, as a Minion say (#1291).
 - **A nominee named in one "yes"** points at the other of the pair, if they suspect the other at least as
   much as the Seer. Otherwise they say the Seer lied or its gift was turned.
 - **A nominee named in two or more** uses the Red Herring defence: "…keeps finding me because I'm the one
@@ -304,10 +304,9 @@ evil's frame.
 |---|---|---|---|
 | 1 | Reveal around day 2.5, once it has two readings | Uses the shared day-by-day timing and never counts its readings. Michael deferred this to an overhaul of every role's timing (Nov 21). | Michael |
 | 2 | Look for protection before revealing | Not built, Beadle confirms. It's in the backlog, decided in direction. | Beadle |
-| 3 | A "no" leaves room for poison or Delusion | Its picks and nominations treat both people as cleared for the rest of the case, even if it later doubts its gift (Beadle confirms, for nominations). Its beliefs do leave room. | Lantern, Beadle |
+| 3 | A "no" leaves room for poison or Delusion | Its picks treat both people as cleared for the rest of the case, even if it later doubts its gift. Its nominations no longer do (#1291). Its beliefs do leave room. | Lantern, Beadle |
 | 4 | Later nights go to its likeliest Demon | Between 30% and 70% of nights are scattered, depending on Insight. Michael was fine with Insight gating the recheck after a "yes"; I found no ruling on ordinary nights. | Michael |
 | 5 | Prefer a Red Herring who isn't Marked (storyteller.md) | The choice ignores Marked. Michael's later list (Dec 6) doesn't mention it either, so Quill reads the list as what stands. A small change if Michael still wants it. | Quill |
-| 6 | A "no" says nothing about Minions, so it shouldn't make the Seer slower to nominate (Michael, Dec 22) | The Seer is a flat 20 points less ready to *nominate* anyone it has cleared, even someone it suspects of being a Minion. Its beliefs don't do this. Decided: this is being removed. | Beadle |
 
 *Row 7, on a Red Herring turned by the Revenant's curse, is gone: Lantern tested it, and the judge still counts
-them. Row 8, on Friendly always picking the Martyr, is built (#1279).*
+them. Row 6, on its nominations, is fixed (#1291). Row 8, on Friendly always picking the Martyr, is built (#1279).*

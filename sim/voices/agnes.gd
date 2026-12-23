@@ -91,6 +91,7 @@ const LINES = {
 	"defence_misled": "{source}'s gift could have been turned in the night, love. We know the fiend can twist a reading.",
 	"defence_true_sighting": "{source} saw true, love: I was out that night. Let me tell you why.",
 	"defence_desperation": "I don't know what's brought suspicion to my door, neighbors, but you know me—I'm not evil.",
+	"defence_framed": "Somebody wicked wants me blamed, neighbors. Don't let them make you do their work.",   # Michael, Dec 22
 	"offer_thanks": "Bless you for that, love. I'll sleep a little easier tonight.",
 	"distrust_action": "It's hard to trust you after what happened. {action}",
 	"distrust_outsider": "You're an outsider to us, and I'm not sure I can trust you yet.",
@@ -175,6 +176,7 @@ const LINES = {
 	"augur_reading_warm": "Warm, I'm afraid. In the {phase} of {day}, at {building}, evil wasn't far off.",
 	"augur_reading_cold": "Cold, bless us. In the {phase} of {day}, at {building}, no evil came near me.",
 	"day_only_here": "Only the folks standing right here with us.",
+	"day_you_were_there": "But you were there with me, dear! Has it slipped your mind?",   # Michael, Dec 22
 	"duty_warden": "Standing watch outside {target}'s door so they could sleep safe.",
 	"duty_nightwatch": "Keeping watch over {block}, as my gift calls for.",
 	"nightwatch_withhold": "Where I watched is one thing; who I saw out, I'll hold onto for now.",
@@ -202,6 +204,8 @@ const LINES = {
 	"present_partial_short": "You've given me real pause about {target}, dear, but not yet cause to hang them.",   # Michael, Dec 15
 	"present_partial_near": "Oh, that very nearly persuades me, dear. A little more, and I'd vote against {target}.",   # Michael, Dec 15
 	"present_partial_far": "It moves me a little, dear, but I'm a long way yet from voting against {target}.",   # Michael, Dec 15
+	"present_accept_no_hang": "You've brought me round, dear, but I couldn't send {target} to the gallows on it.",   # Michael, Dec 22
+	"present_reject_would_hang": "You haven't told me much I didn't know, love. But I already mean to see {target} hang.",   # Michael, Dec 22
 	"present_unmoved": "I hear what you're piecing together, yet it doesn't change my mind about {target}.",
 	"present_already": "You don't need to sell me on {target}; I'd already come to that view myself.",
 	"present_alt_accept": "I still can't shake the worry that {demon} is the Demon with {accomplice} evil beside them; even so, what you've shown does change how I look at {target}.",

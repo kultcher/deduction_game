@@ -90,6 +90,7 @@ const LINES = {
 	"defence_misled": "You are treating an untested reading as certain fact—{source}'s gift could have been turned.",
 	"defence_true_sighting": "{source}'s sighting is correct: I was out that night. The reason is straightforward.",
 	"defence_desperation": "I haven't solved the full board yet, but I know my own alignment: I am not evil.",
+	"defence_framed": "Ask who gains if I hang. Evil does. I'm being framed, and you mustn't finish it for them.",   # Michael, Dec 22
 	"offer_thanks": "Good. Adding protection to my block reduces the risk tonight—I appreciate it.",
 	"distrust_action": "Your prior actions have cost you my confidence. {action}",
 	"distrust_outsider": "You're an unverified outsider; I'm not sure I can trust you.",
@@ -175,6 +176,7 @@ const LINES = {
 	"augur_reading_warm": "My reading ran Warm: in the {phase} of {day}, at {building}, evil was nearby.",
 	"augur_reading_cold": "My reading ran Cold: in the {phase} of {day}, at {building}, no evil came near me.",
 	"day_only_here": "No one outside the people visibly present here.",
+	"day_you_were_there": "You were there as well. Are you checking my account, or your own memory?",   # Michael, Dec 22
 	"duty_warden": "Assigned to {target}'s door on Warden coverage.",
 	"duty_nightwatch": "Monitoring {block} on Night Watch duty.",
 	"nightwatch_withhold": "That's my watch sector; whom I observed there stays in reserve for now.",
@@ -202,6 +204,8 @@ const LINES = {
 	"present_partial_short": "It gives me pause about {target}, but not yet cause to hang them.",   # Michael, Dec 15
 	"present_partial_near": "That very nearly persuades me. One more sound point, and I'd vote against {target}.",   # Michael, Dec 15
 	"present_partial_far": "It moves me slightly, but I'm a long way from voting against {target}.",   # Michael, Dec 15
+	"present_accept_no_hang": "Your case holds. But it's one thing to believe it, and another to hang {target} on it.",   # Michael, Dec 22
+	"present_reject_would_hang": "This case adds little. I have my own reasons, and I already mean to vote for hanging {target}.",   # Michael, Dec 22
 	"present_unmoved": "Those reports don't shift my read on {target}.",
 	"present_already": "That's already baked into my current read on {target}.",
 	"present_alt_accept": "The possibility of {demon} as the Demon and {accomplice} evil too still stands, though the weight of it shifts my read on {target}.",

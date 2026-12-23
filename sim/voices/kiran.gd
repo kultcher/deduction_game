@@ -90,6 +90,7 @@ const LINES = {
 	"defence_misled": "Before you fit the noose, consider whether {source}'s gift was turned for the night.",
 	"defence_true_sighting": "{source} called it straight: I was out that night. Here's the hand I was playing.",
 	"defence_desperation": "I'm out of clever answers, friends: I don't know what's going on, but I know I'm not evil.",
+	"defence_framed": "This hand's been stacked, friends, and evil dealt it. Don't play it for them.",   # Michael, Dec 22
 	"offer_thanks": "Playing my bodyguard tonight, Demonologist? Chivalry isn't dead after all—I'll sleep easier.",
 	"distrust_action": "You've made trusting you a rather poor bet, my friend. {action}",
 	"distrust_outsider": "You're an outsider holding the rope, so I'm not sure I can trust you.",
@@ -174,6 +175,7 @@ const LINES = {
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was in the game, near enough.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no evil came near my hand.",
 	"day_only_here": "Only the charming crowd standing right here.",
+	"day_you_were_there": "And so were you. Here I thought I'd made an impression.",   # Michael, Dec 22
 	"duty_warden": "Playing doorkeeper at {target}'s threshold, as a good Warden should.",
 	"duty_nightwatch": "Keeping watch over {block} from the shadows.",
 	"nightwatch_withhold": "I'll give you my vantage point; the guest list stays up my sleeve for now.",
@@ -201,6 +203,8 @@ const LINES = {
 	"present_partial_short": "You've given me pause on {target}, but that's no cause to hang them on these odds.",   # Michael, Dec 15
 	"present_partial_near": "That very nearly tips it. Raise the stakes a little, and I'd vote against {target}.",   # Michael, Dec 15
 	"present_partial_far": "It shifts my odds a hair, but I'm a long way yet from voting against {target}.",   # Michael, Dec 15
+	"present_accept_no_hang": "You've won me over, just not as far as the gallows. I wouldn't hang {target} on that.",   # Michael, Dec 22
+	"present_reject_would_hang": "That hand's no good to me, but you needn't win this one. I already mean to see {target} hang.",   # Michael, Dec 22
 	"present_unmoved": "Neat pitch, only those cards don't move my line on {target}.",
 	"present_already": "I already had my money down on that read of {target}.",
 	"present_alt_accept": "There's still a live read where {demon} is the Demon and {accomplice} is dirty too; even so, the smart money shifts my view on {target}.",

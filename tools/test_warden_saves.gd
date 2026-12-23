@@ -7,6 +7,7 @@ extends SceneTree
 const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const Seeds = preload("res://tools/fixture_seeds.gd")
 
 var checks = 0
 var fails = 0
@@ -23,6 +24,7 @@ func _init() -> void:
 	_no_save_on_a_death_night()
 	_good_save_reason_to_claim()
 	_player_ward_takes_the_save()
+	_town_hears_of_it()
 	print("Warden saves: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -71,6 +73,58 @@ func _evil_fakes_quiet_night() -> void:
 	g.w.public_claims.append({"who": vet.id, "role": "veteran"})
 	var halved: bool = not wd.told_saves(g.w, e).has("2")
 	_check(halved == (0.5 < Tuning.Roles.WARDEN_SAVE_BELIEF_MIN), "a Veteran's claim discounts it exactly as for a real Warden")
+
+## Before the town, a Warden tells its saves on coming out and each new one at a later meeting; a bluffer sounds the
+## same (Michael, Dec 22). The doors guarded and the saves are placed directly, as the night writes them.
+func _town_hears_of_it() -> void:
+	var MM = load("res://sim/mind_meeting.gd")
+	var kinds: Array = []
+	for evil in [false, true]:
+		# A real good Warden, or an evil soul really dealt the Warden to bluff (setup only).
+		var found: Dictionary = Seeds.search_deal(func(dg):
+			for m in dg.w.living():
+				if (m.is_evil() and str(dg.w.evil_plan["bluffs"].get(m.id, "")) == "warden") if evil else (not m.is_evil() and m.role == "warden"):
+					return {"n": m.id}
+			return {}, 10)
+		_check(not found.is_empty(), "a deal with %s (setup only)" % ("an evil soul bluffing the Warden" if evil else "a good Warden"))
+		if found.is_empty():
+			continue
+		var g = found.g
+		var w = g.w
+		w.day = 3
+		var n = w.by_id[found.n]
+		var doors: Array = w.living_good().filter(func(m): return m != n)
+		n.warden_log = {"1": doors[0].id, "2": doors[1].id}
+		if evil:
+			_quiet(g, 1)
+		else:
+			n.warden_saves = {"1": {"target": n.warden_log["1"], "belief": 1.0, "quiet": 1}}
+		var tag: String = "a bluffer" if evil else "a good Warden"
+		var lines: Array = []
+		var facts: Array = []
+		MM._go_public(w, n, lines, facts)
+		var cards: Array = facts.filter(func(f): return f.get("save_claim", false))
+		_check(cards.size() == 1 and str(cards[0]["guard_claim"]) == str(n.warden_log["1"]) and bool(cards[0].get("public", false)), "%s coming out tells the town of its save" % tag)
+		# Not only the player's card: every listener holds the save (Codex on #1304).
+		var holds: Callable = func(l) -> int: return Seeds.held_cards(l.shadow if l.is_evil() else l, func(c): return str(c.content.get("guard_claim", "")) == str(n.warden_log["1"]) and str(c.source) == n.id and bool(c.content.get("save_claim", false))).size()
+		var others: Array = w.living().filter(func(l): return l != n)
+		_check(others.all(func(l): return holds.call(l) == 1), "%s: all %d listeners hold the save, once each" % [tag, others.size()])
+		var keys: Array = cards[0].keys() if not cards.is_empty() else []
+		keys.sort()
+		kinds.append([keys, lines.size()])
+		facts = []
+		MM._go_public(w, n, [], facts)
+		_check(not facts.any(func(f): return f.get("save_claim", false)), "%s doesn't repeat it" % tag)
+		if evil:
+			_quiet(g, 2)
+			_check(w.dlog.entries.any(func(x): return x["type"] == "think" and x["actor"] == n.id and str(x["data"].get("use", "")) == "town_saves"), "and the lie is logged")
+		else:
+			n.warden_saves["2"] = {"target": n.warden_log["2"], "belief": 1.0, "quiet": 2}
+		facts = []
+		MM._go_public(w, n, [], facts)
+		cards = facts.filter(func(f): return f.get("save_claim", false))
+		_check(cards.size() == 1 and str(cards[0]["guard_claim"]) == str(n.warden_log["2"]), "%s already out tells the next one" % tag)
+	_check(kinds[0] == kinds[1], "the two give the same card and as many lines: %s" % str(kinds))
 
 func _no_save_on_a_death_night() -> void:
 	var g = _game()

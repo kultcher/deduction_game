@@ -240,16 +240,24 @@ static func summarize(w, snapshot: Dictionary, spoiled: bool, board: Array = [],
 		"executions_total": executions.size() - martyr_saves, "martyr_saves": martyr_saves, "executions_good": wrongful, "executions_evil": executions.size() - martyr_saves - wrongful,
 		"wrongful_execution_fraction": float(wrongful) / (executions.size() - martyr_saves) if executions.size() > martyr_saves else null,
 		"wrongful_backed": backed_wrongful, "wrongful_opposed": opposed_wrongful, "wrongful_mixed": mixed_wrongful,
-		"executions": executions, "exchanges": exchange_stats(w)}
+		"executions": executions, "lies_told": lies_told(w), "exchanges": exchange_stats(w)}
 
-## How much the town talked among itself: shares by kind, lies among them, evil conferences.
+## Every lie anyone told, to anyone: the "lie" entries on the dev screen's "Every lie and false reading"
+## (GameScreens._lies). An honest false reading isn't a lie, and a made-up reading counts when it's
+## told, not when it's prepared (Michael, Dec 22: `exchanges.lies` was read as the total).
+static func lies_told(w) -> int:
+	return w.dlog.entries.filter(func(e): return e["type"] == "think" and e["data"].get("topic", "") == "lie").size()
+
+## How much the town talked among itself: shares by kind, and evil conferences. Everything here is
+## counted once for each person who heard it, so one lie before the whole town is several `lies_heard`
+## and one of `lies_told` (in playtest 38229, 13 and 34).
 static func exchange_stats(w) -> Dictionary:
-	var out = {"shares": 0, "lies": 0, "evil_conferences": 0, "by_kind": {}}
+	var out = {"shares": 0, "lies_heard": 0, "evil_conferences": 0, "by_kind": {}}
 	for e in w.dlog.entries:
 		if e["type"] == "npc_share":
 			out["shares"] += 1
 			if e["data"].get("lie", false):
-				out["lies"] += 1
+				out["lies_heard"] += 1
 			var k: String = e["data"].get("kind", "?")
 			out["by_kind"][k] = out["by_kind"].get(k, 0) + 1
 		elif e["type"] == "evil_share":

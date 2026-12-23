@@ -1,14 +1,15 @@
-## The Workshop's "No new info" note (WorkshopCanvas.town_note; triage 5.2, Michael's
+## The Workshop's "Already heard" note (WorkshopCanvas.town_note; triage 5.2, Michael's
 ## rulings of Nov 14). Beside the Test juror's strength:
 ##
 ## - a case that brings any card the town hasn't heard never gets a note;
-## - public cards that add little together: "No new info";
-## - cards you put to the town today already: "No new info"; under a "suspicious"
+## - public cards that add little together: "Already heard";
+## - cards you put to the town today already: "Already heard"; under a "suspicious"
 ##   premise, "Adds no new belief, but still presses" its subject;
 ## - cards you put to the town on an earlier day: a refresh, not the warning;
 ## - the player's watch record doesn't enter it.
 extends SceneTree
 
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const GameBoard = preload("res://game/game_board.gd")
 const Game = preload("res://game/game.gd")
 const Live = preload("res://game/workshop_canvas.gd")
@@ -31,6 +32,7 @@ func check(ok: bool, label: String) -> void:
 
 func _init() -> void:
 	_notes()
+	_mostly()
 	print("Town note: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -52,7 +54,7 @@ func _game():
 
 func _read(g, source, role: String, day: int, data: Dictionary) -> int:
 	var number: int = GameBoard.add_card(g, {"kind": "info", "source": source.id, "role": role, "day": day,
-		"phase": 3 if role == "seer" else 0, "data": data, "text": "%s %s day %d: %s" % [source.id, role, day, JSON.stringify(data)]})
+		"phase": 3 if role in ["seer", "confessor", "archivist"] else 0, "data": data, "text": "%s %s day %d: %s" % [source.id, role, day, JSON.stringify(data)]})
 	_texts[number] = g.board[number - 1].text
 	return number
 
@@ -101,11 +103,11 @@ func _notes() -> void:
 	check(Live.town_note(g, one).is_empty() and Live.town_note(g, both).is_empty(), "a case of cards the town hasn't heard gets no note")
 	g.public_citations[seer] = true
 	var alone: Dictionary = Live.town_note(g, one)
-	check(alone.get("kind", "") == "none" and str(alone.get("text", "")).begins_with("No new info"), "one card the town already has: \"No new info\" (%s)" % str(alone.get("text", "")))
+	check(alone.get("kind", "") == "none" and str(alone.get("text", "")).begins_with("Already heard"), "one card the town already has: \"Already heard\" (%s)" % str(alone.get("text", "")))
 	check(Live.town_note(g, both).is_empty(), "the same card with one the town hasn't heard: no note")
 	g.public_citations[dowser] = true
 	var weak: Dictionary = Live.town_note(g, both)
-	check(weak.get("kind", "") == "none" and float(weak.adds) > 0.0 and float(weak.adds) < Live.NOTE_ADDS_LITTLE, "two public cards that say little more together: \"No new info\" (they add %.3f)" % float(weak.get("adds", -1.0)))
+	check(weak.get("kind", "") == "none" and float(weak.adds) > 0.0 and float(weak.adds) < Live.NOTE_ADDS_LITTLE, "two public cards that say little more together: \"Already heard\" (they add %.3f)" % float(weak.get("adds", -1.0)))
 	var together: Dictionary = Live.town_note(g, both, float(weak.get("adds", 1.0)) * 0.5)
 	check(together.is_empty(), "public cards that add more than the threshold together are worth presenting: no note")
 
@@ -118,7 +120,7 @@ func _notes() -> void:
 	var filed: int = Live.file(g, both)
 	g.public_presentations[filed] = int(g.w.day)
 	var repeat: Dictionary = Live.town_note(g, both)
-	check(repeat.get("kind", "") == "repeat" and ("#%d" % filed) in str(repeat.get("text", "")), "the same case again the same day: \"No new info\", naming the case (%s)" % str(repeat.get("text", "")))
+	check(repeat.get("kind", "") == "repeat" and ("#%d" % filed) in str(repeat.get("text", "")), "the same case again the same day: \"Already heard\", naming the case (%s)" % str(repeat.get("text", "")))
 	check(_kind(g, _value(g, "good", p[4].id, [seer, dowser])) == "repeat", "the same cards under another premise the same day: the same")
 	# "Suspicious" presses whoever the cards, together, point at; nobody else.
 	var kinds: Dictionary = {}
@@ -129,8 +131,8 @@ func _notes() -> void:
 		if note.get("kind", "") == "presses":
 			pressed = note
 	check(pressed.get("kind", "") == "presses" and "still presses" in str(pressed.get("text", "")), "under \"suspicious\": no new belief, but it still presses them (%s)" % str(pressed.get("text", "")))
-	check(kinds.has("repeat") and kinds.keys().all(func(k): return k in ["presses", "repeat"]), "someone the cards don't point at isn't pressed: plain \"No new info\" (%s)" % str(kinds.keys()))
-	check(_kind(g, one) == "repeat", "a part of what you already argued: \"No new info\"")
+	check(kinds.has("repeat") and kinds.keys().all(func(k): return k in ["presses", "repeat"]), "someone the cards don't point at isn't pressed: plain \"Already heard\" (%s)" % str(kinds.keys()))
+	check(_kind(g, one) == "repeat", "a part of what you already argued: \"Already heard\"")
 	g.public_citations[other] = true
 	check(_kind(g, _value(g, "evil", p[3].id, [seer, dowser, other])) != "repeat", "the same cards with another: not a repeat")
 
@@ -309,3 +311,54 @@ func _press_from_posterior() -> void:
 	check(Live._would_press({}, {"points": points}, "t", {"t": 0.3, "a": 0.3, "b": 0.3}), "a subject in question is pressed by points that point at them")
 	check(not Live._would_press({}, {"points": points}, "t", {"t": 0.999, "a": 0.3, "b": 0.3}), "one the other cards already settle isn't")
 	check(not Live._would_press({}, {"points": {"t": 0.01}}, "t", {"t": 0.3, "a": 0.3, "b": 0.3}), "nor by points too small to press")
+
+
+## The milder level, "Mostly heard" (Michael, Dec 22; playtest 38229): at least half the case is heard already,
+## and what's left would earn a lower grade than its badge. For a case that accuses the Demon and one that
+## clears a good soul, each on a true Seer reading and a true confession, from a deal that has both gifts.
+func _mostly() -> void:
+	var CaseEval = preload("res://workshop/case_eval.gd")
+	for type in ["evil", "good"]:
+		var first_role: String = "archivist" if type == "evil" else "seer"
+		var found: Dictionary = FixtureSeeds.search_deal(func(g):
+			var out: Dictionary = {}
+			for role in [first_role, "confessor"]:
+				for n in g.w.npcs:
+					if n.role == role and not n.is_evil():
+						out[role] = n
+			return out if out.size() == 2 else {}, 10, FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_COUNT,
+			func(): return preload("res://sim/script_builder.gd").dynamic({"seed": 1, "forced": [first_role, "confessor"]}))
+		check(not found.is_empty(), "a deal with a %s and a Confessor" % first_role.capitalize())
+		if found.is_empty():
+			continue
+		var g = found.g
+		g.w.day = 3
+		for reader in [found[first_role], found.confessor]:
+			FixtureSeeds.inject_claim(reader, reader.role)
+		var plain: Array = g.w.npcs.filter(func(n): return not n.is_evil() and n not in [found[first_role], found.confessor] and n.secret_mod != "marked")
+		# Accusing: one of the Archivist's pair is that Minion, and the other one's confession was pure.
+		# Clearing: neither of the Seer's pair is the Demon, and their own confession was pure.
+		var t = g.w.minion() if type == "evil" else plain[0]
+		var data: Dictionary = {"pair": [t.id, plain[1].id], "role": t.role} if type == "evil" else {"pair": [t.id, plain[1].id], "yes": false}
+		var seen: int = _read(g, found[first_role], first_role, 0 if type == "evil" else 1, data)   # an Archivist reads once, on the setup night
+		var told: int = _read(g, found.confessor, "confessor", 1, {"target": plain[1].id if type == "evil" else t.id, "good": true, "loc": "chapel"})
+		var value: Dictionary = _value(g, type, t.id, [seen, told])
+		var badge: Dictionary = Live.test_juror(g, value)
+		check(badge.get("category", "") in ["weak", "moderate"], "(fixture) \"%s\": the case earns a grade (%s)" % [type, badge.get("category", "")])
+		check(Live.mostly_heard_note(g, value).is_empty(), "\"%s\": nothing the town has heard, no note" % type)
+		# The reading the case mostly rests on, and the one that only helps it.
+		var main: int = seen if type == "evil" else told
+		var side: int = told if type == "evil" else seen
+		g.public_citations[side] = true
+		check(Live.town_note(g, value).is_empty() and Live.mostly_heard_note(g, value).is_empty(), "\"%s\": only the helping card heard, no note" % type)
+		# Over a grade's line by a little: what's left would earn a lower grade, but it's over half the case.
+		var rest: float = float(Live.listener_reading(g, value, "marginal").lr)
+		var line: float = 2.0 if rest < 2.0 else 3.5
+		check(CaseEval.category(line * 1.01) != CaseEval.category(rest) and log(rest) > 0.5 * log(line * 1.01) and Live.mostly_heard_note(g, value, line * 1.01).is_empty(), "\"%s\": nor when a lower grade would leave more than half the case new (x%.2f of x%.2f)" % [type, rest, line * 1.01])
+		g.public_citations.clear()
+		g.public_citations[main] = true
+		check(Live.town_note(g, value).is_empty(), "\"%s\": one card heard and one new isn't \"Already heard\"" % type)
+		var note: Dictionary = Live.mostly_heard_note(g, value)
+		check(note.get("kind", "") == "mostly" and Live.GRADES.find(note.left) < Live.GRADES.find(note.badge) and str(note.text).begins_with("Mostly heard"), "\"%s\": the main card heard, it's \"Mostly heard\" (%s, %s from here)" % [type, note.get("badge", ""), note.get("left", "")])
+		check(note == Live.mostly_heard_note(g, value, float(Live.test_juror(g, value).get("lr", -1.0))), "\"%s\": the same from the badge's own ratio" % type)
+		check(Live.test_juror(g, value).get("category", "") == badge.get("category", ""), "\"%s\": the grade badge itself stays" % type)

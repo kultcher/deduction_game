@@ -90,6 +90,7 @@ const LINES = {
 	"defence_misled": "Has it occurred to anyone that {source}'s gift might have been turned, or is thinking out of style today?",
 	"defence_true_sighting": "{source} saw true, I was out that night. Do let me explain before you draw conclusions.",
 	"defence_desperation": "I don't pretend to know what's going on in this circus, but I know I'm not evil.",
+	"defence_framed": "I'm being framed, and not even cleverly. I'd hate to be hanged by evil's second-rate work.",   # Michael, Dec 22
 	"offer_thanks": "Well, how unexpectedly gallant of you. I may actually sleep a little easier.",
 	"distrust_action": "Do forgive my lack of warmth, but I don't trust you. {action}",
 	"distrust_outsider": "You're an outsider, and I'm not in the habit of trusting strangers.",
@@ -174,6 +175,7 @@ const LINES = {
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was near enough to be tiresome.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, evil didn't trouble me.",
 	"day_only_here": "Nobody you can't count for yourself right here.",
+	"day_you_were_there": "You were there. I do hope your notes are better than your memory.",   # Michael, Dec 22
 	"duty_warden": "Spending a glamorous night standing guard outside {target}'s door.",
 	"duty_nightwatch": "Keeping watch over {block}, thrilling as damp cobblestones are.",
 	"nightwatch_withhold": "Knowing where I stood is quite enough; who wandered by can wait.",
@@ -201,6 +203,8 @@ const LINES = {
 	"present_partial_short": "It gives me pause about {target}, I'll grant you, but hardly cause to hang them.",   # Michael, Dec 15
 	"present_partial_near": "That very nearly persuades me. One more flourish, and I'd vote against {target}.",   # Michael, Dec 15
 	"present_partial_far": "It moves me a little, though I'm a long way yet from voting against {target}.",   # Michael, Dec 15
+	"present_accept_no_hang": "You've persuaded me. Do try not to look so pleased: I still wouldn't hang {target}.",   # Michael, Dec 22
+	"present_reject_would_hang": "That added very little. Fortunately for you, I already mean to see {target} hang.",   # Michael, Dec 22
 	"present_unmoved": "A spirited presentation, yet it leaves my view of {target} quite unchanged.",
 	"present_already": "Spare yourself the victory lap; I'd already reached that view of {target}.",
 	"present_alt_accept": "One can still make a perfectly good case that {demon} is the Demon and {accomplice} is rotten too; still, I'll admit this alters my view of {target}.",

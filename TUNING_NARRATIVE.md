@@ -365,7 +365,7 @@ What matters for play:
 
 - **What a case adds:** knowledge the listener did not have, a fresh look at cited cards,
   the joint push from reading them together, and badge-based lift. A case may use only
-  public cards and still help the town act on them. "No new info" is not "no influence."
+  public cards and still help the town act on them. "Already heard" is not "no influence."
 - **Replies match acting suspicion, not the vote.** The stance follows the actual change
   in the direction argued; the scoped read supplies reasons. For eligible single-target
   partial replies where the vote is still short, a dry vote can distinguish being close
@@ -820,11 +820,12 @@ living Warden claimant, and no room for an unclaimed Warden. The Veteran's own
 spent escape doesn't keep the penalty in place (#1199).
 
 Evil can give a good reader lower kill priority after hearing a false reading with no
-known explanation besides Delusional. It checks the reading against who was evil
+known explanation besides Delusional. It never does so over an Archivist's reading while
+Marked is on the script, since a Marked soul shown as a Minion looks the same. It checks the reading against who was evil
 when it was taken, and considers alternatives such as its own poison. While a Poisoner
 lives, it may instead commit to keeping an ongoing reader poisoned if their earlier
 poisoned information misled, or their shared readings have only cleared good people.
-The Demon then tends to spare them. A poisoned reading that still correctly exposes
+The Demon then nearly always spares them (8 points off). A poisoned reading that still correctly exposes
 evil, or a gift that has run out, can end the plan (#1180, #1187).
 
 Seeing an unclaimed good villager walking firsthand can make the Demon take them for

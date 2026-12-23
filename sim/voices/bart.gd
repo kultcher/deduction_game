@@ -90,6 +90,7 @@ const LINES = {
 	"defence_misled": "{source}'s gift could have been turned. Wouldn't be the first time.",
 	"defence_true_sighting": "{source}'s right. I was out. Here's why.",
 	"defence_desperation": "Don't know what's going on, but I'm not evil.",
+	"defence_framed": "I'm being framed. Don't fall for it.",   # Michael, Dec 22
 	"offer_thanks": "Obliged. I'll sleep easier for it.",
 	"distrust_action": "I don't trust you. {action}",
 	"distrust_outsider": "You're an outsider, I'm not sure I can trust you.",
@@ -174,6 +175,7 @@ const LINES = {
 	"augur_reading_warm": "Warm. At {building}, the {phase} of {day}. Evil close by.",
 	"augur_reading_cold": "Cold. At {building}, the {phase} of {day}. Nothing near.",
 	"day_only_here": "Nobody you can't see here yourself.",
+	"day_you_were_there": "You were there.",   # Michael, Dec 22
 	"duty_warden": "Standing guard at {target}'s door. My job.",
 	"duty_nightwatch": "Keeping watch over {block}, as is my duty.",
 	"nightwatch_withhold": "Where I kept watch is one thing. Who I saw there, I'm not ready to share.",
@@ -201,6 +203,8 @@ const LINES = {
 	"present_partial_short": "Gives me pause on {target}. Not enough to hang them.",   # Michael, Dec 15
 	"present_partial_near": "Nearly there on {target}. One more thing and I'd vote against them.",   # Michael, Dec 15
 	"present_partial_far": "Moves me a bit. Still a long way off voting against {target}.",   # Michael, Dec 15
+	"present_accept_no_hang": "You've moved me. Not enough to hang {target}.",   # Michael, Dec 22
+	"present_reject_would_hang": "Nothing new there. I'll still vote to hang {target}.",   # Michael, Dec 22
 	"present_unmoved": "Doesn't change my read on {target}.",
 	"present_already": "Already had {target} pegged there.",
 	"present_alt_accept": "Could still see {demon} as the Demon and {accomplice} in on it. Even so, changes how I see {target}.",

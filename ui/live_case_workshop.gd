@@ -13,6 +13,7 @@ const Fields = preload("res://ui/live_workshop_fields.gd")
 const UITheme = preload("res://ui/theme.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 const Live = preload("res://game/workshop_canvas.gd")
+const WorkshopUndo = preload("res://ui/workshop_undo.gd")
 const WorkshopSolver = preload("res://workshop/solver.gd")
 var g
 var case_world
@@ -1087,6 +1088,8 @@ func _refresh_filed() -> void:
 func clear_workshop() -> void:
 	if board == null:
 		return
+	if board.nodes.size() == 1 and WorkshopUndo._blank(board, board.nodes.keys()[0]):
+		return   # nothing to clear, and the last undo keeps (Michael, Dec 22)
 	_undo = {"canvas": board.export_data(), "root": case_root, "files": files.duplicate(true)}
 	board.nodes = {}
 	board.links = []
@@ -1094,6 +1097,7 @@ func clear_workshop() -> void:
 	board.version += 1
 	case_root = board.selected
 	files = {}
+	_undo["after"] = board.export_data()
 	answer_window.hide()
 	answer_id = ""
 	canvas.group = []
@@ -1117,6 +1121,7 @@ func remove_node(id: String) -> void:
 	_remove_one(id)
 	if not board.nodes.has(case_root):
 		case_root = board.selected
+	_undo["after"] = board.export_data()
 	undo_button.disabled = false
 	_session_changed()
 
@@ -1141,6 +1146,7 @@ func remove_nodes(ids: Array) -> void:
 			_remove_one(i)
 	if not board.nodes.has(case_root):
 		case_root = board.selected
+	_undo["after"] = board.export_data()
 	undo_button.disabled = false
 	_session_changed()
 
@@ -1172,18 +1178,22 @@ func set_fullscreen_label(on: bool) -> void:
 func _undo_remove() -> void:
 	if _undo.is_empty():
 		return
-	var saved: Dictionary = _undo.canvas
-	board.nodes = saved.nodes.duplicate(true)
-	board.links = saved.links.duplicate(true)
-	board.selected = saved.selected
-	board.serial = saved.serial
-	board.version = saved.version + 1
-	board.migrate_retired_premises()
-	case_root = _undo.root
-	files = _undo.files.duplicate(true)
+	# Only what the removal took comes back; what's been done since stays (ui/workshop_undo.gd).
+	var held: int = board.nodes.size()
+	WorkshopUndo.restore(board, _undo.canvas, _undo.get("after", board.export_data()))
+	for id in _undo.files:
+		if board.nodes.has(id) and not files.has(id):
+			files[id] = _undo.files[id]
+	if board.nodes.has(_undo.root):
+		case_root = _undo.root
+	elif not board.nodes.has(case_root):
+		case_root = board.selected
+	var many: bool = board.nodes.size() - held > 1
 	_undo = {}
 	undo_button.disabled = true
 	_session_changed()
+	if many:
+		canvas.fit_case(true)
 	say("")
 
 func _extend_context(id: String) -> void:
@@ -1292,6 +1302,8 @@ func _run_test_juror() -> void:
 		var badge: Dictionary = Live.test_juror(g, value)
 		if badge.get("ready", false):
 			var town: Dictionary = Live.town_note(g, value)
+			if town.is_empty():
+				town = Live.mostly_heard_note(g, value, float(badge.get("lr", -1.0)))
 			if not town.is_empty():
 				badge["town_note"] = town.text
 				badge["town_note_kind"] = town.kind

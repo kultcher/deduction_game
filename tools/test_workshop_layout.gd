@@ -18,6 +18,9 @@ func check(ok: bool, label: String) -> void:
 func _init() -> void:
 	_run.call_deferred()
 
+func _marks(ed, reading: String) -> Array:
+	return ed.board.nodes.keys().filter(func(id): return ed.board.nodes[id].kind == "modifier" and "e:" + ed.board.nodes[id].card == reading)
+
 func _frames(n: int) -> void:
 	for i in n:
 		await process_frame
@@ -144,6 +147,169 @@ func _run() -> void:
 	ed.undo_button.pressed.emit()
 	await _frames(3)
 	check(JSON.stringify(ed.board.nodes) == JSON.stringify(nodes) and ed.board.links == links and ed.files == files and ed.undo_button.disabled, "Undo brings everything back, filings too")
+
+	# Undo keeps what's been done since (Michael, Dec 22; Bailiff on #1280). A new case after a clear:
+	ed.clear_button.pressed.emit()
+	await _frames(2)
+	var fresh_id: String = ed.board.selected
+	var third = g.w.living()[2]
+	ed.board.nodes[fresh_id].erase("draft")
+	ed.board.nodes[fresh_id].conclusion = {"type": "suspicious", "target": third.id, "at": ed.board.view.alignment_epoch}
+	var number2: int = GameBoard.add_card(g, {"kind": "sighting", "source": "player", "subject": [third.id], "day": 1, "phase": 3, "block": "market", "text": "You saw %s in the Market." % third.name})
+	ed.g = g
+	ed.refresh()
+	var card2: String = ed.add_evidence(number2)
+	ed._begin_link(card2)
+	ed._select_card(fresh_id)
+	ed._session_changed()
+	ed.file_premise(fresh_id)
+	var second: int = int(ed.files.get(fresh_id, 0))
+	check(second > 0 and second != filed, "the new case files as its own (#%d; %s)" % [second, ed.status.text])
+	ed.undo_button.pressed.emit()
+	await _frames(3)
+	check(ed.board.nodes.has(fresh_id) and nodes.keys().all(func(id): return ed.board.nodes.has(id)) and links.all(func(e): return ed.board.links.has(e)) and ed.board.links.size() == links.size() + 1, "a case built after a clear stays when Undo brings the old one back")
+	check(int(ed.files.get(pid, 0)) == int(files[pid]) and int(ed.files.get(fresh_id, 0)) == second and ed.file_state(pid).label == "Update case", "and both keep their filings (%s)" % str(ed.files))
+	var mine: Rect2 = ed.canvas.world_rect(fresh_id)
+	var mine2: Rect2 = ed.canvas.world_rect(card2)
+	check(nodes.keys().all(func(id): return not mine.intersects(ed.canvas.world_rect(id)) and not mine2.intersects(ed.canvas.world_rect(id))), "side by side, not one over the other")
+	# The same card in both: one card, and the newer copy stands.
+	ed.clear_button.pressed.emit()
+	ed.add_evidence(number)
+	ed.board.nodes[card].answers = {}
+	ed.board.nodes[card].at = [900.0, 900.0]
+	ed.undo_button.pressed.emit()
+	await _frames(2)
+	check(ed.board.nodes[card].at == [900.0, 900.0] and ed.board.links.any(func(e): return e.from == card and e.to == pid), "a card in both cases keeps its newer place, linked as before")
+	# One card removed, another added, then Undo.
+	ed.remove_node(card)
+	var added: String = ed.board.add_blank_premise(Vector2(40, 1200))
+	ed.undo_button.pressed.emit()
+	await _frames(2)
+	check(ed.board.nodes.has(card) and ed.board.nodes[card].at == [900.0, 900.0] and ed.board.nodes.has(added) and ed.board.links.any(func(e): return e.from == card and e.to == pid), "a removed card goes back where it was, and one added since stays")
+	# A reading has one challenge: a newer one stands, however the old one went (Codex on #1295).
+	var teller = g.w.living()[0]
+	var count: int = GameBoard.add_card(g, {"kind": "info", "source": teller.id, "role": "lamplighter", "day": 1, "phase": 3, "subject": [], "data": {"count": 2}, "class": "speech", "text": "%s's Lamplighter reading: 2 others were out that night." % teller.name})
+	ed.refresh()
+	var reading: String = ed.add_evidence(count)
+	ed.board.connect_cards(reading, pid)
+	check(ed.board.add_modifier(reading, "misled") == "", "the reading can be challenged")
+	var old_mark: String = ed.board.selected
+	ed.remove_node(old_mark)
+	ed.board.add_modifier(reading, "lying")
+	var new_mark: String = ed.board.selected
+	ed.undo_button.pressed.emit()
+	await _frames(2)
+	check(new_mark != old_mark and _marks(ed, reading) == [new_mark] and ed.board.compile(pid).reading_challenges.values().map(func(c): return c.mode) == ["lying"], "a challenge made since stands: %s" % str(ed.board.compile(pid).reading_challenges))
+	check(ed.board.links.filter(func(e): return e.from == reading).map(func(e): return e.to) == [new_mark], "and the reading supports the premise only through it")
+	# The same after a clear, with the reading in both cases, challenged differently, then not at all.
+	for mode in ["misled", ""]:
+		ed.clear_button.pressed.emit()
+		ed.add_evidence(count)
+		if mode != "":
+			ed.board.add_modifier(reading, mode)
+		var mark: String = ed.board.selected if mode != "" else ""
+		ed.undo_button.pressed.emit()
+		await _frames(2)
+		var got: Array = ed.board.compile(pid).reading_challenges.values().map(func(c): return c.mode)
+		check(_marks(ed, reading) == ([mark] if mode != "" else []) and got == ([mode] if mode != "" else []) and ed.board.ancestors(pid).has(reading), "after a clear, the newer case's %s stands, and the old premise keeps the reading (%s)" % [mode if mode != "" else "unchallenged reading", got])
+	# Unchallenged in the old case, challenged in the new one: both cases have the challenge (Codex on #1295).
+	ed.clear_button.pressed.emit()
+	ed.add_evidence(count)
+	ed.board.add_modifier(reading, "lying")
+	var late_mark: String = ed.board.selected
+	ed.undo_button.pressed.emit()
+	await _frames(2)
+	check(ed.board.compile(pid).reading_challenges.values().map(func(c): return c.mode) == ["lying"] and ed.board.links.filter(func(e): return e.from == reading).map(func(e): return e.to) == [late_mark], "a reading challenged since is challenged in the old case too")
+	# The old premise removed, its reading challenged, then Undo: the same.
+	ed.board.remove_modifier(late_mark)
+	ed.remove_node(pid)
+	ed.board.add_modifier(reading, "misled")
+	late_mark = ed.board.selected
+	ed.undo_button.pressed.emit()
+	await _frames(2)
+	check(ed.board.compile(pid).reading_challenges.values().map(func(c): return c.mode) == ["misled"], "and so with a premise removed on its own")
+	ed.board.remove_modifier(late_mark)
+	# A challenge removed, its reading linked elsewhere, then Undo: the new string runs through it.
+	ed.board.add_modifier(reading, "lying")
+	var back_mark: String = ed.board.selected
+	ed.remove_node(back_mark)
+	ed.board.connect_cards(reading, added)
+	ed.undo_button.pressed.emit()
+	await _frames(2)
+	check(ed.board.links.filter(func(e): return e.from == reading).map(func(e): return e.to) == [back_mark] and ed.board.links.any(func(e): return e.from == back_mark and e.to == added), "a string tied since runs through the challenge that came back")
+	# A contradiction whose cards also support each other's premises: not a circle (Codex on #1295).
+	# Meanwhile a string tied straight from the challenged reading is nothing to do with this undo.
+	ed.board.connect_cards(reading, fresh_id)
+	var alibi: int = GameBoard.add_card(g, {"kind": "alibi", "source": subject.id, "subject": [subject.id], "home": true, "day": 1, "phase": 3, "block": subject.home_block, "text": "%s says they were home on night 1." % subject.name})
+	ed.refresh()
+	var home: String = ed.add_evidence(alibi)
+	ed.board.links = ed.board.links.filter(func(e): return e.from != card and e.to != card)
+	ed.board.connect_cards(card, pid)
+	ed.board.connect_cards(home, added)
+	ed.board.connect_cards(added, card)
+	ed.board.connect_cards(home, card)
+	var tied: Array = ed.board.links.duplicate(true)
+	var strife: Array = tied.filter(func(e): return e.kind == "contradicts")
+	check(strife.size() == 1 and ed.board._reaches(strife[0].to, strife[0].from), "a contradiction set against a path of support (%s)" % str(tied.map(func(e): return [e.from.left(8), e.to.left(8), e.kind])))
+	ed.remove_node(home)
+	ed.undo_button.pressed.emit()
+	await _frames(2)
+	check(ed.board.links.size() == tied.size() and tied.all(func(e): return ed.board.links.has(e)), "comes back with its card, and every other string is as it was")
+	ed.remove_node(home)
+	# So with a person's profile card and a circumstantial card for the same people.
+	var info: String = ed.board.add_profile_info(subject.id)
+	var circ: String = ed.board.add_circumstantial_set(subject.id, "", [ed.board.nodes[card].card])
+	ed.board.connect_cards(info, pid)
+	ed.board.connect_cards(circ, pid)
+	ed.clear_button.pressed.emit()
+	var info2: String = ed.board.add_profile_info(subject.id)
+	var circ2: String = ed.board.add_circumstantial_set(subject.id, "", [ed.board.nodes[ed.add_evidence(number)].card])
+	ed.undo_button.pressed.emit()
+	await _frames(2)
+	check(info2 != info and circ2 != circ and not ed.board.nodes.has(info) and not ed.board.nodes.has(circ) and [info2, circ2].all(func(id): return ed.board.links.any(func(e): return e.from == id and e.to == pid)), "one profile card and one circumstantial card, the newer, linked to the old premise")
+	var copy = ed.board.get_script().new(ed.board.view)
+	var session = preload("res://workshop/session.gd").new()
+	session.scenario = {"public_view": ed.board.view}
+	var broken: String = copy.restore(ed.board.export_data(), session)
+	check(broken == "", "and the canvas is still a valid one: %s" % broken)
+
+	# Clearing an empty Workshop, which leaves the undo alone.
+	ed.clear_button.pressed.emit()
+	ed.clear_button.pressed.emit()
+	await _frames(2)
+	check(not ed.undo_button.disabled, "clearing an empty Workshop doesn't use up the undo")
+	ed.undo_button.pressed.emit()
+	await _frames(2)
+	check(nodes.keys().all(func(id): return ed.board.nodes.has(id)) and ed.board.nodes.has(added), "which still brings everything back")
+	# A card held the premise up through a challenge. That goes, a new one is made that leads back to
+	# the card, and the old string would now be a circle: the card still supports the premise.
+	ed.clear_button.pressed.emit()
+	ed.add_evidence(count)
+	ed.add_evidence(number)
+	var held: String = ed.board.add_blank_premise(Vector2(60, 60))
+	ed.board.connect_cards(reading, held)
+	ed.board.add_modifier(reading, "lying")
+	ed.board.connect_cards(card, ed.board.selected)
+	ed.remove_node(ed.board.selected)
+	ed.board.add_modifier(reading, "misled")
+	ed.board.connect_cards(ed.board.selected, card)
+	ed.undo_button.pressed.emit()
+	await _frames(2)
+	check(ed.board.ancestors(held).has(card) and ed.board.ancestors(held).has(reading), "a card whose old string can't come back keeps the one that stood in for it")
+	# A challenge with a second card under it goes; the reading is linked to that card; then Undo. Run
+	# through the challenge the new string would be a circle, so it stays as it was tied (Codex on #1295).
+	ed.clear_button.pressed.emit()
+	ed.add_evidence(count)
+	ed.add_evidence(number)
+	ed.board.connect_cards(reading, ed.board.add_blank_premise(Vector2(60, 60)))
+	ed.board.add_modifier(reading, "lying")
+	var under: String = ed.board.selected
+	ed.board.connect_cards(card, under)
+	ed.remove_node(under)
+	ed.board.connect_cards(reading, card)
+	ed.undo_button.pressed.emit()
+	await _frames(2)
+	check([[reading, under], [card, under], [reading, card]].all(func(p): return ed.board.links.any(func(e): return e.from == p[0] and e.to == p[1])), "a newer string that can't run through the challenge stays as it was")
 
 	# The tutorial's lock.
 	ed.file_lock = "Not yet."

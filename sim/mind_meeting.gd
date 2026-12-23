@@ -7,6 +7,7 @@
 ## `sim/mind_meeting_base.gd`. `Mind` keeps forwarding wrappers for the main entry points.
 extends "res://sim/mind_meeting_base.gd"
 
+const LampBluff = preload("res://sim/lamp_bluff.gd")
 const PlayerWords = preload("res://sim/player_words.gd")
 const ValueTally = preload("res://sim/value_tally.gd")  # the sweep's source tracker (log-only)
 
@@ -182,6 +183,8 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 	for l in w.living():
 		if l == s or l.silenced:
 			continue
+		if l.is_evil():
+			LampBluff.drop(w, l)  # it may have just heard that a Night Watch is in play (Michael, Dec 22)
 		var my_role: String = str(w.evil_plan.get("bluffs", {}).get(l.id, "")) if l.is_evil() else str(l.role)
 		var trigger: int = 0
 		var subject: String = ""
@@ -604,7 +607,7 @@ static func _offer_late(w, n, src, e: Dictionary, lines: Array, facts: Array, li
 	# Say when, relative to today, once: a "night N" inside the reading's own text (the
 	# Veteran's, the Medium's) is dropped if it's that night, or said as a person would.
 	var rday: int = int(e.get("day", w.day))
-	var said: String = "%s %s" % [C.spoken_when(rday, w.day), C.third_person(relay_body(reading_body(e["text"]), rday, w.day))]
+	var said: String = "%s %s" % [C.spoken_when(rday, w.day), C.third_person(relay_body(reading_body(Gifts.retold_text(w, e)), rday, w.day))]
 	# Someone has already told the town this same reading: say so, as agreement, rather than
 	# repeat it (Michael, Dec 21; playtest 35941, B3: Isolde repeated Nisha's relay of Kiran's
 	# reading). It still lands as corroboration, from a second teller.
@@ -668,7 +671,7 @@ static func _answer_relay(w, n, src, e: Dictionary, contest: Dictionary, lines: 
 	var alt: Dictionary = contest["entry"]
 	var rn: String = C.role_name(str(alt.get("role", "")))
 	var rday: int = int(alt.get("day", w.day))
-	var said: String = "%s %s" % [C.spoken_when(rday, w.day), C.third_person(relay_body(reading_body(str(alt.get("text", ""))), rday, w.day))]
+	var said: String = "%s %s" % [C.spoken_when(rday, w.day), C.third_person(relay_body(reading_body(Gifts.retold_text(w, alt)), rday, w.day))]
 	# Wording approved, the dead soul's own pronouns in the voices (Michael, Dec 21).
 	var pron: String = str(src.pron) if str(src.pron) in ["she", "he"] else "they"
 	lines.append(say_voiced(c, "meeting_relay_contest", "That isn't what %s told me, %s. %s told me that %s." % [src.name, n.name, src.name, said],
@@ -875,6 +878,7 @@ static func choose_double_claim(w, l, rival, role: String) -> bool:
 static func _public_claim_decision(w, n, bump: float = 0.0) -> String:
 	if n.is_evil():
 		switch_taken_bluff(w, n)
+		LampBluff.drop(w, n)
 	var role: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
 	# A scripted case (the tutorial) says who claims when.
 	var sc_claim = load("res://sim/scripted_case.gd").claims_today(w, n)
@@ -1114,7 +1118,7 @@ static func _heard_reading(w, n, eid: String) -> Dictionary:
 ## (C.RELAY_CORROBORATE) the source steps forward and confirms it.
 static func relay_reading(w, n, src, e: Dictionary, lines: Array, facts: Array) -> void:
 	var rn = C.role_name(e["role"])
-	var said = C.third_person(e["text"])
+	var said = C.third_person(reading_body(Gifts.retold_text(w, e)))
 	lines.append(say_voiced(n, "meeting_relay_reading", "Word reached me from the %s: %s." % [rn, said], {"role": rn, "reading": said}))
 	facts.append({"kind": "accusation", "subject": Gifts.implicated(e), "source": n.id, "relay": true, "role": e["role"],
 		"text": "%s says the %s (unnamed) told them: %s." % [n.name, rn, said]})
