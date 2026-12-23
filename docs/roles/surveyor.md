@@ -1,6 +1,7 @@
 # Surveyor
 
-**Status:** first draft, for Michael's comments (Dec 22, 2026). The leads haven't checked it yet.
+**Status:** first draft, for Michael's comments (Dec 22, 2026). Quill has confirmed rows 3
+and 4 of Part 3; the leads haven't checked the rest yet.
 Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated.
@@ -219,6 +220,6 @@ flips) are written into `surveyor.gd`, not in `tuning.gd`.
 |---|---|---|---|
 | 1 | No evil bluff clears the Demon frame (Dec 12) | A Surveyor bluff can. The check that stops other bluffs doesn't understand "same" and "mixed"; only the broken gift has its own. In my sample, 7% of first drafts in a town of seven and 4% in a town of ten cleared the frame, and the check caught none. A liar's later self-check could still change some. An invented dead Surveyor's reading isn't covered either. | Beadle |
 | 2 | Likely to reveal on day 1 | About 45% at the day 1 meeting with middling traits, so slightly more often day 2. Reveal timing for every role is deferred to an overhaul. | Michael |
-| 3 | A broken answer is wrong three times in four, so it can't simply be turned around | On Balanced and Spiteful it's always wrong, since the first night always leans evil. The one exception is protecting the Demon frame. The Dec 7 ruling covers the all-good block; I found none for the rest. | Michael |
-| 4 | Not ruled | The judge assumes a Marked resident registers 65% of the time. For the Surveyor it's really 80% on Balanced and Spiteful, and 50% on Friendly, because it only ever reads on the first night. | Michael, Lantern |
+| 3 | A broken answer is wrong three times in four, so it can't simply be turned around | On Balanced and Spiteful it's always wrong, since the first night always leans evil. The one exception is protecting the Demon frame. Quill confirms it: 2,168 of 2,168 draws on Balanced, about 80% on Friendly. The Dec 7 ruling covers the all-good block; none was found for the rest. Quill suggests 75% for any other block, which would make it wrong about 9 times in 10 overall. With Michael. | Michael, Quill |
+| 4 | The judge assumes 65% for every reader (Dec 6), and never reads the Storyteller (Dec 4) | For the Surveyor the real rate is 80% on Balanced and Spiteful, and 50% on Friendly, because it only ever reads on the first night. Quill confirms it. People slightly underrate the Mark as the reason for a "mixed". It follows from the two rulings, so Quill and I would leave it: matching the real rate would tell the town which setting is on. | Nobody, unless Michael disagrees |
 | 5 | Not ruled | When the person evil is framing shares a block with a teammate, the bluffer usually says "mixed", which is true. On a two-person block that points at the teammate as much as at the frame. | Beadle |

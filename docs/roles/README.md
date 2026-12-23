@@ -16,7 +16,7 @@ Start with [general_rules.md](general_rules.md), which every role builds on.
 | [General rules](general_rules.md) | Michael's first comments are in (Dec 22); partly checked by Beadle and Quill |
 | [Seer](seer.md) | Michael's comments are in (Dec 22); checked by Beadle and Quill |
 | [Dowser](dowser.md) | Read by Michael, no notes (Dec 22); checked by Beadle and Quill |
-| [Surveyor](surveyor.md) | First draft, with Michael; unchecked by the leads |
+| [Surveyor](surveyor.md) | First draft, with Michael; mostly unchecked by the leads |
 
 The rest follow one at a time, each after Michael has commented on the last. The Storyteller's
 choices for every role are in [storyteller.md](../design/storyteller.md).
