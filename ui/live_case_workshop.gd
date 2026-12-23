@@ -238,7 +238,7 @@ func _ready() -> void:
 	_button(bottom_row, "Fit case", func(): canvas.fit_case()).tooltip_text = TermDefs.TIPS.fit_case
 	fullscreen_btn = _button(bottom_row, "Fullscreen", func(): fullscreen_toggled.emit())
 	fullscreen_btn.name = "WorkshopFullscreen"
-	fullscreen_btn.tooltip_text = "Give the Workshop the whole window (and back). Drag on empty canvas to box-select cards (drag one to move them all, Delete to remove them); right-drag to pan."
+	fullscreen_btn.tooltip_text = "Give the Workshop the whole window (and back). Shift+drag on empty canvas to box-select cards (drag one to move them all, Delete to remove them); drag without Shift to pan."
 	note = PanelContainer.new()
 	note.name = "WorkshopNote"
 	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
