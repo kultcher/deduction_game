@@ -20,7 +20,7 @@ metadata/_edit_lock_ = true
 [node name="market" type="Node2D" parent="Blocks" unique_id=286938671]
 position = Vector2(0, 20)
 script = ExtResource("3_tyx0l")
-size = Vector2(600, 400)
+size = Vector2(650, 400)
 
 [node name="hill" type="Node2D" parent="Blocks" unique_id=1243338903]
 position = Vector2(880, 0)
@@ -30,12 +30,12 @@ size = Vector2(656, 420)
 [node name="square" type="Node2D" parent="Blocks" unique_id=1070572924]
 position = Vector2(830, 400)
 script = ExtResource("3_tyx0l")
-size = Vector2(706, 420)
+size = Vector2(706, 460)
 
 [node name="docks" type="Node2D" parent="Blocks" unique_id=1227744015]
-position = Vector2(0, 640)
+position = Vector2(0, 595)
 script = ExtResource("3_tyx0l")
-size = Vector2(860, 384)
+size = Vector2(860, 429)
 
 [node name="Streets" type="Node2D" parent="." unique_id=518843989]
 
@@ -188,15 +188,15 @@ preview_cottage = "lian"
 [node name="Signs" type="Node2D" parent="." unique_id=965973074]
 
 [node name="market" type="Node2D" parent="Signs" unique_id=449093972]
-position = Vector2(330, 30)
+position = Vector2(533, 226)
 script = ExtResource("4_7gxkj")
 
 [node name="hill" type="Node2D" parent="Signs" unique_id=1416439916]
-position = Vector2(957, 62)
+position = Vector2(1198, 342)
 script = ExtResource("4_7gxkj")
 
 [node name="square" type="Node2D" parent="Signs" unique_id=1476231058]
-position = Vector2(1260, 420)
+position = Vector2(1191, 790)
 script = ExtResource("4_7gxkj")
 
 [node name="docks" type="Node2D" parent="Signs" unique_id=670646906]
