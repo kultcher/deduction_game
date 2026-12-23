@@ -113,7 +113,7 @@ func _init() -> void:
 	var board_rect: Rect2 = cv.board.get_global_rect()
 	var board_pan: Vector2 = cv.board.pan
 	var board_zoom: float = cv.board.zoom
-	for key in cv.panels:
+	for key in cv.panel_buttons:   # the Circumstantial panel has none: it opens from the Workshop
 		cv.panel_buttons[key].emit_signal("pressed")
 		await process_frame
 		_check(cv.panels[key].visible and cv.panel_buttons[key].button_pressed, "%s opens from the dock" % key)

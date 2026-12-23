@@ -351,7 +351,8 @@ workshop/         the shared case judge: case_eval.gd (possible worlds), connect
                   by day: the Hexer, the Breathstealer), live_assessment.gd (card adapters),
                   source_doubt.gd, reason_attribution.gd (reasons NPCs cite),
                   reading_confirm.gd (does a reading confirm what the listener knows),
-                  circumstantial.gd (the hub), chronology.gd (curse epochs),
+                  circumstantial.gd (the hub; its panel is
+                  ui/circumstantial_panel.gd over game/circumstantial_set.gd), chronology.gd (curse epochs),
                   canvas_model.gd (the board's case model), solver_backend.gd
 workshop/jury_base.gd, jury_target.gd, jury_consequences.gd
 workshop/reason_attribution_base.gd, _whys.gd, _loo.gd, _scoring.gd
