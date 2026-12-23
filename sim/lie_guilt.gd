@@ -71,7 +71,7 @@ static func _face_roll(w, n, teller_id: String, night: int) -> float:
 
 
 ## Whether `teller_id` has told of calling `n` out that night, as the Confessor (true or made up). Then a sighting
-## of `n` out is that summons, never a lie to it (docs/design/lied_about_me.md). Read from what's been told, since
+## of `n` out is that summons, never a lie to it (SourceDoubt.innocent_share_of_claim). Read from what's been told, since
 ## a meeting's facts reach the listener's own record only once the speaker is done (playtest 84166: Fenwick's
 ## trust in Odette collapsed between the two).
 static func told_summons(w, n, teller_id: String, night: int) -> bool:
@@ -88,6 +88,7 @@ static func guilt(w, n, teller_id: String, claim: Dictionary) -> float:
 	var night: int = int(claim.get("night", -1))
 	var card: Dictionary
 	var nightwatch: bool = str(claim.get("kind", "")) == "nightwatch"
+	# The judge's helper has the same rule, from the cards it holds (SourceDoubt._told_of_summons, Lantern).
 	if not nightwatch and told_summons(w, n, teller_id, night):
 		return -1.0
 	if nightwatch:
