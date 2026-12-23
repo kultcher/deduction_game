@@ -202,6 +202,8 @@ const LINES = {
 	"present_partial_short": "You've given me pause about {target}, forgive me, but not yet cause to hang them.",   # Michael, Dec 15
 	"present_partial_near": "That very nearly persuades me. A little more, and I'd vote against {target}, heaven help me.",   # Michael, Dec 15
 	"present_partial_far": "It moves me a little, but I'm still a long way from voting against {target}.",   # Michael, Dec 15
+	"present_accept_no_hang": "I believe you. But please, don't ask me to hang {target} for it.",   # Michael, Dec 22
+	"present_reject_would_hang": "That isn't what persuades me. Heaven forgive me, I already mean to vote for hanging {target}.",   # Michael, Dec 22
 	"present_unmoved": "I've listened carefully, yet those reports still don't bring me to change my view of {target}.",
 	"present_already": "I'm afraid I had already come to that same heavy thought about {target}.",
 	"present_already_clear": "I'm glad to say I had already come to that same gentler thought about {target}.",

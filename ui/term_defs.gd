@@ -203,7 +203,17 @@ const TIPS = {
 	"where_place": "Choose the place to check.",
 	"where_person": "Show their profile.",
 	# The Case Workshop and its answer window.
-	"add_circumstantial": "Add a place to gather the softer signs against someone, how they've behaved and what's said of them, under one premise.",
+	"add_circumstantial": "See how someone has behaved (votes, nominations and more) and add it to your case as one card.",   # approved by Michael, Dec 22
+	"circ_face": "See how this person has behaved.",   # the Circumstantial Evidence panel: approved by Michael, Dec 22
+	"circ_toward": "Show only what they did toward one person.",
+	"circ_kind": "Show or hide these.",
+	"circ_item": "Include this in the card.",
+	"circ_tick": "Tick everything the filters are showing.",
+	"circ_clear": "Untick everything the filters are showing.",
+	"circ_add": "Put what's ticked into your case as one card.",
+	"circ_change": "Open the panel to choose what this card holds.",
+	"circ_card": "How they've behaved, as one card. It adds a little weight to a case that already gives grounds to suspect them.",
+	"circ_orphan": "Link this card to a premise that accuses them.",
 	"open_trace_solver": "Open the Trace Solver: match each night's traces to who could have left them, then add the chain to your case.",
 	"undo_remove": "Bring back what you last removed or cleared.",   # approved by Michael, Dec 22
 	"clear_workshop": "Take every card off the Workshop. Filed cases stay filed, and Undo brings it all back.",   # approved by Michael, Dec 22

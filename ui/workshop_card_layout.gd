@@ -348,13 +348,28 @@ static func profile_layout(m, id: String) -> Dictionary:
 		y += 30.0
 	return {"h": y + 44.0, "els": els, "summaries": summaries}
 
+## What a set of someone's behaviour holds, one line for each kind of act.
+static func circumstantial_lines(m, id: String) -> Array:
+	var node: Dictionary = m.model.nodes[id]
+	if not m.gather_set.is_valid():
+		return []
+	var items: Array = m.gather_set.call(node.person).filter(func(i): return i.id in node.receipt_ids)
+	return preload("res://game/circumstantial_set.gd").summary(items, func(p): return Solver.person_name(m.model.view, p))
+
 static func circumstantial_layout(m, id: String) -> Dictionary:
 	var incoming: Array = m.model.links.filter(func(e): return e.to == id and m.model.nodes.has(e.from)).map(func(e): return e.from)
 	var lines: Array = []
-	if incoming.is_empty():
+	var held: Array = m.model.nodes[id].get("receipt_ids", [])
+	if not held.is_empty():
+		var all_lines: Array = circumstantial_lines(m, id)
+		for text in all_lines.slice(0, 5):
+			lines.append("• " + text)
+		if all_lines.size() > 5:
+			lines.append("+ %d more" % (all_lines.size() - 5))
+	if incoming.is_empty() and held.is_empty():
 		lines.append("Link sightings, conversations, votes, or profile bonds/traits here.")
 		lines.append("Then link this hub into an accusatory Premise.")
-	else:
+	elif not incoming.is_empty():
 		for src_id in incoming.slice(0, 3):
 			lines.append("• " + m.model.title(src_id))
 		if incoming.size() > 3:
@@ -364,7 +379,7 @@ static func circumstantial_layout(m, id: String) -> Dictionary:
 		for ln in m._lines(row, m.WIDTH - 32, 13).slice(0, 2):
 			wrapped.append(ln)
 	var h: float = 54.0 + wrapped.size() * 17.0 + 48.0
-	return {"h": h, "lines": wrapped, "incoming_count": incoming.size()}
+	return {"h": h, "lines": wrapped, "incoming_count": incoming.size() + held.size()}
 
 static func trace_chain_layout(m, id: String) -> Dictionary:
 	var node: Dictionary = m.model.nodes[id]

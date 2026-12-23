@@ -1858,10 +1858,16 @@ static func nomination_cooloff(w, nominator_id: String, target_id: String) -> fl
 		return scale * shortfall * urgency_mult
 	return 0.0
 
+## How much less ready n is to nominate someone it knows to be good, by its Registrar's match or a
+## Martyr's save. Not for a Seer's own "no" (Michael, Dec 22; docs/roles/seer.md, Part 3): that rules out
+## only the Demon, so it may still nominate someone it takes for a Minion, and its suspicion has already
+## fallen by the part that was about the Demon.
+static func own_clear_relief(n, target_id: String) -> float:
+	return Tuning.Meeting.NOMINATION_OWN_CLEAR_RELIEF if n.cleared.has(target_id) and str(n.cleared[target_id]) != "demon" else 0.0
+
 static func _nomination_action_score(w, n, target_id: String) -> float:
 	var s: float = action_susp(n, target_id) + _mind().resentment_toward(w, n, target_id)
-	if n.cleared.has(target_id):
-		s -= Tuning.Meeting.NOMINATION_OWN_CLEAR_RELIEF
+	s -= own_clear_relief(n, target_id)
 	s -= nomination_cooloff(w, n.id, target_id)
 	return s
 
@@ -1895,7 +1901,7 @@ static func _good_nomination_impl(w, n, m: Dictionary, block: String, trace_id: 
 			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "martyr_would_die_for"}, t.id, trace_id)
 			continue
 		var cooloff: float = nomination_cooloff(w, n.id, t.id)
-		var clear_adj: float = -Tuning.Meeting.NOMINATION_OWN_CLEAR_RELIEF if n.cleared.has(t.id) else 0.0
+		var clear_adj: float = -own_clear_relief(n, t.id)
 		var resent: float = _mind().resentment_toward(w, n, t.id)
 		var role_lean: float = C.role_def(n.role).nomination_lean(w, n)
 		var s: float = action_susp(n, t.id) + resent + clear_adj - cooloff + role_lean

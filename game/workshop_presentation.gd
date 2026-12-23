@@ -99,7 +99,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	# A stored case fades by the day, and presenting it again on a later day restores its
 	# weight, so that repeat is assessed, not waved off.
 	var restores: bool = not existing.is_empty() and int(existing.get("now", {}).get("day", g.w.day)) != int(g.w.day)
-	if state.get("active", false) and not existing.is_empty() and not restores and cached_repeat.get("input", "") == _discussion_inputs(n, snapshot) and not (existing.venue == "private" and venue != "private"):
+	if state.get("active", false) and not existing.is_empty() and not restores and cached_repeat.get("input", "") == _discussion_inputs(g, n, snapshot) and not (existing.venue == "private" and venue != "private"):
 		Profiler.count("repeat_no_assessment")
 		var result: Dictionary = cached_repeat.result.duplicate(true)
 		var text = "I heard you say that at the meeting. My assessment is unchanged." if existing.venue != "private" else "You've heard this from me already. My assessment is unchanged."
@@ -109,6 +109,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		result.repeated = true
 		result.dialogue.special = text
 		result.dialogue["voiced_text"] = rep_line["text"]
+		result.dialogue["same_again"] = true   # an evil listener told twice about itself answers with this (PresentationReply._evil)
 		g.w.dlog.trace_event("workshop_repeat", n.id, "", {"card": card.get("n", 0), "venue": venue}, "Reuse an unchanged discussion without evaluating or rewarding it again.")
 		return result
 	# Keep the pre-refresh value even for responses that skip the voiced stance (Michael, Dec 17).
@@ -205,7 +206,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	var root: Dictionary = snapshot.arguments.filter(func(a): return a.board_number == snapshot.root)[0]
 	var cognitive_inputs = [plan.prepared.listener.reasoning_mode, plan.prepared.listener.insight,
 		plan.prepared.listener.confidence_mode, plan.prepared.listener.confidence]
-	var inputs = _discussion_inputs(n, snapshot)
+	var inputs = _discussion_inputs(g, n, snapshot)
 	var discussion: Dictionary = state.get("discussion", {})
 	var repeated: bool = discussion.get(signature, "") == inputs
 	var audience = "player" if venue == "private" else "town"
@@ -392,9 +393,10 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 					g.w.pending_beliefs = g.w.pending_beliefs.filter(func(p): return not is_same(p[0], n) and (n.shadow == null or not is_same(p[0], n.shadow)))
 				Mind.refresh_beliefs(g.w, n, " (circumstantial smear backlash)")
 			var smear_fb: String = "Thin guilt-by-association doesn't make a case for me."
-			hub_canonical_tail = " " + smear_fb
-			hub_voiced_tail = " " + Mind.Dialogue.voice_line(n.id, "circumstantial_smear_pushback", smear_fb)
-			text += hub_voiced_tail
+			if stance_subject != n.id:   # about themselves, the denial stands alone, as evil's does (playtest 38229, finding 1)
+				hub_canonical_tail = " " + smear_fb
+				hub_voiced_tail = " " + Mind.Dialogue.voice_line(n.id, "circumstantial_smear_pushback", smear_fb)
+				text += hub_voiced_tail
 		elif stance_subject != "" and float(state.get("circumstantial_applied", {}).get(stance_subject, 0.0)) > 0.0 and g.w.by_id.has(stance_subject):
 			var s_name: String = g.w.by_id[stance_subject].name
 			var hub_fb: String = "Taken with the rest of your case, those surrounding circumstances make %s harder to wave away." % s_name
@@ -406,7 +408,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	if not state.has("discussion"):
 		state.discussion = {}
 	# Trust rewards are part of the new starting inputs on a repeat.
-	state.discussion[signature] = _discussion_inputs(n, snapshot)
+	state.discussion[signature] = _discussion_inputs(g, n, snapshot)
 	if speak and not n.silenced:
 		if not state.has("delivered"):
 			state.delivered = {}
@@ -712,12 +714,16 @@ static func _signature(snapshot: Dictionary) -> String:
 	ids.sort()
 	return JSON.stringify(Evidence.canonical([root.conclusion, ids, choices])).sha256_text()
 
-static func _discussion_inputs(n, snapshot: Dictionary) -> String:
+static func _discussion_inputs(g, n, snapshot: Dictionary) -> String:
 	var state: Dictionary = n.workshop_state
 	var cognition = [state.get("reasoning_mode", "bounded"), n.traits.get("insight", 0.5),
 		state.get("confidence_mode", "scale"), n.traits.get("confidence", 0.5)]
+	# An evil soul's good self takes its trust from the real soul each time (MindShadow._shadow_sync), so
+	# what this case itself did to that trust is gone by the next telling: read the real soul's, or the
+	# same case told twice looks new to it (playtest 38229, finding 1).
+	var trust: float = g.w.by_id[n.id].trust if n.is_shadow else n.trust
 	return JSON.stringify(Evidence.canonical([state.get("outside", n.suspicion), state.get("facts", []),
-		state.get("attention_focus", []), state.get("source_doubt", {}), n.trust, n.npc_trust, n.role, snapshot.public_events, cognition])).sha256_text()
+		state.get("attention_focus", []), state.get("source_doubt", {}), trust, n.npc_trust, n.role, snapshot.public_events, cognition])).sha256_text()
 
 static func _snapshot(g, n, card: Dictionary, targets: Array, direction: String, venue: String) -> Dictionary:
 	if direction == "deduction":
