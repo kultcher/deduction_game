@@ -371,6 +371,8 @@ const LINES = {
 	"ward_thanks_quiet": "And the Demon stayed away, heaven be praised!",
 	"ward_thanks_other_victim": "Oh, but it could do nothing for poor {name}, heaven help them!",
 	"sighting_borrowed_face": "But {name} is proven good! Then what was it I saw, wearing that dear face like a mask?",
+	"own_face_watch": "I watched {block} {when}, and beheld myself, walking! A Changeling goes about in my face! Oh, it chills the blood!",   # Michael, Dec 22
+	"own_face_seen": "I saw my own face upon {block} {when}, and no soul of mine behind it! A Changeling walks among us!",   # Michael, Dec 22
 	"ward_thanks_attacked": "And the Demon came for me! Came for me! I'd be dead without that ward!",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "Oh, watch {name}! See if they slip out on {block} tonight, heaven help us!",
