@@ -215,9 +215,9 @@ const TIPS = {
 	"circ_card": "How they've behaved, as one card. It adds a little weight to a case that already gives grounds to suspect them.",
 	"circ_orphan": "Link this card to a premise that accuses them.",
 	"open_trace_solver": "Open the Trace Solver: match each night's traces to who could have left them, then add the chain to your case.",
-	"undo_remove": "Bring back what you last removed or cleared.",   # DRAFT, for Michael
-	"clear_workshop": "Take every card off the Workshop. Filed cases stay filed, and Undo brings it all back.",   # DRAFT, for Michael
-	"solver_tools": "Tools that gather evidence into one card for your case.",   # DRAFT, for Michael
+	"undo_remove": "Bring back what you last removed or cleared.",   # approved by Michael, Dec 22
+	"clear_workshop": "Take every card off the Workshop. Filed cases stay filed, and Undo brings it all back.",   # approved by Michael, Dec 22
+	"solver_tools": "Tools that gather evidence into one card for your case.",   # approved by Michael, Dec 22
 	"all_cards": "Zoom out to show every card in the Workshop.",
 	"fit_case": "Zoom to the case you've selected.",
 	"file_case": "File this case so you can present it at the meeting. Filing again after a change updates it.",
