@@ -51,7 +51,7 @@ var filed_answers: Dictionary = {}
 ## Each premise has its own File button, drawn on its card (Michael, Dec 22). While this isn't "",
 ## they're all locked, and it says why (the tutorial).
 var file_lock: String = ""
-const FILE_NEEDS_CASE = "Choose who and what you're arguing first."   # DRAFT, for Michael (was "Select a case to file it.")
+const FILE_NEEDS_CASE = "Choose who and what you're arguing first."   # approved by Michael, Dec 22
 enum SolverItem { CIRCUMSTANTIAL, TRACE, WHEREABOUTS }
 
 ## The claim menu (premises pass step 2): one entry per question the solver asks. "Is
@@ -1051,7 +1051,7 @@ func clear_workshop() -> void:
 	undo_button.disabled = false
 	_session_changed()
 	canvas.fit_case_initial()
-	say("Workshop cleared. Undo brings it all back.", "done")   # DRAFT, for Michael
+	say("Workshop cleared. Undo brings it all back.", "done")   # approved by Michael, Dec 22
 
 ## Remove a card from the canvas (drag out, or right-click). One step of undo.
 func remove_node(id: String) -> void:

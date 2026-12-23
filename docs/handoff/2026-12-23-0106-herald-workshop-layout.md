@@ -3,7 +3,7 @@
 - **Agent:** Claude-Herald
 - **Base:** main at 37c293fd, with #1278 merged in. Merge #1278 first.
 - **Status:** PR open; presentation lane. Michael approved the mockup (Dec 22).
-- **Next actor:** Bailiff; Michael for the draft wording below.
+- **Next actor:** Bailiff.
 
 From Michael's notes on playtest 32927:
 
@@ -24,7 +24,7 @@ From Michael's notes on playtest 32927:
 - The filing note no longer lists the originals or counts the unlinked cards. The links show both.
 - The selected case in the "Filed" row was gold text on gold. It's dark red now.
 
-**Draft wording, for Michael** (marked DRAFT in the code)
+**New wording** (approved by Michael, Dec 22)
 - Solver Tools tooltip: "Tools that gather evidence into one card for your case."
 - Clear Workshop tooltip: "Take every card off the Workshop. Filed cases stay filed, and Undo brings it all back."
 - Undo tooltip: "Bring back what you last removed or cleared."
