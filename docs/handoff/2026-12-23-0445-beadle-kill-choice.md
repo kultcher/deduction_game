@@ -9,6 +9,8 @@
 
 1. **The Demon's kill** no longer counts having shared a reading that points at evil. The gift someone claims
    covers it, and a murder makes the town believe the victim's old readings more.
+   Once someone has claimed in public, nor does a reading they told the Demon in private; from someone who
+   hasn't, it still counts (Codex on #1300).
 2. **A gift used up for good takes 2 off** (`KILL_GIFT_SPENT`, new). Not the Veteran or the Sexton.
 3. **Poison-keep:** the Demon's spare goes from −4 to −8 (`KILL_KEEP_POISONED`).
 4. **The Poisoner ignores sightings of evil told to the whole town.** Told to it in private, they still count.
@@ -38,6 +40,7 @@ the old way and the new way from the same position, with the same luck.
 
 ## Not measured
 
+- The table again after the Codex fix (point 1's last sentence). Golden didn't move with it.
 - How games play out after a changed choice, or who wins.
 - How often the Surveyor's or the Archivist's change comes up. Both should be rare.
 

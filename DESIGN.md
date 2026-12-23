@@ -1506,7 +1506,8 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   close candidates. A claimed start-knowledge gift spent after night 0 scores nothing for
   its claim, and any gift used up for good takes 2 off (`KILL_GIFT_SPENT`; not the Veteran or the Sexton,
   which have rules of their own). Having shared a reading that points at evil doesn't count: the claim
-  covers it, and a murder makes the town believe the victim's old readings more (Michael, Dec 22). 3% of nights the demon skips its top three. Among its top
+  covers it, and a murder makes the town believe the victim's old readings more (Michael, Dec 22). A reading told to evil in
+  private by someone who hasn't claimed before the town still counts. 3% of nights the demon skips its top three. Among its top
   three that are close enough to choose between, it marks down a death that would prove too much: the town trusts a murdered soul's
   readings, so each death is judged by how guilty it would leave evil looking, on the readings
   already shared (Michael, Dec 10; playtest 73881, note 8).

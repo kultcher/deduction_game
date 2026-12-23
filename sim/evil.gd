@@ -1081,11 +1081,12 @@ static func unshared_intel(a, b) -> int:
 			c += 1
 	return c
 
-static func intel_threat(m, id: String) -> float:
+## readings: count readings it was told that point at evil.
+static func intel_threat(m, id: String, readings: bool = true) -> float:
 	var t = 0.0
 	for k in m.intel:
 		var it: Dictionary = m.intel[k]
-		if it["kind"] == "threat" and it["about"] == id:
+		if it["kind"] == "threat" and it["about"] == id and (readings or not bool(it.get("reading", false))):
 			t += it["score"]
 	return minf(t, Tuning.Evil.INTEL_THREAT_CAP)
 
@@ -1748,8 +1749,11 @@ static func choose_kill_target(w) -> String:
 		if hostile > 0.0:
 			parts["publicly_against_us"] = snappedf(hostile * Tuning.Evil.KILL_HOSTILITY_SCALE, 0.01)
 		var known = intel_threat(d, n.id)
-		if known > 0.0:
-			parts["known_threat"] = known
+		# Nor does a reading told to evil itself, once they've claimed the gift before the town (Codex on
+		# #1300). Told in private by someone who hasn't, no claim covers it, so it counts.
+		var counted: float = intel_threat(d, n.id, not n.claim_public)
+		if counted > 0.0:
+			parts["known_threat"] = counted
 		var alone = true
 		for m in w.living():
 			if m != n and m.home_block == n.home_block:
@@ -3331,7 +3335,7 @@ static func intel_from_share(w, m, speaker, item: Dictionary, public: bool = fal
 	match item["kind"]:
 		"reading":
 			if info_implicates(w, item["entry"]):
-				add_intel(w, m, "threat", speaker.id, 2.0, "their %s reading points at us" % item["entry"]["role"])
+				add_intel(w, m, "threat", speaker.id, 2.0, "their %s reading points at us" % item["entry"]["role"], {"reading": true})
 		"sighting":
 			if about != "" and w.by_id[about].is_evil():
 				var saw: String = "says they saw %s out at night" % about

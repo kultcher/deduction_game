@@ -104,6 +104,18 @@ func _run() -> void:
 	var kp: Dictionary = _scores(w, "kill_choice")[dowser.id]["parts"]
 	check(kp.has("publicly_against_us") and not kp.has("implicates_us"), "for the Demon the accusation counts, and the shared reading doesn't (Michael, Dec 22): %s" % str(kp))
 	check(not kp.has("gift_spent"), "nothing off for a gift that still works")
+	# The same count told to the Demon itself: covered by the claim once it's public, not before (Codex on #1300).
+	var demon = w.demon()
+	for k in demon.intel.keys():
+		if str(demon.intel[k].get("about", "")) == dowser.id:
+			demon.intel.erase(k)
+	Evil.intel_from_share(w, demon, dowser, {"kind": "reading", "entry": dowser.info_log[-1], "about": "", "from": dowser.id, "key": "reading:test"})
+	Evil.choose_kill_target(w)
+	check(not _scores(w, "kill_choice")[dowser.id]["parts"].has("known_threat"), "told to the Demon in private too, the reading still doesn't count for a public claimant")
+	dowser.claim_public = false
+	Evil.choose_kill_target(w)
+	check(float(_scores(w, "kill_choice")[dowser.id]["parts"].get("known_threat", 0.0)) == 2.0, "for someone who hasn't claimed before the town, it does")
+	dowser.claim_public = true
 	check(is_equal_approx(float(_scores(w, "kill_choice")[clerk.id]["parts"].get("gift_spent", 0.0)), Tuning.Evil.KILL_GIFT_SPENT), "the Clerk's used-up gift takes some off")
 	clerk.claimed_role = "veteran"
 	check(not Evil.gift_used_up(w, clerk), "a claimed Veteran is weighed by its own rules")
