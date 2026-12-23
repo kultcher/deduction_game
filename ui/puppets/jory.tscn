@@ -1,0 +1,255 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/paper_puppet.gd" id="1_l8mqe"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/hair_curl_1.png" id="2_4fcm1"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/hair_curl_2.png" id="3_liq3u"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/hair_curl_3.png" id="4_g00xo"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/hair_curl_4.png" id="5_otvyn"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/hair.png" id="6_tpey6"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/left_eye.png" id="7_21vhe"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/left_iris.png" id="8_54foi"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/left_lid.png" id="9_se55w"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/left_lid_mask.png" id="10_dwqj8"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/right_eye.png" id="11_wgd2t"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/right_iris.png" id="12_oon6c"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/right_lid.png" id="13_5fghq"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/right_lid_mask.png" id="14_k4qt6"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/face_base.png" id="15_dimc4"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/left_lash.png" id="16_yv1pl"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/right_lash.png" id="17_ogt0l"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/left_brow.png" id="18_3vjsy"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/right_brow.png" id="19_7murd"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/mouth_0.png" id="20_f4s8m"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/mouth_1.png" id="21_n0w7y"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/mouth_2.png" id="22_jwtr7"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/mouth_3.png" id="23_whvy6"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/mouth_4.png" id="24_gssdi"]
+[ext_resource type="Texture2D" path="res://assets/art/puppets/jory/clothes.png" id="25_5uyvw"]
+
+[node name="Jory" type="Node2D" unique_id=1584551995]
+script = ExtResource("1_l8mqe")
+stepped = false
+body_sway = 0.2
+head_sway = 0.6
+talk_nod = 0.0
+talk_bob = 4.0
+blink_every = Vector2(3, 7)
+mouth_rate = 7.0
+tempo = 0.75
+breeze = 0.7
+gaze_range = Vector2(0.55, 0.3)
+gaze_back = 0.0
+line_gestures = false
+
+[node name="Body" type="Node2D" parent="." unique_id=1991798868]
+position = Vector2(512, 1519)
+
+[node name="Head" type="Node2D" parent="Body" unique_id=266627577]
+position = Vector2(-7, -999)
+
+[node name="HairCurl1" type="Sprite2D" parent="Body/Head" unique_id=389189511]
+z_index = 2
+position = Vector2(-30, -440)
+texture = ExtResource("2_4fcm1")
+centered = false
+offset = Vector2(-81, -113)
+metadata/depth = 0
+metadata/bend = {
+"amount": 1.7777777777777777,
+"reach_px": 111.2,
+"root_px": Vector2(81, 113),
+"stiffness": 45.0
+}
+
+[node name="HairCurl2" type="Sprite2D" parent="Body/Head" unique_id=521262604]
+z_index = 4
+position = Vector2(105, -448)
+texture = ExtResource("3_liq3u")
+centered = false
+offset = Vector2(-88, -114)
+metadata/depth = 0
+metadata/bend = {
+"amount": 1.7777777777777777,
+"reach_px": 116.7,
+"root_px": Vector2(88, 114),
+"stiffness": 45.0
+}
+
+[node name="HairCurl3" type="Sprite2D" parent="Body/Head" unique_id=47729503]
+z_index = 6
+position = Vector2(165, -412)
+texture = ExtResource("4_g00xo")
+centered = false
+offset = Vector2(-77, -103)
+metadata/depth = 0
+metadata/bend = {
+"amount": 1.7777777777777777,
+"reach_px": 124.1,
+"root_px": Vector2(77, 103),
+"stiffness": 45.0
+}
+
+[node name="HairCurl4" type="Sprite2D" parent="Body/Head" unique_id=428338636]
+z_index = 8
+position = Vector2(-210, -260)
+texture = ExtResource("5_otvyn")
+centered = false
+offset = Vector2(-132, -101)
+metadata/depth = 0
+metadata/bend = {
+"amount": 1.3333333333333333,
+"reach_px": 133.0,
+"root_px": Vector2(132, 101),
+"stiffness": 45.0
+}
+
+[node name="Hair" type="Sprite2D" parent="Body/Head" unique_id=363818980]
+z_index = 10
+position = Vector2(-4, -240)
+texture = ExtResource("6_tpey6")
+centered = false
+offset = Vector2(-298, -250)
+metadata/depth = 0
+
+[node name="LeftEye" type="Sprite2D" parent="Body/Head" unique_id=305143442]
+z_index = 14
+position = Vector2(66, -210)
+texture = ExtResource("7_21vhe")
+centered = false
+offset = Vector2(-46, -30)
+metadata/depth = 0
+
+[node name="LeftIris" type="Sprite2D" parent="Body/Head" unique_id=315373209]
+z_index = 16
+position = Vector2(90, -208)
+texture = ExtResource("8_54foi")
+centered = false
+offset = Vector2(-17, -23)
+metadata/depth = 0
+metadata/gaze = Vector2(-32, 4)
+metadata/gaze_round = {
+"at": 17.6,
+"width": 1.2485714285714284
+}
+
+[node name="LeftLid" type="Sprite2D" parent="Body/Head" unique_id=1517383792]
+z_index = 18
+position = Vector2(65, -223)
+texture = ExtResource("9_se55w")
+centered = false
+offset = Vector2(-57, -43)
+metadata/depth = 0
+metadata/lid = {
+"drop_px": 40.0,
+"left_px": 10.0,
+"mask": ExtResource("10_dwqj8"),
+"right_px": 114.0,
+"skew": 1.4
+}
+
+[node name="RightEye" type="Sprite2D" parent="Body/Head" unique_id=260295534]
+z_index = 20
+position = Vector2(170, -198)
+texture = ExtResource("11_wgd2t")
+centered = false
+offset = Vector2(-25, -22)
+metadata/depth = 0
+
+[node name="RightIris" type="Sprite2D" parent="Body/Head" unique_id=601930883]
+z_index = 22
+position = Vector2(180, -194)
+texture = ExtResource("12_oon6c")
+centered = false
+offset = Vector2(-13, -20)
+metadata/depth = 0
+metadata/gaze = Vector2(-14, 3)
+metadata/gaze_round = {
+"at": 7.700000166893005,
+"width": 1.1851851851851851
+}
+
+[node name="RightLid" type="Sprite2D" parent="Body/Head" unique_id=747126390]
+z_index = 24
+position = Vector2(178, -209)
+texture = ExtResource("13_5fghq")
+centered = false
+offset = Vector2(-35, -40)
+metadata/depth = 0
+metadata/lid = {
+"drop_px": 35.0,
+"left_px": 8.0,
+"mask": ExtResource("14_k4qt6"),
+"right_px": 70.0,
+"skew": 0.9
+}
+
+[node name="FaceBase" type="Sprite2D" parent="Body/Head" unique_id=199523993]
+z_index = 26
+position = Vector2(22, -175)
+texture = ExtResource("15_dimc4")
+centered = false
+offset = Vector2(-186, -186)
+metadata/depth = 0
+
+[node name="LeftLash" type="Sprite2D" parent="Body/Head" unique_id=776438939]
+z_index = 28
+position = Vector2(65, -223)
+texture = ExtResource("16_yv1pl")
+centered = false
+offset = Vector2(-57, -43)
+metadata/depth = 0
+metadata/lid = {
+"drop_px": 40.0,
+"left_px": 10.0,
+"right_px": 114.0,
+"skew": 1.4
+}
+
+[node name="RightLash" type="Sprite2D" parent="Body/Head" unique_id=333250261]
+z_index = 30
+position = Vector2(178, -209)
+texture = ExtResource("17_ogt0l")
+centered = false
+offset = Vector2(-35, -40)
+metadata/depth = 0
+metadata/lid = {
+"drop_px": 35.0,
+"left_px": 8.0,
+"right_px": 70.0,
+"skew": 0.9
+}
+
+[node name="LeftBrow" type="Sprite2D" parent="Body/Head" unique_id=1103469269]
+z_index = 32
+position = Vector2(67, -266)
+texture = ExtResource("18_3vjsy")
+centered = false
+offset = Vector2(-66, -29)
+metadata/depth = 0
+
+[node name="RightBrow" type="Sprite2D" parent="Body/Head" unique_id=1806976378]
+z_index = 34
+position = Vector2(184, -258)
+texture = ExtResource("19_7murd")
+centered = false
+offset = Vector2(-23, -21)
+metadata/depth = 0
+
+[node name="Mouth" type="Sprite2D" parent="Body/Head" unique_id=1766463035]
+z_index = 36
+position = Vector2(133, -93)
+texture = ExtResource("20_f4s8m")
+centered = false
+offset = Vector2(-48, -14)
+metadata/depth = 0
+metadata/frames = Array[Texture2D]([ExtResource("20_f4s8m"), ExtResource("21_n0w7y"), ExtResource("22_jwtr7"), ExtResource("23_whvy6"), ExtResource("24_gssdi")])
+metadata/frame_offsets = Array[Vector2]([Vector2(-48, -14), Vector2(-56, -27), Vector2(-56, -27), Vector2(-56, -27), Vector2(-56, -27)])
+metadata/frame_weights = [0.9, 2.2, 1.6, 0.8, 0.7]
+
+[node name="Clothes" type="Sprite2D" parent="Body" unique_id=1109216235]
+z_index = 12
+position = Vector2(-6, -552)
+texture = ExtResource("25_5uyvw")
+centered = false
+offset = Vector2(-456, -572)
+metadata/depth = 0
