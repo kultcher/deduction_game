@@ -90,7 +90,7 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   longer draws it. Built by Beadle, not merged.
 - **The Red Herring on Friendly** becomes a weighted draw, heavily against powerful roles such as the Night
   Watch and Dowser. It can be the Martyr sometimes, and otherwise prefers first-night roles or softer ones like
-  the Psychologist. Today it's always the Martyr if there is one. Quill.
+  the Psychologist. Today it's always the Martyr if there is one. Built by Quill in #1279, not merged.
 - **A Seer's own "no" no longer makes it slower to nominate** that person, who could still be a Minion. Beadle.
 - **Evil's bare accusations** get another nudge toward 1.5 times good's rate. Beadle.
 - **The Warden save rework:** a save counts for whatever the other explanations of a quiet night leave over,

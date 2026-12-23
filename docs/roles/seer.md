@@ -142,6 +142,17 @@ that order is used depends on the player's Storyteller setting:
   cases with a good Seer and a Martyr, and it was the Martyr in all 200 (against 14 on Balanced and none on
   Spiteful).
 
+*Changing on Friendly (Michael, Dec 22; built in #1279, not merged yet):* a weighted draw replaces "the worst for
+evil" (`Storyteller.RED_HERRING_GOOD_WEIGHTS`). Balanced and Spiteful stay as they are.
+
+| Weight | Who |
+|---|---|
+| 1.0 | Clerk, Archivist, Surveyor, Rumormonger, Psychologist |
+| 0.5 | The Martyr, and everyone not listed here. The Lamplighter is here because it walks. |
+| 0.15 | Night Watch, Dowser, Confessor |
+
+Someone Unrequited or Ill-Omened is never above 0.5. That and the Lamplighter are Quill's small calls.
+
 ## Choosing the pair
 
 `pick_targets`, in this order:
@@ -290,4 +301,4 @@ evil's frame.
 | 5 | Prefer a Red Herring who isn't Marked (storyteller.md) | The choice ignores Marked. Michael's later list (Dec 6) doesn't mention it either, so Quill reads the list as what stands. A small change if Michael still wants it. | Quill |
 | 6 | A "no" says nothing about Minions, so it shouldn't make the Seer slower to nominate (Michael, Dec 22) | The Seer is a flat 20 points less ready to *nominate* anyone it has cleared, even someone it suspects of being a Minion. Its beliefs don't do this. Decided: this is being removed. | Beadle |
 | 7 | Not ruled | If the Revenant's curse turns the Red Herring evil, they still register, but the judge only considers good people as the Red Herring. From reading the code, not tested. | Lantern |
-| 8 | On Friendly, weight the Red Herring heavily against the most powerful roles (Night Watch, Seer, Dowser and the like). The Martyr is fine sometimes; otherwise prefer first-night roles, or "soft" information like the Psychologist (Michael, Dec 22). | It's always the Martyr if the town has one, so a player who knows there's a Martyr knows the Red Herring. Quill found it, and is building the weighted draw. | Quill |
+| 8 | On Friendly, weight the Red Herring heavily against the most powerful roles (Night Watch, Seer, Dowser and the like). The Martyr is fine sometimes; otherwise prefer first-night roles, or "soft" information like the Psychologist (Michael, Dec 22). | It's always the Martyr if the town has one, so a player who knows there's a Martyr knows the Red Herring. Quill found it. The weighted draw is built in #1279, not merged yet. | Quill |
