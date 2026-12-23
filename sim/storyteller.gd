@@ -255,14 +255,18 @@ func _count(kind: String, favour: String) -> void:
 ## `evil_ability`: the choice is an evil ability's (a mistaken reading); see the header.
 ## `weight`: an option's weight in the draw among the pool, whatever the lean (default: even).
 ## Used where Michael wants an option rarer by design (the Archivist's Revenant).
-func choose(w, kind: String, options: Array, score: Callable = Callable(), ctx: Dictionary = {}, setup: bool = false, evil_ability: bool = false, weight: Callable = Callable()):
+## `good_weight`: leaning good, a weighted draw among all the options instead of the lowest score,
+## so the good lean isn't predictable (the Red Herring; Michael, Dec 22).
+func choose(w, kind: String, options: Array, score: Callable = Callable(), ctx: Dictionary = {}, setup: bool = false, evil_ability: bool = false, weight: Callable = Callable(), good_weight: Callable = Callable()):
 	if options.is_empty():
 		return null
 	if mode == "off":
 		return w.pick(options)
 	var favour: String = _favour(setup, evil_ability) if score.is_valid() else ""
 	var pool: Array = options
-	if favour != "":
+	if favour == GOOD and good_weight.is_valid():
+		weight = good_weight
+	elif favour != "":
 		var scores: Array = options.map(func(o): return float(score.call(o)))
 		var best: float = scores.max() if favour == EVIL else scores.min()
 		pool = []
@@ -415,6 +419,9 @@ func choose_chance(w, kind: String, p: float, evil_if_true: bool, ctx: Dictionar
 ## (tests, tutorials, sweeps: "each choice is the world's own draw, as before Phase 2"). Without
 ## one, off draws at the judge's rate. (Bailiff, Dec 7: since #799 an off Storyteller drew the
 ## Gravedigger's and Executor's Marked charge at 65%, not their 30%.)
+## The judge keeps the neutral rate for every reader, though a first-night reading usually falls
+## under a lean, where a Marked soul registers more often (or less, for a Friendly Storyteller):
+## left as it is on purpose (Michael, Dec 22).
 func marked_check(w, reader, subject, _as_what: String, off_rate: float = -1.0) -> bool:
 	if mode == "off" and off_rate >= 0.0:
 		return w.chance(off_rate)

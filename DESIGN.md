@@ -331,7 +331,8 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
     Seer's is. Leaning evil, each broken gift gives Michael's answer:
     - **Dowser:** a bluffing Dowser's count, one off the truth (only one over in a crowd of four
       or more).
-    - **Surveyor:** an all-good block, read as not sharing an alignment.
+    - **Surveyor:** an all-good block, read as not sharing an alignment. On any other block it's
+      wrong three times in four, as under neutral (Michael, Dec 22).
     - **Magistrate:** a trusted good soul and an evil one "share an alignment"; a trusted good
       soul nominating another good soul, or a highly suspected good soul nominating a trusted
       one or an evil one, "do not".
@@ -412,7 +413,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Rumormonger | Starts knowing that one of two people carries a particular secret (two, not one: secret-holders are good, so one name would clear them). |
 | Seer | Each night picks two people; learns if either is the demon. One good soul reads falsely as the demon (the red herring), and a Marked soul may. Picks scale with Insight (sharp Seers re-check suspects and pair them with someone unchecked). |
 | Sexton | Once per case, from night 1, may toll the church bell at the start of night and walk through every block. For that night and the next day the bell suppresses minion abilities: including poison, a Changeling's disguise, a Brute's hunt, and the Revenant's and Scion's abilities. The toll is not public: the Sexton keeps it quiet while the bell holds (refusing, never lying, when asked where they were) unless pressed hard, and is open about it from the morning after it wears off. Evil plays the bell only once a Sexton has told the town of it (no Scion fallback; a Revenant isn't worth hanging). A poisoned Sexton walks and tolls for nothing. |
-| Surveyor | Starts knowing whether all the residents of one random block (not their own, with at least two residents) share the same alignment. Marked registers as evil 50% of the time. |
+| Surveyor | Starts knowing whether all the residents of one random block (not their own, with at least two residents) share the same alignment. A Marked resident can register as evil, at the Storyteller's rate (80% leaning evil, 50% leaning good). |
 | Veteran | The first attack fails; they learn the block the attacker came from, its home (Michael, Dec 8). A second attack kills. |
 | Warden | Each night from the first kill night (not night 0, when there is no kill to stop) guards one other person's door against the demon. Stands at the door, so can be seen, framed and hunted. After a quiet night they may believe they made a save (see below). |
 
@@ -1516,9 +1517,13 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   misleading the town, evil may prefer recurring poison to a kill. Conversely, seeing an
   unclaimed good soul out firsthand can raise their kill priority as a possible walking
   gift. Hearsay and sightings through a borrowed face don't trigger that inference.
-- **Poisoner sense:** skips gifts poisoning wouldn't stop tonight (judged from public
-  claims); poisons a suspected Warden on nights the demon goes for someone prominent; can
-  poison a claimed Veteran first so the kill lands.
+- **Poisoner sense** (Michael, Dec 22; playtest 32927): someone the poison would do nothing to tonight
+  (a spent gift, judged from public claims, or someone evil takes to be Delusional) is chosen only when
+  nobody else is left. It always walks, since poisoning isn't an optional ability, unless the Demon's
+  victim is the last good soul. It weighs the gift someone claims and what it has learned of them (told
+  in private, or a sighting of evil told to the town), not who has accused evil in public or shared a
+  reading that points at evil; the Demon's kill weighs those. It poisons a suspected Warden on
+  nights the Demon goes for someone prominent, and can poison a claimed Veteran first so the kill lands.
 - **On the block**, with no Scion fallback, the Demon backs any live counter-nomination
   (survival overrides cover) and may cast the vote that ties and clears its minion.
 

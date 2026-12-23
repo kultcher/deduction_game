@@ -8,7 +8,8 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. What a Warden's
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. A night's account asks nothing
+(section 3): 22 December 2026, against `37c293fd`. What a Warden's
 save is worth (section 4): 22 December 2026, against `a8bf2917`. A lying Lamplighter's spare
 counts (section 4): 22 December 2026, against `main` with #1262. What a Revenant's curse
 proves to the town, as evil reckons it (section 4): 22 December 2026, against `11fc9388`. Burdens the deal
@@ -430,6 +431,10 @@ scoped reply says the conclusion follows only if the player's choices are grante
 not change the evidence posterior or standing suspicion. In particular, the Town Hall
 `in_play_role` answer does not condition the shared belief refresh.
 
+A night's account asks for no answer ("out on the lamp route", "keeping watch over the Square": a
+report with `duty_only`, no result). It says where the teller was and why, so its card shows only its
+own words, with nobody to pick. How it's weighed is unchanged: it places the teller out that night.
+
 Exceptions, because they compile into another mechanism:
 
 - A Psychologist `false_slot` plus `false_reason` answer becomes a reading challenge or
@@ -642,6 +647,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-22 (a night's account isn't a reading; playtest 32927):** A Lamplighter's or Night Watch's
+  account of a night was drawn as that night's reading: "0 others out that night" or "Nobody seen", and
+  the card asked who else was out, or why. → It shows only what they said, and asks nothing. Weighing
+  is unchanged. `test_duty_account_card`. (#1278)
 - **2026-12-22 (what a Warden's save is worth; Michael, Dec 22):** A claimed save counted at a flat 70%
   toward the guarded person being good, whatever else could explain the quiet night and even when the
   player's ward had stopped the Demon at another door. → It counts as far as nothing else explains the
@@ -690,6 +699,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   x16.7 above is the case's raw strength without the juror). Someone else's statement as grounds
   is weighed as before. Verified with
   `test_self_clash_challenge`. Golden doesn't move.
+- **2026-12-23 (a cleared card answer; playtest 32927, case #92; Herald):** Picking a face on a card and
+  clearing it again left an empty answer in the case, which counted as a choice. A listener could say the
+  case holds "if I grant your extra choices", and the Test juror could blame "your chosen explanation". →
+  An answer that chooses nothing is left out when the case is compiled, so the case is the same as if the
+  card were never touched. Verified with `test_carried_answers`. Golden doesn't move.
 - **2026-12-22 ("Unlikely" removed; Michael, Dec 22):** A Surveyor's count could be called unlikely, but
   no gift has given one since the Surveyor began saying whether a block's folk share an alignment. →
   The call is gone from the menus and the judge. A reading can be called Mistaken or a lie. Golden

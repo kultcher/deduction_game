@@ -56,7 +56,7 @@ const LINES = {
 	"vote_yes_swing_close": "I voted to hang {nominee}, though only just, heaven help me: {reason}.",   # Michael, Dec 18
 	"vote_yes_close": "Aye, though it was a near thing for me!",   # Michael, Dec 18
 	"call_on_share": "Since you ask, I must unburden myself of something I've kept back:",
-	"call_on_nothing": "I've laid bare all I know before the town, every dreadful scrap of it!",
+	"call_on_nothing": "I've said all I dare to say! Press me no further, I beg you!",
 	"withheld_defer_friend": "There's more, but it touches someone dear to me, and I'll not damn them by a hasty word! Let me be sure!",
 	"withheld_defer_burden": "It isn't mine alone to tell! Some secrets are a shield!",
 	"withheld_defer_distrust": "I'll speak it when I choose, {asker}, not wrung from me like this!",
@@ -228,6 +228,7 @@ const LINES = {
 	"present_partial_attention": "I could not hold every tangled thread of your case in my head at once!",
 	"present_false_self": "Accuse me?! Preposterous! Whatever my faults, I know my own soul and my own threshold!",
 	"present_false_known": "No, that shatters against what I know with my own waking eyes!",
+	"present_self_unsure": "Is that in me? I can't feel it, and that frightens me more!",
 	"present_circumstantial_only": "Caught creeping abroad after swearing they were abed! A dark sign indeed, though mortal folly can mimic the fiend!",
 	"present_move_trace_lean": "The shadowy paths tip the scales toward your telling, though dread suspicion is not final proof!",
 	"present_move_trace_lean_clear": "The shadowy paths tip the scales toward your telling, though they are not final proof!",

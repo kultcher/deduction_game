@@ -109,6 +109,10 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 				{"use": "said_" + said, "target": c.get("a", "")})
 	if audience == "town" and speak and not n.silenced:
 		Evil.note_said(w, n, c.get("a", ""), _side_of(c, str(approved["stance"])))
+	if speak and not n.silenced and str(c.get("a", "")) == n.id and str(c["type"]) in ["turned", "secret_mod", "inconsistent"]:
+		# It says of itself what a good soul in its place would (Presentations.about_self_key).
+		w.dlog.think(n.id, "lie", ("Denies having turned, though the curse turned it." if n.turned and c["type"] == "turned"
+			else "Answers a claim about itself as a good soul would."), {"lie": true, "why": "an answer only evil gives would show what it is", "claim": c["type"]})
 	if not n.silenced:
 		if workshop_covered:
 			if approved.has("voiced_text"):
@@ -118,7 +122,7 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 					"reply_key": str(approved.get("voiced_reply_key", "")), "reply_named": approved.get("voiced_named", [])})
 			else:
 				var canon_ev: String = Mind.Dialogue.decision(n.id, approved, audience, delivery_memory.duplicate(true))["text"]
-				lines.append(Presentations.render_evil_override(w, n, c, str(approved.get("stance", "partial")), bool(approved.get("already", false)), times > 0 and delivery_memory.get("decisions", {}).has(JSON.stringify([audience, Deduction.conclusion_key(c)])), audience, canon_ev, delivery_memory))
+				lines.append(Presentations.render_evil_override(w, n, Presentations.with_cause(c, ded.get("workshop_case", {})), str(approved.get("stance", "partial")), bool(approved.get("already", false)), times > 0 and delivery_memory.get("decisions", {}).has(JSON.stringify([audience, Deduction.conclusion_key(c)])), audience, canon_ev, delivery_memory))
 		else:
 			lines.append(line(n, approved, audience, delivery_memory))
 	# `reply_key`: the voiced reply's key when it is the good shadow's, for the sweep's "lost the

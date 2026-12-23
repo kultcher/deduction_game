@@ -56,7 +56,7 @@ const LINES = {
 	"vote_yes_swing_close": "I voted to hang {nominee}. Only just, mind: {reason}.",   # Michael, Dec 18
 	"vote_yes_close": "Aye. I barely came round to it.",   # the closeness was the voter's own (Michael, Dec 21; playtest 73956)
 	"call_on_share": "Since you ask, here's something I haven't said:",
-	"call_on_nothing": "I've told the town all I know. Believe it or don't.",
+	"call_on_nothing": "I've said all I'm going to say. Make of it what you like.",
 	"withheld_defer_friend": "There's more, but it touches someone I stand by, and I'll be sure before I speak.",
 	"withheld_defer_burden": "It isn't mine alone to tell.",
 	"withheld_defer_distrust": "I'll share it when I choose, {asker}, and not a moment because you asked.",
@@ -225,6 +225,7 @@ const LINES = {
 	"present_partial_attention": "I didn't bother trying to mash every single scrap of that together.",
 	"present_false_self": "You're barking mad if you're pointing that at me; I know my own nights.",
 	"present_false_known": "Doesn't work. It flat-out contradicts what I know firsthand.",
+	"present_self_unsure": "I don't see it in myself. Prove it or leave it.",
 	"present_circumstantial_only": "Sure, getting caught out when you said you were home looks shady as hell, just don't confuse shady with proven evil.",
 	"present_move_trace_lean": "Who went where tilts things toward your read, even if it's still circumstantial.",
 	"present_seen_elsewhere": "Though {subject} getting spotted elsewhere {when} makes it tough to pin that kill on them.",

@@ -56,7 +56,7 @@ const LINES = {
 	"vote_yes_swing_close": "I voted to hang {nominee}, though only just, and it grieves me: {reason}.",   # Michael, Dec 18
 	"vote_yes_close": "Aye, though it was so close for me.",   # Michael, Dec 18
 	"call_on_share": "Since you ask—there's something I haven't found the courage to say:",
-	"call_on_nothing": "I've told the town everything I know, I promise you.",
+	"call_on_nothing": "I've said all I can bring myself to say. Please, let that be enough.",
 	"withheld_defer_friend": "There's more, but it touches someone dear to me, and I couldn't bear to be wrong. Let me be sure first.",
 	"withheld_defer_burden": "Please—it isn't mine alone to tell.",
 	"withheld_defer_distrust": "I will share it, {asker}, truly, but when I'm ready, not like this.",
@@ -226,6 +226,7 @@ const LINES = {
 	"present_partial_attention": "I couldn't hold every single report in mind at once, forgive me.",
 	"present_false_self": "Please, not me! I know my own heart and my own steps, so that cannot be true.",
 	"present_false_known": "I can't accept that explanation; it goes against what I know firsthand.",
+	"present_self_unsure": "I don't feel that in myself. Could I be wrong about my own heart?",
 	"present_circumstantial_only": "Finding someone out when they said they were home is troubling, forgive me, yet people hide harmless secrets too; it doesn't prove evil.",
 	"present_move_trace_lean": "The paths through the dark do lean toward your view, though it isn't certain proof.",
 	"present_seen_elsewhere": "Still, {subject} being seen elsewhere {when} makes it hard to think they struck that blow.",

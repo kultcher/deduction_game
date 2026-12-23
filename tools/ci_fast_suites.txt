@@ -193,6 +193,7 @@ test_points_elsewhere
 test_poison_chance
 test_poison_keep
 test_poison_outing
+test_poisoner_choice
 test_premise_centring
 test_premise_migration
 test_premise_step1
@@ -322,6 +323,7 @@ test_workshop_efficiency
 test_workshop_factor_cache
 test_workshop_hints
 test_workshop_integration
+test_workshop_layout
 test_workshop_live
 test_workshop_live_activity
 test_workshop_live_cognition

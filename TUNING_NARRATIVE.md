@@ -855,7 +855,8 @@ needs killing. A Warden bluff may claim the save, or a Veteran bluff may report
 an attack; the Warden can withdraw a claim when the player's ward contradicts it.
 A quiet night alone is not proof of a save (#1243).
 
-**The Poisoner** skips gifts poisoning can't stop tonight (−3.5), favours a suspected
+**The Poisoner** goes to someone its poison can't hurt tonight (a spent gift, or someone
+evil takes to be Delusional) only when nobody else is left. It favours a suspected
 Warden when the Demon is going for someone prominent, and can disable a known Veteran.
 
 **The Breathstealer** is an experimental delayed Demon, not the old daytime Minion.

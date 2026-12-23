@@ -65,7 +65,7 @@ func _question(card: Dictionary) -> void:
 	var box = _box(case_box)
 	_label(box, "Answer this card", 20, "accent")
 	_label(box, card.text, 17)
-	_label(box, "Observed %s %s Â· reported day %s Â· learned day %s" % [card.observed_at.phase, card.observed_at.day, card.reported_at.day, card.learned_at.day], 14, "muted")
+	_label(box, "Observed %s %s · reported day %s · learned day %s" % [card.observed_at.phase, card.observed_at.day, card.reported_at.day, card.learned_at.day], 14, "muted")
 	if card.kind == "event" and card.get("event") == "curse":
 		_label(box, "Who became evil when the Revenant was executed? This answer is a dated hypothesis, not proof of their identity.", 16)
 		var current = _active_choices()
@@ -88,6 +88,8 @@ func _question(card: Dictionary) -> void:
 			_edit()).tooltip_text = preload("res://ui/term_defs.gd").TIPS.use_card
 		_label(box, "Answers on a card outside this case or line have no effect.", 14, "muted")
 	var role: String = card.get("role", "")
+	# A night's account has no result to ask about (playtest 32927, card 90).
+	var account: bool = card.get("duty_only", false) and role != "sexton"
 	if card.kind == "secret_claim":
 		_label(box, "This claims a private errand that could explain an outing. It does not prove innocence, a particular secret modifier, or that the person was out.", 16, "muted")
 	elif card.kind == "context" and card.get("context_kind", "") == "psychologist":
@@ -129,7 +131,7 @@ func _question(card: Dictionary) -> void:
 						upd2["false_reason"] = why_vals[idx_w]
 					current_p.answers[card.id] = upd2
 					_edit())
-	elif card.kind == "report" and role in ["surveyor", "dowser", "rumormonger", "lamplighter", "clerk", "archivist", "seer", "chronicler", "magistrate", "augur"]:
+	elif not account and card.kind == "report" and role in ["surveyor", "dowser", "rumormonger", "lamplighter", "clerk", "archivist", "seer", "chronicler", "magistrate", "augur"]:
 		var is_p_surv: bool = role == "surveyor" and card.data.has("block")
 		var prompt: String = {
 			"surveyor": ("All residents on %s registered the same alignment." % C.block_name(str(card.data.get("block", ""))) if card.data.get("same", false) else "Who on %s registered as evil (or Marked)?" % C.block_name(str(card.data.get("block", "")))) if is_p_surv else "Which blocks or residents account for the positives? A positive may be evil or Marked.",
@@ -207,7 +209,7 @@ func _question(card: Dictionary) -> void:
 				values[i] = "" if index == 0 else choices[index - 1]
 				var chosen: Array = values.filter(func(v): return v is String and v != "")
 				if chosen.size() != _unique(chosen).size():
-					status.text = "That answer already fills a slot. Leave this slot unknown or choose another."
+					say("That answer already fills a slot. Leave this slot unknown or choose another.")
 					_refresh_case()
 					return
 				var updated: Dictionary = current.answers.get(card.id, {}).duplicate(true)
@@ -228,14 +230,14 @@ func _question(card: Dictionary) -> void:
 				updated["registration"] = reasons[i]
 				current.answers[card.id] = updated
 				_edit())
-	elif (card.kind == "report" and role == "nightwatch") or card.kind == "sighting":
+	elif not account and ((card.kind == "report" and role == "nightwatch") or card.kind == "sighting"):
 		_label(box, "Why were they out? An unanswered reason is allowed. A gift explanation needs supporting testimony.", 16)
 		var current = _active_choices()
 		var seen: Array = card.data.seen if role == "nightwatch" else card.get("subjects", [card.subject])
 		for id in seen:
 			_label(box, _name(id), 16)
 			var key = "%s:%d" % [id, card.night]
-			var labels: Array = ["? Unexplained", "Night gift â€” choose supporting claim", "Possibly evil activity"]
+			var labels: Array = ["? Unexplained", "Night gift — choose supporting claim", "Possibly evil activity"]
 			var reasons = ["unexplained", "gift", "evil"]
 			if session.scenario.public_view.get("live_activity", false):
 				labels.append(preload("res://ui/live_workshop_fields.gd").UNREQUITED_REASON) # Michael's wording (Nov 21), shared with the live Workshop
@@ -248,7 +250,7 @@ func _question(card: Dictionary) -> void:
 			if current.reasons.get(key, "unexplained") in ["gift", "secret"]:
 				var private_errand: bool = current.reasons[key] == "secret"
 				var claims: Array = session.scenario.public_view.cards.filter(func(c): return c.kind == ("secret_claim" if private_errand else "claim") and c.subject == id and (not private_errand or str(c.get("data", {}).get("secret_kind", "")) == "unrequited"))
-				var claim_labels: Array = claims.map(func(c): return "%s Â· %s Â· day %s" % [_name(c.subject), C.role_name(c.role), c.acquired_day])
+				var claim_labels: Array = claims.map(func(c): return "%s · %s · day %s" % [_name(c.subject), C.role_name(c.role), c.acquired_day])
 				# The live editor fills the citation itself from the board (premises step 2):
 				# its first entry is "automatic", and declining is an explicit choice.
 				var lead: Array = ["Automatic: the claim on the board", "No supporting claim"] if _auto_claims() else ["? No supporting claim"]
@@ -286,6 +288,12 @@ func _question(card: Dictionary) -> void:
 		_label(box, explanation, 16, "muted")
 	else:
 		_label(box, "This statement can support an explanation or conflict with another report. No additional answer is required.", 16, "muted")
+
+## Tell the player something: why a thing was refused ("refuse"), what was done ("done"), or what to
+## do next ("guide"). The live Workshop shows it as a note over the cards.
+func say(text_value: String, _kind: String = "refuse") -> void:
+	if status != null:
+		status.text = text_value
 
 func _unique(values: Array) -> Array:
 	var result: Array = []
