@@ -31,11 +31,10 @@ doesn't say which night it means. That needs a new line, which is Michael's to a
 
 ## Measured
 
-- New: `test_owned_outing_defence` (10 checks) and `test_gossip_offer`. Added to: `test_confessor_summons`
+- New: `test_owned_outing_defence` (14 checks) and `test_gossip_offer`. Added to: `test_confessor_summons`
   (10 checks) and `test_taking_stock`. All pass. In 21 summoned nights, no Confessor held a sighting of the
   person it called.
-- Golden: identical to `baseline_7ea42ee`, captured once for item 1 and once for items 2 to 4, not for all four
-  together.
+- Golden: two captures of all four changes together, identical to each other and to `baseline_7ea42ee`.
 
 ## Not measured
 

@@ -1,8 +1,9 @@
 ## Someone who has admitted being out on a night never calls a Night Watch list showing that outing
 ## false (playtest 84166; Michael, Dec 22: Nisha owned up to a walk to Fenwick's door, then said Jory
 ## had made his list up). Good and evil alike. A list of another night can still be disputed.
-## The deal is any 10-soul one with an ordinary good soul and a Minion; the watcher's lists and the
-## admissions are placed directly, so each case differs in one thing only.
+## The deal is a real one with a good Night Watch, a good soul whose gift stays home, and a Minion, found
+## by setup alone. The watcher's lists, where the defender was and what it has admitted are placed
+## directly, so each case differs in one thing only; a good soul really out holds an Unrequited love.
 ##   godot --headless --path . --script res://tools/test_owned_outing_defence.gd
 extends SceneTree
 
@@ -11,6 +12,7 @@ const Mind = preload("res://sim/mind.gd")
 const MindDefence = preload("res://sim/mind_defence.gd")
 const Press = preload("res://sim/mind_press.gd")
 const C = preload("res://sim/content.gd")
+const Seeds = preload("res://tools/fixture_seeds.gd")
 
 var checks := 0
 var fails := 0
@@ -34,9 +36,16 @@ func _init() -> void:
 
 ## A defender accused on the watcher's lists for `nights`, having admitted being out on `owned`.
 func _defend(evil: bool, nights: Array, owned: Array) -> Dictionary:
-	var g = Game.new()
-	g.detailed_logging = false
-	g.new_case(7350, 10)
+	var found: Dictionary = Seeds.search_deal(func(dg):
+		var watches: Array = dg.w.living_good().filter(func(n): return n.role == "nightwatch")
+		var homes: Array = dg.w.living_good().filter(func(n): return not C.ROLES[n.role].get("night_walk", false) and n.secret_mod == "" and n.home_block != "docks")
+		if watches.is_empty() or homes.is_empty() or dg.w.minion() == null:
+			return {}
+		return {"watch": watches[0].id, "good": homes[0].id}, 10)
+	check(not found.is_empty(), "a deal with a real Night Watch, a good soul at home and a Minion (setup only)")
+	if found.is_empty():
+		return {"moves": [], "lines": [], "text": ""}
+	var g = found.g
 	var w = g.w
 	w.day = 3
 	for n in w.npcs:
@@ -46,13 +55,11 @@ func _defend(evil: bool, nights: Array, owned: Array) -> Dictionary:
 				m.ledger = {}
 				m.beliefs = []
 				m.known_claims = {}
-	var watch = w.living_good()[0]
-	watch.role = "nightwatch"
-	watch.claimed_role = "nightwatch"
-	watch.claim_public = true
-	var d = w.minion() if evil else w.living_good().filter(func(n): return n != watch and not C.ROLES[n.role].get("night_walk", false))[0]
-	d.secret = {}
-	d.secret_mod = ""
+	var watch = w.by_id[found.watch]
+	Seeds.inject_claim(watch, "nightwatch")
+	var d = w.minion() if evil else w.by_id[found.good]
+	if not evil and not owned.is_empty():
+		Seeds.make_unrequited(w, d, "docks")
 	d.traits["confidence"] = 0.9  # the voice that calls the reader a liar
 	var spoken: Array = []
 	for nd in nights:
