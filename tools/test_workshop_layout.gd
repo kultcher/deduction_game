@@ -145,6 +145,53 @@ func _run() -> void:
 	await _frames(3)
 	check(JSON.stringify(ed.board.nodes) == JSON.stringify(nodes) and ed.board.links == links and ed.files == files and ed.undo_button.disabled, "Undo brings everything back, filings too")
 
+	# Undo keeps what's been done since (Michael, Dec 22; Bailiff on #1280). A new case after a clear:
+	ed.clear_button.pressed.emit()
+	await _frames(2)
+	var fresh_id: String = ed.board.selected
+	var third = g.w.living()[2]
+	ed.board.nodes[fresh_id].erase("draft")
+	ed.board.nodes[fresh_id].conclusion = {"type": "suspicious", "target": third.id, "at": ed.board.view.alignment_epoch}
+	var number2: int = GameBoard.add_card(g, {"kind": "sighting", "source": "player", "subject": [third.id], "day": 1, "phase": 3, "block": "market", "text": "You saw %s in the Market." % third.name})
+	ed.g = g
+	ed.refresh()
+	var card2: String = ed.add_evidence(number2)
+	ed._begin_link(card2)
+	ed._select_card(fresh_id)
+	ed._session_changed()
+	ed.file_premise(fresh_id)
+	var second: int = int(ed.files.get(fresh_id, 0))
+	check(second > 0 and second != filed, "the new case files as its own (#%d; %s)" % [second, ed.status.text])
+	ed.undo_button.pressed.emit()
+	await _frames(3)
+	check(ed.board.nodes.has(fresh_id) and nodes.keys().all(func(id): return ed.board.nodes.has(id)) and links.all(func(e): return ed.board.links.has(e)) and ed.board.links.size() == links.size() + 1, "a case built after a clear stays when Undo brings the old one back")
+	check(int(ed.files.get(pid, 0)) == int(files[pid]) and int(ed.files.get(fresh_id, 0)) == second and ed.file_state(pid).label == "Update case", "and both keep their filings (%s)" % str(ed.files))
+	var mine: Rect2 = ed.canvas.world_rect(fresh_id)
+	var mine2: Rect2 = ed.canvas.world_rect(card2)
+	check(nodes.keys().all(func(id): return not mine.intersects(ed.canvas.world_rect(id)) and not mine2.intersects(ed.canvas.world_rect(id))), "side by side, not one over the other")
+	# The same card in both: one card, and the newer copy stands.
+	ed.clear_button.pressed.emit()
+	ed.add_evidence(number)
+	ed.board.nodes[card].answers = {}
+	ed.board.nodes[card].at = [900.0, 900.0]
+	ed.undo_button.pressed.emit()
+	await _frames(2)
+	check(ed.board.nodes[card].at == [900.0, 900.0] and ed.board.links.any(func(e): return e.from == card and e.to == pid), "a card in both cases keeps its newer place, linked as before")
+	# One card removed, another added, then Undo.
+	ed.remove_node(card)
+	var added: String = ed.board.add_blank_premise(Vector2(40, 1200))
+	ed.undo_button.pressed.emit()
+	await _frames(2)
+	check(ed.board.nodes.has(card) and ed.board.nodes[card].at == [900.0, 900.0] and ed.board.nodes.has(added) and ed.board.links.any(func(e): return e.from == card and e.to == pid), "a removed card goes back where it was, and one added since stays")
+	# Clearing an empty Workshop, which leaves the undo alone.
+	ed.clear_button.pressed.emit()
+	ed.clear_button.pressed.emit()
+	await _frames(2)
+	check(not ed.undo_button.disabled, "clearing an empty Workshop doesn't use up the undo")
+	ed.undo_button.pressed.emit()
+	await _frames(2)
+	check(nodes.keys().all(func(id): return ed.board.nodes.has(id)) and ed.board.nodes.has(added), "which still brings everything back")
+
 	# The tutorial's lock.
 	ed.file_lock = "Not yet."
 	check(ed.file_state(pid).disabled and ed.file_state(pid).tip == "Not yet.", "a locked File button says why")
