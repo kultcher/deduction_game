@@ -224,6 +224,7 @@ const LINES = {
 	"present_partial_attention": "Didn't weigh every piece you threw in there.",
 	"present_false_self": "Pointing that at me? Dead wrong, and I know where I stood.",
 	"present_false_known": "Clashes with what I know firsthand.",
+	"present_self_unsure": "Can't see it in myself.",
 	"present_circumstantial_only": "Gives cause to watch closely, aye, even caught out of bed. Still circumstantial, not proof of evil.",
 	"present_move_trace_lean": "Who went where leans your way. Circumstantial, mind, not hard proof.",
 	"present_seen_elsewhere": "{subject} seen elsewhere {when} cuts against them being that killer.",

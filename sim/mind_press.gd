@@ -571,8 +571,6 @@ static func spare_walking_gifts(w, n, night: int) -> Array:
 			out.append(role)
 	return out
 
-## The night is owned now: a later question about it, in private or at the podium, gets the
-## plain "I was out" account rather than the home alibi it replaced (Codex on #261).
 ## "Fine, I was out". A voice whose line owns up to a lie has another for someone who had refused to
 ## say, or hadn't been asked (playtest 32927: Isolde said "I only lied because I was afraid" after
 ## a refusal).
@@ -584,6 +582,8 @@ static func _trapped_line(n, night: int) -> Dictionary:
 		key += "_refused"
 	return say_voiced(n, key, "Fine, I was out. Doesn't mean I was doing anything wrong.")
 
+## The night is owned now: a later question about it, in private or at the podium, gets the
+## plain "I was out" account rather than the home alibi it replaced (Codex on #261).
 static func _own_night_account(_w, n, nd: int, block: String) -> void:
 	var accounts: Dictionary = n.dialogue_memory.get("night_accounts", {})
 	var before: Dictionary = accounts.get(str(nd), {})
