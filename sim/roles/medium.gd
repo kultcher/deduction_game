@@ -167,7 +167,7 @@ func medium_text(w, dead, it: Dictionary) -> String:
 	var C = content()
 	match it["type"]:
 		"reading":
-			return "communing with the dead at %s's hearth, I heard what they never told us: %s" % [dead.name, C.third_person(it["entry"]["text"])]
+			return "communing with the dead at %s's hearth, I heard what they never told us: %s" % [dead.name, C.third_person(_gifts().retold_text(w, it["entry"])).trim_suffix(".")]
 		"sighting":
 			# Spoken, and kept to be retold on later days: a fixed ordinal ("the second night"),
 			# not the card's "night 2" or a "last night" that would go stale (89077).

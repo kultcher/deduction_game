@@ -578,7 +578,7 @@ static func _second_hand_gift_note(w, n, t, lines: Array, facts: Array) -> void:
 			continue
 		if Burdens.relay_against_beloved(w, n, e):
 			continue
-		var said: String = C.third_person(load("res://sim/mind_meeting.gd").reading_body(str(e.get("text", ""))))
+		var said: String = C.third_person(load("res://sim/mind_meeting.gd").reading_body(Gifts.retold_text(w, e)))
 		lines.append(say_voiced(n, "role_query_reading", "They said %s." % said, {"reading": said}))
 		var f: Dictionary = load("res://sim/mind_meeting.gd").info_fact(w, t, e)
 		f["via"] = n.id

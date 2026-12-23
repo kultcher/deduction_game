@@ -220,6 +220,8 @@ const LINES = {
 	"present_partial_short": "You've given me pause about {target}! Though not, as yet, cause to send them to the gallows.",   # Michael, Dec 15
 	"present_partial_near": "So very nearly persuaded! One more scene, and I'd vote against {target}.",   # Michael, Dec 15
 	"present_partial_far": "It stirs me a little, but the curtain's a long way yet from falling on {target}.",   # Michael, Dec 15
+	"present_accept_no_hang": "A persuasive tale, and I'm persuaded! But not so far as to hang {target}.",   # Michael, Dec 22
+	"present_reject_would_hang": "I've heard better tales, friend. No matter: I already mean to see {target} hang!",   # Michael, Dec 22
 	"present_unmoved": "A neat bit of staging, yet those accounts don't shift my view of {target}.",
 	"present_already": "You're preaching to the converted on {target}; I'd already written them into that very part!",
 	"present_alt_accept": "Mind you, {demon} could still be our Demon with {accomplice} playing accomplice, yet your case rings true enough to change how I see {target}!",

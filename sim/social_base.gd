@@ -99,9 +99,9 @@ static func anon_reading_fact(w, teller, src, e: Dictionary) -> Dictionary:
 	f["anonymous"] = true
 	f["via"] = teller.id
 	f["text"] = "Via %s: a %s's reading, its reader unnamed (%s %d): %s." % [teller.name, C.role_name(str(e.get("role", ""))),
-		"day" if e.has("phase") else "night", int(e.get("day", -1)), Mind.MindMeeting.reading_body(str(e.get("text", "")))]
+		"day" if e.has("phase") else "night", int(e.get("day", -1)), Mind.MindMeeting.reading_body(Gifts.retold_text(w, e))]
 	return f
 
 ## A reading for a voiced line: third person, no closing stop (Herald, Nov 28).
-static func reading_clause(e: Dictionary) -> String:
-	return C.third_person(Mind.MindMeeting.reading_body(str(e.get("text", ""))))
+static func reading_clause(w, e: Dictionary) -> String:
+	return C.third_person(Mind.MindMeeting.reading_body(Gifts.retold_text(w, e)))
