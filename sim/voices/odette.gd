@@ -56,7 +56,7 @@ const LINES = {
 	"vote_yes_swing_close": "I voted to hang {nominee}, though only just: {reason}. Don't make me regret it.",   # Michael, Dec 18
 	"vote_yes_close": "Aye, though it was a closer thing than I'd like.",   # Michael, Dec 18
 	"call_on_share": "Since you ask, there is one thing I've so far spared the town:",
-	"call_on_nothing": "I've told the town all I know, which, I assure you, took no time at all.",
+	"call_on_nothing": "I've said all I care to. Do try someone more entertaining.",
 	"withheld_defer_friend": "There's more, but it concerns one of the few people I tolerate, and I'll be sure before I say it.",
 	"withheld_defer_burden": "It isn't mine alone to tell. Imagine that.",
 	"withheld_defer_distrust": "I'll share it when I please, {asker}. Your asking doesn't come into it.",
