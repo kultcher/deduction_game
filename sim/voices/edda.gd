@@ -388,6 +388,12 @@ const LINES = {
 	"confront_suggest_changeling": ["Weren't me on {block} that night, dear. I do wonder if something borrowed my face."],   # Michael, Dec 22
 	"suggest_changeling_public": "I was home on {night}, not traipsing about {block}. Makes me wonder if something's borrowed my face.",   # Michael, Dec 22
 	"suggest_changeling_public_again": "Same as I told you before: home on {night}. If that was my face on {block}, maybe something had borrowed it.",   # Michael, Dec 23
+	# Backing a reason the town has already heard, at a nomination (Michael, Dec 23): agreement, nothing new.
+	"back_reading_against": "I'll take {reader}'s reading as good. It does {target} no favors.",
+	"back_sighting_against": "If {witness} said {target} was out on {night}, that's good enough for me.",
+	"back_contradiction_against": "{target}'s story has a hole in it, and we've all been shown where.",
+	"back_reading_for": "{reader}'s reading is good enough for me, and it's kind to {target}.",
+	"back_home_for": "{witness} told us {target} was tucked up at home on {night}, and I believe it.",
 	"confront_deny": ["No, dear. Whatever {reader} says about {night}, it isn't so."],
 	"confront_deny_plain": ["That reading's wrong, love. I'm not evil."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading put me with {dead}, and the Demon took {dead}. Leaves me, and it's wrong. Let's not waste the evening."],   # Michael, Dec 12

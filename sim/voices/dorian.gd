@@ -390,6 +390,12 @@ const LINES = {
 	"confront_suggest_changeling": ["That wasn't me on {block} on {night}. Could someone have worn my face? What a horrible sentence."],   # Michael, Dec 22
 	"suggest_changeling_public": "I was home on {night}, I swear! So who was that on {block}? You don't think... something with my face?",   # Michael, Dec 22
 	"suggest_changeling_public_again": "I already said, I was home on {night}! I don't know who was on {block}. Maybe something that looked like me?",   # Michael, Dec 23
+	# Backing a reason the town has already heard, at a nomination (Michael, Dec 23): agreement, nothing new.
+	"back_reading_against": "I, um, believe {reader}'s reading too. Sorry, {target}.",
+	"back_sighting_against": "I believe {witness}, I think. No, I do. {target} was out on {night}.",
+	"back_contradiction_against": "I wanted {target}'s story to add up. It just doesn't, does it? We all heard why.",
+	"back_reading_for": "I believe {reader}'s reading. It's on {target}'s side, isn't it? It sounded that way to me.",
+	"back_home_for": "{witness} said {target} stayed in on {night}. I believe that. Shouldn't it count for something?",
 	"confront_deny": ["No. Sorry. Whatever {reader} says about {night}, it's wrong."],
 	"confront_deny_plain": ["That's, sorry, that's wrong. I'm not evil. Honestly."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["I know how this sounds. {liar}'s reading had me with {dead}, the Demon took {dead}, and that leaves me. It's wrong."],   # Michael, Dec 12

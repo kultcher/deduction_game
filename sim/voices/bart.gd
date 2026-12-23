@@ -388,6 +388,12 @@ const LINES = {
 	"confront_suggest_changeling": ["Wasn't me on {block}. Something with my face, maybe."],   # Michael, Dec 22
 	"suggest_changeling_public": "Wasn't me on {block} on {night}. I was home. Changeling, maybe.",   # Michael, Dec 22
 	"suggest_changeling_public_again": "Said it already. Home on {night}. Maybe a Changeling was on {block}.",   # Michael, Dec 23
+	# Backing a reason the town has already heard, at a nomination (Michael, Dec 23): agreement, nothing new.
+	"back_reading_against": "I believe {reader}'s reading. Bad for {target}.",
+	"back_sighting_against": "{witness} saw {target} out on {night}. I believe it.",
+	"back_contradiction_against": "{target}'s story doesn't add up. We all heard.",
+	"back_reading_for": "I believe {reader}'s reading. Good for {target}.",
+	"back_home_for": "{witness} saw {target} stay in on {night}. I believe it.",
 	"confront_deny": ["No. Not so."],
 	"confront_deny_plain": ["Wrong. I'm not evil."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading had me and {dead}. Demon took {dead}. Leaves me. It's wrong."],   # Michael, Dec 12
