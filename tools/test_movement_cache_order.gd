@@ -106,5 +106,39 @@ func _init() -> void:
 	var only_w04: float = LiveActivity._likelihood(r_view, [w_report, seen_x], dead_seer, "good")
 	check(is_equal_approx(got_dup10, ref_dup10) and not is_equal_approx(got_dup10, only_w04),
 		"weighted report (0.4) followed by unweighted public claim (1.0) keeps 1.0 strength (got %.6f, ref %.6f, 0.4-only %.6f)" % [got_dup10, ref_dup10, only_w04])
+
+	# Regression (Codex on #1287): when a relayed Night Watch report omits its original speaker,
+	# alt_of strips that report while contesting the relayer, exposing a later non-movement role
+	# claim from the same speaker and its hearing_weight. The contest result cache key must keep
+	# those fallback claims distinct even though _pack_activity_cards compacts them out of the
+	# full card list.
+	var c_view: Dictionary = {
+		"live_activity": true,
+		"people": view.people.map(func(p): return {"id": p.id, "home": p.get("home", "")}),
+		"timeline": {"deaths": {x.id: 2}, "events": []},
+		"chronology": {},
+		"regular_haunts": {},
+		"evil_count": 2,
+	}
+	var nw_relay: Dictionary = {"id": "cr_nw", "kind": "report", "source": x.id, "relay_source": y.id, "role": "nightwatch", "night": 1, "hearing_weight": 0.9, "relay_observed_at": {"day": 2}, "data": {"block": other, "seen": []}}
+	var seer_weak: Dictionary = {"id": "cr_c1", "kind": "claim", "source": x.id, "role": "seer", "hearing_weight": 0.2}
+	var seer_strong: Dictionary = {"id": "cr_c1", "kind": "claim", "source": x.id, "role": "seer", "hearing_weight": 0.9}
+	var seen_x_c: Dictionary = {"id": "cr_s1", "kind": "sighting", "source": z.id, "subject": x.id, "subjects": [x.id], "block": other, "night": 1}
+	LiveActivity.cache.clear()
+	LiveActivity._contests_result_cache.clear()
+	LiveActivity._contest_prof_cache.clear()
+	LiveActivity._factor_handles.clear()
+	var f_weak: Array = LiveActivity._factors_core(c_view, [nw_relay, seer_weak, seen_x_c], [])
+	var f_strong_cached: Array = LiveActivity._factors_core(c_view, [nw_relay, seer_strong, seen_x_c], [])
+	LiveActivity._contests_result_cache.clear()
+	var f_strong_fresh: Array = LiveActivity._factors_core(c_view, [nw_relay, seer_strong, seen_x_c], [])
+	var c_weak: Array = f_weak[0].get("contests", [])
+	var c_strong_cached: Array = f_strong_cached[0].get("contests", [])
+	var c_strong_fresh: Array = f_strong_fresh[0].get("contests", [])
+	check(not c_weak.is_empty() and var_to_bytes(c_weak) != var_to_bytes(c_strong_fresh),
+		"fallback non-movement role claim hearing_weight changes contest likelihoods when relayed Night Watch report is removed")
+	check(var_to_bytes(c_strong_cached) == var_to_bytes(c_strong_fresh),
+		"contest result cache does not reuse weak fallback claim (0.2) for strong fallback claim (0.9)")
+
 	print("Movement cache order: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)

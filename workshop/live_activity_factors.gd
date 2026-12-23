@@ -397,11 +397,26 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 	var cr_key: String = ""
 	if not packed_checked.is_empty():
 		var contest_cards: Array = []
+		var seen_meta: Dictionary = {}
 		for c in cards:
 			var ck: String = str(c.get("kind", ""))
-			if ck in ["sighting", "alibi", "coverage"] or is_night_refusal(c) or c.has("relay_source") or bool(c.get("known_self", false)) \
+			if ck in ["sighting", "alibi", "coverage", "secret_claim", "trace"] or is_night_refusal(c) or c.has("relay_source") or bool(c.get("known_self", false)) \
 					or (ck in ["report", "claim"] and _move_role_code(str(c.get("role", ""))) != 6):
 				contest_cards.append(c)
+			elif ck in ["report", "claim"]:
+				# Non-movement role claims can be compacted out of packed_checked behind an earlier
+				# relayed report, then re-exposed when alt_of strips that relayer's report (Codex on #1287).
+				var tok: Array = ["r", str(c.get("source", "")), str(c.get("role", "")), bool(c.get("quoted", false)), bool(c.get("testimony_only", false)), c.has("hearing_weight"), float(c.get("hearing_weight", 1.0))]
+				var tk: String = SolverBackend.cache_key(tok)
+				if not seen_meta.has(tk):
+					seen_meta[tk] = true
+					contest_cards.append(tok)
+			elif c.has("hearing_weight"):
+				var hw_tok: Array = ["hw", str(c.get("source", ""))]
+				var hwk: String = SolverBackend.cache_key(hw_tok)
+				if not seen_meta.has(hwk):
+					seen_meta[hwk] = true
+					contest_cards.append(hw_tok)
 		cr_key = SolverBackend.cache_key([
 			ids, env, curse, int(view.get("evil_count", 1)), view.get("own_home", {}),
 			changeling_share(view) > 0.0, summon_reach(view),
