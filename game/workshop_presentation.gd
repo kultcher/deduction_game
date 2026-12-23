@@ -651,18 +651,29 @@ static func _acting_chance(g, listener_key: String, subject: String) -> float:
 static func _judged_items(g, listener_key: String) -> Array:
 	return g._workshop_evaluations.get(listener_key, {}).get("proposal", {}).get("connections", {}).get("items", [])
 
-## How much more the items holding any of these cards say against `target` in `after` than their cards did
-## in `before`, in the judge's log-odds (attention included, the acting squash not). A card the listener
-## already held counts only for what hearing it again adds. Matched by card, not by key: a teller's second
-## reading makes a new item of both, and the first one's weight has to come off (Codex on #1301). Log only.
+## How much more the items connected to these cards say against `target` in `after` than in `before`, in
+## the judge's log-odds (attention included, the acting squash not). A card the listener already held
+## counts only for what hearing it again adds. Items are matched by card, not by key, and the set of cards
+## grows until it holds every item it touches on either side, so whatever didn't change cancels: a
+## teller's second reading makes a new item of both, and a Hexer's "day" item overlaps the ordinary items
+## of its cards (Codex on #1301, twice). Log only.
 static func cards_push(before: Array, after: Array, ids: Array, target: String) -> float:
 	var touched: Dictionary = {}
-	var out: float = 0.0
 	for it in after:
 		if it.cards.any(func(id): return id in ids):
-			out += float(it.lean.get(target, 0.0))
 			for id in it.cards:
 				touched[id] = true
+	var size: int = -1
+	while size != touched.size():
+		size = touched.size()
+		for it in before + after:
+			if it.cards.any(func(id): return touched.has(id)):
+				for id in it.cards:
+					touched[id] = true
+	var out: float = 0.0
+	for it in after:
+		if it.cards.any(func(id): return touched.has(id)):
+			out += float(it.lean.get(target, 0.0))
 	for it in before:
 		if it.cards.any(func(id): return touched.has(id)):
 			out -= float(it.lean.get(target, 0.0))
