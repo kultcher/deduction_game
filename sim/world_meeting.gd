@@ -69,6 +69,7 @@ func open_nomination(by: String, nominee: String, reason: String = "") -> Dictio
 		ValueTally.set_npc(target, by, clampf(target.npc_trust.get(by, 0.5) - Tuning.Trust.NOMINATED_NPC_TRUST_DROP, 0.0, 1.0), "nominated me")
 		dlog.add("npc_trust", nominee, by, {"to": target.npc_trust[by]}, "%s nominated me" % by)
 		Social.backing_trust(self, nominee, by, "nominated %s, whom I suspect too" % nominee)
+		Evil.note_said(self, by_id[by], nominee, "against")
 	dlog.add("nomination", by, nominee, {"reason": reason, "on_block": meeting["block"], "block_count": meeting["block_count"]})
 	return nm
 

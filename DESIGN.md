@@ -1498,9 +1498,12 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   misleading the town, evil may prefer recurring poison to a kill. Conversely, seeing an
   unclaimed good soul out firsthand can raise their kill priority as a possible walking
   gift. Hearsay and sightings through a borrowed face don't trigger that inference.
-- **Poisoner sense:** skips gifts poisoning wouldn't stop tonight (judged from public
-  claims); poisons a suspected Warden on nights the demon goes for someone prominent; can
-  poison a claimed Veteran first so the kill lands.
+- **Poisoner sense** (Michael, Dec 22; playtest 32927): someone the poison would do nothing to tonight
+  (a spent gift, judged from public claims, or someone evil takes to be Delusional) is chosen only when
+  nobody else is left. It always walks, since poisoning isn't an optional ability. It weighs the gift
+  someone claims and what it has learned of them in private, not who has accused evil in public or
+  shared a reading that points at evil; the Demon's kill weighs those. It poisons a suspected Warden on
+  nights the Demon goes for someone prominent, and can poison a claimed Veteran first so the kill lands.
 - **On the block**, with no Scion fallback, the Demon backs any live counter-nomination
   (survival overrides cover) and may cast the vote that ties and clears its minion.
 
@@ -1515,6 +1518,11 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
 - **Evil's cover priorities:** arguing against a case on a teammate breaks cover while a
   vote that isn't close keeps it; words should be the cheap place to keep cover.
   **[decided]**
+- **Evil stands by what it said at a meeting** (Michael, Dec 22; playtest 32927). Having spoken up for
+  someone, it doesn't speak against them, nominate them or vote to hang them at that meeting, unless
+  that saves its Demon from the block. Having spoken against someone, it doesn't speak up for them.
+  Answering a case, it gives whichever of its two answers (its good self's, or evil's) agrees with
+  what it said; if neither does, the case has changed its mind, and it stands by that from then on.
 - **Evil reads as evil** (casting aspersions with no information; doubting sound
   deductions). Largely addressed by the shadow self; off the backlog as an item (Michael,
   Nov 18), kept as an ongoing concern.

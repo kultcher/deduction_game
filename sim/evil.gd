@@ -925,6 +925,15 @@ static func note_told_town(w, holder_id: String, e: Dictionary) -> void:
 		w.evil_plan["told_town"] = {}
 	w.evil_plan["told_town"]["%s:%d:%s" % [holder_id, int(e.get("day", -1)), str(e.get("role", ""))]] = true
 
+## Evil soul n has told the town a made-up reading of its own that points at `target`.
+static func told_town_against(w, n, target: String) -> bool:
+	if not n.is_evil() or not n.claim_public:
+		return false
+	for e in n.info_log:
+		if e.get("fake", false) and target in Gifts.implicated(e) and told_town(w, n.id, int(e.get("day", -1)), str(e.get("role", ""))):
+			return true
+	return false
+
 static func told_town(w, holder_id: String, night: int, role: String) -> bool:
 	return w.evil_plan.get("told_town", {}).has("%s:%d:%s" % [holder_id, night, role])
 
@@ -1295,6 +1304,28 @@ static func public_hostility(w, n) -> float:
 			if w.by_id.has(sid) and w.by_id[sid].is_evil():
 				h += Tuning.Evil.PUBLIC_HOSTILITY_VOTE_WEIGHT if e["kind"] == "vote_yes" else 1.0
 	return minf(h, Tuning.Evil.PUBLIC_HOSTILITY_CAP)
+
+## Which side evil soul `n` has taken aloud about `target` at this meeting: "for", "against", or "" (Michael,
+## Dec 22; playtest 32927: Isolde spoke up for Merrin and rejected the case against her, then voted to
+## hang her). The latest counts, so a case it accepts aloud is how it changes its mind. Speaking up,
+## answering a case, nominating and voting all look here before they contradict it; each used to weigh
+## breaking cover afresh. Kept on the meeting, so it lasts for that meeting alone.
+static func said_side(w, n, target: String) -> String:
+	return str(w.meeting.get("evil_side", {}).get(n.id, {}).get(target, "")) if n.is_evil() else ""
+
+static func note_said(w, n, target: String, side: String) -> void:
+	if not n.is_evil() or side == "" or target in ["", n.id] or not w.meeting.has("nominated"):
+		return
+	if not w.meeting.has("evil_side"):
+		w.meeting["evil_side"] = {}
+	if not w.meeting["evil_side"].has(n.id):
+		w.meeting["evil_side"][n.id] = {}
+	w.meeting["evil_side"][n.id][target] = side
+
+## Its Demon is on the block, and no Scion would take its place: saving it outranks what was said.
+static func demon_needs_rescue(w) -> bool:
+	var block: String = str(w.meeting.get("block", ""))
+	return block != "" and block == w.demon_id and not scion_fallback_active(w)
 
 ## True if an info result points toward the evil team.
 static func info_implicates(w, e: Dictionary) -> bool:
@@ -2023,6 +2054,20 @@ static func _fake_attack_block(w, m) -> String:
 			return w.by_id[f].home_block
 	return ""
 
+## Why poisoning n tonight would do nothing, as far as evil knows: "gift_spent" (gift_live_tonight), or
+## "seems_delusional" (its readings already mislead; inferred_delusional). "" when it would.
+static func poison_wasted_on(w, n) -> String:
+	if not gift_live_tonight(w, n):
+		return "gift_spent"
+	return "seems_delusional" if inferred_delusional(w, n) else ""
+
+## Whom the Poisoner visits tonight. It weighs the gift someone claims, what it has learned of them in
+## private, a claimant evil is keeping poisoned, a Warden in the way of tonight's kill, and chance.
+## Michael, Dec 22 (playtest 32927, where it spent three nights on Lian's spent gift):
+##   - someone it would do nothing to (poison_wasted_on) is chosen only when nobody else is left;
+##   - it always walks: "it's not an optional ability". With nobody useful left it still picks someone;
+##   - accusing or voting against evil in public, and having shared a reading that points at evil, don't
+##     count here: the gift someone claims covers it. The Demon's kill still weighs both.
 static func choose_poison_target(w, exclude: String = "") -> String:
 	var m = w.living_with_role("poisoner")
 	if m == null:
@@ -2046,15 +2091,13 @@ static func choose_poison_target(w, exclude: String = "") -> String:
 	var observed = {}
 	var best = ""
 	var best_s = -99.0
+	var best_wasted: bool = true
 	for n in w.living_good():
 		if n.id == exclude:
 			continue
 		var parts = _public_threat(w, n)
-		if not gift_live_tonight(w, n):
-			parts["gift_spent"] = Tuning.Evil.POISON_GIFT_SPENT  # poisoning them tonight would change nothing
-		var hostile = public_hostility(w, n)
-		if hostile > 0.0:
-			parts["publicly_against_us"] = snappedf(hostile * Tuning.Evil.POISON_HOSTILITY_SCALE, 0.01)
+		parts.erase("implicates_us")  # the Demon's reason, not the Poisoner's (Michael, Dec 22)
+		var wasted: String = poison_wasted_on(w, n)
 		var known = intel_threat(m, n.id)
 		if known > 0.0:
 			parts["known_threat"] = known
@@ -2072,9 +2115,16 @@ static func choose_poison_target(w, exclude: String = "") -> String:
 		if w.dlog.live_feed != null and w.dlog.live_feed.enabled:
 			observed[n.id] = {"score": total, "raw_draw": noise_draw, "noise": parts["noise"], "parts": parts.duplicate()}
 		scores[n.id] = {"total": snappedf(total, 0.01), "parts": parts}
-		if total > best_s:
+		if wasted != "":
+			scores[n.id]["wasted"] = wasted
+		# Anyone the poison would work on comes before anyone it wouldn't, whatever they score.
+		if best == "" or (best_wasted and wasted == "") or (best_wasted == (wasted != "") and total > best_s):
 			best_s = total
 			best = n.id
+			best_wasted = wasted != ""
+	for id in observed.keys():
+		if scores[id].has("wasted") != best_wasted:
+			observed.erase(id)  # never in the running tonight
 	w.observe_ranked(m, "poison_ranking", observed, best, Tuning.Evil.POISON_NOISE)
 	w.dlog.think(m.id, "poison_choice", "Poisoner targets %s (score %.2f)%s." % [best, best_s,
 		" (blind guess on the first night)" if w.day == 0 else ""], {"scores": scores})
@@ -3009,6 +3059,8 @@ static func cite(w, n, why: String) -> String:
 		return ""
 	return why
 
+const OWN_READING_REASON = "my own reading pointed at them"
+
 ## A reason evil can give for distrusting someone, grounded only in an active bluff:
 ## a fabricated reading (own or teammate's) already shared that names them, or a fake
 ## sighting of them this NPC has told the player. "" if none (then they stay vague).
@@ -3017,7 +3069,7 @@ static func _bluff_reason_options(w, n, t) -> Array:
 	for e in n.info_log:
 		var d: Dictionary = e["data"]
 		if e.get("fake", false) and e["shared"] and t.id in Gifts.implicated(e):
-			opts.append("my own reading pointed at them")
+			opts.append(OWN_READING_REASON)
 	for mt in mates(w, n):
 		for e in mt.info_log:
 			if e.get("fake", false) and e["shared"] and t.id in Gifts.implicated(e):
