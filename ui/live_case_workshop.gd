@@ -1292,6 +1292,8 @@ func _run_test_juror() -> void:
 		var badge: Dictionary = Live.test_juror(g, value)
 		if badge.get("ready", false):
 			var town: Dictionary = Live.town_note(g, value)
+			if town.is_empty():
+				town = Live.mostly_heard_note(g, value, float(badge.get("lr", -1.0)))
 			if not town.is_empty():
 				badge["town_note"] = town.text
 				badge["town_note_kind"] = town.kind

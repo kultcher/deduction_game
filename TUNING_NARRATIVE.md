@@ -365,7 +365,7 @@ What matters for play:
 
 - **What a case adds:** knowledge the listener did not have, a fresh look at cited cards,
   the joint push from reading them together, and badge-based lift. A case may use only
-  public cards and still help the town act on them. "No new info" is not "no influence."
+  public cards and still help the town act on them. "Already heard" is not "no influence."
 - **Replies match acting suspicion, not the vote.** The stance follows the actual change
   in the direction argued; the scoped read supplies reasons. For eligible single-target
   partial replies where the vote is still short, a dry vote can distinguish being close

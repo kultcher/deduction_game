@@ -893,13 +893,16 @@ The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd
   softened belief NPCs act on (see the shared judge), so about 1 case in 4 shows one grade
   weaker than the deduction alone would earn, never stronger. The same badge sets the case's
   lift with every listener.
-- **"No new info"** (#154, `WorkshopCanvas.town_note`): beside the strength chip, a note
+- **"Already heard"** (#154, `WorkshopCanvas.town_note`; "No new info" until Dec 22): beside the strength chip, a note
   when the case would add little for the town: every card is already public and together
   they add little, an earlier public case of yours today already holds them, or the public
   record settles the subject. A same-day repeat says so; a later-day repeat says "Refreshes
   your day-D argument"; a "suspicious" repeat on firmly argued cards says "Adds no new
   belief, but still presses X" (from 0.15 pressure). Computed for a neutral listener on
   the stored-case rules, without your watch record.
+  **"Mostly heard"** (Michael, Dec 22; `mostly_heard_note`) is its milder level: at least half the case's
+  strength is already heard, and what's left would earn a lower grade than the badge. Only one of them
+  shows, and the grade badge stays as it is.
 - **Canvas controls:** left-drag on empty canvas draws a selection box (the cards inside
   move together; Delete removes them); right-drag or middle-drag pans; the wheel zooms;
   right-click a card for its menu (#162, triage 8.1).
@@ -2028,7 +2031,7 @@ Lantern's offline prototype (#129), then the connections model in game behind a 
 
 **Nov 13–16:** playtests 44542 and 97626 (Michael's first with the switch on) and the
 triage (`docs/archive/playtest_triage_2026-11-13.md`), all of it built in #149–#162:
-stored-case rules, caching and the buy-in fade (#150–#153); "No new info" and
+stored-case rules, caching and the buy-in fade (#150–#153); "Already heard" and
 "suspicious" pressure (#154, #155); the Breathstealer hunts (#157); the player-side
 Workshop fixes (#159); the NPC behaviour batch and the switch turned on by default
 (#160, Nov 16); the approach scene, the Lovers partner proof, the Augur's sightings hint

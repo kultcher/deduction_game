@@ -1,9 +1,9 @@
-## The Workshop's "No new info" note (WorkshopCanvas.town_note; triage 5.2, Michael's
+## The Workshop's "Already heard" note (WorkshopCanvas.town_note; triage 5.2, Michael's
 ## rulings of Nov 14). Beside the Test juror's strength:
 ##
 ## - a case that brings any card the town hasn't heard never gets a note;
-## - public cards that add little together: "No new info";
-## - cards you put to the town today already: "No new info"; under a "suspicious"
+## - public cards that add little together: "Already heard";
+## - cards you put to the town today already: "Already heard"; under a "suspicious"
 ##   premise, "Adds no new belief, but still presses" its subject;
 ## - cards you put to the town on an earlier day: a refresh, not the warning;
 ## - the player's watch record doesn't enter it.
@@ -31,6 +31,7 @@ func check(ok: bool, label: String) -> void:
 
 func _init() -> void:
 	_notes()
+	_mostly()
 	print("Town note: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -101,11 +102,11 @@ func _notes() -> void:
 	check(Live.town_note(g, one).is_empty() and Live.town_note(g, both).is_empty(), "a case of cards the town hasn't heard gets no note")
 	g.public_citations[seer] = true
 	var alone: Dictionary = Live.town_note(g, one)
-	check(alone.get("kind", "") == "none" and str(alone.get("text", "")).begins_with("No new info"), "one card the town already has: \"No new info\" (%s)" % str(alone.get("text", "")))
+	check(alone.get("kind", "") == "none" and str(alone.get("text", "")).begins_with("Already heard"), "one card the town already has: \"Already heard\" (%s)" % str(alone.get("text", "")))
 	check(Live.town_note(g, both).is_empty(), "the same card with one the town hasn't heard: no note")
 	g.public_citations[dowser] = true
 	var weak: Dictionary = Live.town_note(g, both)
-	check(weak.get("kind", "") == "none" and float(weak.adds) > 0.0 and float(weak.adds) < Live.NOTE_ADDS_LITTLE, "two public cards that say little more together: \"No new info\" (they add %.3f)" % float(weak.get("adds", -1.0)))
+	check(weak.get("kind", "") == "none" and float(weak.adds) > 0.0 and float(weak.adds) < Live.NOTE_ADDS_LITTLE, "two public cards that say little more together: \"Already heard\" (they add %.3f)" % float(weak.get("adds", -1.0)))
 	var together: Dictionary = Live.town_note(g, both, float(weak.get("adds", 1.0)) * 0.5)
 	check(together.is_empty(), "public cards that add more than the threshold together are worth presenting: no note")
 
@@ -118,7 +119,7 @@ func _notes() -> void:
 	var filed: int = Live.file(g, both)
 	g.public_presentations[filed] = int(g.w.day)
 	var repeat: Dictionary = Live.town_note(g, both)
-	check(repeat.get("kind", "") == "repeat" and ("#%d" % filed) in str(repeat.get("text", "")), "the same case again the same day: \"No new info\", naming the case (%s)" % str(repeat.get("text", "")))
+	check(repeat.get("kind", "") == "repeat" and ("#%d" % filed) in str(repeat.get("text", "")), "the same case again the same day: \"Already heard\", naming the case (%s)" % str(repeat.get("text", "")))
 	check(_kind(g, _value(g, "good", p[4].id, [seer, dowser])) == "repeat", "the same cards under another premise the same day: the same")
 	# "Suspicious" presses whoever the cards, together, point at; nobody else.
 	var kinds: Dictionary = {}
@@ -129,8 +130,8 @@ func _notes() -> void:
 		if note.get("kind", "") == "presses":
 			pressed = note
 	check(pressed.get("kind", "") == "presses" and "still presses" in str(pressed.get("text", "")), "under \"suspicious\": no new belief, but it still presses them (%s)" % str(pressed.get("text", "")))
-	check(kinds.has("repeat") and kinds.keys().all(func(k): return k in ["presses", "repeat"]), "someone the cards don't point at isn't pressed: plain \"No new info\" (%s)" % str(kinds.keys()))
-	check(_kind(g, one) == "repeat", "a part of what you already argued: \"No new info\"")
+	check(kinds.has("repeat") and kinds.keys().all(func(k): return k in ["presses", "repeat"]), "someone the cards don't point at isn't pressed: plain \"Already heard\" (%s)" % str(kinds.keys()))
+	check(_kind(g, one) == "repeat", "a part of what you already argued: \"Already heard\"")
 	g.public_citations[other] = true
 	check(_kind(g, _value(g, "evil", p[3].id, [seer, dowser, other])) != "repeat", "the same cards with another: not a repeat")
 
@@ -309,3 +310,32 @@ func _press_from_posterior() -> void:
 	check(Live._would_press({}, {"points": points}, "t", {"t": 0.3, "a": 0.3, "b": 0.3}), "a subject in question is pressed by points that point at them")
 	check(not Live._would_press({}, {"points": points}, "t", {"t": 0.999, "a": 0.3, "b": 0.3}), "one the other cards already settle isn't")
 	check(not Live._would_press({}, {"points": {"t": 0.01}}, "t", {"t": 0.3, "a": 0.3, "b": 0.3}), "nor by points too small to press")
+
+
+## The milder level, "Mostly heard" (Michael, Dec 22; playtest 38229): at least half the case is heard already,
+## and what's left would earn a lower grade than its badge. For a case that accuses and one that clears.
+func _mostly() -> void:
+	for type in ["evil", "good"]:
+		var g = _game()
+		var p: Array = g.w.npcs
+		# Three readings about p3: all point at them, or all clear them.
+		var hits: int = 1 if type == "evil" else 0
+		var cards: Array = [2, 5, 6].map(func(i): return _read(g, p[i], "dowser", 1, {"group": [p[3].id], "count": hits}))
+		var pair: Dictionary = _value(g, type, p[3].id, cards.slice(0, 2))
+		var value: Dictionary = _value(g, type, p[3].id, cards)
+		var badge: Dictionary = Live.test_juror(g, value)
+		check(badge.get("category", "") in ["weak", "moderate", "strong", "damning"], "(fixture) \"%s\": the case earns a grade (%s)" % [type, badge.get("category", "")])
+		check(Live.mostly_heard_note(g, value).is_empty(), "\"%s\": nothing the town has heard, no note" % type)
+		g.public_citations[cards[0]] = true
+		if type == "good":
+			# One of two heard: what's left would earn a lower grade, but it's still over half the case.
+			var CaseEval = preload("res://workshop/case_eval.gd")
+			var whole: float = float(Live.listener_reading(g, pair).lr)
+			var rest: float = float(Live.listener_reading(g, pair, "marginal").lr)
+			check(CaseEval.category(rest) != CaseEval.category(whole) and log(rest) > 0.5 * log(whole) and Live.mostly_heard_note(g, pair).is_empty(), "a lower grade from here, but less than half the case heard: no note (x%.2f, x%.2f from here)" % [whole, rest])
+		g.public_citations[cards[1]] = true
+		check(Live.town_note(g, value).is_empty(), "\"%s\": two cards heard and one new isn't \"Already heard\"" % type)
+		var note: Dictionary = Live.mostly_heard_note(g, value)
+		check(note.get("kind", "") == "mostly" and Live.GRADES.find(note.left) < Live.GRADES.find(note.badge) and str(note.text).begins_with("Mostly heard"), "\"%s\": it's \"Mostly heard\" (%s, %s from here)" % [type, note.get("badge", ""), note.get("left", "")])
+		check(note == Live.mostly_heard_note(g, value, float(badge.get("lr", -1.0))), "\"%s\": the same from the badge's own ratio" % type)
+		check(Live.test_juror(g, value).get("category", "") == badge.get("category", ""), "\"%s\": the grade badge itself stays" % type)
