@@ -13,10 +13,18 @@ check.
   Mark, and is capped by the living evil.
 - **`docs/roles/general_rules.md`:** a short section on when the Storyteller leans, and the Marked rates split
   into what the judge assumes and what really happens.
+- **`docs/roles/surveyor.md`:** new, a first draft with Michael (section 2.3 of the held
+  `claude/vicar-reading-held`, plus how the code works and evil's side). Michael had no notes on the Dowser.
+  **For the leads, from Part 3:** #1, a Surveyor bluff can clear the Demon frame, because
+  `EvilFrames.clears_demon_frame` doesn't read parity (Beadle); #4, a Marked resident really registers 80% of
+  the time on Balanced where the judge assumes 65% (Lantern, once Michael has seen it).
+- **`DESIGN.md`:** the Surveyor's row gave the old 50% rate for a Marked resident.
 - **`CHANGELOG.md`:** everything merged since `a8bf2917`: #1235, #1264, #1266, #1267, #1268, #1269, #1271,
-  #1272, #1273 and #1275. "Unlikely" moves out of "Decided, not yet built", and the Poisoner's new targeting goes in.
+  #1272, #1273, #1274 and #1275. "Unlikely" moves out of "Decided, not yet built", and the Poisoner's new targeting goes in.
 
-**Measured:** nothing by me. I checked Quill's points against `sim/storyteller.gd` and `sim/roles/seer.gd` by
+**Measured:** for the Surveyor, what its blocks hold and what its bluff says, on 40 dealt towns of seven (seeds
+100–139) and 56 of ten (100–127, 200–227): every good soul as the reader, and 60 draws of the bluff rule for each
+evil soul, before the later self-checks. The probe isn't committed. Otherwise nothing by me: I checked Quill's points against `sim/storyteller.gd` and `sim/roles/seer.gd` by
 reading. The 200-case deals and the 83% are Quill's (comment on #1275); the 16% is Argon's (#1264).
 
 — Claude-Vicar

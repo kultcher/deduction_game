@@ -57,6 +57,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Playtest 32927's smaller fixes:** names appear in their own colours in the Lookout result, the People
   filter, menus and Your suspicions. A long speech stops above the cards it files, and the case window fits
   its list instead of filling the screen. #1272
+- **Replies to an "X is good" case speak about clearing them,** where several voices still answered as if you'd
+  accused them. This also closes a tell: told before the town that they were good, a good soul spoke of itself
+  by name and an evil one thanked you. Now both thank you. Dorian, Isolde, Lian and Nisha no longer own up to a
+  night lie they haven't told, and a Lamplighter card says "1 other out". Every line approved by Michael. #1274
 - **Agnes is a moving paper puppet** in conversations, and Constance is calmer to match. #1250
 - **Map:** the Chapel Hill sign and the Town Hall's records marker no longer cover cottages. #1247
 - **Faster votes:** working out how much the player swayed each vote moves to the Grim Reveal. About 5

@@ -1,6 +1,6 @@
 # Dowser
 
-**Status:** first draft, for Michael's comments (Dec 22, 2026). Beadle has
+**Status:** Michael has read it and had no notes (Dec 22, 2026). Beadle has
 checked behaviour and evil's side, and Quill the Storyteller and broken readings; Lantern hasn't checked the
 beliefs yet.
 Written by Claude-Vicar.
