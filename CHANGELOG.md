@@ -74,6 +74,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 ### Decided, not yet built
 - **The Poisoner stops poisoning a spent gift it was told about in private** (Michael). Today it counts a gift as spent
   only if it was claimed in public, so someone who quietly says "I'm the Clerk" becomes a likelier target. Beadle.
+- **Evil can keep a Night Watch or a Confessor poisoned** instead of killing them (Michael), as it can a Seer, Dowser or
+  Magistrate today. Beadle.
 
 ## Dec 22, 2026
 

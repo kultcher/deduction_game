@@ -1,6 +1,6 @@
 # Poisoner
 
-**Status:** first draft, for Michael's comments (Dec 22, 2026). Beadle has checked how it chooses and
+**Status:** first draft; Michael has answered two of its questions (Dec 23, 2026). Beadle has checked how it chooses and
 behaves. Lantern hasn't checked how the town reckons with it.
 Written by Claude-Vicar.
 
@@ -43,6 +43,7 @@ town's side in place of evil's.
 - **It ignores a sighting of evil told to the whole town.**
 - **It can keep a strong gift poisoned instead of having it killed** (Dec 20). A living Seer who misleads is worth
   more to evil than a dead one.
+  This covers a Night Watch and a Confessor too (Dec 23), as well as a Seer, Dowser or Magistrate.
 
 ## What the town can work out
 
@@ -194,7 +195,7 @@ kill.
 | | Should | Does today | Who |
 |---|---|---|---|
 | 3 | A spent gift it was told about in private is a last resort too (Dec 23) | Decided, not built yet. Whether a gift is spent goes by public claims only. So someone who privately tells it "I'm the Clerk" looks *more* worth poisoning (1.5), though that gift is long spent. Beadle confirms it from the code, and would treat a gift told in private as if it were claimed in public. | Beadle |
-| 4 | Keep a "strong ongoing gift" poisoned (Dec 20) | It can only happen to a Seer, a Dowser or a Magistrate. Evil has to check their readings against what it knows, and those are the only ongoing gifts it checks. A Night Watch, Confessor or Augur is never kept. Beadle confirms it from the code: evil could judge all three, but it's a real addition. | Michael, Beadle |
+| 4 | Evil can keep a Night Watch or a Confessor poisoned too (Dec 23) | Decided, not built yet. It can only happen to a Seer, a Dowser or a Magistrate, because those are the only ongoing gifts whose readings evil checks against what it knows. Beadle confirms from the code that evil could judge the other two. The Augur wasn't asked for. | Beadle |
 | 5 | Not ruled | Nothing steers its bluff toward a gift that walks, so it may claim to stay home while being seen out most nights. For the Changeling, which also walks every night, Michael chose no steering either way (Dec 12). | Michael |
 
 *Rows 1 and 2, on town-wide sightings and sparing someone kept poisoned, are built (#1300).*
