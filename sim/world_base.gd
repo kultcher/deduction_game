@@ -116,7 +116,12 @@ var player_vigil_seen: Array = []
 ## A scripted case (the tutorial): what it fixes instead of rolling. Empty for every ordinary case
 ## (sim/scripted_case.gd).
 var scripted: Dictionary = {}
-var player_loc = ""
+var player_loc = "":
+	set(at):
+		player_loc = at
+		if at != "" and not at in player_visits.get(time_key(), []):
+			player_visits[time_key()] = player_visits.get(time_key(), []) + [at]
+var player_visits: Dictionary = {}   # time_key -> [places the Demonologist went], for "You were there!" (Mind.answer_today)
 var phase_player_loc = ""   # where the Demonologist spent the phase now ending (the Hexer's wariness)
 
 var game_over = false

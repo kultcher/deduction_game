@@ -167,6 +167,9 @@ func _main_ui() -> void:
 	_check(scene.roll_button.visible and scene.roll_window.visible and scene.g.prediction_spoiled and scene.g.w.rng.state == state, "Debug opens inspector without RNG and preserves unscored identification rule")
 	MainRoles.set_pinned(scene, true)
 	_check(scene.roles_dock.visible and scene.roll_window.visible and scene.g.w.rng.state == state, "pinned Roles and live inspector coexist without changing game RNG")
+	# A fixed deal: the title screen's is random, and a rare one makes no roll while setting up (seeds
+	# 224 and 231 of 1 to 300, with seven people), which failed main's CI once (Bailiff, Dec 23).
+	scene.seed_box.value = 1
 	scene._new_case()
 	_check(scene.roles_pinned and scene.g.debug_overlay and scene.roll_window.feed == scene.g.decision_feed and not scene.g.decision_feed.records.is_empty(), "new case preserves pin/debug preferences and binds the inspector to fresh setup checks")
 	scene.debug_check.button_pressed = false

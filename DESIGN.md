@@ -425,7 +425,9 @@ plans; evil bluffers answer the same way and fake the result.
 **Warden saves.** After a quiet night (Demon alive) on which a good Warden guarded
 someone, the Warden believes they made the save with confidence 1 / (1 + living public
 Veteran claims other than themselves). At 0.5 or more they believe it: their trust in the
-protectee rises, and if they trust the protectee enough they tell them.
+protectee rises, and if they trust the protectee enough they tell them. Coming out before the
+town, a Warden tells of the saves so far, and once out tells each new one at the next meeting. An evil
+Warden bluff tells its made-up ones the same way (Michael, Dec 22).
 
 What a listener makes of a claimed save (Michael, Dec 22; it was a flat 70%) depends on what else
 could explain the quiet night:
@@ -893,13 +895,16 @@ The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd
   softened belief NPCs act on (see the shared judge), so about 1 case in 4 shows one grade
   weaker than the deduction alone would earn, never stronger. The same badge sets the case's
   lift with every listener.
-- **"No new info"** (#154, `WorkshopCanvas.town_note`): beside the strength chip, a note
+- **"Already heard"** (#154, `WorkshopCanvas.town_note`; "No new info" until Dec 22): beside the strength chip, a note
   when the case would add little for the town: every card is already public and together
   they add little, an earlier public case of yours today already holds them, or the public
   record settles the subject. A same-day repeat says so; a later-day repeat says "Refreshes
   your day-D argument"; a "suspicious" repeat on firmly argued cards says "Adds no new
   belief, but still presses X" (from 0.15 pressure). Computed for a neutral listener on
   the stored-case rules, without your watch record.
+  **"Mostly heard"** (Michael, Dec 22; `mostly_heard_note`) is its milder level: at least half the case's
+  strength is already heard, and what's left would earn a lower grade than the badge. Only one of them
+  shows, and the grade badge stays as it is.
 - **Canvas controls:** left-drag on empty canvas draws a selection box (the cards inside
   move together; Delete removes them); right-drag or middle-drag pans; the wheel zooms;
   right-click a card for its menu (#162, triage 8.1).
@@ -1500,13 +1505,14 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
 
 ### Night choices
 
-- **Kill choice:** threat (public info claims, a Seer extra, readings implicating evil,
-  hostility), opportunity (lives alone), temperament, minus penalties (preserve the
+- **Kill choice:** threat (public info claims, a Seer extra, hostility), opportunity (lives alone), temperament, minus penalties (preserve the
   Demon frame while more than 4 live, harder each kill night a strong claimant kept as that frame has survived (`SPARED_FRAME_NIGHT_GROWTH`, at most two nights, never a known accuser; spared suspicion, Michael Dec 13), and the scapegoat half as much (`MINION_FRAME_KILL_SPARE`); spared by Clemency; previous failures; a door the
   player promised to ward). Noise only matters between
   close candidates. A claimed start-knowledge gift spent after night 0 scores nothing for
-  its claim, and readings it has already shared no longer count as implicating evil
-  (killing it unsays nothing). 3% of nights the demon skips its top three. Among its top
+  its claim, and any gift used up for good takes 2 off (`KILL_GIFT_SPENT`; not the Veteran or the Sexton,
+  which have rules of their own). Having shared a reading that points at evil doesn't count: the claim
+  covers it, and a murder makes the town believe the victim's old readings more (Michael, Dec 22). A reading told to evil in
+  private by someone who hasn't claimed before the town still counts. 3% of nights the demon skips its top three. Among its top
   three that are close enough to choose between, it marks down a death that would prove too much: the town trusts a murdered soul's
   readings, so each death is judged by how guilty it would leave evil looking, on the readings
   already shared (Michael, Dec 10; playtest 73881, note 8).
@@ -1525,27 +1531,27 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
 - **Poisoner sense** (Michael, Dec 22; playtest 32927): someone the poison would do nothing to tonight
   (a spent gift, judged from public claims, or someone evil takes to be Delusional) is chosen only when
   nobody else is left. It always walks, since poisoning isn't an optional ability, unless the Demon's
-  victim is the last good soul. It weighs the gift someone claims and what it has learned of them (told
-  in private, or a sighting of evil told to the town), not who has accused evil in public or shared a
-  reading that points at evil; the Demon's kill weighs those. It poisons a suspected Warden on
+  victim is the last good soul. It weighs the gift someone claims and what it has learned of them in
+  private, not who has accused evil in public, told the town of seeing evil out, or shared a reading that
+  points at evil. The Demon's kill weighs the first two. It poisons a suspected Warden on
   nights the Demon goes for someone prominent, and can poison a claimed Veteran first so the kill lands.
 - **On the block**, with no Scion fallback, the Demon backs any live counter-nomination
   (survival overrides cover) and may cast the vote that ties and clears its minion.
 
 ### Decided and open directions (evil)
 
-- **Evil backs into a bluff** in four cases:
+- **Evil backs into a bluff** in five cases:
   - **Its planned gift is taken:** if it hasn't claimed yet and someone else claims its gift first, it takes a
     spare from evil's bluff list (`switch_taken_bluff`, #390).
   - **Caught out at night:** pressed again about a night out, it may claim a walking gift that explains it, in
     private or at the podium. Only from its own spares; with none, it stays put.
   - **A deliberate double claim:** a Minion may take a gift it has heard someone claim, to cast doubt on them.
   - **The Martyr's declaration:** an evil soul that declares switches its bluff to Martyr.
-
-  **Decided, not live (Michael, Dec 22):** before claiming, evil drops a planned Lamplighter once it learns a Night
-  Watch is in play. A rumour or a reading naming two people is enough. It prefers a spare that stays home at night;
-  with no spare, it guesses at a gift from the claims it knows, keeping an accidental double claim unlikely. The
-  Sexton isn't covered.
+  - **A Night Watch is in play** (Michael, Dec 22; `sim/lamp_bluff.gd`): before claiming, evil drops a planned
+    Lamplighter once it learns of one. A claim, a rumour, or a reading naming two people is enough, but not one
+    evil made up or broke. It takes a spare that stays home at night first, otherwise the next on its list. With
+    no spare it guesses at a gift on the script that it has no sign anyone holds, leaving hinted gifts for last.
+    The Sexton isn't covered.
 
   **Not going ahead:** switching just because another gift would serve better (closed unbuilt, Michael, Nov 20).
 - **Throw a teammate under the bus** beyond what the override gives: a pressured minion
@@ -2028,7 +2034,7 @@ Lantern's offline prototype (#129), then the connections model in game behind a 
 
 **Nov 13–16:** playtests 44542 and 97626 (Michael's first with the switch on) and the
 triage (`docs/archive/playtest_triage_2026-11-13.md`), all of it built in #149–#162:
-stored-case rules, caching and the buy-in fade (#150–#153); "No new info" and
+stored-case rules, caching and the buy-in fade (#150–#153); "Already heard" and
 "suspicious" pressure (#154, #155); the Breathstealer hunts (#157); the player-side
 Workshop fixes (#159); the NPC behaviour batch and the switch turned on by default
 (#160, Nov 16); the approach scene, the Lovers partner proof, the Augur's sightings hint

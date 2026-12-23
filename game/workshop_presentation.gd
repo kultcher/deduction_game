@@ -164,10 +164,13 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	# Log only: the stored suspicion before the 0 floor, and the chance it acts on, beside the
 	# bounded value the stance reads (Michael, Dec 21; playtest 35941: strong cases logged
 	# 0.000 -> 0.000 while the listener's chance moved 13% -> 18%, below the prior).
+	# Whether they already meant to hang the case's subject, before it (_vote_beside_answer; Michael, Dec 22).
+	var hang_before: bool = _hang_vote(g, n, headline.conclusion, []).get("yes", false)
 	var raw_before: float = float(n.suspicion.get(stance_subject, 0.1))
 	var acting_before: float = _acting_chance(g, listener_key, stance_subject)
 	# What they believed before this case, for its claims' credibility snapshot (Muse #6; Codex on #959).
 	var beliefs_then: Dictionary = preload("res://game/credibility.gd").beliefs_now(n)
+	var items_before: Array = _judged_items(g, listener_key)
 	var initial_span = Profiler.open("initial_refresh")
 	Mind.refresh_beliefs(g.w, n, " (interpreted presentation)")
 	Profiler.close(initial_span)
@@ -178,6 +181,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		state.attention_focus = previous_focus
 		Mind.refresh_beliefs(g.w, n, " (presentation refused: no shared plan)")
 		return _unavailable(g, n, card, "ownership", state.get("issues", ["Ownership was not activated."]))
+	var items_after: Array = _judged_items(g, listener_key)   # read here: later refreshes in this command move them again
 	var plan: Dictionary = g._workshop_plans[listener_key]
 	var next_sd: Dictionary = state.get("source_doubt", {})
 	var next_th: Dictionary = state.get("theories", {})
@@ -427,7 +431,8 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	elif repeated_same_audience:
 		spoken_line = Presentations.render_repeat(n, venue != "private", base_canonical, tic_mem, str(root.conclusion.get("type", "")))
 	else:
-		spoken_line = Presentations.render_workshop_reply(g.w, n, Presentations.with_cause(root.conclusion, root.get("workshop_case", {})), targets, assessment, plan.prepared.view, snapshot, voiced_stance, already_aligned and not fell, fresh.is_empty() and not fell, base_canonical, tic_mem, _partial_vote_gap(g, n, root.conclusion, targets, voiced_stance))
+		spoken_line = Presentations.render_workshop_reply(g.w, n, Presentations.with_cause(root.conclusion, root.get("workshop_case", {})), targets, assessment, plan.prepared.view, snapshot, voiced_stance, already_aligned and not fell, fresh.is_empty() and not fell, base_canonical, tic_mem, _partial_vote_gap(g, n, root.conclusion, targets, voiced_stance),
+			_vote_beside_answer(g, n, root.conclusion, targets, voiced_stance, hang_before))
 		if hub_voiced_tail != "":
 			spoken_line["text"] = str(spoken_line["text"]) + Mind.Dialogue.apply_tics(n.id, hub_voiced_tail, tic_mem)
 	var descriptor_special: String = text if trapped_out else base_canonical
@@ -467,6 +472,11 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	for ce in g._workshop_evaluations.get(listener_key, {}).get("proposal", {}).get("connections", {}).get("cases", {}).get("entries", []):
 		if str(ce.get("key", "")) == "case:" + str(key):
 			stance_data["case_push"] = float(ce.get("lean", {}).get(push_target, 0.0))
+	# How far the case's own cards moved the listener on its target. `case_push` is only what the case adds
+	# beyond them, so it's 0 for a case made of sightings, traces and kills, which are always judged
+	# together: that read as "this case did nothing" (playtest 38229, case #156; Lantern and Quill). Log only.
+	if push_target != n.id:
+		stance_data["cards_push"] = cards_push(items_before, items_after, snapshot.selected, push_target)
 	if stance_after >= 0.0:
 		# The values the voiced stance was read from, before later refreshes in this command (the
 		# trust cost, a smear's backlash) move the belief again: the I2 probe's reject_reason reads
@@ -504,23 +514,55 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 ## as they stand and restores the random stream, the log and the meeting, so nothing changes but
 ## the words.
 static func _partial_vote_gap(g, n, conclusion: Dictionary, targets: Array, voiced_stance: String):
+	if voiced_stance != "partial":
+		return null
+	var dv: Dictionary = _hang_vote(g, n, conclusion, targets)
+	if dv.is_empty() or bool(dv.get("yes", false)) or dv.get("margin") == null:
+		return null
+	return float(dv.margin)
+
+## The listener's vote to hang the one person a case accuses, as a dry run (MindVote.dry_vote), or {}
+## when the case isn't an accusation of one living person other than them.
+static func _hang_vote(g, n, conclusion: Dictionary, targets: Array) -> Dictionary:
 	# An evil listener speaking through its cover reaches here as its shadow (its good self), and
 	# uses the same lines, from the good self's vote (Michael, Dec 16: evil speaking through cover
 	# uses the same partial-move replies). Only a bare evil mind, which never voices a good reply,
 	# is left out.
-	if voiced_stance != "partial" or targets.size() > 1 or (n.is_evil() and not n.is_shadow):
-		return null
+	if targets.size() > 1 or (n.is_evil() and not n.is_shadow):
+		return {}
 	if str(conclusion.get("type", "")) not in Presentations.PARTIAL_VOTE_TYPES:
-		return null
+		return {}
 	# A filed case comes with no targets: its subject is the conclusion's.
 	var subject: String = str(targets[0]) if targets.size() == 1 else str(conclusion.get("a", conclusion.get("target", "")))
 	var t = g.w.by_id.get(subject)
 	if t == null or not t.alive or subject == n.id:
-		return null
-	var dv: Dictionary = preload("res://sim/mind_vote.gd").dry_vote(g.w, n, subject)
-	if dv.is_empty() or bool(dv.get("yes", false)) or dv.get("margin") == null:
-		return null
-	return float(dv.margin)
+		return {}
+	return preload("res://sim/mind_vote.gd").dry_vote(g.w, n, subject)
+
+## What holds a vote back that no better case would change: fear of the Revenant's curse, a claimed
+## Ill-Omened, or someone they'd sooner hang on the block.
+const VOTE_COSTS_NOT_EVIDENCE = ["revenant_curse", "ill_omened_cost", "prefers_block"]
+
+## Where the answer alone would mislead about the vote (Michael, Dec 22): "no_hang" when they accept the
+## case but wouldn't hang its subject on it, "would_hang" when they turn it down but meant to hang them
+## before it and still do, else "". "Not enough to hang them" asks for more evidence, so it's not said when
+## evidence isn't what holds them back: one of the costs above, or a Martyr keeping its declaration open
+## (no margin). Nothing changes but the words.
+static func _vote_beside_answer(g, n, conclusion: Dictionary, targets: Array, voiced_stance: String, hang_before: bool) -> String:
+	if voiced_stance not in ["accept", "reject"]:
+		return ""
+	var dv: Dictionary = _hang_vote(g, n, conclusion, targets)
+	if dv.is_empty():
+		return ""
+	var yes: bool = bool(dv.get("yes", false))
+	if voiced_stance == "reject":
+		return "would_hang" if hang_before and yes else ""
+	if yes or dv.get("margin") == null:
+		return ""
+	var margin: float = float(dv.margin)
+	for k in VOTE_COSTS_NOT_EVIDENCE:
+		margin -= float(dv.get("parts", {}).get(k, 0.0))
+	return "no_hang" if margin < 0.0 else ""
 
 ## The cards a listener weighed and believed: what they attended to, less the reports their
 ## own knowledge rejected (as the jury drops them; Codex P2 on #215).
@@ -641,6 +683,38 @@ static func held_back_chance(posterior: Dictionary, withheld: Dictionary, target
 ## (proposal.connections.posterior), or -1 if it has none. Log only.
 static func _acting_chance(g, listener_key: String, subject: String) -> float:
 	return float(g._workshop_evaluations.get(listener_key, {}).get("proposal", {}).get("connections", {}).get("posterior", {}).get(subject, -1.0))
+
+## The items the listener's last connections refresh judged (each [{"key", "cards", "lean"}]). Log only.
+static func _judged_items(g, listener_key: String) -> Array:
+	return g._workshop_evaluations.get(listener_key, {}).get("proposal", {}).get("connections", {}).get("items", [])
+
+## How much more the items connected to these cards say against `target` in `after` than in `before`, in
+## the judge's log-odds (attention included, the acting squash not). A card the listener already held
+## counts only for what hearing it again adds. Items are matched by card, not by key, and the set of cards
+## grows until it holds every item it touches on either side, so whatever didn't change cancels: a
+## teller's second reading makes a new item of both, and a Hexer's "day" item overlaps the ordinary items
+## of its cards (Codex on #1301, twice). Log only.
+static func cards_push(before: Array, after: Array, ids: Array, target: String) -> float:
+	var touched: Dictionary = {}
+	for it in after:
+		if it.cards.any(func(id): return id in ids):
+			for id in it.cards:
+				touched[id] = true
+	var size: int = -1
+	while size != touched.size():
+		size = touched.size()
+		for it in before + after:
+			if it.cards.any(func(id): return touched.has(id)):
+				for id in it.cards:
+					touched[id] = true
+	var out: float = 0.0
+	for it in after:
+		if it.cards.any(func(id): return touched.has(id)):
+			out += float(it.lean.get(target, 0.0))
+	for it in before:
+		if it.cards.any(func(id): return touched.has(id)):
+			out -= float(it.lean.get(target, 0.0))
+	return out
 
 static func bounded_suspicion(n, subject: String, missing: float = 0.1) -> float:
 	return clampf(float(n.suspicion.get(subject, missing)), 0.0, Tuning.Mind.MAX_SUSPICION)

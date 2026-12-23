@@ -149,6 +149,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SEXTON` | `{ "toll_few_left": 0.35, "toll_per_dead": 0.1, # Telling of the toll. The bel...` |  | `sim/roles/sexton.gd` |
 | `REGISTRAR` | `{ "public_threat_bonus": 0.75, # the Demon's extra interest in a claimed Regi...` |  | `sim/roles/registrar.gd` |
 | `PSYCHOLOGIST` | `{ "conversation_nudge": 0.5, }` |  | `sim/roles/psychologist.gd` |
+| `SURVEYOR_SAME_WITH_DEMON` | `0.65` | A Surveyor bluffer speaking of the block its frame shares with the Demon says "same" this often, "mixed" the rest (Michael, Dec 22), against 35% beside any other teammate. On a block of just the two it never says "mixed" (surveyor.gd mixed_points_at_demon). | `sim/roles/surveyor.gd` |
 | `HEXER` | `{"phase_probs": [0.25, 0.4, 0.6], "threat_slope": 0.3, "busy_slope": 0.08, "o...` | The Hexer, a day-killing demon (sim/roles/daykiller.gd): its chance to hex where it stands, by phase, before threat and crowd; the evening floor so it isn't trapped by its own schedule. | `sim/roles/daykiller.gd`, `workshop/live_activity_factors.gd` |
 | `BREATHSTEALER` | `{ # Nov 14 (Michael: silence on about 90% of days): it hunts in free phases (...` |  | `sim/roles/breathstealer.gd` |
 | `REVENANT` | `{ "place_totem_probs": [0.45, 0.6, 1.0], "curse_voter_eff": 0.15, "evil_vote_...` |  | `sim/roles/revenant.gd` |
@@ -727,6 +728,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `KILL_IDENTIFIER_ROLES` | `["seer", "augur", "dowser", "confessor", "nightwatch"]` | Gifts that can point at the Demon or clear people get one shared bonus on top (Michael, Nov 20; Night Watch added Nov 29 at 3.5 + 1.0 = 4.5). | `sim/evil.gd` |
 | `KILL_IDENTIFIER_BONUS` | `1.0` |  | `sim/evil.gd`, `sim/roles/seer.gd` |
 | `KILL_SPENT_INFO_CLAIM` | `0.0` |  | `sim/evil.gd` |
+| `KILL_GIFT_SPENT` | `-2.0` | Off for someone whose claimed gift is used up for good (Michael, Dec 22): a cost, not a last resort, since a kill still takes away a voice and a vote. Not the Veteran or the Sexton, whose own rules say when they're worth killing (Evil.gift_used_up). | `sim/evil.gd` |
 | `KILL_IMPLICATES_US` | `2.0` |  | `sim/evil.gd` |
 | `KILL_HOSTILITY_SCALE` | `0.8` |  | `sim/evil.gd` |
 | `KILL_LIVES_ALONE` | `0.7` |  | `sim/evil.gd` |
@@ -741,7 +743,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `FRAME_PLENTY` | `0.6` | Two frames, step 3, the brakes (Michael, Dec 12): once the town's chance that a frame is evil, read from the public record as FabricationCheck reads it, reaches this, evil's next lie goes to the other frame; with both this suspected, its lies and accusations spare everyone. Noticed on the Demon's Insight roll (FABRICATION_NOTICE_BASE + _INSIGHT x Insight) each day. | `sim/evil_frames.gd` |
 | `KILL_BETTER_HANGED` | `-3.0` | Better hanged than killed (Michael, Dec 6): someone who has claimed a burden before the town, or whom a shared Rumormonger reading names, is worth less to the Demon's kill the more the town suspects them: KILL_BETTER_HANGED x the town's heat on them (so -1.5 at heat 0.5, like a known Ill-Omened holder), from KILL_BETTER_HANGED_MIN_HEAT up. Below it, no change: a trusted gift-holder stays a target. Values approved by Michael (Dec 7); he finds -3.0 a bit strong, so it is one to watch. | `sim/evil.gd` |
 | `KILL_INFERRED_DELUSIONAL` | `-3.0` | Spare the Delusional (Michael, Dec 20; smarter evil 3.1): a good soul evil takes to be Delusional (a shared reading evil knows is false, that nothing else explains; Evil.inferred_delusional) is worth this much less to the Demon's kill, whatever the town thinks of it, since its readings mislead the town while it lives. About a claimed identifier's whole worth, so a Delusional Seer falls to an ordinary soul's priority. A flat spare, not the better-hanged rule's heat gate (Michael chose it, Dec 20); −3.0 approved by Michael (Dec 20). | `sim/evil.gd` |
-| `KILL_KEEP_POISONED` | `-4.0` | A claimant evil is keeping poisoned (smarter evil 3.2, Michael, Dec 20; POISON_KEEP_* below): spared like a frame, while a Poisoner lives. Approved by Michael (Dec 20-21; #1187). | `sim/evil.gd` |
+| `KILL_KEEP_POISONED` | `-8.0` | A claimant evil is keeping poisoned (smarter evil 3.2, Michael, Dec 20; POISON_KEEP_* below): spared like a frame, while a Poisoner lives. Approved by Michael (Dec 20-21; #1187). −4 → −8 (Michael, Dec 22): of seven kept, the Demon killed six, since those worth keeping are the ones it most wants dead, often at 8 to 12 points. | `sim/evil.gd` |
 | `KILL_BETTER_HANGED_MIN_HEAT` | `0.35` |  | `sim/evil.gd` |
 | `KILL_VETERAN_SPENT` | `0.3` |  | `sim/evil.gd` |
 | `KILL_VETERAN_WITH_POISON` | `0.6` |  | `sim/evil.gd` |

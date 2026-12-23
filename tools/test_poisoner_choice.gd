@@ -3,12 +3,14 @@
 ##   - someone the poison would do nothing to (a spent gift, or one evil takes to be Delusional) is chosen
 ##     only when nobody else is left, whatever they score;
 ##   - it always walks: with nobody useful left it still picks someone;
-##   - accusing evil in public, or having shared a reading that points at evil, counts for nothing here,
-##     and still counts for the Demon's kill.
+##   - accusing evil in public, a sighting of evil told to the town, or having shared a reading that points at
+##     evil, counts for nothing here; the first two still count for the Demon's kill;
+##   - the Demon takes some off for a gift used up for good, but not a Veteran's or a Sexton's.
 ##   godot --headless --path . --script res://tools/test_poisoner_choice.gd
 extends SceneTree
 
 const Evil = preload("res://sim/evil.gd")
+const Tuning = preload("res://sim/tuning.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var checks := 0
@@ -100,7 +102,39 @@ func _run() -> void:
 	check(pp.has("info_claim"), "the gift they claim does")
 	Evil.choose_kill_target(w)
 	var kp: Dictionary = _scores(w, "kill_choice")[dowser.id]["parts"]
-	check(kp.has("implicates_us") and kp.has("publicly_against_us"), "both count for the Demon: %s" % str(kp))
+	check(kp.has("publicly_against_us") and not kp.has("implicates_us"), "for the Demon the accusation counts, and the shared reading doesn't (Michael, Dec 22): %s" % str(kp))
+	check(not kp.has("gift_spent"), "nothing off for a gift that still works")
+	# The same count told to the Demon itself: covered by the claim once it's public, not before (Codex on #1300).
+	var demon = w.demon()
+	for k in demon.intel.keys():
+		if str(demon.intel[k].get("about", "")) == dowser.id:
+			demon.intel.erase(k)
+	Evil.intel_from_share(w, demon, dowser, {"kind": "reading", "entry": dowser.info_log[-1], "about": "", "from": dowser.id, "key": "reading:test"})
+	Evil.choose_kill_target(w)
+	check(not _scores(w, "kill_choice")[dowser.id]["parts"].has("known_threat"), "told to the Demon in private too, the reading still doesn't count for a public claimant")
+	dowser.claim_public = false
+	Evil.choose_kill_target(w)
+	check(float(_scores(w, "kill_choice")[dowser.id]["parts"].get("known_threat", 0.0)) == 2.0, "for someone who hasn't claimed before the town, it does")
+	dowser.claim_public = true
+	check(is_equal_approx(float(_scores(w, "kill_choice")[clerk.id]["parts"].get("gift_spent", 0.0)), Tuning.Evil.KILL_GIFT_SPENT), "the Clerk's used-up gift takes some off")
+	clerk.claimed_role = "veteran"
+	check(not Evil.gift_used_up(w, clerk), "a claimed Veteran is weighed by its own rules")
+	clerk.claimed_role = "clerk"
+
+	# A sighting of evil told to the whole town: the Demon counts it, the Poisoner doesn't, until it's told in
+	# private too (Michael, Dec 22).
+	var teller = w.living_good().filter(func(x): return x != clerk and x != dowser)[0]
+	var d = w.demon()
+	for m in [d, p]:
+		for k in m.intel.keys():
+			if str(m.intel[k].get("about", "")) == teller.id:
+				m.intel.erase(k)
+	var item := {"kind": "sighting", "about": d.id, "block": d.home_block, "day": 1, "from": teller.id, "key": "saw:test"}
+	for m in [d, p]:
+		Evil.intel_from_share(w, m, teller, item, true)
+	check(Evil.intel_threat(d, teller.id) == 2.0 and Evil.private_threat(p, teller.id) == 0.0, "told to the town: it counts for the Demon alone")
+	Evil.intel_from_share(w, p, teller, item)
+	check(Evil.private_threat(p, teller.id) == 2.0, "told the Poisoner in private as well: it counts")
 
 	# Nobody useful left: it still walks. Every other good soul is dead.
 	for n in w.living_good():
