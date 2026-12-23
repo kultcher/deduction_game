@@ -3318,7 +3318,8 @@ static func intel_from_share(w, m, speaker, item: Dictionary) -> void:
 			var gifted: bool = item["kind"] == "role_hint" or (C.ROLES.get(r, {}).get("align", "") == "good")
 			if gifted and speaker.id != m.id and not speaker.is_evil():
 				var tw: float = Tuning.Social.EVIL_ROLE_CLAIM_THREAT if item["kind"] == "role_claim" else Tuning.Social.EVIL_ROLE_HINT_THREAT
-				add_intel(w, m, "threat", speaker.id, tw, ("says they are the %s" % C.role_name(r)) if item["kind"] == "role_claim" else "hinted at their gift")
+				add_intel(w, m, "threat", speaker.id, tw, ("says they are the %s" % C.role_name(r)) if item["kind"] == "role_claim" else "hinted at their gift",
+					{"package": str(item.get("package", ""))} if item["kind"] == "role_hint" else {})  # the family, for LampBluff.guess (Codex on #1308)
 		"opinion", "case", "unease":
 			if about != "" and w.by_id[about].is_evil():
 				var threat_w: float = 0.5 if item["kind"] == "unease" else 1.0

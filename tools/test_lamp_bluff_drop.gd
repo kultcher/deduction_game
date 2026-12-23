@@ -10,6 +10,7 @@ const Game = preload("res://game/game.gd")
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const Evil = preload("res://sim/evil.gd")
 const Lamp = preload("res://sim/lamp_bluff.gd")
+const Social = preload("res://sim/social.gd")
 const C = preload("res://sim/content.gd")
 
 var checks := 0
@@ -208,7 +209,7 @@ func _guesses() -> void:
 			break
 	check(pkg != "", "a gift family covering some of what's left (setup only)")
 	if pkg != "":
-		t.m.hearsay.append({"kind": "role_hint", "from": goods[-1].id, "about": goods[-1].id, "package": pkg})
+		Social._deliver(w, goods[-1], t.m, {"kind": "role_hint", "about": goods[-1].id, "from": goods[-1].id, "package": pkg, "key": "role_hint:" + goods[-1].id})
 		var seen: Dictionary = {}
 		for i in range(12):
 			w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, draw, size): return i % size if topic == "lamp_bluff_guess" else draw

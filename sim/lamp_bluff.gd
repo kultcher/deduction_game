@@ -135,9 +135,10 @@ static func guess(w, n, told_window: bool) -> String:
 ## The gifts n has a hint of: a family a good soul said its gift belongs to, or a Registrar's list.
 static func _hinted(w, n) -> Array:
 	var out: Array = []
-	for h in n.hearsay:
-		if str(h.get("kind", "")) == "role_hint" and _good(w, str(h.get("from", ""))):
-			for r in C.HINT_PACKAGES.get(str(h.get("package", "")), {}).get("roles", []):
+	for k in n.intel:
+		var it: Dictionary = n.intel[k]
+		if str(it.get("package", "")) != "" and _good(w, str(it.get("about", ""))):
+			for r in C.HINT_PACKAGES.get(str(it["package"]), {}).get("roles", []):
 				out.append(str(r))
 	var lists: Array = []
 	for k in n.intel:
