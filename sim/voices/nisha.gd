@@ -225,6 +225,7 @@ const LINES = {
 	"present_partial_attention": "I didn't integrate every peripheral card in that submission.",
 	"present_false_self": "Hard stop: I have firsthand knowledge of my own actions, so that premise is false.",
 	"present_false_known": "Your account contradicts something I know firsthand.",
+	"present_self_unsure": "I can't confirm that of myself, and I can't rule it out.",
 	"present_circumstantial_only": "That flags a suspicious pattern and falsifies the home alibi, though by itself it stays circumstantial rather than proving evil.",
 	"present_move_trace_lean": "Taken together, the movements tilt toward your account, though they don't rule the others out.",
 	"present_seen_elsewhere": "Note that {subject}'s sighting elsewhere {when} cuts strongly against them executing that kill.",

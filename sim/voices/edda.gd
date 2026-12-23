@@ -224,6 +224,7 @@ const LINES = {
 	"present_partial_attention": "I didn't try juggling every single scrap you put in there at once.",
 	"present_false_self": "Don't try pinning that apron on me; I know my own doings firsthand!",
 	"present_false_known": "That goes flat against what I know with my own eyes.",
+	"present_self_unsure": "I can't see that in myself, dear, but I'll not swear to it.",
 	"present_circumstantial_only": "Sneaking about when you claimed to be abed smells smoky, sure enough, though smoke alone doesn't prove the Demon.",
 	"present_move_trace_lean": "Where folks walked tips the pan your way, even if it's circumstantial rather than gospel.",
 	"present_seen_elsewhere": "Mind you, {subject} being seen elsewhere {when} makes them an unlikely killer that night.",

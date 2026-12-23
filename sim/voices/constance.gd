@@ -224,6 +224,7 @@ const LINES = {
 	"present_partial_attention": "I confess I have not weighed every item in that bundle together.",
 	"present_false_self": "You level that at me in error; I know my own conduct firsthand.",
 	"present_false_known": "Your explanation contradicts facts within my own direct knowledge.",
+	"present_self_unsure": "I do not recognise that in myself, though I cannot rule it out.",
 	"present_circumstantial_only": "That discrepancy warrants suspicion, even a false claim of remaining indoors, yet circumstantial conduct is not proof of evil.",
 	"present_move_trace_lean": "The movement coverage inclines me toward your reading, though as circumstantial support rather than proof.",
 	"present_seen_elsewhere": "That {subject} was observed elsewhere {when} weighs against their being that night's killer.",

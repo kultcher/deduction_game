@@ -226,6 +226,7 @@ const LINES = {
 	"present_partial_attention": "I couldn't quite keep every single card straight at the same time, sorry.",
 	"present_false_self": "Wait, me?! No, I know where I was and what I am, so that part can't be right!",
 	"present_false_known": "Sorry, that goes straight against something I know firsthand.",
+	"present_self_unsure": "About me? I don't think so. I mean, I'd know. Probably.",
 	"present_circumstantial_only": "Okay, getting caught out like that definitely looks bad and makes me nervous, even if lying about bed isn't proof someone's evil.",
 	"present_move_trace_lean": "Looking at the streets definitely makes your version feel likelier, even if it's still circumstantial.",
 	"present_seen_elsewhere": "Though {subject} getting seen somewhere else {when} makes it way harder for them to be that killer, right?",

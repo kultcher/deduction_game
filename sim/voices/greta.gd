@@ -225,6 +225,7 @@ const LINES = {
 	"present_partial_attention": "I didn't bother trying to mash every single scrap of that together.",
 	"present_false_self": "You're barking mad if you're pointing that at me; I know my own nights.",
 	"present_false_known": "Doesn't work. It flat-out contradicts what I know firsthand.",
+	"present_self_unsure": "I don't see it in myself. Prove it or leave it.",
 	"present_circumstantial_only": "Sure, getting caught out when you said you were home looks shady as hell, just don't confuse shady with proven evil.",
 	"present_move_trace_lean": "Who went where tilts things toward your read, even if it's still circumstantial.",
 	"present_seen_elsewhere": "Though {subject} getting spotted elsewhere {when} makes it tough to pin that kill on them.",

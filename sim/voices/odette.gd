@@ -224,6 +224,7 @@ const LINES = {
 	"present_partial_attention": "I spared myself combining every stray scrap you stapled onto that case.",
 	"present_false_self": "Me? Charming theory, except I happen to know my own whereabouts and loyalties firsthand.",
 	"present_false_known": "Awkwardly for your thesis, it collides with something I know firsthand.",
+	"present_self_unsure": "How novel to be told about myself. I don't see it, though I'd be the last to.",
 	"present_circumstantial_only": "Lying about staying tucked in bed is delightfully suspicious, though half this town has sordid little errands that aren't demonic.",
 	"present_move_trace_lean": "The street sightings give your theory the better odds, circumstantial though it remains.",
 	"present_seen_elsewhere": "Mind you, {subject} turning up elsewhere {when} makes them an inconvenient suspect for that murder.",

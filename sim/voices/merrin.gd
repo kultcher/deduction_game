@@ -228,6 +228,7 @@ const LINES = {
 	"present_partial_attention": "I could not hold every tangled thread of your case in my head at once!",
 	"present_false_self": "Accuse me?! Preposterous! Whatever my faults, I know my own soul and my own threshold!",
 	"present_false_known": "No, that shatters against what I know with my own waking eyes!",
+	"present_self_unsure": "Is that in me? I can't feel it, and that frightens me more!",
 	"present_circumstantial_only": "Caught creeping abroad after swearing they were abed! A dark sign indeed, though mortal folly can mimic the fiend!",
 	"present_move_trace_lean": "The shadowy paths tip the scales toward your telling, though dread suspicion is not final proof!",
 	"present_move_trace_lean_clear": "The shadowy paths tip the scales toward your telling, though they are not final proof!",

@@ -225,6 +225,7 @@ const LINES = {
 	"present_partial_attention": "Didn't cross-check every secondary card in that bundle.",
 	"present_false_self": "Dead wrong. That's about me, and I know my own ground firsthand.",
 	"present_false_known": "Fails against facts I know firsthand.",
+	"present_self_unsure": "I don't see it in myself. That's not proof either way.",
 	"present_circumstantial_only": "Flags suspicious behavior and breaks the home alibi, yes. Circumstantial lead, though, not proof of evil.",
 	"present_move_trace_lean": "Who could have been where favors your explanation, though it stays circumstantial.",
 	"present_seen_elsewhere": "{subject} spotted elsewhere {when} argues hard against them making that kill.",
