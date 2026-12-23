@@ -201,6 +201,8 @@ const LINES = {
 	"present_partial_short": "You've given me pause on {target}, but that's not dough enough to hang them with.",   # Michael, Dec 15
 	"present_partial_near": "That's very nearly risen. A little more, and I'd vote against {target}.",   # Michael, Dec 15
 	"present_partial_far": "It moves me a pinch, but I'm a long way yet from voting against {target}.",   # Michael, Dec 15
+	"present_accept_no_hang": "I'll take your word on that much, but it's not enough for me to hang {target}.",   # Michael, Dec 22
+	"present_reject_would_hang": "That's nothing I can use. No matter, I already mean to vote for hanging {target}.",   # Michael, Dec 22
 	"present_unmoved": "Turn those reports how you like, they don't change my mind on {target}.",
 	"present_already": "Save your breath on {target}; I'd already reckoned as much myself.",
 	"present_alt_accept": "Now, {demon} could still be our Demon with {accomplice} mixed up in it too, yet on the whole this still shifts me on {target}.",
