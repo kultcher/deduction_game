@@ -11,7 +11,7 @@ numbers the scripts use. The scripts themselves name no character. Three exist s
 |---|---|---|---|
 | Edda | 123 (traced for the Blender model too) | 45 | Finished first pass |
 | Nisha | 29 (only what moves, and what it uncovers) | 26 | First cut, not polished |
-| Constance | 19 | 23 | First cut, not polished |
+| Constance | 19 | 23 | Polished after a look in the rig |
 
 ## Run it
 
