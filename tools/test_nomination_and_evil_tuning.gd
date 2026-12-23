@@ -31,12 +31,34 @@ func _init() -> void:
 	_test_baseline_slope_and_confidence_scaling()
 	_test_failed_vote_cooloff_pivot_and_endgame_taper()
 	_test_evil_scapegoat_readiness_and_cooloff()
+	_test_seer_no_doesnt_hold_back()
 	if fails == 0:
 		print("test_nomination_and_evil_tuning: ALL %d CHECKS PASSED" % checks)
 		quit(0)
 	else:
 		printerr("test_nomination_and_evil_tuning: %d/%d FAILED" % [fails, checks])
 		quit(1)
+
+## A Seer's own "no" rules out only the Demon, so it doesn't hold its nomination back (Michael, Dec 22). A
+## Registrar's match says the person is good, and still does. The suspicion is set directly.
+func _test_seer_no_doesnt_hold_back() -> void:
+	var g = _game(2601, 7)
+	var w = g.w
+	var n = w.living_good()[0]
+	var target = w.living_good()[1]
+	var other = w.living_good()[2]
+	w.day = 1
+	w.meeting = {"block": "", "nominated": []}
+	n.traits["confidence"] = 0.5
+	C.role_def("seer").on_reading_heard(n, n, {"role": "seer", "day": 1, "data": {"pair": [target.id, other.id], "yes": false}}, true)
+	_check(n.cleared.has(target.id), "a Seer's own no still marks them, for whom it looks at next")
+	n.suspicion[target.id] = Tuning.Meeting.NOMINATION_BASE + 0.05
+	var nom = Mind._good_nomination(w, n, w.meeting, "")
+	_check(nom != null and nom["nominee"] == target.id, "a Seer nominates someone its no named, if it suspects them enough")
+	C.role_def("registrar").on_reading_heard(n, n, {"role": "registrar", "day": 1, "data": {"target": target.id, "roles": ["clerk", "dowser", "warden"], "yes": true}}, true)
+	_check(Mind._good_nomination(w, n, w.meeting, "") == null, "a Registrar's match still holds it back")
+	C.role_def("seer").on_reading_heard(n, n, {"role": "seer", "day": 2, "data": {"pair": [target.id, other.id], "yes": false}}, true)
+	_check(Mind._good_nomination(w, n, w.meeting, "") == null, "and a later no doesn't undo that")
 
 func _test_baseline_slope_and_confidence_scaling() -> void:
 	var g = _game(2601, 7)
