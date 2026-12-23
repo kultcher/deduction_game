@@ -7,6 +7,7 @@
 extends SceneTree
 const FabricationCheck = preload("res://sim/fabrication_check.gd")
 
+const C = preload("res://sim/content.gd")
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const EvilFrames = preload("res://sim/evil_frames.gd")
 const Evil = preload("res://sim/evil.gd")
@@ -93,6 +94,30 @@ func _init() -> void:
 	og.alignment = og_was[0]
 	og.turned = og_was[1]
 	og.turned_day = og_was[2]
+	# Beside one of evil's own (Michael, Dec 22): "same" is kept, and so is "mixed", unless it's the Demon.
+	var sv = C.role_def("surveyor")
+	var dm = w.demon()
+	var mn = w.evil_team().filter(func(m): return m != dm)[0]
+	og.home_block = elsewhere
+	var ev_homes: Array = [dm.home_block, mn.home_block]
+	for pair in [[mn, dm, false], [dm, mn, true]]:
+		pair[0].home_block = df_blk
+		pair[1].home_block = elsewhere
+		check(not EvilFrames.clears_demon_frame(w, {"role": "surveyor", "day": 0, "data": {"block": df_blk, "same": true}}), "'same' beside %s is kept" % ("the Demon" if pair[2] else "a Minion"))
+		check(EvilFrames.clears_demon_frame(w, {"role": "surveyor", "day": 0, "data": {"block": df_blk, "same": false}}) == pair[2], "'mixed' beside %s is %s" % (["the Demon", "avoided"] if pair[2] else ["a Minion", "kept"]))
+		check(sv.mixed_points_at_demon(w, df_blk) == pair[2], "and only the Demon's block counts as pointing at it")
+	# The bluffer's own draft, on the first night: never "mixed" about the frame and the Demon alone.
+	var sv_day: int = w.day
+	w.day = 0
+	var drafts := {"same": 0, "mixed": 0}
+	for i in range(80):
+		var g: Dictionary = sv.generate_bluff_reading(w, mn, w.evil_plan, df, dm, [])
+		if not g.is_empty() and str(g["entry"]["data"]["block"]) == df_blk:
+			drafts["same" if g["entry"]["data"]["same"] else "mixed"] += 1
+	check(drafts["same"] > 0 and drafts["mixed"] == 0, "80 drafts: %s about the block the frame shares with the Demon alone" % str(drafts))
+	w.day = sv_day
+	dm.home_block = ev_homes[0]
+	mn.home_block = ev_homes[1]
 	og.home_block = og_home
 	for id in homes:
 		w.by_id[id].home_block = homes[id]
