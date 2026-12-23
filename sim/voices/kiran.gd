@@ -201,6 +201,8 @@ const LINES = {
 	"present_partial_short": "You've given me pause on {target}, but that's no cause to hang them on these odds.",   # Michael, Dec 15
 	"present_partial_near": "That very nearly tips it. Raise the stakes a little, and I'd vote against {target}.",   # Michael, Dec 15
 	"present_partial_far": "It shifts my odds a hair, but I'm a long way yet from voting against {target}.",   # Michael, Dec 15
+	"present_accept_no_hang": "You've won me over, just not as far as the gallows. I wouldn't hang {target} on that.",   # Michael, Dec 22
+	"present_reject_would_hang": "That hand's no good to me, but you needn't win this one. I already mean to see {target} hang.",   # Michael, Dec 22
 	"present_unmoved": "Neat pitch, only those cards don't move my line on {target}.",
 	"present_already": "I already had my money down on that read of {target}.",
 	"present_alt_accept": "There's still a live read where {demon} is the Demon and {accomplice} is dirty too; even so, the smart money shifts my view on {target}.",
