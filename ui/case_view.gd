@@ -65,6 +65,7 @@ var hidden_check: CheckBox
 var staged: Array = []        # board cards currently in the Case Workshop (marked on the board)
 var workshop                  # ui/workshop_drawer.gd
 var trace_solver              # ui/trace_solver_panel.gd
+var circumstantial           # ui/circumstantial_panel.gd
 var location_solver           # ui/location_solver_panel.gd
 var workshop_execute: Callable  # runs a workshop command through the main screen
 var canvas: Control
@@ -316,6 +317,17 @@ func build(font: Font) -> void:
 		else:
 			trace_solver.refresh()
 		set_panel_open("traces", true))
+	var circ_panel = _make_panel("circumstantial", "Circumstantial Evidence", Vector2(900, 700))
+	circumstantial = preload("res://ui/circumstantial_panel.gd").new()
+	circumstantial.commit_requested.connect(func(who: String, toward: String, ids: Array):
+		visible = true
+		workshop.open(0.5)
+		workshop.add_circumstantial_set(who, toward, ids)
+		_refresh_staged())
+	circ_panel.content.add_child(circumstantial)
+	workshop.circumstantial_requested.connect(func(who: String, toward: String, ids: Array):
+		circumstantial.open_on(who if who != "" else circumstantial.person, toward, ids)
+		set_panel_open("circumstantial", true))
 	var where_panel = _make_panel("whereabouts", "Whereabouts", Vector2(900, 600))
 	location_solver = LocationSolverPanel.new()
 	location_solver.person_clicked.connect(func(pid: String):
@@ -339,7 +351,8 @@ func _make_panel(key: String, title: String, initial_size: Vector2):
 	panel.size = initial_size
 	panel.set_meta("initial_size", initial_size)
 	panels[key] = panel
-	panel.visibility_changed.connect(func(): panel_buttons[key].set_pressed_no_signal(panel.visible))
+	if panel_buttons.has(key):   # the Circumstantial panel opens from the Workshop alone
+		panel.visibility_changed.connect(func(): panel_buttons[key].set_pressed_no_signal(panel.visible))
 	return panel
 
 func set_panel_open(key: String, on: bool) -> void:
@@ -458,6 +471,8 @@ func _layout_panels() -> void:
 	if not _panels_placed:
 		panels["cards"].move_to(Vector2(8, 8))
 		panels["profile"].move_to(Vector2(canvas.size.x - panels["profile"].size.x - 8, 8))
+		if panels.has("circumstantial"):
+			panels["circumstantial"].move_to(Vector2(8, 8))   # beside the Workshop, not over it
 		if panels.has("traces"):
 			panels["traces"].move_to(Vector2(maxf(16.0, (canvas.size.x - panels["traces"].size.x) * 0.5), 24.0))
 		if panels.has("whereabouts"):
@@ -524,6 +539,7 @@ func set_game(game) -> void:
 	profile.setup(g, state)
 	trace_solver.set_game(g)
 	location_solver.set_game(g)
+	circumstantial.set_game(g)
 	workshop.collapse()
 	workshop.set_game(g)
 	_fill_kinds()
@@ -546,6 +562,8 @@ func refresh() -> void:
 		trace_solver.refresh()
 	if location_solver != null and panels.has("whereabouts") and panels["whereabouts"].visible:
 		location_solver.refresh()
+	if circumstantial != null and panels["circumstantial"].visible:
+		circumstantial.refresh()
 	if visible:
 		workshop.refresh()
 	_refresh_staged()

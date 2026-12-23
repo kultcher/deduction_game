@@ -212,6 +212,26 @@ func add_circumstantial_hub(at: Vector2 = Vector2(360, 260)) -> String:
 	version += 1
 	return id
 
+## A circumstantial card that already holds its evidence: `person`'s behaviour, toward `toward` ("" for
+## anyone), as the ids of the original cards (Michael, Dec 22; playtest 32927). It compiles to exactly what
+## linking those cards to it by hand would. One card for each person and whom it's toward: adding
+## again replaces its cards.
+func add_circumstantial_set(person: String, toward: String, receipt_ids: Array, at: Vector2 = Vector2(360, 260)) -> String:
+	if receipt_ids.is_empty():
+		return ""
+	var id: String = ""
+	for nid in nodes:
+		if nodes[nid].kind == "circumstantial" and nodes[nid].get("person", "") == person and nodes[nid].get("toward", "") == toward:
+			id = nid
+	if id == "":
+		id = add_circumstantial_hub(at)
+		nodes[id]["person"] = person
+		nodes[id]["toward"] = toward
+	nodes[id]["receipt_ids"] = receipt_ids.duplicate()
+	selected = id
+	version += 1
+	return id
+
 func remove_circumstantial(id: String) -> void:
 	if not nodes.has(id) or nodes[id].kind != "circumstantial":
 		return
@@ -879,6 +899,10 @@ func _evidence(ids: Array) -> Array:
 				for tid in nodes[id].get(field, []):
 					if tid not in result:
 						result.append(tid)
+		elif nodes[id].kind == "circumstantial":
+			for cid in nodes[id].get("receipt_ids", []):
+				if cid not in result:
+					result.append(cid)
 		elif nodes[id].kind == "whereabouts":
 			for field in ["log_ids", "report_ids"]:
 				for wid in nodes[id].get(field, []):
@@ -933,6 +957,9 @@ func title(id: String) -> String:
 	if node.kind == "profile_info":
 		return "%s's Profile" % Solver.person_name(view, node.get("person", ""))
 	if node.kind == "circumstantial":
+		if node.get("person", "") != "":
+			var whose: String = Solver.person_name(view, node.person)
+			return "%s · toward %s" % [whose, Solver.person_name(view, node.toward)] if node.get("toward", "") != "" else "%s's behaviour" % whose
 		return "Circumstantial Evidence"
 	if node.kind == "whereabouts":
 		return "Whereabouts · " + LocationSolver.label(view, node.get("question", {}))
@@ -1017,8 +1044,11 @@ func restore(value, session) -> String:
 			if not n.get("person") is String or not view.people.any(func(p): return p.id == n.person) or not n.get("facets") is Array or not n.facets.all(func(f): return f in PROFILE_FACETS) or not n.get("receipt_ids") is Array or not n.receipt_ids.all(func(rid): return rid is String and not Solver.card_by_id(view, rid).is_empty()):
 				return "Invalid profile info card."
 		elif n.kind == "circumstantial":
-			if n.keys().any(func(k): return k not in ["id", "kind", "at"]):
+			if n.keys().any(func(k): return k not in ["id", "kind", "at", "person", "toward", "receipt_ids"]):
 				return "Invalid circumstantial hub."
+			if n.has("person") and (not n.get("receipt_ids") is Array or not n.receipt_ids.all(func(cid): return cid is String and not Solver.card_by_id(view, cid).is_empty()) \
+					or not [n.person, n.get("toward", "")].all(func(p): return p is String and (p == "" or view.people.any(func(q): return q.id == p)))):
+				return "Invalid circumstantial set."
 		elif n.kind == "trace_chain":
 			if not n.get("selected_by_night") is Dictionary or not n.get("trace_ids") is Array or n.trace_ids.is_empty() or not n.get("sibling_trace_ids") is Array or not n.get("death_ids") is Array or not n.get("receipt_ids") is Array:
 				return "Invalid trace chain."
