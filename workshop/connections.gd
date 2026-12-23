@@ -275,12 +275,15 @@ static func judge_key(view: Dictionary, template_case: Dictionary, listener: Dic
 	who.erase("trust")
 	who.erase("player_credibility")
 	who.erase("insight")  # sets the core's bar only; the judge never reads it
-	# CaseEval never reads these (connections/recency/theories/source_doubt); keeping them
-	# busted the judge cache whenever attention, stored cases, or source doubt changed (case 58715).
+	# CaseEval never reads these (connections/recency/theories/source_doubt/withheld/spared); keeping
+	# them busted the judge cache whenever attention, stored cases, source doubt, refusals, or
+	# spared kill nights changed (case 58715; B2 credibility/refresh reuse).
 	who.erase("connections")
 	who.erase("recency")
 	who.erase("source_doubt")
 	who.erase("theories")
+	who.erase("withheld")
+	who.erase("spared")
 	var heard: Dictionary = {}
 	var all_heard: Dictionary = listener.get("reading_reliability", {})
 	for name in names:
@@ -288,13 +291,24 @@ static func judge_key(view: Dictionary, template_case: Dictionary, listener: Dic
 			heard[name] = all_heard[name]
 	who["reading_reliability"] = heard
 	# The role check's honest doubt about a reading (CaseEval._doubted_role_fits), keyed by
-	# card id: only the judged cards' doubts belong in the key.
+	# card id: only the judged cards' doubts belong in the key. Same for reading_route and
+	# reading_source_doubt (CaseEval._with_reading_doubt reads only card in cards; PR #756).
 	var doubted: Dictionary = {}
 	var all_doubt: Dictionary = listener.get("reading_doubt", {})
+	var routed: Dictionary = {}
+	var all_route: Dictionary = listener.get("reading_route", {})
+	var src_doubt: Dictionary = {}
+	var all_src_doubt: Dictionary = listener.get("reading_source_doubt", {})
 	for c in cards:
 		if all_doubt.has(c.id):
 			doubted[c.id] = all_doubt[c.id]
+		if all_route.has(c.id):
+			routed[c.id] = all_route[c.id]
+		if all_src_doubt.has(c.id):
+			src_doubt[c.id] = all_src_doubt[c.id]
 	who["reading_doubt"] = doubted
+	who["reading_route"] = routed
+	who["reading_source_doubt"] = src_doubt
 	# Attention's bookkeeping (which reports a presentation put in front of the listener)
 	# is the union model's; no judgement reads it (as Solver._query_knowledge).
 	var known: Dictionary = listener.get("knowledge", {}).duplicate(false)
@@ -348,8 +362,12 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 	who_base.erase("recency")
 	who_base.erase("source_doubt")
 	who_base.erase("theories")
+	who_base.erase("withheld")
+	who_base.erase("spared")
 	who_base["reading_reliability"] = {}
 	who_base["reading_doubt"] = {}
+	who_base["reading_route"] = {}
+	who_base["reading_source_doubt"] = {}
 	var known: Dictionary = listener.get("knowledge", {}).duplicate(false)
 	known.erase("presented_reports")
 	known.erase("attention_reports")
@@ -494,14 +512,24 @@ static func _judge_key_fast(ctx: Dictionary, template_case: Dictionary, listener
 			heard[name] = all_heard[name]
 	var all_doubt: Dictionary = listener.get("reading_doubt", {})
 	var doubted: Dictionary = {}
+	var all_route: Dictionary = listener.get("reading_route", {})
+	var routed: Dictionary = {}
+	var all_src_doubt: Dictionary = listener.get("reading_source_doubt", {})
+	var src_doubt: Dictionary = {}
 	for c in cards:
 		if all_doubt.has(c.id):
 			doubted[c.id] = all_doubt[c.id]
+		if all_route.has(c.id):
+			routed[c.id] = all_route[c.id]
+		if all_src_doubt.has(c.id):
+			src_doubt[c.id] = all_src_doubt[c.id]
 	var who_h: int
 	if listener == ctx.listener:
 		var who_base: Dictionary = ctx.who_base
 		who_base["reading_reliability"] = heard
 		who_base["reading_doubt"] = doubted
+		who_base["reading_route"] = routed
+		who_base["reading_source_doubt"] = src_doubt
 		who_h = hash(who_base)
 	else:
 		var who: Dictionary = listener.duplicate(false)
@@ -512,8 +540,12 @@ static func _judge_key_fast(ctx: Dictionary, template_case: Dictionary, listener
 		who.erase("recency")
 		who.erase("source_doubt")
 		who.erase("theories")
+		who.erase("withheld")
+		who.erase("spared")
 		who["reading_reliability"] = heard
 		who["reading_doubt"] = doubted
+		who["reading_route"] = routed
+		who["reading_source_doubt"] = src_doubt
 		var known: Dictionary = listener.get("knowledge", {}).duplicate(false)
 		known.erase("presented_reports")
 		known.erase("attention_reports")
