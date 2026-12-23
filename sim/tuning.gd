@@ -1198,8 +1198,9 @@ class Evil:
 	## soul holds its tongue rather than accuse its frame on nothing (Michael, Dec 18: evil at about 1.5
 	## times good's rate of bare accusations; MindMeeting._public_accusation). 0.40 → 0.55 (Michael, Dec 20:
 	## the Dec 20 Balanced sweep had evil at 1.66–1.94 times good's rate; a fixed 24-game cohort fell
-	## from 2.12 to 1.70 times, about 1.5 at 10 NPCs once scaled to the sweep).
-	const BARE_ACCUSE_HOLD = 0.55
+	## from 2.12 to 1.70 times, about 1.5 at 10 NPCs once scaled to the sweep). 0.55 → 0.65 (Michael,
+	## Dec 22: the Dec 22 Friendly and Spiteful sweeps still had it at 1.64–1.71 times at 10 NPCs).
+	const BARE_ACCUSE_HOLD = 0.65
 	## A crowd this size (the Dowser's "4+" row in its bluff guideline) is cover enough for a
 	## bluffing Augur to tell the truth about the Demon on its street (#264; Michael approved
 	## it Nov 18; moved here from sim/roles/augur.gd, Steward Nov 19).

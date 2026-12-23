@@ -353,10 +353,14 @@ func _refresh_circle(i: int) -> void:
 			c.types.select(k)
 
 func _open_picker(i: int, anchor: Control) -> void:
+	# A click on the circle whose picker is open only closes it (ui/column_menus.gd).
+	if _picker != null and preload("res://ui/column_menus.gd").reopening(_picker, anchor.get_instance_id()):
+		return
 	if _picker != null:
 		_picker.queue_free()
 	_picker = PopupPanel.new()
 	_picker.name = "Picker"
+	preload("res://ui/column_menus.gd").opened_by(_picker, anchor)
 	add_child(_picker)
 	var box = VBoxContainer.new()
 	_picker.add_child(box)
@@ -373,6 +377,7 @@ func _open_picker(i: int, anchor: Control) -> void:
 		b.expand_icon = true
 		b.custom_minimum_size = Vector2(PICKER_PORTRAIT_SIZE + 24, PICKER_PORTRAIT_SIZE + 28)
 		b.text = n.name
+		preload("res://ui/name_colours.gd").ink(b, n.id)
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		var ok: bool = pickable(g, _slots[i].role, n.id)

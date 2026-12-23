@@ -80,6 +80,7 @@ test_evidence_honesty
 test_evidence_stats
 test_evidence_watch
 test_evil_frames
+test_evil_keeps_word
 test_evil_owned_lie
 test_execution_aftermath
 test_factor_norm_handles
@@ -151,6 +152,7 @@ test_meeting_m2d
 test_meeting_pickers_35941
 test_meeting_ring_widest
 test_meeting_stage
+test_menu_reclick
 test_mistake_signpost
 test_monitor_nobody_contest
 test_more_menu
@@ -181,6 +183,7 @@ test_plaque_menus
 test_player_failed_gift
 test_player_sightings
 test_playtest_23973
+test_playtest_32927_ui
 test_playtest_52102
 test_playtest_89077
 test_playtest_90470

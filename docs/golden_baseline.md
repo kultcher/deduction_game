@@ -68,13 +68,29 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 22, a liar's third Lamplighter count): `baseline_fb68b30`
+### Current baseline (Dec 23, evil accuses on nothing less often): `baseline_db23eb0`
+
+`tools/golden/baseline_db23eb0/` is a local Linux capture of `claude/beadle-bare-accuse-065` at `db23eb0` (on #1268; #1274, merged in since, isn't meant to move golden), captured twice and identical. It is `baseline_da8a966` with `BARE_ACCUSE_HOLD` 0.55 → 0.65 (Michael, Dec 22): with no reason to give, evil holds its tongue about two times in three instead of a little over half.
+- **692 (10 NPCs):** on day 2 Hollis (the Demon) no longer accuses Odette on nothing, and Fenwick claims the Seer instead. Hollis is still hanged on day 3 by 5 votes, but good now wins there. Before, the case was still running at day 4.
+- **900 (7 NPCs):** accusations differ from day 2. No hanging through day 4, as before.
+- **42 (7 NPCs):** accusations differ from day 3. Kiran is still hanged that day by 4 votes; still running at day 4.
+- **54875 and 98933:** identical to `baseline_da8a966`.
+
+### Previous baseline (Dec 22, evil stands by what it said at a meeting): `baseline_da8a966` (replaced Dec 23)
+
+`tools/golden/baseline_da8a966/` is a local Linux capture of `claude/beadle-32927-fixes` at `da8a966` (on #1262; #1267, merged in since, doesn't move golden), captured twice and identical. It is `baseline_fb68b30` with three fixes from playtest 32927 (Michael, Dec 22): evil looks at what it has said aloud at the meeting before it speaks up, answers a case, nominates or votes; "They told me the same thing" answers only a relay told at the same meeting; and evil nominating someone names a reading it has already told the town. The meeting's record also gains a new entry (`evil_side`), so every seed differs in that entry. In the three below, evil had spoken against someone at the meeting and then spoke up for them; now it keeps quiet.
+- **692 (10 NPCs):** on day 2 Constance (the Poisoner) no longer speaks up for Merrin after speaking against them, and the vote on Merrin gets 4 of 10 instead of 1 (it still fails). On day 3 the town now hangs Hollis (the Demon, 5 votes) instead of Constance (7 votes). Still running at day 4.
+- **900 (7 NPCs):** on day 2 Kiran no longer speaks up for Greta. No hanging through day 4, as before.
+- **98933 (10 NPCs):** on day 3 Agnes no longer brings out a reading that clears Isolde. Agnes is still hanged that day by 5 votes; still running at day 4.
+- **42 and 54875:** play is identical to `baseline_fb68b30`.
+
+### Earlier baseline (Dec 22, a liar's third Lamplighter count): `baseline_fb68b30` (replaced Dec 22)
 
 `tools/golden/baseline_fb68b30/` is a local Linux capture of `claude/lantern-third-count` at `fb68b30` (#1262 and main after #1261 merged in), captured twice and identical. It is `baseline_1fa8d67` with one change Michael asked for (Dec 21): Lamplighter counts past the two the judge weighs as sound or broken say nothing in worlds where their teller is evil. Before, they were believed outright. (It replaces this PR's earlier `baseline_9c9358c`, taken before #1262.)
 - **692 (10 NPCs):** diverges at record 180 (day 2). The vote on Hollis still fails 3 of 10, with Lian voting yes instead of Constance. Constance (the Poisoner) is still hanged on day 3 by 7 votes; still running at day 4.
 - **42, 900, 54875 and 98933:** identical to `baseline_1fa8d67`.
 
-### Previous baseline (Dec 22, no legal world standing for an impossible one): `baseline_1fa8d67` (replaced Dec 22)
+### Earlier baseline (Dec 22, no legal world standing for an impossible one): `baseline_1fa8d67` (replaced Dec 22)
 
 `tools/golden/baseline_1fa8d67/` is a local Linux capture of `claude/lantern-fallback-burden` at `1fa8d67` (on main `11fc938`), captured twice and identical. It is `baseline_c320107` with one fault fixed in the case judge (Astra, #1245): a world where a Rumormonger holds a lone burden, which the deal never makes, could share a group with a legal one and take a small weight from it.
 - **54875, 692 and 98933 (10 NPCs):** only private beliefs move, from day 1, by at most 0.009 (692, Lian). In 54875 one listener also stores reasons about three people it stored none for before (day 3). No words, votes, hangings, kills or outcomes change.

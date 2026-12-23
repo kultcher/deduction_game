@@ -347,10 +347,10 @@ assumption isn't doing any work.
 Two extra nodes:
 - **Profile Info** puts a person's known haunts, workplace, home, traits and bonds into the
   case, which is what traces get matched against.
-- **Circumstantial Evidence** adds soft patterns (they shared a location with a silencing,
-  they looked nervous under pressure, their sightings fit a walking route): at most +0.015
-  per incident and +0.045 per target across all your active cases. It needs a premise,
-  can't carry a case on its own, and is kept separate so it can be withdrawn cleanly.
+- **Circumstantial Evidence** adds soft patterns (they voted to hang someone the listener
+  trusts, they were seen talking with someone the listener suspects, they refused to
+  answer): at most +0.015 per incident and +0.045 per target across all your
+  active cases. It needs a premise, can't carry a case on its own, and is kept separate so it can be withdrawn cleanly.
 
 Tavern rumours can't be used: they have no source to weigh.
 

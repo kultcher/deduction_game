@@ -292,11 +292,17 @@ func _show_panel(text: String) -> void:
 	panel.anchor_right = 0.8
 	panel.anchor_top = 0.35
 	panel.anchor_bottom = 0.65
-	var l = Label.new()
-	l.text = text
+	# Names in their own colours: a lookout's result is all names (Michael, Dec 22).
+	var l = RichTextLabel.new()
+	l.bbcode_enabled = true
+	l.text = preload("res://ui/name_colours.gd").bbcode(text)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_font_size_override("font_size", 20)
-	l.add_theme_color_override("font_color", UITheme.color("text"))
+	l.scroll_active = false
+	l.fit_content = true
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	l.add_theme_font_size_override("normal_font_size", 20)
+	l.add_theme_color_override("default_color", UITheme.color("text"))
 	panel.add_child(l)
 	_stage.add_child(panel)
 

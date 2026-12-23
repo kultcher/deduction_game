@@ -12,16 +12,29 @@ const MindPodium = preload("res://sim/mind_podium.gd")
 const CardList = preload("res://ui/card_list.gd")
 const EvidenceContext = preload("res://ui/evidence_context.gd")
 const OptionBadge = preload("res://ui/option_badge.gd")
+const ColumnMenus = preload("res://ui/column_menus.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 
+## The card pickers' size, and their tallest.
+const CARD_PICKER := Vector2(560, 420)
+
 static func show(m, content: Control, anchor: Control) -> void:
-	# Clicking the same button again closes its menu.
+	# Clicking the same button again closes its menu, and that click doesn't open it again. A
+	# picker with no anchor (the card pickers) was opened by the button just clicked, which has
+	# the focus.
+	var opener = anchor if anchor != null else m.get_viewport().gui_get_focus_owner()
+	if opener is BaseButton and ColumnMenus.reopening(m.popup, opener.get_instance_id()):
+		m._popup_anchor = null
+		content.queue_free()
+		return
 	if m.popup.visible and anchor != null and anchor == m._popup_anchor:
 		m.popup.hide()
 		m._popup_anchor = null
 		content.queue_free()
 		return
 	m._popup_anchor = anchor
+	if opener is BaseButton:
+		ColumnMenus.opened_by(m.popup, opener)
 	var original_content = content
 	content = preload("res://ui/column_menus.gd").balance(content)
 	if content != original_content:
@@ -331,7 +344,7 @@ static func list(m, anchor: Control, title: String, items: Array) -> void:
 ## built there and then presented from the picker (playtest 35941, U10).
 static func card(m, title: String, keep: Callable, cb: Callable, allow_none: bool, with_target: bool = false, note: String = "", workshop: bool = false) -> void:
 	var v = VBoxContainer.new()
-	v.custom_minimum_size = Vector2(560, 420)
+	v.custom_minimum_size = CARD_PICKER
 	var t = Label.new()
 	t.text = title
 	t.add_theme_color_override("font_color", Color(0.95, 0.88, 0.6))
@@ -341,6 +354,9 @@ static func card(m, title: String, keep: Callable, cb: Callable, allow_none: boo
 		note_label.name = "PickerNote"
 		note_label.text = note
 		note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		# Its width, or it measures as a column of single words and stretches the window to the
+		# height of the screen (Michael, Dec 22; playtest 32927).
+		note_label.custom_minimum_size.x = CARD_PICKER.x
 		v.add_child(note_label)
 	var f = LineEdit.new()
 	f.placeholder_text = "filter: person, place, kind, d2, n1, text; join with + (greta+night)"
@@ -373,6 +389,9 @@ static func card(m, title: String, keep: Callable, cb: Callable, allow_none: boo
 			if keep.call(c):
 				lst.add(("[hidden] " if hidden else "") + CardList.line_for(c, m.g.w), c["n"], c["text"], CardList.color_for(c, Color(0.95, 0.8, 0.45) if c["kind"] == "deduction" else CardList.tint_for(c)))
 	fill.call()
+	# Compact when there's little to list; searching doesn't change its height.
+	var rows: int = lst.get_root().get_child_count() if lst.get_root() != null else 0
+	v.custom_minimum_size.y = clampf(170.0 + rows * 46.0, 260.0, CARD_PICKER.y)
 	f.text_changed.connect(func(_x): fill.call())
 	if with_target:
 		var sight_check: CheckBox = m._day_sightings_check(func(): fill.call())

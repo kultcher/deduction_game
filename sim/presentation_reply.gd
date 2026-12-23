@@ -36,7 +36,7 @@ static func evaluate(w, n, ded: Dictionary, board: Array, scale: float, speak: b
 	var audience = "player" if scale >= 1.0 else "town"
 	var delivery_memory: Dictionary = n.dialogue_memory if speak and not n.silenced else n.dialogue_memory.duplicate(true)
 	if n.is_evil():
-		return _evil(w, n, ded, board, scale, c, target, facts, key, times, audience, delivery_memory, trace_id)
+		return _evil(w, n, ded, board, scale, c, target, facts, key, times, audience, delivery_memory, trace_id, speak)
 	if w.workshop_present.is_valid():
 		var interpreted: Dictionary = w.workshop_present.call(n, ded, [], "deduction", "private" if scale >= 1.0 else ("nomination" if scale <= 0.5 else "meeting"), speak)
 		if not interpreted.is_empty():
@@ -49,7 +49,7 @@ static func evaluate(w, n, ded: Dictionary, board: Array, scale: float, speak: b
 # ---------------------------------------------------------------- evil listeners
 
 static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictionary, target, facts: Array,
-		key: String, times: int, audience: String, delivery_memory: Dictionary, trace_id: int) -> Dictionary:
+		key: String, times: int, audience: String, delivery_memory: Dictionary, trace_id: int, speak: bool = true) -> Dictionary:
 	var lines: Array = []
 	var workshop_covered = false
 	if target != null and target.is_evil() and c["type"] in ACCUSING:
@@ -66,6 +66,8 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 	approved["already"] = mask.get("already", false)
 	if approved["stance"] != "accept" and approved["special"] == "":
 		_evil_reason(w, n, c, ded, approved)
+	var masked_answer: Dictionary = approved.duplicate(true)
+	var mine_answer: Dictionary = {}
 	# Shadow self (step 2): answer as their good self would, unless breaking cover is
 	# worth it. Arguments about themselves keep the mask ("it's about me").
 	if C.SHADOW_SELF:
@@ -77,6 +79,7 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 		workshop_covered = sr != null and sr.get("workshop", false)
 		if target != n and sr != null and sr.has("dialogue"):
 			var mine: Dictionary = sr["dialogue"]
+			mine_answer = mine
 			cover_stance = str(mine.get("stance", ""))
 			if mine.get("stance", "") == approved["stance"]:
 				approved = mine.duplicate(true)
@@ -93,6 +96,19 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 		for field in ["stance", "special", "reason", "alternative", "source", "preferred"]:
 			if prior.has(field):
 				approved[field] = prior[field]
+	var said: String = Evil.said_side(w, n, c.get("a", "")) if audience == "town" else ""
+	if said != "" and _side_of(c, str(approved["stance"])) not in ["", said]:
+		# It has taken the other side aloud at this meeting: whichever of its two answers agrees with that
+		# is the one it gives. When neither does, the case has changed its mind, and the answer says so
+		# (Michael, Dec 22; playtest 32927). Checked after a repeated case takes up its earlier answer, which
+		# may be from before it took this side (Bailiff on #1268).
+		var fits: Dictionary = _answer_that_fits(c, said, [mine_answer, masked_answer])
+		if not fits.is_empty():
+			approved = fits.duplicate(true)
+			w.dlog.think(n.id, "argument", "Evil: has already spoken %s %s at this meeting, and answers to match." % [said, c.get("a", "")],
+				{"use": "said_" + said, "target": c.get("a", "")})
+	if audience == "town" and speak and not n.silenced:
+		Evil.note_said(w, n, c.get("a", ""), _side_of(c, str(approved["stance"])))
 	if not n.silenced:
 		if workshop_covered:
 			if approved.has("voiced_text"):
@@ -116,6 +132,20 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 	return {"lines": lines, "agreement": 0.0, "repeated": times > 0, "dialogue": approved, "workshop": workshop_covered,
 		"masked": str(approved["stance"]) != cover_stance}
 
+
+## The side of the case's subject an answer takes aloud: "for", "against", or "" when it takes neither.
+static func _side_of(c: Dictionary, stance: String) -> String:
+	var points: String = "against" if c["type"] in ["evil", "demon", "lied", "notrole", "suspicious"] else "for" if c["type"] in ["good", "notdemon", "truthful"] else ""
+	if points == "" or stance not in ["accept", "reject"]:
+		return ""
+	return points if stance == "accept" else ("for" if points == "against" else "against")
+
+## The first of these answers that doesn't speak against the side already taken aloud, or {}.
+static func _answer_that_fits(c: Dictionary, said: String, answers: Array) -> Dictionary:
+	for a in answers:
+		if not a.is_empty() and _side_of(c, str(a["stance"])) in ["", said]:
+			return a
+	return {}
 
 ## An evil listener's stated reason for not being convinced, drawn from the same kinds of
 ## reason good listeners give (another explanation, shaky evidence, a likelier suspect),
