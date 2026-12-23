@@ -404,7 +404,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Gift | Ability |
 |---|---|
 | Archivist | Starts knowing that one of two people is a particular minion. |
-| Augur | Each day from day 1, learns at the start of that night whether they crossed paths with the Demon in public on the same block that morning or afternoon. Marked may register as the Demon (50%). The reading names nobody; its card adds who your own sightings put on the Augur's block that phase ("Sightings: A, B +at least N unknowns"; #162). |
+| Augur | At the start of each night from day 1, learns how close it came to evil in its first free part of that day, at the place it spent it. Hot: the Demon was in the same building (the Demon learns of it too). Warm: the Demon was elsewhere on the block, or a Minion was in the building. Cold: neither. No reading if it spent that time at home. A Marked soul can register as the Demon, at the Storyteller's rate. The reading names nobody; its card adds who your own sightings put there ("Sightings: A, B +at least N unknowns"; #162). See [docs/roles/augur.md](docs/roles/augur.md). |
 | Chronicler | On night 2, learns three other people (living or dead): at case start, one was an ordinary townsperson, one carried a secret, one was a minion. Never holds a solo secret. |
 | Clerk | Starts knowing that one of two people holds a particular gift. |
 | Confessor | Each night (not the first), visits one living person in secret and learns whether their spirit is good. Evil and Marked souls return no memory of the visit. Is out at night. |
@@ -1540,6 +1540,12 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   three that are close enough to choose between, it marks down a death that would prove too much: the town trusts a murdered soul's
   readings, so each death is judged by how guilty it would leave evil looking, on the readings
   already shared (Michael, Dec 10; playtest 73881, note 8).
+  - **The same for every Demon (Michael, Dec 23):** "the general demon priority should be roughly the same for all demons,
+    unless their specific mechanics demand otherwise." The Breathstealer already picks its night victim by this list. The
+    Hexer has a shorter one for where it hexes, which looks only at claims and shared readings: decided, not brought into
+    line yet. The random victim among a hexed place's regulars is its own mechanic.
+  - **What evil hears in private counts just as it would in public** (Michael, Dec 23): decided, not live yet. That ends
+    the exception above for a reading told in private.
 - **After a failed kill**, the Demon avoids trying the same door while a protector might
   still save the target. A living person glimpsed there, a living Warden claimant, or
   room on the script for an unclaimed Warden can keep the penalty in place. The Demon

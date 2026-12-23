@@ -113,12 +113,13 @@ for to, frm, px, (x0, y0, x1, y1) in K.EDGE_FIXES:
     L[np.isin(L, fi) & (df < px) & box] = ti[0]
 # skin next to a part that moves is repainted, so no residue shows when it does
 dirty = {k: np.logical_or.reduce([near(names, r) for names, r in v]) for k, v in K.REPAINT.items()}
-# real paper grain lifted from an 80 px patch of cheek; it must hold nothing but skin
-x, y = K.GRAIN
-pt = rgb[y : y + 80, x : x + 80]
+# real paper grain lifted from a patch of cheek, 80 px wide unless GRAIN gives a third number; it must
+# hold nothing but skin
+x, y, g = (*K.GRAIN, 80)[:3]
+pt = rgb[y : y + g, x : x + g]
 pt = pt - cv2.GaussianBlur(pt, (0, 0), 5)
 pt = np.vstack([np.hstack([pt, pt[:, ::-1]]), np.hstack([pt[::-1], pt[::-1, ::-1]])])
-SKIN = np.tile(pt, (H // 160 + 1, W // 160 + 1, 1))[:H, :W]
+SKIN = np.tile(pt, (H // (2 * g) + 1, W // (2 * g) + 1, 1))[:H, :W]
 np.save(b + "/skin.npy", SKIN)
 # contiguous runs of a group = one layer
 layers = []

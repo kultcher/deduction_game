@@ -91,6 +91,11 @@ func _night_walk() -> void:
 	var reading := true
 	var trance := true
 	var blind := true
+	var no_glimpse := true
+	var first_glimpse := ""
+	var excused := true
+	var blamed := 0
+	var unblamed := 0
 	var trance_cases := 0
 	for sd in range(8200, 8240):
 		var s: Dictionary = _world(sd, 2)
@@ -106,6 +111,26 @@ func _night_walk() -> void:
 			continue
 		cases += 1
 		var blk: String = C.loc_block(w.confessor_loc)
+		# The Confessor meets the one it called; it holds no sighting of them besides (playtest 84166).
+		no_glimpse = no_glimpse and not s.cf.beliefs.any(func(b): return b.get("kind", "") == "saw" and str(b.get("who", "")) == t_id and int(b.get("day", -1)) == w.day and int(b.get("phase", -1)) == C.NIGHT)
+		if not no_glimpse and first_glimpse == "":
+			first_glimpse = "seed %d: %s" % [sd, str(s.cf.beliefs.filter(func(b): return str(b.get("who", "")) == t_id and int(b.get("day", -1)) == w.day))]
+		# A sighting of them that night, from a Confessor who has told of calling them, is no lie to them. The same
+		# words before it has told are judged as anyone's. The reading and the claim are placed directly.
+		if blamed + unblamed < 5:  # the judge is asked each time, so a few cases are enough
+			var LG = preload("res://sim/lie_guilt.gd")
+			var saying := {"kind": "sighting", "night": w.day, "block": blk}
+			if LG.guilt(w, t, s.cf.id, saying) > 0.0:
+				blamed += 1
+			else:
+				unblamed += 1
+			s.cf.claim_public = true
+			s.cf.claimed_role = "confessor"
+			s.cf.info_log.append({"role": "confessor", "day": w.day, "data": {"target": t_id, "good": true}, "text": "", "shared": true})
+			excused = excused and LG.guilt(w, t, s.cf.id, saying) == -1.0 and not LG.told_summons(w, s.cf, t_id, w.day)
+			s.cf.info_log.pop_back()
+			s.cf.claim_public = false
+			s.cf.claimed_role = ""
 		var cw: Array = w.night_walkers.filter(func(wk): return wk["id"] == s.cf.id)
 		var tw: Array = w.night_walkers.filter(func(wk): return wk["id"] == t.id)
 		walked = walked and not cw.is_empty() and cw[0]["block"] == blk and not tw.is_empty() and blk in tw[0]["path"]
@@ -121,6 +146,8 @@ func _night_walk() -> void:
 	_check(reading, "the reading names the place (data.loc, and its text)")
 	_check(trance_cases >= 5 and trance, "the summoned believes it stayed home: its own record says home (%d cases)" % trance_cases)
 	_check(blind, "in a trance, it saw no one that night")
+	_check(no_glimpse, "the Confessor holds no sighting of the one it called %s" % first_glimpse)
+	_check(blamed > 0 and excused, "a sighting of them from a Confessor who has told of the summons is no lie to them (%d would have been doubted before it told)" % blamed)
 
 func _evil_still_acts() -> void:
 	var cases := 0

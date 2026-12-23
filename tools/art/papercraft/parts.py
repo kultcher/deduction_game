@@ -105,10 +105,15 @@ def mouth(n, opn, u0=0, u1=1, teeth=0, tongue=0, lift=0, thick=17, round_=0):
     m = mid * (1 - round_) - lift * s * 0.7
     prof = interp(m_["opening"], U) if not round_ else s**0.6
     lt = m + opn * prof
-    lb = lt + thick * (interp(m_["lower"], U) if not round_ else s**0.5)
+    if "bottom" in m_:  # the lower lip's own edge, for a lip line too wavy to be copied down to it
+        lb = np.maximum(lt, interp(m_["bottom"], U) + opn * 0.75 * prof)
+    else:
+        lb = lt + thick * (interp(m_["lower"], U) if not round_ else s**0.5)
     c = C(*M)
     poly = lambda a, z: Q(a) + Q(z)[::-1]
-    hole = c.paper(poly(m - 2, lt + 2), col["hole"], 4)
+    crease = m_.get("crease", 0)  # a dark lip line that runs on past the lips at both corners
+    edge = 2 * np.minimum(1, s * 3) if crease else 2
+    hole = c.paper(poly(m - edge, lt + edge), col["hole"], 4)
     if tongue:
         c.paper(
             [
@@ -128,6 +133,12 @@ def mouth(n, opn, u0=0, u1=1, teeth=0, tongue=0, lift=0, thick=17, round_=0):
         c.paper(poly(m - 3, m + teeth * np.minimum(1, prof * 1.6)), col["teeth"], 8, 0.45, hole)
     c.paper(poly(lt, lb), col["lower"], 9, 0.22)
     c.paper(poly(t, m + 1), col["upper"], 9, 0.3)
+    if crease:
+        w = crease * (0.45 + 0.55 * np.abs(2 * U - 1) ** 3)
+        c.paper(poly(m - w, m + w), col["hole"], 0)
+        for q in (Q(m)[0], Q(m)[-1]):
+            a = np.linspace(0, math.tau, 16)
+            c.paper([q + crease * np.array([math.cos(t), math.sin(t)]) for t in a], col["hole"], 0)
     c.save(n)
 
 

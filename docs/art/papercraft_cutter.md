@@ -5,12 +5,16 @@ model (Claude-Artisan, Dec 23). No image model was used: every visible pixel com
 portrait, and hidden parts are filled by script. The scripts are in `tools/art/papercraft/`.
 
 Everything done by eye for one character lives in `characters/<name>.py`: the outlines, and the
-numbers the scripts use. The scripts themselves name no character. Two exist so far:
+numbers the scripts use. The scripts themselves name no character. The ones so far:
 
 | Character | Traced pieces | Layers in the puppet | State |
 |---|---|---|---|
 | Edda | 123 (traced for the Blender model too) | 45 | Finished first pass |
 | Nisha | 29 (only what moves, and what it uncovers) | 26 | First cut, not polished |
+| Constance | 19 | 23 | Polished after a look in the rig |
+| Jory | 19 | 22 | First cut |
+| Merrin | 21 | 24 | First cut |
+| Lian | 19 | 22 | Polished after a look in the rig |
 
 ## Run it
 
@@ -22,6 +26,7 @@ pip install numpy scipy opencv-python-headless pillow    # add bpy for the Blend
 
 N=edda; T=tools/art/papercraft; W=/tmp/$N; mkdir -p $W
 python3 -c "from PIL import Image; Image.open('assets/art/portraits_paper/$N.webp').save('$W/src.png')"
+python3 $T/lids.py $N $W        # suggests the eyelid numbers (LIDS) to paste into the character file
 python3 $T/overlay.py $N $W     # check the outlines: o_head.png, o_body.png, grid.png
 python3 $T/prep.py $N $W        # colours, depths, paper textures
 python3 $T/cut.py $N $W         # the layers, in cutout/
@@ -164,6 +169,27 @@ to the first poses, then 2 of fixes. Part of that went on splitting Edda's detai
 scripts. The pieces weren't timed one by one. The long lock, the braid, the crown's lower edge and
 the face took the most points. The mouths, the eyelids and the loose shawl outline were what needed
 a second pass. This is one character, so treat it as a rough guide. It leaves out review and polish.
+
+## What Constance added
+
+Her hair is pinned up, so only her head, eyes, mouth and earrings move.
+- **Hanging pieces swing as one.** `sway` in `RIG` gives an earring's degrees each way and its period;
+  it turns around its pivot, at the lobe.
+- **A wavy lip line needs its own lower lip.** Copying the line down made the lip lumpy, so `bottom`
+  gives the lower edge directly. `crease` draws the dark line on past both corners, which is what
+  keeps her mouth turned down as it opens.
+- **Hair behind the neck and earrings is repainted along their edges,** or a bright outline stays
+  behind when they part.
+- **Lid corners go at the tips of the lash,** not of the eye, or a long lash kinks when she blinks.
+
+## The rest of the cast
+
+- **Only split what moves apart.** Neck and clothes are one layer, and so is hair that just follows the head.
+- **`lids.py` works out the eyelids** from the traced lash and eye, so the closed lash lands on the lower rim.
+- **Turn `TUCK` off** when loose tips rest on other hair, or they pull scraps out with them. Instead, run
+  each outline on under whatever covers it.
+- **A lock that loops back behind other hair** needs its hidden end traced too, and a smaller swing.
+- **Keep the eye whites inside the face's edge** on the far eye, or a white sliver shows past it.
 
 ## For the next character
 

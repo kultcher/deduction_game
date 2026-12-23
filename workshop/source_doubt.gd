@@ -618,6 +618,8 @@ static func _deal_delusion(view: Dictionary, src: String) -> float:
 ##     summoned walks and sincerely believes it stayed home), 0 without a Confessor;
 ##   - a Night Watch list naming `self_id` on such a night: the summons, or the list's gift
 ##     broken that night (poison, or the teller's Delusion on the script);
+##   - a sighting of `self_id` by someone whose own Confessor reading says it called `self_id` that
+##     night, -1: the sighting is that summons, true or made up (playtest 84166; Lantern, Dec 22);
 ##   - anything else, -1: a Lamplighter's count names no one, a Monitor names a role, a
 ##     Confessor's summons is exactly that, and a reading about `self_id`'s alignment or role
 ##     is weighed by the role constraints. So are claims it can't pin on their teller: quoted,
@@ -646,6 +648,8 @@ static func innocent_share_of_claim(view: Dictionary, card: Dictionary, self_id:
 		nightwatch = true
 	if not named or night < 0:
 		return -1.0
+	if not nightwatch and _told_of_summons(view, src, self_id, night):
+		return -1.0
 	var own: Dictionary = view.get("own_home", {})
 	if str(own.get("self", "")) != self_id or not own.get("nights", {}).has(str(night)):
 		return -1.0
@@ -660,6 +664,15 @@ static func innocent_share_of_claim(view: Dictionary, card: Dictionary, self_id:
 	# so the judge's own honest share for a sighting carries it (reading_false_share; Michael,
 	# Dec 6: one estimate, from the rules and the listener's suspicion, no tuned rate).
 	return clampf(1.0 - (1.0 - summon) * (1.0 - broken), 0.0, 1.0)
+
+## Whether `src`'s own Confessor reading in the view says it called `self_id` out on `night`.
+static func _told_of_summons(view: Dictionary, src: String, self_id: String, night: int) -> bool:
+	for c in view.get("cards", []):
+		if str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "confessor" and str(c.get("source", "")) == src \
+				and not c.get("quoted", false) and not c.has("relay_source") and c.get("data") is Dictionary \
+				and str(c.data.get("target", "")) == self_id and int(c.get("night", c.get("observed_at", {}).get("day", -1))) == night:
+			return true
+	return false
 
 ## A reading the listener may know is false (Beadle's "readings proven false", part 2b of
 ## docs/design/lied_about_me.md; Michael, Dec 6): {p_false, honest_share, p_false_prior}, or {} when it can't

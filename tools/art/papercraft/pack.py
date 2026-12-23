@@ -9,6 +9,7 @@ Writes puppet/<layer>.png and puppet/manifest.json, back to front. Positions are
   lid          for a lid and its lash: mask (the eye opening), corners (the x of each still end),
                skew, and drop (px at the deepest point). At x, with u = 0..1 between the corners
                and t = 0 (open) to 1 (shut), it slides down t * drop * sin(pi * u**skew) ** 0.8
+  sway         for a rigid piece that hangs from its pivot: degrees each way, and period in seconds
   gaze         the furthest an iris slides, in x and y
 """
 
@@ -40,6 +41,8 @@ def add(name, x, y, w, h, src=None, img=None):
     if name in R["bend"]:
         far = max(math.dist(p, (x + i * w, y + j * h)) for i in (0, 1) for j in (0, 1))
         e["bend"] = dict(root=list(p), reach=round(far * 0.8, 1), degrees=R["bend"][name])
+    if name in R.get("sway", {}):
+        e["sway"] = dict(zip(("degrees", "period"), R["sway"][name]))
     if name in R["gaze"]:
         e["gaze"] = list(R["gaze"][name])
     n = lash.get(name, name)

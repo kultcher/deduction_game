@@ -85,6 +85,12 @@ func _table() -> void:
 	check(SourceDoubt.innocent_share_of_claim(v, mon, "me") < 0.0, "a Monitor's 'a Seer walked' names a role: never")
 	var conf: Dictionary = {"id": "conf", "kind": "report", "role": "confessor", "source": "b", "night": 1, "data": {"target": "me", "good": true, "loc": "tavern"}}
 	check(SourceDoubt.innocent_share_of_claim(v, conf, "me") < 0.0, "a Confessor placing me at the meeting place: never")
+	# A sighting of me by the Confessor who says it called me that night is that summons (playtest 84166).
+	var v_called: Dictionary = _view(0.5)
+	v_called.cards = [conf]
+	check(SourceDoubt.innocent_share_of_claim(v_called, _sighting(1), "me") < 0.0, "a sighting of me from the Confessor who called me that night: never")
+	check(SourceDoubt.innocent_share_of_claim(v_called, _sighting(2), "me") >= 0.0, "from the same Confessor, of another night: still weighed")
+	check(SourceDoubt.innocent_share_of_claim(v_called, _sighting(1, {"source": "c"}), "me") >= 0.0, "from anyone else that night: still weighed")
 	var seer: Dictionary = {"id": "seer", "kind": "report", "role": "seer", "source": "b", "night": 1, "data": {"pair": ["me", "c"], "yes": true}}
 	check(SourceDoubt.innocent_share_of_claim(v, seer, "me") < 0.0, "a reading calling me evil: never, for now")
 	# Claims that can't be pinned on their teller.

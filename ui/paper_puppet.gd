@@ -3,7 +3,7 @@
 ## paper pieces that breathes, sways, blinks, glances, talks and gestures, each piece casting
 ## its own soft shadow. ui/puppet_portrait.gd shows one in the conversation view.
 ##
-## A scene is a rig (ui/puppets/constance.tscn, built by tools/art/build_puppet_constance.gd).
+## A scene is a rig (ui/puppets/, built by tools/art/build_puppet_cut.gd, or build_puppet_agnes.gd for hers).
 ## Every piece is a Sprite2D:
 ##   - its position is its pivot (what it sways or turns around). Move the pivot with the
 ##     editor's pivot tool (V), which shifts Offset so the art stays where it is;

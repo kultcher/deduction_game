@@ -61,14 +61,22 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 		return {} # didn't go out (the knell)
 	var broken: bool = n.gift_broken()
 	var seen: Array = []
+	var own_face: bool = false
 	for wk in w.night_walkers:
 		if watch_block in wk.get("path", [wk["block"]]) and wk["id"] != n.id:
-			# The watch sees a face: the Changeling's stolen one, unless it's the watcher's own.
+			# The watch sees a face: the Changeling's stolen one. Its own is told beside the list, never in it
+			# (Michael, Dec 22): the watcher knows it for a Changeling, not who's behind it.
 			# The Changeling wearing someone also out on this block is that face seen twice, and
 			# the watch says so (Michael, Dec 12: read it literally). Each walker shows one face,
 			# so only that pair can repeat a name.
 			var shown: String = w.night_face_of(wk["id"], watch_block)
-			var face: String = shown if shown != n.id else wk["id"]
+			if shown == n.id:
+				# A broken watch can't show it: it knows nothing of the night's truth.
+				if not broken:
+					own_face = true
+					w.note_own_face(n, wk["id"], watch_block, "watch")
+				continue
+			var face: String = shown
 			if seen.count(face) < 2:
 				seen.append(face)
 	var real: Array = seen.duplicate()
@@ -86,7 +94,7 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 		"data": {"block": watch_block, "seen": seen},
 		"true": seen == real,
 		"text": ("I watched %s: %s" % [content().block_name(watch_block),
-			("I saw " + _seen_names(w, seen)) if not seen.is_empty() else "nobody stirred"]) + _changeling_tag(w, seen),
+			("I saw " + _seen_names(w, seen)) if not seen.is_empty() else ("nobody else stirred" if own_face else "nobody stirred")]) + _changeling_tag(w, seen),
 	}
 
 

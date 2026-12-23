@@ -250,6 +250,12 @@ static func activity_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 		elif str(e.content.get("loc", "")).begins_with("home"):
 			card["at_home"] = true  # seen in a house, not in public (DayPresence's HOME slot)
 		return card
+	if e.kind == "own_face":
+		# "I saw my own face": only of oneself, by night, in the street (LiveActivityBase.own_faces).
+		if e.source not in ids or e.subjects != [e.source] or block not in C.BLOCKS or night < 0 or e.observed_at.phase != "night":
+			return {}
+		card["kind"] = "own_face"
+		return card
 	if e.kind in ["sighting", "alibi"] and not e.subjects.is_empty() and e.subjects.all(func(id): return id in ids):
 		if e.observed_at.phase == "night" or (e.kind == "sighting" and e.observed_at.phase == "evening" and block in C.BLOCKS):
 			card["kind"] = "evening" if e.observed_at.phase == "evening" else e.kind

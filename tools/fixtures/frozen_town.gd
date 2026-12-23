@@ -1,0 +1,96 @@
+## A town frozen at one moment of a played game: what the board held and what every mind knew, felt and
+## had been told, with nothing worked out from it. Thawed, today's code reads it all afresh: it builds the
+## evidence, judges it, and dry-runs the votes. A full replay drifts at the first change to what anyone
+## does; this doesn't, because nothing before the moment is played again.
+##
+## Freeze at the build the game was played on (tools/freeze_town.gd). Fields are kept by name, so one added
+## since then keeps the value a new mind starts with, and one removed or renamed is listed in `lost`.
+extends RefCounted
+const Game = preload("res://game/game.gd")
+const NPC = preload("res://sim/npc.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
+
+## Worked out from the rest, or only for display: left out, so today's code works them out.
+const SKIP_GAME: Array = ["_workshop_repeats", "_workshop_plans", "_workshop_evaluations", "_workshop_reason_ctx", "_workshop_responses"]
+## (What the last refresh applied to a mind's suspicion stays: the next one takes it back first.)
+const SKIP_STATE: Array = ["reasoning", "discussion", "delivered"]
+
+
+static func _fields(o) -> Array:
+	return o.get_property_list().filter(func(p): return p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE).map(func(p): return str(p.name))
+
+
+## Whether `v` is plain data all the way down (no objects, no callables).
+static func _plain(v) -> bool:
+	if v is Object or v is Callable or v is Signal:
+		return false
+	if v is Array:
+		return v.all(func(x): return _plain(x))
+	if v is Dictionary:
+		return v.values().all(func(x): return _plain(x))
+	return true
+
+
+static func _data(o, skip: Array = []) -> Dictionary:
+	var out: Dictionary = {}
+	for f in _fields(o):
+		if f not in skip and _plain(o.get(f)):
+			out[f] = o.get(f)
+	return out
+
+
+static func freeze(g) -> Dictionary:
+	var minds: Array = []
+	for n in g.w.npcs:
+		var m: Dictionary = _data(n)
+		m.workshop_state = m.workshop_state.duplicate()
+		for k in SKIP_STATE:
+			m.workshop_state.erase(k)
+		minds.append(m)
+	return {"seed": int(g.w.seed_value), "script": g.w.case_script.to_dict(), "game": _data(g, SKIP_GAME), "world": _data(g.w), "minds": minds}.duplicate(true)
+
+
+## The game as it stood, on today's code: {"g", "lost": the frozen fields nothing holds any more}.
+static func thaw(d: Dictionary) -> Dictionary:
+	d = d.duplicate(true)
+	var g = Game.new()
+	g.detailed_logging = false
+	g.new_case(int(d.seed), d.minds.size(), ScriptDef.from_dict(d.script))   # for its hooks; the deal is replaced
+	var lost: Array = []
+	_fill(g, d.game, "game", lost)
+	_fill(g.w, d.world, "world", lost)
+	g.w.npcs.clear()
+	g.w.by_id.clear()
+	for m in d.minds:
+		var n = NPC.new()
+		_fill(n, m, "mind", lost)
+		g.w.npcs.append(n)
+		g.w.by_id[n.id] = n
+	preload("res://workshop/caches.gd").clear_all()
+	return {"g": g, "lost": lost}
+
+
+static func _fill(o, from: Dictionary, what: String, lost: Array) -> void:
+	var has: Array = _fields(o)
+	for f in from:
+		if f in has:
+			o.set(f, from[f])
+		elif not ("%s.%s" % [what, f]) in lost:
+			lost.append("%s.%s" % [what, f])
+
+
+## One compressed block: a town is mostly the same cards held by many minds, so it packs to a tenth.
+static func save(d: Dictionary, path: String) -> void:
+	var raw: PackedByteArray = var_to_str(d).to_utf8_buffer()
+	var f = FileAccess.open(path, FileAccess.WRITE)
+	f.store_64(raw.size())
+	f.store_buffer(raw.compress(FileAccess.COMPRESSION_ZSTD))
+	f.close()
+
+
+static func load_file(path: String) -> Dictionary:
+	var f = FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return {}
+	var size: int = f.get_64()
+	return str_to_var(f.get_buffer(f.get_length() - 8).decompress(size, FileAccess.COMPRESSION_ZSTD).get_string_from_utf8())
