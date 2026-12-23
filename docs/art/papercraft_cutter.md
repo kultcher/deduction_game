@@ -204,7 +204,7 @@ Her hair is pinned up, so only her head, eyes, mouth and earrings move.
   the talking mouths. Agnes's mouths each carry a smile crease, so the portrait's own crease is cut into
   `mouth_0` and off the face.
   Michael's originals are kept in `supplied/agnes/`. `MATCH` can shift the colour of a separate shape in them
-  to the portrait's. It's there for her crease, which is redder in the talking mouths, and it's off.
+  to the portrait's. Her crease, redder in the talking mouths, is recoloured this way (Michael, Dec 23).
 - **A beard or tuft below the lower lip** is its own layer, with `jaw` in `RIG`: how far it drops, in px, with the
   mouth wide open.
 - **If you raise a lid's `drop` by hand,** make its `canvas` taller too, or the closed lash is cut off flat.
