@@ -237,19 +237,23 @@ A doubted "no" can only mean a broken gift, so that's when it says its gift may 
 that can identify evil. Only a claimed Night Watch is worth more, at 4.5. A shared reading that points at evil
 adds 2.0.
 
+*Changing (Michael, Dec 22; decided, not live yet):* the 2.0 for a shared reading goes, and so does counting a
+sighting of evil told to the whole town, for the Poisoner. The Demon will spare someone it's keeping poisoned twice
+as strongly (−4 to −8).
+
 **Sparing it.** Evil may leave a Seer alive because:
 - the Seer is evil's Demon frame, and a murder would all but prove them good;
 - it takes the Seer for Delusional, after a false "no" with no other explanation;
 - it's keeping the Seer poisoned. That needs a Poisoner, and either a reading that came out wrong while
   poisoned or two that only cleared good people. Then it's a coin flip whether evil commits to it.
 
-**Poisoning it.** The same 4.0 and 2.0 apply, plus some luck. Once evil has committed to keeping the Seer
-poisoned, that adds another 4.0.
+**Poisoning it.** The same 4.0 for its claim applies, plus what the Poisoner
+has learned of them itself (up to 3.0, such as 2.0 for hearing of a reading against evil) and some luck. Once
+evil has committed to keeping the Seer poisoned, that adds another 4.0.
 
-*Changing (Michael, Dec 22; built, not merged yet):* for the Poisoner, a shared reading that points at evil no
-longer counts, nor does accusing or voting against evil in public. Both still count for the Demon's kill.
-Someone the poison would do nothing to is picked only when nobody else is left: a spent gift, or someone evil
-takes for Delusional. The other values may still move.
+A shared reading that points at evil doesn't count for the Poisoner, nor does accusing or voting against evil in
+public; those only draw the Demon's kill. If evil takes the Seer for Delusional, it's poisoned only when nobody
+better is left (Michael, Dec 22; #1288).
 
 **Bluffing it** (`generate_bluff_reading`):
 

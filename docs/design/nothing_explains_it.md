@@ -381,7 +381,7 @@ not the fade, when the judge can't imagine the player lying?
 | The 8% floor on Night Watch and Monitor reports | **Removed** (#1238). |
 | The 20% "I was home" allowance, for walkers only | **Build,** with exceptions for the Unrequited, a lie since excused, and a Sexton on the night they tolled. It goes by the gift claimed, not the role held. Built (#1238): 1 in 50 with a stay-at-home claim. |
 | The Confessor fix (B) | **Built** (#1238), with his note: revisit it when good NPCs can lie. |
-| Honest claims followed in full | **After the other changes land, then A/B test.** |
+| Honest claims followed in full | **Tested; moved to BACKLOG_EXPLORATION.md** (Michael, Dec 22). Beliefs barely moved. |
 | The clash-lift | **Dropped.** |
 | The player's sightings (V1) | **Heard at 90% by a listener who gives the player average credibility,** up to 98% at the highest and down to 82% at the lowest. |
 | The innocent walk (A) | **5% down to 1%.** Built and tested with the player's sightings, since it does almost nothing alone. |
@@ -394,7 +394,7 @@ not the fade, when the judge can't imagine the player lying?
 | The Warden save's 70% | **Replaced** (approved by Michael, Dec 22; merged in #1270): a save counts for whatever the other explanations of the quiet night leave over. See smarter_evil.md §3.4. |
 
 **Approved to land (Michael, later on Dec 21),** the 1% walker changes included, after he saw the
-results, and merged: #1238, then #1249 for the player's sightings and the 1% allowances. "Honest claims followed in full" still waits for its A/B test. The rows from the player's
+results, and merged: #1238, then #1249 for the player's sightings and the 1% allowances. "Honest claims followed in full" was tested and moved to the exploration backlog (Dec 22). The rows from the player's
 sightings down came after Lantern's audit of other extra-doubt allowances.
 
 **The player's sightings, his direction:** "The player knows that they are infallible and good, but the

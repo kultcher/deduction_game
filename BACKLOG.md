@@ -321,6 +321,11 @@ The last item before Dec 21, Succession breaks earlier clears, was checked and c
     uses the public death night. With the Breathstealer's delayed death, the visit happens on an
     earlier night (`scene.trace_day`), so the tag can miss the sighting that matters. The
     Breathstealer-specific handling is built with this item. Owner: **Limner**, with **Herald**.
+  - **The Warden's own belief allows for a Hexer** (Michael accepted, Dec 22; from Lantern). A Warden takes a
+    quiet night as its own save unless a Veteran has claimed or it knows of the player's ward. In five passive
+    Hexer games, 4 of 6 quiet nights came from a hex that reached nobody, and the Warden was wrong about 2 of the
+    3 saves it believed in. Lantern suggests it count a possible Hexer as listeners now do (#1270), which would
+    usually stop it claiming saves on Hexer scripts. Owner: **Beadle**.
 
   `[open]`
 

@@ -1,6 +1,7 @@
 # Surveyor
 
-**Status:** first draft, for Michael's comments (Dec 22, 2026). Quill has confirmed row 4 of Part 3, and Lantern the judge; the leads haven't checked the rest yet.
+**Status:** Michael has read it and had no notes (Dec 22, 2026). Beadle has checked behaviour and evil's side, Quill
+the Storyteller, and Lantern the judge.
 Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated.
@@ -97,8 +98,12 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 
 ## Evil's side
 
-Nothing has been ruled for the Surveyor alone. The general rule applies: **no evil bluff clears the Demon frame**
+The general rule applies: **no evil bluff clears the Demon frame**
 (Dec 12).
+
+**When the person it's framing shares a block with a teammate** (Dec 22):
+- "Same" is allowed, and favoured if the Demon is the one living there.
+- If only those two live there, "mixed" is allowed, but avoided if the Demon is the teammate.
 
 ---
 
@@ -185,10 +190,11 @@ day 1 meeting, 89% by day 2 and 99% by day 3. Worked out from the constants, not
 for a shared reading that points at evil never applies either, because the reading names no one. What's left is
 what could draw a kill on anyone: public hostility to evil, living alone, luck and so on.
 
-**Poisoning it.** Only the first night matters, and nobody has claimed by then, so the Poisoner hits it by luck.
-After that its gift counts as spent.
+*Changing (Michael, Dec 22; decided, not live yet):* a spent gift takes 2 off, so a Surveyor who has claimed is less
+likely to be killed than someone with no claim. The 2.0 goes for every role.
 
-*Changing (Michael, Dec 22; built, not merged yet):* a spent gift is picked only when nobody else is left.
+**Poisoning it.** Only the first night matters, and nobody has claimed by then, so the Poisoner hits it by luck.
+After that its gift counts as spent, and it's picked only when nobody better is left (Michael, Dec 22; #1288).
 
 **Taking it for Delusional.** Evil doesn't. It checks shared readings from the Seer, Dowser, Archivist and
 Magistrate against what it knows, but not the Surveyor's.
@@ -235,9 +241,9 @@ flips) are written into `surveyor.gd`, not in `tuning.gd`.
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | No evil bluff clears the Demon frame (Dec 12) | A Surveyor bluff can. The check that stops other bluffs doesn't understand "same" and "mixed"; only the broken gift has its own. In my sample, 7% of first drafts in a town of seven and 4% in a town of ten cleared the frame, and the check caught none. A liar's later self-check could still change some. An invented dead Surveyor's reading isn't covered either. | Beadle |
+| 1 | No evil bluff clears the Demon frame (Dec 12) | A Surveyor bluff can. The check that stops other bluffs doesn't understand "same" and "mixed"; only the broken gift has its own. In my sample, 7% of first drafts in a town of seven and 4% in a town of ten cleared the frame, and the check caught none. A liar's later self-check could still change some. An invented dead Surveyor's reading isn't covered either. Beadle confirmed it, and the fix is in #1291, not merged yet. | Beadle |
 | 2 | Likely to reveal on day 1 | About 45% at the day 1 meeting with middling traits, so slightly more often day 2. Reveal timing for every role is deferred to an overhaul. | Michael |
 | 4 | The judge assumes 65% for every reader, whatever the Storyteller's setting (Michael, Dec 6; confirmed for the Surveyor, Dec 22) | As ruled. The real rate for the Surveyor is 80% on Balanced and Spiteful, and 50% on Friendly, because it only reads on the first night. So people underrate the Mark as the reason for a "mixed" on Balanced and Spiteful, and overrate it on Friendly. Accepted: matching the real rate would tell the town which setting is on. | Nobody |
-| 5 | Not ruled | When the person evil is framing shares a block with a teammate, the bluffer usually says "mixed", which is true. On a two-person block that points at the teammate as much as at the frame. | Beadle |
+| 5 | With the framed person and a teammate on one block, "same" is favoured when the Demon lives there. On a two-person block, "mixed" is avoided when the teammate is the Demon (Michael, Dec 22) | "Mixed" 65% of the time and "same" 35%, whoever the teammate is. Decided, not built yet. | Beadle |
 
 *Row 3, on a broken Surveyor always being wrong, is built (#1285).*

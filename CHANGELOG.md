@@ -57,6 +57,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Evil accuses without a reason less often:** with nothing to go on, it now holds its tongue about two times in
   three, up from a little over half. The aim is 1.5 times good's rate (Michael), from about 1.65 to 1.7 in the
   latest sweeps. The new value is an estimate until the next sweep. Golden re-baselined. #1282
+- **The Poisoner stops wasting its poison** (Michael). A spent gift, or someone evil takes for Delusional, is now a
+  last resort. It always walks, and accusing evil in public, or sharing a reading against it, no longer draws it.
+  In 32927 it spent three nights on Lian's spent gift. Scoring 68 nights both ways, it hit a working gift on 43,
+  up from 37. Golden re-baselined. #1288
 
 ### The Storyteller (Quill)
 - **On Friendly, the Seer's Red Herring is a weighted draw** (Michael), no longer the Martyr whenever there is one.
@@ -116,10 +120,19 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   #1251
 
 ### Decided, not yet built
-- **How the Poisoner chooses:** it always walks, and turns to a spent gift or someone it takes for Delusional
-  only when nobody else is left. Hostility to evil in public, or having shared a reading against evil, no
-  longer draws it. Built by Beadle, not merged.
-- **A Seer's own "no" no longer makes it slower to nominate** that person, who could still be a Minion. Beadle.
+- **A Seer's own "no" no longer makes it slower to nominate** that person, who could still be a Minion. Built by Beadle in
+  #1291, not merged.
+- **The Demon's kill:** a shared reading that points at evil stops counting, and a spent gift makes someone a less
+  likely victim. Open hostility to evil still counts. The Demon spares someone it's keeping poisoned twice as
+  strongly. Beadle.
+- **The Poisoner** also ignores sightings of evil told to the whole town. Beadle.
+- **Evil never takes an Archivist for Delusional** while Marked is on the script. Beadle.
+- **Evil's Surveyor bluff,** when the person it's framing shares a block with a teammate: "same" is favoured if that
+  teammate is the Demon. If only those two live there, "mixed" is avoided for the Demon's sake. Beadle.
+- **Workshop Undo** brings back what was removed and keeps anything added since. Herald.
+- **The Warden stays as it is:** a claimed save lifts people less in real games than in the test town, and that's fine.
+- **To the backlog:** a Warden allowing for a Hexer before it believes in its own save. Honest claims followed in
+  full goes to the exploration backlog, since testing it barely moved anyone's beliefs.
 
 ### How the team works
 - **When Codex is over its usage limit,** a fresh Claude review stands in for it (Michael). **Dot,** who keeps
