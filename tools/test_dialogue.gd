@@ -355,6 +355,7 @@ func _batch2_voices() -> void:
 		"defence_misled": {"source": "Hollis"},
 		"defence_desperation": {},
 		"defence_framed": {},
+		"defence_lying_night": {"source": "Hollis", "when": "the second night"},
 		"offer_thanks": {},
 		"distrust_action": {"action": "You broke your promise to me."},
 		"distrust_outsider": {},

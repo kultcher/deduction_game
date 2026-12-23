@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "I was abroad at night because I am the {role}, discharging my proper duty.",
 	"defence_lying": "If {source} makes that claim against me, then {source} is lying, and you ought to examine their motive.",
 	"defence_lying_alone": "{source} is lying about me, and you ought to examine their motive.",
+	"defence_lying_night": "{source}'s account of {when} is false. I was at home that night, and you ought to examine why they say otherwise.",   # Michael, Dec 22
 	"press_witness_lying": "{witness} did not see me. They are lying.",
 	"defence_lied": "{source} lied about me, and death does not make it any less a lie.",
 	"doubt_own_gift": "I must be honest: my readings trouble me. I fear something has corrupted my gift.",
@@ -171,6 +172,8 @@ const LINES = {
 	"chime_partly": "Perhaps, though I reserve judgment.",
 	"chime_unconvinced": "I cannot call that warranted.",
 	"chime_other": "Not warranted. I look to {name}.",
+	"chime_no_hang": "I concur, yet I would not hang them.",   # Michael, Dec 22
+	"chime_would_hang": "I have reservations. I would hang them still.",   # Michael, Dec 22
 	"augur_reading_hot": "My reading ran Hot: in the {phase} of {day}, at {building}, the Demon stood in the same place as I.",
 	"augur_reading_warm": "My reading ran Warm: in the {phase} of {day}, at {building}, evil was near me.",
 	"augur_reading_cold": "My reading ran Cold: in the {phase} of {day}, at {building}, no evil came near me.",

@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "My nocturnal presence is accounted for by my office: I am the {role}.",
 	"defence_lying": "Since the proposition is false on my own knowledge, {source} is necessarily lying.",
 	"defence_lying_alone": "I know that to be false, so {source} must be lying.",
+	"defence_lying_night": "{source}'s account of {when} is false, for I was at home that night. One must ask why they claim otherwise.",   # Michael, Dec 22
 	"press_witness_lying": "{witness}'s account is false; they could not have seen me.",
 	"defence_lied": "I know it to be false, so {source} lied, whatever we owe the dead.",
 	"doubt_own_gift": "I must qualify my own readings: something about them is amiss, and I fear my gift has been turned.",
@@ -171,6 +172,8 @@ const LINES = {
 	"chime_partly": "Partly so; I reserve the remainder.",
 	"chime_unconvinced": "The case does not establish it.",
 	"chime_other": "Not established. I incline to {name}.",
+	"chime_no_hang": "Established. Hanging does not follow.",   # Michael, Dec 22
+	"chime_would_hang": "Doubtful, but I would hang them regardless.",   # Michael, Dec 22
 	"augur_reading_hot": "My reading was Hot: in the {phase} of {day}, at {building}, the Demon was present on the premises with me.",
 	"augur_reading_warm": "My reading was Warm: in the {phase} of {day}, at {building}, evil was in close proximity.",
 	"augur_reading_cold": "My reading was Cold: in the {phase} of {day}, at {building}, no evil approached me.",

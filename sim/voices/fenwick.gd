@@ -98,6 +98,7 @@ const LINES = {
 	"defence_reveal": "If I was abroad beneath the moon, it is because I am the {role}! That was my work!",
 	"defence_lying": "Then {source} is spinning a darker tale than I ever did! They are lying—ask yourselves why!",
 	"defence_lying_alone": "{source} is spinning a darker tale than I ever did! They are lying; ask yourselves why!",
+	"defence_lying_night": "{source}'s tale of {when} is pure invention! I was at home that night. Now, why would they cast me in it?",   # Michael, Dec 22
 	"press_witness_lying": "Saw me? {witness}? A lie, plain and simple!",
 	"defence_lied": "Our late {source} spun a false tale, alas! They lied!",
 	"doubt_own_gift": "Alas, my readings ring false, like a ballad sung off-key! I fear some foul hand has turned my gift.",
@@ -190,6 +191,8 @@ const LINES = {
 	"chime_partly": "A fine tale, though I've my doubts!",
 	"chime_unconvinced": "A pretty tale, and no more!",
 	"chime_other": "Pretty tale! I'd cast {name} instead.",
+	"chime_no_hang": "A true tale, but no gallows!",   # Michael, Dec 22
+	"chime_would_hang": "A shaky tale, but the gallows all the same!",   # Michael, Dec 22
 	"augur_reading_hot": "Hot, friends! In the {phase} of {day}, at {building}, the Demon shared the very stage with me!",
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil lurked just off stage.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no villain set foot in my scene.",

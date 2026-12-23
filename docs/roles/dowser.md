@@ -152,9 +152,9 @@ some days give it no crowd to read. It hasn't been measured since.*
 ## Evil and the Dowser
 
 **Killing it.** A public claim is worth 4.0 to the Demon, the same as a Seer's: 3.0 for an information gift and
-1.0 for one that can identify evil. A shared reading that points at evil adds 2.0.
-
-*Changing (Michael, Dec 22; decided, not live yet):* the same as for the [Seer](seer.md#evil-and-the-seer).
+1.0 for one that can identify evil.
+A reading the Dowser has shared that points at evil doesn't add to that (Michael, Dec 22; #1300). The exception is one told
+to evil in private before they claimed in public, which adds 2.0.
 
 **Sparing it.** Evil may leave a Dowser alive because:
 - the Dowser is evil's Demon frame, and a murder would all but prove them good;
@@ -163,10 +163,9 @@ some days give it no crowd to read. It hasn't been measured since.*
 - it's keeping the Dowser poisoned, under the same rules as for the [Seer](seer.md#evil-and-the-seer).
 
 **Poisoning it.** The same 4.0 for its claim applies, plus what the Poisoner
-has learned of them itself (up to 3.0, such as 2.0 for hearing of a reading against evil) and some luck.
+has learned of them in private (up to 3.0, such as 2.0 for being told a reading against evil) and some luck.
 
-A shared reading that points at evil doesn't count for the Poisoner, nor does accusing or voting against evil in
-public; those only draw the Demon's kill. If evil takes the Dowser for Delusional, it's poisoned only when nobody
+Accusing or voting against evil in public doesn't count for the Poisoner; that only draws the Demon's kill. If evil takes the Dowser for Delusional, it's poisoned only when nobody
 better is left (Michael, Dec 22; #1288).
 
 **Bluffing it** (`generate_bluff_reading`). It has to meet the same conditions as a real Dowser, on the same

@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "I was out in the dark because I'm the {role}. That's all there was to it.",
 	"defence_lying": "It breaks my heart to say it, but {source} is lying to you—ask yourselves why.",
 	"defence_lying_alone": "It breaks my heart to say it, but {source} is lying to you; ask yourselves why.",
+	"defence_lying_night": "{source}'s word on {when} isn't true. I was home that night, and it breaks my heart to ask why they'd say otherwise.",   # Michael, Dec 22
 	"press_witness_lying": "It pains me, but {witness} is lying about seeing me.",
 	"defence_lied": "It breaks my heart to speak so of the dead, but {source} lied to you.",
 	"doubt_own_gift": "I don't like it, love: my readings don't sit right. I fear something's got at my gift.",
@@ -172,6 +173,8 @@ const LINES = {
 	"chime_partly": "Perhaps, but I'm not sure.",
 	"chime_unconvinced": "I can't see it, love.",
 	"chime_other": "I can't see it. I fear {name}.",
+	"chime_no_hang": "True enough. But hang them? No.",   # Michael, Dec 22
+	"chime_would_hang": "I have my doubts. I'd still see them hang.",   # Michael, Dec 22
 	"augur_reading_hot": "Hot, dear. In the {phase} of {day}, at {building}, the Demon was right there beside me.",
 	"augur_reading_warm": "Warm, I'm afraid. In the {phase} of {day}, at {building}, evil wasn't far off.",
 	"augur_reading_cold": "Cold, bless us. In the {phase} of {day}, at {building}, no evil came near me.",

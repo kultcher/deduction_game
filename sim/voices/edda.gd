@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "Of course I was out after dark, dear—I'm the {role}. That's the work.",
 	"defence_lying": "Well, if that's what {source} says, then {source} is lying through their teeth.",
 	"defence_lying_alone": "{source} is lying through their teeth, and that's the long and short of it.",
+	"defence_lying_night": "{source}'s word on {when} is a bad egg. I was home that night, and I'd like to know why they'd tell you different.",   # Michael, Dec 22
 	"press_witness_lying": "{witness} never saw me. That's a lie.",
 	"defence_lied": "{source} lied, rest them, and that's the long and short of it.",
 	"doubt_own_gift": "My readings have gone sour somehow. I fear something's soured the gift itself.",
@@ -171,6 +172,8 @@ const LINES = {
 	"chime_partly": "Could be, but I'd not swear to it.",
 	"chime_unconvinced": "That won't wash with me.",
 	"chime_other": "That won't wash. I'd look at {name}.",
+	"chime_no_hang": "True, but not hanging true.",   # Michael, Dec 22
+	"chime_would_hang": "Doesn't all track, but I'd hang them anyway.",   # Michael, Dec 22
 	"augur_reading_hot": "It ran Hot. In the {phase} of {day}, at {building}, the Demon was under the same roof as me.",
 	"augur_reading_warm": "It ran Warm. In the {phase} of {day}, at {building}, evil was about, near enough.",
 	"augur_reading_cold": "It ran Cold. In the {phase} of {day}, at {building}, no evil came near me.",
@@ -204,7 +207,7 @@ const LINES = {
 	"present_partial_near": "That's very nearly risen. A little more, and I'd vote against {target}.",   # Michael, Dec 15
 	"present_partial_far": "It moves me a pinch, but I'm a long way yet from voting against {target}.",   # Michael, Dec 15
 	"present_accept_no_hang": "I'll take your word on that much, but it's not enough for me to hang {target}.",   # Michael, Dec 22
-	"present_reject_would_hang": "That's nothing I can use. No matter, I already mean to vote for hanging {target}.",   # Michael, Dec 22
+	"present_reject_would_hang": "Doesn't all track, to my eye. No matter, I already mean to vote for hanging {target}.",   # Michael, Dec 22
 	"present_unmoved": "Turn those reports how you like, they don't change my mind on {target}.",
 	"present_already": "Save your breath on {target}; I'd already reckoned as much myself.",
 	"present_alt_accept": "Now, {demon} could still be our Demon with {accomplice} mixed up in it too, yet on the whole this still shifts me on {target}.",

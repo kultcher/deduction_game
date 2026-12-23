@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "If I was out after dark, it's because I'm the {role}. Mystery solved.",
 	"defence_lying": "Then {source} is dealing from the bottom of the deck. They're lying—ask yourselves why.",
 	"defence_lying_alone": "{source} is dealing from the bottom of the deck. They're lying; ask yourselves why.",
+	"defence_lying_night": "{source}'s word on {when} is a marked card. I was home that night. Ask yourselves what they stand to win.",   # Michael, Dec 22
 	"press_witness_lying": "I'd swear {witness} never laid eyes on me.",
 	"defence_lied": "{source} played a crooked card before they went. They lied.",
 	"doubt_own_gift": "I'd not bet on my own readings just now. Feels like someone's marked the cards on my gift.",
@@ -171,6 +172,8 @@ const LINES = {
 	"chime_partly": "Tempting, but I'd hedge.",
 	"chime_unconvinced": "I wouldn't bet on it.",
 	"chime_other": "I wouldn't bet on it. Try {name}.",
+	"chime_no_hang": "I'll buy it. Not the rope, though.",   # Michael, Dec 22
+	"chime_would_hang": "Long odds on that, but I'd hang them anyway.",   # Michael, Dec 22
 	"augur_reading_hot": "Hot. In the {phase} of {day}, at {building}, the Demon sat at my very table.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was in the game, near enough.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no evil came near my hand.",

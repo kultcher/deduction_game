@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "If I was out after dark, it is because I'm the {role}. Do try to connect the dots.",
 	"defence_lying": "Then {source} is lying, and I suggest you ask why before you embarrass yourselves further.",
 	"defence_lying_alone": "{source} is lying, and I suggest you ask why before you embarrass yourselves further.",
+	"defence_lying_night": "{source}'s word on {when} is false. I was home that night, which is far less exciting, and you should ask why they'd improve on it.",   # Michael, Dec 22
 	"press_witness_lying": "{witness} is lying, and not even well.",
 	"defence_lied": "Death doesn't make {source} any less of a liar.",
 	"doubt_own_gift": "I wouldn't trust my readings just now. I suspect something's been tampering with my gift.",
@@ -171,6 +172,8 @@ const LINES = {
 	"chime_partly": "Possibly. I've heard tighter cases.",
 	"chime_unconvinced": "You're joking, right?",
 	"chime_other": "Unmoved. {name} interests me more.",
+	"chime_no_hang": "Granted. I still wouldn't hang them.",   # Michael, Dec 22
+	"chime_would_hang": "It seems thin to me. I'd hang them anyway.",   # Michael, Dec 22
 	"augur_reading_hot": "Hot, if you must know. In the {phase} of {day}, at {building}, the Demon kept me company.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was near enough to be tiresome.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, evil didn't trouble me.",

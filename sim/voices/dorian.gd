@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "I was only out at night because I'm the {role}! I wasn't doing anything wrong, I swear!",
 	"defence_lying": "Then {source} is lying! I don't know how to say it any plainer—ask why they're framing me!",
 	"defence_lying_alone": "{source} is lying! I don't know how to say it any plainer: ask why they're framing me!",
+	"defence_lying_night": "{source}'s wrong about {when}. No, not wrong, lying! I was home that night. Please, ask them why they'd say that!",   # Michael, Dec 22
 	"press_witness_lying": "{witness} is lying, honestly, I wasn't there!",
 	"defence_lied": "{source} lied. I'm sorry, I know they're gone, but they did!",
 	"doubt_own_gift": "I'm sorry, I keep going over my readings and they feel wrong. What if something's turned my gift?",
@@ -172,6 +173,8 @@ const LINES = {
 	"chime_partly": "Probably? Sorry, some doubts.",
 	"chime_unconvinced": "Sorry, I just don't see it.",
 	"chime_other": "Sorry, no. I keep coming to {name}.",
+	"chime_no_hang": "I believe it. I couldn't hang them, though.",   # Michael, Dec 22
+	"chime_would_hang": "I don't quite see it, but I'd hang them. Sorry.",   # Michael, Dec 22
 	"augur_reading_hot": "Hot. It was Hot. In the {phase} of {day}, at {building}, the Demon was there, with me. I can't stop thinking about it.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, something evil was close. Too close.",
 	"augur_reading_cold": "Cold, thank goodness. In the {phase} of {day}, at {building}, nothing evil came near me.",

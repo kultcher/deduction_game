@@ -68,7 +68,15 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 23, the Demon's kill, poison-keep and the Poisoner): `baseline_abe687d`
+### Current baseline (Dec 23, "I'm being framed"): `baseline_8b42529`
+
+`tools/golden/baseline_8b42529/` is a local Linux capture of `claude/beadle-framed-defence` at `8b42529` (main after #1311 merged in), captured twice and identical. It is `baseline_abe687d` with a second plea for a nominee who has nothing to show (Michael, Dec 22). Only words change: one line in each of three games. The choice has its own seeded draw, so no kill, vote or hanging moves.
+- **42 (7 NPCs), day 2:** Kiran says evil has stacked the hand, instead of "I don't know what's going on".
+- **54875 (10 NPCs), day 2:** Constance says evil arranged the accusation.
+- **692 (10 NPCs), day 3:** Odette says they're being framed.
+- **900 and 98933:** identical to `baseline_abe687d`.
+
+### Previous baseline (Dec 23, the Demon's kill, poison-keep and the Poisoner): `baseline_abe687d` (replaced Dec 23)
 
 `tools/golden/baseline_abe687d/` is a local Linux capture of `claude/beadle-kill-choice` at `abe687d` (on #1291), captured twice and identical. It is `baseline_7ea42ee` with Michael's Dec 22 decisions: the Demon no longer counts a shared reading that points at evil and takes 2 off for a gift used up for good, the poison-keep spare goes from −4 to −8, the Poisoner ignores sightings told to the town, evil never takes an Archivist for Delusional while Marked is on the script, and a Surveyor bluffer leans to "same" on a block its frame shares with the Demon.
 - **42 (7 NPCs):** the Demon kills Dorian on night 3 instead of Nisha. Same hanging; still running at day 4.
@@ -76,7 +84,7 @@ to Argon".
 - **98933 (10 NPCs):** nobody dies on night 3, where Odette did. Same hanging; still running at day 4.
 - **900 and 54875:** identical to `baseline_7ea42ee`.
 
-### Previous baseline (Dec 23, a Seer's "no" and the Demon-frame check): `baseline_7ea42ee` (replaced Dec 23)
+### Earlier baseline (Dec 23, a Seer's "no" and the Demon-frame check): `baseline_7ea42ee` (replaced Dec 23)
 
 `tools/golden/baseline_7ea42ee/` is a local Linux capture of `claude/beadle-seer-no-nominate` at `7ea42ee` (on main after #1288 and #1285), captured twice and identical. **No play changes on any seed:** with `--ignore engine,cleared` all five are identical to `baseline_b613192`. What moves is one field in each mind's record: someone a Seer's own "no" cleared is now marked `"demon"` (not the Demon, though maybe a Minion) instead of `true`.
 
