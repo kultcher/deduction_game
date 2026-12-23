@@ -360,6 +360,28 @@ The last item before Dec 21, Succession breaks earlier clears, was checked and c
       poison and Delusion, the toolbox, evil's play, the Workshop's deeper features).
     - **The tutorial recheck after recent changes** (Michael, Dec 16): the suites pass (Dec 18),
       but it hasn't been played through by hand.
+    - **A Case Workshop tutorial, separate from the main one** (Michael, Dec 22). It walks the player through
+      building a few cases of varying complexity. Owner: **Herald**. `[open]`
+      - **A candidate for the complex case:** #117 ("Odette is good") and #118 ("Edda is good") in playtest 84166.
+        Michael: "a great candidate for a fairly complex case. It involves some interweaving Confessor claims +
+        lookouts on the people summoned + rumormonger + chronicler proven-good-by-burden-exclusion business."
+        The log is `playtest_inputs/case_84166.jsonl` on `claude/lucid-ptolemy-c9d27r` (not on main).
+      - **Both use the same seven cards:** Odette's claim to be the Confessor; Odette hearing Edda's confession at
+        the smithy on the first night, and Fenwick's at the chapel on the second, both pure; the player's lookouts,
+        which saw Edda leave the Docks on the first night and Fenwick leave the Square on the second; Lian's
+        Rumormonger reading, "one of Isolde and Fenwick is Delusional"; and Edda's Chronicler reading, that among
+        Nisha, Odette and Isolde one was ordinary, one carried a secret and one was a Minion.
+      - **The argument:** the lookouts back Odette's story of whom they summoned. The rumour puts the case's one
+        burden on Isolde or Fenwick, so of the Chronicler's three, Isolde is the one with a secret. Nisha was
+        already hanged as evil, which leaves Odette as the ordinary one. If Odette is good, their reading clears
+        Edda.
+      - **What each card added** (Astra, `astra_analysis_84166.txt`): weighed together, the cards put Odette 97% to
+        99.9% likely good and Edda 93% to 97%. For Odette the rumour does the most work, and without it Fenwick's
+        doubt of them goes from 3% to 42%. For Edda it's Odette's confession reading. On its own the first lookout
+        makes Edda look *worse*, until the confession explains why they were out. That's a good lesson for a
+        tutorial.
+      - **Worth knowing first:** both cases were graded only Moderate, and Fenwick still thought Odette 89% likely
+        evil after hearing theirs, since Fenwick doesn't remember being summoned.
 
   [decided: direction]
 

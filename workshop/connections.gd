@@ -249,6 +249,13 @@ static func reset_core_verify_stats() -> void:
 const KEPT_MAX: int = 6000
 const SOFT_EVENTS: Array = ["nomination", "meeting", "vote", "vote_yes", "accusation", "reading", "clear"]
 const SOFT_READERS: Array = ["magistrate"]
+const DAY_READERS: Array = ["augur", "sexton"]
+
+
+## A publicly claimed Sexton, which a presented case reads without a card of theirs (PublicEvidence.claim_cards):
+## their silence is weighed by the day (RoleConstraints.sexton_silence_factors; Lantern on #1287).
+static func _public_sexton(view: Dictionary) -> bool:
+	return view.get("timeline", {}).get("events", []).any(func(e): return str(e.get("kind", "")) == "public_claim" and str(e.get("data", {}).get("role", "")) == "sexton")
 
 
 static func judge_key(view: Dictionary, template_case: Dictionary, listener: Dictionary, ids: Array, hex: bool) -> String:
@@ -256,16 +263,22 @@ static func judge_key(view: Dictionary, template_case: Dictionary, listener: Dic
 	var cards: Array = []
 	var names: Array = []
 	var soft: bool = false
+	var needs_day: bool = _public_sexton(view) or view.has("confessor_open") or LiveActivity.day_demon_share(view) > 0.0 or not template_case.get("citations", {}).is_empty()
 	for c in view.get("cards", []):
 		var judged: bool = c.id in ids or c.id in own
 		if judged:
 			cards.append(c)
-			soft = soft or str(c.get("role", "")) in SOFT_READERS
+			var role_s: String = str(c.get("role", ""))
+			soft = soft or role_s in SOFT_READERS
+			needs_day = needs_day or role_s in DAY_READERS
 			for name in [c.get("accuracy_origin", ""), Solver.semantic_key(c), c.get("fact_id", ""), c.id]:
 				if name != "" and name not in names:
 					names.append(name)
 	var around: Dictionary = view.duplicate(false)
 	around.erase("cards")
+	around.erase("phase")  # no reader in workshop/
+	if not needs_day:
+		around.erase("day")  # read only by confessor_open, Hexer/DayPresence, Augur, Sexton, or citations
 	var timeline: Dictionary = around.get("timeline", {})
 	if not soft and timeline.has("events"):
 		timeline = timeline.duplicate(false)
@@ -327,15 +340,19 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 	var n_cards: int = cards_arr.size()
 	var card_pos: Dictionary = {}
 	var card_soft: Array = []
+	var card_needs_day: Array = []
 	var card_names: Array = []
 	var own_indices: Array = []
 	card_soft.resize(n_cards)
+	card_needs_day.resize(n_cards)
 	card_names.resize(n_cards)
 	for i in range(n_cards):
 		var c: Dictionary = cards_arr[i]
 		var cid: String = str(c.get("id", ""))
 		card_pos[cid] = i
-		card_soft[i] = str(c.get("role", "")) in SOFT_READERS
+		var role_s: String = str(c.get("role", ""))
+		card_soft[i] = role_s in SOFT_READERS
+		card_needs_day[i] = role_s in DAY_READERS
 		var cnames: Array = []
 		for name in [c.get("accuracy_origin", ""), Solver.semantic_key(c), c.get("fact_id", ""), cid]:
 			if name != "" and name not in cnames:
@@ -343,17 +360,31 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		card_names[i] = cnames
 		if own_set.has(cid):
 			own_indices.append(i)
+	var view_needs_day: bool = _public_sexton(view) or view.has("confessor_open") or LiveActivity.day_demon_share(view) > 0.0 or not bare.get("citations", {}).is_empty()
 	var around_soft: Dictionary = view.duplicate(false)
 	around_soft.erase("cards")
-	var around_soft_hash: int = hash(around_soft)
-	var around_nosoft_hash: int = around_soft_hash
+	around_soft.erase("phase")
+	var around_soft_day_hash: int = hash(around_soft)
+	var around_soft_noday_hash: int = around_soft_day_hash
+	if around_soft.has("day"):
+		var around_soft_noday: Dictionary = around_soft.duplicate(false)
+		around_soft_noday.erase("day")
+		around_soft_noday_hash = hash(around_soft_noday)
+	var around_nosoft_day_hash: int = around_soft_day_hash
+	var around_nosoft_noday_hash: int = around_soft_noday_hash
 	var timeline: Dictionary = around_soft.get("timeline", {})
 	if timeline.has("events"):
 		var around_nosoft: Dictionary = around_soft.duplicate(false)
 		var tl_nosoft: Dictionary = timeline.duplicate(false)
 		tl_nosoft["events"] = timeline.events.filter(func(e): return str(e.get("kind", "")) not in SOFT_EVENTS)
 		around_nosoft["timeline"] = tl_nosoft
-		around_nosoft_hash = hash(around_nosoft)
+		around_nosoft_day_hash = hash(around_nosoft)
+		if around_nosoft.has("day"):
+			var around_nosoft_noday: Dictionary = around_nosoft.duplicate(false)
+			around_nosoft_noday.erase("day")
+			around_nosoft_noday_hash = hash(around_nosoft_noday)
+		else:
+			around_nosoft_noday_hash = around_nosoft_day_hash
 	var who_base: Dictionary = listener.duplicate(false)
 	who_base.erase("trust")
 	who_base.erase("player_credibility")
@@ -455,10 +486,14 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		"cards_arr": cards_arr,
 		"card_pos": card_pos,
 		"card_soft": card_soft,
+		"card_needs_day": card_needs_day,
 		"card_names": card_names,
 		"own_indices": own_indices,
-		"around_soft_hash": around_soft_hash,
-		"around_nosoft_hash": around_nosoft_hash,
+		"view_needs_day": view_needs_day,
+		"around_soft_day_hash": around_soft_day_hash,
+		"around_soft_noday_hash": around_soft_noday_hash,
+		"around_nosoft_day_hash": around_nosoft_day_hash,
+		"around_nosoft_noday_hash": around_nosoft_noday_hash,
 		"who_base": who_base,
 		"all_heard": listener.get("reading_reliability", {}),
 		"has_burden": has_burden,
@@ -493,17 +528,20 @@ static func _judge_key_fast(ctx: Dictionary, template_case: Dictionary, listener
 	idxs.sort()
 	var cards_arr: Array = ctx.cards_arr
 	var card_soft: Array = ctx.card_soft
+	var card_needs_day: Array = ctx.card_needs_day
 	var card_names: Array = ctx.card_names
 	var cards: Array = []
 	var names: Array = []
 	var soft: bool = false
+	var needs_day: bool = bool(ctx.view_needs_day) or (template_case != ctx.bare and not template_case.get("citations", {}).is_empty())
 	for pos in idxs:
 		cards.append(cards_arr[pos])
 		soft = soft or bool(card_soft[pos])
+		needs_day = needs_day or bool(card_needs_day[pos])
 		for name in card_names[pos]:
 			if name not in names:
 				names.append(name)
-	var around_h: int = ctx.around_soft_hash if soft else ctx.around_nosoft_hash
+	var around_h: int = (ctx.around_soft_day_hash if needs_day else ctx.around_soft_noday_hash) if soft else (ctx.around_nosoft_day_hash if needs_day else ctx.around_nosoft_noday_hash)
 	var tmpl_h: int = ctx.bare_hash if template_case == ctx.bare else hash(template_case)
 	var all_heard: Dictionary = listener.get("reading_reliability", {})
 	var heard: Dictionary = {}

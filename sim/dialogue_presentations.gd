@@ -338,7 +338,8 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 
 	if bool(private_checks.get("fatal", false)):
 		var obj0: String = str(private_checks.get("objections", [""])[0]) if not private_checks.get("objections", []).is_empty() else ""
-		var about_me: bool = stance_subject == listener.id or "about me" in obj0
+		# Only about themselves: a case against someone else they know is good gets "present_false_known".
+		var about_me: bool = stance_subject == listener.id or (stance_subject == "" and "about me" in obj0)
 		primary_key = "present_false_self" if about_me else "present_false_known"
 		parts.append(_reply_line(listener.id, ctype, primary_key, canonical))
 		allow_lean = false
