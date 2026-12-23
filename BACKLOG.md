@@ -393,10 +393,31 @@ The last item before Dec 21, Succession breaks earlier clears, was checked and c
     generate cards. Tool and perk pitches are listed, all with placeholder names.
 
 - **A case archive and case history** (merged by Michael, Dec 20).
-  - **The archive** (Michael, Nov 21): past cases are kept per profile, with lifetime stats (Demons
-    named, lies caught and so on), and each one can be replayed through the grim reveal. It's part
-    of progression and shares the end screen with the reveal and scoring
-    ([grim_reveal.md](docs/design/grim_reveal.md)). The details wait for the progression design note.
+  - **The archive** (Michael, Nov 21; spec Dec 23): past cases are kept, with lifetime figures, and each
+    can be replayed through the grim reveal. It no longer waits for the progression design note.
+    - **Profiles:** per-user profiles are coming, and cases will belong to one. Files already go in a
+      profile's folder, with one default profile for now.
+    - **Summary:** total cases, wins and losses, win percentage; "Best Ally" (the town role the player
+      most often wins with) and "Worst Enemy" (the evil role tied to the most losses). Perhaps also
+      nominations and votes against good and evil, times a lookout caught the Demon, and end-of-game
+      figures such as minds changed.
+    - **Each case:** seed, script name, population and Storyteller setting; won or lost, how and on which
+      day, and on a good win how many of each side were left alive; a button to see a Dynamic script; a
+      button to replay the grim reveal; and a "Details" dropdown with everyone's true role and icon, the
+      Demon's bluffs, and which ones evil used.
+    - **Left out:** the tutorial, headless and test games.
+    - **Status:** saving each finished case and reopening its reveal is built. The screens wait for
+      Michael's look at the mockup.
+    - **Rules (Michael, Dec 23):** every attempt at a case is kept, but only the first counts toward the
+      figures (the same seed, town size and script). Unfinished cases aren't kept. Old logs are
+      imported, marked as such, without the reveal button.
+    - **Also on each case:** date played, "Play this case again", the player's notes, a favourite star,
+      and final guesses beside the truth. The list filters by script, result and Storyteller.
+    - **Also in the summary:** Fastest Catch (the earliest day the Demon was hanged), The One That Got
+      Away (losses where the player had named the Demon), Unluckiest Soul (who dies most), Best Liar
+      (the most lies by one person in a case), win streaks, and the record for each script. Best Ally and
+      Worst Enemy go by win or loss rate, with at least three games together, for people as well as
+      roles. Left out: Closest Call and Most Fooled By.
   - **The case history** (Michael's idea, Nov 27): a post-game breakdown, possibly built on the
     logging. The player's influence in it is designed in
     [docs/design/player_influence.md](docs/design/player_influence.md) (#1069), and its first
