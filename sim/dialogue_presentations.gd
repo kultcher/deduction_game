@@ -279,8 +279,9 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 	var stance_subject: String = str(root_conclusion.get("a", ""))
 	# Told before the town that they're good, they thank the player, as they do in private and as
 	# evil always has. A good soul used to answer about itself by name ("Already had Bartholomew
-	# pegged there"), which told the player who was evil (playtest 32927 follow-up).
-	if stance_subject == listener.id and not (ctype in ACCUSING_TYPES):
+	# pegged there"), which told the player who was evil (playtest 32927 follow-up). Only for a case
+	# that speaks for them: "you were turned" or "you hide a burden" earns no thanks (Codex on #1274).
+	if stance_subject == listener.id and ctype in CLEARING_TYPES:
 		return render_self_support(listener, "thanks", canonical, tic_memory)
 	var target_label: String = _target_label(w, targets, stance_subject)
 	var reasoning: Dictionary = assessment.get("reasoning", {})
@@ -304,7 +305,7 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 
 	if bool(private_checks.get("fatal", false)):
 		var obj0: String = str(private_checks.get("objections", [""])[0]) if not private_checks.get("objections", []).is_empty() else ""
-		var about_me: bool = (stance_subject == listener.id and ctype in ACCUSING_TYPES) or "about me" in obj0
+		var about_me: bool = stance_subject == listener.id or "about me" in obj0
 		primary_key = "present_false_self" if about_me else "present_false_known"
 		parts.append(_reply_line(listener.id, ctype, primary_key, canonical))
 		allow_lean = false
@@ -501,7 +502,8 @@ static func render_evil_override(w, n, conclusion: Dictionary, stance: String, a
 		return render_repeat(n, audience == "town", canonical, tic_memory, ctype)
 	var target_id: String = str(conclusion.get("a", ""))
 	if target_id == n.id:
-		if ctype in ACCUSING_TYPES:
+		# Anything but a case that speaks for it is denied, as a good soul denies a false one (Codex on #1274).
+		if not (ctype in CLEARING_TYPES):
 			var self_def: String = Dialogue.apply_tics(n.id, Dialogue.voice_line(n.id, "present_false_self", canonical), tic_memory)
 			return _attach_expression(n.id, {"speaker": n.id, "name": n.name, "text": self_def, "statement": canonical}, "present_false_self")
 		return render_self_support(n, "thanks", canonical, tic_memory)

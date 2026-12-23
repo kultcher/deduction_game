@@ -35,7 +35,7 @@ func _route(w, listener, subject, stance: String, status: String, extra: Diction
 	var a: Dictionary = {"agreement": -0.5 if extra.has("rival") else 0.4, "stance": stance, "path_kind": "reading", "assessment": {"status": "ok"},
 		"case_eval": {"consistent": true, "impossible": false, "posterior": 0.5, "movement": extra.get("movement", []), "rivals": rivals},
 		"reasoning": {"status": status, "support_exhausted": extra.has("rival"), "considered": ["c1"], "ignored": [], "ignored_lines": [],
-			"private_checks": {"fatal": false, "objections": [], "rejected": []}}}
+			"private_checks": {"fatal": extra.get("fatal", false), "objections": [], "rejected": []}}}
 	return str(Presentations.render_workshop_reply(w, listener, {"type": extra.get("ctype", "good"), "a": subject.id, "at": "Original alignment"},
 		[subject.id], a, {"people": [], "listener": {}}, {"selected": ["c1"]}, stance, extra.get("already", false), false, "canonical", {}).get("text", ""))
 
@@ -81,6 +81,14 @@ func _init() -> void:
 		var mine: String = _route(w, listener, listener, "reject", "provisional", {"already": true})
 		var evil_mine: String = str(Presentations.render_evil_override(w, listener, {"type": "good", "a": listener.id}, "partial", false, false, "town", "canonical", {}).get("text", ""))
 		check(mine == evil_mine and str(v["self_support_thanks"]) in mine and not (listener.name in mine), "%s, hearing they're good: %s" % [listener.id, mine])
+		# A case that says something else of them earns no thanks: known to be false, good and evil
+		# deny it alike (Codex on #1274).
+		for ctype in ["turned", "inconsistent", "secret_mod", "evil"]:
+			var denied: String = _route(w, listener, listener, "reject", "provisional", {"ctype": ctype, "fatal": true})
+			var evil_denied: String = str(Presentations.render_evil_override(w, listener, {"type": ctype, "a": listener.id}, "reject", false, false, "town", "canonical", {}).get("text", ""))
+			check(denied == evil_denied and str(v["present_false_self"]) in denied and not (str(v["self_support_thanks"]) in denied), "%s, told they're '%s': %s" % [listener.id, ctype, denied])
+			var unsure: String = _route(w, listener, listener, "reject", "provisional", {"ctype": ctype})
+			check(not (str(v["self_support_thanks"]) in unsure), "%s, unsure of '%s', doesn't thank the player: %s" % [listener.id, ctype, unsure])
 		# Evil speaking over its good self uses the same clearing lines.
 		var ev_part: String = str(Presentations.render_evil_override(w, listener, {"type": "good", "a": subject.id}, "partial", false, false, "town", "canonical", {}).get("text", ""))
 		check(line.call("present_defend_partial", subject) in ev_part, "%s, evil and partly moved: %s" % [listener.id, ev_part])
