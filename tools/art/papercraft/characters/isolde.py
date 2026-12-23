@@ -62,7 +62,13 @@ NAMES = {"face": "face_base", "mouth": "mouth_0"}
 REPAINT = {
     "left_eye": [(("iris_l", "glint_l"), 4), (("lash_l",), 3)],
     "right_eye": [(("iris_r", "glint_r"), 5), (("lash_r",), 4)],
-    "face_base": [(("brow", "lips"), 5), (("lash",), 4), (("strand",), 7), (("iris",), 3)],
+    "face_base": [
+        (("brow", "lips"), 5),
+        (("brow_r",), 9),
+        (("lash",), 4),
+        (("strand",), 7),
+        (("iris",), 3),
+    ],
     "clothes": [(("lock_2",), 6), (("strand",), 11)],
     "hair": [(("neck", "lash_l"), 4)],
 }

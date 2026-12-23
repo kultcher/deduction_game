@@ -13,7 +13,9 @@ Writes puppet/<layer>.png and puppet/manifest.json, back to front. Positions are
   gaze         the furthest an iris slides, in x and y
 
 SUPPLIED in the character file is art used as it was given: {layer: full-canvas picture, from the
-repo's root}. It replaces that layer; mouth_1 and up are added after mouth_0.
+repo's root}. It replaces that layer; mouth_1 and up are added after mouth_0. MATCH = {layer prefix: piece}
+shifts the colour of the smaller separate shapes in those pictures to that of the portrait's piece, and
+leaves the largest shape (the mouth itself) alone.
 """
 
 import sys, os
@@ -23,6 +25,7 @@ from outline import character
 
 K, b = character(sys.argv[1]), sys.argv[2]
 import json, math, shutil, cv2
+import numpy as np
 
 R = K.RIG
 out = b + "/puppet"
@@ -59,8 +62,31 @@ def add(name, x, y, w, h, src=None, img=None):
     layers.append(e)
 
 
+def lab(bgr):
+    return cv2.cvtColor(bgr[None].astype(np.float32) / 255, cv2.COLOR_BGR2LAB)[0]
+
+
+def match(im, piece):
+    """Shift every shape but the largest to the colour of the portrait's own piece (its darker half,
+    since a thin outline takes in some skin)."""
+    m = np.zeros((1536, 1024), np.uint8)
+    q = next(p for p in K.P if p["name"] == piece)["paths"][0]
+    cv2.fillPoly(m, [np.round(np.array(q)).astype(np.int32)], 1)
+    dark = lambda c: c[c[:, 0] <= np.median(c[:, 0])].mean(0)
+    want = dark(lab(cv2.imread(b + "/src.png", -1)[..., :3][m > 0]))
+    _, cc, st, _ = cv2.connectedComponentsWithStats((im[..., 3] > 0).astype(np.uint8))
+    v = (cc > 0) & (cc != 1 + st[1:, 4].argmax())
+    have = lab(im[..., :3][v])
+    solid = im[..., 3][v] > 200
+    new = (have + want - dark(have[solid])).astype(np.float32)
+    im[..., :3][v] = np.clip(cv2.cvtColor(new[None], cv2.COLOR_LAB2BGR)[0] * 255, 0, 255).round()
+
+
 def supplied(name):
     im = cv2.imread(os.path.join(REPO, GIVEN[name]), -1)
+    for prefix, piece in getattr(K, "MATCH", {}).items():
+        if name.startswith(prefix):
+            match(im, piece)
     x, y, w, h = cv2.boundingRect((im[..., 3] > 0).astype("uint8"))
     add(name, x, y, w, h, img=im[y : y + h, x : x + w])
 
