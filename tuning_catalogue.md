@@ -111,6 +111,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `MISTAKEN_PLAUSIBLE_SHARE` | `0.5` | A mistaken reading under a neutral lean is plausible (a plausible Minion, a real evil's bluff) about this share of the time, and wrong but not wildly so the rest (Michael, Dec 6: "about half"; confirmed Dec 8). | `sim/storyteller.gd` |
 | `SEER_BROKEN_WRONG` | `0.75` | A broken Seer's yes-or-no comes out wrong this often under a neutral lean, so poison usually does something without making the answer simply invertible; leaning evil, it's always wrong (Michael, Dec 6). Also every other broken yes-or-no gift: the Surveyor, Magistrate and Registrar (Michael, Dec 7). | `sim/roles/seer.gd`, `sim/storyteller.gd` |
 | `MARTYR_BROKEN_WRONG` | `0.1` | A broken Gravedigger or Executor reading a Martyr who died in someone's place (proven before the town) still names the Martyr, but this often names a wrong, good role instead (Michael, Dec 11: "Poison/Delusion should keep a small chance to show something incorrect"). Never under an evil lean, when it always names the Martyr (Michael, Dec 11: "don't use this chance during an evil lean"). | `sim/roles/gravedigger.gd` |
+| `RED_HERRING_GOOD_WEIGHTS` | `{"soft": 1.0, "martyr": 0.5, "middle": 0.5, "strong": 0.15}` | Leaning good (the Friendly setting), how likely each kind of soul is to be the Seer's Red Herring, against the others (Michael, Dec 22: "weight heavily against the most powerful/high priority roles"; "fine if it goes on the Martyr sometimes, but other than that prefer first-night roles or 'soft' info roles like the Psychologist"). The kinds are read from what a claim of the role is worth to the Demon (Evil.public_claim_value; Seer.red_herring_good_weight): - soft: information worth less than an ordinary gift, on someone who doesn't walk at night; - martyr; middle: everyone else; - strong: worth an identifier's claim or more (Night Watch, Dowser, Confessor). | `sim/roles/seer.gd` |
 | `PHANTOM_CHANGELING_SHARE` | `0.35` | A phantom Changeling (C16; Michael, Dec 12): a broken Night Watch away from the kill block names one face twice, as if a Changeling wore it, when the script has a Changeling and none is alive. This often under an evil lean ("rare enough as it is"); never leaning good. | `sim/roles/nightwatch.gd` |
 | `PHANTOM_CHANGELING_NEUTRAL_SHARE` | `0.1` | The same under a neutral lean (Michael, Dec 12: "a small chance"). | `sim/roles/nightwatch.gd` |
 | `AUGUR_BROKEN_WRONG` | `0.75` | The same for a broken Augur's level (Michael, Dec 6: it mirrors the Seer). | `sim/roles/augur.gd` |
@@ -646,7 +647,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
 | `EVIL_HINT_CHANCE` | `0.3` |  | `sim/content.gd`, `sim/mind_meeting.gd` |
-| `BARE_ACCUSE_HOLD` | `0.55` | With no lie of its own to cite and no reason borrowed from the town's talk, the chance an evil soul holds its tongue rather than accuse its frame on nothing (Michael, Dec 18: evil at about 1.5 times good's rate of bare accusations; MindMeeting._public_accusation). 0.40 → 0.55 (Michael, Dec 20: the Dec 20 Balanced sweep had evil at 1.66–1.94 times good's rate; a fixed 24-game cohort fell from 2.12 to 1.70 times, about 1.5 at 10 NPCs once scaled to the sweep). | `sim/mind_meeting.gd` |
+| `BARE_ACCUSE_HOLD` | `0.65` | With no lie of its own to cite and no reason borrowed from the town's talk, the chance an evil soul holds its tongue rather than accuse its frame on nothing (Michael, Dec 18: evil at about 1.5 times good's rate of bare accusations; MindMeeting._public_accusation). 0.40 → 0.55 (Michael, Dec 20: the Dec 20 Balanced sweep had evil at 1.66–1.94 times good's rate; a fixed 24-game cohort fell from 2.12 to 1.70 times, about 1.5 at 10 NPCs once scaled to the sweep). 0.55 → 0.65 (Michael, Dec 22: the Dec 22 Friendly and Spiteful sweeps still had it at 1.64–1.71 times at 10 NPCs). | `sim/mind_meeting.gd` |
 | `AUGUR_DEMON_CROWD` | `4` | A crowd this size (the Dowser's "4+" row in its bluff guideline) is cover enough for a bluffing Augur to tell the truth about the Demon on its street (#264; Michael approved it Nov 18; moved here from sim/roles/augur.gd, Steward Nov 19). | `sim/roles/augur.gd` |
 | `MEDIUM_USELESS_CHANCE` | `0.15` |  | `sim/content.gd`, `sim/evil.gd` |
 | `EVIL_CAUTION_DEMON` | `0.8` |  | `sim/content.gd`, `sim/evil.gd` |
@@ -721,10 +722,10 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `EVIL_VOTE_TIE_CONF_SCALE` | `0.5` |  | `sim/evil.gd` |
 | `EVIL_VOTE_NATURAL_BASE` | `0.35` |  | `sim/evil.gd` |
 | `EVIL_VOTE_NATURAL_CONF_SCALE` | `0.2` |  | `sim/evil.gd` |
-| `KILL_INFO_CLAIM` | `3.0` | Demon kill target scoring | `sim/evil.gd` |
+| `KILL_INFO_CLAIM` | `3.0` | Demon kill target scoring | `sim/evil.gd`, `sim/roles/seer.gd` |
 | `KILL_CLAIM_BY_ROLE` | `{"lamplighter": 2.0, "psychologist": 2.0, "warden": 3.0, "sexton": 2.0, "nigh...` | What a publicly claimed gift is worth to the Demon, where it isn't KILL_INFO_CLAIM (Michael, Nov 20). A claimed info gift scores KILL_INFO_CLAIM unless listed; a gift that isn't info scores only if listed. The Sexton's counts while its bell is unrung (it can stop a Scion rising). | `sim/evil.gd` |
 | `KILL_IDENTIFIER_ROLES` | `["seer", "augur", "dowser", "confessor", "nightwatch"]` | Gifts that can point at the Demon or clear people get one shared bonus on top (Michael, Nov 20; Night Watch added Nov 29 at 3.5 + 1.0 = 4.5). | `sim/evil.gd` |
-| `KILL_IDENTIFIER_BONUS` | `1.0` |  | `sim/evil.gd` |
+| `KILL_IDENTIFIER_BONUS` | `1.0` |  | `sim/evil.gd`, `sim/roles/seer.gd` |
 | `KILL_SPENT_INFO_CLAIM` | `0.0` |  | `sim/evil.gd` |
 | `KILL_IMPLICATES_US` | `2.0` |  | `sim/evil.gd` |
 | `KILL_HOSTILITY_SCALE` | `0.8` |  | `sim/evil.gd` |

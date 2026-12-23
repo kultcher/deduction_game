@@ -169,6 +169,15 @@ class Storyteller:
 	## under an evil lean, when it always names the Martyr (Michael, Dec 11: "don't use this chance
 	## during an evil lean").
 	const MARTYR_BROKEN_WRONG = 0.1
+	## Leaning good (the Friendly setting), how likely each kind of soul is to be the Seer's Red Herring,
+	## against the others (Michael, Dec 22: "weight heavily against the most powerful/high priority
+	## roles"; "fine if it goes on the Martyr sometimes, but other than that prefer first-night roles
+	## or 'soft' info roles like the Psychologist"). The kinds are read from what a claim of the role
+	## is worth to the Demon (Evil.public_claim_value; Seer.red_herring_good_weight):
+	## - soft: information worth less than an ordinary gift, on someone who doesn't walk at night;
+	## - martyr; middle: everyone else;
+	## - strong: worth an identifier's claim or more (Night Watch, Dowser, Confessor).
+	const RED_HERRING_GOOD_WEIGHTS = {"soft": 1.0, "martyr": 0.5, "middle": 0.5, "strong": 0.15}
 	## A phantom Changeling (C16; Michael, Dec 12): a broken Night Watch away from the kill block
 	## names one face twice, as if a Changeling wore it, when the script has a Changeling and none
 	## is alive. This often under an evil lean ("rare enough as it is"); never leaning good.
@@ -1198,8 +1207,9 @@ class Evil:
 	## soul holds its tongue rather than accuse its frame on nothing (Michael, Dec 18: evil at about 1.5
 	## times good's rate of bare accusations; MindMeeting._public_accusation). 0.40 → 0.55 (Michael, Dec 20:
 	## the Dec 20 Balanced sweep had evil at 1.66–1.94 times good's rate; a fixed 24-game cohort fell
-	## from 2.12 to 1.70 times, about 1.5 at 10 NPCs once scaled to the sweep).
-	const BARE_ACCUSE_HOLD = 0.55
+	## from 2.12 to 1.70 times, about 1.5 at 10 NPCs once scaled to the sweep). 0.55 → 0.65 (Michael,
+	## Dec 22: the Dec 22 Friendly and Spiteful sweeps still had it at 1.64–1.71 times at 10 NPCs).
+	const BARE_ACCUSE_HOLD = 0.65
 	## A crowd this size (the Dowser's "4+" row in its bluff guideline) is cover enough for a
 	## bluffing Augur to tell the truth about the Demon on its street (#264; Michael approved
 	## it Nov 18; moved here from sim/roles/augur.gd, Steward Nov 19).

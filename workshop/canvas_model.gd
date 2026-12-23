@@ -774,7 +774,12 @@ func compile(root: String, include_arguments: bool = true) -> Dictionary:
 	for id in all:
 		var node: Dictionary = nodes[id]
 		if node.kind == "evidence":
-			result.answers.merge(node.answers.duplicate(true), true)
+			# An answer picked and cleared again keeps empty lists; it's no answer, so the case is the same as
+			# if the card were never touched. Counted as one, a listener could grant "your extra choices", and
+			# the juror blame "your chosen explanation" (playtest 32927, case #92; Herald, Dec 23).
+			for card_id in node.answers:
+				if not answer_parts(node.answers[card_id]).is_empty():
+					result.answers[card_id] = node.answers[card_id].duplicate(true)
 			if not node.has("merged"):
 				result.reasons.merge(node.reasons.duplicate(true), true)
 				result.citations.merge(node.citations.duplicate(true), true)

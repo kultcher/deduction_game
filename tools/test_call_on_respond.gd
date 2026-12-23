@@ -1,7 +1,7 @@
 ## "Call on" (docs/design/withheld_readings.md, Michael, Nov 22): how the one called on answers
 ## (MindCallOn.respond). Shares what it holds when the normal disclosure rules say yes, pushed a
 ## little; says it has nothing when that's so; otherwise a good NPC defers with its reason or
-## deflects, and evil says it has told all it knows (a logged lie).
+## deflects, and evil says it has said all it will (a logged lie).
 extends SceneTree
 const Game = preload("res://game/game.gd")
 const MindCallOn = preload("res://sim/mind_call_on.gd")
@@ -61,19 +61,15 @@ func _init() -> void:
 	if not q.is_empty():
 		var r0: Dictionary = MindCallOn.respond(w, q[0])
 		_check(r0["outcome"] == "nothing" and not r0["lie"], "with nothing unshared, it has nothing more to tell")
-		# What it says depends on whether it has told the town anything (Michael, Dec 20): "all I
-		# know" only from someone who has; from someone who hasn't said a word, a deflection.
+		# One line whether or not it has told the town anything (Michael, Dec 22).
 		var mind = load("res://sim/mind.gd")
 		var p0 = q[0]
 		var was_public: bool = p0.claim_public
-		p0.claim_public = false
-		var quiet: Dictionary = MindCallOn.respond(w, p0)
-		var quiet_ok: bool = MindCallOn.told_town(p0) or _said(quiet) == _said({"lines": [mind.say_voiced(p0, "withheld_deflect", "Why single me out? Ask someone else.")]})
-		_check(quiet["outcome"] == "nothing" and quiet_ok, "having told the town nothing, it deflects (%s)" % _said(quiet))
-		p0.claim_public = true
-		var spoken: Dictionary = MindCallOn.respond(w, p0)
-		_check(spoken["outcome"] == "nothing" and _said(spoken) == _said({"lines": [mind.say_voiced(p0, "call_on_nothing", "I've told the town all I know.")]}),
-			"out with a gift before the town, it has told all it knows (%s)" % _said(spoken))
+		for out_with_it in [false, true]:
+			p0.claim_public = out_with_it
+			var plain: Dictionary = MindCallOn.respond(w, p0)
+			_check(plain["outcome"] == "nothing" and _said(plain) == _said({"lines": [mind.say_voiced(p0, "call_on_nothing", "I've said all I'm willing to say.")]}),
+				"with nothing to tell, claimed before the town or not (%s), it has said all it will (%s)" % [out_with_it, _said(plain)])
 		p0.claim_public = was_public
 	# Already out with the gift: it shares what's new.
 	var c1: Array = _holder_case()
@@ -158,7 +154,7 @@ func _init() -> void:
 		_check(r7["outcome"] in ["deferred", "deflected"], "holding back only a night sighting, it refuses visibly (%s)" % r7["outcome"])
 		break
 	_check(sight_tested, "a case with only an untold sighting was found and tested")
-	# Evil, holding a fabricated reading back: says it has told all it knows, a logged lie.
+	# Evil, holding a fabricated reading back: says it has said all it will, a logged lie.
 	var w5 = _world()
 	var ev = w5.npcs.filter(func(m): return m.alive and m.is_evil() and not C.is_demon(m.role))[0]
 	_hold_back(ev)
@@ -167,7 +163,7 @@ func _init() -> void:
 	var r5: Dictionary = MindCallOn.respond(w5, ev)
 	_check(r5["outcome"] == "shared" or (r5["outcome"] == "nothing" and r5["lie"]), "evil holding a bluff back says it has nothing, and it's logged as a lie (%s)" % r5["outcome"])
 	_check(r5["outcome"] != "nothing" or w5.dlog.entries.any(func(x): return x["type"] == "think" and x["actor"] == ev.id and x.get("data", {}).get("lie", false)), "with its reason")
-	# Having told the town nothing, it deflects, and its logged reason says so (Herald on #1143).
+	# Having told the town nothing, it says the same line a good soul would (Michael, Dec 22).
 	# Held deterministically: it has promised the Demonologist first (protect_lock), which keeps
 	# any claim back, so the call-on reaches evil's "nothing" with its bluff unshared.
 	var w8 = _world()
@@ -176,11 +172,10 @@ func _init() -> void:
 	ev8.claim_public = false
 	ev8.protect_lock = true
 	ev8.info_log.append({"role": "seer", "day": 1, "data": {"pair": [w8.living_good()[0].id, w8.living_good()[1].id], "yes": false}, "text": "x", "fake": true, "shared": false})
-	var told8: bool = MindCallOn.told_town(ev8)
 	var r8: Dictionary = MindCallOn.respond(w8, ev8)
-	_check(r8["outcome"] == "nothing" and r8["lie"] and not told8, "evil holding its bluff back, having told the town nothing, says nothing more (%s)" % r8["outcome"])
+	_check(r8["outcome"] == "nothing" and r8["lie"] and _said(r8) == _said({"lines": [load("res://sim/mind.gd").say_voiced(ev8, "call_on_nothing", "I've said all I'm willing to say.")]}), "evil holding its bluff back, having told the town nothing, says nothing more (%s)" % r8["outcome"])
 	var lie_text: Array = w8.dlog.entries.filter(func(x): return x["type"] == "think" and x["actor"] == ev8.id and x.get("data", {}).get("outcome", "") == "nothing").map(func(x): return str(x.get("reason", "")))
-	_check(lie_text.size() == 1 and "deflects" in lie_text[0] and not ("told all it knows" in lie_text[0]), "the lie's logged reason names the deflection it spoke (%s)" % str(lie_text))
+	_check(lie_text.size() == 1 and "said all it will" in lie_text[0], "the lie's logged reason names what it said (%s)" % str(lie_text))
 	# The push is light: it appears in the claim decision as "called_on".
 	var c6: Array = _holder_case()
 	var w6 = c6[0]

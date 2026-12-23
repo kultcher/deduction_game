@@ -1,7 +1,8 @@
 # Seer
 
 **Status:** Michael has read it (Dec 22, 2026), and his comments are in. Beadle has checked
-behaviour and evil's side by reading the code; Lantern and Quill haven't checked their parts yet.
+behaviour and evil's side, Quill the Storyteller and broken readings, and Lantern the judge. Row 3 of Part 3 is untested
+for its beliefs.
 Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated.
@@ -133,9 +134,25 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
    - with none of them, it stays wrong 75% of the time.
 4. **Last,** a broken "no" becomes a "yes" if evil's Demon frame is in the pair.
 
-**The Red Herring** is chosen once the deal is done. When the Storyteller leans evil, it prefers a
-night-walker or the Unrequited, then an ongoing gift or the Ill-Omened, then a first-night gift, and almost
-never the Martyr. Otherwise it's an even draw among the good.
+**The Red Herring** is chosen once the deal is done. The order of what helps evil most is: a night-walker or
+the Unrequited, then an ongoing gift or the Ill-Omened, then a first-night gift, with the Martyr last. How
+that order is used depends on the player's Storyteller setting:
+- **Spiteful** always takes the best for evil.
+- **Balanced** does so 65% of the time (`SETUP_LEAN_SHARE`). Otherwise it's an even draw among the good.
+- **Friendly** always takes the *worst* for evil, so it's the Martyr whenever there is one. Quill dealt 200
+  cases with a good Seer and a Martyr, and it was the Martyr in all 200 (against 14 on Balanced and none on
+  Spiteful).
+
+*Changing on Friendly (Michael, Dec 22, who also approved these weights; built in #1279, not merged yet):* a weighted draw replaces "the worst for
+evil" (`Storyteller.RED_HERRING_GOOD_WEIGHTS`). Balanced and Spiteful stay as they are.
+
+| Weight | Who |
+|---|---|
+| 1.0 | Clerk, Archivist, Surveyor, Rumormonger, Psychologist |
+| 0.5 | The Martyr, and everyone not listed here. The Lamplighter is here because it walks. |
+| 0.15 | Night Watch, Dowser, Confessor |
+
+Someone Unrequited or Ill-Omened is never above 0.5. That and the Lamplighter were Quill's small calls.
 
 ## Choosing the pair
 
@@ -198,7 +215,9 @@ A doubted "no" can only mean a broken gift, so that's when it says its gift may 
 
 ## How others take it
 
-- **The judge** weighs every possible Red Herring evenly, rather than guessing at one. A Marked soul counts
+- **A reading thought broken** [counts as saying nothing](general_rules.md#how-far-people-trust-what-they-learn).
+- **The judge** weighs every possible Red Herring evenly, rather than guessing at one. That includes anyone the
+  Revenant's curse has since turned. A Marked soul counts
   at 65%. If a hanged soul may have been the Demon and a Scion risen since, it weighs that too.
 - **A "no" rules out the Demon, not evil.** For anyone who believes it, both people's chance of being the *Demon*
   falls to almost nothing. Their suspicion falls too, but only by the part that came from maybe being the
@@ -262,6 +281,7 @@ evil's frame.
 | `SEER.req_already_wondering`, `req_doubting_friend`, `req_already_looked` | 0.3, −0.25, −0.3 | What sways it when the player asks |
 | `SEER.bluff_clear_mate_prob` | 0.4 | How often a bluffer clears a teammate on a free night |
 | `Storyteller.SEER_BROKEN_WRONG` | 0.75 | How often a broken Seer is wrong. The Surveyor, Magistrate and Registrar share it. |
+| `Storyteller.SETUP_LEAN_SHARE` | 0.65 | How often a setup choice, such as the Red Herring, follows the lean on Balanced |
 | `Setup.MARKED_CHECK_CHANCE` | 0.65 | A Marked soul registering, for the judge and under a neutral lean |
 | `Storyteller.MARKED_CHECK_EVIL`, `MARKED_CHECK_GOOD` | 0.8, 0.5 | The same when the Storyteller leans |
 | `Meeting.SEER_YES_DOUBT_BELOW`, `SEER_YES_NAME_FROM` | 0.2, 0.4 | When it doubts a "yes" aloud, or names someone |
@@ -281,6 +301,9 @@ evil's frame.
 | 2 | Look for protection before revealing | Not built, Beadle confirms. It's in the backlog, decided in direction. | Beadle |
 | 3 | A "no" leaves room for poison or Delusion | Its picks and nominations treat both people as cleared for the rest of the case, even if it later doubts its gift (Beadle confirms, for nominations). Its beliefs do leave room. | Lantern, Beadle |
 | 4 | Later nights go to its likeliest Demon | Between 30% and 70% of nights are scattered, depending on Insight. Michael was fine with Insight gating the recheck after a "yes"; I found no ruling on ordinary nights. | Michael |
-| 5 | Prefer a Red Herring who isn't Marked (storyteller.md) | The choice ignores Marked. Michael's later list (Dec 6) doesn't mention it either. | Quill |
-| 6 | A "no" says nothing about Minions | The Seer is a flat 20 points less ready to *nominate* anyone it has cleared, even someone it suspects of being a Minion. Its beliefs don't do this. Beadle confirms it and found no decision behind it; it looks like a leftover from before Oct 20. With Michael. | Beadle, Michael |
-| 7 | Not ruled | If the Revenant's curse turns the Red Herring evil, they still register, but the judge only considers good people as the Red Herring. From reading the code, not tested. | Lantern |
+| 5 | Prefer a Red Herring who isn't Marked (storyteller.md) | The choice ignores Marked. Michael's later list (Dec 6) doesn't mention it either, so Quill reads the list as what stands. A small change if Michael still wants it. | Quill |
+| 6 | A "no" says nothing about Minions, so it shouldn't make the Seer slower to nominate (Michael, Dec 22) | The Seer is a flat 20 points less ready to *nominate* anyone it has cleared, even someone it suspects of being a Minion. Its beliefs don't do this. Decided: this is being removed. | Beadle |
+| 8 | On Friendly, weight the Red Herring heavily against the most powerful roles (Night Watch, Seer, Dowser and the like). The Martyr is fine sometimes; otherwise prefer first-night roles, or "soft" information like the Psychologist (Michael, Dec 22). | It's always the Martyr if the town has one, so a player who knows there's a Martyr knows the Red Herring. Quill found it. The weighted draw is built in #1279, not merged yet. | Quill |
+
+*Row 7, on a Red Herring turned by the Revenant's curse, is gone: Lantern tested it, and the judge still counts
+them.*

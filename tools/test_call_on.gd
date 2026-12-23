@@ -39,7 +39,7 @@ func _kinds(g, k: String) -> Array:
 
 func _run() -> void:
 	var g = _meeting_game()
-	# The stub ("I have told the town everything I know") is the answer of one already claimed
+	# The stub ("I've said all I'm willing to say") is the answer of one already claimed
 	# before the town with nothing held back: pick such a one rather than whoever comes first,
 	# since who has claimed by the second evening moves with any change to the day (seeding).
 	var speakers: Array = g.w.living().filter(func(x): return not x.silenced)
