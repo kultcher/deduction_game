@@ -172,6 +172,8 @@ const LINES = {
 	"chime_partly": "Maybe. I'm not sure all the pieces line up.",
 	"chime_unconvinced": "The case doesn't follow.",
 	"chime_other": "It doesn't follow. Consider {name}.",
+	"chime_no_hang": "It holds, but I wouldn't hang them.",   # Michael, Dec 22
+	"chime_would_hang": "Parts of it don't fit. I'd hang them anyway.",   # Michael, Dec 22
 	"augur_reading_hot": "My reading ran Hot: in the {phase} of {day}, at {building}, the Demon was in the same place as me.",
 	"augur_reading_warm": "My reading ran Warm: in the {phase} of {day}, at {building}, evil was nearby.",
 	"augur_reading_cold": "My reading ran Cold: in the {phase} of {day}, at {building}, no evil came near me.",
