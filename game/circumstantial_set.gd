@@ -29,7 +29,7 @@ static func gather(g, view: Dictionary, person: String) -> Array:
 		var at: Dictionary = c.get("observed_at", {})
 		var item: Dictionary = {"id": str(c.id), "kind": "", "day": int(at.get("day", 0)), "when": "Day %d" % int(at.get("day", 0)),
 			"before": "", "name": "", "after": "", "toward": "", "counts": true}
-		if ctx in ["vote", "nomination_struck"]:
+		if ctx == "vote":
 			var d: Dictionary = c.get("data", {})
 			var nominee: String = str(d.get("nominee", ""))
 			var named: bool = str(d.get("nominator", "")) == person
@@ -40,9 +40,6 @@ static func gather(g, view: Dictionary, person: String) -> Array:
 			item.before = "Nominated" if named else ("Voted to hang" if yes else "Voted to spare")
 			item.name = nominee
 			item.toward = nominee
-			if ctx == "nomination_struck":   # no vote was taken, so there's nothing to weigh (Codex on #1286)
-				item.after = "(struck by Clemency)"
-				item.counts = false
 		elif kind in ["location", "evening"] and str(c.get("orig_kind", "")) == "conversation" and subjects.size() == 2 and person in subjects:
 			item.kind = "talk"
 			item.before = "Seen talking with"
@@ -72,13 +69,27 @@ static func gather(g, view: Dictionary, person: String) -> Array:
 		else:
 			continue
 		out.append(item)
+	# For reference only, and read from the board: the Workshop's library leaves out a nomination
+	# Clemency struck, which had no vote to weigh (`workshop_usable`; Codex on #818 and #1286).
 	for c in g.board:
-		if c.get("kind", "") != "accusation" or c.get("deleted", false) or str(c.get("source", "")) != person or c.get("relay", false) \
-				or str(c.get("text", "")).contains("'s claim of the ") or c.get("subject", []).is_empty():
-			continue   # a relayed reading and a counter-claim share the kind (CardModel.short_text)
-		var whom: String = str(c.subject[0])
-		out.append({"id": Live.Evidence.normalize_card(c).id, "kind": "accusation", "day": int(c.get("day", 0)), "when": "Day %d" % int(c.get("day", 0)),
-			"before": "Accused", "name": whom, "after": "", "toward": whom, "counts": false})
+		if c.get("deleted", false):
+			continue
+		var whom: String = ""
+		var item: Dictionary = {"id": Live.Evidence.normalize_card(c).id, "kind": str(c.get("kind", "")), "day": int(c.get("day", 0)),
+			"when": "Day %d" % int(c.get("day", 0)), "before": "", "name": "", "after": "", "toward": "", "counts": false}
+		if item.kind == "nomination" and str(c.get("vote_outcome", "")) == "struck" and str(c.get("nominator", "")) == person:
+			whom = str(c.nominee)
+			item.before = "Nominated"
+			item.after = "(struck by Clemency)"
+		elif item.kind == "accusation" and str(c.get("source", "")) == person and not c.get("relay", false) \
+				and not str(c.get("text", "")).contains("'s claim of the ") and not c.get("subject", []).is_empty():
+			whom = str(c.subject[0])   # a relayed reading and a counter-claim share the kind (CardModel.short_text)
+			item.before = "Accused"
+		if whom in ["", person]:
+			continue
+		item.name = whom
+		item.toward = whom
+		out.append(item)
 	var order := func(i: Dictionary) -> int: return KINDS.find(i.kind)
 	out.sort_custom(func(a, b): return [a.day, order.call(a), a.id] < [b.day, order.call(b), b.id])
 	return out

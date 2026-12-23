@@ -27,7 +27,34 @@ func _frames(n: int) -> void:
 	for i in n:
 		await process_frame
 
+## A nomination by one of the town, struck with the game's own `clemency`: {g, by, nominee}, or {}.
+func _struck() -> Dictionary:
+	for seed_v in range(FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_FROM + 20):
+		var g = FixtureSeeds.play_to_meeting(seed_v, 1, 7)
+		for i in 60:
+			if g == null or g.state not in ["meeting", "nomination"]:
+				break
+			if g.state == "nomination":
+				var nm: Dictionary = g.w.meeting["pending"]
+				var by: String = str(nm.get("by", ""))
+				var cards: int = g.board.size()
+				if by != "player":
+					g.command("clemency")
+					var filed: Array = g.board.slice(cards).filter(func(c): return str(c.get("vote_outcome", "")) == "struck")
+					if not filed.is_empty() and filed[0].nominee != by:
+						return {"g": g, "by": by, "nominee": filed[0].nominee}
+				break
+			g.command("done" if g.town_quiet else "wait")
+	return {}
+
 func _run() -> void:
+	# A nomination Clemency struck, on the board as the game files it.
+	var spared: Dictionary = _struck()
+	check(not spared.is_empty(), "a game where Clemency struck a nomination")
+	if not spared.is_empty():
+		var listed: Array = Set.gather(spared.g, Live.view(spared.g), spared.by).filter(func(i): return "Clemency" in i.after)
+		check(listed.size() == 1 and listed[0].kind == "nomination" and listed[0].name == spared.nominee and not listed[0].counts, "it's listed once, for reference (%s)" % str(listed))
+		check(not Set.gather(spared.g, Live.view(spared.g), spared.nominee).any(func(i): return "Clemency" in i.after), "and isn't the nominee's own doing")
 	# A second-evening game where someone voted on another person on the first.
 	var found: Dictionary = FixtureSeeds.search(2, func(g):
 		for n in g.w.living():
@@ -51,9 +78,6 @@ func _run() -> void:
 	GameBoard.add_card(g, {"kind": "accusation", "source": who.id, "subject": [other.id], "day": 2, "phase": C.EVENING, "relay": true, "role": "seer", "text": "%s relays a reading." % who.name})
 	GameBoard.add_card(g, {"kind": "refusal", "source": who.id, "subject": [who.id], "day": 2, "phase": C.MORNING, "fear": false, "text": "%s wouldn't say where they were." % who.name})
 
-	# Clemency struck a nomination of theirs, as the meeting files it.
-	var struck: int = GameBoard.add_card(g, load("res://game/game_meeting.gd").nomination_card(g, other.id, who.id, [], [], "none", 0, 0, "struck"))
-
 	# What it gathers.
 	var view: Dictionary = Live.view(g)
 	var items: Array = Set.gather(g, view, who.id)
@@ -62,9 +86,6 @@ func _run() -> void:
 	check(kinds.count("accusation") == said_before + 1 and items.filter(func(i): return i.kind == "accusation").all(func(i): return not i.counts), "a real accusation is listed once, for reference; a relayed reading isn't one")
 	check(items.all(func(i): return i.toward != who.id), "a vote on themselves isn't in it")
 	check(not Set.gather(g, view, other.id).any(func(i): return i.kind == "refusal"), "someone else's refusal isn't theirs")
-
-	var struck_items: Array = items.filter(func(i): return i.id == Live.Evidence.normalize_card(g.board[struck - 1]).id)
-	check(struck_items.size() == 1 and struck_items[0].kind == "nomination" and not struck_items[0].counts and "Clemency" in struck_items[0].after, "a nomination Clemency struck is listed, for reference (%s)" % str(struck_items))
 
 	# It weighs what the same cards linked by hand would.
 	var ids: Array = items.filter(func(i): return i.counts).map(func(i): return i.id)

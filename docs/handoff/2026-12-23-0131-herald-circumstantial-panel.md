@@ -27,6 +27,6 @@ From Michael's notes on playtest 32927: a tool like the Trace Solver for how som
 **Draft wording, for Michael:** the `circ_*` tooltips and `add_circumstantial` in `ui/term_defs.gd`, the panel's
 labels, and two lines in the card's Details. Sent to Seneschal in full.
 
-**Tested:** new `test_circumstantial_panel` (26 checks, about 19 s, so not on the fast list): on a played game's own
+**Tested:** new `test_circumstantial_panel` (28 checks, about 26 s, so not on the fast list): on a played game's own
 votes, the card and the hand-linked cards compile to the same case, the Test juror's answer is identical, and the same
 incidents count. 16 related suites pass. Golden identical to `baseline_da8a966` at `--tol 0`.
