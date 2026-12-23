@@ -169,12 +169,20 @@ func _gates() -> void:
 	gd.info_log = [e]
 	check(not Confront.changeling_fits(w, gd, 2, s.blk), "the Gravedigger who read the body knows")
 	check(Confront.changeling_fits(w, gd, 1, s.blk), "but the night before the hanging it still walked")
-	d.known_claims[gd.id] = {"role": "gravedigger", "readings": [e]}  # as hearing it told does
+	var evil_l = w.evil_team().filter(func(m): return m.alive and m.shadow != null)[0]
+	for l in [d, evil_l]:
+		Mind.apply_info(w, l, gd, e, 1.0, "", false, true)  # as _go_public tells the town a reading (Codex on #1322)
 	check(Confront.changeling_fits(w, d, 2, s.blk), "a Gravedigger's word alone doesn't settle it for another")
 	w.public_event("martyr_declared", [gd.id], "town", {"saved": false})
 	check(Confront.changeling_fits(w, d, 2, s.blk), "nor a declaration that saved no one")
 	w.public_event("martyr_declared", [gd.id], "town", {"saved": true})
-	check(not Confront.changeling_fits(w, d, 2, s.blk), "one proven good does")
+	check(not Confront.changeling_fits(w, d, 2, s.blk) and not Confront.changeling_fits(w, evil_l, 2, s.blk), "one proven good does, for good and evil alike")
+	var far = w.living_good().filter(func(n): return n != d and n != gd)[1]
+	check(Confront.changeling_fits(w, far, 2, s.blk), "but not for someone who never heard it")
+	Mind.apply_info(w, far, gd, e, 1.0, d.id)
+	check(Confront.changeling_fits(w, far, 2, s.blk), "nor on someone else's word that it said so")
+	Mind.apply_info(w, far, gd, e, 1.0)
+	check(not Confront.changeling_fits(w, far, 2, s.blk), "until they hear it from the reader")
 	check(Confront.sighting(w, d, 2, s.blk, s.wit.name).is_empty(), "nor is it said in private then")
 	w.public_log = w.public_log.filter(func(e): return e["kind"] != "martyr_declared")
 	check(Confront.changeling_fits(w, d, 2, s.blk), "without that proof, it fits again")

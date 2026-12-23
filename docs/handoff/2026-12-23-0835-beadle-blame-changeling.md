@@ -41,7 +41,7 @@ Herald's softer private lines come in too.
 - Good blamed one on 23 of the 50 nights it fitted, and evil on 11 of 24, so who says it isn't a tell.
 - Golden: two identical captures. Two games change, only in what's said about those sightings; every hanging and
   winner is the same.
-- `test_blame_changeling` (new, 43 checks). `test_confessor_excuse` and `test_confront_secret` needed their setup
+- `test_blame_changeling` (new, 46 checks). `test_confessor_excuse` and `test_confront_secret` needed their setup
   changed: an answer now stands once given.
 
 ## Known gap

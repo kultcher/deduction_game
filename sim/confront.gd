@@ -101,9 +101,19 @@ static func changeling_fits(w, n, nd: int, block: String) -> bool:
 static func knows_changeling_dead(w, n, nd: int) -> bool:
 	var known: Array = n.info_log.duplicate()
 	var BorrowedFace = load("res://sim/borrowed_face.gd")
-	for src_id in n.known_claims:
-		if BorrowedFace.proven(w, str(src_id)):
-			known.append_array(n.known_claims[src_id].get("readings", []))
+	# Heard from the reader itself, before the town or in private: both land in the ledger (Codex on #1322). Evil
+	# hears through its good self.
+	var ledger: Dictionary = (n.shadow if n.is_evil() and n.shadow != null else n).ledger
+	for src in w.npcs:
+		if src == n or not BorrowedFace.proven(w, src.id):
+			continue
+		for e in src.info_log:
+			if not (str(e.get("role", "")) in ["gravedigger", "executor"]):
+				continue
+			for r in ledger.get(_mind().info_eid(src.id, e), {}).get("meta", {}).get("workshop_receipts", {}).values():
+				var paths: Array = r.get("provenance_paths", [])
+				if paths.is_empty() or bool(r.get("heard_in_public", false)) or paths.any(func(p): return str(p.get("via", "")) == src.id):
+					known.append(e)
 	return known.any(func(e):
 		if not (e is Dictionary) or not (str(e.get("role", "")) in ["gravedigger", "executor"]) or str(e.get("data", {}).get("role", "")) != "changeling":
 			return false
