@@ -9,6 +9,7 @@
 ## - the player's watch record doesn't enter it.
 extends SceneTree
 
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const GameBoard = preload("res://game/game_board.gd")
 const Game = preload("res://game/game.gd")
 const Live = preload("res://game/workshop_canvas.gd")
@@ -53,7 +54,7 @@ func _game():
 
 func _read(g, source, role: String, day: int, data: Dictionary) -> int:
 	var number: int = GameBoard.add_card(g, {"kind": "info", "source": source.id, "role": role, "day": day,
-		"phase": 3 if role == "seer" else 0, "data": data, "text": "%s %s day %d: %s" % [source.id, role, day, JSON.stringify(data)]})
+		"phase": 3 if role in ["seer", "confessor", "archivist"] else 0, "data": data, "text": "%s %s day %d: %s" % [source.id, role, day, JSON.stringify(data)]})
 	_texts[number] = g.board[number - 1].text
 	return number
 
@@ -313,29 +314,51 @@ func _press_from_posterior() -> void:
 
 
 ## The milder level, "Mostly heard" (Michael, Dec 22; playtest 38229): at least half the case is heard already,
-## and what's left would earn a lower grade than its badge. For a case that accuses and one that clears.
+## and what's left would earn a lower grade than its badge. For a case that accuses the Demon and one that
+## clears a good soul, each on a true Seer reading and a true confession, from a deal that has both gifts.
 func _mostly() -> void:
+	var CaseEval = preload("res://workshop/case_eval.gd")
 	for type in ["evil", "good"]:
-		var g = _game()
-		var p: Array = g.w.npcs
-		# Three readings about p3: all point at them, or all clear them.
-		var hits: int = 1 if type == "evil" else 0
-		var cards: Array = [2, 5, 6].map(func(i): return _read(g, p[i], "dowser", 1, {"group": [p[3].id], "count": hits}))
-		var pair: Dictionary = _value(g, type, p[3].id, cards.slice(0, 2))
-		var value: Dictionary = _value(g, type, p[3].id, cards)
+		var first_role: String = "archivist" if type == "evil" else "seer"
+		var found: Dictionary = FixtureSeeds.search_deal(func(g):
+			var out: Dictionary = {}
+			for role in [first_role, "confessor"]:
+				for n in g.w.npcs:
+					if n.role == role and not n.is_evil():
+						out[role] = n
+			return out if out.size() == 2 else {}, 10, FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_COUNT,
+			func(): return preload("res://sim/script_builder.gd").dynamic({"seed": 1, "forced": [first_role, "confessor"]}))
+		check(not found.is_empty(), "a deal with a %s and a Confessor" % first_role.capitalize())
+		if found.is_empty():
+			continue
+		var g = found.g
+		g.w.day = 3
+		for reader in [found[first_role], found.confessor]:
+			FixtureSeeds.inject_claim(reader, reader.role)
+		var plain: Array = g.w.npcs.filter(func(n): return not n.is_evil() and n not in [found[first_role], found.confessor] and n.secret_mod != "marked")
+		# Accusing: one of the Archivist's pair is that Minion, and the other one's confession was pure.
+		# Clearing: neither of the Seer's pair is the Demon, and their own confession was pure.
+		var t = g.w.minion() if type == "evil" else plain[0]
+		var data: Dictionary = {"pair": [t.id, plain[1].id], "role": t.role} if type == "evil" else {"pair": [t.id, plain[1].id], "yes": false}
+		var seen: int = _read(g, found[first_role], first_role, 0 if type == "evil" else 1, data)   # an Archivist reads once, on the setup night
+		var told: int = _read(g, found.confessor, "confessor", 1, {"target": plain[1].id if type == "evil" else t.id, "good": true, "loc": "chapel"})
+		var value: Dictionary = _value(g, type, t.id, [seen, told])
 		var badge: Dictionary = Live.test_juror(g, value)
-		check(badge.get("category", "") in ["weak", "moderate", "strong", "damning"], "(fixture) \"%s\": the case earns a grade (%s)" % [type, badge.get("category", "")])
+		check(badge.get("category", "") in ["weak", "moderate"], "(fixture) \"%s\": the case earns a grade (%s)" % [type, badge.get("category", "")])
 		check(Live.mostly_heard_note(g, value).is_empty(), "\"%s\": nothing the town has heard, no note" % type)
-		g.public_citations[cards[0]] = true
-		if type == "good":
-			# One of two heard: what's left would earn a lower grade, but it's still over half the case.
-			var CaseEval = preload("res://workshop/case_eval.gd")
-			var whole: float = float(Live.listener_reading(g, pair).lr)
-			var rest: float = float(Live.listener_reading(g, pair, "marginal").lr)
-			check(CaseEval.category(rest) != CaseEval.category(whole) and log(rest) > 0.5 * log(whole) and Live.mostly_heard_note(g, pair).is_empty(), "a lower grade from here, but less than half the case heard: no note (x%.2f, x%.2f from here)" % [whole, rest])
-		g.public_citations[cards[1]] = true
-		check(Live.town_note(g, value).is_empty(), "\"%s\": two cards heard and one new isn't \"Already heard\"" % type)
+		# The reading the case mostly rests on, and the one that only helps it.
+		var main: int = seen if type == "evil" else told
+		var side: int = told if type == "evil" else seen
+		g.public_citations[side] = true
+		check(Live.town_note(g, value).is_empty() and Live.mostly_heard_note(g, value).is_empty(), "\"%s\": only the helping card heard, no note" % type)
+		# Over a grade's line by a little: what's left would earn a lower grade, but it's over half the case.
+		var rest: float = float(Live.listener_reading(g, value, "marginal").lr)
+		var line: float = 2.0 if rest < 2.0 else 3.5
+		check(CaseEval.category(line * 1.01) != CaseEval.category(rest) and log(rest) > 0.5 * log(line * 1.01) and Live.mostly_heard_note(g, value, line * 1.01).is_empty(), "\"%s\": nor when a lower grade would leave more than half the case new (x%.2f of x%.2f)" % [type, rest, line * 1.01])
+		g.public_citations.clear()
+		g.public_citations[main] = true
+		check(Live.town_note(g, value).is_empty(), "\"%s\": one card heard and one new isn't \"Already heard\"" % type)
 		var note: Dictionary = Live.mostly_heard_note(g, value)
-		check(note.get("kind", "") == "mostly" and Live.GRADES.find(note.left) < Live.GRADES.find(note.badge) and str(note.text).begins_with("Mostly heard"), "\"%s\": it's \"Mostly heard\" (%s, %s from here)" % [type, note.get("badge", ""), note.get("left", "")])
-		check(note == Live.mostly_heard_note(g, value, float(badge.get("lr", -1.0))), "\"%s\": the same from the badge's own ratio" % type)
+		check(note.get("kind", "") == "mostly" and Live.GRADES.find(note.left) < Live.GRADES.find(note.badge) and str(note.text).begins_with("Mostly heard"), "\"%s\": the main card heard, it's \"Mostly heard\" (%s, %s from here)" % [type, note.get("badge", ""), note.get("left", "")])
+		check(note == Live.mostly_heard_note(g, value, float(Live.test_juror(g, value).get("lr", -1.0))), "\"%s\": the same from the badge's own ratio" % type)
 		check(Live.test_juror(g, value).get("category", "") == badge.get("category", ""), "\"%s\": the grade badge itself stays" % type)
