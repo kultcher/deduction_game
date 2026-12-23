@@ -68,9 +68,9 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 23, a Seer's "no" and the Demon-frame check): `baseline_e01c573`
+### Current baseline (Dec 23, a Seer's "no" and the Demon-frame check): `baseline_7ea42ee`
 
-`tools/golden/baseline_e01c573/` is a local Linux capture of `claude/beadle-seer-no-nominate` at `e01c573` (on #1288), captured twice and identical. **No play changes on any seed:** with `--ignore engine,cleared` all five are identical to `baseline_b613192`. What moves is one field in each mind's record: someone a Seer's own "no" cleared is now marked `"demon"` (not the Demon, though maybe a Minion) instead of `true`.
+`tools/golden/baseline_7ea42ee/` is a local Linux capture of `claude/beadle-seer-no-nominate` at `7ea42ee` (on main after #1288 and #1285), captured twice and identical. **No play changes on any seed:** with `--ignore engine,cleared` all five are identical to `baseline_b613192`. What moves is one field in each mind's record: someone a Seer's own "no" cleared is now marked `"demon"` (not the Demon, though maybe a Minion) instead of `true`.
 
 ### Previous baseline (Dec 23, whom the Poisoner visits): `baseline_b613192` (replaced Dec 23)
 
