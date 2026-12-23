@@ -1495,13 +1495,13 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
 
 ### Night choices
 
-- **Kill choice:** threat (public info claims, a Seer extra, readings implicating evil,
-  hostility), opportunity (lives alone), temperament, minus penalties (preserve the
+- **Kill choice:** threat (public info claims, a Seer extra, hostility), opportunity (lives alone), temperament, minus penalties (preserve the
   Demon frame while more than 4 live, harder each kill night a strong claimant kept as that frame has survived (`SPARED_FRAME_NIGHT_GROWTH`, at most two nights, never a known accuser; spared suspicion, Michael Dec 13), and the scapegoat half as much (`MINION_FRAME_KILL_SPARE`); spared by Clemency; previous failures; a door the
   player promised to ward). Noise only matters between
   close candidates. A claimed start-knowledge gift spent after night 0 scores nothing for
-  its claim, and readings it has already shared no longer count as implicating evil
-  (killing it unsays nothing). 3% of nights the demon skips its top three. Among its top
+  its claim, and any gift used up for good takes 2 off (`KILL_GIFT_SPENT`; not the Veteran or the Sexton,
+  which have rules of their own). Having shared a reading that points at evil doesn't count: the claim
+  covers it, and a murder makes the town believe the victim's old readings more (Michael, Dec 22). 3% of nights the demon skips its top three. Among its top
   three that are close enough to choose between, it marks down a death that would prove too much: the town trusts a murdered soul's
   readings, so each death is judged by how guilty it would leave evil looking, on the readings
   already shared (Michael, Dec 10; playtest 73881, note 8).
@@ -1520,9 +1520,9 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
 - **Poisoner sense** (Michael, Dec 22; playtest 32927): someone the poison would do nothing to tonight
   (a spent gift, judged from public claims, or someone evil takes to be Delusional) is chosen only when
   nobody else is left. It always walks, since poisoning isn't an optional ability, unless the Demon's
-  victim is the last good soul. It weighs the gift someone claims and what it has learned of them (told
-  in private, or a sighting of evil told to the town), not who has accused evil in public or shared a
-  reading that points at evil; the Demon's kill weighs those. It poisons a suspected Warden on
+  victim is the last good soul. It weighs the gift someone claims and what it has learned of them in
+  private, not who has accused evil in public, told the town of seeing evil out, or shared a reading that
+  points at evil. The Demon's kill weighs the first two. It poisons a suspected Warden on
   nights the Demon goes for someone prominent, and can poison a claimed Veteran first so the kill lands.
 - **On the block**, with no Scion fallback, the Demon backs any live counter-nomination
   (survival overrides cover) and may cast the vote that ties and clears its minion.
