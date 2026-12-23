@@ -27,6 +27,11 @@ const CHIME_PARTLY = "Perhaps, but I still have some doubts."
 const CHIME_ALREADY = "I thought as much already."
 const CHIME_UNCONVINCED = "I'm not convinced."
 const CHIME_OTHER = "I'm not convinced. I think it's {name}."
+## When how someone would vote parts from what they make of the case (Michael, Dec 22; Beadle): an entry's
+## `vote_reply` is "no_hang" (agrees, but wouldn't vote to hang) or "would_hang" (turns it down, but
+## would hang them anyway). It's set where the full reply is chosen (present_accept_no_hang and
+## present_reject_would_hang), so both say it of the same people.
+const CHIME_VOTES = {"no_hang": "I agree, but I wouldn't hang them.", "would_hang": "I'm not convinced, but I'd hang them anyway."}
 
 ## How far the case moved a listener toward its claim, in points out of 100 (Michael, Nov 19).
 ## The caller passes movement toward the claim, so a clearing case counts falling suspicion.
@@ -40,7 +45,7 @@ static func movement_band(delta: float) -> String:
 		return "still"
 	return "fell"
 
-## entries: [{id, name, lines, facts, agreement, stance, delta, trust, seat, held, holds}] in
+## entries: [{id, name, lines, facts, agreement, stance, delta, trust, seat, held, holds, vote_reply?}] in
 ## seat order; held and holds: whether they believed the case's claim before it and after.
 ## heading: what the room strip says the room is judging.
 ## Returns what to say, in order: each full answer's lines, each chime-in as its own speech line
@@ -142,6 +147,9 @@ static func room_kind(e: Dictionary) -> String:
 ## A chime-in: a short line on the case in the speaker's voice. Someone unconvinced says whom
 ## they suspect instead, when that's someone other than the case's target.
 static func chime(o: Dictionary, i: int, target: String = "") -> String:
+	var vote: String = str(o.get("vote_reply", ""))
+	if CHIME_VOTES.has(vote):
+		return Dialogue.voice_line(o.id, "chime_" + vote, CHIME_VOTES[vote])
 	match room_kind(o):
 		"already":
 			return Dialogue.voice_line(o.id, "chime_already", CHIME_ALREADY)

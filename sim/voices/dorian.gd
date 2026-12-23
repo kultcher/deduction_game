@@ -172,6 +172,8 @@ const LINES = {
 	"chime_partly": "Probably? Sorry, some doubts.",
 	"chime_unconvinced": "Sorry, I just don't see it.",
 	"chime_other": "Sorry, no. I keep coming to {name}.",
+	"chime_no_hang": "I believe it. I couldn't hang them, though.",   # Michael, Dec 22
+	"chime_would_hang": "I don't quite see it, but I'd hang them. Sorry.",   # Michael, Dec 22
 	"augur_reading_hot": "Hot. It was Hot. In the {phase} of {day}, at {building}, the Demon was there, with me. I can't stop thinking about it.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, something evil was close. Too close.",
 	"augur_reading_cold": "Cold, thank goodness. In the {phase} of {day}, at {building}, nothing evil came near me.",

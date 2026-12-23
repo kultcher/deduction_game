@@ -164,6 +164,8 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	# Log only: the stored suspicion before the 0 floor, and the chance it acts on, beside the
 	# bounded value the stance reads (Michael, Dec 21; playtest 35941: strong cases logged
 	# 0.000 -> 0.000 while the listener's chance moved 13% -> 18%, below the prior).
+	# Whether they already meant to hang the case's subject, before it (_vote_beside_answer; Michael, Dec 22).
+	var hang_before: bool = _hang_vote(g, n, headline.conclusion, []).get("yes", false)
 	var raw_before: float = float(n.suspicion.get(stance_subject, 0.1))
 	var acting_before: float = _acting_chance(g, listener_key, stance_subject)
 	# What they believed before this case, for its claims' credibility snapshot (Muse #6; Codex on #959).
@@ -429,13 +431,14 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	elif repeated_same_audience:
 		spoken_line = Presentations.render_repeat(n, venue != "private", base_canonical, tic_mem, str(root.conclusion.get("type", "")))
 	else:
-		spoken_line = Presentations.render_workshop_reply(g.w, n, Presentations.with_cause(root.conclusion, root.get("workshop_case", {})), targets, assessment, plan.prepared.view, snapshot, voiced_stance, already_aligned and not fell, fresh.is_empty() and not fell, base_canonical, tic_mem, _partial_vote_gap(g, n, root.conclusion, targets, voiced_stance))
+		spoken_line = Presentations.render_workshop_reply(g.w, n, Presentations.with_cause(root.conclusion, root.get("workshop_case", {})), targets, assessment, plan.prepared.view, snapshot, voiced_stance, already_aligned and not fell, fresh.is_empty() and not fell, base_canonical, tic_mem, _partial_vote_gap(g, n, root.conclusion, targets, voiced_stance),
+			_vote_beside_answer(g, n, root.conclusion, targets, voiced_stance, hang_before))
 		if hub_voiced_tail != "":
 			spoken_line["text"] = str(spoken_line["text"]) + Mind.Dialogue.apply_tics(n.id, hub_voiced_tail, tic_mem)
 	var descriptor_special: String = text if trapped_out else base_canonical
 	var descriptor = {"kind": "argument", "key": signature, "facts": snapshot.selected, "stance": voiced_stance,
 		"claim": card.get("text", "the presented case"), "target_id": root.conclusion.get("a", ""), "special": descriptor_special, "voiced_text": spoken_line["text"],
-		"voiced_reply_key": str(spoken_line.get("reply_key", "")), "voiced_named": spoken_line.get("reply_named", [])}
+		"voiced_reply_key": str(spoken_line.get("reply_key", "")), "voiced_named": spoken_line.get("reply_named", []), "voiced_vote": str(spoken_line.get("vote_reply", ""))}
 	var lines: Array = [spoken_line] if speak and not n.silenced else []
 	var trapped_facts: Array = []
 	if trapped_out and speak and not n.silenced:
@@ -511,23 +514,55 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 ## as they stand and restores the random stream, the log and the meeting, so nothing changes but
 ## the words.
 static func _partial_vote_gap(g, n, conclusion: Dictionary, targets: Array, voiced_stance: String):
+	if voiced_stance != "partial":
+		return null
+	var dv: Dictionary = _hang_vote(g, n, conclusion, targets)
+	if dv.is_empty() or bool(dv.get("yes", false)) or dv.get("margin") == null:
+		return null
+	return float(dv.margin)
+
+## The listener's vote to hang the one person a case accuses, as a dry run (MindVote.dry_vote), or {}
+## when the case isn't an accusation of one living person other than them.
+static func _hang_vote(g, n, conclusion: Dictionary, targets: Array) -> Dictionary:
 	# An evil listener speaking through its cover reaches here as its shadow (its good self), and
 	# uses the same lines, from the good self's vote (Michael, Dec 16: evil speaking through cover
 	# uses the same partial-move replies). Only a bare evil mind, which never voices a good reply,
 	# is left out.
-	if voiced_stance != "partial" or targets.size() > 1 or (n.is_evil() and not n.is_shadow):
-		return null
+	if targets.size() > 1 or (n.is_evil() and not n.is_shadow):
+		return {}
 	if str(conclusion.get("type", "")) not in Presentations.PARTIAL_VOTE_TYPES:
-		return null
+		return {}
 	# A filed case comes with no targets: its subject is the conclusion's.
 	var subject: String = str(targets[0]) if targets.size() == 1 else str(conclusion.get("a", conclusion.get("target", "")))
 	var t = g.w.by_id.get(subject)
 	if t == null or not t.alive or subject == n.id:
-		return null
-	var dv: Dictionary = preload("res://sim/mind_vote.gd").dry_vote(g.w, n, subject)
-	if dv.is_empty() or bool(dv.get("yes", false)) or dv.get("margin") == null:
-		return null
-	return float(dv.margin)
+		return {}
+	return preload("res://sim/mind_vote.gd").dry_vote(g.w, n, subject)
+
+## What holds a vote back that no better case would change: fear of the Revenant's curse, a claimed
+## Ill-Omened, or someone they'd sooner hang on the block.
+const VOTE_COSTS_NOT_EVIDENCE = ["revenant_curse", "ill_omened_cost", "prefers_block"]
+
+## Where the answer alone would mislead about the vote (Michael, Dec 22): "no_hang" when they accept the
+## case but wouldn't hang its subject on it, "would_hang" when they turn it down but meant to hang them
+## before it and still do, else "". "Not enough to hang them" asks for more evidence, so it's not said when
+## evidence isn't what holds them back: one of the costs above, or a Martyr keeping its declaration open
+## (no margin). Nothing changes but the words.
+static func _vote_beside_answer(g, n, conclusion: Dictionary, targets: Array, voiced_stance: String, hang_before: bool) -> String:
+	if voiced_stance not in ["accept", "reject"]:
+		return ""
+	var dv: Dictionary = _hang_vote(g, n, conclusion, targets)
+	if dv.is_empty():
+		return ""
+	var yes: bool = bool(dv.get("yes", false))
+	if voiced_stance == "reject":
+		return "would_hang" if hang_before and yes else ""
+	if yes or dv.get("margin") == null:
+		return ""
+	var margin: float = float(dv.margin)
+	for k in VOTE_COSTS_NOT_EVIDENCE:
+		margin -= float(dv.get("parts", {}).get(k, 0.0))
+	return "no_hang" if margin < 0.0 else ""
 
 ## The cards a listener weighed and believed: what they attended to, less the reports their
 ## own knowledge rejected (as the jury drops them; Codex P2 on #215).

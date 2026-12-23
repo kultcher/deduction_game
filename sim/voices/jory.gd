@@ -171,6 +171,8 @@ const LINES = {
 	"chime_partly": "Maybe! Not sure yet.",
 	"chime_unconvinced": "Huh. Doubt it.",
 	"chime_other": "Not seeing it. What about {name}?",
+	"chime_no_hang": "Yep! Not hanging them, though.",   # Michael, Dec 22
+	"chime_would_hang": "Eh, not sold on it. Hanging them anyway!",   # Michael, Dec 22
 	"augur_reading_hot": "Hot! In the {phase} of {day}, at {building}, the Demon was right there with me!",
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil was close!",
 	"augur_reading_cold": "Cold! In the {phase} of {day}, at {building}, nothing evil anywhere near me!",
@@ -204,7 +206,7 @@ const LINES = {
 	"present_partial_near": "Ooh, nearly got me! A little more and I'd vote against {target}!",   # Michael, Dec 15
 	"present_partial_far": "Moves me a smidge, but I'm a long way from voting against {target}.",   # Michael, Dec 15
 	"present_accept_no_hang": "All right, you've sold me! Still not voting to hang {target}, though.",   # Michael, Dec 22
-	"present_reject_would_hang": "Didn't need that one! I'm already voting to hang {target}.",   # Michael, Dec 22
+	"present_reject_would_hang": "Eh, I'm not sold on that one. I'm already voting to hang {target}, though!",   # Michael, Dec 22
 	"present_unmoved": "Eh, I see where you're going, it just doesn't really change my mind on {target}.",
 	"present_already": "Oh, I was already right there with you on {target}!",
 	"present_alt_accept": "Okay, {demon} could still totally be the Demon with {accomplice} evil too, right? Still, looking at all this, it really changes how I see {target}!",
