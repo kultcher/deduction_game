@@ -107,7 +107,8 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 
 ## Evil's side
 
-- **If the Demon can work out who the Augur is, the Augur becomes its first target.**
+- **If the Demon can work out who the Augur is, the Augur becomes its first target.** That includes a Hot that leaves
+  only one person it could be (Dec 23).
 - **The Demon doesn't steer clear of a suspected Augur by day** (Nov 29). That waits until the Augur has been played.
 - **No evil bluff clears the Demon frame** (Dec 12).
 
@@ -180,7 +181,7 @@ get all of it. It only counts when the Demon was really there, so a Marked soul'
 
 **Killing it.** A public claim is worth 4.0, as a Seer's is. A Hot on the Demon adds 1.0.
 
-**Poisoning it.** The same 4.0 applies, plus what the Poisoner has learned in private and some luck. The poison spoils the
+**Poisoning it.** The same 4.0 applies, plus some luck. The poison spoils the
 *next* day's reading.
 
 **Taking it for Delusional, or keeping it poisoned.** Evil does neither. It doesn't check an Augur's readings against what
@@ -225,7 +226,7 @@ into the code, not in `tuning.gd`.
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | If the Demon can work out who the Augur is, it becomes the first target (Nov 22) | A Hot adds only 1.0, even when just one person was with the Demon. A claimed Seer or Dowser, at 4.0, still comes first. An Augur who has claimed as well reaches 5.0, which does put it on top. | Michael, Beadle |
+| 1 | If the Demon can work out who the Augur is, it becomes the first target (Nov 22). When a Hot leaves only one person who could be the Augur, they're the first target (Dec 23). | Decided, not built yet. A Hot adds only 1.0, even when just one person was with the Demon. A claimed Seer or Dowser, at 4.0, still comes first. An Augur who has claimed as well reaches 5.0. | Beadle |
 | 2 | Not ruled | Its first reading comes too late for the day 1 meeting, and a Hot gives it no push to speak up. The Demon hears of a Hot at once, so the Augur can die before telling anyone. Michael accepted that risk (Nov 22): better too weak than too strong. | Michael |
 | 3 | Not ruled | A nominee who was there on a **Warm** points at the others in the building, just as on a Hot. But a Warm may come from the Demon being elsewhere on the block. | Beadle |
 | 4 | To check in play: is Hot still too strong? | I found no playtest with an Augur in it. | Michael |
