@@ -29,7 +29,7 @@ static func gather(g, view: Dictionary, person: String) -> Array:
 		var at: Dictionary = c.get("observed_at", {})
 		var item: Dictionary = {"id": str(c.id), "kind": "", "day": int(at.get("day", 0)), "when": "Day %d" % int(at.get("day", 0)),
 			"before": "", "name": "", "after": "", "toward": "", "counts": true}
-		if ctx == "vote":
+		if ctx in ["vote", "nomination_struck"]:
 			var d: Dictionary = c.get("data", {})
 			var nominee: String = str(d.get("nominee", ""))
 			var named: bool = str(d.get("nominator", "")) == person
@@ -40,7 +40,7 @@ static func gather(g, view: Dictionary, person: String) -> Array:
 			item.before = "Nominated" if named else ("Voted to hang" if yes else "Voted to spare")
 			item.name = nominee
 			item.toward = nominee
-			if str(d.get("outcome", "")) == "struck":
+			if ctx == "nomination_struck":   # no vote was taken, so there's nothing to weigh (Codex on #1286)
 				item.after = "(struck by Clemency)"
 				item.counts = false
 		elif kind in ["location", "evening"] and str(c.get("orig_kind", "")) == "conversation" and subjects.size() == 2 and person in subjects:

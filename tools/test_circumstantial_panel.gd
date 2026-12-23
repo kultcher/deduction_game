@@ -51,6 +51,9 @@ func _run() -> void:
 	GameBoard.add_card(g, {"kind": "accusation", "source": who.id, "subject": [other.id], "day": 2, "phase": C.EVENING, "relay": true, "role": "seer", "text": "%s relays a reading." % who.name})
 	GameBoard.add_card(g, {"kind": "refusal", "source": who.id, "subject": [who.id], "day": 2, "phase": C.MORNING, "fear": false, "text": "%s wouldn't say where they were." % who.name})
 
+	# Clemency struck a nomination of theirs, as the meeting files it.
+	var struck: int = GameBoard.add_card(g, load("res://game/game_meeting.gd").nomination_card(g, other.id, who.id, [], [], "none", 0, 0, "struck"))
+
 	# What it gathers.
 	var view: Dictionary = Live.view(g)
 	var items: Array = Set.gather(g, view, who.id)
@@ -59,6 +62,9 @@ func _run() -> void:
 	check(kinds.count("accusation") == said_before + 1 and items.filter(func(i): return i.kind == "accusation").all(func(i): return not i.counts), "a real accusation is listed once, for reference; a relayed reading isn't one")
 	check(items.all(func(i): return i.toward != who.id), "a vote on themselves isn't in it")
 	check(not Set.gather(g, view, other.id).any(func(i): return i.kind == "refusal"), "someone else's refusal isn't theirs")
+
+	var struck_items: Array = items.filter(func(i): return i.id == Live.Evidence.normalize_card(g.board[struck - 1]).id)
+	check(struck_items.size() == 1 and struck_items[0].kind == "nomination" and not struck_items[0].counts and "Clemency" in struck_items[0].after, "a nomination Clemency struck is listed, for reference (%s)" % str(struck_items))
 
 	# It weighs what the same cards linked by hand would.
 	var ids: Array = items.filter(func(i): return i.counts).map(func(i): return i.id)
