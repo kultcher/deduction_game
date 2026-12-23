@@ -320,6 +320,31 @@ static func face_innocents(view: Dictionary) -> Array:
 	out.sort()
 	return out
 
+## Once the Changeling is known to be dead, no night from then on has a stolen face, "but only when it's
+## really known" (Michael, Dec 22). A hanging names no role, so what says so is a reading that names a dead
+## soul as the Changeling: the listener's own, or one from someone publicly proven innocent. Anyone else's
+## word leaves the faces as they were. Stamps `view` with "faces_end", the first such night: one hanged on
+## a day is dead by that night; one the Demon killed may still have walked the night it died.
+static func mark_faces_end(view: Dictionary, me: String) -> void:
+	view.erase("faces_end")
+	if changeling_share(view) <= 0.0:
+		return
+	var sure: Array = face_innocents(view) + ([me] if me != "" else [])
+	for c in view.get("cards", []):
+		if str(c.get("kind", "")) != "report" or not str(c.get("role", "")) in ["gravedigger", "executor"] or bool(c.get("quoted", false)) \
+				or c.has("relay_source") or bool(c.get("testimony_only", false)) or not str(c.get("source", "")) in sure:
+			continue
+		var data: Dictionary = c.get("data", {})
+		if str(data.get("role", "")) != "changeling":
+			continue
+		var died: int = int(view.get("timeline", {}).get("deaths", {}).get(str(data.get("executed", data.get("target", ""))), -1))
+		if died >= 0:
+			view["faces_end"] = mini(int(view.get("faces_end", 2147483647)), died)
+
+## Whether `night` comes after the Changeling is known to have died (mark_faces_end).
+static func faces_over(view: Dictionary, night: int) -> bool:
+	return view.has("faces_end") and night >= int(view.faces_end)
+
 ## How far glimpses of `innocents` use up each night's one face: {night: the sum over them of
 ## 1/q - 1}, where q is the chance of that glimpse were it really them: out on that block on
 ## some errand, or the account no more than words (1 - its hearing weight). One glimpse each a
@@ -405,7 +430,7 @@ static func face_left(fc: float, used: float) -> float:
 ## `person`, theirs: less when the night's one face was probably someone proven innocent.
 static func view_face_chance(view: Dictionary, night: int, person: String = "") -> float:
 	var share: float = changeling_share(view)
-	if share <= 0.0 or night < 0:
+	if share <= 0.0 or night < 0 or faces_over(view, night):
 		return 0.0
 	for c in view.get("cards", []):
 		if str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "sexton" and not bool(c.get("quoted", false)) \

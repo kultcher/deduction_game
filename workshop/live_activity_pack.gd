@@ -75,6 +75,8 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 	var demon_kinds: Array = ["demon_death", "demon_attack", "silenced"] if delayed_share > 0.0 else ["demon_death", "demon_attack"]
 	var demon_evs: Array = tl.get("events", []).filter(func(ev): return str(ev.get("kind", "")) in demon_kinds)
 	var env_in: Array = [ids, view.people, tl.get("deaths", {}), demon_evs, view.get("chronology", {}), float(view.get("confessor_share", 0.0)), view.get("regular_haunts", {}), view.get("script_minions", []), view.get("evil_count", 2), delayed_share, bool(view.get("face_off", false)), view.get("confessor_open"), view.get("confessor_told")]
+	if view.has("faces_end"):
+		env_in.append(["faces_end", view.faces_end])
 	var innocents: Array = face_innocents(view)
 	if not innocents.is_empty():
 		env_in.append(innocents)  # whose glimpse uses up a night's one stolen face (face_used)
@@ -147,7 +149,7 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 				"share": c_share, "open": open_mask, "told": told_mask, "p_work": Tuning.Roles.CONFESSOR_SUMMON_WORKPLACE})
 	var env_out: Dictionary = {
 		"summon": summon,
-		"face": {"share": changeling_share(view), "deaths": deaths, "innocents": innocents, "idle": gift_idle_through(view)},
+		"face": {"share": changeling_share(view), "deaths": deaths, "innocents": innocents, "idle": gift_idle_through(view), "ends": int(view.get("faces_end", 2147483647))},
 		"homes": homes,
 		"deaths": deaths,
 		"demon_events": demon_events,
@@ -194,6 +196,10 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 		for tc in cards:
 			if str(tc.get("kind", "")) == "report" and str(tc.get("role", "")) == "sexton" and not bool(tc.get("quoted", false)):
 				tolled_nights[int(tc.get("night", tc.get("data", {}).get("night", -1)))] = true
+		# Nor on any night after the Changeling is known to be dead (mark_faces_end).
+		for ec in cards:
+			if int(ec.get("night", -1)) >= int(face.get("ends", 2147483647)):
+				tolled_nights[int(ec.night)] = true
 	# "I saw my own face": how far it's believed, a Changeling is in play and that night's face is spoken for.
 	var own: Dictionary = own_faces(cards, tolled_nights) if float(face.get("share", 0.0)) > 0.0 else {"any": 0.0, "nights": {}}
 	# One face a night: what glimpses of people proven innocent leave for everyone else's.

@@ -96,6 +96,35 @@ func _init() -> void:
 		by_id[c.id] = c
 	for it in Connections.items(by_id, by_id.keys(), ["a", "b", "c", "d", "e", "f", "g"], "none"):
 		check("of" in it.ids or "of" in it.ctx, "%s is read with the claim" % it.key)
+	# Hanged on day 2 and known for the Changeling: no stolen face from that night on (Michael, Dec 22).
+	var grave: Dictionary = {"id": "gd", "fact_id": "gd", "kind": "report", "role": "gravedigger", "source": "b", "night": 2, "data": {"executed": "f", "role": "changeling"}, "observed_at": {"day": 2, "phase": "night"}}
+	var ends := func(me: String, victim_day: int = 2, role: String = "changeling", proven: String = "") -> int:
+		var g2: Dictionary = grave.duplicate(true)
+		g2.data["role"] = role
+		var v: Dictionary = _view([g2])
+		v.timeline.deaths["f"] = victim_day
+		if proven != "":
+			v.timeline.events.append({"kind": "demon_death", "at": {"day": 1, "phase": "night"}, "subjects": [proven]})
+		Live.mark_faces_end(v, me)
+		return int(v.get("faces_end", -1))
+	check(ends.call("b") == 2, "the one who read it knows: no faces from the night of the hanging")
+	check(ends.call("c") == -1, "someone who only heard it doesn't really know")
+	check(ends.call("c", 2, "changeling", "b") == 2, "unless the reader has since been proven innocent")
+	check(ends.call("b", 2, "poisoner") == -1, "a hanged Poisoner ends nothing")
+	var later: Dictionary = _view([seen_c2, home_c2])
+	later["faces_end"] = 2
+	var lr_of := func(v: Dictionary) -> float:
+		var cd: Dictionary = Solver.empty_case()
+		cd.cards = v.cards.map(func(c): return c.id)
+		cd.conclusion = {"type": "evil", "target": "c", "at": "Original alignment"}
+		return float(CaseEval.evaluate(v, cd).lr)
+	Caches.clear_all()
+	var open_lr: float = lr_of.call(_view([seen_c2, home_c2]))
+	var over_lr: float = lr_of.call(later)
+	print("c, seen the night after the hanging: x%.2f; the Changeling known dead x%.2f" % [open_lr, over_lr])
+	check(over_lr > open_lr * 1.2, "a sighting then counts in full, whichever was judged first")
+	later["faces_end"] = 3
+	check(is_equal_approx(lr_of.call(later), open_lr), "a night before it still allows for a stolen face")
 	# The witness's own memory reaches its judge as the card its words make; a made-up one never does.
 	var f: Dictionary = Seeds.search_deal(func(g): return {"id": g.w.living_good()[0].id})
 	var n = f.g.w.by_id[f.id]
