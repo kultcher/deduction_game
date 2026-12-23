@@ -1,0 +1,89 @@
+## The case archive's files (Michael, Dec 23): one for each finished case, in the current profile's
+## folder. Line one is the case's facts, which the archive lists and counts; line two is its grim
+## reveal, much longer, read only when it's opened. Every total is worked out from the files, so a new
+## figure covers old cases too, and a damaged file costs only its own case. Nothing in the game reads
+## these. Headless runs write nothing unless a test passes its own folder, as with the notes.
+extends RefCounted
+
+const PlayerProfile = preload("res://ui/player_profile.gd")
+const Snapshot = preload("res://ui/archive/case_snapshot.gd")
+const ENDING := ".case"
+
+static func default_dir() -> String:
+	return PlayerProfile.folder("archive")
+
+static func _active(dir: String) -> bool:
+	return DisplayServer.get_name() != "headless" or dir != default_dir()
+
+static func _path(id: String, dir: String) -> String:
+	return "%s/%s%s" % [dir, id, ENDING]
+
+
+## An id for a case that has just ended: its time, so files sort by date, and its key, plus a little
+## chance so the same case finished twice in a second still gets two.
+static func new_id(case_key: String, when: int) -> String:
+	return "%s-%s-%04x" % [Time.get_datetime_string_from_unix_time(when).replace(":", "").replace("-", ""), case_key, randi() & 0xffff]
+
+
+## Saves a snapshot (CaseSnapshot.build) as entry `id`, over any earlier version of the same entry.
+## Written beside it first and then moved into place, so a crash can't leave half an entry.
+static func save(id: String, when: int, snapshot: Dictionary, dir: String = default_dir()) -> bool:
+	if not _active(dir) or id == "":
+		return false
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	var head: Dictionary = {"id": id, "played_at": when}
+	head.merge(snapshot.facts)
+	var path: String = ProjectSettings.globalize_path(_path(id, dir))
+	var f := FileAccess.open(path + ".tmp", FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_line(JSON.stringify(head, "", false, true))
+	f.store_line(JSON.stringify(snapshot.reveal, "", false, true))
+	var ok: bool = f.get_error() == OK
+	f.close()
+	if not ok:
+		DirAccess.remove_absolute(path + ".tmp")
+		return false
+	return DirAccess.rename_absolute(path + ".tmp", path) == OK
+
+
+## Every case's facts, newest first, and how many files couldn't be read:
+## {"cases": [facts...], "damaged": int, "newer": int}. A newer build's entries are left alone.
+static func list(dir: String = default_dir()) -> Dictionary:
+	var out := {"cases": [], "damaged": 0, "newer": 0}
+	if not _active(dir) or not DirAccess.dir_exists_absolute(dir):
+		return out
+	for name in DirAccess.get_files_at(dir):
+		if not name.ends_with(ENDING):
+			continue
+		var head = _line(name.trim_suffix(ENDING), 0, dir)
+		if head == null or not head.has("id") or not head.get("people") is Array:
+			out.damaged += 1
+		elif int(head.get("schema", 0)) > Snapshot.SCHEMA:
+			out.newer += 1
+		else:
+			out.cases.append(head)
+	out.cases.sort_custom(func(a, b): return [a.played_at, a.id] > [b.played_at, b.id])
+	return out
+
+
+## A case's grim reveal, for RevealOverlay.open_saved, or {} if it can't be read.
+static func reveal(id: String, dir: String = default_dir()) -> Dictionary:
+	if not _active(dir):
+		return {}
+	var r = _line(id, 1, dir)
+	if r == null or int(r.get("schema", 0)) > Snapshot.SCHEMA or not r.has_all(["plan", "cast", "report", "pages"]):
+		return {}
+	return r
+
+
+static func _line(id: String, number: int, dir: String):
+	var f := FileAccess.open(_path(id, dir), FileAccess.READ)
+	if f == null:
+		return null
+	for i in number:
+		f.get_line()
+	var parser := JSON.new()   # parse_string would print an error for a damaged file
+	if parser.parse(f.get_line()) != OK or not parser.data is Dictionary:
+		return null
+	return Snapshot.plain(parser.data)

@@ -11,7 +11,7 @@ const Soundtrack = preload("res://ui/soundtrack.gd")
 const InfluencePanel = preload("res://ui/reveal/influence_panel.gd")
 const RevealPlan = preload("res://ui/reveal/reveal_plan.gd")
 const RevealCard = preload("res://ui/reveal/reveal_card.gd")
-const GameScreens = preload("res://game/game_screens.gd")
+const Snapshot = preload("res://ui/archive/case_snapshot.gd")
 const UITheme = preload("res://ui/theme.gd")
 const VNPortraits = preload("res://ui/vn_portraits.gd")
 const C = preload("res://sim/content.gd")
@@ -40,7 +40,11 @@ const CARD_H = 0.74
 const SHEET_PAD = 0.01
 const TILE = 56
 
-var g
+## The votes are all weighed: the influence report is whole (the archive saves the case again).
+signal weighed
+
+var g   # null when the case comes from the archive
+var _saved: Dictionary = {}   # the archive's copy (CaseSnapshot), when there's no game
 var plan: Dictionary = {}
 var index: int = -1
 var reduced_motion: bool = false
@@ -71,6 +75,22 @@ static func open(parent: Control, game, verdict: Dictionary, on_close: Callable 
 	parent.add_child(v)
 	v._build()
 	v.set_process(not game.influence.pending.is_empty())
+	v.start()
+	return v
+
+
+## Opens a case from the archive (CaseArchive.reveal): the same reveal, with no game behind it.
+static func open_saved(parent: Control, saved: Dictionary, on_close: Callable = Callable(), reduced: bool = false) -> Control:
+	var v = load("res://ui/reveal/reveal_overlay.gd").new()
+	v.name = "GrimReveal"
+	v._saved = saved
+	v.reduced_motion = reduced
+	v._on_close = on_close
+	v.plan = saved.plan
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	parent.add_child(v)
+	v._build()
+	v.set_process(false)
 	v.start()
 	return v
 
@@ -105,6 +125,7 @@ func _process(_delta: float) -> void:
 		set_process(false)
 		if _influence != null:
 			_influence.fill(InfluencePanel.Report.build(g), not reduced_motion)
+		weighed.emit()
 		return
 	_comparison = Thread.new()
 	if _comparison.start(g.influence.next_comparison()) != OK:
@@ -369,7 +390,7 @@ func _final_screen() -> Control:
 		l.add_theme_color_override("font_color", UITheme.color("muted"))
 		grid.add_child(l)
 	var by_cast: Array = plan.steps.duplicate()
-	var cast_order: Array = g.w.npcs.map(func(n): return n.id)
+	var cast_order: Array = Snapshot.cast_order(g) if g != null else _saved.cast
 	by_cast.sort_custom(func(a, b): return cast_order.find(a.npc) < cast_order.find(b.npc))
 	for s in by_cast:
 		var face = TextureRect.new()
@@ -399,17 +420,18 @@ func _final_screen() -> Control:
 		mo.custom_minimum_size = Vector2(360, 0)
 		grid.add_child(mo)
 	_influence = InfluencePanel.new()
-	_influence.build(InfluencePanel.Report.build(g))
+	_influence.build(InfluencePanel.Report.build(g) if g != null else _saved.report)
 	spread.add_child(_influence)
 	# Stack the report on smaller windows or when long role names fill the grid.
 	var fit := func():
 		spread.vertical = truth.size.x < grid.get_combined_minimum_size().x + 530
 	truth.resized.connect(fit)
 	fit.call()
-	for pair in [[TAB_GRIMOIRE, GameScreens._grimoire(g)], [TAB_LIES, GameScreens._lies(g)], [TAB_TALK, GameScreens._exchanges(g)]]:
+	var pages: Array = Snapshot.pages(g) if g != null else _saved.pages
+	for i in pages.size():
 		var tx = TextEdit.new()
-		tx.name = pair[0]
-		tx.text = pair[1]
+		tx.name = [TAB_GRIMOIRE, TAB_LIES, TAB_TALK][i]
+		tx.text = pages[i]
 		tx.editable = false
 		tabs.add_child(tx)
 	var buttons = HBoxContainer.new()
