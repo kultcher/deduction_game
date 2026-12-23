@@ -190,6 +190,8 @@ const LINES = {
 	"chime_partly": "A fine tale, though I've my doubts!",
 	"chime_unconvinced": "A pretty tale, and no more!",
 	"chime_other": "Pretty tale! I'd cast {name} instead.",
+	"chime_no_hang": "A true tale, but no gallows!",   # Michael, Dec 22
+	"chime_would_hang": "A poor tale. The gallows all the same!",   # Michael, Dec 22
 	"augur_reading_hot": "Hot, friends! In the {phase} of {day}, at {building}, the Demon shared the very stage with me!",
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil lurked just off stage.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no villain set foot in my scene.",

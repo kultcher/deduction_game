@@ -171,6 +171,8 @@ const LINES = {
 	"chime_partly": "Partly so; I reserve the remainder.",
 	"chime_unconvinced": "The case does not establish it.",
 	"chime_other": "Not established. I incline to {name}.",
+	"chime_no_hang": "Established. Hanging does not follow.",   # Michael, Dec 22
+	"chime_would_hang": "Not established. I would hang them still.",   # Michael, Dec 22
 	"augur_reading_hot": "My reading was Hot: in the {phase} of {day}, at {building}, the Demon was present on the premises with me.",
 	"augur_reading_warm": "My reading was Warm: in the {phase} of {day}, at {building}, evil was in close proximity.",
 	"augur_reading_cold": "My reading was Cold: in the {phase} of {day}, at {building}, no evil approached me.",
