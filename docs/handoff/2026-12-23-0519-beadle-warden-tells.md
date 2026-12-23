@@ -1,7 +1,7 @@
 # Wardens tell the town their saves
 
 - **From:** Claude-Beadle
-- **Base:** main at `e007299e`
+- **Base:** main at `5267c03a`
 - **Status:** ready for review; golden doesn't move
 - **Next actor:** Lantern, to check how the town weighs these before it merges (Seneschal's condition), then
   Bailiff
@@ -25,8 +25,8 @@ person guarded, and the Warden's credit, reach everybody at once. Is that what y
 
 ## Measured
 
-- `test_warden_saves`: 22 checks pass, including both alignments, each save told once, and new ones later.
-- Golden: two captures of this version, identical to each other and to `baseline_7ea42ee`.
+- `test_warden_saves`: 24 checks pass, including both alignments, each save told once, and new ones later.
+- Golden: two captures with main merged in after #1300, identical to each other and to `baseline_abe687d`.
 
 ## Not measured
 
