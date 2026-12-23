@@ -80,6 +80,7 @@ func _init() -> void:
 	_night_watch()
 	_meeting()
 	_gates()
+	_again()
 	print("Blame a Changeling: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -151,6 +152,23 @@ func _meeting() -> void:
 		_settle(t, false)
 		var rt: Dictionary = _rebut(t)
 		check(not (PLAIN in _text(rt.lines)) and rt.facts.any(func(f): return str(f.get("rebuts", "")) == t.wit.id), "%s that answers otherwise says the witness is wrong, as before" % who)
+
+## Denied at the meeting, then nominated over the same sighting: the second time comes in other words (Michael,
+## Dec 23). Another night, or another day's meeting, is said the first way.
+func _again() -> void:
+	const AGAIN: String = "I've said I was home"
+	for evil in [false, true]:
+		var who: String = "evil" if evil else "a good soul"
+		var s: Dictionary = _scene(evil)
+		_settle(s, true)
+		check(not (AGAIN in _text(_rebut(s).lines)), "%s denies it the first way" % who)
+		var r: Dictionary = _defend(s)
+		check(AGAIN in _text(r.lines) and PLAIN in _text(r.lines), "then, nominated at the same meeting, says it in other words (%s)" % _text(r.lines))
+		s.d.dialogue_memory["face_blamed"]["2"] = true
+		check(not (AGAIN in _text([Confront.town_blames_face(s.w, s.d, 2, s.blk, s.wit.name)])), "%s, on another night: the first way" % who)
+		s.w.day += 1
+		check(not (AGAIN in _text([Confront.town_blames_face(s.w, s.d, 1, s.blk, s.wit.name)])), "%s, the next day: the first way again" % who)
+		check(Confront._line(s.d, "suggest_changeling_public_again", {"night": "the first night", "block": "the Mill"}).text != Confront._line(s.d, "suggest_changeling_public", {"night": "the first night", "block": "the Mill"}).text, "%s's voice has its own words for it (%s)" % [who, s.d.name])
 
 func _gates() -> void:
 	# A deal really holding a Changeling and a Gravedigger, whose reading of the hanged Changeling is its own.
