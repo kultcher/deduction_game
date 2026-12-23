@@ -75,25 +75,29 @@ func _evil_fakes_quiet_night() -> void:
 	_check(halved == (0.5 < Tuning.Roles.WARDEN_SAVE_BELIEF_MIN), "a Veteran's claim discounts it exactly as for a real Warden")
 
 ## Before the town, a Warden tells its saves on coming out and each new one at a later meeting; a bluffer sounds the
-## same (Michael, Dec 22). The good Warden's saves are placed directly, as World._warden_credit writes them.
+## same (Michael, Dec 22). The doors guarded and the saves are placed directly, as the night writes them.
 func _town_hears_of_it() -> void:
 	var MM = load("res://sim/mind_meeting.gd")
 	var kinds: Array = []
 	for evil in [false, true]:
-		var g = _game()
+		# A real good Warden, or an evil soul really dealt the Warden to bluff (setup only).
+		var found: Dictionary = Seeds.search_deal(func(dg):
+			for m in dg.w.living():
+				if (m.is_evil() and str(dg.w.evil_plan["bluffs"].get(m.id, "")) == "warden") if evil else (not m.is_evil() and m.role == "warden"):
+					return {"n": m.id}
+			return {}, 10)
+		_check(not found.is_empty(), "a deal with %s (setup only)" % ("an evil soul bluffing the Warden" if evil else "a good Warden"))
+		if found.is_empty():
+			continue
+		var g = found.g
 		var w = g.w
-		var n
+		w.day = 3
+		var n = w.by_id[found.n]
+		var doors: Array = w.living_good().filter(func(m): return m != n)
+		n.warden_log = {"1": doors[0].id, "2": doors[1].id}
 		if evil:
-			n = _evil_warden(g)
-			n.claim_public = false
-			n.claimed_role = ""
-			w.evil_plan["bluffs"][n.id] = "warden"
-			n.warden_log = {"1": w.living_good()[0].id, "2": w.living_good()[1].id}
 			_quiet(g, 1)
 		else:
-			n = w.living_good()[2]
-			n.role = "warden"
-			n.warden_log = {"1": w.living_good()[0].id, "2": w.living_good()[1].id}
 			n.warden_saves = {"1": {"target": n.warden_log["1"], "belief": 1.0, "quiet": 1}}
 		var tag: String = "a bluffer" if evil else "a good Warden"
 		var lines: Array = []
