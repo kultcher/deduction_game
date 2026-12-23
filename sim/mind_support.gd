@@ -100,6 +100,13 @@ static func danger(w, s, d, ctx: Dictionary) -> float:
 ## unless breaking cover is worth it.
 static func choose(w, s, d, ctx: Dictionary) -> Dictionary:
 	var pick: Dictionary = _choose(w, s, d, ctx)
+	# Evil doesn't speak against its own word at this meeting (Michael, Dec 22; playtest 32927: Jory was
+	# "right there with you on Isolde", then spoke up for her). It keeps quiet.
+	var said: String = Evil.said_side(w, s, d.id)
+	if said != "" and str(pick.get("side", "")) not in ["", said]:
+		w.dlog.think(s.id, "support", "Evil: has already spoken %s %s at this meeting, so it doesn't speak %s them now." % [said, d.name, pick["side"]],
+			{"use": "said_" + said, "target": d.id})
+		return {}
 	# Piling on is restating an accusation: not twice at one meeting by the same speaker.
 	if pick.get("move", "") == "pile_on" and MindMeeting.already_accused(w, s, d.id):
 		return {}
@@ -388,6 +395,7 @@ static func _speak(w, s, d, choice: Dictionary, ctx: Dictionary, out: Dictionary
 	elif side == "against":
 		ctx["accused"] = int(ctx.get("accused", 0)) + 1
 	ctx["spoken"].append(s.id)
+	Evil.note_said(w, s, d.id, side)
 	out.lines.append_array(lines)
 	out.facts.append_array(facts)
 	out.speakers.append({"id": s.id, "move": choice.get("move", ""), "side": side, "how": choice.get("how", "")})
