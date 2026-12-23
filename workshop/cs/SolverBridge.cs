@@ -622,6 +622,7 @@ public partial class SolverBridge : RefCounted
         double[] baseCardReportErrs,
         int[] cardMeta,
         int baseCardCount,
+        int summonOffset,
         int summonCount,
         int nextIncTok,
         int[] baseInts,
@@ -638,9 +639,41 @@ public partial class SolverBridge : RefCounted
             includeConverted, personHomes, personDeaths, demonEvents, hasCurse, curseFrom, curseUntil,
             nwErr, goodOwnAlibiOut, stayHomeAlibiOut,
             faceShare, innocentsMask, faceIdleByRole, baseCardReportErrs, cardMeta,
-            baseCardCount, summonCount, nextIncTok, baseInts, baseDoubles,
+            baseCardCount, summonOffset, summonCount, nextIncTok, baseInts, baseDoubles,
             cardRemoveMask, cardCursedMask,
             delayedDemon, guardNights, guardTargets, altQueries, outQueries, outPrivCards);
+
+    public static double[] LiveComputeScionSplitsBatch(
+        int[] personHomes,
+        int[] personDeaths,
+        int[] demonEvents,
+        bool hasCurse,
+        int curseFrom,
+        int curseUntil,
+        double nwErr,
+        double goodOwnAlibiOut,
+        double stayHomeAlibiOut,
+        double faceShare,
+        int innocentsMask,
+        int[] faceIdleByRole,
+        double[] baseCardReportErrs,
+        int[] cardMeta,
+        int[] cardNights,
+        int baseCardCount,
+        int summonCount,
+        int[] baseInts,
+        double[] baseDoubles,
+        bool delayedDemon,
+        int[] guardNights,
+        int[] guardTargets,
+        int[] execDays,
+        int[] sceneQueries) =>
+        LiveActivityKernel.ComputeScionSplitsBatch(
+            personHomes, personDeaths, demonEvents, hasCurse, curseFrom, curseUntil,
+            nwErr, goodOwnAlibiOut, stayHomeAlibiOut,
+            faceShare, innocentsMask, faceIdleByRole, baseCardReportErrs, cardMeta, cardNights,
+            baseCardCount, summonCount, baseInts, baseDoubles,
+            delayedDemon, guardNights, guardTargets, execDays, sceneQueries);
 
     public static void LiveAttachListMix(int factorHandle, int watcher, double broken, double altScale, bool toldCursed, int nextHandle, int altHandle, int omenMask) =>
         LiveActivityKernel.AttachListMix(factorHandle, watcher, broken, altScale, toldCursed, nextHandle, altHandle, false, false, omenMask);
