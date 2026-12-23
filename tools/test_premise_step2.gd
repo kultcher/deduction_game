@@ -167,10 +167,15 @@ func _suspicious() -> void:
 	var cap: float = float(Tuning.Workshop.SUSPICIOUS_PRESSURE_PER_RISE.private) * Tuning.Workshop.SUSPICIOUS_PRESSURE_CONNECTIONS_CAP
 	check(hedged.pressure > 0.0 and hedged.pressure <= cap + 0.000001, "it presses the target, at most the private cap (%.4f, cap %.4f)" % [hedged.pressure, cap])
 	check(evil.pressure == 0.0, "an evil premise adds no such pressure")
-	# Refile the same card as evil: the hedge is withdrawn and the full effect lands once.
 	var g = hedged.g
 	var n = g.w.npcs[0]
 	var p: Array = g.w.npcs
+	# The log says how far the case's own cards moved them (playtest 38229): one card has nothing to add
+	# beyond itself, so `case_push` alone read as a case that did nothing.
+	var logged: Array = g.w.dlog.entries.filter(func(e): return e["type"] == "argument_stance" and e["actor"] == n.id)
+	var told: Dictionary = logged[-1]["data"] if not logged.is_empty() else {}
+	check(is_zero_approx(float(told.get("case_push", 1.0))) and float(told.get("cards_push", 0.0)) > 0.0, "logged: nothing added beyond its card, and the card's own push (%+.3f, %+.3f)" % [float(told.get("case_push", 1.0)), float(told.get("cards_push", 0.0))])
+	# Refile the same card as evil: the hedge is withdrawn and the full effect lands once.
 	var pressure1: float = p[3].pressure
 	var firm = GameBoard.file_deduction(g, {"type": "evil", "a": p[3].id}, [hedged.dowser])
 	GamePresentation._evaluate_deduction(g, n, g.board[firm - 1], 1.0, false)
@@ -181,6 +186,8 @@ func _suspicious() -> void:
 	var held: Dictionary = n.suspicion.duplicate(true)
 	GamePresentation._evaluate_deduction(g, n, g.board[again - 1], 1.0, false)
 	check(absf(n.suspicion[p[3].id] - held[p[3].id]) < 0.005 and is_equal_approx(p[3].pressure, pressure1), "refiled as suspicious after evil, nothing changes")
+	var relogged: Dictionary = g.w.dlog.entries.filter(func(e): return e["type"] == "argument_stance" and e["actor"] == n.id)[-1]["data"]
+	check(absf(float(relogged.get("cards_push", 1.0))) < 0.001, "and the log says its card, already heard, moved them no further (%+.3f)" % float(relogged.get("cards_push", 1.0)))
 	# Codex review of PR #93: a second suspicious filing about the same target presses only
 	# for what its own cards add, not the first filing's remembered rise.
 	var g2 = _game()
