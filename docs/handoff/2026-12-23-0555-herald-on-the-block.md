@@ -26,7 +26,10 @@
 
 ## Measured
 
-- `test_meeting_stage` has 13 new checks (two of them run at each width): who shows, when it changes, a tie, the votes line, and
+- `test_meeting_stage` has 15 new checks (two of them run at each width): who shows, when it changes, a tie, the votes line, and
   three narrow widths with the longest name. It and nine other UI suites pass.
 - Golden: identical to `baseline_abe687d` at `--tol 0`.
 - Looked at renders at 100%, 125% and 150% scale, speaking and in the circle.
+- After the first push, CI failed `test_control_flow`: the bar's text was worked out when a count ended,
+  on a stub result a real game doesn't make. It's worked out only when the bar is drawn again. The
+  re-render also showed a blank portrait and a cut-off line of votes text at 100%; both are fixed and tested.

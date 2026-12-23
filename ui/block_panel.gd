@@ -29,7 +29,7 @@ func _init() -> void:
 	add_child(face)
 
 func _ready() -> void:
-	_lay_face()   # a badge lays itself out only when it's sized inside the tree
+	_lay_face()
 
 func show_block(id: String, nm: String, votes: int) -> void:
 	person_id = id
@@ -51,6 +51,7 @@ func set_line(width: float) -> void:
 func _lay_face() -> void:
 	var side: float = LINE_FACE if one_line else FACE
 	face.size = Vector2(side, side)
+	face._layout()   # it lays its photo out only on a change of size inside the tree
 	face.scale = Vector2.ONE * _fit()
 	face.position = Vector2(_row_left() + (_head_width() + 8.0 if one_line else 0.0), 1 if one_line else 28) * _fit() + Vector2(0, _drop())
 

@@ -43,6 +43,7 @@ func _run() -> void:
 	await process_frame
 	_test_portraits(scene)
 	await _test_stage()
+	await _test_block_panel()
 	await _test_meeting(scene)
 	print("Meeting stage: %d checks, %d failures" % [_checks, _fails])
 	scene.queue_free()
@@ -58,6 +59,15 @@ func _test_portraits(scene) -> void:
 	_check(same, "the stage and the day conversation share one set of portraits")
 	_check(VNPortraits.texture("isolde", "nonsense") == VNPortraits.texture("isolde", "neutral"), "an unknown expression falls back to neutral")
 
+
+## Who's on the block, set before the section joins the tree (a new meeting): the portrait still shows.
+func _test_block_panel() -> void:
+	var panel = preload("res://ui/block_panel.gd").new()
+	panel.show_block("isolde", "Isolde", 3)
+	root.add_child(panel)
+	await process_frame
+	_check(panel.face.photo.size.x > 30.0 and panel.face.photo.texture != null, "the portrait is laid out at once (%s)" % panel.face.photo.size)
+	panel.queue_free()
 
 func _test_stage() -> void:
 	var holder = Control.new()
@@ -176,6 +186,8 @@ func _test_meeting(scene) -> void:
 	g.w.meeting["block_count"] = 0
 	mv.refresh()
 	_check(panel.person_name == "Nobody" and panel.note == "" and not panel.face.visible, "nobody's on the block: an empty ring")
+	await process_frame
+	await process_frame
 	_check(panel.is_visible_in_tree() and mv._tally_rect(mv._tally_height()).encloses(Rect2(panel.position, panel.size)), "in the circle it's in the bar underneath")
 	_check(not "On the block" in mv._tally_text(), "whose text no longer says it")
 	g.w.meeting["block"] = t.id
@@ -215,6 +227,8 @@ func _test_meeting(scene) -> void:
 	mv.stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mv._place_block()
 	_check(is_equal_approx(mv.stage.size.x, usual) and panel.one_line == mv.stage.narrow(), "and it goes back")
+	await process_frame
+	_check(mv.stage.votes_line.get_visible_line_count() == mv.stage.votes_line.get_line_count(), "and every line of them shows (%d of %d)" % [mv.stage.votes_line.get_visible_line_count(), mv.stage.votes_line.get_line_count()])
 	_check(not mv.stage.votes_line.get_global_rect().intersects(Rect2(panel.global_position, panel.size).grow(-2.0)), "clear of who's on the block")
 	g.w.meeting["pending"] = {}
 	mv.stage.clear()

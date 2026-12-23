@@ -162,6 +162,7 @@ void fragment() {
 	votes_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	votes_line.add_theme_font_size_override("font_size", 14)
 	votes_line.add_theme_color_override("font_color", Color("f3e4c2"))
+	votes_line.add_theme_constant_override("line_spacing", 0)   # as _fit_pill measures it
 	votes_line.clip_text = true   # its height is _fit_pill's, not what a width of nothing once asked for
 	votes_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(votes_line)
@@ -397,7 +398,7 @@ func _fit_pill() -> void:
 	votes_line.visible = votes_h > 0.0 and size.y * 0.66 - tall - votes_h >= SPEECH_ROOM
 	if votes_line.visible:
 		votes_line.position = Vector2(size.x * 0.46 + 12.0, size.y * 0.02 + tall - 1.0)
-		votes_line.size = Vector2(wide - 24.0, votes_h - 8.0)
+		votes_line.size = Vector2(wide - 24.0, votes_h - 6.0)
 		tall += votes_h
 	style.content_margin_bottom = 8.0 + (votes_h if votes_line.visible else 0.0)
 	status_pill.offset_bottom = tall - size.y * 0.10

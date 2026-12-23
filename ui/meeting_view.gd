@@ -244,11 +244,15 @@ func _show_block() -> void:
 	block_panel.show_block(blk, g.w.by_id[blk].name if g.w.by_id.has(blk) else "", int(m.get("block_count", 0)))
 	_place_block()
 
+## Over the speech, or in the bar under the circle, which places it as it's drawn (its height follows
+## its text).
 func _place_block() -> void:
-	var at: Rect2 = stage.block_rect() if stage.visible else _tally_rect(_tally_height())
-	var line: bool = stage.narrow() if stage.visible else _narrow_bar()
-	block_panel.set_line(at.size.x if line else 0.0)
-	block_panel.position = at.position + (Vector2(0, 4) if line and not stage.visible else Vector2.ZERO)
+	if not stage.visible:
+		queue_redraw()
+		return
+	var at: Rect2 = stage.block_rect()
+	block_panel.set_line(at.size.x if stage.narrow() else 0.0)
+	block_panel.position = at.position
 
 ## Called after every command: start counting a new vote, or reset for a new nomination.
 func refresh() -> void:
@@ -705,7 +709,8 @@ func _draw_tally() -> void:
 	draw_multiline_string(_font, r.position + at + Vector2(0, _font.get_ascent(TALLY_FONT)), _tally_text(),
 		HORIZONTAL_ALIGNMENT_CENTER, _tally_width(), TALLY_FONT, -1, UITheme.color("accent"))
 	if not stage.visible:
-		_place_block()   # the bar's height follows its text
+		block_panel.set_line(r.size.x if _narrow_bar() else 0.0)
+		block_panel.position = r.position + (Vector2(0, 4) if _narrow_bar() else Vector2.ZERO)
 
 # ---------------------------------------------------------------- input
 
