@@ -131,7 +131,7 @@ func _init() -> void:
 		var g: Dictionary = Confront.sighting(w, plain, 1, plain.home_block, reader.name)
 		if not g.is_empty():
 			guesses += 1
-			all_face = all_face and _say(g).contains("face")
+			all_face = all_face and (_say(g).contains("face") or _say(g).contains("likeness"))   # Constance says "likeness"
 	check(guesses > 0 and guesses < 20 and all_face, "a Changeling on the script: sometimes \"it wore my face\" (%d of 20)" % guesses)
 	w.case_script.minions = mins
 	w.case_script.town = town
