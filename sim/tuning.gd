@@ -370,13 +370,14 @@ class Roles:
 		"conversation_nudge": 0.5,
 	}
 
-	## The Hexer, a day-killing demon (sim/roles/daykiller.gd): its chance to hex where it
-	## stands, by phase, before threat and crowd; the evening floor so it isn't trapped by
-	## its own schedule.
 	## A Surveyor bluffer speaking of the block its frame shares with the Demon says "same" this often, "mixed"
 	## the rest (Michael, Dec 22), against 35% beside any other teammate. On a block of just the two it never says
 	## "mixed" (surveyor.gd mixed_points_at_demon).
 	const SURVEYOR_SAME_WITH_DEMON = 0.65
+
+	## The Hexer, a day-killing demon (sim/roles/daykiller.gd): its chance to hex where it
+	## stands, by phase, before threat and crowd; the evening floor so it isn't trapped by
+	## its own schedule.
 	const HEXER = {"phase_probs": [0.25, 0.4, 0.6], "threat_slope": 0.3, "busy_slope": 0.08,
 		"own_work_penalty": 0.25, "evening_floor": 0.85,
 		# Nov 10: in a free phase it may go where its preferred target is working; hexing with
