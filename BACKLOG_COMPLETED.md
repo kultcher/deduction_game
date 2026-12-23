@@ -15,9 +15,12 @@ session notes are kept for the record; code pointers may have moved since.
 - **Smarter evil's last two behaviours** (Priority 1; Beadle). How each works is in
   [docs/design/smarter_evil.md](docs/design/smarter_evil.md), §3:
   - **A faked quiet night, behind a Warden or Veteran bluff** (3.4): #1243, with the wiki text in #1244.
-    2 in 5 on an eligible night, at most once a game. The Warden save rework that goes with it stays in
-    BACKLOG.md.
+    2 in 5 on an eligible night, at most once a game.
   - **A Minion backs its Demon's walking claim with a made-up sighting** (3.6): #1246.
+- **What a Warden's save is worth** (Priority 1, the last piece of smarter evil; Michael, Dec 21 and 22;
+  Lantern). A save counted at a flat 70%, whatever else could explain the quiet night. It now counts as
+  far as nothing else does, for the person guarded, and gives the Warden one credit of at most 1.5 times.
+  How it works is in DESIGN.md, "Warden saves".
 - **Ensure most buttons have tooltips** (section 2, Interface; Michael, Dec 20; Herald): #1253, from
   Michael's edited list, with the crime-scene line in #1258.
 

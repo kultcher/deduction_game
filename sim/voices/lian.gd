@@ -109,6 +109,7 @@ const LINES = {
 	"protect_wait_tomorrow": "Hold up your end tonight, and I'll find you tomorrow morning with the full report.",
 	"protect_kept_word": "You did your job last night. Here's my end of the deal.",
 	"trapped_night_out": "Fine, I was out. That breaks my alibi, not my alignment—I wasn't doing anything wrong.",
+	"trapped_night_out_refused": "Fine, I was out. I declined to say so. That isn't guilt—I wasn't doing anything wrong.",
 	"sleepwalk_excuse": "I have no memory of going out. Either someone's mistaken, or I was sleepwalking again.",
 	"confess_secret_private": "...All right, I wasn't home. I {secret}. Keep it off the public board.",
 	"confess_secret_public": "I wasn't out for anything evil. If you need the truth to clear the board: I {secret}.",

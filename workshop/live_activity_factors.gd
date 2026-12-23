@@ -303,9 +303,8 @@ const QUIET_GUARD_MAX = 3
 ## A Warden's guard of a door on a night the Demon killed nobody (BACKLOG "Quiet-night
 ## evidence argued by the player"; DESIGN "Warden saves"). Where the Warden and the guarded
 ## person are both good, the quiet is the guard holding, so the Demon walked to that door:
-## the same route reasoning as a player's held ward (the scorched sigil), at the reliability
-## of a Warden's claimed save, shared with any other living Veteran claimant who could have
-## turned the Demon instead (1 / (1 + Veteran claims), as the Warden's own belief). The
+## the same route reasoning as a player's held ward (the scorched sigil), as far as nothing else
+## explains the quiet: a Veteran, claimed or not, or a Demon that needn't come (quiet_rivals). The
 ## kernel mixes the Demon's profile over which guards held (GuardedDemon). Returns
 ## {"items": [{source, target, night, r}], "alt": [the demon profile per subset]}, or {}.
 ## The guards in a card list that the route reads, as ids: {report (card id), source,
@@ -316,10 +315,10 @@ static func quiet_guard_cards(view: Dictionary, cards: Array) -> Array:
 	var d_map: Dictionary = view.get("timeline", {}).get("deaths", {})
 	# The nights the Demon walked; with a delayed Demon, its visit nights (guard_nights).
 	var busy: Dictionary = guard_nights(view).busy
-	var vets: Array = []
-	for card in cards:
-		if card.get("kind", "") in ["claim", "report"] and str(card.get("role", "")) == "veteran" and not card.get("quoted", false) and str(card.get("source", "")) in ids and str(card.source) not in vets:
-			vets.append(str(card.source))
+	# A view built by hand carries no stamps (mark_guards): weigh the rivals from these cards.
+	var claimed: Dictionary = {}
+	if cards.any(func(c): return str(c.get("role", "")) == "warden" and not c.has("guard_share")):
+		claimed = claimed_gifts({"cards": cards})
 	var out: Array = []
 	var seen: Dictionary = {}
 	for card in cards:
@@ -335,9 +334,9 @@ static func quiet_guard_cards(view: Dictionary, cards: Array) -> Array:
 		if seen.has(key):
 			continue
 		seen[key] = true
-		var others: int = vets.filter(func(v): return v != src and night < int(d_map.get(v, 2147483647))).size()
+		var share: float = float(card.guard_share) if card.has("guard_share") else 1.0 / (1.0 + quiet_rivals(view, claimed, src, night))
 		out.append({"report": str(card.get("id", "")), "source": src, "target": tgt, "night": night, "saved": bool(data.get("saved", false)),
-			"r": Tuning.Roles.WARDEN_SAVE_RELIABILITY / (1.0 + others) * clampf(float(card.get("route_trust", 1.0)), 0.0, 1.0)})
+			"r": share * clampf(float(card.get("route_trust", 1.0)), 0.0, 1.0)})
 	out.sort_custom(func(x, y): return x.night > y.night or (x.night == y.night and x.source < y.source))
 	# The cap first, then the skip: leaving one guard out mustn't let a capped-out one in
 	# (Codex on #243).
