@@ -139,12 +139,8 @@ the Unrequited, then an ongoing gift or the Ill-Omened, then a first-night gift,
 that order is used depends on the player's Storyteller setting:
 - **Spiteful** always takes the best for evil.
 - **Balanced** does so 65% of the time (`SETUP_LEAN_SHARE`). Otherwise it's an even draw among the good.
-- **Friendly** always takes the *worst* for evil, so it's the Martyr whenever there is one. Quill dealt 200
-  cases with a good Seer and a Martyr, and it was the Martyr in all 200 (against 14 on Balanced and none on
-  Spiteful).
-
-*Changing on Friendly (Michael, Dec 22, who also approved these weights; built in #1279, not merged yet):* a weighted draw replaces "the worst for
-evil" (`Storyteller.RED_HERRING_GOOD_WEIGHTS`). Balanced and Spiteful stay as they are.
+- **Friendly** draws by weight (`RED_HERRING_GOOD_WEIGHTS`; Michael, Dec 22; #1279), so the strongest gifts are
+  unlikely:
 
 | Weight | Who |
 |---|---|
@@ -152,7 +148,11 @@ evil" (`Storyteller.RED_HERRING_GOOD_WEIGHTS`). Balanced and Spiteful stay as th
 | 0.5 | The Martyr, and everyone not listed here. The Lamplighter is here because it walks. |
 | 0.15 | Night Watch, Dowser, Confessor |
 
-Someone Unrequited or Ill-Omened is never above 0.5. That and the Lamplighter were Quill's small calls.
+Someone Unrequited or Ill-Omened is never above 0.5.
+
+On Friendly the likeliest are now the Rumormonger with seven people (the Red Herring in 39% of towns that have one)
+and the Clerk with ten (30%). The Martyr is at 11% and 14%, where it used to be every time. (Quill, 300
+Friendly deals of each size.)
 
 ## Choosing the pair
 
@@ -282,6 +282,7 @@ evil's frame.
 | `SEER.bluff_clear_mate_prob` | 0.4 | How often a bluffer clears a teammate on a free night |
 | `Storyteller.SEER_BROKEN_WRONG` | 0.75 | How often a broken Seer is wrong. The Surveyor, Magistrate and Registrar share it. |
 | `Storyteller.SETUP_LEAN_SHARE` | 0.65 | How often a setup choice, such as the Red Herring, follows the lean on Balanced |
+| `Storyteller.RED_HERRING_GOOD_WEIGHTS` | 1.0, 0.5, 0.15 | How likely each kind of person is to be the Red Herring on Friendly |
 | `Setup.MARKED_CHECK_CHANCE` | 0.65 | A Marked soul registering, for the judge and under a neutral lean |
 | `Storyteller.MARKED_CHECK_EVIL`, `MARKED_CHECK_GOOD` | 0.8, 0.5 | The same when the Storyteller leans |
 | `Meeting.SEER_YES_DOUBT_BELOW`, `SEER_YES_NAME_FROM` | 0.2, 0.4 | When it doubts a "yes" aloud, or names someone |
@@ -303,7 +304,6 @@ evil's frame.
 | 4 | Later nights go to its likeliest Demon | Between 30% and 70% of nights are scattered, depending on Insight. Michael was fine with Insight gating the recheck after a "yes"; I found no ruling on ordinary nights. | Michael |
 | 5 | Prefer a Red Herring who isn't Marked (storyteller.md) | The choice ignores Marked. Michael's later list (Dec 6) doesn't mention it either, so Quill reads the list as what stands. A small change if Michael still wants it. | Quill |
 | 6 | A "no" says nothing about Minions, so it shouldn't make the Seer slower to nominate (Michael, Dec 22) | The Seer is a flat 20 points less ready to *nominate* anyone it has cleared, even someone it suspects of being a Minion. Its beliefs don't do this. Decided: this is being removed. | Beadle |
-| 8 | On Friendly, weight the Red Herring heavily against the most powerful roles (Night Watch, Seer, Dowser and the like). The Martyr is fine sometimes; otherwise prefer first-night roles, or "soft" information like the Psychologist (Michael, Dec 22). | It's always the Martyr if the town has one, so a player who knows there's a Martyr knows the Red Herring. Quill found it. The weighted draw is built in #1279, not merged yet. | Quill |
 
 *Row 7, on a Red Herring turned by the Revenant's curse, is gone: Lantern tested it, and the judge still counts
-them.*
+them. Row 8, on Friendly always picking the Martyr, is built (#1279).*
