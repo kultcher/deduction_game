@@ -425,7 +425,9 @@ plans; evil bluffers answer the same way and fake the result.
 **Warden saves.** After a quiet night (Demon alive) on which a good Warden guarded
 someone, the Warden believes they made the save with confidence 1 / (1 + living public
 Veteran claims other than themselves). At 0.5 or more they believe it: their trust in the
-protectee rises, and if they trust the protectee enough they tell them.
+protectee rises, and if they trust the protectee enough they tell them. Coming out before the
+town, a Warden tells of the saves so far, and once out tells each new one at the next meeting. An evil
+Warden bluff tells its made-up ones the same way (Michael, Dec 22).
 
 What a listener makes of a claimed save (Michael, Dec 22; it was a flat 70%) depends on what else
 could explain the quiet night:
