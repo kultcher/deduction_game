@@ -699,6 +699,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   x16.7 above is the case's raw strength without the juror). Someone else's statement as grounds
   is weighed as before. Verified with
   `test_self_clash_challenge`. Golden doesn't move.
+- **2026-12-23 (a cleared card answer; playtest 32927, case #92; Herald):** Picking a face on a card and
+  clearing it again left an empty answer in the case, which counted as a choice. A listener could say the
+  case holds "if I grant your extra choices", and the Test juror could blame "your chosen explanation". →
+  An answer that chooses nothing is left out when the case is compiled, so the case is the same as if the
+  card were never touched. Verified with `test_carried_answers`. Golden doesn't move.
 - **2026-12-22 ("Unlikely" removed; Michael, Dec 22):** A Surveyor's count could be called unlikely, but
   no gift has given one since the Surveyor began saying whether a block's folk share an alignment. →
   The call is gone from the menus and the judge. A reading can be called Mistaken or a lie. Golden
