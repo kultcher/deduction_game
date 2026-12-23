@@ -1,7 +1,8 @@
 # Seer
 
 **Status:** Michael has read it (Dec 22, 2026), and his comments are in. Beadle has checked
-behaviour and evil's side, and Quill the Storyteller and broken readings; Lantern hasn't checked the beliefs yet.
+behaviour and evil's side, Quill the Storyteller and broken readings, and Lantern the judge. Row 3 of Part 3 is untested
+for its beliefs.
 Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated.
@@ -214,7 +215,9 @@ A doubted "no" can only mean a broken gift, so that's when it says its gift may 
 
 ## How others take it
 
-- **The judge** weighs every possible Red Herring evenly, rather than guessing at one. A Marked soul counts
+- **A reading thought broken** [counts as saying nothing](general_rules.md#how-far-people-trust-what-they-learn).
+- **The judge** weighs every possible Red Herring evenly, rather than guessing at one. That includes anyone the
+  Revenant's curse has since turned. A Marked soul counts
   at 65%. If a hanged soul may have been the Demon and a Scion risen since, it weighs that too.
 - **A "no" rules out the Demon, not evil.** For anyone who believes it, both people's chance of being the *Demon*
   falls to almost nothing. Their suspicion falls too, but only by the part that came from maybe being the
@@ -300,5 +303,7 @@ evil's frame.
 | 4 | Later nights go to its likeliest Demon | Between 30% and 70% of nights are scattered, depending on Insight. Michael was fine with Insight gating the recheck after a "yes"; I found no ruling on ordinary nights. | Michael |
 | 5 | Prefer a Red Herring who isn't Marked (storyteller.md) | The choice ignores Marked. Michael's later list (Dec 6) doesn't mention it either, so Quill reads the list as what stands. A small change if Michael still wants it. | Quill |
 | 6 | A "no" says nothing about Minions, so it shouldn't make the Seer slower to nominate (Michael, Dec 22) | The Seer is a flat 20 points less ready to *nominate* anyone it has cleared, even someone it suspects of being a Minion. Its beliefs don't do this. Decided: this is being removed. | Beadle |
-| 7 | Not ruled | If the Revenant's curse turns the Red Herring evil, they still register, but the judge only considers good people as the Red Herring. From reading the code, not tested. | Lantern |
 | 8 | On Friendly, weight the Red Herring heavily against the most powerful roles (Night Watch, Seer, Dowser and the like). The Martyr is fine sometimes; otherwise prefer first-night roles, or "soft" information like the Psychologist (Michael, Dec 22). | It's always the Martyr if the town has one, so a player who knows there's a Martyr knows the Red Herring. Quill found it. The weighted draw is built in #1279, not merged yet. | Quill |
+
+*Row 7, on a Red Herring turned by the Revenant's curse, is gone: Lantern tested it, and the judge still counts
+them.*

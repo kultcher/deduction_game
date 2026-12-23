@@ -1,8 +1,7 @@
 # Dowser
 
 **Status:** Michael has read it and had no notes (Dec 22, 2026). Beadle has
-checked behaviour and evil's side, and Quill the Storyteller and broken readings; Lantern hasn't checked the
-beliefs yet.
+checked behaviour and evil's side, Quill the Storyteller and broken readings, and Lantern the judge.
 Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated.
@@ -133,10 +132,12 @@ some days give it no crowd to read. It hasn't been measured since.*
 
 ## How others take it
 
+- **A reading thought broken** [counts as saying nothing](general_rules.md#how-far-people-trust-what-they-learn).
 - **The judge** weighs which of the crowd could be evil in each possible town, with a Marked soul counting 65%
   of the time.
 - **The smaller the crowd, the louder the count.** "1 of these 2" lifts a person by about 6 to 8 points of
-  suspicion. "1 of these 3" lifts them by about 1. (Measured Nov 14.)
+  suspicion. "1 of these 3" lifts them by about 1. (Measured Nov 14, so treat it as old:
+  much has changed since.)
 - **A "0" speaks for everyone in the crowd.** Unlike the Seer's "no", it clears them of being *any* kind of
   evil. The Dowser keeps no separate list of cleared people, so its nominations follow its beliefs alone.
 - **A nominee named in a pair** points at the other, if they suspect them at least as much as the Dowser.

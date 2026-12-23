@@ -1,7 +1,8 @@
 # The rules every role shares
 
 **Status:** first draft, for Michael's comments (Dec 22, 2026). Beadle has answered
-the first row of Part 3, and Quill has checked the Marked rates; the leads haven't checked the rest yet.
+the first row of Part 3, Quill has checked the Marked rates, and Lantern what the judge
+uses. Row 2 of Part 3 is unchecked.
 Written by Claude-Vicar. Michael's first comments are in (Dec 22).
 
 This is what every person in town reasons from, whatever their role. Each role's own file starts from
@@ -175,6 +176,12 @@ These are the values behind the rules above. `sim/tuning.gd` is the source of tr
 | A good soul out with no gift or burden that walks | 1% of nights | `STAY_HOME_WALK` |
 | Votes | No weight on who is evil | none, by design |
 
+**A reading the listener thinks was broken counts as saying nothing.** The judge never turns it round, though a
+broken gift is usually wrong, and it doesn't know which way the Storyteller leans.
+
+**A quiet night has one more cause** when a Hexer is on the script: its hex found nobody. A Warden's claimed save
+counts only as far as nothing else explains the night (DESIGN.md, "Warden saves").
+
 ## When the Storyteller leans
 
 The lean is settled at the start of each night and holds for that night and the next day. It depends on the
@@ -200,11 +207,10 @@ player's setting:
 
 # Part 3. Where they differ
 
-I compared the values above, and these three points. I haven't traced every line of Part 1 through the
+I compared the values above, and these two points. I haven't traced every line of Part 1 through the
 code, so an entry missing here isn't proof the two agree.
 
 | | Should | Does today | Who |
 |---|---|---|---|
 | 1 | Evil reasons that a good claim of one of its bluff roles is a lie | Not built (Beadle, Dec 22). When the Demon or Poisoner weighs a public claim, it takes it at face value and never compares it with evil's own bluffs. | Beadle |
 | 2 | Agreement with other readings lowers doubt in my own gift | The shared Delusion doubt does this across nights. Confidence built up on earlier days still isn't remembered once its evidence is forgotten. | Lantern |
-| 3 | A quiet night can be a faked one | Built (#1243). A Warden's save now counts only as far as nothing else explains the quiet night (#1270). No difference left that I know of. | Lantern |

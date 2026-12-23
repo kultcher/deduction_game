@@ -1,8 +1,8 @@
 # Role docs: Quill's checks; changelog to #1275
 
 **Base:** `main` `21d8ef98`. **Status:** docs only, ready for review. **Next actor:** Bailiff to merge.
-Quill to build the Friendly Red Herring draw, and Beadle to remove the Seer's nomination reluctance. Lantern still has the belief parts to
-check.
+Quill to build the Friendly Red Herring draw, and Beadle to remove the Seer's nomination reluctance. Lantern's checks of the judge parts (comment on #1275) are
+in.
 
 **What changed:**
 - **`docs/roles/seer.md`:** how the Red Herring is chosen on each Storyteller setting, and a new row in Part 3:

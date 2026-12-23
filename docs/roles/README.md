@@ -13,9 +13,9 @@ Start with [general_rules.md](general_rules.md), which every role builds on.
 
 | Role | Status |
 |---|---|
-| [General rules](general_rules.md) | Michael's first comments are in (Dec 22); partly checked by Beadle and Quill |
-| [Seer](seer.md) | Michael's comments are in (Dec 22); checked by Beadle and Quill |
-| [Dowser](dowser.md) | Read by Michael, no notes (Dec 22); checked by Beadle and Quill |
+| [General rules](general_rules.md) | Michael's first comments are in (Dec 22); mostly checked by Beadle, Quill and Lantern |
+| [Seer](seer.md) | Michael's comments are in (Dec 22); checked by Beadle, Quill and Lantern |
+| [Dowser](dowser.md) | Read by Michael, no notes (Dec 22); checked by Beadle, Quill and Lantern |
 | [Surveyor](surveyor.md) | First draft, with Michael; mostly unchecked by the leads |
 
 The rest follow one at a time, each after Michael has commented on the last. The Storyteller's

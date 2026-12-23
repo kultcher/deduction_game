@@ -150,6 +150,7 @@ day 1 meeting, 89% by day 2 and 99% by day 3. Worked out from the constants, not
 
 ## How others take it
 
+- **A reading thought broken** [counts as saying nothing](general_rules.md#how-far-people-trust-what-they-learn).
 - **The judge** weighs which residents could be evil in each possible town. A Marked soul counts at 65%.
 - **The reading is about everyone on the block,** though it names no one. A resident answers for it when the player
   presses them with it.
