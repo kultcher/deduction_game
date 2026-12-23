@@ -3,6 +3,7 @@
 ##   - it suspects everyone it shared a building with that morning and afternoon, its teammates
 ##     aside, a threat of 1.0 shared among them; a public Augur claimant among them takes it all;
 ##   - the kill choice weighs it (known_threat);
+##   - the only one it can be becomes its first target, after the usual reasons to spare someone (Dec 23);
 ##   - Warm, Cold, and a Hot it didn't cause (a Marked soul's) teach it nothing.
 ##   godot --headless --path . --script res://tools/test_augur_demon.gd
 extends SceneTree
@@ -68,6 +69,7 @@ func _init() -> void:
 	_hot_in_crowd()
 	_claimant()
 	_warm_teaches_nothing()
+	_only_one()
 	print("Augur and the Demon: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -105,3 +107,41 @@ func _warm_teaches_nothing() -> void:
 	s.d.history[s.w.time_key(2, C.MORNING)] = near[0]
 	var e: Dictionary = _run(s)
 	_check(str(e.get("data", {}).get("level", "")) != "hot" and _threat_on(s.d, s.ag.id) == 0.0, "a Warm (or Cold) teaches the Demon nothing (%s)" % str(e.get("data", {})))
+
+## A Hot that leaves only one who can be the Augur (Michael, Dec 23: "Yes, first target").
+func _only_one() -> void:
+	var s: Dictionary = _setup(5151, 0)
+	_run(s)
+	var w = s.w
+	# Someone else is worth far more to kill, and the Demon would never be unpredictable here.
+	var juicy = w.living_good().filter(func(m): return m != s.ag and m.id != Evil.EvilFrames.frame(w, "demon"))[0]
+	Evil.add_intel(w, s.d, "threat", juicy.id, 3.0, "a far greater threat")
+	juicy.claim_public = true
+	juicy.claimed_role = "seer"
+	w.evil_plan["demon_frame"] = juicy.id if s.ag.id == w.evil_plan["demon_frame"] else w.evil_plan["demon_frame"]
+	w.evil_plan["failed"] = []
+	_check(Evil.augur_target(w) == s.ag.id and Evil.choose_kill_target(w) == s.ag.id, "alone with the Demon on a Hot day, they're its first target")
+	# The usual reasons to spare them come first.
+	var frame_was: String = str(w.evil_plan["demon_frame"])
+	w.evil_plan["demon_frame"] = s.ag.id
+	_check(Evil.augur_target(w) == "", "not while they're its Demon frame")
+	w.evil_plan["demon_frame"] = frame_was
+	Evil.note_player_offer(w, s.d, "ward", s.ag.id)
+	_check(Evil.augur_target(w) == "", "nor on a night it knows the Demonologist will ward them")
+	for k in s.d.intel.keys():
+		if s.d.intel[k].kind == "player_ward":
+			s.d.intel.erase(k)
+	# A claim to another gift is taken at its word, even a false one.
+	s.ag.claim_public = true
+	s.ag.claimed_role = "dowser"
+	_check(Evil.augur_target(w) == "", "nor once they've claimed another gift")
+	# In company, one who hasn't claimed another gift among those who have.
+	var c: Dictionary = _setup(5152, 3)
+	for m in c.others:
+		m.claim_public = true
+		m.claimed_role = "clerk"
+	_run(c)
+	_check(str(c.w.evil_plan.get("augur_target", "")) == c.ag.id, "in company, the only one who hasn't claimed another gift")
+	var many: Dictionary = _setup(5152, 3)
+	_run(many)
+	_check(str(many.w.evil_plan.get("augur_target", "")) == "", "with several it could be, nobody")

@@ -56,7 +56,7 @@ func _find(role: String, by_demon: bool, keep: Callable = Callable(), script = n
 			return {}
 		if w.npcs.any(func(n): return n.role == role or n.claimed_role == role) or not w.npcs.any(func(n): return not n.alive):
 			return {}
-		if w.living_good().any(func(n): return Evil.intel_threat(d, n.id) >= Tuning.Evil.INTEL_THREAT_CAP or Evil._public_threat(w, n).has("implicates_us")):
+		if w.living_good().any(func(n): return Evil.kill_threat(d, n.id) >= Tuning.Evil.INTEL_THREAT_CAP or Evil._public_threat(w, n).has("implicates_us")):
 			return {}
 		var minions: Array = w.evil_team().filter(func(m): return m.alive and m != d)
 		var m = d if by_demon else (minions[0] if not minions.is_empty() else null)
