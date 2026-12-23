@@ -12,6 +12,7 @@ const C = preload("res://sim/content.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const Archive = preload("res://ui/archive/case_archive.gd")
 const Record = preload("res://ui/archive/case_record.gd")
+const LogImport = preload("res://ui/archive/log_import.gd")
 const Roles = preload("res://ui/main_roles.gd")
 const RevealPlan = preload("res://ui/reveal/reveal_plan.gd")
 const RevealOverlay = preload("res://ui/reveal/reveal_overlay.gd")
@@ -28,6 +29,7 @@ const MONTHS := ["January", "February", "March", "April", "May", "June", "July",
 const EMPTY := "No finished cases yet."
 const NO_MATCH := "No cases match."
 const NOBODY_YET := "Not enough cases yet"
+const READING_LOGS := "Reading your old logs: %d of %d"
 const REVEAL_LOST := "This case's reveal can't be read."
 
 ## Below this width the record goes above the cases, in one scroll.
@@ -37,6 +39,7 @@ const RECORD_W := 556.0
 const PAGE := 30
 
 var dir: String = Archive.default_dir()
+var logs_dir: String = LogImport.LOGS_DIR
 var reduced_motion: bool = false
 var cases: Array = []
 var damaged: int = 0
@@ -57,12 +60,17 @@ var _back: Button
 var _sheets: Control   # everything on the screen, put away while a reveal plays: its shade lets paper show through
 var _stacked: bool = false
 var _tight: bool = false
+var _scan: Thread        # the old log being read, if any
+var _logs: Array = []    # the ones still to read
+var _logs_total: int = 0
+var _logs_added: int = 0
 
 
-static func open(parent: Control, from_dir: String = Archive.default_dir(), reduced: bool = false) -> Control:
+static func open(parent: Control, from_dir: String = Archive.default_dir(), reduced: bool = false, from_logs: String = LogImport.LOGS_DIR) -> Control:
 	var v = load("res://ui/archive/archive_screen.gd").new()
 	v.name = "PastCases"
 	v.dir = from_dir
+	v.logs_dir = from_logs
 	v.reduced_motion = reduced
 	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	parent.add_child(v)
@@ -127,6 +135,47 @@ func _build() -> void:
 	_fit(true)
 	_back.grab_focus()
 	get_viewport().gui_focus_changed.connect(_keep_focus)
+	_read_old_logs()
+
+
+## Cases from before the archive, read from their logs the first time the screen opens after they were
+## written. Each is scanned on another thread, so the screen stays alive, and the list and the record are
+## drawn again at the end.
+func _read_old_logs() -> void:
+	_logs = LogImport.unread(dir, logs_dir)
+	_logs_total = _logs.size()
+	set_process(_logs_total > 0)
+
+
+func _process(_delta: float) -> void:
+	if _scan != null:
+		if _scan.is_alive():
+			return
+		var found: Dictionary = _scan.wait_to_finish()
+		_scan = null
+		_logs_added += int(LogImport.keep(_logs[0], found, cases, dir, logs_dir))
+		LogImport.mark([_logs.pop_front()], dir, logs_dir)
+	if _logs.is_empty():
+		set_process(false)
+		_old_logs_read()
+		return
+	_count.text = READING_LOGS % [_logs_total - _logs.size() + 1, _logs_total]
+	_scan = Thread.new()
+	_scan.start(LogImport.scan.bind(logs_dir + "/" + _logs[0]))
+
+
+func _old_logs_read() -> void:
+	if _logs_added == 0:
+		_refill()
+		return
+	cases = Archive.list(dir).cases
+	replays = Record.replays(cases)
+	for old in _record.get_children():
+		_record.remove_child(old)
+		old.queue_free()
+	_fill_record()
+	_fill_script_filter()
+	_refill()
 
 
 ## The record beside the cases, or above them in one scroll where there isn't room (the Steam Deck).
@@ -154,6 +203,12 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 	if ev.is_pressed() and not ev.is_echo() and ev is InputEventKey and ev.keycode == KEY_ESCAPE and get_node_or_null("GrimReveal") == null:
 		get_viewport().set_input_as_handled()
 		close()
+
+
+func _exit_tree() -> void:
+	if _scan != null:
+		_scan.wait_to_finish()
+		_scan = null
 
 
 func close() -> void:
@@ -235,12 +290,8 @@ func _filter_bar(parent: Node) -> void:
 	bar.name = "Filters"
 	bar.add_theme_constant_override("h_separation", 10)
 	parent.add_child(bar)
-	var scripts: Array = []
-	for c in cases:
-		if not (Record.script_label(c) in scripts):
-			scripts.append(Record.script_label(c))
-	scripts.sort()
-	_filter(bar, "script", "Any script", scripts.map(func(s): return [s, s]))
+	_filter(bar, "script", "Any script", [])
+	_fill_script_filter()
 	_filter(bar, "result", "Any result", [["Won", true], ["Lost", false]])
 	_filter(bar, "storyteller", "Any Storyteller", NewCaseScreen.STORYTELLER_NAMES.keys().map(func(k): return [NewCaseScreen.STORYTELLER_NAMES[k], k]))
 	_stars_only = _button(bar, "☆ Favorites", _refill)
@@ -250,6 +301,22 @@ func _filter_bar(parent: Node) -> void:
 	_count = _label(bar, "", 15, "muted")
 	_count.name = "Count"
 	_count.size_flags_vertical = SIZE_SHRINK_CENTER
+
+
+## The scripts the player has finished cases on.
+func _fill_script_filter() -> void:
+	var o: OptionButton = _filters.script
+	while o.item_count > 1:
+		o.remove_item(1)
+	var scripts: Array = []
+	for c in cases:
+		if not (Record.script_label(c) in scripts):
+			scripts.append(Record.script_label(c))
+	scripts.sort()
+	for s in scripts:
+		o.add_item(s)
+		o.set_item_metadata(o.item_count - 1, s)
+	o.select(0)
 
 
 func _filter(bar: Node, key: String, any: String, choices: Array) -> void:

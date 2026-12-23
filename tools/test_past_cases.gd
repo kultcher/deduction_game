@@ -10,6 +10,7 @@ const Screen = preload("res://ui/archive/archive_screen.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const C = preload("res://sim/content.gd")
 const DIR := "user://test_past_cases"
+const LOGS := "user://test_past_cases_logs"
 const DAY := 86400
 const START := 1797500000
 
@@ -92,6 +93,7 @@ func _run() -> void:
 	_check_record()
 	root.size = Vector2i(1920, 1080)
 	await _check_list()
+	await _check_old_logs()
 	await _check_main()
 	_clear()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR))
@@ -182,6 +184,43 @@ func _check_list() -> void:
 	host.queue_free()
 	await process_frame
 
+## A log with only the events the import reads, in the log's own shape (a whole one is read in
+## test_case_archive, against the archive's copy of the same game).
+func _check_old_logs() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(LOGS))
+	var events: Array = [["case_start", "world", "", 0, {"seed": 777}],
+		["grimoire", "world", "", 0, {"bluffs": ["augur"], "npcs": [["agnes", "seer"], ["bart", "warden"], ["edda", "scion"], ["isolde", "demon"]].map(func(p): return {"id": p[0], "role": p[1], "align": "evil" if p[0] in ["edda", "isolde"] else "good", "secret_mod": ""})}],
+		["player_command", "player", "", 1, {"cmd": "talk agnes"}], ["execution", "world", "isolde", 1, {}], ["scion", "edda", "isolde", 1, {}],
+		["kill", "edda", "agnes", 1, {}], ["execution", "world", "edda", 2, {}], ["game_over", "world", "", 2, {"winner": "good"}]]
+	var f := FileAccess.open(LOGS + "/case_777.jsonl", FileAccess.WRITE)
+	for e in events:
+		f.store_line(JSON.stringify({"type": e[0], "actor": e[1], "target": e[2], "day": e[3], "data": e[4], "phase": "Evening", "reason": "", "seq": 1}))
+	f.close()
+	var host := Control.new()
+	host.size = Vector2(1920, 1080)
+	root.add_child(host)
+	var v = Screen.open(host, DIR, true, LOGS)
+	check(v._list.get_child_count() == 6, "the screen opens with what the archive has")
+	for i in 200:
+		await process_frame
+		if not v.is_processing():
+			break
+		OS.delay_msec(2)
+	check(_titles(v).size() == 7, "then adds the case from the old log")
+	var old = v._list.get_children().filter(func(e): return str(e.get_meta("id", "")).begins_with("log-"))[0]
+	check(old.find_children("*", "Label", true, false).any(func(l): return l.text == Screen.OLD_LOG) and old.find_child("WatchReveal", true, false) == null and old.find_child("PlayAgain", true, false) != null, "marked as from an old log, with no reveal")
+	_press(old, "Details")
+	var words: Array = old.find_children("*", "Label", true, false).map(func(l): return l.text)
+	check(words.has("Scion (promoted to Demon)") and words.has("Killed on the first night") and words.has("Hanged on the second day"), "with who rose, who died and how")
+	check(v._record.find_children("*", "Label", true, false).any(func(l): return l.text == "6"), "and it counts in the record")
+	v.free()
+	v = Screen.open(host, DIR, true, LOGS)
+	check(not v.is_processing() and _titles(v).size() == 7, "the log isn't read again")
+	host.queue_free()
+	await process_frame
+	for path in [LOGS + "/case_777.jsonl", DIR + "/old_logs.json"] + Array(DirAccess.get_files_at(DIR)).filter(func(n): return n.begins_with("log-")).map(func(n): return DIR + "/" + n) + [LOGS]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
 func _check_main() -> void:
 	var m = load("res://ui/main.tscn").instantiate()
 	m.reduced_motion = true
@@ -189,6 +228,7 @@ func _check_main() -> void:
 	await process_frame
 	m.show_script_at_start = false
 	m.archive_dir = DIR
+	m.old_logs_dir = LOGS   # empty now; a test run's own logs are in the usual folder
 	m.title_screen.open()
 	m.title_screen.buttons.get_node("Pastcases").pressed.emit()
 	await process_frame
