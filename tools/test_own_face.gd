@@ -22,6 +22,7 @@ func _init() -> void:
 	_night()
 	_watch()
 	_telling()
+	_answer()
 	_fake()
 	print("Own face: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
@@ -83,7 +84,7 @@ func _watch() -> void:
 	nw.poisoned = false
 	nw.beliefs = []
 	var rd: Dictionary = C.role_def("nightwatch").generate_reading(w, nw, {"watch_block": blk}, Mind)
-	check(rd.data.seen.is_empty() and rd.true and _own(nw).size() == 1 and _own(nw)[0].how == "watch", "a Night Watch sees its own face, and leaves it out of its list (%s)" % rd.text)
+	check(rd.data.seen.is_empty() and rd["true"] and _own(nw).size() == 1 and _own(nw)[0].how == "watch", "a Night Watch sees its own face, and leaves it out of its list (%s)" % rd.text)
 	check(not (f.cl.id in rd.data.seen), "and the list doesn't give the Changeling away")
 	# Told only once that night's list is.
 	var lines: Array = []
@@ -92,7 +93,7 @@ func _watch() -> void:
 	nw.info_log = [{"role": "nightwatch", "day": 1, "data": rd.data, "text": rd.text, "true": true, "shared": false}]
 	OwnFace.tell_town(w, nw, lines, facts)
 	check(lines.is_empty(), "with its gift unclaimed, it says nothing before the town")
-	Seeds.inject_claim(w, nw, "nightwatch")
+	Seeds.inject_claim(nw, "nightwatch")
 	nw.claim_public = true
 	nw.info_log[0]["shared"] = true
 	OwnFace.tell_town(w, nw, lines, facts)
@@ -120,7 +121,8 @@ func _telling() -> void:
 	var facts: Array = []
 	OwnFace.tell_town(w, n, lines, facts)
 	check(lines.size() == 1 and facts.size() == 1 and facts[0].kind == "own_face" and bool(facts[0].get("public", false)), "seen from the window, it's told at the next meeting (%s)" % str(lines.map(func(l): return l.text)))
-	check(w.living().filter(func(o): return o != n and o.ledger.keys().any(func(k): return str(k).begins_with("podium:%s:" % n.id))).size() == w.living().size() - 1, "everyone hears it")
+	var deaf: Array = w.living().filter(func(o): return o != n and not [o, o.shadow].any(func(m): return m != null and m.ledger.keys().any(func(k): return str(k).begins_with("podium:%s:" % n.id))))
+	check(deaf.is_empty(), "everyone hears it, evil through its good self (%s)" % str(deaf.map(func(o): return o.id)))
 	OwnFace.tell_town(w, n, lines, facts)
 	check(lines.size() == 1, "once")
 	# Out of doors: only once the walk is owned.
@@ -135,6 +137,28 @@ func _telling() -> void:
 	var f3: Array = []
 	check(OwnFace.answer(w, n, 1, blk, false, l3, f3) and l3.size() == 1 and f3[0].kind == "own_face", "asked in private, owning the walk, it tells")
 	check(not OwnFace.answer(w, n, 1, n.home_block, false, [], []), "but not while saying it was home")
+
+## Reported seen out that night, it answers with what it saw, every time, before the town and in private.
+func _answer() -> void:
+	const Confront = preload("res://sim/confront.gd")
+	var f: Dictionary = _deal(true)
+	if f.is_empty():
+		return
+	var w = f.w
+	var n = f.n
+	w.day = 2
+	n.beliefs = [_belief(n, 1, "window", n.home_block)]
+	n.history[w.time_key(1, C.NIGHT)] = "home:" + n.home_block
+	n.dialogue_memory["face_blamed"] = {"1": false}  # even having answered otherwise before
+	var blk: String = C.BLOCKS.keys().filter(func(b): return b != n.home_block)[0]
+	for public in [true, false]:
+		var a: Dictionary = Confront.town_blames_face(w, n, 1, blk, "x") if public else Confront.sighting(w, n, 1, blk, "x")
+		check("I saw it wearing my face" in str(a.get("statement", a.get("text", ""))), "seen out that night, it says it saw the Changeling (%s)" % ("before the town" if public else "in private"))
+	var lines: Array = []
+	var facts: Array = []
+	OwnFace.tell_town(w, n, lines, facts)
+	check(lines.is_empty() and facts.size() == 1, "and its telling then adds the card without saying it twice")
+	check(Confront.town_blames_face(w, n, 0, blk, "x").is_empty() or Confront._settled(n, 0), "another night's sighting is still only a guess")
 
 func _fake() -> void:
 	var f: Dictionary = _deal(false)
