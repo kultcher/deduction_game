@@ -90,6 +90,7 @@ const LINES = {
 	"defence_misled": "Couldn't {source}'s gift have been turned or poisoned? Because I know what I am, and that reading is wrong!",
 	"defence_true_sighting": "Okay, {source}'s not wrong, I was out that night! Let me explain, please.",
 	"defence_desperation": "I know I'm defending myself terribly, sorry, and I don't know what's going on, but I know I'm not evil!",
+	"defence_framed": "I'm being framed. I know that's what anyone would say, but evil wants this. Please, don't go along with it.",   # Michael, Dec 22
 	"offer_thanks": "Oh—really? Thank you! Honestly, I'll sleep a lot easier knowing someone's watching out.",
 	"distrust_action": "Sorry, it's just hard to trust you right now! {action}",
 	"distrust_outsider": "You're an outsider, sorry, and I'm not sure I can trust you yet.",
@@ -175,6 +176,7 @@ const LINES = {
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, something evil was close. Too close.",
 	"augur_reading_cold": "Cold, thank goodness. In the {phase} of {day}, at {building}, nothing evil came near me.",
 	"day_only_here": "Nobody except the people already right here!",
+	"day_you_were_there": "You were there too. Weren't you? No, you were. Was I that forgettable?",   # Michael, Dec 22
 	"duty_warden": "Standing guard outside {target}'s door all night—trying not to jump at every shadow!",
 	"duty_nightwatch": "Keeping watch over {block}, like my gift asks.",
 	"nightwatch_withhold": "Sorry, telling you my block is one thing, I'm just not ready to name who I saw yet!",

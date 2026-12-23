@@ -748,6 +748,14 @@ static func answer_today(w, n, when: String = "", near_loc: String = "", seen_pa
 	if not was.is_empty():
 		was_s = ", and ".join(PackedStringArray(was))
 		was_s = was_s[0].to_upper() + was_s.substr(1)
+	# What comes before whom they saw. Asked about a time the player spent there with them, they say
+	# so, amused or puzzled (Michael, Dec 22; playtest 38229). Only for one time of day, so that
+	# "there" is plain.
+	var lead_s: String = (was_s + ". ") if was_s != "" else ""
+	var lead_stated: String = lead_s
+	if was.size() == 1 and phases.size() == 1 and _player_was_there(w, n, facts[0]):
+		lead_s += Dialogue.voice_line(n.id, "day_you_were_there", "You were there.") + " "
+		lead_stated += "You were there. "
 	var limit = _gossip_share(w, n, "share_sightings")
 	# Someone who sought you out to tell you their gift is open with you for that conversation
 	# (Nov 7): they share every sighting they remember, not just what their Discretion allows.
@@ -755,10 +763,9 @@ static func answer_today(w, n, when: String = "", near_loc: String = "", seen_pa
 	if opened_up:
 		limit = maxi(limit, Tuning.Dialogue.DAY_MEMORY_BASE + int(round(trait_of(n, "insight") * Tuning.Dialogue.DAY_MEMORY_INSIGHT_SCALE)))
 	if limit == 0:
-		var refuse_prefix: String = (was_s + ". ") if was_s != "" else ""
 		var refuse_tail: String = Dialogue.voice_line(n.id, "day_sightings_refuse", "Who else goes where is none of my business.")
-		var refuse_line: Dictionary = say(n, refuse_prefix + refuse_tail)
-		refuse_line["statement"] = refuse_prefix + "Who else goes where is none of my business."
+		var refuse_line: Dictionary = say(n, lead_s + refuse_tail)
+		refuse_line["statement"] = lead_stated + "Who else goes where is none of my business."
 		lines.append(refuse_line)
 		return {"lines": lines, "facts": facts}
 	# Memory: they recall only their most recent few sightings (more with Insight), one per person.
@@ -766,10 +773,9 @@ static func answer_today(w, n, when: String = "", near_loc: String = "", seen_pa
 	var before: Array = n.beliefs.filter(func(b): return b["kind"] == "saw" and b["phase"] != C.NIGHT and in_frame.call(b))
 	var seen: Array = before.filter(func(b): return not sighting_is_here(w, b, b["who"], near_loc))
 	if seen.is_empty() and not before.is_empty():
-		var here_prefix: String = (was_s + ". ") if was_s != "" else ""
 		var here_tail: String = Dialogue.voice_line(n.id, "day_only_here", "Nobody but who you can see around you for yourself.")
-		var here_line: Dictionary = say(n, here_prefix + here_tail)
-		here_line["statement"] = here_prefix + "Nobody but who you can see around you for yourself."
+		var here_line: Dictionary = say(n, lead_s + here_tail)
+		here_line["statement"] = lead_stated + "Nobody but who you can see around you for yourself."
 		lines.append(here_line)
 		return {"lines": lines, "facts": facts}
 	var recalled: Array = []
@@ -793,6 +799,9 @@ static func answer_today(w, n, when: String = "", near_loc: String = "", seen_pa
 		if Dialogue.has_voice(n.id):
 			var saw_nobody_tail: String = Dialogue.voice_line(n.id, "day_saw_nobody", "saw nobody worth mentioning.")
 			empty_spoken = (was_s + ", and " + saw_nobody_tail) if was_s != "" else ("I " + saw_nobody_tail)
+			if lead_stated.ends_with("You were there. "):
+				empty_spoken = lead_s + "I " + saw_nobody_tail
+				empty_canonical = lead_stated + "I saw nobody worth mentioning."
 		var empty_line: Dictionary = say(n, empty_spoken)
 		empty_line["statement"] = empty_canonical
 		lines.append(empty_line)
@@ -819,36 +828,29 @@ static func answer_today(w, n, when: String = "", near_loc: String = "", seen_pa
 				"source": n.id, "text": "%s saw %s and %s talking at %s, day %d %s." % [n.name, who.name, pn.name, where, b["day"], C.PHASES[b["phase"]]]}
 			people[partner] = true
 			if seen_pairs.has("talk:%s|%d|%d" % [",".join(PackedStringArray(pair)), b["day"], b["phase"]]):
-				# You saw this pair yourself: they leave it out, but it backs your card.
+				# You saw this pair yourself: they still say so (they can't know whom you've seen), but
+				# it makes no new card and backs yours (Michael, Dec 22; playtest 38229, where Jory
+				# answered "Nobody except who's literally right here!").
 				conv["silent"] = true
-				facts.append(conv)
-				continue
 			# A witnessed conversation is its own approved predicate. It must never
 			# become mere co-presence or an invented shared arrival/departure.
 			parts.append({"kind": "report", "event_id": fact_id(conv),
 				"statement": "I saw %s at %s, talking with %s, %s." % [who.name, where, pn.name, when_s]})
 			facts.append(conv)
+			if conv.get("silent", false):
+				continue   # nor a card for either of them alone
 		else:
 			var seen_fact: Dictionary = {"kind": "sighting", "subject": [who.id], "block": b["block"], "day": b["day"], "phase": b["phase"], "source": n.id,
 				"text": "%s saw %s on %s, day %d %s." % [n.name, who.name, C.block_name(b["block"]), b["day"], C.PHASES[b["phase"]]]}
 			if seen_pairs.has("saw:%s|%d|%d|%s" % [who.id, b["day"], b["phase"], b["block"]]):
-				# You saw them there yourself: left out, but it backs your card.
+				# You saw them there yourself: named all the same, with no new card, as above.
 				seen_fact["silent"] = true
-				facts.append(seen_fact)
-				continue
 			var place_id: String = "loc:" + b["loc"] if b["loc"] != "" else "block:" + b["block"]
 			parts.append(Observations.presence(n.id, who.id, who.name, place_id, b["day"], b["phase"], where, when_s))
 			facts.append(seen_fact)
 			continue
 		facts.append({"kind": "sighting", "subject": [who.id], "block": b["block"], "day": b["day"], "phase": b["phase"], "source": n.id,
 			"text": "%s saw %s on %s, day %d %s." % [n.name, who.name, C.block_name(b["block"]), b["day"], C.PHASES[b["phase"]]]})
-	if parts.is_empty():
-		var silent_prefix: String = (was_s + ". ") if was_s != "" else ""
-		var silent_tail: String = Dialogue.voice_line(n.id, "day_only_here", "Nobody you didn't see for yourself.")
-		var silent_line: Dictionary = say(n, silent_prefix + silent_tail)
-		silent_line["statement"] = silent_prefix + "Nobody you didn't see for yourself."
-		lines.append(silent_line)
-		return {"lines": lines, "facts": facts}
 	var reports = Dialogue.compose_turn(n.id, parts, {"audience": "player", "speech_act": "answer",
 		"trust": n.trust, "pressure": n.pressure}, n.dialogue_memory, was_s != "")
 	var spoken: String = " ".join(PackedStringArray(reports.map(func(r): return r.text)))
@@ -867,5 +869,12 @@ static func answer_today(w, n, when: String = "", near_loc: String = "", seen_pa
 		if forgotten > 0:
 			w.dlog.think(n.id, "forgot", "Can't place %d more seen in that time (memory %d)." % [forgotten, memory])
 			spoken += " " + Dialogue.voice_line(n.id, "day_forgot_others", "There were others, but I can't place them.")
-	lines.append(say(n, ((was_s + ". ") if was_s != "" else "") + spoken))
+	lines.append(say(n, lead_s + spoken))
 	return {"lines": lines, "facts": facts}
+
+## Whether the Demonologist was at the same place as `n` at the time `own` (n's account of where they
+## were) speaks of.
+static func _player_was_there(w, n, own: Dictionary) -> bool:
+	var at: String = str(own.loc)
+	var been: Array = w.player_visits.get(w.time_key(int(own.day), int(own.phase)), [])
+	return at in been or (at.begins_with("home") and "home_" + n.id in been)

@@ -90,6 +90,7 @@ const LINES = {
 	"defence_misled": "You are treating an untested reading as certain fact—{source}'s gift could have been turned.",
 	"defence_true_sighting": "{source}'s sighting is correct: I was out that night. The reason is straightforward.",
 	"defence_desperation": "I haven't solved the full board yet, but I know my own alignment: I am not evil.",
+	"defence_framed": "Ask who gains if I hang. Evil does. I'm being framed, and you mustn't finish it for them.",   # Michael, Dec 22
 	"offer_thanks": "Good. Adding protection to my block reduces the risk tonight—I appreciate it.",
 	"distrust_action": "Your prior actions have cost you my confidence. {action}",
 	"distrust_outsider": "You're an unverified outsider; I'm not sure I can trust you.",
@@ -175,6 +176,7 @@ const LINES = {
 	"augur_reading_warm": "My reading ran Warm: in the {phase} of {day}, at {building}, evil was nearby.",
 	"augur_reading_cold": "My reading ran Cold: in the {phase} of {day}, at {building}, no evil came near me.",
 	"day_only_here": "No one outside the people visibly present here.",
+	"day_you_were_there": "You were there as well. Are you checking my account, or your own memory?",   # Michael, Dec 22
 	"duty_warden": "Assigned to {target}'s door on Warden coverage.",
 	"duty_nightwatch": "Monitoring {block} on Night Watch duty.",
 	"nightwatch_withhold": "That's my watch sector; whom I observed there stays in reserve for now.",

@@ -115,8 +115,10 @@ func _lines(w, l, t, conc: Dictionary) -> void:
 	solid.reasoning.status = "entailed_in_attention"
 	var rs: Dictionary = Presentations.render_workshop_reply(w, l, conc, [t.id], solid, {"people": [], "listener": {}}, {"selected": ["c1"]}, "accept", false, false, "canonical", {}, null, "no_hang")
 	check(str(rs.reply_key) == "present_accept_no_hang" and not "{" in str(rs.text), "a strong case it accepts but won't hang on: %s" % rs.text)
-	# "Too many pieces for me to follow", then how they'd vote all the same.
+	# Someone who ran out of tries at fitting it all together (Quill's #1313) says how they'd vote too.
 	var lost: Dictionary = assessment.duplicate(true)
 	lost.reasoning.status = "unresolved"
-	var rl: Dictionary = Presentations.render_workshop_reply(w, l, conc, [t.id], lost, {"people": [], "listener": {}}, {"selected": ["c1"]}, "accept", false, false, "canonical", {}, null, "no_hang")
-	check(str(rl.reply_key) == "present_lost_thread" and str(Voices.VOICES[l.id]["present_accept_no_hang"]).replace("{target}", t.name) in str(rl.text), "after losing the thread too: %s" % rl.text)
+	for c in [["accept", "no_hang", "present_accept_no_hang"], ["accept", "", "present_accept_open"],
+			["reject", "would_hang", "present_reject_would_hang"], ["reject", "", "present_unmoved"]]:
+		var rl: Dictionary = Presentations.render_workshop_reply(w, l, conc, [t.id], lost, {"people": [], "listener": {}}, {"selected": ["c1"]}, c[0], false, false, "canonical", {}, null, c[1])
+		check(str(rl.reply_key) == c[2], "out of tries, %s, %s: %s" % [c[0], c[1] if c[1] != "" else "plain", rl.text])
