@@ -1357,6 +1357,10 @@ class Evil:
 	# anyone else (triage 3.4, Michael: prefer a random target). Was 1.0 (and its shared
 	# readings still scored implicates_us).
 	const KILL_SPENT_INFO_CLAIM = 0.0
+	## Off for someone whose claimed gift is used up for good (Michael, Dec 22): a cost, not a last resort, since
+	## a kill still takes away a voice and a vote. Not the Veteran or the Sexton, whose own rules say when
+	## they're worth killing (Evil.gift_used_up).
+	const KILL_GIFT_SPENT = -2.0
 	const KILL_IMPLICATES_US = 2.0
 	const KILL_HOSTILITY_SCALE = 0.8
 	const KILL_LIVES_ALONE = 0.7
@@ -1402,7 +1406,9 @@ class Evil:
 	const KILL_INFERRED_DELUSIONAL = -3.0
 	## A claimant evil is keeping poisoned (smarter evil 3.2, Michael, Dec 20; POISON_KEEP_* below):
 	## spared like a frame, while a Poisoner lives. Approved by Michael (Dec 20-21; #1187).
-	const KILL_KEEP_POISONED = -4.0
+	## −4 → −8 (Michael, Dec 22): of seven kept, the Demon killed six, since those worth keeping are the ones it
+	## most wants dead, often at 8 to 12 points.
+	const KILL_KEEP_POISONED = -8.0
 	const KILL_BETTER_HANGED_MIN_HEAT = 0.35
 	const KILL_VETERAN_SPENT = 0.3
 	const KILL_VETERAN_WITH_POISON = 0.6
