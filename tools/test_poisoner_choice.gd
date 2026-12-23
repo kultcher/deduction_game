@@ -29,7 +29,7 @@ func _init() -> void:
 
 
 ## A 10-soul deal (setup only) with a living Poisoner and Demon, the Delusional on the script, and a good
-## Clerk and a good Dowser, neither Delusional.
+## Clerk, and a good Dowser who really is Delusional, as only a broken gift gives a false count of 0.
 func _deal() -> Dictionary:
 	return FixtureSeeds.search_deal(func(g):
 		var w = g.w
@@ -37,9 +37,12 @@ func _deal() -> Dictionary:
 			return {}
 		var got := {}
 		for n in w.living_good():
-			if n.role in ["clerk", "dowser"] and n.secret_mod != "delusional":
+			if (n.role == "clerk" and n.secret_mod != "delusional") or (n.role == "dowser" and n.secret_mod == "delusional"):
 				got[n.role] = n.id
-		return {"ok": true, "clerk": got["clerk"], "dowser": got["dowser"]} if got.size() == 2 else {}, 10, FixtureSeeds.SEEDS_FROM, 600)
+		return {"ok": true, "clerk": got["clerk"], "dowser": got["dowser"]} if got.size() == 2 else {}, 10, FixtureSeeds.SEEDS_FROM, 300, func():
+			var sc = preload("res://sim/script_def.gd").default_script()
+			sc.forced = ["poisoner", "clerk", "dowser", "delusional"]
+			return sc)
 
 
 func _scores(w, topic: String) -> Dictionary:
@@ -53,7 +56,7 @@ func _scores(w, topic: String) -> Dictionary:
 func _run() -> void:
 	var found: Dictionary = _deal()
 	if found.is_empty():
-		check(false, "a deal with a Poisoner, a Demon, a good Clerk and a good Dowser")
+		check(false, "a deal with a Poisoner, a Demon, a good Clerk and a Delusional Dowser")
 		return
 	var w = found["g"].w
 	var p = w.living_with_role("poisoner")
@@ -86,7 +89,8 @@ func _run() -> void:
 	check(pick != "" and pick != dowser.id and pick != clerk.id, "and the Poisoner goes elsewhere (%s)" % pick)
 
 	# What it doesn't weigh, and the Demon does. A true count that points at evil, shared; and a public
-	# accusation of the Demon.
+	# accusation of the Demon. (Injected: a Delusional Dowser's count is never the true one. What's checked is
+	# only which reasons each scoring counts, not how the reading came about.)
 	dowser.info_log.clear()
 	dowser.info_log.append({"role": "dowser", "day": 2, "phase": 0, "data": {"group": [w.demon_id, p.id], "count": 2}, "text": "", "shared": true})
 	w.public_event("accusation", [w.demon_id], dowser.id)
