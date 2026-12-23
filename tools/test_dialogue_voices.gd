@@ -549,14 +549,11 @@ func _test_voice_pack_completeness_and_symmetry() -> void:
 	# Doubting one's own gift (Michael, Nov 17): good and evil say the same line.
 	all_string_keys["doubt_own_gift"] = {}
 	all_string_keys["sighting_borrowed_face"] = {"name": "Agnes"}
-<<<<<<< HEAD
 	# "I saw my own face", on watch and otherwise, and answering a sighting with it (Michael, Dec 22): good and evil say the same line.
 	for ok in ["own_face_watch", "own_face_seen", "own_face_answer"]:
 		all_string_keys[ok] = {"block": "Mill Lane", "when": "on the second night"}
-=======
 	# Wondering aloud, to the town, if a Changeling explains a sighting (Michael, Dec 22): good and evil alike.
 	all_string_keys["suggest_changeling_public"] = {"block": "Mill Lane", "night": "the second night"}
->>>>>>> claude/beadle-blame-changeling
 	# Filling a quiet meeting (Michael, Nov 20): any speaker, evil included, so no slots.
 	all_string_keys["silence_breaker"] = {}
 	# Night-sighting rebuttals (Michael, Nov 20): block terms, said by good and evil alike.

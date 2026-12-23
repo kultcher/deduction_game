@@ -423,7 +423,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SUPPORT_DANGER_PER_ACCUSER` | `0.15` |  | `sim/mind_support.gd` |
 | `SUPPORT_REVEAL_COST_SCALE` | `3.0` | How much the bystander's own reveal cost (Mind.reveal_cost, tuned for accusations, where a reading's strength sits beside it) counts against speaking up for someone. | `sim/mind_support.gd` |
 | `SUPPORT_HINT_FRACTION` | `0.5` |  | `sim/mind_support.gd` |
-| `SUPPORT_PILE_ON_MIN_SUSP` | `0.45` |  | `sim/mind_support.gd` |
+| `SUPPORT_PILE_ON_MIN_SUSP` | `0.35` | Was 0.45, set before the Dec 16 acting layer lowered everyone's suspicion; the vote's own bar came down then and this one didn't (Beadle, Dec 23; Muse on 38229 and 84166: hardly anyone spoke against a nominee). | `sim/mind_support.gd` |
 | `SUPPORT_PILE_ON_BASE` | `-0.8` |  | `sim/mind_support.gd` |
 | `SUPPORT_PILE_ON_SLOPE` | `4.0` |  | `sim/mind_support.gd` |
 | `PROTECT_VALUE_ONGOING` | `1.2` | What the nominee's role is still worth (RoleDef.score_protect_value). | `sim/role_def.gd` |
@@ -436,7 +436,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `VOUCH_MAX_SUSP` | `0.25` |  | `sim/mind_support.gd` |
 | `VOUCH_BASE` | `-0.4` |  | `sim/mind_support.gd` |
 | `VIBES_TRUST_MIN` | `0.55` | Plain liking or distrust, said aloud; a small social nudge, not evidence. Dec 10 (playtest 73881: 2 speeches in 46 offers; Michael asked for more without spam): trust was 0.62, so mostly close friends qualified; base was -0.9, so most of them stayed quiet anyway. | `sim/mind_support.gd` |
-| `VIBES_SUSP_MIN` | `0.55` |  | `sim/mind_support.gd` |
+| `VIBES_SUSP_MIN` | `0.45` | Was 0.55; lowered for the same reason as SUPPORT_PILE_ON_MIN_SUSP (Beadle, Dec 23). | `sim/mind_support.gd` |
 | `VIBES_BASE` | `-0.5` |  | `sim/mind_support.gd` |
 | `VIBES_SWAY` | `0.04` |  | `sim/mind_meeting.gd`, `tools/judge_inspector.gd` |
 | `SUPPORT_EVIL_DEFEND_STAKES` | `0.3` | Evil bystanders: the worth of defending a teammate in danger, or of piling onto the scapegoat, before cover (Mind.evil_override). Words are the cheap place to keep cover, so speaking up for a teammate is rare until the team is desperate (a Demon's stakes 0.6 against caution 0.8 falling to 0.45). | `sim/mind_support.gd` |

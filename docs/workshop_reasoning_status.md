@@ -597,6 +597,10 @@ not NPC memory of the answer as a fact.
   them, the others seen that night were likelier really there, and other nights' sightings tell a little
   less. It earns the teller no trust, and it excuses only what clashes with their own account: seen where
   they say they were anyway, the sighting still speaks for them (`says_there`). (`own_faces` in `workshop/live_activity_base.gd`.)
+  Seen from the window, it's told at the next meeting; on a watch, once that night's list is told; met out of
+  doors, once they've owned the walk. In private, they tell the player when asked about that night. Reported seen
+  out that night, they answer with it every time. Evil that was out on work it can't explain may say it too, on 1 in 4 of those nights
+  and once a game at most, with no Changeling of its own alive (`sim/own_face.gd`).
 - **Once the Changeling is really known to be dead, later nights have no stolen faces** (Michael, Dec 22):
   by the listener's own Gravedigger or Executor reading, or one from someone publicly proven innocent.
   Anyone else's word leaves the faces as they were. (`mark_faces_end` in `workshop/live_activity_profiles.gd`.)

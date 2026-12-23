@@ -32,20 +32,23 @@ func _text(lines: Array) -> String:
 ## A real deal with a Changeling on the script and no Confessor (its excuse is test_confessor_excuse's), on
 ## day 3. The defender `d` (good: home on night 1, no secret or walking gift; evil: out that night, which is
 ## set by hand, as an errand of its own would) is seen out on night 1 by a good townsperson. A Changeling in
-## d's face gives a good soul exactly that sighting.
+## d's face gives a good soul exactly that sighting. `holders`: gifts and evil roles someone else must really hold.
 var _from: Dictionary = {}  # where each kind's deal was found: searched once, then dealt afresh
 
-func _scene(evil: bool) -> Dictionary:
+func _scene(evil: bool, holders: Array = []) -> Dictionary:
 	var f: Dictionary = FixtureSeeds.search_deal(func(g):
 		var w = g.w
 		if not ("changeling" in w.case_script.minions) or "confessor" in w.case_script.town:
 			return {}
+		if holders.any(func(r): return w.living_with_role(r) == null):
+			return {}
 		var pool: Array = w.evil_team().filter(func(n): return n.role != "changeling") if evil else w.living_good().filter(func(n): return n.secret.is_empty() and n.secret_mod == "")
 		pool = pool.filter(func(n): return not C.ROLES.get(str(w.evil_plan["bluffs"].get(n.id, "")) if evil else n.role, {}).get("night_walk", false))
+		pool = pool.filter(func(n): return not (n.role in holders))
 		if pool.is_empty():
 			return {}
-		return {"d": pool[0]}, 10, _from.get(evil, FixtureSeeds.SEEDS_FROM))
-	_from[evil] = f["seed"]
+		return {"d": pool[0]}, 10, _from.get(str([evil, holders]), FixtureSeeds.SEEDS_FROM))
+	_from[str([evil, holders])] = f["seed"]
 	var w = f.g.w
 	var d = f.d
 	w.day = 3
@@ -123,9 +126,8 @@ func _defence() -> void:
 ## A Night Watch's list names it: the same answer, in place of "they're lying".
 func _night_watch() -> void:
 	for blames in [true, false]:
-		var s: Dictionary = _scene(false)
-		# The watcher really holds the gift: the one hand-set piece, so the list can name d.
-		s.wit.role = "nightwatch"
+		var s: Dictionary = _scene(false, ["nightwatch"])
+		s.wit = s.w.living_with_role("nightwatch")
 		var e: Dictionary = {"role": "nightwatch", "day": 1, "true": true, "shared": true, "text": "I watched.", "data": {"block": s.blk, "seen": [s.d.id]}}
 		s.wit.info_log = [e]
 		s.spoken = [{"kind": "info", "role": "nightwatch", "source": s.wit.id, "subject": [s.d.id], "day": 1, "phase": C.NIGHT, "data": e.data, "text": e.text}]
@@ -151,7 +153,8 @@ func _meeting() -> void:
 		check(not (PLAIN in _text(rt.lines)) and rt.facts.any(func(f): return str(f.get("rebuts", "")) == t.wit.id), "%s that answers otherwise says the witness is wrong, as before" % who)
 
 func _gates() -> void:
-	var s: Dictionary = _scene(false)
+	# A deal really holding a Changeling and a Gravedigger, whose reading of the hanged Changeling is its own.
+	var s: Dictionary = _scene(false, ["changeling", "gravedigger"])
 	var w = s.w
 	var d = s.d
 	check(Confront.changeling_fits(w, d, 1, s.blk), "it fits with a Changeling on the script")
@@ -159,22 +162,31 @@ func _gates() -> void:
 	check(not Confront.changeling_fits(w, d, 1, s.blk), "and not without one")
 	w.case_script.minions.append("changeling")
 	# The Changeling hanged on day 2: only a reading of the body tells anyone.
-	var ch = w.evil_team()[0]
+	var ch = w.living_with_role("changeling")
 	ch.alive = false
 	ch.death_day = 2
 	ch.death_cause = "executed"
 	check(Confront.changeling_fits(w, d, 2, s.blk), "a hanging alone tells nobody it was the Changeling")
-	var gd = w.living_good().filter(func(n): return n != d)[1]
+	var gd = w.living_with_role("gravedigger")
 	var e: Dictionary = {"role": "gravedigger", "day": 2, "true": true, "data": {"executed": ch.id, "role": "changeling"}, "text": "x"}
 	gd.info_log = [e]
 	check(not Confront.changeling_fits(w, gd, 2, s.blk), "the Gravedigger who read the body knows")
 	check(Confront.changeling_fits(w, gd, 1, s.blk), "but the night before the hanging it still walked")
-	d.known_claims[gd.id] = {"role": "gravedigger", "readings": [e]}  # as hearing it told does
+	var evil_l = w.evil_team().filter(func(m): return m.alive and m.shadow != null)[0]
+	for l in [d, evil_l]:
+		Mind.apply_info(w, l, gd, e, 1.0, "", false, true)  # as _go_public tells the town a reading (Codex on #1322)
 	check(Confront.changeling_fits(w, d, 2, s.blk), "a Gravedigger's word alone doesn't settle it for another")
+	# What the town has seen of the Gravedigger is set by hand, one proof at a time: no game shows them all.
 	w.public_event("martyr_declared", [gd.id], "town", {"saved": false})
 	check(Confront.changeling_fits(w, d, 2, s.blk), "nor a declaration that saved no one")
 	w.public_event("martyr_declared", [gd.id], "town", {"saved": true})
-	check(not Confront.changeling_fits(w, d, 2, s.blk), "one proven good does")
+	check(not Confront.changeling_fits(w, d, 2, s.blk) and not Confront.changeling_fits(w, evil_l, 2, s.blk), "one proven good does, for good and evil alike")
+	var far = w.living_good().filter(func(n): return n != d and n != gd)[1]
+	check(Confront.changeling_fits(w, far, 2, s.blk), "but not for someone who never heard it")
+	Mind.apply_info(w, far, gd, e, 1.0, d.id)
+	check(Confront.changeling_fits(w, far, 2, s.blk), "nor on someone else's word that it said so")
+	Mind.apply_info(w, far, gd, e, 1.0)
+	check(not Confront.changeling_fits(w, far, 2, s.blk), "until they hear it from the reader")
 	check(Confront.sighting(w, d, 2, s.blk, s.wit.name).is_empty(), "nor is it said in private then")
 	w.public_log = w.public_log.filter(func(e): return e["kind"] != "martyr_declared")
 	check(Confront.changeling_fits(w, d, 2, s.blk), "without that proof, it fits again")
