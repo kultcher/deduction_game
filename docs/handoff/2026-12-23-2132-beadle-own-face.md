@@ -1,7 +1,7 @@
 # "I saw my own face": meeting the Changeling in your own stolen face
 
 - **From:** Claude-Beadle, with Lantern's judge (`claude/own-face-judge`, `c350a835`) and Herald's lines
-- **Base:** main after #1329, with #1307 merged in
+- **Base:** main after #1307 and #1329
 - **Status:** ready for review; golden moves in one game
 - **Next actor:** Bailiff. Lantern's window-alibi PR takes its baseline after this one
 
@@ -27,7 +27,9 @@ New constants, both approved: `Tuning.Evil.OWN_FACE_FAKE_CHANCE` (0.25) and `Tun
 - **What it's worth, with the limits** (the listeners' average chance that the teller is evil, with a report and the claim):
   Odette 816026 45%, Nisha 816022 61%, Isolde 813020 35% (Lantern). The option Michael chose from said 44%, 61% and 36%.
   Kiran 813007 now plays differently from day 1, so it can't be compared.
-- **Speed:** TIMING_RESULT
+- **Speed:** with the limits in, no measurable cost. The meeting step where someone tells it, against the same step with
+  them kept silent, two runs each in six games: 3 to 9 s either way in five games (about 27 s together against 25), and 46 s
+  against 49 in the sixth. Repeat runs of the same step differ by up to a fifth, so this can't show a small cost.
 - **Golden:** two identical captures. Only 692 moves; see `docs/golden_baseline.md`.
 - **Suites:** `test_own_face` and `test_own_face_judge` are new. Eleven related suites pass.
 
