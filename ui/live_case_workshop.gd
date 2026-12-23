@@ -6,6 +6,7 @@ signal cards_dropped(numbers: Array)
 signal contents_changed
 signal trace_solver_requested(selected_by_night: Dictionary)
 signal location_solver_requested(question: Dictionary)
+signal circumstantial_requested(person: String, toward: String, card_ids: Array)
 signal fullscreen_toggled
 const GameSettings = preload("res://ui/game_settings.gd")
 const Fields = preload("res://ui/live_workshop_fields.gd")
@@ -196,6 +197,7 @@ func _ready() -> void:
 	canvas.file_requested.connect(file_premise)
 	canvas.link_cancelled.connect(func(): say(""))
 	canvas.file_state = file_state
+	canvas.gather_set = _gather_set
 	canvas.field_requested.connect(func(id, field): Fields.field_popup(self, id, field))
 	canvas.detail_label = func(node): return Fields.detail_label(self, node)
 	canvas.tooltip_text = "Case Workshop"
@@ -278,10 +280,22 @@ func _one_line(label: Label) -> Label:
 	label.size_flags_horizontal = Control.SIZE_FILL
 	return label
 
+## A person's circumstantial record, kept until the board changes: the canvas asks as it draws.
+var _gathered: Dictionary = {}
+func _gather_set(person: String) -> Array:
+	if g == null or board == null:
+		return []
+	if not is_same(_gathered.get("view"), board.view):
+		_gathered = {"view": board.view}
+	if not _gathered.has(person):
+		_gathered[person] = preload("res://game/circumstantial_set.gd").gather(g, board.view, person)
+	return _gathered[person]
+
 func _solver_action(item: int) -> void:
 	match item:
 		SolverItem.CIRCUMSTANTIAL:
-			add_circumstantial_hub()
+			# On whoever the selected premise accuses.
+			circumstantial_requested.emit(str(board.nodes.get(board.selected, {}).get("conclusion", {}).get("target", "")) if board != null else "", "", [])
 		SolverItem.TRACE:
 			trace_solver_requested.emit({})
 		SolverItem.WHEREABOUTS:
@@ -383,6 +397,9 @@ func refresh() -> void:
 			for arr_key in ["trace_ids", "sibling_trace_ids", "death_ids", "receipt_ids"]:
 				for tid in node.get(arr_key, []):
 					referenced_profile_ids[tid] = true
+		elif node.get("kind") == "circumstantial":
+			for cid in node.get("receipt_ids", []):
+				referenced_profile_ids[cid] = true
 		elif node.get("kind") == "whereabouts":
 			for arr_key in ["log_ids", "report_ids"]:
 				for tid in node.get(arr_key, []):
@@ -450,6 +467,27 @@ func add_circumstantial_hub() -> String:
 		var idx: int = board.nodes.values().filter(func(n): return n.kind in ["evidence", "profile_info", "circumstantial"]).size()
 		at = Vector2(60.0 + (idx % 4) * 320.0, 260.0 + (idx / 4) * 260.0)
 	var id: String = board.add_circumstantial_hub(at)
+	_session_changed()
+	canvas.fit_case(true)
+	return id
+
+## One card holding a person's circumstantial evidence, linked to the premise that accuses them if there's
+## one on the canvas, the selected one first.
+func add_circumstantial_set(person: String, toward: String, card_ids: Array) -> String:
+	if g == null:
+		return ""
+	refresh()
+	var accuses := func(id: String) -> bool: return board.nodes.has(id) and board.nodes[id].kind == "premise" and board.nodes[id].conclusion.get("target", "") == person and board.nodes[id].conclusion.get("type", "") in ["evil", "demon", "suspicious"]
+	var premises: Array = ([board.selected] + board.nodes.keys()).filter(accuses)
+	var at: Vector2 = (canvas.size / 2.0 - canvas.pan) / maxf(canvas.zoom, 0.1) - Vector2(150, 90)
+	if not premises.is_empty():
+		var root: Array = board.nodes[premises[0]].at
+		at = Vector2(root[0], root[1] + 320.0)
+	var id: String = board.add_circumstantial_set(person, toward, card_ids, at)
+	if id == "":
+		return ""
+	if not premises.is_empty() and board.hub_premise_targets(id).is_empty():
+		board.connect_cards(id, premises[0])
 	_session_changed()
 	canvas.fit_case(true)
 	return id
@@ -749,6 +787,19 @@ func _refresh_case() -> void:
 			_button(case_box, "Include newly learned profile details", func():
 				board.sync_profile_node(answer_id)
 				_edit()).tooltip_text = TermDefs.TIPS.facet_sync
+		_button(case_box, "Done", func(): answer_window.hide(); _session_changed())
+	elif node.kind == "circumstantial" and node.get("person", "") != "":
+		_clear(case_box)
+		_label(case_box, board.title(answer_id), 22, "accent")
+		for line in canvas.CardLayout.circumstantial_lines(canvas, answer_id):
+			_label(case_box, "• " + line, 16)
+		if board.hub_premise_targets(answer_id).is_empty():
+			_label(case_box, "Link it to a premise that accuses them, or it counts for nothing.", 16, "muted")   # DRAFT, for Michael
+		var set_ids: Array = node.get("receipt_ids", []).duplicate()
+		var set_of: Array = [node.person, node.get("toward", "")]
+		_button(case_box, "Change what's in it", func():   # DRAFT, for Michael
+			answer_window.hide()
+			circumstantial_requested.emit(set_of[0], set_of[1], set_ids)).tooltip_text = TermDefs.TIPS.circ_change
 		_button(case_box, "Done", func(): answer_window.hide(); _session_changed())
 	elif node.kind == "circumstantial":
 		_clear(case_box)
