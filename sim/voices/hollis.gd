@@ -224,6 +224,7 @@ const LINES = {
 	"present_partial_attention": "Note that I have not synthesized every subsidiary report in that filing.",
 	"present_false_self": "That conclusion is unsustainable: it concerns me directly, and I know it to be false.",
 	"present_false_known": "Your reconstruction conflicts with facts known to me firsthand.",
+	"present_self_unsure": "I find no such thing in myself, though I concede I may be a poor judge of it.",
 	"present_circumstantial_only": "Those observations establish circumstantial grounds for suspicion, including an impeached alibi, without demonstrating evil.",
 	"present_move_trace_lean": "The movements, weighed together, tip the balance your way, though it remains circumstantial.",
 	"present_seen_elsewhere": "Notably, {subject}'s sighting elsewhere {when} weighs heavily against culpability for that attack.",

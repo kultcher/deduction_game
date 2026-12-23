@@ -36,8 +36,17 @@ func _route(w, listener, subject, stance: String, status: String, extra: Diction
 		"case_eval": {"consistent": true, "impossible": false, "posterior": 0.5, "movement": extra.get("movement", []), "rivals": rivals},
 		"reasoning": {"status": status, "support_exhausted": extra.has("rival"), "considered": ["c1"], "ignored": [], "ignored_lines": [],
 			"private_checks": {"fatal": extra.get("fatal", false), "objections": [], "rejected": []}}}
-	return str(Presentations.render_workshop_reply(w, listener, {"type": extra.get("ctype", "good"), "a": subject.id, "at": "Original alignment"},
+	return str(Presentations.render_workshop_reply(w, listener, {"type": extra.get("ctype", "good"), "a": subject.id, "cause": extra.get("cause", ""), "at": "Original alignment"},
 		[subject.id], a, {"people": [], "listener": {}}, {"selected": ["c1"]}, stance, extra.get("already", false), false, "canonical", {}).get("text", ""))
+
+## What `listener` says of a claim about itself, on its good route and its evil one.
+func _about_self(w, listener, ctype: String, cause: String, key: String) -> void:
+	var conclusion: Dictionary = {"type": ctype, "a": listener.id, "cause": cause}
+	var good: String = _route(w, listener, listener, "partial", "provisional", {"ctype": ctype, "cause": cause})
+	# The same when the case also holds something they know is wrong.
+	var known_wrong: String = _route(w, listener, listener, "reject", "provisional", {"ctype": ctype, "cause": cause, "fatal": true})
+	var evil: String = str(Presentations.render_evil_override(w, listener, conclusion, "partial", false, false, "town", "canonical", {}).get("text", ""))
+	check(good == evil and good == known_wrong and good == str(Voices.VOICES[listener.id][key]) and not (listener.name in good), "%s, told '%s%s': %s" % [listener.id, ctype, " (%s)" % cause if cause != "" else "", good])
 
 func _init() -> void:
 	# Any 10-person deal: the check needs a cast, not a scenario.
@@ -81,14 +90,33 @@ func _init() -> void:
 		var mine: String = _route(w, listener, listener, "reject", "provisional", {"already": true})
 		var evil_mine: String = str(Presentations.render_evil_override(w, listener, {"type": "good", "a": listener.id}, "partial", false, false, "town", "canonical", {}).get("text", ""))
 		check(mine == evil_mine and str(v["self_support_thanks"]) in mine and not (listener.name in mine), "%s, hearing they're good: %s" % [listener.id, mine])
-		# A case that says something else of them earns no thanks: known to be false, good and evil
-		# deny it alike (Codex on #1274).
-		for ctype in ["turned", "inconsistent", "secret_mod", "evil"]:
-			var denied: String = _route(w, listener, listener, "reject", "provisional", {"ctype": ctype, "fatal": true})
-			var evil_denied: String = str(Presentations.render_evil_override(w, listener, {"type": ctype, "a": listener.id}, "reject", false, false, "town", "canonical", {}).get("text", ""))
-			check(denied == evil_denied and str(v["present_false_self"]) in denied and not (str(v["self_support_thanks"]) in denied), "%s, told they're '%s': %s" % [listener.id, ctype, denied])
-			var unsure: String = _route(w, listener, listener, "reject", "provisional", {"ctype": ctype})
-			check(not (str(v["self_support_thanks"]) in unsure), "%s, unsure of '%s', doesn't thank the player: %s" % [listener.id, ctype, unsure])
+		# Called evil, they deny it alike, and nothing but a case that speaks for them earns thanks
+		# (Codex on #1274).
+		var denied: String = _route(w, listener, listener, "reject", "provisional", {"ctype": "evil", "fatal": true})
+		check(denied == str(Presentations.render_evil_override(w, listener, {"type": "evil", "a": listener.id}, "reject", false, false, "town", "canonical", {}).get("text", "")) and str(v["present_false_self"]) in denied, "%s, told they're evil: %s" % [listener.id, denied])
+		# Any other claim about them: good and evil answer alike, never by their own name (Michael, Dec 22).
+		# From someone with no burden they know of, then a holder, whatever this deal gave them.
+		var held: String = listener.secret_mod
+		var known: bool = listener.burden_self_known
+		var claims: Dictionary = w.burden_claims.duplicate(true)
+		listener.secret_mod = ""
+		listener.burden_self_known = false
+		w.burden_claims = {}
+		for told in [["turned", "", "present_false_self"], ["secret_mod", "", "present_self_unsure"], ["inconsistent", "any", "present_self_unsure"], ["inconsistent", "lying", "present_false_self"]]:
+			_about_self(w, listener, told[0], told[1], told[2])
+		# One burden to a soul: someone who knows theirs, or has claimed one, knows it isn't a hidden one.
+		listener.secret_mod = "marked"
+		listener.burden_self_known = true
+		_about_self(w, listener, "secret_mod", "", "present_false_self")
+		listener.secret_mod = "delusional"   # they don't know they carry it
+		listener.burden_self_known = false
+		_about_self(w, listener, "secret_mod", "", "present_self_unsure")
+		listener.secret_mod = ""
+		w.burden_claims = {"unrequited": [listener.id]}
+		_about_self(w, listener, "secret_mod", "", "present_false_self")
+		w.burden_claims = claims
+		listener.secret_mod = held
+		listener.burden_self_known = known
 		# Evil speaking over its good self uses the same clearing lines.
 		var ev_part: String = str(Presentations.render_evil_override(w, listener, {"type": "good", "a": subject.id}, "partial", false, false, "town", "canonical", {}).get("text", ""))
 		check(line.call("present_defend_partial", subject) in ev_part, "%s, evil and partly moved: %s" % [listener.id, ev_part])
