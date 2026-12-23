@@ -68,14 +68,18 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 23, whom the Poisoner visits): `baseline_b613192`
+### Current baseline (Dec 23, a Seer's "no" and the Demon-frame check): `baseline_e01c573`
+
+`tools/golden/baseline_e01c573/` is a local Linux capture of `claude/beadle-seer-no-nominate` at `e01c573` (on #1288), captured twice and identical. **No play changes on any seed:** with `--ignore engine,cleared` all five are identical to `baseline_b613192`. What moves is one field in each mind's record: someone a Seer's own "no" cleared is now marked `"demon"` (not the Demon, though maybe a Minion) instead of `true`.
+
+### Previous baseline (Dec 23, whom the Poisoner visits): `baseline_b613192` (replaced Dec 23)
 
 `tools/golden/baseline_b613192/` is a local Linux capture of `claude/beadle-poisoner-choice` at `b613192` (on the bare-accusation branch, #1282), captured twice and identical. It is `baseline_db23eb0` with Michael's Dec 22 decisions on how the Poisoner chooses: someone the poison would do nothing to is chosen only when nobody else is left, and acting against evil in public, or having shared a reading that points at evil, no longer counts.
 - **692 (10 NPCs):** the Poisoner's visits differ from night 1. Hollis (the Demon) is now hanged on day 2 by 5 votes instead of day 3, and Constance (the Poisoner) on day 3 by 6. The case is still running at day 4; before, good won on day 3.
 - **98933 (10 NPCs):** the visits differ from night 2. Agnes is still hanged on day 3 by 5 votes; still running at day 4.
 - **42, 900 and 54875:** identical to `baseline_db23eb0`.
 
-### Previous baseline (Dec 23, evil accuses on nothing less often): `baseline_db23eb0` (replaced Dec 23)
+### Earlier baseline (Dec 23, evil accuses on nothing less often): `baseline_db23eb0` (replaced Dec 23)
 
 `tools/golden/baseline_db23eb0/` is a local Linux capture of `claude/beadle-bare-accuse-065` at `db23eb0` (on #1268; #1274, merged in since, isn't meant to move golden), captured twice and identical. It is `baseline_da8a966` with `BARE_ACCUSE_HOLD` 0.55 → 0.65 (Michael, Dec 22): with no reason to give, evil holds its tongue about two times in three instead of a little over half.
 - **692 (10 NPCs):** on day 2 Hollis (the Demon) no longer accuses Odette on nothing, and Fenwick claims the Seer instead. Hollis is still hanged on day 3 by 5 votes, but good now wins there. Before, the case was still running at day 4.
