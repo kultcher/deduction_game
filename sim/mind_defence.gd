@@ -12,7 +12,7 @@ const ConfessorExcuse = preload("res://sim/confessor_excuse.gd")
 ##             (normal claim effects), plus an excuse for the sightings;
 ##   secret    a good NPC's personal reason for being out, confessed;
 ##   red_herring / pair_other / misled / lying   against a reading that names them;
-##   fear / desperation   when there's nothing else ("I know I'm not evil").
+##   fear / desperation / framed   when there's nothing else ("I know I'm not evil", "I'm being framed").
 ## Each underlying defence has one stable ledger identity, independently of the
 ## day it is repeated. A challenge to a different original reading is distinct.
 ## weighed by the listener's regard for the defender and the defender's credibility, so
@@ -744,8 +744,12 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			lines.append(say_voiced(d, "defence_fear_plea", "If I say what I am, I'll be dead by morning. But I'm not what you think."))
 			moves.append("fear")
 		else:
-			lines.append(say_voiced(d, "defence_desperation", "I don't know what's going on, but I know I'm not evil."))
-			moves.append("desperation")
+			if _says_framed(w, d, nominator_id, items):
+				lines.append(say_voiced(d, "defence_framed", "Someone evil wants me blamed for this. Don't fall for it."))
+				moves.append("framed")
+			else:
+				lines.append(say_voiced(d, "defence_desperation", "I don't know what's going on, but I know I'm not evil."))
+				moves.append("desperation")
 		move_strengths[moves[0]] = 1.0
 		move_scales[moves[0]] = absf(float(Tuning.Meeting.DEFENCE_PLEA_RELIEF))
 		defence_scopes[moves[0]] = {"type": "plea"}
@@ -789,6 +793,40 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 	if not omen.is_empty():
 		moves.push_front("ill_omened")
 	return {"lines": lines, "facts": facts, "moves": moves}
+
+## With nothing to show, whether d says it's being framed rather than that it doesn't know what's going on
+## (Michael, Dec 22): when it takes its nominator for evil, or the main evidence against it is a lie it has
+## caught. Then its composure and confidence decide, the average of the two being its chance: even for an
+## average soul, likelier for a bold and steady one. Never when the player nominates it: the town knows the
+## player is good, so evil wouldn't be the one framing it. Evil judges as its good self does, from what that
+## self believes of the nominator and the lies told about it.
+static func _says_framed(w, d, nominator_id: String, items: Array) -> bool:
+	if nominator_id == "player" or not w.by_id.has(nominator_id):
+		return false
+	var judge = d.shadow if d.is_evil() and d.shadow != null else d
+	var why: String = ""
+	if susp(judge, nominator_id) >= Tuning.Meeting.SUSPECT_NAMING_FLOOR:
+		why = "takes the nominator for evil"
+	elif _main_evidence_a_lie(d, items):
+		why = "the main evidence against it is a lie it caught"
+	if why == "":
+		return false
+	var p: float = clampf((trait_of(d, "confidence") + trait_of(d, "composure")) / 2.0, 0.0, 1.0)
+	return w.decision_roll(d, "defence_framed", p, {"why": why, "confidence": trait_of(d, "confidence"), "composure": trait_of(d, "composure")}, nominator_id)
+
+
+## Whether the heaviest item against d comes from someone it caught lying about it, about that same night
+## or reading (Social.caught_lying).
+static func _main_evidence_a_lie(d, items: Array) -> bool:
+	var top: Dictionary = {}
+	for x in items:
+		if top.is_empty() or float(x.get("contrib", 0.0)) > float(top.get("contrib", 0.0)):
+			top = x
+	var ep: PackedStringArray = str(top.get("eid", "")).split(":")
+	if ep.size() < 4 or ep[0] not in ["sighting", "info"]:
+		return false
+	return d.dialogue_memory.get("lied_about_me", []).any(func(r): return str(r.get("liar", "")) == ep[1] and str(ep[3 if ep[0] == "sighting" else 2]) == str(int(r.get("night", -1))))
+
 
 static func defence_line(w, n) -> Dictionary:
 	if n.silenced:
