@@ -106,8 +106,8 @@ func on_reading_heard(listener, source, entry: Dictionary, fresh: bool) -> void:
 	if d.get("yes", true):
 		return
 	for i in d.get("pair", []):
-		if i != listener.id:
-			listener.cleared[i] = true
+		if i != listener.id and not listener.cleared.has(i):
+			listener.cleared[i] = "demon"  # only not the Demon: see MindMeeting.own_clear_relief
 
 
 func try_reading_defence(_w, d, src, src_id: String, rd: Dictionary, mind, workshop_ledger) -> Dictionary:

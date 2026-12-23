@@ -103,7 +103,7 @@ var consensus_pressure = {}
 var pressed_today = 0
 var role_guesses = 0        # times the player has asked 'are you the <gift>?' and guessed wrong
 var talked_day = -1      # last day the player had a conversation with them
-var cleared = {}         # ids their own Seer reading said are not the demon
+var cleared = {}         # id -> true (a Registrar's match, a Martyr's save: good) or "demon" (a Seer's own "no": not the Demon, though maybe a Minion)
 var heard = {}           # card text -> times the player has used it on them (diminishing returns)
 
 ## Beliefs: list of dictionaries, e.g. {kind:"saw", who, loc, block, day, phase}

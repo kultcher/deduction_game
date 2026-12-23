@@ -1,7 +1,7 @@
 # Poisoner
 
-**Status:** first draft, for Michael's comments (Dec 22, 2026). How it chooses comes from Beadle's breakdown, which
-I read against the code. The leads haven't checked the rest.
+**Status:** first draft, for Michael's comments (Dec 22, 2026). Beadle has checked how it chooses and
+behaves. Lantern hasn't checked how the town reckons with it.
 Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated.
@@ -191,8 +191,8 @@ kill.
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | Ignores a sighting of evil told to the whole town (Dec 22) | Still counts it, at 2.0. Decided, not live yet. | Beadle |
-| 2 | The Demon spares someone kept poisoned twice as strongly (Dec 22) | −4.0; going to −8.0. Decided, not live yet. | Beadle |
-| 3 | Not ruled: a gift the Poisoner was told about in private | Whether a gift is spent goes by public claims only. So someone who privately tells it "I'm the Clerk" looks *more* worth poisoning (1.5), though that gift is long spent. From reading the code, not tested. | Michael, Beadle |
-| 4 | Keep a "strong ongoing gift" poisoned (Dec 20) | It can only happen to a Seer, a Dowser or a Magistrate. Evil has to check their readings against what it knows, and those are the only ongoing gifts it checks. A Night Watch, Confessor or Augur is never kept. From reading the code, not tested. | Michael, Beadle |
+| 1 | Ignores a sighting of evil told to the whole town (Dec 22) | Still counts it, at 2.0. Decided, and built on a branch; not merged. | Beadle |
+| 2 | The Demon spares someone kept poisoned twice as strongly (Dec 22) | −4.0; going to −8.0. Decided, and built on a branch; not merged. | Beadle |
+| 3 | Not ruled: a gift the Poisoner was told about in private | Whether a gift is spent goes by public claims only. So someone who privately tells it "I'm the Clerk" looks *more* worth poisoning (1.5), though that gift is long spent. Beadle confirms it from the code, and would treat a gift told in private as if it were claimed in public. | Michael, Beadle |
+| 4 | Keep a "strong ongoing gift" poisoned (Dec 20) | It can only happen to a Seer, a Dowser or a Magistrate. Evil has to check their readings against what it knows, and those are the only ongoing gifts it checks. A Night Watch, Confessor or Augur is never kept. Beadle confirms it from the code: evil could judge all three, but it's a real addition. | Michael, Beadle |
 | 5 | Not ruled | Nothing steers its bluff toward a gift that walks, so it may claim to stay home while being seen out most nights. For the Changeling, which also walks every night, Michael chose no steering either way (Dec 12). | Michael |

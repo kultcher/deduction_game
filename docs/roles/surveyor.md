@@ -102,7 +102,8 @@ The general rule applies: **no evil bluff clears the Demon frame**
 (Dec 12).
 
 **When the person it's framing shares a block with a teammate** (Dec 22):
-- "Same" is allowed, and favoured if the Demon is the one living there.
+- "Same" is allowed, and favoured if the Demon is the one living there: 65% "same" to 35% "mixed" on a block of three
+  or more.
 - If only those two live there, "mixed" is allowed, but avoided if the Demon is the teammate.
 
 ---
@@ -244,6 +245,6 @@ flips) are written into `surveyor.gd`, not in `tuning.gd`.
 | 1 | No evil bluff clears the Demon frame (Dec 12) | A Surveyor bluff can. The check that stops other bluffs doesn't understand "same" and "mixed"; only the broken gift has its own. In my sample, 7% of first drafts in a town of seven and 4% in a town of ten cleared the frame, and the check caught none. A liar's later self-check could still change some. An invented dead Surveyor's reading isn't covered either. Beadle confirmed it, and the fix is in #1291, not merged yet. | Beadle |
 | 2 | Likely to reveal on day 1 | About 45% at the day 1 meeting with middling traits, so slightly more often day 2. Reveal timing for every role is deferred to an overhaul. | Michael |
 | 4 | The judge assumes 65% for every reader, whatever the Storyteller's setting (Michael, Dec 6; confirmed for the Surveyor, Dec 22) | As ruled. The real rate for the Surveyor is 80% on Balanced and Spiteful, and 50% on Friendly, because it only reads on the first night. So people underrate the Mark as the reason for a "mixed" on Balanced and Spiteful, and overrate it on Friendly. Accepted: matching the real rate would tell the town which setting is on. | Nobody |
-| 5 | With the framed person and a teammate on one block, "same" is favoured when the Demon lives there. On a two-person block, "mixed" is avoided when the teammate is the Demon (Michael, Dec 22) | "Mixed" 65% of the time and "same" 35%, whoever the teammate is. Decided, not built yet. | Beadle |
+| 5 | With the framed person and a teammate on one block, "same" is favoured when the Demon lives there (65% to 35% on a block of three or more). On a two-person block, "mixed" is avoided when the teammate is the Demon (Michael, Dec 22) | "Mixed" 65% of the time and "same" 35%, whoever the teammate is. Decided, not built yet. | Beadle |
 
 *Row 3, on a broken Surveyor always being wrong, is built (#1285).*

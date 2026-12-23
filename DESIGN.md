@@ -1421,7 +1421,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   and evil's accusations, nominations and whispers, to the frame evil is pushing: the
   Minion frame while more than five live, the Demon frame from five alive. Evil votes to hang
   either. **No evil plant clears the Demon frame** (a Seer "no", a Dowser's 0, a Clerk's
-  word): the liar tells another of its gift's readings, or keeps that one quiet. Either frame
+  word, a Surveyor's "same", or a reading invented for the dead): the liar tells another of its gift's readings, or keeps that one quiet. Either frame
   proven innocent is replaced the same evening. Each liar's frame memory is kept per frame.
   A scripted case that fixes only the scapegoat keeps one frame, as before.
   **Choosing from readings** (step 2): each morning, a true reading the town has heard that
@@ -1534,9 +1534,20 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
 
 ### Decided and open directions (evil)
 
-- **Evil backs into a bluff:** an unclaimed evil NPC switches its planned bluff when
-  another unclaimed gift would serve better (seen out at night → claim Night Watch).
-  Needs double-claim logic; then fake Mediums and others can make bolder lies. **[decided]**
+- **Evil backs into a bluff** in four cases:
+  - **Its planned gift is taken:** if it hasn't claimed yet and someone else claims its gift first, it takes a
+    spare from evil's bluff list (`switch_taken_bluff`, #390).
+  - **Caught out at night:** pressed again about a night out, it may claim a walking gift that explains it, in
+    private or at the podium. Only from its own spares; with none, it stays put.
+  - **A deliberate double claim:** a Minion may take a gift it has heard someone claim, to cast doubt on them.
+  - **The Martyr's declaration:** an evil soul that declares switches its bluff to Martyr.
+
+  **Decided, not live (Michael, Dec 22):** before claiming, evil drops a planned Lamplighter once it learns a Night
+  Watch is in play. A rumour or a reading naming two people is enough. It prefers a spare that stays home at night;
+  with no spare, it guesses at a gift from the claims it knows, keeping an accidental double claim unlikely. The
+  Sexton isn't covered.
+
+  **Not going ahead:** switching just because another gift would serve better (closed unbuilt, Michael, Nov 20).
 - **Throw a teammate under the bus** beyond what the override gives: a pressured minion
   distances itself; the demon goes along with town conclusions to build trust; deliberate
   Scion succession. Needs team utility, not just vote pivot. **[open]**
