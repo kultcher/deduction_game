@@ -785,8 +785,10 @@ The meeting's `present` is the same act in public.
 - **The Case Workshop** (`ui/workshop_drawer.gd`, `ui/live_case_workshop.gd`) is a sheet
   over the board's right edge: a handle by default, free drag with snaps at half and full
   width. Double-click, drag or right-click adds a card; dragging it back out (or
-  right-click) removes it, with one step of undo. Profile Info and Circumstantial Evidence
-  nodes are added from buttons.
+  right-click) removes it, with one step of undo. Clear Workshop takes everything off,
+  and Undo brings it back. Add Premise, Add Profile Info and Solver Tools (Circumstantial
+  Evidence, Trace Solver, Whereabouts Solver) sit beside the title, the view buttons along the
+  bottom, and each premise files its own case (Michael, Dec 22).
 - **Filed cases** wait in a fold-up tray under the grid and pin to the board where
   dropped.
 - **Near the murder (#1146, #1151):** the board flags night sightings and non-empty
@@ -849,7 +851,10 @@ The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd
   suspect or a rival the Demon killed, a refusal to answer, a guarded or easily rattled
   manner) that add at most +0.015 per incident and +0.045 per target across all active
   cases. It needs a premise, can't carry a case alone, and is a separate retractable
-  contribution. Accusations and opinions aren't evidence and can't be cited.
+  contribution. Accusations and opinions aren't evidence and can't be cited. Its panel
+  (`ui/circumstantial_panel.gd`; Michael, Dec 22) lists everything one person has done, by whom
+  it was toward and by kind, and adds it as one card that weighs what linking the same
+  cards by hand would. Accusations are listed there for reference only.
 - **Links** between evidence and the premise; contradicting statements merge into a
   contradiction card that offers the challenges.
 - **Challenges** on a card: Mistaken or Lying. A
