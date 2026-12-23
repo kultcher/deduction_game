@@ -9,6 +9,9 @@
 ##     puppet alone; an item clears it; she talks while her line is revealed.
 ##   - Agnes (Dec 22): her rig has its art, blinks, uses her mouth set and bobs slightly while she
 ##     talks, returns to rest after, and never gestures on a line.
+##   - Edda and Nisha (Dec 23), cut from their portraits: the cropped layers sit where the manifest
+##     says, lids slide shut, curls bend and hold still under reduced motion, irises round out as
+##     they turn to face you, and two copies don't share a blink.
 ##   godot --headless --path . --script res://tools/test_paper_puppet.gd
 extends SceneTree
 
@@ -36,6 +39,8 @@ func _run() -> void:
 	await _test_reduced()
 	await _test_view()
 	await _test_agnes()
+	await _test_cut("edda", "HairCurlR1")
+	await _test_cut("nisha", "HairCurlR")
 	print("%d checks, %d failed" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)
 
@@ -269,4 +274,77 @@ func _test_agnes() -> void:
 		host.on_line()
 		gestured = gestured or host.puppet.gesture != ""
 	_check(not gestured, "Agnes: a new line never brings a nod, tilt or shrug (Michael, Dec 22)")
+	host.queue_free()
+
+## A puppet cut from a portrait: `curl` is one of its bending pieces.
+func _test_cut(id: String, curl_name: String) -> void:
+	var who = id.capitalize()
+	_check(PuppetPortrait.has(id), who + " has a rig")
+	var p = load("res://ui/puppets/%s.tscn" % id).instantiate()
+	var q = load("res://ui/puppets/%s.tscn" % id).instantiate()
+	for x in [p, q]:
+		root.add_child(x)
+		x.set_process(false)
+	await process_frame
+	var layers: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/puppets/%s/manifest.json" % id)).layers
+	layers = layers.filter(func(l): return l.name == "mouth_0" or not l.name.begins_with("mouth_"))   # the rest are its frames
+	var placed = p.pieces.size() == layers.size()
+	for i in range(mini(p.pieces.size(), layers.size())):
+		var s: Sprite2D = p.pieces.filter(func(e): return e.sprite.z_index == (i + 1) * 2)[0].sprite
+		var at: Vector2 = p.global_transform.affine_inverse() * s.global_transform * s.offset
+		placed = placed and at.distance_to(Vector2(layers[i].x, layers[i].y)) < 0.01 and s.texture.get_size() == Vector2(layers[i].w, layers[i].h)
+	_check(placed, who + ": every cropped layer sits where her manifest says (%d)" % layers.size())
+	var lid = _sprite(p, "LeftLid")
+	var curl = _sprite(p, curl_name)
+	var shut = 0.0
+	var bent = 0.0
+	var step = 0.0
+	var last = 0.0
+	p.next_blink = 1.0
+	for i in range(30 * 6):
+		p.advance(1.0 / 30.0)
+		shut = maxf(shut, float(lid.material.get_shader_parameter("blink")))
+		var b: float = rad_to_deg(float(curl.material.get_shader_parameter("bend")))
+		bent = maxf(bent, absf(b))
+		step = maxf(step, absf(b - last))
+		last = b
+	_check(shut > 0.95, who + ": her lids slide all the way shut in a blink (%.2f)" % shut)
+	_check(bent > 0.5 and bent < 5.0 and step < 0.4, who + ": her curls bend gently (%.1f degrees, at most %.2f a frame)" % [bent, step])
+	p._start_blink()
+	p.advance(0.09)
+	q.advance(0.01)
+	_check(float(lid.material.get_shader_parameter("blink")) > 0.9 and float(_sprite(q, "LeftLid").material.get_shader_parameter("blink")) == 0.0,
+		who + ": one copy blinking leaves another's eyes open")
+	p.advance(1.0)
+	_check(float(lid.material.get_shader_parameter("blink")) == 0.0, who + ": and her eyes open again")
+	# Looking aside, her iris is as drawn; facing you it's round, not a cat's (Michael, Dec 23).
+	var iris = _sprite(q, "RightIris")
+	var round_at = func(k: float) -> float:
+		q.next_gaze = 999.0
+		q.gaze_from = q.gaze_range * Vector2(k, 0.0)
+		q.gaze_to = q.gaze_from
+		q.advance(0.01)
+		return iris.scale.x * iris.texture.get_width() / iris.texture.get_height()
+	var drawn: float = float(iris.texture.get_width()) / iris.texture.get_height()
+	_check(is_equal_approx(round_at.call(0.0), drawn) and round_at.call(0.5) > drawn and absf(round_at.call(1.0) - 0.95) < 0.01,
+		who + ": her iris is as drawn at rest, and rounds out as it turns to you (%.2f to %.2f)" % [drawn, round_at.call(1.0)])
+	p.set_reduced_motion(true)
+	p.talking = true
+	var still = true
+	var blinked = false
+	for i in range(30 * 8):
+		p.advance(1.0 / 30.0)
+		still = still and float(curl.material.get_shader_parameter("bend")) == 0.0
+		blinked = blinked or float(lid.material.get_shader_parameter("blink")) > 0.9
+	_check(still and blinked, who + ", reduced motion: her curls hold still, and she still blinks")
+	p.queue_free()
+	q.queue_free()
+	var host = PuppetPortrait.make(id, false)
+	root.add_child(host)
+	await process_frame
+	var gestured = false
+	for i in range(40):
+		host.on_line()
+		gestured = gestured or host.puppet.gesture != ""
+	_check(not gestured, who + ": a new line never brings a nod, tilt or shrug (Michael, Dec 22)")
 	host.queue_free()
