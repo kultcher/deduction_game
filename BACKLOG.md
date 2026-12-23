@@ -12,7 +12,7 @@ lifts the hold. Work already assigned continues. **Lifted for smarter evil only*
 evening); it stays for everything else.
 
 **Priority (Michael, Dec 11):** the items in the [Priority section](#priority-michael-dec-11)
-come first. What's left: smarter evil's Warden save rework (off hold, Dec 21) and the Brute (held).
+come first. What's left: the Brute (held).
 
 **Priorities (Michael, Nov 20 reprioritization):** clear section 2 (small features and
 tuning) as far as possible, plus "Graded gossip". The rest of sections 3 and 4 waits.
@@ -98,20 +98,14 @@ step 4.
 ## Priority (Michael, Dec 11)
 
 **Michael, Dec 11; cleaned Dec 18 and Dec 19.** The rest of the Dec 11 slate is built and closed
-(in BACKLOG_COMPLETED.md). What's left: smarter evil's Warden save rework, and the Brute, held.
+(in BACKLOG_COMPLETED.md). What's left: the Brute, held.
 
-1. **Smarter evil** (merged by Michael, Dec 11). Design note, with every ruling:
+1. **Smarter evil** (merged by Michael, Dec 11). **All built; closed Dec 22** with the Warden save rework
+   (Lantern). Design note, with every ruling:
    [docs/design/smarter_evil.md](docs/design/smarter_evil.md). The decided pieces are built and
    closed (BACKLOG_COMPLETED.md), including all five Dec 18 ideas and the Minion backing its Demon's
    walking claim. The tentative pieces moved to
    [BACKLOG_EXPLORATION.md](BACKLOG_EXPLORATION.md#npc-behaviour) (Michael, Dec 21).
-
-   **It stays open only for the Warden save rework,** and closes when that merges (Michael, Dec 22):
-
-   - **The Warden save rework** (approved, Michael, Dec 22; being built). The flat 70% goes. A save counts
-     for whatever the other explanations of the quiet night leave over: a living Veteran claimant, the
-     player's ward, or a broken Warden. It also makes the Warden itself up to 1.5 times as likely to be
-     real, once per Warden. Details in the design note, §3.4. Owner **Lantern**. `[decided]`
 
    **Not going ahead (Michael, Dec 22):** backing evil's Night Watch bluff with a Minion, whether the Demon
    claims the Minion's block or the Minion seconds the sighting. Backing adds only 2 to 5 points of

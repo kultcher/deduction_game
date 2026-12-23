@@ -249,6 +249,7 @@ static func _with_reading_doubt(view: Dictionary, listener: Dictionary, cards: A
 			teller = 1.0 - clampf(float(sources.get(card.id, 0.0)), 0.0, 1.0)
 		elif acc != "" and rel.has(acc):
 			teller = clampf(float(rel[acc]), 0.0, 1.0)
+		hearing *= save_share(card)  # what else could explain a Warden's quiet night
 		# The teller's own discredit, the honest share divided out.
 		var teller_own: float = 1.0 if honest >= 1.0 - 1e-9 else clampf(teller / (1.0 - honest), 0.0, 1.0)
 		if hearing <= 0.000001 or teller_own <= 0.000001:
