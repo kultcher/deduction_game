@@ -175,13 +175,22 @@ FACE_PAINT = [
 SMOOTH = ("hair", "coat", "shirt", "bib", "neck", "hand")  # groups whose cut edges are smoothed
 CRUMBS = ("hair", "coat", "neck", "shirt", "bib")  # groups whose loose crumbs join a neighbour
 TIDY = ("hair", "coat", "neck")  # groups that drop stray islands of painted-in paper
-TUCK = ("hair", "neck")  # groups that run a little further under what covers them
+TUCK = ("hair",)  # groups that run a little further under what covers them
 PAD = ("hair",)  # groups with a clear margin, for bending
 FADE = {}  # px over which a group's hidden fill fades to its clean colour (9 if not listed)
 CURLS = dict(  # loose curls that take their dark paper edge from the pieces behind them
     names=("r10", "r12", "r8", "l5", "l7", "l8"), behind_groups=("hair_back",), behind=("l6b", "l8")
 )
 TRACED = ("face_eyes", "iris_l", "iris_r")  # pieces that keep the traced outline
+FINE = {  # small crisp layers whose pixel edges are rounded off, and by how much (px)
+    "left_iris": 1.6,
+    "right_iris": 1.6,
+    "left_lash": 1.6,
+    "right_lash": 1.6,
+    "left_brow": 1.6,
+    "right_brow": 1.6,
+    "mouth_0": 1.6,
+}
 EDGE_FIXES = [("face", ("neck", "collar_in_l", "hb_right", "l11"), 2.3, (0, 541, 507, 1536))]
 GRAIN = (522, 425)  # corner of an 80 px patch of clean cheek
 NAMES = {  # a group's 1st, 2nd... run in the stack -> layer name, where the group's own won't do

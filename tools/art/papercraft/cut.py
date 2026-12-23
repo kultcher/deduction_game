@@ -202,6 +202,9 @@ for g, ids in layers:
         has = np.bincount(cc.ravel(), vis.ravel().astype(float))
         full &= ~np.isin(cc, [i for i in range(1, nn + 1) if has[i] == 0 or sz[i] < 100]) | vis
     a = cv2.GaussianBlur(full.astype(np.float32), (0, 0), 0.6)
+    if name in K.FINE:  # round off the pixel steps, then sharpen again (Limner's recipe)
+        a = cv2.GaussianBlur(full.astype(np.float32), (0, 0), K.FINE[name])
+        a = np.clip((a - 0.5) * 2.2 + 0.5, 0, 1)
     brink = cv2.dilate(((al <= 10)).astype(np.uint8), np.ones((5, 5))) > 0
     a[brink & vis] = 1
     a = np.where(brink, a * al / 255.0, a)

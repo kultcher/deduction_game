@@ -100,9 +100,7 @@ def mouth(n, opn, u0=0, u1=1, teeth=0, tongue=0, lift=0, thick=17, round_=0):
     uu = u0 + (u1 - u0) * U
     s = np.sin(np.pi * U)
     lean = m_.get("lean", 0)
-    Q = lambda v: [
-        A + ex * (L * a + lean * min(c, 0) * (1 - a)) + ey * c for a, c in zip(uu, v)
-    ]
+    Q = lambda v: [A + ex * (L * a + lean * min(c, 0) * (1 - a)) + ey * c for a, c in zip(uu, v)]
     t = top * (1 - round_) - round_ * 9 * s**0.6 - lift * s
     m = mid * (1 - round_) - lift * s * 0.7
     prof = interp(m_["opening"], U) if not round_ else s**0.6

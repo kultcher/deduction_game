@@ -78,7 +78,7 @@ faults showed up only when pieces moved.
   Skin within a few pixels of the brows, lips, lashes and irises is repainted too. Otherwise their
   dark edges stay behind when they move.
 - **Eye whites:** the flat clean colour plus grain, so no lash shadow smears in.
-- **Hair and neck:** each layer also runs about 8 px further under the piece above it, to stop
+- **Hair:** each layer also runs about 8 px further under the piece above it, to stop
   hairline gaps when a curl swings.
 
 It works because papercraft pieces are nearly flat colour. It can't invent detail, so a pattern,
@@ -111,6 +111,12 @@ cast a small shadow. They swap like stop-motion mouths, with no in-betweens.
   across the face.
 - **A wide chin clean-up.** At 8 px it took bits of collar and neck with it. About 2 px was right.
 - **An unmasked eyelid plate.** It stuck out past the temple on the far eye.
+
+- **Traced outlines for brows and lashes.** The trace is a pixel or so off in places, which left specks
+  of skin along the edge. Blurring the cut edge and sharpening it again (`FINE`, Limner's recipe)
+  came out clean. Thin lash tips need the lighter setting.
+- **Repainting the neck beside the jaw.** It wiped out the shadow and left a visible step at rest. The
+  torn corner under the jaw was the neck running too far under the face, so it no longer does.
 
 **Blender model**
 - **Stacking each piece on everything beneath it.** The pile got too deep and threw heavy shadows
@@ -145,8 +151,14 @@ She was the test of whether the method carries over to another character.
 - **A face in profile needs its own mouth shapes,** since the lips are part of the outline. The upper
   lip juts forward (`lean`), and lip shadows stop at the edge of the face.
 
-Still to do on her: slightly ragged edges close up, a faint line under the jaw when it lifts, and
-the braid's shadow, which stays on the shawl when the braid swings wide.
+Still to do on her: a faint line under the jaw when it lifts, and the braid's shadow, which stays on
+the shawl when the braid swings wide.
+
+**Time:** Claude took about 8 minutes from opening her portrait to a first cut worth showing: about 6
+to the first poses, then 2 of fixes. Part of that went on splitting Edda's details out of the
+scripts. The pieces weren't timed one by one. The long lock, the braid, the crown's lower edge and
+the face took the most points. The mouths, the eyelids and the loose shawl outline were what needed
+a second pass. This is one character, so treat it as a rough guide. It leaves out review and polish.
 
 ## For the next character
 
