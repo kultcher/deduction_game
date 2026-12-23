@@ -9,6 +9,7 @@
 ##   - once a good soul has claimed a burden (the one burden in play is theirs), or the reading's
 ##     error is explained by a soul who has claimed the Mark: not; an evil soul's bluffed burden
 ##     claim changes nothing;
+##   - an Archivist, while Marked is on the script: not;
 ##   - a script without the Delusional: not.
 ##   godot --headless --path . --script res://tools/test_spare_delusional.gd
 extends SceneTree
@@ -190,6 +191,21 @@ func _run() -> void:
 	crowd[1].role = "demon"  # as a Scion's promotion would change it (set by hand)
 	check(FabricationCheck.believed_true(w, arch) == 0 and FabricationCheck.believed_true(w, arch, true, n.id) == 1, "an Archivist reading judged by the gifts as they stood")
 	crowd[1].role = was_role
+
+	# An Archivist's false reading, with Marked on the script or not (Michael, Dec 22): a Marked soul shown as a
+	# Minion would read the same. Placed directly on a good soul: what's checked is the inference alone.
+	var ar = w.living_good().filter(func(x): return x != n and x.secret_mod == "")[0]
+	var ar_log: Array = ar.info_log
+	var scr: Array = w.case_script.secrets.duplicate()
+	w.burden_claims.clear()
+	ar.info_log = [{"role": "archivist", "day": 0, "data": {"pair": [crowd[1].id, crowd[2].id], "role": "poisoner"}, "text": "", "shared": true}]
+	if not ("marked" in w.case_script.secrets):
+		w.case_script.secrets.append("marked")
+	check(not Evil.inferred_delusional(w, ar), "an Archivist's false reading, Marked on the script: not taken for Delusional")
+	w.case_script.secrets.erase("marked")
+	check(Evil.inferred_delusional(w, ar), "Marked not on the script: taken for Delusional")
+	w.case_script.secrets = scr
+	ar.info_log = ar_log
 
 	# A script without the Delusional: nothing to infer (changed for the test).
 	w.burden_claims.clear()

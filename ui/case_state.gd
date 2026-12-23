@@ -112,7 +112,7 @@ func apply(g) -> Array:
 	if not kinds.is_empty():
 		var ks = {}
 		for c in cards:
-			if kinds.has(c["kind"]):
+			if kinds.has(CardModel.FILED_UNDER.get(c["kind"], c["kind"])):
 				ks[c["n"]] = true
 		lists.append(ks)
 	if not people.is_empty():
