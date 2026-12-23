@@ -566,6 +566,10 @@ func open_reveal() -> void:
 	# screen's refreshes wait (Bailiff on #1240, Dec 22).
 	case_view.process_mode = Node.PROCESS_MODE_DISABLED
 	reveal.tree_exited.connect(func():
+		# Closing while the last vote was being compared, or before they all were: keep what's known now
+		# (Codex on #1343).
+		if _archived.get("g") == g and _archived.case.facts.influence.unfinished:
+			_archive_case(true)
 		case_view.process_mode = Node.PROCESS_MODE_INHERIT
 		if _refresh_after_reveal:
 			_refresh_after_reveal = false

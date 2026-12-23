@@ -8,6 +8,9 @@ extends RefCounted
 const PlayerProfile = preload("res://ui/player_profile.gd")
 const Snapshot = preload("res://ui/archive/case_snapshot.gd")
 const ENDING := ".case"
+## What a case must hold to be listed; without them its file is damaged (Codex on #1343).
+const NEEDED := {"id": TYPE_STRING, "played_at": TYPE_INT, "case_key": TYPE_STRING, "seed": TYPE_INT, "won": TYPE_BOOL,
+	"day": TYPE_INT, "script": TYPE_DICTIONARY, "people": TYPE_ARRAY}
 
 static func default_dir() -> String:
 	return PlayerProfile.folder("archive")
@@ -57,10 +60,10 @@ static func list(dir: String = default_dir()) -> Dictionary:
 		if not name.ends_with(ENDING):
 			continue
 		var head = _line(name.trim_suffix(ENDING), 0, dir)
-		if head == null or not head.has("id") or not head.get("people") is Array:
-			out.damaged += 1
-		elif int(head.get("schema", 0)) > Snapshot.SCHEMA:
+		if head != null and head.get("schema") is int and head.schema > Snapshot.SCHEMA:
 			out.newer += 1
+		elif head == null or not NEEDED.keys().all(func(k): return typeof(head.get(k)) == NEEDED[k]):
+			out.damaged += 1
 		else:
 			out.cases.append(head)
 	out.cases.sort_custom(func(a, b): return [a.played_at, a.id] > [b.played_at, b.id])

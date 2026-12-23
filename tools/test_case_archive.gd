@@ -38,6 +38,15 @@ class Waiting extends "res://game/influence_record.gd":
 	func next_comparison() -> Callable:
 		return func(): return answer
 
+## A comparison that takes a moment, so the reveal can be closed while it runs.
+class Slow extends "res://game/influence_record.gd":
+	func next_comparison() -> Callable:
+		return func():
+			OS.delay_msec(200)
+			return {}
+	func apply_comparison(_row: Dictionary) -> void:
+		pending.pop_back()
+
 func _init() -> void:
 	_run.call_deferred()
 
@@ -164,12 +173,12 @@ func _check_reveal(g, verdict: Dictionary, id: String) -> void:
 func _check_files(id: String) -> void:
 	var path: String = DIR + "/" + id + Archive.ENDING
 	print("one case's file: %d KB, %d KB of it facts" % [FileAccess.get_file_as_bytes(path).size() / 1024, FileAccess.get_file_as_string(path).get_slice("\n", 0).length() / 1024])
-	for pair in [["broken", "{\"id\": \"brok"], ["empty", ""], ["odd", "[1, 2]"], ["newer", "{\"schema\": %d, \"id\": \"newer\", \"played_at\": 1, \"people\": []}" % (Snapshot.SCHEMA + 1)], ["half", FileAccess.get_file_as_string(path).get_slice("\n", 0).replace(id, "half")]]:
+	for pair in [["broken", "{\"id\": \"brok"], ["empty", ""], ["odd", "[1, 2]"], ["bare", "{\"id\": \"bare\", \"people\": []}"], ["typed", FileAccess.get_file_as_string(path).get_slice("\n", 0).replace("\"played_at\":", "\"played_at\":\"soon\",\"was\":")], ["newer", "{\"schema\": %d, \"id\": \"newer\", \"played_at\": 1, \"people\": []}" % (Snapshot.SCHEMA + 1)], ["half", FileAccess.get_file_as_string(path).get_slice("\n", 0).replace(id, "half")]]:
 		var f := FileAccess.open("%s/%s%s" % [DIR, pair[0], Archive.ENDING], FileAccess.WRITE)
 		f.store_string(pair[1])
 		f.close()
 	var listed: Dictionary = Archive.list(DIR)
-	check(listed.damaged == 3 and listed.newer == 1 and listed.cases.size() == 2, "damaged files and a newer build's cost only themselves (%d damaged, %d newer, %d read)" % [listed.damaged, listed.newer, listed.cases.size()])
+	check(listed.damaged == 5 and listed.newer == 1 and listed.cases.size() == 2, "damaged files and a newer build's cost only themselves (%d damaged, %d newer, %d read)" % [listed.damaged, listed.newer, listed.cases.size()])
 	check(Archive.reveal("half", DIR).is_empty() and not Archive.reveal(id, DIR).is_empty(), "a case whose reveal is lost still counts, and says it has none")
 	check(FileAccess.file_exists(DIR + "/broken" + Archive.ENDING), "a damaged file is left where it is")
 	check(not Archive.save("x", 1, {"facts": {}, "reveal": {}}) and Archive.list().cases.is_empty(), "a headless run never touches the player's own archive")
@@ -195,10 +204,28 @@ func _check_screen() -> void:
 		m.g.w.winner = "good"
 		m.g.w.end_reason = "The Demon's host was executed."
 		m.g.state = "over"
+		var slow := Slow.new()
+		slow.events = m.g.influence.events
+		slow.pending = [{"waiting": 1}]
+		m.g.influence = slow
 		m.reveal_seen_for = m.g   # its reveal is tested above
 		m._refresh_all()
 		m._refresh_all()
 		check(Archive.list(DIR).cases.size() == (0 if tutorial else 1), "the tutorial's case isn't kept" if tutorial else "a finished case is kept, once")
+	check(Archive.list(DIR).cases[0].influence.unfinished, "with a vote still to weigh")
+	m.open_reveal()
+	var reveal = m.get_node("GrimReveal")
+	await process_frame
+	await process_frame
+	check(reveal._comparison != null, "a comparison runs behind the reveal")
+	reveal._close()
+	for i in 200:
+		await process_frame
+		if m.get_node_or_null("GrimReveal") == null:
+			break
+		OS.delay_msec(5)
+	await process_frame
+	check(not Archive.list(DIR).cases[0].influence.unfinished, "closing the reveal while it runs still saves its result")
 	m._archive_case(true)
 	check(Archive.list(DIR).cases.size() == 1, "saving it again after the reveal keeps the one entry")
 	m.notes_dir = DIR + "_notes"
