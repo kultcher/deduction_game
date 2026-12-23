@@ -21,6 +21,9 @@ numbers the scripts use. The scripts themselves name no character. The ones so f
 | Greta | 21 | 23 | First cut |
 | Odette | 17 | 20 | First cut |
 | Kiran | 24 | 27 | First cut |
+| Bart | 19 | 20 | First cut |
+| Fenwick | 30 | 30 | First cut |
+| Hollis | 26 | 26 | First cut |
 
 ## Run it
 
@@ -208,6 +211,17 @@ Her hair is pinned up, so only her head, eyes, mouth and earrings move.
 - **Don't repaint a wide band of skin** just so a lock can bend over it: it leaves a torn edge. Keep that
   lock still instead.
 
+- **Curls too fine to separate move as one mass.** Odette's puff and the side by her far cheek each bend a
+  little, with the seam between them kept short and set in a dark gap.
+- **Don't repaint around a curl's root** when it runs on into hair of the same colour: the repaint draws a line
+  across it.
+- **Facial hair gets its own layer over the mouth.** Kiran's moustache stays still and the mouth opens beneath
+  it. The tuft on his chin looks best dropping about 4 px with the open mouths.
+- **A full beard is one layer in front of the face,** dropping 5 to 7 px with the open mouths. The moustache is
+  another, in front of the mouth, and stays still. Trace the beard a little wide, or its rim is left on the collar.
+- **Glasses are one still layer** in front of the eyes, lids and lashes.
+- **Run the neck well up under the ear and back hair,** or the background shows there when the head tilts.
+
 ## For the next character
 
 1. **Start from `characters/nisha.py`,** not Edda's. Trace only what moves and what it uncovers.
@@ -217,9 +231,3 @@ Her hair is pinned up, so only her head, eyes, mouth and earrings move.
    layer (`docs/art/puppet_decompose_skill.md`) and keep the script for the exact cut-outs.
 5. **Pick portraits that suit it:** flat paper colours, clear edges, a transparent background. Fine
    loose hair, lace or painterly shading would be much harder to cut this way.
-- **Curls too fine to separate move as one mass.** Odette's puff and the side by her far cheek each bend a
-  little, with the seam between them kept short and set in a dark gap.
-- **Don't repaint around a curl's root** when it runs on into hair of the same colour: the repaint draws a line
-  across it.
-- **Facial hair gets its own layer over the mouth.** Kiran's moustache stays still and the mouth opens beneath
-  it. The tuft on his chin looks best dropping about 4 px with the open mouths.
