@@ -39,6 +39,11 @@ def pose(tilt=0, shift=(0, 0), bend=0, blink=0, gaze=(0, 0), brow=0, mouth=0):
             x, y = x - gaze[0] * l["gaze"][0], y - gaze[1] * l["gaze"][1]
         if n.endswith("_brow"):
             y = y + brow
+        if "sway" in l and bend:
+            rx, ry = l["pivot"]
+            t = math.radians(-l["sway"]["degrees"] * max(-1, min(1, bend)))
+            dx, dy = x - rx, y - ry
+            x, y = rx + dx * math.cos(t) - dy * math.sin(t), ry + dx * math.sin(t) + dy * math.cos(t)
         if "bend" in l and bend:
             rx, ry = l["bend"]["root"]
             dx, dy = x - rx, y - ry

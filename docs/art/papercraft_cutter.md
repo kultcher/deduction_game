@@ -5,12 +5,13 @@ model (Claude-Artisan, Dec 23). No image model was used: every visible pixel com
 portrait, and hidden parts are filled by script. The scripts are in `tools/art/papercraft/`.
 
 Everything done by eye for one character lives in `characters/<name>.py`: the outlines, and the
-numbers the scripts use. The scripts themselves name no character. Two exist so far:
+numbers the scripts use. The scripts themselves name no character. Three exist so far:
 
 | Character | Traced pieces | Layers in the puppet | State |
 |---|---|---|---|
 | Edda | 123 (traced for the Blender model too) | 45 | Finished first pass |
 | Nisha | 29 (only what moves, and what it uncovers) | 26 | First cut, not polished |
+| Constance | 19 | 23 | Polished after a look in the rig |
 
 ## Run it
 
@@ -164,6 +165,18 @@ to the first poses, then 2 of fixes. Part of that went on splitting Edda's detai
 scripts. The pieces weren't timed one by one. The long lock, the braid, the crown's lower edge and
 the face took the most points. The mouths, the eyelids and the loose shawl outline were what needed
 a second pass. This is one character, so treat it as a rough guide. It leaves out review and polish.
+
+## What Constance added
+
+Her hair is pinned up, so only her head, eyes, mouth and earrings move.
+- **Hanging pieces swing as one.** `sway` in `RIG` gives an earring's degrees each way and its period;
+  it turns around its pivot, at the lobe.
+- **A wavy lip line needs its own lower lip.** Copying the line down made the lip lumpy, so `bottom`
+  gives the lower edge directly. `crease` draws the dark line on past both corners, which is what
+  keeps her mouth turned down as it opens.
+- **Hair behind the neck and earrings is repainted along their edges,** or a bright outline stays
+  behind when they part.
+- **Lid corners go at the tips of the lash,** not of the eye, or a long lash kinks when she blinks.
 
 ## For the next character
 
