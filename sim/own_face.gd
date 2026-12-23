@@ -62,6 +62,10 @@ static func _may_tell_town(w, n, b: Dictionary) -> bool:
 			return acct.is_empty() or str(acct.get("kind", "")) == "refusal" or bool(acct.get("home", false))
 		"watch":
 			return n.claim_public and n.info_log.any(func(e): return str(e.get("role", "")) == "nightwatch" and int(e.get("day", -1)) == int(b["day"]) and bool(e.get("shared", false)))
+	# It has told the town it was out there that night, the reason kept to itself: that owns the walk (Michael, Dec 22).
+	var owned: Dictionary = n.dialogue_memory.get("night_accounts", {}).get(str(int(b["day"])), {})
+	if bool(owned.get("public", false)) and str(owned.get("kind", "")) == "alibi" and not bool(owned.get("home", false)) and str(owned.get("block", "")) == str(b["block"]):
+		return true
 	return load("res://sim/mind_meeting.gd")._public_sighting_allowed(w, n, b)
 
 ## On its turn at a meeting: every such night it hasn't told the town yet and may.
@@ -69,6 +73,15 @@ static func tell_town(w, n, lines: Array, facts: Array) -> void:
 	if n.silenced:
 		return
 	_consider_fake(w, n)
+	tell_now(w, n, lines, facts)
+
+## The same without a turn of its own: on trial or answering a case before the town, once it has owned the walk or
+## told that night's list, it tells of meeting its face at once: its turn may be past, and it may hang (Codex on
+## #1340). Called when all it has to say there is said, so an answer that already told of it isn't doubled. No new
+## lie starts here.
+static func tell_now(w, n, lines: Array, facts: Array) -> void:
+	if n.silenced:
+		return
 	for b in n.beliefs:
 		var nd: int = int(b.get("day", -1))
 		if str(b.get("kind", "")) != "own_face" or nd >= w.day or told_town(n, nd) or not _may_tell_town(w, n, b):

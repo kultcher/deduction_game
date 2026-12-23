@@ -23,6 +23,7 @@ func _init() -> void:
 	_watch()
 	_telling()
 	_answer()
+	_on_trial()
 	_fake()
 	print("Own face: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
@@ -159,6 +160,46 @@ func _answer() -> void:
 	OwnFace.tell_town(w, n, lines, facts)
 	check(lines.is_empty() and facts.size() == 1, "and its telling then adds the card without saying it twice")
 	check(Confront.town_blames_face(w, n, 0, blk, "x").is_empty() or Confront._settled(n, 0), "another night's sighting is still only a guess")
+
+## On trial its turn to speak may be past, and it may hang: once it owns the walk there, it tells at once (Codex on #1340).
+func _on_trial() -> void:
+	var f: Dictionary = _deal(true)
+	if f.is_empty():
+		return
+	var w = f.w
+	var n = f.n
+	w.day = 2
+	var blk: String = C.BLOCKS.keys().filter(func(b): return b != n.home_block)[0]
+	n.beliefs = [_belief(n, 1, "street", blk)]
+	n.history[w.time_key(1, C.NIGHT)] = "night:" + blk
+	var r: Dictionary = preload("res://sim/mind_podium.gd").press_night(w, n, 1, true, true)
+	OwnFace.tell_now(w, n, r.lines, r.facts)
+	check(r.outcome == "admitted" and r.facts.filter(func(x): return x.kind == "own_face").size() == 1 and "my own face" in str(r.lines.back().get("statement", r.lines.back().text)), "owning the walk on trial, it says it met its own face (%s)" % str(r.lines.map(func(l): return l.text)))
+	# Evil hears through its good self.
+	check(w.living().all(func(o): return o == n or [o, o.shadow].any(func(m): return m != null and m.ledger.keys().filter(func(k): return str(m.ledger[k].get("meta", {}).get("podium", "")) == "own_face").size() == 1)), "and everyone hears it, once")
+	var again: Dictionary = preload("res://sim/mind_podium.gd").press_night(w, n, 1, true, true)
+	OwnFace.tell_now(w, n, again.lines, again.facts)
+	check(not again.facts.any(func(x): return x.kind == "own_face"), "but not a second time")
+	# Owned only in private, or kept to itself, it stays untold.
+	n.told_to = {}
+	n.dialogue_memory["night_accounts"] = {"1": {"kind": "alibi", "home": false, "block": blk, "day": 1, "source": n.id}}
+	var l1: Array = []
+	OwnFace.tell_now(w, n, l1, [])
+	check(l1.is_empty(), "having owned the walk only in private, it says nothing before the town")
+	n.told_to = {}
+	n.dialogue_memory["night_accounts"] = {"1": {"kind": "refusal", "day": 1, "source": n.id}}
+	var l2: Array = []
+	OwnFace.tell_now(w, n, l2, [])
+	check(l2.is_empty(), "still refusing to say where it was, it doesn't")
+	# Its answer to a sighting in its defence puts the card on record then too, though its turn is past.
+	n.told_to = {}
+	n.beliefs = [_belief(n, 1, "window", n.home_block)]
+	n.history[w.time_key(1, C.NIGHT)] = "home:" + n.home_block
+	n.dialogue_memory["night_accounts"] = {}
+	var wit = w.living_good().filter(func(o): return o != n)[0]
+	var df: Dictionary = Mind.defend_self(w, n, wit.id, [{"kind": "sighting", "source": wit.id, "subject": [n.id], "block": blk, "day": 1, "phase": C.NIGHT}])
+	check(df.lines.filter(func(l): return "my own face" in str(l.get("statement", l.text)) or "wearing my face" in str(l.get("statement", l.text))).size() == 1, "and says it once")
+	check(df.facts.filter(func(x): return x.kind == "own_face").size() == 1, "defending against a sighting with it, the card goes on record (%s)" % str(df.lines.map(func(l): return l.text)))
 
 func _fake() -> void:
 	var f: Dictionary = _deal(false)

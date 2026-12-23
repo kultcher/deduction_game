@@ -11,7 +11,9 @@
   of doors, or on a Night Watch. The watch's own list leaves their face out ("nobody else stirred" when it saw nothing
   more). A broken watch can't show it, and the Changeling's own block shows its real face (Michael, Dec 22).
 - **Telling it.** From the window, at the next meeting. On watch, once that night's list is told. Out of doors, once they've
-  owned the walk. In private when asked, and in answer to a sighting of them that night.
+  owned the walk. In private when asked, and in answer to a sighting of them that night. On trial, or answering a case
+  before the town, as soon as they've owned the walk there: their turn may be past (Codex on #1340). "I was out, the why
+  is my own", said to the town, counts as owning it.
 - **Evil's lie.** Evil that was out on work it can't explain may say it too: on 1 in 4 of those nights, once a game at most,
   never while its own Changeling lives, nor once it really knows the Changeling was hanged. Each lie is logged, with
   whether the teller had been seen out.
@@ -31,7 +33,8 @@ New constants, both approved: `Tuning.Evil.OWN_FACE_FAKE_CHANCE` (0.25) and `Tun
   them kept silent, two runs each in six games: 3 to 9 s either way in five games (about 27 s together against 25), and 46 s
   against 49 in the sixth. Repeat runs of the same step differ by up to a fifth, so this can't show a small cost.
 - **Golden:** two identical captures. Only 692 moves; see `docs/golden_baseline.md`.
-- **Suites:** `test_own_face` and `test_own_face_judge` are new. Eleven related suites pass.
+- **Suites:** `test_own_face` and `test_own_face_judge` are new. Eleven related suites pass, and seven more on
+  trials and defences after Codex's fix, which didn't move golden.
 
 ## Not measured
 

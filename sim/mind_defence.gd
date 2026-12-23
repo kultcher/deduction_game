@@ -900,6 +900,7 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 	w.dlog.think(d.id, "defence", "Defends against %s: %s." % [nominator_id, ", ".join(PackedStringArray(moves))], {"moves": moves, "evil": d.is_evil()})
 	if not omen.is_empty():
 		moves.push_front("ill_omened")
+	load("res://sim/own_face.gd").tell_now(w, d, lines, facts)  # anything it told above may have freed it to
 	return {"lines": lines, "facts": facts, "moves": moves}
 
 ## With nothing to show, whether d says it's being framed rather than that it doesn't know what's going on
