@@ -469,7 +469,7 @@ static func _speak(w, s, d, choice: Dictionary, ctx: Dictionary, out: Dictionary
 			var r: Dictionary = choice.get("reason", {})
 			var for_them: bool = choice.get("side", "") == "for"
 			var src: String = w.by_id[r.src].name if w.by_id.has(str(r.src)) else ""
-			var nt: String = C.ordinal_night(int(r.night)) if int(r.night) >= 0 else ""
+			var nt: String = C.public_nights(C.ordinal_night(int(r.night))) if int(r.night) >= 0 else ""
 			var plain: Dictionary = {
 				"back_reading_against": "I believe %s's reading. It counts against %s." % [src, d.name],
 				"back_sighting_against": "I believe %s. %s was out on %s." % [src, d.name, nt],
