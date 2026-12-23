@@ -385,8 +385,8 @@ const LINES = {
 	"ward_thanks_quiet": "And happily, the Demon never took the stage at my door.",
 	"ward_thanks_other_victim": "But it did nothing for poor {name}, and there's no fine way to say that.",
 	"sighting_borrowed_face": "And yet {name} is proven good! So who was playing the part of {name} that night?",
-	"own_face_watch": "I kept watch on {block} {when}, and there upon the stage walked... myself! A Changeling is playing me, friends!",   # Michael, Dec 22
-	"own_face_seen": "On {block} {when}, I saw a figure with a most familiar face: mine! A Changeling, friends, and playing me!",   # Michael, Dec 22
+	"own_face_watch": "I kept watch on {block} {when}, and there upon the stage walked... myself! A Changeling is playing me!",   # Michael, Dec 22
+	"own_face_seen": "On {block} {when}, I saw a figure with a most familiar face: mine! A Changeling, playing me!",   # Michael, Dec 22
 	"own_face_answer": "The figure on {block} {when} was my understudy, a Changeling in my face! I watched the performance myself!",   # Michael, Dec 22
 	"ward_thanks_attacked": "And what timing! The Demon came for me, and but for that ward, this would be my final bow.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
