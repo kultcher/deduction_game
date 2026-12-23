@@ -39,7 +39,7 @@ static func movement_inputs(view: Dictionary, cards: Array, knowledge: Dictionar
 		var role: String = role_of(cards, person.id, knowledge)
 		roles.append([role, role_hearing(cards, person.id, role)] if weighted else role)
 	var has_struct_trace: bool = include_context and cards.any(func(x): return x.kind == "trace" and x.get("data", {}).has("family"))
-	return [cards.filter(func(c): return c.has("relay_source") or c.kind in ["sighting", "trace", "coverage", "alibi"] or is_night_refusal(c) or (include_context and c.kind == "secret_claim") or (has_struct_trace and ((c.kind == "context" and c.get("context_kind", "") in ["home", "work", "haunt", "bond"]) or c.kind == "location")) or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "sexton", "confessor"])), roles] \
+	return [cards.filter(func(c): return c.has("relay_source") or c.kind in ["sighting", "trace", "coverage", "alibi"] or is_night_refusal(c) or (include_context and c.kind == "secret_claim") or c.kind == "own_face" or (has_struct_trace and ((c.kind == "context" and c.get("context_kind", "") in ["home", "work", "haunt", "bond"]) or c.kind == "location")) or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "sexton", "confessor"])), roles] \
 		+ ([float(view.confessor_share), view.get("regular_haunts", {}), view.get("confessor_open"), view.get("confessor_told")] if float(view.get("confessor_share", 0.0)) > 0.0 else [])
 
 static func role_of(cards: Array, person: String, knowledge: Dictionary = {}) -> String:
@@ -415,18 +415,19 @@ static func view_face_chance(view: Dictionary, night: int, person: String = "") 
 	var deaths := PackedInt32Array()
 	for p in view.get("people", []):
 		deaths.append(int(d_map.get(str(p.get("id", "")), 2147483647)))
-	var fc: float = face_chance(share, deaths, night)
+	var own: Dictionary = own_faces(view.get("cards", []))
+	var fc: float = face_chance(share_told(share, own), deaths, night)
 	var innocents: Array = face_innocents(view) if person != "" else []
 	if innocents.is_empty():
-		return fc
+		return face_told(fc, own, night, person)
 	var ids: Array = view.get("people", []).map(func(p): return str(p.get("id", "")))
 	# Only an innocent glimpsed that night keeps the whole chance, as the movement model packs it
 	# (_pack_activity_cards' glimpsed mask); an innocent not glimpsed shares the rest (Codex on #911).
 	var glimpsed: Dictionary = {}
 	var used: float = float(face_used(view.get("cards", []), ids, innocents, gift_idle_through(view), glimpsed).get(night, 0.0))
 	if person in glimpsed.get(night, []):
-		return fc
-	return face_left(fc, used)
+		return face_told(fc, own, night, person)
+	return face_told(face_left(fc, used), own, night, person)
 
 ## Each profile's chance of being out on a night (the C# kernel's BuildProfilePaths has the same).
 ## A minion's chance of being out on a night, from the public script (Michael, Nov 30: what a

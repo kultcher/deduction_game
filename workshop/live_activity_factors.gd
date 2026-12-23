@@ -400,7 +400,7 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 		var seen_meta: Dictionary = {}
 		for c in cards:
 			var ck: String = str(c.get("kind", ""))
-			if ck in ["sighting", "alibi", "coverage", "secret_claim", "trace"] or is_night_refusal(c) or c.has("relay_source") or bool(c.get("known_self", false)) \
+			if ck in ["sighting", "alibi", "coverage", "secret_claim", "trace", "own_face"] or is_night_refusal(c) or c.has("relay_source") or bool(c.get("known_self", false)) \
 					or (ck in ["report", "claim"] and _move_role_code(str(c.get("role", ""))) != 6):
 				contest_cards.append(c)
 			elif ck in ["report", "claim"]:

@@ -1030,11 +1030,11 @@ static var _bare_fits_cache: Dictionary = {}
 ## a negative value restores the old mapping (suspicion read as a probability) for comparison.
 static var prior_k: float = Tuning.Workshop.PRIOR_K
 
-const _MOVEMENT_ROLE_KINDS: Array = ["sighting", "evening", "trace", "coverage", "alibi"]
+const _MOVEMENT_ROLE_KINDS: Array = ["sighting", "evening", "trace", "coverage", "alibi", "own_face"]
 
 static func _is_role_card(card: Dictionary) -> bool:
 	var k: String = str(card.get("kind", ""))
-	return k in ["report", "claim", "secret_claim", "totem", "town_hall", "sighting", "evening", "trace", "coverage", "alibi"] or Movement.Live.is_night_refusal(card) or (k == "event" and card.get("event") == "martyr") or card.has("relay_source") or str(card.get("role", "")) != ""
+	return k in ["report", "claim", "secret_claim", "totem", "town_hall", "sighting", "evening", "trace", "coverage", "alibi", "own_face"] or Movement.Live.is_night_refusal(card) or (k == "event" and card.get("event") == "martyr") or card.has("relay_source") or str(card.get("role", "")) != ""
 
 static func _is_movement_role_card(card: Dictionary) -> bool:
 	var k: String = str(card.get("kind", ""))

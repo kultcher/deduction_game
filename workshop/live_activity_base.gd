@@ -39,6 +39,43 @@ static func face_chance(share: float, deaths: PackedInt32Array, night: int) -> f
 			living += 1
 	return clampf(share / float(maxi(1, living - 1)), 0.0, 1.0)
 
+## "I saw my own face" (Michael, Dec 22): the Changeling, met in the street wearing the witness's own face.
+## What `cards` say of it, as {"any": the best belief in any of them, "nights": {night: {witness: belief}}},
+## a belief being how far the listener credits the teller (its hearing weight; the witness's own card in
+## full). To that extent a Changeling is in play, and that night's one face was the witness's. Never a
+## quoted card, and none on `skip` nights (a Sexton's toll leaves the Changeling no face to wear).
+static func own_faces(cards: Array, skip: Dictionary = {}) -> Dictionary:
+	var out: Dictionary = {"any": 0.0, "nights": {}}
+	for c in cards:
+		if str(c.get("kind", "")) != "own_face" or bool(c.get("quoted", false)):
+			continue
+		var night: int = int(c.get("night", -1))
+		if night < 0 or skip.has(night):
+			continue
+		var told: float = clampf(float(c.get("hearing_weight", 1.0)), 0.0, 1.0)
+		var who: String = str(c.get("source", ""))
+		out.any = maxf(float(out.any), told)
+		if not out.nights.has(night):
+			out.nights[night] = {}
+		out.nights[night][who] = maxf(float(out.nights[night].get(who, 0.0)), told)
+	return out
+
+## The Changeling's share once `own` (own_faces) is heard: certain as far as it's believed.
+static func share_told(share: float, own: Dictionary) -> float:
+	return share + (1.0 - share) * float(own.any) if share > 0.0 else 0.0
+
+## The chance `night`'s face was `person`'s, or anyone's else ("" or someone who told of none), given the
+## chance `fc` before that night's own-face words were heard. One face a night: where a witness is
+## believed, nobody else's was worn.
+static func face_told(fc: float, own: Dictionary, night: int, person: String = "") -> float:
+	var told: Dictionary = own.nights.get(night, {})
+	var rest: float = 1.0
+	for who in told:
+		if who != person:
+			rest *= 1.0 - float(told[who])
+	var mine: float = float(told.get(person, 0.0))
+	return rest * (mine + (1.0 - mine) * fc)
+
 ## The Confessor's summons (docs/design/confessor_rework.md): on a script that can deal a
 ## Confessor, each night from the first anyone, evil too, may be the one it summons, about one in
 ## those it may pick (the living less itself and last night's pick; Beadle's prior, Nov 28),

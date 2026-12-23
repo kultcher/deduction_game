@@ -174,7 +174,7 @@ const LIST_KEYS: Array = ["lines", "derived", "arguments", "circumstantial", "te
 const MAP_KEYS: Array = ["positions", "answers", "reasons", "citations", "faults", "challenges", "reading_challenges"]
 
 const CONTEXT_KINDS: Array = ["claim", "secret_claim", "context"]
-const NIGHT_KINDS: Array = ["sighting", "alibi", "coverage", "refusal"]  # a refusal only with its night (is_night)
+const NIGHT_KINDS: Array = ["sighting", "alibi", "coverage", "refusal", "own_face"]  # a refusal only with its night (is_night)
 ## Reports read with their night's movement cards. A Warden's guard is one: on a quiet night
 ## it says the Demon came to the guarded door (LiveActivity._quiet_guards), which only means
 ## something beside who was seen near that block that night. Alone it moved no one (Quill,
@@ -882,7 +882,9 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 		for k in night_keys:
 			for id in nights[k]:
 				placed[id] = true
-			out.append({"key": "night:%d" % k, "ids": nights[k], "ctx": explain.call(nights[k], ["claim", "secret_claim"]), "kind": "unit"})
+			# "I saw my own face" on another night still says a Changeling is about (Michael, Dec 22).
+			var faces: Array = held.filter(func(id): return by_id[id].kind == "own_face" and id not in nights[k])
+			out.append({"key": "night:%d" % k, "ids": nights[k], "ctx": explain.call(nights[k], ["claim", "secret_claim"]) + faces, "kind": "unit"})
 		for id in held:
 			if by_id[id].kind in TRACE_KINDS and not placed.has(id):
 				placed[id] = true

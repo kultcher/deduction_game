@@ -173,6 +173,7 @@ test_npc_openness
 test_outcomes
 test_own_alibi_lies
 test_own_burden_knowledge
+test_own_face_judge
 test_own_route_knowledge
 test_pacing
 test_paper_puppet
