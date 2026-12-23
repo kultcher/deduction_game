@@ -4,11 +4,13 @@ extends RefCounted
 const Solver = preload("res://workshop/solver.gd")
 const PublicEvidence = preload("res://workshop/public_evidence.gd")
 const RC = preload("res://workshop/reading_challenges.gd")
+const Profiles = preload("res://workshop/live_activity_profiles.gd")
 
 ## The things the judge weighs about the people in a case whether or not the player cites them, for the
 ## assumption cards: someone the Demon killed (or came for), someone proven innocent in public, and the
 ## public role claims the case leans on. Each is {"id" (stable for the person and kind), "kind", "person",
-## "node" (the canvas card that brought it in), "also" (other canvas cards that would have), "via", "card_kind",
+## "node" (the canvas card that brought it in), "also" (the others that would have: any kind of canvas card,
+## premises included), "via", "card_kind",
 ## "day", "role"}:
 ## - kind: "demon_kill", "demon_came" (warded), "proven_innocent" or "public_claim";
 ## - via: "teller" (the card is their word), "passed_on" (they passed on someone else's), "named" (the card is
@@ -25,21 +27,34 @@ static func of_case(model, root: String) -> Array:
 	var innocent: Array = PublicEvidence.known_good(events, ids)
 	var victims: Array = PublicEvidence.demon_victims(events, ids)
 	var in_case: Array = model.ancestors(root)
-	# Not compile(): a premise with nothing claimed yet compiles to no cards, though they're linked to it.
-	var cited: Array = model._evidence(in_case).map(func(id): return Solver.card_by_id(view, id))
+	# The linked cards, since a premise with nothing claimed yet compiles to none, and the claims the case cites
+	# through an answer ("out on their gift"), which only compiling it finds.
+	var cited_ids: Array = model._evidence(in_case)
+	var auto_cards: Array = model.auto_cards
+	for id in model.compile(root).cards:
+		if id not in cited_ids:
+			cited_ids.append(id)
+	model.auto_cards = auto_cards   # compiling notes them on the canvas: leave its own note as it was
+	var cited: Array = cited_ids.map(func(id): return Solver.card_by_id(view, id))
 	var claims: Dictionary = {}   # by person, less those the case cites itself (PublicEvidence.claim_cards)
 	for c in PublicEvidence.claim_cards(view, cited):
 		claims[c.source] = c
-	var shown_deaths: Array = []
+	# "kind:person" for each public fact the case holds a card of its own about ("attack" is a scorched sigil).
+	var shown: Array = []
 	for node_id in in_case:
 		if model.nodes[node_id].kind == "evidence":
-			var shown: Dictionary = Solver.card_by_id(view, model.nodes[node_id].card)
-			if shown.get("context_kind", "") == "death":
-				shown_deaths.append(str(shown.get("subject", "")))
+			var card: Dictionary = Solver.card_by_id(view, model.nodes[node_id].card)
+			var fact: String = {"death": "demon_kill", "attack": "demon_came", "martyr": "proven_innocent"}.get(
+				str(card.get("context_kind", card.get("event", card.get("kind", "")))), "")
+			if fact != "":
+				for p in card.get("subjects", [card.get("subject", "")]):
+					shown.append(fact + ":" + str(p))
 	var found: Dictionary = {}
 	var order: Array = []
 	var add := func(kind: String, person: String, node_id: String, via: String, card_kind: String, day: int, role: String = "") -> void:
 		var key: String = kind + ":" + person
+		if key in shown:
+			return
 		if found.has(key):
 			if node_id != found[key].node and node_id not in found[key].also:
 				found[key].also.append(node_id)
@@ -50,7 +65,7 @@ static func of_case(model, root: String) -> Array:
 	var standing := func(person: String, node_id: String, via: String, card_kind: String) -> void:
 		if person in innocent:
 			add.call("proven_innocent", person, node_id, via, card_kind, _day(events, "martyr", person))
-		elif person in victims and person not in shown_deaths:
+		elif person in victims:
 			var killed: int = _day(events, "demon_death", person)
 			if killed >= 0:
 				add.call("demon_kill", person, node_id, via, card_kind, killed)
@@ -136,18 +151,20 @@ static func _leans_on_gift(card: Dictionary, person: String) -> bool:
 	var kind: String = str(card.get("kind", ""))
 	if card.get("testimony_only", false):
 		return person != str(card.get("source", "")) and _places(card, person)   # its teller doesn't claim that gift
-	if kind == "report" and person in [str(card.get("source", "")), str(card.get("relay_source", ""))]:
+	if person == str(card.get("relay_source", "")) or (kind == "report" and person == str(card.get("source", ""))):
 		return true
 	return _places(card, person)
 
 
-## Whether a card says where `person` was at night. Someone who saw another out by night says where they were too.
+## Whether a card says where `person` was at night. A sighting places its teller too, where the judge says it
+## does (LiveActivityProfiles.teller_place_eligible): told firsthand, about someone else.
 static func _places(card: Dictionary, person: String) -> bool:
 	var kind: String = str(card.get("kind", ""))
 	if int(card.get("night", -1)) < 0:
 		return false
 	if kind in ["sighting", "alibi", "own_face"]:
-		return person in card.get("subjects", [card.get("subject", "")]) or (kind != "alibi" and person == str(card.get("source", "")))
+		return person in card.get("subjects", [card.get("subject", "")]) \
+			or (person == str(card.get("source", "")) and Profiles.teller_place_eligible(card, [person]))
 	if kind != "report":
 		return false
 	var data: Dictionary = card.get("data", {}) if card.get("data", {}) is Dictionary else {}

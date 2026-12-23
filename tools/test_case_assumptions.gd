@@ -103,13 +103,47 @@ func _kinds_of_card(view: Dictionary) -> void:
 	found = Assumptions.of_case(model, blank)
 	check(_one(found, "public_claim", "jory").is_empty() and not _one(found, "demon_kill", "jory").is_empty(), "a blank premise knows which claims it cites")
 	# Not on this board, so made from its cards: a reading Lian passes on without knowing whose it was, and a ward.
-	var told: Dictionary = lists[0].duplicate(true)
-	told.merge({"id": "told", "source": "lian", "testimony_only": true}, true)
-	check(Assumptions._via(told, "lian") == "passed_on" and not Assumptions._leans_on_gift(told, "lian"), "someone passing on a reading that isn't theirs claims no gift by it")
+	var told: Dictionary = _with(view, lists[0], {"source": "lian", "testimony_only": true})
+	found = _only(told.view, [told.card], "agnes")
+	check(_one(found, "public_claim", "lian").is_empty(), "someone passing on a reading that isn't theirs claims no gift by it")
+	# No Medium is in this town, so Lian stands in for one, passing on what the dead Jory saw.
+	var relayed: Dictionary = _with(view, seen[0], {"source": "jory", "subject": "nisha", "subjects": ["nisha"], "relay_source": "lian", "relay_role": "medium"})
+	found = _only(relayed.view, [relayed.card], "agnes")
+	hit = _one(found, "public_claim", "lian")
+	check(hit.get("via", "") == "passed_on", "a sighting passed on from the dead leans on the Medium's claimed gift (%s)" % hit)
+	check(_one(found, "public_claim", "jory").is_empty(), "but doesn't place the dead soul who saw it")
+	check(_one(found, "demon_kill", "jory").get("via", "") == "teller", "whose killing it still brings in")
+	# "Out on their gift", answered on a sighting, cites their claim without a card of its own on the canvas.
+	model = Canvas.new(view)
+	root = model.add_premise("agnes", "evil", Vector2.ZERO)
+	_link(model, seen[0].id, root)
+	model.nodes["e:" + seen[0].id].reasons["jory:0"] = "gift"
+	check(claim[0].id in model.compile(root).cards, "answered \"out on their gift\", the case cites Jory's claim")
+	var noted: Array = model.auto_cards.duplicate()
+	found = Assumptions.of_case(model, root)
+	check(_one(found, "public_claim", "jory").is_empty() and not _one(found, "public_claim", "kiran").is_empty(), "so it isn't assumed as well, though Kiran's is")
+	check(model.auto_cards == noted, "and the canvas keeps its own note of what it cited")
 	var warded: Dictionary = view.duplicate(true)
 	warded.timeline.events.append({"kind": "ward_announced", "subjects": ["kiran"], "by": "kiran", "at": {"day": 4, "phase": "unknown"}, "data": {"night": 3}})
 	hit = _one(_only(warded, seen, "agnes"), "demon_came", "kiran")
 	check(hit.get("day", -1) == 3, "a ward is dated by the night the Demon came, not the morning it was told (%s)" % hit)
+	var sigil: Dictionary = _with(warded, seen[0], {"kind": "attack", "source": "evidence", "subject": "kiran", "subjects": ["kiran"], "night": 3, "data": {"target": "kiran"}})
+	check(_one(_only(sigil.view, [seen[0], sigil.card], "agnes"), "demon_came", "kiran").is_empty(), "nor is it assumed beside the scorched sigil that shows it")
+	var proof: Dictionary = _with(view, seen[0], {"kind": "event", "event": "martyr", "source": "player", "subject": "jory", "subjects": ["jory", "lian"], "data": {"martyr": "jory", "saved": "lian"}})
+	proof.view["timeline"] = view.timeline.duplicate(true)
+	proof.view.timeline.events.append({"kind": "martyr", "subjects": ["jory", "lian"], "by": "jory", "at": {"day": 3, "phase": "evening"}})
+	check(_one(_only(proof.view, [seen[0], proof.card], "agnes"), "proven_innocent", "jory").is_empty(), "nor is an innocence the case proves with its own card")
+
+
+## The view with a copy of `card` changed by `changes` on it, and that copy.
+func _with(view: Dictionary, card: Dictionary, changes: Dictionary) -> Dictionary:
+	var copy: Dictionary = card.duplicate(true)
+	copy.merge(changes, true)
+	copy["id"] = "made:" + str(changes.hash())
+	copy["fact_id"] = copy.id
+	var out: Dictionary = view.duplicate()
+	out["cards"] = view.cards + [copy]
+	return {"view": out, "card": copy}
 
 
 ## The assumptions of a case holding just `cards`, that `target` is evil.
