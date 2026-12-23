@@ -139,6 +139,29 @@ func _init() -> void:
 		"fallback non-movement role claim hearing_weight changes contest likelihoods when relayed Night Watch report is removed")
 	check(var_to_bytes(c_strong_cached) == var_to_bytes(c_strong_fresh),
 		"contest result cache does not reuse weak fallback claim (0.2) for strong fallback claim (0.9)")
+	# Lantern on #1287: dead soul who never claimed publicly, with a relayed Night Watch reading
+	# followed by a private Clerk claim — both changing hearing_weight and removing the claim
+	# must miss the contest result cache.
+	var clerk_weak: Dictionary = {"id": "cr_clk", "kind": "claim", "source": x.id, "role": "clerk", "hearing_weight": 0.2}
+	var clerk_strong: Dictionary = {"id": "cr_clk", "kind": "claim", "source": x.id, "role": "clerk", "hearing_weight": 0.9}
+	LiveActivity._contests_result_cache.clear()
+	LiveActivity._contest_prof_cache.clear()
+	var f_no_clk: Array = LiveActivity._factors_core(c_view, [nw_relay, seen_x_c], [])
+	var f_clk_weak_cached: Array = LiveActivity._factors_core(c_view, [nw_relay, clerk_weak, seen_x_c], [])
+	LiveActivity._contests_result_cache.clear()
+	var f_clk_weak_fresh: Array = LiveActivity._factors_core(c_view, [nw_relay, clerk_weak, seen_x_c], [])
+	var f_clk_strong_cached: Array = LiveActivity._factors_core(c_view, [nw_relay, clerk_strong, seen_x_c], [])
+	LiveActivity._contests_result_cache.clear()
+	var f_clk_strong_fresh: Array = LiveActivity._factors_core(c_view, [nw_relay, clerk_strong, seen_x_c], [])
+	var c_no_clk: Array = f_no_clk[0].get("contests", [])
+	var c_clk_wc: Array = f_clk_weak_cached[0].get("contests", [])
+	var c_clk_wf: Array = f_clk_weak_fresh[0].get("contests", [])
+	var c_clk_sc: Array = f_clk_strong_cached[0].get("contests", [])
+	var c_clk_sf: Array = f_clk_strong_fresh[0].get("contests", [])
+	check(var_to_bytes(c_no_clk) != var_to_bytes(c_clk_wf) and var_to_bytes(c_clk_wc) == var_to_bytes(c_clk_wf),
+		"contest result cache separates missing vs present private Clerk claim behind relayed Night Watch report")
+	check(var_to_bytes(c_clk_wf) != var_to_bytes(c_clk_sf) and var_to_bytes(c_clk_sc) == var_to_bytes(c_clk_sf),
+		"contest result cache separates weak (0.2) vs strong (0.9) private Clerk claim behind relayed Night Watch report")
 
 	print("Movement cache order: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)

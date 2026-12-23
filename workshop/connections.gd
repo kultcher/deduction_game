@@ -252,12 +252,18 @@ const SOFT_READERS: Array = ["magistrate"]
 const DAY_READERS: Array = ["augur", "sexton"]
 
 
+## A publicly claimed Sexton, which a presented case reads without a card of theirs (PublicEvidence.claim_cards):
+## their silence is weighed by the day (RoleConstraints.sexton_silence_factors; Lantern on #1287).
+static func _public_sexton(view: Dictionary) -> bool:
+	return view.get("timeline", {}).get("events", []).any(func(e): return str(e.get("kind", "")) == "public_claim" and str(e.get("data", {}).get("role", "")) == "sexton")
+
+
 static func judge_key(view: Dictionary, template_case: Dictionary, listener: Dictionary, ids: Array, hex: bool) -> String:
 	var own: Array = listener.get("knowledge", {}).get("own_reports", [])
 	var cards: Array = []
 	var names: Array = []
 	var soft: bool = false
-	var needs_day: bool = view.has("confessor_open") or LiveActivity.day_demon_share(view) > 0.0 or not template_case.get("citations", {}).is_empty()
+	var needs_day: bool = _public_sexton(view) or view.has("confessor_open") or LiveActivity.day_demon_share(view) > 0.0 or not template_case.get("citations", {}).is_empty()
 	for c in view.get("cards", []):
 		var judged: bool = c.id in ids or c.id in own
 		if judged:
@@ -354,7 +360,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		card_names[i] = cnames
 		if own_set.has(cid):
 			own_indices.append(i)
-	var view_needs_day: bool = view.has("confessor_open") or LiveActivity.day_demon_share(view) > 0.0 or not bare.get("citations", {}).is_empty()
+	var view_needs_day: bool = _public_sexton(view) or view.has("confessor_open") or LiveActivity.day_demon_share(view) > 0.0 or not bare.get("citations", {}).is_empty()
 	var around_soft: Dictionary = view.duplicate(false)
 	around_soft.erase("cards")
 	around_soft.erase("phase")

@@ -13,6 +13,7 @@ const Domain = preload("res://workshop/world_domain.gd")
 const Caches = preload("res://workshop/caches.gd")
 const Sexton = preload("res://sim/roles/sexton.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const Connections = preload("res://workshop/connections.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -114,5 +115,19 @@ func _init() -> void:
 			good_w = maxf(good_w, float(wts[i]))
 	check(evil_w > good_w * float(f6[0][1]) * 0.99 * Tuning.Workshop.BLUFF_WEIGHT if f6.size() == 1 else false,
 		"the role check's bluff weights carry it: c evil %.4f, c good %.4f" % [evil_w, good_w])
+	# Regression (Lantern on #1287): a publicly claimed Sexton is read without a Sexton card in
+	# the judged set (PublicEvidence.claim_cards), and its silence is weighed by view.day. The
+	# Connections judge key must include the day when such a public claim exists.
+	var pub_events: Array = [{"kind": "public_claim", "by": "c", "subjects": ["c"], "data": {"role": "sexton"}, "at": {"day": 1}}]
+	var v4: Dictionary = _view(4, pub_events)
+	var v6: Dictionary = _view(6, pub_events)
+	var bare_t: Dictionary = {"cards": [], "conclusion": {"type": "evil", "target": "c"}}
+	var pub_listener: Dictionary = {"id": "a", "knowledge": {"own_reports": []}, "npc_trust": {}, "reading_reliability": {}}
+	check(Connections.judge_key(v4, bare_t, pub_listener, [], false) != Connections.judge_key(v6, bare_t, pub_listener, [], false),
+		"judge_key separates day 4 and day 6 when a Sexton is claimed in public with no Sexton card")
+	var ctx4: Dictionary = Connections._prepare_key_ctx(v4, bare_t, pub_listener)
+	var ctx6: Dictionary = Connections._prepare_key_ctx(v6, bare_t, pub_listener)
+	check(Connections._judge_key_fast(ctx4, bare_t, pub_listener, [], false) != Connections._judge_key_fast(ctx6, bare_t, pub_listener, [], false),
+		"_judge_key_fast separates day 4 and day 6 when a Sexton is claimed in public with no Sexton card")
 	print("Sexton silence: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
