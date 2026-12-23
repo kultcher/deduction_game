@@ -580,10 +580,13 @@ not NPC memory of the answer as a fact.
   (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions).
 
 - **"I saw my own face"** (Michael, Dec 22). A witness who met the Changeling wearing their face is
-  certain of it; anyone they tell believes it as far as they believe them. To that extent a Changeling is
-  in play and that night's one face was the witness's: a sighting of them that night hardly tells against
-  them, the others seen that night were likelier really there, and other nights' sightings tell a little
-  less. It earns the teller no trust, and it excuses only what clashes with their own account: seen where
+  certain of it; anyone they tell believes it as far as they trust them, and someone who doesn't trust them
+  at all, not at all (Michael, Dec 23; most other words are half believed from anyone). To that extent a
+  Changeling is in play and that night's one face was the witness's: the others seen that night were
+  likelier really there, and other nights' sightings of other people tell a little less. A sighting of the
+  teller that night tells less against them, but their face is at most three times as likely as usual to be
+  the one worn (`OWN_FACE_EXCUSE_MAX`; Michael, Dec 23), so it still counts; what was seen of them on other
+  nights counts as it did. It earns the teller no trust, and it excuses only what clashes with their own account: seen where
   they say they were anyway, the sighting still speaks for them (`says_there`). (`own_faces` in `workshop/live_activity_base.gd`.)
 - **Once the Changeling is really known to be dead, later nights have no stolen faces** (Michael, Dec 22):
   by the listener's own Gravedigger or Executor reading, or one from someone publicly proven innocent.
@@ -921,6 +924,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - 2026-12-23, a "suspicious" case about the listener (playtest 38229): a good soul weighed it like a case about
   anyone else, while evil denied it. → Both deny it, as they do "evil", and its evidence no longer moves a good
   soul's trust either way. (#1296)
+- 2026-12-23, how far "I saw my own face" excuses its teller (Michael, Dec 23): the claim took away 53% to 110%
+  of what a report of its teller had added, a liar's as much as an honest witness's (eight games). → It's
+  believed only as far as the teller is trusted, it leaves reports of the teller on other nights alone, and
+  it makes their face at most three times as likely as usual to be the one worn. In those games it then took
+  away 16% to 62%. Verified with `test_own_face_judge`.
 - 2026-12-23, "I saw my own face" and a dead Changeling (Michael, Dec 22): nobody could tell of meeting their own
   stolen face, and a sighting allowed for one even after the Changeling was hanged. → The claim is weighed as far as
   its teller is believed, and a listener who really knows the Changeling is dead allows for no more faces.

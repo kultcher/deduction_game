@@ -445,7 +445,7 @@ static func view_face_chance(view: Dictionary, night: int, person: String = "") 
 	for p in view.get("people", []):
 		deaths.append(int(d_map.get(str(p.get("id", "")), 2147483647)))
 	var own: Dictionary = own_faces(view.get("cards", []))
-	var fc: float = face_chance(share_told(share, own), deaths, night)
+	var fc: float = face_chance(share_told(share, own, [person]), deaths, night)
 	var innocents: Array = face_innocents(view) if person != "" else []
 	if innocents.is_empty():
 		return face_told(fc, own, night, person)

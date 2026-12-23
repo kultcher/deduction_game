@@ -487,7 +487,10 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			card_doubles[out_i * 2 + 1] = clampf(float(card.get("report_error", nw_err)), nw_err, 0.45)
 		# A Changeling on the script (FlagMayBeFace): this glimpse may be its stolen face, and a
 		# Night Watch list may name a face. Off the script, nothing here changes.
-		var face_share: float = share_told(float(face.get("share", 0.0)), own)
+		var named: Array = []
+		if not own.nights.is_empty():
+			named = card.get("subjects", [card.get("subject", "")]) if kind_code == 1 else card.get("data", {}).get("seen", []) if kind_code == 7 and role_str == "nightwatch" else []
+		var face_share: float = share_told(float(face.get("share", 0.0)), own, named)
 		if face_share > 0.0 and not tolled_nights.has(int(card.get("night", -1))):
 			var c_night: int = int(card.get("night", -1))
 			var fc: float = face_chance(face_share, face.deaths, c_night)
@@ -495,7 +498,6 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			var kept: int = int(glimpsed_mask.get(c_night, 0))  # who has a chance of their own, in [18] and [19]
 			if own.nights.has(c_night):
 				# Whoever told of their own face there keeps its chance; it leaves the others less.
-				var named: Array = card.get("subjects", [card.get("subject", "")]) if kind_code == 1 else card.get("data", {}).get("seen", [])
 				var before: float = fc
 				fc_rest = face_told(fc_rest, own, c_night)
 				fc = face_told(before, own, c_night)

@@ -1763,6 +1763,10 @@ class Workshop:
 	## not how NPCs reason about facts" (Michael, Dec 21).
 	## Passed to `workshop/cs/LiveActivity.cs` via `SolverBackend.sync_tuning()`.
 	const VIGIL_MISS = 0.01
+	## "I saw my own face": the most its teller's face can be likelier than usual to have been the stolen
+	## one that night, for anyone but the witness (Michael, Dec 23; Lantern's eight games). Without it the
+	## claim took away most of what a report of them had added, a liar's as much as an honest witness's.
+	const OWN_FACE_EXCUSE_MAX = 3.0
 	## A good person who was out at night still telling the town "I was home": a person's
 	## guess that most honest people out admit it, and some are hiding a gift or a secret (or
 	## are a Sleepwalker who believes it). So a caught "home" lie from someone who could be
