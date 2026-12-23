@@ -676,6 +676,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   x16.7 above is the case's raw strength without the juror). Someone else's statement as grounds
   is weighed as before. Verified with
   `test_self_clash_challenge`. Golden doesn't move.
+- **2026-12-22 ("Unlikely" removed; Michael, Dec 22):** A Surveyor's count could be called unlikely, but
+  no gift has given one since the Surveyor began saying whether a block's folk share an alignment. →
+  The call is gone from the menus and the judge. A reading can be called Mistaken or a lie. Golden
+  doesn't move.
 - **2026-12-22 (moving a relay challenge to the Medium; Seneschal, Dec 22):** "Mistaken" on the dead
   person's reading became a lie call when the player moved the challenge to the Medium, and
   "Delusional all along" stayed on though that side doesn't offer it. → Both become Mistaken,

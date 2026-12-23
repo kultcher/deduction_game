@@ -473,7 +473,7 @@ func add_modifier(id: String, mode: String, attribution: String = "") -> String:
 			return "Say which side of the relay you're challenging: the Medium's passing-on (a lie or a failed gift) or the dead person's original reading."
 	else:
 		attribution = ""
-	if report.kind != "report" or report.get("testimony_only", false) or mode not in ["misled", "lying", "unlikely", "impaired", "delusional"] or (mode == "unlikely" and (report.get("role", "") != "surveyor" or not report.get("data", {}).has("count"))):
+	if report.kind != "report" or report.get("testimony_only", false) or mode not in RC.MODES:
 		return "This modifier is not supported for that evidence type."
 	# Mistaken needs a cause the script allows that could have fooled this gift (Nov 18).
 	if RC.canonical(mode) == RC.HONEST and not RC.honest_allowed(view, report, attribution):
@@ -922,7 +922,7 @@ func title(id: String) -> String:
 	if node.kind == "contradiction":
 		return "Contradicted home alibi"
 	if node.kind == "modifier":
-		var mode_title: String = {"misled": preload("res://workshop/reading_challenges.gd").HONEST_LABEL + " reading", "lying": "Suspected lie", "unlikely": "Unlikely reading", "impaired": preload("res://workshop/reading_challenges.gd").HONEST_LABEL + " reading", "delusional": preload("res://workshop/reading_challenges.gd").HONEST_LABEL + ": " + preload("res://workshop/reading_challenges.gd").DELUSION_ALL_ALONG_LABEL.to_lower()}.get(node.mode, "")
+		var mode_title: String = {"misled": preload("res://workshop/reading_challenges.gd").HONEST_LABEL + " reading", "lying": "Suspected lie", "impaired": preload("res://workshop/reading_challenges.gd").HONEST_LABEL + " reading", "delusional": preload("res://workshop/reading_challenges.gd").HONEST_LABEL + ": " + preload("res://workshop/reading_challenges.gd").DELUSION_ALL_ALONG_LABEL.to_lower()}.get(node.mode, "")
 		var side_title: String = RELAY_SIDE_TEXT.get(node.attribution, "") if node.has("attribution") else ""
 		return " · ".join(PackedStringArray([mode_title, side_title].filter(func(s): return s != "")))
 	if node.kind == "profile_info":

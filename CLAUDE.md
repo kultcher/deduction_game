@@ -40,6 +40,7 @@ take assigned work and coordinate with the listed owner when it crosses domains.
 | **Herald** | What the player sees and reads: UI, the case board and Workshop UI, art integration, dialogue and voices (`docs/DIALOGUE_DESIGN.md`), and onboarding and the guided tutorial. |
 | **Limner** (visuals) | Visual art and effects: shaders, portrait art treatment (the line boil, `docs/line_boil.md`), animation, and the art pipeline and its tools. Presentation only: never touches the simulation, and golden stays identical. Herald keeps the UI, layout and wiring screens together; Limner coordinates with Herald wherever its work lands in a UI scene. Keeps shaders cheap and says what they cost (speed belongs to Argon). |
 | **Vicar** (design) | Design discussion, brainstorming and documentation, with Michael directly. **Writes no game code.** Owns `DESIGN.md` (its shape and design reasoning; leads still update docs for what they build) and design notes under `docs/design/` (proposals, explorations, options awaiting a decision). Records Michael's decisions, dated, and tells Seneschal which lead should build them. Keeps `CHANGELOG.md` (what changed, by day, in game terms) current from main's merges and the handoff entries. |
+| **Dot** (docs upkeep) | Keeps the core docs true to the game: after each batch of merges, checks `DESIGN.md` and `TUNING_NARRATIVE.md` against the code and updates what has shipped. Changes Markdown only, never records open work as finished, and keeps Michael's dated decisions as they stand. Works on `dot/<topic>` branches and signs handoff entries `Dot`. Vicar still owns `DESIGN.md`'s shape and its design reasoning. |
 | **Coroner** (per playtest) | Playtest review: one fresh session per playtest, started by Seneschal. Replays the log at its own build, explains the decisive moments, and writes `docs/playtests/<seed>.md`, following `docs/playtests/README.md`. Routes bugs and balance findings to the owning lead, proposals to Seneschal, design questions to Vicar. Changes no game code. |
 | **Tally** (on request) | Balance sweeps and analysis. Run as a subagent or a fresh session when asked; not a standing session. |
 | **Steward** (scheduled) | Maintenance: a scheduled task, Monday early morning (US Eastern), a STANDARD pass (Michael, Dec 16: the Thursday DEEP run is off), following `docs/maintenance/README.md`. Opens a PR with `docs/maintenance/<date>.md` and any doc-only fixes; code findings go in the report for the owning lead. |
@@ -132,6 +133,8 @@ resolves `--godot` against the working directory, so a bare `godot` fails every 
   explain, resolve it, then comment `@codex review` (the one `@` mention allowed in
   GitHub text). Its findings have nearly always been real. A follow-up commit that changes
   only strings, docs or tests needs no new review (Michael, Nov 19).
+- **When Codex is over its usage limit,** a fresh Claude review by someone who didn't write the code
+  stands in for it, to the same standard, until Codex is back (Michael, Dec 22). Bailiff arranges it.
 - **How Bailiff checks a PR before merging (Michael, Nov 21; replaces the Nov 19 rule):**
   - **Zero-drift and text-only PRs:** Bailiff relies on CI, with no local re-run. CI's
     golden diff and suites run on the PR merged with main. A speed PR that moves golden

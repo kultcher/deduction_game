@@ -211,12 +211,12 @@ func _test_surveyor_rework_and_workshop() -> void:
 	_check(not solved_sq3.worlds.is_empty() and solved_sq3.worlds.all(func(w): return (int(w.evil) & sq_mask) == 0),
 		"3-home Square same=true clears all 3 residents in 2-evil non-Marked worlds (%d worlds)" % solved_sq3.worlds.size())
 
-	# Challenge gate: 'unlikely' is disabled on new parity Surveyor and enabled only on legacy count Surveyor:
+	# 'Unlikely', a call on a Surveyor's count, was removed (Michael, Dec 22):
 	var c_legacy: Dictionary = {"id": "sv_leg", "fact_id": "sv_leg", "kind": "report", "source": people[0].id,
 		"role": "surveyor", "night": 0, "observed_at": {"day": 0, "phase": "night"}, "data": {"count": 2}, "text": "2 blocks."}
 	view.cards.append(c_legacy)
-	_check(not ReadingChallenges.valid(view, "sv_same", {"mode": "unlikely", "supports": []}) and ReadingChallenges.valid(view, "sv_leg", {"mode": "unlikely", "supports": []}),
-		"ReadingChallenges restricts 'unlikely' mode to legacy count-based Surveyor cards")
+	_check(not ReadingChallenges.valid(view, "sv_same", {"mode": "unlikely", "supports": []}) and not ReadingChallenges.valid(view, "sv_leg", {"mode": "unlikely", "supports": []}),
+		"no Surveyor reading can be called 'unlikely', not even an old count")
 
 
 func _test_chronicler_sim_and_workshop() -> void:
@@ -880,7 +880,7 @@ func _ui() -> void:
 	editor.answer_window.hide()
 	check(str(editor.canvas.body(evidence)).contains("Red Herring"), "closed Seer card displays its registration explanation")
 	editor._context(evidence)
-	check(editor.context_menu.is_item_disabled(editor.context_menu.get_item_index(202)), "Unlikely stays visible but disabled for unsupported reading types")
+	check(editor.context_menu.get_item_index(202) < 0 and editor.context_menu.get_item_index(201) >= 0, "the menu offers no Unlikely call, and still offers Lying")
 	editor.context_menu.hide()
 	editor.queue_free()
 	await process_frame
