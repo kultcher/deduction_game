@@ -30,6 +30,7 @@ func _init() -> void:
 	_caught_out_opener()
 	_ask_why_free()
 	_reading_clause()
+	_retold_confessions()
 	_saw_nobody_markers()
 	_public_sighting_subject()
 	_own_standouts()
@@ -140,6 +141,29 @@ func _reading_clause() -> void:
 	var st: String = MindMeeting._info_intent(w, n, e)["statement"]
 	_check(st == "Last night, I learned that a Surveyor was abroad on the Square.", "one time phrase, one full stop: %s" % st)
 	_check(MindMeeting.reading_body("on Chapel Hill I sensed 1 evil..") == "on Chapel Hill I sensed 1 evil", "reading_body strips closing punctuation")
+
+## 6c: a Confessor's reading is kept in their own voice. Passed on, it carries only what was read
+## (playtests 84166, note 2, and 38229, note 3).
+func _retold_confessions() -> void:
+	var w = _game().w
+	var role = load("res://sim/content.gd").role_def("confessor")
+	var nm = func(id: String) -> String: return w.by_id[id].name
+	var who = w.living_good()[0]
+	var bad: Array = []
+	var lines: Array = []
+	for data in [{"target": who.id, "good": true, "loc": "smithy"}, {"forgot": true, "loc": "chapel"}]:
+		for speaker in w.npcs:
+			# Built as the role builds it: its own voiced text beside its data.
+			var e: Dictionary = {"role": "confessor", "day": 1, "data": data, "text": role._spoken_text(data, nm, speaker.id)}
+			var body: String = Social._anonymize_reading_text(w, speaker.id, e) if speaker != who else ""
+			for said in [Social.reading_clause(w, e), body, role.content().role_def("medium").medium_text(w, speaker, {"type": "reading", "entry": e}).get_slice("never told us: ", 1)]:
+				if said == "":
+					continue
+				if not lines.has(said):
+					lines.append(said)
+				if ". " in said or said[0] != said[0].to_lower() or "Disappointingly" in said:
+					bad.append(said)
+	_check(bad.is_empty() and lines.size() == 2, "every speaker's confession is retold the same plain way: %s %s" % [lines, bad.slice(0, 3)])
 
 ## 6b: an alibi that already says "didn't see a soul" isn't followed by "saw nobody".
 func _saw_nobody_markers() -> void:
