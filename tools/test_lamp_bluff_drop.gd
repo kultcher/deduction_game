@@ -79,6 +79,7 @@ func _init() -> void:
 	_readings()
 	_spares()
 	_committed()
+	_off_the_reveal()
 	_guesses()
 	print("Lamplighter bluff drop: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
@@ -180,6 +181,21 @@ func _committed() -> void:
 	t.m.claimed_role = ""
 	t.w.evil_plan["bluffs"][t.m.id] = "sexton"
 	check(not Lamp.drop(t.w, t.m), "the Sexton isn't covered")
+
+
+## A count it had made up goes with the bluff: it's off the end-of-case list of lies told, and kept in the log
+## under its own name (Bailiff, Dec 23: main's nightly found one listed). The count is made by the night's own step.
+func _off_the_reveal() -> void:
+	var t: Dictionary = _deal(["nightwatch"], ["dowser"])
+	Evil.make_fake_info(t.w)
+	var listed: Callable = func(kind): return t.w.dlog.entries.filter(func(e): return e["type"] == kind and e["actor"] == t.m.id and str(e["data"].get("role", "")) == "lamplighter")
+	var made: Array = t.m.info_log.filter(func(e): return e.get("fake", false) and str(e.get("role", "")) == "lamplighter")
+	check(made.size() == 1 and listed.call("fake_info").size() == 1, "it has made up a count, on the list for the reveal")
+	var text: String = str(made[0].get("text", "")) if not made.is_empty() else "?"
+	t.w.public_claims.append({"day": 1, "who": _holder(t.w, "nightwatch").id, "role": "nightwatch"})
+	check(Lamp.drop(t.w, t.m), "then it drops the Lamplighter")
+	check(listed.call("fake_info").is_empty() and listed.call("fake_info_dropped").size() == 1, "nobody heard the count, so it's off the list, and still in the log")
+	check(not text in load("res://game/game_screens.gd")._lies(t.g), "and the reveal doesn't show it")
 
 
 func _guesses() -> void:
