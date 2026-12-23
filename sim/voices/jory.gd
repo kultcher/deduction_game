@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "I was out at night because I'm the {role}! That's the whole reason!",
 	"defence_lying": "Wait—then {source} is lying! Straight up lying! Ask why they're pointing at me!",
 	"defence_lying_alone": "{source} is lying! Straight up lying! Ask why they're pointing at me!",
+	"defence_lying_night": "{source}'s word on {when}? Made up! I was home that night! Ask why they're pointing at me!",   # Michael, Dec 22
 	"press_witness_lying": "{witness}'s lying! They never saw me!",
 	"defence_lied": "{source} lied! I know they're gone, but they did!",
 	"doubt_own_gift": "Wait, my readings feel all wrong! What if something messed with my gift?",

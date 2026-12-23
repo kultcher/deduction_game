@@ -79,6 +79,7 @@ const LINES = {
 	"defence_reveal": "Of course I was out after dark, dear—I'm the {role}. That's the work.",
 	"defence_lying": "Well, if that's what {source} says, then {source} is lying through their teeth.",
 	"defence_lying_alone": "{source} is lying through their teeth, and that's the long and short of it.",
+	"defence_lying_night": "{source}'s word on {when} is a bad egg. I was home that night, and I'd like to know why they'd tell you different.",   # Michael, Dec 22
 	"press_witness_lying": "{witness} never saw me. That's a lie.",
 	"defence_lied": "{source} lied, rest them, and that's the long and short of it.",
 	"doubt_own_gift": "My readings have gone sour somehow. I fear something's soured the gift itself.",
