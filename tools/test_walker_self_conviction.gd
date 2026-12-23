@@ -81,7 +81,9 @@ func _init() -> void:
 		"data": {"target": "b", "block": "market", "saved": true},
 	}
 	var q_w_saved: float = CaseEval.chance_content(v_w, w_saved)
-	_check(is_equal_approx(q_w_saved, 0.5), "warden save claim: keeps chance_content 0.5 (q=%.3f)" % q_w_saved)
+	# A save says "the soul I guarded is good": where the Warden is good, 4 of the other 6 are. A fixed
+	# 0.5 here credited the teller for it (Michael, Dec 22: a save's credit to its Warden comes apart).
+	_check(is_equal_approx(q_w_saved, 4.0 / 6.0), "warden save claim: chance_content is the town's own share of good souls (q=%.3f)" % q_w_saved)
 
 	# 2. Night Watch report on a block (night 1, duty_only isolates teller's own movement factor).
 	var v_nw: Dictionary = _base_view()
