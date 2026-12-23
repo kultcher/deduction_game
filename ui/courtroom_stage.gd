@@ -55,6 +55,7 @@ var speaker_label: Label
 var speech: FormattedLabel
 var muted_banner: Label
 var status_pill: Label
+var votes_line: Label          # what the vote needs, on its own line of the pill
 var continue_button: Button
 var clear_button: Button
 var auto_toggle: CheckBox
@@ -72,10 +73,12 @@ var queue: Array = []          # {speaker, name, text, expression, log}; log-onl
 var current: Dictionary = {}
 var auto_advance: bool = false
 var status_for: Callable       # speaker id -> the status pill's text
+var votes_for: Callable        # -> what the vote needs, or ""
 var _reveal_position: float = 0.0
 var _reveal_total: int = 0
 var _hold: float = 0.0
 var _delay: float = 0.0        # a beat before the first speaker (the dusk arrival)
+const BlockPanel = preload("res://ui/block_panel.gd")
 var _built: bool = false
 
 
@@ -154,6 +157,15 @@ void fragment() {
 	status_pill.add_theme_stylebox_override("normal", pill_style)
 	status_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(status_pill)
+	votes_line = Label.new()
+	votes_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	votes_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	votes_line.add_theme_font_size_override("font_size", 14)
+	votes_line.add_theme_color_override("font_color", Color("f3e4c2"))
+	votes_line.clip_text = true   # its height is _fit_pill's, not what a width of nothing once asked for
+	votes_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(votes_line)
+	resized.connect(_fit_pill)
 	bubble = PanelContainer.new()
 	bubble.anchor_left = 0.46
 	bubble.anchor_top = 0.14
@@ -346,6 +358,8 @@ func set_status(text: String) -> void:
 	_build()
 	status_pill.text = text
 	status_pill.visible = text != ""
+	votes_line.text = str(votes_for.call()) if text != "" and votes_for.is_valid() else ""
+	_fit_pill()
 
 
 ## Wait `seconds` before the first speaker comes forward (the meeting's dusk arrival).
@@ -353,6 +367,41 @@ func hold_for(seconds: float) -> void:
 	_build()
 	_delay = maxf(_delay, seconds)
 
+
+## Below this width the pill can't hold who's on the block beside the phase and the breadcrumbs.
+const NARROW_PILL := 490.0
+## The least height left for the speech before the votes needed go: the bar under the circle has them.
+const SPEECH_ROOM := 150.0
+
+func narrow() -> bool:
+	return size.x * 0.52 < NARROW_PILL
+
+## Where MeetingView puts who's on the block: the pill's left, or a line of its own under the breadcrumbs.
+func block_rect() -> Rect2:
+	var at := Vector2(size.x * 0.46 + 2.0, size.y * 0.02)
+	return Rect2(at + Vector2(0, PILL_CRUMB_ROOM - 4.0), Vector2(size.x * 0.52 - 4.0, BlockPanel.LINE_HEIGHT)) if narrow() else Rect2(at, BlockPanel.SIZE)
+
+## The pill holds who's on the block and the phase, and under them what the vote needs. The speech
+## starts under it all.
+func _fit_pill() -> void:
+	if not _built or size.y <= 0.0:
+		return
+	var style: StyleBoxFlat = status_pill.get_theme_stylebox("normal")
+	style.content_margin_left = 8.0 if narrow() else BlockPanel.SIZE.x + 8.0
+	style.content_margin_top = PILL_CRUMB_ROOM + (BlockPanel.LINE_HEIGHT if narrow() else 0.0)
+	var wide: float = size.x * 0.52
+	var tall: float = maxf(size.y * 0.10, style.content_margin_top + 34.0)
+	var votes_h: float = 0.0
+	if votes_line.text != "":
+		votes_h = votes_line.get_theme_font("font").get_multiline_string_size(votes_line.text, HORIZONTAL_ALIGNMENT_CENTER, wide - 24.0, 14).y + 8.0
+	votes_line.visible = votes_h > 0.0 and size.y * 0.66 - tall - votes_h >= SPEECH_ROOM
+	if votes_line.visible:
+		votes_line.position = Vector2(size.x * 0.46 + 12.0, size.y * 0.02 + tall - 1.0)
+		votes_line.size = Vector2(wide - 24.0, votes_h - 8.0)
+		tall += votes_h
+	style.content_margin_bottom = 8.0 + (votes_h if votes_line.visible else 0.0)
+	status_pill.offset_bottom = tall - size.y * 0.10
+	bubble.offset_top = tall - size.y * 0.10
 
 func busy() -> bool:
 	return not current.is_empty() or not queue.is_empty()

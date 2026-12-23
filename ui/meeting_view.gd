@@ -18,6 +18,7 @@ const Sfx = preload("res://ui/sfx.gd")
 const C = preload("res://sim/content.gd")
 const UITheme = preload("res://ui/theme.gd")
 const CourtroomStage = preload("res://ui/courtroom_stage.gd")
+const BlockPanel = preload("res://ui/block_panel.gd")
 
 const STEP = 0.5          # seconds per seat as the hand goes round
 const IN = 0.24           # how far a yes voter steps in (fraction of the ring radius)
@@ -51,6 +52,7 @@ var _callouts: Dictionary = {}     # id -> what they say as their vote is counte
 var _callout_on: Dictionary = {}   # id -> true once their vote has landed
 var _heads: Dictionary = {}        # id -> their standee's rect this frame
 var stage                    # the courtroom stage overlay
+var block_panel              # ui/block_panel.gd: who's on the block
 var _deferred: Dictionary = {}   # a vote waiting for the speakers before it
 var _after_count: Array = []     # speech to show once the hand has gone round
 var _explaining: bool = false    # the stage is showing what was said after the count
@@ -63,6 +65,11 @@ func _init() -> void:
 	add_child(stage)
 	stage.finished.connect(_on_stage_finished)
 	stage.status_for = _status_for
+	stage.votes_for = func() -> String: return g.vote_requirement_text() if g != null and not g.w.meeting.get("pending", {}).is_empty() and g.state in ["meeting", "nomination"] else ""
+	block_panel = BlockPanel.new()
+	add_child(block_panel)
+	stage.visibility_changed.connect(_place_block)
+	resized.connect(_place_block)
 
 func set_game(game) -> void:
 	g = game
@@ -163,11 +170,13 @@ func presenting() -> bool:
 
 func _count_done() -> void:
 	if _after_count.is_empty():
+		_show_block()
 		if not stage.busy():
 			settled.emit()
 		return
 	var later: Array = _after_count
 	_after_count = []
+	_show_block()
 	_explaining = true
 	_push_after_count(later)
 	if not stage.busy():   # nobody spoke after the tally: it was all for the log
@@ -223,13 +232,23 @@ func _status_for(speaker: String) -> String:
 		phase = "Podium Press" if pend.get("press", "") in ["done", "skipped", "closed"] else "Nominee's Defence"
 	else:
 		phase = "Town Speaks"
-	var parts: Array = [phase]
+	return phase
+
+## Who's on the block, as the town has seen it so far: a count that's still going, or waiting for a
+## speaker to finish, keeps the block as it stood.
+func _show_block() -> void:
+	if g == null or counting():
+		return
+	var m: Dictionary = g.w.meeting
 	var blk: String = m.get("block", "")
-	if blk != "" and g.w.by_id.has(blk) and phase != "Last Words":
-		parts.append("On the block: %s (%d)" % [g.w.by_id[blk].name, m.get("block_count", 0)])
-	if not pend.is_empty() and g.state in ["meeting", "nomination"]:
-		parts.append(g.vote_requirement_text())
-	return " · ".join(PackedStringArray(parts.filter(func(x): return x != "")))
+	block_panel.show_block(blk, g.w.by_id[blk].name if g.w.by_id.has(blk) else "", int(m.get("block_count", 0)))
+	_place_block()
+
+func _place_block() -> void:
+	var at: Rect2 = stage.block_rect() if stage.visible else _tally_rect(_tally_height())
+	var line: bool = stage.narrow() if stage.visible else _narrow_bar()
+	block_panel.set_line(at.size.x if line else 0.0)
+	block_panel.position = at.position + (Vector2(0, 4) if line and not stage.visible else Vector2.ZERO)
 
 ## Called after every command: start counting a new vote, or reset for a new nomination.
 func refresh() -> void:
@@ -255,6 +274,7 @@ func refresh() -> void:
 			_deferred = results.back()   # count once the speakers before it are done
 		else:
 			_start(results.back())
+	_show_block()
 	queue_redraw()
 
 func finish() -> void:
@@ -634,9 +654,13 @@ func _draw_center(c: Vector2, nominee: String, nominator: String) -> void:
 	if by != "":
 		_label(c - Vector2(0, rad + fs * 0.6), "nominated by " + by, int(fs * 0.8), false, false)
 
-func _draw_tally() -> void:
-	var m: Dictionary = g.w.meeting
-	var fs = 17
+const TALLY_FONT := 17
+
+## The bar under the circle: what the vote needs or how the count stands. Who's on the block is at its
+## left end (block_panel).
+func _tally_text() -> String:
+	if g == null:
+		return ""
 	var lines: Array = []
 	if not _res.is_empty() and _res.has("order"):
 		var count = 0
@@ -655,21 +679,33 @@ func _draw_tally() -> void:
 			lines.append("Counting... (click to finish)")
 	else:
 		lines.append(g.vote_requirement_text())
-	var blk: String = m.get("block", "")
-	if animating():
-		pass  # don't give the count away before the hand gets there
-	elif blk != "":
-		lines.append("On the block: %s (%d)" % [g.w.by_id[blk].name, m.get("block_count", 0)])
-	elif m.get("block_count", 0) > 0:
-		lines.append("Block empty after a tie at %d" % m["block_count"])
-	# Wrap explanatory counts inside the panel instead of clipping a long one-line strip.
-	var txt = "\n".join(PackedStringArray(lines.filter(func(x): return x != "")))
-	var width = maxf(1.0, size.x - 44.0)
-	var height = _font.get_multiline_string_size(txt, HORIZONTAL_ALIGNMENT_CENTER, width, fs).y
-	var r = Rect2(14, size.y - height - 18, width + 16, height + 12)
+	return "\n".join(PackedStringArray(lines.filter(func(x): return x != "")))
+
+## Too narrow for who's on the block to sit beside the text (a larger UI scale): it goes on a line above.
+func _narrow_bar() -> bool:
+	return size.x < 620.0
+
+func _tally_width() -> float:
+	return maxf(1.0, size.x - 28.0 - 24.0 - (0.0 if _narrow_bar() else BlockPanel.SIZE.x))
+
+## Explanatory counts wrap inside the bar instead of running off it.
+func _tally_height() -> float:
+	return _font.get_multiline_string_size(_tally_text(), HORIZONTAL_ALIGNMENT_CENTER, _tally_width(), TALLY_FONT).y
+
+func _tally_rect(text_height: float) -> Rect2:
+	var tall: float = text_height + 12.0 + BlockPanel.LINE_HEIGHT if _narrow_bar() else maxf(text_height + 12.0, BlockPanel.SIZE.y)
+	return Rect2(14, size.y - tall - 6.0, size.x - 28.0, tall)
+
+func _draw_tally() -> void:
+	var height: float = _tally_height()
+	var r: Rect2 = _tally_rect(height)
 	draw_rect(r, Color(0.07, 0.09, 0.14, 0.85))
 	draw_rect(r, UITheme.color("border").darkened(0.2), false, 1.0)
-	draw_multiline_string(_font, r.position + Vector2(8, fs + 6), txt, HORIZONTAL_ALIGNMENT_CENTER, width, fs, -1, UITheme.color("accent"))
+	var at := Vector2(12.0, BlockPanel.LINE_HEIGHT + 6.0) if _narrow_bar() else Vector2(BlockPanel.SIZE.x + 12.0, (r.size.y - height) * 0.5)
+	draw_multiline_string(_font, r.position + at + Vector2(0, _font.get_ascent(TALLY_FONT)), _tally_text(),
+		HORIZONTAL_ALIGNMENT_CENTER, _tally_width(), TALLY_FONT, -1, UITheme.color("accent"))
+	if not stage.visible:
+		_place_block()   # the bar's height follows its text
 
 # ---------------------------------------------------------------- input
 
