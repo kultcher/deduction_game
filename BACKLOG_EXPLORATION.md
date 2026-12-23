@@ -36,6 +36,7 @@ needed; **[deferred]** = held for bigger design work.
   11. The Revenant frame's follow-ups
   12. NPCs search for totems
   13. Should a bus earn evil trust?
+  14. Evil clears a good soul to gain credibility
 - [Numbers](#numbers)
   1. Storyteller control over trace types
   2. Window sightings rise as the town grows watchful
@@ -243,6 +244,13 @@ needed; **[deferred]** = held for bigger design work.
   halves, agrees: a bus buys at most a day's small cover, and the Demon voting against its Minion
   costs it. Revisit after a playtest. Moved here with the three above when Smarter evil was narrowed
   (Dec 21; a small call, not Michael's). `[watch]`
+
+- **Evil clears a good soul to gain credibility** (Michael, Dec 22, from playtest 84166). An evil bluffer, a false
+  Confessor say, gives a reading that calls someone good, so that person and the town trust the bluffer more.
+  Michael: "it would be a pretty dastardly play by an evil trying to gain credibility." It came up over Odette
+  clearing Fenwick, though Odette really was the Confessor. Evil may already do some of this by accident when it
+  makes up readings; nobody has checked. Owner **Beadle**, with **Lantern** on how a listener should weigh being
+  cleared by someone. [tentative]
 
 ## Numbers
 
