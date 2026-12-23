@@ -583,7 +583,8 @@ not NPC memory of the answer as a fact.
   certain of it; anyone they tell believes it as far as they believe them. To that extent a Changeling is
   in play and that night's one face was the witness's: a sighting of them that night hardly tells against
   them, the others seen that night were likelier really there, and other nights' sightings tell a little
-  less. It earns the teller no trust. (`own_faces` in `workshop/live_activity_base.gd`.)
+  less. It earns the teller no trust, and it excuses only what clashes with their own account: seen where
+  they say they were anyway, the sighting still speaks for them (`says_there`). (`own_faces` in `workshop/live_activity_base.gd`.)
 - **Once the Changeling is really known to be dead, later nights have no stolen faces** (Michael, Dec 22):
   by the listener's own Gravedigger or Executor reading, or one from someone publicly proven innocent.
   Anyone else's word leaves the faces as they were. (`mark_faces_end` in `workshop/live_activity_profiles.gd`.)

@@ -80,6 +80,17 @@ func _init() -> void:
 	print("c, seen another night: x%.2f; with d's own face told x%.2f" % [n0, n1])
 	check(n1 < n0 and n1 > 1.0, "on another night a sighting tells a little less, not nothing")
 	check(is_equal_approx(_lr([own], "d"), 1.0) and is_equal_approx(_lr([own], "c"), 1.0), "by itself the claim says nothing of its teller or anyone else")
+	# A Night Watch reported on its own watch: the sighting backs its word, face or no face (Beadle,
+	# seed 813025). Reported off it, the face explains the clash.
+	var watch: Dictionary = {"id": "nw", "fact_id": "nw", "kind": "report", "role": "nightwatch", "source": "d", "night": 1, "data": {"block": "docks", "seen": []}, "observed_at": {"day": 1, "phase": "night"}, "hearing_weight": 0.8}
+	var off_watch: Dictionary = _card("so", "sighting", "a", "d", 1, "hill")
+	var w0: float = _lr([watch, seen_d], "d")
+	var w1: float = _lr([watch, seen_d, own], "d")
+	var o0: float = _lr([watch, off_watch], "d")
+	var o1: float = _lr([watch, off_watch, own], "d")
+	print("a Night Watch seen on its watch: x%.2f, with its own face told x%.2f; seen elsewhere x%.2f, told x%.2f" % [w0, w1, o0, o1])
+	check(w0 < 0.7 and w1 < 0.7, "seen where it says it was, telling of the face doesn't cost it that support")
+	check(o0 > 2.0 and log(o1) < 0.5 * log(o0), "seen elsewhere, the face explains it")
 	# Off a Changeling script, and on a night the bell tolled.
 	var none: Array = ["poisoner", "revenant", "scion"]
 	check(is_equal_approx(_lr([seen_d, home_d], "d", none), _lr([seen_d, home_d, own], "d", none)), "with no Changeling on the script it changes nothing")

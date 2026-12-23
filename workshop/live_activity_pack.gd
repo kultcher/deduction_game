@@ -502,7 +502,9 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 				for who in own.nights[c_night]:
 					if who in named and id_idx.has(who):
 						kept = (kept if kind_code != 1 else 0) | (1 << int(id_idx[who]))
-						fc = maxf(fc, face_told(before, own, c_night, who))
+						# Seen where they say they were anyway, there's nothing for the face to explain.
+						var there: String = str(card.get("block", "")) if kind_code == 1 else str(card.get("data", {}).get("block", ""))
+						fc = maxf(fc, before if says_there(cards, who, c_night, there, range(ids.size()).filter(func(h): return homes[h] == _block_code(there)).map(func(h): return ids[h])) else face_told(before, own, c_night, who))
 			if kind_code == 1 and face_eligible(card, ids):
 				card_ints[off + 1] |= (1 << 17)
 				# By person, like a list below: one glimpse may name several people, and an innocent
