@@ -2,6 +2,7 @@
 extends RefCounted
 const C = preload("res://sim/content.gd")
 const UITheme = preload("res://ui/theme.gd")
+const NameColours = preload("res://ui/name_colours.gd")
 const LIMIT = 8
 ## How soon after its panel closes a press on the menu's button counts as the same click.
 const RECLICK_MS = 250
@@ -211,6 +212,7 @@ static func show_columns(menu: PopupMenu) -> void:
 			var tip_lines: Array = [menu.get_item_tooltip(index), menu.get_item_text(index) if button.clip_text else ""]
 			button.tooltip_text = "\n".join(PackedStringArray(tip_lines.filter(func(t): return t != "")))
 			button.disabled = menu.is_item_disabled(index)
+			NameColours.ink(button, NameColours.person_in(menu.get_item_text(index)))   # (Michael, Dec 22)
 			button.set_meta("menu_index", index)
 			if menu.is_item_checkable(index) or menu.is_item_radio_checkable(index):
 				# A box, ticked or not, says "this is a setting" before it's on (Limner).

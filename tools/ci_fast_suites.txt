@@ -182,6 +182,7 @@ test_plaque_menus
 test_player_failed_gift
 test_player_sightings
 test_playtest_23973
+test_playtest_32927_ui
 test_playtest_52102
 test_playtest_89077
 test_playtest_90470
