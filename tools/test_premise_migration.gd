@@ -82,6 +82,21 @@ func _run() -> void:
 	ed._undo = {"canvas": saved.duplicate(true), "root": minion, "files": {}}
 	ed._undo_remove()
 	check(ed.board.nodes[minion].conclusion.type == "evil" and ed.board.nodes[conflict].conclusion.is_empty(), "an undo snapshot from before the trim is brought up to date too")
+	# Two premises came off the menu (Michael, Dec 23), but one already on the board keeps its own.
+	var Fields = preload("res://ui/live_workshop_fields.gd")
+	var target: String = who.id
+	Fields.field_popup(ed, minion, "type")
+	var shown: Array = ed._field_target["values"]
+	ed.field_menu.hide()
+	check(not ("notdemon" in shown) and not ("inconsistent" in shown), "neither \"is not the Demon\" nor \"readings that don't fit together\" is offered (%s)" % [shown])
+	check(["evil", "suspicious", "good", "demon"].all(func(t): return t in shown), "the everyday premises still are")
+	for old in ["notdemon", "inconsistent"]:
+		var held: String = _old_premise(ed.board, target, old, Vector2(0, 900))
+		Fields.field_popup(ed, held, "type")
+		var own: Array = ed._field_target["values"]
+		ed.field_menu.hide()
+		check(old in own and own.filter(func(t): return t in ed.OFF_MENU).size() == 1, "a premise already saying \"%s\" keeps it in its menu, and only that one" % ed.board.PREMISE_TEXT[old])
+	check(not ("turned" in Fields.types_offered(ed, "evil", target, false)) and "turned" in Fields.types_offered(ed, "evil", target, true), "\"was turned\" is offered once a curse has fallen")
 	print("Premise migration: %d checks, %d failures" % [checks, fails])
 	scene.queue_free()
 	quit(1 if fails else 0)
