@@ -1,7 +1,7 @@
 # Surveyor
 
 **Status:** first draft, for Michael's comments (Dec 22, 2026). Quill has confirmed rows 3
-and 4 of Part 3; the leads haven't checked the rest yet.
+and 4 of Part 3, and Lantern the judge; the leads haven't checked the rest yet.
 Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated.
@@ -160,6 +160,19 @@ day 1 meeting, 89% by day 2 and 99% by day 3. Worked out from the constants, not
 - **Someone living elsewhere** can come under suspicion from a "same": that block is most likely all good, so the
   evil must be somewhere else.
 - **In the Workshop,** the player marks which residents registered as evil, and which did because they're Marked.
+
+  How likely each person is to be evil after one reading. It was 33% before:
+
+  | Reading | Marked on the script? | On the block | Elsewhere |
+  |---|---|---|---|
+  | "Same" | No | 24% | 40% |
+  | "Mixed" | No | 40% | 29% |
+  | "Same" | Yes | 29% | 35% |
+  | "Mixed" | Yes | 35% | 31% |
+
+  So both answers say much less when Marked is on the script. *Lantern, Dec 22: one hand-set town of seven, two
+  residents on the block, and a listener who fully trusts the Surveyor.*
+
 - **Its self-doubt** works as for any gift.
 - **Hinting at its gift,** a Surveyor speaks of the town's affairs: "its streets, its quarrels and its whispers".
 
@@ -223,5 +236,5 @@ flips) are written into `surveyor.gd`, not in `tuning.gd`.
 | 1 | No evil bluff clears the Demon frame (Dec 12) | A Surveyor bluff can. The check that stops other bluffs doesn't understand "same" and "mixed"; only the broken gift has its own. In my sample, 7% of first drafts in a town of seven and 4% in a town of ten cleared the frame, and the check caught none. A liar's later self-check could still change some. An invented dead Surveyor's reading isn't covered either. | Beadle |
 | 2 | Likely to reveal on day 1 | About 45% at the day 1 meeting with middling traits, so slightly more often day 2. Reveal timing for every role is deferred to an overhaul. | Michael |
 | 3 | When the first night leans evil, an all-good block is always called mixed, and any other block is wrong three times in four: about 9 times in 10 overall (Michael, Dec 22) | Always wrong on Balanced and Spiteful, except to protect the Demon frame, so the answer can simply be turned around. Quill confirmed it (2,168 of 2,168 draws on Balanced, about 80% on Friendly) and is building the change. | Quill |
-| 4 | The judge assumes 65% for every reader, whatever the Storyteller's setting (Michael, Dec 6; confirmed for the Surveyor, Dec 22) | As ruled. The real rate for the Surveyor is 80% on Balanced and Spiteful, and 50% on Friendly, because it only reads on the first night. So people slightly underrate the Mark as the reason for a "mixed". Accepted: matching the real rate would tell the town which setting is on. | Nobody |
+| 4 | The judge assumes 65% for every reader, whatever the Storyteller's setting (Michael, Dec 6; confirmed for the Surveyor, Dec 22) | As ruled. The real rate for the Surveyor is 80% on Balanced and Spiteful, and 50% on Friendly, because it only reads on the first night. So people underrate the Mark as the reason for a "mixed" on Balanced and Spiteful, and overrate it on Friendly. Accepted: matching the real rate would tell the town which setting is on. | Nobody |
 | 5 | Not ruled | When the person evil is framing shares a block with a teammate, the bluffer usually says "mixed", which is true. On a two-person block that points at the teammate as much as at the frame. | Beadle |
