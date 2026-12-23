@@ -172,6 +172,8 @@ const LINES = {
 	"chime_partly": "Maybe. I've questions yet.",
 	"chime_unconvinced": "You've not convinced me.",
 	"chime_other": "You've not convinced me. Watch {name}.",
+	"chime_no_hang": "Fine. Still not hanging them.",   # Michael, Dec 22
+	"chime_would_hang": "I don't see it, but I'm hanging them anyway.",   # Michael, Dec 22
 	"augur_reading_hot": "Hot. In the {phase} of {day}, at {building}, the Demon was there with me.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was close.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, nothing evil near me.",
@@ -205,7 +207,7 @@ const LINES = {
 	"present_partial_near": "You're nearly there. Give me a little more and I'll vote against {target}.",   # Michael, Dec 15
 	"present_partial_far": "It moves me a little. I'm still a long way off voting against {target}.",   # Michael, Dec 15
 	"present_accept_no_hang": "Fine, you've changed my mind. You haven't talked me into hanging {target}.",   # Michael, Dec 22
-	"present_reject_would_hang": "That tells me nothing. You needn't have bothered: I'm already voting to hang {target}.",   # Michael, Dec 22
+	"present_reject_would_hang": "I don't quite see it. You needn't have bothered, though: I'm already voting to hang {target}.",   # Michael, Dec 22
 	"present_unmoved": "That pile of talk doesn't change my mind about {target} one bit.",
 	"present_already": "I already had {target} marked down for that before you walked over.",
 	"present_already_clear": "I'd already worked that out about {target} before you walked over.",

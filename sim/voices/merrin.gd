@@ -172,6 +172,8 @@ const LINES = {
 	"chime_partly": "Perhaps, yet dread gnaws at me!",
 	"chime_unconvinced": "No, no, this cannot be!",
 	"chime_other": "Not that! I dread it's {name}!",
+	"chime_no_hang": "True, alas! But not the gallows!",   # Michael, Dec 22
+	"chime_would_hang": "Can it be so? Yet to the gallows with them!",   # Michael, Dec 22
 	"augur_reading_hot": "Hot! Hot! In the {phase} of {day}, at {building}, the Demon was there with me! Heaven help us!",
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil was close by! I knew it!",
 	"augur_reading_cold": "Cold, thank heaven. In the {phase} of {day}, at {building}, no evil came near me.",
@@ -207,7 +209,7 @@ const LINES = {
 	"present_partial_near": "Oh, that very nearly persuades me! A little more, and I'd vote against {target}!",   # Michael, Dec 15
 	"present_partial_far": "It stirs me a little, but I'm a long way yet from voting against {target}!",   # Michael, Dec 15
 	"present_accept_no_hang": "Oh, you've swayed me, you have! But to hang {target}? I can't, not on this!",   # Michael, Dec 22
-	"present_reject_would_hang": "That tells me nothing new, and it hardly matters! I already mean to see {target} hang!",   # Michael, Dec 22
+	"present_reject_would_hang": "I wonder at that, truly, but it hardly matters! I already mean to see {target} hang!",   # Michael, Dec 22
 	"present_unmoved": "Even with all those whispers laid out, my sense of {target} remains unmoved!",
 	"present_already": "My poor nerves had already reached that very conclusion about {target}!",
 	"present_alt_accept": "True, {demon} may yet be the fiend with {accomplice} in league beside them, yet even so, my view of {target} has darkened!",

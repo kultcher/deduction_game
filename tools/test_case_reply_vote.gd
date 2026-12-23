@@ -110,6 +110,7 @@ func _lines(w, l, t, conc: Dictionary) -> void:
 		var r: Dictionary = Presentations.render_workshop_reply(w, l, conc, [t.id], assessment, {"people": [], "listener": {}},
 			{"selected": ["c1"]}, c[0], false, false, "canonical", {}, null, c[1])
 		var want: String = str(Voices.VOICES[l.id][c[2]]).replace("{target}", t.name)
+		check(str(r.get("vote_reply", "")) == c[1], "%s, %s: the short answer is told the same" % [c[0], c[1] if c[1] != "" else "plain"])
 		check(str(r.reply_key) == c[2] and want in str(r.text), "%s, %s: %s" % [c[0], c[1] if c[1] != "" else "plain", r.text])
 	var solid: Dictionary = assessment.duplicate(true)
 	solid.reasoning.status = "entailed_in_attention"
@@ -122,3 +123,10 @@ func _lines(w, l, t, conc: Dictionary) -> void:
 			["reject", "would_hang", "present_reject_would_hang"], ["reject", "", "present_unmoved"]]:
 		var rl: Dictionary = Presentations.render_workshop_reply(w, l, conc, [t.id], lost, {"people": [], "listener": {}}, {"selected": ["c1"]}, c[0], false, false, "canonical", {}, null, c[1])
 		check(str(rl.reply_key) == c[2], "out of tries, %s, %s: %s" % [c[0], c[1] if c[1] != "" else "plain", rl.text])
+	# After another clause it still counts; where the reply keeps other words, it doesn't.
+	var circ: Dictionary = assessment.duplicate(true)
+	circ.path_kind = "pattern"
+	var rc: Dictionary = Presentations.render_workshop_reply(w, l, conc, [t.id], circ, {"people": [], "listener": {}}, {"selected": ["c1"]}, "accept", false, false, "canonical", {}, null, "no_hang")
+	check(str(rc.reply_key) == "present_circumstantial_only" and str(rc.get("vote_reply", "")) == "no_hang", "said after \"only circumstantial\": %s" % rc.text)
+	var ra: Dictionary = Presentations.render_workshop_reply(w, l, conc, [t.id], assessment, {"people": [], "listener": {}}, {"selected": ["c1"]}, "reject", true, false, "canonical", {}, null, "would_hang")
+	check(str(ra.reply_key) == "present_already" and str(ra.get("vote_reply", "")) == "", "someone who believed it already says so instead: %s" % ra.text)
