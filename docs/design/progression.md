@@ -6,7 +6,7 @@ Claude-Vicar.
   "Tribunal" and so on) are especially so.
 - **What it covers:** the backlog's "Player toolbox" (section 4, `[open]`), and it feeds
   "Scoring system" and "A case archive".
-- **Scoring itself** has its own note, drafted and not yet published.
+- **Scoring itself** has its own note, [scoring.md](scoring.md), and is being built (Michael, Dec 24).
 
 ---
 

@@ -59,7 +59,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   6. Learning resources: Diabologue polish and later tutorials
   7. Player toolbox
   8. The case history
-  9. Scoring system
+  9. Scoring system *
   10. Storyteller/director and solvability check
 - [Release readiness](#release-readiness)
   1. Platforms and resolution
@@ -453,7 +453,12 @@ Nothing open. The last item, Log hiding and unhiding a card, was built Dec 24 (H
   gift and a useful execution), accuracy of guesses with confidence, and why the player
   lost (wrong read / missed / never available / failed to persuade). Absorbs the removed
   voting prompt and the Scion credit rule. (61251: Jory identified as evil but guessed
-  Breathstealer; executing the Revenant turned the last good NPC.) [open]
+  Breathstealer; executing the Revenant turned the last good NPC.)
+  - **In progress (Michael, Dec 24):** Herald is building the framework: a score screen between the grim reveal and the final
+    tabbed screen, and the score out of the possible score in Past Cases. The numbers are placeholders. Design note:
+    [docs/design/scoring.md](docs/design/scoring.md). "With confidence" above was dropped (Michael, Nov 20).
+
+  Owner **Herald**. `[decided: direction]`
 
 - **Storyteller/director and solvability check:** Phase 1 gentle deal curation (`#732`–`#751`) and
   Phase 2 Friendly/Balanced/Spiteful director (`#843`–`#860`) are built. Still open: checking that a
