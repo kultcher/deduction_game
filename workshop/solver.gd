@@ -630,7 +630,14 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 				else:
 					var is_site_group: bool = rdef != null and rdef.shape == "ROLE_AT_SITE" and rdef.site_mode == "group_count" and rdef.site_group_key == "group"
 					var is_surveyor: bool = rdef != null and rdef.shape == "GROUP_COUNT" and rdef.count_mode == "blocks"
-					if is_site_group:
+					if is_minion_group(role_str):
+						content_mode = 16
+						for pid in data.get(rdef.site_group_key, []):
+							var g_i: int = person_index(view, str(pid))
+							if g_i >= 0:
+								pair_or_group_mask |= (1 << g_i)
+						target_or_secret = (1 if bool(data.get("yes", false)) else 0) | (augur_later_hanged_mask(view, int(obs_at.get("day", -1))) << 1)
+					elif is_site_group:
 						content_mode = 5
 						for pid in data.get(rdef.site_group_key, []):
 							var p_i: int = person_index(view, str(pid))
@@ -759,7 +766,7 @@ static func content_sig(view: Dictionary, world: Dictionary) -> int:
 	return int(world.__key)
 
 ## Roles whose report content can fail in a world (the rest only need a valid source).
-const CONTENT_ROLES = ["surveyor", "dowser", "rumormonger", "nightwatch", "warden", "medium", "gravedigger", "chronicler", "augur", "magistrate", "executor", "registrar", "monitor", "confessor"]
+const CONTENT_ROLES = ["surveyor", "diviner", "dowser", "rumormonger", "nightwatch", "warden", "medium", "gravedigger", "chronicler", "augur", "magistrate", "executor", "registrar", "monitor", "confessor"]
 
 static var _bits: Dictionary = {}
 
@@ -1426,6 +1433,11 @@ static func _mark_options(required: bool) -> Array:
 		return [_mark_reads_only == 1]
 	return [false, true]
 
+## Whether a gift says only if a crowd held a Minion (the Diviner; Michael, Dec 24).
+static func is_minion_group(role: String) -> bool:
+	var rdef = C.role_def(role)
+	return rdef != null and rdef.shape == "ROLE_AT_SITE" and rdef.site_mode == "group_minion"
+
 ## Whether a reading counts people and a Marked person among them registers evil by chance
 ## (Tuning.Setup.MARKED_CHECK_CHANCE, sim World.registers_evil): the Dowser and Hearthwitch
 ## (a group count), the Surveyor (blocks, or a parity of a block), the Magistrate (parity).
@@ -1433,7 +1445,7 @@ static func marked_counts(card: Dictionary) -> bool:
 	if str(card.get("kind", "")) != "report" or card.get("quoted", false):
 		return false
 	var role: String = str(card.get("role", ""))
-	if role in ["surveyor", "magistrate"]:
+	if role in ["surveyor", "magistrate"] or is_minion_group(role):
 		return true
 	var rdef = C.role_def(role)
 	return rdef != null and ((rdef.shape == "ROLE_AT_SITE" and rdef.site_mode == "group_count") or (rdef.shape == "GROUP_COUNT" and rdef.count_mode == "blocks"))
@@ -1848,6 +1860,8 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 		return false
 	var is_site_group: bool = rdef != null and rdef.shape == "ROLE_AT_SITE" and rdef.site_mode == "group_count" and rdef.site_group_key == "group"
 	var is_surveyor: bool = rdef != null and rdef.shape == "GROUP_COUNT" and rdef.count_mode == "blocks"
+	if is_minion_group(str(card.role)):
+		return _crowd_minion_holds(view, world, card, answer)
 	if not is_site_group and not is_surveyor:
 		return true
 	# A Marked person may register either way, independently for each reading.
@@ -1895,6 +1909,41 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 			count = popcount(pos_mask & group_mask)
 		if count == target_count:
 			return true
+	return false
+
+## The Diviner's reading in one world (SolverKernel's ContentGroupMinion and CrowdHeldMinion).
+static func _crowd_minion_holds(view: Dictionary, world: Dictionary, card: Dictionary, answer: Dictionary) -> bool:
+	var d: Dictionary = card.get("data", {})
+	var yes: bool = bool(d.get("yes", false))
+	var positive: Array = answer.get("positive", [])
+	if not answer.get("blocks", []).is_empty() or (not positive.is_empty() and not yes):
+		return false
+	var evil: int = int(world.evil)
+	var marked: int = 1 << int(world.marked) if int(world.get("marked", -1)) >= 0 else 0
+	var demon: int = 1 << int(world.demon) if int(world.get("demon", -1)) >= 0 else 0
+	var crowd: int = 0
+	for id in d.get("group", []):
+		var i: int = person_index(view, str(id))
+		crowd |= (1 << i) if i >= 0 else 0
+	# Who the Demon was then: today's, or someone evil hanged since whom a Scion followed.
+	var demons: Array = [demon]
+	var hanged: int = augur_later_hanged_mask(view, int(card.get("observed_at", {}).get("day", -1))) & evil & ~demon if demon != 0 else 0
+	for i in range(view.people.size()):
+		if hanged & (1 << i):
+			demons.append(1 << i)
+	var could: int = (evil if hanged != 0 else evil & ~demon) | marked
+	for id in positive:
+		var p_i: int = person_index(view, str(id))
+		if p_i < 0 or (could & crowd & (1 << p_i)) == 0:
+			return false
+	var required: Array = answer.get("marked", [])
+	for id in required:
+		if person_index(view, str(id)) != int(world.get("marked", -1)):
+			return false
+	for registers in _mark_options(not required.is_empty()):
+		for then in demons:
+			if ((crowd & ((evil & ~then) | (marked if registers else 0))) != 0) == yes:
+				return true
 	return false
 
 static func _movement(view: Dictionary, cards: Array, answers: Dictionary, knowledge: Dictionary = {}) -> Dictionary:
@@ -2329,6 +2378,8 @@ static func validate_answers(view: Dictionary, case_data: Dictionary) -> Array:
 			maximum = 1 if str(cdata.get("level", "")) == "hot" else 0
 		elif role_v in ["rumormonger", "clerk", "archivist", "chronicler"]:
 			maximum = 1
+		elif is_minion_group(role_v):
+			maximum = cdata.get("group", []).size() if bool(cdata.get("yes", false)) else 0
 		elif role_v == "magistrate":
 			maximum = 2 if bool(cdata.get("same", false)) else 1
 		elif is_parity_surv:
@@ -2346,7 +2397,7 @@ static func validate_answers(view: Dictionary, case_data: Dictionary) -> Array:
 				errors.append("%s: the same person fills two slots." % id)
 			unique.append(person)
 		var cdef = C.role_def(role_v)
-		if cdef != null and cdef.shape == "ROLE_AT_SITE" and cdef.site_mode == "group_count" and not positive.all(func(p): return p in cdata.get(cdef.site_group_key, [])):
+		if cdef != null and cdef.shape == "ROLE_AT_SITE" and cdef.site_mode in ["group_count", "group_minion"] and not positive.all(func(p): return p in cdata.get(cdef.site_group_key, [])):
 			errors.append("%s: choose people in this reading's group." % id)
 		if role_v in ["clerk", "archivist", "seer"] and not positive.all(func(p): return p in cdata.get("pair", [])):
 			errors.append("%s: choose a person in this reading's pair." % id)
