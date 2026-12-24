@@ -528,8 +528,9 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 						content_mode = 1
 						handled = true
 				elif rdef != null and rdef.shape == "NIGHT_SPOT":
-					# The Wakeman only ever learns of someone alive that night, seen there or not.
-					if not History.alive_at_night(view, str(data.get("who", "")), int(card.get("night", -1))):
+					# The Wakeman only ever learns of someone alive that night, seen there or not. Its account of the round
+					# alone names nobody.
+					if not card.get("duty_only", false) and not History.alive_at_night(view, str(data.get("who", "")), int(card.get("night", -1))):
 						content_mode = 1
 						handled = true
 				elif role_str == "rumormonger":
@@ -1769,7 +1770,7 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 			return has_corpse
 		if rdef != null and rdef.shape == "NIGHT_ROUTE" and card.data.get("seen", []).any(func(id): return not History.alive_at_night(view, id, card.night)):
 			return false
-		if rdef != null and rdef.shape == "NIGHT_SPOT" and not History.alive_at_night(view, str(card.data.get("who", "")), card.night):
+		if rdef != null and rdef.shape == "NIGHT_SPOT" and not card.get("duty_only", false) and not History.alive_at_night(view, str(card.data.get("who", "")), card.night):
 			return false
 		if card.role == "rumormonger":
 			return Domain.rumor(view, world, card, answer)
