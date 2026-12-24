@@ -188,6 +188,9 @@ func _find_true_relay() -> Dictionary:
 		var evil: Array = w.living().filter(func(x): return x.is_evil())
 		if evil.is_empty() or w.living_good().size() < 2:
 			return {}
+		# The teller (_evil_contest) still has some trust in the evil soul to lose.
+		if float(w.living_good()[0].npc_trust.get(evil[0].id, 0.5)) < 0.2:
+			return {}
 		for dd in w.npcs:
 			# Its own gift (claimed or not: it tells the teller privately, below).
 			if dd.alive or dd.is_evil() or not C.has_readings(str(dd.role)):
