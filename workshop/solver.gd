@@ -1931,18 +1931,21 @@ static func _crowd_minion_holds(view: Dictionary, world: Dictionary, card: Dicti
 	for i in range(view.people.size()):
 		if hanged & (1 << i):
 			demons.append(1 << i)
-	var could: int = (evil if hanged != 0 else evil & ~demon) | marked
+	var picked: int = 0
 	for id in positive:
 		var p_i: int = person_index(view, str(id))
-		if p_i < 0 or (could & crowd & (1 << p_i)) == 0:
+		if p_i < 0 or (crowd & (1 << p_i)) == 0:
 			return false
+		picked |= 1 << p_i
 	var required: Array = answer.get("marked", [])
 	for id in required:
 		if person_index(view, str(id)) != int(world.get("marked", -1)):
 			return false
 	for registers in _mark_options(not required.is_empty()):
 		for then in demons:
-			if ((crowd & ((evil & ~then) | (marked if registers else 0))) != 0) == yes:
+			# Everyone the player picked must be a Minion in the same way of it (Codex on #1401).
+			var counted: int = (evil & ~then) | (marked if registers else 0)
+			if ((crowd & counted) != 0) == yes and (picked & ~counted) == 0:
 				return true
 	return false
 
