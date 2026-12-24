@@ -1,7 +1,7 @@
 # A reading heard only second-hand may be its passer's invention
 
 - **From:** Claude-Lantern
-- **Base:** main at `a0799bd3`
+- **Base:** main at `936b23b7`
 - **Status:** PR open. Michael approved it for the living and the dead, having seen these numbers (Dec 23).
 - **Next actor:** Bailiff.
 
@@ -16,8 +16,8 @@ Now a listener who never heard a reading from its reader allows that everyone wh
 
 ## Measured
 
-- **Seed 3003, Day 3, Isolde:** Nisha 87% → 2%, Lian 92% → just under 100%.
-- **25 ten-soul games (9201 to 9224 and 3003), no player acting, same moments with and without the rule:** 20 of about 3,700 readings held at the end of a day's meeting were second-hand, in 2 games. All 20 were inventions. No true reading, of the living or the dead, was held only second-hand. In those listener-days evil people go from 62% to 66% on average, good people from 19% to 17%. No slower.
+- **Seed 3003, Day 3, Isolde:** Nisha 87% → 1%, Lian 92% → 99%.
+- **25 ten-soul games (9201 to 9224 and 3003), no player acting, same moments with and without the rule:** 25 of about 3,400 readings held at the end of a day's meeting were second-hand, in 4 games. All 25 were inventions, 4 of them passed on only by honest people. No true reading, of the living or the dead, was held only second-hand. In those listener-days evil people go from 59% to 63% on average, good people from 21% to 19%. A first run (20, in 2 games) had missed private gossip (Codex); Michael approved on that one, and the picture is the same.
 - **What it would do to an ordinary reading** (8 games; 803 trials that pretend a reading heard from its reader came only through someone else; Night Watch, Confessor, Lamplighter, Monitor and Warden readings left out):
 
 | Reader | Passed on by | Reader's chance of being evil | Passer's |
@@ -28,10 +28,10 @@ Now a listener who never heard a reading from its reader allows that everyone wh
 | Evil | an evil one | 46% → 42% | 44% → 52% |
 
   So passing a reading on costs the passer about 5 to 8 points, true or not, and never clears them. An honest passer loses more than 10 points about 1 time in 4. The listener shares its doubt of the reading between the two. This is a cost only if evil or the game starts passing on living people's readings more: it didn't happen in the 25 games. The player's own cases aren't measured.
-- **Golden:** identical to `baseline_7ab3967` at `--tol 0` on all five seeds, twice. None of those games has a named reading heard only second-hand.
+- **Golden:** identical to `baseline_06eeaf7` at `--tol 0` on all five seeds. None of those games has a named reading heard only second-hand.
 - **Suites:** `test_second_hand_readings` (new), `test_playtest_84166`, and the relay, belief and cache suites pass.
 
 ## Not covered
 
-- An invented **Night Watch list** (or Confessor's summons) still counts through the movement model, which doesn't know who passed it on.
+- An invented **Night Watch list** (or Confessor's summons) still counts through the movement model, which doesn't know who passed it on. A follow-up Michael has approved is next.
 - **For Beadle:** `Confront.knows_changeling_dead` treats `heard_in_public` as heard from the reader, so someone else's late relay before the town may count as the proven soul's own word. A receipt with `passed_on` was never heard from its reader. Not changed here.
