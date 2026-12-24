@@ -205,7 +205,8 @@ private.
 **Poisoning it.** The same 4.0 applies, plus some luck. The poison spoils that night's reading.
 
 **What striking first costs evil.** The Poisoner can't know whom the Demon will kill, or that it means to fake a quiet night.
-- The Demon leans away from killing someone just poisoned (4 points less).
+- The Demon leans away from killing someone just poisoned (4 points less). *It will avoid them instead (Michael, Dec 24; not
+  built yet: [poisoner.md](poisoner.md), Part 3, row 6).*
 - The Poisoner weighs breaking a suspected Warden as for an ordinary victim, not a prominent one.
 - If a suspected Veteran would be the Demon's pick once their gift is broken, the Poisoner goes for them. Not for a Hexer, which
   doesn't choose whom it kills, unless a Brute hunts in its place.
