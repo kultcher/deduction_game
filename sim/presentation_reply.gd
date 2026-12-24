@@ -121,13 +121,15 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 			else "Answers a claim about itself as a good soul would."), {"lie": true, "why": "an answer only evil gives would show what it is", "claim": c["type"]})
 	if approved.get("voiced_text", "") == mine_answer.get("voiced_text", "-") and hides_what_it_knew(w, n, str(c.get("a", "")), causes):
 		approved["voiced_text"] = causes.unexplained
+		approved["voiced_reason"] = false
 	if not n.silenced:
 		if workshop_covered:
 			if approved.has("voiced_text"):
 				var v_shadow: String = Mind.Dialogue.apply_tics(n.id, str(approved["voiced_text"]), delivery_memory)
 				lines.append({"speaker": n.id, "name": n.name, "text": v_shadow, "statement": str(approved.get("special", v_shadow)),
 					# The good shadow's reply kind, so the answer bundles like a good listener's (Codex, #373).
-					"reply_key": str(approved.get("voiced_reply_key", "")), "reply_named": approved.get("voiced_named", []), "vote_reply": str(approved.get("voiced_vote", ""))})
+					"reply_key": str(approved.get("voiced_reply_key", "")), "reply_named": approved.get("voiced_named", []), "vote_reply": str(approved.get("voiced_vote", "")),
+					"gave_reason": bool(approved.get("voiced_reason", false))})
 			else:
 				var canon_ev: String = Mind.Dialogue.decision(n.id, approved, audience, delivery_memory.duplicate(true))["text"]
 				lines.append(Presentations.render_evil_override(w, n, Presentations.with_cause(c, ded.get("workshop_case", {})), str(approved.get("stance", "partial")), bool(approved.get("already", false)), times > 0 and delivery_memory.get("decisions", {}).has(JSON.stringify([audience, Deduction.conclusion_key(c)])), audience, canon_ev, delivery_memory, causes))
