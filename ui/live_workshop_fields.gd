@@ -114,6 +114,12 @@ static func default_detail(m, node: Dictionary) -> void:
 			if not conclusion.has("cause"):
 				conclusion["cause"] = "any"
 
+## The premises the type menu offers about `target`: not the ones taken off it (OFF_MENU; Michael,
+## Dec 23), and "was turned" only once a curse has fallen. `current`, the type the premise already
+## holds, stays either way.
+static func types_offered(m, current: String, target: String, cursed: bool) -> Array:
+	return m.premise_types().filter(func(t): return (t == current or (t not in m.OFF_MENU and (t != "turned" or cursed))) and m.board.premise_offered(t, target))
+
 static func reports_for(m, person: String) -> Array:
 	return m.board.view.cards.filter(func(card): return card.kind == "report" and card.source == person and not card.has("relay_source") and not card.get("testimony_only", false))
 
@@ -213,7 +219,7 @@ static func field_popup(m, id: String, field: String) -> void:
 			# could have risen (CanvasModel.premise_offered; Michael, Nov 19).
 			# A draft holds its person in `pick` until both fields are chosen (Codex on #305).
 			var p_target: String = str(node.get("pick", {}).get("target", "")) if node.get("draft", false) else str(node.get("conclusion", {}).get("target", ""))
-			var types: Array = m.premise_types().filter(func(t): return (t != "turned" or cursed or str(node.get("conclusion", {}).get("type", "")) == "turned") and m.board.premise_offered(t, p_target))
+			var types: Array = types_offered(m, str(node.get("conclusion", {}).get("type", "")), p_target, cursed)
 			for i in range(types.size()):
 				m.field_menu.add_item(m.board.premise_text(types[i], p_target), values.size())
 				var hanged_demon: bool = types[i] == "demon" and m.board.premise_text(types[i], p_target) == m.board.HANGED_DEMON_TEXT

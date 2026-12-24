@@ -68,13 +68,27 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 23, blaming a Changeling twice at one meeting): `baseline_58ebdd1`
+### Current baseline (Dec 23, a witness's own window alibi): `baseline_f801a3c`
+
+`tools/golden/baseline_f801a3c/` is a local Linux capture of `claude/witness-window-alibi` at `f801a3c` (main after #1340 merged in), captured twice and identical. It is `baseline_da997f5` with someone who watched a neighbour go in for the night weighing that themselves, in full (playtest 38229; Michael, Dec 22 and 23).
+- **54875 (10 NPCs):** play differs from day 2. Isolde (the Changeling) is hanged on day 3 by 7 votes instead of day 2, and Agnes (the Revenant) isn't hanged on day 3. Still running at day 4.
+- **692 (10 NPCs):** Nisha nominates Merrin on day 1, which nobody did before. Hollis (the Demon) is hanged on day 3 by 5 votes to 3 instead of day 2 by 5 to 4, and Constance (the Poisoner) isn't hanged on day 3. Still running at day 4.
+- **98933 (10 NPCs):** on day 3 Hollis nominates Agnes (the Poisoner) instead of Odette; the same count of five votes hangs Agnes.
+- **42 and 900:** the same words and outcomes.
+
+### Previous baseline (Dec 23, "I saw my own face"): `baseline_da997f5` (replaced Dec 23)
+
+`tools/golden/baseline_da997f5/` is a local Linux capture of `claude/beadle-own-face` at `da997f5` (main after #1329, with #1307 merged in), captured twice and identical. It is `baseline_58ebdd1` with people meeting the Changeling in their own stolen face and telling of it, and evil lying about it (Michael, Dec 22 and 23). #1307 moves nothing.
+- **692 (10 NPCs):** on day 2 Constance (the Poisoner) tells the town a Changeling wore their face the night before. Hollis is still hanged that day by 5 votes. On day 3 Constance is hanged by 6 votes, where nobody was before. Still running at day 4.
+- **42, 900, 54875 and 98933:** identical to `baseline_58ebdd1`.
+
+### Previous baseline (Dec 23, blaming a Changeling twice at one meeting): `baseline_58ebdd1` (replaced Dec 23)
 
 `tools/golden/baseline_58ebdd1/` is a local Linux capture of `claude/beadle-changeling-again` at `58ebdd1` (main at `4aaae9cb`), captured twice and identical. It is `baseline_450752b` with a second wording for someone who blames a Changeling for the same night again at one meeting (Michael, Dec 23). Only two lines change.
 - **692 (10 NPCs), days 2 and 3:** Constance (evil), nominated after denying Bartholomew's sighting that way at the same meeting, repeats it in other words.
 - **42, 900, 54875 and 98933:** identical to `baseline_450752b`.
 
-### Previous baseline (Dec 23, a few more voices against a nominee): `baseline_450752b` (replaced Dec 23)
+### Earlier baseline (Dec 23, a few more voices against a nominee): `baseline_450752b` (replaced Dec 23)
 
 `tools/golden/baseline_450752b/` is a local Linux capture of `claude/beadle-speak-up-bars` at `450752b` with main after #1322 merged in, captured twice and identical. It is `baseline_c0c3708` with bystanders speaking against a nominee at a lower suspicion (`VIBES_SUSP_MIN` 0.55 → 0.45, `SUPPORT_PILE_ON_MIN_SUSP` 0.45 → 0.35).
 - **54875 (10 NPCs):** play differs from day 2. Isolde is still hanged on day 2 by 7 votes; on day 3 the town hangs Agnes by 6 votes instead of Jory by 5, so good no longer wins that day and the Demon kills Dorian on night 3. Still running at day 4.

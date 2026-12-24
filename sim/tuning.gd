@@ -1398,6 +1398,9 @@ class Evil:
 	## goes to the other frame; with both this suspected, its lies and accusations spare everyone.
 	## Noticed on the Demon's Insight roll (FABRICATION_NOTICE_BASE + _INSIGHT x Insight) each day.
 	const FRAME_PLENTY = 0.6
+	## The chance evil says it saw its own stolen face, for each night that would pay: it was out on work it can't
+	## explain, on a Changeling script with no Changeling of its own alive (Michael, Dec 22). Once a game at most.
+	const OWN_FACE_FAKE_CHANCE = 0.25
 	## Better hanged than killed (Michael, Dec 6): someone who has claimed a burden before the
 	## town, or whom a shared Rumormonger reading names, is worth less to the Demon's kill the
 	## more the town suspects them: KILL_BETTER_HANGED x the town's heat on them (so -1.5 at
@@ -1766,6 +1769,10 @@ class Workshop:
 	## not how NPCs reason about facts" (Michael, Dec 21).
 	## Passed to `workshop/cs/LiveActivity.cs` via `SolverBackend.sync_tuning()`.
 	const VIGIL_MISS = 0.01
+	## "I saw my own face": the most its teller's face can be likelier than usual to have been the stolen
+	## one that night, for anyone but the witness (Michael, Dec 23; Lantern's eight games). Without it the
+	## claim took away most of what a report of them had added, a liar's as much as an honest witness's.
+	const OWN_FACE_EXCUSE_MAX = 3.0
 	## A good person who was out at night still telling the town "I was home": a person's
 	## guess that most honest people out admit it, and some are hiding a gift or a secret (or
 	## are a Sleepwalker who believes it). So a caught "home" lie from someone who could be

@@ -1,5 +1,5 @@
-## Builds a paper puppet from layers cut straight out of a portrait (Limner, Dec 23): Edda, Nisha
-## and Constance so far. Claude-Artisan's papercraft cutter makes the layers (docs/art/papercraft_cutter.md); copy its
+## Builds a paper puppet from layers cut straight out of a portrait (Limner, Dec 23): everyone in
+## the cast. Claude-Artisan's papercraft cutter makes the layers (docs/art/papercraft_cutter.md); copy its
 ## puppet/ folder, PNGs and manifest.json, to assets/art/puppets/<id>/. The layers are cropped to their
 ## art, a fraction of the memory of full-canvas ones, and the manifest says where each goes, what it
 ## moves with, and how it bends, sways, blinks or glances. Then:
@@ -73,6 +73,8 @@ func _build(id: String) -> void:
 			# The rig's breeze peaks at 2.25 times the amount.
 			s.set_meta("bend", {"root_px": _v(l.bend.root) - at, "reach_px": l.bend.reach,
 				"amount": l.bend.degrees / 2.25, "stiffness": 45.0})
+		if l.has("jaw"):            # a beard or tuft that drops as the mouth opens
+			s.set_meta("jaw", l.jaw)
 		if l.has("sway"):           # hangs and swings stiffly, like an earring
 			s.set_meta("sway", l.sway.degrees)
 			s.set_meta("period", l.sway.period)

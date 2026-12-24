@@ -152,6 +152,9 @@ func _refusals(w, d, m, nd: int, plan: Dictionary, backs: Callable) -> void:
 	check(no.call(), "nor when it has made up a sighting for that night already")
 	plan["fake_sightings"].erase("%s:%d" % [m.id, nd])
 	d.dialogue_memory["night_accounts"] = {str(nd): {"kind": "alibi", "home": true, "subject": [d.id], "source": d.id, "day": nd}}
+	# Its Night Watch claim would explain a sighting of it that night (Michael, Dec 22), so says_home alone
+	# doesn't stop this: the account it gave does.
+	check(not MindMeeting.says_home(w, d, nd), "(setup) its claimed watch explains that night")
 	check(no.call(), "nor when the Demon has said it was home")
 	d.dialogue_memory.erase("night_accounts")
 	var home_was: String = m.home_block

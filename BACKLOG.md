@@ -13,7 +13,7 @@ Dec 23). Each priority item goes to Michael through Seneschal before it's built,
 design work. It stays for everything else, the held Brute included.
 
 **Priority (Michael, Dec 23):** the items in the [Priority section](#priority-michael-dec-23)
-come first. What's left: the six moved there on Dec 23, and the Brute (held).
+come first. What's left: the six moved there on Dec 23, Workshop tabs, and the Brute (held).
 
 **Priorities (Michael, Nov 20 reprioritization):** clear section 2 (small features and
 tuning) as far as possible, plus "Graded gossip". The rest of sections 3 and 4 waits.
@@ -32,12 +32,13 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 
 - [Priority (Michael, Dec 23)](#priority-michael-dec-23)
   1. Answering an accusing reading at the podium
-  2. Workshop cleanup and refinement
-  3. Count-aware voting, and the vote's presentation
-  4. The case archive *
-  5. Storyteller: tailored evil bluff selection
-  6. Gift doubt for readings the judge doesn't check
-  7. The Brute, merged (held)
+  2. Workshop cleanup and refinement *
+  3. Workshop tabs
+  4. Count-aware voting, and the vote's presentation
+  5. The case archive *
+  6. Storyteller: tailored evil bluff selection
+  7. Gift doubt for readings the judge doesn't check
+  8. The Brute, merged (held)
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
   1. Log hiding and unhiding a card
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
@@ -96,8 +97,8 @@ step 4.
 
 ## Priority (Michael, Dec 23)
 
-**Michael, Dec 23.** Items 1 to 6 were moved here from the sections below. They're in the order Michael gave, not
-ranked. Each goes to Michael through Seneschal before it's built, since some still need design work. The Brute stays
+**Michael, Dec 23.** Six items were moved here from the sections below, in the order Michael gave, not ranked. Workshop tabs
+is new, and follows the cleanup. Each goes to Michael through Seneschal before it's built, since some still need design work. The Brute stays
 here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
 
 1. **Answering an accusing reading at the podium** (Michael accepted, Dec 11; from the review of
@@ -121,9 +122,29 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
      Dec 21).
    - Remove the answer/inspect option on cards, with its plumbing (Michael, Dec 21).
 
-   Owners **Quill** (the Workshop and the Test juror), with **Herald** (the UI). `[decided: direction]`
+   **Decided (Michael, Dec 23):**
+   - **Two premises removed:** "is not the Demon" and "has readings that don't fit together" (this
+     reverses Nov 20 for the second). Built in #1348.
+   - **"X holds a Burden"** replaces "carries a hidden burden" and "is Marked", and names the specific
+     burden. Its strength comes from the evidence, and backing one holder counts against anyone else
+     holding that burden. The old two stay until it's ready.
+   - **Card choices that don't change strength** stay as they are. A gold outline shows whenever an
+     unmade choice would count. The longer aim is to make more choices count.
+   - **Built-in assumptions show as cards:** Demon kills, Demon attacks a ward stopped, people proven
+     innocent, and public role claims. They look distinct and say why they're there. They can be
+     minimised to a tab on the card, but not removed.
+   - **Double-click** opens a card's matching tool, or starts a link on standard cards.
 
-3. **Count-aware voting, and the vote's presentation** (Michael, Dec 20).
+   Owners **Quill** (the Workshop and the Test juror), with **Herald** (the UI). `[decided]`
+
+3. **Workshop tabs** (Michael accepted, Dec 23). Comes after the Workshop cleanup.
+   - One case and one premise per tab. Each tab has its own copies of cards and choices.
+   - Filing a case keeps its tab open. Filed cases can be reopened in a tab.
+   - Tabs can be duplicated.
+
+   Owners **Herald** and **Quill**, mockup first. `[decided]`
+
+4. **Count-aware voting, and the vote's presentation** (Michael, Dec 20).
    - **A more reactive tally:** voters watch how others intend to vote and change their decisions.
    - **A new kind of voter:** one who is willing to hang this person but not confident they're
      evil. They vote only until the minimum to put the nominee on the block is met. If it's already
@@ -134,7 +155,7 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
 
    Owners **Beadle** (votes), with **Herald** (the tally's presentation). `[decided: direction]`
 
-4. **The case archive** (Michael, Nov 21; spec Dec 23): past cases are kept, with lifetime figures, and each
+5. **The case archive** (Michael, Nov 21; spec Dec 23): past cases are kept, with lifetime figures, and each
    can be replayed through the grim reveal. It no longer waits for the progression design note.
    - **Profiles:** per-user profiles are coming, and cases will belong to one. Files already go in a
      profile's folder, with one default profile for now.
@@ -162,7 +183,7 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
 
    Owner **Herald**. In progress: storage (#1343) and the Past Cases screen (#1350) are built, importing old logs is next. [decided: direction]
 
-5. **Storyteller: tailored evil bluff selection** (Michael, Dec 21). The Storyteller chooses evil's
+6. **Storyteller: tailored evil bluff selection** (Michael, Dec 21). The Storyteller chooses evil's
    bluffs to suit the case, instead of leaving them to the deal's draw.
 
    **Decided (Michael, Dec 23):**
@@ -176,7 +197,7 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
 
    Owner **Beadle** (evil's bluffs), with **Lantern** (the Storyteller's choices). `[decided: direction]`
 
-6. **Gift doubt for readings the judge doesn't check** (Lantern's proposal; Michael accepted,
+7. **Gift doubt for readings the judge doesn't check** (Lantern's proposal; Michael accepted,
    Nov 19). `OwnGiftDoubt` asks whether a reading's content holds, so it never fires for
    readings that hold in every world: a Warden's quiet night, a Lamplighter's count, a Night
    Watch list, a Psychologist's or Sexton's reading, or a Medium's relayed transmission. That
@@ -185,7 +206,7 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
    "this list or guard was broken" posterior. Owner Lantern. Kept in BACKLOG (Michael, Dec 20):
    minor, but a gap worth closing. Checked Dec 20: not built. **[open]**
 
-7. **The Brute, merged** (merged by Michael, Dec 11, from section 6 items 1 and 2 and section 2's Cases item 4). Brute kill scoring (hexes): **Lantern** (Michael, Dec 11), with the hunts. **Held, unchanged (Michael, Dec 15).**
+8. **The Brute, merged** (merged by Michael, Dec 11, from section 6 items 1 and 2 and section 2's Cases item 4). Brute kill scoring (hexes): **Lantern** (Michael, Dec 11), with the hunts. **Held, unchanged (Michael, Dec 15).**
 
    - **Brute kills scored as hexes on custom scripts.** **[later]**
 

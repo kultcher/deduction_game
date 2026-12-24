@@ -208,6 +208,11 @@ static func _face_witness(w, out_items: Array, nd: int) -> String:
 			who = w.by_id[p[1]].name
 	return who
 
+## The guess says "I was home" itself; the sure answer of one who met its own face doesn't, so its home account
+## comes first.
+static func _face_lines(w, d, nd: int, face: Dictionary) -> Array:
+	return [face] if load("res://sim/own_face.gd").of_night(d, nd).is_empty() else [load("res://sim/mind_podium.gd")._home_alibi(w, d, nd), face]
+
 ## Whether they'd tell the town they were home on night `nd`: the good if they were, evil unless it has said
 ## otherwise. Not with a gift that accounts for its nights another way (a Night Watch at its window).
 static func _would_say_home(w, d, nd: int) -> bool:
@@ -587,7 +592,7 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			var witness: String = _face_witness(w, out_items, xnd)
 			var face: Dictionary = Confront.town_blames_face(w, d, xnd, xp[4], witness) if witness != "" and _would_say_home(w, d, xnd) else {}
 			if not face.is_empty():
-				lines.append(face)  # says it was home
+				lines.append_array(_face_lines(w, d, xnd, face))
 				facts.append(ConfessorExcuse.says_home(w, d, xnd))
 				moves.append("dispute_night")
 				move_strengths["dispute_night"] = 1.0
@@ -642,7 +647,9 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 				var face_h: Dictionary = Confront.town_blames_face(w, d, hnd, sblk, witness_h) if witness_h != "" else {}
 				if not face_h.is_empty():
 					# It says "I was home" itself, so it stands in for the plain home account just given.
-					lines.resize(lines.size() - acct.get("lines", []).size())
+					# One sure of the Changeling (OwnFace) doesn't say so, and keeps both.
+					if load("res://sim/own_face.gd").of_night(d, hnd).is_empty():
+						lines.resize(lines.size() - acct.get("lines", []).size())
 					lines.append(face_h)
 				elif gloc != "":
 					lines.append(ConfessorExcuse.excuse_line(w, d, hnd, gloc))
@@ -794,7 +801,7 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 						and not out_items.any(func(x): return str(x.get("eid", "")).begins_with("sighting:player:%s:%d:" % [d.id, wnd])):
 					var face_w: Dictionary = Confront.town_blames_face(w, d, wnd, str(dd.get("block", "")), src.name)
 					if not face_w.is_empty():
-						lines.append(face_w)
+						lines.append_array(_face_lines(w, d, wnd, face_w))
 						facts.append(ConfessorExcuse.says_home(w, d, wnd))
 						moves.append("dispute_night")
 						move_strengths["dispute_night"] = 1.0
@@ -893,6 +900,7 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 	w.dlog.think(d.id, "defence", "Defends against %s: %s." % [nominator_id, ", ".join(PackedStringArray(moves))], {"moves": moves, "evil": d.is_evil()})
 	if not omen.is_empty():
 		moves.push_front("ill_omened")
+	load("res://sim/own_face.gd").tell_now(w, d, lines, facts)  # anything it told above may have freed it to
 	return {"lines": lines, "facts": facts, "moves": moves}
 
 ## With nothing to show, whether d says it's being framed rather than that it doesn't know what's going on

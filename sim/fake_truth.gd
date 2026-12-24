@@ -54,13 +54,15 @@ static func judge(w, role: String, d: Dictionary, actor: String, night: int) -> 
 				return {}
 			var blk: String = str(d.get("block", ""))
 			# The faces an unbroken watch would have reported, by Nightwatch.generate_reading's rules:
-			# the Changeling's stolen face (its own at home), the watcher's own face shown as the
-			# walker, and a name at most twice (Codex on #1148).
+			# the Changeling's stolen face (its own at home), the watcher's own face left out (told apart from
+			# the list; Michael, Dec 22), and a name at most twice (Codex on #1148).
 			var real: Array = []
 			for wk in w.night_walkers:
 				if blk in wk.get("path", [wk["block"]]) and wk["id"] != actor:
 					var shown: String = w.night_face_of(wk["id"], blk)
-					var face: String = shown if shown != actor else wk["id"]
+					if shown == actor:
+						continue
+					var face: String = shown
 					if real.count(face) < 2:
 						real.append(face)
 			var said: Array = d.get("seen", []).duplicate()
