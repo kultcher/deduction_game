@@ -2,6 +2,7 @@
 ## (blocked presentations cost nothing and say why), case revisions, and free repeats.
 ## (Was test_legacy_migration; renamed 2026-11-04.)
 extends SceneTree
+const CaseWords = preload("res://game/case_words.gd")
 const GamePresentation = preload("res://game/game_presentation.gd")
 const GameBoard = preload("res://game/game_board.gd")
 const Game = preload("res://game/game.gd")
@@ -79,7 +80,7 @@ func _blocked_submission() -> void:
 	g.state = "meeting"
 	g.presented_today = false
 	var reply = g.command("present %d" % ded)
-	check("Cannot present" in reply and "totem" in reply, "a meeting submission explains the unsupported card")
+	check("Cannot present" in reply and CaseWords.CARD in reply, "a meeting submission explains the unsupported card")
 	check(not g.presented_today and _state(g) == before, "blocked meeting spends no floor, RNG, trust or belief")
 	g.state = "talk"
 	g.talk_with = target
@@ -95,7 +96,7 @@ func _blocked_submission() -> void:
 	g.questions_left = 3
 	var ordinary = g.command("convince %d" % ded)
 	# No legacy route for presentations (Oct 25): ordinary play blocks it too, with the reason.
-	check("Cannot present" in ordinary and "totem" in ordinary and g.questions_left == 3, "ordinary play blocks an unsupported presentation with its reason (a refusal, not an unprepared refresh)")
+	check("Cannot present" in ordinary and CaseWords.CARD in ordinary and g.questions_left == 3, "ordinary play blocks an unsupported presentation with its reason (a refusal, not an unprepared refresh)")
 
 func _state(g) -> String:
 	return JSON.stringify([g.w.rng.state, g.w.npcs.map(func(n): return [n.trust, n.pressure, n.suspicion, n.ledger, n.secret_spread, n.workshop_state, n.shadow.suspicion if n.shadow != null else {}])])

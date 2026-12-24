@@ -312,11 +312,11 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 		var chip_text: String = "…"
 		var chip_color = Color("8a8378")
 		var ring = null
-		var tip: String = "The test juror (public facts, default trust) is judging this case…"
+		var tip: String = "Working out how strong this case is…"
 		if badge.get("ready", true) == false:
 			chip_text = "Can't judge"
 			chip_color = Color("b55a4c")
-			tip = "The test juror can't judge this case yet:\n• " + "\n• ".join(PackedStringArray(badge.get("issues", []).slice(0, 6)))
+			tip = "This case can't be judged yet:\n• " + "\n• ".join(PackedStringArray(badge.get("issues", []).slice(0, 6)))
 		elif badge.has("category"):
 			chip_text = STRENGTH_TEXT.get(badge.category, badge.category)
 			chip_color = STRENGTH_COLORS.get(badge.category, chip_color)
@@ -339,7 +339,10 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 				chip_text = "Doesn't fit"
 				chip_color = Color("b55a4c")
 				notes.append(badge.headline + " The clashing cards are outlined in red.")
-			notes.append("Test juror: " + juror_text + ("\n" + badge.reason if badge.get("reason", "") != "" else ""))
+			# The top tier's own lines already say who they're about, and an empty case has nobody to judge it.
+			if ring == null and juror_text != "" and badge.category != "empty":
+				juror_text = "To an ordinary townsperson, " + juror_text[0].to_lower() + juror_text.substr(1)
+			notes.append(juror_text + ("\n" + badge.reason if badge.get("reason", "") != "" else ""))
 			for c in badge.get("listener", {}).get("challenges", []):
 				notes.append(Live.lie_call_line(c, func(pid): return Solver.person_name(model.view, pid)))
 			if badge.get("change", "") != "":
@@ -886,7 +889,7 @@ func _draw_trace_chain(id: String, rect: Rect2) -> void:
 	var chip = Rect2(rect.position + Vector2(WIDTH - cw - 8, 9) * zoom, Vector2(cw, 22) * zoom)
 	draw_style_box(CanvasSkin.flat(chip_col, chip_col.darkened(0.25), 1, 9, 0), chip)
 	draw_string(font, chip.position + Vector2(7, 16) * zoom, chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(12), Color("fbf6ea"))
-	tips.append({"rect": chip, "text": "Bundled physical trace chain + discovered workplace/haunt receipts. Link into a Premise (and link night sightings here or to the Premise on 2-trace scenes)."})
+	tips.append({"rect": chip, "text": "The traces you've matched, with the workplaces and haunts that fit them. Link this to a premise. Where a scene has two traces, link night sightings too: they can show which trace was only a passer-by's."})
 	var y: float = 52.0
 	for ln in lay.lines:
 		draw_string(font, rect.position + Vector2(16, y + 11) * zoom, ln, HORIZONTAL_ALIGNMENT_LEFT, (WIDTH - 32) * zoom, _fs(13), ink)
@@ -953,7 +956,7 @@ func _draw_evidence(id: String, rect: Rect2) -> void:
 		var badge = Rect2(rect.position + Vector2(WIDTH - 118, 46) * zoom, Vector2(110, 20) * zoom)
 		draw_style_box(CanvasSkin.flat(Color("b55a4c"), Color("7d3a30"), 1, 8, 0), badge)
 		draw_string(font, badge.position + Vector2(8, 15) * zoom, "Can't be judged", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(12), Color("fbf6ea"))
-		tips.append({"rect": badge, "text": "The shared model can't read this card yet, so a case that uses it can't be presented:\n" + note})
+		tips.append({"rect": badge, "text": "The town can't judge this card yet, so a case that uses it can't be presented:\n" + note})
 	var y: float = 50.0
 	for line in lay.text:
 		_draw_named(line, rect.position + Vector2(16, y + 12) * zoom, _fs(14), ink)

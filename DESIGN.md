@@ -1674,6 +1674,11 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
      they know, what they risk exposing, and whether the nominee is in immediate danger.
      A Minion won't speak against its own Demon in this floor exchange, even if its
      good cover would; it may stay quiet instead. This isn't a rule about its ballot.
+     With no reason of their own to give, they may back one the town has already heard
+     (Michael, Dec 23; `MindSupport.heard_reason_against`, `heard_reason_for`): "I believe
+     Greta's reading. It counts against Jory." It has to be someone else's, told before the
+     town, and one they believe. Nobody weighs the reason again; it presses on the town as
+     any bystander's voice does.
    - **The player's turn:** present one filed case about the nominee (it doesn't spend the
      meeting's Present, and it's judged as a case at the podium), or Clemency. There is no
      bare statement for or against: speaking without a case only nudged the town (Michael,

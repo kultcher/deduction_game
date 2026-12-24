@@ -7,6 +7,7 @@
 ## UI panels (`ui/`) and test suites can continue calling `g.<fn>(...)` unchanged.
 extends RefCounted
 
+const CaseWords = preload("res://game/case_words.gd")
 const GameBoard = preload("res://game/game_board.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const C = preload("res://sim/content.gd")
@@ -90,10 +91,10 @@ static func _presentation_gate(g, card: Dictionary, listeners: Array, targets: A
 	# (Michael, Nov 19), not "remove the unsupported card".
 	var shown: Array = preload("res://game/workshop_canvas.gd").player_issues(g, card.get("workshop_case", {}), check.issues, int(card.get("n", 0)))
 	if shown != check.issues:
-		g._err("Cannot present. " + "; ".join(PackedStringArray(shown)))
+		g._err("Cannot present. " + " ".join(PackedStringArray(CaseWords.plain(g, shown))))
 		return false
-	var reason = "Card #%d: %s" % [card.get("n", 0), "; ".join(PackedStringArray(check.issues))]
-	g._err("Cannot present. " + reason + " Remove the unsupported card and present the rest.")
+	var reason = "Card #%d: %s" % [card.get("n", 0), " ".join(PackedStringArray(CaseWords.plain(g, check.issues)))]
+	g._err("Cannot present. " + reason)   # each line says what to do
 	return false
 
 
@@ -153,9 +154,7 @@ static func _presentation_rejection(g, card: Dictionary) -> String:
 	elif WorkshopPresentation.Evidence.contains_opinion(card):
 		speech = [card]
 	if not speech.is_empty():
-		if speech[0].kind == "info":
-			return "A relayed opinion is not evidence. Cite the deceased person's supporting observations or readings."
-		return "An %s is not evidence. Cite the supporting observations or readings." % speech[0].kind
+		return CaseWords.OPINION
 	return ""
 
 

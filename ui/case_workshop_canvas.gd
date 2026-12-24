@@ -85,7 +85,7 @@ func _context(id: String) -> void:
 				context_menu.add_item("Challenge: " + entry[1], entry[0])
 				context_menu.set_item_disabled(context_menu.get_item_index(entry[0]), report.kind != "report" or report.get("unweighable", false))
 	if board.nodes[id].kind == "modifier":
-		context_menu.add_item("Remove modifier (keep evidence and links)", 203)
+		context_menu.add_item("Remove this challenge (keep the card and its links)", 203)
 	if board.nodes[id].kind == "contradiction":
 		context_menu.add_item("Unlink merged contradiction", 2)
 		context_menu.set_item_tooltip(context_menu.get_item_index(2), preload("res://ui/term_defs.gd").TIPS.unmerge)

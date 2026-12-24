@@ -391,6 +391,12 @@ const LINES = {
 	"confront_suggest_changeling": ["It wasn't me on {block}. I suppose something may have worn my face. I'd have chosen a better night."],   # Michael, Dec 22
 	"suggest_changeling_public": "I was home on {night}. If I was also on {block}, I suspect something's been borrowing my face. It has taste, at least.",   # Michael, Dec 22
 	"suggest_changeling_public_again": "I've said I was home on {night}, and repetition won't improve it. Perhaps that was a Changeling on {block}. Do consider it.",   # Michael, Dec 23
+	# Backing a reason the town has already heard, at a nomination (Michael, Dec 23): agreement, nothing new.
+	"back_reading_against": "I believe {reader}'s reading. How tiresome for {target}.",
+	"back_sighting_against": "{witness} had {target} out on {night}. I believe it, dull as it is to agree.",
+	"back_contradiction_against": "{target}'s story doesn't add up. It's been explained already, so I shan't bother.",
+	"back_reading_for": "I believe {reader}'s reading. It's rather in {target}'s favor, if anyone was listening.",
+	"back_home_for": "{witness} had {target} at home on {night}. I believe it. Staying in is hardly a crime.",
 	"confront_deny": ["No. Whatever {reader} says about {night}, it simply isn't so."],
 	"confront_deny_plain": ["That reading is wrong. I'm not evil, however disappointing that may be."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading put me with {dead}, and the Demon took {dead}. So now it's me. How tidy. It's false."],   # Michael, Dec 12
