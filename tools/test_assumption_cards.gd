@@ -103,6 +103,11 @@ func _places(ed, host: String, kill: Dictionary) -> void:
 	canvas.put_away = {kill.id: false}
 	check(Cards.seats(canvas, {host: card, "n": Rect2(80, 100, 300, 200)})[0].open, "unless the player opened it")
 	canvas.put_away = {}
+	# A draft from before contradictions were links: the card is merged into one, which is what shows.
+	ed.board.nodes[host]["merged"] = "x:1"
+	var merged: Array = Cards.seats(canvas, {"x:1": card})
+	check(merged.size() == 1 and merged[0].host == "x:1", "on a card merged into an old contradiction, it sits beside the contradiction")
+	ed.board.nodes[host].erase("merged")
 	ed._session_changed()
 	var all: Array = Cards.seats(canvas, {host: card})
 	var overlap: bool = false

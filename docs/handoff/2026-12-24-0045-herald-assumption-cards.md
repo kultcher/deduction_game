@@ -33,7 +33,12 @@ needs solving first. Merging this branch reverts it here, so `claude/gold-outlin
 
 ## Measured
 
-- `test_assumption_cards` (new, on the fast list): 23 checks, on playtest 84166's Day 4 board.
+- `test_assumption_cards` (new, on the fast list): 24 checks, on playtest 84166's Day 4 board.
 - Working them out took 0.7 ms with 4 cards in the case, 1.2 ms with 12 and 2.3 ms with 20.
 - Looked at renders of that board at 1600x900 and at the Steam Deck's 1280x800. The Deck one showed the tabs hiding
   the time on the next card's header, so they now start below it.
+
+## Codex on #1364 (Dec 24)
+
+- In a draft from before contradictions were links, a card merged into a contradiction isn't drawn, so its
+  assumption wasn't either. It now sits beside the contradiction.

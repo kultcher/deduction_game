@@ -95,7 +95,10 @@ static func seats(m, cards: Dictionary) -> Array:
 	var taken: Array = []        # open ones already placed
 	for a in m.assumed:
 		var host: String = ""
-		for id in [a.node] + a.also:
+		for brought in [a.node] + a.also:
+			# In a draft from before contradictions were links, a merged card shows only as its contradiction
+			# (Codex on #1364).
+			var id: String = str(m.model.nodes.get(brought, {}).get("merged", brought))
 			if cards.has(id):
 				host = id
 				break
