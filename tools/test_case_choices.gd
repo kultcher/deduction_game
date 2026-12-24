@@ -1,4 +1,4 @@
-## Which unmade choices on a case's cards would count (game/case_choices.gd; Michael, Dec 23): the Workshop's gold
+## Which unmade choices on a case's cards can matter (game/case_choices.gd; Michael, Dec 23): the Workshop's gold
 ## outline. On playtest 84166 as it stood on Day 4 (tools/fixtures/frozen_town.gd), where Nisha had told the town of
 ## an Unrequited love, and on a real deal whose player holds a Psychologist's pair of statements.
 ##   godot --headless --path . --script res://tools/test_case_choices.gd
@@ -49,21 +49,26 @@ func _outings() -> void:
 		return
 	var made: Array = _case(view, "nisha", nisha)
 	var before: String = JSON.stringify(made[0].export_data())
-	made[0].auto_cards = ["a note of its own"]
-	var found: Dictionary = Choices.that_count(g, made[0], made[1])
-	check(found == {"e:" + nisha[0].id: ["why:nisha"]}, "why Nisha was out would count: Nisha's love could explain it (%s)" % [found])
-	check(JSON.stringify(made[0].export_data()) == before and made[0].auto_cards == ["a note of its own"], "trying the choices leaves the canvas as it was")
+	var found: Dictionary = Choices.that_count(made[0], made[1])
+	check(found == {"e:" + nisha[0].id: ["why:nisha"]}, "why Nisha was out can matter: Nisha's love could explain it (%s)" % [found])
+	check(JSON.stringify(made[0].export_data()) == before, "asking leaves the canvas as it was")
 	var love: Array = Choices.outing_claims(view, "nisha", 1)
 	check(not love.is_empty() and love.all(func(c): return c.kind == "secret_claim"), "Nisha's Executor claim isn't offered: that gift never walks (%s)" % [love.map(func(c): return c.kind)])
 	made[0].nodes["e:" + nisha[0].id].reasons["nisha:1"] = "evil"
-	check(Choices.that_count(g, made[0], made[1]).is_empty(), "once it's answered, nothing is left to choose")
-	# Jory claimed the Night Watch before the town, so the judge weighs that whether or not the player cites it.
+	check(Choices.that_count(made[0], made[1]).is_empty(), "once it's answered, nothing is left to choose")
+	# Jory claimed the Night Watch before the town, so citing it changes nothing; it's outlined all the same (Michael, Dec 23).
 	made = _case(view, "jory", jory)
-	check(Choices.outing_claims(view, "jory", 1).size() == 1 and Choices.that_count(g, made[0], made[1]).is_empty(), "why Jory was out wouldn't: the claim that explains it is public already")
+	check(Choices.outing_claims(view, "jory", 1).size() == 1 and Choices.that_count(made[0], made[1]) == {"e:" + jory[0].id: ["why:jory"]}, "so can why Jory was out, though the claim that explains it is public already")
+	# Someone seen out with no claim to explain it: nothing to pick.
+	var bare: Array = view.cards.filter(func(c): return c.kind == "sighting" and int(c.night) >= 0 and c.get("subjects", [c.subject]).all(func(p): return Choices.outing_claims(view, str(p), int(c.night)).is_empty()))
+	check(not bare.is_empty(), "the board holds a sighting no claim explains")
+	if not bare.is_empty():
+		made = _case(view, str(bare[0].subject), [bare[0]])
+		check(Choices.that_count(made[0], made[1]).is_empty(), "why they were out isn't outlined with no claim to pick")
 	# A reading of "one of these two" only records what the player thinks.
 	var pair: Array = view.cards.filter(func(c): return c.kind == "report" and c.role == "archivist")
 	made = _case(view, "agnes", pair)
-	check(Choices.that_count(g, made[0], made[1]).is_empty(), "nor would picking who a reading means")
+	check(Choices.that_count(made[0], made[1]).is_empty(), "nor would picking who a reading means")
 
 static func _script():
 	var sc = ScriptDef.default_script()
@@ -91,17 +96,6 @@ func _psychologist() -> void:
 	var card: Dictionary = by.call(found.card)
 	var made: Array = _case(view, str(card.data.statements[0].source), [card, by.call(found.said[0]), by.call(found.said[1])])
 	var id: String = "e:" + str(card.id)
-	var fields := func() -> Array:
-		var got: Array = []
-		for choice in Choices._unmade(made[0], id):
-			got.append_array(choice.fields)
-		return got
-	check(fields.call() == ["psych_pick:0", "psych_pick:1", "psych_pick:both"], "which statement was false is tried")
-	# Neither the badge nor the town reads the pick today (measured on three deals, Dec 24): the pair is weighed
-	# by who's likelier to have lied (F25), answered or not. If this fails because it has come to count, good:
-	# the outline has picked it up, so turn the check round.
-	check(not Choices.that_count(found.g, made[0], made[1]).has(id), "but it changes no grade, so it isn't asked for")
-	made[0].nodes[id].answers[card.id] = {"false_slot": "0"}
-	check(fields.call().all(func(f): return str(f).begins_with("psych_why:")), "once it's picked, only the reason is left to try (%s)" % [fields.call()])
-	made[0].nodes[id].answers[card.id] = {"false_slot": "0", "false_reason": "lying"}
-	check(fields.call().is_empty(), "and with that given, nothing is")
+	# Neither the badge nor the town reads the pick (measured on three deals, Dec 24): the pair is weighed by who's
+	# likelier to have lied (F25), answered or not. When it comes to count, outline it and turn this round.
+	check(not Choices.that_count(made[0], made[1]).has(id), "which statement was false isn't outlined: nothing reads it yet")

@@ -57,6 +57,7 @@ var open_buttons: Dictionary = {}   # id -> screen rect of the Open button, on c
 var assumed: Array = []             # what the town already weighs in these cases (ui/workshop_assumptions.gd)
 var put_away: Dictionary = {}       # assumption id -> true (a tab) or false (open), once the player has said
 var assumed_at: Array = []          # where each is on screen
+var needed: Dictionary = {}         # card id -> the unmade choices on it that can matter (game/case_choices.gd)
 var badges: Dictionary = {}   # id -> {category, text, reason, ready, issues} from the test juror
 var clashing: Dictionary = {} # card ids the test juror says clash with the chosen explanation
 var gather_set: Callable     # (person) -> their circumstantial record (game/circumstantial_set.gd), for a card that holds some
@@ -171,6 +172,19 @@ func world_rect(id: String) -> Rect2:
 		lines += _lines(paragraph, WIDTH - 32, 16).size()
 	return Rect2(Vector2(model.nodes[id].at[0], model.nodes[id].at[1]), Vector2(WIDTH, 96 + lines * 20))
 
+## The gold outline on an unmade choice that can matter (Michael, Dec 23): one round each choice.
+## Each person seen out is a choice of their own; a row of chips is one.
+const NEEDED_GOLD = Color("e0a526")
+func needed_rings(id: String) -> Array:
+	var rings: Dictionary = {}
+	for f in fields.get(id, []):
+		if f.field in needed.get(id, []):
+			var kind: String = str(f.field).get_slice(":", 0)
+			var key: String = f.field if kind == "why" else kind
+			var r: Rect2 = f.rect.grow_side(SIDE_BOTTOM, 36.0 * zoom) if kind == "why" else f.rect   # their name and answer are under the face
+			rings[key] = rings[key].merge(r) if rings.has(key) else r
+	return rings.values().map(func(r): return r.grow(5.0 * zoom))
+
 func _screen(rect: Rect2) -> Rect2:
 	return Rect2(rect.position * zoom + pan, rect.size * zoom)
 
@@ -217,6 +231,8 @@ func _draw() -> void:
 			link_labels.append({"at": points[12], "text": "given " + model.title(edge.from), "fs": 13, "color": color})
 	for id in hit:
 		_draw_card(id, hit[id])
+		for ring in needed_rings(id):
+			draw_style_box(CanvasSkin.flat(Color.TRANSPARENT, NEEDED_GOLD, 3, 8, 0), ring)
 	AssumptionCards.draw(self)
 	for lbl in link_labels:
 		var lfs: int = int(lbl["fs"])
@@ -312,11 +328,11 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 		var chip_text: String = "…"
 		var chip_color = Color("8a8378")
 		var ring = null
-		var tip: String = "The test juror (public facts, default trust) is judging this case…"
+		var tip: String = "Working out how strong this case is…"
 		if badge.get("ready", true) == false:
 			chip_text = "Can't judge"
 			chip_color = Color("b55a4c")
-			tip = "The test juror can't judge this case yet:\n• " + "\n• ".join(PackedStringArray(badge.get("issues", []).slice(0, 6)))
+			tip = "This case can't be judged yet:\n• " + "\n• ".join(PackedStringArray(badge.get("issues", []).slice(0, 6)))
 		elif badge.has("category"):
 			chip_text = STRENGTH_TEXT.get(badge.category, badge.category)
 			chip_color = STRENGTH_COLORS.get(badge.category, chip_color)
@@ -339,7 +355,10 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 				chip_text = "Doesn't fit"
 				chip_color = Color("b55a4c")
 				notes.append(badge.headline + " The clashing cards are outlined in red.")
-			notes.append("Test juror: " + juror_text + ("\n" + badge.reason if badge.get("reason", "") != "" else ""))
+			# The top tier's own lines already say who they're about, and an empty case has nobody to judge it.
+			if ring == null and juror_text != "" and badge.category != "empty":
+				juror_text = "To an ordinary townsperson, " + juror_text[0].to_lower() + juror_text.substr(1)
+			notes.append(juror_text + ("\n" + badge.reason if badge.get("reason", "") != "" else ""))
 			for c in badge.get("listener", {}).get("challenges", []):
 				notes.append(Live.lie_call_line(c, func(pid): return Solver.person_name(model.view, pid)))
 			if badge.get("change", "") != "":
@@ -886,7 +905,7 @@ func _draw_trace_chain(id: String, rect: Rect2) -> void:
 	var chip = Rect2(rect.position + Vector2(WIDTH - cw - 8, 9) * zoom, Vector2(cw, 22) * zoom)
 	draw_style_box(CanvasSkin.flat(chip_col, chip_col.darkened(0.25), 1, 9, 0), chip)
 	draw_string(font, chip.position + Vector2(7, 16) * zoom, chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(12), Color("fbf6ea"))
-	tips.append({"rect": chip, "text": "Bundled physical trace chain + discovered workplace/haunt receipts. Link into a Premise (and link night sightings here or to the Premise on 2-trace scenes)."})
+	tips.append({"rect": chip, "text": "The traces you've matched, with the workplaces and haunts that fit them. Link this to a premise. Where a scene has two traces, link night sightings too: they can show which trace was only a passer-by's."})
 	var y: float = 52.0
 	for ln in lay.lines:
 		draw_string(font, rect.position + Vector2(16, y + 11) * zoom, ln, HORIZONTAL_ALIGNMENT_LEFT, (WIDTH - 32) * zoom, _fs(13), ink)
@@ -953,7 +972,7 @@ func _draw_evidence(id: String, rect: Rect2) -> void:
 		var badge = Rect2(rect.position + Vector2(WIDTH - 118, 46) * zoom, Vector2(110, 20) * zoom)
 		draw_style_box(CanvasSkin.flat(Color("b55a4c"), Color("7d3a30"), 1, 8, 0), badge)
 		draw_string(font, badge.position + Vector2(8, 15) * zoom, "Can't be judged", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(12), Color("fbf6ea"))
-		tips.append({"rect": badge, "text": "The shared model can't read this card yet, so a case that uses it can't be presented:\n" + note})
+		tips.append({"rect": badge, "text": "The town can't judge this card yet, so a case that uses it can't be presented:\n" + note})
 	var y: float = 50.0
 	for line in lay.text:
 		_draw_named(line, rect.position + Vector2(16, y + 12) * zoom, _fs(14), ink)

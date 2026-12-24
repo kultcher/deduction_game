@@ -40,6 +40,7 @@ test_case_eval
 test_case_metrics_dead
 test_case_reply_vote
 test_case_script
+test_case_words
 test_caught_lie_softening
 test_caught_lying
 test_caught_out_ladder
@@ -167,6 +168,7 @@ test_monitor_nobody_contest
 test_more_menu
 test_movement_cache_order
 test_nav_crumbs
+test_needed_outline
 test_new_case_memory
 test_new_case_scripts
 test_night0_fake_sightings

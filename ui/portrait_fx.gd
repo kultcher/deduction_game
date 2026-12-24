@@ -62,7 +62,9 @@ static func square(tex: Texture2D, top: float = 0.04) -> Texture2D:
 	var side: int = mini(img.get_width(), img.get_height())
 	var x0: int = (img.get_width() - side) / 2
 	var y0: int = clampi(int(img.get_height() * top), 0, img.get_height() - side)
-	var out: Texture2D = ImageTexture.create_from_image(img.get_region(Rect2i(x0, y0, side, side)))
+	var cut: Image = img.get_region(Rect2i(x0, y0, side, side))
+	cut.generate_mipmaps()   # for a face drawn much smaller than its picture (the kill wheel's)
+	var out: Texture2D = ImageTexture.create_from_image(cut)
 	_square_cache[key] = out
 	return out
 

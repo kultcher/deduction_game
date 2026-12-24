@@ -412,6 +412,12 @@ const LINES = {
 	"confront_suggest_changeling": ["It wasn't me on {block} on {night}. Might someone have worn my face like a costume?"],   # Michael, Dec 22
 	"suggest_changeling_public": "On {block} on {night}? I was at home, friends! Might some Changeling have been playing my part?",   # Michael, Dec 22
 	"suggest_changeling_public_again": "My lines haven't changed, friends: on {night} I was at home! Perhaps a Changeling took my part on {block}?",   # Michael, Dec 23
+	# Backing a reason the town has already heard, at a nomination (Michael, Dec 23): agreement, nothing new.
+	"back_reading_against": "I'm with {reader} on this one! That reading casts {target} in a poor light.",
+	"back_sighting_against": "{witness} told us {target} was abroad on {night}, friends, and I believe the tale!",
+	"back_contradiction_against": "There's a hole in the plot of {target}'s tale, friends, and it's already been pointed out!",
+	"back_reading_for": "Remember {reader}'s reading, friends! I believe it, and it flatters {target}.",
+	"back_home_for": "By {witness}'s account, {target} never made an entrance on {night}! I believe it, friends.",
 	"confront_deny": ["No, my friend. Whatever {reader} says about {night}, it never happened."],
 	"confront_deny_to_town": ["No, my friends. Whatever {reader} says about {night}, there's no truth in it."],   # Michael, Dec 23
 	"confront_deny_plain": ["A false reading, my friends! I'm no villain."],   # Michael, Dec 12

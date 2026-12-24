@@ -14,13 +14,14 @@ const UITheme = preload("res://ui/theme.gd")
 const ColumnMenus = preload("res://ui/column_menus.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 const Live = preload("res://game/workshop_canvas.gd")
+const CaseWords = preload("res://game/case_words.gd")
 const AssumptionCards = preload("res://ui/workshop_assumptions.gd")
+const CaseChoices = preload("res://game/case_choices.gd")
 const WorkshopUndo = preload("res://ui/workshop_undo.gd")
 const WorkshopSolver = preload("res://workshop/solver.gd")
 var g
 var case_world
 var support_label: Label
-var context_label: Label
 var result_output: RichTextLabel
 var debug_menu: MenuButton
 var filed_row: HFlowContainer
@@ -142,7 +143,7 @@ func _ready() -> void:
 	var sp: PopupMenu = solver_menu.get_popup()
 	for item in [["Circumstantial Evidence", SolverItem.CIRCUMSTANTIAL, TermDefs.TIPS.add_circumstantial],
 			["Trace Solver", SolverItem.TRACE, TermDefs.TIPS.open_trace_solver],
-			["Whereabouts Solver", SolverItem.WHEREABOUTS, "Opens the Whereabouts panel to cross-reference who was where on a day and commit one Whereabouts card citing your record of that day."]]:
+			["Whereabouts Solver", SolverItem.WHEREABOUTS, "Compare who was where on a chosen day, then add what you find to your case as one Whereabouts card."]]:
 		sp.add_item(item[0], item[1])
 		sp.set_item_tooltip(sp.get_item_index(item[1]), item[2])
 	sp.id_pressed.connect(_solver_action)
@@ -180,7 +181,6 @@ func _ready() -> void:
 	var info = HFlowContainer.new()
 	info.add_theme_constant_override("h_separation", 22)
 	right.add_child(info)
-	context_label = _one_line(_label(info, "", 16))
 	selection_label = _one_line(_label(info, "", 16))
 	support_label = _one_line(_label(info, "", 15, "accent"))
 	support_label.name = "EvaluatorSupport"
@@ -682,8 +682,8 @@ func _store() -> void:
 
 func _support_warning(check: Dictionary) -> String:
 	if not check.ready:
-		return "Unsupported evidence submissions are blocked in ordinary play; they are not silently judged by existing rules. Remove or replace unsupported links. Bare opinions and mercy/protection preferences remain social speech."
-	return "The shared evaluator checks this case. Answers are hypotheses, not extra evidence."
+		return CaseWords.CARD
+	return ""
 
 func _sync() -> void:
 	if board == null or not board.nodes.has(board.selected):
@@ -694,20 +694,19 @@ func _sync() -> void:
 	if premise_ok:
 		var compiled: Dictionary = board.compile(board.selected)
 		var check = Live.status(g, compiled)
-		var issues: Array = Live.player_issues(g, compiled, check.issues.duplicate(), files.get(board.selected, 0))
+		var issues: Array = CaseWords.plain(g, Live.player_issues(g, compiled, check.issues.duplicate(), files.get(board.selected, 0)))
 		if check.ready and check.get("audience_ready", false):
 			support_label.text = "Ready: everyone present can judge this case."
 		elif check.ready:
-			support_label.text = "Some listeners can't judge this case yet (hover for why)."
+			support_label.text = "Some people here can't judge this case yet (hover for why)."
 		else:
 			support_label.text = "This case can't be judged yet (hover for why)."
-		var reasons: String = "\n".join(PackedStringArray(issues.map(func(i): return "• " + i)))
-		support_label.tooltip_text = (reasons + "\n\n" if reasons != "" else "") + _support_warning(check)
+		var reasons: String = "\n".join(PackedStringArray(issues.filter(func(i): return i != CaseWords.CARD).map(func(i): return "• " + i)))
+		support_label.tooltip_text = "\n\n".join(PackedStringArray([reasons, _support_warning(check)].filter(func(t): return t != "")))
 		support_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	else:
 		support_label.text = ""
 		support_label.tooltip_text = ""
-	context_label.text = "Context: " + g.state + (" · speaking with " + g.talk_with.name if g.state == "talk" and g.talk_with != null else "")
 	debug_menu.visible = g.debug_overlay
 	var why_i: int = debug_menu.get_popup().get_item_index(DebugItem.WHY_RECORD)
 	if why_i >= 0:
@@ -722,10 +721,20 @@ func _sync() -> void:
 func _session_changed() -> void:
 	_sync()
 	canvas.assumed = AssumptionCards.gather(board)
+	canvas.needed = _unmade_choices()
 	canvas.queue_redraw()
 	contents_changed.emit()
 	if juror_timer != null and is_inside_tree():
 		juror_timer.start()
+
+## The unmade choices on every case's cards, for the gold outline: {card id: [field ids]}. Shown wherever a choice
+## can matter, whether or not it would change this case (Michael, Dec 23); which those are is CaseChoices'.
+func _unmade_choices() -> Dictionary:
+	var out: Dictionary = {}
+	for id in board.nodes:
+		if board.nodes[id].kind == "premise":
+			out.merge(CaseChoices.that_count(board, id))   # a card's choices are the same in every case it's in
+	return out
 
 func _support_details() -> void:
 	if board.nodes[board.selected].kind != "premise" or board.nodes[board.selected].conclusion.is_empty():
@@ -1202,6 +1211,8 @@ func _run_test_juror() -> void:
 			badges[id] = {"ready": true, "category": "empty", "text": "No evidence is linked to this premise yet.", "reason": "Link cards to it to build the case."}
 			continue
 		var badge: Dictionary = Live.test_juror(g, value)
+		if not badge.get("ready", false):
+			badge["issues"] = CaseWords.plain(g, Live.player_issues(g, value, badge.get("issues", []), files.get(id, 0)))
 		if badge.get("ready", false):
 			var town: Dictionary = Live.town_note(g, value)
 			if town.is_empty():
