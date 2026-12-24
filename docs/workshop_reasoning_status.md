@@ -417,6 +417,17 @@ Recency is attention-only (`sim/recency.gd`):
     sighting acknowledges the sighting first.
 
   Words only: no belief, vote or trust changes (#1168; playtest 58715).
+- **A reading that calls the nominee evil, pressed at the podium** (Michael, Dec 23;
+  `Confront.town_reading`): always offered, even when they've told the town everything. Someone Marked
+  owns it before the town, and that's heard as any confessed Mark is; evil may bluff it. Anyone else says
+  the reader is lying, the reader's gift is turned (or, to a Seer who has found them twice, that they're the
+  Red Herring), or that the reading is wrong. For a reading over a pair or a group they may also say "it
+  isn't me, look at the other", as in a defence: good only if it suspects the other at least as much as the
+  reader, evil never at a teammate. The answers are drawn evenly for good and evil. Those are words only:
+  the town's beliefs don't move. A reader called a liar trusts the speaker less, as anyone accused before
+  the town does. A dead reader is only denied, unnamed. With a gift or readings still to tell, the answer
+  comes first and the gift press follows. A reading their defence has just answered is greyed out.
+  Pressed in private, the pair and group answer is offered too.
 - **Pair-reading rebuttals** (`rebutted_pair:<accuser>:<partner>:<proof>`): an accused person
   answers a two-person reading once its partner died to the Demon or was proven innocent, and
   remembers it once per accuser, partner and proof, not once per reading. So a reader repeating
@@ -693,6 +704,12 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-24 (a nominee answers a reading that calls them evil; Michael, Dec 23):** A nominee who had
+  told the town everything couldn't be pressed with a reading that called them evil, and one with more to
+  tell went straight to their gift. → They answer the reading: owning the Mark (which counts), or denying it
+  in words only, where calling the reader a liar costs them that reader's trust. For a pair or a
+  group, "it isn't me, look at the other" joins the answers, there and in private. `test_podium_reading`.
+  (#PRNUM)
 - **2026-12-22 (a night's account isn't a reading; playtest 32927):** A Lamplighter's or Night Watch's
   account of a night was drawn as that night's reading: "0 others out that night" or "Nobody seen", and
   the card asked who else was out, or why. → It shows only what they said, and asks nothing. Weighing
