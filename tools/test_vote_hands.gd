@@ -6,8 +6,8 @@ extends SceneTree
 const Hands = preload("res://ui/vote_hands.gd")
 const MeetingView = preload("res://ui/meeting_view.gd")
 const MindVote = preload("res://sim/mind_vote.gd")
-const Game = preload("res://game/game.gd")
-const DEAL = 100000   # from the cohort of test_early_hands
+const GameMeeting = preload("res://game/game_meeting.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 var checks := 0
 var fails := 0
 
@@ -74,45 +74,38 @@ func _run() -> void:
 	h.advance(Hands.FIRST + 0.01)
 	check(h.size_of("a") == 1.0, "with reduced motion a hand is there at once, at its size")
 
-	# On the ballot, in a real game's votes, cast both ways. The deal is a fixed one with several votes.
-	var g = Game.new()
-	g.detailed_logging = false
-	g.new_case(DEAL, 7)
+	# On the ballot, in nominations set up here: each voter who isn't on the stand is sure of the nominee, so the
+	# hands don't depend on how a seed's votes happen to go.
+	var g = FixtureSeeds.search_deal(func(d): return {"ok": true} if d.w.living_good().size() >= 5 else {}, 7, 1, 40).g
 	var mv = MeetingView.new()
 	mv.size = Vector2(974, 722)
 	root.add_child(mv)
 	mv.set_game(g)
-	var votes: int = 0
-	var spared: bool = false
-	for turn in 400:
-		if g.state == "over" or (votes >= 3 and spared):
-			break
-		match g.state:
-			"approach": g.command("decline")
-			"day": g.command("wait")
-			"meeting": g.command("done" if g.town_quiet else "wait")
-			"talk": g.command("bye")
-			"night": g.command("sleep")
-			"nomination":
-				if g.w.meeting.pending.get("proceeded", false) and not spared and g.w.tools.clemency > 0:
-					# Called off by Clemency, with no vote (Codex on #1396).
-					mv.refresh()
-					for i in 60:
-						mv._process(0.05)
-					var up: int = mv.hands.up_among(g.w.seats())
-					g.command("clemency")
-					mv.refresh()
-					spared = true
-					check(up > 0 and not mv.hands.is_open() and mv.hands.up_among(g.w.seats()) == 0 and not "Hands up" in mv._tally_text(), "Clemency takes every hand down (%d were up)" % up)
-				elif g.w.meeting.pending.get("proceeded", false):
-					votes += 1
-					_ballot(g, mv, votes)
-				else:
-					mv.refresh()
-					if mv.hands.is_open():
-						check(false, "no hands before the vote is the player's to cast")
-					g.command("hear")
-	check(votes == 3 and spared, "the game holds three votes, and one called off (%d)" % votes)
+	GameMeeting._start_meeting(g)
+	var goods: Array = g.w.living_good()
+	for n in 4:
+		var by = goods[n]
+		var nominee = goods[(n + 1) % goods.size()]
+		for v in goods:
+			if v != nominee:
+				v.suspicion[nominee.id] = 0.97
+		g.w.open_nomination(by.id, nominee.id)
+		g.state = "nomination"
+		mv.stage.clear()
+		mv.refresh()
+		check(not mv.hands.is_open(), "nomination %d: no hands before the vote is the player's to cast" % (n + 1))
+		g.w.meeting.pending["proceeded"] = true
+		mv.refresh()
+		if n < 3:
+			_ballot(g, mv, n + 1)
+		else:
+			# Called off by Clemency, with no vote (Codex on #1396).
+			for i in 60:
+				mv._process(0.05)
+			var up: int = mv.hands.up_among(g.w.seats())
+			g.command("clemency")
+			mv.refresh()
+			check(up > 0 and not mv.hands.is_open() and mv.hands.up_among(g.w.seats()) == 0 and not "Hands up" in mv._tally_text(), "Clemency takes every hand down (%d were up)" % up)
 	mv.queue_free()
 	await process_frame
 	print("Vote hands: %d checks, %d failures" % [checks, fails])
