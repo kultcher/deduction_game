@@ -180,7 +180,7 @@ static func _add_holder_word(prepared: Dictionary, claim: Dictionary, key: Strin
 	var kept: Dictionary = presented.get("burden_strength", {}).get(id, {})
 	var ratio: float = float(kept.get("ratio", 1.0))
 	if ratio < 1.0 - 1e-6:
-		return   # its own evidence says otherwise: the player's word doesn't stand against it
+		return   # its own evidence says otherwise, so the player's word counts for nothing (Michael, Dec 23)
 	var push: float = BurdenCase.push_odds(float(prepared.listener.get("player_credibility", 0.5)))
 	var full: String = BurdenCase.full_id(id)
 	if not owners.has(id):
