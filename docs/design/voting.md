@@ -3,6 +3,9 @@
 **Status (Dec 23): exploratory (Michael).** Nothing here is built. Every part that changes a vote needs testing before
 it goes in: "we don't want to mess with the sim too much without more testing."
 
+**Step 1 is approved to build (Michael, Dec 23):** the raised hands, waiting, waffling and the two tallies. It's presentation
+only, and Herald mocks it up first. Steps 2 to 4 aren't approved yet.
+
 Written by Claude-Vicar from a conversation with Michael, Dec 23. Owners: **Beadle** (the votes), with **Herald** (the
 tally, the hands and the lines). Lines marked *(proposed)* are Vicar's and wait for Michael.
 
@@ -97,6 +100,12 @@ How committed someone is comes from their suspicion, their Confidence and their 
 | **Votes tactically** | Would much rather hang someone who can still be nominated. Insight makes it likelier. | Yes |
 | **Bends to the room** | Close to their bar, with many hands up or none | Yes |
 
+**Settings (Michael, Dec 23), from Beadle's proposals.** The unit is how far someone's case for hanging is past their own bar.
+- **An early hand:** 0.15 past it, the looser of the settings offered. In 167 votes in 16 games that gave 1.5 early hands a
+  vote: 3.8 on votes that reached the number and 0.7 on votes that fell short, with none up in half of all votes.
+- **A waffler:** within 0.15 of it either way, and at most the two closest people.
+- **The nominator's hand is up from the start** and never waffles, unless they're going to vote no.
+
 **Who waffles.** Michael suggested the people in range of the "almost voted the other way" lines. That range is wider than
 it sounds: in 32 votes from six test games it took in about 7 votes in 10, because the game only ever gives the line to the
 closest voter. **Aim for about one waffler a vote (Michael, Dec 23).** In the same votes, that's roughly the closest tenth
@@ -115,7 +124,8 @@ suspect, who hasn't been nominated yet.** Insight scales it: a duller person mos
 - Nisha has already been nominated today: Hollis commits to Jory.
 
 **How "enough" is counted** *(proposed)*
-- Only **votes already counted** matter, not hands up, since a hand can still come down.
+- They count **votes already cast, plus the early hands still ahead of them.** Early hands always become votes, so they're
+  safe to count on. For that to hold, a tactical voter never raises a hand early.
 - "Enough" means the number that puts the nominee on the block, including beating whoever is there now.
 - So dropping out **never saves the nominee**. It keeps their total low, which makes them easier to beat, or to tie, with a
   later nomination. A tie clears the block, so now and then a drop will end in no hanging at all.
@@ -124,10 +134,19 @@ suspect, who hasn't been nominated yet.** Insight scales it: a duller person mos
 - The nominator.
 - Anyone, once nobody is left who could still nominate their suspect that day.
 
-**How often it could happen.** Beadle counted 145 votes in 14 ten-person games with no player. In them, 24 good people voted
-yes after the nominee already had enough: a bit under two a game, and the most this could ever affect. All 24 were at least
-60% sure of the nominee, so a rule about being *unsure* would hardly ever fire. How many of them had a better suspect is
-being counted now.
+**How big a gap (Michael, Dec 23).** Insight sets it: a sharp person acts on a gap of about 5 points, an average one on 10,
+and a dull one on 20 or more.
+
+**How often it could happen.** Beadle counted 24 ten-person games with no player: 255 votes, 69 of which reached the number.
+
+| Gap of at least | Drop-outs | In how many games |
+|---|---|---|
+| 5 points | 9 | 8 of 24 |
+| 10 points | 6 | 5 of 24 |
+| 20 points | 3 | 2 of 24 |
+
+So with Insight setting the gap, about once every four games. The nominee still had enough votes every time, and never more
+than one person dropped out of the same vote. If voters counted only votes already cast, it would have happened twice.
 
 ---
 
@@ -231,7 +250,7 @@ nominee said yes, days with nobody hanged, and who won.
 
 ## 13. Still to settle
 
-- **How big a gap is "substantial"?** Beadle is counting how often each size would come up. Michael decides once that's in.
 - Everything marked *(proposed)* above.
 
-**Settled by Michael, Dec 23:** when a voter names their suspect, how many people waffle, and the lines in section 11.
+**Settled by Michael, Dec 23:** when a voter names their suspect, how many people waffle, how
+big a gap makes a voter tactical, and the lines in section 11.

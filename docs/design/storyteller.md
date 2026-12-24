@@ -188,6 +188,8 @@ The [Augur rework](../archive/design/augur_rework.md) uses the Augur's first fre
 
 **Dec 7 (Michael):** poison from the previous night breaks the Augur's reading (option a). The Augur's Field Manual entry says so. Quill builds it in batch 2.
 
+**Dec 23 (Michael), replacing Dec 7:** the learning is the ability, so poison that lands that same night breaks the reading. Not built yet ([augur.md](../roles/augur.md), Part 3, #5).
+
 ## Chronicler
 
 - **What does the Storyteller choose?** Three other people, presented together without identifying which person fills which slot. A healthy trio contains an ordinary townsfolk, a Burden holder, and a Minion, judged by who they were at case start. A named person can have died by the time the reading arrives.
