@@ -86,18 +86,33 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 	return out
 
 
-## A stand-in until evil's own rules (Beadle): the crowd everyone saw, with a "yes" when evil's scapegoat is in it.
+## Evil's made-up answer about the crowd everyone saw, by the Dowser's guidelines (triage 6; Michael, Nov 13) and with
+## its numbers, so covering an ally isn't always a too-clean "no" (small calls, Beadle, Dec 24):
+##   2 or 3 people: "yes" when evil's Minion frame `s` is there, unless that points at a real Minion the town already
+##             suspects; otherwise "no";
+##   4 or more: "yes" when the frame is there, since a crowd that size hides an ally. Otherwise usually "yes", which
+##             casts a little doubt on everyone, and sometimes the truth.
+## The Demon in the crowd changes nothing: the gift doesn't read it.
 func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: Array) -> Dictionary:
 	var others: Array = _crowd(w, n)
 	if others.is_empty():
 		return {}
-	n.dowsed_day = w.day
+	var tune: Dictionary = Tuning.Roles.DOWSER
+	var Evil = load("res://sim/evil.gd")
 	var ids: Array = others.map(func(m): return m.id)
+	var minions: Array = others.filter(func(m): return is_minion_now(w, m))
+	var yes: bool = s in ids
+	if others.size() <= 3:
+		yes = yes and not minions.any(func(m): return Evil.public_heat(w, m) >= float(tune.ally_hot_heat))
+	elif not yes:
+		yes = w.chance(tune.bluff_pad_prob) or not minions.is_empty()
+	n.dowsed_day = w.day
 	var blk: String = w.loc_block(n.loc)
-	return {"entry": _entry(w, blk, ids, s in ids),
+	return {"entry": _entry(w, blk, ids, yes),
 		"why": "made up an answer about the crowd everyone saw on %s" % content().block_name(blk)}
 
 
+## The other answer about the same crowd (FabricationCheck: a better lie).
 func bluff_alternatives(w, _n, _plan: Dictionary, _s: String, _mate, entry: Dictionary) -> Array:
 	var d: Dictionary = entry.get("data", {})
 	return [{"entry": _entry(w, str(d.get("block", "")), d.get("group", []).duplicate(), not d.get("yes", false)),

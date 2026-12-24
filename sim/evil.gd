@@ -1499,12 +1499,12 @@ static func _omen_may_have_broken(w, e: Dictionary) -> bool:
 	return false
 
 ## Whether a reading evil knows to be false erred toward evil, as a Marked soul among its subjects
-## would make it (the Marked reads evil): a Seer's "yes", a Dowser's count too high, a Magistrate's
+## would make it (the Marked reads evil): a Seer's or Diviner's "yes", a Dowser's count too high, a Magistrate's
 ## answer either way.
 static func _false_toward_evil(w, e: Dictionary, holder_id: String = "") -> bool:
 	var d: Dictionary = e.get("data", {})
 	match str(e.get("role", "")):
-		"seer":
+		"seer", "diviner":
 			return bool(d.get("yes", false))
 		"magistrate":
 			return true  # a Marked soul in the pair could have tipped "same" or "different" either way
@@ -1516,7 +1516,7 @@ static func _false_toward_evil(w, e: Dictionary, holder_id: String = "") -> bool
 
 ## Smarter evil 3.1, Spare the Delusional (Michael, Dec 20): whether evil takes a good soul to be
 ## Delusional. Evil knows its team, so it can tell a shared reading that is false
-## (FabricationCheck.believed_true: the Seer, Dowser, Archivist, Magistrate; sightings never count,
+## (FabricationCheck.believed_true: the Seer, Dowser, Diviner, Archivist, Magistrate; sightings never count,
 ## so its own Changeling's borrowed face can't mislead it; a Seer's false "yes" never does either,
 ## as its red herring may explain it). It blames the reader's mind when nothing
 ## else explains the error:

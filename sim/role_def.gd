@@ -39,7 +39,8 @@ var learns_at_night: bool = false
 var minion: bool = false
 
 # Reading shape & solver metadata
-# Shapes: "GROUP_COUNT", "ROLE_AT_SITE", "PING", "ROLE_IN_GROUP", "SECRET_PAIR", "SOCIAL_PAIR", "NIGHT_ROUTE", "NIGHT_EVENT", "NONE"
+# Shapes: "GROUP_COUNT", "ROLE_AT_SITE", "PING", "ROLE_IN_GROUP", "SECRET_PAIR", "SOCIAL_PAIR", "NIGHT_ROUTE",
+# "NIGHT_SPOT" (Wakeman: one person seen out on a block, or not: data["block"], ["who"], ["out"]), "NIGHT_EVENT", "NONE"
 var shape: String = "NONE"
 var produces_readings: bool = false
 var marked_registers: bool = false
