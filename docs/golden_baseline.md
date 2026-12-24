@@ -68,7 +68,13 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 24, bystanders back a reason the town has heard): `baseline_7ab3967`
+### Current baseline (Dec 24, nobody home all day): `baseline_06eeaf7`
+
+`tools/golden/baseline_06eeaf7/` is a local Linux capture of `claude/beadle-home-all-day` at `06eeaf7` (with #1372 merged in), captured twice and identical. It is `baseline_7ab3967` with someone off work who stayed home in the morning going out in the evening (Michael, Dec 23).
+- **692 (10 NPCs):** from the evening of day 3, someone who had stayed in goes out, so people pair up and talk differently before the meeting. The same votes on Merrin, Hollis and Odette, and the same hanging and deaths. Still running at day 4.
+- **42, 900, 54875 and 98933:** identical to `baseline_7ab3967`.
+
+### Previous baseline (Dec 24, bystanders back a reason the town has heard): `baseline_7ab3967` (replaced Dec 24)
 
 `tools/golden/baseline_7ab3967/` is a local Linux capture of `claude/beadle-back-reasons` at `7ab3967` (main after #1359 merged in), captured twice and identical. It is `baseline_ce5379d` with a bystander at a nomination able to back a reason the town has already heard (Michael, Dec 23). Considering it takes one of the world's draws even when they keep quiet, so later chances differ too.
 - **42 (7 NPCs):** nobody backs a reason aloud, but later draws differ from day 2. The Demon kills Nisha on night 2 instead of Agnes, and Kiran isn't hanged on day 3. Still running at day 4.
@@ -77,7 +83,7 @@ to Argon".
 - **900 (7 NPCs):** on day 2 Kiran backs Jory's reading for Constance, where Odette spoke up before. The same votes and deaths.
 - **98933 (10 NPCs):** on day 2 Isolde backs Bartholomew's reading for Merrin. On day 3 Isolde is hanged by 6 votes, where nobody was before. Still running at day 4.
 
-### Previous baseline (Dec 24, evil lets up once three people have accused someone): `baseline_ce5379d` (replaced Dec 24)
+### Earlier baseline (Dec 24, evil lets up once three people have accused someone): `baseline_ce5379d` (replaced Dec 24)
 
 `tools/golden/baseline_ce5379d/` is a local Linux capture of `claude/beadle-ease-off` at `ce5379d` (main after #1337, with #1353 merged in), captured twice and identical. It is `baseline_f801a3c` with evil judging that the town suspects its scapegoat plenty by how many people have accused them since yesterday, three or more, instead of by the readings told in public (Michael, Dec 23). #1353 moves nothing.
 - **98933 (10 NPCs):** play differs from day 2. Agnes (the Poisoner) makes up a Dowser reading of one evil among Odette, Isolde and Bartholomew instead of none, and points it at Isolde. Edda nominates Merrin that day, which nobody did before. The Demon kills Odette on night 2 instead of Nisha, and Agnes isn't hanged on day 3. Still running at day 4.
