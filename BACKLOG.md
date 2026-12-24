@@ -13,7 +13,7 @@ Dec 23). Each priority item goes to Michael through Seneschal before it's built,
 design work. It stays for everything else, the held Brute included.
 
 **Priority (Michael, Dec 23):** the items in the [Priority section](#priority-michael-dec-23)
-come first. Six items: four left from Dec 23, the scoring system (Michael
+come first. Five items: three left from Dec 23, the scoring system (Michael
 started it, Dec 24), and the Brute (held).
 
 **State of play (Nov 16):** the connections belief model is on in play, and since purge
@@ -29,9 +29,8 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   1. Making more Workshop choices count (on hold)
   2. Count-aware voting, and the vote's presentation *
   3. Storyteller: tailored evil bluff selection
-  4. Gift doubt for readings the judge doesn't check *
-  5. Scoring system *
-  6. The Brute, merged (held)
+  4. Scoring system *
+  5. The Brute, merged (held)
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [NPC behaviour](#npc-behaviour)
@@ -88,7 +87,7 @@ step 4.
 ## Priority (Michael, Dec 23)
 
 Michael moved six items here on Dec 23, and the scoring system joined them on Dec 24. They aren't ranked. The podium answer, Workshop
-tabs, most of the Workshop cleanup and the case archive are built and closed, as is the Dec 11 slate (BACKLOG_COMPLETED.md).
+tabs, most of the Workshop cleanup, the case archive and gift doubt are built and closed, as is the Dec 11 slate (BACKLOG_COMPLETED.md).
 Each item goes to Michael through Seneschal before it's built, since some still need design work. The Brute stays here, held.
 
 1. **Making more Workshop choices count** (what's left of "Workshop cleanup and refinement"; the rest is built and closed, Dec 24).
@@ -127,17 +126,7 @@ Each item goes to Michael through Seneschal before it's built, since some still 
 
    Owner **Beadle** (evil's bluffs), with **Lantern** (the Storyteller's choices). `[decided: direction]`
 
-4. **Gift doubt for readings the judge doesn't check** (Lantern's proposal; Michael accepted,
-   Nov 19). `OwnGiftDoubt` asks whether a reading's content holds, so it never fires for
-   readings that hold in every world: a Warden's quiet night, a Lamplighter's count, a Night
-   Watch list, a Psychologist's or Sexton's reading, or a Medium's relayed transmission. That
-   was about 40% of own readings in the Nov 19 measurement. Their clash is weighed through
-   movement, or not at all. Extending the doubt there would use the movement factor's own
-   "this list or guard was broken" posterior. Owner Lantern. Kept in BACKLOG (Michael, Dec 20):
-   minor, but a gap worth closing. Checked Dec 20: not built. **Lantern's Lamplighter PR (Dec 24) covers part of it;** once it
-   merges, Lantern closes this or says what's left. **[open]**
-
-5. **Scoring system** (moved here Dec 24): a score at the end of each case, and why the player lost. **Michael started it on Dec 24.** Herald
+4. **Scoring system** (moved here Dec 24): a score at the end of each case, and why the player lost. **Michael started it on Dec 24.** Herald
    is building the framework: a score screen between the grim reveal and the final tabbed screen, and the score in Past Cases.
    - **Only the actual score for now,** with no "possible score" (Michael, Dec 24). The numbers are placeholders.
    - **What it scores:** identification credit (separating evil alignment, the exact Minion gift and a useful execution), the
@@ -149,7 +138,7 @@ Each item goes to Michael through Seneschal before it's built, since some still 
 
    Owner **Herald**. In progress. `[decided: direction]`
 
-6. **The Brute, merged** (merged by Michael, Dec 11, from section 6 items 1 and 2 and section 2's Cases item 4). Brute kill scoring (hexes): **Lantern** (Michael, Dec 11), with the hunts. **Held, unchanged (Michael, Dec 15).**
+5. **The Brute, merged** (merged by Michael, Dec 11, from section 6 items 1 and 2 and section 2's Cases item 4). Brute kill scoring (hexes): **Lantern** (Michael, Dec 11), with the hunts. **Held, unchanged (Michael, Dec 15).**
 
    - **Brute kills scored as hexes on custom scripts.** **[later]**
 

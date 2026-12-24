@@ -12,6 +12,19 @@ session notes are kept for the record; code pointers may have moved since.
 
 ## Closed, Dec 24, 2026 (Seneschal's tidy, which Michael left to its judgment; recorded by Claude-Vicar)
 
+- **Gift doubt for readings the judge doesn't check** (Lantern's proposal; Michael accepted,
+  Nov 19). `OwnGiftDoubt` asks whether a reading's content holds, so it never fires for
+  readings that hold in every world: a Warden's quiet night, a Lamplighter's count, a Night
+  Watch list, a Psychologist's or Sexton's reading, or a Medium's relayed transmission. That
+  was about 40% of own readings in the Nov 19 measurement. Their clash is weighed through
+  movement, or not at all. Extending the doubt there would use the movement factor's own
+  "this list or guard was broken" posterior. Owner Lantern. Kept in BACKLOG (Michael, Dec 20):
+  minor, but a gap worth closing. Checked Dec 20: not built. **Lantern's Lamplighter PR (Dec 24) covers part of it;** once it
+  merges, Lantern closes this or says what's left. **[open]**
+  - **Closed Dec 24:** only one case of it was built (Michael, Dec 24; Lantern, #1426): a Lamplighter whose own count can't
+    be true, given what it saw itself, is sure its gift was turned and says so. The wider version, for every gift the
+    judge doesn't check, isn't going ahead.
+
 - **Log hiding and unhiding a card** (Michael, Dec 21, from playtest 35941), so a playtest review can
   tell when a case was hidden. Owner **Herald**. `[open]`
   - **Built Dec 24** (cleared by Michael the same day): the play log records each hide and unhide, with the card, day and phase.

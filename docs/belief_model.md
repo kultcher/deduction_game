@@ -792,11 +792,15 @@ readings the judge checks, 10 of them false):
   90-98% sure the hanged were evil reads that they were good, and they were (seeds 3040, 3084).
   The town hanged good people; she wonders whether her gift was turned. That's semi-realistic,
   and the player can untangle it.
-- **Not covered:** readings that hold in every world (a Warden's quiet night, a Lamplighter's
-  count, a Night Watch list, a Psychologist's or Sexton's reading) and a Medium's relays never
-  get an entry: their clash is weighed through movement, or not at all. About 40% of own
-  readings in the measurement. BACKLOG "Gift doubt for readings the judge doesn't check"
-  ([open]) is the follow-up.
+- **Not covered:** readings that hold in every world (a Warden's quiet night, a Night Watch
+  list, a Psychologist's or Sexton's reading) and a Medium's relays never get an entry: their
+  clash is weighed through movement, or not at all. With a Lamplighter's counts, that was about
+  40% of own readings in the measurement. Michael chose to leave these as they are (Dec 24).
+- **A Lamplighter's own count that can't be true** (Michael, Dec 24) is the one exception: it
+  counted fewer out than it saw itself that night, or than the traces it knows of allow. It's then
+  sure its gift was turned (`own_count_impossible`, the movement model's `count_ruled_out`).
+  Anyone else's word never decides it, as they could be lying. With a Changeling on the script,
+  only a count of nobody beside someone it saw out does.
 - **Behaviour:** nothing reads it yet besides tools; beliefs, votes and hangings don't move
   (golden identical apart from the stored doubt). Beadle's #316 makes it speak.
 
