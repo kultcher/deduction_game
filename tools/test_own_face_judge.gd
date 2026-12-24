@@ -151,6 +151,29 @@ func _init() -> void:
 	check(ends.call("c", 2, "changeling", "b") == 2, "unless the reader has since been proven innocent")
 	check(ends.call("c", 2, "changeling", "b", "e") == -1, "but not when someone else passed it on")
 	check(ends.call("b", 2, "poisoner") == -1, "a hanged Poisoner ends nothing")
+	# "Make it softer" (Michael, Dec 23): only as far as the reading is believed.
+	var left := func(me: String, proven: String = "", minions: Array = [], burdens: Array = []) -> float:
+		var g3: Dictionary = grave.duplicate(true)
+		g3["provenance"] = {"original_source": "b", "via": "b"}
+		var v: Dictionary = _view([g3])
+		if not minions.is_empty():
+			v["script_minions"] = minions
+		v.world_options["modifiers"] = burdens
+		v.timeline.deaths["f"] = 2
+		if proven == "victim":
+			v.timeline.events.append({"kind": "demon_death", "at": {"day": 1, "phase": "night"}, "subjects": ["b"]})
+		elif proven == "martyr":
+			v.timeline.events.append({"kind": "martyr", "at": {"day": 1, "phase": "evening"}, "subjects": ["g", "b"], "by": "g"})
+		Live.mark_faces_end(v, me)
+		return Live.faces_left(v, 2) if v.has("faces_end") else -1.0
+	var safe: Array = ["changeling", "scion"]
+	check(is_equal_approx(left.call("b", "", safe), 0.0), "its own reading, with nothing that could have turned it: no faces at all")
+	var turned: float = left.call("b")
+	check(turned > 0.0 and turned < 0.5, "with a Poisoner about, as far as its gift may have been poisoned (%.3f)" % turned)
+	check(left.call("b", "", safe, ["marked", "delusional"]) > 0.0, "or, with the Delusional on the script, never right")
+	check(is_equal_approx(left.call("c", "victim", safe), 0.05), "a Demon's victim's: the usual 5% that they're evil")
+	check(is_equal_approx(left.call("c", "martyr", safe), 0.0), "someone a Martyr died for has no such doubt")
+	check(is_equal_approx(left.call("c", "", safe), -1.0), "an ordinary Gravedigger's still doesn't count")
 	var later: Dictionary = _view([seen_c2, home_c2])
 	later["faces_end"] = 2
 	var lr_of := func(v: Dictionary) -> float:
@@ -163,6 +186,12 @@ func _init() -> void:
 	var over_lr: float = lr_of.call(later)
 	print("c, seen the night after the hanging: x%.2f; the Changeling known dead x%.2f" % [open_lr, over_lr])
 	check(over_lr > open_lr * 1.2, "a sighting then counts in full, whichever was judged first")
+	var soft: Dictionary = later.duplicate(true)
+	soft["faces_after"] = 0.3
+	Caches.clear_all()
+	var soft_lr: float = lr_of.call(soft)
+	check(soft_lr > open_lr and soft_lr < over_lr, "and in between, as far as that's in doubt (x%.2f)" % soft_lr)
+	check(is_equal_approx(Live.view_face_chance(soft, 2, "c"), 0.3 * Live.view_face_chance(_view([seen_c2, home_c2]), 2, "c")), "asked directly, the same")
 	later["faces_end"] = 3
 	check(is_equal_approx(lr_of.call(later), open_lr), "a night before it still allows for a stolen face")
 	# The witness's own memory reaches its judge as the card its words make; a made-up one never does.

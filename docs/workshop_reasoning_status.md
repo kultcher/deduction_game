@@ -672,9 +672,12 @@ not NPC memory of the answer as a fact.
   doors, once they've owned the walk. On trial or answering a case before the town, at once when that's where they own it. In private, they tell the player when asked about that night. Reported seen
   out that night, they answer with it every time. Evil that was out on work it can't explain may say it too, on 1 in 4 of those nights
   and once a game at most, with no Changeling of its own alive (`sim/own_face.gd`).
-- **Once the Changeling is really known to be dead, later nights have no stolen faces** (Michael, Dec 22):
+- **Once the Changeling is really known to be dead, later nights have hardly any stolen faces** (Michael, Dec 22 and 23):
   by the listener's own Gravedigger or Executor reading, or one from someone publicly proven innocent.
   Anyone else's word leaves the faces as they were. (`mark_faces_end` in `workshop/live_activity_profiles.gd`.)
+  A stolen face is then only as likely as that reading is to be wrong: its gift may have been poisoned or Delusional, and
+  where only the Demon's visit speaks for the reader, there's the usual 5% that they're evil. Someone a Martyr died for has no
+  such 5%.
 
 Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_evidence.gd`, `WorkshopBridge.capture` in
 `game/workshop_bridge.gd`, `LiveAssessment.prepare`, and `CaseEval.evaluate`.
@@ -760,6 +763,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-24 (the Diviner, experimental; Michael, Dec 24):** New: a gift that says only whether a crowd held a Minion. A yes
   fits a Minion or a Marked soul there; the Demon never counts, so a no clears nobody of being the Demon; a Scion counts until
   it rises. On experimental scripts only. `test_diviner_judge`. (#1401)
+- **2026-12-24 (a dead Changeling, softer; Michael, Dec 23):** Once a trusted reading named a dead soul as the Changeling, later
+  nights had no stolen faces at all. → They have as many as that reading may be wrong. `test_own_face_judge`. (#1405)
 - **2026-12-24 (a reading heard only second-hand; Michael, Dec 23; seed 3003):** A reading someone passed
   on was taken as its reader's own words, so evil's invention for the dead was blamed on the dead. →
   Where everyone who passed it on is evil, it says nothing of its reader. `test_second_hand_readings`. (#1376)
