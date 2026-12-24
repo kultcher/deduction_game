@@ -124,7 +124,16 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 		# is the one it gives. When neither does, the case has changed its mind, and the answer says so
 		# (Michael, Dec 22; playtest 32927). Checked after a repeated case takes up its earlier answer, which
 		# may be from before it took this side (Bailiff on #1268).
-		var fits: Dictionary = _answer_that_fits(c, said, [mine_answer, masked_answer])
+		var answers_open: Array = [mine_answer, masked_answer]
+		if times > 0:
+			# A case it accepted, spoke against since, and hears again: nothing in it is new, so it half-agrees rather
+			# than turn back to the answer it has gone against (Bailiff on #1268).
+			var half: Dictionary = descriptor(w, c, facts, "partial")
+			half["special"] = ""
+			half["already"] = false
+			_evil_reason(w, n, c, ded, half)
+			answers_open.append(half)
+		var fits: Dictionary = _answer_that_fits(c, said, answers_open)
 		if not fits.is_empty():
 			approved = fits.duplicate(true)
 			w.dlog.think(n.id, "argument", "Evil: has already spoken %s %s at this meeting, and answers to match." % [said, c.get("a", "")],
