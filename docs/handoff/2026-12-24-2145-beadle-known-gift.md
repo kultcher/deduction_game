@@ -20,7 +20,7 @@ happens rarely".
 
 ## Small calls made on Michael's behalf
 
-- Not when someone else has claimed that gift before the town.
+- Not when someone else has claimed that gift before the town, nor when one of evil's own is bluffing it (Bailiff's review).
 - Not for a Gravedigger or Executor, whose readings are about deaths the dead person may not have known of. The ordinary invention leaves them out too.
 
 ## Measured
@@ -28,7 +28,7 @@ happens rarely".
 - **How often:** in 20 ten-person deals with no player, on the draft that still had the teammate half, it came up once, and evil chose not to do it (at the lower chances I'd suggested). 51 of
   the 53 good people who died in the 12 deals I looked into had already claimed publicly.
 - Two golden captures, identical to each other and to `baseline_cae4b23`.
-- `test_dead_invention` (37 checks, 7 of them new), `test_relay_contest`, `test_second_hand_readings`, `test_evidence_watch`, `test_augur_night_order` and `test_cs_tuning_parity` pass.
+- `test_dead_invention` (39 checks, 9 of them new), `test_relay_contest`, `test_second_hand_readings`, `test_evidence_watch`, `test_augur_night_order` and `test_cs_tuning_parity` pass.
 
 ## Not measured
 

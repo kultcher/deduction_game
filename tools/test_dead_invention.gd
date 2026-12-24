@@ -292,6 +292,16 @@ func _known() -> void:
 	check(not _drawn_at(w, n, key, minion_p - 0.01).is_empty() and _drawn_at(w, n, key, minion_p + 0.01).is_empty(), "a Minion does it %d%% of the time" % roundi(minion_p * 100))
 	var dkey: String = "%s:%s" % [d.id, dd.id]
 	check(not _drawn_at(w, d, dkey, Tuning.Evil.DEAD_INVENTION_KNOWN_CHANCE - 0.01).is_empty() and _drawn_at(w, d, dkey, Tuning.Evil.DEAD_INVENTION_KNOWN_CHANCE + 0.01).is_empty(), "the Demon more rarely")
+	# A gift one of evil's own is bluffing: injected, a Minion's planned bluff, then its private claim (Bailiff on #1425).
+	var bluffs: Dictionary = w.evil_plan["bluffs"]
+	var was_bluff: String = str(bluffs.get(n.id, ""))
+	var was_claim: String = n.claimed_role
+	bluffs[n.id] = found.gift
+	check(_drawn_at(w, d, dkey, 0.0).is_empty(), "never in a gift one of its own means to claim")
+	bluffs[n.id] = was_bluff
+	n.claimed_role = found.gift
+	check(_drawn_at(w, d, dkey, 0.0).is_empty(), "nor one it has claimed in private")
+	n.claimed_role = was_claim
 	for night in range(last):
 		tell.call(night)
 	check(_drawn_at(w, d, dkey, 0.0).is_empty(), "with every night heard of, nothing is left to invent")

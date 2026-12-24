@@ -848,6 +848,9 @@ static func dead_invention(w, n, told: Callable = Callable()) -> Dictionary:
 				# Never one it knows was told: the latest night before that it hasn't heard of.
 				if not C.has_readings(role) or role in ["gravedigger", "executor"] or w.public_claims.any(func(pc): return str(pc.get("role", "")) == role):
 					continue
+				# Nor in a gift one of its own claims or means to, which the dead's word would give the lie to (Bailiff on #1425).
+				if w.npcs.any(func(x): return x.is_evil() and role in [str(x.claimed_role), str(plan.get("bluffs", {}).get(x.id, ""))]):
+					continue
 				while night >= 0 and _team_heard(n, dd.id, role, night):
 					night = -1 if role in C.START_ROLES else night - 1
 			if night < 0:
