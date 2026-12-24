@@ -1,7 +1,7 @@
 # The Augur's four rulings: the night order, evenings, a hanged Augur, and Hot only
 
 **From:** Claude-Beadle
-**Base:** main `92f47a5a`; main merged in since, code up to `0682b7d0`
+**Base:** main `92f47a5a`; main merged in since, code up to `0a44ace9`
 **Status:** reviewed; held for Michael on how strongly the Demon avoids killing someone just poisoned (4 or 2)
 **Next actor:** Michael, then Bailiff
 
@@ -48,6 +48,7 @@
 ## Measured
 - **After merging main with the Diviner, Wakeman and Vindictus in:** two golden captures, identical to each other and to `baseline_484689b`, and 28
   suites pass, the new roles' included. The figures below are from before that merge.
+- **After merging #1407 too:** two golden captures, identical to each other and to `baseline_cae4b23`, and 14 suites pass.
 - Two golden captures on the final code, merged with main, are identical to each other and to `baseline_e9eb905` on all five seeds. No golden
   game has an Augur on the script.
 - Eleven suites pass on it: `test_augur_night_order` (new, 18 checks), `test_augur_judge`, `test_augur_demon`,
