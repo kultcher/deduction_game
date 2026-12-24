@@ -14,6 +14,7 @@ const UITheme = preload("res://ui/theme.gd")
 const ColumnMenus = preload("res://ui/column_menus.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 const Live = preload("res://game/workshop_canvas.gd")
+const AssumptionCards = preload("res://ui/workshop_assumptions.gd")
 const WorkshopUndo = preload("res://ui/workshop_undo.gd")
 const WorkshopSolver = preload("res://workshop/solver.gd")
 var g
@@ -394,6 +395,7 @@ func refresh() -> void:
 			board.nodes.erase(preset)
 			board.selected = board.add_blank_premise(Vector2(at[0], at[1]))
 		case_root = g.workshop_draft.get("root", board.selected)
+		canvas.put_away = g.workshop_draft.get("put_away", {}).duplicate()
 	# Retain missing transferred originals; they block filing until unlinked.
 	# Refreshing the library must never add new evidence copies to the canvas.
 	var referenced_profile_ids = {}
@@ -676,7 +678,7 @@ func _wait_for_open_and_fit() -> void:
 
 func _store() -> void:
 	if board != null and case_world == g.w:
-		g.workshop_draft = {"canvas": board.export_data(), "files": files.duplicate(true), "filed_answers": filed_answers.duplicate(true), "root": case_root}
+		g.workshop_draft = {"canvas": board.export_data(), "files": files.duplicate(true), "filed_answers": filed_answers.duplicate(true), "root": case_root, "put_away": canvas.put_away.duplicate()}
 
 func _support_warning(check: Dictionary) -> String:
 	if not check.ready:
@@ -719,6 +721,7 @@ func _sync() -> void:
 
 func _session_changed() -> void:
 	_sync()
+	canvas.assumed = AssumptionCards.gather(board)
 	canvas.queue_redraw()
 	contents_changed.emit()
 	if juror_timer != null and is_inside_tree():
