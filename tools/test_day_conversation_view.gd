@@ -194,18 +194,20 @@ func _run() -> void:
 	_check(g.events.size() == 1 and g.events[0].get("expression") == "concerned", "line 98")
 	view.begin("isolde", "Isolde")
 	view.consume(g.events)
-	_check(view.portrait.texture == view._expression_texture("isolde", "neutral"), "line 101")
+	# Her puppet, or her neutral portrait without one; expression cues leave either alone.
+	var isolde: Texture2D = view.portrait.texture
+	_check(isolde is ViewportTexture or isolde == view._expression_texture("isolde", "neutral"), "line 101")
 	view.consume([{"k": "speech", "speaker": "isolde", "text": "Thank you.", "expression": "warm", "expression_strength": 1},
 		{"k": "speech", "speaker": "isolde", "text": "I'm frightened.", "expression": "concerned", "expression_strength": 2},
 		{"k": "speech", "speaker": "bart", "text": "Other speaker", "expression": "harsh", "expression_strength": 9}])
-	_check(view.portrait.texture == view._expression_texture("isolde", "neutral"), "line 105")
+	_check(view.portrait.texture == isolde, "line 105")
 	view.consume([{"k": "speech", "speaker": "isolde", "text": "I was afraid.", "expression": "concerned", "expression_strength": 2},
 		{"k": "speech", "speaker": "isolde", "text": "I won't stand for it.", "expression": "harsh", "expression_strength": 2}])
-	_check(view.portrait.texture == view._expression_texture("isolde", "neutral"), "line 108")
+	_check(view.portrait.texture == isolde, "line 108")
 	view.consume([{"k": "narration", "text": "No speech"}])
-	_check(view.portrait.texture == view._expression_texture("isolde", "neutral"), "line 110")
+	_check(view.portrait.texture == isolde, "line 110")
 	view.consume([{"k": "speech", "speaker": "isolde", "text": "That's not for me to say."}])
-	_check(view.portrait.texture == view._expression_texture("isolde", "neutral"), "line 112")
+	_check(view.portrait.texture == isolde, "line 112")
 	g.events = before_events
 	view.begin(n.id, n.name)
 	_check(scene.conversation_view.controls.get_children().any(func(c): return c is Button and c.text == "Leave"), "line 115")

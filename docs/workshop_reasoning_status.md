@@ -8,7 +8,8 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. A night's account asks nothing
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. The premise menu (section 1): 23 December
+2026, against `4e789129`. A night's account asks nothing
 (section 3): 22 December 2026, against `37c293fd`. What a Warden's
 save is worth (section 4): 22 December 2026, against `a8bf2917`. A lying Lamplighter's spare
 counts (section 4): 22 December 2026, against `main` with #1262. What a Revenant's curse
@@ -63,9 +64,10 @@ would give. A pure refactor with identical behaviour needs no entry.
 
 ## 1. Premises: which ones matter?
 
-The player-facing premise menu is `LIVE_TYPES` in `ui/live_case_workshop.gd`: evil,
-suspicious, good, Demon, not Demon, hidden burden, inconsistent readings, turned, and
-Marked, plus supporting evidence with no claim. Other conclusion types still exist
+The player-facing premise menu is `LIVE_TYPES` less `OFF_MENU` in `ui/live_case_workshop.gd`: evil,
+suspicious, good, Demon, hidden burden, turned, and Marked, plus supporting evidence with no
+claim. “Is not the Demon” and “readings don't fit together” came off the menu on Dec 23 (Michael);
+a premise that already holds one keeps it, and old cases still evaluate as below. Other conclusion types still exist
 internally for direct claims, challenges, and saved cases; they are not all Workshop
 premises.
 
@@ -79,10 +81,10 @@ applicable), and the claim recorded against the player's track record.
 | **Is suspicious** | Centres like “evil”, but the stored case's joint value counts at half weight. Individual brought cards still count. A good soul told this about itself knows it's false and denies it, as it does “evil”; evil's answer is the same. | Adds pressure to explain, scaled by how far the cards lift the subject and by venue; evil-leaning track-record claim. |
 | **Is good** | Centres on the subject. | Good track-record claim. If agreement is at least 0.5, it can steer protection preference toward the subject. |
 | **Is the Demon** | Centres on the subject, like “evil”. | Asks the narrower Demon question in the scoped assessment; evil-leaning track-record claim. It does not make the same cards weigh more than under “evil”. |
-| **Is not the Demon** | Centres on the subject. | Asks the narrower clearing question. No protection preference and no alignment track-record entry. |
+| **Is not the Demon** (off the menu) | Centres on the subject. | Asks the narrower clearing question. No protection preference and no alignment track-record entry. |
 | **Is Marked** | No centring. Adds a “player's word” secret claim at the player's credibility, and that claim sits as context beside readings naming the subject. | Secret track-record claim. If the subject already claimed Marked, the player's word is scaled by 0.70 so endorsement is not an independent witness. |
 | **Carries a hidden burden** | Same player-word mechanism as Marked. The menu currently offers the hidden burden Delusional. | Secret track-record claim; no centring. |
-| **Readings don't fit together** | No centring. Compiles into a group reading challenge over the subject's linked readings. | The chosen cause routes blame: lying toward the reader, impairment toward Poisoner candidates, Delusional toward clearing the reader. A challenge the evidence rejects can cost rapport. |
+| **Readings don't fit together** (off the menu) | No centring. Compiles into a group reading challenge over the subject's linked readings. | The chosen cause routes blame: lying toward the reader, impairment toward Poisoner candidates, Delusional toward clearing the reader. A challenge the evidence rejects can cost rapport. |
 | **Was turned** | No centring, player-word card, protection preference, or track-record entry. | Changes the scoped historical question, reply, and presentation rapport check. |
 | **Supporting evidence** | No claim and no centring target of its own. Its linked cards enter the root case. | Organisation only. |
 
@@ -975,3 +977,6 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - 2026-12-23, a Confessor's reading joins its night (playtest 84166; Michael, Dec 22): weighed by itself, it set the
   soul it named's "I was home" against the Confessor once, and any sighting it explains did so again; a lookout
   showing that soul out never spoke for it. → It is read with that night's movements, like a Night Watch's list.
+- 2026-12-23, two premises off the menu (Michael, Dec 23): the premise menu offered "is not the Demon" and "has
+  readings that don't fit together". → It offers neither. A premise already holding one keeps it, and old cases
+  are judged as before. No belief changes. Verified with `test_premise_migration`.
