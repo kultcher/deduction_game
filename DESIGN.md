@@ -78,9 +78,8 @@ it means the game must teach its own way of thinking and make evidence very read
    future changes intended to make the town less independently competent should ideally preserve this
    kind of ending." See [the review](docs/playtests/84166.md).
 6. **Hindsight reveal.** End of case shows the full grimoire: who was what, who was
-   poisoned when, and the lies in play. Invented readings discarded with an abandoned bluff
-   before anyone could hear them are kept separately in the dev log, not presented as lies
-   the player could have uncovered (#1326).
+   poisoned when, and every lie. (A reading made up for a bluff and dropped before anyone could
+   hear it isn't counted; it stays in the dev log, #1326.)
 
 ---
 
@@ -1003,8 +1002,9 @@ player's case; it doesn't search for theories.**
 - **Readings heard only second-hand:** where everyone who passed one on is evil, they may have made it
   up, whoever it's about, so the role/reading model does not treat it as its supposed reader's
   word (Michael, Dec 23). Hearing it from the reader too, before or after, makes it theirs again.
-  The separate movement factors for relayed Watch lists, counts, Monitor and Confessor reports
-  still need the same provenance treatment (#1376; follow-up not yet shipped).
+  The movement model does the same (#1406): a relayed Watch list, Confessor's summons or Monitor's
+  quiet night is contested between the reader and whoever passed it on, and a relayed count or a
+  Monitor's "someone walked by" says nothing where everyone who passed it on is evil.
 - **Soft testimony:** a good source's claims bind; an evil source's role declaration may
   be a bluff (bluff weight 0.92, so bare claims count weakly). One lie never voids every
   world.

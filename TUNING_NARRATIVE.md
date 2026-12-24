@@ -151,8 +151,10 @@ secret) and asks, for each world, how well everything the NPC holds fits:
   was evil; they still count in full where the teller was good (#1255). A reading known only
   through relays can also be the invention of its passers: in worlds where every passer is evil,
   the role/reading model does not attribute it to the supposed reader. Hearing it from that reader
-  binds it to them again. The separate movement factors for relayed Watch lists, counts,
-  Monitor reports and Confessor summons still need the same treatment (#1376).
+  binds it to them again. The movement model does the same: a relayed Watch list, Confessor's
+  summons or Monitor's quiet night is contested between the reader and whoever passed it on, and a
+  relayed count or a Monitor's "someone walked by" says nothing where everyone who passed it on is
+  evil (#1376, #1406).
 - **A role claim** fits a world if the claimant really holds that gift there, or is evil
   there and could be bluffing it. A bluff is weighted at 0.92 of a true claim, so a bare
   claim is weak evidence. The deal's hard restrictions still apply even when an
