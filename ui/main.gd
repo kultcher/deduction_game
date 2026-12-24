@@ -131,6 +131,7 @@ var notes_dir: String = CaseNotesStore.NOTES_DIR
 ## are never kept (not even after the tutorial ends mid-case).
 var _notes_key: String = ""
 var archive_dir: String = CaseArchive.default_dir()
+var old_logs_dir: String = "user://logs"   # where cases from before the archive are read from
 var script_is_dynamic: bool = false   # the script came from the New Case screen's Dynamic pick
 var _archived: Dictionary = {}        # {"g", "id", "when", "case"}: the finished case in the archive, as last saved
 var roles_win: Window
@@ -457,7 +458,7 @@ func _set_reduced_motion(on: bool) -> void:
 func open_archive() -> void:
 	if has_node("PastCases"):
 		return
-	var screen = preload("res://ui/archive/archive_screen.gd").open(self, archive_dir, reduced_motion)
+	var screen = preload("res://ui/archive/archive_screen.gd").open(self, archive_dir, reduced_motion, old_logs_dir)
 	screen.closed.connect(func(): title_screen.open())
 	screen.play_requested.connect(func(facts: Dictionary):
 		screen.queue_free()

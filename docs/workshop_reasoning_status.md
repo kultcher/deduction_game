@@ -54,9 +54,9 @@ would give. A pure refactor with identical behaviour needs no entry.
    except what a graded case lifts (the acting layer, Michael, Dec 15 and 16). Insight,
    salience and recency still bound what the scoped pass explains or judges.
 3. **Card answers are mostly the player's theory.** They affect theory fit and whether a
-   reply is conditional. They do not add evidence or condition standing suspicion. The
-   Psychologist false-statement answer and outing explanations are exceptions because they
-   compile into challenges or movement citations.
+   reply is conditional. They do not add evidence or condition standing suspicion. An outing
+   explained by an Unrequited love, or by a gift not claimed in public, is the exception: it
+   brings that claim into the case.
 4. **Public role claims are assumed only for a presented case.** The latest public claim
    per person is background for the Test juror and a case put to an NPC. It is not a known
    role, earns the case no evidence credit, and does not change an NPC's own refresh.
@@ -470,7 +470,9 @@ own words, with nobody to pick. How it's weighed is unchanged: it places the tel
 Exceptions, because they compile into another mechanism:
 
 - A Psychologist `false_slot` plus `false_reason` answer becomes a reading challenge or
-  test factor in `CaseGraph.compile_case`. It can therefore affect a presented case.
+  test factor in `CaseGraph.compile_case`, but nothing that grades or hears a case today reads it:
+  on three real deals every pick left the badge and each listener's suspicion exactly as they were
+  (measured Dec 24). It's a note, like the picks above.
 - Without any answer, a Psychologist pair is weighed per world by every listener, NPCs included
   (F25; Michael, Dec 12; `case_eval_classes.gd _psych_factors`, kernel kind 3). Where the
   Psychologist reads soundly, the pair's chance is 1 − tA × tB: a good speaker's statement holds
@@ -484,6 +486,12 @@ Exceptions, because they compile into another mechanism:
 - An outing reason and citation (“out on their gift”, “for love”, “evil errand”) are not
   mere answers. A valid citation can pull the cited claim into the case and change how the
   movement model reads the outing.
+  In practice only an Unrequited love, or a walking gift not yet claimed in public, changes a
+  grade: a public claim is weighed whether or not it's cited, and "evil errand" adds nothing. The
+  menu offers only claims that can explain that night's walk (Dec 24).
+- **The gold outline's rule** (Michael, Dec 23; `game/case_choices.gd`): a choice counts if the case
+  can't be filed without it, or if making it would move the case's grade by a tier or a tenth. Each
+  unmade choice is tried and graded, so one that comes to count later lights up by itself.
 - A reading-challenge modifier is separate from an answer. It acts inside its stored case:
   mistaken or impaired readings are discounted there, a lying challenge can put a floor
   under the teller, and the player's failed-gift call also counts as honest-doubt testimony.
@@ -1010,3 +1018,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - 2026-12-23, two premises off the menu (Michael, Dec 23): the premise menu offered "is not the Demon" and "has
   readings that don't fit together". → It offers neither. A premise already holding one keeps it, and old cases
   are judged as before. No belief changes. Verified with `test_premise_migration`.
+- 2026-12-24, which card choices count (Michael, Dec 23): nothing told the player which choices matter, "why were
+  they out?" offered gifts that never walk (which left the case ungradable), and this file said a Psychologist's pick
+  could change a presented case. → `game/case_choices.gd` finds the unmade choices that would move a case's grade,
+  the menu offers only claims that fit the night, and section 3 says what was measured. No belief changes. Verified
+  with `test_case_choices`.
