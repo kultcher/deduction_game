@@ -117,6 +117,11 @@ func _setup_contest(view: Dictionary, cards: Array) -> Dictionary:
 			tellers.append(si)
 		if tellers.is_empty():
 			continue
+		var readers: Array = tellers.duplicate()
+		var passed: PackedInt32Array = Activity.passers_of(view, c)
+		for pj in range(ids.size()):
+			if passed[0] & (1 << pj) and not pj in tellers:
+				tellers.append(pj)
 		var named: Array = []
 		if c.kind == "sighting":
 			named = c.get("subjects", [c.get("subject", "")])
@@ -127,24 +132,24 @@ func _setup_contest(view: Dictionary, cards: Array) -> Dictionary:
 		elif c.kind == "report" and str(c.get("role", "")) == "nightwatch" and c.get("data") is Dictionary and not c.get("duty_only", false):
 			named = c.data.get("seen", [])
 			for x in range(ids.size()):
-				if not ids[x] in named and not x in tellers:
+				if not ids[x] in named and not x in readers:
 					if not silent.has(x):
 						silent[x] = {}
 					for ti in tellers:
 						silent[x][ti] = int(silent[x].get(ti, 0)) + 1
-						if Activity._told_cursed(curse, c):
+						if Activity._told_cursed(curse, c) or passed[1] & (1 << ti):
 							cursed_by["%d:%d" % [x, ti]] = true
 		for who in named:
 			var pi: int = ids.find(str(who))
 			if pi < 0:
 				continue
 			for ti in tellers:
-				if pi == ti:
+				if pi == ti and pi in readers:
 					continue
 				if not by_person.has(pi):
 					by_person[pi] = {}
 				by_person[pi][ti] = int(by_person[pi].get(ti, 0)) + 1
-				if Activity._told_cursed(curse, c):
+				if Activity._told_cursed(curse, c) or passed[1] & (1 << ti):
 					cursed_by["%d:%d" % [pi, ti]] = true
 	for x in silent:
 		if not by_person.has(x):
@@ -336,6 +341,23 @@ func _init() -> void:
 			_card("sd", "sighting", "f", "a", 1, "square"),
 		]
 	)
+
+	# 4c. A Night Watch list heard only second-hand (Michael, Dec 23): from one person, from two, and from one who
+	# told it under a Revenant's curse.
+	var told_2: Dictionary = {"day": 2, "phase": "evening"}
+	for way in [["one passer", {"b": told_2}, {}], ["two passers", {"b": told_2, "g": told_2}, {}],
+			["a turned passer", {"b": told_2}, {"chronology": {"curse": {"from": 8, "until": 12, "executed": "g", "yes_voters": ["b"], "alive": ["b"]}, "epochs": {}}}]]:
+		_check_contest_parity(
+			"a list passed on, " + way[0],
+			_view(way[2]),
+			[
+				_card("nw", "report", "e", "e", 1, "docks", {"role": "nightwatch", "data": {"block": "docks", "seen": ["c"]}, "passed_by": way[1]}),
+				_card("hc", "alibi", "c", "c", 1, "market"),
+				_card("sd", "sighting", "b", "d", 1, "docks"),
+				_card("hd", "alibi", "d", "d", 1, "square"),
+				_card("sc", "sighting", "g", "c", 1, "docks"),
+			]
+		)
 
 	# 5. Sexton's toll on a contested night (kept and removed via private exclusion).
 	_check_contest_parity(

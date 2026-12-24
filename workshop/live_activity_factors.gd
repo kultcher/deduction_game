@@ -451,6 +451,14 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 			tellers.append(si)
 		if tellers.is_empty():
 			continue
+		# A list or summons heard only second-hand may be the invention of whoever passed it on, so they're
+		# contested for it beside its reader (Michael, Dec 23; SharedLedger.passers), over what it says of
+		# themselves too: unlike a watcher's own list, theirs can clear them.
+		var readers: Array = tellers.duplicate()
+		var passed: PackedInt32Array = passers_of(view, c)
+		for pj in range(n):
+			if passed[0] & (1 << pj) and not pj in tellers:
+				tellers.append(pj)
 		var named: Array = []
 		if c.kind == "sighting":
 			named = c.get("subjects", [c.get("subject", "")])
@@ -475,12 +483,12 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 			# Hollis's lists on Dorian; Michael, Dec 21).
 			named = c.data.get("seen", [])
 			for x in range(ids.size()):
-				if not ids[x] in named and not x in tellers:
+				if not ids[x] in named and not x in readers:
 					if not silent.has(x):
 						silent[x] = {}
 					for ti in tellers:
 						silent[x][ti] = int(silent[x].get(ti, 0)) + 1
-						if _told_cursed(curse, c):
+						if _told_cursed(curse, c) or passed[1] & (1 << ti):
 							cursed_by["%d:%d" % [x, ti]] = true
 		elif c.kind == "report" and str(c.get("role", "")) == "confessor" and c.get("data") is Dictionary \
 				and bool(c.data.get("good", false)) and C.LOCATIONS.has(str(c.data.get("loc", ""))):
@@ -497,12 +505,12 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 			if pi < 0:
 				continue
 			for ti in tellers:
-				if pi == ti:
+				if pi == ti and pi in readers:
 					continue
 				if not by_person.has(pi):
 					by_person[pi] = {}
 				by_person[pi][ti] = int(by_person[pi].get(ti, 0)) + 1
-				if _told_cursed(curse, c):
+				if _told_cursed(curse, c) or passed[1] & (1 << ti):
 					cursed_by["%d:%d" % [pi, ti]] = true
 	for x in silent:
 		if not by_person.has(x):
@@ -592,6 +600,8 @@ static func _sighting_contests_slow(
 				var src: String = str(c.get("source", ""))
 				var rel: String = str(c.get("relay_source", "~"))
 				var movement: bool = c.kind == "sighting" or (c.kind == "report" and str(c.get("role", "")) in ["nightwatch", "confessor"]) or _monitor_nobody(c)
+				if made_up_by(passers_of(view, c), full, cursed):
+					return false
 				if c.kind == "alibi" and c.has("relay_source") and not c.get("quoted", false):
 					return not (rel in full_ids or (rel == cursed_id and _told_cursed(curse, c)))
 				if c.kind == "alibi" and not c.get("quoted", false) and str(c.get("subject", "")) != src:
@@ -724,6 +734,8 @@ static func _sighting_contests_cs_batch(
 	var card_cur_mask := PackedInt32Array()
 	card_rem_mask.resize(c_count)
 	card_cur_mask.resize(c_count)
+	var card_passers := PackedInt32Array()   # who passed it on, packed as RoleConstraints' card slot is
+	card_passers.resize(c_count)
 	var card_indices_by_id: Dictionary = {}
 	for ci in range(c_count):
 		var c: Dictionary = cards[ci]
@@ -762,6 +774,8 @@ static func _sighting_contests_cs_batch(
 						cm |= 1 << ri
 		card_rem_mask[ci] = rm
 		card_cur_mask[ci] = cm
+		var passed: PackedInt32Array = passers_of(view, c)
+		card_passers[ci] = passed[0] | (passed[1] << 16)
 
 	var packed_base: Dictionary = packed_checked
 	if packed_base.is_empty():
@@ -890,7 +904,7 @@ static func _sighting_contests_cs_batch(
 		face_share, face_ends, face_after_end, innocents_mask, face_idle, card_raw_err, card_meta,
 		c_count, summon_offset, int(packed_base.summon_count), int(packed_base.next_inc_tok),
 		packed_base.ints, packed_base.doubles,
-		card_rem_mask, card_cur_mask,
+		card_rem_mask, card_cur_mask, card_passers,
 		bool(g_pack.delayed_demon), g_pack.nights, g_pack.targets,
 		alt_queries, out_queries, out_priv_cards
 	)
@@ -948,6 +962,23 @@ static func _sighting_contests_cs_batch(
 
 
 ## `cards` with the outings they force ("inferred-out" cards), in a new list.
+## Who passed on a Night Watch list, a Confessor's summons or a Monitor's quiet night heard only second-hand
+## (RoleConstraints.passed_masks), or [0, 0]: the readings a contest can take away.
+static func passers_of(view: Dictionary, c: Dictionary) -> PackedInt32Array:
+	if c.has("passed_by") and str(c.get("kind", "")) == "report" and (str(c.get("role", "")) in ["nightwatch", "confessor"] or _monitor_nobody(c)):
+		return preload("res://workshop/role_constraints.gd").passed_masks(view, c)
+	return PackedInt32Array([0, 0])
+
+## Whether everyone who passed a reading on is among `full` (evil throughout) or is `cursed` and said it while
+## turned: then it's their invention, whoever its reader is.
+static func made_up_by(passed: PackedInt32Array, full: Array, cursed: int) -> bool:
+	if passed[0] == 0:
+		return false
+	var evil: int = 0
+	for t in full:
+		evil |= 1 << int(t)
+	return preload("res://workshop/role_constraints.gd").passers_evil({"evil": evil, "converted": cursed}, passed)
+
 static func _with_forced(view: Dictionary, cards: Array) -> Array:
 	var out: Array = cards.duplicate()
 	var mv: Dictionary = _routes_dispatch(view, cards, {}, {}, false)

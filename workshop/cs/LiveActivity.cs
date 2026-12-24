@@ -4028,6 +4028,7 @@ internal static class LiveActivityKernel
         double[] baseDoubles,
         int[] cardRemoveMask,
         int[] cardCursedMask,
+        int[] cardPassers,
         bool delayedDemon,
         int[] guardNights,
         int[] guardTargets,
@@ -4078,7 +4079,8 @@ internal static class LiveActivityKernel
             bool removedRole = false;
             for (int c = 0; c < baseCardCount; c++)
             {
-                if ((cardRemoveMask[c] & fullMask) != 0 || (cursedBit != 0 && (cardCursedMask[c] & cursedBit) != 0))
+                if ((cardRemoveMask[c] & fullMask) != 0 || (cursedBit != 0 && (cardCursedMask[c] & cursedBit) != 0)
+                    || RoleConstraintsKernel.PassersEvil(cardPassers[c], fullMask, cursedIdx))
                 {
                     int meta = cardMeta[c];
                     if (needFaceCheck && (meta & 1) != 0)
@@ -4153,7 +4155,8 @@ internal static class LiveActivityKernel
                 bool removedRole = false;
                 for (int c = 0; c < baseCardCount; c++)
                 {
-                    if ((cardRemoveMask[c] & fullMask) != 0 || (cursedBit != 0 && (cardCursedMask[c] & cursedBit) != 0) || privExcl[c])
+                    if ((cardRemoveMask[c] & fullMask) != 0 || (cursedBit != 0 && (cardCursedMask[c] & cursedBit) != 0) || privExcl[c]
+                        || RoleConstraintsKernel.PassersEvil(cardPassers[c], fullMask, cursedIdx))
                     {
                         int meta = cardMeta[c];
                         if (needFaceCheck && (meta & 1) != 0)

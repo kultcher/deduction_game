@@ -494,8 +494,10 @@ Augur, took Nisha for the liar at 87%.
 - `heard_in_public` can't stand in for "heard from the reader": a late relay before the town sets it too.
 - The doubt goes to the passer, so an honest one who repeats a false reading is suspected for it. That's
   meant: the listener can't tell who made it up.
-- **Not covered:** a Night Watch list or a Confessor's summons still counts through the movement model,
-  which doesn't know who passed it on.
+- **Night Watch lists** (Michael, Dec 23), and a Confessor's summons or a Monitor's quiet night, count
+  through the movement model, so there whoever passed one on is contested for it beside its reader
+  (`LiveActivity._sighting_contests`, `passers_of`). That covers what it says of the passer too: a
+  watcher's own list never speaks of the watcher, but an invented one can clear whoever invented it.
 - `tools/test_second_hand_readings.gd`; seed 3003's inputs are in `tests/fixtures/seed_3003/`.
 
 ### "Was my reading poisoned?" (Lantern with Quill, Nov 17-18)

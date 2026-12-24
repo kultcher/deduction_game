@@ -635,6 +635,7 @@ public partial class SolverBridge : RefCounted
         double[] baseDoubles,
         int[] cardRemoveMask,
         int[] cardCursedMask,
+        int[] cardPassers,
         bool delayedDemon,
         int[] guardNights,
         int[] guardTargets,
@@ -646,7 +647,7 @@ public partial class SolverBridge : RefCounted
             nwErr, goodOwnAlibiOut, stayHomeAlibiOut,
             faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, baseCardReportErrs, cardMeta,
             baseCardCount, summonOffset, summonCount, nextIncTok, baseInts, baseDoubles,
-            cardRemoveMask, cardCursedMask,
+            cardRemoveMask, cardCursedMask, cardPassers,
             delayedDemon, guardNights, guardTargets, altQueries, outQueries, outPrivCards);
 
     public static double[] LiveComputeScionSplitsBatch(

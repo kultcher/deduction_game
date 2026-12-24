@@ -35,6 +35,7 @@ func check(ok: bool, label: String) -> void:
 func _init() -> void:
 	_heard_from()
 	_masks()
+	_night_watch()
 	_seed_3003()
 	print("Second-hand readings: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
@@ -133,6 +134,37 @@ func _masks() -> void:
 	var cursed: PackedInt32Array = Roles.passed_masks({"people": people, "chronology": {"curse": {"from": 12, "until": 16}}}, card)
 	check(Roles.passers_evil({"evil": 1, "converted": 1}, cursed) and not Roles.passers_evil({"evil": 2, "converted": 0}, cursed), "a turned soul could make it up only while turned")
 	check(Roles.passed_masks({"people": people}, {"kind": "report", "source": "r"})[0] == 0, "a reading heard from its reader has no passers")
+
+
+## A Night Watch list passed on (Michael, Dec 23): where whoever passed it on is evil, it's theirs, so an innocent
+## it names is suspected less and they're suspected more. Built by hand: the judge's arithmetic on one night, with
+## nobody else's word in it.
+func _night_watch() -> void:
+	var homes := {"a": "hill", "b": "docks", "c": "market", "d": "square", "e": "market", "f": "square", "g": "docks"}
+	var view := {"people": homes.keys().map(func(id): return {"id": id, "name": id, "home": homes[id], "alive": true, "work": ""}),
+		"evil_count": 2, "day": 3, "live_activity": true, "world_options": {"roles": true, "identities": true, "modifiers": ["marked"]},
+		"script_town": ["dowser", "nightwatch", "seer", "archivist", "warden", "medium", "surveyor"], "script_minions": ["poisoner"], "script_demons": ["demon"],
+		"timeline": {"events": [], "deaths": {}, "death_ticks": {}, "executions": {}}}
+	var night := {"day": 1, "phase": "night"}
+	var list := {"id": "nw", "fact_id": "nw", "kind": "report", "source": "e", "role": "nightwatch", "subject": "", "subjects": [], "night": 1, "block": "docks",
+		"data": {"block": "docks", "seen": ["c"]}, "observed_at": night, "reported_at": night}
+	var home := {"id": "hc", "fact_id": "hc", "kind": "alibi", "source": "c", "role": "", "subject": "c", "subjects": ["c"], "night": 1, "block": "market", "data": {}, "observed_at": night}
+	var chance := func(who: String, passed_by: Dictionary) -> float:
+		Caches.clear_all()
+		var l: Dictionary = list.duplicate(true)
+		if not passed_by.is_empty():
+			l["passed_by"] = passed_by
+		var v: Dictionary = view.duplicate()
+		v["cards"] = [l, home]
+		var q: Dictionary = Solver.empty_case()
+		q.cards = ["nw", "hc"]
+		q.conclusion = {"type": "evil", "target": who, "at": ""}
+		return float(CaseEval.evaluate(v, q, {"id": "a", "suspicion": {}, "knowledge": {"self": "a", "own_role": "archivist"}, "reading_reliability": {}}).posterior)
+	var said := {"day": 2, "phase": "evening"}
+	var own := {"c": chance.call("c", {}), "b": chance.call("b", {})}
+	var on := {"c": chance.call("c", {"b": said}), "b": chance.call("b", {"b": said})}
+	print("  a list naming c out, c saying home: heard from its watcher %s; only from b %s" % [own, on])
+	check(on.b > own.b + 0.01 and on.c < own.c - 0.01, "a list heard only from b: some of the suspicion of the one it names moves to b, whom it no longer clears")
 
 
 ## Historical (Quill, Dec 23; seed 3003 at d7861dd8): Isolde's own judgement at the height of her suspicion of Nisha.
