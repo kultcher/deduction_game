@@ -15,7 +15,7 @@ func _init() -> void:
 	status = "experimental"
 	tags = ["ongoing_info", "night_walker"]
 	night_walk = true
-	desc = "Each night, walks to one block and learns of one person who was out there, or one who wasn't. Is out on that block."
+	desc = "Each night, watches one block and learns either one person who was out there, or one who wasn't. Is out on that block."
 	shape = "NIGHT_SPOT"
 
 
@@ -54,7 +54,7 @@ static func faces_out(w, watcher: String, block: String) -> Array:
 
 func _entry(w, block: String, who: String, out: bool) -> Dictionary:
 	return {"data": {"block": block, "who": who, "out": out},
-		"text": ("I walked to %s: I saw %s out there" if out else "I walked to %s: I didn't see %s out there") % [content().block_name(block), w.by_id[who].name]}
+		"text": ("I watched %s: I saw %s out" if out else "I watched %s: I didn't see %s out") % [content().block_name(block), w.by_id[who].name]}
 
 
 ## Every reading that fits what showed (`faces`), or with `false_ones`, every one that doesn't. A sound "wasn't" never
@@ -188,7 +188,7 @@ func night_result_in_sightings() -> bool:
 
 
 ## Asked about a night whose reading it hasn't told, it says where it was and holds the name back, as the Night Watch
-## does. The line is Herald's draft.
+## does. The line is Michael's approved one (Dec 24).
 func withholds_night_sightings(n, nd: int, mind) -> String:
 	for e in n.info_log:
 		if e.get("role", "") == "wakeman" and e.get("day", -1) == nd and not mind.reading_disclosed(n, e):

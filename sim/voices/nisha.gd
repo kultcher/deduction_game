@@ -183,6 +183,8 @@ const LINES = {
 	"duty_warden": "Assigned to {target}'s door on Warden coverage.",
 	"duty_nightwatch": "Monitoring {block} on Night Watch duty.",
 	"nightwatch_withhold": "That's my watch sector; whom I observed there stays in reserve for now.",
+	"duty_wakeman": "Keeping the wake over {block}. It tells me about one person a night.",
+	"wakeman_withhold": "That's where I was. I came away with one name, and I'm keeping it back for now.",
 	"duty_lamplighter": "Completing the full four-block lamp circuit, as expected.",
 	"duty_medium_hearth": "At {target}'s hearth, extracting what unshared knowledge remained.",
 	"duty_medium_plain": "Extracting what unshared knowledge remained with the dead.",
