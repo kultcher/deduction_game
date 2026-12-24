@@ -48,7 +48,7 @@ const COACH := {
 	"d2_board_drawer": "DRAFT: Click and drag the Case Workshop pullout on the right to open the Case Workshop at least half way.",
 	"d2_workshop_premise": "DRAFT: This is a premise — the claim your case argues. Click its fields to select Hollis and 'is evil'.",
 	"d2_workshop_link": "DRAFT: Click 'Link' on each evidence card you added and connect them to the premise card.",
-	"d2_workshop_badge": "DRAFT: This badge shows how well the evidence fits your case according to a neutral test juror. Hover over it to see the details.",
+	"d2_workshop_badge": "This badge shows how strong your case would seem to an ordinary townsperson. Hover over it to see why.",
 	"d2_workshop_file": "DRAFT: File the case. We'll present it later during the meeting.",
 	"d2_board_statements": "DRAFT: Let's look at the Statements board next.",
 	"d2_evening": "DRAFT: Here you can see everyone's claims, readings, and statements. When you're done, return to the town map and finish the evening.",

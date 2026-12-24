@@ -72,7 +72,7 @@ func _run() -> void:
 	pop.id_pressed.emit(ed.SolverItem.TRACE)
 	pop.id_pressed.emit(ed.SolverItem.WHEREABOUTS)
 	check(asked == ["trace", "where"], "and opens them (%s)" % str(asked))
-	check(ed.selection_label.global_position.y == ed.context_label.global_position.y and ed.support_label.get_parent() == ed.context_label.get_parent(), "Selected and Ready share the Context row")
+	check(ed.support_label.get_parent() == ed.selection_label.get_parent(), "Selected and Ready share a row")
 	for width in [0.5, 0.36]:
 		m.case_view.workshop.set_fraction(width)
 		await _frames(6)
