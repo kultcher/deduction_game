@@ -1415,9 +1415,10 @@ class Evil:
 	## most wants dead, often at 8 to 12 points.
 	const KILL_KEEP_POISONED = -8.0
 	## With an Augur on the script the Poisoner strikes before the Demon chooses (Michael, Dec 23): the Demon
-	## leans this far away from whoever was just poisoned, so the poison isn't wasted. A starting value,
-	## approved by Michael (Dec 24).
-	const KILL_JUST_POISONED = -2.0
+	## leans this far away from whoever was just poisoned, so the poison isn't wasted. Michael
+	## approved −2 as a starting value (Dec 24). −4 since: at −2 it still killed them on 35 of 76 nights, against 5 of
+	## 75 under the old order; at −4, on 18 of 79, 8 of them with nobody else to choose (Beadle, Dec 24).
+	const KILL_JUST_POISONED = -4.0
 	const KILL_BETTER_HANGED_MIN_HEAT = 0.35
 	const KILL_VETERAN_SPENT = 0.3
 	const KILL_VETERAN_WITH_POISON = 0.6

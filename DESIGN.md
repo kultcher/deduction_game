@@ -1566,7 +1566,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   - **An Augur it can work out is its first target** (Michael, Dec 23; `Evil.augur_target`): when a Hot on the Demon leaves
     only one person who could be the Augur. Its suspects take in everyone it shared a building with that day, the evening
     included.
-  - **It leans away from someone just poisoned** (Michael, Dec 23; `KILL_JUST_POISONED`), where the Poisoner strikes first, so
+  - **It leans away from someone just poisoned** (Michael, Dec 23; `KILL_JUST_POISONED`, −4), where the Poisoner strikes first, so
     the poison isn't wasted. A suspected Veteran is the exception: the two settle beforehand that the Poisoner breaks
     their gift for the Demon to kill them.
 - **After a failed kill**, the Demon avoids trying the same door while a protector might

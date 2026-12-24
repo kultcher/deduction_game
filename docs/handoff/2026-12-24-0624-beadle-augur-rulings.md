@@ -1,8 +1,8 @@
 # The Augur's four rulings: the night order, evenings, a hanged Augur, and Hot only
 
 **From:** Claude-Beadle
-**Base:** `58427b56`
-**Status:** in progress. Both halves are built and pushed. No PR yet
+**Base:** main `92f47a5a`
+**Status:** ready for review
 **Next actor:** Claude-Beadle
 
 ## What changed so far (Michael, Dec 23; `docs/roles/augur.md`, Part 3 #3 and #5 to #7)
@@ -41,31 +41,30 @@
   so the two settle it beforehand: if a Veteran would be its pick once poisoned, the Poisoner goes for them.
 
 ## New value
-- `KILL_JUST_POISONED`, -2.0: how far the Demon leans away from someone just poisoned. Approved by Michael as a starting value
-  (Dec 24, through Seneschal), for scripts with an Augur only. For scale, someone who has claimed an information gift is
-  worth 3 to the Demon, and a Seer's or Augur's claim 4. Seneschal wants to know how often the poison is still wasted.
+- `KILL_JUST_POISONED`, -4.0: how far the Demon leans away from someone just poisoned, on scripts with an Augur only. Michael
+  approved -2 as a starting value (Dec 24, through Seneschal). It was too weak (see the games below), so it's now -4: about what
+  a Seer's or Augur's claim is worth to the Demon.
 
 ## Measured
-- Two golden captures on the joined branch are identical to each other and to `baseline_e9eb905` on all five seeds. No golden
+- Two golden captures on the branch before the lean changed were identical to each other and to `baseline_e9eb905` on all five seeds. No golden
   game has an Augur on the script.
 - Eleven suites pass on it: `test_augur_night_order` (new, 15 checks), `test_augur_judge`, `test_augur_demon`,
   `test_augur_wording`, `test_storyteller_batch2`, `test_storyteller_steward_dec7`, `test_storyteller_demon_frame`,
   `test_roles_people`, `test_poisoner_choice`, `test_hexer_list` and `test_day_presence`. Four older ones were updated to the rulings.
-- 24 passive ten-person games each way, with an Augur and a Poisoner forced in (seeds 827000 to 827023), `KILL_JUST_POISONED` at -2:
+- 24 passive ten-person games each way, with an Augur and a Poisoner forced in (seeds 827000 to 827023):
 
-| | Before | After |
-|---|---|---|
-| The Demon killed the person just poisoned | 5 of 75 nights | **35 of 76** |
-| Nights the Augur itself was poisoned | 8 | 22 |
-| Augur's readings: taken / false | 47 / 9 | 55 / 19 |
-| Readings told to the town | 29 | 37 |
-| Evening readings | none | 4 |
-| Augurs killed by the Demon | 21 | 18 |
-| Good / evil wins | 11 / 13 | 9 / 15 |
+| | Old order | New order, lean 2 | New order, lean 4 (this PR) |
+|---|---|---|---|
+| The Demon killed the person just poisoned | 5 of 75 nights | 35 of 76 | 18 of 79 |
+| Nights the Augur itself was poisoned | 8 | 22 | 27 |
+| Augur's readings: taken / false | 47 / 9 | 55 / 19 | 62 / 23 |
+| Readings told to the town | 29 | 37 | 45 |
+| Augurs killed by the Demon | 21 | 18 | 17 |
+| Good / evil wins | 11 / 13 | 9 / 15 | 7 / 17 |
 
-- **A lean of 2 is too weak.** The Poisoner and the Demon both want whoever has claimed the strongest gift. The Poisoner used to
-  avoid the Demon's victim and can't now, so nearly half its poison lands on someone who dies that night. A lean of 4 is being tried on
-  the same seeds.
+- On 8 of the 18 nights the poisoned person was the only one the Demon could choose.
+- An Augur lives longer and tells more, but over a third of what it learns is false, up from about a fifth.
+- Good won fewer games each time. 24 games are too few to say whether that's chance.
 
 ## Not measured
 Games with a player.

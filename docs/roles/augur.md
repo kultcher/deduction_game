@@ -205,7 +205,7 @@ private.
 **Poisoning it.** The same 4.0 applies, plus some luck. The poison spoils that night's reading.
 
 **What striking first costs evil.** The Poisoner can't know whom the Demon will kill, or that it means to fake a quiet night.
-- The Demon leans away from killing someone just poisoned (2 points less).
+- The Demon leans away from killing someone just poisoned (4 points less).
 - The Poisoner weighs breaking a suspected Warden as for an ordinary victim, not a prominent one.
 - If a suspected Veteran would be the Demon's pick once their gift is broken, the Poisoner goes for them.
 
@@ -241,7 +241,7 @@ into the code, not in `tuning.gd`.
 | `Setup.MARKED_CHECK_CHANCE` | 0.65 | A Marked soul registering, for the judge and under a neutral lean |
 | `Storyteller.MARKED_CHECK_EVIL`, `MARKED_CHECK_GOOD` | 0.8, 0.5 | The same when the Storyteller leans |
 | `Evil.AUGUR_DEMON_CROWD` | 4 | How many others must be there before a bluffer lets a true Hot stand |
-| `Evil.KILL_JUST_POISONED` | -2.0 | How far the Demon leans away from someone just poisoned (Michael, Dec 24: a starting value) |
+| `Evil.KILL_JUST_POISONED` | -4.0 | How far the Demon leans away from someone just poisoned (started at -2; Michael, Dec 24) |
 | `Evil.KILL_INFO_CLAIM`, `KILL_IDENTIFIER_BONUS` | 3.0, 1.0 | What its claim is worth to the Demon and Poisoner |
 
 **Tests:** `test_augur_rework`, `test_augur_demon`, `test_augur_wording`, `test_augur_night_order`, `test_augur_judge`.
