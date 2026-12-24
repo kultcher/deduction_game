@@ -116,9 +116,12 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
      reverses Nov 20 for the second). Built in #1348.
    - **"X holds a Burden"** replaces "carries a hidden burden" and "is Marked", and names the specific
      burden. Its strength comes from the evidence, and backing one holder counts against anyone else
-     holding that burden. The old two stay until it's ready.
+     holding that burden. Built in #1382.
    - **Card choices that don't change strength** stay as they are. A gold outline shows whenever an
      unmade choice would count. The longer aim is to make more choices count.
+   - **When a choice will count** (Michael, Dec 24; **not cleared to build**): a pick counts if its card is in the case and
+     the player's answer makes the case's claim clearly more likely (half again, in odds). It's worth 0.5 at the top, for "X is
+     evil" and "X is good" alike.
    - **Built-in assumptions show as cards:** Demon kills, Demon attacks a ward stopped, people proven
      innocent, and public role claims. They look distinct and say why they're there. They can be
      minimised to a tab on the card, but not removed.
@@ -134,8 +137,8 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
 
    **Design note:** [docs/design/voting.md](docs/design/voting.md) (Michael and Vicar, Dec 23). Exploratory: anything that
    changes a vote is tested first. Presentation comes first, then tactical voting, then peer pressure; "wanting a hanging"
-   is an option for later. **Step 1 is approved to build (Michael, Dec 23):** raised hands, waffling and two tallies, with
-   no change to votes. Herald's mockup first.
+   is an option for later. **Step 1 is built (Dec 24; #1390, #1396):** raised
+   hands, waffling and two tallies, with no change to votes.
 
    Owners **Beadle** (votes), with **Herald** (the tally's presentation). `[decided: direction]`
 
