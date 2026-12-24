@@ -177,11 +177,19 @@ func _would_lose(i: int) -> String:
 	if number <= 0:
 		var root: String = tab.root
 		return "" if model.nodes.size() == 1 and preload("res://ui/workshop_undo.gd")._blank(model, root) else CLOSE_UNFILED
-	var now: Dictionary = model.compile(tab.root)
-	var filed: Dictionary = m.g.board[number - 1].get("workshop_case", {}).duplicate()
-	now.erase("version")   # goes up with any edit, taken back or not
-	filed.erase("version")
-	return "" if now == filed else CLOSE_CHANGED
+	return "" if same_case(model.compile(tab.root), m.g.board[number - 1].get("workshop_case", {})) else CLOSE_CHANGED
+
+## Whether two compiled cases argue the same thing. Left out: the version, which goes up with any edit, taken back
+## or not, and how the cards were nested, which differs once an old case is split or rebuilt (Quill, Dec 24).
+static func same_case(a: Dictionary, b: Dictionary) -> bool:
+	for field in ["conclusion", "cards", "answers", "reasons", "citations", "reading_challenges", "disputes", "faults", "trace_assessments"]:
+		if a.get(field) != b.get(field):
+			return false
+	var sets: Array = [a, b].map(func(c):   # by what they say: their ids change on a rebuild
+		var out: Array = c.get("circumstantial", []).map(func(e): return JSON.stringify([e.get("target", ""), e.get("type", ""), e.get("cards", [])]))
+		out.sort()
+		return out)
+	return sets[0] == sets[1]
 
 ## The case tab `i` was filed as, or 0.
 func number_of(i: int) -> int:

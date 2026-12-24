@@ -39,6 +39,6 @@ tab", and the title's tooltip "choose who and what you're arguing".
 
 ## Measured
 
-- `test_workshop_tabs` (new, on the fast list): 29 checks on playtest 84166's Day 4 board.
+- `test_workshop_tabs` (new, on the fast list): 30 checks on playtest 84166's Day 4 board.
 - The 29 suites that use the Workshop pass. Six were brought up to one case to a tab.
 - The guided tutorial plays through (`test_tutorial_walkthrough`, 85 checks).

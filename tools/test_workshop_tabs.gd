@@ -119,6 +119,7 @@ func _run() -> void:
 	tabs.open_filed(later)
 	var again: Dictionary = ed.board.compile(ed.case_root)
 	check(again.cards.size() == 2 and again.conclusion == g.board[later - 1].workshop_case.conclusion, "a case whose canvas wasn't kept is rebuilt")
+	check(tabs._would_lose(tabs.open) == "", "and closes without asking, though it's laid out afresh")
 
 	# The draft holds it all.
 	tabs.show_tab(0)
