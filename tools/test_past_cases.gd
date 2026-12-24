@@ -223,13 +223,18 @@ func _check_old_logs() -> void:
 	var host := Control.new()
 	host.size = Vector2(1920, 1080)
 	root.add_child(host)
+	# A folder where the entry's new file would go, so it can't be saved: the log is left to try again.
+	var blocked: String = ProjectSettings.globalize_path(DIR + "/log-case_777" + Archive.ENDING + ".tmp")
+	DirAccess.make_dir_recursive_absolute(blocked)
 	var v = Screen.open(host, DIR, true, LOGS)
+	await _logs_read(v)
+	check(_titles(v).size() == 6 and LogImport.unread(DIR, LOGS) == ["case_777.jsonl"], "a log whose case can't be saved is left to try again")
+	host.remove_child(v)
+	v.free()
+	DirAccess.remove_absolute(blocked)
+	v = Screen.open(host, DIR, true, LOGS)
 	check(v._list.get_child_count() == 6, "the screen opens with what the archive has")
-	for i in 200:
-		await process_frame
-		if not v.is_processing():
-			break
-		OS.delay_msec(2)
+	await _logs_read(v)
 	check(_titles(v).size() == 7, "then adds the case from the old log")
 	var old = v._list.get_children().filter(func(e): return str(e.get_meta("id", "")).begins_with("log-"))[0]
 	check(old.find_children("*", "Label", true, false).any(func(l): return l.text == Screen.OLD_LOG) and old.find_child("WatchReveal", true, false) == null and old.find_child("PlayAgain", true, false) != null, "marked as from an old log, with no reveal")
@@ -244,6 +249,13 @@ func _check_old_logs() -> void:
 	await process_frame
 	for path in [LOGS + "/case_777.jsonl", DIR + "/old_logs.json"] + Array(DirAccess.get_files_at(DIR)).filter(func(n): return n.begins_with("log-")).map(func(n): return DIR + "/" + n) + [LOGS]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+func _logs_read(v) -> void:
+	for i in 200:
+		await process_frame
+		if not v.is_processing():
+			break
+		OS.delay_msec(2)
 
 ## Files it can't show are counted, not passed over in silence (Michael, Dec 23).
 func _check_unreadable(host: Control) -> void:

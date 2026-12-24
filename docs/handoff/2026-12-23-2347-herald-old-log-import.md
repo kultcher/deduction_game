@@ -56,3 +56,8 @@ log is in the folder (any name starting `case_`). "When it was played" is the fi
   a cut-off one alone. Tested by moving the files by hand, not on Windows.
 - **The Worst Enemy test** has a case without the turned soul's gift, and fails without its fix.
 - **A correction to #1350's handoff:** its fixes for a full disk and for starring on Windows have no test.
+
+## Codex on #1360 (Dec 24)
+
+- A log whose case couldn't be saved (a full disk, say) was marked as read and never tried again. Now only a
+  log that was imported, or had nothing to add, is marked. One that can't be opened is tried again too.

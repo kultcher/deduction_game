@@ -51,17 +51,23 @@ static func mark(files: Array, archive_dir: String, logs_dir: String = LOGS_DIR)
 ## a log is written over each time its seed is played, so once the archive has kept a case with that seed
 ## itself, the log is of that case and has nothing to add.
 static func take(file: String, cases: Array, archive_dir: String, logs_dir: String = LOGS_DIR, notes_dir: String = CaseNotesStore.NOTES_DIR) -> bool:
-	return keep(file, scan(logs_dir + "/" + file), cases, archive_dir, logs_dir, notes_dir)
+	return keep(file, scan(logs_dir + "/" + file), cases, archive_dir, logs_dir, notes_dir) == KEPT
 
+
+## What became of a log: it's an entry now, it had nothing to add, or it couldn't be opened or saved. The
+## last isn't marked as looked at, so it's tried again next time (Codex on #1360).
+enum { KEPT, SKIPPED, FAILED }
 
 ## The rest of take(), once the log has been scanned.
-static func keep(file: String, found: Dictionary, cases: Array, archive_dir: String, logs_dir: String = LOGS_DIR, notes_dir: String = CaseNotesStore.NOTES_DIR) -> bool:
+static func keep(file: String, found: Dictionary, cases: Array, archive_dir: String, logs_dir: String = LOGS_DIR, notes_dir: String = CaseNotesStore.NOTES_DIR) -> int:
 	var path: String = logs_dir + "/" + file
+	if found.is_empty() and FileAccess.open(path, FileAccess.READ) == null:
+		return FAILED
 	var facts: Dictionary = _facts(found, notes_dir) if not found.is_empty() else {}
 	if facts.is_empty() or cases.any(func(c): return c.seed == facts.seed and c.get("source", "") != "log"):
-		return false
+		return SKIPPED
 	# By file, not by case: a copy of an earlier attempt's log is an entry of its own.
-	return Archive.save("log-" + file.trim_suffix(".jsonl").validate_filename(), FileAccess.get_modified_time(path), {"facts": facts, "reveal": {}}, archive_dir)
+	return KEPT if Archive.save("log-" + file.trim_suffix(".jsonl").validate_filename(), FileAccess.get_modified_time(path), {"facts": facts, "reveal": {}}, archive_dir) else FAILED
 
 
 ## A finished case's facts from its log, in the shape CaseSnapshot.facts gives, or {} for a log that isn't

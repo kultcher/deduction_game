@@ -165,8 +165,11 @@ func _process(_delta: float) -> void:
 			return
 		var found: Dictionary = _scan.wait_to_finish()
 		_scan = null
-		_logs_added += int(LogImport.keep(_logs[0], found, cases, dir, logs_dir))
-		LogImport.mark([_logs.pop_front()], dir, logs_dir)
+		var file: String = _logs.pop_front()
+		var became: int = LogImport.keep(file, found, cases, dir, logs_dir)
+		_logs_added += int(became == LogImport.KEPT)
+		if became != LogImport.FAILED:
+			LogImport.mark([file], dir, logs_dir)
 	if _logs.is_empty():
 		set_process(false)
 		_old_logs_read()
