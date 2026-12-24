@@ -114,6 +114,7 @@ var wake_block: String = ""    # where the Wakeman walks tonight, "" when nowher
 var confessor_loc: String = "" # tonight's summons place (the Confessor rework), "" when none
 var player_vigil = ""
 var player_vigil_seen: Array = []
+var dark_nights: Dictionary = {}  # night -> {hanged, marked}: nobody could be seen out (the Vindictus)
 ## A scripted case (the tutorial): what it fixes instead of rolling. Empty for every ordinary case
 ## (sim/scripted_case.gd).
 var scripted: Dictionary = {}

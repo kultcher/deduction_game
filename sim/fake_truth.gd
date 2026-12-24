@@ -68,7 +68,7 @@ static func judge(w, role: String, d: Dictionary, actor: String, night: int) -> 
 			# the Changeling's stolen face (its own at home), the watcher's own face left out (told apart from
 			# the list; Michael, Dec 22), and a name at most twice (Codex on #1148).
 			var real: Array = []
-			for wk in w.night_walkers:
+			for wk in (w.night_walkers if not w.is_dark(night) else []):
 				if blk in wk.get("path", [wk["block"]]) and wk["id"] != actor:
 					var shown: String = w.night_face_of(wk["id"], blk)
 					if shown == actor:
