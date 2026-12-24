@@ -74,9 +74,19 @@ it fast enough. If only one is built, I'd build the reveal score first.
 
 ## Part 3. The truth-scored version, in detail (Dec 24)
 
-**Status: design only. Michael hasn't committed to it, and nothing is built.** He shelved part 1 (Dec 23) and asked for this
-one. His answers so far, through Seneschal: top size 0.5; Lying and Mistaken calls count as picks; no extra cost for
-waffling; and "any reading that's relevant to the case should be counted", not only picks about the accused.
+**Status: rules decided (Michael, Dec 23 and 24, through Seneschal); not built.** Michael hasn't given the go to build. It
+waits for the sweep of main to be read, because the bump mostly helps good, and good may already be winning too often.
+
+**Decided**
+- Top size 0.5, the same for "X is evil" and "X is good".
+- Lying and Mistaken calls count as picks.
+- A pick counts only if its card is in the case and the answer makes the case's claim at least half again as likely, in odds.
+  Picks about people other than the accused count when they meet that.
+- No extra cost for waffling.
+
+**One reading of the third rule to confirm before building:** it is written here for the answer the player *picked*. If it were
+judged on the *right* answer instead, a wrong pick could cost nothing whenever the right one didn't help the case, so
+guessing would be free.
 
 - **Score:** a right pick earns 1 - *p*, a wrong one loses *p*, with *p* from everything on the player's own board. In 14
   towns a right pick earned 0.37 on average, and always picking the likeliest option about zero.
@@ -110,7 +120,7 @@ making an argument, so the "X is good" cases did little by themselves.
 **What it shows:** at 0.5 the push saves people more easily than it hangs them. Five of the six evil people about to hang
 were saved; no extra evil person was hanged. A case has to earn the full score to do that.
 
-### What "relevant" means (proposed, not agreed)
+### What "relevant" means (agreed, Dec 24)
 
 1. The card is in the case. This is all the gold outline's rule checks, and the player can join any card.
 2. The answer makes the case's claim at least half again as likely (its odds), on the player's own board. This comes from
@@ -125,5 +135,8 @@ Measured on 35 readings in 12 of those towns, taking each living person as the a
 | **Half again, and it helps the claim** | **12** | **15** |
 
 "Any effect" stops nothing: with one Demon and a fixed number of evil, almost every answer moves everyone a little.
-Counting only answers that help the claim is narrower than Michael's words, so it is his to decide. It also means a right pick that
-argues against the case earns nothing.
+Counting only answers that help the claim also means a right pick that argues against the case earns nothing.
+
+### Still to measure
+
+"X is good" cases for innocents who really are close to hanging: none of the 11 good subjects above were (Seneschal, Dec 24).
