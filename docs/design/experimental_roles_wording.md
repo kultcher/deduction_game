@@ -33,9 +33,16 @@ Wakeman never meant to tell. "Didn't see" is always true, and matches the player
 
 | Card | Text |
 |---|---|
-| Diviner | "A Minion among them" or "No Minion among them", over the faces it read. It asks nothing. |
+| Diviner | "A Minion among them" or "No Minion among them", over the faces it read |
+| Diviner, a yes: tooltip on each face | "Edda: click to mark as registering as a Minion", then the Dowser card's "again for …" steps. A no asks nothing. |
 | Wakeman, saw someone out | asks "Why were they out?", as a sighting does |
 | Wakeman, didn't | "Not seen out that night". It asks nothing. |
+
+**As a reason for suspecting someone:**
+
+- Diviner, yes: "my own reading on the Market sensed a Minion in a crowd that included them"
+- Diviner, no: "my own reading on the Market sensed no Minion in a crowd that included them, but that doesn't rule out the Demon"
+- Wakeman: "I saw them out on the Market on the second night", as for any sighting
 
 ## 4. The player's lookout, on every script
 
@@ -68,7 +75,7 @@ kind says the speaker saw somebody, when the Wakeman may have learned who *wasn'
 
 ### What they were doing that night (`duty_wakeman`)
 
-- **Agnes:** Sitting up with {block}, dear, as my gift asks.
+- **Agnes:** Sitting up with {block}, as my gift asks.
 - **Bartholomew:** Keeping the wake on {block}.
 - **Constance:** Keeping vigil over {block}, as my gift requires.
 - **Dorian:** Sitting up over {block}. It's—it's my gift, I'm not just lurking.
@@ -86,7 +93,7 @@ kind says the speaker saw somebody, when the Wakeman may have learned who *wasn'
 
 ### Saying where, but holding back the name (`wakeman_withhold`)
 
-- **Agnes:** I've told you where I sat up, love. The name I came away with, I'll keep a while.
+- **Agnes:** I've told you where I sat up. The name I came away with, I'll keep a while.
 - **Bartholomew:** You know where. Not who. Not yet.
 - **Constance:** You have my post. Whose name I came away with, I am not yet prepared to say.
 - **Dorian:** Sorry, I can say where I was, I just can't say whose name I came away with. Not yet.

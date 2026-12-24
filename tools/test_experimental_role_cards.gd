@@ -73,6 +73,7 @@ func _run() -> void:
 		var why: Array = Whys._report_why_pair(Live.view(g), lay.card, good[0].id, dv.id)
 		check(("sensed a Minion" if yes else "sensed no Minion") in why[0] and why[0].begins_with("my own") and why[1].begins_with("the Diviner"), "and as a reason it reads: %s" % why[0])
 	await _wakeman(g, found.wm, good)
+	_pressed(g, found.wm, dv)
 	# Injected: the Vindictus isn't on this script, so its night is logged by hand, as the night's start logs it.
 	check(not ("Vindictus hid" in GameScreens._grimoire(g)), "no word of a hidden night where there was none")
 	w.dlog.add("dark_night", w.demon_id, minion.id, {"hanged": minion.id, "marked": false})
@@ -124,6 +125,17 @@ func _wakeman(g, wm, good: Array) -> void:
 		else:
 			check(marks.is_empty() and not there, "someone it didn't see is placed nowhere, with no murder tag")
 			check("Not seen out that night" in lay.labels and lay.faces.size() == 1 and lay.faces[0].p == e.data.who and lay.faces[0].field == "", "its card says so, with nothing to pick")
+
+## Pressed twice about a night it has accounted for, a Wakeman answers in its own voice, not the plain stand-in.
+func _pressed(g, wm, seer) -> void:
+	var w = g.w
+	var night: int = w.day - 1
+	wm.history[w.time_key(night, C.NIGHT)] = "night:market"
+	var sight: Dictionary = {"kind": "sighting", "source": seer.id, "subject": [wm.id], "block": "market", "day": night, "phase": C.NIGHT, "text": "Saw %s out" % wm.name}
+	var texts: Array = []
+	for i in range(2):
+		texts.append_array(Mind.press(w, wm, sight).lines.filter(func(l): return l is Dictionary).map(func(l): return str(l.text)))
+	check(texts.size() >= 2 and texts[0] != texts[1] and texts.all(func(t): return not "[PH]" in t) and "Market" in texts[0], "pressed twice about its night: %s" % [texts])
 
 func _done() -> void:
 	print("Experimental role cards: %d checks, %d failures" % [checks, fails])
