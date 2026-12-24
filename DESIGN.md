@@ -1540,8 +1540,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   close candidates. A claimed start-knowledge gift spent after night 0 scores nothing for
   its claim, and any gift used up for good takes 2 off (`KILL_GIFT_SPENT`; not the Veteran or the Sexton,
   which have rules of their own). Having shared a reading that points at evil doesn't count: the claim
-  covers it, and a murder makes the town believe the victim's old readings more (Michael, Dec 22). A reading told to evil in
-  private by someone who hasn't claimed before the town still counts. 3% of nights the demon skips its top three. Among its top
+  covers it, and a murder makes the town believe the victim's old readings more (Michael, Dec 22). 3% of nights the demon skips its top three. Among its top
   three that are close enough to choose between, it marks down a death that would prove too much: the town trusts a murdered soul's
   readings, so each death is judged by how guilty it would leave evil looking, on the readings
   already shared (Michael, Dec 10; playtest 73881, note 8).
@@ -1549,8 +1548,12 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
     unless their specific mechanics demand otherwise." The Breathstealer already picks its night victim by this list. The
     Hexer has a shorter one for where it hexes, which looks only at claims and shared readings: decided, not brought into
     line yet. The random victim among a hexed place's regulars is its own mechanic.
-  - **What evil hears in private counts just as it would in public** (Michael, Dec 23): decided, not live yet. That ends
-    the exception above for a reading told in private.
+  - **What evil hears in private counts just as it would in public** (Michael, Dec 23; `Evil.known_role`), for the kill and
+    the Poisoner's choice. A gift told to evil, or a reading in it, weighs as if claimed before the town. The Demon
+    counts a suspicion of evil as it would a public accusation; the Poisoner ignores it, as it does in public. A hint or
+    a vague unease gives nothing. Evil counts what the team has pooled, not only what this one heard.
+  - **An Augur it can work out is its first target** (Michael, Dec 23; `Evil.augur_target`): when a Hot on the Demon leaves
+    only one person who could be the Augur.
 - **After a failed kill**, the Demon avoids trying the same door while a protector might
   still save the target. A living person glimpsed there, a living Warden claimant, or
   room on the script for an unclaimed Warden can keep the penalty in place. The Demon
@@ -1564,10 +1567,10 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   unclaimed good soul out firsthand can raise their kill priority as a possible walking
   gift. Hearsay and sightings through a borrowed face don't trigger that inference.
 - **Poisoner sense** (Michael, Dec 22; playtest 32927): someone the poison would do nothing to tonight
-  (a spent gift, judged from public claims, or someone evil takes to be Delusional) is chosen only when
+  (a spent gift, judged from the claims evil knows of, or someone evil takes to be Delusional) is chosen only when
   nobody else is left. It always walks, since poisoning isn't an optional ability, unless the Demon's
-  victim is the last good soul. It weighs the gift someone claims and what it has learned of them in
-  private, not who has accused evil in public, told the town of seeing evil out, or shared a reading that
+  victim is the last good soul. It weighs the gift someone claims, before the town or to evil in private,
+  not who has accused evil in public, told the town of seeing evil out, or shared a reading that
   points at evil. The Demon's kill weighs the first two. It poisons a suspected Warden on
   nights the Demon goes for someone prominent, and can poison a claimed Veteran first so the kill lands.
 - **On the block**, with no Scion fallback, the Demon backs any live counter-nomination
