@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://jy62160tjv6v" path="res://ui/map_layout/map_sign.gd" id="4_7gxkj"]
 [ext_resource type="Script" uid="uid://biadmkg0q74x0" path="res://ui/map_layout/map_pad.gd" id="5_1ck3t"]
 [ext_resource type="Script" uid="uid://yx6tlm1c4l83" path="res://ui/map_layout/map_cottage.gd" id="6_2b4ra"]
+[ext_resource type="Script" path="res://ui/map_layout/map_lamp.gd" id="7_lamps"]
 
 [node name="MapLayout" type="Node2D" unique_id=958509804]
 script = ExtResource("1_o4j3t")
@@ -202,3 +203,25 @@ script = ExtResource("4_7gxkj")
 [node name="docks" type="Node2D" parent="Signs" unique_id=670646906]
 position = Vector2(400, 612)
 script = ExtResource("4_7gxkj")
+
+[node name="Lamps" type="Node2D" parent="." unique_id=1437671202]
+
+[node name="lamp1" type="Node2D" parent="Lamps" unique_id=648563996]
+position = Vector2(620, 362)
+script = ExtResource("7_lamps")
+
+[node name="lamp2" type="Node2D" parent="Lamps" unique_id=1692975436]
+position = Vector2(325, 376)
+script = ExtResource("7_lamps")
+
+[node name="lamp3" type="Node2D" parent="Lamps" unique_id=869949150]
+position = Vector2(1243, 211)
+script = ExtResource("7_lamps")
+
+[node name="lamp4" type="Node2D" parent="Lamps" unique_id=1807665179]
+position = Vector2(1117, 504)
+script = ExtResource("7_lamps")
+
+[node name="lamp5" type="Node2D" parent="Lamps" unique_id=1582723311]
+position = Vector2(524, 817)
+script = ExtResource("7_lamps")

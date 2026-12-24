@@ -62,6 +62,7 @@ static var MAP_BLOCKS: Dictionary = LAYOUT.blocks           # each block's area 
 static var MAP_PADS: Dictionary = LAYOUT.pads               # building lots: centre x, centre y, width, height, lot art ("" = none)
 static var MAP_COTTAGES: Dictionary = LAYOUT.cottages       # cottage spots per block (lot centres), filled in order
 static var MAP_STREETS: Dictionary = LAYOUT.streets         # a stretch of path on each block, for people out and about
+static var MAP_LAMPS: Array = LAYOUT.lamps                 # street lamps, at the foot of each post (Michael, Dec 24)
 static var MAP_SIGNS: Dictionary = LAYOUT.signs             # where each block's name sign sits
 const PAPER_ART = {
 	"bakery": "buildings_paper/bakery", "smithy": "buildings_paper/smithy",
@@ -166,11 +167,14 @@ var _ui_overlay: Control
 var _ui_commands: Array = []
 ## Standees, drawn first on the UI overlay: above the grade, under everything else there.
 var _ui_standees: Array = []
+var _lit_windows: Array = []   # each building's glowing panes, drawn over the night's grade
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
 	_lighting.attach(self)
+	if BESPOKE:
+		_lighting.set_lights(MAP_PX, MAP_LAMPS)
 	_lighting.on_change = func():
 		if _ui_overlay != null:
 			_ui_overlay.queue_redraw()
@@ -367,6 +371,11 @@ func _road_points(a: String, b: String) -> Array:
 
 # ---------------------------------------------------------------- drawing
 
+## A building's lit windows (Michael, Dec 24), made from its art by tools/art/window_glow.py.
+func _light_windows(rel: String, r: Rect2) -> void:
+	if ResourceLoader.exists("res://assets/art/window_glow/%s.png" % rel):
+		_lit_windows.append([_art("window_glow/" + rel, 1.0), r])
+
 func _art(rel: String, scale: float = 0.5):
 	return UITheme.tex("art/" + rel, scale)
 
@@ -481,6 +490,7 @@ func _draw() -> void:
 	_speech_icons.clear()
 	_ui_commands.clear()
 	_ui_standees.clear()
+	_lit_windows.clear()
 	if g == null:
 		draw_rect(Rect2(Vector2.ZERO, size), UITheme.color("bg"))
 		if _ui_overlay != null:
@@ -564,6 +574,8 @@ func _draw() -> void:
 			var art = _art(PAPER_ART[l], 0.5) if BESPOKE and PAPER_ART.has(l) else _art("buildings/" + BUILDING_ART.get(l, "cottage_red"), 0.5)
 			var graves: bool = BESPOKE and l == "graveyard"   # the graveyard is drawn from its parts
 			var drawn = _draw_graveyard(w, tint) if graves else (_draw_art(art, LR.grow_individual(0, LR.size.y * 0.1, 0, 0), "contain", tint) if art != null else LR)
+			if BESPOKE and PAPER_ART.has(l) and not graves:
+				_light_windows(PAPER_ART[l], drawn)
 			if art == null and not graves:
 				draw_rect(LR, Color(0.3, 0.26, 0.22) * tint)
 				draw_rect(LR, UITheme.color("border"), false, 1.5)
@@ -604,6 +616,8 @@ func _draw() -> void:
 			var hd = _draw_art(cot, HR.grow(HR.size.x * (0.22 if own != null else 0.15)), "contain", tint) if cot != null else HR
 			if cot == null:
 				draw_rect(HR, Color(0.22, 0.2, 0.18))
+			if own != null and n.alive:   # a dead person's cottage stays dark
+				_light_windows(cottage_art(n), hd)
 			# Who lives here: the case board's coloured initial, small, at the bottom middle of the
 			# cottage, on the overlay at every zoom (playtest 73956; Michael, Dec 21). It replaces
 			# the generic cottage's coloured door dot.
@@ -637,6 +651,11 @@ func _draw() -> void:
 		# The block's name on a sign.
 		var sign_at: Vector2 = _p(_px(MAP_SIGNS[b])) + Vector2(0, _fs(16)) if BESPOKE else Vector2(R.get_center().x, R.position.y + _fs(16))
 		_sign(block_sign_font(), C.block_name(b).trim_prefix("the "), sign_at, _fs(BLOCK_SIGN_FS), b == selected_block, true, true)
+	# The street lamps, over the cottages behind them.
+	var lamp_art = _art(Geo.LAMP_ART, 0.5) if BESPOKE else null
+	if lamp_art != null:
+		for foot in MAP_LAMPS:
+			_draw_art(lamp_art, _r(_px_rect(Geo.lamp_box(foot))), "contain", tint)
 	_queue_selection_marks()
 	# Reserve the back control before placing names (it is painted afterwards).
 	if zoom_block != "": _label_obstacles.append(Rect2(0, 0, 150, 46))
@@ -668,6 +687,10 @@ func _draw_ui_overlay() -> void:
 	var canvas: Control = _ui_overlay
 	var font = UITheme.plaque_font()   # the map's plaques and signs (Michael, Nov 29)
 	var standee_tint: Color = _lighting.standee_tint()
+	var lit: float = _lighting.lamp_level()
+	if lit > 0.0:
+		for lw in _lit_windows:
+			canvas.draw_texture_rect(lw[0], lw[1], false, Color(1, 1, 1, lit))
 	for sd in _ui_standees:
 		canvas.draw_texture_rect(sd["tex"], sd["rect"], false, standee_tint)
 	for cmd in _ui_commands:
