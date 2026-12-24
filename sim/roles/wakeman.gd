@@ -157,6 +157,20 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 	return out
 
 
+## Its reading answers "what did you see that night?", so it's told or held back there once, not beside a second refusal.
+func night_result_in_sightings() -> bool:
+	return true
+
+
+## Asked about a night whose reading it hasn't told, it says where it was and holds the name back, as the Night Watch
+## does. The line is Herald's draft.
+func withholds_night_sightings(n, nd: int, mind) -> String:
+	for e in n.info_log:
+		if e.get("role", "") == "wakeman" and e.get("day", -1) == nd and not mind.reading_disclosed(n, e):
+			return "I've said where I was. The name I came away with, I'll keep for now."
+	return ""
+
+
 ## Stand-ins until evil's own rules (Beadle): evil's scapegoat, seen on their own block.
 func generate_bluff_reading(w, n, plan: Dictionary, s: String, _mate, _asked: Array) -> Dictionary:
 	if s == "" or s == n.id or not w.by_id.has(s):
