@@ -10,6 +10,7 @@ const ClerkDef = preload("res://sim/roles/clerk.gd")
 const ArchivistDef = preload("res://sim/roles/archivist.gd")
 const GravediggerDef = preload("res://sim/roles/gravedigger.gd")
 const DowserDef = preload("res://sim/roles/dowser.gd")
+const DivinerDef = preload("res://sim/roles/diviner.gd")
 const HearthwitchDef = preload("res://sim/roles/hearthwitch.gd")
 const MediumDef = preload("res://sim/roles/medium.gd")
 const SurveyorDef = preload("res://sim/roles/surveyor.gd")
@@ -47,7 +48,7 @@ static func _ensure_init() -> void:
 	for script in [
 		SeerDef, WardenDef,
 		ClerkDef, ArchivistDef, GravediggerDef,
-		DowserDef, HearthwitchDef, MediumDef,
+		DowserDef, DivinerDef, HearthwitchDef, MediumDef,
 		SurveyorDef, LamplighterDef, NightWatchDef,
 		RumormongerDef, PsychologistDef, VeteranDef, MartyrDef, SextonDef,
 		ChroniclerDef, AugurDef, MagistrateDef, ExecutorDef, RegistrarDef,

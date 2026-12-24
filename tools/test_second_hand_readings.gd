@@ -394,6 +394,7 @@ func _says_nothing(a: Array) -> void:
 	var quiet: int = range(1, 4).filter(func(d): return not view.timeline.events.any(func(e): return str(e.kind) in ["demon_death", "demon_attack"] and int(e.at.day) == d)).front()
 	var kinds: Dictionary = {
 		"surveyor": [{"block": "square", "same": true}, night], "dowser": [{"group": [x, y], "count": 1, "block": "square"}, {"day": 2, "phase": "afternoon"}],
+		"diviner": [{"group": [x, y], "yes": true, "block": "square"}, {"day": 2, "phase": "afternoon"}],
 		"rumormonger": [{"pair": [x, y], "secret": str(view.world_options.modifiers[0])}, {"day": 0, "phase": "night"}],
 		"seer": [{"pair": [x, y], "yes": true}, night], "archivist": [{"pair": [x, y], "role": str(view.script_minions[0])}, {"day": 0, "phase": "night"}],
 		"clerk": [{"pair": [x, y], "role": "seer"}, {"day": 0, "phase": "night"}], "gravedigger": [{"executed": hanged, "role": "clerk"}, night],

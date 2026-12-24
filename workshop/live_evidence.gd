@@ -5,6 +5,7 @@ extends RefCounted
 const FORMAT = "demonologist-live-evidence-1"
 const REPORT_FIELDS = {
 	"surveyor": ["block", "same", "count"], "dowser": ["group", "count", "block"],
+	"diviner": ["group", "yes", "block"],
 	"hearthwitch": ["nbrs", "count"], "rumormonger": ["pair", "secret"],
 	"nightwatch": ["block", "seen"], "lamplighter": ["count"],
 	"seer": ["pair", "yes"], "archivist": ["pair", "role"], "clerk": ["pair", "role"],
