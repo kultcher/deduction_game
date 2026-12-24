@@ -182,6 +182,8 @@ const LINES = {
 	"duty_warden": "Playing doorkeeper at {target}'s threshold, as a good Warden should.",
 	"duty_nightwatch": "Keeping watch over {block} from the shadows.",
 	"nightwatch_withhold": "I'll give you my vantage point; the guest list stays up my sleeve for now.",
+	"duty_wakeman": "Keeping {block} company while it slept.",
+	"wakeman_withhold": "The place is yours for the asking. The name, I'm holding on to.",
 	"duty_lamplighter": "Strolling the lamp route—someone has to keep this town atmospheric.",
 	"duty_medium_hearth": "Paying a midnight call at {target}'s hearth to hear from the departed.",
 	"duty_medium_plain": "Paying a midnight call to hear from the departed.",

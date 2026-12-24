@@ -182,6 +182,8 @@ const LINES = {
 	"duty_warden": "Planted right outside {target}'s door to keep trouble out.",
 	"duty_nightwatch": "Keeping an eye over {block} on night watch.",
 	"nightwatch_withhold": "You can have my post; who strolled past it stays with me for now.",
+	"duty_wakeman": "Sitting up with {block} while the rest of you sleep.",
+	"wakeman_withhold": "You can have the place. The name I came home with keeps till later.",
 	"duty_lamplighter": "Making the rounds with my lamp-pole, same as any night.",
 	"duty_medium_hearth": "Sitting quiet at {target}'s hearth, listening to what lingered.",
 	"duty_medium_plain": "Sitting quiet by a cold hearth, listening to what lingered.",
