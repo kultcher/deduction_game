@@ -749,7 +749,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   still counted in full through who was out that night. → It can be the invention of whoever passed it on,
   over what it says of them too. The same for a Confessor's summons, a Lamplighter's
   count and a Monitor's report. Each unnamed teller also keeps their own times.
-  `test_second_hand_readings`, `test_contest_batch_parity`. (#PRNUM)
+  `test_second_hand_readings`, `test_contest_batch_parity`. (#1406)
 - **2026-12-24 (a reading heard only second-hand; Michael, Dec 23; seed 3003):** A reading someone passed
   on was taken as its reader's own words, so evil's invention for the dead was blamed on the dead. →
   Where everyone who passed it on is evil, it says nothing of its reader. `test_second_hand_readings`. (#1376)
