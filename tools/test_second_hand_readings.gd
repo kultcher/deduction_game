@@ -38,6 +38,7 @@ func _init() -> void:
 	_heard_from()
 	_masks()
 	_night_watch()
+	_counts_and_monitors()
 	_seed_3003()
 	print("Second-hand readings: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
@@ -212,6 +213,60 @@ func _night_watch() -> void:
 	var on := {"c": chance.call("c", {"b": said}), "b": chance.call("b", {"b": said})}
 	print("  a list naming c out, c saying home: heard from its watcher %s; only from b %s" % [own, on])
 	check(on.b > own.b + 0.01 and on.c < own.c - 0.01, "a list heard only from b: some of the suspicion of the one it names moves to b, whom it no longer clears")
+
+
+## A Lamplighter's count and a Monitor's night passed on (Michael, Dec 23): where whoever passed one on is evil, what it says
+## of who was out is theirs, and weighs nothing (the reader's own round that night still counts). The listener saw c out itself. Built by
+## hand, as above.
+func _counts_and_monitors() -> void:
+	var homes := {"a": "hill", "b": "docks", "c": "market", "d": "square", "e": "market", "f": "square", "g": "docks"}
+	var view := {"people": homes.keys().map(func(id): return {"id": id, "name": id, "home": homes[id], "alive": true, "work": ""}),
+		"evil_count": 2, "day": 3, "live_activity": true, "world_options": {"roles": true, "identities": true, "modifiers": ["marked"]},
+		"script_town": ["dowser", "lamplighter", "seer", "archivist", "monitor", "medium", "surveyor"], "script_minions": ["poisoner"], "script_demons": ["demon"],
+		"timeline": {"events": [], "deaths": {}, "death_ticks": {}, "executions": {}}}
+	var night := {"day": 1, "phase": "night"}
+	var seen := {"id": "sc", "fact_id": "sc", "kind": "sighting", "source": "a", "role": "", "subject": "c", "subjects": ["c"], "night": 1, "block": "docks", "data": {}, "observed_at": night}
+	var told := func(role: String, data: Dictionary, passed_by: Dictionary) -> Dictionary:
+		var c := {"id": "told", "fact_id": "told", "kind": "report", "source": "e", "role": role, "subject": "", "subjects": [], "night": 1, "data": data, "observed_at": night, "reported_at": night}
+		if not passed_by.is_empty():
+			c["passed_by"] = passed_by
+		return c
+	var weigh := func(card: Dictionary) -> PackedFloat64Array:
+		Caches.clear_all()
+		var v: Dictionary = view.duplicate()
+		v["cards"] = [card, seen]
+		var q: Dictionary = Solver.empty_case()
+		q.cards = ["told", "sc"]
+		q.conclusion = {"type": "evil", "target": "c", "at": ""}
+		CaseEval.capture_worlds = true
+		CaseEval.captured = []
+		CaseEval.evaluate(v, q, {"id": "a", "suspicion": {}, "knowledge": {"self": "a", "own_role": "archivist"}, "reading_reliability": {}})
+		CaseEval.capture_worlds = false
+		var out: PackedFloat64Array = CaseEval.captured[-1].worlds
+		CaseEval.captured = []
+		return out
+	var towns: Array = Solver.universe(view)
+	var by: Dictionary = {"b": {"day": 2, "phase": "evening"}}
+	# How unevenly `w` moves the towns `ok` takes from what the same gift told of doing its duty alone (saying nothing) does.
+	var spread := func(w: PackedFloat64Array, blank: PackedFloat64Array, ok: Callable) -> float:
+		var lo: float = INF
+		var hi: float = 0.0
+		for i in range(towns.size()):
+			if ok.call(int(towns[i].evil)) and blank[i] > 0.0:
+				lo = minf(lo, w[i] / blank[i])
+				hi = maxf(hi, w[i] / blank[i])
+		return hi / lo - 1.0 if lo > 0.0 else INF
+	for way in [["a count of nobody out", "lamplighter", {"count": 0}], ["a count of everyone out", "lamplighter", {"count": 6}],
+			["\"a Seer walked by my house\"", "monitor", {"walked": true, "role": "seer", "block": "market"}]]:
+		var on: PackedFloat64Array = weigh.call(told.call(way[1], way[2], by))
+		var own: PackedFloat64Array = weigh.call(told.call(way[1], way[2], {}))
+		var duty: Dictionary = told.call(way[1], way[2], by)
+		duty["duty_only"] = true
+		var blank: PackedFloat64Array = weigh.call(duty)
+		var made_up: float = spread.call(on, blank, func(ev): return ev & 2 != 0)
+		var real: float = spread.call(on, own, func(ev): return ev & 2 == 0)
+		var says: float = spread.call(own, blank, func(ev): return ev & 2 != 0)
+		check(made_up < 1e-6 and real < 1e-6 and says > 0.01, "%s, heard only from b: b's invention where b is evil (%s apart, %.2f if believed), as good as first-hand where they're not (%s)" % [way[0], String.num_scientific(made_up), says, String.num_scientific(real)])
 
 
 ## Historical (Quill, Dec 23; seed 3003 at d7861dd8): Isolde's own judgement at the height of her suspicion of Nisha.

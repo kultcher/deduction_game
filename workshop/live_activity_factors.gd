@@ -54,7 +54,8 @@ static func _spare_counts(view: Dictionary, cards: Array, mixed: Array) -> Array
 	for c in cards:
 		if not (c.get("count_rest", false) or (c.get("count_mix", false) and not str(c.get("id", "")) in kept)) or not ids.has(str(c.get("source", ""))):
 			continue
-		var k: String = "%s:%s" % [c.source, _told_cursed(curse, c)]   # a converted soul is evil only from then on
+		# A converted soul is evil only from then on; and one heard only from someone else may be theirs.
+		var k: String = "%s:%s:%s" % [c.source, _told_cursed(curse, c), packed_passers(view, c)]
 		if not by.has(k):
 			by[k] = c.duplicate()
 			by[k]["together"] = []
@@ -77,7 +78,8 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 	var spare: bool = list.has("together")
 	var said: Array = list.get("together", [str(list.id)])
 	var rest_broken: Array = rest
-	if spare:
+	var passers: int = packed_passers(view, list)
+	if spare and passers == 0:
 		# This branch is only read where the teller is evil, and there its mixed counts say nothing
 		# either: drop them here too, rather than build tables for each. The scales multiply out the same.
 		var curse: Dictionary = view.get("chronology", {}).get("curse", {})
@@ -131,8 +133,8 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 	# spare counts: they're several nights' at once, and a good teller's stand in full.
 	var omen: int = 0 if spare else preload("res://workshop/role_constraints.gd").omen_mask(view.people.map(func(p): return p.id), list)
 	top["list_mix"] = {"watcher": view.people.map(func(p): return p.id).find(str(list.source)), "broken": b, "scale": exp(log_scale), "cursed": _told_cursed(view.get("chronology", {}).get("curse", {}), list), "next": sound, "alt": broken,
-		"count": is_count, "sound_zero": sound_zero, "omen": omen,
-		"key": "%s:%s:%s:%s:%s:%s:%s|%s|%s" % [",".join(PackedStringArray(said)), b, log_scale, _told_cursed(view.get("chronology", {}).get("curse", {}), list), is_count, sound_zero, omen, sound.get("list_mix", {}).get("key", ""), broken.get("list_mix", {}).get("key", "")]}
+		"count": is_count, "sound_zero": sound_zero, "omen": omen, "passers": passers,
+		"key": ("" if passers == 0 else "by%d:" % passers) + "%s:%s:%s:%s:%s:%s:%s|%s|%s" % [",".join(PackedStringArray(said)), b, log_scale, _told_cursed(view.get("chronology", {}).get("curse", {}), list), is_count, sound_zero, omen, sound.get("list_mix", {}).get("key", ""), broken.get("list_mix", {}).get("key", "")]}
 	return top
 
 ## Whether `cards` (holding the count itself) rule out a Lamplighter count's sound branch for the
@@ -969,6 +971,14 @@ static func passers_of(view: Dictionary, c: Dictionary) -> PackedInt32Array:
 		return preload("res://workshop/role_constraints.gd").passed_masks(view, c)
 	return PackedInt32Array([0, 0])
 
+## Everyone who passed `c` on, whatever it says, as the kernel takes them (RoleConstraintsKernel.PassersEvil); 0 where it was
+## heard from its reader. A list or count mixed whole, and a Monitor's table, say nothing where they're all evil.
+static func packed_passers(view: Dictionary, c: Dictionary) -> int:
+	if not c.has("passed_by"):
+		return 0
+	var by: PackedInt32Array = preload("res://workshop/role_constraints.gd").passed_masks(view, c)
+	return by[0] | (by[1] << 16)
+
 ## Whether everyone who passed a reading on is among `full` (evil throughout) or is `cursed` and said it while
 ## turned: then it's their invention, whoever its reader is.
 static func made_up_by(passed: PackedInt32Array, full: Array, cursed: int) -> bool:
@@ -1390,6 +1400,7 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 			m_ints.append(int(mt.get("declared_demon_count", mt.demon_count)))
 			m_ints.append(int(mt.omen_mask))
 			m_ints.append((1 if bool(mt.told_cursed) else 0) | (2 if bool(mt.night_cursed) else 0) | (4 if has_mc else 0) | (8 if bool(mt.get("demon_role_matches_actual", true)) else 0) | (16 if bool(mt.get("nobody", false)) else 0))
+			m_ints.append(int(mt.get("passers", 0)))
 			for cg in mt.claimed_good_idx:
 				m_ints.append(int(cg))
 			m_doubles.append(float(mt.broken_chance))
@@ -1414,9 +1425,9 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 		var next_h: int = _ensure_factor_handle(mix.next, norm, depth + 1)
 		var alt_h: int = _ensure_factor_handle(mix.alt, norm if norm != 0 else own_scale, depth + 1)
 		if mix.get("count", false):
-			bridge.LiveAttachCountMix(h, int(mix.watcher), float(mix.broken), float(mix.get("scale", 1.0)), bool(mix.get("cursed", false)), next_h, alt_h, bool(mix.get("sound_zero", false)), int(mix.get("omen", 0)))
+			bridge.LiveAttachCountMix(h, int(mix.watcher), float(mix.broken), float(mix.get("scale", 1.0)), bool(mix.get("cursed", false)), next_h, alt_h, bool(mix.get("sound_zero", false)), int(mix.get("omen", 0)), int(mix.get("passers", 0)))
 		else:
-			bridge.LiveAttachListMix(h, int(mix.watcher), float(mix.broken), float(mix.get("scale", 1.0)), bool(mix.get("cursed", false)), next_h, alt_h, int(mix.get("omen", 0)))
+			bridge.LiveAttachListMix(h, int(mix.watcher), float(mix.broken), float(mix.get("scale", 1.0)), bool(mix.get("cursed", false)), next_h, alt_h, int(mix.get("omen", 0)), int(mix.get("passers", 0)))
 	_factor_handles[hkey] = h
 	# Never clear C#'s movement/case arenas mid-compile: earlier factors or presence weights
 	# in the same compile loop would become stale (Bailiff on #1047). Defer to compile entry.
@@ -2055,6 +2066,7 @@ static func _build_monitor_tables_cs(view: Dictionary, ids: Array, env: Dictiona
 			"demon_role_matches_actual": role_kind == 2 and (named_role in actual_demon_roles),
 			"omen_mask": rc_script.omen_mask(ids, c),
 			"told_cursed": _told_cursed(curse, c),
+			"passers": packed_passers(view, c),
 			"night_cursed": night_cursed,
 			"nobody": not bool(data.get("walked", false)),
 			"broken_chance": b_chance,

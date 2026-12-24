@@ -388,8 +388,8 @@ Recency is attention-only (`sim/recency.gd`):
 - **A reading heard only second-hand** (`SharedLedger.passers`; Michael, Dec 23): each hearing records
   whether it came from the reader or who passed it on. A listener who never heard it from the reader
   allows that everyone who passed it on is evil and made it up; then it says nothing of its reader. One
-  honest passer is enough to make it real. A Night Watch list, a Confessor's summons and a Monitor's
-  quiet night are doubted the same way in the movement model, as their passer's word.
+  honest passer is enough to make it real. Night Watch lists, Lamplighter counts, Monitor reports and
+  Confessor summonses are doubted the same way in the movement model, as their passer's word.
 - **A dead soul's reading, swapped** (`Social.dead_reading_swap`; Michael, Dec 20; smarter evil 3.3):
   a dead soul's reading passed on, by gossip or at the meeting's late relay, is checked against the
   one that soul told this listener itself (its firsthand hearsay, same night and gift). If they

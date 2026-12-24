@@ -500,7 +500,9 @@ Augur, took Nisha for the liar at 87%.
   through the movement model, so there whoever passed one on is contested for it beside its reader
   (`LiveActivity._sighting_contests`, `passers_of`). That covers what it says of the passer too: a
   watcher's own list never speaks of the watcher, but an invented one can clear whoever invented it.
-- **Not covered:** a Lamplighter's count, and a Monitor's report that someone walked by.
+- **Lamplighter counts and Monitor reports** (Michael, Dec 23) say nothing either where everyone who passed them on is evil
+  (`LiveActivity.packed_passers`; the kernel's `ListMixPassers` and Monitor tables).
+- **Not covered:** the reader is still taken to have been out on that gift's round the night the reading names.
 - `tools/test_second_hand_readings.gd`; seed 3003's inputs are in `tests/fixtures/seed_3003/`.
 
 ### "Was my reading poisoned?" (Lantern with Quill, Nov 17-18)
