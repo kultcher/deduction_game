@@ -17,6 +17,9 @@ const Jury = preload("res://workshop/jury.gd")
 const Domain = preload("res://workshop/world_domain.gd")
 const C = preload("res://sim/content.gd")
 const ROLES = ["surveyor", "rumormonger", "diviner", "dowser", "clerk", "archivist", "seer", "nightwatch", "warden", "gravedigger", "veteran", "lamplighter", "medium", "martyr", "sexton", "psychologist", "chronicler", "augur", "magistrate", "executor", "registrar", "monitor", "confessor"]
+## Gifts whose readings mean something only where a town says which evil soul is the Demon: without it a Diviner's "no
+## Minion" would clear the Demon too (Codex on #1408), and a Seer's "yes" would hold nowhere (Beadle on #782).
+const IDENTITY_GIFTS = ["archivist", "diviner", "seer", "gravedigger", "chronicler", "augur", "executor", "registrar"]
 const Evidence = preload("res://workshop/live_evidence.gd")
 const History = preload("res://workshop/live_history.gd")
 const LiveActivity = preload("res://workshop/live_activity.gd")
