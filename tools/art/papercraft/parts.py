@@ -98,7 +98,9 @@ if m_:
     mid = interp(m_["line"], U)
 
 
-    def mouth(n, opn, u0=0, u1=1, teeth=0, tongue=0, lift=0, thick=17, round_=0):
+    def mouth(n, opn, u0=0, u1=1, teeth=0, tongue=0, lift=0, thick=17, round_=0, gap=None):
+        # gap=(from, to) opens only that stretch of the lips and leaves their corners shut where they rest, for lips
+        # framed by a beard: narrowing them whole with u0 and u1 pulls them off the frame (Michael, Dec 23)
         uu = u0 + (u1 - u0) * U
         s = np.sin(np.pi * U)
         lean = m_.get("lean", 0)
@@ -106,6 +108,8 @@ if m_:
         t = top * (1 - round_) - round_ * 9 * s**0.6 - lift * s
         m = mid * (1 - round_) - lift * s * 0.7
         prof = interp(m_["opening"], U) if not round_ else s**0.6
+        if gap:
+            prof = np.sin(np.pi * np.clip((U - gap[0]) / (gap[1] - gap[0]), 0, 1)) ** 1.3
         lt = m + opn * prof
         if "bottom" in m_:  # the lower lip's own edge, for a lip line too wavy to be copied down to it
             lb = np.maximum(lt, interp(m_["bottom"], U) + opn * 0.75 * prof)
