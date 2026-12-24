@@ -5,7 +5,9 @@
 extends SceneTree
 const Hands = preload("res://ui/vote_hands.gd")
 const MeetingView = preload("res://ui/meeting_view.gd")
-const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+const MindVote = preload("res://sim/mind_vote.gd")
+const Game = preload("res://game/game.gd")
+const DEAL = 100000   # from the cohort of test_early_hands
 var checks := 0
 var fails := 0
 
@@ -47,6 +49,16 @@ func _run() -> void:
 	check(h.size_of("f") == 1.0 and h.up_among(["f"]) == 1, "or keeps it up for a yes")
 	check(h.up_among(ORDER) == 5, "in the end, the hands up are the votes to hang")
 
+	# People think again just before the vote: an early hand can end in a no, and its owner can be close enough to waver.
+	h = Hands.new()
+	h.open(["b"])
+	h.advance(1.0)
+	h.count(ORDER, ["a"], {"b": 1.0}, 0.5)
+	h.advance(0.4)
+	check(h.up_among(["b"]) == 1 and h.size_of("b") == 1.0, "a hand already up doesn't waver")
+	h.advance(0.4)
+	check(h.up_among(["b"]) == 0, "and comes down as the count reaches them, if they vote no")
+
 	# Voting at once, clicking to finish, and reduced motion.
 	h = Hands.new()
 	h.open(["a", "d"])
@@ -62,37 +74,58 @@ func _run() -> void:
 	h.advance(Hands.FIRST + 0.01)
 	check(h.size_of("a") == 1.0, "with reduced motion a hand is there at once, at its size")
 
-	# On the ballot.
-	var g = FixtureSeeds.search_deal(func(_g): return {"ok": true}, 7, 1, 1).g
+	# On the ballot, in a real game's votes, cast both ways. The deal is a fixed one with several votes.
+	var g = Game.new()
+	g.detailed_logging = false
+	g.new_case(DEAL, 7)
 	var mv = MeetingView.new()
 	mv.size = Vector2(974, 722)
 	root.add_child(mv)
 	mv.set_game(g)
-	mv.stage.visible = false
-	var seats: Array = g.w.seats()
-	var npcs: Array = seats.filter(func(s): return s != "player")
-	g.state = "nomination"
-	g.w.meeting["pending"] = {"by": npcs[0], "nominee": npcs[2]}
-	mv.refresh()
-	check(not mv.hands.is_open(), "no hands before the vote is the player's to cast")
-	g.w.meeting["pending"]["proceeded"] = true
-	mv.refresh()
-	check(mv.hands.is_open() and mv._tally_text().begins_with("Hands up: 0"), "then the bar counts the hands (%s)" % mv._tally_text().get_slice("\n", 0))
-	var order: Array = seats.slice(seats.find(npcs[2]) + 1) + seats.slice(0, seats.find(npcs[2]) + 1)
-	g.w.meeting["results"] = [{"order": order, "yes": [order[0], order[1]], "player_yes": true, "nominee": npcs[2], "by": npcs[0], "threshold": 4, "outcome": "fails"}]
-	mv.refresh()
-	mv.set_process(false)
-	var said: Array = []
-	for i in 40:
-		mv._process(0.1)
-		said.append(mv._tally_text().get_slice("\n", 0))
-	check(said.any(func(t): return t.begins_with("Hands up: ") and t.ends_with("Votes counted: 1")), "a hand leaves the first tally for the second as it's counted")
-	mv.finish()
-	check(mv._tally_text().begins_with("Votes to execute: 3") and mv.hands.up_among(seats) == 3, "and the result reads as before (%s)" % mv._tally_text().get_slice("\n", 0))
-	g.w.meeting["pending"] = {"by": npcs[1], "nominee": npcs[3]}
-	mv.refresh()
-	check(mv.hands.up_among(seats) == 0 and not mv.hands.is_open(), "the next nomination starts with every hand down")
+	var votes: int = 0
+	for turn in 400:
+		if g.state == "over" or votes >= 3:
+			break
+		match g.state:
+			"approach": g.command("decline")
+			"day": g.command("wait")
+			"meeting": g.command("done" if g.town_quiet else "wait")
+			"talk": g.command("bye")
+			"night": g.command("sleep")
+			"nomination":
+				if g.w.meeting.pending.get("proceeded", false):
+					votes += 1
+					_ballot(g, mv, votes)
+				else:
+					mv.refresh()
+					if mv.hands.is_open():
+						check(false, "no hands before the vote is the player's to cast")
+					g.command("hear")
+	check(votes == 3, "the game holds three votes (%d)" % votes)
 	mv.queue_free()
 	await process_frame
 	print("Vote hands: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
+
+func _ballot(g, mv, n: int) -> void:
+	mv.refresh()
+	var early: Array = MindVote.early_hands(g.w)
+	check(mv.hands.is_open() and mv._tally_text().begins_with("Hands up: 0"), "vote %d: the bar counts the hands" % n)
+	for i in 60:
+		mv._process(0.05)
+	check(mv._tally_text().begins_with("Hands up: %d" % early.size()), "and those who are sure go up (%d)" % early.size())
+	var results: Array = g.w.meeting.results
+	g.command("vote yes" if n % 2 == 1 else "vote no")
+	mv.refresh()
+	mv.set_process(false)
+	var res: Dictionary = results[-1]
+	var hanging: int = res.yes.size() + (1 if res.player_yes else 0)
+	var both: bool = false
+	if n == 3:
+		mv.finish()
+	else:
+		for i in 200:
+			mv._process(0.05)
+			both = both or "Votes counted: " in mv._tally_text()
+		check(both, "during the count, both tallies show")
+	check(mv.hands.up_among(res.order) == hanging and mv._tally_text().begins_with("Votes to execute: %d" % hanging), "and the hands up at the end are the votes to hang (%d%s)" % [hanging, ", finished with a click" if n == 3 else ""])
