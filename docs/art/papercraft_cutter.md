@@ -226,6 +226,29 @@ Her hair is pinned up, so only her head, eyes, mouth and earrings move.
 - **Glasses are one still layer** in front of the eyes, lids and lashes.
 - **Run the neck well up under the ear and back hair,** or the background shows there when the head tilts.
 
+## Repairing a room picture
+
+The rooms behind a conversation (`assets/art/interiors_poc/`) are single flat pictures. Each repaired one has a script,
+`tools/art/papercraft/interiors/<room>.py` (`bakery`, `tavern`, `smithy`, `mill`), that rebuilds the wrong parts from the
+picture's own pixels: it samples a clean stretch of the same timber, plaster or roof, then adds the cut edges and soft
+shadows. No image model is used, and everything it doesn't name stays as it was. What each one fixes is listed at its top.
+
+**Always run it on the picture as it was before any repair,** or the repair is applied twice. That one is in Git history:
+
+```sh
+git show 0d4d4b24:assets/art/interiors_poc/tavern-papercraft-v1.png > /tmp/tavern.png
+python3 tools/art/papercraft/interiors/tavern.py /tmp/tavern.png assets/art/interiors_poc/tavern-papercraft-v1.png
+```
+
+It needs numpy and opencv, and takes a few seconds. To change a repair, edit the script and run it again. For a new room:
+
+1. **Trace the beams' bright edges** (`Picture.trace` in `paper.py`) before drawing anything. They bow by a few pixels.
+2. **Work back to front:** roof, rafters, plaster, wall beam, tie beam, then what hangs in front.
+3. **Slide a timber along its own length** to make it longer, with each edge kept on its own line (`along`).
+4. **Take grain from well inside a clean patch.** A patch that touches an edge repeats that edge as a pattern.
+5. **Prefer the simpler structure.** Taking a muddled timber out looked better than patching it (Michael, Dec 24).
+6. **Look at 3x zoom,** then check that nothing outside the repair changed.
+
 ## For the next character
 
 1. **Start from `characters/nisha.py`,** not Edda's. Trace only what moves and what it uncovers.
