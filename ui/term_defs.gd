@@ -147,6 +147,8 @@ const WORKSHOP_SHORTCUTS = [
 const TIPS = {
 	# Title, new case and script editor.
 	"title_tutorial": "Play a short, guided first case.",
+	"title_archive": "A record of every case you've finished.",   # Michael, Dec 23
+	"archive_play_again": "Deal this case again, with the same number, script and Storyteller. A newer version of the game may play it differently.",   # Michael, Dec 23
 	"town_size": "Seven townsfolk is the gentler start. Ten is the full town, with two minions.",
 	"start_blocked": "Fix the script's errors first.",
 	"role_filter": "Show only roles with this tag.",
