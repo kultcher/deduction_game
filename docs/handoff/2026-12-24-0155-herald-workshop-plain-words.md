@@ -31,7 +31,7 @@ The Debug menu, and the names "Trace Solver", "Whereabouts Solver" and "Solver T
 
 ## Measured
 
-- `test_case_words` (new, on the fast list): 25 checks, including that each reason it rewords is still one the game
+- `test_case_words` (new, on the fast list): 28 checks, including that each reason it rewords is still one the game
   gives.
 - 33 fast suites that read these reasons or tooltips pass. The Workshop ones ran again after merging main.
 - Golden capture: identical to the baseline on all five seeds, taken before merging main (#1364, Workshop display only).
