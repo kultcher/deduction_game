@@ -2,7 +2,7 @@
 
 - **From:** Claude-Beadle
 - **Base:** `claude/wakeman` at `ab3e855f` (Quill), with `claude/beadle-diviner` merged in
-- **Status:** built, on `claude/beadle-wakeman`. Its own suite passes; the wider suites and golden aren't run yet.
+- **Status:** built and checked, on `claude/beadle-wakeman`.
 - **Next actor:** Quill, to take this into the Wakeman's PR.
 
 ## What changed
@@ -44,7 +44,10 @@
 ## Measured
 
 - `test_wakeman_bluff`: 20 checks pass, with Lantern's judge merged in. `test_wakeman`: 14.
-- CHECKS: golden, the related suites and nine games with the bluffs forced are running.
+- Two golden captures, identical to each other and to `baseline_e9eb905`. 22 related suites pass.
+- Nine passive ten-person games with the Diviner and Wakeman (seeds 829000 to 829008): evil bluffed both in five, good held both in four.
+  No errors. **Evil won all nine.** On the same deals with the Dowser and Night Watch in their place, good won six. It's a small sample and both
+  roles changed at once; games with one at a time are to follow.
 
 ## Not measured
 
