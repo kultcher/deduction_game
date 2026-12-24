@@ -61,6 +61,10 @@ func _run() -> void:
 	await _click(0)
 	check(tabs.open == 0 and ed.board.nodes.has(first) and not ed.board.nodes.has(second) and ed.board.links.size() == 1 and is_equal_approx(ed.canvas.zoom, 0.77), "a click opens the other tab as it was left")
 	check(ed.canvas.badges.get(ed.case_root, {}) == badge and ed.juror_timer.is_stopped(), "with its strength kept, not worked out again")
+	ed.canvas.badges[ed.case_root]["clashing"] = [first]
+	tabs.show_tab(1)
+	tabs.show_tab(0)
+	check(ed.canvas.clashing.has(first), "and the red outline on a card that clashes")
 	Fields.prefill_premise(ed, "jory", "good")
 	check(tabs.open == 1 and tabs.tabs.size() == 2, "starting a case that's already in a tab opens that tab")
 	ed.remove_node(second)
@@ -128,6 +132,19 @@ func _run() -> void:
 	ed.case_world = null
 	ed.refresh()
 	check(tabs.tabs.size() == 2 and _words() == ["Jory is good", "Nisha is evil"] and tabs.number_of(1) == later, "and they come back from it (%s)" % [_words()])
+
+	# Two cases built alike, with a different card in each: closing one leaves the other's cards marked.
+	tabs.add_tab()
+	_add(sightings[0])
+	ed._session_changed()
+	tabs.add_tab()
+	_add(sightings[1])
+	ed._session_changed()
+	tabs.show_tab(2)
+	var was: Array = [ed.board.version, ed.board_numbers()]
+	tabs._close(2)
+	check(ed.board.version == was[0] and was[1] == [there] and ed.board_numbers() == [here], "the board marks the cards of the case that takes a closed one's place (%s)" % [ed.board_numbers()])
+	tabs._close(2)
 
 	# The last one leaves a blank case behind it.
 	tabs._close(1)

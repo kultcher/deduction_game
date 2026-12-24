@@ -110,7 +110,7 @@ func _load() -> void:
 	m.say("")
 	m.refresh()
 	if not tab.get("graded", []).is_empty() and tab.graded == graded_on():
-		m.canvas.badges = tab.badges   # nothing's changed since: grading takes a second or more
+		m.show_badges(tab.badges)   # nothing's changed since: grading takes a second or more
 		m.juror_timer.stop()
 	refresh()
 	var seen: Array = tab.get("view", [])

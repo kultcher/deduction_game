@@ -416,8 +416,8 @@ func load_canvas(tab: Dictionary) -> void:
 	canvas.group = []
 	canvas.fresh = {}
 	canvas.linking = ""
-	canvas.badges = {}
-	canvas.clashing = {}
+	show_badges({})
+	_numbers_key = []   # another tab's canvas can match this one's version and size (Codex on #1383)
 	# The public library stays current for receipt lookup and answer controls;
 	# only explicitly transferred cards get a copy on the live canvas.
 	var empty_view = Live.view(g).duplicate() if board == null else board.view.duplicate()
@@ -1233,13 +1233,17 @@ func _run_test_juror() -> void:
 			_explain_change(id, value, badge)
 			badge["guard_lines"] = Live.guard_reason_lines(g, badge, value)
 		badges[id] = badge
-	canvas.badges = badges
+	show_badges(badges)
 	tabs.tabs[tabs.open]["graded"] = tabs.graded_on()
 	tabs.refresh()
+
+## Put the badges up, with a red outline on the cards they say clash.
+func show_badges(badges: Dictionary) -> void:
 	var clashing: Dictionary = {}
 	for id in badges:
 		for card in badges[id].get("clashing", []):
 			clashing[card] = true
+	canvas.badges = badges
 	canvas.clashing = clashing
 	canvas.queue_redraw()
 
