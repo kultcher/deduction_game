@@ -67,6 +67,12 @@ static func placement(w, card: Dictionary) -> Dictionary:
 			return {}
 		var t: Dictionary = CardModel.when(card, -1, -1)
 		return {"block": str(d["block"]), "night": int(t.get("day", -1))}
+	if k == "info" and str(card.get("role", "")) == "wakeman":
+		var wd = card.get("data", {})
+		# Only someone it saw out is placed there; "not seen out" places no one.
+		if not (wd is Dictionary) or str(wd.get("block", "")) == "" or not wd.get("out", false):
+			return {}
+		return {"block": str(wd["block"]), "night": int(CardModel.when(card, -1, -1).get("day", -1))}
 	return {}
 
 ## True when the card places someone on a murder block on the night of that murder. Every death

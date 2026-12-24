@@ -40,7 +40,7 @@ func _crowd(w, n) -> Array:
 
 func _entry(w, block: String, ids: Array, yes: bool) -> Dictionary:
 	return {"data": {"group": ids, "block": block, "yes": yes},
-		"text": "on %s I sensed %s among %s" % [content().block_name(block), "at least one Minion" if yes else "no Minion", w._names(ids)]}
+		"text": "on %s I sensed %s among %s" % [content().block_name(block), "a Minion" if yes else "no Minion", w._names(ids)]}
 
 
 ## A Minion now: not the Demon (a risen Scion included), and not a good soul the Revenant turned, whose gift is

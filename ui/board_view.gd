@@ -852,10 +852,10 @@ func _draw_dot(it: Dictionary, row: String, col: String, k: int) -> void:
 			draw_rect(sq, UITheme.color("bg") * fade)
 			draw_rect(sq, col_c, false, maxf(2.0, 3.5 * zoom))
 		"dowser":
-			# A Dowser reading: the Dowser's colour ring, their gift's icon, and evil / scanned.
+			# A Dowser's or Diviner's reading: its holder's colour ring, their gift's icon, and evil / scanned (or yes / no).
 			draw_circle(c, rad, UITheme.color("paper") * fade)
 			draw_arc(c, rad - 2 * zoom, 0, TAU, 28, col_c, maxf(2.0, 4.0 * zoom))
-			var dt = UITheme.tex("ui/roles/dowser", 0.12)
+			var dt = UITheme.tex("ui/roles/" + str(g.board[n - 1].get("role", "dowser")), 0.12)
 			if dt != null:
 				var isz: float = rad * 1.35
 				draw_texture_rect(dt, Rect2(c - Vector2(isz, isz) / 2.0, Vector2(isz, isz)), false, Color(1, 1, 1, 1) * fade)
@@ -871,7 +871,7 @@ func _draw_dot(it: Dictionary, row: String, col: String, k: int) -> void:
 	if mark == "dowser":
 		var dcard: Dictionary = g.board[n - 1]
 		var dd: Dictionary = dcard.get("data", {})
-		var frac: String = "%d/%d" % [int(dd.get("count", 0)), dd.get("group", []).size()]
+		var frac: String = ("yes" if dd.get("yes", false) else "no") if dd.has("yes") else "%d/%d" % [int(dd.get("count", 0)), dd.get("group", []).size()]
 		var ffs = int(clampf(13 * zoom, 8, 26))
 		var fw: float = _font.get_string_size(frac, HORIZONTAL_ALIGNMENT_LEFT, -1, ffs).x + 8.0 * zoom
 		var pill := Rect2(c + Vector2(rad * 0.25, rad * 0.35), Vector2(fw, ffs + 4.0 * zoom))
