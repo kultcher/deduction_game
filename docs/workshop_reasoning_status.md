@@ -749,7 +749,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 ## Change log
 
 - **2026-12-24 (a dead Changeling, softer; Michael, Dec 23):** Once a trusted reading named a dead soul as the Changeling, later
-  nights had no stolen faces at all. → They have as many as that reading may be wrong. `test_own_face_judge`. (#PRNUM)
+  nights had no stolen faces at all. → They have as many as that reading may be wrong. `test_own_face_judge`. (#1405)
 - **2026-12-24 (a reading heard only second-hand; Michael, Dec 23; seed 3003):** A reading someone passed
   on was taken as its reader's own words, so evil's invention for the dead was blamed on the dead. →
   Where everyone who passed it on is evil, it says nothing of its reader. `test_second_hand_readings`. (#1376)
