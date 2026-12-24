@@ -9,6 +9,7 @@ const CaseNotesStore = preload("res://ui/case_notes_store.gd")
 const RevealPlan = preload("res://ui/reveal/reveal_plan.gd")
 const Report = preload("res://ui/reveal/influence_report.gd")
 const GameScreens = preload("res://game/game_screens.gd")
+const Score = preload("res://game/score.gd")
 
 ## Goes up when a field changes meaning or goes away. Adding one doesn't need it.
 const SCHEMA := 1
@@ -20,8 +21,11 @@ const SCHEMA := 1
 static func build(g, verdict: Dictionary, kind: String) -> Dictionary:
 	var plan: Dictionary = RevealPlan.build(g, verdict)
 	var report: Dictionary = report_of(g)
-	return {"facts": plain(facts(g, plan, report, kind)),
-		"reveal": plain({"schema": SCHEMA, "plan": plan, "cast": cast_order(g), "report": report, "pages": pages(g)})}
+	var score: Dictionary = score_of(g)
+	var listed: Dictionary = facts(g, plan, report, kind)
+	listed["score"] = {"total": score.total, "version": score.version}
+	return {"facts": plain(listed),
+		"reveal": plain({"schema": SCHEMA, "score": score, "plan": plan, "cast": cast_order(g), "report": report, "pages": pages(g)})}
 
 
 ## ---- What the reveal shows (ui/reveal/reveal_overlay.gd takes these from here, live or saved) ----
@@ -32,6 +36,11 @@ static func cast_order(g) -> Array:
 ## The final screen's text tabs, in order.
 static func pages(g) -> Array:
 	return [GameScreens._grimoire(g), GameScreens._lies(g), GameScreens._exchanges(g)]
+
+## The score sheet, from the last guess locked in the daily window.
+static func score_of(g) -> Dictionary:
+	var daily = load("res://ui/daily_guess.gd")
+	return Score.build(g, daily.locked(g), daily.demon_changes_left(g))
 
 ## The influence panel's report. Votes still being compared when it's saved count as unknown: nobody
 ## is weighing them once the game is gone, so the entry never says it's waiting. It's saved again when
