@@ -6,7 +6,8 @@
 ##     it was out doesn't;
 ##   - an evil soul seen out says it was home and blames the summons (a lie, logged);
 ##   - the Confessor answers: it called them, or someone else, or someone it can't name came to it
-##     there, or elsewhere; a bluffing Confessor confirms a teammate;
+##     there, or elsewhere; a bluffing Confessor confirms a teammate, but never against its own
+##     reading for that night;
 ##   - a bluffer's made-up readings name a place too.
 ##   godot --headless --path . --script res://tools/test_confessor_excuse.gd
 extends SceneTree
@@ -316,23 +317,46 @@ func _evil_excuse() -> void:
 	var h_summons_lied: bool = h_ev.w.dlog.entries.slice(h_log_before).any(func(x): return x["type"] == "think" and x["actor"] == h_ev.d.id and bool(x["data"].get("lie", false)) and "blames the Confessor" in str(x.get("reason", "")))
 	check(not ("summons_excuse" in h_res.moves) and "dispute_night" in h_res.moves and "perhaps the Confessor called me" in _text(h_res) and not (1 in h_ev.d.lied_nights) and not h_summons_lied, "summoned non-walking evil takes honest Confessor guess without logging a summons lie")
 
+## The first deal, by setup alone, that a bluffing Confessor's answers can be tried on: a Confessor on the
+## script, a defender (evil or good) with a place of their own, and two evil. -1 if none (Codex on #1389).
+func _deal_for(evil: bool) -> int:
+	for sd in range(FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_FROM + FixtureSeeds.SEEDS_COUNT):
+		var c: Dictionary = _setup_evil(sd, true) if evil else _setup_good(sd, false)
+		if "confessor" in c.w.case_script.town and _place_of(c.d) != "" and _place_of(c.accuser) != "" and c.w.evil_team().size() >= 2:
+			return sd
+	return -1
+
 func _bluffer_answers() -> void:
 	# A teammate claiming the Confessor confirms the evil defender's excuse.
-	var s: Dictionary = _setup_evil(7350, true)
+	var sd_ev: int = _deal_for(true)
+	var sd_good: int = _deal_for(false)
+	if sd_ev < 0 or sd_good < 0:
+		check(false, "deals with a Confessor on the script, a pair of evil and a defender with a place of their own")
+		return
+	var s: Dictionary = _setup_evil(sd_ev, true)
 	var w = s.w
 	var mates: Array = w.evil_team().filter(func(e): return e != s.d)
-	if mates.is_empty():
-		check(false, "the deal has two evil")
-		return
 	var b = mates[0]
 	w.evil_plan["bluffs"][b.id] = "confessor"
 	b.claimed_role = "confessor"
 	b.claim_public = true
-	b.info_log = [{"role": "confessor", "day": 1, "fake": true, "shared": true, "data": {"forgot": true, "loc": _place_of(s.d)}, "text": "test"}]
+	b.info_log = [{"role": "confessor", "day": 1, "fake": true, "shared": true, "data": {"target": s.d.id, "good": true, "loc": _place_of(s.d)}, "text": "test"}]
 	var res: Dictionary = Mind.defend_self(w, s.d, s.accuser.id, s.spoken)
 	check(b.id in _speakers(res) and "I called" in _text(res), "a bluffing Confessor confirms a teammate's excuse (%s)" % _text(res))
+	# Its reading for that night says otherwise (it named someone else, or forgot who came): it says
+	# nothing, rather than contradict itself (found checking docs/roles/confessor.md, #1387).
+	for kind in ["another", "forgot"]:
+		var c: Dictionary = _setup_evil(sd_ev, true)
+		var cb = c.w.evil_team().filter(func(e): return e != c.d)[0]
+		c.w.evil_plan["bluffs"][cb.id] = "confessor"
+		cb.claimed_role = "confessor"
+		cb.claim_public = true
+		var told: Dictionary = {"target": c.accuser.id, "good": true, "loc": _place_of(c.accuser)} if kind == "another" else {"forgot": true, "loc": _place_of(c.d)}
+		cb.info_log = [{"role": "confessor", "day": 1, "fake": true, "shared": true, "data": told, "text": "test"}]
+		var cres: Dictionary = Mind.defend_self(c.w, c.d, c.accuser.id, c.spoken)
+		check("summons_excuse" in cres.moves and not (cb.id in _speakers(cres)), "a bluffing Confessor whose reading that night says otherwise (%s) doesn't confirm a teammate (%s)" % [kind, _text(cres)])
 	# Against a good soul's excuse, it says it called someone else.
-	var g: Dictionary = _setup_good(7350, false)
+	var g: Dictionary = _setup_good(sd_good, false)
 	var w2 = g.w
 	var b2 = w2.evil_team()[0]
 	w2.evil_plan["bluffs"][b2.id] = "confessor"
@@ -341,6 +365,16 @@ func _bluffer_answers() -> void:
 	b2.info_log = [{"role": "confessor", "day": 1, "fake": true, "shared": true, "data": {"target": g.accuser.id, "good": true, "loc": _place_of(g.accuser)}, "text": "test"}]
 	var res2: Dictionary = Mind.defend_self(w2, g.d, g.accuser.id, g.spoken)
 	check(b2.id in _speakers(res2) and "It was" in _text(res2), "against a good soul's excuse it names another (%s)" % _text(res2))
+	# Having "forgotten" who came to that very place, it says someone did, as a real one would; it
+	# doesn't say they went elsewhere (same source).
+	var h: Dictionary = _setup_good(sd_good, false)
+	var b3 = h.w.evil_team()[0]
+	h.w.evil_plan["bluffs"][b3.id] = "confessor"
+	b3.claimed_role = "confessor"
+	b3.claim_public = true
+	b3.info_log = [{"role": "confessor", "day": 1, "fake": true, "shared": true, "data": {"forgot": true, "loc": h.loc}, "text": "test"}]
+	var res3: Dictionary = Mind.defend_self(h.w, h.d, h.accuser.id, h.spoken)
+	check(b3.id in _speakers(res3) and "Someone did come" in _text(res3) and not ("not there" in _text(res3)), "with a forgotten visitor at that very place, it says someone came there (%s)" % _text(res3))
 
 func _bluff_places() -> void:
 	var ok := true
