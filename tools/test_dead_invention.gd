@@ -4,7 +4,7 @@
 ##     gift that fits and a reading in it (Michael, Dec 21): one draw per pair, remembered;
 ##   - not for a dead soul that claimed publicly;
 ##   - for a gift the dead told evil of, itself or through a teammate: only in that gift, never for a night evil has heard
-##     of, more rarely, and likelier from a Minion who isn't the Scion (Michael, Dec 23);
+##     of, at its own chance, likelier from a Minion who isn't the Scion (Michael, Dec 23);
 ##   - told at the meeting, it reads exactly as a good soul's late relay (the line, the card's via,
 ##     no trace of the lie on the card), and the lie is logged with its reason;
 ##   - a listener the dead told otherwise notices the swap, doesn't take it, and trusts the teller

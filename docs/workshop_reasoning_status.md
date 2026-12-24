@@ -30,7 +30,8 @@ The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Cha
 2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209. Reading confirmations, an echo of the hanging and the smaller trust (section 2, memory): 21 December 2026, against `main` after #1229 with `claude/lantern-echo-trust`. Doubt allowances: the watch reports, "I was home" and the summons (section 4): 22 December 2026, against `main` at `6d1a2f22`. What evil has said at this meeting (section 2): 22 December 2026, against `main` after #1262. A “suspicious” case about the listener (section 1): 23 December 2026, against `main` at `59d402bb` with #1296. Evil's inference over an Archivist (section 2): 23 December 2026, against `main` after #1291. Evil's memory of a hinted family (section 2): 23 December 2026, against `main` after #1300. A Warden's saves told to the town (section 2): 23 December 2026, against `main` at `e007299e`. Blaming a stolen face (section 4): 23 December 2026, against `main` at `72715095` with #1316. A Confessor's reading read with its night (section 2): 23 December 2026, against `main` at `40f6acb9`. A Confessor's own summons (section 4): 23 December 2026, against `main` at `14df25fc`. One's own stolen face, and a known dead Changeling (section 4): 23 December 2026, against `main` at `14df25fc`. A witness's own window alibi (section 4): 23 December 2026, against `main` at `97d666b7`. A reading pressed on a nominee
 at the podium (card answers): 24 December 2026, against `c4da6c94`. What evil has been told in private, and who it takes for
 the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sections 3 and 4): 24 December 2026, against
-`92f47a5a` with #1401.
+`92f47a5a` with #1401. Knowing the Changeling was dead (section 4): 24 December
+2026, against `1a3bdd82` with #1413.
 
 ## Keeping this current
 
@@ -133,7 +134,7 @@ Standing suspicion comes from `workshop/connections.gd`:
 - Every held card counts at its single-card value, scaled by **attention** (below). Nothing
   expires from the held set.
 - Built-in pairings are weighed together: a night's movement cards (a Confessor's reading of that night
-  among them), an Augur day, a
+  among them), an Augur day (with that evening's sightings for a reading of the evening), a
   Psychologist reading with its statements, a trace with profile context, one teller's
   readings of one gift, and a double claim.
 - Each NPC has a **core**: its firsthand readings and sightings, plus items worth enough
@@ -401,7 +402,7 @@ Recency is attention-only (`sim/recency.gd`):
   the caught-lying amounts. Once per teller and reading. It applies to every relay, so an honest
   teller passing on a version that clashes is doubted too. Evil uses it: an evil soul that talked
   with a dead good soul who never claimed publicly may invent a reading for it (`Evil.dead_invention`): in a gift that fits,
-  or, more rarely, in the very gift the dead had told evil of in private, for a night evil hasn't heard of. Only a listener
+  or in the very gift the dead had told evil of in private, for a night evil hasn't heard of. Only a listener
   the dead told otherwise can catch it.
 - **A made-up alibi for the Demon** (`Evil.alibi_lies`; Michael, Dec 12): a Minion home on its
   Demon's block, on a night the Demon went out, may hold a `stayed_in` belief about the Demon that
@@ -774,6 +775,13 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-24 (a reading invented in a gift evil was told of; Michael, Dec 23):** Evil invented nothing for a dead soul who had told it
   of their gift. → Now and then it does, in that gift, for a night it hasn't heard of. Evil's choices only; how people weigh a
   passed-on reading is unchanged. `test_dead_invention`.
+- **2026-12-24 (when an Augur learns its day; Michael, Dec 23):** The judge blamed the night before's poison for a broken Augur
+  reading, took a reading of the day its reader was hanged as real, and read no evening. → It's that night's poison and that
+  evening's omen; one hanged that evening learned nothing; an evening reading is weighed with that evening's sightings. Someone
+  likely to have stayed in that morning is likelier out in the evening. `test_augur_judge`, `test_day_presence`. (#1404)
+- **2026-12-24 (knowing the Changeling was dead):** A Gravedigger's or Executor's reading passed on before the whole town counted
+  as heard from its reader, so people stopped blaming a stolen face on someone else's word. → It counts only once they hear it
+  from the reader. `test_blame_changeling`. (#1413)
 - **2026-12-24 (a lying Veteran or Sexton; Michael, Dec 24):** A Veteran's block was read as word of where the Demon lives even in
   towns where the Veteran is evil, and two Sextons' clashing nights counted against every town. → What someone evil told says
   nothing there. `test_second_hand_readings`. (#1407)

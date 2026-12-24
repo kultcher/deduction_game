@@ -1414,6 +1414,11 @@ class Evil:
 	## −4 → −8 (Michael, Dec 22): of seven kept, the Demon killed six, since those worth keeping are the ones it
 	## most wants dead, often at 8 to 12 points.
 	const KILL_KEEP_POISONED = -8.0
+	## With an Augur on the script the Poisoner strikes before the Demon chooses (Michael, Dec 23): the Demon
+	## leans this far away from whoever was just poisoned, so the poison isn't wasted. Michael
+	## approved −2 as a starting value (Dec 24). −4 since: at −2 it still killed them on 35 of 76 nights, against 5 of
+	## 75 under the old order; at −4, on 18 of 79, 8 of them with nobody else to choose (Beadle, Dec 24).
+	const KILL_JUST_POISONED = -4.0
 	const KILL_BETTER_HANGED_MIN_HEAT = 0.35
 	const KILL_VETERAN_SPENT = 0.3
 	const KILL_VETERAN_WITH_POISON = 0.6
@@ -1461,10 +1466,10 @@ class Evil:
 	## evil soul could pass on a reading a dead soul never gave, the chance it does, drawn once per evil
 	## soul and dead soul. Michael set 0.5 (Dec 20) and will tune it from the sweep's count.
 	const DEAD_INVENTION_CHANCE = 0.5
-	## The same in the dead's own gift, which they told evil of in private (Michael, Dec 23: rarer than the ordinary chance,
-	## and likelier from a Minion who isn't the Scion). PROPOSED values, waiting on Michael (Dec 24): 0.2, and half as much again.
-	const DEAD_INVENTION_KNOWN_CHANCE = 0.2
-	const DEAD_INVENTION_KNOWN_MINION = 1.5
+	## The same in the dead's own gift, which they told evil of in private (Michael, Dec 23), and how many times likelier
+	## from a Minion who isn't the Scion. Michael set 30% and 60% (Dec 24), "since it happens rarely".
+	const DEAD_INVENTION_KNOWN_CHANCE = 0.3
+	const DEAD_INVENTION_KNOWN_MINION = 2.0
 	## Where an evil soul bluffing the Night Watch says it watched, on a night with a kill (Michael, Dec 22;
 	## Evil.watches_the_kill): the chance it's the murder block, with the Demon frame seen there, rather than
 	## the frame's home block. "More or less alternate": the murder is the stronger lie, but too obvious

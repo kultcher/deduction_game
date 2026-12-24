@@ -140,8 +140,8 @@ person when they would have had the reading.
     the swap (`Social.dead_reading_swap`). The contest (a living soul answering the relay) follows.
   - **In a gift evil was told of (Michael, Dec 23):** when the dead good soul had told evil its gift in private, to this evil
     soul or to a teammate who has passed it on, evil may invent a reading in that very gift, for a night it hasn't
-    heard of. Rarer, since others may have been told the truth: 20%, or 30% from a Minion who isn't the Scion
-    (`DEAD_INVENTION_KNOWN_CHANCE`, `DEAD_INVENTION_KNOWN_MINION`; proposed, waiting on Michael).
+    heard of. The chance is 30%, or 60% from a Minion who isn't the Scion (Michael, Dec 24; `DEAD_INVENTION_KNOWN_CHANCE`,
+    `DEAD_INVENTION_KNOWN_MINION`). Someone else may have been told the truth, and can catch it.
   - **Dropped (Michael, Dec 24):** the same for a teammate the town hanged. It never came up in 20 games: most had a reading against
     them by then, a gift with no reading to invent, or had told theirs.
   - Sweep counter: `watch.dead_invention` (opportunities, fabrications, tellings by route, catches).
