@@ -1,6 +1,7 @@
 # Augur
 
-**Status:** Michael has read it, and his comments are in (Dec 23, 2026). The leads haven't checked it yet.
+**Status:** Michael has read it, and his comments are in (Dec 23, 2026). Lantern has checked the judge's lines; Beadle hasn't checked
+evil's side yet.
 Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* it was never written up for
@@ -172,7 +173,10 @@ since its first reading comes that night. A Hot doesn't make it hurry.
 - **The judge** works out, for each possible town, how likely each person was to be in the building or on the block. It
   uses work schedules, haunts and the sightings the listener holds. So the more people know about who was where that
   day, the sharper the reading gets. A Marked soul counts at 65%.
-- **The reading is always weighed together with that day's sightings.**
+- **The reading is weighed together with that day's sightings,** whenever the listener holds any or knows anyone's work
+  hours. With neither, it's weighed alone.
+- **Poison:** the judge doubts a reading by the chance of poison on the night before that day, matching today's rule.
+- **A Scion who rises later:** the judge allows for someone who was a Minion that day being the Demon now.
 - **A reading thought broken** [counts as saying nothing](general_rules.md#how-far-people-trust-what-they-learn).
 - **A nominee who was in the building** on a Hot or a Warm points at the others who were there, if there were any.
 - **On the case board,** the card names nobody. Its hint lists whom your own sightings put there, and how many you
@@ -244,7 +248,8 @@ into the code, not in `tuning.gd`.
 **Building #5.** Today the Poisoner chooses after the Demon, so as not to waste poison on that night's victim, and the
 Demon chooses after the Augur learns. If poison is to break the reading, those can't all hold. *(Proposed)* When an Augur is
 in town, the Poisoner chooses first, then the Augur learns, then the Demon chooses. An omen from that evening's hanging
-would break the reading too, as it does other gifts that night. A broken Hot still tells the Demon nothing.
+would break the reading too, as it does other gifts that night. A broken Hot still tells the Demon nothing. The judge's
+side has to land in the same PR, or people will doubt the wrong nights (Lantern). The reading stays dated to the day.
 
 **Also waiting, in the exploration backlog:** making the Augur "blind" to who else is on its block, retuning its bluff, and
 letting the people a reading touches speak up.
