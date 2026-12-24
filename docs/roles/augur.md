@@ -245,11 +245,18 @@ into the code, not in `tuning.gd`.
 | 6 | Nobody spends both free parts of a day at home (Dec 23). | It can happen. Someone off work stays in on 15% of mornings and 25% of evenings, never in the afternoon. So the groundskeeper, the miller, the water carrier and the net mender, who work afternoons, are home for both about 1 day in 27. **Not settled:** an Augur who doesn't work mornings still gets no reading on the 15% of mornings it stays in. | Beadle; Michael for the Augur |
 | 7 | Not ruled | An Augur hanged that evening, or turned by the Revenant's curse, still learns its last day. If the learning is the ability, it would be dead, or evil, before it could. | Michael |
 
-**Building #5.** Today the Poisoner chooses after the Demon, so as not to waste poison on that night's victim, and the
-Demon chooses after the Augur learns. If poison is to break the reading, those can't all hold. *(Proposed)* When an Augur is
-in town, the Poisoner chooses first, then the Augur learns, then the Demon chooses. An omen from that evening's hanging
-would break the reading too, as it does other gifts that night. A broken Hot still tells the Demon nothing. The judge's
-side has to land in the same PR, or people will doubt the wrong nights (Lantern). The reading stays dated to the day.
+**Building #5.** Today the Demon chooses after the Augur learns, and the Poisoner after the Demon, so as not to waste poison
+on that night's victim. If poison is to break the reading, those can't all hold. *(Proposed; Beadle has checked that it
+works)*
+- **The new order:** the Poisoner chooses, then the Augur learns, then the Demon chooses. It applies whenever the Augur is
+  on the script, not only when one is in town, because evil doesn't know that and mustn't act as if it did.
+- **What it costs evil:** the Poisoner sometimes poisons that night's victim, and doesn't know when the Demon plans to fake
+  a quiet night. **Not settled:** the Demon could lean away from someone just poisoned, which would soften the first.
+- **An omen** from that evening's hanging breaks the reading too, as it does other gifts that night.
+- **The bell:** if the Sexton stops the Poisoner that night, the reading stands.
+- **A broken Hot** still tells the Demon nothing.
+- **The judge's side** has to land in the same PR, or people will doubt the wrong nights (Lantern). The reading stays dated
+  to the day.
 
 **Also waiting, in the exploration backlog:** making the Augur "blind" to who else is on its block, retuning its bluff, and
 letting the people a reading touches speak up.
