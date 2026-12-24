@@ -16,7 +16,7 @@ const Solver = preload("res://workshop/solver.gd")
 const Jury = preload("res://workshop/jury.gd")
 const Domain = preload("res://workshop/world_domain.gd")
 const C = preload("res://sim/content.gd")
-const ROLES = ["surveyor", "rumormonger", "dowser", "clerk", "archivist", "seer", "nightwatch", "warden", "gravedigger", "veteran", "lamplighter", "medium", "martyr", "sexton", "psychologist", "chronicler", "augur", "magistrate", "executor", "registrar", "monitor", "confessor"]
+const ROLES = ["surveyor", "rumormonger", "diviner", "dowser", "clerk", "archivist", "seer", "nightwatch", "warden", "gravedigger", "veteran", "lamplighter", "medium", "martyr", "sexton", "psychologist", "chronicler", "augur", "magistrate", "executor", "registrar", "monitor", "confessor"]
 const Evidence = preload("res://workshop/live_evidence.gd")
 const History = preload("res://workshop/live_history.gd")
 const LiveActivity = preload("res://workshop/live_activity.gd")
@@ -50,6 +50,8 @@ static func reading_valid(receipt: Dictionary, ids: Array, modifiers: Array) -> 
 	elif rdef != null and rdef.shape == "ROLE_AT_SITE" and rdef.site_mode == "group_count":
 		var grp = data.get(rdef.site_group_key)
 		return _group_valid(grp, ids) and _count_valid(data.get("count"), grp.size())
+	elif rdef != null and rdef.shape == "ROLE_AT_SITE" and rdef.site_mode == "group_minion":
+		return _group_valid(data.get("group"), ids) and data.group.size() >= 2 and receipt.source not in data.group and data.get("yes") is bool and data.get("block") in C.BLOCKS
 	elif rdef != null and rdef.shape == "GROUP_COUNT":
 		if rdef.count_mode == "blocks" and (data.has("block") or data.has("same")):
 			return data.get("block") in C.BLOCKS and data.get("same") is bool
