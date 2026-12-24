@@ -135,7 +135,7 @@ static func burden_claimers(w, kind: String) -> Array:
 ## The bold word a role's text leads with, or "". Night Walker marks whoever goes out at night by gift,
 ## burden or evil work: those with `night_walk`, and three that walk without it (Michael, Dec 22). The
 ## Confessor's summoned aren't marked: anyone can be called out. Never the Hexer, which stays in.
-const NIGHT_WALKERS = ["demon", "breathstealer", "unrequited"]
+const NIGHT_WALKERS = ["demon", "breathstealer", "vindictus", "unrequited"]
 
 static func keyword(r: String) -> String:
 	if r in ScriptDef.HIDDEN_SECRETS:

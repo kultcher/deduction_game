@@ -231,6 +231,17 @@ Under the [Confessor rework](../archive/design/confessor_rework.md), the Confess
 
 **Dec 8 (Michael):** every Marked check follows the Storyteller's per-lean rates (65% neutral, 80% leaning evil, 50% leaning good), for consistency. Here that's the chance Marked triggers forgetting, which replaces the rework's flat 50%. Built in #860.
 
+## Diviner
+
+*Experimental (Michael, Dec 24); the name is a placeholder.* The Dowser rework: learns only whether at least one of the crowd is a Minion.
+
+- **What does the Storyteller choose?** Whether each Marked person in the group registers as a Minion, at the lean's usual Marked rate.
+- **When is it fixed?** No standing choice. It is resolved when the Diviner reads that day's crowd.
+- **Who counts?** A Scion does until it becomes the Demon. The Demon doesn't, nor does someone the Revenant turned.
+- **How can a true reading help good?** A "no" clears the whole group of being Minions, though any of them could still be the Demon. A "yes" about a small group is a lead.
+- **How can a true reading favor evil?** A "yes" about a big crowd says little, and casts doubt on everyone in it. A "no" can be mistaken for clearing the Demon.
+- **Broken:** wrong three times in four, whichever way the Storyteller leans.
+
 ## Dowser
 
 - **What does the Storyteller choose?** Whether each Marked person in the group registers as evil. The group comes from the Dowser's first qualifying daytime crowd on their block.
@@ -445,6 +456,18 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 **Dec 8 (Michael), its description:** "The first time the Demon attacks the Veteran, they survive. If they still live, they learn which block the attacker came from." Built with batch 4 (#858); the Field Manual and Workshop note follow it (#862).
 
 **Dec 8 (Michael), the information changes:** a surviving Veteran learns the attacker's **home block**, where it came from, not the last block on its route. That matches the new description, "they learn which block the attacker came from". Built in #864 (Quill).
+
+## Wakeman
+
+*Experimental (Michael, Dec 24); the name is a placeholder.* The Night Watch rework: walks to a block each night and learns of one person who was out there, or one who wasn't. People at home don't count as there. With nobody out it is always "wasn't", and it is never told that the block was empty.
+
+- **What does the Storyteller choose?** Which kind of answer, and whom it names. It prefers "was there" when it can.
+- **When is it fixed?** No standing choice. It is resolved for the block walked to that night.
+- **A sound gift generally helps good,** best first: an evil soul seen out; a good walker evil has been framing, seen where their gift takes them; anyone else seen out; someone framed, not seen; any other good soul, not seen. An evil soul is named as "not seen" only when there is nobody else. Leaning evil it is still true, but any true answer will do.
+- **At the murder** a good soul who really walked there is named late, since being seen there hurts them. It clears someone instead.
+- **"Wasn't there"** prefers someone who lives on that block. A sound gift never says it of someone who walked there behind a stolen face.
+- **A night nobody can be seen** (Vindictus) reads like any quiet one: always "wasn't".
+- **Broken:** never true when a false answer can be given, and never clears evil's Demon frame. Its harmful answers clear the Demon or show the Demon frame at a murder; elsewhere they show the Demon while it hunted another block, or else evil's Minion frame out walking. Leaning evil it gives those; otherwise about half the time, and another false one the rest.
 
 ## Warden
 

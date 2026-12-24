@@ -1,6 +1,7 @@
 ## What a case takes for granted, and what it still needs from the player (Michael, Dec 23, Workshop cleanup).
 ## Data for the Workshop's UI, read off the canvas: nothing here changes how a case is judged.
 extends RefCounted
+const WatchReports = preload("res://workshop/watch_reports.gd")
 const Solver = preload("res://workshop/solver.gd")
 const PublicEvidence = preload("res://workshop/public_evidence.gd")
 const RC = preload("res://workshop/reading_challenges.gd")
@@ -133,7 +134,7 @@ static func _people(card: Dictionary, ids: Array) -> Array:
 		if data.get(field) is Array:
 			for p in data[field]:
 				add.call(p)
-	for field in ["target", "nominator", "nominee", "chosen", "victim"]:
+	for field in ["target", "nominator", "nominee", "chosen", "victim", "who"]:
 		add.call(data.get(field, ""))
 	return out
 
@@ -169,7 +170,7 @@ static func _places(card: Dictionary, person: String) -> bool:
 	if kind != "report":
 		return false
 	var data: Dictionary = card.get("data", {}) if card.get("data", {}) is Dictionary else {}
-	return (str(card.get("role", "")) == "nightwatch" and person in data.get("seen", [])) \
+	return person in WatchReports.seen(card) \
 		or (str(card.get("role", "")) == "confessor" and str(data.get("loc", "")) != "" and person == str(data.get("target", "")))
 
 

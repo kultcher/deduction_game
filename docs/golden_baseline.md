@@ -68,11 +68,10 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 24, a lying Veteran says nothing): `baseline_8dbaae5`
+### Current baseline (Dec 24, unnamed tellers keep their own times): `baseline_484689b`
 
-`tools/golden/baseline_8dbaae5/` is a local Linux capture of `claude/liars-veteran` at `8dbaae5` (main after #1376, #1399 and #1400 merged in), captured twice and identical. It is `baseline_e9eb905` with a lying Veteran's block, and two lying Sextons' nights, saying nothing in towns where their teller is evil (Michael, Dec 24).
-- **42 (7 NPCs):** beliefs differ from day 2. Nisha accuses Fenwick instead of Kiran, and Kiran is no longer nominated that day. The Demon kills Agnes on night 2 instead of Nisha. On day 3 the nominees are Kiran, Nisha and Isolde, instead of Isolde, Fenwick and Kiran. Nobody is hanged in either, and Dorian dies on night 3 in both. Still running at day 4.
-- **54875, 692, 900 and 98933:** identical to `baseline_e9eb905`.
+`tools/golden/baseline_484689b/` is a local Linux capture of `claude/invented-night-watch` at `484689b` (main after #1376, #1399 and #1400 merged in), captured twice and identical. It is `baseline_e9eb905` with one new record: when each person first and last told an unnamed reading (`unnamed_by`, on its entry in the listener's ledger; Codex on #1376).
+- **All five seeds:** nothing else differs, with that field left out. Every belief, line, vote, hanging and death is the same.
 
 ### Previous baseline (Dec 24, what evil hears in private counts as in public): `baseline_e9eb905` (replaced Dec 24)
 

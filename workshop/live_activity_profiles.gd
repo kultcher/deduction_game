@@ -7,7 +7,7 @@ const PublicEvidence = preload("res://workshop/public_evidence.gd")
 static var demon_route_cache = {}
 
 static func relevant(cards: Array) -> Array:
-	return cards.filter(func(c): return c.kind in ["sighting", "trace", "coverage", "alibi"] or is_night_refusal(c) or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]))
+	return cards.filter(func(c): return c.kind in ["sighting", "trace", "coverage", "alibi"] or is_night_refusal(c) or (c.kind == "report" and c.role in ["nightwatch", "wakeman", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]))
 
 ## A person's own "home" counts only on a contested night (Michael, Nov 30, the game-knowledge
 ## rates' 1b): with nothing else that night that could place anyone out (an unquoted sighting,
@@ -39,7 +39,7 @@ static func movement_inputs(view: Dictionary, cards: Array, knowledge: Dictionar
 		var role: String = role_of(cards, person.id, knowledge)
 		roles.append([role, role_hearing(cards, person.id, role)] if weighted else role)
 	var has_struct_trace: bool = include_context and cards.any(func(x): return x.kind == "trace" and x.get("data", {}).has("family"))
-	return [cards.filter(func(c): return c.has("relay_source") or c.kind in ["sighting", "trace", "coverage", "alibi"] or is_night_refusal(c) or (include_context and c.kind == "secret_claim") or c.kind == "own_face" or (has_struct_trace and ((c.kind == "context" and c.get("context_kind", "") in ["home", "work", "haunt", "bond"]) or c.kind == "location")) or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "sexton", "confessor"])), roles] \
+	return [cards.filter(func(c): return c.has("relay_source") or c.kind in ["sighting", "trace", "coverage", "alibi"] or is_night_refusal(c) or (include_context and c.kind == "secret_claim") or c.kind == "own_face" or (has_struct_trace and ((c.kind == "context" and c.get("context_kind", "") in ["home", "work", "haunt", "bond"]) or c.kind == "location")) or (c.kind == "report" and c.role in ["nightwatch", "wakeman", "warden", "lamplighter", "veteran", "medium", "monitor", "sexton", "confessor"])), roles] \
 		+ ([float(view.confessor_share), view.get("regular_haunts", {}), view.get("confessor_open"), view.get("confessor_told")] if float(view.get("confessor_share", 0.0)) > 0.0 else [])
 
 static func role_of(cards: Array, person: String, knowledge: Dictionary = {}) -> String:
@@ -108,7 +108,7 @@ static var declared_demon_type: String = ""
 ## Breathstealer): the chance the Demon walked on night 0, and the Warden guarded then. 0 with
 ## none on the script or an unknown script.
 static func delayed_demon_share(view: Dictionary) -> float:
-	var demons: Array = view.get("script_demons", [])
+	var demons: Array = view.get("demon_pool", view.get("script_demons", []))   # the Demons one branch allows (_factors_cs)
 	if demons.is_empty():
 		return 0.0
 	# In thousandths, as the C# kernel receives it, so both models read the same rate.
@@ -193,7 +193,7 @@ static func day_demon_share(view: Dictionary) -> float:
 		return 0.0
 	if declared == "hexer":
 		return 1.0
-	var demons: Array = view.get("script_demons", [])
+	var demons: Array = view.get("demon_pool", view.get("script_demons", []))   # the Demons one branch allows (_factors_cs)
 	if demons.is_empty():
 		return 0.0
 	var day: int = 0

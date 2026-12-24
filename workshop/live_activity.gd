@@ -58,6 +58,10 @@ static func _factors_dispatch(view: Dictionary, cards: Array, value: Dictionary)
 			# A count's impossibility reads the listener's own sightings (certain_for_count;
 			# Codex on #346): key on who is listening, even with no home nights in the input.
 			input.append(str(view.get("own_home", {}).get("self", "")))
+	var dark_share: float = DarkNights.share(view)
+	if dark_share > 0.0:
+		# The Vindictus: the hangings are in the timeline, keyed above.
+		input.append({"dark_nights": [dark_share, DarkNights.most(view), view.get("script_minions", [])]})
 	if view.has("faces_end"):
 		input.append({"faces_end": [view.faces_end, view.get("faces_after", 0.0)]})  # no stolen face once the Changeling is known dead
 	# The sighting contests read which sightings are the listener's own (_disproved_vouches).

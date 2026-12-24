@@ -24,7 +24,7 @@ static func _augment_joint_leave_one_out(
 	# A) Movement-level leave-one-out: e.g., complete Vigil / coverage ruling out `pid`'s claimed duty walk.
 	if LiveActivity.available(view):
 		var t_person: Dictionary = view.people[p_idx]
-		var pid_duty_cards: Array = attended.filter(func(c): return not c.get("quoted", false) and str(c.get("source", "")) == pid and str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "warden", "medium", "lamplighter"])
+		var pid_duty_cards: Array = attended.filter(func(c): return not c.get("quoted", false) and str(c.get("source", "")) == pid and str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "warden", "medium", "lamplighter"])
 		if not pid_duty_cards.is_empty():
 			var full_lg: float = LiveActivity._likelihood(view, attended, t_person, "good")
 			var full_ld: float = LiveActivity._likelihood(view, attended, t_person, "demon")

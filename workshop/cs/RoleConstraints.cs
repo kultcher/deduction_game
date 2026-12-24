@@ -491,6 +491,12 @@ internal static class RoleConstraintsKernel
                     asGood = (cntGood == 0 || cntGood == grpSz) == wantSame;
                     asEvil = (cntEvil == 0 || cntEvil == grpSz) == wantSame;
                 }
+                else if (mode == 3)
+                {
+                    // The Diviner: slot 6 holds those hanged since (SolverKernel.CrowdHeldMinion).
+                    asGood = SolverKernel.CrowdHeldMinion(w, groupMask, cardSpecs[off + 6], targetOrSame != 0, false);
+                    asEvil = SolverKernel.CrowdHeldMinion(w, groupMask, cardSpecs[off + 6], targetOrSame != 0, true);
+                }
                 else
                 {
                     int cntGood = 0;

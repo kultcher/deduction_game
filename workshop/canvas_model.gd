@@ -1,5 +1,6 @@
 ## Editable presentation graph. Layout never supplies evidence or increases its weight.
 extends RefCounted
+const WatchReports = preload("res://workshop/watch_reports.gd")
 const Solver = preload("res://workshop/solver.gd")
 const BurdenCase = preload("res://workshop/burden_case.gd")
 const Graph = preload("res://workshop/case_graph.gd")
@@ -612,10 +613,10 @@ func _gift_observations(a: Dictionary, b: Dictionary) -> Array:
 			continue
 		var observation = Solver.card_by_id(view, node.card)
 		var night: int = observation.get("night", -1)
-		if night < 1 or not (observation.kind == "sighting" or (observation.kind == "report" and observation.role == "nightwatch")):
+		if night < 1 or not (observation.kind == "sighting" or WatchReports.is_watch(observation)):
 			continue
 		var choices = {"citations": {"%s:%d" % [claim.subject, night]: claim.id}}
-		if claim.subject in observation.get("data", {}).get("seen", observation.get("subjects", [observation.get("subject", "")])) and not Graph.valid_citation(view, choices, claim.subject, night).is_empty():
+		if claim.subject in (WatchReports.seen(observation) if WatchReports.is_watch(observation) else observation.get("subjects", [observation.get("subject", "")])) and not Graph.valid_citation(view, choices, claim.subject, night).is_empty():
 			result.append(observation)
 	return result
 
@@ -1154,6 +1155,8 @@ func apply_answer(card: Dictionary, previous: Dictionary, kind: String, value: S
 			count = 0 if bool(cdata.get("same", false)) else maxi(1, res_cnt - 1)
 		elif role in ["dowser", "lamplighter", "surveyor"]:
 			count = int(cdata.get("count", 0))
+		elif role == "diviner":
+			count = cdata.get("group", []).size() if bool(cdata.get("yes", false)) else 0
 		elif role == "magistrate":
 			count = 0 if bool(cdata.get("same", false)) else 1
 		elif role == "augur":
@@ -1193,13 +1196,13 @@ func apply_answer(card: Dictionary, previous: Dictionary, kind: String, value: S
 			if value != "marked" or marked_answers_open():
 				answer["registration"] = value
 		"pick":
-			if (role in ["dowser", "magistrate"] or is_parity_surv) and not marked_answers:
+			if (role in ["diviner", "dowser", "magistrate"] or is_parity_surv) and not marked_answers:
 				if value in positive:
 					positive.erase(value)
 				elif positive.size() < count:
 					positive.append(value)
 				answer["slots"] = positive.duplicate()
-			elif role in ["dowser", "magistrate"] or is_parity_surv:
+			elif role in ["diviner", "dowser", "magistrate"] or is_parity_surv:
 				# ? -> registered (evil or Marked) -> registered as Marked -> ?
 				if value not in positive:
 					if positive.size() < count:
