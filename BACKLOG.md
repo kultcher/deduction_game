@@ -48,6 +48,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     3. More NPC questions
     4. What the player says at the meeting counts as their word
     5. What someone freed from the Revenant's curse says when told they were turned
+    6. People say what they think about who holds the burden
   - [Numbers](#numbers)
     1. Evaluate lowering `SUSPECT_NAMING_FLOOR` to the new nomination floor
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
@@ -168,8 +169,8 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
      button to replay the grim reveal; and a "Details" dropdown with everyone's true role and icon, the
      Demon's bluffs, and which ones evil used.
    - **Left out:** the tutorial, headless and test games.
-   - **Status:** saving each finished case and reopening its reveal is built. The screens wait for
-     Michael's look at the mockup.
+   - **Status:** saving each finished case, its reveal and the Past Cases screen are built. Left:
+     importing old logs.
    - **Rules (Michael, Dec 23):** every attempt at a case is kept, but only the first counts toward the
      figures (the same seed, town size and script). Unfinished cases aren't kept. Old logs are
      imported, marked as such, without the reveal button.
@@ -181,7 +182,7 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
      Worst Enemy go by win or loss rate, with at least three games together, for people as well as
      roles. Left out: Closest Call and Most Fooled By.
 
-   Owner **Herald**. In progress: storage is built (#1343), the screens are next. [decided: direction]
+   Owner **Herald**. In progress: storage (#1343) and the Past Cases screen (#1350) are built, importing old logs is next. [decided: direction]
 
 6. **Storyteller: tailored evil bluff selection** (Michael, Dec 21). The Storyteller chooses evil's
    bluffs to suit the case, instead of leaving them to the deal's draw.
@@ -307,6 +308,11 @@ The last item before Dec 21, Succession breaks earlier clears, was checked and c
   - **Everyone else** flatly denies having been turned (agreed Dec 22; Herald is building it).
 
   Owners: **Herald** (the lines), with **Beadle** (evil's bluff). `[open]`
+- **People say what they think about who holds the burden** (Michael, Dec 23). New lines for townsfolk's
+  views on who the burden holder is, in conversation and wherever else it fits. It follows "X holds a
+  Burden" (Quill, in the Workshop cleanup), since that settles how easily a listener's view of the holder
+  can be read. The hold on new work applies. Owners: **Beadle** (when they say it), with **Herald**
+  (wording). `[decided: direction]`
 
 ### Numbers
 
