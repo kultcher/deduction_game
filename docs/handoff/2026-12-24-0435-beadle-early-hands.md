@@ -14,6 +14,8 @@ the game calls these yet, and no vote changes.
 - **`MindVote.wafflers(w, result)`**, from the finished vote: at most two people, the nearest to their bar on either side,
   each with 0 to 1 for how plainly it shows (low Composure shows more). Never the nominator.
 - **Evil** raises early only when its good self would and its real vote is a sure yes however the count goes.
+- **A Martyr bluffer** that hasn't settled whether to declare for the nominee is never up early, since it may vote no to keep
+  that open. Codex found that looking at one evil voter could also change the draw for the next; both are fixed and tested.
 - **The tutorial's** scripted votes: nobody is up who then votes no, and nobody wavers.
 - **Three constants** in `Tuning.Meeting`, all approved by Michael: `EARLY_HAND_MARGIN` 0.15, `WAFFLE_MARGIN` 0.15 and
   `WAFFLERS_MAX` 2.
@@ -30,6 +32,7 @@ Asking leaves no trace: no draw, log entry, belief refresh or field on the meeti
 
 ## Measured
 Nine ten-person games with no cases put (seeds 825000 and 825002 to 825009), the player's vote alternating between yes and no: 87 votes.
+These ran before the Martyr fix, which can only take hands down.
 
 | | |
 |---|---|
@@ -43,7 +46,8 @@ Nine ten-person games with no cases put (seeds 825000 and 825002 to 825009), the
 
 - `test_early_hands` is new: three seven-person games and the tutorial, each played twice with the player's votes swapped.
   It takes about 100 seconds on a busy machine, so it isn't on the fast list.
-- `test_would_vote` and `test_meeting_m2d` pass. One golden capture is identical to `baseline_e9eb905` on all five seeds.
+- `test_would_vote` and `test_meeting_m2d` pass. Two golden
+  captures on the final code are identical to each other and to `baseline_e9eb905` on all five seeds.
 - Herald merged this into `claude/raised-hands` and played four ten-person games: 18 votes, 28 early hands, none of which
   had to come down.
 
