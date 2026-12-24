@@ -339,8 +339,9 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 				k_night = int(c.get("observed_at", {}).get("day", c.get("night", -1)))
 				# The night a Poisoner would have acted: a night reading's own, or for any reading
 				# by day (a Martyr's or Sexton's evening one too, whose card carries the coming
-				# night) the night before, whose poison still holds (Codex on #232).
-				p_night = k_night if str(c.get("observed_at", {}).get("phase", "")) == "night" else k_night - 1
+				# night) the night before, whose poison still holds (Codex on #232). An Augur learns
+				# its day that night, so that night's (Michael, Dec 23; History.poison_night).
+				p_night = preload("res://workshop/live_history.gd").poison_night(c, k_night)
 			if k_night < 0:
 				continue
 			# A Registrar's night-0 register can't be poisoned, only made wrong by Delusional
@@ -380,7 +381,7 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 			var o_night: int = int(c.get("observed_at", {}).get("day", c.get("night", -1)))
 			if o_night < 0 or (str(c.get("role", "")) == "registrar" and o_night == 0):
 				continue
-			var o_pnight: int = o_night if str(c.get("observed_at", {}).get("phase", "")) == "night" else o_night - 1
+			var o_pnight: int = preload("res://workshop/live_history.gd").poison_night(c, o_night)
 			var o_pi: float = ReadingChallenges.poison_chance(view, listener, o_pnight, o_src)
 			if o_pi <= 0.0:
 				continue
@@ -1098,8 +1099,7 @@ static func _player_failed_gift(view: Dictionary, listener: Dictionary, cards: A
 			# A Registrar's night-0 register can't be poisoned (sim/roles/registrar.gd), so a
 			# call on it carries no poison chance, only the call; a Medium's transmission of it
 			# can be poisoned (Codex on #270).
-			var by_night: bool = transmission or str(rc.get("observed_at", {}).get("phase", "")) == "night"
-			var r_night: int = r_day if by_night else r_day - 1
+			var r_night: int = r_day if transmission else preload("res://workshop/live_history.gd").poison_night(rc, r_day)
 			var no_poison: bool = not poison_possible or (not transmission and str(rc.get("role", "")) == "registrar" and r_day == 0)
 			var prior: float = 0.0 if no_poison else ReadingChallenges.poison_chance(view, listener, r_night, r_id)
 			var w_doubt: float = maxf(call_doubt(c_player), witness_doubt(prior, c_player))

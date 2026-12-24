@@ -516,7 +516,7 @@ static func _augur_factors(view: Dictionary, cards: Array, case_data: Dictionary
 		var src_idx: int = Solver.person_index(view, src)
 		if src_idx < 0:
 			continue
-		if live and (not Domain._gift_time_gd(card) or not Solver.History.observer_alive(view, src, card.get("observed_at", {}))):
+		if live and (not Domain._gift_time_gd(card) or not Solver.History.observer_alive(view, src, Solver.History.learned_at(card))):
 			continue
 		var spec: Dictionary = Solver.augur_day_spec(view, cards, card)
 		if not spec.has_day_evidence:

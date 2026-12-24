@@ -410,7 +410,7 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 	var obs_at = card.get("observed_at", {})
 	var gift_and_alive_ok: bool = true
 	if kind_code == 1 and is_live and not testimony_only:
-		gift_and_alive_ok = Domain._gift_time_gd(card) and History.observer_alive(view, src_str, obs_at)
+		gift_and_alive_ok = Domain._gift_time_gd(card) and History.observer_alive(view, src_str, History.learned_at(card))
 	var role_str: String = str(card.get("role", ""))
 	var conv_stmt: bool = _curse_active_at(view, TimeModel.statement_time(card)) if testimony_only else false
 	var conv_obs: bool = _curse_active_at(view, {"day": int(obs_at.get("day", -1)), "phase": "afternoon"}) if role_str == "magistrate" else _curse_active_at(view, obs_at)
@@ -830,7 +830,7 @@ static func _valid_table_cs(view: Dictionary, u_key: String, u_worlds: Array, ca
 	var obs_at = card.get("observed_at", {})
 	var gift_ok: bool = true
 	if kind_code == 1 and is_live and not testimony_only:
-		gift_ok = Domain._gift_time_gd(card) and History.observer_alive(view, src_str, obs_at)
+		gift_ok = Domain._gift_time_gd(card) and History.observer_alive(view, src_str, History.learned_at(card))
 	var conv_check: bool = _curse_active_at(view, TimeModel.statement_time(card) if testimony_only else obs_at)
 	var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 	SolverBackend.record_boundary_call("Solver.valid_table", pack_u)
@@ -885,7 +885,7 @@ static func source_valid(view: Dictionary, world: Dictionary, card: Dictionary) 
 	if Domain.live(view):
 		if not Domain.healthy(view, world, card.source) or not Domain.gift_time(card):
 			return false
-		if not History.observer_alive(view, card.source, card.observed_at):
+		if not History.observer_alive(view, card.source, History.learned_at(card)):
 			return false
 	return true
 
@@ -1307,7 +1307,7 @@ static func augur_day_spec(view: Dictionary, cards: Array, augur_card: Dictionar
 	var pos_arr: Array = answer.get("positive", []) if answer.get("positive") is Array else []
 	var picked_idx: int = person_index(view, str(pos_arr[0])) if not pos_arr.is_empty() else -1
 	var picked_known: bool = false
-	if level >= 0 and li >= 0 and phase in [0, 1] and day_num >= 1:
+	if level >= 0 and li >= 0 and phase in [0, 1, 2] and day_num >= 1:
 		var blk: String = DayPresence.place_block(li)
 		var table: Dictionary = DayPresence.build(view, cards)
 		var key: String = "%d:%d" % [day_num, phase]
@@ -1343,8 +1343,8 @@ static func augur_day_spec(view: Dictionary, cards: Array, augur_card: Dictionar
 	spec["p_ref"] = clampf(ref / cnt, 1e-6, 1.0) if cnt > 0 else 1.0
 	return spec
 
-## The hangings on or after the reading's day (it reads the morning or afternoon; a hanging
-## comes in the evening) that a Scion's rise could follow, as the Seer's (RoleConstraints).
+## The hangings on or after the reading's day (it reads a part of the day before that evening's
+## meeting) that a Scion's rise could follow, as the Seer's (RoleConstraints).
 static func augur_later_hangings(view: Dictionary, ids: Array, day_num: int) -> Array:
 	return Roles._seer_later_hangings(view, ids, day_num - 1)
 

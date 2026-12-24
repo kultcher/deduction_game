@@ -459,7 +459,7 @@ static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Diction
 		# A reading observed inside a fallen Ill-Omened window carries the claimants it could
 		# have fallen under, as LiveAssessment.prepare marks them (Codex on #771), so the role
 		# check reads its poisoning in the worlds where one of them held the burden.
-		var t: int = Chronology.tick(card.observed_at)
+		var t: int = Chronology.tick(preload("res://workshop/live_history.gd").learned_at(card))
 		var under: Array = plan.prepared.view.get("omen_windows", []).filter(func(o): return t >= int(o.from) and t < int(o.until)).map(func(o): return o.claimant)
 		if not under.is_empty():
 			card["omen_claimants"] = under

@@ -150,7 +150,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 		for card in cards:
 			if card.kind != "report" or card.get("quoted", false):
 				continue
-			var t: int = Chronology.tick(card.observed_at)
+			var t: int = Chronology.tick(History.learned_at(card))
 			var under: Array = view.omen_windows.filter(func(o): return t >= o.from and t < o.until).map(func(o): return o.claimant)
 			if not under.is_empty():
 				card["omen_claimants"] = under
