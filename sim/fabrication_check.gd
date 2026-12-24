@@ -374,6 +374,38 @@ static func believed_true(w, entry: Dictionary, as_taken: bool = false, holder_i
 	return -1
 
 
+## Whether a shared reading holds up against all evil knows, for keeping its reader poisoned
+## (Evil.update_poison_keep) and nothing else: 1, 0 or -1 as believed_true, which it is for the gifts
+## that one judges. Two more (Michael, Dec 23: "Add both"), kept apart because evil can only judge part
+## of them, too little to take the reader for Delusional:
+## - Night Watch: by its own people alone. False when it names one of them who wasn't there, or misses
+##   one who was; else it holds up. The good names on it evil can't check.
+## - Confessor: by whom it names, or by the place when it can't remember. Someone evil remembered as good
+##   is false, someone good is true. Forgetting is false at a place none of evil's people use: whoever
+##   came was good. At one they do use, evil can't say, as nobody remembers a summons.
+static func keep_true(w, e: Dictionary, holder_id: String) -> int:
+	var d: Dictionary = e.get("data", {})
+	match str(e.get("role", "")):
+		"nightwatch":
+			var note: Dictionary = team_then(w, holder_id, e)
+			if not note.has("faces"):
+				return -1
+			var seen: Array = d.get("seen", [])
+			var ours: Array = note.faces.filter(func(id): return id != holder_id)   # its own face is told beside the list
+			var missed: bool = ours.any(func(id): return not (id in seen))
+			var wrongly_named: bool = seen.any(func(id): return id in note.evil and not (id in ours))
+			return 0 if missed or wrongly_named else 1
+		"confessor":
+			var note: Dictionary = team_then(w, holder_id, e)
+			if note.is_empty():
+				return -1
+			if bool(d.get("forgot", false)):
+				return 0 if str(d.get("loc", "")) != "" and not bool(note.get("ours_use_it", true)) else -1
+			var who: String = str(d.get("target", ""))
+			return -1 if who == "" else 0 if who in note.evil else 1
+	return believed_true(w, e, true, holder_id)
+
+
 ## The key evil's note of its team then is kept under, for a holder's reading.
 static func team_key(holder_id: String, e: Dictionary) -> String:
 	return "%s:%d:%s:%s" % [holder_id, int(e.get("day", -1)), str(e.get("role", "")), "d" if e.has("phase") else "n"]

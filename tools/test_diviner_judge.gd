@@ -14,6 +14,9 @@ const History = preload("res://workshop/live_history.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
 const Caches = preload("res://workshop/caches.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const Assess = preload("res://workshop/live_assessment.gd")
+const GameBoard = preload("res://game/game_board.gd")
+const GamePresentation = preload("res://game/game_presentation.gd")
 
 var checks := 0
 var fails := 0
@@ -66,6 +69,7 @@ func _run() -> void:
 	_scion(hanged, card, crowd)
 	_marked(view, card, crowd)
 	_judged(plan, view, card, crowd)
+	_alone(f, crowd)
 
 
 func _tables(view: Dictionary, card: Callable, crowd: Array, when: String) -> void:
@@ -83,6 +87,27 @@ func _tables(view: Dictionary, card: Callable, crowd: Array, when: String) -> vo
 				tried += 1
 				apart += int(want != (table[i] == 1))
 	check(tried > 0 and apart == 0, "%s: C# and GDScript agree in every town (%d of %d apart)" % [when, apart, tried])
+
+
+## A case with nothing but a Diviner's "no" in it (Codex on #1408): the judge must tell the Demon from a Minion, or the
+## "no" would clear the Demon too, as a Dowser's nought does.
+func _alone(f: Dictionary, crowd: Array) -> void:
+	var n: int = GameBoard.add_card(f.g, {"kind": "info", "role": "diviner", "source": f.d, "subject": [], "day": 1, "phase": 1,
+		"data": {"group": crowd, "block": "market", "yes": false}, "text": "A Diviner's no."})
+	var filed: int = GameBoard.file_deduction(f.g, {"type": "evil", "a": crowd[0]}, [n], true)
+	# Injected: everything else the listener holds is taken away. A Night Watch's report, say, has the judge tell the
+	# Demon apart whatever else is in the case.
+	var snap: Dictionary = GamePresentation.workshop_snapshot(f.g, [filed], f.l)
+	snap.evidence = snap.evidence.filter(func(e): return str(e.get("content", {}).get("role", "")) == "diviner" and str(e.kind) == "info")
+	var prepared: Dictionary = Assess.prepare(snap)
+	check(filed > 0 and prepared.ready, "a case with only a Diviner's reading is judged (%s)" % str(prepared.get("issues", [])))
+	if not prepared.ready:
+		return
+	check(bool(prepared.view.world_options.get("identities", false)), "and its towns say who the Demon is")
+	var no: Dictionary = prepared.view.cards.filter(func(c): return str(c.get("role", "")) == "diviner" and str(c.get("kind", "")) == "report")[0]
+	var m: int = _bits(prepared.view, crowd)
+	var alone: Array = _fits(prepared.view, no, func(w): return int(w.get("demon", -1)) >= 0 and int(w.evil) & m == 1 << int(w.demon))
+	check(alone[0] > 0 and alone[0] == alone[1], "so a no fits every town with only the Demon there (%s)" % str(alone))
 
 
 ## The towns' own answer: `yes` told, by who is in the crowd.

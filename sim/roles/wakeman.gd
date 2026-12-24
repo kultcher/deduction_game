@@ -59,17 +59,19 @@ func _entry(w, block: String, who: String, out: bool) -> Dictionary:
 
 
 ## Every reading that fits what showed (`faces`), or with `false_ones`, every one that doesn't. A sound "wasn't" never
-## names someone who walked there behind a stolen face: that would be untrue.
+## names someone who walked there behind a stolen face, the Wakeman's own included: that would be untrue. Only on a
+## night nobody could be seen may it name someone who walked there (stand-in review of #1408).
 func _options(w, n, block: String, faces: Array, false_ones: bool) -> Array:
 	var out: Array = []
 	var walked: Array = w.night_walkers.filter(func(wk): return block in wk.get("path", [wk["block"]])).map(func(wk): return wk["id"])
+	var dark: bool = w.has_method("visible_walkers") and not w.night_walkers.is_empty() and w.visible_walkers().is_empty()
 	for m in w.living():
 		if m == n:
 			continue
 		var seen: bool = m.id in faces
 		if seen != false_ones:
 			out.append({"who": m.id, "out": true})
-		elif false_ones or faces.is_empty() or not (m.id in walked):
+		elif false_ones or dark or not (m.id in walked):
 			out.append({"who": m.id, "out": false})
 	return out
 
@@ -267,15 +269,29 @@ func pressed_night_slots(_w, _n, fact: Dictionary, _night: int, when: String, bl
 	return {"block": block_name_fn.call(fact.get("block", "")), "when": when}
 
 
+## Whether a good Wakeman may speak of seeing someone out that night: not while it holds its reading back, as a Night
+## Watch doesn't, and never against its own "I didn't see them" on that block, which a broken gift can say of someone it
+## passed in the street (stand-in review of #1408).
+static func may_tell_sighting(n, b: Dictionary, mind) -> bool:
+	for e in n.info_log:
+		if str(e.get("role", "")) != "wakeman" or int(e.get("day", -1)) != int(b.day):
+			continue
+		if not mind.reading_disclosed(n, e) or (not bool(e.data.out) and e.data.who == b.who and e.data.block == b.block):
+			return false
+	return true
+
+
 ## An evil soul's story of the night is its report: it tells the town of no other sighting, nor of that one before the report.
 func check_public_sighting_pregate(_w, n, b: Dictionary, mind) -> int:
 	if not n.is_evil():
-		return 0
+		return 0 if may_tell_sighting(n, b, mind) else -1
 	var story: Dictionary = _fake_report(n, int(b.day))
 	return 1 if not story.is_empty() and mind.reading_disclosed(n, story) and bool(story.data.out) and b.block == story.data.block and b.who == story.data.who else -1
 
 
 ## Asked whom it saw: its report has been told or held back by now, and it adds nothing (what it truly saw from its
 ## window would give the round away).
-func override_night_sightings(_w, n, nd: int, _reported: Array = []) -> Dictionary:
-	return {"handled": true, "reported": []} if n.is_evil() and not _fake_report(n, nd).is_empty() else {}
+func override_night_sightings(w, n, nd: int, reported: Array = []) -> Dictionary:
+	if n.is_evil():
+		return {"handled": true, "reported": []} if not _fake_report(n, nd).is_empty() else {}
+	return {"handled": true, "reported": reported.filter(func(b): return may_tell_sighting(n, {"day": nd, "who": b.who, "block": b.get("block", "")}, load("res://sim/mind.gd")))}

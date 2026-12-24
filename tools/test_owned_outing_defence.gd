@@ -33,6 +33,7 @@ func _init() -> void:
 	for evil in [false, true]:
 		_case(evil)
 	_relay()
+	_wakeman()
 	_routine()
 	print("Owned outing defence: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
@@ -116,6 +117,20 @@ func _relay() -> void:
 	check(MindDefence.outing_explained(g.w, d, list) and MindDefence.outing_explained(g.w, d, relay), "a confession for that night owns the list, relayed or not")
 	d.dialogue_memory["night_accounts"] = {"2": {"kind": "secret", "owner": d.id}}
 	check(not MindDefence.outing_explained(g.w, d, list) and not MindDefence.outing_explained(g.w, d, relay), "one for another night doesn't")
+
+
+## A Wakeman's word that it saw someone out is a sighting of them, as the list is (stand-in review of #1408); its word
+## that it didn't see them owns nothing.
+func _wakeman() -> void:
+	var g = Game.new()
+	g.detailed_logging = false
+	g.new_case(7350, 10)
+	var d = g.w.living_good()[0]
+	var word := func(out: bool) -> Dictionary: return {"day": 1, "role": "wakeman", "data": {"block": "docks", "who": d.id, "out": out}}
+	check(not MindDefence.outing_explained(g.w, d, word.call(true)), "a Wakeman's sighting, nothing admitted: nothing owned")
+	d.dialogue_memory["night_accounts"] = {"1": {"kind": "secret", "owner": d.id}}
+	check(MindDefence.outing_explained(g.w, d, word.call(true)) and MindDefence.outing_explained(g.w, d, {"day": 2, "role": "medium", "data": {"item": {"type": "reading", "entry": word.call(true)}}}), "a confession for that night owns it, relayed or not")
+	check(not MindDefence.outing_explained(g.w, d, word.call(false)), "\"I didn't see them\" needs no explaining")
 
 
 ## What an owned routine explains, and what a gift out only on some nights doesn't.
