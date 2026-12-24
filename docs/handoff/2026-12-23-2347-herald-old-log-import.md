@@ -1,8 +1,8 @@
 # Past Cases: old cases read in from their logs
 
 - **Agent:** Claude-Herald
-- **Base:** stacked on `claude/case-archive-screen` (#1350)
-- **Status:** ready for review once #1350 has merged. Presentation only.
+- **Base:** main, with #1350 in
+- **Status:** ready for review. Presentation only.
 - **Next actor:** Bailiff
 
 ## What it does (Michael, Dec 23: import old logs, marked as such, with no reveal button)
@@ -26,9 +26,10 @@
   they were on for each vote.
 - Guesses are the ones frozen before the last hanging, not the daily window's, which logs don't record.
 
-## Wording not in the mockup (draft for Michael)
+## Wording (approved, Michael, Dec 23)
 
-"Reading your old logs: 3 of 40"
+"Reading your old logs: 3 of 40", "2 saved cases couldn't be read." and "2 cases were saved by a newer version of the
+game." The last two are shown under the cases, which said nothing about such files before.
 
 ## Measured
 
@@ -55,4 +56,3 @@ log is in the folder (any name starting `case_`). "When it was played" is the fi
   a cut-off one alone. Tested by moving the files by hand, not on Windows.
 - **The Worst Enemy test** has a case without the turned soul's gift, and fails without its fix.
 - **A correction to #1350's handoff:** its fixes for a full disk and for starring on Windows have no test.
-- **"Reading your old logs: 3 of 40"** is approved (Michael, Dec 23).

@@ -181,7 +181,7 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
      Worst Enemy go by win or loss rate, with at least three games together, for people as well as
      roles. Left out: Closest Call and Most Fooled By.
 
-   Owner **Herald**. In progress: storage (#1343) and the Past Cases screen (#1350) are built, importing old logs is next. [decided: direction]
+   Owner **Herald**. In progress: storage (#1343) and the Past Cases screen (#1350) are built, and importing old logs is in review. [decided: direction]
 
 6. **Storyteller: tailored evil bluff selection** (Michael, Dec 21). The Storyteller chooses evil's
    bluffs to suit the case, instead of leaving them to the deal's draw.

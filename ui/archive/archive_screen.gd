@@ -27,6 +27,9 @@ const OLD_LOG := "From an old log"
 const MONTHS := ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 ## Approved by Michael, Dec 23: what shows where there's nothing to show.
 const EMPTY := "No finished cases yet."
+## Files the screen can't show (Michael, Dec 23), for one and for several.
+const UNREADABLE := ["1 saved case couldn't be read.", "%d saved cases couldn't be read."]
+const NEWER := ["1 case was saved by a newer version of the game.", "%d cases were saved by a newer version of the game."]
 const NO_MATCH := "No cases match."
 const NOBODY_YET := "Not enough cases yet"
 const READING_LOGS := "Reading your old logs: %d of %d"
@@ -43,6 +46,7 @@ var logs_dir: String = LogImport.LOGS_DIR
 var reduced_motion: bool = false
 var cases: Array = []
 var damaged: int = 0
+var newer: int = 0
 var replays: Dictionary = {}
 var shown: Array = []       # the cases that pass the filters
 var _open: Dictionary = {}  # ids whose details are open
@@ -50,6 +54,7 @@ var _built: int = 0
 var _filters: Dictionary = {}
 var _stars_only: Button
 var _count: Label
+var _unseen: Label   # how many cases can't be shown, if any
 var _split: HBoxContainer
 var _record_side: ScrollContainer
 var _record: PanelContainer
@@ -84,6 +89,7 @@ func _build() -> void:
 	var read: Dictionary = Archive.list(dir)
 	cases = read.cases
 	damaged = read.damaged
+	newer = read.newer
 	replays = Record.replays(cases)
 	var bg := ColorRect.new()
 	bg.color = UITheme.color("bg")
@@ -133,6 +139,9 @@ func _build() -> void:
 	_list.name = "List"
 	_list.add_theme_constant_override("separation", 10)
 	_page.add_child(_list)
+	_unseen = _label(_page, "", 15, "muted")
+	_unseen.name = "Unseen"
+	_unseen.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_scroll.get_v_scroll_bar().value_changed.connect(func(_v): _more_if_near_the_end())
 	resized.connect(_fit)
 	_fit(true)
@@ -171,7 +180,10 @@ func _old_logs_read() -> void:
 	if _logs_added == 0:
 		_refill()
 		return
-	cases = Archive.list(dir).cases
+	var read: Dictionary = Archive.list(dir)
+	cases = read.cases
+	damaged = read.damaged
+	newer = read.newer
 	replays = Record.replays(cases)
 	for old in _record.get_children():
 		_record.remove_child(old)
@@ -354,7 +366,9 @@ func _refill() -> void:
 	_built = 0
 	var left_out: int = shown.filter(func(c): return replays.has(c.id)).size()
 	_count.text = "%d %s%s" % [shown.size(), "case" if shown.size() == 1 else "cases", ", %d not counted" % left_out if left_out > 0 else ""]
-	if shown.is_empty():
+	_unseen.text = " ".join(PackedStringArray([[damaged, UNREADABLE], [newer, NEWER]].filter(func(x): return x[0] > 0).map(func(x): return x[1][0] if x[0] == 1 else x[1][1] % x[0])))
+	_unseen.visible = _unseen.text != ""
+	if shown.is_empty() and (not cases.is_empty() or _unseen.text == ""):
 		_label(_list, EMPTY if cases.is_empty() else NO_MATCH, 18, "muted")
 	_more()
 

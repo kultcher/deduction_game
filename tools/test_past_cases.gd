@@ -193,6 +193,7 @@ func _check_list() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR + "/case-9" + Archive.ENDING))
 	host.remove_child(v)   # two open at once would each take the keyboard back from the other
 	v.free()
+	await _check_unreadable(host)
 	await _check_keyboard(host)
 	host.queue_free()
 	await process_frame
@@ -243,6 +244,24 @@ func _check_old_logs() -> void:
 	await process_frame
 	for path in [LOGS + "/case_777.jsonl", DIR + "/old_logs.json"] + Array(DirAccess.get_files_at(DIR)).filter(func(n): return n.begins_with("log-")).map(func(n): return DIR + "/" + n) + [LOGS]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+## Files it can't show are counted, not passed over in silence (Michael, Dec 23).
+func _check_unreadable(host: Control) -> void:
+	var dir: String = DIR + "_bad"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	for row in [["a", "{\"id\": \"brok", "1 saved case couldn't be read."], ["b", "", "2 saved cases couldn't be read."],
+			["c", "{\"schema\": 999}", "2 saved cases couldn't be read. 1 case was saved by a newer version of the game."]]:
+		var f := FileAccess.open("%s/%s%s" % [dir, row[0], Archive.ENDING], FileAccess.WRITE)
+		f.store_string(row[1])
+		f.close()
+		var v = Screen.open(host, dir, true, LOGS)
+		await process_frame
+		check(v._unseen.visible and v._unseen.text == row[2] and v._list.get_child_count() == 0, "the screen says so: " + v._unseen.text)
+		host.remove_child(v)
+		v.free()
+	for file in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(dir + "/" + file))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(dir))
 
 ## Every case can be reached with Tab: the list follows the keyboard, and builds more as it nears the end.
 func _check_keyboard(host: Control) -> void:
