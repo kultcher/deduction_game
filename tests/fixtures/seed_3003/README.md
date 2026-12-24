@@ -8,7 +8,7 @@ judge inputs.
   Psychologist. Isolde, the real Augur, takes Nisha for the liar.
 - **Before the fix:** Isolde had Nisha at 87% evil (`judge_posterior`), 100% with every held card judged at once
   (`Connections.lean`), and Lian at 92% and 83%. Without that card Nisha was about 1% and 0%.
-- **After:** Isolde has Nisha at 2% and Lian just under 100%.
+- **After:** Isolde has Nisha at 1% and Lian at 99%.
 - **The card:** `source` nisha, no `relay_source`; Lian only in `provenance.via`.
 
 Files (gunzip first):

@@ -387,11 +387,21 @@ static func _report_table_dispatch(view: Dictionary, card: Dictionary, positive:
 		inputs.append(confessor_meet_mask(view, card))
 	if str(card.get("role", "")) in ["clerk", "archivist", "gravedigger", "executor", "registrar"]:
 		inputs.append([view.get("script_town", []), view.get("script_minions", []), view.get("script_demons", [])])
+	var passed: PackedInt32Array = Roles.passed_masks(view, card) if not content_only else PackedInt32Array([0, 0])
+	if passed[0] != 0:
+		inputs.append(["passed", passed])
 	var key = hash(inputs)
 	if not report_matches.has(key) or report_matches[key].inputs != inputs:
 		if report_matches.size() > 512:
 			report_matches.clear()
 		var accepted: PackedByteArray = _report_table_cs(view, universe_key, u_worlds, card, positive, positive_blocks, marked, content_only)
+		if passed[0] != 0:
+			# Holds only where its reader could have given it, as for an evil reader: heard only second-hand,
+			# it's made up where everyone who passed it on is evil, whatever it says (Codex on #1376).
+			accepted = accepted.duplicate()
+			for i in range(mini(accepted.size(), u_worlds.size())):
+				if Roles.passers_evil(u_worlds[i], passed):
+					accepted[i] = 0
 		report_matches[key] = {"inputs": inputs.duplicate(true), "accepted": accepted}
 	return report_matches[key].accepted
 

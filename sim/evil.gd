@@ -1056,8 +1056,7 @@ static func _stronger_threat(incoming: Dictionary, existing: Dictionary) -> bool
 		return false
 	var was: float = float(existing.get("score", 0.0))
 	var now: float = float(incoming.get("score", 0.0))
-	# As strong, but told in private rather than only to the town, says more to the Poisoner (private_threat).
-	return now > was or (now == was and bool(existing.get("public", false)) and not bool(incoming.get("public", false)))
+	return now > was
 
 ## Two evil members pool what they know (a meeting, a whisper, or the first night).
 static func share_intel(w, a, b, how: String) -> void:
@@ -1086,30 +1085,92 @@ static func unshared_intel(a, b) -> int:
 			c += 1
 	return c
 
-## readings: count readings it was told that point at evil.
-static func intel_threat(m, id: String, readings: bool = true) -> float:
+## Everything evil `m` has learned of `id` that worries it. The Demon's kill counts less of it (kill_threat).
+static func intel_threat(m, id: String) -> float:
 	var t = 0.0
 	for k in m.intel:
 		var it: Dictionary = m.intel[k]
-		if it["kind"] == "threat" and it["about"] == id and (readings or not bool(it.get("reading", false))):
+		if it["kind"] == "threat" and it["about"] == id:
 			t += it["score"]
 	return minf(t, Tuning.Evil.INTEL_THREAT_CAP)
 
-## The same, less what was only said to the whole town: what the Poisoner weighs (Michael, Dec 22: it ignores
-## sightings of evil told to the town, as it does accusations and votes).
-static func private_threat(m, id: String) -> float:
+## The gift evil soul `m` knows good soul `n` to claim, or "": the one it has claimed before the town, else the
+## last it told evil of in private, naming it or giving one of its readings, to `m` or to a teammate who has
+## passed it on since (share_intel). The Poisoner's visit and the Demon's kill weigh one just as the other
+## (Michael, Dec 23: "any of the info known in the public section should apply the same whether heard privately or
+## publicly, but anything told privately shouldn't have any special treatment"). `m` null: the public claim alone.
+static func known_role(m, n) -> String:
+	if n.claim_public:
+		return str(n.claimed_role)
+	var role: String = ""
+	var day: int = -2
+	if m != null:
+		for k in m.intel:
+			var it: Dictionary = m.intel[k]
+			if it.get("kind", "") in ["heard_claim", "heard_reading"] and it.get("about", "") == n.id and it.get("teller", "") == n.id and not bool(it.get("anon", false)) and int(it.get("day", -1)) > day:
+				role = str(it.get("role", ""))
+				day = int(it.get("day", -1))
+	return role
+
+## Good souls `m` knows to claim `role`, as known_role has it.
+static func known_claimants(w, m, role: String) -> Array:
+	return w.npcs.filter(func(n): return not n.is_evil() and (known_role(m, n) == role or w.public_claims.any(func(pc): return pc["who"] == n.id and pc["role"] == role))).map(func(n): return n.id)
+
+## What the Demon's kill counts of what it has learned of `id` besides a claim: having seen evil out at night, at
+## the same worth whoever they told, and what evil saw or felt for itself (a Warden at a door, an Augur's Hot).
+## Readings, hints, gifts named and suspicions told in private give nothing here (Michael, Dec 23): the claim
+## and public_hostility carry what they're worth.
+static func kill_threat(m, id: String) -> float:
 	var t: float = 0.0
 	for k in m.intel:
 		var it: Dictionary = m.intel[k]
-		if it["kind"] == "threat" and it["about"] == id and not bool(it.get("public", false)):
+		if it["kind"] == "threat" and it["about"] == id and str(it.get("sort", "own")) in ["own", "sighting"]:
 			t += it["score"]
 	return minf(t, Tuning.Evil.INTEL_THREAT_CAP)
+
+## public_hostility, with each evil soul `n` told evil in private it suspects counted as one more accusation, unless
+## it has acted against them before the town already. A vague unease counts for nothing (Michael, Dec 23, and
+## Vicar's small call for him).
+static func known_hostility(w, m, n) -> float:
+	var open: Dictionary = {}
+	for e in w.public_log:
+		if e["by"] == n.id and e["kind"] != "clear":
+			for sid in e["subjects"]:
+				open[sid] = true
+	var more: Dictionary = {}
+	for k in m.intel:
+		var it: Dictionary = m.intel[k]
+		if it["kind"] == "threat" and it["about"] == n.id and str(it.get("sort", "")) == "suspicion" and not open.has(str(it.get("of", ""))):
+			more[str(it.get("of", ""))] = true
+	return minf(public_hostility(w, n) + more.size(), Tuning.Evil.PUBLIC_HOSTILITY_CAP)
+
+## The one soul who can be the Augur that read the Demon Hot, still worth going for tonight, or "". The usual
+## reasons to spare someone come first (Vicar, Dec 23): the Demon frame, a ward promised tonight, a gift kept
+## poisoned, or an attack on them that failed and would again.
+## A claim of the Augur made since, before the town or to evil, settles it (Bailiff on #1380): the claimant, if they
+## were in that building too, or nobody, if they weren't or have died.
+static func augur_target(w) -> String:
+	var id: String = str(w.evil_plan.get("augur_target", ""))
+	var d = w.demon()
+	if d == null:
+		return ""
+	var claimants: Array = known_claimants(w, d, "augur") if w.evil_plan.has("augur_crowd") else []
+	if not claimants.is_empty():
+		var there: Array = claimants.filter(func(x): return x in w.evil_plan["augur_crowd"])
+		id = str(there[0]) if there.size() == 1 else ""
+	if id == "" or not w.by_id.has(id) or not w.by_id[id].alive or w.by_id[id].is_evil() or not known_role(d, w.by_id[id]) in ["", "augur"]:
+		return ""
+	if id == EvilFrames.frame(w, "demon") or _knows_promised_ward_tonight(d, id, w.day) or kept_poisoned(w, id):
+		return ""
+	if id in w.evil_plan.get("failed", []) and failed_kill_explained(w, w.by_id[id]):
+		return ""
+	return id
 
 ## An Augur got a Hot on the Demon today (docs/design/augur_rework.md; Michael, Nov 22): the
 ## Demon learns it the same night, before it chooses its kill, but not who or which part of the
 ## day. It suspects everyone it shared a building with this morning and afternoon, its teammates
-## aside: a threat of 1.0 shared among them, as a known accuser's is, or the whole of it on a
-## public Augur claimant among them. Warm and Cold teach it nothing; Minions learn nothing.
+## aside: a threat of 1.0 shared among them, as a known accuser's is, or the whole of it on an
+## Augur claimant among them, claimed before the town or to evil in private (Michael, Dec 23). Warm and Cold teach it nothing; Minions learn nothing.
 static func note_augur_hot(w, day_num: int) -> void:
 	var d = w.demon()
 	if d == null or not d.alive:
@@ -1126,11 +1187,18 @@ static func note_augur_hot(w, day_num: int) -> void:
 				crowd.append(m)
 	if crowd.is_empty():
 		return
-	var claimed: Array = crowd.filter(func(m): return m.claim_public and m.claimed_role == "augur")
+	var claimed: Array = crowd.filter(func(m): return known_role(d, m) == "augur")
 	var suspects: Array = claimed if not claimed.is_empty() else crowd
 	var share: float = snappedf(1.0 / float(suspects.size()), 0.01)
 	for m in suspects:
 		add_intel(w, d, "threat", m.id, share, "an Augur read me Hot on day %d; %s shared a building with me" % [day_num, m.id])
+	# Only one of them can be the Augur, going by the gifts it knows they claim: its first target
+	# (docs/roles/augur.md; Michael, Dec 23). Evil takes a claim at its word, so a false one can hide a real Augur.
+	w.evil_plan["augur_crowd"] = crowd.map(func(m): return m.id)
+	var could_be: Array = claimed if not claimed.is_empty() else crowd.filter(func(m): return known_role(d, m) in ["", "augur"])
+	if could_be.size() == 1:
+		w.evil_plan["augur_target"] = could_be[0].id
+		w.dlog.think(d.id, "augur_hot", "Only %s can be the Augur that read it Hot: its first target." % could_be[0].name, {"augur": could_be[0].id})
 	w.dlog.think(d.id, "augur_hot", "Learns an Augur read it Hot today: suspects %s." % ", ".join(PackedStringArray(suspects.map(func(m): return m.name))),
 		{"suspects": suspects.map(func(m): return m.id), "share": share, "claimed": not claimed.is_empty()})
 
@@ -1164,7 +1232,7 @@ static func gather_night_intel(w) -> void:
 				# person out that night still counts (Michael and Codex, PR 896 review). The walker
 				# note stays, as it's a sighting evil can frame with (playtest 73881).
 				if m.out_last_night and m.night_block == b["block"] and not b.has("really"):
-					add_intel(w, m, "threat", b["who"], 1.0, "was out near me on night %d; may have seen me" % w.day)
+					add_intel(w, m, "threat", b["who"], 1.0, "was out near me on night %d; may have seen me" % w.day, {"sort": "near"})
 	if w.day == 0:
 		var team: Array = w.evil_team()
 		for i in range(team.size()):
@@ -1360,14 +1428,16 @@ static func info_implicates(w, e: Dictionary) -> bool:
 			return true
 	return false
 
-static func _public_threat(w, n) -> Dictionary:
+## `m`: weigh a gift n told evil of in private as if it had claimed it (known_role).
+static func _public_threat(w, n, m = null) -> Dictionary:
 	var parts = {}
-	var claim: float = claim_threat(w, n)
+	var role: String = known_role(m, n)
+	var claim: float = claim_threat(w, n, m)
 	if claim != 0.0:
-		parts["info_claim" if n.claimed_role in C.INFO_ROLES else "gift_claim"] = claim
-		if n.claimed_role in Tuning.Evil.KILL_IDENTIFIER_ROLES:
+		parts["info_claim" if role in C.INFO_ROLES else "gift_claim"] = claim
+		if role in Tuning.Evil.KILL_IDENTIFIER_ROLES:
 			parts["identifier"] = Tuning.Evil.KILL_IDENTIFIER_BONUS
-		var cdef = C.role_def(n.claimed_role)
+		var cdef = C.role_def(role)
 		if cdef != null and cdef.public_threat_bonus != 0.0 and cdef.public_threat_key != "":
 			parts[cdef.public_threat_key] = cdef.public_threat_bonus
 	for e in n.info_log:
@@ -1549,7 +1619,7 @@ static func update_poison_keep(w) -> void:
 
 ## Which case makes keeping n poisoned worth it ("wrong", "clears"), or "".
 static func _poison_keep_case(w, n) -> String:
-	if not gift_live_tonight(w, n) or inferred_delusional(w, n):
+	if not gift_live_tonight(w, n, w.living_with_role("poisoner")) or inferred_delusional(w, n):
 		return ""
 	# Evidence it would break off on already in hand: no commitment to break tomorrow (Codex on #1187).
 	if _poison_keep_broken(w, n) != "":
@@ -1616,6 +1686,9 @@ static func walker_gift_value(w, n) -> Dictionary:
 	for pc in w.public_claims:
 		if pc["who"] != n.id and w.by_id.has(pc["who"]) and not w.by_id[pc["who"]].is_evil():
 			claimed.append(str(pc["role"]))
+	for o in w.npcs:
+		if o != n and not o.is_evil():
+			claimed.append(known_role(d, o))
 	var gifts: Array = []
 	var total: float = 0.0
 	for r in sc.town:
@@ -1670,10 +1743,8 @@ static func seen_walking(m, id: String) -> bool:
 ## What a public claim is worth to the Demon, before the first-night drop: KILL_INFO_CLAIM
 ## for an info gift, or its KILL_CLAIM_BY_ROLE entry; nothing once a one-shot is spent, or
 ## for a Sexton whose bell evil has heard of (Michael, Nov 20).
-static func claim_threat(w, n) -> float:
-	if not n.claim_public:
-		return 0.0
-	var r: String = n.claimed_role
+static func claim_threat(w, n, m = null) -> float:
+	var r: String = known_role(m, n)
 	var table: Dictionary = Tuning.Evil.KILL_CLAIM_BY_ROLE
 	if not (r in C.INFO_ROLES or table.has(r)):
 		return 0.0
@@ -1724,6 +1795,132 @@ static func public_claim_value(role: String, night: int) -> float:
 		claim += cdef.public_threat_bonus
 	return claim
 
+## Whether evil knows of a living Warden claimant other than its own Demon.
+static func _warden_known(w, d) -> bool:
+	return w.public_claims.any(func(pc): return pc["role"] == "warden" and w.by_id[pc["who"]].alive and pc["who"] != d.id) \
+		or known_claimants(w, d, "warden").any(func(id): return w.by_id[id].alive)
+
+## What makes `n` worth killing to the Demon, luck aside: the one list every Demon weighs its victims by
+## ("the general demon priority should be roughly the same for all demons, unless their specific mechanics demand
+## otherwise"; Michael, Dec 23). `by_night` is false for the Hexer's choice of a place by day, which leaves out what
+## only a walk to their door brings (living alone) and the hungry mood's luck.
+static func kill_parts(w, d, n, warden_claimed: bool, by_night: bool = true) -> Dictionary:
+	var plan: Dictionary = w.evil_plan
+	# The gift it knows they claim, before the town or in private: weighed the same (known_role; Michael, Dec 23).
+	var role: String = known_role(d, n)
+	var parts = _public_threat(w, n, d)
+	if parts.has("info_claim") and C.ROLES.get(role, {}).get("first_night", false) and w.day >= 1:
+		# Their start knowledge is already out: less of a threat than a gift that keeps reporting,
+		# and killing them unsays nothing they've shared.
+		parts["info_claim"] = Tuning.Evil.KILL_SPENT_INFO_CLAIM
+	# Having shared a reading that points at evil doesn't count (Michael, Dec 22): the gift they claim covers
+	# it, and a murder makes the town believe their old readings more.
+	parts.erase("implicates_us")
+	if gift_used_up(w, n, d):
+		parts["gift_spent"] = Tuning.Evil.KILL_GIFT_SPENT
+	var hostile = known_hostility(w, d, n)
+	if hostile > 0.0:
+		parts["publicly_against_us"] = snappedf(hostile * Tuning.Evil.KILL_HOSTILITY_SCALE, 0.01)
+	var known = intel_threat(d, n.id)
+	# Nor does a reading told to evil itself, whether or not they've claimed the gift: this ends the exception
+	# #1300 made for one told in private before a claim (Michael, Dec 23).
+	var counted: float = kill_threat(d, n.id)
+	if counted > 0.0:
+		parts["known_threat"] = counted
+	var alone: bool = by_night  # nobody sees a Hexer come or go
+	for m in w.living():
+		if m != n and m.home_block == n.home_block:
+			alone = false
+	if alone:
+		parts["lives_alone"] = Tuning.Evil.KILL_LIVES_ALONE
+	match plan["mood"]:
+		"vengeful":
+			if d.npc_trust.get(n.id, 0.5) < 0.4:
+				parts["mood_vengeful"] = Tuning.Evil.KILL_VENGEFUL_BONUS
+		"cunning":
+			var sg_id: String = str(plan.get("scapegoat", ""))
+			if sg_id != "" and w.by_id.has(sg_id) and n.home_block == w.by_id[sg_id].home_block:
+				parts["mood_cunning_frame"] = Tuning.Evil.KILL_CUNNING_BONUS
+		"hungry" when by_night:
+			parts["mood_hungry"] = snappedf(w.rng.randf() * Tuning.Evil.KILL_HUNGRY_MAX, 0.01)
+	# Two frames (section 7): the Demon frame is spared as the scapegoat was; the Minion frame
+	# (the scapegoat) only MINION_FRAME_KILL_SPARE of that (Michael, Dec 12).
+	if w.living().size() > 4:
+		if EvilFrames.one_frame(w):
+			if n.id == plan["scapegoat"]:
+				parts["keep_scapegoat"] = Tuning.Evil.KILL_KEEP_SCAPEGOAT
+		elif n.id == str(plan.get("demon_frame", "")):
+			# Spared suspicion (Michael, Dec 13): a strong claimant kept as the Demon frame is
+			# spared harder each kill night they've survived, unless their reading named the Demon.
+			var grow: int = 0 if known > 0.0 else spared_frame_nights(w, n)
+			parts["keep_demon_frame"] = Tuning.Evil.KILL_KEEP_SCAPEGOAT * (1.0 + Tuning.Evil.SPARED_FRAME_NIGHT_GROWTH * grow)
+		elif n.id == plan["scapegoat"]:
+			parts["keep_scapegoat"] = Tuning.Evil.KILL_KEEP_SCAPEGOAT * Tuning.Evil.MINION_FRAME_KILL_SPARE
+	if n.id == str(plan.get("omen_holder", "")):
+		parts["omen_holder_better_hanged"] = Tuning.Evil.OMEN_KNOWN_KILL_PENALTY  # better hanged than killed (Michael, Nov 22)
+	elif _hangable_lead(w, n):
+		# A claimed burden or a Rumormonger's naming has the town's eye on them: if the town
+		# suspects them enough, a hanging may take them instead (Michael, Dec 6).
+		var heat: float = room_heat(w, n)
+		if heat >= Tuning.Evil.KILL_BETTER_HANGED_MIN_HEAT:
+			parts["better_hanged"] = snappedf(Tuning.Evil.KILL_BETTER_HANGED * heat, 0.01)
+	if role == "" and seen_walking(d, n.id):
+		# An unclaimed soul seen out at night: likely a walking gift (Michael, Dec 20; smarter evil 3.5).
+		var wv: Dictionary = walker_gift_value(w, n)
+		if float(wv["value"]) > 0.0:
+			parts["unclaimed_walker"] = float(wv["value"])
+	if kept_poisoned(w, n.id):
+		# Kept poisoned: worth more to evil alive and misleading (Michael, Dec 20; smarter evil 3.2).
+		parts["kept_poisoned"] = Tuning.Evil.KILL_KEEP_POISONED
+	if inferred_delusional(w, n):
+		# A Delusional soul's readings mislead the town while it lives: spare it, whatever the town
+		# thinks of it (Michael, Dec 20: a flat spare, not the heat-gated better-hanged rule; smarter evil 3.1).
+		parts["inferred_delusional"] = Tuning.Evil.KILL_INFERRED_DELUSIONAL
+	var fails: int = plan["failed"].filter(func(x): return x == n.id).size()
+	var vet = believed_veteran(w, n)
+	var poisoner_up = w.living_with_role("poisoner") != null
+	if vet and fails >= 1 and n.id in plan.get("vet_suspects", []) + _claimed_vets(w):
+		# The Veteran survives only the first attack: that's spent now.
+		parts["veteran_spent"] = Tuning.Evil.KILL_VETERAN_SPENT
+	elif vet and poisoner_up:
+		# Survives the first attack... unless the Poisoner breaks the gift first.
+		parts["veteran_with_poison"] = Tuning.Evil.KILL_VETERAN_WITH_POISON
+	elif vet:
+		parts["veteran_first_attack_wasted"] = Tuning.Evil.KILL_VETERAN_UNPOISONED
+	elif fails > 0 and failed_kill_explained(w, n):
+		parts["failed_before"] = Tuning.Evil.KILL_FAILED_PENALTY * fails
+	elif fails > 0:
+		parts["failed_explained_away"] = 0.0  # whoever saved them is gone (Michael, Dec 21; playtest 73956)
+	if n.id in plan["spared"] and w.living().size() > 4:
+		parts["spared_keep_to_frame"] = Tuning.Evil.KILL_SPARED_KEEP
+	if warden_claimed and role in C.INFO_ROLES:
+		parts["likely_warded"] = Tuning.Evil.KILL_LIKELY_WARDED
+	if _knows_promised_ward_tonight(d, n.id, w.day):
+		parts["promised_ward"] = Tuning.Evil.KILL_PROMISED_WARD_PENALTY
+	# The Demon asked the player who they're sure is good: killing the one named would point
+	# back at the asker (Michael, Dec 16; sim/npc_questions.gd).
+	var named_good: float = load("res://sim/npc_questions.gd").kill_part(w, n)
+	if named_good != 0.0:
+		parts["player_named_good"] = named_good
+	var caution: float = plan.get("caution", 0.0)
+	if caution > 0.05:
+		var profile = 0.0
+		var seen_threat: Dictionary = _public_threat(w, n, d)
+		seen_threat.erase("implicates_us")
+		for k in seen_threat:
+			profile += seen_threat[k]
+		if profile > 0.0:
+			parts["caution_low_profile"] = snappedf(-caution * minf(profile, Tuning.Evil.KILL_CAUTION_PROFILE_CAP) * Tuning.Evil.KILL_CAUTION_SCALE, 0.01)
+	return parts
+
+## The same, summed, for the Hexer (above).
+static func hex_worth(w, d, n) -> float:
+	var total: float = 0.0
+	var parts: Dictionary = kill_parts(w, d, n, _warden_known(w, d), false)
+	for k in parts:
+		total += float(parts[k])
+	return total
+
 static func choose_kill_target(w) -> String:
 	ensure_scapegoat(w)
 	update_poison_keep(w)
@@ -1733,116 +1930,11 @@ static func choose_kill_target(w) -> String:
 	var observed = {}
 	var best = ""
 	var best_s = -99.0
-	var warden_claimed = false
-	for pc in w.public_claims:
-		if pc["role"] == "warden" and w.by_id[pc["who"]].alive and pc["who"] != d.id:
-			warden_claimed = true
+	var warden_claimed: bool = _warden_known(w, d)
 	for n in w.living_good():
 		if n.breath_doom_night >= 0:
 			continue
-		var parts = _public_threat(w, n)
-		if parts.has("info_claim") and C.ROLES.get(n.claimed_role, {}).get("first_night", false) and w.day >= 1:
-			# Their start knowledge is already out: less of a threat than a gift that keeps reporting,
-			# and killing them unsays nothing they've shared.
-			parts["info_claim"] = Tuning.Evil.KILL_SPENT_INFO_CLAIM
-		# Having shared a reading that points at evil doesn't count (Michael, Dec 22): the gift they claim covers
-		# it, and a murder makes the town believe their old readings more.
-		parts.erase("implicates_us")
-		if gift_used_up(w, n):
-			parts["gift_spent"] = Tuning.Evil.KILL_GIFT_SPENT
-		var hostile = public_hostility(w, n)
-		if hostile > 0.0:
-			parts["publicly_against_us"] = snappedf(hostile * Tuning.Evil.KILL_HOSTILITY_SCALE, 0.01)
-		var known = intel_threat(d, n.id)
-		# Nor does a reading told to evil itself, once they've claimed the gift before the town (Codex on
-		# #1300). Told in private by someone who hasn't, no claim covers it, so it counts.
-		var counted: float = intel_threat(d, n.id, not n.claim_public)
-		if counted > 0.0:
-			parts["known_threat"] = counted
-		var alone = true
-		for m in w.living():
-			if m != n and m.home_block == n.home_block:
-				alone = false
-		if alone:
-			parts["lives_alone"] = Tuning.Evil.KILL_LIVES_ALONE
-		match plan["mood"]:
-			"vengeful":
-				if d.npc_trust.get(n.id, 0.5) < 0.4:
-					parts["mood_vengeful"] = Tuning.Evil.KILL_VENGEFUL_BONUS
-			"cunning":
-				var sg_id: String = str(plan.get("scapegoat", ""))
-				if sg_id != "" and w.by_id.has(sg_id) and n.home_block == w.by_id[sg_id].home_block:
-					parts["mood_cunning_frame"] = Tuning.Evil.KILL_CUNNING_BONUS
-			"hungry":
-				parts["mood_hungry"] = snappedf(w.rng.randf() * Tuning.Evil.KILL_HUNGRY_MAX, 0.01)
-		# Two frames (section 7): the Demon frame is spared as the scapegoat was; the Minion frame
-		# (the scapegoat) only MINION_FRAME_KILL_SPARE of that (Michael, Dec 12).
-		if w.living().size() > 4:
-			if EvilFrames.one_frame(w):
-				if n.id == plan["scapegoat"]:
-					parts["keep_scapegoat"] = Tuning.Evil.KILL_KEEP_SCAPEGOAT
-			elif n.id == str(plan.get("demon_frame", "")):
-				# Spared suspicion (Michael, Dec 13): a strong claimant kept as the Demon frame is
-				# spared harder each kill night they've survived, unless their reading named the Demon.
-				var grow: int = 0 if known > 0.0 else spared_frame_nights(w, n)
-				parts["keep_demon_frame"] = Tuning.Evil.KILL_KEEP_SCAPEGOAT * (1.0 + Tuning.Evil.SPARED_FRAME_NIGHT_GROWTH * grow)
-			elif n.id == plan["scapegoat"]:
-				parts["keep_scapegoat"] = Tuning.Evil.KILL_KEEP_SCAPEGOAT * Tuning.Evil.MINION_FRAME_KILL_SPARE
-		if n.id == str(plan.get("omen_holder", "")):
-			parts["omen_holder_better_hanged"] = Tuning.Evil.OMEN_KNOWN_KILL_PENALTY  # better hanged than killed (Michael, Nov 22)
-		elif _hangable_lead(w, n):
-			# A claimed burden or a Rumormonger's naming has the town's eye on them: if the town
-			# suspects them enough, a hanging may take them instead (Michael, Dec 6).
-			var heat: float = room_heat(w, n)
-			if heat >= Tuning.Evil.KILL_BETTER_HANGED_MIN_HEAT:
-				parts["better_hanged"] = snappedf(Tuning.Evil.KILL_BETTER_HANGED * heat, 0.01)
-		if not n.claim_public and seen_walking(d, n.id):
-			# An unclaimed soul seen out at night: likely a walking gift (Michael, Dec 20; smarter evil 3.5).
-			var wv: Dictionary = walker_gift_value(w, n)
-			if float(wv["value"]) > 0.0:
-				parts["unclaimed_walker"] = float(wv["value"])
-		if kept_poisoned(w, n.id):
-			# Kept poisoned: worth more to evil alive and misleading (Michael, Dec 20; smarter evil 3.2).
-			parts["kept_poisoned"] = Tuning.Evil.KILL_KEEP_POISONED
-		if inferred_delusional(w, n):
-			# A Delusional soul's readings mislead the town while it lives: spare it, whatever the town
-			# thinks of it (Michael, Dec 20: a flat spare, not the heat-gated better-hanged rule; smarter evil 3.1).
-			parts["inferred_delusional"] = Tuning.Evil.KILL_INFERRED_DELUSIONAL
-		var fails: int = plan["failed"].filter(func(x): return x == n.id).size()
-		var vet = believed_veteran(w, n)
-		var poisoner_up = w.living_with_role("poisoner") != null
-		if vet and fails >= 1 and n.id in plan.get("vet_suspects", []) + _claimed_vets(w):
-			# The Veteran survives only the first attack: that's spent now.
-			parts["veteran_spent"] = Tuning.Evil.KILL_VETERAN_SPENT
-		elif vet and poisoner_up:
-			# Survives the first attack... unless the Poisoner breaks the gift first.
-			parts["veteran_with_poison"] = Tuning.Evil.KILL_VETERAN_WITH_POISON
-		elif vet:
-			parts["veteran_first_attack_wasted"] = Tuning.Evil.KILL_VETERAN_UNPOISONED
-		elif fails > 0 and failed_kill_explained(w, n):
-			parts["failed_before"] = Tuning.Evil.KILL_FAILED_PENALTY * fails
-		elif fails > 0:
-			parts["failed_explained_away"] = 0.0  # whoever saved them is gone (Michael, Dec 21; playtest 73956)
-		if n.id in plan["spared"] and w.living().size() > 4:
-			parts["spared_keep_to_frame"] = Tuning.Evil.KILL_SPARED_KEEP
-		if warden_claimed and n.claim_public and n.claimed_role in C.INFO_ROLES:
-			parts["likely_warded"] = Tuning.Evil.KILL_LIKELY_WARDED
-		if _knows_promised_ward_tonight(d, n.id, w.day):
-			parts["promised_ward"] = Tuning.Evil.KILL_PROMISED_WARD_PENALTY
-		# The Demon asked the player who they're sure is good: killing the one named would point
-		# back at the asker (Michael, Dec 16; sim/npc_questions.gd).
-		var named_good: float = load("res://sim/npc_questions.gd").kill_part(w, n)
-		if named_good != 0.0:
-			parts["player_named_good"] = named_good
-		var caution: float = plan.get("caution", 0.0)
-		if caution > 0.05:
-			var profile = 0.0
-			var seen_threat: Dictionary = _public_threat(w, n)
-			seen_threat.erase("implicates_us")
-			for k in seen_threat:
-				profile += seen_threat[k]
-			if profile > 0.0:
-				parts["caution_low_profile"] = snappedf(-caution * minf(profile, Tuning.Evil.KILL_CAUTION_PROFILE_CAP) * Tuning.Evil.KILL_CAUTION_SCALE, 0.01)
+		var parts: Dictionary = kill_parts(w, d, n, warden_claimed)
 		var noise_draw = w.rng.randf()
 		parts["noise"] = snappedf(noise_draw * Tuning.Evil.KILL_NOISE, 0.01)
 		var total = 0.0
@@ -1858,12 +1950,18 @@ static func choose_kill_target(w) -> String:
 	best = _weigh_kill_proof(w, scores, observed, best)
 	if best != "":
 		best_s = scores[best]["total"]
+	var augur: String = augur_target(w)
+	if augur != "" and scores.has(augur):
+		best = augur
+		best_s = scores[augur]["total"]
+	else:
+		augur = ""
 	w.observe_ranked(d, "kill_ranking", observed, best, Tuning.Evil.KILL_NOISE)
 	# Now and then the demon does something nobody would predict: it passes over its top
 	# three and takes someone else.
 	var zag = false
 	var weighed_pick: String = best  # for the log only
-	if w.decision_roll(d, "unpredictable_kill", Tuning.Evil.KILL_UNPREDICTABLE_CHANCE) and scores.size() > 3:
+	if w.decision_roll(d, "unpredictable_kill", Tuning.Evil.KILL_UNPREDICTABLE_CHANCE) and scores.size() > 3 and augur == "":
 		var order: Array = scores.keys()
 		order.sort_custom(func(x, y): return scores[x]["total"] > scores[y]["total"])
 		var rest: Array = order.slice(3).filter(func(x): return scores[x]["total"] > -5.0)
@@ -1871,7 +1969,7 @@ static func choose_kill_target(w) -> String:
 			best = w.decision_pick(d, "unpredictable_kill_target", rest)
 			best_s = scores[best]["total"]
 			zag = true
-	w.dlog.think(d.id, "kill_choice", "Demon targets %s (score %.2f)%s." % [best, best_s, " (an unpredictable choice: skipped its top three)" if zag else ""], {"scores": scores, "caution": plan.get("caution", 0.0), "zag": zag,
+	w.dlog.think(d.id, "kill_choice", "Demon targets %s (score %.2f)%s." % [best, best_s, " (an unpredictable choice: skipped its top three)" if zag else (" (the only one who can be the Augur that read it Hot)" if augur != "" else "")], {"scores": scores, "caution": plan.get("caution", 0.0), "zag": zag,
 		# The picks before and after weighing what the kill would prove, for the sweep (Codex on #1145;
 		# Michael, Dec 20). Log only.
 		"pick_before_proof": pick_before_proof, "pick": weighed_pick, "chosen": best})  # chosen: after any unpredictable choice (Codex on #1199)
@@ -1934,19 +2032,18 @@ static func _weigh_kill_proof(w, scores: Dictionary, observed: Dictionary, best:
 	return pick
 
 static func _claimed_vets(w) -> Array:
-	return w.public_claims.filter(func(pc): return pc["role"] == "veteran").map(func(pc): return pc["who"])
+	return known_claimants(w, w.demon(), "veteran")
 
-## Whether evil believes this person is the Veteran: they claimed it publicly, or an
+## Whether evil believes this person is the Veteran: they claimed it, before the town or to evil, or an
 ## attack on them failed with no Warden or ward in sight.
 static func believed_veteran(w, n) -> bool:
-	for pc in w.public_claims:
-		if pc["who"] == n.id and pc["role"] == "veteran":
-			return true
+	var vets: Array = _claimed_vets(w)
+	if n.id in vets:
+		return true
 	# Another soul outside evil's team has claimed the Veteran: there's only one, so a failed kill on
 	# this one wasn't that (Michael, Dec 21; playtest 73956).
-	for pc in w.public_claims:
-		if pc["role"] == "veteran" and pc["who"] != n.id and w.by_id.has(pc["who"]) and not w.by_id[pc["who"]].is_evil():
-			return false
+	if not vets.is_empty():
+		return false
 	return n.id in w.evil_plan.get("vet_suspects", [])
 
 ## Whether a failed kill on n still has a protector who could save them again (Michael, Dec 21;
@@ -1967,36 +2064,36 @@ static func failed_kill_explained(w, n) -> bool:
 	# protect from the noose and the bell, not the Demon).
 	var protect_roles: Array = ["warden"]
 	for r in protect_roles:
-		for pc in w.public_claims:
-			if pc["role"] == r and pc["who"] != n.id and w.by_id.has(pc["who"]) and not w.by_id[pc["who"]].is_evil() and w.by_id[pc["who"]].alive:
-				return true
+		if known_claimants(w, w.demon(), r).any(func(id): return id != n.id and w.by_id[id].alive):
+			return true
 	var sc = w.case_script
 	for r in protect_roles:
 		if sc != null and not (r in sc.town):
 			continue
 		if r in w.bluffs:
 			continue
-		if w.public_claims.any(func(pc): return pc["role"] == r and w.by_id.has(pc["who"]) and not w.by_id[pc["who"]].is_evil()):
+		if not known_claimants(w, w.demon(), r).is_empty():
 			continue
 		return true
 	return false
 
 ## Whether n's claimed gift is used up for good, not just idle tonight: a first-night gift from day 1 on, or a
 ## one-shot already spent. Not the Veteran or the Sexton, which the Demon weighs by rules of their own.
-static func gift_used_up(w, n) -> bool:
-	if not n.claim_public or n.claimed_role in ["veteran", "sexton"]:
+static func gift_used_up(w, n, m = null) -> bool:
+	var role: String = known_role(m, n)
+	if role in ["", "veteran", "sexton"]:
 		return false
-	var rdef = C.role_def(n.claimed_role)
+	var rdef = C.role_def(role)
 	return rdef != null and ((rdef.first_night and w.day >= 1) or rdef.kill_claim_spent(w, n))
 
 ## Whether poisoning this person tonight would stop anything. Gifts of the first night only
 ## are spent after it; the Gravedigger only works after an execution; the Veteran only
-## matters if attacked. Judged from what evil knows: public claims (else assume it's live).
-static func gift_live_tonight(w, n) -> bool:
-	if not n.claim_public:
+## matters if attacked. Judged from what evil knows: the gift it knows they claim (known_role; else assume it's live).
+static func gift_live_tonight(w, n, m = null) -> bool:
+	var role: String = known_role(m, n)
+	if role == "":
 		return true
-	var r: String = n.claimed_role
-	var rdef = C.role_def(r)
+	var rdef = C.role_def(role)
 	if rdef != null:
 		return rdef.gift_live_tonight(w, n)
 	return true
@@ -2020,7 +2117,7 @@ static func fake_quiet_target(w, kill_t: String) -> String:
 		return ""
 	if w.day < 2 or w.living().size() < Tuning.Evil.FAKE_QUIET_MIN_ALIVE:
 		return ""
-	if w.living_good().any(func(n): return intel_threat(d, n.id) >= Tuning.Evil.INTEL_THREAT_CAP or _public_threat(w, n).has("implicates_us")):
+	if w.living_good().any(func(n): return kill_threat(d, n.id) >= Tuning.Evil.INTEL_THREAT_CAP or _public_threat(w, n).has("implicates_us")):
 		return ""
 	var pick: Dictionary = {}
 	for m in w.evil_team():
@@ -2103,13 +2200,13 @@ static func _fake_attack_block(w, m) -> String:
 
 ## Why poisoning n tonight would do nothing, as far as evil knows: "gift_spent" (gift_live_tonight), or
 ## "seems_delusional" (its readings already mislead; inferred_delusional). "" when it would.
-static func poison_wasted_on(w, n) -> String:
-	if not gift_live_tonight(w, n):
+static func poison_wasted_on(w, n, m = null) -> String:
+	if not gift_live_tonight(w, n, m):
 		return "gift_spent"
 	return "seems_delusional" if inferred_delusional(w, n) else ""
 
-## Whom the Poisoner visits tonight. It weighs the gift someone claims, what it has learned of them in
-## private (private_threat), a claimant evil is keeping poisoned, a Warden in the way of tonight's kill, and chance.
+## Whom the Poisoner visits tonight. It weighs the gift someone claims, before the town or to evil in private alike
+## (known_role; Michael, Dec 23: nothing else told in private counts), a claimant evil is keeping poisoned, a Warden in the way of tonight's kill, and chance.
 ## Michael, Dec 22 (playtest 32927, where it spent three nights on Lian's spent gift):
 ##   - someone it would do nothing to (poison_wasted_on) is chosen only when nobody else is left;
 ##   - it always walks: "it's not an optional ability". With nobody useful left it still picks someone.
@@ -2132,6 +2229,9 @@ static func choose_poison_target(w, exclude: String = "") -> String:
 	for pc in w.public_claims:
 		if pc["role"] == "warden" and w.by_id[pc["who"]].alive and not w.by_id[pc["who"]].is_evil():
 			wardens.append(pc["who"])
+	for id in known_claimants(w, m, "warden"):
+		if w.by_id[id].alive and not (id in wardens):
+			wardens.append(id)
 	for id in plan.get("warden_suspects", []):
 		if w.by_id[id].alive and not (id in wardens):
 			wardens.append(id)
@@ -2143,18 +2243,15 @@ static func choose_poison_target(w, exclude: String = "") -> String:
 	for n in w.living_good():
 		if n.id == exclude:
 			continue
-		var parts = _public_threat(w, n)
+		var parts = _public_threat(w, n, m)
 		parts.erase("implicates_us")  # the Demon's reason, not the Poisoner's (Michael, Dec 22)
-		var wasted: String = poison_wasted_on(w, n)
-		var known = private_threat(m, n.id)
-		if known > 0.0:
-			parts["known_threat"] = known
-		if kept_poisoned(w, n.id) and gift_live_tonight(w, n):
+		var wasted: String = poison_wasted_on(w, n, m)
+		if kept_poisoned(w, n.id) and gift_live_tonight(w, n, m):
 			# After the Veteran combo (returned above), before a Warden (Michael, Dec 20; smarter evil 3.2).
 			# Not on a night the gift is idle (a Magistrate with no nomination): the plan stands for the next.
 			parts["keep_poisoned"] = Tuning.Evil.POISON_KEEP_BONUS
 		if n.id in wardens and kt != null:
-			parts["disable_warden"] = Tuning.Evil.POISON_WARDEN_INFO if (kt.claim_public and kt.claimed_role in C.INFO_ROLES) else Tuning.Evil.POISON_WARDEN_OTHER
+			parts["disable_warden"] = Tuning.Evil.POISON_WARDEN_INFO if known_role(m, kt) in C.INFO_ROLES else Tuning.Evil.POISON_WARDEN_OTHER
 		var noise_draw = w.rng.randf()
 		parts["noise"] = snappedf(noise_draw * Tuning.Evil.POISON_NOISE, 0.01)
 		var total = 0.0
@@ -3340,21 +3437,19 @@ static func evil_hear_accusation(w, n, suspect, card: Dictionary, relevance: flo
 	return {"lines": lines, "facts": [], "repeated": times > 0}
 
 ## An evil NPC learns from what a good NPC told them in conversation.
-## `public`: said before the whole town. The Poisoner's choice leaves those sightings out (private_threat).
-static func intel_from_share(w, m, speaker, item: Dictionary, public: bool = false) -> void:
+## Each threat's "sort" says what it was, for the Demon's kill (kill_threat).
+static func intel_from_share(w, m, speaker, item: Dictionary) -> void:
 	var about: String = item.get("about", "")
 	note_heard(w, m, speaker, item)
 	_lamp().drop(w, m)  # it may have just learned that a Night Watch is in play (Michael, Dec 22)
 	match item["kind"]:
 		"reading":
 			if info_implicates(w, item["entry"]):
-				add_intel(w, m, "threat", speaker.id, 2.0, "their %s reading points at us" % item["entry"]["role"], {"reading": true})
+				add_intel(w, m, "threat", speaker.id, 2.0, "their %s reading points at us" % item["entry"]["role"], {"sort": "reading"})
 		"sighting":
 			if about != "" and w.by_id[about].is_evil():
 				var saw: String = "says they saw %s out at night" % about
-				add_intel(w, m, "threat", speaker.id, 2.0, saw, {"public": true} if public else {})
-				if not public:
-					m.intel["threat:%s:%s" % [speaker.id, saw]].erase("public")  # told it in private as well
+				add_intel(w, m, "threat", speaker.id, 2.0, saw, {"sort": "sighting"})
 			elif about != "":
 				add_intel(w, m, "walker", about, 0.0, "heard they were out on %s on night %d" % [C.block_name(item["block"]), item["day"]],
 					{"block": item["block"], "night": item["day"]})
@@ -3365,11 +3460,11 @@ static func intel_from_share(w, m, speaker, item: Dictionary, public: bool = fal
 			if gifted and speaker.id != m.id and not speaker.is_evil():
 				var tw: float = Tuning.Social.EVIL_ROLE_CLAIM_THREAT if item["kind"] == "role_claim" else Tuning.Social.EVIL_ROLE_HINT_THREAT
 				add_intel(w, m, "threat", speaker.id, tw, ("says they are the %s" % C.role_name(r)) if item["kind"] == "role_claim" else "hinted at their gift",
-					{"package": str(item.get("package", ""))} if item["kind"] == "role_hint" else {})  # the family, for LampBluff.guess (Codex on #1308)
+					{"sort": "gift", "package": str(item.get("package", ""))} if item["kind"] == "role_hint" else {"sort": "gift"})  # the family, for LampBluff.guess (Codex on #1308)
 		"opinion", "case", "unease":
 			if about != "" and w.by_id[about].is_evil():
 				var threat_w: float = 0.5 if item["kind"] == "unease" else 1.0
-				add_intel(w, m, "threat", speaker.id, threat_w, "is suspicious of %s" % about)
+				add_intel(w, m, "threat", speaker.id, threat_w, "is suspicious of %s" % about, {"sort": "unease" if item["kind"] == "unease" else "suspicion", "of": about})
 
 ## What an evil NPC was told of a gift (a reading, or a claim), kept with who told it, who first
 ## said it and who heard it, so the team can pool it (share_intel) and one of them can pass it on
@@ -3418,8 +3513,6 @@ static func plausibly_heard(m, it: Dictionary) -> bool:
 
 ## The Breathstealer picks whom to silence, among the good on its block (not the same
 ## person twice running). Likelier as the day goes on; the most dangerous voice first.
-static func breath_target(w, bs) -> String:
-	return C.role_def("breathstealer").breath_target(w, bs, load("res://sim/evil.gd"))
 
 ## Whether the Revenant hides its totem here and now (it will by evening).
 static func place_totem_now(w, rv) -> bool:

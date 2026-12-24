@@ -30,6 +30,7 @@ test_burden_unrequited_walk
 test_burdens_ui
 test_cache_clear_all
 test_canvas_card_text
+test_canvas_tabs
 test_card_filing
 test_card_font
 test_card_wording_fixes
@@ -90,6 +91,7 @@ test_evil_frames
 test_evil_keeps_word
 test_evil_owned_lie
 test_execution_aftermath
+test_face_switch_cache
 test_factor_norm_handles
 test_failed_kill_memory
 test_field_manual
@@ -111,6 +113,7 @@ test_headline_clouds
 test_hint_caption
 test_hint_cards
 test_hint_families
+test_holds_burden
 test_home_refusals
 test_honest_forgetting
 test_honest_mistake
@@ -316,6 +319,7 @@ test_uncertain_yes
 test_unrequited_counterclaim
 test_veteran_home_block
 test_vote_callouts
+test_vote_hands
 test_vote_shape
 test_walker_read
 test_walker_self_conviction
@@ -364,6 +368,7 @@ test_workshop_refusals
 test_workshop_regressions
 test_workshop_remaining
 test_workshop_secrets
+test_workshop_tabs
 test_workshop_tuning_probe
 test_workshop_ui_selection
 test_workshop_vote_and_alibi

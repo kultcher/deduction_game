@@ -267,7 +267,10 @@ func _warden_check() -> void:
 				continue
 			var claimed: Array = plan.prepared.view.cards.filter(func(c): return str(c.get("kind", "")) in ["claim", "report"]).map(func(c): return str(c.get("source", "")))
 			for a in w.npcs:
-				if a.alive and a != x and not a.id in claimed and Mind.susp(x, a.id) < 0.05:
+				# Nor one known to have stayed in on the night of the guard: a Warden walks to whom it guards, so
+				# no honest teller would be left (seed 100002: the listener watched its neighbour's door).
+				var stayed_in: bool = plan.prepared.view.cards.any(func(c): return str(c.get("kind", "")) == "alibi" and str(c.get("subject", "")) == a.id and int(c.get("night", -1)) == 1)
+				if a.alive and a != x and not a.id in claimed and not stayed_in and Mind.susp(x, a.id) < 0.05:
 					return {"x": x.id, "a": a.id}
 		return {})
 	check(not found.is_empty(), "found a listener and an unclaimed teller it doesn't suspect")

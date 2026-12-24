@@ -406,8 +406,21 @@ static func apply_info(w, listener, source, entry: Dictionary, weight: float, vi
 	var earlier: Dictionary = receipts.get(receipt.id, {})
 	if named and not (via in ["", source.id] or bool(entry.get("shared", false)) or (not earlier.is_empty() and not earlier.has("passed_on"))):
 		receipt["passed_on"] = earlier.get("passed_on", {}).duplicate(true)
+		# Everyone who told it unnamed before now passed on this very reading (Codex on #1376). Only the first
+		# hearing's day is kept there. None of them is its reader: people pass on others' readings unnamed, not
+		# their own.
+		for r in folded.get("meta", {}).get("workshop_receipts", {}).values():
+			for pth in r.get("provenance_paths", []) + [r.get("provenance", {})]:
+				var teller: String = str(pth.get("via", ""))
+				if teller != "" and not receipt.passed_on.has(teller):
+					receipt.passed_on[teller] = {"day": int(folded.get("day", w.day)), "phase": C.EVENING}
+		# Their first telling and, when they repeat it another time, their last: someone the Revenant turned made it
+		# up only if they never told it as themselves (Codex on #1376).
+		var now: Dictionary = {"day": w.day, "phase": w.phase}
 		if not receipt.passed_on.has(via):
-			receipt.passed_on[via] = {"day": w.day, "phase": w.phase}
+			receipt.passed_on[via] = now
+		elif [now.day, now.phase] != [receipt.passed_on[via].day, receipt.passed_on[via].phase]:
+			receipt.passed_on[via]["last"] = now
 	receipts[receipt.id] = receipt
 	ledger_hear(w, listener, eid, [], weight, [source.id if named else via, entry["day"], "reading"], {"kind": "reading", "workshop_receipts": receipts})
 	if fresh and named and source != listener and weight > 0.2:

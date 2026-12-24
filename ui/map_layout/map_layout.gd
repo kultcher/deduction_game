@@ -8,6 +8,7 @@
 ##   Buildings/<place>   a building's lot (centre + size, plus the lot art)
 ##   Cottages/<block>/*  cottage spots, filled in child order. Duplicate one (Ctrl+D) to add
 ##                       a spot; a block needs as many as its residents (3 in a 10-person town).
+##   Lamps/*             street lamps, each at the foot of its post; they glow at dusk and night
 ## The preview draws the art the way the game does (MapGeometry), so what you see here is
 ## what the game shows. Save the scene, and the game picks it up on its next start.
 extends Node2D
@@ -48,7 +49,7 @@ func _redraw_all() -> void:
 
 ## The layout as plain data, in the shapes the map view uses.
 func data() -> Dictionary:
-	var out := {"image": map_image, "blocks": {}, "streets": {}, "signs": {}, "pads": {}, "cottages": {}}
+	var out := {"image": map_image, "blocks": {}, "streets": {}, "signs": {}, "pads": {}, "cottages": {}, "lamps": []}
 	for n in get_node("Blocks").get_children():
 		out.blocks[String(n.name)] = Rect2(n.position, n.size)
 	for n in get_node("Streets").get_children():
@@ -59,6 +60,8 @@ func data() -> Dictionary:
 		out.pads[String(n.name)] = [n.position.x, n.position.y, n.size.x, n.size.y, n.lot_art]
 	for b in get_node("Cottages").get_children():
 		out.cottages[String(b.name)] = b.get_children().map(func(c): return [c.position.x, c.position.y])
+	for n in get_node("Lamps").get_children():
+		out.lamps.append(n.position)
 	return out
 
 ## Loads the saved layout scene once and returns its data.

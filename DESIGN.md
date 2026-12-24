@@ -408,7 +408,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Augur | At the start of each night from day 1, learns how close it came to evil in its first free part of that day, at the place it spent it. Hot: the Demon was in the same building (the Demon learns of it too). Warm: the Demon was elsewhere on the block, or a Minion was in the building. Cold: neither. No reading if it spent that time at home. A Marked soul can register as the Demon, at the Storyteller's rate. The reading names nobody; its card adds who your own sightings put there ("Sightings: A, B +at least N unknowns"; #162). See [docs/roles/augur.md](docs/roles/augur.md). |
 | Chronicler | On night 2, learns three other people (living or dead): at case start, one was an ordinary townsperson, one carried a secret, one was a minion. Never holds a solo secret. |
 | Clerk | Starts knowing that one of two people holds a particular gift. |
-| Confessor | Each night (not the first), visits one living person in secret and learns whether their spirit is good. Evil and Marked souls return no memory of the visit. Is out at night. |
+| Confessor | Each night from night 1, summons one living person to their workplace or one of their two haunts, and learns whether their spirit is good. The person summoned walks there in a trance and believes they stayed home. An evil soul, or a Marked one that registers, leaves no memory of who came, only of where. Is out at night. |
 | Dowser | The first time each day they're out in public on a block with two or more others also in public, learns how many of those are evil. A day reading, shared with its time. |
 | Executor | Starts knowing one other person. If that person dies, learns their role the next morning (Marked reads as an evil role 30% of the time; poison or Delusional corrupts it). |
 | Gravedigger | Each night after an execution (a Martyr's hanging counts), learns the hanged person's true role. |
@@ -799,9 +799,12 @@ The meeting's `present` is the same act in public.
   width. Double-click, drag or right-click adds a card; dragging it back out (or
   right-click) removes it, with one step of undo. Double-clicking a card on the sheet opens the tool
   it was made in, or starts a link; its other actions are on its right-click menu, and a "?" lists the
-  shortcuts (Michael, Dec 23). Clear Workshop takes everything off,
+  shortcuts (Michael, Dec 23). Each case has its own tab, with exactly one premise (`ui/workshop_tabs.gd`;
+  Michael, Dec 23): "+" starts another, a tab can be duplicated or closed, and Filed cases opens any filed
+  case as it was. On the board, a solid dot marks a card in the open tab and a hollow ring one that's only in
+  another. Clear Workshop takes everything off the open tab,
   and Undo restores only what that removal took, preserving cards, links, and filings
-  made since (#1295). Add Premise, Add Profile Info and Solver Tools (Circumstantial
+  made since (#1295). Add Profile Info and Solver Tools (Circumstantial
   Evidence, Trace Solver, Whereabouts Solver) sit beside the title, the view buttons along the
   bottom, and each premise files its own case (Michael, Dec 22).
 - **Filed cases** wait in a fold-up tray under the grid and pin to the board where
@@ -842,8 +845,9 @@ and Nov 3 (`docs/archive/legacy_retirement_plan.md`): there are no link template
 
 The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd`):
 - **Premise:** a conclusion about a person or a piece of evidence. Supported types
-  (`LiveAssessment.CONCLUSIONS`): evil, good, the Demon, not the Demon, Marked,
-  suspicious, a modifier holder, doesn't hold their claimed gift (off the menu; saved
+  (`LiveAssessment.CONCLUSIONS`): evil, good, the Demon, not the Demon,
+  suspicious, holds a Burden (any burden on the script; it replaced "is Marked" and "carries a hidden
+  burden", Michael, Dec 23), Marked and a hidden burden's holder (off the menu; saved cases still evaluate), doesn't hold their claimed gift (off the menu; saved
   cases still evaluate), lied, truthful, misled, unreliable, and "was turned by the curse"
   (Michael, Nov 20: "these reports conflict" was removed, "is a Minion" folded into "is
   evil" and "holds their claimed gift" merged into "is good"; Dec 23: "not the Demon" and
@@ -891,8 +895,13 @@ The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd
   is off. Switching a relayed-reading challenge from the deceased reader to the Medium
   never silently chooses lying; if no applicable challenge remains selected, filing is
   blocked until the player chooses one or removes it (#1256, #1267).
+- **"X holds a Burden"** (Michael, Dec 23; `workshop/burden_case.gd`). The case's own evidence carries it: how far
+  its new cards move each listener's chance that X is the holder. The player's word adds a small push, about 3% to 5%
+  for a listener at the usual credibility, which is all a case with nothing new brings. Only one burden is in play,
+  so backing one claimant tells against the others, and against what their burden would excuse.
 - **Premise → card links** mean "this card's line runs through that premise", and the
-  canvas labels them "given <premise>" (#159, triage 5.1).
+  canvas labels them "given <premise>" (#159, triage 5.1). Only cases from before Workshop tabs have
+  them (Michael, Dec 23).
 - **File case** turns it into a presentable case, usable as a premise later.
 - **Strength while building:** doesn't support / weakly / moderately / strongly, from the
   Test juror, an average listener (Michael, Nov 19, juror fix (a)). The juror hears the
@@ -1543,17 +1552,20 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   close candidates. A claimed start-knowledge gift spent after night 0 scores nothing for
   its claim, and any gift used up for good takes 2 off (`KILL_GIFT_SPENT`; not the Veteran or the Sexton,
   which have rules of their own). Having shared a reading that points at evil doesn't count: the claim
-  covers it, and a murder makes the town believe the victim's old readings more (Michael, Dec 22). A reading told to evil in
-  private by someone who hasn't claimed before the town still counts. 3% of nights the demon skips its top three. Among its top
+  covers it, and a murder makes the town believe the victim's old readings more (Michael, Dec 22). 3% of nights the demon skips its top three. Among its top
   three that are close enough to choose between, it marks down a death that would prove too much: the town trusts a murdered soul's
   readings, so each death is judged by how guilty it would leave evil looking, on the readings
   already shared (Michael, Dec 10; playtest 73881, note 8).
   - **The same for every Demon (Michael, Dec 23):** "the general demon priority should be roughly the same for all demons,
-    unless their specific mechanics demand otherwise." The Breathstealer already picks its night victim by this list. The
-    Hexer has a shorter one for where it hexes, which looks only at claims and shared readings: decided, not brought into
-    line yet. The random victim among a hexed place's regulars is its own mechanic.
-  - **What evil hears in private counts just as it would in public** (Michael, Dec 23): decided, not live yet. That ends
-    the exception above for a reading told in private.
+    unless their specific mechanics demand otherwise." The Breathstealer picks its night victim by this list, and the
+    Hexer uses it by day for whom to go near and which place to hex (`Evil.kill_parts`, `hex_worth`). Living alone doesn't
+    draw the Hexer, since nobody sees it come or go. The random victim among a hexed place's regulars is its own mechanic.
+  - **What evil hears in private counts just as it would in public** (Michael, Dec 23; `Evil.known_role`), for the kill and
+    the Poisoner's choice. A gift told to evil, or a reading in it, weighs as if claimed before the town. The Demon
+    counts a suspicion of evil as it would a public accusation; the Poisoner ignores it, as it does in public. A hint or
+    a vague unease gives nothing. Evil counts what the team has pooled, not only what this one heard.
+  - **An Augur it can work out is its first target** (Michael, Dec 23; `Evil.augur_target`): when a Hot on the Demon leaves
+    only one person who could be the Augur.
 - **After a failed kill**, the Demon avoids trying the same door while a protector might
   still save the target. A living person glimpsed there, a living Warden claimant, or
   room on the script for an unclaimed Warden can keep the penalty in place. The Demon
@@ -1567,10 +1579,10 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   unclaimed good soul out firsthand can raise their kill priority as a possible walking
   gift. Hearsay and sightings through a borrowed face don't trigger that inference.
 - **Poisoner sense** (Michael, Dec 22; playtest 32927): someone the poison would do nothing to tonight
-  (a spent gift, judged from public claims, or someone evil takes to be Delusional) is chosen only when
+  (a spent gift, judged from the claims evil knows of, or someone evil takes to be Delusional) is chosen only when
   nobody else is left. It always walks, since poisoning isn't an optional ability, unless the Demon's
-  victim is the last good soul. It weighs the gift someone claims and what it has learned of them in
-  private, not who has accused evil in public, told the town of seeing evil out, or shared a reading that
+  victim is the last good soul. It weighs the gift someone claims, before the town or to evil in private,
+  not who has accused evil in public, told the town of seeing evil out, or shared a reading that
   points at evil. The Demon's kill weighs the first two. It poisons a suspected Warden on
   nights the Demon goes for someone prominent, and can poison a claimed Veteran first so the kill lands.
 - **On the block**, with no Scion fallback, the Demon backs any live counter-nomination
@@ -1747,14 +1759,16 @@ current balance results. **[watch]**
 - **Painted map** (`ui/map_view.gd`): painted block bases, building sprites with signs
   (the Town Hall third on the Square), each townsperson's own cottage (the owner's colour at the
   door where there's no art; crossed out as crime scenes), roads with lamps, paper standees (busy ones marked, your
-  conversation partner framed gold), night tint, zoom to a block. Clicking a townsfolk row
+  conversation partner framed gold), night tint, zoom to a block. At dusk and night the street lamps
+  and the buildings' windows light up; a dead person's cottage stays dark. Clicking a townsfolk row
   highlights their home, workplace, visible icon and known haunts. Block areas, streets, signs,
-  lots and cottage spots live in the editable scene `ui/map_layout/map_layout.tscn`.
+  lots, cottage spots and lamps live in the editable scene `ui/map_layout/map_layout.tscn`.
 - **Daytime conversations** (`ui/day_conversation_view.gd`): a visual-novel view with the
   speaker as a paper puppet and paced lines. The puppet's face takes on the line's mood (neutral,
   warm, harsh, concerned, sorrowful), and now and then they nod or raise their brows. When
-  a line files evidence, a small numbered card marks it and points to the board. Talks and searches in a building or the Town Hall sit in its interior; homes and
-  crime scenes keep the blurred map.
+  a line files evidence, a small numbered card marks it and points to the board. Talks and
+  searches in a building or the Town Hall sit in its interior; the fires in the bakery, forge and
+  tavern flicker and warm the speaker's near side. Homes and crime scenes keep the blurred map.
 - **Headline notices** (`ui/headline_overlay.gd`): dawn, nightfall, deaths, nominations,
   executions, curses, burned totems and the end of the case, shown one at a time over the
   game; a click skips.
