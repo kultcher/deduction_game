@@ -255,10 +255,10 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 		var testimony_only: bool = bool(card.get("testimony_only", false))
 		var has_hw: bool = card.has("hearing_weight")
 		var src_idx: int = int(id_idx.get(str(card.get("source", "")), -1))
-		if compact and kind_code == 0 and not has_relay:
-			if src_idx >= 0 and has_hw and not src_emitted_hw.has(src_idx):
+		if kind_code == 0 and not has_relay:
+			if not compact or (src_idx >= 0 and has_hw and not src_emitted_hw.has(src_idx)):
 				var m_off: int = out_i * _CARD_STRIDE
-				card_ints[m_off + 1] = (1 << 3)
+				card_ints[m_off + 1] = (1 << 3) if has_hw else 0
 				card_ints[m_off + 2] = src_idx
 				card_ints[m_off + 3] = -1
 				card_ints[m_off + 9] = -1
@@ -266,7 +266,8 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 				card_ints[m_off + 12] = -1
 				card_ints[m_off + 13] = -1
 				card_ints[m_off + 14] = -2
-				src_emitted_hw[src_idx] = true
+				if compact:
+					src_emitted_hw[src_idx] = true
 				out_i += 1
 			continue
 		if has_relay and not quoted:

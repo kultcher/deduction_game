@@ -180,7 +180,7 @@ func _check_contest_parity(label: String, view: Dictionary, cards: Array) -> voi
 		s.by_person, s.silent, s.cursed_by, s.private_ids, s.disproved, s.has_curse, s.stride, s.bridge
 	)
 	var batch: Array = Activity._sighting_contests_cs_batch(
-		s.view, s.ids, s.env, s.cards, s.curse, s.profiles, s.guard_items,
+		s.view, s.ids, s.env, s.cards, s.checked, s.curse, s.profiles, s.guard_items,
 		s.by_person, s.silent, s.cursed_by, s.private_ids, s.disproved, s.has_curse, s.stride, s.bridge
 	)
 	var d: float = _max_diff(batch, slow)
@@ -274,7 +274,7 @@ func _init() -> void:
 	soft_env.face["ends"] = 2
 	soft_env.face["after_end"] = 0.4
 	var batch_soft: Array = Activity._sighting_contests_cs_batch(
-		s_soft.view, s_soft.ids, soft_env, s_soft.cards, s_soft.curse, s_soft.profiles, s_soft.guard_items,
+		s_soft.view, s_soft.ids, soft_env, s_soft.cards, s_soft.checked, s_soft.curse, s_soft.profiles, s_soft.guard_items,
 		s_soft.by_person, s_soft.silent, s_soft.cursed_by, s_soft.private_ids, s_soft.disproved, s_soft.has_curse, s_soft.stride, s_soft.bridge
 	)
 	# Reference: compute slow path on night-2-only cards with face.share * 0.4 and no faces_end.
@@ -350,5 +350,111 @@ func _init() -> void:
 		]
 	)
 
+	# --- Scion succession split parity cases (PR #1344, Lantern) ---
+	_check_scion_split_parity(
+		"scion own_face before hanging",
+		_view_scion(),
+		[
+			_card("of1", "own_face", "d", "d", 1, "docks", {"hearing_weight": 0.8}),
+			_card("sd1", "sighting", "g", "d", 1, "docks"),
+			_card("sc1", "sighting", "b", "c", 1, "market"),
+			_card("sd2", "sighting", "g", "d", 2, "docks"),
+			_card("sc2", "sighting", "b", "c", 2, "docks"),
+		]
+	)
+
+	_check_scion_split_parity(
+		"scion own_face after hanging",
+		_view_scion(),
+		[
+			_card("sd1", "sighting", "g", "d", 1, "docks"),
+			_card("sc1", "sighting", "b", "c", 1, "market"),
+			_card("of2", "own_face", "d", "d", 2, "docks", {"hearing_weight": 0.8}),
+			_card("sd2", "sighting", "g", "d", 2, "docks"),
+			_card("sc2", "sighting", "b", "c", 2, "docks"),
+		]
+	)
+
+	_check_scion_split_parity(
+		"scion nightwatch report on other side from own_face",
+		_view_scion(),
+		[
+			_card("of1", "own_face", "d", "d", 1, "docks", {"hearing_weight": 0.7}),
+			_card("sd1", "sighting", "g", "d", 1, "docks"),
+			_card("nw2", "report", "d", "d", 2, "docks", {"role": "nightwatch", "data": {"block": "docks", "seen": ["c", "d"]}}),
+			_card("sc2", "sighting", "b", "c", 2, "docks"),
+		]
+	)
+
+	_check_scion_split_parity(
+		"scion sexton toll on one side and sighting on other",
+		_view_scion(),
+		[
+			_card("sx1", "report", "e", "e", 1, "market", {"role": "sexton", "data": {"night": 1}}),
+			_card("sd1", "sighting", "g", "d", 1, "docks"),
+			_card("sd2", "sighting", "g", "d", 2, "docks"),
+			_card("sc2", "sighting", "b", "c", 2, "docks"),
+		]
+	)
+
+	# Implicit innocent Medium (relay on night 1, glimpse on night 2) + known-dead Changeling (after_end=0.0).
+	var v_sc_med: Dictionary = _view_scion({"faces_end": 3})
+	check(Activity.face_innocents(v_sc_med).has("a"), "scion implicit Medium: a is face_innocent")
+	_check_scion_split_parity(
+		"scion implicit innocent Medium across split with faces_end",
+		v_sc_med,
+		[
+			_card("rel_m", "sighting", "e", "c", 1, "market", {"relay_source": "a", "relay_observed_at": {"day": 2}}),
+			_card("sa1", "sighting", "g", "a", 1, "docks"),
+			_card("sa2", "sighting", "g", "a", 2, "docks"),
+			_card("sd2", "sighting", "f", "d", 2, "docks"),
+			_card("sd3", "sighting", "g", "d", 3, "docks"),
+		]
+	)
+
+	# Soft faces_end (after_end=0.4) on Scion split post side (night 2 >= ends=2, relay removed by split).
+	var sc_soft_cards: Array = [
+		_card("rel_m", "sighting", "e", "c", 1, "market", {"relay_source": "a", "relay_observed_at": {"day": 2}}),
+		_card("sa2", "sighting", "g", "a", 2, "docks"),
+		_card("sd2", "sighting", "f", "d", 2, "docks"),
+	]
+	Caches.clear_all()
+	var sc_view: Dictionary = _view_scion({"faces_end": 2})
+	var sc_ids: Array = sc_view.people.map(func(p): return p.id)
+	var sc_env: Dictionary = Activity._pack_view_env(sc_view, sc_ids)
+	sc_env.face["ends"] = 2
+	sc_env.face["after_end"] = 0.4
+	var sc_batch: Array = Activity._scion_succession_splits_cs(sc_view, sc_ids, sc_env, sc_soft_cards)
+	var sc_ref_env: Dictionary = sc_env.duplicate(true)
+	sc_ref_env.face["share"] = float(sc_env.face["share"]) * 0.4
+	sc_ref_env.face["ends"] = 2147483647
+	var sc_ref_slow: Array = Activity._scion_succession_splits_slow(sc_view, sc_ids, sc_ref_env, sc_soft_cards)
+	var d_sc_soft: float = _max_diff(sc_batch[0].post_profiles, sc_ref_slow[0].post_profiles)
+	check(sc_batch.size() == 1 and d_sc_soft <= TOL, "scion faces_end after_end=0.4 post matches share*0.4 (max diff %.12f)" % d_sc_soft)
+
 	print("CONTEST_BATCH_PARITY checks=%d fails=%d" % [checks, fails])
 	quit(1 if fails > 0 else 0)
+
+
+func _view_scion(extra: Dictionary = {}) -> Dictionary:
+	var v: Dictionary = _view(extra)
+	v.script_minions = ["changeling", "scion", "poisoner"]
+	v.timeline = {
+		"events": [{"kind": "demon_death", "at": {"day": 3}, "subjects": ["a"]}],
+		"deaths": {"a": 3, "f": 2},
+		"death_ticks": {"a": 12, "f": 10},
+		"executions": {"2": ["f"]},
+	}
+	return v
+
+
+func _check_scion_split_parity(label: String, view: Dictionary, cards: Array) -> void:
+	Caches.clear_all()
+	var ids: Array = view.people.map(func(p): return p.id)
+	var env: Dictionary = Activity._pack_view_env(view, ids)
+	var slow: Array = Activity._scion_succession_splits_slow(view, ids, env, cards)
+	check(not slow.is_empty(), label + ": has scion split")
+	var packed_checked: Dictionary = Activity._pack_activity_cards(ids, env.homes, cards, {}, {}, view.get("chronology", {}).get("curse", {}), env.get("summon", []), env.get("face", {}), false)
+	var got: Array = Activity._scion_succession_splits_cs(view, ids, env, cards, [], packed_checked, {})
+	var d: float = _max_diff(got, slow)
+	check(d <= TOL, "%s: scion_splits matches slow (max diff %.12f)" % [label, d])
