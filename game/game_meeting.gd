@@ -405,6 +405,7 @@ static func _defend_pending(g) -> void:
 	var nm: Dictionary = g.w.meeting["pending"]
 	# Step 3 (podium press) opens once the defence is heard; a silenced nominee can't answer.
 	nm["press"] = "silenced" if g.w.by_id[nm["nominee"]].silenced else "open"
+	g.answered_reading = ""
 	if not C.DEFENCE_MOVES:
 		g._line(Mind.defence_line(g.w, g.w.by_id[nm["nominee"]]))
 		return
@@ -414,6 +415,16 @@ static func _defend_pending(g) -> void:
 	for l in df["lines"]:
 		g._line(l)
 	GameBoard._facts(g, df["facts"])
+	g.answered_reading = str(df.get("answered", ""))
+
+
+## Why `card` can't be pressed on the nominee though it's about them, or "": a reading that calls them evil, which
+## their defence has just answered. Pressing it would spend the one press on nothing new (Michael, Dec 23).
+static func press_refusal(g, card: Dictionary) -> String:
+	var t = g.w.by_id.get(str(g.w.meeting.get("pending", {}).get("nominee", "")))
+	if t == null or g.answered_reading == "" or not (str(card.get("kind", "")) in ["info", "report"]) or not load("res://sim/burdens.gd").calls_evil(card, t.id):
+		return ""
+	return "They've just answered this reading." if Mind.info_eid(str(card.get("source", "")), card) == g.answered_reading else ""
 
 
 ## Presentation only: describe the existing threshold/high-water rules without changing voting.
@@ -670,6 +681,10 @@ static func _press(g, t, r: String) -> void:
 			card = g.board[num - 1]
 			if not MindPodium.card_fits(g.w, t, card):
 				g._err("Card #%d isn't about %s, so there's nothing to press them on." % [num, t.name])
+				return
+			var refusal: String = press_refusal(g, card)
+			if refusal != "":
+				g._err(refusal)
 				return
 			g._narr("You hold up card #%d and turn to %s: %s" % [num, t.name, card.get("text", "")])
 			GameBoard._break_confidences(g, [num])

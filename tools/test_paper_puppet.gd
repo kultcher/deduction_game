@@ -3,10 +3,10 @@
 ##   - every piece has its art, stacked in order; same clock, same pose;
 ##   - in a blink the lids slide shut and open again; the mouth moves only while she talks, never the
 ##     same shape twice running;
-##   - each gesture returns her exactly to where she'd be without it; there's no turn;
+##   - each gesture returns her exactly to where she'd be without it; they're small;
 ##   - reduced motion: she holds still but for blinks and the mouth, and gestures are ignored;
-##   - the view: a rigged character gets their puppet, others their portraits; expression cues leave the
-##     puppet alone; an item clears it; she talks while her line is revealed.
+##   - the view: a rigged character gets their puppet, others their portraits; expression cues set its
+##     mood (Dec 24); an item clears it; she talks while her line is revealed.
 ##   - Agnes (Dec 22): she uses her whole mouth set and bobs slightly while she talks, and returns
 ##     to rest after.
 ##   - Edda, Nisha, Constance, Dorian, Isolde and Agnes (Dec 23), cut from their portraits: the cropped layers sit where the manifest
@@ -15,7 +15,7 @@
 ##     earrings swing.
 ##   - Kiran (Dec 23): his chin tuft follows his mouth.
 ##   - everyone with a rig: all the art loads, five mouth shapes, both eyes blink and glance the same
-##     way, no gestures on a line, and no two pieces share a place in the stack.
+##     way, and no two pieces share a place in the stack; and each mood shows on them and goes again.
 ##   godot --headless --path . --script res://tools/test_paper_puppet.gd
 extends SceneTree
 
@@ -52,6 +52,7 @@ func _run() -> void:
 	await _test_earrings()
 	await _test_beard()
 	await _test_everyone()
+	await _test_moods()
 	print("%d checks, %d failed" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)
 
@@ -133,8 +134,9 @@ func _test_blink_and_mouth() -> void:
 	p.queue_free()
 
 func _test_gestures() -> void:
-	_check(not "turn" in load("res://ui/paper_puppet.gd").GESTURES, "there's no turn gesture (dropped, Dec 6)")
-	for g in ["nod", "tilt", "shrug"]:
+	var known: Array = load("res://ui/paper_puppet.gd").GESTURES.keys()
+	_check(known.size() == 2 and "brows" in known and "nod" in known, "the only gestures are a brow raise and a small nod: no turn (Michael, Dec 6), tilt or shrug (Dec 22)")
+	for g in known:
 		var a = await _puppet()
 		var b = await _puppet()
 		for i in range(20):
@@ -142,12 +144,15 @@ func _test_gestures() -> void:
 			b.advance(1.0 / 30.0)
 		a.play_gesture(g)
 		var moved = false
+		var far = 0.0
 		for i in range(30 * 4):
 			a.advance(1.0 / 30.0)
 			b.advance(1.0 / 30.0)
 			if _pose(a) != _pose(b):
 				moved = true
+			far = maxf(far, a._head.position.distance_to(b._head.position))
 		_check(moved and a.gesture == "", "%s: she moves, and it ends" % g)
+		_check(far <= 8.0, "%s: her head barely moves (%.1f px at most)" % [g, far])
 		# All but her loose curl's bend: it's on a spring, and may still be settling.
 		var strip = func(r): return r.slice(0, 6)
 		_check(_pose(a).map(strip) == _pose(b).map(strip), "%s: afterwards she's exactly where she'd be without it" % g)
@@ -185,15 +190,18 @@ func _test_view() -> void:
 	_check(view.puppet_host != null and view.portrait.texture is ViewportTexture, "talking to Constance, her portrait is her puppet")
 	var host = view.puppet_host
 	view.set_expression("harsh")
-	_check(view.portrait.texture is ViewportTexture, "an expression cue leaves the puppet in place")
+	_check(view.portrait.texture is ViewportTexture and host.puppet.mood == "harsh", "an expression cue puts her puppet in that mood")
 	view.consume([{"k": "speech", "speaker": "constance", "text": "Thou wert at the mill the second night? Then thou saw'st what I saw, and said nothing of it."}])
+	_check(host.puppet.mood == "neutral", "a line without a cue brings her back to neutral")
+	view.consume([{"k": "speech", "speaker": "constance", "text": "I am sorry for it.", "expression": "sorrowful", "expression_strength": 2}])
+	_check(host.puppet.mood == "sorrowful", "a line's own cue reaches her face")
 	view._process(1.0 / 30.0)
 	_check(host.puppet.talking, "she talks while her line is being revealed")
 	view.reveal_all()
 	view._process(1.0 / 30.0)
 	_check(not host.puppet.talking, "and stops when it's all shown")
 	view.begin("constance", "Constance")
-	_check(view.puppet_host == host, "a new conversation with her keeps the same puppet")
+	_check(view.puppet_host == host and host.puppet.mood == "neutral", "a new conversation with her keeps the same puppet, back at neutral")
 	view.set_reduced_motion(true)
 	_check(host.puppet.reduced, "turning on reduced motion mid-conversation reaches her puppet (Codex on #784)")
 	view.set_reduced_motion(false)
@@ -209,34 +217,29 @@ func _test_view() -> void:
 	view._process(1.0 / 30.0)
 	_check(view.puppet_host.viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED and not view.puppet_host.puppet.is_processing(),
 		"hidden, the puppet neither renders nor runs")
-	var calm = PuppetPortrait.make("constance", false)
-	root.add_child(calm)
-	await process_frame
-	var gestured = false
-	for i in range(40):
-		calm.on_line()
-		gestured = gestured or calm.puppet.gesture != ""
-	_check(not gestured, "Constance: a new line never brings a nod, tilt or shrug (Michael, Dec 22)")
-	calm.queue_free()
-	# With a rig's line gestures on, they come from the host's own RNG: the same lines give the same
+	# Line gestures come from the host's own RNG: the same lines give the same
 	# gestures.
 	var h1 = PuppetPortrait.make("constance", false)
 	var h2 = PuppetPortrait.make("constance", false)
 	root.add_child(h1)
 	root.add_child(h2)
 	await process_frame
-	h1.puppet.line_gestures = true
-	h2.puppet.line_gestures = true
 	var g1 = []
 	var g2 = []
-	for i in range(20):
+	for i in range(40):
 		h1.on_line()
 		h2.on_line()
 		g1.append(h1.puppet.gesture)
 		g2.append(h2.puppet.gesture)
 		h1.puppet.gesture = ""
 		h2.puppet.gesture = ""
-	_check(g1 == g2 and g1.count("") < 20 and g1.count("") > 5, "a new line sometimes brings a gesture, from the puppet's own dice (%s)" % [g1])
+	_check(g1 == g2 and g1.count("") < 40 and g1.count("") > 20, "a new line now and then brings a gesture, from the puppet's own dice (%s)" % [g1])
+	h1.set_mood("sorrowful")
+	var stirred = false
+	for i in range(40):
+		h1.on_line()
+		stirred = stirred or h1.puppet.gesture != ""
+	_check(not stirred, "grieving, she never nods or raises her brows at a new line")
 	view.queue_free()
 	h1.queue_free()
 	h2.queue_free()
@@ -340,15 +343,6 @@ func _test_cut(id: String, curl_name: String) -> void:
 	_check(still and blinked, who + ", reduced motion: no curl moves, and she still blinks")
 	p.queue_free()
 	q.queue_free()
-	var host = PuppetPortrait.make(id, false)
-	root.add_child(host)
-	await process_frame
-	var gestured = false
-	for i in range(40):
-		host.on_line()
-		gestured = gestured or host.puppet.gesture != ""
-	_check(not gestured, who + ": a new line never brings a nod, tilt or shrug (Michael, Dec 22)")
-	host.queue_free()
 
 ## Constance's earrings hang from her lobes and swing; reduced motion stills them.
 func _test_earrings() -> void:
@@ -399,6 +393,49 @@ func _test_beard() -> void:
 	p.queue_free()
 	q.queue_free()
 
+## Moods (Michael, Dec 24): every face changes into each one and comes back exactly; harsh brows come down
+## in the middle and worried ones go up; nobody smiles through a dark mood; reduced motion keeps the head still.
+func _test_moods() -> void:
+	for id in PuppetPortrait.SCENES:
+		var p = load(PuppetPortrait.SCENES[id]).instantiate()
+		var q = load(PuppetPortrait.SCENES[id]).instantiate()
+		for x in [p, q]:
+			root.add_child(x)
+			x.set_process(false)
+			x.set_reduced_motion(true)   # so only the mood moves
+		await process_frame
+		var brow = _sprite(p, "LeftBrow")
+		var settle = func() -> void:
+			for i in range(60):
+				p.advance(1.0 / 30.0)
+				q.advance(1.0 / 30.0)
+			for x in [p, q]:      # eyes open, whatever the blink clock says
+				x.next_blink = x.t + 99.0
+				x.blink_start = -1.0
+				x.advance(0.0)
+		settle.call()
+		var rest = _pose(q)
+		var turn = {}
+		var curve = {}
+		var still = true
+		var changed = true
+		for m in ["warm", "harsh", "concerned", "sorrowful"]:
+			p.set_mood(m)
+			settle.call()
+			turn[m] = rad_to_deg(brow.rotation - _sprite(q, "LeftBrow").rotation)
+			curve[m] = float(_sprite(p, "Mouth").material.get_shader_parameter("curve_px"))
+			still = still and p._head.position.is_equal_approx(q._head.position) and is_equal_approx(p._head.rotation, q._head.rotation)
+			changed = changed and _pose(p) != rest
+		p.set_mood("neutral")
+		settle.call()
+		settle.call()
+		_check(changed and still and turn.harsh > 5.0 and turn.concerned < -5.0 and turn.sorrowful < -5.0 and curve.warm > 0.0
+			and maxf(curve.harsh, maxf(curve.concerned, curve.sorrowful)) + maxf(p.resting_smile.x, 0.0) < 0.0,
+			"%s: warm, harsh, concerned and sorrowful each show, with the head still under reduced motion" % id.capitalize())
+		_check(_pose(p) == _pose(q) and absf(float(_sprite(p, "Mouth").material.get_shader_parameter("curve_px"))) < 0.01, "%s: back at neutral, it's the drawn face again" % id.capitalize())
+		p.queue_free()
+		q.queue_free()
+
 ## A quick check of every registered rig, so a new character can't go in half-built.
 func _test_everyone() -> void:
 	var cast = Array(DirAccess.get_files_at("res://assets/art/portraits_paper")).filter(func(f): return f.ends_with(".webp")).map(func(f): return f.get_basename())
@@ -423,5 +460,5 @@ func _test_everyone() -> void:
 			var lid = _sprite(p, side)
 			shut = shut and _shade(lid, "blink") > 0.9
 		_check(art and stack.size() == p.pieces.size() and frames.size() == 5 and frames.all(func(f): return f != null)
-			and left.x * right.x > 0.0 and shut and not p.line_gestures, "%s: the rig is complete" % id.capitalize())
+			and left.x * right.x > 0.0 and shut, "%s: the rig is complete" % id.capitalize())
 		p.queue_free()
