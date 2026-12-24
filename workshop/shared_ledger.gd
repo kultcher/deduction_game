@@ -341,6 +341,10 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 		var rumours: Dictionary = {}
 		for id in facts:
 			var card_ref: Dictionary = adapted.get(id, {})
+			if str(card_ref.get("kind", "")) == "report" and not card_ref.get("testimony_only", false):
+				var passed_by: Dictionary = passers(facts[id], owners[id], ledger, presentations, str(input.listener.id))
+				if not passed_by.is_empty():
+					card_ref["passed_by"] = passed_by
 			var route_info: Dictionary = _card_route_trust(facts[id], card_ref, owners[id], ledger, input.listener.id, prepared.listener.npc_trust, player_cred)
 			var best_trust: float = float(route_info.trust)
 			# A Rumormonger reading moves the listener's Sleepwalker doubt as far as its route
