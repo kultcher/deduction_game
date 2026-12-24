@@ -122,11 +122,17 @@ const CASES = {
 }
 
 var _texts: Dictionary = {}
+var _credibility: float = 0.7
 
 func _init() -> void:
 	# SLATE_NO_DERIVED_DOUBT=1: the average listener holds no derived doubt (before Nov 22).
 	if OS.get_environment("SLATE_NO_DERIVED_DOUBT") == "1":
 		preload("res://game/profile_judge.gd").derived_doubt = false
+	# SLATE_PUSH=0.5: half the push of "holds a Burden"; SLATE_CREDIBILITY=0.5: how far the town trusts the player.
+	if OS.get_environment("SLATE_PUSH") != "":
+		preload("res://workshop/burden_case.gd").push_scale = float(OS.get_environment("SLATE_PUSH"))
+	if OS.get_environment("SLATE_CREDIBILITY") != "":
+		_credibility = float(OS.get_environment("SLATE_CREDIBILITY"))
 	# SLATE_NO_WORDS=1: the player's word on a burden isn't heard, so only a case's cards count.
 	if OS.get_environment("SLATE_NO_WORDS") == "1":
 		preload("res://workshop/shared_ledger_facts.gd").player_words = false
@@ -209,7 +215,7 @@ func _one(sd: int, name: String, before_only: bool = false) -> Dictionary:
 		goods = goods.filter(func(n): return n != s)
 	for p in w.npcs:
 		p.trust = 0.7
-		p.credibility = 0.7
+		p.credibility = _credibility
 		for id in p.suspicion:
 			p.suspicion[id] = 0.25
 	w.day = 3

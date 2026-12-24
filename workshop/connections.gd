@@ -1207,7 +1207,7 @@ static func lean(run: Dictionary, ids: Array, hex: bool = false) -> Dictionary:
 ## What a set of cards says given its context: lean(set + context) - lean(context).
 ## Returns {"lean": {id: log-odds} for everyone, "impossible": bool}.
 static func set_value(run: Dictionary, ids: Array, ctx: Array) -> Dictionary:
-	var outside: Array = ctx.filter(func(c): return c not in ids)
+	var outside: Array = outside_of(run, ids, ctx)
 	var a: Dictionary = lean(run, _union(ids, outside))
 	var b: Dictionary = lean(run, outside)
 	if a.impossible or b.impossible:
@@ -1216,6 +1216,23 @@ static func set_value(run: Dictionary, ids: Array, ctx: Array) -> Dictionary:
 	for p in run.others:
 		out[p] = float(a.lean.get(p, 0.0)) - float(b.lean.get(p, 0.0))
 	return {"lean": out, "impossible": false}
+
+
+## A set's context cards that aren't in it. Groups choose which form of a "holds a Burden" word they read (`items`),
+## so a merged set could hold both, or the full one beside the cards its strength came from: there it's read as the
+## push alone, once (Lantern's review, Dec 24).
+static func outside_of(run: Dictionary, ids: Array, ctx: Array) -> Array:
+	var outside: Array = ctx.filter(func(c): return c not in ids)
+	for id in outside.duplicate():
+		var w: Dictionary = run.get("by_id", {}).get(id, {})
+		if not w.get("context_only", false):
+			continue
+		var push: String = str(w.push)
+		if push in ids or push in outside:
+			outside.erase(id)
+		elif w.rests_on.any(func(x): return x in ids or x in outside):
+			outside[outside.find(id)] = push
+	return outside
 
 
 ## Several items as one set: {"ids": every card in them, "ctx": every context card}.
@@ -1895,6 +1912,7 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	Profiler.close(part)
 	# The core: what the listener's own knowledge and the cards tied to it say together,
 	# beyond their own values.
+	run["by_id"] = by_id   # merged sets read a "holds a Burden" word by its cards (outside_of)
 	part = Profiler.open("core")
 	run["section"] = "core"
 	var own: Dictionary = core(run, by_id, item_list, values, ids, core_state)
@@ -1904,7 +1922,6 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	for p in own.lean:
 		total[p] += float(own.lean[p])
 	# Stored cases: what each says together beyond its cards' own values, at its weight.
-	run["by_id"] = by_id
 	part = Profiler.open("cases")
 	run["section"] = "cases"
 	var told: Dictionary = cases(run, item_list, values, own, core_state.get("cases", []), int(core_state.get("day", -1)))
@@ -2007,6 +2024,7 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 	for c in view.cards:
 		by_id[c.id] = c
 	var ids_wo: Array = held.filter(func(id): return id != cid and by_id.has(id))
+	run["by_id"] = by_id
 	ids_wo.sort()
 	var item_list_wo: Array = items(by_id, ids_wo, people, run.row)
 	var old_items: Array = full_result.get("items", [])
@@ -2187,7 +2205,6 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 				var bkey2: String = str(bit.key)
 				if not values_wo.has(bkey2):
 					values_wo[bkey2] = value(run, bit)
-			run["by_id"] = by_id
 			run["section"] = "cases"
 			cases_lean = cases(run, item_list_wo, values_wo, core_wo, case_list, int(core_state.get("day", -1))).get("lean", {})
 	for p in cases_lean:
@@ -2511,7 +2528,7 @@ static func interaction(run: Dictionary, by_key: Dictionary, values: Dictionary,
 	# still assessed (their discount and the floor under a teller; Codex on #151).
 	if keys.size() + ((0 if extra.is_empty() else 1) if held_together_rule else extra.size()) < 2 and challenges.is_empty():
 		return {"lean": zero, "impossible": false, "results": [], "cards": ids.size()}
-	var outside: Array = set_.ctx.filter(func(c): return c not in ids)
+	var outside: Array = outside_of(run, ids, set_.ctx)
 	var together: Dictionary = lean_challenged(run, _union(ids, outside), challenges)
 	var context: Dictionary = lean(run, outside)
 	var cited: Dictionary = {"lean": zero.duplicate(), "impossible": false}
@@ -2542,7 +2559,7 @@ static func interaction(run: Dictionary, by_key: Dictionary, values: Dictionary,
 static func points(run: Dictionary, by_key: Dictionary, keys: Array, extra: Array = [], challenges: Dictionary = {}) -> Dictionary:
 	var set_: Dictionary = pool(keys.map(func(k): return by_key[k]))
 	var ids: Array = _union(extra.filter(func(id): return id not in set_.ids), set_.ids)
-	var outside: Array = set_.ctx.filter(func(c): return c not in ids)
+	var outside: Array = outside_of(run, ids, set_.ctx)
 	var together: Dictionary = lean_challenged(run, _union(ids, outside), challenges)
 	var context: Dictionary = lean(run, outside)
 	var out: Dictionary = {}

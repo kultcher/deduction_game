@@ -30,7 +30,10 @@ static func full_id(word_id: String) -> String:
 
 ## The odds the player's word alone is worth to a listener at `credibility` (0 to 1): 1 at none.
 static func push_odds(credibility: float) -> float:
-	return 1.0 + Tuning.Workshop.BURDEN_WORD_PUSH * clampf(credibility, 0.0, 1.0)
+	return 1.0 + Tuning.Workshop.BURDEN_WORD_PUSH * push_scale * clampf(credibility, 0.0, 1.0)
+
+## Tools only: scales the push, to measure it (tools/case_slate.gd).
+static var push_scale: float = 1.0
 
 
 ## The reliability that makes the word worth `odds`. A word names X whether or not it's true (chance_content is
@@ -90,20 +93,27 @@ static func holder_chances(view: Dictionary, listener: Dictionary, held: Array) 
 
 ## How far the case under `key` moves each burden it argues, by what it brings that the listener didn't hold:
 ## {word id: {"ratio": odds after over odds before, "new": the cards it brings, "print": what `stale` compares}}.
-## `plan`: the listener's plan with the case in it. {} when the case argues no burden.
-static func strength(plan: Dictionary, key: String, claims: Array, ledger: Dictionary, word_id: Callable) -> Dictionary:
+## `plan`: the listener's plan with the case in it. {} when the case argues no burden. `earlier`: the strength kept
+## before, if any; `manual`: the listener's doubts set by hand, as a refresh reads them. What a case brought stays its own when another case, or someone else, brings the same cards
+## later (Lantern's review, Dec 24): without that, a second case on the same cards wiped the first one's strength.
+static func strength(plan: Dictionary, key: String, claims: Array, ledger: Dictionary, word_id: Callable, earlier: Dictionary = {}, manual: Dictionary = {}) -> Dictionary:
 	var out: Dictionary = {}
 	if claims.is_empty() or not plan.get("ready", false):
 		return out
-	var fresh: Array = new_cards(plan, key)
-	var adjusted: Dictionary = {}
+	var brought: Array = new_cards(plan, key)
+	for id in earlier:
+		for card in earlier[id].get("new", []):
+			if card not in brought:
+				brought.append(card)
+	brought.sort()
+	var fresh: Array = brought.filter(func(id): return id in plan.prepared.case.cards)   # still held
+	var adjusted: Dictionary = _weighed(plan, ledger, manual)
 	var before: Dictionary = {}
 	var after: Dictionary = {}
 	for claim in claims:
 		var ratio: float = 1.0
 		if not fresh.is_empty():
-			if adjusted.is_empty():
-				adjusted = _weighed(plan, ledger)
+			if after.is_empty():
 				# The word itself isn't evidence, nor any other case's: only what they rest on.
 				var held: Array = plan.prepared.case.cards.filter(func(id): return not str(id).begins_with("word:"))
 				after = holder_chances(adjusted.view, adjusted.listener, held)
@@ -114,7 +124,7 @@ static func strength(plan: Dictionary, key: String, claims: Array, ledger: Dicti
 				ratio = 1e6 if a >= 1.0 else (a / (1.0 - a)) / (b / (1.0 - b))
 			elif not before.is_empty():
 				ratio = 1.0   # settled already, one way or the other: nothing to add
-		out[word_id.call(claim.target, claim.mod)] = {"ratio": ratio, "new": fresh, "print": _print(plan, fresh)}
+		out[word_id.call(claim.target, claim.mod)] = {"ratio": ratio, "new": brought, "print": _print(adjusted, brought)}
 	return out
 
 
@@ -129,24 +139,29 @@ static func new_cards(plan: Dictionary, key: String) -> Array:
 
 ## Whether a kept strength should be worked out again: the listener now weighs the case's own cards differently
 ## (a teller caught lying, a card taken back). What it learns elsewhere counts by itself, so that doesn't.
-static func stale(plan: Dictionary, key: String, kept: Dictionary) -> bool:
+static func stale(plan: Dictionary, ledger: Dictionary, kept: Dictionary, manual: Dictionary = {}) -> bool:
 	if not plan.get("ready", false):
 		return false
-	var fresh: Array = new_cards(plan, key)
+	var adjusted: Dictionary = _weighed(plan, ledger, manual)
 	for id in kept:
-		if kept[id].get("print", 0) != _print(plan, fresh):
+		if kept[id].get("print", 0) != _print(adjusted, kept[id].get("new", [])):
 			return true
 	return false
 
 
-## The case's cards and how far each is trusted, to a tenth: small daily drifts don't rework the strength.
-static func _print(plan: Dictionary, fresh: Array) -> int:
-	var rel: Dictionary = plan.prepared.listener.get("reading_reliability", {})
-	return hash(fresh.map(func(id): return [id, roundi(10.0 * float(rel.get(id, 1.0)))]))
+## The case's cards, whether each is still held, and how far it's trusted, to a tenth: small daily drifts don't
+## rework the strength. A reading's trust is its reliability; a sighting's or a claim's is its hearing weight.
+static func _print(adjusted: Dictionary, brought: Array) -> int:
+	var rel: Dictionary = adjusted.listener.get("reading_reliability", {})
+	var heard: Dictionary = {}
+	for c in adjusted.view.cards:
+		if c.id in brought:
+			heard[c.id] = float(c.get("hearing_weight", 1.0))
+	return hash(brought.map(func(id): return [id, id in adjusted.case.cards, roundi(10.0 * float(rel.get(id, 1.0))), roundi(10.0 * float(heard.get(id, 0.0)))]))
 
 
 ## The plan's view and listener as a belief refresh weighs them (SharedLedger._doubt_adjusted).
-static func _weighed(plan: Dictionary, ledger: Dictionary) -> Dictionary:
-	var doubt: Dictionary = SourceDoubt.derive(plan, ledger)
+static func _weighed(plan: Dictionary, ledger: Dictionary, manual: Dictionary = {}) -> Dictionary:
+	var doubt: Dictionary = SourceDoubt.derive(plan, ledger, manual)
 	return load("res://workshop/shared_ledger.gd")._doubt_adjusted(plan, plan.input.listener.get("suspicion", {}), doubt.get("pre_eval", {}), doubt.get("full", {}),
 		doubt.get("honest", {}), doubt.get("dishonest", null))

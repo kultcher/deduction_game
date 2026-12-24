@@ -30,6 +30,7 @@ func check(ok: bool, label: String) -> void:
 func _init() -> void:
 	_odds()
 	_words()
+	_merged()
 	_town()
 	print("Holds a Burden: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
@@ -135,6 +136,7 @@ func _town() -> void:
 	GamePresentation._evaluate_deduction(g, l, g.board[n_case - 1], 1.0, false)
 	check(l.workshop_state.presentations.values()[-1].burden_strength == kept, "hearing it again adds nothing")
 	check(absf(float(l.suspicion[m.id]) - backed_m) < 1e-6, "and their suspicion doesn't move")
+	_kept(g, l, m, id_m, kept, texts)
 	# The same cards with no word.
 	Shared.player_words = false
 	load("res://sim/mind.gd").refresh_beliefs(w, l, "")
@@ -154,3 +156,59 @@ func _town() -> void:
 			again[k].burden_strength[id_m].ratio = 0.5   # injected: whatever the cards say, the strength read is what counts here
 	var weak: Dictionary = load("res://workshop/shared_ledger.gd").prepare(plan.input, again, l.ledger, {}, [])
 	check(weak.ready and id_m not in weak.prepared.case.cards, "a case whose own evidence tells against it brings no word")
+
+
+## A merged set reads the word once, and as the push where the case's own cards are (Lantern's review, Dec 24).
+func _merged() -> void:
+	var full: Dictionary = {"id": "w:full", "context_only": true, "push": "w", "holds": "x", "rests_on": ["r1"]}
+	var run: Dictionary = {"by_id": {"w": {"id": "w"}, "w:full": full, "r1": {"id": "r1"}, "r2": {"id": "r2"}}}
+	check(Connections.outside_of(run, ["r2"], ["w:full"]) == ["w:full"], "a set apart from the case's cards reads the full word")
+	check(Connections.outside_of(run, ["r1", "r2"], ["w", "w:full"]) == ["w"], "a merged set never reads both")
+	check(Connections.outside_of(run, ["r1", "r2"], ["w:full"]) == ["w"], "beside the case's own cards it reads the push")
+	check(Connections.outside_of(run, ["w", "r2"], ["w:full"]) == [], "and nothing more where the push is counted already")
+
+
+## The strength stays with the case that brought it, and follows how far its cards are trusted.
+func _kept(g, l, m, id_m: String, kept: Dictionary, texts: Array) -> void:
+	var first_key: String = str(l.workshop_state.presentations.keys()[-1])
+	var susp: float = float(l.suspicion[m.id])
+	# A second case on the same cards, about someone else.
+	var view: Dictionary = Live.view(g)
+	var cm = CanvasModel.new(view)
+	var p: String = cm.add_premise(g.w.demon_id, "evil", Vector2(400, 40))
+	for id in cm.nodes.keys():
+		if cm.nodes[id].kind == "evidence" and Solver.card_by_id(view, cm.nodes[id].card).get("text", "") == texts[0]:
+			cm.connect_cards(id, p)
+	var second: int = Live.file(g, cm.compile(p))
+	GamePresentation._evaluate_deduction(g, l, g.board[second - 1], 1.0, false)
+	var now: Dictionary = l.workshop_state.presentations[first_key].burden_strength
+	check(now[id_m].new == kept[id_m].new and absf(float(now[id_m].ratio) / float(kept[id_m].ratio) - 1.0) < 0.35,
+		"a second case on the same card leaves the first its strength (x%.1f, was x%.1f)" % [float(now[id_m].ratio), float(kept[id_m].ratio)])
+	# A card trusted differently is noticed: a reading by its reliability, anything else by its hearing weight.
+	var plan: Dictionary = g._workshop_plans[l.id + ":good"]
+	var weighed: Dictionary = BurdenCase._weighed(plan, l.ledger)
+	var brought: Array = kept[id_m].new
+	var print_was: int = BurdenCase._print(weighed, brought)
+	var reading: String = str(brought.filter(func(id): return Solver.card_by_id(weighed.view, id).get("kind", "") == "report")[0])
+	var doubted: Dictionary = weighed.duplicate(true)
+	doubted.listener.reading_reliability[reading] = 0.3
+	check(BurdenCase._print(doubted, brought) != print_was, "a reading they come to doubt is noticed")
+	doubted = weighed.duplicate(true)
+	for c in doubted.view.cards:
+		if c.id in brought and c.id != reading:
+			c["hearing_weight"] = 0.2
+	check(BurdenCase._print(doubted, brought) != print_was, "and so is a card heard with less trust")
+	# The Seer caught lying the next day (injected: a caught lie's doubt, however it came about).
+	l.workshop_state["manual_source_doubt"] = {str(Solver.card_by_id(weighed.view, reading).source) + ":*": 0.9}
+	var mind = load("res://sim/mind.gd")
+	g.w.day += 1
+	mind.refresh_beliefs(g.w, l, "")
+	var later: Dictionary = l.workshop_state.presentations[first_key].burden_strength
+	print("  strength with the Seer discredited: x%.1f" % float(later[id_m].ratio))
+	check(later[id_m].print != now[id_m].print, "a Seer discredited the next day has the case weighed again")
+	l.workshop_state.erase("manual_source_doubt")
+	g.w.day -= 1
+	mind.refresh_beliefs(g.w, l, "")
+	l.workshop_state.presentations.erase(str(second))
+	mind.refresh_beliefs(g.w, l, "")
+	print("  back as it was: %.3f, %.3f" % [susp, float(l.suspicion[m.id])])

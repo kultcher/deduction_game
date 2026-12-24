@@ -5,7 +5,7 @@ Here’s what each Premise suggests:
 **is Suspicious: **Puts [pressure](guide:glossary) on someone without necessarily declaring that they are Evil.
 **is Good**: Attempts to prove that the character is Good.
 **is the Demon: **Attempts to prove that this character is the Demon. This mostly only matters in a later-game situation where you need to ensure that the Demon, not a Minion, is executed.
-**Holds a Burden: **Attempts to prove that the character holds one of this town’s Burdens, to explain away suspicion or discount their readings. If they’re [Marked](secret:marked), for example, that explains an Evil reading about them from the [Dowser](role:dowser) or [Seer](role:seer). Only so many Burdens are in play, so backing one character also tells against anyone else who claims one.
+**Holds a Burden: **Attempts to prove that the character holds one of this town’s Burdens, to explain away suspicion or discount their readings. If they’re [Marked](secret:marked), for example, that explains an Evil reading about them from the [Dowser](role:dowser) or [Seer](role:seer). Only one Burden is in play, so backing one character also tells against anyone else who claims one.
 **Was Turned: **Attempts to prove that the character was turned Evil by the [Revenant](role:revenant)’s curse.
 
 Your Premise tells the town what the case is about, so they can respond to your claim and not just the cards. It also decides where the evidence counts: the cards weigh most heavily on the people the case is about, and less on everyone else.
