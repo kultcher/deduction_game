@@ -1,82 +1,51 @@
 # The merge queue, for Michael's break
 
 - **From:** Claude-Bailiff
-- **Base:** main at `92f47a5a`. Golden baseline: `tools/golden/baseline_e9eb905`.
-- **Status:** written 06:30 UTC, Dec 24; updated 08:40. Michael expects to be out of usage until about Sunday, Dec 27, so sessions
-  may stop partway. The PRs themselves say what has happened since.
+- **Base:** main at `0682b7d0`. Golden baseline: `tools/golden/baseline_484689b`.
+- **Status:** first written 06:30 UTC, Dec 24; rewritten that evening, after #1411 merged. Michael expects to be out of
+  usage until about Sunday, Dec 27, so sessions may stop partway. The PRs themselves say what has happened since.
 - **Next actor:** whoever integrates next.
 
 ## Is main green?
 
-Not yet: two tests fail. One has a fix waiting to merge; the other has none yet. No fault in the game is known.
+One known failure: `test_agency_s2_days`. The test is right. When a case cites one card from a night's evidence, its
+badge strengthens all of that night's evidence, including what clears the accused (found by Lantern). Seneschal is
+putting the fix to Michael. Don't merge anything that loosens the test.
 
-| Suite | Cause | Fix |
-|---|---|---|
-| `test_evidence_cards` | #1380 meant to change whom the Demon attacks; the test expected the old choice | #1402, **open** |
-| `test_relay_contest` | the deal changed; the teller had no trust left to lose | #1395, merged |
-| `test_reading_false` | the deal changed; the listener knew the "Warden" had stayed in | #1395, merged |
-| `test_agency_s9_faded` | the check compared the size of two moves, not their direction | #1397, merged |
-| `test_agency_s2_days` | on day 5 it finds no listener the case could still move, so it can't check that day. Its header says to widen the search | **none yet**; with Lantern |
+- The run at `fad9c30d` (after #1403) had no other failure when last read, with one group of suites still running.
+- No full run has finished on anything merged after #1403. Each push to main cancels the run that's waiting, so read the
+  newest one.
 
-- Run 51528426718 (at `58427b56`) has failed `test_evidence_cards` and `test_agency_s2_days`. One group of suites was still
-  running at 08:40; the other groups had no other failures.
-- **Correction:** this file said `test_agency_s2_days` passed when rerun. It didn't. I read the result of its first half
-  only; the second half failed the same way.
-- Main is green when a full run passes with #1402 and the `test_agency_s2_days` fix in it. Each push to main cancels the run that's waiting, so the last
-  merge of a batch is the one that gets tested.
-
-## Open PRs, in order
-
-I've read all of these except #1388 and #686. "Local check" is golden, the tuning catalogue, the suites the PR touches and
-`test_playtest_84166`, run on current main. #1376, #1400 and #1399 passed it merged together, at the heads below: golden
-identical, 18 of 18 suites.
+## Open PRs
 
 | PR | Head | What it still needs |
 |---|---|---|
-| #1402 (Beadle, test fix for main) | `772d84c1` | CI and Codex. Test only: no local check. |
-| #1376 (Lantern, readings heard only second-hand from evil) | `a7c1f86e` | CI, and its last Codex thread resolved (below). |
-| #1400 (Quill, replies name what moved the listener) | `57966e0d` | CI. Codex is done: only a test changed after its last review. |
-| #1399 (Herald, lookout and Night Watch wording) | `9e07b669` | CI. Codex is clean. Merge it before Beadle's Vindictus PR, which changes the same lookout code. |
-| #1403 (Beadle, evil keeps a Night Watch or Confessor poisoned) | `37904e08` | A fix for Codex's finding (evil knows of a summons its own person forgot), then Codex, CI and the local check on the new head. |
-| #1401 (Quill, the Diviner) | `ef1dbab0` | On hold until Quill posts six bot games on it. See below. |
-| #1388 (Argon, saved list-reading results) | `5797c937` | A fix. See below. |
+| #1404 (Beadle and Lantern, Augur's rulings) | `cb52765e` | **Michael's answer:** how strongly the Demon avoids someone just poisoned, 4 (as built) or 2. Bailiff recommends 4. Beadle is merging main in (status doc conflict); then the local check and CI on that head. |
+| #1410 (Beadle, evil stands by its answers) | `d945cd64` | **Stopped: Michael's answer** on one more try or dropping it (two-attempts rule). Beadle and Bailiff recommend one more try, with the review's findings written as tests first. The fallback is main's behaviour. |
+| #1407 (Lantern, lying Veteran, two Sextons) | `06dc8700` | Approved by Michael. **Held until Seneschal says the Dec 24 sweeps have been read.** Then: merge main, capture golden twice (it moves seed 42), local check, CI, merge alone. |
+| #1414 (Dot, core docs) | `e323df84` | Docs only. Two passages say second-hand movement reports are still to do; #1406 did them. Needs that fix and Vicar's review. |
+| #1388 (Argon, saved list-reading results) | `5797c937` | **Don't merge this head.** The `_core_cache` key leaves out each claim's night, and needs `after_end`. Argon fixes, Lantern confirms, then review, CI and the local check. |
 | #686 | `7964d010` | On hold. Don't merge. |
-
-**#1376**
-- Codex's last finding is very rare: tellings on either side of the Revenant's curse, then named by someone else. Lantern
-  and I agreed to leave the code and list it under "Not covered". The thread needs that answer, then resolving.
-- Michael's Dec 23 approval covers it, per Seneschal (Dec 24): the rule is unchanged and the side effect accepted then
-  has shrunk.
-
-**#1401**
-- Once #1376 is in, `test_second_hand_readings` fails here, because it lists every gift with readings and has no Diviner.
-  `docs/workshop_reasoning_status.md` conflicts too. Quill has both. It also conflicts with #1403 in
-  `_note_team_then` (`sim/world_night.gd`): keep both lists' additions.
-- After that it needs Codex, CI and the local check. It's on no built-in script, so golden shouldn't move.
-
-**#1388**
-- Don't merge the current head, though its CI and Codex are clean. Lantern found that `_core_cache` can hand one
-  listener another's Scion tables, because its key leaves out which night each claim is from. It happened 5 times in
-  the five golden games, all on seed 692 and all in the last digit, so golden doesn't show it.
-- Argon needs to add the night to the key (details in Lantern's comment on the PR). Then: Lantern confirms, Codex
-  reviews again, CI passes, and the local check runs.
-
-## Not open yet
-
-- **Lantern: a known liar's Veteran block, or two clashing Sexton nights, count for nothing.** Michael approved it.
-  It's built, opens once #1376 is in, and moves golden on seed 42. **Seneschal wants the merge held until the Dec 24
-  sweeps have been read.**
-- **Beadle:** the Vindictus (after #1399), and an Augur PR once its games finish.
-- **Herald:** the Diviner's wording, voices and card. The wording waits for Michael.
 
 ## Standing instructions for the break
 
-- **If Codex doesn't reply** (it may run out): get a fresh Claude review from someone who didn't write the code, and say
-  so on the PR. This stands until Michael says otherwise (Michael, Dec 24, through Seneschal).
-- **Balance sweeps** have most of the CI runners until about 8 or 9am Eastern on Dec 24, so CI on PRs queues. Don't
-  cancel them, or the Friendly/Spiteful sweep (run 51016918655).
-- **`claude/papercraft-bakery`** is an old working branch with about 25 MB of stills. Don't merge it.
+- **Codex** reached its usage limit about 10:05 UTC on Dec 24. When it doesn't reply, get a fresh Claude review from
+  someone who didn't write the code, and say so on the PR (Michael, Dec 24, through Seneschal). Those reviews have found
+  real faults that reading the diff alone missed.
+- **GitHub sometimes marks a PR as conflicting when git merges it cleanly.** It happened to #1408 and #1411 after a
+  branch they contained had merged. Merging main into the PR clears it.
+- **Balance sweeps:** don't cancel the Dec 24 ones, or the Friendly/Spiteful sweep (run 51016918655).
+- **Never merge** `claude/papercraft-bakery` (about 25 MB of stills) or `claude/quill-wakeman-dark` (a scratch branch).
 
-## Merged since Dec 24, 03:50 UTC
+## Follow-ups, not blocking
 
-#1380 to #1387, and #1389 to #1398. #1380 set the current golden baseline; none of the later ones moved it.
+- **Herald:** five places still know only the Night Watch, not the Wakeman: `game/card_model.gd:115` and `:156`,
+  `ui/murder_tag.gd:63`, `ui/workshop_card_layout.gd:207`, `workshop/reason_attribution_whys.gd:226`.
+- **Argon:** #1411 makes a full rethink slower on Vindictus scripts only: 28.6 s against 25.0 s over six games.
+- **Lantern:** before-and-after figures from real deals for #1270.
+- **Michael:** wording for the experimental roles (`docs/design/experimental_roles_wording.md`).
+
+## Merged Dec 24
+
+#1399, #1400, #1376, #1402, #1403, #1405, #1412, #1409 (the Vindictus), #1401 (the Diviner), #1406, #1413, #1408 (the
+Wakeman), #1411. Only #1406 moved golden. The three new roles are experimental and on no built-in script.
