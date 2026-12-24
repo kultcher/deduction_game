@@ -41,7 +41,6 @@ breeze = 0.7
 resting_smile = Vector2(-7, 0)
 gaze_range = Vector2(0.55, 0.3)
 gaze_back = 0.0
-line_gestures = false
 
 [node name="Body" type="Node2D" parent="." unique_id=67451770]
 position = Vector2(512, 1519)
