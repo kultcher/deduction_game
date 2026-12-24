@@ -58,7 +58,8 @@ static func judge(w, role: String, d: Dictionary, actor: String, night: int) -> 
 		"wakeman":
 			if night != _latest_night(w):
 				return {}
-			var there: bool = str(d.get("who", "")) in C.role_def("wakeman").faces_out(w, actor, str(d.get("block", "")))
+			# Asked by day too, when World.visible_walkers would speak of the night to come.
+			var there: bool = not w.is_dark(night) and str(d.get("who", "")) in C.role_def("wakeman").faces_out(w, actor, str(d.get("block", "")))
 			return {"truth": bool(d.get("out", false)) == there, "chance": 0.5}
 		"nightwatch":
 			if night != _latest_night(w):
