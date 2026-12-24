@@ -6,8 +6,8 @@
 ## (The Martyr's bluff is now its declaration, test_martyr_declare: docs/design/martyr_rework.md.)
 ## - Gravedigger: a Minion leans toward disruption (covering a hanged teammate's claim), a
 ##   Demon or Scion toward blending in on its first reading (naming the teammate's true role).
-## - Confessor: a Minion vouches for its Demon; a Demon or Scion mostly vouches for a trusted
-##   good soul; nobody twice.
+## - Confessor: a Minion mostly vouches for its Demon, and now and then blends in (Michael, Dec 24);
+##   a Demon or Scion mostly vouches for a trusted good soul; nobody twice.
 extends SceneTree
 const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
@@ -168,12 +168,8 @@ func _confessor() -> void:
 	w.day = 2
 	var m = _minion(w)
 	var d = w.by_id[w.demon_id]
-	var first: Dictionary = Registry.get_def("confessor").generate_bluff_reading(w, m, w.evil_plan, "", Evil.mate(w, m), [])
-	_check(str(first["entry"]["data"].get("target", "")) == d.id, "a Minion bluffing Confessor vouches for its Demon")
-	var e: Dictionary = first["entry"]
-	e["role"] = "confessor"
-	e["fake"] = true
-	m.info_log.append(e)
+	# It has vouched for its Demon already (its usual first reading; the rates are below).
+	m.info_log.append({"role": "confessor", "day": 1, "fake": true, "data": {"target": d.id, "good": true}, "text": "test"})
 	var second: Dictionary = Registry.get_def("confessor").generate_bluff_reading(w, m, w.evil_plan, "", Evil.mate(w, m), [])
 	_check(str(second["entry"]["data"].get("target", "")) != d.id, "but not night after night")
 	# Over many nights, nobody twice, the fallbacks included (Codex on #269); a forgotten visit
@@ -192,11 +188,22 @@ func _confessor() -> void:
 		ne["fake"] = true
 		m.info_log.append(ne)
 	_check(repeats == 0, "twelve nights of a bluffing Confessor name nobody twice (%d repeats, %d named)" % [repeats, seen.size()])
+	# First readings over a fixed cohort of 40 deals, a Minion's and then the Demon's in each. About 35 in
+	# 100 of a Minion's blend in (Tuning.Evil.BLUFF_BLEND_PROB): 5 to 23 of 40 is three standard deviations.
 	var trusted: int = 0
 	var ran: int = 0
+	var cleared: int = 0
+	var blended: int = 0
 	for sd in range(40):
 		var w2 = _world(9700 + sd)
 		w2.day = 2
+		var m2 = _minion(w2)
+		var g2: Dictionary = Registry.get_def("confessor").generate_bluff_reading(w2, m2, w2.evil_plan, "", Evil.mate(w2, m2), [])
+		var t2: String = str(g2["entry"]["data"].get("target", ""))
+		if t2 == w2.demon_id:
+			cleared += 1
+		elif t2 != "" and not w2.by_id[t2].is_evil():
+			blended += 1
 		var d2 = w2.by_id[w2.demon_id]
 		var gen: Dictionary = Registry.get_def("confessor").generate_bluff_reading(w2, d2, w2.evil_plan, "", Evil.mate(w2, d2), [])
 		if gen.is_empty():
@@ -205,5 +212,8 @@ func _confessor() -> void:
 		var t: String = str(gen["entry"]["data"].get("target", ""))
 		if t != "" and not w2.by_id[t].is_evil():
 			trusted += 1
+	print("  Confessor: a Minion's first reading cleared its Demon %d of 40 times, a good soul %d" % [cleared, blended])
+	_check(cleared + blended == 40, "a Minion's first reading clears its Demon or a trusted good soul (%d of 40)" % (cleared + blended))
+	_check(blended >= 5 and blended <= 23, "it blends in about one time in three (%d of 40)" % blended)
 	print("  Confessor: the Demon vouched for a good soul %d of %d times" % [trusted, ran])
 	_check(ran > 0 and trusted >= ran / 2, "a Demon bluffing Confessor mostly vouches for a good soul (%d of %d)" % [trusted, ran])
