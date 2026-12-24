@@ -400,14 +400,18 @@ public partial class SolverBridge : RefCounted
         double defaultErr,
         double[] wAll,
         double[] rsWeights,
-        double[] mcWeights,
+        int[] mcCardSpecs,
+        int[] mcCardIndices,
+        int[] mcBlockMasks,
+        double mcMarkedEvilChance,
+        int mcSelfIdx,
         double[] cfWeights) =>
         RoleConstraintsKernel.FitsWeightsBatch(
             SolverContext.ResolveWorlds(universeHandle, subsetIndices, fallbackWorlds),
             baseHeader, basePubRoles, forcedLampIndices, baseCardInts,
             hasPersonal, persHeader, persPubRoles,
             reportCardIndices, reportForbidden, swapCardIndices, swapForbidden,
-            defaultErr, wAll, rsWeights, mcWeights, cfWeights);
+            defaultErr, wAll, rsWeights, mcCardSpecs, mcCardIndices, mcBlockMasks, mcMarkedEvilChance, mcSelfIdx, cfWeights);
 
     public static byte[] RoleFitsTable(
         long[] packedWorlds,
