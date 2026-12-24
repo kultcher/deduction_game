@@ -212,9 +212,9 @@ func _weights(a: Array, card: Dictionary) -> void:
 		"a second-hand reading's own weight counts for nothing in the towns where Lian is evil, and the first-hand one's always does")
 
 
-## Every kind of reading, as if one other person had passed it on: among the towns where that person is evil, the judge
+## Every kind of reading but a Psychologist's, as if one other person had passed it on: among the towns where that person is evil, the judge
 ## weighs every one the same as if the reading had never been heard, and so it does where the reader is evil and told it
-## themselves. Held alone (with a second Sexton's reading of another night), since what one reading rules out changes how
+## themselves. Held alone, or with the one card that could clash with it, since what one reading rules out changes how
 ## likely the others were by chance. Night Watch lists, Lamplighter counts, Monitor reports, Warden guards and Confessor
 ## summonses are held to the role check only: where people walked is weighed apart, and doesn't know who passed a reading
 ## on yet. The readings are made up for the test, one of each kind the game deals, on seed 3003's own town.
@@ -247,7 +247,9 @@ func _says_nothing(a: Array) -> void:
 		"nightwatch": [{"block": "square", "seen": [x, x]}, night], "lamplighter": [{"count": 2}, night], "warden": [{"target": x}, night],
 		"monitor": [{"block": "square", "walked": true, "role": "scion"}, night], "confessor": [{"target": x, "good": true, "loc": "chapel"}, night],
 	}
-	var missing: Array = C.GOOD_ROLES.filter(func(r): return C.has_readings(r) and not kinds.has(r) and not r in ["medium", "psychologist"])
+	# A Medium's account of what the hanged soul read. In the reader's own case, the Medium is the evil one.
+	kinds["medium"] = [{"pair": [x, y], "role": str(view.script_minions[0])}, {"day": 0, "phase": "night"}]
+	var missing: Array = C.GOOD_ROLES.filter(func(r): return C.has_readings(r) and not kinds.has(r) and r != "psychologist")
 	check(missing.is_empty(), "every kind of reading is tried %s" % str(missing))
 	var walks: Array = ["nightwatch", "lamplighter", "warden", "monitor", "confessor"]
 	var kept: Array = view.cards
@@ -256,14 +258,18 @@ func _says_nothing(a: Array) -> void:
 	for role in kinds:
 		var card: Dictionary = {"id": "made_up", "fact_id": "made_up", "kind": "report", "source": src, "role": role, "data": kinds[role][0],
 			"night": int(kinds[role][1].day) if str(kinds[role][1].phase) == "night" or role in ["martyr", "sexton"] else -1, "observed_at": kinds[role][1], "block": "square" if role in ["nightwatch", "monitor", "warden"] else "", "text": role}
+		if role == "medium":
+			card.merge({"role": "archivist", "source": hanged, "relay_source": src, "relay_observed_at": night}, true)
 		var first: Dictionary = card.duplicate(true)
 		first.merge({"id": "first", "fact_id": "first", "source": y, "data": {"night": 1}, "night": 1, "observed_at": {"day": 1, "phase": "evening"}}, true)
+		# Beside it: a second Sexton's reading of another night, or someone else claiming to be the Medium.
+		var beside: Array = [first] if role == "sexton" else ([{"id": "rival", "fact_id": "rival", "kind": "claim", "source": y, "subject": y, "role": "medium", "data": {}, "observed_at": {"day": 1, "phase": "evening"}, "text": "medium"}] if role == "medium" else [])
 		for how in wrong:
 			card.erase("passed_by")
 			if how == "passed on":
 				card["passed_by"] = {by: {"day": 3, "phase": "evening"}}
 			var bit: int = 1 << Solver.person_index(view, by if how == "passed on" else src)
-			for pair in ([[], [first]] if role == "sexton" else [[]]):
+			for pair in ([[], beside] if not beside.is_empty() else [[]]):
 				view.cards = kept + [card] + pair
 				var theirs: Array = range(towns.size()).filter(func(i): return int(towns[i].evil) & bit != 0)
 				var named: String = role + (" (two)" if not pair.is_empty() else "")
@@ -288,10 +294,11 @@ func _says_nothing(a: Array) -> void:
 				if hi <= 0.0 or hi - lo > 1e-6 * hi:
 					wrong[how].append("%s: %.4f to %.4f" % [named, lo, hi])
 	view.cards = kept
-	check(said == 2 * (kinds.size() + 1) and wrong["passed on"].is_empty(), "a reading its passer made up tells no two towns apart %s" % str(wrong["passed on"]))
+	check(said == 2 * (kinds.size() + 2) and wrong["passed on"].is_empty(), "a reading its passer made up tells no two towns apart %s" % str(wrong["passed on"]))
 	# Known, older than this rule and left to a change of its own (Lantern, Dec 24): the role check reads a Veteran's block
-	# and two Sextons' clashing nights before it asks whether the reader is evil.
-	var known: Array = wrong["the reader's own"].filter(func(w): return w.begins_with("veteran") or w.begins_with("sexton (two)"))
+	# and two Sextons' clashing nights before it asks whether the reader is evil, and the judge matches a Medium's account
+	# against the town even where the Medium is evil.
+	var known: Array = wrong["the reader's own"].filter(func(w): return w.begins_with("veteran") or w.begins_with("sexton (two)") or w.begins_with("medium"))
 	print("  told by an evil reader, known: ", known)
 	check(known.size() == wrong["the reader's own"].size(), "nor does one an evil reader told %s" % str(wrong["the reader's own"].filter(func(w): return not w in known)))
 

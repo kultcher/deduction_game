@@ -1720,6 +1720,18 @@ internal static class RoleConstraintsKernel
         for (int r = 0; r < relayMediumSourceIndices.Length; r++)
         {
             int source = relayMediumSourceIndices[r];
+            // Every account in their name made up by whoever passed it on: they never spoke (Codex on #1376).
+            bool spoke = false;
+            for (int c = 0; c < baseCardCount && !spoke; c++)
+            {
+                int off = c * CardStride;
+                spoke = (cardInts[off + 1] & (FlagHasRelaySource | FlagQuoted)) == FlagHasRelaySource
+                    && cardInts[off + 6] == source && !MadeUp(off);
+            }
+            if (!spoke)
+            {
+                continue;
+            }
             if (source < 0)
             {
                 return 0.0;
