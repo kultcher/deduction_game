@@ -23,8 +23,8 @@ change it there.
   they stayed in. On a Vindictus script it shouldn't count in full. That's Lantern's.
 - **The Night Watch's "nobody stirred"** claims too much on these scripts, and so would a Wakeman's "wasn't out". The
   drafts say "I saw nobody" and "I didn't see Edda out".
-- **The end-of-game log** needs an event to read. I'd suggest the log type `vindictus_blackout`, with the night and the
-  Minion hanged. It must stay out of anything shown during play.
+- **The end-of-game log** needs an event to read. I'd suggest the log type `vindictus_blackout`, with the night, who
+  was hanged, and whether they were a Minion or a Marked soul who seemed one. It must stay out of anything shown during play.
 
 ## Measured
 

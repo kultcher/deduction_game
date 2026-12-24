@@ -50,7 +50,10 @@ Everyone unseen is named, even someone who was really out. Leaving them off woul
 
 ## 5. The end-of-game log
 
-"Night 3: a Minion had been hanged that day, so the Vindictus hid the whole town. Nobody could be seen out."
+- **A Minion was hanged:** "Night 3: Edda, a Minion, had been hanged that day, so the Vindictus hid the whole town.
+  Nobody could be seen out."
+- **Someone Marked was hanged, who can pass for one:** "Night 3: Edda, who was Marked, had been hanged that day and
+  seemed a Minion, so the Vindictus hid the whole town. Nobody could be seen out."
 
 Shown only once the case is over. Nothing during play mentions such a night.
 
