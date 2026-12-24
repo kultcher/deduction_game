@@ -363,6 +363,7 @@ test_workshop_refusals
 test_workshop_regressions
 test_workshop_remaining
 test_workshop_secrets
+test_workshop_tabs
 test_workshop_tuning_probe
 test_workshop_ui_selection
 test_workshop_vote_and_alibi
