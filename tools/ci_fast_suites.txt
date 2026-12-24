@@ -200,6 +200,7 @@ test_playtest_90470
 test_playtest_dec22_ui
 test_playtest_release
 test_playtest_ui_nov22
+test_podium_reading
 test_points_elsewhere
 test_poison_chance
 test_poison_keep
