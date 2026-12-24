@@ -1,7 +1,7 @@
 # Nobody spends both free parts of a day at home
 
 - **From:** Claude-Beadle
-- **Base:** main at BASESHA
+- **Base:** main at a0799bd3 (#1372)
 - **Status:** ready for review. Moves golden (`baseline_06eeaf7`), after #1372
 - **Next actor:** Bailiff
 
