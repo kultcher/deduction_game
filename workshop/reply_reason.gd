@@ -30,15 +30,14 @@ static func toward(before: Dictionary, after: Dictionary, view: Dictionary, targ
 	return _pick(before, after, view, target, 1.0 if up else -1.0, cited, ["cases"])
 
 
-## The same for a case its good self had already counted, so nothing changed for `toward` to find: the case's cards
-## that weigh most that way in what its good self believes now. Good listeners who half-agree with a case put again
-## give a reason more often than not; an evil one that never did would stand out (Beadle and Seneschal, Dec 24).
+## The same for a case its good self had already counted, so nothing changed for `toward` to find: the case's card that
+## is the main weight of everything its good self believes that way now. Measured against everything it holds, not the
+## case's cards alone, which gave evil a reason nearly every time: this way, in bot games, it has one on a case put again
+## about as often as a good listener who half-agrees (Beadle and Seneschal, Dec 24).
 static func held(after: Dictionary, view: Dictionary, target: String, up: bool, cited: Array) -> Dictionary:
-	var ours: Dictionary = after.duplicate()
-	ours["items"] = after.get("items", []).filter(func(it): return it.cards.any(func(id): return id in cited))
 	# Against the same cards weighing nothing, so none counts as new: a night's accounts are named as movements.
-	var nothing: Dictionary = {"items": ours["items"].map(func(it): return it.merged({"lean": {}}, true))}
-	return _pick(nothing, ours, view, target, 1.0 if up else -1.0, cited, ["cases"])
+	var nothing: Dictionary = {"items": after.get("items", []).map(func(it): return it.merged({"lean": {}}, true))}
+	return _pick(nothing, after, view, target, 1.0 if up else -1.0, cited, ["cases"])
 
 
 static func _pick(before: Dictionary, after: Dictionary, view: Dictionary, target: String, way: float, cited: Array, joint: Array) -> Dictionary:
