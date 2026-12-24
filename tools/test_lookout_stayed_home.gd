@@ -43,6 +43,16 @@ func _initialize() -> void:
 	_check(DayNight.stayed_home_line(g0.w, [ids[0], ids[1]]) == "%s and %s did not leave their homes." % [nm.call(0), nm.call(1)], "two: 'A and B'")
 	_check(DayNight.stayed_home_line(g0.w, [ids[0], ids[1], ids[2]]) == "%s, %s and %s did not leave their homes." % [nm.call(0), nm.call(1), nm.call(2)], "three: 'A, B and C'")
 
+	# A script whose Demon may be the Vindictus (Michael, Dec 24), on every night: what the player didn't see, never who
+	# stayed in. The role isn't built yet, so its name alone goes on the script.
+	var g1 = Game.new()
+	g1.detailed_logging = false
+	g1.new_case(3, 7)
+	g1.w.case_script.demons = ["demon", "vindictus"]
+	_check(DayNight.stayed_home_line(g1.w, [ids[0], ids[1], ids[2]]) == "You didn't see %s, %s and %s leave their homes." % [nm.call(0), nm.call(1), nm.call(2)], "a Vindictus script: \"You didn't see A, B and C leave their homes.\"")
+	_check(DayNight.stayed_home_line(g1.w, [ids[0]]) == "You didn't see %s leave %s home." % [nm.call(0), poss.call(0)], "and one alone")
+	_vindictus_night()
+
 	# A real night: a bounded, setup-only search for a deal whose first night falls on a block
 	# with residents; the lookout is the player's own choice, and the walks are the night's own.
 	var found: Dictionary = FixtureSeeds.search_deal(func(g):
@@ -73,6 +83,27 @@ func _initialize() -> void:
 	var card: Dictionary = g.board.filter(func(c): return c.get("source", "") == "player" and int(c.get("day", -1)) == g.w.day - 1 and c.get("block", "") == "square" and c.get("kind", "") in ["vigil", "sighting"]).back() if not g.board.is_empty() else {}
 	_check(stayed.is_empty() or line in str(card.get("text", "")), "the card says it too (%s)" % str(card.get("text", "")))
 	_finish()
+
+## A night's lookout on that script: nobody unseen is missing from the list, which would show they were out. The hidden
+## walk is made here, since the role that hides one isn't built yet.
+func _vindictus_night() -> void:
+	var g = FixtureSeeds.search_deal(func(d):
+		return {"ok": true} if d.w.npcs.filter(func(n): return n.home_block == "square").size() >= 2 else {}, 10).g
+	g.w.case_script.demons = ["demon", "vindictus"]
+	var steps := 0
+	while steps < 200 and not g.w.game_over and g.state != "night":
+		g.command(_passive(g))
+		steps += 1
+	var residents: Array = g.w.living().filter(func(n): return n.home_block == "square").map(func(n): return n.id)
+	var reply: String = g.command("lookout square")
+	var unseen: Array = residents.filter(func(i): return not i in g.w.player_vigil_seen)
+	_check(unseen.is_empty() or DayNight.stayed_home_line(g.w, unseen) in reply, "everyone unseen is named, out or not (%d of %d)" % [unseen.size(), residents.size()])
+	g.w.player_vigil_seen = []   # as a blackout leaves it: one resident out, and nobody seen
+	g.w.by_id[residents[0]].out_last_night = true
+	_check(DayNight.unseen_residents(g.w, residents) == residents, "one who was out and hidden is named with the rest")
+	g.w.case_script.demons = ["demon"]
+	_check(not residents[0] in DayNight.unseen_residents(g.w, residents), "where on any other script they're left out")
+	_check(not "did not leave" in reply and not "obody stirred" in reply, "and nothing says who stayed in")
 
 func _finish() -> void:
 	print("%d checks, %d failed" % [_checks, _fails])

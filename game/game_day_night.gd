@@ -570,15 +570,31 @@ static func _night_command(g, verb: String, rest: String) -> void:
 ## "A, B and C did not leave their homes." for the watched block's residents nobody saw go out,
 ## or "" if there are none (Michael, Dec 21; playtest 73956). One alone "did not leave her home"
 ## (or his, or their), by the cast's own pronouns.
+## On a Vindictus script it's "You didn't see A, B and C leave their homes." (Michael, Dec 24): that Demon can make a
+## night when nobody can be seen out, so a lookout there can't say who stayed in.
 static func stayed_home_line(w, ids: Array) -> String:
 	if ids.is_empty():
 		return ""
 	var names: Array = ids.map(func(i): return w.by_id[i].name)
 	var listed: String = names[0] if names.size() == 1 else ", ".join(PackedStringArray(names.slice(0, names.size() - 1))) + " and " + names.back()
+	var unsure: bool = may_black_out(w)
 	if names.size() > 1:
-		return "%s did not leave their homes." % listed
+		return ("You didn't see %s leave their homes." if unsure else "%s did not leave their homes.") % listed
 	var poss: String = {"she": "her", "he": "his"}.get(str(w.by_id[ids[0]].pron), "their")
-	return "%s did not leave %s home." % [listed, poss]
+	return ("You didn't see %s leave %s home." if unsure else "%s did not leave %s home.") % [listed, poss]
+
+
+## Whether this script's Demon may be the Vindictus, which can hide everyone who's out for a night. The player's
+## lookout then reads the same way every night, since a change of wording would give such a night away (Seneschal's
+## call on Michael's wording, Dec 24).
+static func may_black_out(w) -> bool:
+	return w.case_script != null and "vindictus" in w.case_script.demons
+
+
+## The watched block's residents a lookout's result names as unseen: those who stayed in. On a Vindictus script,
+## everyone the player didn't see, out or not: a gap in the list would show who was out.
+static func unseen_residents(w, watched: Array) -> Array:
+	return watched.filter(func(i): return not i in w.player_vigil_seen and (may_black_out(w) or not w.by_id[i].out_last_night))
 
 
 static func _resolve_night(g) -> void:
@@ -610,14 +626,15 @@ static func _resolve_night(g) -> void:
 		# result, not a hint (Michael, Dec 21; playtest 73956).
 		# Unseen isn't enough: a resident who walked and was killed out there is missing from the
 		# sightings too, so only those who never went out count (Codex on #1201).
-		var stayed: Array = watched.filter(func(i): return not i in g.w.player_vigil_seen and not g.w.by_id[i].out_last_night)
+		var unsure: bool = may_black_out(g.w)
+		var stayed: Array = unseen_residents(g.w, watched)
 		var stayed_line: String = stayed_home_line(g.w, stayed)
 		if g.w.player_vigil_seen.is_empty():
-			g._narr("You kept watch over %s all night. Nobody stirred." % C.block_name(vig))
+			g._narr(("You kept watch over %s all night. You saw nobody go out." if unsure else "You kept watch over %s all night. Nobody stirred.") % C.block_name(vig))   # the first is a DRAFT for Michael
 			if stayed_line != "":
 				g._narr(stayed_line)
 			GameBoard._facts(g, [{"kind": "vigil", "subject": [], "block": vig, "source": "player", "day": g.w.day, "phase": C.NIGHT,
-				"text": "Night %d lookout on %s: nobody stirred." % [g.w.day, C.block_name(vig)] + ((" " + stayed_line) if stayed_line != "" else "")}])
+				"text": ("Night %d lookout on %s: you saw nobody go out." if unsure else "Night %d lookout on %s: nobody stirred.") % [g.w.day, C.block_name(vig)] + ((" " + stayed_line) if stayed_line != "" else "")}])
 		else:
 			var names: Array = g.w.player_vigil_seen.map(func(i): return g.w.by_id[i].name)
 			g._narr("You kept watch over %s. In the night, %s went out." % [C.block_name(vig), ", ".join(PackedStringArray(names))])
