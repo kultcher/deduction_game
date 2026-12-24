@@ -45,7 +45,8 @@ was measured.
 - **The Demon frame should be a real claimed night walker** where possible.
 - **A known Ill-Omened** is a normal candidate for either frame.
 - **Baseline constants approved:** `MINION_FRAME_KILL_SPARE` 0.5, `FRAME_READING_LEAN` 0.3,
-  `FRAME_PLENTY` 0.6.
+  `FRAME_PLENTY` 0.6. (Dec 23: `FRAME_PLENTY` replaced by `FRAME_ACCUSERS`, three people accusing the frame in
+  public since yesterday; Michael.)
 - **A broken Night Watch off the kill block never shows the Demon frame;** the Minion frame is fine.
 - **Fallback** is today's choice of scapegoat. The Storyteller's setup isn't aimed at frames, and
   the two sides don't collaborate.
@@ -224,7 +225,8 @@ Three steps, each its own PR, each moving golden:
    "readings" part in the morning scores, `FRAME_READING_LEAN` 0.3.
 3. **The brakes** (section 6). Built by Beadle (Dec 12): `EvilFrames.braked`, `brake` and
    `town_chance` (FabricationCheck's neutral listener on the public cards, cached while the record
-   stands), `FRAME_PLENTY` 0.6, noticed on the Demon's Insight roll once a day per frame; braked
+   stands), `FRAME_PLENTY` 0.6 (since Dec 23, `EvilFrames.recent_accusers` and `FRAME_ACCUSERS` 3 in
+   their place), noticed on the Demon's Insight roll once a day per frame; braked
    made-up readings swap to an alternative (`Evil._spare_braked`); a second evil voice turns to the
    other frame (`MindMeeting._mate_accused_today`). The Storyteller's rules call `frame_for(..., true)`.
 

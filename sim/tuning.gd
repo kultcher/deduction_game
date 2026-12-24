@@ -1393,11 +1393,12 @@ class Evil:
 	## frame, an Archivist pair the Minion frame, a Dowser's crowd either), fading as public clears
 	## do. Evil notices each such reading on an Insight roll each morning.
 	const FRAME_READING_LEAN = 0.3
-	## Two frames, step 3, the brakes (Michael, Dec 12): once the town's chance that a frame is
-	## evil, read from the public record as FabricationCheck reads it, reaches this, evil's next lie
-	## goes to the other frame; with both this suspected, its lies and accusations spare everyone.
-	## Noticed on the Demon's Insight roll (FABRICATION_NOTICE_BASE + _INSIGHT x Insight) each day.
-	const FRAME_PLENTY = 0.6
+	## Two frames, step 3, the brakes (Michael, Dec 12): once this many people have accused a frame before
+	## the town since yesterday, evil's next lie goes to the other frame; with both so accused, its lies
+	## and accusations spare everyone. Noticed on the Demon's Insight roll (FABRICATION_NOTICE_BASE +
+	## _INSIGHT x Insight) each day. It was a 60% chance they're evil by the public readings (Michael, Dec 23:
+	## over 46 games that was right 25 times in 61, this 24 in 30).
+	const FRAME_ACCUSERS = 3
 	## The chance evil says it saw its own stolen face, for each night that would pay: it was out on work it can't
 	## explain, on a Changeling script with no Changeling of its own alive (Michael, Dec 22). Once a game at most.
 	const OWN_FACE_FAKE_CHANCE = 0.25

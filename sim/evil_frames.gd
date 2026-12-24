@@ -57,65 +57,19 @@ static func frame(w, kind: String) -> String:
 		return ""
 	return id
 
-## The brakes (section 6; Michael, Dec 12): the town's chance that a frame is evil, by what has
-## been told in public, cached while the public record stands. Not saved: worked out again from the
-## record, so it never moves a draw.
-static var _town_cache: Dictionary = {}
-## Tests only: {id: chance} to stand in for the town's chance.
-static var chance_override: Dictionary = {}
+## The brakes (section 6; Michael, Dec 12 and 23): how many people have accused `id` before the town since
+## yesterday, evil's own among them: what everyone in the room can see. It was the town's chance that they're
+## evil, worked out from the public readings, which missed who distrusts whom (playtest 84166): it often let up on
+## someone the town wasn't sold on.
+static func recent_accusers(w, id: String) -> int:
+	var by: Dictionary = {}
+	for ev in w.public_log:
+		if str(ev.get("kind", "")) == "accusation" and id in ev.get("subjects", []) and int(ev.get("day", -1)) >= w.day - 1:
+			by[str(ev.get("by", ""))] = true
+	return by.size()
 
-## How likely the town would think `id` evil, from the readings shared so far (FabricationCheck's
-## neutral listener on the public cards), or -1 if the record can't be judged.
-static func town_chance(w, id: String) -> float:
-	if id == "" or not w.by_id.has(id):
-		return -1.0
-	if chance_override.has(id):
-		return float(chance_override[id])
-	var FC = load("res://sim/fabrication_check.gd")
-	# The public tellings of readings too: a dead soul's reading counts once told (heard_cards), which
-	# the record key alone doesn't see (Codex on #974).
-	var told: int = w.public_log.filter(func(ev): return str(ev.get("kind", "")) == "reading").size()
-	var base_key: String = "%d|%d|%s|%d" % [w.get_instance_id(), w.day, FC.record_key(w), told]
-	if _town_cache.has(base_key):
-		return float(_town_cache[base_key].get(id, -1.0))
-	if _town_cache.size() > 4096:
-		_town_cache.clear()
-	var RA = load("res://workshop/reason_attribution.gd")
-	# Cache every NPC's posterior from one neutral evaluation per public record (case 58715).
-	# Put requested id first (in case ids[0] matters as conclusion target), then the rest.
-	var all_ids: Array = [id]
-	for p in w.npcs:
-		if p.id != id:
-			all_ids.append(p.id)
-	var post: Dictionary = FC._posteriors(RA.public_view_from_world(w), heard_cards(w), all_ids)
-	_town_cache[base_key] = post
-	return float(post.get(id, -1.0)) if not post.is_empty() else -1.0
-
-## The readings the town has heard, as public cards (Codex on #974). A dead holder's reading counts
-## once a public telling of it is logged (`Evil._heard_publicly`, the readings lean's test), whatever
-## its shared flag: a Medium's retrieval marks it shared before anyone is told, and a friend's relay
-## after the death leaves it unshared. A living holder's counts by its shared flag, as FabricationCheck reads it (a knell, a Sexton's toll
-## are public without a logged reading).
-static func heard_cards(w) -> Array:
-	var FC = load("res://sim/fabrication_check.gd")
-	var Evil = load("res://sim/evil.gd")
-	var out: Array = []
-	for p in w.npcs:
-		for i in range(p.info_log.size()):
-			var e: Dictionary = p.info_log[i]
-			if e.get("disowned", false) or str(e.get("role", "")) in FC.SKIP_ROLES:
-				continue
-			# A dead holder's by a public telling alone, whatever its shared flag says: a friend's relay
-			# leaves it unshared, a Medium's retrieval marks it shared untold (Codex on #974).
-			if p.alive and not e.get("shared", false):
-				continue
-			if not p.alive and not Evil._heard_publicly(w, p.id, e):
-				continue
-			out.append(FC._card(p.id, e, i))
-	return out
-
-## Whether evil has noticed that the town already suspects frame `id` plenty: the town's chance
-## reaches FRAME_PLENTY, and the Demon notices on an Insight roll, drawn once a day per frame from
+## Whether evil has noticed that the town already suspects frame `id` plenty: FRAME_ACCUSERS people have
+## accused them since yesterday, and the Demon notices on an Insight roll, drawn once a day per frame from
 ## its own seeded stream (as the readings lean is), so no other draw moves. Careless evil keeps
 ## piling on: some obvious frames stay in the game for the player to catch (section 6).
 static func braked(w, id: String) -> bool:
@@ -123,7 +77,7 @@ static func braked(w, id: String) -> bool:
 		return false
 	if id == revenant_frame(w):
 		return false  # the town suspecting its Revenant plenty is the point: evil keeps on (Michael, Dec 18)
-	if town_chance(w, id) < Tuning.Evil.FRAME_PLENTY:
+	if recent_accusers(w, id) < Tuning.Evil.FRAME_ACCUSERS:
 		return false
 	var d = w.demon()
 	var ins: float = clampf(float(d.traits.get("insight", 0.5)), 0.0, 1.0) if d != null else 0.5
@@ -182,11 +136,11 @@ static func _log_brake(w, id: String, what: String) -> void:
 	w.evil_plan["brake_logged"] = logged
 	var who: String = w.demon_id if w.by_id.has(w.demon_id) else id
 	var nm: String = w.by_id[id].name if w.by_id.has(id) else id
-	var pct: int = int(round(100.0 * town_chance(w, id)))
+	var many: int = recent_accusers(w, id)
 	if what == "noticed":
-		w.dlog.think(who, "plan", "Evil: the town already suspects %s plenty (about %d%%); it lets up on them." % [nm, pct])
+		w.dlog.think(who, "plan", "Evil: the town already suspects %s plenty (%d have accused them since yesterday); it lets up on them." % [nm, many])
 	elif what == "missed":
-		w.dlog.think(who, "plan", "Evil: didn't notice the town already suspects %s plenty (about %d%%); it keeps on at them." % [nm, pct])
+		w.dlog.think(who, "plan", "Evil: didn't notice the town already suspects %s plenty (%d have accused them since yesterday); it keeps on at them." % [nm, many])
 	elif what.begins_with("to:"):
 		var o: String = what.substr(3)
 		w.dlog.think(who, "plan", "Evil: its next lies go to %s instead of %s." % [w.by_id[o].name if w.by_id.has(o) else o, nm])

@@ -51,6 +51,7 @@ test_confessed_night
 test_confessor_rework
 test_connections_cases
 test_connections_why
+test_contest_batch_parity
 test_contextual_option_badge
 test_control_flow
 test_conversation_nights
