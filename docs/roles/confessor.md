@@ -1,7 +1,7 @@
 # Confessor
 
-**Status:** first draft, for Michael's comments (Dec 23, 2026). Lantern has checked the judge's lines; Beadle hasn't
-checked evil's side yet.
+**Status:** first draft, for Michael's comments (Dec 23, 2026). Lantern has checked the judge's lines, and Beadle
+evil's side.
 Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* it was never written up for
@@ -204,14 +204,18 @@ it knows.
 
 - **The place** is one of the named person's own. For "can't remember", it's one of the places used by whoever evil is
   framing.
-- **It answers "perhaps the Confessor called me" too,** once it has claimed in public. It confirms a teammate, and denies
-  everyone else.
+- **It answers "perhaps the Confessor called me" too,** once it has claimed in public. It confirms a teammate. It denies anyone
+  else, by naming whoever its made-up reading names that night, or by saying whoever came went somewhere else.
+- **It has a cover for its own walks:** asked about a night it was out, it can say it was hearing a confession.
 - **Then it checks itself,** as a Seer bluffer does, and can hold a reading back.
 - **An evil Lamplighter** may shape its count to back a teammate bluffing the Confessor.
 
-**Using the excuse.** An evil person seen out on its night's work may say it was home and blame a summons. It only does so if
-the sighting was on the block of its own workplace or haunts, it has given no other account of that night, and nothing
-else in its defence covers it. It doesn't if everyone who claimed the Confessor had died before that night.
+**Using the excuse.** An evil person seen out on its night's work may say it was home and blame a summons, if the sighting was
+on the block of its own workplace or haunts. It doesn't if everyone who claimed the Confessor had died before that night.
+- **At a nomination,** it does so only if nothing else in its defence covers the walk and it has given no other account of
+  that night. Blaming a Changeling comes first, where that fits. Someone bluffing the Confessor doesn't use the excuse.
+- **Confronted with the sighting,** it picks evenly among the answers that fit: the witness is lying, a Changeling wore its
+  face, or the Confessor called it.
 
 **Faking a dead Confessor.** An evil Medium can invent a late Confessor's reading. If the Demon has been named, 60% of the time
 it clears the Demon. Otherwise it "couldn't remember", at a place used by whoever evil is framing.
@@ -238,7 +242,9 @@ Medium's 60% are written into the code, not in `tuning.gd`.
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | Evil can keep a Confessor poisoned (Dec 23). | Decided, not built yet. Evil can tell from some readings only. A good person named good shows the gift works. A teammate named good shows it's broken. "Can't remember" tells evil nothing, since a summoned teammate doesn't know they were called. | Beadle |
+| 1 | Evil can keep a Confessor poisoned (Dec 23). | Decided, not built yet. Evil can tell from some readings only. A good person named good shows the gift works. A teammate named good shows it's broken. "Can't remember" is only a hint: if no teammate uses that place, the person was good, so the gift is broken or they're Marked. If a teammate does, it tells evil nothing. | Beadle |
 | 2 | A Minion bluffer *tries* to vouch for its Demon (Nov 18). | Its first made-up reading always clears the Demon, and its next always clears another teammate if there is one, unless it holds the reading back. A player who learns this can treat a doubtful Confessor's first name as the Demon. **I'd let a Minion blend in some of the time,** as the Demon and the Scion do. | Michael |
 | 3 | Not ruled | When the Storyteller isn't leaning evil, a broken Confessor always "forgets" an evil person who hasn't claimed a role, so its reading is right. I'd use the same 60% whether they've claimed or not. | Michael |
 | 4 | Not ruled | It summons at random among the people it hasn't called. A Seer goes for the people it most suspects. I'd leave this: a summons isn't really the Confessor's choice, and it keeps a strong gift in check. | Michael |
+| 5 | A bluffer keeps to its own story | It confirms a teammate's excuse without checking its own reading for that night. So it can say it heard Odette's confession, then that it called Merrin the same night. | Beadle, fixing |
+| 6 | The same | With a "can't remember" reading, it says whoever came went somewhere else, even when its reading names that very place. A real Confessor would say someone did come there. | Beadle, fixing |
