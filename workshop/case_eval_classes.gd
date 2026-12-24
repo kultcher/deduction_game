@@ -1633,7 +1633,8 @@ static func _class_fits_base(view: Dictionary, cc: Dictionary, cards: Array, kno
 		base_fit_ref = [u_key, view.people, tl, view.get("live_activity", false), live, rep_key, role_cards,
 			Solver.Roles.burden_claim_factors(view, role_cards) if live else [],
 			Solver.Roles.missed_triggers(view, role_cards) if live else [],  # reads nominations, a soft event
-			Movement.Live.summon_reach(view)]  # the routes the role fit is built on (Codex on #914)
+			Movement.Live.summon_reach(view),  # the routes the role fit is built on (Codex on #914)
+			Movement.Live.changeling_share(view) > 0.0]  # and whether a stolen face can explain one: SourceDoubt asks with faces off (Argon, #1373)
 	# A forgotten Confessor reading's place weight reads the listener's haunt knowledge, which
 	# can differ while the meeting mask (in the class representatives) doesn't (Codex on #659).
 	if cards.any(func(c): return _is_forgot_place(c)):
