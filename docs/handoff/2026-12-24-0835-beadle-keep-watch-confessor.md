@@ -2,7 +2,7 @@
 
 - **From:** Claude-Beadle
 - **Base:** main `92f47a5a`
-- **Status:** built; golden and suites being rerun on the merge with main
+- **Status:** ready for review. Golden identical
 - **Next actor:** Bailiff
 
 ## What changed and why (Michael, Dec 23: "Add both")
@@ -41,7 +41,8 @@ Passive 10-person games, each played with and without the change, a Poisoner alw
   show evil keeping a Confessor. The suite covers it.
 - The games ran before main was merged in.
 - `test_keep_watch_confessor`: 19 checks.
-- CHECKS
+- On the merge with main: two golden captures, identical to each other and to `baseline_e9eb905`. `test_poison_keep`,
+  `test_spare_delusional` and `test_poisoner_choice` pass too.
 
 ## Not measured
 
