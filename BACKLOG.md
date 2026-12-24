@@ -53,7 +53,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   8. Storyteller/director and solvability check
 - [Release readiness](#release-readiness)
   1. Platforms and resolution
-  2. Conversation option buttons overflow at 1280×800
+  2. Conversation option buttons overflow at 1280×800 *
   3. Music licences: check before release
   4. Mid-case save and resume
   5. Remaining sound effects
@@ -121,14 +121,15 @@ Each item goes to Michael through Seneschal before it's built, since some still 
    - **Spiteful:** the hardest to catch, with cover for evil's walks, but always at least one that can be caught.
    - The setting is a lean, not a fixed best set. Evil still chooses who gets which bluff. Forced bluffs in custom games
      are unchanged.
-   - **Building waits for a design note** with which gift catches which bluff and how sets are scored. Vicar writes it from
-     Beadle's and Lantern's notes.
+   - **The design note is written** ([docs/design/tailored_bluffs.md](docs/design/tailored_bluffs.md)). Building waits for
+     Michael's answers to its questions.
 
    Owner **Beadle** (evil's bluffs), with **Lantern** (the Storyteller's choices). `[decided: direction]`
 
 4. **Scoring system** (moved here Dec 24): a score at the end of each case, and why the player lost. **Michael started it on Dec 24.** Herald
    is building the framework: a score screen between the grim reveal and the final tabbed screen, and the score in Past Cases.
    - **Only the actual score for now,** with no "possible score" (Michael, Dec 24). The numbers are placeholders.
+   - **The screen and its wording are approved** (Michael, Dec 24; #1427). Missed bonuses aren't listed, and "Days to spare" is dropped.
    - **What it scores:** identification credit (separating evil alignment, the exact Minion gift and a useful execution), the
      accuracy of guesses, and why the player lost (wrong read, missed, never available, failed to persuade). Confidence marks were
      dropped (Michael, Nov 20).
@@ -395,8 +396,7 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
   right edge of the panel. It's already like that on main; Limner spotted it while building #1126.
   **Rechecked Dec 24 (Herald):** it still happens, but only at 125% scale, the Deck's default. "Present a card…" is cut
   off, and the button beside "Ask about [someone]'s gift…" is almost hidden. At 100% everything fits.
-  **Held:** Michael is thinking of reworking the button formatting anyway, and wants to see whether
-  that changes it first. Related: "Platforms and resolution", above. Owner **Herald**. `[held]`
+  **Cleared to build (Michael, Dec 24).** In progress. Related: "Platforms and resolution", above. Owner **Herald**. `[decided]`
 - **Music licences: check before release** (left from "Credits, licences and a visible version",
   closed Dec 20). The credits are finished (#1149, #1152), but the music licences (Scott Buckley,
   Alexander Nakarada, and the Google Flow track) weren't checked: the artists' sites are blocked
