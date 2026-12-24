@@ -2,8 +2,8 @@
 
 - **Agent:** Claude-Herald
 - **Base:** main at 754e3ec8
-- **Status:** ready for review. **Hold the merge** until Michael approves the wording and the look.
-- **Next actor:** Michael, then Bailiff.
+- **Status:** the look and wording are approved (Michael, Dec 24, through Seneschal). Ready to merge once CI is green.
+- **Next actor:** Bailiff.
 
 ## What changed
 
@@ -18,9 +18,9 @@
 
 ## What scores
 
-- **The town:** the Demon hanged, days to spare (from the game's own last day, 6 or 8), good souls living, Minions hanged.
-- **Your guesses,** from the last guess locked in the daily window: the Demon, each Minion, evil but the wrong kind, and
-  changes of Demon never used. A first Demon already hanged and a risen Scion both count as what they were.
+- **The town:** the Demon hanged, good souls living, Minions hanged. Not days to spare (Michael, Dec 24).
+- **Your guesses,** from the last guess locked in the daily window: the Demon, each Minion, evil but the wrong kind (the
+  right Demon as the wrong kind of Demon too; Michael, Dec 24), and changes of Demon never used. A first Demon already hanged and a risen Scion both count as what they were.
 - **Deeds:** a ward that held, a win with three left, an information gift alive at the end.
 - **For the love of it:** everyone spoken with, everyone's haunts learned, never voting to hang a good soul, being well liked.
 
@@ -30,10 +30,11 @@
 - "Well Liked" is an average rapport of 0.65 among the living: a placeholder, like the points.
 - If the hidden grimoire was opened during the case, the guesses score nothing. The rest does.
 - Hanging the first Demon when a Scion then rises earns nothing of its own yet.
-- "Still to earn" lists only missed bonuses, never the Demon, a Minion or a guess. Michael has been asked whether to keep it.
+- Naming the right Demon with no kind said, where the script has several, earns the partial points too.
 
 ## Left for later
 
+- **What wasn't earned** is never listed (Michael, Dec 24).
 - **Not shown:** a good case, clemency, calling out a lie or a poisoned reading, exposing a bluff, turning the town, points for
   evil types, the burden guess, and the difficulty multiplier.
 - **"Why you lost"** needs a way to tell the reasons apart (Lantern, Quill). The sheet keeps an empty place for it.
@@ -49,12 +50,9 @@ Codex is over its limit, so a fresh Claude review stood in. It found nothing blo
 - A ward that saves one person twice names them once, and long lines wrap.
 - `DESIGN.md` and the README's code map are up to date.
 
-**For Michael:** the right Demon named as the wrong kind of Demon (only on a script with several) scores in full, but the final
-screen marks it wrong. Full points, or partial?
-
 ## Measured
 
-- `test_score` (new, 51 checks); the reveal, archive, sound, tooltip and help suites pass.
+- `test_score` (new, 53 checks); the reveal, archive, sound, tooltip and help suites pass.
 - Golden is identical on all five seeds, after the review fixes too.
-- Two seven-person games played to the end by a script both scored 48, on losses.
+- Two seven-person games played to the end by a script both scored 48, on losses (before the last rule changes, which don't touch them).
 - On screen at 1920x1080 and at the Steam Deck's size and default scale.

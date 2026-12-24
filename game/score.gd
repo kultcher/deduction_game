@@ -1,7 +1,7 @@
 ## The case's score (Michael, Dec 24; docs/design/scoring.md): everything that earns points, and what this case earned.
 ## Works from the finished game and changes nothing in it. The sheet that shows it is ui/reveal/score_view.gd.
 ## Only what went right scores, and nothing is ever taken away. The points are placeholders (Michael, Dec 24: "Don't
-## worry too much about the numbers for the moment"), and the words are drafts for Michael.
+## worry too much about the numbers for the moment"), and the words are approved (Michael, Dec 24).
 extends RefCounted
 
 const C = preload("res://sim/content.gd")
@@ -13,7 +13,6 @@ const VERSION := 1
 ## Each objective: its group on the sheet, and its points (each, where it can be earned more than once).
 const POINTS := {
 	"demon_hanged": ["town", 100],
-	"days_left": ["town", 15],
 	"good_alive": ["town", 5],
 	"minion_hanged": ["town", 20],
 	"named_demon": ["guesses", 30],
@@ -30,14 +29,12 @@ const POINTS := {
 }
 const GROUPS := {"town": "The town", "guesses": "Your guesses", "deeds": "Deeds", "extras": "For the love of it"}
 const ON_THE_RIGHT := ["guesses", "extras"]
-## Bonuses worth telling a player about when they weren't earned. Never the Demon, a Minion or a guess.
-const STILL_TO_EARN := {"ward_held": "A ward that held", "eyes_open": "Eyes still open", "man_about_town": "Man About Town",
-	"lay_of_the_land": "Lay of the Land", "good_judgement": "Good Judgement", "well_liked": "Well Liked"}
 ## The living's average rapport with you that counts as being well liked.
 const WELL_LIKED := 0.65
 
 
-## {"version", "total", "groups": [{"title", "got", "right", "rows": [{"id", "what", "how", "points"}]}], "missed": [names]}.
+## {"version", "total", "groups": [{"title", "got", "right", "rows": [{"id", "what", "how", "points"}]}]}. Only what was
+## earned: nothing says what wasn't (Michael, Dec 24).
 ## `picks` is the last guess locked in the daily window (DailyGuess.locked: the Demon's circle, then the Minions'), and
 ## `changes_left` how many changes of the Demon were never used, and `locked_day` the day of that last guess.
 static func build(g, picks: Array, changes_left: int, locked_day: int) -> Dictionary:
@@ -49,9 +46,7 @@ static func build(g, picks: Array, changes_left: int, locked_day: int) -> Dictio
 		var mine: Array = rows.filter(func(r): return POINTS[r.id][0] == key)
 		if not mine.is_empty():
 			groups.append({"title": GROUPS[key], "right": key in ON_THE_RIGHT, "rows": mine, "got": mine.reduce(func(n, r): return n + r.points, 0)})
-	var earned: Array = rows.map(func(r): return r.id)
-	return {"version": VERSION, "total": groups.reduce(func(n, x): return n + x.got, 0), "groups": groups,
-		"missed": STILL_TO_EARN.keys().filter(func(id): return not id in earned).map(func(id): return STILL_TO_EARN[id])}
+	return {"version": VERSION, "total": groups.reduce(func(n, x): return n + x.got, 0), "groups": groups}
 
 
 static func _row(id: String, what: String, how: String, times: int = 1) -> Dictionary:
@@ -62,9 +57,6 @@ static func _town(w) -> Array:
 	var out: Array = []
 	if w.winner == "good":
 		out.append(_row("demon_hanged", "The Demon hanged", "%s, on day %d" % [w.demon().name, w.day]))
-		var left: int = w.max_days - w.day
-		if left > 0:
-			out.append(_row("days_left", "A day to spare" if left == 1 else "%d days to spare" % left, "The town had until day %d" % w.max_days, left))
 		var living: int = w.living_good().size()
 		if living > 0:
 			out.append(_row("good_alive", "Good souls living", "%d of %d" % [living, w.npcs.filter(func(n): return not n.is_evil()).size()], living))
@@ -84,16 +76,19 @@ static func _guesses(w, picks: Array, changes_left: int, locked_day: int) -> Arr
 			continue
 		var type: String = str(picks[i].get("type", ""))
 		# Whoever was the Demon at any time counts, a first Demon already hanged or a risen Scion (the Scion credit rule).
-		if i == 0 and n.id in [w.demon_id, w.first_demon_id]:
+		# The right Demon as the wrong kind earns less, as for a Minion (Michael, Dec 24).
+		var a_demon: bool = n.id in [w.demon_id, w.first_demon_id]
+		if i == 0 and a_demon and type == str(n.role):
 			out.append(_row("named_demon", "You named the Demon", n.name))
 		elif i > 0 and n.id in w.initial_minion_ids and type == _dealt_role(w, n):
 			out.append(_row("named_minion", "You named a Minion", "%s, the %s" % [n.name, C.role_name(type)]))
 		elif evil_when(n, locked_day):
-			var truly: String = "%s was the %s" % [n.name, C.role_name(_dealt_role(w, n))]
-			var said: String = type if type != "" else ("demon" if i == 0 else "")
+			var part: String = str(n.role) if i == 0 and a_demon else _dealt_role(w, n)
+			var truly: String = "%s was the %s" % [n.name, C.role_name(part)]
+			var said: String = type if type != "" else ("demon" if i == 0 and not a_demon else "")
 			if n.turned_day >= 0:
 				truly = "%s was turned by the Revenant's curse" % n.name
-			elif said != "" and said != _dealt_role(w, n):
+			elif said != "" and said != part:
 				truly += ", not the " + C.role_name(said)
 			out.append(_row("named_evil", "Evil, but not that kind" if said != "" else "You knew them for evil", truly))
 	if changes_left > 0 and not picks.is_empty() and str(picks[0].get("id", "")) != "":
@@ -118,12 +113,12 @@ static func _deeds(w) -> Array:
 	var out: Array = []
 	var saves: int = w.ward_saves.size()
 	if saves > 0:
-		out.append(_row("ward_held", STILL_TO_EARN.ward_held, "It saved %s" % _names(w.npcs.filter(func(n): return w.ward_saves.any(func(s): return s.target == n.id))), saves))
+		out.append(_row("ward_held", "A ward that held", "It saved %s" % _names(w.npcs.filter(func(n): return w.ward_saves.any(func(s): return s.target == n.id))), saves))
 	if w.winner == "good" and w.living().size() + 1 <= 3:
 		out.append(_row("last_day", "Won at the last", "Only three were left"))
 	var eyes: Array = w.living_good().filter(func(n): return str(C.ROLES[n.role].get("kind", "")) == "info" and not C.ROLES[n.role].get("first_night", false))
 	if not eyes.is_empty():
-		out.append(_row("eyes_open", STILL_TO_EARN.eyes_open, ("%s, the %s, lived to the end" % [eyes[0].name, C.role_name(eyes[0].role)]) if eyes.size() == 1 else "%s lived to the end" % _names(eyes)))
+		out.append(_row("eyes_open", "Eyes still open", ("%s, the %s, lived to the end" % [eyes[0].name, C.role_name(eyes[0].role)]) if eyes.size() == 1 else "%s lived to the end" % _names(eyes)))
 	return out
 
 
@@ -131,16 +126,16 @@ static func _extras(g) -> Array:
 	var w = g.w
 	var out: Array = []
 	if w.npcs.all(func(n): return n.talked_day >= 0):
-		out.append(_row("man_about_town", STILL_TO_EARN.man_about_town, "You spoke with everyone in private"))
+		out.append(_row("man_about_town", "Man About Town", "You spoke with everyone in private"))
 	if w.npcs.all(func(n): return n.haunts.all(func(l): return l in g.known_haunts.get(n.id, []))):
-		out.append(_row("lay_of_the_land", STILL_TO_EARN.lay_of_the_land, "You learned where everyone spends their time"))
+		out.append(_row("lay_of_the_land", "Lay of the Land", "You learned where everyone spends their time"))
 	# It takes at least one vote to hang: never voting isn't judgement.
 	var hung: Array = g.influence.events.filter(func(e): return e.kind == "ballot" and e.data.player_yes)
 	if not hung.is_empty() and hung.all(func(e): return e.data.evil):
-		out.append(_row("good_judgement", STILL_TO_EARN.good_judgement, "You never voted to hang a good soul"))
+		out.append(_row("good_judgement", "Good Judgement", "You never voted to hang a good soul"))
 	var living: Array = w.living()
 	if not living.is_empty() and living.reduce(func(sum, n): return sum + n.trust, 0.0) / living.size() >= WELL_LIKED:
-		out.append(_row("well_liked", STILL_TO_EARN.well_liked, "The town is fond of you"))
+		out.append(_row("well_liked", "Well Liked", "The town is fond of you"))
 	return out
 
 

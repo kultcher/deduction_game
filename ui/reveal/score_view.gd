@@ -1,12 +1,11 @@
 ## The score: one sheet between the grim reveal's last card and its final screen (Michael, Dec 24; docs/design/scoring.md).
-## It draws what it's given ({"total", "groups", "missed"}) and knows no points or rules: those are
-## game/score.gd's. Every line on it is DRAFT wording for Michael.
+## It draws what it's given ({"total", "groups"}) and knows no points or rules: those are
+## game/score.gd's. The wording is approved (Michael, Dec 24).
 extends PanelContainer
 
 const UITheme = preload("res://ui/theme.gd")
 
 const TITLE := "The reckoning"
-const MISSED := "Still to earn: %s."
 const COUNT_SECONDS := 1.1
 const WIDE := 1240.0
 const NARROW := 860.0   # below this the two columns become one
@@ -46,12 +45,6 @@ func build(score: Dictionary, reduced: bool = false, room: float = WIDE) -> void
 		side.custom_minimum_size.x = (wide - 60.0 - 48.0) / 2.0 if wide >= NARROW else 0.0
 	for i in score.groups.size():
 		_group(sides[int(score.groups[i].get("right", false))], score.groups[i])
-	if not score.missed.is_empty():
-		_rule(box)
-		var m := _label(box, MISSED % ", ".join(PackedStringArray(score.missed)), 17, "ink_soft")
-		m.name = "Missed"
-		m.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		m.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if not reduced:
 		_count_up(int(score.total))
 

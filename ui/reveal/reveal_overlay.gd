@@ -19,10 +19,10 @@ const C = preload("res://sim/content.gd")
 
 ## Wording (Michael, Nov 21: approved).
 const NEXT = "Next"
-const SKIP = "Skip to the score"         # DRAFT for Michael
+const SKIP = "Skip to the score"
 const SKIP_NO_SCORE = "Skip to the end"  # a saved case from before scoring
-const TO_GRIMOIRE = "Open the grimoire"  # DRAFT for Michael
-const TO_SCORE = "Back to the score"     # DRAFT for Michael
+const TO_GRIMOIRE = "Open the grimoire"
+const TO_SCORE = "Back to the score"
 const FINAL_TITLE = "The grimoire"
 const WATCH_AGAIN = "Watch again"
 const CLOSE = "Close"

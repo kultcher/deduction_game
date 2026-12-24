@@ -218,6 +218,6 @@ const GUIDES = [
 		"blurb": "Quick definitions of the game's terms.",
 		"aliases": ["terms", "definitions", "pressure", "registration"]},
 	{"id": "scoring_progression", "title": "Scoring and Progression",
-		"blurb": "What you're scored on at the end of a case.",   # DRAFT for Michael
+		"blurb": "What you're scored on at the end of a case.",
 		"aliases": ["scoring", "progression", "score"]},
 ]

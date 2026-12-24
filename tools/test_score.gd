@@ -55,6 +55,7 @@ func _run() -> void:
 	_lost()
 	_scion()
 	_turned()
+	_demon_kind()
 	if over != null:
 		await _screens(over)
 	print("Score: %d checks, %d failures" % [checks, fails])
@@ -85,12 +86,11 @@ func _won():
 	var got: Dictionary = _rows(sheet)
 	var living: int = w.living_good().size()
 	check(got.get("demon_hanged", 0) == 100 and got.get("minion_hanged", 0) == 20, "the Demon and one Minion hanged")
-	check(got.get("days_left", 0) == 15 * (w.max_days - 3), "days to spare count from the town's own limit, day %d" % w.max_days)
 	check(got.get("good_alive", 0) == 5 * living and living > 0, "each good soul living")
 	check(got.get("named_demon", 0) == 30 and got.get("named_minion", 0) == 15 and got.get("named_evil", 0) == 8, "the Demon named, a Minion named, and another named evil as the wrong kind")
 	check(got.get("changes_unused", 0) == 10, "both changes of Demon unused")
 	check(not got.has("ward_held") and not got.has("last_day") and not got.has("good_judgement"), "no ward, no last day, and no vote cast to judge")
-	check("A ward that held" in sheet.missed and not "The Demon hanged" in sheet.missed, "the missed list holds bonuses only")
+	check(not sheet.has("missed"), "and nothing says what wasn't earned")
 	check(sheet.total == got.values().reduce(func(a, b): return a + b, 0) and sheet.groups.all(func(x): return x.got > 0 and x.rows.all(func(r): return r.points > 0)), "the total is the sum of its rows, and every row adds (%d)" % sheet.total)
 	w.ward_saves.append({"target": f.good[1].id, "night": 2})   # as the night records a kill the player's ward stopped
 	check(_rows(_sheet(g)).get("ward_held", 0) == 15, "a ward that stopped a kill")
@@ -139,7 +139,7 @@ func _lost() -> void:
 	check(w.game_over and w.winner == "evil", "a loss")
 	var got: Dictionary = _rows(_sheet(f.g))
 	check(got.get("named_demon", 0) == 30 and got.get("minion_hanged", 0) == 20, "a loss still scores the Demon named and a Minion hanged")
-	check(not got.has("demon_hanged") and not got.has("days_left") and not got.has("good_alive") and not got.has("last_day"), "and nothing that needs a win")
+	check(not got.has("demon_hanged") and not got.has("good_alive") and not got.has("last_day"), "and nothing that needs a win")
 	check(not got.has("named_evil") and not got.has("named_minion"), "a good soul named as a Minion earns nothing, and costs nothing")
 
 ## A Scion that rose: it was the Minion it was dealt as, and it's the Demon now.
@@ -162,6 +162,22 @@ func _scion() -> void:
 	check(not got.has("minion_hanged"), "the first Demon hanged isn't a Minion hanged")
 	var step: Dictionary = RevealPlan.step_for(f.g, sc, DailyGuess.verdict(f.g))
 	check(step.guess_correct, "and the final screen agrees about the Scion")
+
+## The right Demon, on a script with two kinds: the exact kind, the other kind, and no kind said.
+func _demon_kind() -> void:
+	var f: Dictionary = _deal()
+	var w = f.w
+	w.day = 2
+	var mine: String = w.demon().role
+	var other: String = "breathstealer" if mine != "breathstealer" else "demon"
+	w.case_script.demons = [mine, other]   # injected: the deal's own script may hold one kind
+	for x in [[mine, "named_demon", 30, true], [other, "named_evil", 8, false], ["", "named_evil", 8, true]]:
+		if f.g.has_meta(DailyGuess.META_LOCKED):
+			f.g.remove_meta(DailyGuess.META_LOCKED)
+		DailyGuess.apply(f.g, [{"id": w.demon_id, "type": x[0]}, {"id": "", "type": ""}, {"id": "", "type": ""}])
+		var sheet: Dictionary = _sheet(f.g)
+		var step: Dictionary = RevealPlan.step_for(f.g, w.demon(), DailyGuess.verdict(f.g))
+		check(_rows(sheet).get(x[1], 0) == x[2] and step.guess_correct == x[3], "the Demon named as %s: %d (%s), and the final screen agrees" % [x[0] if x[0] != "" else "no kind in particular", x[2], _how(sheet, x[1])])
 
 ## Turned by the Revenant's curse, or freed of it: what counts is what they were when the guess was locked.
 func _turned() -> void:
