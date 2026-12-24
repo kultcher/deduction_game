@@ -109,9 +109,9 @@ MOUTH = dict(
     top=[(0, -1), (0.13, -7.4), (0.35, -10.3), (0.58, -10.1), (0.8, -6.0), (1, 0)],
     line=[(0, 0), (0.12, -0.4), (0.27, -0.7), (0.49, -1.5), (0.76, -1.7), (1, 0)],
     # widest under the nose, not toward the cheek: he faces left (Michael, Dec 23)
-    opening=[(0, 0), (0.1, 0.45), (0.3, 1), (0.5, 0.9), (0.75, 0.35), (1, 0)],
-    # the lower lip thins at the far end as it does at the near one (Michael, Dec 23)
-    bottom=[(0, 0), (0.08, 4.5), (0.18, 9.0), (0.32, 12.0), (0.48, 11.0), (0.66, 6.3), (0.86, 2.3), (1, 0)],
+    opening=[(0, 0), (0.1, 0.45), (0.3, 1), (0.48, 0.8), (0.72, 0.3), (1, 0)],
+    # the lower lip is fullest over the top of the goatee, and thins toward both corners (Michael, Dec 23)
+    bottom=[(0, 0), (0.08, 5.0), (0.17, 9.4), (0.25, 11.7), (0.32, 12.2), (0.39, 11.6), (0.49, 8.8), (0.63, 5.4), (0.82, 2.2), (1, 0)],
     crease=1.1,
     colours=dict(
         hole=(70, 26, 20),
@@ -124,7 +124,7 @@ MOUTH = dict(
         ("small", dict(opn=3.5)),
         ("open", dict(opn=7, teeth=2, lift=1)),
         ("wide", dict(opn=10, teeth=3, lift=0)),
-        ("oh", dict(opn=9, lift=1, gap=(0.0, 0.74))),
+        ("oh", dict(opn=9, lift=1, gap=(0.0, 0.64))),
     ],
 )
 
