@@ -84,9 +84,8 @@ waits for the sweep of main to be read, because the bump mostly helps good, and 
   Picks about people other than the accused count when they meet that.
 - No extra cost for waffling.
 
-**One reading of the third rule to confirm before building:** it is written here for the answer the player *picked*. If it were
-judged on the *right* answer instead, a wrong pick could cost nothing whenever the right one didn't help the case, so
-guessing would be free.
+The third rule judges the answer the player *picked* (confirmed Dec 24). Judged on the *right* answer, a wrong pick would cost
+nothing whenever the right one didn't help the case, so guessing would be free.
 
 - **Score:** a right pick earns 1 - *p*, a wrong one loses *p*, with *p* from everything on the player's own board. In 14
   towns a right pick earned 0.37 on average, and always picking the likeliest option about zero.
