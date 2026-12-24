@@ -467,7 +467,10 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **At the murder** a good soul who really walked there is named late, since being seen there hurts them. It clears someone instead.
 - **"Wasn't there"** prefers someone who lives on that block. A sound gift never says it of someone who walked there behind a stolen face.
 - **A night nobody can be seen** (Vindictus) reads like any quiet one: always "wasn't".
-- **Broken:** never true when a false answer can be given, and never clears evil's Demon frame. Its harmful answers clear the Demon or show the Demon frame at a murder; elsewhere they show the Demon while it hunted another block, or else evil's Minion frame out walking. Leaning evil it gives those; otherwise about half the time, and another false one the rest.
+- **Broken: wrong three times in four,** whichever way the Storyteller leans, so nobody can simply turn it round (Michael, Dec 24). The rest of
+  the time it says something true and useless: "wasn't" about someone the town already trusts (its less suspected half) and
+  wouldn't expect out, such as a well-trusted Clerk. With nobody like that, it gives the least telling true answer there is.
+- **When it's wrong,** it never clears evil's Demon frame, and nor does a useless answer. Its harmful answers clear the Demon or show the Demon frame at a murder; elsewhere they show the Demon while it hunted another block, or else evil's Minion frame out walking. Leaning evil it gives those; otherwise about half the time, and another false one the rest.
 
 ## Warden
 

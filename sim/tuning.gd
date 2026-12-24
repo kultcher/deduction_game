@@ -161,6 +161,7 @@ class Storyteller:
 	## A broken Seer's yes-or-no comes out wrong this often under a neutral lean, so poison
 	## usually does something without making the answer simply invertible (Michael, Dec 6).
 	## Also every other broken yes-or-no gift: the Surveyor, Magistrate and Registrar (Michael, Dec 7).
+	## And the Wakeman, which says something true but useless the rest of the time (Michael, Dec 24).
 	## Leaning evil, a gift with an answer of its own gives that instead (the Surveyor's only for an
 	## all-good block; Michael, Dec 22).
 	const SEER_BROKEN_WRONG = 0.75

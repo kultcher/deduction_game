@@ -134,6 +134,32 @@ func _harmful(w, block: String, wrong: Array) -> Array:
 	return out
 
 
+## True answers that tell the town next to nothing, for a broken gift that comes out right: "wasn't there" about someone
+## it already trusts and wouldn't expect out (Michael, Dec 24: "show something useless, like that an already
+## well-trusted Clerk wasn't seen out, which everyone probably already assumes"). With nobody like that, the least
+## telling true answers there are. Never one that clears evil's Demon frame (Michael, Dec 12).
+func _useless(w, block: String, right: Array, demon_frame: String) -> Array:
+	var ST = load("res://sim/storyteller.gd")
+	var rank: Array = ST.town_rank(w)
+	var telling := func(o: Dictionary) -> int: return _telling(w, o, block, ST.is_trusted(rank, o.who))
+	var pool: Array = right.filter(func(o): return o.out or o.who != demon_frame)
+	if pool.is_empty():
+		return []
+	var least: int = pool.map(telling).min()
+	return pool.filter(func(o): return telling.call(o) == least)
+
+
+## How much a true answer tells the town, 0 for nothing it didn't assume.
+static func _telling(w, o: Dictionary, block: String, trusted: bool) -> int:
+	var m = w.by_id[o.who]
+	if o.out:
+		return 16
+	var framed: bool = load("res://sim/evil_frames.gd").is_frame(w, m.id) or m.id == str(w.evil_plan.get("scapegoat", ""))
+	var walks: bool = (m.claim_public and bool(content().ROLES.get(m.claimed_role, {}).get("night_walk", false))) \
+		or m.id in load("res://sim/burdens.gd").public_claimants(w, "unrequited")
+	return 8 * int(m.is_evil() or framed) + 4 * int(not trusted) + 2 * int(walks) + int(m.home_block == block)
+
+
 func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 	var block: String = ctx.get("wake_block", "")
 	if block == "":
@@ -147,10 +173,18 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 		# No broken reading clears evil's Demon frame (Michael, Dec 12).
 		var wrong: Array = _options(w, n, block, faces, true).filter(func(o): return o.out or o.who != frame)
 		var harmful: Array = _harmful(w, block, wrong)
-		if not wrong.is_empty():
+		var useless: Array = _useless(w, block, right, frame)
+		# Wrong three times in four, whichever way the Storyteller leans, so nobody who knows it's broken can simply turn
+		# its answer round (Michael, Dec 24); the rest of the time it's true and useless.
+		var wrong_rate: float = Tuning.Storyteller.SEER_BROKEN_WRONG
+		var errs: bool = not wrong.is_empty() and (useless.is_empty() or (st.choose_chance(w, "wakeman_broken_wrong", wrong_rate, true, {"for": n.id}, false, true, wrong_rate) \
+			if st != null else w.chance(wrong_rate)))
+		if errs:
 			picked = st.choose_mistaken(w, "wakeman_broken", harmful, wrong.filter(func(o): return not (o in harmful)), {"for": n.id, "block": block}) \
 				if st != null else w.pick(wrong)
-		if picked != null and st != null:
+		elif not useless.is_empty():
+			picked = st.choose(w, "wakeman_useless", useless, Callable(), {"for": n.id, "block": block}) if st != null else w.pick(useless)
+		if errs and st != null:
 			st.note_reading(w, st.broken_cause(n), n, [picked.who], picked.out, not picked.out)
 	if picked == null:
 		if right.is_empty():

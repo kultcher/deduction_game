@@ -7,6 +7,7 @@ const C = preload("res://sim/content.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const Validity = preload("res://workshop/live_assessment_validity.gd")
 const Mind = preload("res://sim/mind.gd")
+const Tuning = preload("res://sim/tuning.gd")
 
 var checks := 0
 var fails := 0
@@ -122,10 +123,30 @@ func _run() -> void:
 	st.lean = "evil"
 	st.mode = "evil"
 	_night(w, [[demon, "docks"], [good[0], "docks"]])
-	var broken: Array = _reads(w, wm, "docks", 60)
-	check(broken.all(func(e): return not e["true"]), "poisoned, it's never true")
+	var all_broken: Array = _reads(w, wm, "docks", 400)
+	var broken: Array = all_broken.filter(func(e): return not e["true"])
+	var useless: Array = all_broken.filter(func(e): return e["true"])
+	# 400 answers from this one deal, expected wrong at the Seer's rate; 0.07 is about three times the draw's own spread.
+	check(absf(broken.size() / 400.0 - Tuning.Storyteller.SEER_BROKEN_WRONG) < 0.07, "poisoned and leaning evil, it's wrong three times in four (%d of 400), so it can't simply be turned round" % broken.size())
+	var ST = load("res://sim/storyteller.gd")
+	var rank: Array = ST.town_rank(w)
+	var expected := func(e) -> bool:   # what the town already assumes: a trusted good soul, not one who walks or evil frames
+		var m = w.by_id[e.data.who]
+		return not e.data.out and ST.is_trusted(rank, m.id) and not m.is_evil() and not frames.is_frame(w, m.id) and not (m.claim_public and C.ROLES.get(m.claimed_role, {}).get("night_walk", false))
+	check(not useless.is_empty() and useless.all(expected), "the rest of the time, it didn't see someone the town already trusts: %s" % [useless.map(func(e): return e.data.who).reduce(func(a, x): return a if x in a else a + [x], [])])
 	check(broken.all(func(e): return (e.data.out and e.data.who == frame) or (not e.data.out and e.data.who == demon.id)), "and leaning evil at the murder, it clears the Demon or sees evil's frame there")
-	check(broken.all(func(e): return e.data.out or e.data.who != frame), "never clearing that frame")
+	check(all_broken.all(func(e): return e.data.out or e.data.who != frame), "never clearing that frame")
+	# Nobody the town trusts who'd be thought at home: the least telling true answer. Injected: every trusted soul claims a night walk.
+	var kept_claims: Array = w.npcs.map(func(m): return [m, m.claimed_role, m.claim_public])
+	for m in w.living():
+		if ST.is_trusted(rank, m.id):
+			m.claimed_role = "lamplighter"
+			m.claim_public = true
+	useless = _reads(w, wm, "docks", 100).filter(func(e): return e["true"])
+	check(not useless.is_empty() and useless.all(func(e): return not e.data.out and not w.by_id[e.data.who].is_evil() and ST.is_trusted(rank, e.data.who)), "with nobody like that, still a trusted soul it didn't see, before one the town doubts")
+	for k in kept_claims:
+		k[0].claimed_role = k[1]
+		k[0].claim_public = k[2]
 	wm.poisoned = false
 	var ids: Array = w.npcs.map(func(p): return p.id)
 	var receipt := func(d: Dictionary) -> Dictionary: return {"kind": "info", "source": wm.id, "observed_at": {"day": 1, "phase": "night"}, "content": {"role": "wakeman", "data": d}}

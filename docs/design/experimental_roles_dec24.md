@@ -49,6 +49,8 @@ wasn't**.
 - **When the gift works,** the choice generally helps good: it catches an evil person out, or confirms a good walker, or a good
   person who stayed in and whom evil has framed.
 - **When it's broken,** the opposite: it feeds evil's case against a good person, or clears the Demon, above all at a murder scene.
+  It's wrong three times in four, so nobody can simply turn it round. The rest of the time it says something true and useless, "like that an
+  already well-trusted Clerk wasn't seen out" (Michael, Dec 24; the rate is Seneschal's reading of it).
 
 **What changes from the Night Watch:** one name instead of a full list. So nobody is cleared by being left off it. The Night
 Watch is also the slowest gift for the judge to weigh, because its list speaks about everyone. One name should be lighter,
@@ -140,7 +142,5 @@ afterwards. It has to be done before any of the three leaves the experimental sc
   how it meets the other night walkers, and what the player can do with it.
 - **The Diviner and the Wakeman together.** In 21 ten-person games with no player, good won 13 with the Dowser and Night Watch, 13 with only
   the Diviner swapped in, 12 with only the Wakeman, and 8 with both. Chance alone would give a drop like
-  that about one time in six, but it's worth settling whether the
-  two should share a script. Michael's call, with more games.
-- **A broken Wakeman is never right** when it can be wrong. A broken Seer or Diviner is wrong three times in four, so nobody can simply
-  turn it round (Michael, Dec 6). I'd use the same rate here. *(Proposed)*
+  that about one time in six. **They may share a script** (Michael, Dec 24).
+- **A broken Wakeman** is now right one time in four, with something useless (Michael, Dec 24; section 2).
