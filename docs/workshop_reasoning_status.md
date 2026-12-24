@@ -361,8 +361,11 @@ Recency is attention-only (`sim/recency.gd`):
   clears), and whether and why it broke off. A refusal is remembered too, so it never draws again.
   While a commitment stands and a Poisoner lives, the Poisoner leans to them (not on a night the gift
   is idle) and the Demon spares them. It ends when a reading from a poisoned night still came out true
-  against evil, the gift is spent for good, or evil takes them for Delusional. Evil's choices only: no
-  good mind's beliefs change.
+  against evil, the gift is spent for good, or evil takes them for Delusional. A Night Watch and a Confessor
+  count too (Michael, Dec 23): evil judges a Night Watch's list by where its own people were that night, and a Confessor's
+  reading by whom it names, or by whether any of evil's use the place when it can't remember
+  (`FabricationCheck.keep_true`, from `evil_plan.team_then`). Neither makes evil take them for Delusional. Evil's
+  choices only: no good mind's beliefs change.
 - **The family of a gift someone hinted at** (Michael, Dec 22; Codex on #1308): evil told a hint in private
   remembers which family it named, on its record of the threat, and teammates pool it. It's read only when an
   evil soul drops a Lamplighter bluff, having learned a Night Watch is in play, and has to guess at another
@@ -666,9 +669,12 @@ not NPC memory of the answer as a fact.
   doors, once they've owned the walk. On trial or answering a case before the town, at once when that's where they own it. In private, they tell the player when asked about that night. Reported seen
   out that night, they answer with it every time. Evil that was out on work it can't explain may say it too, on 1 in 4 of those nights
   and once a game at most, with no Changeling of its own alive (`sim/own_face.gd`).
-- **Once the Changeling is really known to be dead, later nights have no stolen faces** (Michael, Dec 22):
+- **Once the Changeling is really known to be dead, later nights have hardly any stolen faces** (Michael, Dec 22 and 23):
   by the listener's own Gravedigger or Executor reading, or one from someone publicly proven innocent.
   Anyone else's word leaves the faces as they were. (`mark_faces_end` in `workshop/live_activity_profiles.gd`.)
+  A stolen face is then only as likely as that reading is to be wrong: its gift may have been poisoned or Delusional, and
+  where only the Demon's visit speaks for the reader, there's the usual 5% that they're evil. Someone a Martyr died for has no
+  such 5%.
 
 Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_evidence.gd`, `WorkshopBridge.capture` in
 `game/workshop_bridge.gd`, `LiveAssessment.prepare`, and `CaseEval.evaluate`.
@@ -750,6 +756,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   over what it says of them too. The same for a Confessor's summons, a Lamplighter's
   count and a Monitor's report. Each unnamed teller also keeps their own times.
   `test_second_hand_readings`, `test_contest_batch_parity`. (#1406)
+- **2026-12-24 (a dead Changeling, softer; Michael, Dec 23):** Once a trusted reading named a dead soul as the Changeling, later
+  nights had no stolen faces at all. → They have as many as that reading may be wrong. `test_own_face_judge`. (#1405)
 - **2026-12-24 (a reading heard only second-hand; Michael, Dec 23; seed 3003):** A reading someone passed
   on was taken as its reader's own words, so evil's invention for the dead was blamed on the dead. →
   Where everyone who passed it on is evil, it says nothing of its reader. `test_second_hand_readings`. (#1376)
