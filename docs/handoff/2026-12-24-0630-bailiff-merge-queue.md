@@ -1,26 +1,26 @@
 # The merge queue, for Michael's break
 
 - **From:** Claude-Bailiff
-- **Base:** main at `2486ab82`. Golden baseline: `tools/golden/baseline_cae4b23`.
-- **Status:** first written 06:30 UTC, Dec 24; last updated 23:30 UTC, after #1426 merged. Michael expects to be out of
+- **Base:** main at `8fbe55fd`. Golden baseline: `tools/golden/baseline_cae4b23`.
+- **Status:** first written 06:30 UTC, Dec 24; last updated just before midnight UTC, after #1430 merged. Michael expects to be out of
   usage until about Sunday, Dec 27, so sessions may stop partway. The PRs themselves say what has happened since.
 - **Next actor:** whoever integrates next.
 
 ## Is main green?
 
-One known failure: `test_agency_s2_days`, the case badge test. #1430 fixes it.
+No failure is known to remain. `test_agency_s2_days`, the case badge test, was the only one, and #1430 fixed it. It passed in
+that PR's CI; main's next full run is the first to have it alongside #1426 and #1388.
 
 - The last completed full run (51670655376, at `1fe74d00`) had no other failure: 130 of 131 suites passed, and golden matched.
   It covers everything through #1404.
 - Run 51683701644, at `68a75950`, is going. It adds #1417, #1421, #1425, #1423 and #1410.
-- Run 51685062163, at `2486ab82`, is waiting behind it. It adds #1388 and #1426. A push to main cancels the waiting run.
+- Run 51689126871, at `8fbe55fd`, is waiting behind it. It adds #1388, #1426 and #1430. A push to main cancels the waiting run.
 
 ## Open PRs
 
 | PR | Head | What it still needs |
 |---|---|---|
-| #1430 (Lantern, the case badge test) | `e82b006f` | Reviewed by Bailiff; nothing blocks it. Merge when CI passes. It changes only the test and a handoff, so golden isn't affected. |
-| #1427 (Herald, the score screen) | `6677a4ff` | **Held until Michael approves the wording and the look.** The fresh review found nothing blocking. Herald is asked to fix four small faults, and Bailiff reads those fixes. Also for Michael: does the right Demon with the wrong kind of Demon earn full points, as now, or part? Then the local check (it touches `game/score.gd`) and CI. |
+| #1427 (Herald, the score screen) | `52a817b0` | **Only Michael's approval of the wording and the look.** The review's four faults are fixed and Bailiff has read the fixes. CI is green, and the local check on `2486ab82` passed (golden identical, 9 of 9 suites). Two questions go with it: does the right Demon with the wrong kind of Demon earn full points, as now, or part? And is it all right that naming someone evil on the day the curse turns them, before it does, counts as wrong? If he changes anything, check the change before merging. |
 | #686 | `7964d010` | On hold. Don't merge. |
 
 **Coming:**
@@ -51,4 +51,4 @@ tailored evil bluffs (`docs/design/tailored_bluffs.md` ends with four questions 
 #1399, #1400, #1376, #1402, #1403, #1405, #1412, #1409 (the Vindictus), #1401 (the Diviner), #1406, #1413, #1408 (the
 Wakeman), #1411, #1415, #1416 (which includes #1414), #1407, #1404 (the Augur),
 #1418, #1419, #1420, #1417 (experimental role cards), #1421 (the poisoned Wakeman), #1422, #1424, #1425, #1423, #1410,
-#1428, #1429, #1388, #1426. #1406 and #1407 moved golden. The three new roles are experimental and on no built-in script.
+#1428, #1429, #1388, #1426, #1430. #1406 and #1407 moved golden. The three new roles are experimental and on no built-in script.
