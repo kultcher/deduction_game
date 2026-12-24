@@ -73,7 +73,7 @@ static func why(model, a: Dictionary, who: String) -> String:
 	if a.via == "passed_on":
 		return "Added because %s passed on a %s this case uses." % [who, thing if thing != "" else "reading"]
 	if a.via == "teller":
-		return "Added because this case uses %s's %s." % [who, thing] if thing != "" else "Added because this case uses what %s said." % who   # the second: DRAFT for Michael
+		return "Added because this case uses %s's %s." % [who, thing] if thing != "" else "Added because this case uses what %s said." % who   # the second approved by Michael, Dec 23
 	if a.card_kind == "whereabouts":
 		return "Added because this case asks who was about when %s was killed." % who
 	if a.card_kind == "trace":
@@ -83,7 +83,7 @@ static func why(model, a: Dictionary, who: String) -> String:
 	if thing != "":
 		var teller: String = str(card.get("source", ""))
 		return "Added because %s %s names %s." % ["your" if teller == "player" else Solver.person_name(model.view, teller) + "'s", thing, who]
-	return "Added because a card in this case names %s." % who   # DRAFT for Michael
+	return "Added because a card in this case names %s." % who   # approved by Michael, Dec 23
 
 
 ## Where each one goes, given the case cards' places: [{"a", "words", "rect", "open", "host"}] in the same units.

@@ -15,6 +15,7 @@ const ColumnMenus = preload("res://ui/column_menus.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const AssumptionCards = preload("res://ui/workshop_assumptions.gd")
+const CaseChoices = preload("res://game/case_choices.gd")
 const WorkshopUndo = preload("res://ui/workshop_undo.gd")
 const WorkshopSolver = preload("res://workshop/solver.gd")
 var g
@@ -722,6 +723,7 @@ func _sync() -> void:
 func _session_changed() -> void:
 	_sync()
 	canvas.assumed = AssumptionCards.gather(board)
+	_needed_run += 1
 	canvas.queue_redraw()
 	contents_changed.emit()
 	if juror_timer != null and is_inside_tree():
@@ -741,6 +743,7 @@ func _support_details() -> void:
 
 func _edit() -> void:
 	board.version += 1
+	canvas.needed.erase(board.selected)   # the choice just made; the others hold until they're worked out again
 	_session_changed()
 
 ## Whether premise `id` argues something yet, so it can be filed.
@@ -1218,6 +1221,34 @@ func _run_test_juror() -> void:
 		for card in badges[id].get("clashing", []):
 			clashing[card] = true
 	canvas.clashing = clashing
+	canvas.queue_redraw()
+	_find_needed(badges)
+
+## Works out the gold outlines once the badges are up. A choice worth trying can take half a second to grade
+## (Quill), so it goes a case at a time between frames, stops if the player edits again, and keeps each answer
+## until its board or the town's changes.
+var _needed_run: int = 0
+var _needed_known: Dictionary = {}   # premise id -> [what it was worked out on, {card id: [field ids]}]
+
+func _find_needed(badges: Dictionary) -> void:
+	var run: int = _needed_run
+	var out: Dictionary = {}
+	for id in badges:
+		if badges[id].get("category", "") == "empty":
+			continue
+		var on: Array = [case_world, board.version, g.board.size(), g.w.day, g.w.phase]
+		if _needed_known.get(id, [[]])[0] != on:
+			if not is_inside_tree():
+				return
+			await get_tree().process_frame
+			if run != _needed_run or case_world != g.w or not board.nodes.has(id):
+				return
+			_needed_known[id] = [on, CaseChoices.that_count(g, board, id, badges[id])]
+		for card in _needed_known[id][1]:
+			for field in _needed_known[id][1][card]:
+				if field not in out.get_or_add(card, []):
+					out[card].append(field)
+	canvas.needed = out
 	canvas.queue_redraw()
 
 ## "Connections": up to five board cards that would move this premise most (one click adds

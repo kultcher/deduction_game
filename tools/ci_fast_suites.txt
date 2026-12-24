@@ -166,6 +166,7 @@ test_monitor_nobody_contest
 test_more_menu
 test_movement_cache_order
 test_nav_crumbs
+test_needed_outline
 test_new_case_memory
 test_new_case_scripts
 test_night0_fake_sightings
