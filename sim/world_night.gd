@@ -14,20 +14,6 @@ func resolve_night() -> void:
 	# The Storyteller reads the town once, before any choice tonight (sim/storyteller.gd).
 	if storyteller != null:
 		storyteller.read_town(self)
-	# The Augur learns of the day just past now, while the poison that covered that day still
-	# holds, and the Demon hears of a Hot before it chooses its kill (Michael, Dec 7).
-	if not first:
-		var augur = living_with_role("augur")
-		if augur == null:
-			# Hanged at this evening's meeting (or dead earlier today): it lived the day, so it
-			# still learns it, as it did when the reading came in the evening, and a Medium can
-			# relay it (Steward A21, Michael Dec 7).
-			for m in npcs:
-				if m.role == "augur" and not m.alive and int(m.death_day) == day:
-					augur = m
-					break
-		if augur != null:
-			C.role_def("augur").run_night_start(self, augur, Mind)
 	for n in npcs:
 		if n.poisoned:
 			dlog.add("poison_wears_off", "world", n.id)
@@ -47,6 +33,20 @@ func resolve_night() -> void:
 	var brute = living_with_role("brute")
 	var brute_active: bool = (brute != null and brute.alive and not brute.gift_broken() and not is_minion_suppressed())
 
+	# With an Augur on the script (dealt or not: evil doesn't know), the Poisoner strikes first, then the Augur
+	# learns how close it came to evil that day, then the Demon chooses, so tonight's poison can break the
+	# reading and the Demon still hears of a Hot in time (Michael, Dec 23; docs/roles/augur.md).
+	var poisoner = living_with_role("poisoner")
+	var poison_t = ""
+	var poison_first: bool = poison_comes_first()
+	if poison_first:
+		if poisoner != null:
+			poison_t = _poison_choice("")
+			_land_poison(poisoner, poison_t)
+		var augur = living_with_role("augur")
+		if augur != null:
+			C.role_def("augur").run_night_start(self, augur, Mind)
+
 	var kill_t = ""
 	# A Hexer (day-killing demon) kills from today's hex, without walking, unless an active
 	# Brute hunts in its place. A delayed Demon (Breathstealer) visits from Night 0 onward.
@@ -63,13 +63,8 @@ func resolve_night() -> void:
 	var spared: String = kill_t
 	if feint_t != "":
 		kill_t = ""
-	var poisoner = living_with_role("poisoner")
-	var poison_t = ""
-	if poisoner != null:
-		poison_t = Evil.choose_poison_target(self, kill_t)
-		var s_poison: String = ScriptedCase.night_choice(self, "poison")
-		if s_poison != "" and by_id.has(s_poison):
-			poison_t = s_poison
+	if poisoner != null and not poison_first:
+		poison_t = _poison_choice(kill_t)
 	if feint_t != "":
 		feint_t = Evil.settle_fake_quiet(self, poison_t)
 		if feint_t == "":
@@ -114,13 +109,8 @@ func resolve_night() -> void:
 
 	_night_movement(poison_t, kill_t, watch, watch_block, warden, warden_t, medium, medium_t, lamp, confessor, confessor_t, brute, brute_active, feint_t)
 
-	if poison_t != "":
-		if is_minion_suppressed():
-			dlog.add("poison_suppressed", poisoner.id, poison_t, {}, "The Poisoner targets %s, but their ability is suppressed by the church bell." % by_id[poison_t].name)
-		else:
-			by_id[poison_t].poisoned = true
-			Evil.note_poisoned(self, poison_t)
-			dlog.add("poison", poisoner.id, poison_t, {}, "%s's gift will fail until next night." % by_id[poison_t].name)
+	if not poison_first:
+		_land_poison(poisoner, poison_t)
 
 	var protected = {}
 	if warden_t != "":
@@ -209,6 +199,27 @@ func resolve_night() -> void:
 	player_ward = ""
 	snapshot("night_end")
 	_check_parity()
+
+## Whether the Poisoner strikes before the Demon chooses its kill: from the second night, with an Augur on
+## the script (resolve_night).
+func poison_comes_first() -> bool:
+	return day > 0 and case_script != null and "augur" in case_script.town
+
+## Whom the Poisoner goes for tonight (`kill_t`: the Demon's target, "" when that isn't chosen yet).
+func _poison_choice(kill_t: String) -> String:
+	var s_poison: String = ScriptedCase.night_choice(self, "poison")
+	var target: String = Evil.choose_poison_target(self, kill_t)
+	return s_poison if s_poison != "" and by_id.has(s_poison) else target
+
+func _land_poison(poisoner, poison_t: String) -> void:
+	if poison_t == "":
+		return
+	if is_minion_suppressed():
+		dlog.add("poison_suppressed", poisoner.id, poison_t, {}, "The Poisoner targets %s, but their ability is suppressed by the church bell." % by_id[poison_t].name)
+	else:
+		by_id[poison_t].poisoned = true
+		Evil.note_poisoned(self, poison_t)
+		dlog.add("poison", poisoner.id, poison_t, {}, "%s's gift will fail until next night." % by_id[poison_t].name)
 
 ## What happens when the demon attacks someone: a guarded door holds; else the Veteran survives
 ## their first attack. The guard comes first (Michael, Dec 6), so a guarded Veteran keeps its one

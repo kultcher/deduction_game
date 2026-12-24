@@ -387,7 +387,7 @@ const ROLES = {
 	"archivist": {"name": "Archivist", "align": "good", "kind": "info", "first_night": true,
 		"desc": "Starts knowing that one of two people is a particular minion."},
 	"augur": {"name": "Augur", "align": "good", "kind": "info", "day": true,
-		"desc": "Each night, learns how close they came to evil that day. Hot: the Demon was at the same building as them. The Demon also learns this. Warm: the Demon was on their block, or a Minion was at the same building. Cold: Neither. Its reading of the day is broken if it was poisoned the night before."},
+		"desc": "Each night, learns how close they came to evil that day. Hot: the Demon was at the same building as them. The Demon also learns this. Warm: the Demon was on their block, or a Minion was at the same building. Cold: Neither."},
 	"chronicler": {"name": "Chronicler", "align": "good", "kind": "info",
 		"desc": "On night 2, learns three other people (living or dead): at case start, one was an ordinary townsfolk, one carried a secret, and one was a minion."},
 	"clerk": {"name": "Clerk", "align": "good", "kind": "info", "first_night": true,
@@ -417,7 +417,7 @@ const ROLES = {
 		"desc": "Each night, watches one block and learns who moved through it. Is out on that block."},
 	# Placeholder name and wording (Michael, Dec 24).
 	"wakeman": {"name": "Wakeman", "align": "good", "kind": "info", "night_walk": true,
-		"desc": "Each night, walks to one block and learns of one person who was out there, or one who wasn't. Is out on that block."},
+		"desc": "Each night, watches one block and learns either one person who was out there, or one who wasn't. Is out on that block."},
 	"psychologist": {"name": "Psychologist", "align": "good", "kind": "info",
 		"desc": "Each night (not the night before you arrived), learns either two statements they heard directly that day (at least one of which was a lie or misreading), or that none of the eligible statements they heard that day were false."},
 	"registrar": {"name": "Registrar", "align": "good", "kind": "info",

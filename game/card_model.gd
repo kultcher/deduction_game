@@ -116,6 +116,8 @@ static func about(card: Dictionary) -> Array:
 		for x in d.get(key, []):
 			if not (x in out):
 				out.append(x)
+	if str(card.get("role", "")) == "wakeman" and str(d.get("who", "")) != "" and not (d["who"] in out):
+		out.append(d["who"])   # seen out or not, it's about them
 	for key2 in ["executed", "nominator", "nominee"]:
 		if d.has(key2) and str(d[key2]) != "" and not (d[key2] in out):
 			out.append(d[key2])
@@ -156,7 +158,10 @@ static func place_markers(card: Dictionary, learned_day: int = -1, learned_phase
 			if card.get("role", "") == "nightwatch" and d.has("block"):
 				for who3 in d.get("seen", []):
 					out.append({"who": who3, "block": d["block"], "loc": "", "time": t, "mark": "dotted" if is_rumour else "ability"})
-			elif card.get("role", "") == "dowser" and d.has("block"):
+			elif card.get("role", "") == "wakeman" and d.has("block"):
+				if d.get("out", false):   # someone not seen out is placed nowhere
+					out.append({"who": str(d.get("who", "")), "block": d["block"], "loc": "", "time": t, "mark": "dotted" if is_rumour else "ability"})
+			elif card.get("role", "") in ["dowser", "diviner"] and d.has("block"):
 				# One node for the reading, on the Dowser (their icon and "evil / scanned");
 				# the tooltip names the group. Not a dot per person: those read as a crowd.
 				out.append({"who": src if src != "rumour" else "", "block": d["block"], "loc": "", "time": t, "mark": "dotted" if is_rumour else "dowser"})

@@ -183,6 +183,8 @@ const LINES = {
 	"duty_warden": "Standing guard outside {target}'s door all night—trying not to jump at every shadow!",
 	"duty_nightwatch": "Keeping watch over {block}, like my gift asks.",
 	"nightwatch_withhold": "Sorry, telling you my block is one thing, I'm just not ready to name who I saw yet!",
+	"duty_wakeman": "Sitting up over {block}. It's—it's my gift, I'm not just lurking.",
+	"wakeman_withhold": "Sorry, I can say where I was, I just can't say whose name I came away with. Not yet.",
 	"duty_lamplighter": "Out walking the lamp route—every single street, like usual.",
 	"duty_medium_hearth": "At {target}'s hearth, trying to commune with the dead.",
 	"duty_medium_plain": "Out trying to commune with the dead, like my gift asks.",
