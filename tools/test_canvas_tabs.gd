@@ -140,6 +140,24 @@ func _edges() -> void:
 	tabs = Tabs.split(view, m.export_data())
 	check(not tabs[0].canvas.nodes.has(hub) and tabs[1].canvas.nodes.has(hub), "a circumstantial card stays with the person it accuses")
 
+	# A premise "given" to a challenge is its grounds: its cards still are (Codex on #1378).
+	m = _blank()
+	root = m.add_premise("jory", "evil", Vector2.ZERO)
+	backing = m.add_premise("agnes", "good", Vector2.ZERO)
+	var list: Dictionary = _find(func(c): return c.source == "jory" and c.role == "nightwatch" and c.kind == "report")
+	var l_id: String = _put(m, list)
+	m.connect_cards(l_id, root)
+	m.add_modifier(l_id, "lying")
+	var lie: String = m.selected
+	m.connect_cards(_put(m, card), backing)
+	check(m.connect_cards(backing, lie) == "" and m.links.any(func(e): return e.kind == "given"), "a premise is given to the challenge")
+	var was: Dictionary = m.compile(root)
+	check(was.reading_challenges[list.id].supports == [card.id], "so its card is the challenge's grounds")
+	tabs = Tabs.split(view, m.export_data())
+	var now: Dictionary = _open(tabs[0]).compile(root)
+	check(_same(was, now).is_empty() and _restores(tabs), "and still is once they're split (%s)" % [_same(was, now)])
+
+
 func _rebuild() -> void:
 	var list: Dictionary = _find(func(c): return c.source == "jory" and c.role == "nightwatch" and c.kind == "report")
 	var scion: Dictionary = _find(func(c): return c.source == "kiran" and c.role == "archivist" and c.kind == "report")
@@ -165,6 +183,17 @@ func _rebuild() -> void:
 	check(_same(filed, again).is_empty(), "a filed case rebuilds into the same case (%s)" % [_same(filed, again)])
 	check(made.missing.is_empty() and _restores([made]), "with nothing missing, and it loads")
 	check(filed.trace_assessments.size() == 1 and filed.reading_challenges.size() == 1, "its Trace Chain and its challenge are part of that")
+	# A circumstantial card, which adds a little of its own.
+	m = _blank()
+	root = m.add_premise("agnes", "evil", Vector2.ZERO)
+	m.connect_cards(_put(m, scion), root)
+	m.connect_cards(m.add_circumstantial_set("agnes", "", [list.id, seen.id]), root)
+	var circ: Dictionary = m.compile(root)
+	made = Tabs.rebuild(view, circ)
+	again = _open(made).compile(made.root)
+	var gist := func(c: Dictionary) -> Array: return c.get("circumstantial", []).map(func(h): return [h.target, h.type, h.cards])
+	check(_same(circ, again).is_empty() and gist.call(circ) == gist.call(again) and gist.call(circ).size() == 1, "a circumstantial card is put back with its cards (%s)" % [gist.call(again)])
+	check(_restores([made]), "and it loads")
 	var short: Dictionary = view.duplicate()
 	short.cards = view.cards.filter(func(c): return c.id != scion.id)
 	made = Tabs.rebuild(short, filed)
