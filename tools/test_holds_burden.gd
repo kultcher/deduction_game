@@ -198,6 +198,14 @@ func _kept(g, l, m, id_m: String, kept: Dictionary, texts: Array) -> void:
 		if c.id in brought and c.id != reading:
 			c["hearing_weight"] = 0.2
 	check(BurdenCase._print(doubted, brought) != print_was, "and so is a card heard with less trust")
+	# A Medium's relay keeps its own route trust when the dead reader is doubted (injected: no Medium in this deal).
+	var relayed: Dictionary = weighed.duplicate(true)
+	for c in relayed.view.cards:
+		if c.id == reading:
+			c["accuracy_origin"] = "health:" + reading
+	var relay_was: int = BurdenCase._print(relayed, brought)
+	relayed.listener.reading_reliability["health:" + reading] = 0.2
+	check(BurdenCase._print(relayed, brought) != relay_was, "and so is doubt of the reader behind a relay")
 	# The Seer caught lying the next day (injected: a caught lie's doubt, however it came about).
 	l.workshop_state["manual_source_doubt"] = {str(Solver.card_by_id(weighed.view, reading).source) + ":*": 0.9}
 	var mind = load("res://sim/mind.gd")

@@ -150,14 +150,17 @@ static func stale(plan: Dictionary, ledger: Dictionary, kept: Dictionary, manual
 
 
 ## The case's cards, whether each is still held, and how far it's trusted, to a tenth: small daily drifts don't
-## rework the strength. A reading's trust is its reliability; a sighting's or a claim's is its hearing weight.
+## rework the strength. A reading's trust is its reliability, and a passed-on reading's also its first reader's
+## (`accuracy_origin`; Codex on #1382); a sighting's or a claim's is its hearing weight.
 static func _print(adjusted: Dictionary, brought: Array) -> int:
 	var rel: Dictionary = adjusted.listener.get("reading_reliability", {})
 	var heard: Dictionary = {}
+	var origin: Dictionary = {}
 	for c in adjusted.view.cards:
 		if c.id in brought:
 			heard[c.id] = float(c.get("hearing_weight", 1.0))
-	return hash(brought.map(func(id): return [id, id in adjusted.case.cards, roundi(10.0 * float(rel.get(id, 1.0))), roundi(10.0 * float(heard.get(id, 0.0)))]))
+			origin[c.id] = float(rel.get(str(c.get("accuracy_origin", "")), 1.0))
+	return hash(brought.map(func(id): return [id, id in adjusted.case.cards, roundi(10.0 * float(rel.get(id, 1.0))), roundi(10.0 * float(heard.get(id, 0.0))), roundi(10.0 * float(origin.get(id, 1.0)))]))
 
 
 ## The plan's view and listener as a belief refresh weighs them (SharedLedger._doubt_adjusted).
