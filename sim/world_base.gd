@@ -110,6 +110,7 @@ var player_ward = ""
 var ward_saves: Array = [] # Player-only aftermath, recorded only when their sigil stops an attack.
 var ward_nights: Dictionary = {} # night -> the NPC the Demonologist warded (its thanks at the next meeting)
 var stock_beat_day: int = -1     # the day the meeting took stock of a hanging (once a game; Michael, Dec 18), -1 before
+var wake_block: String = ""    # where the Wakeman walks tonight, "" when nowhere
 var confessor_loc: String = "" # tonight's summons place (the Confessor rework), "" when none
 var player_vigil = ""
 var player_vigil_seen: Array = []

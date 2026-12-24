@@ -16,6 +16,7 @@ const MediumDef = preload("res://sim/roles/medium.gd")
 const SurveyorDef = preload("res://sim/roles/surveyor.gd")
 const LamplighterDef = preload("res://sim/roles/lamplighter.gd")
 const NightWatchDef = preload("res://sim/roles/nightwatch.gd")
+const WakemanDef = preload("res://sim/roles/wakeman.gd")
 const RumormongerDef = preload("res://sim/roles/rumormonger.gd")
 const PsychologistDef = preload("res://sim/roles/psychologist.gd")
 const VeteranDef = preload("res://sim/roles/veteran.gd")
@@ -50,7 +51,7 @@ static func _ensure_init() -> void:
 		SeerDef, WardenDef,
 		ClerkDef, ArchivistDef, GravediggerDef,
 		DowserDef, DivinerDef, HearthwitchDef, MediumDef,
-		SurveyorDef, LamplighterDef, NightWatchDef,
+		SurveyorDef, LamplighterDef, NightWatchDef, WakemanDef,
 		RumormongerDef, PsychologistDef, VeteranDef, MartyrDef, SextonDef,
 		ChroniclerDef, AugurDef, MagistrateDef, ExecutorDef, RegistrarDef,
 		MonitorDef, ConfessorDef,

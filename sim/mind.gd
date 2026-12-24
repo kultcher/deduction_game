@@ -93,7 +93,7 @@ static func _challenged(n, response: Dictionary, card: Dictionary) -> Dictionary
 			# sighting. Someone else's sighting of the speaker (the player's vigil, a
 			# neighbour's window) gets the plain opener (playtest 89077, finding 2).
 			var own_sighting: bool = str(card.get("source", "")) == n.id
-			var is_visual: bool = own_sighting and (card.get("kind", "") in ["sighting", "vigil"] or (card.get("kind", "") == "info" and card.get("role", "") == "nightwatch"))
+			var is_visual: bool = own_sighting and (card.get("kind", "") in ["sighting", "vigil"] or (card.get("kind", "") == "info" and card.get("role", "") in ["nightwatch", "wakeman"]))
 			var rephrased: Dictionary = line.duplicate(true)
 			rephrased["text"] = voiced(n, "doubted", line["text"], fact_id(card), {"challenged": true, "visual": is_visual})["text"]
 			response["lines"][i] = rephrased

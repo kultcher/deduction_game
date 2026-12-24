@@ -457,6 +457,18 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 
 **Dec 8 (Michael), the information changes:** a surviving Veteran learns the attacker's **home block**, where it came from, not the last block on its route. That matches the new description, "they learn which block the attacker came from". Built in #864 (Quill).
 
+## Wakeman
+
+*Experimental (Michael, Dec 24); the name is a placeholder.* The Night Watch rework: walks to a block each night and learns of one person who was out there, or one who wasn't. People at home don't count as there. With nobody out it is always "wasn't", and it is never told that the block was empty.
+
+- **What does the Storyteller choose?** Which kind of answer, and whom it names. It prefers "was there" when it can.
+- **When is it fixed?** No standing choice. It is resolved for the block walked to that night.
+- **A sound gift generally helps good,** best first: an evil soul seen out; a good walker evil has been framing, seen where their gift takes them; anyone else seen out; someone framed, not seen; any other good soul, not seen. An evil soul is named as "not seen" only when there is nobody else. Leaning evil it is still true, but any true answer will do.
+- **At the murder** a good soul who really walked there is named late, since being seen there hurts them. It clears someone instead.
+- **"Wasn't there"** prefers someone who lives on that block. A sound gift never says it of someone who walked there behind a stolen face.
+- **A night nobody can be seen** (Vindictus) reads like any quiet one: always "wasn't".
+- **Broken:** never true when a false answer can be given, and never clears evil's Demon frame. Its harmful answers clear the Demon or show the Demon frame at a murder; elsewhere they show the Demon while it hunted another block, or else evil's Minion frame out walking. Leaning evil it gives those; otherwise about half the time, and another false one the rest.
+
 ## Warden
 
 - **What does the Storyteller choose?** Nothing. The Warden chooses whose door to guard.
