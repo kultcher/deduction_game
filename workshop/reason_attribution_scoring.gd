@@ -149,8 +149,8 @@ static func _score_reading_entry_in_world_impl(w, src_id: String, entry: Diction
 	var t_idx: int = Solver.person_index(view, target_id)
 	if t_idx < 0:
 		return {"contrib": 0.15, "strength": 0.30}
-	if role == "nightwatch":
-		if target_id in data.get("seen", []):
+	if role in WatchReports.ROLES:
+		if target_id in WatchReports.seen_in(role, data):
 			return score_disclosed_fact_in_world(w, w.by_id.get(target_id), {"kind": "sighting", "source": src_id, "day": nd, "block": str(data.get("block", ""))}, target_id)
 		return {"contrib": 0.0, "strength": 0.0}
 	if role == "medium":

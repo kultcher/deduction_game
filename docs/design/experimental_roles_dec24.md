@@ -41,7 +41,8 @@ learns only **whether at least one Minion is among them**, with no count.
 wasn't**.
 
 - **The Storyteller picks** which, and prefers "was there".
-- **"Wasn't" names someone who lives on that block or next to it,** so that it means something.
+- **"Wasn't" prefers someone who lives on that block,** so that it means something. It may name anyone when that helps more:
+  every block touches every other today, so "or next to it" ruled nobody out (Seneschal for Michael, Dec 24).
 - **When the gift works,** the choice generally helps good: it catches an evil person out, or confirms a good walker, or a good
   person who stayed in and whom evil has framed.
 - **When it's broken,** the opposite: it feeds evil's case against a good person, or clears the Demon, above all at a murder scene.
@@ -89,6 +90,40 @@ chance of seeing the Demon that night. Michael sees that as fair.
 
 ## The checklist
 
+**What the Storyteller chooses (Quill):** the [Diviner](storyteller.md#diviner) and [Wakeman](storyteller.md#wakeman) entries
+in storyteller.md. Vindictus has no Storyteller choice of its own beyond whether a hanged Marked person registers as a Minion.
+
 The leads fill in section 1 of the [new role checklist](new_role_checklist.md) here as they build: **Beadle** for when each would
 claim, what it's worth to the Demon and how evil bluffs it, and **Quill** for what the Storyteller chooses. Vicar reviews it
 afterwards. It has to be done before any of the three leaves the experimental script.
+
+**Diviner (Beadle).**
+- **When it would claim:** as the Dowser does. It tends to hold back early and opens up as the days pass, with no special pull either way.
+- **Worth to the Demon:** as much as a Dowser, for as long as it lives, though it can't find the Demon itself. The gift is never spent.
+- **How evil bluffs it:** any evil can, since everyone sees the crowd it read. It aims at evil's Minion frame.
+  - Over two or three people it says "a Minion is here" when the frame is there, unless that points at a real Minion the town
+    already suspects. Otherwise it says "no Minion".
+  - Over four or more it says yes when the frame is there. Otherwise it says yes about three times in four, and tells the truth the rest.
+  - "No Minion here" doesn't clear evil's Demon frame, so evil is free to say it.
+- **What catches the bluff:** a wrong answer about a crowd with a proven Minion in it, or two Diviners.
+- **Against a real one:** evil knows its own team, so it can tell when a reading is wrong. It can spot a Delusional Diviner, or keep one
+  poisoned instead of killing them.
+
+**Wakeman (Beadle).**
+- **When it would claim:** as other gifts that report every night, with nothing of its own.
+- **Worth to the Demon:** a claimed Seer's, a little less than a Night Watch's, for as long as it lives.
+- **How evil bluffs it:** its report names one person, as a real one does, and is its whole story of that night.
+  - About half the nights with a kill, it says it was at the murder. There it saw evil's Demon frame, or didn't see its own Demon. The
+    second is likelier the more the town suspects the Demon. The Demon never says it of itself.
+  - Otherwise it saw evil's frame out on their own block. With nobody to frame, it names someone good, to pass as honest.
+  - On a dark night evil knows about (Vindictus), it only ever says it didn't see someone.
+- **What catches the bluff:** an alibi for the person it names, anyone who watched the same block, or a real walker who should have
+  crossed it.
+- **Against a real one:** evil doesn't choose to keep a Wakeman poisoned in place of killing them, as it can a Night Watch.
+
+**Vindictus (Beadle).** It's a Demon, so nobody claims it and evil never bluffs it.
+- **Everything else is the base Demon's:** whom it kills and when, the bluff it's dealt, and faking a quiet night.
+- **On a dark night of its own making** (its own Minion hanged), evil knows nobody could be seen. It claims no sighting of that night, for or
+  against anyone, and a false Night Watch says it saw nobody.
+- **On one a Marked person's hanging made,** evil isn't told. Its made-up sightings of that night can then catch it out.
+- **It never sacrifices a Minion on purpose** to bring the dark.

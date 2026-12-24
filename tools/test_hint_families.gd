@@ -3,6 +3,8 @@
 ##   godot --headless --path . --script res://tools/test_hint_families.gd
 extends SceneTree
 
+const ScriptDef = preload("res://sim/script_def.gd")
+
 const C = preload("res://sim/content.gd")
 const Game = preload("res://game/game.gd")
 
@@ -38,7 +40,8 @@ func _init() -> void:
 	var missing: Array = live.filter(func(r): return C.package_of(r) == "")
 	check(missing.is_empty(), "every live good gift is in at least one family (%s)" % str(missing))
 	for p in C.HINT_PACKAGES:
-		var n: int = C.HINT_PACKAGES[p].roles.filter(func(r): return r != "hearthwitch").size()
+		# Experimental gifts aren't on ordinary scripts, so they don't count here until they're ready.
+		var n: int = C.HINT_PACKAGES[p].roles.filter(func(r): return ScriptDef.status_of(r) == "ready").size()
 		check(n >= 3 and n <= 5, "%s holds 3 to 5 live gifts (%d)" % [p, n])
 	# The fullest family on the script wins. Gravedigger: the dead, justice, true callings.
 	var w = _world(["gravedigger", "medium", "executor", "martyr", "magistrate", "monitor"])

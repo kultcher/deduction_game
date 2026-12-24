@@ -429,6 +429,13 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 					adapted[id]["hearing_weight"] = trusted * kept
 				else:
 					adapted[id]["hearing_weight"] = clampf(best_trust, 0.0, TOLD_NEVER_CERTAIN)
+			if facts[id].kind == "own_face" and adapted.has(id) and adapted[id].has("face_left"):
+				# After the Changeling's death, only as far as that death may be wrong (LiveActivity.mark_unworn_faces).
+				# The witness's own is certain but for that.
+				var own_seen: bool = "learned" in owners[id] and facts[id].source == input.listener.id
+				for hw_key in ["hearing_weight", "base_hearing_weight"]:
+					if own_seen or adapted[id].has(hw_key):
+						adapted[id][hw_key] = (1.0 if own_seen else float(adapted[id][hw_key])) * float(adapted[id].face_left)
 			if facts[id].kind not in ["info", "claim"]:
 				continue
 			var testimony: bool = adapted.get(id, {}).get("testimony_only", false)

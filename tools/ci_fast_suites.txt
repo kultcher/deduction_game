@@ -80,6 +80,9 @@ test_dialogue_fixes_accusations_votes
 test_dialogue_fixes_gossip_reasons
 test_dialogue_fixes_testimony
 test_dialogue_opinion_pass
+test_diviner
+test_diviner_bluff
+test_diviner_judge
 test_double_claim
 test_doubt_allowances
 test_doubted_batch_parity
@@ -127,6 +130,7 @@ test_judgement_boost
 test_juror_claims
 test_juror_listener
 test_juror_own_reading
+test_keep_watch_confessor
 test_kill_score_roles
 test_kill_wheel
 test_lamplighter_bluff
@@ -321,6 +325,8 @@ test_veteran_home_block
 test_vote_callouts
 test_vote_hands
 test_vote_shape
+test_wakeman
+test_wakeman_judge
 test_walker_read
 test_walker_self_conviction
 test_ward_thanks
