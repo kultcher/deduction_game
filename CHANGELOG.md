@@ -25,6 +25,22 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Evil drops a planned Lamplighter bluff once it learns a Night Watch is in play** (Michael), since a real one can
   show its made-up counts wrong. A claim, a reading or a Clerk's pair is enough. It prefers a spare gift that stays
   home at night. With no spare, it guesses at a gift it has no sign anyone holds. Not measured in ordinary games. #1308
+- **Evil counts a Revenant whose curse fell in front of everyone** when it reckons how many evil souls have hanged.
+  Leaving it out gave three of them away in 38229. #1307
+- **A Minion doesn't back its Demon's story of a walk** on a night the Demon has already said it was home. #1307 had
+  broken this by accident for a few hours. #1353
+- **A Seer or Medium bluffer with nobody to frame** no longer hits an error. The Seer makes up a harmless reading or
+  clears a teammate; the Medium has nothing that night. Rare: once in about 100 games. #1325
+
+### Belief (Lantern)
+- **A Confessor's reading is weighed with that night's sightings** (Michael; 84166). "I was home" had counted against
+  the Confessor twice. In 84166, Fenwick's belief that Odette is evil, after the player's case cleared her, drops from
+  88% to 45%. Across 16 ten-soul games, how sure people were
+  that a real Confessor is evil fell from 40% to about 33%. #1320
+- **Someone who watched a neighbour stay in now believes their own eyes** (Michael; 38229). It counts for them as much
+  as for anyone they tell. In 17 games, a watcher's suspicion of a good neighbour fell from 28% to 15%, and of an evil
+  one from 50% to 44%. With #1320, an evil Confessor who names someone a neighbour watched stay in can be caught by
+  that neighbour. Golden re-baselined: in two games the Demon or the Changeling hangs a day later. #1337
 
 ### What people say and do at the meeting (Beadle)
 - **Wardens tell the town their saves** (Michael), when they come out and at the next meeting for each new one. Evil's
@@ -39,6 +55,18 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Blaming a Changeling in public:** someone seen out who says they were home may tell the town that something wore
   their face. It comes up about twice a game, from good and evil about equally, and is no better a defence than a plain
   denial. Golden re-baselined. #1322
+- **"I saw my own face"** (Michael; Beadle, Lantern, Herald). Someone who sees the Changeling go by in their own stolen
+  face now knows it for one and says so: from a window at the next meeting, on a Night Watch once that list is told, or
+  out of doors once they've owned the walk. It helps excuse them for that night as far as people trust them. Evil can
+  lie about it, once a game at most and never while its own Changeling lives. In 32 games it was told truthfully 7
+  times and as a lie 6 times. Golden re-baselined. #1340
+- **Nobody owns up to a walk and then calls the sighting a lie** (84166). Someone whose gift or love takes them out
+  every night doesn't deny being seen out at all. A denial of another night says which night it means. #1307
+- **A Confessor no longer also reports seeing the person it called out,** and that person no longer takes such a
+  sighting for a lie (84166). #1307
+- **People only come to you with gossip they can really tell.** #1307
+- **Blaming a Changeling twice at one meeting** comes in other words the second time (Michael). Golden re-baselined for
+  two lines of speech. #1329
 
 ### What the player sees (Herald, Quill)
 - **"On the block" has its own section in the meeting view,** with the person's portrait, name and votes. The curse
@@ -58,6 +86,21 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   clear, the old case comes back beside the new one. #1295
 - **Passing on a Confessor's reading** no longer copies the Confessor's own turn of phrase. Tavern gossip had carried
   Odette's "Disappointingly pure, as it happens" word for word, which could give the reader away. #1299
+- **Past Cases:** a button on the title screen opens every finished case (Michael). It shows your record, with Best Ally,
+  Worst Enemy, Fastest Catch and more, and each case can be played again or have its reveal replayed. Only the first
+  try at a case counts toward the record. Importing old logs comes next. #1343, #1350
+- **"Is not the Demon" and "has readings that don't fit together" are off the premise menu** (Michael). Old cases that
+  use them still work. #1348
+- **Block signs on the map** are pale gold, bold and a little larger, and three have moved to where Michael put them.
+  #1336
+- **The Workshop's Fullscreen tooltip** now says Shift+drag selects cards. #1347
+
+### Art (Limner, Artisan)
+- **Everyone is now a moving paper puppet in conversations** (Michael): all 15 characters talk, blink, glance and idle,
+  cut from their own portraits. Constance and Agnes were recut to match the rest. #1330, #1333, #1341, #1349
+- **Bart and Hollis talk with the middle of the mouth,** not one side of it. #1356
+- **The papercraft cutter,** the scripts that cut a portrait into moving layers, is in the repo with every character's
+  settings. #1331, #1334, #1342, #1351, #1358
 
 ### Speed (Argon)
 - **The judge reuses more of its work,** for about 1% off a passive game. No change to what anyone thinks or does. #1319
@@ -70,6 +113,11 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **The log shows how far a case's own cards moved each listener.** A Strong case in 38229 had looked as if it did
   nothing. #1301
 - **The value-tally suite is fixed.** It had failed since #1308, by relying on who survived one game. #1321
+- **Playtest 84166 is now a test:** the town must still see the walls close in on evil, at each of its three deciding
+  votes. If it fails, it goes to Michael (Michael). #1332
+- **A dropped bluff's untold readings** no longer count in the end-of-case list of lies. #1326
+- **What a case takes for granted is worked out as data,** ready for the Workshop's assumption cards. Nothing shows yet.
+  #1352
 
 ### Decided, not yet built
 - **What evil hears in private counts just as it would in public** (Michael), for the Poisoner's choice and the Demon's
@@ -81,6 +129,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **A Hot that leaves only one person who could be the Augur** makes them the Demon's first target (Michael). Beadle.
 - **Evil can keep a Night Watch or a Confessor poisoned** instead of killing them (Michael), as it can a Seer, Dowser or
   Magistrate today. Beadle.
+- **The Workshop cleanup's design is settled,** and Workshop tabs follow it (Michael). The rulings are in BACKLOG's
+  Priority section. Quill, Herald.
 
 ## Dec 22, 2026
 

@@ -73,7 +73,7 @@ with the mouse; the typed prompt still works as a fallback.
   choose who and what), linked evidence cards with their answers clicked on the card,
   challenges (mistaken, lying), and a test-juror strength label (with a "No new
   info" note when the town already has what the case says), then **File case** to get a
-  presentable card. Left-drag on empty canvas to box-select cards, right-drag to pan. See [Building a case](#how-to-play) below.
+  presentable card. Shift+left-drag on empty canvas to box-select cards, left-drag or right-drag to pan. See [Building a case](#how-to-play) below.
 - **Debug** shows what NPCs privately make of things (each card's influence on those who've
   heard it; how the town credits and suspects each person). Turning it on mid-case leaves
   your identification unscored.
@@ -403,7 +403,7 @@ ui/main_toolkit.gd  the player's own abilities window (the Ward, Clemency, the L
 ui/deliberating_overlay.gd  the progress card shown while a slow command runs
 ui/case_notes_store.gd  the player's free-form notes, saved per case (number, town size, script)
 ui/player_profile.gd    whose saved things these are: one default profile until profiles arrive
-ui/archive/             finished cases kept as files (case_archive.gd) and the plain data in them (case_snapshot.gd)
+ui/archive/             Past Cases (archive_screen.gd), its figures (case_record.gd), finished cases kept as files (case_archive.gd) and the plain data in them (case_snapshot.gd)
 ui/tutorial_steps.gd, tutorial_text.gd
                   the guided first case's steps, and the narrator's words (sim/tutorial_case.gd
                   is the case itself)

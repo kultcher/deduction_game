@@ -114,6 +114,12 @@ static func default_detail(m, node: Dictionary) -> void:
 			if not conclusion.has("cause"):
 				conclusion["cause"] = "any"
 
+## The premises the type menu offers about `target`: not the ones taken off it (OFF_MENU; Michael,
+## Dec 23), and "was turned" only once a curse has fallen. `current`, the type the premise already
+## holds, stays either way.
+static func types_offered(m, current: String, target: String, cursed: bool) -> Array:
+	return m.premise_types().filter(func(t): return (t == current or (t not in m.OFF_MENU and (t != "turned" or cursed))) and m.board.premise_offered(t, target))
+
 static func reports_for(m, person: String) -> Array:
 	return m.board.view.cards.filter(func(card): return card.kind == "report" and card.source == person and not card.has("relay_source") and not card.get("testimony_only", false))
 
@@ -213,7 +219,7 @@ static func field_popup(m, id: String, field: String) -> void:
 			# could have risen (CanvasModel.premise_offered; Michael, Nov 19).
 			# A draft holds its person in `pick` until both fields are chosen (Codex on #305).
 			var p_target: String = str(node.get("pick", {}).get("target", "")) if node.get("draft", false) else str(node.get("conclusion", {}).get("target", ""))
-			var types: Array = m.premise_types().filter(func(t): return (t != "turned" or cursed or str(node.get("conclusion", {}).get("type", "")) == "turned") and m.board.premise_offered(t, p_target))
+			var types: Array = types_offered(m, str(node.get("conclusion", {}).get("type", "")), p_target, cursed)
 			for i in range(types.size()):
 				m.field_menu.add_item(m.board.premise_text(types[i], p_target), values.size())
 				var hanged_demon: bool = types[i] == "demon" and m.board.premise_text(types[i], p_target) == m.board.HANGED_DEMON_TEXT
@@ -273,6 +279,13 @@ static func field_chosen(m, index: int) -> void:
 		return
 	if target.field == "profile_person":
 		m.board.set_profile_person(target.id, target.values[index])
+		m._edit()
+		return
+	if target.field == "there":
+		var asked: Dictionary = m.board.nodes[target.id]
+		var who: String = target.values[index]
+		asked.answers[asked.card] = {"positive": [who], "slots": [who]} if who != "" else {}
+		m.board.selected = target.id
 		m._edit()
 		return
 	if target.field == "why":
@@ -347,6 +360,32 @@ static func reason_menu(m, id: String, card: Dictionary, person: String) -> void
 			m.field_menu.add_item(UNREQUITED_REASON, options.size())
 			options.append(["secret", claim.id])
 	m._field_target = {"id": id, "field": "why", "values": options, "key": key}
+	m.field_menu.position = Vector2i(m.get_viewport().get_mouse_position())
+	m.field_menu.reset_size()
+	m.field_menu.popup()
+
+## Whether card `id` is an Augur's Hot reading: the Demon was there with them. The card has no room
+## for the whole town's faces, so the right-click menu asks.
+static func asks_who_was_there(m, id: String) -> bool:
+	var node: Dictionary = m.board.nodes[id]
+	if node.kind != "evidence":
+		return false
+	var card: Dictionary = m._report(node.card)
+	return card.get("kind", "") == "report" and card.get("role", "") == "augur" and not card.get("unweighable", false) \
+		and card.get("data", {}) is Dictionary and str(card.get("data", {}).get("level", "")) == "hot"
+
+static func there_menu(m, id: String) -> void:
+	var card: Dictionary = m._report(m.board.nodes[id].card)
+	var named: Array = m.board.nodes[id].answers.get(card.id, {}).get("positive", [])
+	m.field_menu.clear()
+	var values: Array = [""]
+	m.field_menu.add_radio_check_item("? No one named", 0)
+	m.field_menu.set_item_checked(0, named.is_empty())
+	for person in m.board.view.people.filter(func(p): return p.id != card.source):
+		m.field_menu.add_radio_check_item(person.name, values.size())
+		m.field_menu.set_item_checked(values.size(), person.id in named)
+		values.append(person.id)
+	m._field_target = {"id": id, "field": "there", "values": values}
 	m.field_menu.position = Vector2i(m.get_viewport().get_mouse_position())
 	m.field_menu.reset_size()
 	m.field_menu.popup()

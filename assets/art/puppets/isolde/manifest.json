@@ -1,0 +1,391 @@
+{
+ "character": "isolde",
+ "canvas": [
+  1024,
+  1536
+ ],
+ "head_pivot": [
+  545,
+  530
+ ],
+ "layers": [
+  {
+   "name": "hair_curl_1",
+   "x": 87,
+   "y": 168,
+   "w": 176,
+   "h": 246,
+   "group": "head",
+   "pivot": [
+    192,
+    245
+   ],
+   "bend": {
+    "root": [
+     192,
+     245
+    ],
+    "reach": 159.2,
+    "degrees": 3
+   }
+  },
+  {
+   "name": "hair_curl_2",
+   "x": 121,
+   "y": 318,
+   "w": 152,
+   "h": 218,
+   "group": "head",
+   "pivot": [
+    203,
+    385
+   ],
+   "bend": {
+    "root": [
+     203,
+     385
+    ],
+    "reach": 137.5,
+    "degrees": 4
+   }
+  },
+  {
+   "name": "hair_curl_3",
+   "x": 688,
+   "y": 318,
+   "w": 156,
+   "h": 235,
+   "group": "head",
+   "pivot": [
+    752,
+    385
+   ],
+   "bend": {
+    "root": [
+     752,
+     385
+    ],
+    "reach": 153.2,
+    "degrees": 3
+   }
+  },
+  {
+   "name": "hair",
+   "x": 163,
+   "y": 4,
+   "w": 653,
+   "h": 570,
+   "group": "head",
+   "pivot": [
+    489.5,
+    289.0
+   ]
+  },
+  {
+   "name": "clothes",
+   "x": 23,
+   "y": 325,
+   "w": 982,
+   "h": 1215,
+   "group": "body",
+   "pivot": [
+    514.0,
+    932.5
+   ]
+  },
+  {
+   "name": "hair_lock_1",
+   "x": 148,
+   "y": 359,
+   "w": 169,
+   "h": 320,
+   "group": "head",
+   "pivot": [
+    252,
+    432
+   ],
+   "bend": {
+    "root": [
+     252,
+     432
+    ],
+    "reach": 214.4,
+    "degrees": 3
+   }
+  },
+  {
+   "name": "hair_lock_2",
+   "x": 226,
+   "y": 420,
+   "w": 152,
+   "h": 265,
+   "group": "head",
+   "pivot": [
+    312,
+    488
+   ],
+   "bend": {
+    "root": [
+     312,
+     488
+    ],
+    "reach": 172.0,
+    "degrees": 3
+   }
+  },
+  {
+   "name": "left_eye",
+   "x": 274,
+   "y": 365,
+   "w": 62,
+   "h": 49,
+   "group": "head",
+   "pivot": [
+    305.0,
+    389.5
+   ]
+  },
+  {
+   "name": "left_iris",
+   "x": 278,
+   "y": 365,
+   "w": 38,
+   "h": 45,
+   "group": "head",
+   "pivot": [
+    297.0,
+    387.5
+   ],
+   "gaze": [
+    14,
+    -1
+   ]
+  },
+  {
+   "name": "left_lid",
+   "x": 248,
+   "y": 338,
+   "w": 86,
+   "h": 78,
+   "group": "head",
+   "pivot": [
+    291.0,
+    377.0
+   ],
+   "lid": {
+    "corners": [
+     259,
+     327
+    ],
+    "skew": 1.95,
+    "drop": 30,
+    "mask": "left_lid_mask.png"
+   }
+  },
+  {
+   "name": "right_eye",
+   "x": 371,
+   "y": 331,
+   "w": 91,
+   "h": 60,
+   "group": "head",
+   "pivot": [
+    416.5,
+    361.0
+   ]
+  },
+  {
+   "name": "right_iris",
+   "x": 377,
+   "y": 336,
+   "w": 42,
+   "h": 50,
+   "group": "head",
+   "pivot": [
+    398.0,
+    361.0
+   ],
+   "gaze": [
+    30,
+    -4
+   ]
+  },
+  {
+   "name": "right_lid",
+   "x": 350,
+   "y": 303,
+   "w": 129,
+   "h": 89,
+   "group": "head",
+   "pivot": [
+    414.5,
+    347.5
+   ],
+   "lid": {
+    "corners": [
+     361,
+     467
+    ],
+    "skew": 0.85,
+    "drop": 35,
+    "mask": "right_lid_mask.png"
+   }
+  },
+  {
+   "name": "face_base",
+   "x": 228,
+   "y": 205,
+   "w": 413,
+   "h": 367,
+   "group": "head",
+   "pivot": [
+    434.5,
+    388.5
+   ]
+  },
+  {
+   "name": "left_lash",
+   "x": 248,
+   "y": 338,
+   "w": 86,
+   "h": 78,
+   "group": "head",
+   "pivot": [
+    291.0,
+    377.0
+   ],
+   "lid": {
+    "corners": [
+     259,
+     327
+    ],
+    "skew": 1.95,
+    "drop": 30
+   }
+  },
+  {
+   "name": "right_lash",
+   "x": 350,
+   "y": 303,
+   "w": 129,
+   "h": 89,
+   "group": "head",
+   "pivot": [
+    414.5,
+    347.5
+   ],
+   "lid": {
+    "corners": [
+     361,
+     467
+    ],
+    "skew": 0.85,
+    "drop": 35
+   }
+  },
+  {
+   "name": "left_brow",
+   "x": 238,
+   "y": 321,
+   "w": 54,
+   "h": 36,
+   "group": "head",
+   "pivot": [
+    265.0,
+    339.0
+   ]
+  },
+  {
+   "name": "right_brow",
+   "x": 317,
+   "y": 294,
+   "w": 132,
+   "h": 36,
+   "group": "head",
+   "pivot": [
+    383.0,
+    312.0
+   ]
+  },
+  {
+   "name": "mouth_0",
+   "x": 365,
+   "y": 491,
+   "w": 63,
+   "h": 32,
+   "group": "head",
+   "pivot": [
+    396.5,
+    507.0
+   ]
+  },
+  {
+   "name": "mouth_1",
+   "x": 356,
+   "y": 482,
+   "w": 82,
+   "h": 54,
+   "group": "head",
+   "pivot": [
+    397.0,
+    509.0
+   ]
+  },
+  {
+   "name": "mouth_2",
+   "x": 356,
+   "y": 482,
+   "w": 82,
+   "h": 54,
+   "group": "head",
+   "pivot": [
+    397.0,
+    509.0
+   ]
+  },
+  {
+   "name": "mouth_3",
+   "x": 356,
+   "y": 482,
+   "w": 82,
+   "h": 54,
+   "group": "head",
+   "pivot": [
+    397.0,
+    509.0
+   ]
+  },
+  {
+   "name": "mouth_4",
+   "x": 356,
+   "y": 482,
+   "w": 82,
+   "h": 54,
+   "group": "head",
+   "pivot": [
+    397.0,
+    509.0
+   ]
+  },
+  {
+   "name": "hair_strand",
+   "x": 431,
+   "y": 261,
+   "w": 175,
+   "h": 386,
+   "group": "head",
+   "pivot": [
+    508,
+    328
+   ],
+   "bend": {
+    "root": [
+     508,
+     328
+    ],
+    "reach": 267.0,
+    "degrees": 2
+   }
+  }
+ ]
+}

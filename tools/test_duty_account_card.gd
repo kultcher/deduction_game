@@ -54,12 +54,6 @@ func _told(g, role: String, nights: Array) -> Dictionary:
 					return {"g": g, "n": n, "fact": fact}
 	return {}
 
-func _labels(node: Node) -> String:
-	var out: String = (node.text + "\n") if node is Label else ""
-	for c in node.get_children():
-		out += _labels(c)
-	return out
-
 func _run() -> void:
 	for role in ["lamplighter", "nightwatch", "medium", "sexton"]:
 		var found: Dictionary = _account(role)
@@ -82,9 +76,6 @@ func _run() -> void:
 		check(lay.els.is_empty() and not lay.text.is_empty() and n.name in " ".join(PackedStringArray(lay.text)), "%s: the card says only where they were: %s" % [role, " ".join(PackedStringArray(lay.text))])
 		var body: String = "\n".join(PackedStringArray(editor.canvas.body(node_id)))
 		check(not ("Slot" in body), "%s: and lists nobody to name" % role)
-		editor._open_answer(node_id)
-		var asked: String = _labels(editor.case_box)
-		check(not ("Who were" in asked) and not ("Why were they out" in asked) and "No additional answer is required" in asked or role == "sexton", "%s: opened, it asks nothing: %s" % [role, asked.replace("\n", " / ")])
 		# Clicks on the old card left an empty answer in the case (card 90's was filed with one).
 		var board = Canvas.new(Live.view(g))
 		var root_id: String = board.selected

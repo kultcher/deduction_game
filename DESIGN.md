@@ -796,7 +796,9 @@ The meeting's `present` is the same act in public.
 - **The Case Workshop** (`ui/workshop_drawer.gd`, `ui/live_case_workshop.gd`) is a sheet
   over the board's right edge: a handle by default, free drag with snaps at half and full
   width. Double-click, drag or right-click adds a card; dragging it back out (or
-  right-click) removes it, with one step of undo. Clear Workshop takes everything off,
+  right-click) removes it, with one step of undo. Double-clicking a card on the sheet opens the tool
+  it was made in, or starts a link; its other actions are on its right-click menu, and a "?" lists the
+  shortcuts (Michael, Dec 23). Clear Workshop takes everything off,
   and Undo restores only what that removal took, preserving cards, links, and filings
   made since (#1295). Add Premise, Add Profile Info and Solver Tools (Circumstantial
   Evidence, Trace Solver, Whereabouts Solver) sit beside the title, the view buttons along the
@@ -843,7 +845,9 @@ The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd
   suspicious, a modifier holder, doesn't hold their claimed gift (off the menu; saved
   cases still evaluate), lied, truthful, misled, unreliable, and "was turned by the curse"
   (Michael, Nov 20: "these reports conflict" was removed, "is a Minion" folded into "is
-  evil" and "holds their claimed gift" merged into "is good"). "Was turned by the curse" names
+  evil" and "holds their claimed gift" merged into "is good"; Dec 23: "not the Demon" and
+  "has readings that don't fit together" came off the menu, and old cases with them still
+  evaluate). "Was turned by the curse" names
   the Revenant's turning itself: the person was good before the curse, evil only
   while it held, and good again after it, so their earlier and later word stands. "Evil
   during the curse" also allows that they were evil all along. It needs a public curse and

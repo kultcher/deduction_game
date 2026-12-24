@@ -11,6 +11,7 @@ signal fullscreen_toggled
 const GameSettings = preload("res://ui/game_settings.gd")
 const Fields = preload("res://ui/live_workshop_fields.gd")
 const UITheme = preload("res://ui/theme.gd")
+const ColumnMenus = preload("res://ui/column_menus.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const WorkshopUndo = preload("res://ui/workshop_undo.gd")
@@ -25,6 +26,8 @@ var filed_row: HFlowContainer
 var undo_button: Button
 var _undo: Dictionary = {}
 var fullscreen_btn: Button
+var shortcuts_btn: Button
+var shortcuts_panel: PopupPanel
 var top_row: HFlowContainer      # the title, and what adds things to the case (Michael, Dec 22)
 var bottom_row: HFlowContainer   # clear, undo and the view buttons, along the bottom
 var solver_menu: MenuButton
@@ -66,7 +69,11 @@ enum SolverItem { CIRCUMSTANTIAL, TRACE, WHEREABOUTS }
 ## as it is for the older off-screen picker, which selects by index.
 ## "marked" is appended (burdens prototype): with Marked a known burden, "holds a secret" is
 ## only for the hidden one, so "is Marked" is its own premise; at the end, so indices hold.
+## A premise in OFF_MENU isn't offered (Michael, Dec 23): "is not the Demon" and "has readings that
+## don't fit together". A premise already holding one keeps it in its menu, and old cases still evaluate.
 const LIVE_TYPES = ["evil", "suspicious", "good", "demon", "notdemon", "secret_mod", "inconsistent", "turned", "marked"]
+
+const OFF_MENU = ["notdemon", "inconsistent"]
 
 ## Premises whose truth can change with the Revenant's curse, so only these get a "When" field
 ## (playtest triage 1.6). The Demon can't change hands through the curse.
@@ -92,12 +99,6 @@ func premise_types() -> Array:
 
 func premise_names() -> Array:
 	return LIVE_TYPE_NAMES
-
-func _marked_answers() -> bool:
-	return false
-
-func _auto_claims() -> bool:
-	return true
 
 func _ready() -> void:
 	_configure_subwindows()
@@ -188,7 +189,7 @@ func _ready() -> void:
 	canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(canvas)
 	canvas.selected.connect(_select_card)
-	canvas.answer_requested.connect(_open_answer)
+	canvas.open_requested.connect(open_tool)
 	canvas.link_requested.connect(_begin_link)
 	canvas.context_requested.connect(_context)
 	canvas.layout_changed.connect(_store)
@@ -238,7 +239,25 @@ func _ready() -> void:
 	_button(bottom_row, "Fit case", func(): canvas.fit_case()).tooltip_text = TermDefs.TIPS.fit_case
 	fullscreen_btn = _button(bottom_row, "Fullscreen", func(): fullscreen_toggled.emit())
 	fullscreen_btn.name = "WorkshopFullscreen"
-	fullscreen_btn.tooltip_text = "Give the Workshop the whole window (and back). Drag on empty canvas to box-select cards (drag one to move them all, Delete to remove them); right-drag to pan."
+	fullscreen_btn.tooltip_text = "Give the Workshop the whole window (and back)."
+	shortcuts_btn = _button(bottom_row, "?", toggle_shortcuts)
+	shortcuts_btn.name = "WorkshopShortcuts"
+	shortcuts_btn.tooltip_text = TermDefs.TIPS.workshop_shortcuts
+	shortcuts_panel = PopupPanel.new()
+	_add_subwindow(shortcuts_panel)
+	shortcuts_panel.add_theme_stylebox_override("panel", UITheme.flat(UITheme.color("popup"), UITheme.color("accent").darkened(0.15), 2, 6, 14))
+	var list = GridContainer.new()
+	list.columns = 2
+	list.add_theme_constant_override("h_separation", 22)
+	list.add_theme_constant_override("v_separation", 6)
+	shortcuts_panel.add_child(list)
+	for pair in TermDefs.WORKSHOP_SHORTCUTS:
+		for i in 2:
+			var words = Label.new()   # not _label: a wrapped one measures as a tall column until it's shown
+			words.text = pair[i]
+			words.add_theme_font_size_override("font_size", 16)
+			words.add_theme_color_override("font_color", WorkshopSkin.color(["accent", "text"][i]))
+			list.add_child(words)
 	note = PanelContainer.new()
 	note.name = "WorkshopNote"
 	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -253,16 +272,6 @@ func _ready() -> void:
 	context_menu = PopupMenu.new()
 	_add_subwindow(context_menu)
 	context_menu.id_pressed.connect(_context_action)
-	answer_window = Window.new()
-	answer_window.title = "Answer this live card"
-	answer_window.size = Vector2i(650, 700)
-	answer_window.visible = false
-	answer_window.close_requested.connect(func():
-		answer_window.hide()
-		answer_id = ""
-		_session_changed())
-	_add_subwindow(answer_window)
-	case_box = _window_body(answer_window)
 	preview_window = Window.new()
 	preview_window.title = "Live case · preview"
 	preview_window.size = Vector2i(760, 720)
@@ -352,9 +361,7 @@ func refresh() -> void:
 	var reset: bool = case_world != g.w
 	if reset:
 		case_world = g.w
-		answer_window.hide()
 		preview_window.hide()
-		answer_id = ""
 		# Nothing from the previous case's board carries over: its undo snapshot and the
 		# box selection hold node ids the new board may reuse.
 		_undo = {}
@@ -732,180 +739,6 @@ func _support_details() -> void:
 func _edit() -> void:
 	board.version += 1
 	_session_changed()
-	_refresh_case()
-
-func _refresh_case() -> void:
-	if answer_id == "" or not board.nodes.has(answer_id):
-		return
-	var node: Dictionary = board.nodes[answer_id]
-	if node.kind == "evidence":
-		_clear(case_box)
-		var card: Dictionary = _report(node.card)
-		if str(card.get("support_note", "")) != "":
-			_label(case_box, card.support_note, 17, "accent")
-		var editable: bool = (card.kind == "report" and card.role in Live.Assess.ROLES) or card.kind in ["sighting", "secret_claim"] or card.get("context_kind", "") == "psychologist"
-		if editable and not card.get("unweighable", false):
-			_question(card)
-		elif not card.get("unweighable", false):
-			_label(case_box, card.text, 18)
-			_label(case_box, "Link this testimony into your argument. Role claims remain conditional on honesty; sightings and alibi discrepancies are circumstantial.", 16)
-		else:
-			_label(case_box, card.text, 18)
-			_label(case_box, "You can inspect this receipt, but it has no supported shared interpretation. Including unsupported evidence blocks an ordinary shared submission; remove it or replace it with supported evidence.", 16)
-		if board.contradicted_by(answer_id) != "":
-			# Premises step 2: the contradiction is a link between the two cards.
-			var other: String = board.contradicted_by(answer_id)
-			_label(case_box, "Contradicted by %s: if that card is accurate, this one is false." % board.title(other), 17, "accent")
-			var contradicted: String = answer_id
-			if board.report_doubtable(contradicted):
-				_button(case_box, "Doubt the report instead (suspected lie)", func():
-					var why: String = board.doubt_report(contradicted)
-					answer_window.hide()
-					_session_changed()
-					if why != "":
-						say(why)).tooltip_text = TermDefs.TIPS.doubt_report
-			_button(case_box, "Remove the contradiction", func(): board.remove_contradiction(contradicted); answer_window.hide(); _session_changed())
-		_button(case_box, "Done", func(): answer_window.hide(); _session_changed())
-	elif node.kind == "profile_info":
-		_clear(case_box)
-		_label(case_box, board.title(answer_id), 22, "accent")
-		_label(case_box, "Select which unlocked profile categories to cite in this case. Newly learned haunts or traits stay out of already-filed cases until you update and re-file.", 16)
-		var info: Dictionary = board.view.get("profile_facets", {}).get(node.get("person", ""), {})
-		for f in board.PROFILE_FACETS:
-			var fdata: Dictionary = info.get(f, {})
-			var cb = CheckBox.new()
-			cb.text = "%s — %s" % [board.PROFILE_FACET_NAMES[f], fdata.get("summary", "Unknown")]
-			cb.button_pressed = f in node.get("facets", [])
-			cb.disabled = not fdata.get("unlocked", false)
-			cb.tooltip_text = TermDefs.TIPS.facet_locked if cb.disabled else ""
-			var facet_key: String = f
-			cb.toggled.connect(func(_on):
-				board.toggle_profile_facet(answer_id, facet_key)
-				_edit())
-			case_box.add_child(cb)
-		var available_ids: Array = board._resolve_profile_receipts(node.get("person", ""), node.get("facets", []))
-		if available_ids != node.get("receipt_ids", []):
-			_button(case_box, "Include newly learned profile details", func():
-				board.sync_profile_node(answer_id)
-				_edit()).tooltip_text = TermDefs.TIPS.facet_sync
-		_button(case_box, "Done", func(): answer_window.hide(); _session_changed())
-	elif node.kind == "circumstantial" and node.get("person", "") != "":
-		_clear(case_box)
-		_label(case_box, board.title(answer_id), 22, "accent")
-		for line in canvas.CardLayout.circumstantial_lines(canvas, answer_id):
-			_label(case_box, "• " + line, 16)
-		if board.hub_premise_targets(answer_id).is_empty():
-			_label(case_box, "Link it to a premise that accuses them, or it counts for nothing.", 16, "muted")   # approved by Michael, Dec 22
-		var set_ids: Array = node.get("receipt_ids", []).duplicate()
-		var set_of: Array = [node.person, node.get("toward", "")]
-		_button(case_box, "Change what's in it", func():   # approved by Michael, Dec 22
-			answer_window.hide()
-			circumstantial_requested.emit(set_of[0], set_of[1], set_ids)).tooltip_text = TermDefs.TIPS.circ_change
-		_button(case_box, "Done", func(): answer_window.hide(); _session_changed())
-	elif node.kind == "circumstantial":
-		_clear(case_box)
-		_label(case_box, board.title(answer_id), 22, "accent")
-		_label(case_box, "Organize supporting impressions (Breathstealer daytime proximity, suspicious associations, votes against trusted townsfolk, victim rivalries, or evasiveness) under an accusatory Premise. Logical cards wired through this hub still receive full Stage 1 evaluation; Stage 2 adds up to +0.015 per incident (+0.045 cap per suspect) when backed by Stage 1 grounds.", 16)
-		var targets: Array = board.hub_premise_targets(answer_id)
-		if targets.is_empty():
-			_label(case_box, "Status: Needs a premise. Click Link on this hub and connect it to an accusatory Premise card.", 16, "muted")
-		else:
-			for pid in targets:
-				_label(case_box, "Connected to: " + board.title(pid), 16, "accent")
-				var csum: Dictionary = Live.circumstantial_summary(g, board.compile(pid))
-				if csum.get("has_hub", false):
-					_label(case_box, csum.text, 15)
-		_button(case_box, "Done", func(): answer_window.hide(); _session_changed())
-	elif node.kind == "trace_chain":
-		_clear(case_box)
-		_label(case_box, board.title(answer_id), 22, "accent")
-		_label(case_box, "Bundles your selected physical trace chain together with discovered workplaces, haunts, and any sister scene traces (so linking a lookout or Night Watch sighting automatically separates a passing walker on 2-trace nights).", 16)
-		var TraceSolver = preload("res://workshop/trace_solver.gd")
-		var ev_tc: Dictionary = TraceSolver.evaluate_selection(board.view, node.get("selected_by_night", {}))
-		for tr in ev_tc.get("selected_traces", []):
-			_label(case_box, "• Night %d: %s (%s)" % [int(tr.night), str(tr.item_label), ", ".join(PackedStringArray(tr.loc_names))], 15)
-		var latest_tc: Dictionary = TraceSolver.bundle_for_workshop(board.view, node.get("selected_by_night", {}))
-		if latest_tc.receipt_ids != node.get("receipt_ids", []):
-			_button(case_box, "Sync newly learned haunts", func():
-				board.sync_trace_chain(answer_id)
-				_edit()).tooltip_text = TermDefs.TIPS.haunts_sync
-		var sel_copy: Dictionary = node.get("selected_by_night", {}).duplicate(true)
-		_button(case_box, "Edit selection in Trace Solver", func():
-			answer_window.hide()
-			trace_solver_requested.emit(sel_copy))
-		_button(case_box, "Done", func(): answer_window.hide(); _session_changed())
-	elif node.kind == "whereabouts":
-		_clear(case_box)
-		_label(case_box, board.title(answer_id), 22, "accent")
-		_label(case_box, "Your record of who was where that day, handed over as one card: the town hears your watches (and the sightings others told you) through it.", 16)
-		var LocationSolver = preload("res://workshop/location_solver.gd")
-		var wres: Dictionary = LocationSolver.evaluate(board.view, node.get("question", {}))
-		for row in wres.get("rows", []).slice(0, 12):
-			var glyph: String = {"fits": "✓", "unknown": "?", "ruled_out": "✕"}.get(str(row.verdict), "")
-			_label(case_box, "%s %s: %s" % [glyph, str(row.name), str(row.reason)], 15)
-		if wres.log_ids != node.get("log_ids", []) or wres.report_ids != node.get("report_ids", []):
-			_button(case_box, "Sync the day's newer record", func():
-				board.sync_whereabouts(answer_id)
-				_edit()).tooltip_text = TermDefs.TIPS.record_sync
-		var q_copy: Dictionary = node.get("question", {}).duplicate(true)
-		_button(case_box, "Open in Whereabouts", func():
-			answer_window.hide()
-			location_solver_requested.emit(q_copy))
-		_button(case_box, "Done", func(): answer_window.hide(); _session_changed())
-	elif node.kind == "modifier":
-		_clear(case_box)
-		_label(case_box, board.title(answer_id), 22)
-		_label(case_box, "Link grounds to this modifier. It asks the listener to assess your explanation; selecting it does not prove error or deception.", 17)
-		var mod_id: String = answer_id
-		var relay: bool = _report(node.card).has("relay_source")
-		if relay:
-			var sides: Array = ["transmission", "original"]
-			var side_option = _option(case_box, sides.map(func(s): return board.RELAY_SIDE_TEXT[s]))
-			side_option.tooltip_text = TermDefs.TIPS.challenge_side
-			side_option.select(maxi(0, sides.find(str(node.get("attribution", "original")))))
-			side_option.item_selected.connect(func(i): Fields.set_evidence_field(self, mod_id, "side:" + sides[i]))
-		# One honest-mistake label for "misled" and "failed gift" (Nov 18), named in ReadingChallenges.
-		var RCh = preload("res://workshop/reading_challenges.gd")
-		var option = _option(case_box, [RCh.NIGHT_ONLY_LABEL if RCh.delusion_possible(board.view) else RCh.HONEST_LABEL, "Suspected lie", RCh.HONEST_LABEL + ": " + RCh.DELUSION_ALL_ALONG_LABEL.to_lower()])
-		option.tooltip_text = TermDefs.TIPS.challenge_how
-		option.select(["impaired", "lying", "delusional"].find(RCh.canonical(node.mode)))
-		# "Delusional all along" (Michael, Nov 22) where the script can deal Delusional.
-		var why: Array = challenge_refusals(board.view, _report(node.card), str(node.get("attribution", "")))
-		for i in range(why.size()):
-			option.set_item_disabled(i, why[i] != "")
-			option.set_item_tooltip(i, why[i])
-		option.item_selected.connect(func(i): Fields.set_evidence_field(self, mod_id, "mode:" + ["impaired", "lying", "delusional"][i]))
-	elif node.kind == "contradiction":
-		_clear(case_box)
-		var doubtable: bool = board.report_doubtable(answer_id)
-		_label(case_box, ("The report challenges the home alibi: one of them is false. As linked, the alibi is the false one; a report is someone's word, so you can doubt it instead." if doubtable
-			else "The sighting challenges the home alibi. Both originals are retained; this is circumstantial evidence, not proof of evil."), 18, "accent")
-		for child in node.children:
-			_label(case_box, _report(board.nodes[child].card).text, 17)
-		if doubtable:
-			_button(case_box, "Doubt the report instead (suspected lie)", func():
-				var why: String = board.doubt_report(answer_id)
-				answer_window.hide()
-				_session_changed()
-				if why != "":
-					say(why)).tooltip_text = TermDefs.TIPS.doubt_report
-		_button(case_box, "Restore separate cards", func(): board.unmerge(answer_id); answer_window.hide(); _session_changed()).tooltip_text = TermDefs.TIPS.unmerge
-
-## Why each way of challenging this reading is greyed, or "" where it's open, in the dropdown's
-## order: mistaken, a lie, delusional all along (wording Michael, Dec 22). `side`: which
-## part of a Medium's relay is challenged.
-static func challenge_refusals(view: Dictionary, card: Dictionary, side: String) -> Array:
-	var RCh = preload("res://workshop/reading_challenges.gd")
-	var passed_on: bool = card.has("relay_source") and side == "transmission"
-	var out: Array = ["", "", ""]
-	if not RCh.honest_allowed(view, card, side):
-		# On a relay, what can't touch the passing-on may still have fooled the reading itself.
-		out[0] = TermDefs.TIPS.why_not_relayed if passed_on and RCh.honest_allowed(view, card, "original") else TermDefs.TIPS.why_not_mistaken
-	if not RCh.delusion_possible(view):
-		out[2] = TermDefs.TIPS.why_not_delusional
-	elif passed_on:
-		out[2] = TermDefs.TIPS.why_not_relayed
-	return out
 
 ## Whether premise `id` argues something yet, so it can be filed.
 func _fileable(id: String) -> bool:
@@ -1098,8 +931,6 @@ func clear_workshop() -> void:
 	case_root = board.selected
 	files = {}
 	_undo["after"] = board.export_data()
-	answer_window.hide()
-	answer_id = ""
 	canvas.group = []
 	canvas.fresh = {}
 	canvas.linking = ""
@@ -1196,14 +1027,80 @@ func _undo_remove() -> void:
 		canvas.fit_case(true)
 	say("")
 
+## Show the shortcuts above their "?" button, or put them away.
+func toggle_shortcuts() -> void:
+	if ColumnMenus.reopening(shortcuts_panel, shortcuts_btn.get_instance_id()):
+		return
+	var at: Vector2 = shortcuts_btn.get_global_rect().position
+	var room: Vector2 = get_viewport().get_visible_rect().size
+	var panel_size: Vector2 = shortcuts_panel.get_contents_minimum_size()
+	ColumnMenus.opened_by(shortcuts_panel, shortcuts_btn)
+	shortcuts_panel.popup(Rect2i(Vector2i(Vector2(clampf(at.x, 8.0, maxf(8.0, room.x - panel_size.x - 8.0)), maxf(8.0, at.y - panel_size.y - 8.0))), Vector2i(panel_size)))
+
+## Open card `id` in the tool that made it, on what it holds.
+func open_tool(id: String) -> void:
+	if not canvas.has_tool(id):
+		return
+	var node: Dictionary = board.nodes[id]
+	match node.kind:
+		"circumstantial":
+			circumstantial_requested.emit(node.person, node.get("toward", ""), node.get("receipt_ids", []).duplicate())
+		"trace_chain":
+			trace_solver_requested.emit(node.get("selected_by_night", {}).duplicate(true))
+		"whereabouts":
+			location_solver_requested.emit(node.get("question", {}).duplicate(true))
+
+## What only the old "Answer / inspect" window could do, now on the menu (Michael, Dec 23).
+const OPEN_TOOL = 220
+const DOUBT_REPORT = 221
+const REMOVE_CONTRADICTION = 222
+const WAS_THERE = 223
+const OPEN_TOOL_TEXT = {"circumstantial": "Change what's in it", "trace_chain": "Edit selection in Trace Solver", "whereabouts": "Open in Whereabouts"}
+
+func _tool_items(id: String) -> void:
+	var node: Dictionary = board.nodes[id]
+	if canvas.has_tool(id):
+		_menu_item(OPEN_TOOL_TEXT[node.kind] + BY_DOUBLE_CLICK, OPEN_TOOL, TermDefs.TIPS.circ_change if node.kind == "circumstantial" else "")
+	if board.report_doubtable(id):
+		_menu_item("Doubt the report instead (suspected lie)", DOUBT_REPORT, TermDefs.TIPS.doubt_report)
+	if board.contradicted_by(id) != "":
+		_menu_item("Remove the contradiction", REMOVE_CONTRADICTION)
+	if Fields.asks_who_was_there(self, id):
+		var named: Array = node.answers.get(node.card, {}).get("positive", [])
+		_menu_item("Who was there with them? (%s)" % (_name(named[0]) if not named.is_empty() else "?"), WAS_THERE, TermDefs.TIPS.was_there)   # approved by Michael, Dec 23
+
+## One of _tool_items' entries; false when the menu item is someone else's.
+func _tool_action(action: int) -> bool:
+	match action:
+		OPEN_TOOL:
+			open_tool(context_id)
+		DOUBT_REPORT:
+			var why: String = board.doubt_report(context_id)
+			_session_changed()
+			if why != "":
+				say(why)
+		REMOVE_CONTRADICTION:
+			board.remove_contradiction(context_id)
+			_session_changed()
+		WAS_THERE:
+			Fields.there_menu(self, context_id)
+		_:
+			return false
+	return true
+
+func _menu_item(text_value: String, action: int, tip: String = "") -> void:
+	context_menu.add_item(text_value, action)
+	context_menu.set_item_tooltip(context_menu.get_item_index(action), tip)
+
 func _extend_context(id: String) -> void:
 	if board.nodes.has(id):
+		_tool_items(id)
 		_take_back_lie_item(id)
 	if board.nodes.has(id) and board.nodes[id].kind in ["evidence", "profile_info", "trace_chain", "whereabouts", "circumstantial", "modifier"]:
 		context_menu.add_separator()
-		context_menu.add_item("Remove from Workshop", 204)
+		context_menu.add_item("Remove from Workshop  ·  drag out left", 204)   # approved by Michael, Dec 23
 	if id in canvas.group and canvas.group.size() > 1:
-		context_menu.add_item("Remove selected (%d)" % canvas.group.size(), 205)
+		context_menu.add_item("Remove selected (%d)  ·  Delete" % canvas.group.size(), 205)   # approved by Michael, Dec 23
 
 ## The filed case the selected premise would replace if presented now: one the town has heard
 ## whose premise has since changed on the canvas, or 0.
@@ -1249,6 +1146,8 @@ func _heard_case_with(id: String) -> int:
 	return 0
 
 func _context_action(action: int) -> void:
+	if _tool_action(action):
+		return
 	if action == TAKE_BACK_LIE:
 		board.nodes[context_id].mode = preload("res://workshop/reading_challenges.gd").HONEST
 		board.selected = context_id

@@ -1,6 +1,6 @@
 """Suggests a character's eyelid numbers (LIDS) from the traced lash and eye.  lids.py <character> <work dir>
 
-The corners stay at the lash tips, or a long lash kinks as it closes.
+The corners stay at the lash tips or outside them: inside, the lash kinks as it closes.
 Run it once src.png is there, and paste what it prints. For each eye it finds the corners, skew and drop
 that bring the lash down onto the lower rim, the lash's centre line, and the skin colour just above it.
 "off by" is how far (px) the closed lash misses the rim, on average and at worst.
@@ -40,16 +40,19 @@ for s, side in (("l", "left"), ("r", "right")):
     mid = span(lash, xs).mean(1)
     rim = span(hole, xs)[:, 1]
     want = np.maximum(rim - mid, 0)
+    fit = np.ones(len(xs))
+    n = len(xs) // 6
+    fit[:n] = fit[-n:] = 0.15  # the rim can be near vertical at its ends; don't chase it there
     best = None
-    for c0 in range(int(lx.min()) - 10, int(lx.min()) + 2):
-        for c1 in range(int(lx.max()) - 1, int(lx.max()) + 11):
+    for c0 in range(int(lx.min()) - 20, int(lx.min()) + 2):
+        for c1 in range(int(lx.max()) - 1, int(lx.max()) + 21):
             for skew in np.arange(0.4, 2.6, 0.05):
                 u = np.clip((xs - c0) / (c1 - c0), 0, 1)
                 q = np.maximum(np.sin(np.pi * u**skew), 0) ** 0.8
-                drop = (q * want).sum() / (q * q).sum() + 0.5
+                drop = (fit * q * want).sum() / (fit * q * q).sum() + 0.5
                 e = np.abs(q * drop - want)
-                if best is None or (e**2).mean() < best[0]:
-                    best = ((e**2).mean(), c0, c1, skew, drop, e)
+                if best is None or (fit * e**2).mean() < best[0]:
+                    best = ((fit * e**2).mean(), c0, c1, skew, drop, e)
     _, c0, c1, skew, drop, e = best
     x0, x1 = int(lx.min()) - 10, int(lx.max()) + 11
     ly = np.array(lash)[:, 1]
