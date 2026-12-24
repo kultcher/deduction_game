@@ -12,7 +12,9 @@
 ##     logged lie;
 ##   - any other good soul (Drunk, Delusional, or simply wrongly read) knows only that the reading is
 ##     wrong, and may take the reader for a liar: the same three answers as evil, drawn as evenly, so
-##     none of them is a tell (Michael, Dec 21; it was evil's alone; Steward, Dec 14, A1).
+##     none of them is a tell (Michael, Dec 21; it was evil's alone; Steward, Dec 14, A1). A reading over a
+##     pair or a group adds "it isn't me, look at the other" where it fits (Michael, Dec 23; `_denied`);
+##   - pressed at the podium, `town_reading` below.
 ## - **A sighting out at night, answered with "I was home"** (the existing "the witness is lying"
 ##   rebuttal, `MindPress._witness_lying`): where the script allows it, the answer may instead be
 ##   "if a Changeling is about, it wore my face" or "perhaps the Confessor summoned me" (the
@@ -26,6 +28,8 @@
 extends RefCounted
 
 const C = preload("res://sim/content.gd")
+const Tuning = preload("res://sim/tuning.gd")
+const ValueTally = preload("res://sim/value_tally.gd")  # the sweep's source tracker (log-only)
 
 static func _mind():
 	return load("res://sim/mind.gd")
@@ -45,7 +49,7 @@ static func _pick(w, n, opts: Array, salt: Array):
 ## Pressed with a reading `rd` ({role, data, day}) that calls them evil, told by `reader` (a name,
 ## or ""). {line, fact, done}: done when the answer stands alone (an admission, real or bluffed);
 ## otherwise the line leads into the usual gift answer. {} when the reading doesn't call them evil.
-static func reading(w, n, rd: Dictionary, reader: String) -> Dictionary:
+static func reading(w, n, rd: Dictionary, reader: String, reader_id: String = "") -> Dictionary:
 	var B = _burdens()
 	if n.silenced or not B.calls_evil(rd, n.id):
 		return {}
@@ -70,13 +74,61 @@ static func reading(w, n, rd: Dictionary, reader: String) -> Dictionary:
 		var bluff: Dictionary = B.answer_evil_reading(w, n, rd, false, "player", reader)
 		if not bluff.is_empty():
 			return _owned(w, n, bluff, reader)
-		var opts: Array = ["reader_lying", "gift_turned", "deny"] if reader != "" else ["deny"]
-		var pick: String = _pick(w, n, opts, ["reading", reader, nd])
-		w.dlog.think(n.id, "lie", "Confronted with %s's reading that names it evil: answers '%s'." % [reader if reader != "" else "a", pick], {"lie": true, "why": "denying a reading that names it evil", "answer": pick})
-		return {"line": _line(n, pick, slots), "fact": {}, "done": false}
-	var pick_g: String = _pick(w, n, ["reader_lying", "gift_turned", "deny"] if reader != "" else ["deny"], ["reading", reader, nd])
-	w.dlog.think(n.id, "confront", "Confronted with %s's reading that names me evil, and I know of no reason: answers '%s'." % [reader if reader != "" else "a", pick_g])
-	return {"line": _line(n, pick_g, slots), "fact": {}, "done": false}
+	return _denied(w, n, rd, reader, reader_id, slots, "Confronted")
+
+## The answer of someone who doesn't own the Mark: "the reader is lying", "their gift is turned", a plain
+## denial, or, for a reading over a pair or a group, "it isn't me, look at the other" when that fits
+## (MindDefence.look_elsewhere; Michael, Dec 23). Drawn evenly, that one included: evil can nearly always point
+## elsewhere and good only when it suspects the other, so saying it whenever it fits would mark evil out.
+## At the podium, a Seer who has found them twice draws "I'm the Red Herring" in place of "their gift is
+## turned", as in a defence. In private that waits for words checked for it.
+static func _denied(w, n, rd: Dictionary, reader: String, reader_id: String, slots: Dictionary, how: String) -> Dictionary:
+	var D = load("res://sim/mind_defence.gd")
+	var public: bool = bool(slots.get("public", false))
+	var opts: Array = ["reader_lying", "gift_turned", "deny"] if str(slots.reader) != "" else ["deny"]
+	var away: Dictionary = D.look_elsewhere(w, n, rd, reader_id) if opts.size() > 1 and w.by_id.has(reader_id) and w.by_id[reader_id].alive else {}
+	if not away.is_empty():
+		opts.append("look_elsewhere")
+	var pick: String = _pick(w, n, opts, ["reading", reader, int(rd.get("day", -1))])
+	var who: String = reader if reader != "" else "a"
+	if n.is_evil():
+		w.dlog.think(n.id, "lie", "%s with %s's reading that names it evil: answers '%s'." % [how, who, pick], {"lie": true, "why": "denying a reading that names it evil", "answer": pick})
+	else:
+		w.dlog.think(n.id, "confront", "%s with %s's reading that names me evil, and I know of no reason: answers '%s'." % [how, who, pick])
+	var line: Dictionary = {}
+	if pick == "look_elsewhere":
+		line = D.say_elsewhere(w, n, away, not public)
+	elif pick == "gift_turned" and public and str(rd.get("role", "")) == "seer":
+		line = C.role_def("seer").try_reading_defence(w, n, w.by_id[reader_id], reader_id, rd, _mind(), load("res://workshop/shared_ledger.gd")).get("line", {})
+	return {"line": line if not line.is_empty() else _line(n, pick, slots), "fact": {}, "done": false, "pick": pick}
+
+## The same, pressed at the podium before the whole town (Michael, Dec 23): answered even by someone who has
+## told everything. {line, fact, done} as above; {} when the reading doesn't call them evil.
+##   - The Mark, real or bluffed, comes out as it does in a defence (Burdens.answer_evil_reading), and counts.
+##   - Anything else is words only: no weight on the town. The answer is drawn as in private, so someone asked
+##     both ways in a day says the same thing. Someone who knows they're Marked never denies it here.
+##   - Calling the reader a liar costs the speaker the reader's trust, as a public accusation does. It isn't
+##     logged as one, since that would weigh on the town.
+##   - A dead reader is only denied, unnamed: the other answers speak of them as living (Herald, Dec 24).
+static func town_reading(w, n, rd: Dictionary, reader_id: String) -> Dictionary:
+	var B = _burdens()
+	if n.silenced or not B.calls_evil(rd, n.id):
+		return {}
+	var src = w.by_id.get(reader_id)
+	var reader: String = src.name if src != null else ""
+	var owned: Dictionary = B.answer_evil_reading(w, n, rd, true, "town", reader)
+	if not owned.is_empty():
+		owned["done"] = true
+		return owned
+	var living: bool = src != null and src.alive
+	var nd: int = int(rd.get("day", -1))
+	var rrole: String = str(rd.get("role", ""))
+	var by_night: bool = nd >= 0 and C.has_role_def(rrole) and not C.role_def(rrole).day
+	var slots: Dictionary = {"reader": reader if living else "", "night": C.ordinal_night(nd) if by_night else "", "public": true}
+	var res: Dictionary = _denied(w, n, rd, reader, reader_id if living else "", slots, "Pressed before the town")
+	if res.pick == "reader_lying":
+		ValueTally.set_npc(src, n.id, clampf(float(src.npc_trust.get(n.id, 0.5)) - Tuning.Social.TRUST_ACCUSED_ME, 0.0, 1.0), "called me a liar before the town")
+	return res
 
 ## An admission, real or bluffed, in one of two sets of words drawn the same way for both, so the
 ## words never tell a bluff from the truth.
@@ -226,11 +278,14 @@ static func _line(n, kind: String, slots: Dictionary) -> Dictionary:
 	var M = _mind()
 	var reader: String = str(slots.get("reader", ""))
 	var night: String = str(slots.get("night", ""))
+	# Before the town, a voice whose private words speak to one person has its own (Herald, Dec 24).
+	var key := func(k: String) -> String:
+		return k + "_to_town" if bool(slots.get("public", false)) and load("res://sim/dialogue.gd").Voices.VOICES.get(n.id, {}).has(k + "_to_town") else k
 	match kind:
 		"reader_lying":
-			return M.say_voiced(n, "confront_reader_lying", "%s is lying about that reading. Ask yourself why." % reader, slots)
+			return M.say_voiced(n, key.call("confront_reader_lying"), "%s is lying about that reading. Ask yourself why." % reader, slots)
 		"gift_turned":
-			return M.say_voiced(n, "confront_gift_turned", "I don't doubt %s believes it, but their gift has been turned against them." % reader, slots)
+			return M.say_voiced(n, key.call("confront_gift_turned"), "I don't doubt %s believes it, but their gift has been turned against them." % reader, slots)
 		"suggest_changeling":
 			return M.say_voiced(n, "confront_suggest_changeling", "It wasn't me on %s on %s. Could something have worn my face?" % [slots.get("block", ""), night], slots)
 		"suggest_changeling_public":
@@ -244,5 +299,5 @@ static func _line(n, kind: String, slots: Dictionary) -> Dictionary:
 	# The denial names the reader and the night; without both it can't, so it says less
 	# rather than leave a gap, in each voice (Michael, Dec 12).
 	if reader == "" or night == "":
-		return M.say_voiced(n, "confront_deny_plain", "That reading is wrong. I'm not evil.", slots)
-	return M.say_voiced(n, "confront_deny", "No. Whatever %s says about %s, it isn't so." % [reader, night], slots)
+		return M.say_voiced(n, key.call("confront_deny_plain"), "That reading is wrong. I'm not evil.", slots)
+	return M.say_voiced(n, key.call("confront_deny"), "No. Whatever %s says about %s, it isn't so." % [reader, night], slots)

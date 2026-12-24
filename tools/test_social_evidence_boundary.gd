@@ -102,12 +102,12 @@ func _opinions() -> void:
 	value.conclusion = {"type": "evil", "target": target.id, "at": "Original alignment"}
 	var prepared = Live.Assess.prepare(Live.snapshot(g, value, listener.id))
 	check(not prepared.ready and prepared.issues.any(func(issue): return "opinion is not evidence" in issue), "a presented Medium opinion receives an explicit semantic rejection")
-	check("opinion is not evidence" in GamePresentation._presentation_rejection(g, g.board[number - 1]), "ordinary play rejects a Medium opinion before choosing a fallback engine")
+	check("isn't evidence" in GamePresentation._presentation_rejection(g, g.board[number - 1]), "ordinary play rejects a Medium opinion before choosing a fallback engine")
 	var wrapper = GameBoard.add_card(g, {"kind": "deduction", "conclusion": {"type": "evil", "a": target.id}, "supports": [number], "text": "A wrapper around an opinion"})
-	check("opinion is not evidence" in GamePresentation._presentation_rejection(g, g.board[wrapper - 1]), "a deduction wrapper cannot turn a relayed opinion into evidence")
+	check("isn't evidence" in GamePresentation._presentation_rejection(g, g.board[wrapper - 1]), "a deduction wrapper cannot turn a relayed opinion into evidence")
 	var nested = g.board[number - 1].duplicate(true)
 	nested.data.item = {"type": "reading", "entry": {"role": "medium", "day": 1, "data": relay.data}}
-	check("opinion is not evidence" in GamePresentation._presentation_rejection(g, nested), "nesting the Medium transmission does not hide the original opinion")
+	check("isn't evidence" in GamePresentation._presentation_rejection(g, nested), "nesting the Medium transmission does not hide the original opinion")
 	check(Mind.card_weight_against(g.w, nested, target.id) == 0 and not Mind.card_clears(nested, target.id), "social reactions assign no accusation or defence weight to the same opinion")
 	check(Mind.Gifts.implicated(g.board[number - 1]).is_empty(), "the common gift summary does not identify an opinion as implicating its target")
 

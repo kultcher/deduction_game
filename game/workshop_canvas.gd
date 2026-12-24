@@ -236,7 +236,7 @@ static func file(g, value: Dictionary, previous: int = 0) -> int:
 		previous = g.board[previous - 1].superseded_by
 	var check = status(g, value)
 	if check.blocked:
-		g.last_error = "\n".join(PackedStringArray(player_issues(g, value, check.issues, previous)))
+		g.last_error = "\n".join(PackedStringArray(preload("res://game/case_words.gd").plain(g, player_issues(g, value, check.issues, previous))))
 		return -1
 	var roots = supports(g, value)
 	var conclusion = native_conclusion(g, value.conclusion)

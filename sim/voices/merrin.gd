@@ -397,6 +397,12 @@ const LINES = {
 	"confront_suggest_changeling": ["It was not I on {block}! Could something have worn my face? I shudder to think of it!"],   # Michael, Dec 22
 	"suggest_changeling_public": "I was safe at home on {night}! Then who walked {block}? Dare I say it... a Changeling, in my face?",   # Michael, Dec 22
 	"suggest_changeling_public_again": "Again I say it, I was at home on {night}! Might not a Changeling have walked {block} in my place?",   # Michael, Dec 23
+	# Backing a reason the town has already heard, at a nomination (Michael, Dec 23): agreement, nothing new.
+	"back_reading_against": "I believe {reader}'s reading, every word! Oh, {target}, how it darkens your name!",
+	"back_sighting_against": "I believe {witness}! {target} walked abroad on {night}, and I tremble to think why!",
+	"back_contradiction_against": "{target}'s tale is torn clean through, and we have all heard where!",
+	"back_reading_for": "I put my faith in {reader}'s reading! It pleads for {target}!",
+	"back_home_for": "I believe {witness}! {target} never stirred from home on {night}!",
 	"confront_deny": ["No! Whatever {reader} says about {night}, it is false!"],
 	"confront_deny_plain": ["A false reading! I am not evil, I swear it!"],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading named me with {dead}, and the Demon took {dead}! Now it points at me! A cruel falsehood!"],   # Michael, Dec 12

@@ -516,7 +516,15 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 	var has_curse: bool = env.has_curse
 	var stride: int = 4 if has_curse else 3
 	var bridge = SolverBackend._bridge()
+	# The balance C is an outsider's: how often an honest sighter would report this, from what
+	# anyone could know. The listener's own knowledge of its nights (known_self cards) stays
+	# out of it; otherwise knowing a sighting of itself is false would make an honest one
+	# impossible, and the invented one with it (Beadle, Nov 17: an evil Medium's
+	# invented relay of a home-staying listener counted almost nothing against them).
 	var private_ids: Array = cards.filter(func(x): return x.get("known_self", false)).map(func(x): return str(x.get("id", "")))
+	# So does what the listener saw for itself, where it disproves a teller's vouch: the liar didn't
+	# know they'd been watched. Counted in, it made the invented vouch as unlikely as an honest one,
+	# and 5 of 17 disproved vouches made their liar look more honest (Michael, Dec 22: fix it).
 	var disproved: Dictionary = _disproved_vouches(view, checked)
 	# Own-face rules read own_faces/share_told/face_told/says_there (PR #1340); keep one copy
 	# of those rules in GDScript (Lantern on #1338).
@@ -551,12 +559,12 @@ static func _sighting_contests_slow(
 	bridge
 ) -> Array:
 	var n: int = ids.size()
-	var alt_cache: Dictionary = {}
-	var guard_cache: Dictionary = {}
-	var minus_cache: Dictionary = {}
-	var told_cache: Dictionary = {}
-	var outsider_cache: Dictionary = {}
-	var outsider_with: Dictionary = {}
+	var alt_cache: Dictionary = {}   # [full sighters, cursed-only sighter] -> raw profiles
+	var guard_cache: Dictionary = {}   # the same key -> the guard subsets' demon columns
+	var minus_cache: Dictionary = {}   # the same key -> the cards left, with the outings they force
+	var told_cache: Dictionary = {}   # the same key -> the cards left
+	var outsider_cache: Dictionary = {}  # same keys, without the private cards
+	var outsider_with: Dictionary = {}   # private ids -> everyone's profiles without those cards
 	var outsider_profiles: Callable = func(private: Array) -> PackedFloat64Array:
 		var pkey: String = str(private)
 		if not outsider_with.has(pkey):
@@ -568,6 +576,7 @@ static func _sighting_contests_slow(
 		return outsider_with[pkey]
 	var evil_n: float = float(view.get("evil_count", 1))
 	var weights: Array = [maxf(0.0, 1.0 - evil_n / float(n)), maxf(0.0, evil_n - 1.0) / float(n), 1.0 / float(n)]
+	# The profile without `full`'s sightings and the ones `cursed` told while converted.
 	var alt_of: Callable = func(pi: int, full: Array, cursed: int) -> Dictionary:
 		var private: Array = private_ids.duplicate()
 		for t in full + ([cursed] if cursed >= 0 else []):
@@ -586,19 +595,23 @@ static func _sighting_contests_slow(
 				if c.kind == "alibi" and c.has("relay_source") and not c.get("quoted", false):
 					return not (rel in full_ids or (rel == cursed_id and _told_cursed(curse, c)))
 				if c.kind == "alibi" and not c.get("quoted", false) and str(c.get("subject", "")) != src:
-					return not (src in full_ids or (src == cursed_id and _told_cursed(curse, c)))
+					return not (src in full_ids or (src == cursed_id and _told_cursed(curse, c)))  # a witness's vouch (Codex on #993)
 				return not (movement and (src in full_ids or rel in full_ids or ((src == cursed_id or rel == cursed_id) and _told_cursed(curse, c)))))
 			told_cache[key] = minus
-			minus = _with_forced(view, minus)
+			minus = _with_forced(view, minus)  # Forced outings re-inferred from what's left.
 			var packed_minus: Dictionary = _pack_activity_cards(ids, env.homes, minus, {}, {}, curse, env.get("summon", []), env.get("face", {}))
 			alt_cache[key] = bridge.LiveAllProfiles(
 				has_curse, env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
 				packed_minus.ints, packed_minus.doubles)
 			if not guard_items.is_empty():
+				# With quiet-night guards, the same alternative with each guard subset's attacks
+				# (Codex on #243): removing a witness's sightings keeps the guards' evidence.
 				guard_cache[key] = _guard_alt(guard_items, env, packed_minus, has_curse, stride)
 			minus_cache[key] = minus
 		var out_key: String = key + str(private)
 		if not private.is_empty() and not outsider_cache.has(out_key):
+			# Without what the listener saw, an outing only it forced goes too (review of #1252): left
+			# in, where no stolen face was possible, the glimpse came back as "someone was out".
 			var minus_out: Array = minus_cache[key].filter(func(x): return str(x.get("id", "")) not in private) if private.size() == private_ids.size() \
 				else _with_forced(view, told_cache[key].filter(func(x): return str(x.get("id", "")) not in private))
 			var packed_out: Dictionary = _pack_activity_cards(ids, env.homes, minus_out, {}, {}, curse, env.get("summon", []), env.get("face", {}))
@@ -630,6 +643,8 @@ static func _sighting_contests_slow(
 		var sighters: Array = counts.keys()
 		sighters.sort_custom(func(a, b): return counts[a] > counts[b] or (counts[a] == counts[b] and a < b))
 		sighters = sighters.slice(0, Tuning.Workshop.SIGHTER_CONTEST_MAX)
+		# A watcher whose list leaves this person out gets a place of its own, so it never pushes out
+		# someone who told something of them: that liar's word would then stand (#1238).
 		var quiet: Dictionary = silent.get(pi, {})
 		var watchers: Array = quiet.keys().filter(func(t): return not t in sighters)
 		watchers.sort_custom(func(a, b): return quiet[a] > quiet[b] or (quiet[a] == quiet[b] and a < b))
@@ -643,6 +658,9 @@ static func _sighting_contests_slow(
 					full.append(sighters[j])
 			full.sort()
 			subsets.append(alt_of.call(pi, full, -1))
+		# A sighter the curse converted is evil only for what they told while converted
+		# (Chronology.statement_time against the curse window): in a world where they are the
+		# converted person, only those sightings are removed.
 		var conv: Array = []
 		for j in range(k):
 			if not cursed_by.has("%d:%d" % [pi, sighters[j]]):
@@ -1688,6 +1706,8 @@ static func _scion_succession_splits_cs(view: Dictionary, ids: Array, env: Dicti
 ## with a Changeling on the script (Lantern on #1344). Also used as the parity test oracle.
 static func _scion_succession_splits_slow(view: Dictionary, ids: Array, env: Dictionary, cards: Array, guard_items: Array = []) -> Array:
 	var out: Array = []
+	# Same test the judge's role universe uses (Solver._scion_on_script / RoleConstraints):
+	# empty script_minions means unknown script (allow Scion); otherwise require "scion".
 	var minions: Array = view.get("script_minions", [])
 	if not (minions.is_empty() or ("scion" in minions)):
 		return out

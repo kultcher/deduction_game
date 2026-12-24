@@ -40,7 +40,7 @@ func _init() -> void:
 	add_theme_constant_override("separation", 8)
 
 	intro_label = Label.new()
-	intro_label.text = "Cross-reference who was where. Pick a death, a silencing or a place, and see what you know of everyone's day: what you saw, what others told you, and work hours. Committing adds one Whereabouts card that hands the town your record of that day."
+	intro_label.text = "Cross-reference who was where. Pick a death, a silencing or a place, and see what you know of everyone's day: what you saw, what others told you, and work hours. This adds one Whereabouts card that hands the town your record of that day."
 	intro_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	intro_label.add_theme_font_size_override("font_size", 14)
 	intro_label.add_theme_color_override("font_color", UITheme.color("muted"))
@@ -105,7 +105,7 @@ func _init() -> void:
 	footer.add_child(summary_label)
 	commit_btn = Button.new()
 	commit_btn.name = "CommitWhereabouts"
-	commit_btn.text = "Commit to Workshop"
+	commit_btn.text = "Add to Workshop"
 	commit_btn.tooltip_text = "Adds (or updates) a Whereabouts card on the Case Workshop canvas, citing your record of that day and the sightings others told you."
 	commit_btn.pressed.connect(func():
 		if not question.is_empty():

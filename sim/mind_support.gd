@@ -16,6 +16,9 @@
 ##   vouch          (for)      the nominee confided their gift before today, and the bystander
 ##                             trusts them (M1's peer gossip pays off here).
 ##   pile_on        (against)  the bystander suspects them and has a reason of their own.
+##   back           (for/against) someone else's reason the town has already heard, which they believe
+##                             ("I believe Edda's reading too"; Michael, Dec 23). Support, not evidence: no
+##                             new card, and it weighs what a vibes voice does.
 ##   vibes          (for/against) plain liking or distrust, said aloud: social, not evidence.
 ##
 ## Danger (how likely they hang if the bystander stays quiet) is re-read before every
@@ -179,6 +182,15 @@ static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 			"trust": (trust - 0.5) * Tuning.Meeting.SUPPORT_TRUST_SLOPE * dang}
 		if _mind().decide(w, s, "support_vouch", v_parts, "Vouch for %s's early claim?" % d.id):
 			return {"move": "vouch", "side": "for", "claim": kc}
+	# 2b. Back a reason to believe them good that the town has already heard: someone else's, from someone I
+	# trust (Michael, Dec 23). Weighed as a vouch, with trust in the one who gave it.
+	var kept: Dictionary = heard_reason_for(w, s, d, ctx) if sus < Tuning.Meeting.VOUCH_MAX_SUSP else {}
+	if not kept.is_empty():
+		var bf_parts: Dictionary = {"base": Tuning.Meeting.VOUCH_BASE,
+			"believes_good": ((1.0 - sus) - Tuning.Meeting.SUPPORT_GOOD_PIVOT) * Tuning.Meeting.SUPPORT_GOOD_SLOPE * dang,
+			"trust": (float(s.npc_trust.get(kept.src, 0.5)) - 0.5) * Tuning.Meeting.SUPPORT_TRUST_SLOPE * dang}
+		if _mind().decide(w, s, "support_back", bf_parts, "Back %s's word for %s?" % [kept.src, d.id], d.id, "for"):
+			return {"move": "back", "side": "for", "reason": kept}
 	# Under the spell, an Unrequited never speaks against its beloved (Michael, Dec 4; Steward
 	# #695 A1): no reason of its own against them, no "I don't trust them". Speaking for them stays.
 	# Nor does a Martyr against someone it would die for (Michael, Dec 10).
@@ -191,6 +203,17 @@ static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 			"heard_against": -0.3 * int(ctx.get("accused", 0))}
 		if _mind().decide(w, s, "support_pile_on", p_parts, "Add my own reason against %s?" % d.id):
 			return {"move": "pile_on", "side": "against"}
+	# 3b. Back a reason against them the town has already heard, with none of my own to give (Michael, Dec 23).
+	# The bar and the weighing are the pile-on's.
+	elif not holds_tongue and sus >= Tuning.Meeting.SUPPORT_PILE_ON_MIN_SUSP and not MindMeeting.already_accused(w, s, d.id):
+		var heard: Dictionary = heard_reason_against(w, s, d, ctx)
+		if not heard.is_empty():
+			var ba_parts: Dictionary = {"base": Tuning.Meeting.SUPPORT_PILE_ON_BASE,
+				"suspicion": (sus - Tuning.Meeting.SUPPORT_PILE_ON_MIN_SUSP) * Tuning.Meeting.SUPPORT_PILE_ON_SLOPE,
+				"confidence": (MindMeeting.trait_of(s, "confidence") - 0.5) * Tuning.Meeting.ACCUSE_CONFIDENCE_SLOPE,
+				"heard_against": -0.3 * int(ctx.get("accused", 0))}
+			if _mind().decide(w, s, "support_back", ba_parts, "Back what the town has heard against %s?" % d.id, d.id, "against"):
+				return {"move": "back", "side": "against", "reason": heard}
 	# 4. Vibes: plain liking or distrust.
 	var indisc: float = MindMeeting.indiscretion(s)   # Discretion turned over (Michael, Dec 18)
 	if trust >= Tuning.Meeting.VIBES_TRUST_MIN and sus < Tuning.Meeting.VOUCH_MAX_SUSP:
@@ -285,6 +308,88 @@ static func window_alibis(w, s, d, ctx: Dictionary) -> Array:
 	return out
 
 
+## The strongest of `s`'s own reasons to suspect `d` that rests on someone else's word the town has heard:
+## {key (its line), kind, id, src (who gave it, "" for a contradiction), night}, or {}. Only a reason `s` itself
+## weighs against `d`, so it's one it believes. Not one of its own readings or sightings, and nothing already
+## backed at this nomination, nor the same kind of reason twice (Herald, Dec 23: they'd sound alike).
+static func heard_reason_against(w, s, d, ctx: Dictionary) -> Dictionary:
+	for x in _mind().case_against(w, s, d.id, 6):
+		if str(x.get("kind", "")) != "public":
+			continue
+		var r: Dictionary = _backed_against(w, s, d, x)
+		if not r.is_empty() and _unbacked(ctx, r):
+			return r
+	return {}
+
+
+static func _backed_against(w, s, d, x: Dictionary) -> Dictionary:
+	var eid: String = str(x.get("eid", ""))
+	var p: PackedStringArray = eid.split(":")
+	var channel: String = str(x.get("channel", ""))
+	# Both claims to one gift are public, so everyone has heard why.
+	if channel == "role_clash":
+		return {} if eid == "own_role" else {"key": "back_contradiction_against", "kind": "contradiction", "id": "clash:" + d.id, "src": "", "night": -1}
+	if channel == "challenge_lie":
+		return {"key": "back_contradiction_against", "kind": "contradiction", "id": "lie:" + d.id, "src": "", "night": -1} if _shown_the_town(s, x) else {}
+	if p.size() < 4 or p[1] in [s.id, d.id, "player"] or not w.by_id.has(p[1]):
+		return {}
+	if p[0] == "info":
+		var e: Dictionary = x.get("entry", {})
+		if str(e.get("role", "")) == "nightwatch" and d.id in e.get("data", {}).get("seen", []):
+			return {"key": "back_sighting_against", "kind": "sighting", "id": eid, "src": p[1], "night": int(e.get("day", -1))}
+		if d.id in Gifts.implicated(e):
+			return {"key": "back_reading_against", "kind": "reading", "id": eid, "src": p[1], "night": -1}
+	elif p[0] == "sighting" and w.by_id[p[1]].told_to.keys().any(func(k): return str(k).begins_with("town|sighting:%s:%s:%s:%d:" % [p[1], d.id, p[3], C.NIGHT])):
+		return {"key": "back_sighting_against", "kind": "sighting", "id": eid, "src": p[1], "night": int(p[3])}
+	return {}
+
+
+## Whether the cards behind reason `x` were set out before the town, so "we've all heard why" is true.
+static func _shown_the_town(s, x: Dictionary) -> bool:
+	var ws: Dictionary = (s.shadow if s.is_evil() and s.shadow != null else s).workshop_state
+	var gone: Dictionary = ws.get("withdrawn", {})
+	var shown: Dictionary = ws.get("presentations", {})
+	for k in shown:
+		if gone.has(k) or gone.has(str(k)) or str(shown[k].get("venue", "private")) == "private":
+			continue
+		if x.get("cards", []).any(func(c): return c in shown[k].get("selected", [])):
+			return true
+	return false
+
+
+## Someone else's word for `d` that the town has heard, from someone `s` trusts and doesn't suspect (a vouch's
+## own bars): a reading that clears them, or having seen them go in for the night. The most trusted first.
+static func heard_reason_for(w, s, d, ctx: Dictionary) -> Dictionary:
+	var best: Dictionary = {}
+	for p in w.npcs:
+		var trust: float = float(s.npc_trust.get(p.id, 0.5))
+		if p.id in [s.id, d.id] or trust < Tuning.Meeting.VOUCH_MIN_TRUST or MindMeeting.susp(s, p.id) >= Tuning.Meeting.VOUCH_MAX_SUSP:
+			continue
+		if not best.is_empty() and trust <= float(best.trust):
+			continue
+		for e in p.info_log:
+			if e.get("disowned", false) or not (d.id in Gifts.clears(e)) or not (e.get("shared", false) if p.alive else Evil._heard_publicly(w, p.id, e)):
+				continue
+			var r: Dictionary = {"key": "back_reading_for", "kind": "reading", "id": _mind().info_eid(p.id, e), "src": p.id, "night": -1, "trust": trust}
+			if _unbacked(ctx, r):
+				best = r
+				break
+		if best.get("src", "") == p.id:
+			continue
+		for k in p.told_to:
+			var t: PackedStringArray = str(k).split(":")
+			if t.size() == 3 and t[0] == "town|alibi" and t[1] == d.id:
+				var h: Dictionary = {"key": "back_home_for", "kind": "sighting", "id": "home:%s:%s:%s" % [p.id, d.id, t[2]], "src": p.id, "night": int(t[2]), "trust": trust}
+				if _unbacked(ctx, h):
+					best = h
+					break
+	return best
+
+
+static func _unbacked(ctx: Dictionary, r: Dictionary) -> bool:
+	return not ctx.get("backed", []).any(func(b): return b.id == r.id or b.kind == r.kind)
+
+
 static func _counter_claim_ready(w, s, d) -> bool:
 	if s.is_evil() or s.claim_public or not d.claim_public or d.claimed_role == "":
 		return false
@@ -360,6 +465,29 @@ static func _speak(w, s, d, choice: Dictionary, ctx: Dictionary, out: Dictionary
 				lines.append(acc.line)
 			if acc.has("fact"):
 				facts.append(acc.fact)
+		"back":
+			var r: Dictionary = choice.get("reason", {})
+			var for_them: bool = choice.get("side", "") == "for"
+			var src: String = w.by_id[r.src].name if w.by_id.has(str(r.src)) else ""
+			var nt: String = C.public_nights(C.ordinal_night(int(r.night))) if int(r.night) >= 0 else ""
+			var plain: Dictionary = {
+				"back_reading_against": "I believe %s's reading. It counts against %s." % [src, d.name],
+				"back_sighting_against": "I believe %s. %s was out on %s." % [src, d.name, nt],
+				"back_contradiction_against": "%s's story doesn't add up. We've all heard why." % d.name,
+				"back_reading_for": "I believe %s's reading. It speaks for %s." % [src, d.name],
+				"back_home_for": "I believe %s. %s stayed in on %s." % [src, d.name, nt]}
+			lines.append(_mind().say_voiced(s, str(r.key), str(plain[r.key]), {"target": d.name, "reader": src, "witness": src, "night": nt}))
+			# An opinion, as a vibes voice gives: the reading or sighting itself is already on everyone's record.
+			facts.append({"kind": "opinion", "subject": [d.id], "source": s.id, "stance": choice.side, "day": w.day, "phase": w.phase,
+				"text": "%s %s %s, going by %s." % [s.name, "speaks up for" if for_them else "speaks against", d.name, ("%s's word" % src) if src != "" else "a story that doesn't add up"]})
+			ctx["backed"] = ctx.get("backed", []) + [r]
+			if s.is_evil():
+				w.dlog.think(s.id, "lie", "Evil: says it believes what the town has heard %s %s, as its good self would." % ["for" if for_them else "against", d.name],
+					{"lie": true, "use": "back_reason", "target": d.id, "why": "keeping to what its good self would say", "reason": r.id})
+			if for_them:
+				_stance_for(w, s, d)
+			else:
+				_stance_against(w, s, d)
 		"vibes":
 			# The Demonologist told them the same, privately: they give that as their reason, and the player's
 			# word is on everyone's record (NPC questions stage 3; Michael, Dec 17).
@@ -402,7 +530,7 @@ static func _speak(w, s, d, choice: Dictionary, ctx: Dictionary, out: Dictionary
 	w.meeting["pending"]["case_facts"] = w.meeting.get("pending", {}).get("case_facts", []) + facts
 	# `bare`: spoke against them with no reason at all, for the sweep's bare-accusation count
 	# (Michael, Dec 20). Log only.
-	w.dlog.add("supporter", s.id, d.id, {"move": choice.get("move", ""), "side": side, "how": choice.get("how", ""), "bare": bare_against, "evil": s.is_evil()},
+	w.dlog.add("supporter", s.id, d.id, {"move": choice.get("move", ""), "side": side, "how": choice.get("how", "") if choice.get("move", "") != "back" else str(choice.reason.key), "bare": bare_against, "evil": s.is_evil()},
 		"%s speaks %s %s (%s)." % [s.name, "for" if side == "for" else "against", d.name, choice.get("move", "")])
 	_mind().flush_beliefs(w)
 

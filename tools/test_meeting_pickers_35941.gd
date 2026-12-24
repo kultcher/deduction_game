@@ -120,6 +120,14 @@ func _run() -> void:
 	if other_n > 0:
 		check(not all_lines.any(func(l): return ("#%d " % other_n) in l or l.ends_with("#%d" % other_n)), "a hidden card that isn't a case stays out")
 	scene.popup.hide()
+	# A card about them that can't be used now is listed greyed out, with why, and can't be picked (Michael, Dec 23).
+	var picks: Array = []
+	preload("res://ui/main_pickers.gd").card(scene, "Pick a card", func(c): return int(c.n) == case_n, func(n, _x): picks.append(n), false, false, "", false, func(_c): return "They've just answered this reading.")
+	await process_frame
+	var tree: Tree = scene.popup.find_children("*", "Tree", true, false)[0]
+	var row: TreeItem = tree.get_root().get_first_child()
+	check(row != null and row.get_text(0).ends_with("They've just answered this reading.") and not row.is_selectable(0), "greyed out with its reason, and not selectable (%s)" % (row.get_text(0) if row != null else "no row"))
+	scene.popup.hide()
 
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

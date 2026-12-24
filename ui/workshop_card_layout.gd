@@ -447,7 +447,7 @@ static func trace_chain_layout(m, id: String) -> Dictionary:
 	var latest_bundle: Dictionary = TraceSolver.bundle_for_workshop(m.model.view, sel_map)
 	if latest_bundle.receipt_ids != node.get("receipt_ids", []):
 		els.append({"t": "chip", "rect": Rect2(14, y, m.WIDTH - 28, 24), "text": "+ Sync newly learned haunts", "on": false, "disabled": false, "field": "sync_trace_chain",
-			"tip": "New haunt receipts were learned after committing this Trace Chain. Click to bundle them."})
+			"tip": "You've learned of more haunts since you made this card. Click to add them."})
 		y += 30.0
 	return {"h": y + 44.0, "lines": wrapped, "els": els, "fit_count": ev.get("matches_ids", []).size(), "unk_count": unk_count}
 
@@ -480,7 +480,7 @@ static func whereabouts_layout(m, id: String) -> Dictionary:
 	var els: Array = []
 	if res.log_ids != node.get("log_ids", []) or res.report_ids != node.get("report_ids", []):
 		els.append({"t": "chip", "rect": Rect2(14, y, m.WIDTH - 28, 24), "text": "+ Sync the day's newer record", "on": false, "disabled": false, "field": "sync_whereabouts",
-			"tip": "You've watched or been told more about this day since committing. Click to cite the fuller record."})
+			"tip": "You've seen or been told more about this day since you made this card. Click to add it."})
 		y += 30.0
 	return {"h": y + 44.0, "lines": wrapped, "els": els, "fit_count": res.fits.size(), "unk_count": res.unknown.size()}
 

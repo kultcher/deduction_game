@@ -150,7 +150,7 @@ func _opinions_are_not_evidence() -> void:
 		g.questions_left = 3
 		var before = [listener.suspicion.duplicate(true), listener.trust, g.w.rng.state]
 		var reply = g.command("convince %d" % ded)
-		check("is not evidence" in reply and g.questions_left == 3, kind + " is rejected in ordinary play with a semantic reason")
+		check("isn't evidence" in reply and g.questions_left == 3, kind + " is rejected in ordinary play with a semantic reason")
 		check(before == [listener.suspicion, listener.trust, g.w.rng.state], kind + " cannot add suspicion, rewards or random draws")
 
 func _totem() -> void:

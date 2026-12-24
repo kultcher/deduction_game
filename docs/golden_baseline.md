@@ -68,13 +68,22 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 24, evil lets up once three people have accused someone): `baseline_ce5379d`
+### Current baseline (Dec 24, bystanders back a reason the town has heard): `baseline_7ab3967`
+
+`tools/golden/baseline_7ab3967/` is a local Linux capture of `claude/beadle-back-reasons` at `7ab3967` (main after #1359 merged in), captured twice and identical. It is `baseline_ce5379d` with a bystander at a nomination able to back a reason the town has already heard (Michael, Dec 23). Considering it takes one of the world's draws even when they keep quiet, so later chances differ too.
+- **42 (7 NPCs):** nobody backs a reason aloud, but later draws differ from day 2. The Demon kills Nisha on night 2 instead of Agnes, and Kiran isn't hanged on day 3. Still running at day 4.
+- **54875 (10 NPCs):** on day 2 Greta backs Dorian's reading against Isolde, and Odette backs Greta's against Jory. On day 3 Odette backs Edda's against Isolde and Lian backs Constance's for Dorian. Isolde is still hanged on day 3 by 7 votes. Still running at day 4.
+- **692 (10 NPCs):** nobody backs a reason aloud; later draws differ from day 2. The same votes, hangings and deaths. Still running at day 4.
+- **900 (7 NPCs):** on day 2 Kiran backs Jory's reading for Constance, where Odette spoke up before. The same votes and deaths.
+- **98933 (10 NPCs):** on day 2 Isolde backs Bartholomew's reading for Merrin. On day 3 Isolde is hanged by 6 votes, where nobody was before. Still running at day 4.
+
+### Previous baseline (Dec 24, evil lets up once three people have accused someone): `baseline_ce5379d` (replaced Dec 24)
 
 `tools/golden/baseline_ce5379d/` is a local Linux capture of `claude/beadle-ease-off` at `ce5379d` (main after #1337, with #1353 merged in), captured twice and identical. It is `baseline_f801a3c` with evil judging that the town suspects its scapegoat plenty by how many people have accused them since yesterday, three or more, instead of by the readings told in public (Michael, Dec 23). #1353 moves nothing.
 - **98933 (10 NPCs):** play differs from day 2. Agnes (the Poisoner) makes up a Dowser reading of one evil among Odette, Isolde and Bartholomew instead of none, and points it at Isolde. Edda nominates Merrin that day, which nobody did before. The Demon kills Odette on night 2 instead of Nisha, and Agnes isn't hanged on day 3. Still running at day 4.
 - **42, 692, 900 and 54875:** identical to `baseline_f801a3c`.
 
-### Previous baseline (Dec 23, a witness's own window alibi): `baseline_f801a3c` (replaced Dec 24)
+### Earlier baseline (Dec 23, a witness's own window alibi): `baseline_f801a3c` (replaced Dec 24)
 
 `tools/golden/baseline_f801a3c/` is a local Linux capture of `claude/witness-window-alibi` at `f801a3c` (main after #1340 merged in), captured twice and identical. It is `baseline_da997f5` with someone who watched a neighbour go in for the night weighing that themselves, in full (playtest 38229; Michael, Dec 22 and 23).
 - **54875 (10 NPCs):** play differs from day 2. Isolde (the Changeling) is hanged on day 3 by 7 votes instead of day 2, and Agnes (the Revenant) isn't hanged on day 3. Still running at day 4.

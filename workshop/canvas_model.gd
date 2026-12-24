@@ -495,7 +495,7 @@ func add_modifier(id: String, mode: String, attribution: String = "") -> String:
 	else:
 		attribution = ""
 	if report.kind != "report" or report.get("testimony_only", false) or mode not in RC.MODES:
-		return "This modifier is not supported for that evidence type."
+		return "This card can't be challenged that way."
 	# Mistaken needs a cause the script allows that could have fooled this gift (Nov 18).
 	if RC.canonical(mode) == RC.HONEST and not RC.honest_allowed(view, report, attribution):
 		return "Nothing in this town could have fooled that gift."

@@ -392,8 +392,16 @@ const LINES = {
 	"confront_suggest_changeling": ["I was home on {night}. Could something have been wearing my face on {block}?"],   # Michael, Dec 22
 	"suggest_changeling_public": "I was home on {night}. Could it be that something wore my face on {block}?",   # Michael, Dec 22
 	"suggest_changeling_public_again": "I've told you once, I was home on {night}. I still can't help wondering if something wore my face on {block}.",   # Michael, Dec 23
+	# Backing a reason the town has already heard, at a nomination (Michael, Dec 23): agreement, nothing new.
+	"back_reading_against": "I believe {reader}'s reading, neighbors. It weighs on me about {target}.",
+	"back_sighting_against": "I believe {witness} about {night}, neighbors. {target} was out, and that troubles me.",
+	"back_contradiction_against": "{target}'s story doesn't sit right, neighbors. We've all heard why.",
+	"back_reading_for": "I believe {reader}'s reading, neighbors. It speaks well of {target}.",
+	"back_home_for": "I believe {witness}, neighbors. {target} stayed in on {night}.",
 	"confront_deny": ["No, dear. Whatever {reader} says about {night}, it isn't so."],
+	"confront_deny_to_town": ["No. Whatever {reader} says about {night}, it isn't so, and I'd tell every one of you the same."],   # Michael, Dec 23
 	"confront_deny_plain": ["No, dear. That reading is wrong. I'm not evil."],   # Michael, Dec 12
+	"confront_deny_plain_to_town": ["No. That reading is wrong, all of you. I'm not evil."],   # Michael, Dec 23
 	"rebut_reading_demon_death": ["{liar}'s reading put me with poor {dead}, and the Demon took {dead}. So it points at me, and it's wrong."],   # Michael, Dec 12
 	"rebut_reading_demon_death_unsure": ["I don't understand {liar}'s reading. The Demon took {dead}, but it isn't me, I promise."],
 	"rebut_reading_cleared": ["{liar}'s reading put me with {cleared}, and {cleared} is proven good. That leaves me, and it simply isn't so."],

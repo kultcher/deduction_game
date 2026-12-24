@@ -193,10 +193,11 @@ func _test_consensus() -> void:
 
 ## Beliefs are set directly, as in _test_weighing: this checks who qualifies, not how a belief forms.
 func _test_vibes() -> void:
-	# Two good townsfolk, neither under the Unrequited's spell (it never speaks against its beloved).
+	# Two good townsfolk, neither under the Unrequited's spell (it never speaks against its beloved), and nothing
+	# the town has heard for the second, which the first could back instead (Michael, Dec 23; test_back_reason).
 	var found: Dictionary = FixtureSeeds.search(2, func(fg):
 		var good: Array = fg.w.living().filter(func(n): return not n.is_evil() and n.secret_mod != "unrequited")
-		return {"s": good[0], "d": good[1]} if good.size() >= 2 else {})
+		return {"s": good[0], "d": good[1]} if good.size() >= 2 and MindSupport.heard_reason_for(fg.w, good[0], good[1], {}).is_empty() else {})
 	_check(not found.is_empty(), "a day-2 meeting with two good townsfolk")
 	if found.is_empty():
 		return

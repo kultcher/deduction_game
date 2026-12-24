@@ -12,6 +12,7 @@ extends Control
 signal done
 
 const UITheme = preload("res://ui/theme.gd")
+const VNPortraits = preload("res://ui/vn_portraits.gd")
 const C = preload("res://sim/content.gd")
 const KillWheel = preload("res://ui/fx/kill_wheel.gd")
 const ExecutionMark = preload("res://ui/fx/execution_mark.gd")
@@ -265,7 +266,7 @@ func _show_portrait(id: String) -> void:
 	_clear_stage_keep_text()
 	var p = TextureRect.new()
 	p.name = "Portrait"
-	p.texture = UITheme.tex("art/portraits/" + id, 0.5)
+	p.texture = VNPortraits.large(id)   # it fills most of the screen: the small one looked low-res (Michael, Dec 24)
 	p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	p.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	p.anchor_left = 0.35
@@ -319,7 +320,9 @@ func _wheel(b: Dictionary) -> void:
 	_clear_stage_keep_text()
 	var people: Array = b.get("people", []).duplicate(true)
 	for p in people:
-		p["portrait"] = UITheme.tex("art/portraits/" + str(p.id), 0.5)
+		p["portrait"] = UITheme.tex("art/portraits/" + str(p.id))
+		if str(p.id) == str(b.get("victim", "")):
+			p["large"] = VNPortraits.large(str(p.id))   # their face pops forward as it tears
 	var holder = Control.new()
 	holder.name = "WheelHolder"
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE

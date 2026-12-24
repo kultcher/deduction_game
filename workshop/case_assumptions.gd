@@ -95,7 +95,7 @@ static func of_case(model, root: String) -> Array:
 
 
 ## The choices on canvas card `node_id` the case can't be filed without, as the canvas's own field ids, or []
-## once they're made. Those that would only change the case's grade are in game/case_choices.gd, which reads
+## once they're made. Those that can only change the case's strength are in game/case_choices.gd, which reads
 ## these too. A choice that starts to block filing joins it here and in WorkshopCanvas.status through one check.
 static func needed_fields(model, node_id: String) -> Array:
 	var node: Dictionary = model.nodes.get(node_id, {})
