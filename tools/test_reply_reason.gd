@@ -54,6 +54,8 @@ func _run() -> void:
 	check(_of(none, _conn({"seer": [["seer"], 0.2]}, 0.0, 1.0), 0.3, ["seer", "dowse"]) .kind == "together", "a case's two cards taken together")
 	check(_of(none, _conn({"home": [["home"], 1.0]}), 0.3, ["home"]).is_empty(), "a card there's no way to name gives no reason")
 	check(_of(none, _conn({"seer": [["seer"], 1.0]}), 0.3, []).is_empty(), "nor one the case didn't bring")
+	check(_of(_conn({"seer": [["seer"], 1.0]}), _conn({"seer": [["seer"], 1.5]}), 0.1, ["seer"]).cards == ["seer"], "a card they knew that the case made them weigh more is named")
+	check(_of(none, _conn({"pair": [["seer", "dowse"], 1.0]}), 0.3, ["seer", "dowse"]).cards == ["dowse", "seer"], "two the judge weighs as one thing are named together")
 	_override()
 	_real()
 	print("Reply reason: %d checks, %d failures" % [checks, fails])

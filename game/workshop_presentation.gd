@@ -708,19 +708,10 @@ static func _judged(g, listener_key: String) -> Dictionary:
 static func _reply_reason(before: Dictionary, after: Dictionary, view: Dictionary, subject: String, stance_before: float, stance_after: float, cited: Array) -> Dictionary:
 	if stance_after < 0.0:
 		return {}
-	return ReplyReason.of(before, after, view, subject, stance_after - stance_before, _new_to(before, cited))
+	return ReplyReason.of(before, after, view, subject, stance_after - stance_before, cited)
 
 static func _causes_each_way(before: Dictionary, after: Dictionary, view: Dictionary, subject: String, cited: Array) -> Dictionary:
-	var fresh: Array = _new_to(before, cited)
-	return {"up": ReplyReason.toward(before, after, view, subject, true, fresh), "down": ReplyReason.toward(before, after, view, subject, false, fresh)}
-
-## The cited cards the listener wasn't weighing yet.
-static func _new_to(before: Dictionary, cited: Array) -> Array:
-	var held: Dictionary = {}
-	for it in before.get("items", []):
-		for id in it.cards:
-			held[id] = true
-	return cited.filter(func(id): return not held.has(id))
+	return {"up": ReplyReason.toward(before, after, view, subject, true, cited), "down": ReplyReason.toward(before, after, view, subject, false, cited)}
 
 ## How much more the items connected to these cards say against `target` in `after` than in `before`, in
 ## the judge's log-odds (attention included, the acting squash not). A card the listener already held

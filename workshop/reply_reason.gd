@@ -11,26 +11,26 @@ const Solver = preload("res://workshop/solver.gd")
 const Tuning = preload("res://sim/tuning.gd")
 
 ## `before`, `after`: the listener's connections results either side. `moved`: how far its suspicion of `target` went.
-## `fresh`: the case's cards that were new to it. Returns {} for no reason to give, else {"kind", "cards", "up"}:
+## `cited`: the case's cards. Returns {} for no reason to give, else {"kind", "cards", "up"}:
 ##   "cards"      one or two of the case's cards did it (`cards`, the strongest cause's first)
 ##   "movement"   who was where that night, with no one account to point to
 ##   "beside_own" the case beside something they know for themselves
 ##   "together"   the case's own cards, taken together
 ## "up": whether it raised their suspicion. "about": the cards themselves, to word them from.
-static func of(before: Dictionary, after: Dictionary, view: Dictionary, target: String, moved: float, fresh: Array) -> Dictionary:
+static func of(before: Dictionary, after: Dictionary, view: Dictionary, target: String, moved: float, cited: Array) -> Dictionary:
 	if absf(moved) < Tuning.Workshop.STANCE_MOVE.partial:
 		return {}
-	return _pick(before, after, view, target, signf(moved), fresh, ["core", "cases"])
+	return _pick(before, after, view, target, signf(moved), cited, ["core", "cases"])
 
 
 ## What in the case could have moved this listener that way, whether or not it did: for an evil soul saying something
 ## its good self didn't think, from its good self's weights (Beadle, Dec 24). By the same rule, so it's silent as
 ## often as an honest listener; never "something I already knew", which would be made up.
-static func toward(before: Dictionary, after: Dictionary, view: Dictionary, target: String, up: bool, fresh: Array) -> Dictionary:
-	return _pick(before, after, view, target, 1.0 if up else -1.0, fresh, ["cases"])
+static func toward(before: Dictionary, after: Dictionary, view: Dictionary, target: String, up: bool, cited: Array) -> Dictionary:
+	return _pick(before, after, view, target, 1.0 if up else -1.0, cited, ["cases"])
 
 
-static func _pick(before: Dictionary, after: Dictionary, view: Dictionary, target: String, way: float, fresh: Array, joint: Array) -> Dictionary:
+static func _pick(before: Dictionary, after: Dictionary, view: Dictionary, target: String, way: float, cited: Array, joint: Array) -> Dictionary:
 	if after.is_empty() or target == "":
 		return {}
 	var causes: Array = groups(before.get("items", []), after.get("items", []), target)
@@ -48,7 +48,7 @@ static func _pick(before: Dictionary, after: Dictionary, view: Dictionary, targe
 		if causes.size() < 2 or absf(causes[0].push) + absf(causes[1].push) < bar:
 			return {}
 		main.append(causes[1])
-	var out: Dictionary = _named(main, view, fresh, way > 0.0)
+	var out: Dictionary = _named(main, view, cited, _new_to(before, cited), way > 0.0)
 	if not out.is_empty():
 		out["about"] = out.cards.map(func(id): return Solver.card_by_id(view, id))
 	return out
@@ -78,22 +78,39 @@ static func groups(before: Array, after: Array, target: String) -> Array:
 	return sets.map(func(s): return {"part": "group", "cards": s.cards.keys(), "movement": s.movement, "push": s.push})
 
 
-## The main causes as something to say. A group is named by the case's own card in it; a night's by that card too, or
-## as movements when the case brought several accounts of it. A group the case brought nothing new to isn't named.
-static func _named(main: Array, view: Dictionary, fresh: Array, up: bool) -> Dictionary:
+## The cited cards the listener wasn't weighing yet.
+static func _new_to(before: Dictionary, cited: Array) -> Array:
+	var held: Dictionary = {}
+	for it in before.get("items", []):
+		for id in it.cards:
+			held[id] = true
+	return cited.filter(func(id): return not held.has(id))
+
+
+## The main causes as something to say. A group is named by the case's own cards in it: the ones new to them, or if
+## they knew them all, the ones it made them weigh more. Two cards the judge weighs as one thing are named together,
+## one teller's several readings as one, and a night's accounts as movements unless a single new one did it.
+static func _named(main: Array, view: Dictionary, cited: Array, fresh: Array, up: bool) -> Dictionary:
 	var cards: Array = []
 	for cause in main:
 		if cause.part == "core":
 			return {"kind": "beside_own", "cards": [], "up": up}
 		if cause.part == "cases":
-			return {"kind": "together", "cards": fresh.duplicate() if fresh.size() == 2 else [], "up": up}
-		var brought: Array = cause.cards.filter(func(id): return id in fresh and _can_name(Solver.card_by_id(view, id)))
-		brought.sort()
-		if brought.is_empty() or (brought.size() > 1 and not cause.movement and not _one_teller(view, brought)):
-			return {}
-		if brought.size() > 1 and cause.movement:
+			return {"kind": "together", "cards": cited.duplicate() if cited.size() == 2 else [], "up": up}
+		var ours: Array = cause.cards.filter(func(id): return id in cited and _can_name(Solver.card_by_id(view, id)))
+		var brought: Array = ours.filter(func(id): return id in fresh)
+		if cause.movement and brought.size() != 1 and not ours.is_empty():
 			return {"kind": "movement", "cards": [], "up": up}
-		cards.append(brought[0])
+		if brought.is_empty():
+			brought = ours
+		brought.sort()
+		if brought.is_empty():
+			return {}
+		if brought.size() > 1 and _one_teller(view, brought):
+			brought = brought.slice(0, 1)
+		if brought.size() > 2 or cards.size() + brought.size() > 2:
+			return {"kind": "together", "cards": [], "up": up}
+		cards.append_array(brought)
 	return {"kind": "cards", "cards": cards, "up": up}
 
 
