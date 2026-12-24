@@ -45,10 +45,12 @@ needed; **[deferred]** = held for bigger design work.
   5. Let the player be poisonable?
   6. Expendability in votes
   7. The Martyr may need a nerf
+  8. Evaluate lowering `SUSPECT_NAMING_FLOOR` to the new nomination floor
 - [Medium features](#medium-features)
   1. Expanded dialogue and trust management
   2. Rapport expansion
   3. Should NPCs keep the same jobs?
+  4. The player's working assumptions: declaring the Changeling (on hold)
 - [Major structural work](#major-structural-work)
   1. How NPCs reason: Insight, reasoning styles and a working theory
 - [From the Nov 13 playtest triage](#from-the-nov-13-playtest-triage)
@@ -56,6 +58,7 @@ needed; **[deferred]** = held for bigger design work.
 - [The connections model](#the-connections-model)
   1. "Not being seen out" as evidence
   2. Honest claims followed in full
+  3. Doubt in an NPC's sighting means "they might be lying"
 - [Social and exploration knobs (from BACKLOG_WATCH)](#social-and-exploration-knobs-from-backlog_watch)
   1. Occasional free arrival search
   2. Diminishing trust changes near extremes
@@ -184,7 +187,9 @@ needed; **[deferred]** = held for bigger design work.
   playtest 58715 fixes and reviews), with **Herald** for the wording. `[open]`
 
 - **A generic support statement** (Michael, Dec 20): the inverse of an accusation, an NPC
-  speaking up for someone without a specific defence. `[open]`
+  speaking up for someone without a specific defence. At a nomination, a bystander can already speak
+  for the nominee, vaguely or by backing a reason the town has heard (#1372). What's left is doing
+  it away from a nomination. `[open]`
 
 - **Expanded tells and slips** (Michael, Dec 20). Today's composure slips are very basic. They
   could have more interesting behaviours, possibly with animations. `[open]`
@@ -301,6 +306,21 @@ needed; **[deferred]** = held for bigger design work.
 - **The Martyr may need a nerf** (Michael, Dec 20): its double confirmation, plus protecting a
   valuable gift, is powerful. `[open]`
 
+- **Evaluate lowering `SUSPECT_NAMING_FLOOR` to the new nomination floor** (Michael, Dec 16, via
+  Seneschal). The agency move (landed Dec 16) lowered
+  `NOMINATION_FLOOR` from 0.40 to 0.32 for the nominator's bar. The two other places that read it
+  keep 0.40 under their own constant, `SUSPECT_NAMING_FLOOR`, so the PR matches what was gated:
+  - a day-defence naming a companion as its suspect (`sim/mind_defence.gd`);
+  - a good NPC warming to whoever nominates or accuses someone it suspects (`sim/social.gd`,
+    backing trust).
+
+  Both mean "suspects about as much as it takes to nominate", and they compare the acting layer's
+  softer suspicion, so they may belong at 0.32 too. When it's picked up, sweep
+  0.40 against 0.32 and report what changes in game terms (how often defenders deflect onto a suspect, and how
+  often the town warms to an accuser). Owner: **Beadle**.
+
+  `[decided]` (to evaluate). Moved from BACKLOG.md, Dec 24.
+
 ## Medium features
 
 - **Expanded dialogue and trust management** (Oct 20; design candidates; reworded Nov 18).
@@ -327,6 +347,14 @@ needed; **[deferred]** = held for bigger design work.
 
 - **Should NPCs keep the same jobs?** (Michael, Dec 20) Randomized occupations are fun, but
   consistent jobs might make the cast more interesting as characters, for lore. `[open]`
+
+- **The player's working assumptions: declaring the Changeling** (Michael, Dec 6; on hold since
+  Dec 6). The player can declare the Changeling present or absent, merged with the Demon-type
+  declaration into one "working assumptions" mechanic
+  ([docs/design/changeling_declaration.md](docs/design/changeling_declaration.md) §10: Lantern
+  leads, Herald does the UI and wording, Quill grades Workshop cases). Moved out of the Changeling
+  item when it closed (Dec 18). On hold, not dropped; moved from BACKLOG.md, Dec 24.
+  `[open]`
 
 ## Major structural work
 
@@ -401,6 +429,13 @@ needed; **[deferred]** = held for bigger design work.
     bluffers, though that isn't firm.
   - **Lantern wouldn't build it.** A sweep would settle it, but with beliefs moving this little it isn't worth
     the time. Owner **Lantern**. [tentative]
+
+- **Doubt in an NPC's sighting means "they might be lying"** (Michael, Dec 21; added at his request
+  during the hold). Today a doubted witness's sighting partly counts as "said nothing". The real
+  version hears NPC sightings in full, and moves the doubted share onto worlds where the witness is
+  lying. It needs a solver change. Lantern's approximation barely moved NPC sightings: listeners left
+  at 80% or more by one sighting went from 6 of 107 to 2 of 167. See V2 in
+  `docs/design/nothing_explains_it.md` §7. Owner **Lantern**. `[tentative]` Moved from BACKLOG.md, Dec 24.
 
 ## Social and exploration knobs (from BACKLOG_WATCH)
 

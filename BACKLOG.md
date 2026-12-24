@@ -42,10 +42,8 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     4. What the player says at the meeting counts as their word
     5. What someone freed from the Revenant's curse says when told they were turned
     6. People say what they think about who holds the burden
-  - [Numbers](#numbers)
-    1. Evaluate lowering `SUSPECT_NAMING_FLOOR` to the new nomination floor
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
-  1. The player's working assumptions: declaring the Changeling
+  - None open
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
   1. Breathstealer integration and support
   2. Multi-demon script buildout
@@ -70,9 +68,8 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   1. An NPC defender's challenge isn't stored as a case
 - [6. The connections model: open items](#6-the-connections-model-open-items)
   1. Evil's invented content that echoes a public claim shouldn't count as a lucky hit
-  2. Doubt in an NPC's sighting means "they might be lying"
-  3. A lying Medium's account still counts as evidence
-  4. A false role counted twice
+  2. A lying Medium's account still counts as evidence
+  3. A false role counted twice
 
 Tags: **[decided]** = direction agreed, ready to build; **[open]** = path not chosen yet;
 **[watch]** = no change, keep an eye on it; **[tentative]** = proposal for later design or
@@ -180,14 +177,7 @@ Each item goes to Michael through Seneschal before it's built, since some still 
 
 ## 1. Bugs and quick fixes (hours, low risk)
 
-No known bug that moves golden is waiting. Fixed since Nov 17: a case with no cards answered
-from an older compile (#192); an evil Medium's relay about the first victim naming night 0
-(Beadle); a relayer cut from the sighter contest (#265) and a Night Watch list naming the
-listener (#273), both Lantern's; defenders weighing secrets the game can't deal (#432,
-Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829, Lantern).
-
-The last item before Dec 21, Succession breaks earlier clears, was checked and closed Dec 20
-(Lantern): the shared model already held it (BACKLOG_COMPLETED.md).
+No known bug that moves golden is waiting.
 
 - **Log hiding and unhiding a card** (Michael, Dec 21, from playtest 35941), so a playtest review can
   tell when a case was hidden. Owner **Herald**. **Cleared to build (Michael, Dec 24).** In progress. `[decided]`
@@ -258,34 +248,12 @@ The last item before Dec 21, Succession breaks earlier clears, was checked and c
 - **People say what they think about who holds the burden** (Michael, Dec 23). New lines for townsfolk's
   views on who the burden holder is, in conversation and wherever else it fits. It follows "X holds a
   Burden" (built, #1382), since that settles how easily a listener's view of the holder
-  can be read. The hold on new work applies. Owners: **Beadle** (when they say it), with **Herald**
-  (wording). `[decided: direction]`
-
-### Numbers
-
-- **Evaluate lowering `SUSPECT_NAMING_FLOOR` to the new nomination floor** (Michael, Dec 16, via
-  Seneschal). The agency move (Lantern's combined PR on `claude/agency-acting-layer`) lowers
-  `NOMINATION_FLOOR` from 0.40 to 0.32 for the nominator's bar. The two other places that read it
-  keep 0.40 under their own constant, `SUSPECT_NAMING_FLOOR`, so the PR matches what was gated:
-  - a day-defence naming a companion as its suspect (`sim/mind_defence.gd`);
-  - a good NPC warming to whoever nominates or accuses someone it suspects (`sim/social.gd`,
-    backing trust).
-
-  Both mean "suspects about as much as it takes to nominate", and they compare the acting layer's
-  softer suspicion, so they may belong at 0.32 too. After the agency PR lands: sweep 0.40 against
-  0.32 and report what changes in game terms (how often defenders deflect onto a suspect, and how
-  often the town warms to an accuser). Owner: **Beadle**.
-
-  `[decided]` (to evaluate)
+  can be read. **No longer blocked** (Dec 24), but the hold on new work still applies. Owners:
+  **Beadle** (when they say it), with **Herald** (wording). `[decided: direction]`
 
 ## 3. Medium features (several days; touch a few systems)
 
-- **The player's working assumptions: declaring the Changeling** (Michael, Dec 6; on hold since
-  Dec 6). The player can declare the Changeling present or absent, merged with the Demon-type
-  declaration into one "working assumptions" mechanic
-  ([docs/design/changeling_declaration.md](docs/design/changeling_declaration.md) §10: Lantern
-  leads, Herald does the UI and wording, Quill grades Workshop cases). Moved out of the Changeling
-  item when it closed (Dec 18). On hold. `[open]`
+None open. The last one, declaring the Changeling, is on hold in BACKLOG_EXPLORATION.md (Dec 24).
 
 ## 4. Major structural work (a week or more; design first)
 
@@ -541,13 +509,6 @@ Tier 3 file splits, which closed on Dec 13 when #995 merged (BACKLOG_COMPLETED.m
   Dec 21). When a made-up reading or sighting from evil only repeats something already claimed in
   public, the judge shouldn't credit it as a true reading that happened to land. Owner
   **Lantern**. `[open]`
-
-- **Doubt in an NPC's sighting means "they might be lying"** (Michael, Dec 21; added at his request
-  during the hold). Today a doubted witness's sighting partly counts as "said nothing". The real
-  version hears NPC sightings in full, and moves the doubted share onto worlds where the witness is
-  lying. It needs a solver change. Lantern's approximation barely moved NPC sightings: listeners left
-  at 80% or more by one sighting went from 6 of 107 to 2 of 167. See V2 in
-  `docs/design/nothing_explains_it.md` §7. Owner **Lantern**. `[tentative]`
 
 - **A lying Medium's account still counts as evidence** (Michael, Dec 24: "Backlog it"). When someone weighs the possibility that a
   Medium is evil, the dead person's reading that Medium passed on should tell them nothing about the town. It still does,
