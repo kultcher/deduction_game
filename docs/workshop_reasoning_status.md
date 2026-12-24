@@ -653,8 +653,8 @@ not NPC memory of the answer as a fact.
 - **Someone seen out may blame a stolen face themselves** (Michael, Dec 22), before the town as in private.
   It's a guess: no card, and it moves no belief beyond their "I was home". They remember the answer they gave
   for that night and keep to it, and they don't go on to call the witness a liar for it. They don't say it once they really know the
-  Changeling was dead by then: their own Gravedigger's or Executor's reading, or one from someone publicly
-  proven good (`Confront.town_blames_face`, `Confront.knows_changeling_dead`).
+  Changeling was dead by then: their own Gravedigger's or Executor's reading, or one heard from someone publicly
+  proven good, from that person's own mouth: one passed on doesn't count, even said before the town (`Confront.town_blames_face`, `Confront.knows_changeling_dead`).
 
 - **"I saw my own face"** (Michael, Dec 22). A witness who met the Changeling wearing their face is
   certain of it; anyone they tell believes it as far as they trust them, and someone who doesn't trust them
