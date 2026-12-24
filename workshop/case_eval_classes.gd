@@ -291,17 +291,17 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_fp: Strin
 	# baseline's (every public claim) and the case's (its cards plus the public claims it doesn't
 	# cite), behind a marker quad CaseEvalKernel reads. With none, the case's alone, as before.
 	var spec_cards: Array = cards + (PublicEvidence.claim_cards(view, cards) if PublicEvidence.claims_public else [])
-	var forbidden_specs: PackedInt32Array = Solver.Roles.forbidden_specs(ids, spec_cards) if (live and roles_on) else PackedInt32Array()
+	var forbidden_specs: PackedInt32Array = Solver.Roles.forbidden_specs(view, ids, spec_cards) if (live and roles_on) else PackedInt32Array()
 	if live and roles_on:
-		var bg_specs: PackedInt32Array = Solver.Roles.forbidden_specs(ids, PublicEvidence.claim_cards(view, [])) if PublicEvidence.claims_public else PackedInt32Array()
+		var bg_specs: PackedInt32Array = Solver.Roles.forbidden_specs(view, ids, PublicEvidence.claim_cards(view, [])) if PublicEvidence.claims_public else PackedInt32Array()
 		# A reading whose content fails is read again as a bare claim of its gift (_fits_over), which the
 		# placement table can rule out: a Rumormonger holds no lone burden, a night walker isn't the
 		# Unrequited. Classes split on that too, or a legal world stood for an impossible one and gave it a
 		# small weight (Astra, #1245; Michael, Dec 22). A bit of its own: failing it mustn't touch a
 		# reading whose content holds.
-		var told_specs: PackedInt32Array = Solver.Roles.forbidden_specs(ids, declared_cards(cards.filter(func(card): return card.kind == "report")))
+		var told_specs: PackedInt32Array = Solver.Roles.forbidden_specs(view, ids, declared_cards(cards.filter(func(card): return card.kind == "report")))
 		if not bg_specs.is_empty() or not told_specs.is_empty():
-			var marked := PackedInt32Array([-2, -2, bg_specs.size() / 4, told_specs.size() / 4])
+			var marked := PackedInt32Array([-2, -2, bg_specs.size() / Solver.Roles.FORBIDDEN_STRIDE, told_specs.size() / Solver.Roles.FORBIDDEN_STRIDE])
 			marked.append_array(bg_specs)
 			marked.append_array(told_specs)
 			marked.append_array(forbidden_specs)
@@ -505,14 +505,14 @@ static func _own_burden_fits(view: Dictionary, cc: Dictionary, fits: PackedFloat
 			out[c] = 0.0
 	return out
 
-## A world's movement/trace likelihood ratio (good everywhere = 1), as the support
-## model's world_score without its prior ranks.
 ## Who passed on a reading heard only second-hand, packed as the role check's card slot is. An Augur's and a
 ## Psychologist's factor counts for nothing where they're all evil (Codex on #1376).
 static func _passed_packed(view: Dictionary, card: Dictionary) -> int:
 	var passed: PackedInt32Array = Solver.Roles.passed_masks(view, card)
 	return passed[0] | (passed[1] << 16)
 
+## A world's movement/trace likelihood ratio (good everywhere = 1), as the support
+## model's world_score without its prior ranks.
 static func _augur_factors(view: Dictionary, cards: Array, case_data: Dictionary, live: bool) -> Array:
 	var result: Array = []
 	var challenges: Dictionary = case_data.get("reading_challenges", {})

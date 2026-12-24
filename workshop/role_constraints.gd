@@ -847,6 +847,20 @@ static func passed_masks(view: Dictionary, card: Dictionary) -> PackedInt32Array
 			out[1] |= 1 << i
 	return out
 
+## Keeps `card`, a gift declared only second-hand, with the others for the same reader and gift: the most it's
+## heard at, and everyone who passed any of them on. A passer counts as under the curse only if each telling was.
+static func _add_passed_on(into: Dictionary, dkey: String, card: Dictionary, by: PackedInt32Array) -> void:
+	var weight: float = float(card.get("hearing_weight", 1.0))
+	if not into.has(dkey):
+		into[dkey] = {"card": card, "weight": weight, "by": by}
+		return
+	var had: Dictionary = into[dkey]
+	var before: PackedInt32Array = had.by
+	had.by = PackedInt32Array([before[0] | by[0], (before[1] | by[1]) & ~((before[0] & ~before[1]) | (by[0] & ~by[1]))])
+	if weight > float(had.weight):
+		had.weight = weight
+		had.card = card
+
 ## Whether everyone who passed the reading on was evil when they said it, in this world.
 static func passers_evil(world: Dictionary, passed: PackedInt32Array) -> bool:
 	var bad: int = int(world.get("evil", 0))
@@ -912,9 +926,11 @@ static func seer_flag(cards: Array) -> bool:
 	return cards.any(func(c): return not c.get("quoted", false) and (c.get("role") in ["seer", "archivist", "gravedigger", "martyr", "augur", "executor", "registrar", "dowser", "hearthwitch", "surveyor", "magistrate"]
 		or (burden_claims_bind and c.get("kind", "") == "secret_claim" and str(c.get("data", {}).get("secret_kind", "")) == "marked")))
 
-## Packs [source, relayer, stmt_tick, forbidden_bits] quads for every claim card with
+const FORBIDDEN_STRIDE = 5  # RoleConstraints.ForbiddenStride
+
+## Packs [source, relayer, stmt_tick, forbidden_bits, passers] (FORBIDDEN_STRIDE) for every claim card with
 ## forbidden_burdens != 0 so CaseEvalKernel can key impossible pairs as a single bit.
-static func forbidden_specs(ids: Array, cards: Array) -> PackedInt32Array:
+static func forbidden_specs(view: Dictionary, ids: Array, cards: Array) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	for card in cards:
 		var fb: int = forbidden_burdens(card)
@@ -927,6 +943,8 @@ static func forbidden_specs(ids: Array, cards: Array) -> PackedInt32Array:
 		out.append(rel)
 		out.append(tick)
 		out.append(fb)
+		var passed: PackedInt32Array = passed_masks(view, card)
+		out.append(passed[0] | (passed[1] << 16))  # who passed the gift on, if heard only second-hand
 	return out
 
 ## Impossible pairs for unclaimed holders (Michael, Nov 21): the burdens the deal's placement
@@ -1012,8 +1030,8 @@ static func forbidding_claim_tick(card: Dictionary, cards: Array) -> int:
 	var out: int = -1
 	for c in cards:
 		if str(c.get("kind", "")) != "claim" or c.get("quoted", false) or c.get("content_only", false) or c.get("inferred", false) \
-				or c.get("testimony_only", false) or str(c.get("source", "")) != src:
-			continue
+				or c.get("testimony_only", false) or c.has("passed_by") or str(c.get("source", "")) != src:
+			continue  # a gift heard only second-hand isn't surely its reader's word (its own card says when it binds)
 		var role: String = str(c.get("role", ""))
 		if role == "" or ScriptDef.placement_allows(kind, role):
 			continue
@@ -1364,7 +1382,8 @@ static func _bluff_weights_cs(view: Dictionary, universe: Array, cards: Array, u
 	var has_curse: bool = view.get("chronology", {}).has("curse")
 	var has_hw: bool = cards.any(func(c): return c.has("hearing_weight") and c.kind in ["claim", "report"])
 	var burdens: Array = burden_claim_factors(view, cards)
-	if not has_curse and not has_hw and burdens.is_empty():
+	var second_hand: bool = cards.any(func(c): return c.has("passed_by"))
+	if not has_curse and not has_hw and burdens.is_empty() and not second_hand:
 		var declared := PackedInt32Array()
 		var seen: Dictionary = {}
 		for card in cards:
@@ -1394,11 +1413,17 @@ static func _bluff_weights_cs(view: Dictionary, universe: Array, cards: Array, u
 		SolverBackend.record_boundary_call("RoleConstraints.bluff_weights", pack_u)
 		return SolverBackend._bridge().RoleBluffWeightsSimpleByHandle(u_handle, sub_indices, fallback_worlds, declared, BLUFF_WEIGHT)
 
+	# A gift declared only by a reading heard second-hand is no word of its reader's where everyone who passed
+	# it on is evil (Codex on #1376): those are kept apart, with who passed them on.
 	var declarations: Dictionary = {}
+	var passed_on: Dictionary = {}
 	for card in cards:
 		if card.kind in ["report", "claim"] and not card.get("quoted", false) and not card.get("inferred", false) and not card.get("testimony_only", false):
 			var dkey: String = Chronology.source_key(view, card) + ":" + card.role
-			if not declarations.has(dkey) or float(card.get("hearing_weight", 1.0)) > float(declarations[dkey].get("hearing_weight", 1.0)):
+			var by: PackedInt32Array = passed_masks(view, card)
+			if by[0] != 0:
+				_add_passed_on(passed_on, dkey, card, by)
+			elif not declarations.has(dkey) or float(card.get("hearing_weight", 1.0)) > float(declarations[dkey].get("hearing_weight", 1.0)):
 				declarations[dkey] = card
 	var decl_cards: Array = declarations.values()
 	var d_count: int = decl_cards.size()
@@ -1413,6 +1438,16 @@ static func _bluff_weights_cs(view: Dictionary, universe: Array, cards: Array, u
 		who[d] = ids.find(c.source)
 		h_weights[d] = float(c.get("hearing_weight", 1.0))
 		stmt_ticks[d] = Chronology.tick(Chronology.statement_time(c))
+	# [who, factor, tick, passers]: the second-hand ones, over what the reader's own word already weighs.
+	var extra: Array = []
+	for dkey in passed_on:
+		var po: Dictionary = passed_on[dkey]
+		var direct: float = float(declarations[dkey].get("hearing_weight", 1.0)) if declarations.has(dkey) else 0.0
+		if float(po.weight) > direct:
+			extra.append([ids.find(po.card.source), lerpf(1.0, BLUFF_WEIGHT, float(po.weight)) / lerpf(1.0, BLUFF_WEIGHT, direct),
+				Chronology.tick(Chronology.statement_time(po.card)), int(po.by[0]) | (int(po.by[1]) << 16)])
+	for b in burdens:
+		extra.append([int(b[0]), float(b[1]), int(b[2]), 0])
 	var curse_from: int = 0
 	var curse_until: int = 0
 	if has_curse:
@@ -1420,7 +1455,7 @@ static func _bluff_weights_cs(view: Dictionary, universe: Array, cards: Array, u
 		curse_from = int(curse.get("from", 0))
 		curse_until = int(curse.get("until", 0))
 	if use_bw_cache:
-		var temp_ref: Array = ["temp", u_handle, sub_indices, who, h_weights, stmt_ticks, has_curse, curse_from, curse_until, burdens]
+		var temp_ref: Array = ["temp", u_handle, sub_indices, who, h_weights, stmt_ticks, has_curse, curse_from, curse_until, extra]
 		var temp_key: String = SolverBackend.cache_key(temp_ref)
 		if _bluff_weights_cache.has(temp_key):
 			var t_hit: PackedFloat64Array = _bluff_weights_cache[temp_key]
@@ -1429,16 +1464,19 @@ static func _bluff_weights_cs(view: Dictionary, universe: Array, cards: Array, u
 		var pack_u2: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 		SolverBackend.record_boundary_call("RoleConstraints.bluff_weights_temporal", pack_u2)
 		var t_res: PackedFloat64Array
-		if not burdens.is_empty():
+		if not extra.is_empty():
 			var factors := PackedFloat64Array()
 			for d in range(d_count):
 				factors.append(lerpf(1.0, BLUFF_WEIGHT, h_weights[d]))
-			for b in burdens:
+			var passers := PackedInt32Array()
+			passers.resize(d_count)
+			for b in extra:
 				who.append(int(b[0]))
 				factors.append(float(b[1]))
 				stmt_ticks.append(int(b[2]))
+				passers.append(int(b[3]))
 			t_res = SolverBackend._bridge().RoleBluffWeightsFactorsByHandle(
-				u_handle, sub_indices, fallback_worlds, who, factors, stmt_ticks, has_curse, curse_from, curse_until)
+				u_handle, sub_indices, fallback_worlds, who, factors, stmt_ticks, passers, has_curse, curse_from, curse_until)
 		else:
 			t_res = SolverBackend._bridge().RoleBluffWeightsTemporalByHandle(
 				u_handle, sub_indices, fallback_worlds, who, h_weights, stmt_ticks, has_curse, curse_from, curse_until, BLUFF_WEIGHT
@@ -1449,16 +1487,19 @@ static func _bluff_weights_cs(view: Dictionary, universe: Array, cards: Array, u
 		return t_res
 	var pack_u2: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 	SolverBackend.record_boundary_call("RoleConstraints.bluff_weights_temporal", pack_u2)
-	if not burdens.is_empty():
+	if not extra.is_empty():
 		var factors := PackedFloat64Array()
 		for d in range(d_count):
 			factors.append(lerpf(1.0, BLUFF_WEIGHT, h_weights[d]))
-		for b in burdens:
+		var passers := PackedInt32Array()
+		passers.resize(d_count)
+		for b in extra:
 			who.append(int(b[0]))
 			factors.append(float(b[1]))
 			stmt_ticks.append(int(b[2]))
+			passers.append(int(b[3]))
 		return SolverBackend._bridge().RoleBluffWeightsFactorsByHandle(
-			u_handle, sub_indices, fallback_worlds, who, factors, stmt_ticks, has_curse, curse_from, curse_until)
+			u_handle, sub_indices, fallback_worlds, who, factors, stmt_ticks, passers, has_curse, curse_from, curse_until)
 	return SolverBackend._bridge().RoleBluffWeightsTemporalByHandle(
 		u_handle, sub_indices, fallback_worlds, who, h_weights, stmt_ticks, has_curse, curse_from, curse_until, BLUFF_WEIGHT
 	)

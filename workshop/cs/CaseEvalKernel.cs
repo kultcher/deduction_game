@@ -387,19 +387,19 @@ internal static class CaseEvalKernel
                 }
             }
         }
-        // A leading marker quad [-2, -2, k, 0] says the next k quads are the background's own
+        // A leading marker quad [-2, -2, k, 0] says the next k specs (ForbiddenStride each) are the background's own
         // (a presented case's public claims, read by the baseline fit) and the rest the case's
         // (its cited cards plus the background). Classes then split on each, so worlds the two
         // fits read differently never share a representative (Codex on #814). Its fourth slot
-        // says how many quads after those are the case's readings taken as bare claims (the
+        // says how many specs after those are the case's readings taken as bare claims (the
         // declaration-only check, CaseEval._fits_over), split on by a bit of their own (#1245).
         // Without the marker the array is the case's alone, as before.
         int[] bgSpecs = null;
         int[] toldSpecs = null;
         if (forbiddenSpecs.Length >= 4 && forbiddenSpecs[0] == -2 && forbiddenSpecs[1] == -2)
         {
-            int bgLen = forbiddenSpecs[2] * 4;
-            int toldLen = forbiddenSpecs[3] * 4;
+            int bgLen = forbiddenSpecs[2] * RoleConstraintsKernel.ForbiddenStride;
+            int toldLen = forbiddenSpecs[3] * RoleConstraintsKernel.ForbiddenStride;
             if (bgLen > 0)
                 bgSpecs = forbiddenSpecs[4..(4 + bgLen)];
             if (toldLen > 0)

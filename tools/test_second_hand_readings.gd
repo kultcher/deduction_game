@@ -5,6 +5,8 @@
 ##     reader first and then someone else, from the reader last, and through the player;
 ##   - the judge gets it on the card, and a reading heard from its reader is judged as before;
 ##   - with two passers, it's made up only where both are evil, and each says so in the role check too;
+##   - across the judge's whole weighing, a reading made up by its passer tells no two towns apart (not its
+##     words, its reader's gift, or its reader having claimed one; Codex on #1376);
 ##   - seed 3003: the Demon tells the town the late Nisha gave them an Augur reading, and the real Augur,
 ##     Isolde, no longer takes Nisha for the liar.
 ##   godot --headless --path . --script res://tools/test_second_hand_readings.gd
@@ -148,6 +150,7 @@ func _seed_3003() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	var told: Array = a[0].cards.filter(func(c): return c.kind == "report" and str(c.source) == "nisha" and str(c.get("provenance", {}).get("via", "")) == "lian")
 	_weights(a, told[0] if not told.is_empty() else {})
+	_says_nothing(a)
 	check(told.size() == 1, "seed 3003 still holds the late Nisha's Augur reading, told by Lian")
 	if told.size() != 1:
 		return
@@ -207,6 +210,61 @@ func _weights(a: Array, card: Dictionary) -> void:
 	var made_up: int = which.filter(func(x): return int(u[cc.rep[x]].evil) & lian != 0).size()
 	check(made_up > 0 and made_up < which.size() and which.all(func(x): return absf(got[x] - (0.35 if int(u[cc.rep[x]].evil) & lian != 0 else 0.35 * 0.35)) < 1e-9),
 		"a second-hand reading's own weight counts for nothing in the towns where Lian is evil, and the first-hand one's always does")
+
+
+## Each reading Isolde holds from someone else, as if one other person had passed it on: among the towns where that
+## person is evil, the judge weighs every one the same as if the reading had never been heard. Held alone, since what
+## one reading rules out changes how likely the others were by chance. Night Watch lists, Lamplighter counts and
+## Monitor reports are left out: where people walked is weighed apart, and doesn't know who passed a reading on yet.
+func _says_nothing(a: Array) -> void:
+	var me: String = str(a[2].get("id", a[2].get("knowledge", {}).get("self", "")))
+	var view: Dictionary = a[0]
+	var towns: Array = Solver.universe(view)
+	var tried: Dictionary = {}
+	var wrong: Array = []
+	var moved: int = 0
+	var none: PackedFloat64Array = _worlds(a, [])
+	for id in a[3]:
+		var found: Array = view.cards.filter(func(c): return c.id == id and c.kind == "report" and str(c.source) != me and not c.get("quoted", false) \
+			and not c.get("testimony_only", false) and not c.has("relay_source") and not c.role in ["nightwatch", "lamplighter", "monitor"])
+		if found.is_empty():
+			continue
+		var card: Dictionary = found[0]
+		for p in view.people:
+			if str(p.id) in [me, str(card.source)]:
+				continue
+			card["passed_by"] = {str(p.id): {"day": 3, "phase": "evening"}}
+			var with: PackedFloat64Array = _worlds(a, [id])
+			card.erase("passed_by")
+			var bit: int = 1 << Solver.person_index(view, str(p.id))
+			var lo: float = INF
+			var hi: float = 0.0
+			for i in range(towns.size()):
+				if int(towns[i].evil) & bit == 0 or none[i] <= 0.0:
+					continue
+				lo = minf(lo, with[i] / none[i])
+				hi = maxf(hi, with[i] / none[i])
+			tried[card.role] = true
+			moved += int(hi > 0.0)
+			if hi - lo > 1e-6 * hi:
+				wrong.append("%s's %s passed on by %s: %.4f to %.4f" % [card.source, card.role, p.id, lo, hi])
+	print("  passed on: %s, %d weighings" % [", ".join(PackedStringArray(tried.keys())), moved])
+	check(moved > 0 and wrong.is_empty(), "a reading its passer made up tells no two towns apart %s" % str(wrong.slice(0, 4)))
+
+
+## The judge's weight on every town, holding `held`.
+func _worlds(a: Array, held: Array) -> PackedFloat64Array:
+	Caches.clear_all()
+	var q: Dictionary = Solver.empty_case()
+	q.cards = held.duplicate()
+	q.conclusion = {"type": "evil", "target": str(a[0].people[0].id), "at": a[0].get("alignment_epoch", "")}
+	CaseEval.capture_worlds = true
+	CaseEval.captured = []
+	CaseEval.evaluate(a[0], q, a[2])
+	CaseEval.capture_worlds = false
+	var out: PackedFloat64Array = CaseEval.captured[-1].worlds if not CaseEval.captured.is_empty() else PackedFloat64Array()
+	CaseEval.captured = []
+	return out
 
 
 func _judge(a: Array) -> Dictionary:
