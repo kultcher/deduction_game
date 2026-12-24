@@ -9,7 +9,8 @@
 
 1. **A case put to evil again** (found by Quill, Dec 24). Evil's own answer to a repeat was always to half-agree, whatever it had said the first time.
    So it could turn down a case against its Demon and half-agree when you put it again, and even half-agree to a case against itself.
-   Now it gives the answer it gave before. If its good self's answer has changed since, it decides again.
+   Now it gives the answer it gave before. If its good self's answer has changed since, it chooses afresh, as for a
+   new case. So does someone the curse turned after they first heard it.
 2. **Knowing the Changeling is dead** (asked for by Lantern, after #1376). A townsperson stops blaming the Changeling for a sighting once they know it
    was dead. That takes a Gravedigger's or Executor's reading heard from the reader. A reading passed on before the whole town counted by
    mistake, because the ledger marks it as heard in public. It no longer counts until they hear it from the reader.
@@ -25,6 +26,10 @@
 - Two golden captures, identical to each other and to `baseline_e9eb905`.
 - `test_reply_reason` and `test_blame_changeling` have new checks for 1 and 2, which fail without the fixes. Eight other
   related suites pass.
+
+- The stand-in review (a Claude review, as Codex was over its limit) found two cases this first got wrong: evil could break cover to agree with a
+  case against its own Demon, and someone newly turned still half-agreed to a case against themselves. Both are fixed, with checks that fail
+  without the fix. Golden was captured before that; no golden game has a player presenting a case.
 
 ## Not measured
 

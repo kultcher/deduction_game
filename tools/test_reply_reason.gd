@@ -249,3 +249,18 @@ func _stands_by(cast: Dictionary) -> void:
 	check(stance.call(cast.minion, 0.99) == "accept", "a Minion isn't worth breaking cover for: its good self's answer")
 	mine.stance = "reject"
 	check(stance.call(cast.minion, 0.99) == "reject", "and it follows its good self when that changes its mind")
+	# Its good self first took a case against its Demon, and evil went along; now it turns it down, which suits evil. The
+	# answer kept from before mustn't be taken for what evil wants (the stand-in review of #1410).
+	evil.heard.clear()
+	mine.stance = "accept"
+	stance.call(cast.mate, 0.0)
+	for k in evil.dialogue_memory.case_answers:   # injected: as if too exposed to break cover the first time
+		evil.dialogue_memory.case_answers[k] = {"stance": "accept", "special": "", "mine": "accept"}
+	mine.stance = "reject"
+	for g in w.living_good().slice(0, 3):
+		w.public_event("accusation", [cast.mate.id], g.id)   # its Demon in danger enough to break cover for
+	check(stance.call(cast.mate, 0.0) == "reject", "never breaking cover to agree with a case against its Demon")
+	# Heard while it was good, before the curse turned it: `heard`, with no answer given as evil.
+	stance.call(evil, 0.0)
+	evil.dialogue_memory.erase("case_answers")
+	check(stance.call(evil, 0.0) == "reject", "nor does one turned since half-agree to a case against itself it had heard before")

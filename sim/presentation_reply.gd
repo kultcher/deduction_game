@@ -59,9 +59,15 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 	for k in n.heard:
 		if k != key and k.begins_with("ded:%s|" % Deduction.conclusion_key(c)):
 			seen = true
-	# A case put again: what it answered last time, and what its good self thought then.
+	var ask := func(): return Mind.shadow_eval(w, n, func(sh): return evaluate(w, sh, ded, board, scale, false))
+	# A case put again: what it answered last time, while its good self still thinks what it did then. Once that has
+	# changed, or if it never answered as evil (the curse turned it since), it chooses afresh, as for a new case. So its
+	# good self is asked first (the stand-in review of #1410).
+	var sr = ask.call() if times > 0 and C.SHADOW_SELF else null
 	var before: Dictionary = n.dialogue_memory.get("case_answers", {}).get(key, {}) if times > 0 else {}
-	var mask = _evil_mask(w, n, c, times, seen, before)
+	if not before.is_empty() and str(before.mine) != (str(sr.dialogue.get("stance", "")) if target != n and sr != null and sr.has("dialogue") else ""):
+		before = {}
+	var mask = _evil_mask(w, n, c, seen, before)
 	var approved = descriptor(w, c, facts, mask.get("stance", "partial"))
 	var cover_stance: String = ""
 	approved["special"] = mask.get("special", "")
@@ -74,7 +80,8 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 	# Shadow self (step 2): answer as their good self would, unless breaking cover is
 	# worth it. Arguments about themselves keep the mask ("it's about me").
 	if C.SHADOW_SELF:
-		var sr = Mind.shadow_eval(w, n, func(sh): return evaluate(w, sh, ded, board, scale, false))
+		if times == 0:
+			sr = ask.call()
 		# Refused for their good self (a listener-specific exit): refuse too, as a good
 		# listener would, rather than answer through the mask (Michael, Nov 20: no fallback).
 		if sr != null and sr.get("blocked", false):
@@ -96,7 +103,7 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 			cover_stance = str(mine.get("stance", ""))
 			if mine.get("stance", "") == approved["stance"]:
 				approved = mine.duplicate(true)
-			elif not before.is_empty() and str(before.mine) == cover_stance:
+			elif not before.is_empty():
 				pass   # nothing has changed for its good self: it stands by the answer it gave
 			else:
 				var rank = {"reject": 0, "partial": 1, "accept": 2}
@@ -221,10 +228,10 @@ static func _evil_argument_stakes(w, n, c: Dictionary, target) -> float:
 ## what serves evil, so the wording carries no alignment tell.
 ## A case put again gets the answer it gave before (`before`): it used to half-agree every time, whatever it had said,
 ## and even to a case against itself (Quill and Beadle, Dec 24).
-static func _evil_mask(w, n, c: Dictionary, times: int, seen: bool, before: Dictionary = {}) -> Dictionary:
+static func _evil_mask(w, n, c: Dictionary, seen: bool, before: Dictionary = {}) -> Dictionary:
 	# Same branch order and RNG draws as the original mask; only its output is structured.
-	if times > 0:
-		return {"stance": str(before.stance), "special": str(before.special)} if not before.is_empty() else {"stance": "partial"}
+	if not before.is_empty():
+		return {"stance": str(before.stance), "special": str(before.special)}
 	var target = w.by_id.get(c.get("a", ""))
 	var accusing = c["type"] in ACCUSING
 	var serves = 0.5
