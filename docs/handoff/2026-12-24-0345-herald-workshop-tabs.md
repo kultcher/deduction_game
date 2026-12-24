@@ -31,11 +31,7 @@ from before tabs is split on opening.
 - The "Selected / Ready" line above the tabs stays, though the mockup left it out: it's the only place that says
   whether everyone present can judge the case.
 
-## Wording that is still a DRAFT
-
-"New case", the two closing questions with "Close it" and "Keep it", the note when a case's cards have left the
-board, and four tooltips (`tab_new`, `tab_close`, `tab_duplicate`, `filed_cases`). "Clear Workshop" now says "off this
-tab", and the title's tooltip "choose who and what you're arguing".
+The wording is all approved, and the last two calls about Undo and the "Selected / Ready" line were put to him (Michael, Dec 23).
 
 ## Measured
 

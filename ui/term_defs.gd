@@ -233,11 +233,11 @@ const TIPS = {
 	"circ_orphan": "Link this card to a premise that accuses them.",
 	"open_trace_solver": "Open the Trace Solver: match each night's traces to who could have left them, then add the chain to your case.",
 	"undo_remove": "Bring back what you last removed or cleared.",   # approved by Michael, Dec 22
-	"tab_new": "Start another case in its own tab.",   # DRAFT for Michael
-	"tab_close": "Close this tab. A filed case stays filed, and Filed cases opens it again.",   # DRAFT for Michael
-	"tab_duplicate": "Copy this case into a new tab. The copy isn't filed.",   # DRAFT for Michael
-	"filed_cases": "Every case you've filed. Click one to open it in a tab.",   # DRAFT for Michael
-	"clear_workshop": "Take every card off this tab. Filed cases stay filed, and Undo brings it all back.",   # approved by Michael, Dec 22; "this tab" DRAFT for Michael
+	"tab_new": "Start another case in its own tab.",   # approved by Michael, Dec 23
+	"tab_close": "Close this tab. A filed case stays filed, and Filed cases opens it again.",   # approved by Michael, Dec 23
+	"tab_duplicate": "Copy this case into a new tab. The copy isn't filed.",   # approved by Michael, Dec 23
+	"filed_cases": "Every case you've filed. Click one to open it in a tab.",   # approved by Michael, Dec 23
+	"clear_workshop": "Take every card off this tab. Filed cases stay filed, and Undo brings it all back.",   # approved by Michael, Dec 22 and 23
 	"solver_tools": "Tools that gather evidence into one card for your case.",   # approved by Michael, Dec 22
 	"all_cards": "Zoom out to show every card in the Workshop.",
 	"fit_case": "Zoom to the case you've selected.",

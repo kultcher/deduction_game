@@ -11,10 +11,10 @@ const CanvasTabs = preload("res://workshop/canvas_tabs.gd")
 const CanvasView = preload("res://ui/workshop_canvas_view.gd")
 const Solver = preload("res://workshop/solver.gd")
 
-const NEW_CASE = "New case"   # DRAFT for Michael: a tab with nobody chosen yet
-const CLOSE_UNFILED = "Close this case? It hasn't been filed, so it will be lost."   # DRAFT for Michael
-const CLOSE_CHANGED = "Close this case? What you've changed since filing it will be lost."   # DRAFT for Michael
-const CARDS_GONE = "Some of this case's cards are no longer on your board, so they've been left out."   # DRAFT for Michael
+const NEW_CASE = "New case"   # approved by Michael, Dec 23: a tab with nobody chosen yet
+const CLOSE_UNFILED = "Close this case? It hasn't been filed, so it will be lost."   # approved by Michael, Dec 23
+const CLOSE_CHANGED = "Close this case? What you've changed since filing it will be lost."   # approved by Michael, Dec 23
+const CARDS_GONE = "Some of this case's cards are no longer on your board, so they've been left out."   # approved by Michael, Dec 23
 enum { DUPLICATE, CLOSE }
 
 var m                          # the editor
@@ -46,8 +46,8 @@ func setup(editor) -> void:
 	tab_menu.id_pressed.connect(func(id): duplicate_tab(_menu_tab) if id == DUPLICATE else close_tab(_menu_tab))
 	ask = ConfirmationDialog.new()
 	ask.title = "Case Workshop"
-	ask.ok_button_text = "Close it"      # DRAFT for Michael
-	ask.cancel_button_text = "Keep it"   # DRAFT for Michael
+	ask.ok_button_text = "Close it"      # approved by Michael, Dec 23
+	ask.cancel_button_text = "Keep it"   # approved by Michael, Dec 23
 	m._add_subwindow(ask)
 	ask.confirmed.connect(func(): _close(_closing))
 
