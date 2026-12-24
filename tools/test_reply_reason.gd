@@ -8,6 +8,8 @@ const Reply = preload("res://sim/presentation_reply.gd")
 const Mind = preload("res://sim/mind.gd")
 const Frozen = preload("res://tools/fixtures/frozen_town.gd")
 const Live = preload("res://game/workshop_canvas.gd")
+const Seeds = preload("res://tools/fixture_seeds.gd")
+const Evil = preload("res://sim/evil.gd")
 const Tabs = preload("res://workshop/canvas_model.gd")
 const GamePresentation = preload("res://game/game_presentation.gd")
 
@@ -103,6 +105,19 @@ func _real() -> void:
 	var each: float = (Time.get_ticks_usec() - t) / 100000.0
 	check(each < 5.0, "and it costs %.2f ms a listener, over %d groups" % [each, judged.items.size()])
 
+## A fresh deal with the cast these need, by its setup alone: a Minion with a voice (`evil`), the Demon beside it
+## (`mate`), another Minion (`minion`), and no Scion ready to take over, which would make the Demon worth less to
+## evil. {} when none is found.
+func _cast() -> Dictionary:
+	return Seeds.search_deal(func(g):
+		var evils: Array = g.w.npcs.filter(func(n): return n.is_evil() and n.id != g.w.demon_id)
+		var voiced: Array = evils.filter(func(n): return Presentations.Dialogue.has_voice(n.id))
+		if voiced.is_empty() or evils.size() < 2 or Evil.scion_fallback_active(g.w):
+			return {}
+		return {"evil": voiced[0], "mate": g.w.by_id[g.w.demon_id], "minion": evils.filter(func(n): return n != voiced[0])[0],
+			"good": g.w.npcs.filter(func(n): return not n.is_evil())[0]}, 10)
+
+
 ## What an evil soul says when it breaks from its good self (Beadle, Dec 24): the arithmetic, from the same results.
 func _override() -> void:
 	var none: Dictionary = _conn({})
@@ -115,10 +130,13 @@ func _override() -> void:
 	check(Reason.held(_conn({"seer": [["seer"], 3.0], "dowse": [["dowse"], 1.0]}), VIEW, "x", true, ["seer"]).cards == ["seer"] and Reason.held(_conn({"seer": [["seer"], 1.0], "dowse": [["dowse"], 3.0]}), VIEW, "x", true, ["seer"]).is_empty(), "when it's the main weight of all they hold, not a minor one")
 	check(Reason.held(_conn({"dowse": [["dowse"], 3.0]}), VIEW, "x", true, ["seer"]).is_empty(), "the case's own cards only")
 	check(Reason.held(_conn({"movement": [["saw1", "saw2"], 1.0]}), VIEW, "x", true, ["saw1"]).kind == "movement", "a night they already knew is movements, not one sighting")
-	var g = load("res://game/game.gd").new()
-	g.new_case(100001, 10)
-	var evil = g.w.npcs.filter(func(n): return n.is_evil() and Presentations.Dialogue.has_voice(n.id))[0]
-	var other = g.w.npcs.filter(func(n): return n != evil and not n.is_evil())[0]
+	var cast: Dictionary = _cast()
+	check(not cast.is_empty(), "a deal with two Minions, one with a voice, and no Scion ready")
+	if cast.is_empty():
+		return
+	var g = cast.g
+	var evil = cast.evil
+	var other = cast.good
 	var causes: Dictionary = {"up": Reason.toward(none, both, VIEW, "x", true, fresh), "down": {}}
 	var said := func(stance: String, already: bool, why: Dictionary) -> String:
 		return str(Presentations.render_evil_override(g.w, evil, {"type": "evil", "a": other.id}, stance, already, false, "town", "canonical", {}, why).text)
@@ -130,14 +148,13 @@ func _override() -> void:
 ## town and in private; an override in private says why. The good self's answer is a stand-in (w.workshop_present), so
 ## what's tested is what evil does with it: a town where the real one lands on each cause can't be searched for.
 func _teammate() -> void:
-	var g = load("res://game/game.gd").new()
-	g.new_case(100001, 10)
-	var w = g.w
-	var evils: Array = w.npcs.filter(func(n): return n.is_evil())
-	var voiced: Array = evils.filter(func(n): return Presentations.Dialogue.has_voice(n.id))
-	var mate = w.by_id[w.demon_id]
-	var evil = voiced.filter(func(n): return n != mate)[0]
-	var good = w.npcs.filter(func(n): return not n.is_evil())[0]
+	var cast: Dictionary = _cast()
+	if cast.is_empty():
+		return   # _override has failed on it already
+	var w = cast.g.w
+	var mate = cast.mate
+	var evil = cast.evil
+	var good = cast.good
 	check(Reply.hides_what_it_knew(w, evil, mate.id, {"unexplained": "x"}) and not Reply.hides_what_it_knew(w, evil, good.id, {"unexplained": "x"}) \
 		and not Reply.hides_what_it_knew(w, evil, mate.id, {}), "only about a teammate, and only that reason")
 	var seer: Dictionary = {"kind": "cards", "cards": ["seer"], "up": true, "about": [VIEW.cards[0].merged({"source": good.id}, true)]}
@@ -151,13 +168,11 @@ func _teammate() -> void:
 		evil.heard.clear()
 		var res: Dictionary = Mind.hear_accusation(w, evil, about, card)
 		return " ".join(PackedStringArray(res.lines.map(func(l): return str(l.text))))
-	var kept: Array = evils.filter(func(n): return n != evil and n.id != w.demon_id)
-	check(not kept.is_empty(), "a Minion beside the Demon to be told about")
 	# The draw is held at each end, and whether it breaks cover follows from who the case is about: a Minion isn't worth
 	# it, the Demon is.
 	for draw in [0.0, 0.99]:
 		w.decision_draw_override = func(_d, _p, _who, _topic, _target, _event, _draw, _n): return draw
-		var kept_line: String = tell.call(kept[0], "a sighting, told at %.2f" % draw)
+		var kept_line: String = tell.call(cast.minion, "a sighting, told at %.2f" % draw)
 		check(_broke(w, evil) == false and kept_line == "MOVED.", "keeping cover over a Minion, it says what its good self would, less what it knew: %s" % kept_line)
 		var broke_line: String = tell.call(mate, "a sighting, told at %.2f" % draw)
 		check(_broke(w, evil) and "Seer" in broke_line and not ("ALREADY KNEW" in broke_line), "breaking it for the Demon, half persuaded, it names the case's card: %s" % broke_line)
@@ -174,12 +189,13 @@ static func _broke(w, n) -> bool:
 ## Evil breaking from its good self over a case put again (Seneschal and Beadle, Dec 24): it answers in full and gives a
 ## reason, as good listeners do, unless its good self would say "same as before". Again a stand-in for its good self.
 func _again() -> void:
-	var g = load("res://game/game.gd").new()
-	g.new_case(100001, 10)
-	var w = g.w
-	var mate = w.by_id[w.demon_id]   # worth breaking cover for
-	var evil = w.npcs.filter(func(n): return n.is_evil() and n != mate and Presentations.Dialogue.has_voice(n.id))[0]
-	var good = w.npcs.filter(func(n): return not n.is_evil())[0]
+	var cast: Dictionary = _cast()
+	if cast.is_empty():
+		return
+	var w = cast.g.w
+	var mate = cast.mate   # worth breaking cover for
+	var evil = cast.evil
+	var good = cast.good
 	var seer: Dictionary = {"kind": "cards", "cards": ["seer"], "up": true, "about": [VIEW.cards[0].merged({"source": good.id}, true)]}
 	var again: Dictionary = {"same": false}
 	w.workshop_present = func(n, _card, _targets, _direction, _venue, _speak):
