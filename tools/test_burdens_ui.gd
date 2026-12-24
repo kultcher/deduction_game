@@ -86,7 +86,7 @@ func _sheet() -> void:
 	var C = preload("res://sim/content.gd")
 	var walkers: Array = (C.ROLES.keys() + C.SECRET_MOD_LIST).filter(func(r): return MainRoles.keyword(r) == "Night Walker.")
 	walkers.sort()
-	_check(walkers == ["breathstealer", "brute", "changeling", "confessor", "demon", "lamplighter", "medium", "nightwatch", "poisoner", "unrequited", "wakeman", "warden"], "Night Walker marks the right roles: %s" % [walkers])
+	_check(walkers == ["breathstealer", "brute", "changeling", "confessor", "demon", "lamplighter", "medium", "nightwatch", "poisoner", "unrequited", "vindictus", "wakeman", "warden"], "Night Walker marks the right roles: %s" % [walkers])
 	_check(MainRoles.keyword("sexton") == "Night Walker (one-time)." and MainRoles.keyword("daykiller") == "" and MainRoles.keyword("seer") == "", "the Sexton's is one-time; the Hexer and the Seer have none")
 	for r in w.case_script.town:
 		var desc = scene.roles_box.find_child("Desc_" + r, true, false)

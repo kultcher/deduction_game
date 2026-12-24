@@ -19,6 +19,17 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   Its first reading always used to clear its Demon, which gave the Demon away. #1394
 - **A bluffing Confessor no longer contradicts itself** when someone says "perhaps the Confessor called me". It won't back a
   teammate against its own reading, or deny that someone came to the very place it named. #1389
+- **Evil can keep a Night Watch or a Confessor poisoned** instead of having them killed (Michael), as it can a Seer, Dowser or
+  Magistrate. With a Night Watch and a Poisoner in play, it did so in 5 of 24 games. The town heard 17 wrong lists, up from
+  13, and wins didn't change. With a Confessor, the choice came up once in 9 games and
+  evil passed it up. #1403
+
+### Belief (Lantern)
+- **A reading people only hear second-hand** may be the invention of whoever passed it on (Michael). In one game the Demon
+  made up a dead person's reading, and the real Augur blamed the dead person: that suspicion falls from 87% to 1%.
+  It's rare, and doesn't shift games. #1376
+- **A dead Changeling leaves a little doubt** about later nights (Michael: "Make it softer"). The chance of a stolen face used
+  to drop to nothing once one reading said it was dead, even if that gift could have been poisoned. #1405
 
 ### What the player sees (Herald, Quill)
 - **Raised hands at a vote** (Michael). People who are sure raise a hand before you vote, the rest as the count nears them, and
@@ -26,9 +37,13 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   about 1.6 early hands each, and none ended in a no. #1390, #1396
 - **"X holds a Burden"** (Michael) is one Workshop premise for any burden on the script. The case's own evidence carries it, and
   backing one claimant tells against anyone else claiming a burden. It replaces "is Marked" and "carries a hidden burden". #1382
+- **Replies name what in your case moved them,** or give no reason (Michael). They used to fall back on who was where, even when
+  that was a small part of the case. On the same 119 replies, that line drops from 87 to 12. #1400
+- **The lookout and the Night Watch say only what was seen** (Michael). The lookout lists who you saw leave home, then everyone
+  on the block you didn't. An empty watch says "I saw nobody", not "nobody stirred". #1399
 
 ### Tests and logs
-- **Three suites that failed on main are fixed.** The game was right in each. #1395, #1397
+- **Four suites that failed on main are fixed.** The game was right in each. #1395, #1397, #1402
 
 ### Decided, not yet built
 - **Three experimental roles** (Michael): a Dowser that only finds Minions, a Night Watch that learns one name, and a Demon that
@@ -183,8 +198,6 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **The judge no longer mixes up two answers about a stolen face,** a rare fault Argon found. No golden change. #1384
 
 ### Decided, not yet built
-- **Evil can keep a Night Watch or a Confessor poisoned** instead of killing them (Michael), as it can a Seer, Dowser or
-  Magistrate today. Beadle.
 - **Tactical voting** (Michael): someone may drop their vote once there are enough, if a far better suspect can still be
   nominated. To be tested first. Beadle.
 - **The Augur's gift works at night** (Michael): poison that lands that night breaks its reading, it reads the first free part of

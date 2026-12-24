@@ -264,7 +264,7 @@ static func _score_bluffs(pool: Array, mins: Array, demon_role: String) -> float
 
 	# The ordinary Demon walks to kill, untagged (the deal rules count it by plus_demon): it needs
 	# walker cover too (Steward A19, Michael Dec 7).
-	var evil_walks: bool = demon_role == "demon" or ("night_walker" in ScriptDef.tags_of(demon_role)) or mins.any(func(m): return "night_walker" in ScriptDef.tags_of(m))
+	var evil_walks: bool = demon_role in C.DEMON_ROLES or ("night_walker" in ScriptDef.tags_of(demon_role)) or mins.any(func(m): return "night_walker" in ScriptDef.tags_of(m))
 	if evil_walks:
 		if pool.any(func(b): return "night_walker" in ScriptDef.tags_of(b)):
 			s += float(T.BLUFF_WALKER_COVER)
