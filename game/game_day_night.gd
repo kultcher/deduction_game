@@ -567,18 +567,16 @@ static func _night_command(g, verb: String, rest: String) -> void:
 			g._err("At night: %slookout <block> | sleep" % ("ward <name> | " if g.w.tools["ward"] > 0 else ""))
 
 
-## "A, B and C did not leave their homes." for the watched block's residents nobody saw go out,
-## or "" if there are none (Michael, Dec 21; playtest 73956). One alone "did not leave her home"
-## (or his, or their), by the cast's own pronouns.
-static func stayed_home_line(w, ids: Array) -> String:
+## "You saw A and B leave their homes." or "You didn't see A, B and C leave their homes.", for the watched block's
+## residents, or "" for nobody. One alone left "her home" (or his, or their), by the cast's own pronouns. The words say
+## what the player saw, on every script alike: someone unseen may still have been out (Michael, Dec 24).
+static func lookout_line(w, ids: Array, seen: bool) -> String:
 	if ids.is_empty():
 		return ""
 	var names: Array = ids.map(func(i): return w.by_id[i].name)
 	var listed: String = names[0] if names.size() == 1 else ", ".join(PackedStringArray(names.slice(0, names.size() - 1))) + " and " + names.back()
-	if names.size() > 1:
-		return "%s did not leave their homes." % listed
-	var poss: String = {"she": "her", "he": "his"}.get(str(w.by_id[ids[0]].pron), "their")
-	return "%s did not leave %s home." % [listed, poss]
+	var home: String = "their homes" if names.size() > 1 else {"she": "her", "he": "his"}.get(str(w.by_id[ids[0]].pron), "their") + " home"
+	return "%s %s leave %s." % ["You saw" if seen else "You didn't see", listed, home]
 
 
 static func _resolve_night(g) -> void:
@@ -606,25 +604,20 @@ static func _resolve_night(g) -> void:
 			GameBoard._facts(g, [{"kind": "knell", "subject": [], "source": "player", "day": g.w.day, "phase": C.EVENING,
 				"text": "Night %d: the Sexton tolled the death knell (no gift that walks abroad should work)." % g.w.day}])
 	if vig != "":
-		# Those who live there and weren't seen going out are named too: a more informative
-		# result, not a hint (Michael, Dec 21; playtest 73956).
-		# Unseen isn't enough: a resident who walked and was killed out there is missing from the
-		# sightings too, so only those who never went out count (Codex on #1201).
-		var stayed: Array = watched.filter(func(i): return not i in g.w.player_vigil_seen and not g.w.by_id[i].out_last_night)
-		var stayed_line: String = stayed_home_line(g.w, stayed)
-		if g.w.player_vigil_seen.is_empty():
-			g._narr("You kept watch over %s all night. Nobody stirred." % C.block_name(vig))
-			if stayed_line != "":
-				g._narr(stayed_line)
-			GameBoard._facts(g, [{"kind": "vigil", "subject": [], "block": vig, "source": "player", "day": g.w.day, "phase": C.NIGHT,
-				"text": "Night %d lookout on %s: nobody stirred." % [g.w.day, C.block_name(vig)] + ((" " + stayed_line) if stayed_line != "" else "")}])
+		# Everyone who lives there is in one list or the other (Michael, Dec 24; playtest 73956). That includes someone who
+		# was out unseen, such as a walker killed out there: a name in neither would give that away.
+		var seen: Array = g.w.player_vigil_seen.duplicate()
+		var unseen_line: String = lookout_line(g.w, watched.filter(func(i): return not i in seen), false)
+		var result: String = "You saw nobody go out." if seen.is_empty() else lookout_line(g.w, seen, true)
+		g._narr("You kept watch over %s all night. %s" % [C.block_name(vig), result])
+		if unseen_line != "":
+			g._narr(unseen_line)
+		var text: String = "Night %d lookout on %s: y%s" % [g.w.day, C.block_name(vig), result.substr(1)] + ((" " + unseen_line) if unseen_line != "" else "")
+		if seen.is_empty():
+			GameBoard._facts(g, [{"kind": "vigil", "subject": [], "block": vig, "source": "player", "day": g.w.day, "phase": C.NIGHT, "text": text}])
 		else:
-			var names: Array = g.w.player_vigil_seen.map(func(i): return g.w.by_id[i].name)
-			g._narr("You kept watch over %s. In the night, %s went out." % [C.block_name(vig), ", ".join(PackedStringArray(names))])
-			if stayed_line != "":
-				g._narr(stayed_line)
-			GameBoard._facts(g, [{"kind": "sighting", "subject": g.w.player_vigil_seen.duplicate(), "block": vig, "source": "player",
-				"day": g.w.day, "phase": C.NIGHT, "vigil": true, "text": "Night %d lookout on %s: you saw %s go out." % [g.w.day, C.block_name(vig), ", ".join(PackedStringArray(names))] + ((" " + stayed_line) if stayed_line != "" else "")}])
+			GameBoard._facts(g, [{"kind": "sighting", "subject": seen, "block": vig, "source": "player",
+				"day": g.w.day, "phase": C.NIGHT, "vigil": true, "text": text}])
 	g.w.player_vigil = ""
 	if g.w.game_over:
 		return

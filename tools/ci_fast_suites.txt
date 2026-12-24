@@ -127,6 +127,7 @@ test_judgement_boost
 test_juror_claims
 test_juror_listener
 test_juror_own_reading
+test_keep_watch_confessor
 test_kill_score_roles
 test_kill_wheel
 test_lamplighter_bluff
@@ -262,6 +263,7 @@ test_roles_secrets
 test_roles_shelter
 test_script_editor_bluffs
 test_scroll_cue
+test_second_hand_readings
 test_selection_highlights
 test_self_clash_challenge
 test_self_doubt_poisoner

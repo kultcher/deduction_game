@@ -8,7 +8,8 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. One premise to a tab (section 5):
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. Readings heard only
+second-hand (section 2): 24 December 2026, against `168bf0e7`. One premise to a tab (section 5):
 24 December 2026, against `main` with #1378 and #1383. Where cards ask their questions (section 3):
 24 December 2026, against `dc47cc2d`. The premise menu and "holds a Burden"
 (section 1): 24 December 2026, against `f00928eb`. A night's account asks nothing
@@ -360,8 +361,11 @@ Recency is attention-only (`sim/recency.gd`):
   clears), and whether and why it broke off. A refusal is remembered too, so it never draws again.
   While a commitment stands and a Poisoner lives, the Poisoner leans to them (not on a night the gift
   is idle) and the Demon spares them. It ends when a reading from a poisoned night still came out true
-  against evil, the gift is spent for good, or evil takes them for Delusional. Evil's choices only: no
-  good mind's beliefs change.
+  against evil, the gift is spent for good, or evil takes them for Delusional. A Night Watch and a Confessor
+  count too (Michael, Dec 23): evil judges a Night Watch's list by where its own people were that night, and a Confessor's
+  reading by whom it names, or by whether any of evil's use the place when it can't remember
+  (`FabricationCheck.keep_true`, from `evil_plan.team_then`). Neither makes evil take them for Delusional. Evil's
+  choices only: no good mind's beliefs change.
 - **The family of a gift someone hinted at** (Michael, Dec 22; Codex on #1308): evil told a hint in private
   remembers which family it named, on its record of the threat, and teammates pool it. It's read only when an
   evil soul drops a Lamplighter bluff, having learned a Night Watch is in play, and has to guess at another
@@ -384,6 +388,11 @@ Recency is attention-only (`sim/recency.gd`):
   tie (common: many have no view of one teller or the other). Third parties lose no trust in either
   teller; the teller and the answerer, each told otherwise by the dead, doubt each other through the
   swap rule. Lantern reviewed the weighing (Dec 21).
+- **A reading heard only second-hand** (`SharedLedger.passers`; Michael, Dec 23): each hearing records
+  whether it came from the reader or who passed it on. A listener who never heard it from the reader
+  allows that everyone who passed it on is evil and made it up; then it says nothing of its reader. One
+  honest passer is enough to make it real. Night Watch lists, Lamplighter counts, Monitor reports and
+  Confessor summonses still count in full through the movement model.
 - **A dead soul's reading, swapped** (`Social.dead_reading_swap`; Michael, Dec 20; smarter evil 3.3):
   a dead soul's reading passed on, by gossip or at the meeting's late relay, is checked against the
   one that soul told this listener itself (its firsthand hearsay, same night and gift). If they
@@ -743,6 +752,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   reading, took a reading of the day its reader was hanged as real, and read no evening. → It's that night's poison and that
   evening's omen; one hanged that evening learned nothing; an evening reading is weighed with that evening's sightings. Someone
   likely to have stayed in that morning is likelier out in the evening. `test_augur_judge`, `test_day_presence`.
+- **2026-12-24 (a reading heard only second-hand; Michael, Dec 23; seed 3003):** A reading someone passed
+  on was taken as its reader's own words, so evil's invention for the dead was blamed on the dead. →
+  Where everyone who passed it on is evil, it says nothing of its reader. `test_second_hand_readings`. (#1376)
 - **2026-12-24 (one premise to a tab; Michael, Dec 23):** A Workshop could hold several premises, linked to each
   other or to cards. → Each tab holds one case with one premise, so premises can't be linked. Old drafts are split,
   a tab each, and cases already filed are judged as they were. Weighing is unchanged. `test_workshop_tabs`,

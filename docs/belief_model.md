@@ -478,6 +478,28 @@ relayed alibi's already was.
   took him from 0.83 to 0.46 for Nisha. With the relayer contested they no longer clear him.
 - Seed 929 (Nov 13), the case that found it, is the same shape.
 
+### A reading heard only second-hand may be the passer's invention (Lantern, Dec 24; Michael, Dec 23)
+
+Evil can tell the town that the dead confided a reading they never gave (`Evil.dead_invention`). The
+judge took it as the dead soul's own words, whoever said it, so a lie told by the Demon was blamed on
+the dead. On seed 3003 (Quill), Lian, the Demon, gave the late Nisha an Augur reading; Isolde, the real
+Augur, took Nisha for the liar at 87%.
+
+- Now, in a world where **everyone** who passed the reading on is evil, it says nothing: not what it
+  reads, and not that its reader holds that gift. It's one rule for the living and the dead, though evil
+  only invents for the dead today. A Medium's relay keeps its own rule (`relay_source`).
+- `SharedLedger.passers` decides who that is, from what each hearing records
+  (`passed_on` on the receipt, there only while it's second-hand). Hearing it from its reader, before or after, makes it theirs. What the
+  player presents counts as the player heard it.
+- `heard_in_public` can't stand in for "heard from the reader": a late relay before the town sets it too.
+- The doubt goes to the passer, so an honest one who repeats a false reading is suspected for it. That's
+  meant: the listener can't tell who made it up.
+- There, nothing in the judge may turn on it: the test makes up a reading of each kind, passed on by one other
+  person, and every town where they're evil must weigh the same as if it had never been heard.
+- **Not covered:** a Night Watch list, a Lamplighter's count, a Monitor's report or a Confessor's summons
+  still counts through the movement model, which doesn't know who passed it on.
+- `tools/test_second_hand_readings.gd`; seed 3003's inputs are in `tests/fixtures/seed_3003/`.
+
 ### "Was my reading poisoned?" (Lantern with Quill, Nov 17-18)
 
 Michael's direction: no half-doubt, no new number; more doubt when the clashing source is

@@ -139,6 +139,18 @@ them (4.0) and the Demon spares them (−8.0) while the Poisoner lives. It gives
 - the gift is spent;
 - evil starts to take them for Delusional.
 
+**How it tells whether a reading was true.** Evil knows its own team, so it can check a Seer, Dowser or Magistrate outright.
+Two others it can check in part (Michael, Dec 23):
+- **Night Watch:** by its own people alone. The list is wrong if it misses one of them who was there, or names one who wasn't.
+  Evil can't check the good names on it.
+- **Confessor:** by whom it names. If it can't remember, the reading is wrong when none of evil's people use that place.
+  When one does, evil can't tell.
+
+Neither makes evil take the reader for Delusional.
+
+*Beadle, Dec 24: with a Night Watch and a Poisoner in play, the choice came up in 8 of 24 ten-person games, and evil kept the
+Night Watch in 5.*
+
 ## Its cover
 
 - **Its bluff is dealt like any Minion's.** Nothing steers it toward a gift that walks at night, though it's out every
@@ -186,11 +198,9 @@ kill.
 
 # Part 3. Where they differ
 
-| | Should | Does today | Who |
-|---|---|---|---|
-| 4 | Evil can keep a Night Watch or a Confessor poisoned too (Dec 23) | Decided, not built yet. It can only happen to a Seer, a Dowser or a Magistrate, because those are the only ongoing gifts whose readings evil checks against what it knows. Evil can only check a Night Watch's list against where its own people were, not the good names on it, and what it can tell from a Confessor is still to be looked at (Beadle). It won't make evil take either for Delusional. | Beadle |
+Nothing is open.
 
 *Rows 1 and 2, on town-wide sightings and sparing someone kept poisoned, are built (#1300). So is row 3, on what evil hears in
-private (Dec 24, #1380).*
+private (Dec 24, #1380), and row 4, on keeping a Night Watch or a Confessor poisoned (Dec 24).*
 
 *Row 5, on whether its bluff should favour a gift that walks: nothing changes (Michael, Dec 23).*
