@@ -33,7 +33,7 @@ var night_walk: bool = false
 ## another; a gift that walks every night it can explains them all (BorrowedFace.routine_covers; Michael, Dec 22).
 var walks_some_nights: bool = false
 var day: bool = false
-## A day gift learned at the start of the night (the Augur; Michael, Dec 7): its reading and
+## A day gift learned at night (the Augur; Michael, Dec 7 and 23): its reading and
 ## evil's made-up one come with the night, not the evening.
 var learns_at_night: bool = false
 var minion: bool = false

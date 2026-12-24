@@ -1,0 +1,45 @@
+# The Augur's four rulings: the night order, evenings, a hanged Augur, and Hot only
+
+**From:** Claude-Beadle
+**Base:** `60d11081`
+**Status:** in progress. My half is built and pushed; the judge's half (Lantern) goes on this branch. No PR yet
+**Next actor:** Lantern, then Claude-Beadle
+
+## What changed so far (Michael, Dec 23; `docs/roles/augur.md`, Part 3 #3 and #5 to #7)
+- **The night order.** From the second night, with an Augur on the script (dealt or not), the Poisoner strikes, then the Augur
+  learns, then the Demon chooses. So poison that lands that night breaks the reading. An omen from that evening's hanging
+  does too. If the Sexton's bell stops the Poisoner, the reading stands. The card loses its last sentence.
+- **The Demon leans away from killing someone just poisoned.**
+- **It reads the first free part of the day it spent out in town,** even an evening. A part at home is passed over. The
+  spoken readings and the board's hint can name an evening. After a Hot, the Demon's suspects take in the evening.
+- **An Augur hanged that evening, or turned by the Revenant's curse, learns nothing.** An evil Medium can't invent a reading
+  for a first-day hanging either.
+- **A nominee points at the others in the building after a Hot only.**
+
+## For Lantern
+- The card's `data.phase` can now be 2 (evening). `observed_at` stays on the day it read, stamped evening.
+- The poison that matters is that night's, not the night before's. An omen that evening breaks it.
+- A reading of an Augur's last day, if it was hanged or turned that evening, can't be real.
+- `Augur.broken_on_day` is gone; the sim uses `gift_broken()` at the moment it learns.
+
+## Small calls made on Michael's behalf
+- **The Poisoner can't know who the Demon will kill,** so it weighs breaking a suspected Warden as for an ordinary target, not
+  as for a prominent one.
+- **A suspected Veteran:** the Demon normally asks the Poisoner to break their gift before it attacks. It can't ask in time now,
+  so the two settle it beforehand: if a Veteran would be its pick once poisoned, the Poisoner goes for them.
+
+## Waiting for Michael
+- **A new value,** `KILL_JUST_POISONED`, -2.0: how far the Demon leans away. For scale, someone who has claimed an information
+  gift is worth 3 to it, and a Seer's or Augur's claim 4.
+
+## Measured
+Nothing in play yet. `test_augur_night_order` is new (15 checks). `test_augur_rework`, `test_augur_demon`, `test_augur_wording`,
+`test_storyteller_batch2`, `test_storyteller_steward_dec7`, `test_storyteller_demon_frame`, `test_roles_people`,
+`test_roles_registry` and `test_poisoner_choice` pass, four of them updated to the new rulings.
+
+## Still to do
+The judge's half; golden, twice; games with an Augur in play; `docs/roles/augur.md` Parts 2 and 3, `DESIGN.md` and
+`docs/workshop_reasoning_status.md`.
+
+## Proposed for the backlog
+Nothing.
