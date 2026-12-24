@@ -67,6 +67,7 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 	if approved["stance"] != "accept" and approved["special"] == "":
 		_evil_reason(w, n, c, ded, approved)
 	var masked_answer: Dictionary = approved.duplicate(true)
+	var causes: Dictionary = {}   # what in the case could have moved its good self, each way
 	var mine_answer: Dictionary = {}
 	# Shadow self (step 2): answer as their good self would, unless breaking cover is
 	# worth it. Arguments about themselves keep the mask ("it's about me").
@@ -77,6 +78,12 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 		if sr != null and sr.get("blocked", false):
 			return {"blocked": true, "lines": sr.get("lines", []), "facts": [], "agreement": 0.0}
 		workshop_covered = sr != null and sr.get("workshop", false)
+		causes = sr.get("causes", {}) if sr != null else {}
+		if times > 0 and causes.has("held"):   # a case put again: what it already counted for (ReplyReason.held)
+			causes = causes.duplicate()
+			for way in ["up", "down"]:
+				if causes[way].is_empty():
+					causes[way] = causes.held[way]
 		if target == n and workshop_covered and sr["dialogue"].get("same_again", false):
 			# Told the same thing about itself again: "same as before", as a good soul says, not the
 			# denial word for word (playtest 38229, finding 1).
@@ -117,22 +124,29 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 		# It says of itself what a good soul in its place would (Presentations.about_self_key).
 		w.dlog.think(n.id, "lie", ("Denies having turned, though the curse turned it." if n.turned and c["type"] == "turned"
 			else "Answers a claim about itself as a good soul would."), {"lie": true, "why": "an answer only evil gives would show what it is", "claim": c["type"]})
+	if approved.get("voiced_text", "") == mine_answer.get("voiced_text", "-") and hides_what_it_knew(w, n, str(c.get("a", "")), causes):
+		approved["voiced_text"] = causes.unexplained
+		approved["voiced_reason"] = false
 	if not n.silenced:
 		if workshop_covered:
 			if approved.has("voiced_text"):
 				var v_shadow: String = Mind.Dialogue.apply_tics(n.id, str(approved["voiced_text"]), delivery_memory)
 				lines.append({"speaker": n.id, "name": n.name, "text": v_shadow, "statement": str(approved.get("special", v_shadow)),
 					# The good shadow's reply kind, so the answer bundles like a good listener's (Codex, #373).
-					"reply_key": str(approved.get("voiced_reply_key", "")), "reply_named": approved.get("voiced_named", []), "vote_reply": str(approved.get("voiced_vote", ""))})
+					"reply_key": str(approved.get("voiced_reply_key", "")), "reply_named": approved.get("voiced_named", []), "vote_reply": str(approved.get("voiced_vote", "")),
+					"gave_reason": bool(approved.get("voiced_reason", false))})
 			else:
+				# "Same as before" only when its good self would say so: a good listener answers a later day's
+				# repeat on its merits (Michael, Nov 20; Beadle, Dec 24).
 				var canon_ev: String = Mind.Dialogue.decision(n.id, approved, audience, delivery_memory.duplicate(true))["text"]
-				lines.append(Presentations.render_evil_override(w, n, Presentations.with_cause(c, ded.get("workshop_case", {})), str(approved.get("stance", "partial")), bool(approved.get("already", false)), times > 0 and delivery_memory.get("decisions", {}).has(JSON.stringify([audience, Deduction.conclusion_key(c)])), audience, canon_ev, delivery_memory))
+				lines.append(Presentations.render_evil_override(w, n, Presentations.with_cause(c, ded.get("workshop_case", {})), str(approved.get("stance", "partial")), bool(approved.get("already", false)), bool(mine_answer.get("same_again", false)), audience, canon_ev, delivery_memory, causes))
 		else:
 			lines.append(line(n, approved, audience, delivery_memory))
 	# `reply_key`: the voiced reply's key when it is the good shadow's, for the sweep's "lost the
 	# thread" count (Michael, Dec 20). Log only.
 	var reply_key: String = str(approved.get("voiced_reply_key", "")) if workshop_covered and approved.has("voiced_text") else ""
-	w.dlog.add("argument_stance", n.id, c.get("a", ""), {"key": Deduction.conclusion_key(c), "stance": approved["stance"], "evil": true, "repeat": times > 0, "reply_key": reply_key})
+	w.dlog.add("argument_stance", n.id, c.get("a", ""), {"key": Deduction.conclusion_key(c), "stance": approved["stance"], "evil": true, "repeat": times > 0, "reply_key": reply_key,
+		"override": workshop_covered and not approved.has("voiced_text"), "gave_reason": not lines.is_empty() and bool(lines[-1].get("gave_reason", false))})
 	w.dlog.decision(n.id, "argument", "outcome", approved, {"route": "evil_mask",
 		"agreement": 0.0, "updates_real_beliefs": false, "repeat_count": times}, c.get("a", ""), trace_id)
 	# "masked": what they said isn't what their good cover would say, so the cover's beliefs
@@ -147,6 +161,12 @@ static func _side_of(c: Dictionary, stance: String) -> String:
 	if points == "" or stance not in ["accept", "reject"]:
 		return ""
 	return points if stance == "accept" else ("for" if points == "against" else "against")
+
+## Whether evil drops its good self's "something I already knew" from an answer about `subject`. About a teammate, what
+## the good self knew can be a sighting of them that evil keeps back when asked (MindAnswers), so the hint would lead
+## to nothing (Beadle, Dec 24). The good self doesn't know its team, so it's settled here, where evil takes its answer.
+static func hides_what_it_knew(w, n, subject: String, causes: Dictionary) -> bool:
+	return causes.has("unexplained") and subject != n.id and Evil.is_teammate(w, n, subject)
 
 ## The first of these answers that doesn't speak against the side already taken aloud, or {}.
 static func _answer_that_fits(c: Dictionary, said: String, answers: Array) -> Dictionary:
@@ -209,7 +229,7 @@ static func _evil_mask(w, n, c: Dictionary, times: int, seen: bool) -> Dictionar
 			serves = 0.1 if accusing else 0.9
 		else:
 			serves = 0.85 if accusing else 0.3
-	var r = w.rng.randf()
+	var r = w.decision_draw(n, "evil_town_case", str(c.get("a", "")))
 	if serves >= 0.7 and seen:
 		return {"stance": "accept", "already": true}
 	if serves >= 0.7 and r < 0.65:

@@ -958,6 +958,9 @@ player's case; it doesn't search for theories.**
   error 0.01 (a Night Watch list or Monitor report only by its watcher's poison and Delusional
   chance; Michael, Dec 21), each discounted by source doubt (below). The
   Seer's red herring is averaged over every possible herring, including Marked's 50%.
+- **Readings heard only second-hand:** where everyone who passed one on is evil, they may have made it
+  up, whoever it's about, so it says nothing of its supposed reader (Michael, Dec 23). Hearing it from
+  the reader too, before or after, makes it theirs again.
 - **Soft testimony:** a good source's claims bind; an evil source's role declaration may
   be a bluff (bluff weight 0.92, so bare claims count weakly). One lie never voids every
   world.
@@ -1040,6 +1043,11 @@ player's case; it doesn't search for theories.**
   isn't resisted.
 - **Execution priority:** a separate input to nomination and voting scores, not another
   belief update. It rewards an actionable lead without raising the evidence's weight.
+- **Why it moved them** (Michael, Dec 23; `workshop/reply_reason.gd`). A reply names what really moved the listener:
+  the card of the case that did at least half the work, the two that did it between them, or the case beside
+  something they know for themselves, which they don't say what. Movements are mentioned only when they were it, and
+  with nothing clear to name they give no reason. It reads what the judge already kept, so it costs no judgement.
+  Evil, saying something its good self didn't think, gives a reason by the same rule.
 - **Two runs per listener:** a belief refresh (everything they hold: how do their
   suspicions move?) and a scoped reply (what they say about this case; its effects are
   never applied). **Replies match beliefs:** the stance they voice comes from how far the

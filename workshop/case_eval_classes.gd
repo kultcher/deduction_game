@@ -64,6 +64,8 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		cards.map(func(c): return [c.get("fact_id", c.id), c.kind, c.get("source", ""), c.get("role", ""), c.get("observed_at", {}), c.get("data", {}), c.get("event", ""), c.has("relay_source"), c.get("quoted", false), c.get("block", ""), c.get("night", -1), c.get("subject", ""), c.get("subjects", []), c.get("duty_only", false)])]
 	if cards.any(func(c): return c.has("hearing_weight")):
 		key_input.append(cards.map(func(c): return c.get("hearing_weight", 1.0)))
+	if cards.any(func(c): return c.has("passed_by")):
+		key_input.append(["passed_by", cards.map(func(c): return c.get("passed_by", {}))])
 	if cards.any(func(c): return c.has("route_trust")):
 		key_input.append(cards.map(func(c): return c.get("route_trust", 1.0)))
 	if cards.any(func(c): return c.has("guard_share") or c.has("save_credit")):
@@ -289,17 +291,17 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_fp: Strin
 	# baseline's (every public claim) and the case's (its cards plus the public claims it doesn't
 	# cite), behind a marker quad CaseEvalKernel reads. With none, the case's alone, as before.
 	var spec_cards: Array = cards + (PublicEvidence.claim_cards(view, cards) if PublicEvidence.claims_public else [])
-	var forbidden_specs: PackedInt32Array = Solver.Roles.forbidden_specs(ids, spec_cards) if (live and roles_on) else PackedInt32Array()
+	var forbidden_specs: PackedInt32Array = Solver.Roles.forbidden_specs(view, ids, spec_cards) if (live and roles_on) else PackedInt32Array()
 	if live and roles_on:
-		var bg_specs: PackedInt32Array = Solver.Roles.forbidden_specs(ids, PublicEvidence.claim_cards(view, [])) if PublicEvidence.claims_public else PackedInt32Array()
+		var bg_specs: PackedInt32Array = Solver.Roles.forbidden_specs(view, ids, PublicEvidence.claim_cards(view, [])) if PublicEvidence.claims_public else PackedInt32Array()
 		# A reading whose content fails is read again as a bare claim of its gift (_fits_over), which the
 		# placement table can rule out: a Rumormonger holds no lone burden, a night walker isn't the
 		# Unrequited. Classes split on that too, or a legal world stood for an impossible one and gave it a
 		# small weight (Astra, #1245; Michael, Dec 22). A bit of its own: failing it mustn't touch a
 		# reading whose content holds.
-		var told_specs: PackedInt32Array = Solver.Roles.forbidden_specs(ids, declared_cards(cards.filter(func(card): return card.kind == "report")))
+		var told_specs: PackedInt32Array = Solver.Roles.forbidden_specs(view, ids, declared_cards(cards.filter(func(card): return card.kind == "report")))
 		if not bg_specs.is_empty() or not told_specs.is_empty():
-			var marked := PackedInt32Array([-2, -2, bg_specs.size() / 4, told_specs.size() / 4])
+			var marked := PackedInt32Array([-2, -2, bg_specs.size() / Solver.Roles.FORBIDDEN_STRIDE, told_specs.size() / Solver.Roles.FORBIDDEN_STRIDE])
 			marked.append_array(bg_specs)
 			marked.append_array(told_specs)
 			marked.append_array(forbidden_specs)
@@ -332,11 +334,12 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_fp: Strin
 
 	var move_specs := PackedInt32Array()
 	var move_doubles := PackedFloat64Array()
-	move_specs.resize(movement.size() * 4)
+	move_specs.resize(movement.size() * 5)
 	move_doubles.resize(movement.size() * 2)
 	for fi in range(movement.size()):
 		var f: Dictionary = movement[fi]
-		var m_off: int = fi * 4
+		var m_off: int = fi * 5
+		move_specs[m_off + 4] = int(f.get("passed", 0))  # who passed the reading on (RoleConstraints.PassersEvil)
 		if f.get("joint_live", false):
 			move_specs[m_off] = 0
 			move_specs[m_off + 1] = Movement.Live._ensure_factor_handle(f)
@@ -502,6 +505,12 @@ static func _own_burden_fits(view: Dictionary, cc: Dictionary, fits: PackedFloat
 			out[c] = 0.0
 	return out
 
+## Who passed on a reading heard only second-hand, packed as the role check's card slot is. An Augur's and a
+## Psychologist's factor counts for nothing where they're all evil (Codex on #1376).
+static func _passed_packed(view: Dictionary, card: Dictionary) -> int:
+	var passed: PackedInt32Array = Solver.Roles.passed_masks(view, card)
+	return passed[0] | (passed[1] << 16)
+
 ## A world's movement/trace likelihood ratio (good everywhere = 1), as the support
 ## model's world_score without its prior ranks.
 static func _augur_factors(view: Dictionary, cards: Array, case_data: Dictionary, live: bool) -> Array:
@@ -535,6 +544,7 @@ static func _augur_factors(view: Dictionary, cards: Array, case_data: Dictionary
 			"is_live": live,
 			"spec": spec,
 			"p_ref": float(spec.p_ref),
+			"passed": _passed_packed(view, card),
 		})
 	return result
 
@@ -608,6 +618,7 @@ static func _psych_factors(view: Dictionary, cards: Array, case_data: Dictionary
 			"b_at": preload("res://workshop/live_evidence.gd").stamp(data.statements[1]),
 			"a_conv": Solver._curse_active_at(view, preload("res://workshop/live_evidence.gd").stamp(data.statements[0])),
 			"b_conv": Solver._curse_active_at(view, preload("res://workshop/live_evidence.gd").stamp(data.statements[1])),
+			"passed": _passed_packed(view, card),
 			"relay_idx": relay_idx,
 			"relayer": relayer,
 			"relay_at": relay_at,
@@ -1191,6 +1202,7 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 		# Counting cards (Dowser/Surveyor, own counting cards) and Lamplighter are batched too
 		# (per-card mc_pack/self handling inside FitsWeightsBatch).
 		var batch_view_ok: bool = live_r and not role_cards_b.is_empty() \
+			and not (counting_b + forgot_b).any(func(c): return c.has("passed_by")) \
 			and not forgot_b.any(func(c): return str(c.get("source", "")) == self_id_b)
 		var role_card_ids: Dictionary = {}
 		if batch_view_ok:
@@ -1453,7 +1465,7 @@ static func _save_factors(view: Dictionary, cards: Array, live: bool) -> Array:
 	for card in cards:
 		var credit: float = float(card.get("save_credit", 1.0))
 		var src: String = str(card.get("source", ""))
-		if credit <= 1.0 or card.has("relay_source") or Solver.person_index(view, src) < 0:
+		if credit <= 1.0 or card.has("relay_source") or card.has("passed_by") or Solver.person_index(view, src) < 0:
 			continue
 		if live and (not Domain._gift_time_gd(card) or not Solver.History.observer_alive(view, src, card.get("observed_at", {}))):
 			continue
@@ -1728,6 +1740,29 @@ static func declared_cards(cards: Array) -> Array:
 		claims.append(claim)
 	return claims
 
+## `weigh` over `cards`, one weight per class in `which`. A reading heard only second-hand (`passed_by`) is weighed
+## by itself and counts for nothing where everyone who passed it on is evil: there it was made up (Michael,
+## Dec 23; SharedLedger.passers).
+static func _weigh_heard(view: Dictionary, cc: Dictionary, which: Array, cards: Array, weigh: Callable) -> PackedFloat64Array:
+	var second_hand: Array = cards.filter(func(c): return c.has("passed_by"))
+	if second_hand.is_empty():
+		return weigh.call(cards)
+	var direct: Array = cards.filter(func(c): return not c.has("passed_by"))
+	var out: PackedFloat64Array = weigh.call(direct) if not direct.is_empty() else PackedFloat64Array()
+	var universe: Array = Solver.universe(view)
+	for c in second_hand:
+		var w: PackedFloat64Array = weigh.call([c])
+		if w.is_empty():
+			continue
+		if out.is_empty():
+			out.resize(w.size())
+			out.fill(1.0)
+		var passed: PackedInt32Array = Solver.Roles.passed_masks(view, c)
+		for x in range(w.size()):
+			if not Solver.Roles.passers_evil(universe[cc.rep[which[x]]], passed):
+				out[x] *= w[x]
+	return out
+
 static func _fits_over(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary, classes, w_all: PackedFloat64Array = PackedFloat64Array()) -> PackedFloat64Array:
 	var out = PackedFloat64Array()
 	out.resize(cc.team.size())
@@ -1787,11 +1822,11 @@ static func _fits_over(view: Dictionary, cc: Dictionary, cards: Array, knowledge
 	var self_id: String = str(knowledge.get("self", ""))
 	var mc_weights := PackedFloat64Array()
 	if not counting.is_empty() and Solver.marked_count_weighting:
-		mc_weights = _marked_count_weights_cs(view, reps, counting, self_id, live, cc_reps_handle, sub_idx)
+		mc_weights = _weigh_heard(view, cc, which, counting, func(cs): return _marked_count_weights_cs(view, reps, cs, self_id, live, cc_reps_handle, sub_idx))
 	# A forgotten Confessor reading names the place: worlds whose evil souls are tied to it fit
 	# better (Solver.confessor_forgot_weight; Michael, Nov 29). Vectorized in C# to avoid per-class GDScript loops.
 	var forgot_cards: Array = cards.filter(func(card): return _is_forgot_place(card))
-	var cf_weights: PackedFloat64Array = _confessor_forgot_weights_cs(view, reps, forgot_cards, self_id, live, cc_reps_handle, sub_idx) if not forgot_cards.is_empty() else PackedFloat64Array()
+	var cf_weights: PackedFloat64Array = _weigh_heard(view, cc, which, forgot_cards, func(cs): return _confessor_forgot_weights_cs(view, reps, cs, self_id, live, cc_reps_handle, sub_idx)) if not forgot_cards.is_empty() else PackedFloat64Array()
 	var which_packed := PackedInt32Array()
 	which_packed.resize(n_classes)
 	for k_i in range(n_classes):

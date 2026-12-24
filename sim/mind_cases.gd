@@ -187,7 +187,13 @@ static func hear_accusation(w, n, suspect, card: Dictionary) -> Dictionary:
 		if Evil.is_teammate(w, n, suspect.id):
 			var stakes = Evil.teammate_value(w, suspect.id) * (0.3 + Evil.public_heat(w, suspect))
 			if evil_override(w, n, "private case", stakes, 0.5, "the Demonologist's case against %s" % suspect.id):
+				# Half persuaded aloud, so it says why, as its good self would (Beadle, Dec 24).
+				var why: String = Presentations.override_reason(w, n, "evil", str(er.get("stance", "")), false, sr.get("causes", {}))
+				if why != "" and not er.lines.is_empty():
+					er.lines[-1]["text"] = str(er.lines[-1].text) + " " + why
 				return er
+			if load("res://sim/presentation_reply.gd").hides_what_it_knew(w, n, suspect.id, sr.get("causes", {})) and not sr.lines.is_empty():
+				sr.lines[0]["text"] = str(sr.causes.unexplained)
 		return sr
 	if w.workshop_present.is_valid():
 		var interpreted: Dictionary = w.workshop_present.call(n, card, [suspect.id], "accuse", "private", true)

@@ -94,7 +94,7 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 		"data": {"block": watch_block, "seen": seen},
 		"true": seen == real,
 		"text": ("I watched %s: %s" % [content().block_name(watch_block),
-			("I saw " + _seen_names(w, seen)) if not seen.is_empty() else ("nobody else stirred" if own_face else "nobody stirred")]) + _changeling_tag(w, seen),
+			("I saw " + _seen_names(w, seen)) if not seen.is_empty() else ("I saw nobody else" if own_face else "I saw nobody")]) + _changeling_tag(w, seen),
 	}
 
 
@@ -262,7 +262,7 @@ func generate_bluff_reading(w, n, plan: Dictionary, s: String, _mate, asked: Arr
 	var entry: Dictionary = {
 		"data": {"block": block, "seen": seen},
 		"text": "I watched %s: %s" % [content().block_name(block),
-			("I saw " + w._names(seen) + " out") if not seen.is_empty() else "nobody stirred"],
+			("I saw " + w._names(seen) + " out") if not seen.is_empty() else "I saw nobody"],
 	}
 	return {"entry": entry, "why": why}
 

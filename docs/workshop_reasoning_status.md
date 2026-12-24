@@ -8,7 +8,8 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. One premise to a tab (section 5):
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. Readings heard only
+second-hand (section 2): 24 December 2026, against `168bf0e7`. One premise to a tab (section 5):
 24 December 2026, against `main` with #1378 and #1383. Where cards ask their questions (section 3):
 24 December 2026, against `dc47cc2d`. The premise menu and "holds a Burden"
 (section 1): 24 December 2026, against `f00928eb`. A night's account asks nothing
@@ -385,6 +386,11 @@ Recency is attention-only (`sim/recency.gd`):
   tie (common: many have no view of one teller or the other). Third parties lose no trust in either
   teller; the teller and the answerer, each told otherwise by the dead, doubt each other through the
   swap rule. Lantern reviewed the weighing (Dec 21).
+- **A reading heard only second-hand** (`SharedLedger.passers`; Michael, Dec 23): each hearing records
+  whether it came from the reader or who passed it on. A listener who never heard it from the reader
+  allows that everyone who passed it on is evil and made it up; then it says nothing of its reader. One
+  honest passer is enough to make it real. Night Watch lists, Lamplighter counts, Monitor reports and
+  Confessor summonses still count in full through the movement model.
 - **A dead soul's reading, swapped** (`Social.dead_reading_swap`; Michael, Dec 20; smarter evil 3.3):
   a dead soul's reading passed on, by gossip or at the meeting's late relay, is checked against the
   one that soul told this listener itself (its firsthand hearsay, same night and gift). If they
@@ -751,6 +757,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-24 (the Diviner, experimental; Michael, Dec 24):** New: a gift that says only whether a crowd held a Minion. A yes
   fits a Minion or a Marked soul there; the Demon never counts, so a no clears nobody of being the Demon; a Scion counts until
   it rises. On experimental scripts only. `test_diviner_judge`. (#1401)
+- **2026-12-24 (a reading heard only second-hand; Michael, Dec 23; seed 3003):** A reading someone passed
+  on was taken as its reader's own words, so evil's invention for the dead was blamed on the dead. →
+  Where everyone who passed it on is evil, it says nothing of its reader. `test_second_hand_readings`. (#1376)
 - **2026-12-24 (one premise to a tab; Michael, Dec 23):** A Workshop could hold several premises, linked to each
   other or to cards. → Each tab holds one case with one premise, so premises can't be linked. Old drafts are split,
   a tab each, and cases already filed are judged as they were. Weighing is unchanged. `test_workshop_tabs`,
