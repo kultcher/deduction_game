@@ -49,11 +49,12 @@ static func _tab(model, root: String, ids: Array) -> Dictionary:
 	for e in model.links:
 		if not (e.to in gone) or not (e.from in ids) or e.from in gone:
 			continue
-		if links.any(func(x): return x.from == e.from and x.to == root):
-			continue
-		if model.nodes[e.from].kind == "circumstantial" and not _hub_fits(model, e.to, root):
+		var hub: bool = model.nodes[e.from].kind == "circumstantial"
+		if hub and not _hub_fits(model, e.to, root):
 			continue   # it argues against someone else, so it stays with the premise it was made for
-		links.append({"from": e.from, "to": root, "kind": "supports"})
+		for to in [root] if hub else _fed(model, e.to, root, ids, gone):
+			if not links.any(func(x): return x.from == e.from and x.to == to):
+				links.append({"from": e.from, "to": to, "kind": "supports" if to == root or model.nodes[to].kind == "modifier" or model.nodes[e.from].kind == "modifier" else "read_together"})
 	# A card that argued only for the premise it was made for has nothing left to argue here.
 	var kept: Array = ids.filter(func(id): return not (id in gone) and not (model.nodes[id].kind == "circumstantial" \
 		and model.links.any(func(e): return e.from == id) and not links.any(func(e): return e.from == id)))
@@ -65,6 +66,19 @@ static func _tab(model, root: String, ids: Array) -> Dictionary:
 			if nodes[id].has("prior_links"):
 				nodes[id].prior_links = nodes[id].prior_links.filter(func(e): return e.from in kept and e.to in kept)
 	return {"nodes": nodes, "links": links, "selected": root, "version": model.version, "serial": model.serial}
+
+
+## What removed premise `id` fed, for its cards to feed instead: the main premise, or the card or challenge it was
+## "given" to, whose grounds they are (Codex on #1378). Through any other removed premise on the way.
+static func _fed(model, id: String, root: String, ids: Array, gone: Array, seen: Array = []) -> Array:
+	var out: Array = []
+	for e in model.links:
+		if e.from != id or not (e.to in ids) or e.to in seen:
+			continue
+		for to in _fed(model, e.to, root, ids, gone, seen + [id]) if e.to in gone else [e.to]:
+			if to not in out:
+				out.append(to)
+	return out if not out.is_empty() else [root]
 
 
 static func _has_claim(node: Dictionary) -> bool:
@@ -79,9 +93,9 @@ static func _hub_fits(model, from: String, root: String) -> bool:
 
 
 ## {"root", "canvas", "missing": card ids no longer in `view`} for filed case `value` (a card's "workshop_case"): its
-## premise, with its cards linked straight in. The answers, challenges, contradictions and Trace Chains are put
-## back. What isn't kept with a filed case isn't: where things lay, which cards were grouped, and a circumstantial
-## card's own box (its cards are linked in, which weighs the same). A supporting premise's cards are linked in too.
+## premise, with its cards linked straight in. The answers, challenges, contradictions, Trace Chains and
+## circumstantial cards are put back. What isn't kept with a filed case isn't: where things lay, which cards were
+## grouped, and whom a circumstantial card was toward. A supporting premise's cards are linked in too.
 static func rebuild(view: Dictionary, value: Dictionary) -> Dictionary:
 	var model = _model(view, {})
 	var conclusion: Dictionary = value.get("conclusion", {})
@@ -97,13 +111,30 @@ static func rebuild(view: Dictionary, value: Dictionary) -> Dictionary:
 			model.connect_cards(id, root)
 			for field in ["trace_ids", "sibling_trace_ids", "death_ids"]:
 				chained.append_array(model.nodes[id].get(field, []))
+	# A circumstantial card adds a little of its own beside its evidence (Jury; Codex on #1378).
+	var hubs: Array = []
+	for entry in value.get("circumstantial", []):
+		var ids: Array = entry.get("cards", []).filter(func(c): return not Solver.card_by_id(view, c).is_empty())
+		if entry.get("id", "") in hubs or ids.is_empty() or str(entry.get("target", "")) != str(conclusion.get("target", "")) or str(conclusion.get("type", "")) not in ACCUSING:
+			continue
+		var hub: String = model.add_circumstantial_hub(Vector2(960, 60 + 160 * hubs.size()))
+		model.nodes[hub].merge({"person": str(entry.target), "toward": "", "receipt_ids": ids})
+		model.connect_cards(hub, root)
+		hubs.append(entry.get("id", ""))
+		chained.append_array(ids)
+	# Not laid out again on their own, unless something was chosen on them.
+	var chosen: Array = value.get("answers", {}).keys() + value.get("reading_challenges", {}).keys()
+	for ch in value.get("reading_challenges", {}).values():
+		chosen.append_array(ch.get("supports", []))
+	for dispute in value.get("disputes", []):
+		chosen.append_array([dispute.get("preferred", ""), dispute.get("challenged", "")])
 	var missing: Array = []
 	var laid: int = 0
 	for card_id in value.get("cards", []):
 		if Solver.card_by_id(view, card_id).is_empty():
 			missing.append(card_id)
 			continue
-		if card_id in chained:
+		if card_id in chained and card_id not in chosen and not value.get("reasons", {}).keys().any(func(k): return _saw(Solver.card_by_id(view, card_id), str(k))):
 			continue
 		var node: Dictionary = {"id": "e:" + card_id, "kind": "evidence", "card": card_id,
 			"at": [60.0 + (laid % 4) * 320.0, 400.0 + (laid / 4) * 300.0], "answers": {}, "reasons": {}, "citations": {}}
