@@ -190,7 +190,7 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: A
 ## Someone good, not seen on their own block (or on `block`): never a frame of evil's, whom it would speak for.
 func _harmless(w, n, block: String) -> Dictionary:
 	var frames = load("res://sim/evil_frames.gd")
-	var pool: Array = w.living_good().filter(func(m): return m != n and not frames.is_frame(w, m.id) and (block == "" or _near(w, m.id, block)))
+	var pool: Array = w.living_good().filter(func(m): return m != n and not frames.is_frame(w, m.id))
 	if pool.is_empty():
 		return {}
 	var g = w.pick(pool)
