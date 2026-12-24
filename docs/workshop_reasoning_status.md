@@ -362,8 +362,11 @@ Recency is attention-only (`sim/recency.gd`):
   clears), and whether and why it broke off. A refusal is remembered too, so it never draws again.
   While a commitment stands and a Poisoner lives, the Poisoner leans to them (not on a night the gift
   is idle) and the Demon spares them. It ends when a reading from a poisoned night still came out true
-  against evil, the gift is spent for good, or evil takes them for Delusional. Evil's choices only: no
-  good mind's beliefs change.
+  against evil, the gift is spent for good, or evil takes them for Delusional. A Night Watch and a Confessor
+  count too (Michael, Dec 23): evil judges a Night Watch's list by where its own people were that night, and a Confessor's
+  reading by whom it names, or by whether any of evil's use the place when it can't remember
+  (`FabricationCheck.keep_true`, from `evil_plan.team_then`). Neither makes evil take them for Delusional. Evil's
+  choices only: no good mind's beliefs change.
 - **The family of a gift someone hinted at** (Michael, Dec 22; Codex on #1308): evil told a hint in private
   remembers which family it named, on its record of the threat, and teammates pool it. It's read only when an
   evil soul drops a Lamplighter bluff, having learned a Night Watch is in play, and has to guess at another

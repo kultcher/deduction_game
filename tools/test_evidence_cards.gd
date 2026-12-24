@@ -154,8 +154,10 @@ func ward_evidence():
 	for n in g.w.living_good():
 		n.role = "clerk"
 		n.secret_mod = ""
-		if n != target:
-			for i in range(20): g.w.evil_plan.failed.append(n.id)
+	# The one claimed Seer among spent Clerks: whom the Demon wants most tonight. It used to be picked because evil had
+	# been out near them, which counts for nothing since #1380.
+	target.role = "seer"
+	FixtureSeeds.inject_claim(target, "seer", true)
 	# The burdens are gone, so evil's knowledge of who was dealt the Ill-Omened goes too: left in,
 	# the Demon spares the target as better hanged than killed, and nothing attacks the ward.
 	g.w.evil_plan["omen_holder"] = ""
