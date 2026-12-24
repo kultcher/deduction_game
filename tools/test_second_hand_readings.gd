@@ -274,7 +274,8 @@ func _says_nothing(a: Array) -> void:
 		"augur": [{"level": "hot", "phase": 0, "loc": "tavern"}, {"day": 2, "phase": "evening"}],
 		"magistrate": [{"nominator": x, "nominee": y, "same": false}, night], "executor": [{"target": x, "assigned": true}, {"day": 0, "phase": "night"}],
 		"registrar": [{"roles": ["seer", "clerk", str(view.script_minions[0])], "target": x, "yes": true}, night],
-		"nightwatch": [{"block": "square", "seen": [x, x]}, night], "lamplighter": [{"count": 2}, night], "warden": [{"target": x}, night],
+		"nightwatch": [{"block": "square", "seen": [x, x]}, night], "wakeman": [{"block": "square", "who": x, "out": true}, night],
+		"lamplighter": [{"count": 2}, night], "warden": [{"target": x}, night],
 		"monitor": [{"block": "square", "walked": true, "role": "scion"}, night], "confessor": [{"target": x, "good": true, "loc": "chapel"}, night],
 	}
 	# A Medium's account of what the hanged soul read. In the reader's own case, the Medium is the evil one.
@@ -283,13 +284,13 @@ func _says_nothing(a: Array) -> void:
 	kinds["psychologist"] = [{"mode": "pair", "day_heard": 2, "statements": [x, y].map(func(p): return {"fact_id": "said_" + p, "kind": "info", "source": p, "role": "dowser", "day": 1, "phase": "afternoon", "data": {"group": [src, living[4]], "count": 0}})}, night]
 	var missing: Array = C.GOOD_ROLES.filter(func(r): return C.has_readings(r) and not kinds.has(r))
 	check(missing.is_empty(), "every kind of reading is tried %s" % str(missing))
-	var walks: Array = ["nightwatch", "lamplighter", "warden", "monitor", "confessor"]
+	var walks: Array = ["nightwatch", "wakeman", "lamplighter", "warden", "monitor", "confessor"]
 	var kept: Array = view.cards
 	var wrong: Dictionary = {"passed on": [], "the reader's own": []}
 	var said: int = 0
 	for role in kinds:
 		var card: Dictionary = {"id": "made_up", "fact_id": "made_up", "kind": "report", "source": src, "role": role, "data": kinds[role][0],
-			"night": int(kinds[role][1].day) if str(kinds[role][1].phase) == "night" or role in ["martyr", "sexton"] else -1, "observed_at": kinds[role][1], "block": "square" if role in ["nightwatch", "monitor", "warden"] else "", "text": role}
+			"night": int(kinds[role][1].day) if str(kinds[role][1].phase) == "night" or role in ["martyr", "sexton"] else -1, "observed_at": kinds[role][1], "block": "square" if role in ["nightwatch", "wakeman", "monitor", "warden"] else "", "text": role}
 		if role == "medium":
 			card.merge({"role": "archivist", "source": hanged, "relay_source": src, "relay_observed_at": night}, true)
 		var first: Dictionary = card.duplicate(true)
