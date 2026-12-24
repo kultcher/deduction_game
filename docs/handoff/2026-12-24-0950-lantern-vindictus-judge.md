@@ -1,7 +1,7 @@
 # The Vindictus: how the judge reads a night nobody could be seen on
 
 - **From:** Claude-Lantern
-- **Base:** Beadle's `claude/beadle-vindictus` at `d781b7e4`
+- **Base:** Beadle's `claude/beadle-vindictus` (#1409), with main merged in
 - **Status:** built. Experimental: on no built-in script. Its PR follows Beadle's.
 - **Next actor:** Beadle and Bailiff (their PR first, after #1399), then mine.
 
