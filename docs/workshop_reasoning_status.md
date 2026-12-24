@@ -349,6 +349,10 @@ Recency is attention-only (`sim/recency.gd`):
   (`Evil.failed_kill_explained`). Once that protector is dead and none can be left, the penalty
   lifts. Another soul's Veteran claim rules the target out as the Veteran (`believed_veteran`); a
   claimed Veteran whose escape is spent carries no penalty. Evil's choices only.
+- **Evil's own answer to a case** (`dialogue_memory.case_answers`; Beadle, Dec 24): evil remembers the answer it chose to each
+  case and what its good self thought then. Put to it again, it stands by that answer unless its good self has come to think
+  something else. A half-agreement forced by what it has said aloud lasts for that meeting and isn't remembered. It used to
+  half-agree every time. Its answers only: no good mind's beliefs change.
 - **What evil has been told in private** (`Evil.known_role`, `known_hostility`, `kill_threat`; Michael, Dec 23): for the
   Demon's kill and the Poisoner's choice, a gift told to evil, or a reading in it, counts as a public claim of that gift,
   by whatever the team has pooled. The Demon counts a suspicion of evil told in private as a public accusation; the
@@ -586,6 +590,8 @@ not NPC memory of the answer as a fact.
   `workshop/live_activity_factors.gd`; Michael, Dec 21). An honest teller's extra counts carry no chance
   of poison or Delusion. A count a Medium passes on from a dead Lamplighter is judged by the dead soul,
   not the Medium, so an evil Medium's invented one still stands where the dead soul was good.
+- **A Lamplighter's own count that can't be true** (Michael, Dec 24; `OwnGiftDoubt.own_count_impossible`): when its own sightings that
+  night, or traces, rule the count out, the Lamplighter is sure its gift was turned. No other gift doubts a reading the judge can't check.
 - **A Lamplighter's count against its teller's own word.** A count is mixed as sound or broken
   (poisoned, Delusional) in a good teller's world, and says nothing in an evil one. The sound
   branch is ruled out when no route fits the count and the certain evidence: the count itself,
@@ -774,6 +780,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-24 (a Lamplighter's own impossible count; Michael, Dec 24):** A good Lamplighter whose count couldn't be true, given
+  who it saw out itself, never doubted its gift. → It's now sure its gift was turned that night, and tells the town so with the line
+  every gift already has. Other people's word never causes it. `test_own_gift_doubt`.
 - **2026-12-24 (a reading invented in a gift evil was told of; Michael, Dec 23):** Evil invented nothing for a dead soul who had told it
   of their gift. → Now and then it does, in that gift, for a night it hasn't heard of. Evil's choices only; how people weigh a
   passed-on reading is unchanged. `test_dead_invention`.

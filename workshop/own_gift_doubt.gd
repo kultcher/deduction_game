@@ -10,9 +10,11 @@
 ## Tuning.Workshop.SELF_DOUBT_TRIGGER (0.30) it fired on 13 nights in 10 games, for 6 of 9
 ## false readings and 4 of 86 true ones; 78 of the 104 nights sat below their prior.
 ## Readings whose content the "holds" question doesn't check (a reading that holds in every
-## world: a Warden's quiet night, a Lamplighter's count, a Night Watch list, a Psychologist's
-## or Sexton's reading) carry no entry, nor does a Veteran's (Michael, Dec 21), nor a Medium's relayed transmission (a sighting,
-## not a report): their clash is weighed through movement, or not at all. Reads only.
+## world: a Warden's quiet night, a Night Watch list, a Psychologist's or Sexton's reading)
+## carry no entry, nor does a Veteran's (Michael, Dec 21), nor a Medium's relayed transmission (a sighting,
+## not a report): their clash is weighed through movement, or not at all. The one exception is a
+## Lamplighter's own count that can't be true (own_count_impossible; Michael, Dec 24): only that
+## case, not the others. Reads only.
 extends RefCounted
 
 const CaseEval = preload("res://workshop/case_eval.gd")
@@ -29,6 +31,9 @@ static func posterior(view: Dictionary, listener: Dictionary, held: Array) -> Di
 	for c in view.get("cards", []):
 		if str(c.get("kind", "")) != "report" or str(c.get("source", "")) != self_id or c.has("relay_source") \
 				or c.get("quoted", false) or c.get("duty_only", false) or not (str(c.get("id", "")) in held):
+			continue
+		if own_count_impossible(view, c, held, self_id):
+			out[int(c.get("observed_at", {}).get("day", c.get("night", -1)))] = 1.0
 			continue
 		if not checked(view, c):
 			continue
@@ -50,6 +55,20 @@ static func posterior(view: Dictionary, listener: Dictionary, held: Array) -> Di
 		var wrong: float = clampf(1.0 - float(ev.get("posterior", 1.0)), 0.0, 1.0)
 		out[night] = maxf(float(out.get(night, 0.0)), wrong)
 	return out
+
+
+## Whether a Lamplighter's own count can't be true, given what it knows for certain: its own sightings
+## that night and the physical traces it holds (Michael, Dec 24). It knows it told the count truly, so its
+## gift failed. The movement model's own test for another's count (count_ruled_out); anyone else's word could
+## be the lie instead, and never decides it. Only where something on the script could turn the gift.
+static func own_count_impossible(view: Dictionary, card: Dictionary, held: Array, self_id: String) -> bool:
+	if str(card.get("role", "")) != "lamplighter" or not card.get("data", {}).has("count") \
+			or int(card.get("observed_at", {}).get("day", card.get("night", -1))) < 0:
+		return false
+	if not load("res://workshop/reading_challenges.gd").honest_allowed(view, card):
+		return false
+	var known: Array = view.get("cards", []).filter(func(c): return str(c.get("id", "")) in held)
+	return load("res://workshop/live_activity_factors.gd").count_ruled_out(view, card, known, self_id)
 
 
 ## Each reader's chance of being the Delusional, from one judgement over the cards the refresh
