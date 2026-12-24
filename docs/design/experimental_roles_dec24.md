@@ -3,6 +3,9 @@
 **Status (Dec 24): cleared to build (Michael), as experiments on an experimental script.** The leads have the brief. Written by
 Claude-Vicar from Seneschal's relay of Michael's decisions. The names Diviner and Wakeman are placeholders.
 
+**Built (Dec 24):** the Vindictus (#1409, #1411), the Diviner (#1401) and the Wakeman (#1408). None is on a built-in script. Michael has
+approved their wording; all three names are still placeholders.
+
 Rules marked *(small call)* were made by the leads or Seneschal, and weren't put to Michael as questions. Anything marked
 *(proposed)* is Vicar's.
 
@@ -127,3 +130,16 @@ afterwards. It has to be done before any of the three leaves the experimental sc
   against anyone, and a false Night Watch says it saw nobody.
 - **On one a Marked person's hanging made,** evil isn't told. Its made-up sightings of that night can then catch it out.
 - **It never sacrifices a Minion on purpose** to bring the dark.
+
+## Vicar's review of the checklist (Dec 24)
+
+**Questions 1 to 4** (claiming, worth to the Demon, bluffing, the Storyteller) are answered for all three, and fit Michael's rules.
+
+**Before any of them leaves the experimental script:**
+- **Questions 5 to 14** still need short answers here: what the judge learns from it (Lantern), hint families, script tags and caps, Burdens,
+  how it meets the other night walkers, and what the player can do with it.
+- **The Diviner and the Wakeman may share a script** (Michael, Dec 24). In 21 ten-person games with no player, good won 13 with the Dowser and
+  Night Watch, 13 with only the Diviner swapped in, 12 with only the Wakeman, and 8 with both. Chance alone would give a drop
+  like that about one time in six.
+- **A broken Wakeman is wrong three times in four** (Michael, Dec 24), like the Seer and the Diviner, so nobody can simply turn its
+  answer round. Quill is building it; today it's never right when it can be wrong.

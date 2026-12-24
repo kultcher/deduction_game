@@ -5,8 +5,8 @@
 ##     Setup.MARKED_CHECK_CHANCE. Chances by person from where they may have been.
 ##   - A Scion that rose after the reading was a Minion that day: the Demon of the day is the
 ##     hanged soul, at the Scion's odds (as the Seer's reading).
-##   - The sim: the first free part of the day, at a town place; Hot/Warm/Cold from where
-##     everyone truly was; no reading for a first free part spent at home.
+##   - The sim: the first free part of the day spent out, at a town place; Hot/Warm/Cold from where
+##     everyone truly was; a part at home is passed over.
 ##   godot --headless --path . --script res://tools/test_augur_rework.gd
 extends SceneTree
 
@@ -206,7 +206,12 @@ func _sim() -> void:
 	check(e.get("data", {}) == {"level": "cold", "phase": C.AFTERNOON, "loc": loc} or a.gift_broken(), "the reading names the level, the part of the day and the place (%s)" % [e.get("data", {})])
 	a.work_phases = []
 	a.history[w.time_key(2, C.MORNING)] = "home:" + a.home_block
-	check(Augur.first_free(w, a, 2).is_empty() and Augur.generate_reading(w, a, {"night_start": true}, null).is_empty(), "a first free part spent at home gives no reading")
+	check(Augur.first_free(w, a, 2) == {"phase": C.AFTERNOON, "loc": loc}, "a free part spent at home is passed over for the next one out (Michael, Dec 23)")
+	a.history[w.time_key(2, C.AFTERNOON)] = "home:" + a.home_block
+	a.history[w.time_key(2, C.EVENING)] = loc
+	check(Augur.first_free(w, a, 2) == {"phase": C.EVENING, "loc": loc}, "even an evening")
+	a.history[w.time_key(2, C.EVENING)] = "home:" + a.home_block
+	check(Augur.first_free(w, a, 2).is_empty() and Augur.generate_reading(w, a, {"night_start": true}, null).is_empty(), "none out in town, no reading")
 
 
 ## The GDScript content check (the live reasoner's _report_holds) takes a Hot's explanation

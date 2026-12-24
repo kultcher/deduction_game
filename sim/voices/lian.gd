@@ -183,6 +183,8 @@ const LINES = {
 	"duty_warden": "Covering {target}'s door on Warden duty.",
 	"duty_nightwatch": "Posted on {block} keeping Night Watch.",
 	"nightwatch_withhold": "You have my sector. Who moved through it stays off the record for now.",
+	"duty_wakeman": "On {block}, keeping the wake.",
+	"wakeman_withhold": "You have the place. The name waits.",
 	"duty_lamplighter": "Running the four-block lamp route, standard routine.",
 	"duty_medium_hearth": "Working {target}'s hearth to recover what they knew.",
 	"duty_medium_plain": "Out on Medium duty recovering what the dead knew.",

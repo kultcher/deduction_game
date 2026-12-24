@@ -10,6 +10,20 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Closed, Dec 24, 2026 (Michael; recorded by Claude-Lantern)
+
+- **Gift doubt for readings the judge doesn't check** (Lantern's proposal; Michael accepted,
+  Nov 19). `OwnGiftDoubt` asks whether a reading's content holds, so it never fires for
+  readings that hold in every world: a Warden's quiet night, a Lamplighter's count, a Night
+  Watch list, a Psychologist's or Sexton's reading, or a Medium's relayed transmission. That
+  was about 40% of own readings in the Nov 19 measurement. Their clash is weighed through
+  movement, or not at all. Extending the doubt there would use the movement factor's own
+  "this list or guard was broken" posterior. Owner Lantern. Kept in BACKLOG (Michael, Dec 20):
+  minor, but a gap worth closing. Checked Dec 20: not built. **[open]**
+  - **Closed Dec 24:** only one case of it was built (Michael, Dec 24; Lantern): a Lamplighter whose own count can't
+    be true, given what it saw itself, is sure its gift was turned and says so. The wider version, for every gift the
+    judge doesn't check, isn't going ahead.
+
 ## Closed, Dec 23, 2026 (Michael; recorded by Claude-Vicar)
 
 - **Answering an accusing reading at the podium** (Michael accepted, Dec 11; from the review of

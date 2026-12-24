@@ -13,7 +13,7 @@ Dec 23). Each priority item goes to Michael through Seneschal before it's built,
 design work. It stays for everything else, the held Brute included.
 
 **Priority (Michael, Dec 23):** the items in the [Priority section](#priority-michael-dec-23)
-come first. What's left: five of the six moved there on Dec 23, and the Brute (held).
+come first. What's left: four of the six moved there on Dec 23, and the Brute (held).
 
 **Priorities (Michael, Nov 20 reprioritization):** clear section 2 (small features and
 tuning) as far as possible, plus "Graded gossip". The rest of sections 3 and 4 waits.
@@ -38,7 +38,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   5. Gift doubt for readings the judge doesn't check
   6. The Brute, merged (held)
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
-  1. Log hiding and unhiding a card
+  1. Log hiding and unhiding a card *
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [NPC behaviour](#npc-behaviour)
     1. A gift-holder seeks protection before revealing
@@ -60,7 +60,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   6. Learning resources: Diabologue polish and later tutorials
   7. Player toolbox
   8. The case history
-  9. Scoring system
+  9. Scoring system *
   10. Storyteller/director and solvability check
 - [Release readiness](#release-readiness)
   1. Platforms and resolution
@@ -77,6 +77,8 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 - [6. The connections model: open items](#6-the-connections-model-open-items)
   1. Evil's invented content that echoes a public claim shouldn't count as a lucky hit
   2. Doubt in an NPC's sighting means "they might be lying"
+  3. A lying Medium's account still counts as evidence
+  4. A false role counted twice
 
 Tags: **[decided]** = direction agreed, ready to build; **[open]** = path not chosen yet;
 **[watch]** = no change, keep an eye on it; **[tentative]** = proposal for later design or
@@ -97,7 +99,7 @@ step 4.
 ## Priority (Michael, Dec 23)
 
 **Michael, Dec 23.** Six items were moved here from the sections below, in the order Michael gave, not ranked. The podium answer and
-Workshop tabs are built and closed. Each goes to Michael through Seneschal before it's built, since some still need design work. The Brute stays
+Workshop tabs are built and closed, and so is gift doubt (Dec 24). Each goes to Michael through Seneschal before it's built, since some still need design work. The Brute stays
 here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
 
 1. **Workshop cleanup and refinement** (Michael, Dec 20).
@@ -184,16 +186,7 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
 
    Owner **Beadle** (evil's bluffs), with **Lantern** (the Storyteller's choices). `[decided: direction]`
 
-5. **Gift doubt for readings the judge doesn't check** (Lantern's proposal; Michael accepted,
-   Nov 19). `OwnGiftDoubt` asks whether a reading's content holds, so it never fires for
-   readings that hold in every world: a Warden's quiet night, a Lamplighter's count, a Night
-   Watch list, a Psychologist's or Sexton's reading, or a Medium's relayed transmission. That
-   was about 40% of own readings in the Nov 19 measurement. Their clash is weighed through
-   movement, or not at all. Extending the doubt there would use the movement factor's own
-   "this list or guard was broken" posterior. Owner Lantern. Kept in BACKLOG (Michael, Dec 20):
-   minor, but a gap worth closing. Checked Dec 20: not built. **[open]**
-
-6. **The Brute, merged** (merged by Michael, Dec 11, from section 6 items 1 and 2 and section 2's Cases item 4). Brute kill scoring (hexes): **Lantern** (Michael, Dec 11), with the hunts. **Held, unchanged (Michael, Dec 15).**
+5. **The Brute, merged** (merged by Michael, Dec 11, from section 6 items 1 and 2 and section 2's Cases item 4). Brute kill scoring (hexes): **Lantern** (Michael, Dec 11), with the hunts. **Held, unchanged (Michael, Dec 15).**
 
    - **Brute kills scored as hexes on custom scripts.** **[later]**
 
@@ -229,7 +222,7 @@ The last item before Dec 21, Succession breaks earlier clears, was checked and c
 (Lantern): the shared model already held it (BACKLOG_COMPLETED.md).
 
 - **Log hiding and unhiding a card** (Michael, Dec 21, from playtest 35941), so a playtest review can
-  tell when a case was hidden. Owner **Herald**. `[open]`
+  tell when a case was hidden. Owner **Herald**. **Cleared to build (Michael, Dec 24).** In progress. `[decided]`
 
 ## 2. Small features and tuning (a day or so each)
 
@@ -453,7 +446,12 @@ The last item before Dec 21, Succession breaks earlier clears, was checked and c
   gift and a useful execution), accuracy of guesses with confidence, and why the player
   lost (wrong read / missed / never available / failed to persuade). Absorbs the removed
   voting prompt and the Scion credit rule. (61251: Jory identified as evil but guessed
-  Breathstealer; executing the Revenant turned the last good NPC.) [open]
+  Breathstealer; executing the Revenant turned the last good NPC.)
+  - **In progress (Michael, Dec 24):** Herald is building the framework: a score screen between the grim reveal and the final
+    tabbed screen, and the score out of the possible score in Past Cases. The numbers are placeholders. Design note:
+    [docs/design/scoring.md](docs/design/scoring.md). "With confidence" above was dropped (Michael, Nov 20).
+
+  Owner **Herald**. `[decided: direction]`
 
 - **Storyteller/director and solvability check:** Phase 1 gentle deal curation (`#732`–`#751`) and
   Phase 2 Friendly/Balanced/Spiteful director (`#843`–`#860`) are built. Still open: checking that a
@@ -591,6 +589,19 @@ Tier 3 file splits, which closed on Dec 13 when #995 merged (BACKLOG_COMPLETED.m
   lying. It needs a solver change. Lantern's approximation barely moved NPC sightings: listeners left
   at 80% or more by one sighting went from 6 of 107 to 2 of 167. See V2 in
   `docs/design/nothing_explains_it.md` §7. Owner **Lantern**. `[tentative]`
+
+- **A lying Medium's account still counts as evidence** (Michael, Dec 24: "Backlog it"). When someone weighs the possibility that a
+  Medium is evil, the dead person's reading that Medium passed on should tell them nothing about the town. It still does,
+  softened only by their trust in the Medium. The same fault in a lying Veteran's reading, and in two Sextons', was fixed in
+  #1407. First find out whether it was deliberate and how often it matters. Fixing it would help good.
+  `test_second_hand_readings` prints it as a known gap, and the role check is in `workshop/cs/RoleConstraints.cs`. Owner
+  **Lantern**. `[open]`
+
+- **A false role counted twice** (Michael, Dec 24). Someone whose own gift is claimed by another person counts the claim, and each
+  reading given under it, as separate lies, when they're all one lie. Seen in one deal (seed 100106, day 4): Fenwick, the real
+  Surveyor, suspects Isolde, who claims the same gift, at 70%. Once a case against Isolde makes Fenwick think it through,
+  that falls to 48%. Measure how common it is first. Fixing it would make people less harsh on someone claiming their gift.
+  Owner **Lantern**. `[open]`
 
 ## Closed
 
