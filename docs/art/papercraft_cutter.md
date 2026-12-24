@@ -15,6 +15,15 @@ numbers the scripts use. The scripts themselves name no character. The ones so f
 | Jory | 19 | 22 | First cut |
 | Merrin | 21 | 24 | First cut |
 | Lian | 19 | 22 | Polished after a look in the rig |
+| Dorian | 21 | 24 | First cut |
+| Isolde | 22 | 24 | First cut |
+| Agnes | 19 | 22 | First cut, with supplied mouths |
+| Greta | 21 | 23 | First cut |
+| Odette | 17 | 20 | First cut |
+| Kiran | 24 | 27 | First cut |
+| Bart | 19 | 20 | First cut |
+| Fenwick | 30 | 30 | First cut |
+| Hollis | 26 | 26 | First cut |
 
 ## Run it
 
@@ -190,6 +199,28 @@ Her hair is pinned up, so only her head, eyes, mouth and earrings move.
   each outline on under whatever covers it.
 - **A lock that loops back behind other hair** needs its hidden end traced too, and a smaller swing.
 - **Keep the eye whites inside the face's edge** on the far eye, or a white sliver shows past it.
+
+- **Art that was supplied is used as it is.** List it under `SUPPLIED`, and set `MOUTH = None` if that covers
+  the talking mouths. Agnes's mouths each carry a smile crease, so the portrait's own crease is cut into
+  `mouth_0` and off the face.
+  Michael's originals are kept in `supplied/agnes/`. `MATCH` can shift the colour of a separate shape in them
+  to the portrait's. Her crease, redder in the talking mouths, is recoloured this way (Michael, Dec 23).
+- **A beard or tuft below the lower lip** is its own layer, with `jaw` in `RIG`: how far it drops, in px, with the
+  mouth wide open.
+- **If you raise a lid's `drop` by hand,** make its `canvas` taller too, or the closed lash is cut off flat.
+- **Don't repaint a wide band of skin** just so a lock can bend over it: it leaves a torn edge. Keep that
+  lock still instead.
+
+- **Curls too fine to separate move as one mass.** Odette's puff and the side by her far cheek each bend a
+  little, with the seam between them kept short and set in a dark gap.
+- **Don't repaint around a curl's root** when it runs on into hair of the same colour: the repaint draws a line
+  across it.
+- **Facial hair gets its own layer over the mouth.** Kiran's moustache stays still and the mouth opens beneath
+  it. The tuft on his chin looks best dropping about 4 px with the open mouths.
+- **A full beard is one layer in front of the face,** dropping 5 to 7 px with the open mouths. The moustache is
+  another, in front of the mouth, and stays still. Trace the beard a little wide, or its rim is left on the collar.
+- **Glasses are one still layer** in front of the eyes, lids and lashes.
+- **Run the neck well up under the ear and back hair,** or the background shows there when the head tilts.
 
 ## For the next character
 

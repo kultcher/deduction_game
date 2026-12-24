@@ -183,8 +183,9 @@ it means the game must teach its own way of thinking and make evidence very read
   Lamplighter on the lamp route). The Unrequited can be out for a private errand even
   without a walking gift. A Changeling can put someone else's face on a real outing.
 - A walker can be seen by someone out on their route (50%) or from a home window on it
-  (15%). Neighbours at home sometimes notice someone stayed in (20%): a weak, true
-  **witness alibi** card.
+  (15%). Neighbours at home sometimes notice someone stayed in (20%): a true
+  **witness alibi** card, which counts in full. The witness weighs it too, told or not, as much as
+  those it tells do (Michael, Dec 22 and 23; playtest 38229).
 - **Sightings are told from where you say you were.** From home: "from my window, I saw X
   leave their house"; out: "I saw X out on the Docks". Someone who claims home won't report
   what they saw on another block (a rattled few let it slip: a catchable contradiction).
@@ -842,7 +843,9 @@ The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd
   suspicious, a modifier holder, doesn't hold their claimed gift (off the menu; saved
   cases still evaluate), lied, truthful, misled, unreliable, and "was turned by the curse"
   (Michael, Nov 20: "these reports conflict" was removed, "is a Minion" folded into "is
-  evil" and "holds their claimed gift" merged into "is good"). "Was turned by the curse" names
+  evil" and "holds their claimed gift" merged into "is good"; Dec 23: "not the Demon" and
+  "has readings that don't fit together" came off the menu, and old cases with them still
+  evaluate). "Was turned by the curse" names
   the Revenant's turning itself: the person was good before the curse, evil only
   while it held, and good again after it, so their earlier and later word stands. "Evil
   during the curse" also allows that they were evil all along. It needs a public curse and
