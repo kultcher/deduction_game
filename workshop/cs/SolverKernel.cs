@@ -726,19 +726,14 @@ internal static class SolverKernel
                         return false;
                     }
                 }
-                if (hasAnsPos)
+                int picked = hasAnsPos ? ansPosMask : 0;
+                if ((picked & ~pairOrGroupMask) != 0)
                 {
-                    int demonNow = w.HasDemon && w.DemonOrMinusOne >= 0 ? 1 << w.DemonOrMinusOne : 0;
-                    int could = (hangedSince & w.Evil & ~demonNow) != 0 ? w.Evil : w.Evil & ~demonNow;
-                    could |= w.Marked >= 0 ? 1 << w.Marked : 0;
-                    if ((ansPosMask & ~(could & pairOrGroupMask)) != 0)
-                    {
-                        return false;
-                    }
+                    return false;
                 }
                 // The Marked soul may register or not.
-                return CrowdHeldMinion(w, pairOrGroupMask, hangedSince, saidYes, true)
-                    || (reqMarkedIndices.Length == 0 && CrowdHeldMinion(w, pairOrGroupMask, hangedSince, saidYes, false));
+                return CrowdHeldMinion(w, pairOrGroupMask, hangedSince, saidYes, true, picked)
+                    || (reqMarkedIndices.Length == 0 && CrowdHeldMinion(w, pairOrGroupMask, hangedSince, saidYes, false, picked));
             }
 
             case ContentRoleTarget:
@@ -780,18 +775,22 @@ internal static class SolverKernel
     /// The Demon never counts, so a "no" leaves everyone there possibly the Demon; nor does someone the curse turned.
     /// A Scion counted until it rose: where someone evil was hanged after the reading, today's Demon may have been that
     /// Scion and the hanged soul the Demon then, so either way of it may fit.
-    internal static bool CrowdHeldMinion(WorldEntry w, int crowd, int hangedSince, bool saidYes, bool markedRegisters)
+    /// `picked`: whom the player says were the Minions. All of them must be, in the same way of it: the Demon of that day,
+    /// whichever it was, can't be one (Codex on #1401).
+    internal static bool CrowdHeldMinion(WorldEntry w, int crowd, int hangedSince, bool saidYes, bool markedRegisters, int picked = 0)
     {
         int marked = markedRegisters && w.Marked >= 0 ? 1 << w.Marked : 0;
         int demon = w.HasDemon && w.DemonOrMinusOne >= 0 ? 1 << w.DemonOrMinusOne : 0;
-        if (((crowd & ((w.Evil & ~demon) | marked)) != 0) == saidYes)
+        int counted = (w.Evil & ~demon) | marked;
+        if (((crowd & counted) != 0) == saidYes && (picked & ~counted) == 0)
         {
             return true;
         }
         for (int left = demon != 0 ? hangedSince & w.Evil & ~demon : 0; left != 0; left &= left - 1)
         {
             int then = left & -left;
-            if (((crowd & ((w.Evil & ~then) | marked)) != 0) == saidYes)
+            counted = (w.Evil & ~then) | marked;
+            if (((crowd & counted) != 0) == saidYes && (picked & ~counted) == 0)
             {
                 return true;
             }

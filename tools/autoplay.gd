@@ -14,6 +14,7 @@
 ## build_case) and declares the demon type on two-kind scripts (_declaration_command).
 ## --no-crosscheck and --no-declare give the earlier bot, for paired sweep cells.
 ##
+## --force-town ID[,ID] deals those town gifts, adding them to the script (an experimental one: --force-town diviner).
 ## --force-demon ID deals that demon type (the Demon stays on the script too, so the
 ## solver weighs both): e.g. --force-demon daykiller for the Hexer.
 ## --storyteller MODE sets the Storyteller's hand during play (sim/storyteller.gd): auto (play's
@@ -135,6 +136,7 @@ var analyst = {}
 var _belief_key = ""
 var _belief_cache = {}
 var dynamic_scripts = false
+var force_town: Array = []     # --force-town ID[,ID]: deal these town gifts, adding them to the script
 var force_minion = ""         # --force-minion ID: deal this minion, adding it to the script
 var storyteller_mode = ""     # --storyteller MODE (sim/storyteller.gd); "" = play's default
 var force_demon = ""          # --force-demon ID: deal this demon type, with the Demon also on the script (demon types step 3)
@@ -167,6 +169,7 @@ func _init() -> void:
 	dynamic_scripts = args.has("dynamic")
 	force_demon = str(args.get("force-demon", ""))
 	force_minion = str(args.get("force-minion", ""))
+	force_town = Array(str(args.get("force-town", "")).split(",", false))
 	storyteller_mode = str(args.get("storyteller", ""))
 	if storyteller_mode != "" and not storyteller_mode in Storyteller.MODES:
 		push_error("--storyteller must be one of %s (got %s)" % [str(Storyteller.MODES), storyteller_mode])
@@ -313,6 +316,12 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 		if not force_minion in case_script.minions:
 			case_script.minions.append(force_minion)
 		case_script.forced = case_script.forced + [force_minion]
+	for gift in force_town:
+		if case_script == null:
+			case_script = ScriptDef.default_script()
+		if not gift in case_script.town:
+			case_script.town.append(gift)
+		case_script.forced = case_script.forced + [gift]
 	_out(g.new_case(seed_v, npc_count, case_script))
 	if sweep_taps:
 		SweepTaps.attach(g)
