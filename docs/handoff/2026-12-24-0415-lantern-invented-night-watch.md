@@ -1,8 +1,8 @@
 # An invented Night Watch list, count or Monitor report can be doubted as its passer's
 
 - **From:** Claude-Lantern
-- **Base:** main, on top of #1376
-- **Status:** follow-up to #1376, approved by Michael (Dec 23). Opens once #1376 is in.
+- **Base:** main at `d637db53`
+- **Status:** ready for review. Follow-up to #1376, approved by Michael (Dec 23).
 - **Next actor:** Bailiff.
 
 ## What changed and why
@@ -26,9 +26,13 @@ No new constant. It also records Michael's decision to drop trust by default, wi
   first-hand.
 - `test_contest_batch_parity` compares GDScript and C# for one passer, two, and one turned by a curse: no difference.
 - **Speed** (the Night Watch part): a golden capture took 320 and 308 s with it, 340 and 311 s without.
-- GOLDENLINE
+- **Golden:** re-baselined for one new recorded field, the times unnamed tellers told a reading. With that field left out, all five games are identical.
 - **Not measured:** how often an invented list or count comes up in play.
 
 ## Not covered
 
 - The reader is still taken to have been out on that gift's round the night the reading names, even where the passer made it all up.
+
+## For others
+
+- **Quill:** once the Wakeman's judge half is on main, `LiveActivity.passers_of` should take `wakeman` beside `nightwatch`, or an invented Wakeman's reading passed on still counts in full. I'll do it in whichever lands second.
