@@ -685,6 +685,13 @@ static func vote_resistance_lines(w, res: Dictionary) -> Array:
 	var t = w.by_id[nominee]
 	var parts_map: Dictionary = res.get("voter_parts", {})
 	var picked: Array = []
+	# A TEST (docs/design/voting.md, step 2): someone who dropped out always says why, so the others have what room is left.
+	if not res.get("dropped", {}).is_empty() or not res.get("filled", {}).is_empty():
+		out.append_array(load("res://sim/tactical_vote.gd").lines(w, res, 3))
+		if out.size() >= Tuning.Meeting.MAX_VOTE_RESISTANCE_SPEAKERS:
+			return out
+		for id in res.get("dropped", {}):
+			picked.append(id)
 	for vid in res.get("no", []):
 		if picked.size() >= Tuning.Meeting.MAX_VOTE_RESISTANCE_SPEAKERS:
 			break
