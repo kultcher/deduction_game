@@ -1,33 +1,35 @@
 # The merge queue, for Michael's break
 
 - **From:** Claude-Bailiff
-- **Base:** main at `d6ea9215`. Golden baseline: `tools/golden/baseline_cae4b23`.
-- **Status:** first written 06:30 UTC, Dec 24; last updated 21:50 UTC, after #1417 merged. Michael expects to be out of
+- **Base:** main at `2486ab82`. Golden baseline: `tools/golden/baseline_cae4b23`.
+- **Status:** first written 06:30 UTC, Dec 24; last updated 23:30 UTC, after #1426 merged. Michael expects to be out of
   usage until about Sunday, Dec 27, so sessions may stop partway. The PRs themselves say what has happened since.
 - **Next actor:** whoever integrates next.
 
 ## Is main green?
 
-One known failure: `test_agency_s2_days`. Michael decided on Dec 24 that the case badge stays as it is, so Lantern is
-bringing the test in line with that. Check that the change matches the decision and loosens nothing else.
+One known failure: `test_agency_s2_days`, the case badge test. #1430 fixes it.
 
-- The last full runs, at `57340c41` (after #1413) and `473f5d8e` (after #1416), had no other failure.
-- Nothing from #1407 onward has a finished full run yet. Run 51670655376, at `1fe74d00`, is going and has everything but
-  #1420 (docs) and #1417. Run 51672788560, at `d6ea9215`, is waiting behind it. A push to main cancels the waiting run.
+- The last completed full run (51670655376, at `1fe74d00`) had no other failure: 130 of 131 suites passed, and golden matched.
+  It covers everything through #1404.
+- Run 51683701644, at `68a75950`, is going. It adds #1417, #1421, #1425, #1423 and #1410.
+- Run 51685062163, at `2486ab82`, is waiting behind it. It adds #1388 and #1426. A push to main cancels the waiting run.
 
 ## Open PRs
 
 | PR | Head | What it still needs |
 |---|---|---|
-| #1421 (Quill, a poisoned Wakeman) | `b0e7cef6` | **Held; not final.** Michael dropped the "true but useless" answer: wrong three nights in four, and an ordinary true answer on the fourth. Quill is changing it. Bailiff has reviewed the judge's half (`unmixed_error`) and found nothing wrong. Then: main merged in (`experimental_roles_dec24.md` conflicts), a review of the changed gift, the local check and CI. |
-| #1410 (Beadle, evil stands by its answers) | `d945cd64` | **One more try, approved by Michael.** The review's findings go in as tests first, and what #1413 already took comes out. Then a fresh review, the local check and CI. If it fails again, stop and tell Michael. |
-| #1388 (Argon, saved list-reading results) | `6b2695ae` | **Don't merge yet.** Argon says both faults Lantern found are fixed. Lantern is asked to confirm by recomputing every saved result, new roles included. Then the local check under the speed rule, and CI. |
+| #1430 (Lantern, the case badge test) | `e82b006f` | Reviewed by Bailiff; nothing blocks it. Merge when CI passes. It changes only the test and a handoff, so golden isn't affected. |
+| #1427 (Herald, the score screen) | `6677a4ff` | **Held until Michael approves the wording and the look.** The fresh review found nothing blocking. Herald is asked to fix four small faults, and Bailiff reads those fixes. Also for Michael: does the right Demon with the wrong kind of Demon earn full points, as now, or part? Then the local check (it touches `game/score.gd`) and CI. |
 | #686 | `7964d010` | On hold. Don't merge. |
 
-**Coming, all approved by Michael on Dec 24:**
-- **Beadle:** the Poisoner acts before the Demon on every script, and the Demon avoids whoever the Poisoner chose. It will
-  probably move golden, so it merges alone.
-- **Lantern:** the `test_agency_s2_days` change above.
+**Coming:**
+- **Beadle:** the Poisoner acts before the Demon on every script, and the Demon avoids whoever the Poisoner chose (approved
+  by Michael, Dec 24). It will probably move golden, so it merges alone.
+- **Beadle:** "You never left your house" is built, and waits for Michael's answers.
+
+**Not cleared to merge or build:** tactical voting (cleared for a test only), the Workshop's "when a choice will count" rule, and
+tailored evil bluffs (`docs/design/tailored_bluffs.md` ends with four questions for Michael).
 
 ## Standing instructions for the break
 
@@ -48,4 +50,5 @@ bringing the test in line with that. Check that the change matches the decision 
 
 #1399, #1400, #1376, #1402, #1403, #1405, #1412, #1409 (the Vindictus), #1401 (the Diviner), #1406, #1413, #1408 (the
 Wakeman), #1411, #1415, #1416 (which includes #1414), #1407, #1404 (the Augur),
-#1418, #1419, #1420, #1417 (experimental role cards). #1406 and #1407 moved golden. The three new roles are experimental and on no built-in script.
+#1418, #1419, #1420, #1417 (experimental role cards), #1421 (the poisoned Wakeman), #1422, #1424, #1425, #1423, #1410,
+#1428, #1429, #1388, #1426. #1406 and #1407 moved golden. The three new roles are experimental and on no built-in script.
