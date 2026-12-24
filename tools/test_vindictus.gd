@@ -155,6 +155,13 @@ func _scion() -> void:
 	check(not w.is_dark(2), "and the Demon's hanging brings no dark")
 	w.day = 3
 	check(C.role_def("vindictus").dark_tonight(w, w.demon()).is_empty(), "nor does it the night after")
+	var other: Array = w.evil_team().filter(func(m): return m.alive and m.id != w.demon_id and C.is_minion(m.role))
+	check(not other.is_empty(), "another Minion lives")
+	if not other.is_empty():
+		w.phase = C.EVENING
+		w.execute(other[0].id, {"by": "player"})
+		w._settle_dark()
+		check(w.is_dark(3), "and the risen Scion's own nights go dark, once a Minion hangs")
 
 func _marked() -> void:
 	var f: Dictionary = _deal()
