@@ -152,7 +152,7 @@ extra early cost of its own.
 
 | Day | How often it came forward (40 test deals each) |
 |---|---|
-| 2 | A Minion bluffer leans toward vouching for its Demon, but blends in some of the time (Dec 24). | Decided, not built yet. Its first made-up reading always clears the Demon, and its next always clears another teammate if there is one, unless it holds the reading back. Suggested rate: the existing `BLUFF_BLEND_PROB`, about one time in three. | Beadle |
+| 2 | 16 |
 | 2, with someone else firmly on the block | 1 |
 | 3 | 37 |
 | 4 | 40 |
@@ -244,7 +244,7 @@ Medium's 60% are written into the code, not in `tuning.gd`.
 | | Should | Does today | Who |
 |---|---|---|---|
 | 1 | Evil can keep a Confessor poisoned (Dec 23). | Decided, not built yet. Evil can tell from some readings only. A good person named good shows the gift works. A teammate named good shows it's broken. "Can't remember" is only a hint: if no teammate uses that place, the person was good, so the gift is broken or they're Marked. If a teammate does, it tells evil nothing. | Beadle |
-| 2 | A Minion bluffer *tries* to vouch for its Demon (Nov 18). | Its first made-up reading always clears the Demon, and its next always clears another teammate if there is one, unless it holds the reading back. A player who learns this can treat a doubtful Confessor's first name as the Demon. **I'd let a Minion blend in some of the time,** as the Demon and the Scion do. | Michael |
+| 2 | A Minion bluffer leans toward vouching for its Demon, but blends in some of the time (Dec 24). | Decided, not built yet. Its first made-up reading always clears the Demon, and its next always clears another teammate if there is one, unless it holds the reading back. Suggested rate: the existing `BLUFF_BLEND_PROB`, about one time in three. | Beadle |
 | 3 | Not ruled | When the Storyteller isn't leaning evil, a broken Confessor always "forgets" an evil person who hasn't claimed a role, so its reading is right. I'd use the same 60% whether they've claimed or not. | Michael |
 | 4 | Not ruled | It summons at random among the people it hasn't called. A Seer goes for the people it most suspects. I'd leave this: a summons isn't really the Confessor's choice, and it keeps a strong gift in check. | Michael |
 | 5 | A bluffer keeps to its own story | It confirms a teammate's excuse without checking its own reading for that night. So it can say it heard Odette's confession, then that it called Merrin the same night. | Beadle, fixing |
