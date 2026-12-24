@@ -24,15 +24,15 @@ The backlog item "Gift doubt for readings the judge doesn't check" is closed.
 
   | | Counts | Doubted |
   |---|---|---|
-  | True | 80 | 0 |
-  | False | 20 | 3 |
+  | True | 79 | 0 |
+  | False | 25 | 4 |
 
-  All three were counts of nobody, and all three Lamplighters told the town.
+  All four were counts of nobody, and all four Lamplighters told the town.
 - **Golden:** identical to `baseline_cae4b23` on all five seeds.
 - `test_own_gift_doubt`: 43 checks, 9 of them new.
 - **Not measured:** what it does to who wins.
 
-## Proposed for the backlog
+## For the backlog
 
-- **A false role counted twice** (sent to Seneschal, Dec 24). Someone whose own gift is claimed by another counts the claim and the reading given
+- **A false role counted twice** (Michael accepted it, Dec 24; Vicar is adding it). Someone whose own gift is claimed by another counts the claim and the reading given
   under it as two lies, until something makes them put the two together. Seen in seed 100106. Suggested: [open], owner Lantern.
