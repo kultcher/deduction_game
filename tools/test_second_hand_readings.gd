@@ -37,6 +37,9 @@ func check(ok: bool, label: String) -> void:
 func _init() -> void:
 	_heard_from()
 	_masks()
+	_night_watch()
+	_wakeman()
+	_counts_and_monitors()
 	_seed_3003()
 	print("Second-hand readings: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
@@ -119,6 +122,22 @@ func _heard_from() -> void:
 		check(all.size() == 3 and all.has(a.id) and all.has(b.id) and all.has(third[0].id), "told unnamed by two people, then named by a third: all three passed it on")
 		Mind.apply_info(w, l, r, e, 0.5, r.id)
 		check(_passers(l, eid).is_empty(), "and once the reader tells it, it's theirs")
+		# Each unnamed teller keeps their own times: one that afternoon, another that evening and again the day after.
+		l.ledger = blank.duplicate(true)
+		var phase: int = w.phase
+		w.phase = C.AFTERNOON
+		Mind.apply_info(w, l, r, e, 0.5, b.id, true)
+		w.phase = C.EVENING
+		Mind.apply_info(w, l, r, e, 0.5, third[0].id, true)
+		w.day += 1
+		Mind.apply_info(w, l, r, e, 0.5, third[0].id, true)
+		Mind.apply_info(w, l, r, e, 0.5, a.id, false, true)
+		var times: Dictionary = _passers(l, eid)
+		w.day = first_day
+		w.phase = phase
+		check([int(times[b.id].day), str(times[b.id].phase), times[b.id].has("last")] == [first_day, "afternoon", false]
+			and [int(times[third[0].id].day), str(times[third[0].id].phase), int(times[third[0].id].get("last", {}).get("day", -1))] == [first_day, "evening", first_day + 1]
+			and int(times[a.id].day) == first_day + 1, "named later, each unnamed teller keeps when they first and last said it")
 
 	# Private gossip, down the game's own path: it tells the reader's gift too, as the same receipt (Codex on #1376).
 	# The reader is made dead for the telling, as only a dead reader's name goes with a reading passed on.
@@ -164,6 +183,169 @@ func _masks() -> void:
 	check(not twice.call(3, 4) and not twice.call(2, 3) and Roles.passers_evil({"evil": 0, "converted": 0}, Roles.passed_masks({"people": people, "chronology": {"curse": {"from": 12, "until": 20}}}, {"kind": "report", "source": "r", "passed_by": {"p": {"day": 3, "phase": "evening", "last": {"day": 4, "phase": "evening"}}}})),
 		"told while turned and again as themselves, in either order: not made up; told only while turned: made up")
 	check(Roles.passed_masks({"people": people}, {"kind": "report", "source": "r"})[0] == 0, "a reading heard from its reader has no passers")
+
+
+## A Night Watch list passed on (Michael, Dec 23): where whoever passed it on is evil, it's theirs, so an innocent
+## it names is suspected less and they're suspected more. Built by hand: the judge's arithmetic on one night, with
+## nobody else's word in it.
+func _night_watch() -> void:
+	var homes := {"a": "hill", "b": "docks", "c": "market", "d": "square", "e": "market", "f": "square", "g": "docks"}
+	var view := {"people": homes.keys().map(func(id): return {"id": id, "name": id, "home": homes[id], "alive": true, "work": ""}),
+		"evil_count": 2, "day": 3, "live_activity": true, "world_options": {"roles": true, "identities": true, "modifiers": ["marked"]},
+		"script_town": ["dowser", "nightwatch", "seer", "archivist", "warden", "medium", "surveyor"], "script_minions": ["poisoner"], "script_demons": ["demon"],
+		"timeline": {"events": [], "deaths": {}, "death_ticks": {}, "executions": {}}}
+	var night := {"day": 1, "phase": "night"}
+	var list := {"id": "nw", "fact_id": "nw", "kind": "report", "source": "e", "role": "nightwatch", "subject": "", "subjects": [], "night": 1, "block": "docks",
+		"data": {"block": "docks", "seen": ["c"]}, "observed_at": night, "reported_at": night}
+	var home := {"id": "hc", "fact_id": "hc", "kind": "alibi", "source": "c", "role": "", "subject": "c", "subjects": ["c"], "night": 1, "block": "market", "data": {}, "observed_at": night}
+	var chance := func(who: String, passed_by: Dictionary) -> float:
+		Caches.clear_all()
+		var l: Dictionary = list.duplicate(true)
+		if not passed_by.is_empty():
+			l["passed_by"] = passed_by
+		var v: Dictionary = view.duplicate()
+		v["cards"] = [l, home]
+		var q: Dictionary = Solver.empty_case()
+		q.cards = ["nw", "hc"]
+		q.conclusion = {"type": "evil", "target": who, "at": ""}
+		return float(CaseEval.evaluate(v, q, {"id": "a", "suspicion": {}, "knowledge": {"self": "a", "own_role": "archivist"}, "reading_reliability": {}}).posterior)
+	var said := {"day": 2, "phase": "evening"}
+	var own := {"c": chance.call("c", {}), "b": chance.call("b", {})}
+	var on := {"c": chance.call("c", {"b": said}), "b": chance.call("b", {"b": said})}
+	print("  a list naming c out, c saying home: heard from its watcher %s; only from b %s" % [own, on])
+	check(on.b > own.b + 0.01 and on.c < own.c - 0.01, "a list heard only from b: some of the suspicion of the one it names moves to b, whom it no longer clears")
+	# The passer is doubted beside the watcher, never in their place: where the watcher is evil the list still says nothing, of
+	# someone it leaves out as of someone it names, whoever passed it on (Codex on #1406).
+	var towns: Array = Solver.universe(view)
+	var weigh := func(who: Array, passed_by: Dictionary) -> PackedFloat64Array:
+		Caches.clear_all()
+		var l: Dictionary = list.duplicate(true)
+		l.data.seen = who
+		if not passed_by.is_empty():
+			l["passed_by"] = passed_by
+		var v: Dictionary = view.duplicate()
+		v["cards"] = [l, home]
+		var q: Dictionary = Solver.empty_case()
+		q.cards = ["nw", "hc"]
+		q.conclusion = {"type": "evil", "target": "c", "at": ""}
+		CaseEval.capture_worlds = true
+		CaseEval.captured = []
+		CaseEval.evaluate(v, q, {"id": "a", "suspicion": {}, "knowledge": {"self": "a", "own_role": "archivist"}, "reading_reliability": {}})
+		CaseEval.capture_worlds = false
+		var out: PackedFloat64Array = CaseEval.captured[-1].worlds
+		CaseEval.captured = []
+		return out
+	for who in [[], ["c"]]:
+		var first: PackedFloat64Array = weigh.call(who, {})
+		var second: PackedFloat64Array = weigh.call(who, {"b": said})
+		var apart: int = range(towns.size()).filter(func(i): return int(towns[i].evil) & 2 == 0 and absf(first[i] - second[i]) > 1e-9 * absf(first[i])).size()
+		check(apart == 0, "a list naming %s, passed on by an honest b: as first-hand in every town, the watcher evil or not (%d apart)" % [str(who), apart])
+
+
+## A Wakeman's reading passed on, "saw c" and "didn't see c" (Michael, Dec 23 and 24): an evil passer may have made up either,
+## an honest one can't have. Built by hand, as above, on the movement model.
+func _wakeman() -> void:
+	var homes := {"a": "hill", "b": "docks", "c": "market", "d": "square", "e": "market", "f": "square", "g": "docks"}
+	var view := {"people": homes.keys().map(func(id): return {"id": id, "name": id, "home": homes[id], "alive": true, "work": ""}),
+		"evil_count": 2, "day": 3, "live_activity": true, "world_options": {"roles": true, "identities": true, "modifiers": ["marked"]},
+		"script_town": ["dowser", "wakeman", "seer", "archivist", "warden", "medium", "surveyor"], "script_minions": ["poisoner"], "script_demons": ["demon"],
+		"timeline": {"events": [], "deaths": {}, "death_ticks": {}, "executions": {}}}
+	var night := {"day": 1, "phase": "night"}
+	var weigh := func(data: Dictionary, passed_by: Dictionary, duty: bool = false) -> PackedFloat64Array:
+		Caches.clear_all()
+		var card := {"id": "wk", "fact_id": "wk", "kind": "report", "source": "e", "role": "wakeman", "subject": "", "subjects": [], "night": 1, "data": data, "observed_at": night, "reported_at": night}
+		if not passed_by.is_empty():
+			card["passed_by"] = passed_by
+		if duty:
+			card["duty_only"] = true
+		var v: Dictionary = view.duplicate()
+		v["cards"] = [card]
+		var q: Dictionary = Solver.empty_case()
+		q.cards = ["wk"]
+		q.conclusion = {"type": "evil", "target": "c", "at": ""}
+		CaseEval.capture_worlds = true
+		CaseEval.captured = []
+		CaseEval.evaluate(v, q, {"id": "a", "suspicion": {}, "knowledge": {"self": "a", "own_role": "archivist"}, "reading_reliability": {}})
+		CaseEval.capture_worlds = false
+		var out: PackedFloat64Array = CaseEval.captured[-1].worlds
+		CaseEval.captured = []
+		return out
+	var towns: Array = Solver.universe(view)
+	# How unevenly a reading moves the towns where e is good and b evil, from what the same gift saying nothing does.
+	var spread := func(w: PackedFloat64Array, blank: PackedFloat64Array) -> float:
+		var lo: float = INF
+		var hi: float = 0.0
+		for i in range(towns.size()):
+			if int(towns[i].evil) & 2 != 0 and int(towns[i].evil) & 16 == 0 and blank[i] > 0.0:
+				lo = minf(lo, w[i] / blank[i])
+				hi = maxf(hi, w[i] / blank[i])
+		return hi / lo - 1.0 if lo > 0.0 else INF
+	var by := {"b": {"day": 2, "phase": "evening"}}
+	for out in [true, false]:
+		var said: Dictionary = {"block": "docks", "who": "c", "out": out}
+		var own: PackedFloat64Array = weigh.call(said, {})
+		var on: PackedFloat64Array = weigh.call(said, by)
+		var apart: int = range(towns.size()).filter(func(i): return int(towns[i].evil) & 2 == 0 and absf(own[i] - on[i]) > 1e-9 * absf(own[i])).size()
+		var real: float = spread.call(own, weigh.call(said, {}, true))
+		var made_up: float = spread.call(on, weigh.call(said, by, true))
+		var what: String = "a Wakeman who %s c" % ("saw" if out else "didn't see")
+		print("  %s, honest: tells towns apart by %.3f; passed on by an evil b, %.3f" % [what, real, made_up])
+		check(apart == 0, "%s, passed on by an honest b: as first-hand in every town (%d apart)" % [what, apart])
+		check(real > 0.01 and made_up < 0.4 * real, "%s, passed on by an evil b: b may have made it up, so it tells little of c" % what)
+
+
+## A Lamplighter's count and a Monitor's night passed on (Michael, Dec 23): where whoever passed one on is evil, what it says
+## of who was out is theirs, and weighs nothing (the reader's own round that night still counts). The listener saw c out itself. Built by
+## hand, as above.
+func _counts_and_monitors() -> void:
+	var homes := {"a": "hill", "b": "docks", "c": "market", "d": "square", "e": "market", "f": "square", "g": "docks"}
+	var view := {"people": homes.keys().map(func(id): return {"id": id, "name": id, "home": homes[id], "alive": true, "work": ""}),
+		"evil_count": 2, "day": 3, "live_activity": true, "world_options": {"roles": true, "identities": true, "modifiers": ["marked"]},
+		"script_town": ["dowser", "lamplighter", "seer", "archivist", "monitor", "medium", "surveyor"], "script_minions": ["poisoner"], "script_demons": ["demon"],
+		"timeline": {"events": [], "deaths": {}, "death_ticks": {}, "executions": {}}}
+	var night := {"day": 1, "phase": "night"}
+	var seen := {"id": "sc", "fact_id": "sc", "kind": "sighting", "source": "a", "role": "", "subject": "c", "subjects": ["c"], "night": 1, "block": "docks", "data": {}, "observed_at": night}
+	var told := func(role: String, data: Dictionary, passed_by: Dictionary) -> Dictionary:
+		var c := {"id": "told", "fact_id": "told", "kind": "report", "source": "e", "role": role, "subject": "", "subjects": [], "night": 1, "data": data, "observed_at": night, "reported_at": night}
+		if not passed_by.is_empty():
+			c["passed_by"] = passed_by
+		return c
+	var weigh := func(card: Dictionary) -> PackedFloat64Array:
+		Caches.clear_all()
+		var v: Dictionary = view.duplicate()
+		v["cards"] = [card, seen]
+		var q: Dictionary = Solver.empty_case()
+		q.cards = ["told", "sc"]
+		q.conclusion = {"type": "evil", "target": "c", "at": ""}
+		CaseEval.capture_worlds = true
+		CaseEval.captured = []
+		CaseEval.evaluate(v, q, {"id": "a", "suspicion": {}, "knowledge": {"self": "a", "own_role": "archivist"}, "reading_reliability": {}})
+		CaseEval.capture_worlds = false
+		var out: PackedFloat64Array = CaseEval.captured[-1].worlds
+		CaseEval.captured = []
+		return out
+	var towns: Array = Solver.universe(view)
+	var by: Dictionary = {"b": {"day": 2, "phase": "evening"}}
+	# How unevenly `w` moves the towns `ok` takes from what the same gift told of doing its duty alone (saying nothing) does.
+	var spread := func(w: PackedFloat64Array, blank: PackedFloat64Array, ok: Callable) -> float:
+		var lo: float = INF
+		var hi: float = 0.0
+		for i in range(towns.size()):
+			if ok.call(int(towns[i].evil)) and blank[i] > 0.0:
+				lo = minf(lo, w[i] / blank[i])
+				hi = maxf(hi, w[i] / blank[i])
+		return hi / lo - 1.0 if lo > 0.0 else INF
+	for way in [["a count of nobody out", "lamplighter", {"count": 0}], ["a count of everyone out", "lamplighter", {"count": 6}],
+			["\"a Seer walked by my house\"", "monitor", {"walked": true, "role": "seer", "block": "market"}]]:
+		var on: PackedFloat64Array = weigh.call(told.call(way[1], way[2], by))
+		var own: PackedFloat64Array = weigh.call(told.call(way[1], way[2], {}))
+		var duty: Dictionary = told.call(way[1], way[2], by)
+		duty["duty_only"] = true
+		var blank: PackedFloat64Array = weigh.call(duty)
+		var made_up: float = spread.call(on, blank, func(ev): return ev & 2 != 0)
+		var real: float = spread.call(on, own, func(ev): return ev & 2 == 0)
+		var says: float = spread.call(own, blank, func(ev): return ev & 2 != 0)
+		check(made_up < 1e-6 and real < 1e-6 and says > 0.01, "%s, heard only from b: b's invention where b is evil (%s apart, %.2f if believed), as good as first-hand where they're not (%s)" % [way[0], String.num_scientific(made_up), says, String.num_scientific(real)])
 
 
 ## Historical (Quill, Dec 23; seed 3003 at d7861dd8): Isolde's own judgement at the height of her suspicion of Nisha.
