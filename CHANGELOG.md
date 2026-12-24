@@ -21,7 +21,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   teammate against its own reading, or deny that someone came to the very place it named. #1389
 - **Evil can keep a Night Watch or a Confessor poisoned** instead of having them killed (Michael), as it can a Seer, Dowser or
   Magistrate. With a Night Watch and a Poisoner in play, it did so in 5 of 24 games. The town heard 17 wrong lists, up from
-  13, and wins didn't change. The Confessor's half hasn't come up in a test game yet. #1403
+  13, and wins didn't change. With a Confessor, the choice came up once in 9 games and
+  evil passed it up. #1403
 
 ### Belief (Lantern)
 - **A reading people only hear second-hand** may be the invention of whoever passed it on (Michael). In one game the Demon
