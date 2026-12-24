@@ -180,6 +180,7 @@ test_needed_outline
 test_new_case_memory
 test_new_case_scripts
 test_night0_fake_sightings
+test_night_order
 test_nightwatch_same_face
 test_nightwatch_whole_list
 test_no_secret_worlds

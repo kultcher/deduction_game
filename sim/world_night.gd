@@ -33,19 +33,18 @@ func resolve_night() -> void:
 	var brute = living_with_role("brute")
 	var brute_active: bool = (brute != null and brute.alive and not brute.gift_broken() and not is_minion_suppressed())
 
-	# With an Augur on the script (dealt or not: evil doesn't know), the Poisoner strikes first, then the Augur
-	# learns how close it came to evil that day, then the Demon chooses, so tonight's poison can break the
-	# reading and the Demon still hears of a Hot in time (Michael, Dec 23; docs/roles/augur.md).
+	# The Poisoner strikes first, on every script and every night, then the Augur learns how close it came to evil that
+	# day, then the Demon chooses (Michael, Dec 23 and 24; the official night order, DESIGN.md "Night order"). So tonight's
+	# poison can break the Augur's reading, the Demon still hears of a Hot in time, and it passes over whoever was poisoned
+	# (Evil.choose_kill_target) where the Poisoner used to steer around its victim.
 	var poisoner = living_with_role("poisoner")
 	var poison_t = ""
-	var poison_first: bool = poison_comes_first()
-	if poison_first:
-		if poisoner != null:
-			poison_t = _poison_choice("")
-			_land_poison(poisoner, poison_t)
-		var augur = living_with_role("augur")
-		if augur != null:
-			C.role_def("augur").run_night_start(self, augur, Mind)
+	if poisoner != null:
+		poison_t = _poison_choice()
+		_land_poison(poisoner, poison_t)
+	var augur = living_with_role("augur")
+	if augur != null:
+		C.role_def("augur").run_night_start(self, augur, Mind)
 
 	var kill_t = ""
 	# A Hexer (day-killing demon) kills from today's hex, without walking, unless an active
@@ -59,16 +58,9 @@ func resolve_night() -> void:
 			kill_t = s_kill
 	# A faked quiet night (Michael, Dec 22; smarter evil 3.4): behind a teammate's (or its own) Warden
 	# or Veteran bluff, the Demon walks to a dead soul's home instead, and nobody dies.
-	var feint_t: String = Evil.fake_quiet_target(self, kill_t) if kill_t != "" and not first and not brute_active and ScriptedCase.night_choice(self, "kills") == "" else ""
-	var spared: String = kill_t
+	var feint_t: String = Evil.fake_quiet_target(self, kill_t, poison_t) if kill_t != "" and not first and not brute_active and ScriptedCase.night_choice(self, "kills") == "" else ""
 	if feint_t != "":
 		kill_t = ""
-	if poisoner != null and not poison_first:
-		poison_t = _poison_choice(kill_t)
-	if feint_t != "":
-		feint_t = Evil.settle_fake_quiet(self, poison_t)
-		if feint_t == "":
-			kill_t = spared
 	var warden = living_with_role("warden")
 	var warden_t = ""
 	if warden and not warden.is_evil():
@@ -108,9 +100,6 @@ func resolve_night() -> void:
 		confessor_t = _confessor_choice(confessor)
 
 	_night_movement(poison_t, kill_t, watch, watch_block, warden, warden_t, medium, medium_t, lamp, confessor, confessor_t, brute, brute_active, feint_t)
-
-	if not poison_first:
-		_land_poison(poisoner, poison_t)
 
 	var protected = {}
 	if warden_t != "":
@@ -200,15 +189,10 @@ func resolve_night() -> void:
 	snapshot("night_end")
 	_check_parity()
 
-## Whether the Poisoner strikes before the Demon chooses its kill: from the second night, with an Augur on
-## the script (resolve_night).
-func poison_comes_first() -> bool:
-	return day > 0 and case_script != null and "augur" in case_script.town
-
-## Whom the Poisoner goes for tonight (`kill_t`: the Demon's target, "" when that isn't chosen yet).
-func _poison_choice(kill_t: String) -> String:
+## Whom the Poisoner goes for tonight.
+func _poison_choice() -> String:
 	var s_poison: String = ScriptedCase.night_choice(self, "poison")
-	var target: String = Evil.choose_poison_target(self, kill_t)
+	var target: String = Evil.choose_poison_target(self)
 	return s_poison if s_poison != "" and by_id.has(s_poison) else target
 
 func _land_poison(poisoner, poison_t: String) -> void:

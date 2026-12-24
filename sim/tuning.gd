@@ -1414,11 +1414,6 @@ class Evil:
 	## −4 → −8 (Michael, Dec 22): of seven kept, the Demon killed six, since those worth keeping are the ones it
 	## most wants dead, often at 8 to 12 points.
 	const KILL_KEEP_POISONED = -8.0
-	## With an Augur on the script the Poisoner strikes before the Demon chooses (Michael, Dec 23): the Demon
-	## leans this far away from whoever was just poisoned, so the poison isn't wasted. Michael
-	## approved −2 as a starting value (Dec 24). −4 since: at −2 it still killed them on 35 of 76 nights, against 5 of
-	## 75 under the old order; at −4, on 18 of 79, 8 of them with nobody else to choose (Beadle, Dec 24).
-	const KILL_JUST_POISONED = -4.0
 	const KILL_BETTER_HANGED_MIN_HEAT = 0.35
 	const KILL_VETERAN_SPENT = 0.3
 	const KILL_VETERAN_WITH_POISON = 0.6
@@ -1449,7 +1444,6 @@ class Evil:
 	const KILL_PROOF_HEEDLESS = 0.5
 
 	## Poisoner target scoring
-	const POISON_WARDEN_INFO = 2.5
 	const POISON_WARDEN_OTHER = 1.2
 	const POISON_NOISE = 1.5
 	## Poison rather than kill a strong ongoing gift (Michael, Dec 20; smarter evil 3.2;
@@ -1459,7 +1453,7 @@ class Evil:
 	## - POISON_KEEP_MIN_CLEARS: shared readings, all true clears, before the "only cleared good
 	##   souls" case holds; a couple of true "no"s, as Michael put it.
 	## - POISON_KEEP_BONUS: the Poisoner's lean toward a committed claimant. Enough to beat a
-	##   suspected Warden (POISON_WARDEN_INFO plus the Warden's own claim) on most nights, as the
+	##   suspected Warden (POISON_WARDEN_OTHER plus the Warden's own claim) on most nights, as the
 	##   priority asks.
 	## - KILL_KEEP_POISONED (the Demon's side, in the kill table above): as strong as sparing a frame.
 	## A reading invented for the dead (Michael, Dec 20; smarter evil 3.3; Evil.dead_invention): when an

@@ -22,7 +22,7 @@ func _init() -> void:
 
 
 func gift_live_tonight(_w, _n) -> bool:
-	return false # only worth it as part of an attack (see poison_for_kill)
+	return false # only worth it as part of an attack (see Evil._veteran_to_break)
 
 
 ## A Veteran's "reading" is surviving the Demon's attack: nothing poisons or deludes it, so it never
