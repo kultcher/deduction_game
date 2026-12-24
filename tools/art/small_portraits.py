@@ -1,7 +1,8 @@
 """The small portraits, cut from the papercraft portraits (Limner, Dec 6; Michael: "bring the
 smaller NPC head-level portraits and standees up to date with the current style"). Reads
 assets/art/portraits_paper/<id>.webp (1024x1536) and writes assets/art/portraits/<id>.png: the
-head and shoulders, rounded off below (about 375x440).
+head and shoulders, rounded off below (about 375x440). The same picture at full size, about 790x930, goes to
+assets/art/portraits_large/<id>.webp for the death scenes, where one fills most of the screen (Michael, Dec 24).
 The map standees (assets/art/standees/) are Michael's, regenerated in the papercraft style on
 Dec 6; this script leaves them alone.
     python3 tools/art/small_portraits.py
@@ -12,6 +13,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 SRC = "assets/art/portraits_paper/"
 PORTRAITS = "assets/art/portraits/"
+LARGE = "assets/art/portraits_large/"
 H_CROP, W_CROP = 930, 790     # canvas px of the portrait: the top of the hair to the upper chest
 PORTRAIT_H = 440
 
@@ -44,6 +46,8 @@ def portrait(n):
     c.putalpha(Image.fromarray(al))
     ys, xs = np.nonzero(al > 8)
     c = c.crop((max(0, xs.min() - 3), max(0, ys.min() - 3), min(w, xs.max() + 4), min(h, ys.max() + 4)))
+    os.makedirs(LARGE, exist_ok=True)
+    c.save(LARGE + n + ".webp", quality=92, method=6)
     k = PORTRAIT_H / c.height
     c = c.resize((round(c.width * k), PORTRAIT_H), Image.LANCZOS)
     c.save(PORTRAITS + n + ".png", optimize=True)
