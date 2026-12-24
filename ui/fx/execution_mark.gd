@@ -67,7 +67,7 @@ func start(portrait: Control) -> void:
 	tear.reduced_motion = reduced_motion
 	tear.grey = 1.0
 	tear.texture = target.texture if "texture" in target else null
-	tear.tear_seed = hash(str(target.texture.resource_path if tear.texture != null else "")) & 0x7fffffff
+	tear.tear_seed = hash("") & 0x7fffffff   # the same tear for everyone, the one Michael has seen in the game
 	tear.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tear.visible = false
 	add_child(tear)

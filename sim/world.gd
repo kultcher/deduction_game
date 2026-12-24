@@ -273,6 +273,11 @@ func _choose_idle_location(n) -> String:
 					return f.work
 			return pick(social)
 		C.EVENING:
+			# Nobody spends both free parts of a day at home (Michael, Dec 23): someone who stayed in this
+			# morning goes out, to the evening's other places in their usual shares. The same draw decides.
+			if r >= 0.4 and r < 0.65 and str(n.history.get(time_key(day, C.MORNING), "")).begins_with("home"):
+				r = (r - 0.4) / 0.25 * 0.75
+				r = r if r < 0.4 else r + 0.25
 			if r < 0.4:
 				return "tavern"
 			if r < 0.65:

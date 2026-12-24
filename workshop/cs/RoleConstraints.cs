@@ -374,7 +374,17 @@ internal static class RoleConstraintsKernel
         long[] packedWorlds,
         int[] cardSpecs,
         int[] blockMasks,
-        double markedEvilChance)
+        double markedEvilChance) =>
+        MarkedCountWeightsFiltered(packedWorlds, cardSpecs, blockMasks, markedEvilChance, null, -1, -1);
+
+    private static double[] MarkedCountWeightsFiltered(
+        long[] packedWorlds,
+        int[] cardSpecs,
+        int[] blockMasks,
+        double markedEvilChance,
+        int[]? cardIndices,
+        int skipSwapCardIdx,
+        int skipSelfIdx)
     {
         int uLen = packedWorlds.Length;
         double[] outWeights = new double[uLen];
@@ -409,6 +419,10 @@ internal static class RoleConstraintsKernel
 
             for (int c = 0; c < nCards; c++)
             {
+                if (skipSwapCardIdx >= 0 && cardIndices != null && c < cardIndices.Length && cardIndices[c] == skipSwapCardIdx)
+                {
+                    continue;
+                }
                 int off = c * 7;
                 int mode = cardSpecs[off];
                 int groupMask = cardSpecs[off + 4];
@@ -426,7 +440,10 @@ internal static class RoleConstraintsKernel
                     {
                         continue;
                     }
-                    if ((flags & 4) != 0 && mod == WorldEntry.ModDelusional && (holders & (1 << srcIdx)) != 0)
+                    // Bit 8 marks cards where Delusional is not skipped when src is the listener itself
+                    // (testimony_only or non-live), matching CaseEval._pack_marked_count_specs.
+                    bool skipDeluded = (flags & 4) != 0 && !(skipSelfIdx >= 0 && srcIdx == skipSelfIdx && (flags & 8) != 0);
+                    if (skipDeluded && mod == WorldEntry.ModDelusional && (holders & (1 << srcIdx)) != 0)
                     {
                         continue;
                     }
@@ -2541,7 +2558,11 @@ internal static class RoleConstraintsKernel
         double defaultErr,
         double[] wAll,
         double[] rsWeights,
-        double[] mcWeights,
+        int[] mcCardSpecs,
+        int[] mcCardIndices,
+        int[] mcBlockMasks,
+        double mcMarkedEvilChance,
+        int mcSelfIdx,
         double[] cfWeights)
     {
         int uLen = packedWorlds.Length;
@@ -2563,9 +2584,33 @@ internal static class RoleConstraintsKernel
         int baseCardCount = baseCardInts.Length / CardStride;
         bool hasWAll = wAll.Length == uLen;
         bool hasRs = rsWeights.Length == uLen;
-        bool hasMc = mcWeights.Length == uLen;
+        int nMcCards = mcCardSpecs.Length / 7;
+        bool hasMc = nMcCards > 0;
         bool hasCf = cfWeights.Length == uLen;
         bool doPersonal = hasPersonal != 0;
+
+        double[]? neutralMcAll = null;
+        double[]? persMcAll = null;
+        bool hasOwnMc = false;
+        if (hasMc)
+        {
+            neutralMcAll = MarkedCountWeightsFiltered(packedWorlds, mcCardSpecs, mcBlockMasks, mcMarkedEvilChance, null, -1, -1);
+            if (doPersonal && mcSelfIdx >= 0)
+            {
+                for (int c = 0; c < nMcCards; c++)
+                {
+                    int off = c * 7;
+                    if (mcCardSpecs[off + 1] == mcSelfIdx && (mcCardSpecs[off + 2] & 8) != 0)
+                    {
+                        hasOwnMc = true;
+                        break;
+                    }
+                }
+            }
+            persMcAll = hasOwnMc
+                ? MarkedCountWeightsFiltered(packedWorlds, mcCardSpecs, mcBlockMasks, mcMarkedEvilChance, null, -1, mcSelfIdx)
+                : neutralMcAll;
+        }
 
         var relayList = new List<int>(4);
         for (int c = 0; c < baseCardCount; c++)
@@ -2618,6 +2663,28 @@ internal static class RoleConstraintsKernel
                 || (reportCardIndices.Length == 1 && reportCardIndices[0] != swapIdx);
             int dstOff = s * uLen;
 
+            double[]? sNeutralMc = neutralMcAll;
+            double[]? sPersMc = persMcAll;
+            if (hasMc)
+            {
+                bool swapTouchesMc = false;
+                for (int c = 0; c < mcCardIndices.Length; c++)
+                {
+                    if (mcCardIndices[c] == swapIdx)
+                    {
+                        swapTouchesMc = true;
+                        break;
+                    }
+                }
+                if (swapTouchesMc)
+                {
+                    sNeutralMc = MarkedCountWeightsFiltered(packedWorlds, mcCardSpecs, mcBlockMasks, mcMarkedEvilChance, mcCardIndices, swapIdx, -1);
+                    sPersMc = hasOwnMc
+                        ? MarkedCountWeightsFiltered(packedWorlds, mcCardSpecs, mcBlockMasks, mcMarkedEvilChance, mcCardIndices, swapIdx, mcSelfIdx)
+                        : sNeutralMc;
+                }
+            }
+
             var nMemo = new Dictionary<long, double>(Math.Min(uLen, 256));
             var pMemo = doPersonal ? new Dictionary<long, double>(Math.Min(uLen, 256)) : null;
             for (int i = 0; i < uLen; i++)
@@ -2642,7 +2709,7 @@ internal static class RoleConstraintsKernel
                     w = defaultErr;
                 }
                 if (w > 0.0 && hasRs) w *= rsWeights[i];
-                if (w > 0.0 && hasMc) w *= mcWeights[i];
+                if (w > 0.0 && sNeutralMc != null) w *= sNeutralMc[i];
                 if (w > 0.0 && hasCf) w *= cfWeights[i];
                 double wMult = hasWAll ? wAll[i] : 1.0;
                 double neutralVal = w * wMult;
@@ -2671,7 +2738,7 @@ internal static class RoleConstraintsKernel
                         pw = defaultErr;
                     }
                     if (pw > 0.0 && hasRs) pw *= rsWeights[i];
-                    if (pw > 0.0 && hasMc) pw *= mcWeights[i];
+                    if (pw > 0.0 && sPersMc != null) pw *= sPersMc[i];
                     if (pw > 0.0 && hasCf) pw *= cfWeights[i];
                     outFlat[dstOff + i] = pw * wMult;
                 }

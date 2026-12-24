@@ -61,6 +61,8 @@ const COLLAPSE_FALL = 1.0       # seconds the pitchfork takes to sag and fall aw
 ## On the strike the victim's face pops forward to this size before it tears, so the rips
 ## read (the isolated face alone is only a few dozen pixels across).
 const TEAR_POP = 2.2
+## The torn face as a picture: about its size on a 4K screen (Michael, Dec 24: it looked low-res).
+const DISC_PX = 576
 
 var reduced_motion: bool = false
 var playing: bool = false
@@ -102,8 +104,9 @@ func _init() -> void:
 	flash.top_level = true   # the flash covers the whole screen, not just the wheel's rect
 
 
-## Plays the night's beat. `step`: `people` (an array of {id, name, color, portrait}, the
-## living in wheel order; portrait and color are optional), `victim` (an id) and `kill`
+## Plays the night's beat. `step`: `people` (an array of {id, name, color, portrait, large}, the
+## living in wheel order; portrait and color are optional, and so is large, a bigger portrait of
+## the victim for the tear), `victim` (an id) and `kill`
 ## (false for the no-kill fakeout, which lands on `victim` harmlessly). Optional
 ## `start_angle`: the wheel's turn when the spin begins, so a second kill in one night can
 ## pick up where the first stopped (pass the first's `end_angle()`).
@@ -210,6 +213,7 @@ func _build() -> void:
 		face.texture = PortraitFx.square(tex)
 		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		face.stretch_mode = TextureRect.STRETCH_SCALE
+		face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # small and turning: no shimmer
 		face.material = PortraitFx.material(true)
 		PortraitFx.set_ring(face, true, GOLD)
 		s.add_child(face)
@@ -263,7 +267,8 @@ func _layout() -> void:
 		tear.fall_px = d * 0.5 / TEAR_POP   # strips fly the width of the stage (in the popped face's scale)
 		if tear.texture == null:
 			var v = slices[victim_index]
-			tear.texture = _face_disc(v.face.texture, v.color.lerp(RIM, 0.18), 256)
+			var large = people[victim_index].get("large", null)
+			tear.texture = _face_disc(PortraitFx.square(large) if large != null else v.face.texture, v.color.lerp(RIM, 0.18), DISC_PX)
 		tear.build()
 
 
@@ -277,11 +282,23 @@ static func _face_disc(face: Texture2D, fill: Color, side: int) -> Texture2D:
 		if src.is_compressed():
 			src.decompress()
 		src.convert(Image.FORMAT_RGBA8)
-		src.resize(side, side, Image.INTERPOLATE_BILINEAR)
+		src.clear_mipmaps()
+		src.resize(side, side, Image.INTERPOLATE_LANCZOS)
 		img.blend_rect(src, Rect2i(0, 0, side, side), Vector2i.ZERO)
+	# Only the ring's own pixels are worked out one by one; outside it is cleared a row at a time.
 	for y in range(side):
-		for x in range(side):
-			var d: float = Vector2((x + 0.5) / side - 0.5, (y + 0.5) / side - 0.5).length()
+		var dy: float = (y + 0.5) / side - 0.5
+		var reach: int = ceili(sqrt(maxf(0.25 - dy * dy, 0.0)) * side) + 1
+		var clear_w: int = maxi(0, side / 2 - reach)
+		img.fill_rect(Rect2i(0, y, clear_w, 1), Color(0, 0, 0, 0))
+		img.fill_rect(Rect2i(side - clear_w, y, clear_w, 1), Color(0, 0, 0, 0))
+		var plain: int = int(sqrt(maxf(0.43 * 0.43 - dy * dy, 0.0)) * side) - 1   # half the untouched middle
+		var x: int = clear_w - 1
+		while x < side - clear_w - 1:
+			x += 1
+			if plain > 0 and x == side / 2 - plain:
+				x = side / 2 + plain
+			var d: float = Vector2((x + 0.5) / side - 0.5, dy).length()
 			var c: Color = img.get_pixel(x, y)
 			var band: float = smoothstep(0.43, 0.445, d) * (1.0 - smoothstep(0.485, 0.5, d))
 			c = c.lerp(GOLD, band)
