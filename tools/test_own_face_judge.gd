@@ -119,6 +119,15 @@ func _init() -> void:
 	check(is_equal_approx(_lr([seen_d, home_d, half], "d", ["changeling", "poisoner", "revenant", "scion"], false), dh), "a kept answer isn't used once the teller is believed less")
 	# The rule-only estimate the rest of the game asks (SourceDoubt, trust) agrees.
 	check(Live.view_face_chance(_view([own]), 1, "d") > 0.99 and Live.view_face_chance(_view([own]), 1, "c") < 0.01, "asked directly, that night's face was d's and nobody else's")
+	# A claim about a night no face was worn says nothing of the other nights, asked directly as in the model (Codex on #1340).
+	var clean: float = Live.view_face_chance(_view([]), 2, "c")
+	check(Live.view_face_chance(_view([own]), 2, "c") > clean * 1.2, "told of night 1, a stolen face is likelier on night 2 too")
+	check(is_equal_approx(Live.view_face_chance(_view([own, toll]), 2, "c"), clean), "but not when the Sexton tolled on night 1")
+	check(is_equal_approx(_lr([seen_c2, home_c2, own, toll], "c"), _lr([seen_c2, home_c2, toll], "c")), "nor in the movement model")
+	var late_own: Dictionary = _card("of3", "own_face", "d", "d", 3, "docks")
+	var known_dead: Dictionary = _view([late_own])
+	known_dead["faces_end"] = 3
+	check(is_equal_approx(Live.view_face_chance(known_dead, 2, "c"), clean), "nor when it's about a night the Changeling was known dead")
 	# Before the Demon's type is known each night is weighed apart: the claim is context for the others.
 	var by_id: Dictionary = {}
 	for c in [seen_d, seen_c2, own]:
@@ -185,5 +194,25 @@ func _init() -> void:
 		var b: float = believed.call(t)
 		print("trust %.1f: believed %.3f" % [t, b])
 		check(absf(b - t) < 0.002 and b < 1.0, "trusted at %.1f, believed as far" % t)
+	# Once a Sexton's toll that night is heard, the claim counts for nothing wherever it's read, even among
+	# cards that leave the toll out: the nights judged apart, a case's own, one card at a time (Codex on #1340).
+	var plan_of := func(me) -> Dictionary: return g._workshop_plans[me.id + ":good"].prepared.view
+	# About the second night, since no bell tolls on the first; an evil bluffer's word for it is enough.
+	g.w.day = 2
+	var told_2: Dictionary = Evidence.normalize_card({"kind": "own_face", "source": n.id, "subject": [n.id], "block": n.home_block, "day": 1, "phase": 3, "text": "told"})
+	Mind.ledger_hear(g.w, l, "podium:%s:%s" % [n.id, told_2.id], [], 0.9, [n.id, -1, "report"],
+		{"kind": "tell", "podium": "own_face", "text": "told", "workshop_card": told_2, "workshop_teller": n.id, "workshop_public": true})
+	var liar = g.w.living().filter(func(o): return o.is_evil())[0]
+	liar.claimed_role = "sexton"
+	var claim_2 := func() -> Array:
+		Mind.refresh_beliefs(g.w, l, "test")
+		Mind.flush_beliefs(g.w)
+		return plan_of.call(l).cards.filter(func(c): return c.kind == "own_face" and int(c.night) == 1)
+	var before_toll: Array = claim_2.call()
+	check(before_toll.size() == 1 and not Live.own_faces(before_toll).nights.is_empty(), "before any toll is heard, the claim counts")
+	Mind.apply_info(g.w, l, liar, {"role": "sexton", "day": 1, "fake": true, "data": {"night": 1}, "text": "I tolled the bell."}, 0.5)
+	var after_toll: Array = claim_2.call()
+	check(plan_of.call(l).cards.any(func(c): return str(c.get("role", "")) == "sexton" and c.kind == "report"), "the listener holds the toll")
+	check(after_toll.size() == 1 and float(after_toll[0].hearing_weight) == 0.0 and Live.own_faces(after_toll).nights.is_empty(), "read without the toll beside it, the claim still says nothing")
 	print("Own face in the judge: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)

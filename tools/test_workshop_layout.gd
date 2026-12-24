@@ -62,7 +62,7 @@ func _run() -> void:
 
 	# The rows.
 	check(_names(ed.top_row) == ["Add Premise", "Add Profile Info", "Solver Tools ▾"], "beside the title: %s" % str(_names(ed.top_row)))
-	check(_names(ed.bottom_row) == ["Clear Workshop", "Undo", "All cards", "Fit case", "Fullscreen"], "along the bottom: %s" % str(_names(ed.bottom_row)))
+	check(_names(ed.bottom_row) == ["Clear Workshop", "Undo", "All cards", "Fit case", "Fullscreen", "?"], "along the bottom: %s" % str(_names(ed.bottom_row)))
 	var pop: PopupMenu = ed.solver_menu.get_popup()
 	check(range(pop.item_count).map(func(i): return pop.get_item_text(i)) == ["Circumstantial Evidence", "Trace Solver", "Whereabouts Solver"], "Solver Tools lists all three")
 	check(range(pop.item_count).all(func(i): return pop.get_item_tooltip(i) != ""), "each with its tooltip")
@@ -72,7 +72,7 @@ func _run() -> void:
 	pop.id_pressed.emit(ed.SolverItem.TRACE)
 	pop.id_pressed.emit(ed.SolverItem.WHEREABOUTS)
 	check(asked == ["trace", "where"], "and opens them (%s)" % str(asked))
-	check(ed.selection_label.global_position.y == ed.context_label.global_position.y and ed.support_label.get_parent() == ed.context_label.get_parent(), "Selected and Ready share the Context row")
+	check(ed.support_label.get_parent() == ed.selection_label.get_parent(), "Selected and Ready share a row")
 	for width in [0.5, 0.36]:
 		m.case_view.workshop.set_fraction(width)
 		await _frames(6)

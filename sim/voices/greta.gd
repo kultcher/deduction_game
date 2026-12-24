@@ -301,6 +301,9 @@ const LINES = {
 	"meeting_note_anon": "I heard {a} and {b} were seen talking at {place}, {when}. Worth watching.",
 	"role_query_heard_tier0": "Heard of one. Not my place to say more.",
 	"role_query_source_only": "Between us, {who} is the {role}. What it showed them, I couldn't say.",
+	"defence_pair_other_private": "{source} said one of the two of us. Since it isn't me, stop wasting your time here and look at {other}.",   # Michael, Dec 23
+	"defence_group_named_private": "{source}'s reading covers a few of us. It isn't me, so stop wasting your time here and look at {others}.",
+	"defence_group_others_private": "{source}'s reading covers a whole crowd. It isn't me, so stop wasting your time here and look at the rest.",
 	"defence_pair_other": "{source} said one of the two of us. Since it isn't me, stop wasting rope here and look at {other}.",
 	"defence_group_named": "{source}'s reading covers a few of us. It isn't me, so stop wasting rope here and look at {others}.",
 	"defence_group_others": "{source}'s reading covers a whole crowd. It isn't me, so stop wasting rope here and look at the rest.",
@@ -392,6 +395,12 @@ const LINES = {
 	"confront_suggest_changeling": ["Not me on {block}. Maybe someone's wearing my face. Find out."],   # Michael, Dec 22
 	"suggest_changeling_public": "I was home on {night}, not on {block}. Either someone's lying, or something's going about with my face. Find out which.",   # Michael, Dec 22
 	"suggest_changeling_public_again": "How many times? I was home on {night}. If my face was on {block}, maybe ask what was wearing it.",   # Michael, Dec 23
+	# Backing a reason the town has already heard, at a nomination (Michael, Dec 23): agreement, nothing new.
+	"back_reading_against": "You all heard {reader}'s reading. I believe it, and it's no help to {target}.",
+	"back_sighting_against": "{witness} told you {target} was out on {night}. I believe it. Were none of you listening?",
+	"back_contradiction_against": "{target}'s story falls apart. You've all been told why, so stop pretending it doesn't.",
+	"back_reading_for": "Have you all forgotten {reader}'s reading? I haven't. It's in {target}'s favor.",
+	"back_home_for": "{witness} already told you {target} stayed in on {night}. I believe it. You might try it.",
 	"confront_deny": ["No. And I'd ask why {reader} says so."],
 	"confront_deny_plain": ["That reading's wrong. I'm not evil. Ask who'd want you to think so."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading had me with {dead}. The Demon took {dead}. Now it points at me. Convenient, and false."],   # Michael, Dec 12

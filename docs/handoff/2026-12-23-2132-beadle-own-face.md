@@ -1,6 +1,6 @@
 # "I saw my own face": meeting the Changeling in your own stolen face
 
-- **From:** Claude-Beadle, with Lantern's judge (`claude/own-face-judge`, `c350a835`) and Herald's lines
+- **From:** Claude-Beadle, with Lantern's judge (`claude/own-face-judge`, `5704a8dd`) and Herald's lines
 - **Base:** main after #1307 and #1329
 - **Status:** ready for review; golden moves in one game
 - **Next actor:** Bailiff. Lantern's window-alibi PR takes its baseline after this one
@@ -19,6 +19,8 @@
   whether the teller had been seen out.
 - **What it's worth** (Lantern; Michael's option 1, Dec 23). It's believed as far as the teller is trusted, it excuses that
   night only, and it makes their face at most three times as likely as usual to be the one worn. It earns no trust.
+  A claim about a night no face could have been worn (a toll, or the Changeling known dead) says nothing of any night
+  (Codex on #1340).
 
 New constants, both approved: `Tuning.Evil.OWN_FACE_FAKE_CHANCE` (0.25) and `Tuning.Workshop.OWN_FACE_EXCUSE_MAX` (3).
 

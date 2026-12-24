@@ -215,8 +215,8 @@ func _init() -> void:
 
 	commit_btn = Button.new()
 	commit_btn.name = "CommitTraceChain"
-	commit_btn.text = "Commit to Workshop"
-	commit_btn.tooltip_text = "Creates or updates a bundled Trace Chain node on the Case Workshop canvas with these traces and your discovered location receipts."
+	commit_btn.text = "Add to Workshop"
+	commit_btn.tooltip_text = "Put these traces into your case as one card."
 	commit_btn.pressed.connect(_on_commit)
 	footer.add_child(commit_btn)
 

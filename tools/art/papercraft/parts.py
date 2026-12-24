@@ -82,57 +82,74 @@ def interp(k, u):
 
 
 # --- mouths, laid along the portrait's own lip line
-m_ = K.MOUTH
-A = np.array(m_["start"], float)
-L = m_["length"]
-th = math.atan2(*m_["slope"])
-ex = np.array([math.cos(th), math.sin(th)])
-ey = np.array([-ex[1], ex[0]])
-U = np.linspace(0, 1, 60)
-M = m_["canvas"]
-col = m_["colours"]
-meta = {"mouths": dict(zip("xywh", M))}
-top = interp(m_["top"], U)
-mid = interp(m_["line"], U)
+m_ = K.MOUTH  # None when the mouths are supplied (pack.py)
+meta = {}
+if m_:
+    A = np.array(m_["start"], float)
+    L = m_["length"]
+    th = math.atan2(*m_["slope"])
+    ex = np.array([math.cos(th), math.sin(th)])
+    ey = np.array([-ex[1], ex[0]])
+    U = np.linspace(0, 1, 60)
+    M = m_["canvas"]
+    col = m_["colours"]
+    meta["mouths"] = dict(zip("xywh", M))
+    top = interp(m_["top"], U)
+    mid = interp(m_["line"], U)
 
 
-def mouth(n, opn, u0=0, u1=1, teeth=0, tongue=0, lift=0, thick=17, round_=0):
-    uu = u0 + (u1 - u0) * U
-    s = np.sin(np.pi * U)
-    lean = m_.get("lean", 0)
-    Q = lambda v: [A + ex * (L * a + lean * min(c, 0) * (1 - a)) + ey * c for a, c in zip(uu, v)]
-    t = top * (1 - round_) - round_ * 9 * s**0.6 - lift * s
-    m = mid * (1 - round_) - lift * s * 0.7
-    prof = interp(m_["opening"], U) if not round_ else s**0.6
-    lt = m + opn * prof
-    lb = lt + thick * (interp(m_["lower"], U) if not round_ else s**0.5)
-    c = C(*M)
-    poly = lambda a, z: Q(a) + Q(z)[::-1]
-    hole = c.paper(poly(m - 2, lt + 2), col["hole"], 4)
-    if tongue:
-        c.paper(
-            [
-                A
-                + ex * L * (u0 + (u1 - u0) * 0.43)
-                + ey * (m[26] + opn * 1.02)
-                + ex * (L * (u1 - u0) * 0.27 * math.cos(q))
-                + ey * (opn * 0.42 * math.sin(q))
-                for q in np.linspace(0, math.tau, 40)
-            ],
-            col["tongue"],
-            8,
-            0.3,
-            hole,
-        )
-    if teeth:
-        c.paper(poly(m - 3, m + teeth * np.minimum(1, prof * 1.6)), col["teeth"], 8, 0.45, hole)
-    c.paper(poly(lt, lb), col["lower"], 9, 0.22)
-    c.paper(poly(t, m + 1), col["upper"], 9, 0.3)
-    c.save(n)
+    def mouth(n, opn, u0=0, u1=1, teeth=0, tongue=0, lift=0, thick=17, round_=0, gap=None):
+        # gap=(from, to) opens only that stretch of the lips and leaves their corners shut where they rest, for lips
+        # framed by a beard: narrowing them whole with u0 and u1 pulls them off the frame (Michael, Dec 23)
+        uu = u0 + (u1 - u0) * U
+        s = np.sin(np.pi * U)
+        lean = m_.get("lean", 0)
+        Q = lambda v: [A + ex * (L * a + lean * min(c, 0) * (1 - a)) + ey * c for a, c in zip(uu, v)]
+        t = top * (1 - round_) - round_ * 9 * s**0.6 - lift * s
+        m = mid * (1 - round_) - lift * s * 0.7
+        prof = interp(m_["opening"], U) if not round_ else s**0.6
+        if gap:
+            prof = np.sin(np.pi * np.clip((U - gap[0]) / (gap[1] - gap[0]), 0, 1)) ** 1.3
+        lt = m + opn * prof
+        if "bottom" in m_:  # the lower lip's own edge, for a lip line too wavy to be copied down to it
+            lb = np.maximum(lt, interp(m_["bottom"], U) + opn * 0.75 * prof)
+        else:
+            lb = lt + thick * (interp(m_["lower"], U) if not round_ else s**0.5)
+        c = C(*M)
+        poly = lambda a, z: Q(a) + Q(z)[::-1]
+        crease = m_.get("crease", 0)  # a dark lip line that runs on past the lips at both corners
+        edge = 2 * np.minimum(1, s * 3) if crease else 2
+        hole = c.paper(poly(m - edge, lt + edge), col["hole"], 4)
+        if tongue:
+            c.paper(
+                [
+                    A
+                    + ex * L * (u0 + (u1 - u0) * 0.43)
+                    + ey * (m[26] + opn * 1.02)
+                    + ex * (L * (u1 - u0) * 0.27 * math.cos(q))
+                    + ey * (opn * 0.42 * math.sin(q))
+                    for q in np.linspace(0, math.tau, 40)
+                ],
+                col["tongue"],
+                8,
+                0.3,
+                hole,
+            )
+        if teeth:
+            c.paper(poly(m - 3, m + teeth * np.minimum(1, prof * 1.6)), col["teeth"], 8, 0.45, hole)
+        c.paper(poly(lt, lb), col["lower"], 9, 0.22)
+        c.paper(poly(t, m + 1), col["upper"], 9, 0.3)
+        if crease:
+            w = crease * (0.45 + 0.55 * np.abs(2 * U - 1) ** 3)
+            c.paper(poly(m - w, m + w), col["hole"], 0)
+            for q in (Q(m)[0], Q(m)[-1]):
+                a = np.linspace(0, math.tau, 16)
+                c.paper([q + crease * np.array([math.cos(t), math.sin(t)]) for t in a], col["hole"], 0)
+        c.save(n)
 
 
-for i, (_, args) in enumerate(m_["shapes"]):
-    mouth(f"mouth_{i + 1}", **args)
+    for i, (_, args) in enumerate(m_["shapes"]):
+        mouth(f"mouth_{i + 1}", **args)
 
 
 # --- eyelids: a skin plate that follows the lash line down behind the eye opening, and the lash

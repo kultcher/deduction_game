@@ -149,7 +149,8 @@ it means the game must teach its own way of thinking and make evidence very read
 
 - Each NPC has **at least one work slot**, known to the player; they can always be found
   and talked to at work then. Free slots are flexible and unannounced; deviation is
-  normal, so absence alone is not damning.
+  normal, so absence alone is not damning. Nobody spends both free parts of a day at home:
+  someone who stayed in that morning goes out that evening (Michael, Dec 23).
 - **Haunts:** each person has two favourite idle spots (40% of idle hours). Nobody's haunts
   are known at the start; asking someone about a person may reveal one or both. Searching a
   place names one of its regulars (once per place per game), and seeing someone idle at a
@@ -183,8 +184,9 @@ it means the game must teach its own way of thinking and make evidence very read
   Lamplighter on the lamp route). The Unrequited can be out for a private errand even
   without a walking gift. A Changeling can put someone else's face on a real outing.
 - A walker can be seen by someone out on their route (50%) or from a home window on it
-  (15%). Neighbours at home sometimes notice someone stayed in (20%): a weak, true
-  **witness alibi** card.
+  (15%). Neighbours at home sometimes notice someone stayed in (20%): a true
+  **witness alibi** card, which counts in full. The witness weighs it too, told or not, as much as
+  those it tells do (Michael, Dec 22 and 23; playtest 38229).
 - **Sightings are told from where you say you were.** From home: "from my window, I saw X
   leave their house"; out: "I saw X out on the Docks". Someone who claims home won't report
   what they saw on another block (a rattled few let it slip: a catchable contradiction).
@@ -403,7 +405,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Gift | Ability |
 |---|---|
 | Archivist | Starts knowing that one of two people is a particular minion. |
-| Augur | Each day from day 1, learns at the start of that night whether they crossed paths with the Demon in public on the same block that morning or afternoon. Marked may register as the Demon (50%). The reading names nobody; its card adds who your own sightings put on the Augur's block that phase ("Sightings: A, B +at least N unknowns"; #162). |
+| Augur | At the start of each night from day 1, learns how close it came to evil in its first free part of that day, at the place it spent it. Hot: the Demon was in the same building (the Demon learns of it too). Warm: the Demon was elsewhere on the block, or a Minion was in the building. Cold: neither. No reading if it spent that time at home. A Marked soul can register as the Demon, at the Storyteller's rate. The reading names nobody; its card adds who your own sightings put there ("Sightings: A, B +at least N unknowns"; #162). See [docs/roles/augur.md](docs/roles/augur.md). |
 | Chronicler | On night 2, learns three other people (living or dead): at case start, one was an ordinary townsperson, one carried a secret, one was a minion. Never holds a solo secret. |
 | Clerk | Starts knowing that one of two people holds a particular gift. |
 | Confessor | Each night (not the first), visits one living person in secret and learns whether their spirit is good. Evil and Marked souls return no memory of the visit. Is out at night. |
@@ -795,7 +797,9 @@ The meeting's `present` is the same act in public.
 - **The Case Workshop** (`ui/workshop_drawer.gd`, `ui/live_case_workshop.gd`) is a sheet
   over the board's right edge: a handle by default, free drag with snaps at half and full
   width. Double-click, drag or right-click adds a card; dragging it back out (or
-  right-click) removes it, with one step of undo. Clear Workshop takes everything off,
+  right-click) removes it, with one step of undo. Double-clicking a card on the sheet opens the tool
+  it was made in, or starts a link; its other actions are on its right-click menu, and a "?" lists the
+  shortcuts (Michael, Dec 23). Clear Workshop takes everything off,
   and Undo restores only what that removal took, preserving cards, links, and filings
   made since (#1295). Add Premise, Add Profile Info and Solver Tools (Circumstantial
   Evidence, Trace Solver, Whereabouts Solver) sit beside the title, the view buttons along the
@@ -842,7 +846,9 @@ The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd
   suspicious, a modifier holder, doesn't hold their claimed gift (off the menu; saved
   cases still evaluate), lied, truthful, misled, unreliable, and "was turned by the curse"
   (Michael, Nov 20: "these reports conflict" was removed, "is a Minion" folded into "is
-  evil" and "holds their claimed gift" merged into "is good"). "Was turned by the curse" names
+  evil" and "holds their claimed gift" merged into "is good"; Dec 23: "not the Demon" and
+  "has readings that don't fit together" came off the menu, and old cases with them still
+  evaluate). "Was turned by the curse" names
   the Revenant's turning itself: the person was good before the curse, evil only
   while it held, and good again after it, so their earlier and later word stands. "Evil
   during the curse" also allows that they were evil all along. It needs a public curse and
@@ -1333,7 +1339,8 @@ beyond a plain denial, and they keep to one account for that night.
   anyone, or isn't wholly closed today), otherwise denies it; evil bluffs Marked on the usual draw,
   in the same words, or says the reader is lying, their gift is turned, or simply denies it, each a
   logged lie; any other good soul gives the same three answers, drawn as evenly, since it knows the
-  reading is wrong and may take the reader for a liar (Michael, Dec 21). Pressed with a
+  reading is wrong and may take the reader for a liar (Michael, Dec 21). Over a pair or a group, "it
+  isn't me, look at the other" joins those answers where it fits (Michael, Dec 23). Pressed with a
   sighting it answers with "I was home", a Changeling or Confessor guess may replace "the witness
   is lying" where the script allows one. A denial or a guess leads into the usual gift answer, so
   nothing in it tells good from evil.
@@ -1538,6 +1545,12 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   three that are close enough to choose between, it marks down a death that would prove too much: the town trusts a murdered soul's
   readings, so each death is judged by how guilty it would leave evil looking, on the readings
   already shared (Michael, Dec 10; playtest 73881, note 8).
+  - **The same for every Demon (Michael, Dec 23):** "the general demon priority should be roughly the same for all demons,
+    unless their specific mechanics demand otherwise." The Breathstealer already picks its night victim by this list. The
+    Hexer has a shorter one for where it hexes, which looks only at claims and shared readings: decided, not brought into
+    line yet. The random victim among a hexed place's regulars is its own mechanic.
+  - **What evil hears in private counts just as it would in public** (Michael, Dec 23): decided, not live yet. That ends
+    the exception above for a reading told in private.
 - **After a failed kill**, the Demon avoids trying the same door while a protector might
   still save the target. A living person glimpsed there, a living Warden claimant, or
   room on the script for an unclaimed Warden can keep the penalty in place. The Demon
@@ -1651,11 +1664,19 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
      Lookout can press an already-stated walking-gift outing on the nominee's own
      block that night. The Lookout result and card now name residents present at nightfall
      who stayed home. The named list does not account for visitors arriving from another
-     block (#1201).
+     block (#1201). A reading that calls the nominee evil can always be put to them, even when
+     they've told the town everything (Michael, Dec 23; `Confront.town_reading`): they own the
+     Mark, which counts, or deny it in words only. Calling the reader a liar costs them the
+     reader's trust. A reading their defence has just answered can't be pressed again.
    - **Supporters:** bystanders can speak before the player's case or vote. They weigh what
      they know, what they risk exposing, and whether the nominee is in immediate danger.
      A Minion won't speak against its own Demon in this floor exchange, even if its
      good cover would; it may stay quiet instead. This isn't a rule about its ballot.
+     With no reason of their own to give, they may back one the town has already heard
+     (Michael, Dec 23; `MindSupport.heard_reason_against`, `heard_reason_for`): "I believe
+     Greta's reading. It counts against Jory." It has to be someone else's, told before the
+     town, and one they believe. Nobody weighs the reason again; it presses on the town as
+     any bystander's voice does.
    - **The player's turn:** present one filed case about the nominee (it doesn't spend the
      meeting's Present, and it's judged as a case at the podium), or Clemency. There is no
      bare statement for or against: speaking without a case only nudged the town (Michael,
@@ -1727,9 +1748,9 @@ current balance results. **[watch]**
   highlights their home, workplace, visible icon and known haunts. Block areas, streets, signs,
   lots and cottage spots live in the editable scene `ui/map_layout/map_layout.tscn`.
 - **Daytime conversations** (`ui/day_conversation_view.gd`): a visual-novel view with the
-  speaker's portrait in five expressions (neutral, warm, harsh, concerned, sorrowful) and
-  paced lines. When a line files evidence, a small numbered card marks it and points
-  to the board. Talks and searches in a building or the Town Hall sit in its interior; homes and
+  speaker as a paper puppet and paced lines. The puppet's face takes on the line's mood (neutral,
+  warm, harsh, concerned, sorrowful), and now and then they nod or raise their brows. When
+  a line files evidence, a small numbered card marks it and points to the board. Talks and searches in a building or the Town Hall sit in its interior; homes and
   crime scenes keep the blurred map.
 - **Headline notices** (`ui/headline_overlay.gd`): dawn, nightfall, deaths, nominations,
   executions, curses, burned totems and the end of the case, shown one at a time over the

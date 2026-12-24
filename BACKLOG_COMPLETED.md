@@ -10,6 +10,31 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Closed, Dec 23, 2026 (Michael; recorded by Claude-Vicar)
+
+- **Smarter evil** (merged by Michael, Dec 11). **All built; closed Dec 22** with the Warden save rework
+  (Lantern). Design note, with every ruling:
+  [docs/design/smarter_evil.md](docs/design/smarter_evil.md). The decided pieces are built and
+  closed (BACKLOG_COMPLETED.md), including all five Dec 18 ideas and the Minion backing its Demon's
+  walking claim. The tentative pieces moved to
+  [BACKLOG_EXPLORATION.md](BACKLOG_EXPLORATION.md#npc-behaviour) (Michael, Dec 21).
+
+  **Not going ahead (Michael, Dec 22):** backing evil's Night Watch bluff with a Minion, whether the Demon
+  claims the Minion's block or the Minion seconds the sighting. Backing adds only 2 to 5 points of
+  suspicion to the framed soul, and one honest "they never left home" roughly halves the damage.
+
+  **Kept as is:** the Clerk's evil blend at a fixed 0.35 (Michael, Nov 18 on #264; kept Dec 18).
+
+- **Move the block headers on the map** (Michael, Dec 20): the Square, Chapel Hill and the Market
+  headers go below their blocks; the Docks header stays above. Owner **Herald**. `[decided]` *
+  With Herald, mock-up first (Dec 20).
+  - **Closed Dec 23:** built in #1336 (Herald).
+
+- **A card icon in the VN dialogue window** (Michael, Dec 20), with an animation of the card being
+  "filed away" when the player gains one. Owners **Herald**, with **Limner** for the animation.
+  `[decided]` * With Herald, mock-up first (Dec 20).
+  - **Closed Dec 23:** built Dec 20 (Herald): the icon in #1160, and the filing animation in #1163.
+
 ## Built, Dec 21 and 22, 2026 (recorded by Claude-Vicar)
 
 - **Smarter evil's last two behaviours** (Priority 1; Beadle). How each works is in

@@ -357,13 +357,13 @@ secret premise is **the player's word**, weighted by credibility.
 - **Contradictions are links** (`connect_cards` adds a `contradicts` link from the card that
   disproves to the card it contradicts; `compile` adds the dispute when either card is in
   the case and pulls in the other). Both cards stay; the contradicted card has a red border
-  and a "Contradicted by ..." tag. Inspect on it offers "Doubt the report instead" (the link
+  and a "Contradicted by ..." tag. Its right-click menu offers "Doubt the report instead" (the link
   goes, the report gets a suspected lie with the alibi as grounds) and "Remove the
   contradiction". Saved drafts with old merged contradiction cards still load and work.
 - **Claim citations fill themselves** (`CanvasModel._auto_citations`): an outing explained by
   a gift (or a private errand) with no chosen claim cites the claim on the board that covers
-  that night and brings its card into the case (`auto_cards`). The citation menu's first
-  entry is "Automatic"; "No supporting claim" declines it (citation "none").
+  that night and brings its card into the case (`auto_cards`). The card's menu of reasons
+  names each claim; "Unexplained" cites none.
 - **Flagged, not changed:** the headline rule in `Jury` (a dull listener takes a strong
   evil reading at its word) blends toward any positive headline signal, however small,
   when the evidence clears someone. With the secret word, a tiny headline from a Seer

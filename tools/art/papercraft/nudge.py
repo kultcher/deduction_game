@@ -20,6 +20,7 @@ for l in D["layers"]:
     if "mask" in l.get("lid", {}):
         q *= cv2.imread(f"{b}/puppet/{l['lid']['mask']}")[..., :1].astype(np.float32) / 255
     IM[l["name"]] = q
+JAW = (0, 0.3, 0.8, 1, 0.9)  # how open each mouth is, as in ui/paper_puppet.gd
 GX, GY = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32))
 
 
@@ -39,6 +40,13 @@ def pose(tilt=0, shift=(0, 0), bend=0, blink=0, gaze=(0, 0), brow=0, mouth=0):
             x, y = x - gaze[0] * l["gaze"][0], y - gaze[1] * l["gaze"][1]
         if n.endswith("_brow"):
             y = y + brow
+        if "jaw" in l:
+            y = y - l["jaw"] * JAW[mouth]
+        if "sway" in l and bend:
+            rx, ry = l["pivot"]
+            t = math.radians(-l["sway"]["degrees"] * max(-1, min(1, bend)))
+            dx, dy = x - rx, y - ry
+            x, y = rx + dx * math.cos(t) - dy * math.sin(t), ry + dx * math.sin(t) + dy * math.cos(t)
         if "bend" in l and bend:
             rx, ry = l["bend"]["root"]
             dx, dy = x - rx, y - ry

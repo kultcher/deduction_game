@@ -349,6 +349,34 @@ static func mark_faces_end(view: Dictionary, me: String) -> void:
 static func faces_over(view: Dictionary, night: int) -> bool:
 	return view.has("faces_end") and night >= int(view.faces_end)
 
+## The nights in `view` no stolen face was worn: a Sexton's toll claimed (the Changeling walks in its own
+## face), or the Changeling known dead (mark_faces_end), as _pack_activity_cards has them. {night: true}.
+static func unworn_nights(view: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for c in view.get("cards", []):
+		if str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "sexton" and not bool(c.get("quoted", false)):
+			out[int(c.get("night", c.get("data", {}).get("night", -1)))] = true
+		elif str(c.get("kind", "")) == "own_face" and faces_over(view, int(c.get("night", -1))):
+			out[int(c.get("night", -1))] = true
+	return out
+
+## An "I saw my own face" about a night no face was worn is heard at nothing (its hearing weight, which
+## SharedLedger leaves at 0 for a card marked "no_face"). Settled here, on everything the listener holds,
+## because much of the judging sees only some of the cards (a night apart, a case's own, one left out) and
+## would miss the toll that rules the claim out; the weight is in every cache's key (Codex on #1340).
+static func mark_unworn_faces(view: Dictionary) -> void:
+	if not view.get("cards", []).any(func(c): return str(c.get("kind", "")) == "own_face"):
+		return
+	var none_worn: Dictionary = unworn_nights(view)
+	for c in view.cards:
+		if str(c.get("kind", "")) != "own_face":
+			continue
+		c.erase("no_face")
+		if none_worn.has(int(c.get("night", -1))):
+			c["no_face"] = true
+			c["hearing_weight"] = 0.0
+			c["base_hearing_weight"] = 0.0
+
 ## How far glimpses of `innocents` use up each night's one face: {night: the sum over them of
 ## 1/q - 1}, where q is the chance of that glimpse were it really them: out on that block on
 ## some errand, or the account no more than words (1 - its hearing weight). One glimpse each a
@@ -436,15 +464,15 @@ static func view_face_chance(view: Dictionary, night: int, person: String = "") 
 	var share: float = changeling_share(view)
 	if share <= 0.0 or night < 0 or faces_over(view, night):
 		return 0.0
-	for c in view.get("cards", []):
-		if str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "sexton" and not bool(c.get("quoted", false)) \
-				and int(c.get("night", c.get("data", {}).get("night", -1))) == night:
-			return 0.0
+	# An own-face claim about a night no face was worn says nothing of any night (Codex on #1340).
+	var none_worn: Dictionary = unworn_nights(view)
+	if none_worn.has(night):
+		return 0.0
 	var d_map: Dictionary = view.get("timeline", {}).get("deaths", {})
 	var deaths := PackedInt32Array()
 	for p in view.get("people", []):
 		deaths.append(int(d_map.get(str(p.get("id", "")), 2147483647)))
-	var own: Dictionary = own_faces(view.get("cards", []))
+	var own: Dictionary = own_faces(view.get("cards", []), none_worn)
 	var fc: float = face_chance(share_told(share, own, [person]), deaths, night)
 	var innocents: Array = face_innocents(view) if person != "" else []
 	if innocents.is_empty():

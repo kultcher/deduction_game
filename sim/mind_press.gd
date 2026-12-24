@@ -226,7 +226,7 @@ static func press(w, n, card: Dictionary, known_haunts: Dictionary = {}) -> Dict
 	# reader or "their gift misled them" leads into the usual gift answer below.
 	if kind == "info" and about_me:
 		var reader: String = w.by_id[str(card.get("source", ""))].name if w.by_id.has(str(card.get("source", ""))) else ""
-		var cf: Dictionary = Confront.reading(w, n, {"role": str(card.get("role", "")), "data": d, "day": int(card.get("day", -1))}, reader)
+		var cf: Dictionary = Confront.reading(w, n, {"role": str(card.get("role", "")), "data": d, "day": int(card.get("day", -1))}, reader, str(card.get("source", "")))
 		if not cf.is_empty():
 			lines.append(cf["line"])
 			if cf.get("done", false):

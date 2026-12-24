@@ -16,9 +16,11 @@ frames and expressions are a separate task, later.
 
 **In practice (Michael, Dec 22):** the skill didn't work well as a whole. Directing Nano Banana 3 by
 hand, one piece at a time, did: Agnes's layers came back lined up with her portrait to within a
-pixel or two. Her pieces were named, split and touched up by `tools/art/puppet_agnes_prep.py`,
-and `tools/art/build_puppet_agnes.gd` rigs them. The layer list below is still the guide to what a
-rig needs.
+pixel or two.
+
+**Replaced (Dec 23):** every puppet, Agnes included, is now cut from its portrait by script, with no
+image model; see [`papercraft_cutter.md`](papercraft_cutter.md). Only Agnes's talking mouths are still
+Michael's Nano Banana ones. The rest of this page is kept as a record.
 
 The skill, to paste into the model, follows.
 

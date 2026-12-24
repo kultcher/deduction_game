@@ -391,6 +391,12 @@ const LINES = {
 	"confront_suggest_changeling": ["It was not I on {block} on {night}. I wonder whether something wore my likeness."],   # Michael, Dec 22
 	"suggest_changeling_public": "On {night} I was at home, not on {block}. I must ask whether something went abroad in my likeness.",   # Michael, Dec 22
 	"suggest_changeling_public_again": "I repeat: on {night} I was at home. Is it not possible that something else walked {block} in my likeness?",   # Michael, Dec 23
+	# Backing a reason the town has already heard, at a nomination (Michael, Dec 23): agreement, nothing new.
+	"back_reading_against": "I credit {reader}'s reading. It counts against {target}.",
+	"back_sighting_against": "I accept {witness}'s word that {target} was abroad on {night}.",
+	"back_contradiction_against": "{target}'s account does not hold, for reasons we have already heard.",
+	"back_reading_for": "I credit {reader}'s reading, and it favors {target}.",
+	"back_home_for": "I accept {witness}'s word that {target} stayed in on {night}.",
 	"confront_deny": ["That is not so, whatever {reader} says of {night}."],
 	"confront_deny_plain": ["That reading is mistaken. I am not evil."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading paired me with {dead}, whom the Demon has since killed. It now indicts me, and it is false."],   # Michael, Dec 12

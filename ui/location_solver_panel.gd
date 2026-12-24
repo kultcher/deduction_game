@@ -105,7 +105,7 @@ func _init() -> void:
 	footer.add_child(summary_label)
 	commit_btn = Button.new()
 	commit_btn.name = "CommitWhereabouts"
-	commit_btn.text = "Commit to Workshop"
+	commit_btn.text = "Add to Workshop"
 	commit_btn.tooltip_text = "Adds (or updates) a Whereabouts card on the Case Workshop canvas, citing your record of that day and the sightings others told you."
 	commit_btn.pressed.connect(func():
 		if not question.is_empty():

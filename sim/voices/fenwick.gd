@@ -406,12 +406,20 @@ const LINES = {
 	"rebut_lied_about_me_private_unsure": ["I can't think why {liar} would say it. I was home on {night}.", "A mistake, perhaps. But it wasn't me. I was home on {night}."],
 	"confront_bluff_marked": ["A confession, then! {reader} reads true: I bear the Mark. A good man with a bad shadow, my friends."],   # Michael, Dec 12
 	"confront_reader_lying": ["{reader} is spinning you a tale, my friend, and a poor one."],
+	"confront_reader_lying_to_town": ["{reader} is spinning you all a tale, my friends, and a poor one."],   # Michael, Dec 23
 	"confront_gift_turned": ["{reader} believes every word, I'm sure. Their gift has simply been turned."],
 	"confront_suggest_confessor": ["Seen out on {night}? Then you saw the Confessor's handiwork, not mine."],
 	"confront_suggest_changeling": ["It wasn't me on {block} on {night}. Might someone have worn my face like a costume?"],   # Michael, Dec 22
 	"suggest_changeling_public": "On {block} on {night}? I was at home, friends! Might some Changeling have been playing my part?",   # Michael, Dec 22
 	"suggest_changeling_public_again": "My lines haven't changed, friends: on {night} I was at home! Perhaps a Changeling took my part on {block}?",   # Michael, Dec 23
+	# Backing a reason the town has already heard, at a nomination (Michael, Dec 23): agreement, nothing new.
+	"back_reading_against": "I'm with {reader} on this one! That reading casts {target} in a poor light.",
+	"back_sighting_against": "{witness} told us {target} was abroad on {night}, friends, and I believe the tale!",
+	"back_contradiction_against": "There's a hole in the plot of {target}'s tale, friends, and it's already been pointed out!",
+	"back_reading_for": "Remember {reader}'s reading, friends! I believe it, and it flatters {target}.",
+	"back_home_for": "By {witness}'s account, {target} never made an entrance on {night}! I believe it, friends.",
 	"confront_deny": ["No, my friend. Whatever {reader} says about {night}, it never happened."],
+	"confront_deny_to_town": ["No, my friends. Whatever {reader} says about {night}, there's no truth in it."],   # Michael, Dec 23
 	"confront_deny_plain": ["A false reading, my friends! I'm no villain."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading cast me alongside {dead}, and the Demon took {dead}. So the finger swings to me, and it's a false one."],   # Michael, Dec 12
 	"rebut_reading_demon_death_unsure": ["The Demon took {dead}, a tragedy. I can't untangle {liar}'s reading, but I'm not the villain of it."],

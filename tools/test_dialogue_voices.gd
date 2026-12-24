@@ -514,16 +514,18 @@ func _test_support_lines() -> void:
 
 
 func _test_voice_pack_completeness_and_symmetry() -> void:
-	var ref_keys: Array = Voices.VOICES["agnes"].keys()
+	# A voice may have its own words for the town, or for the player alone, where its usual line speaks to the
+	# other ("_to_town", "_private"; Michael, Dec 23). They aren't part of the shared set.
+	var ref_keys: Array = Voices.VOICES["agnes"].keys().filter(func(k): return not str(k).ends_with("_to_town"))
 	ref_keys.sort()
-	_check(ref_keys.size() == 427, "Agnes voice pack contains all 427 keys (got %d; +1 suggest_changeling_public_again (Michael, Dec 23), +3 own_face_watch, own_face_seen and own_face_answer (Michael, Dec 22), +1 suggest_changeling_public (Michael, Dec 22), +1 defence_lying_night (Michael, Dec 22), +2 chime_no_hang and chime_would_hang (Michael, Dec 22), +2 day_you_were_there and defence_framed (Michael, Dec 22), +2 present_accept_no_hang and present_reject_would_hang (Michael, Dec 22), +1 present_self_unsure (Michael, Dec 22), +1 meeting_relay_contest (Michael, Dec 21), +3 present_defend_partial/reject/open (Michael, Dec 21; playtest 35941, B1), +2 vote_yes_swing_close and vote_yes_close (Michael, Dec 18), +9 meeting beat, citations and answer disclosures (Michael, Dec 17), +17 taking stock (Michael, Dec 17), +15 NPC questions (Michael, Dec 17), +1 nominate_withheld_revenant (Michael, Dec 15), +3 present_partial_short/near/far (Michael, Dec 15), -1 role_query_not_me_leadin (unread since #990), +7 confront, +2 rebut_seen_out, +4 rebut_reading, +2 rebut_seen_elsewhere, +1 anger_broke_lookout, +1 sighting_borrowed_face, -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes, +9 support)" % ref_keys.size())
+	_check(ref_keys.size() == 432, "Agnes voice pack contains all 432 keys (got %d; +5 back_* (Michael, Dec 23), +1 suggest_changeling_public_again (Michael, Dec 23), +3 own_face_watch, own_face_seen and own_face_answer (Michael, Dec 22), +1 suggest_changeling_public (Michael, Dec 22), +1 defence_lying_night (Michael, Dec 22), +2 chime_no_hang and chime_would_hang (Michael, Dec 22), +2 day_you_were_there and defence_framed (Michael, Dec 22), +2 present_accept_no_hang and present_reject_would_hang (Michael, Dec 22), +1 present_self_unsure (Michael, Dec 22), +1 meeting_relay_contest (Michael, Dec 21), +3 present_defend_partial/reject/open (Michael, Dec 21; playtest 35941, B1), +2 vote_yes_swing_close and vote_yes_close (Michael, Dec 18), +9 meeting beat, citations and answer disclosures (Michael, Dec 17), +17 taking stock (Michael, Dec 17), +15 NPC questions (Michael, Dec 17), +1 nominate_withheld_revenant (Michael, Dec 15), +3 present_partial_short/near/far (Michael, Dec 15), -1 role_query_not_me_leadin (unread since #990), +7 confront, +2 rebut_seen_out, +4 rebut_reading, +2 rebut_seen_elsewhere, +1 anger_broke_lookout, +1 sighting_borrowed_face, -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes, +9 support)" % ref_keys.size())
 	for id in CAST_IDS:
 		# A voice may have a second line for a case that clears someone ("_clear") or for a night it
 		# refused to speak of ("_refused"), where its own ordinary line sounds wrong (playtest 32927).
-		var extra: Array = Voices.VOICES[id].keys().filter(func(k): return not ref_keys.has(k) and (str(k).ends_with("_clear") or str(k).ends_with("_refused")))
+		var extra: Array = Voices.VOICES[id].keys().filter(func(k): return not ref_keys.has(k) and ["_clear", "_refused", "_to_town", "_private"].any(func(x): return str(k).ends_with(x)))
 		for k in extra:
-			var base: String = str(k).trim_suffix("_clear").trim_suffix("_refused")
-			var slots_of := func(t: String) -> Array: return ["{target}", "{demon}", "{accomplice}", "{rival}"].filter(func(sl): return sl in t)
+			var base: String = str(k).trim_suffix("_clear").trim_suffix("_refused").trim_suffix("_to_town").trim_suffix("_private")
+			var slots_of := func(t: String) -> Array: return ["{target}", "{demon}", "{accomplice}", "{rival}", "{source}", "{other}", "{others}"].filter(func(sl): return sl in t)
 			_check(ref_keys.has(base) and slots_of.call(str(Voices.VOICES[id][k])) == slots_of.call(str(Voices.VOICES[id].get(base, ""))), "%s's %s stands in for a line with the same names" % [id, k])
 		var ks: Array = Voices.VOICES[id].keys().filter(func(k): return k != "target_epithets" and not extra.has(k))
 		ks.sort()
@@ -555,6 +557,12 @@ func _test_voice_pack_completeness_and_symmetry() -> void:
 	# Wondering aloud, to the town, if a Changeling explains a sighting (Michael, Dec 22): good and evil alike.
 	all_string_keys["suggest_changeling_public"] = {"block": "Mill Lane", "night": "the second night"}
 	all_string_keys["suggest_changeling_public_again"] = {"block": "Mill Lane", "night": "the second night"}   # said once already at this meeting (Michael, Dec 23)
+	# Backing a reason the town has already heard (Michael, Dec 23): good and evil alike.
+	all_string_keys["back_reading_against"] = {"target": "Merrin", "reader": "Edda"}
+	all_string_keys["back_sighting_against"] = {"target": "Merrin", "witness": "Hollis", "night": "the second night"}
+	all_string_keys["back_contradiction_against"] = {"target": "Merrin"}
+	all_string_keys["back_reading_for"] = {"target": "Merrin", "reader": "Edda"}
+	all_string_keys["back_home_for"] = {"target": "Merrin", "witness": "Hollis", "night": "the second night"}
 	# Filling a quiet meeting (Michael, Nov 20): any speaker, evil included, so no slots.
 	all_string_keys["silence_breaker"] = {}
 	# Night-sighting rebuttals (Michael, Nov 20): block terms, said by good and evil alike.

@@ -173,25 +173,19 @@ func _ui(g, report_id: String, trace_id: String) -> void:
 	editor.board.selected = headline
 	editor._session_changed()
 	check(editor.support_label.text.begins_with("Ready") or "listeners" in editor.support_label.text, "supported reading case has a visible evaluator label")
-	editor._open_answer("e:" + report_id)
-	check(editor.case_box.get_child_count() > 0, "reading answers open using live people and receipts")
-	editor.answer_window.hide()
 	editor.add_evidence(trace_number)
 	check(editor.board.nodes.has("e:" + trace_id), "unsupported evidence can also be transferred explicitly")
 	editor.board.connect_cards("e:" + trace_id, headline)
 	editor.board.selected = headline
 	editor._session_changed()
-	check("can't be judged" in editor.support_label.text and "trace" in editor.support_label.tooltip_text, "mixed graph warning is visible without running a preview (reasons in the tooltip)")
-	check("blocked in ordinary play" in editor.support_label.tooltip_text, "the tooltip names the actual submission behaviour")
+	check("can't be judged" in editor.support_label.text and "card the town can't judge" in editor.support_label.tooltip_text, "mixed graph warning is visible without running a preview (what to do is in the tooltip)")
+	check("can't be presented" in editor.support_label.tooltip_text, "the tooltip names the actual submission behaviour")
 	var support_state = JSON.stringify([g.board, g.w.rng.state, g.w.npcs.map(func(n): return [n.trust, n.suspicion, n.ledger])])
 	editor._support_details()
-	check("UNSUPPORTED" in editor.result_output.text and "blocked in ordinary play" in editor.result_output.text and not "Fallback evaluates" in editor.result_output.text, "support review does not advertise a fallback that ordinary submission will block")
+	check("UNSUPPORTED" in editor.result_output.text and "can't be presented" in editor.result_output.text and not "Fallback evaluates" in editor.result_output.text, "support review does not advertise a fallback that ordinary submission will block")
 	editor.preview_window.hide()
 	editor._session_changed()
 	check(support_state == JSON.stringify([g.board, g.w.rng.state, g.w.npcs.map(func(n): return [n.trust, n.suspicion, n.ledger])]), "support wording changes no evidence, RNG or beliefs")
-	editor._open_answer("e:" + trace_id)
-	check(editor.case_box.get_child_count() > 0, "unsupported card can be inspected without fixture logic")
-	editor.answer_window.hide()
 	editor._store()
 	var saved = editor.board.export_data()
 	var generated = GameBoard.add_card(g, {"kind": "trace", "source": "player", "subject": [], "day": 2, "phase": 0, "block": "docks", "text": "New scene evidence, not selected for Workshop."})
@@ -296,18 +290,12 @@ func _main_ui() -> void:
 	LiveWorkshopFields.set_premise_field(editor, editor.case_root, "person", editor.board._default_target())
 	check(editor.g == main.g and editor.board.view.get("live", false), "main menu opens the live editor rather than the fixture canvas")
 	check(main.get_window().gui_embed_subwindows, "Workshop dialogs are embedded in the game window")
-	check([editor.answer_window, editor.preview_window, editor.context_menu].all(func(window): return window.transient and not window.transient_to_focused and window.is_embedded()), "live answer, results and context windows are embedded transient dialogs")
+	check([editor.preview_window, editor.context_menu, editor.shortcuts_panel].all(func(window): return window.transient and not window.transient_to_focused and window.is_embedded()), "the results, context and shortcuts windows are embedded transient dialogs")
 	check(not main.g.prediction_spoiled, "opening the live editor does not enable debug spoilers")
 	var number: int = main.g.board[0].n
 	main.case_view.show_card_menu(number, Vector2i(200, 200))
 	main.case_view.card_menu.id_pressed.emit(main.case_view.CardAction.WORKSHOP)
 	check(editor.board.selected == "e:" + Live.Evidence.normalize_card(main.g.board[number - 1]).id, "case-board context action focuses the same original evidence in the live editor")
-	editor._open_answer(editor.board.selected)
-	await process_frame
-	main.get_window().grab_focus()
-	await process_frame
-	check(editor.answer_window.visible, "answer panel stays open when the game window regains focus")
-	editor.answer_window.close_requested.emit()
 	editor.board.connect_cards(editor.board.selected, editor.case_root)
 	editor.board.selected = editor.case_root
 	main.g.state = "talk"

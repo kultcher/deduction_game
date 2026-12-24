@@ -386,13 +386,22 @@ const LINES = {
 	"rebut_lied_about_me_private_unsure": ["I'll not guess at {liar}'s reasons. I was home on {night}; that's what I know.", "Wrong, whatever the reason. I was home on {night}."],
 	"confront_bluff_marked": ["Aye, {reader}'s reading is true. I carry the Mark. Good as ever underneath, mind."],   # Michael, Dec 12
 	"confront_reader_lying": ["{reader}'s not telling you straight, love."],
+	"confront_reader_lying_to_town": ["{reader}'s not telling it straight, and I'd say so to their face."],   # Michael, Dec 23
 	"confront_gift_turned": ["{reader}'s honest enough, but their gift's been turned."],
 	"confront_suggest_confessor": ["If anyone saw me on {night}, that's the Confessor's doing."],
 	"confront_suggest_changeling": ["Weren't me on {block} that night, dear. I do wonder if something borrowed my face."],   # Michael, Dec 22
 	"suggest_changeling_public": "I was home on {night}, not traipsing about {block}. Makes me wonder if something's borrowed my face.",   # Michael, Dec 22
 	"suggest_changeling_public_again": "Same as I told you before: home on {night}. If that was my face on {block}, maybe something had borrowed it.",   # Michael, Dec 23
+	# Backing a reason the town has already heard, at a nomination (Michael, Dec 23): agreement, nothing new.
+	"back_reading_against": "I'll take {reader}'s reading as good. It does {target} no favors.",
+	"back_sighting_against": "If {witness} said {target} was out on {night}, that's good enough for me.",
+	"back_contradiction_against": "{target}'s story has a hole in it, and we've all been shown where.",
+	"back_reading_for": "{reader}'s reading is good enough for me, and it's kind to {target}.",
+	"back_home_for": "{witness} told us {target} was tucked up at home on {night}, and I believe it.",
 	"confront_deny": ["No, dear. Whatever {reader} says about {night}, it isn't so."],
+	"confront_deny_to_town": ["It isn't so, whatever {reader} says about {night}. Hear me, all of you."],   # Michael, Dec 23
 	"confront_deny_plain": ["That reading's wrong, love. I'm not evil."],   # Michael, Dec 12
+	"confront_deny_plain_to_town": ["That reading's wrong. I'm not evil, and I'll say it to all of you."],   # Michael, Dec 23
 	"rebut_reading_demon_death": ["{liar}'s reading put me with {dead}, and the Demon took {dead}. Leaves me, and it's wrong. Let's not waste the evening."],   # Michael, Dec 12
 	"rebut_reading_demon_death_unsure": ["The Demon took {dead}, rest them. I can't account for {liar}'s reading, but it isn't me."],
 	"rebut_reading_cleared": ["{liar}'s reading had me with {cleared}, and {cleared}'s proven good. So it's me, it says, and it's wrong."],

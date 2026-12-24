@@ -5,9 +5,7 @@ extends "res://workshop/live_activity_pack.gd"
 static var _factor_handles: Dictionary = {}
 static var _factor_handle_cap: int = 2048
 static var _factor_clear_pending: bool = false
-static var _contest_prof_cache: Dictionary = {}
 static var _contests_result_cache: Dictionary = {}
-static var _scion_side_cache: Dictionary = {}
 static var _mru_factor = null
 static var _mru_handle: int = -1
 static var _mru_epoch: int = -1
@@ -235,7 +233,10 @@ static func _factors_core(view: Dictionary, cards: Array, observations: Array) -
 	var ids: Array = view.people.map(func(p): return p.id)
 	var env: Dictionary = _pack_view_env(view, ids)
 	var role_tok_map: Dictionary = {}
-	var packed_checked: Dictionary = _pack_activity_cards(ids, env.homes, checked, {}, role_tok_map, view.get("chronology", {}).get("curse", {}), env.get("summon", []), env.get("face", {}))
+	# Pack checked uncompacted once per view: cards occupy 0..cards.size()-1, inferred-out cards
+	# follow at cards.size()..base_cards-1, and summons follow at base_cards. Shared by
+	# LiveAllProfiles, contests, scene/monitor tables, and Scion splits.
+	var packed_checked: Dictionary = _pack_activity_cards(ids, env.homes, checked, {}, role_tok_map, view.get("chronology", {}).get("curse", {}), env.get("summon", []), env.get("face", {}), false)
 	var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 	SolverBackend.record_boundary_call("LiveActivity.factors_profiles", pack_u)
 
@@ -269,11 +270,12 @@ static func _factors_core(view: Dictionary, cards: Array, observations: Array) -
 		for i in range(n):
 			profiles[i]["unrequited"] = raw_u[i]
 
+	var shared_fm: Dictionary = {}
 	var guards: Dictionary = _quiet_guards(view, ids, env, cards, packed_checked, stride) if quiet_guards_enabled else {}
-	var contests: Array = _sighting_contests(view, ids, env, cards, checked, profiles, guards.get("items", []), packed_checked) if sighter_contests_enabled else []
+	var contests: Array = _sighting_contests(view, ids, env, cards, checked, profiles, guards.get("items", []), packed_checked, shared_fm) if sighter_contests_enabled else []
 	var scene_tables: Array = _build_scene_tables_cs(view, ids, env, checked, packed_checked)
 	var monitor_tables: Array = _build_monitor_tables_cs(view, ids, env, checked, packed_checked)
-	var scion_splits: Array = _scion_succession_splits_cs(view, ids, env, checked, guards.get("items", []))
+	var scion_splits: Array = _scion_succession_splits_cs(view, ids, env, checked, guards.get("items", []), packed_checked, shared_fm)
 	var result: Array = [{"origin": "movement_model", "joint_live": true, "target": "", "log2_ratio": 1.0,
 		"label": "Movement / trace: joint live comparison", "profiles": profiles, "scene_tables": scene_tables, "monitor_tables": monitor_tables, "scion_splits": scion_splits,
 		"cards": observations.map(func(c): return c.id), "note": "One joint comparison; persistent activity and evening habits. Unknown passers remain possible. Activity rates and background contamination are experimental priors, not calibrated guilt probabilities."}]
@@ -391,7 +393,7 @@ static func _guard_alt(items: Array, env: Dictionary, packed: Dictionary, includ
 ## against a person's own home alibi convicted the alibi-giver alone (Tally, Nov 11: evil's
 ## fake sightings of good stay-at-homes). At most SIGHTER_CONTEST_MAX sighters a person,
 ## the most-cited first, and one watcher whose list leaves the person out. The Scion's split branches keep their usual profiles.
-static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, cards: Array, checked: Array, profiles: Array, guard_items: Array = [], packed_checked: Dictionary = {}) -> Array:
+static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, cards: Array, checked: Array, profiles: Array, guard_items: Array = [], packed_checked: Dictionary = {}, shared_fm: Dictionary = {}) -> Array:
 	var n: int = ids.size()
 	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
 	var cr_key: String = ""
@@ -417,10 +419,11 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 				if not seen_meta.has(hwk):
 					seen_meta[hwk] = true
 					contest_cards.append(hw_tok)
+		var forced_out_ids: Array = checked.slice(cards.size()).map(func(x): return str(x.get("id", "")))
 		cr_key = SolverBackend.cache_key([
 			ids, env, curse, int(view.get("evil_count", 1)), view.get("own_home", {}),
 			changeling_share(view) > 0.0, summon_reach(view),
-			packed_checked.ints, packed_checked.doubles,
+			forced_out_ids,
 			profiles, guard_items, contest_cards
 		])
 		if _contests_result_cache.has(cr_key):
@@ -513,65 +516,63 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 	var has_curse: bool = env.has_curse
 	var stride: int = 4 if has_curse else 3
 	var bridge = SolverBackend._bridge()
-	var alt_cache: Dictionary = {}   # [full sighters, cursed-only sighter] -> raw profiles
-	var guard_cache: Dictionary = {}   # the same key -> the guard subsets' demon columns
-	var minus_cache: Dictionary = {}   # the same key -> the cards left, with the outings they force
-	var told_cache: Dictionary = {}   # the same key -> the cards left
 	# The balance C is an outsider's: how often an honest sighter would report this, from what
 	# anyone could know. The listener's own knowledge of its nights (known_self cards) stays
 	# out of it; otherwise knowing a sighting of itself is false would make an honest one
 	# impossible, and the invented one with it (Beadle, Nov 17: an evil Medium's
 	# invented relay of a home-staying listener counted almost nothing against them).
 	var private_ids: Array = cards.filter(func(x): return x.get("known_self", false)).map(func(x): return str(x.get("id", "")))
-	# Precompute env + per-card digests once per call so subset cache keys avoid re-hashing full dicts.
-	var env_key: String = SolverBackend.cache_key([ids, env, curse])
-	var card_sig_by_id: Dictionary = {}
-	var ambig_id: Dictionary = {}
-	for ci in range(cards.size()):
-		var cid: String = str(cards[ci].get("id", ""))
-		var csig: String = SolverBackend.cache_key(cards[ci])
-		if ambig_id.has(cid):
-			continue
-		if card_sig_by_id.has(cid) and str(card_sig_by_id[cid]) != csig:
-			ambig_id[cid] = true
-			card_sig_by_id.erase(cid)
-		else:
-			card_sig_by_id[cid] = csig
-	var sigs_of: Callable = func(cs: Array) -> Array:
-		var out_s: Array = []
-		out_s.resize(cs.size())
-		for i in range(cs.size()):
-			var x: Dictionary = cs[i]
-			var xid: String = str(x.get("id", ""))
-			if xid.begins_with("inferred-out:") and str(x.get("source", "")) == "evidence":
-				out_s[i] = "io:%s:%s" % [x.get("subject", ""), x.get("night", -1)]
-			elif card_sig_by_id.has(xid):
-				out_s[i] = card_sig_by_id[xid]
-			else:
-				out_s[i] = SolverBackend.cache_key(x)
-		return out_s
-	var outsider_cache: Dictionary = {}  # same keys, without the private cards
-	var outsider_with: Dictionary = {}   # private ids -> everyone's profiles without those cards
 	# So does what the listener saw for itself, where it disproves a teller's vouch: the liar didn't
 	# know they'd been watched. Counted in, it made the invented vouch as unlikely as an honest one,
 	# and 5 of 17 disproved vouches made their liar look more honest (Michael, Dec 22: fix it).
 	var disproved: Dictionary = _disproved_vouches(view, checked)
+	# Own-face rules read own_faces/share_told/face_told/says_there (PR #1340); keep one copy
+	# of those rules in GDScript (Lantern on #1338).
+	var has_own_face: bool = float(env.get("face", {}).get("share", 0.0)) > 0.0 and cards.any(func(c): return str(c.get("kind", "")) == "own_face" and not bool(c.get("quoted", false)))
+	var batch_out: Array = _sighting_contests_slow(view, ids, env, cards, checked, curse, profiles, guard_items, by_person, silent, cursed_by, private_ids, disproved, has_curse, stride, bridge) if has_own_face \
+		else _sighting_contests_cs_batch(view, ids, env, cards, checked, curse, profiles, guard_items, by_person, silent, cursed_by, private_ids, disproved, has_curse, stride, bridge, packed_checked, shared_fm)
+	if cr_key != "":
+		if _contests_result_cache.size() >= 2048:
+			SolverBackend.evict_half(_contests_result_cache)
+		_contests_result_cache[cr_key] = batch_out
+	return batch_out
+
+
+## GDScript fallback for sighting contests when an unquoted own_face claim is in play
+## with a Changeling on the script (Lantern on #1338). Also used as the parity test oracle.
+static func _sighting_contests_slow(
+	view: Dictionary,
+	ids: Array,
+	env: Dictionary,
+	cards: Array,
+	checked: Array,
+	curse: Dictionary,
+	profiles: Array,
+	guard_items: Array,
+	by_person: Dictionary,
+	silent: Dictionary,
+	cursed_by: Dictionary,
+	private_ids: Array,
+	disproved: Dictionary,
+	has_curse: bool,
+	stride: int,
+	bridge
+) -> Array:
+	var n: int = ids.size()
+	var alt_cache: Dictionary = {}   # [full sighters, cursed-only sighter] -> raw profiles
+	var guard_cache: Dictionary = {}   # the same key -> the guard subsets' demon columns
+	var minus_cache: Dictionary = {}   # the same key -> the cards left, with the outings they force
+	var told_cache: Dictionary = {}   # the same key -> the cards left
+	var outsider_cache: Dictionary = {}  # same keys, without the private cards
+	var outsider_with: Dictionary = {}   # private ids -> everyone's profiles without those cards
 	var outsider_profiles: Callable = func(private: Array) -> PackedFloat64Array:
 		var pkey: String = str(private)
 		if not outsider_with.has(pkey):
 			var outside: Array = (checked if private.size() == private_ids.size() else _with_forced(view, cards.filter(func(x): return str(x.get("id", "")) not in private))) \
 				.filter(func(x): return str(x.get("id", "")) not in private)
-			var ow_key: String = SolverBackend.cache_key([env_key, sigs_of.call(outside)])
-			if _contest_prof_cache.has(ow_key):
-				outsider_with[pkey] = _contest_prof_cache[ow_key]
-				SolverBackend.lru_touch(_contest_prof_cache, ow_key, outsider_with[pkey])
-			else:
-				var p_out: Dictionary = _pack_activity_cards(ids, env.homes, outside, {}, {}, curse, env.get("summon", []), env.get("face", {}))
-				outsider_with[pkey] = bridge.LiveAllProfiles(env.has_curse, env.homes, env.deaths, env.demon_events, env.has_curse, env.curse_from, env.curse_until,
-					p_out.ints, p_out.doubles)
-				if _contest_prof_cache.size() >= 8192:
-					SolverBackend.evict_half(_contest_prof_cache)
-				_contest_prof_cache[ow_key] = outsider_with[pkey]
+			var p_out: Dictionary = _pack_activity_cards(ids, env.homes, outside, {}, {}, curse, env.get("summon", []), env.get("face", {}))
+			outsider_with[pkey] = bridge.LiveAllProfiles(env.has_curse, env.homes, env.deaths, env.demon_events, env.has_curse, env.curse_from, env.curse_until,
+				p_out.ints, p_out.doubles)
 		return outsider_with[pkey]
 	var evil_n: float = float(view.get("evil_count", 1))
 	var weights: Array = [maxf(0.0, 1.0 - evil_n / float(n)), maxf(0.0, evil_n - 1.0) / float(n), 1.0 / float(n)]
@@ -598,24 +599,11 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 				return not (movement and (src in full_ids or rel in full_ids or ((src == cursed_id or rel == cursed_id) and _told_cursed(curse, c)))))
 			told_cache[key] = minus
 			minus = _with_forced(view, minus)  # Forced outings re-inferred from what's left.
-			var alt_pkey: String = SolverBackend.cache_key([env_key, sigs_of.call(minus)])
-			var packed_minus: Dictionary = {}
-			if _contest_prof_cache.has(alt_pkey):
-				var alt_hit: PackedFloat64Array = _contest_prof_cache[alt_pkey]
-				SolverBackend.lru_touch(_contest_prof_cache, alt_pkey, alt_hit)
-				alt_cache[key] = alt_hit
-			else:
-				packed_minus = _pack_activity_cards(ids, env.homes, minus, {}, {}, curse, env.get("summon", []), env.get("face", {}))
-				var alt_raw: PackedFloat64Array = bridge.LiveAllProfiles(
-					has_curse, env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
-					packed_minus.ints, packed_minus.doubles)
-				if _contest_prof_cache.size() >= 8192:
-					SolverBackend.evict_half(_contest_prof_cache)
-				_contest_prof_cache[alt_pkey] = alt_raw
-				alt_cache[key] = alt_raw
+			var packed_minus: Dictionary = _pack_activity_cards(ids, env.homes, minus, {}, {}, curse, env.get("summon", []), env.get("face", {}))
+			alt_cache[key] = bridge.LiveAllProfiles(
+				has_curse, env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
+				packed_minus.ints, packed_minus.doubles)
 			if not guard_items.is_empty():
-				if packed_minus.is_empty():
-					packed_minus = _pack_activity_cards(ids, env.homes, minus, {}, {}, curse, env.get("summon", []), env.get("face", {}))
 				# With quiet-night guards, the same alternative with each guard subset's attacks
 				# (Codex on #243): removing a witness's sightings keeps the guards' evidence.
 				guard_cache[key] = _guard_alt(guard_items, env, packed_minus, has_curse, stride)
@@ -626,25 +614,14 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 			# in, where no stolen face was possible, the glimpse came back as "someone was out".
 			var minus_out: Array = minus_cache[key].filter(func(x): return str(x.get("id", "")) not in private) if private.size() == private_ids.size() \
 				else _with_forced(view, told_cache[key].filter(func(x): return str(x.get("id", "")) not in private))
-			var out_pkey: String = SolverBackend.cache_key([env_key, sigs_of.call(minus_out)])
-			if _contest_prof_cache.has(out_pkey):
-				var out_hit: PackedFloat64Array = _contest_prof_cache[out_pkey]
-				SolverBackend.lru_touch(_contest_prof_cache, out_pkey, out_hit)
-				outsider_cache[out_key] = out_hit
-			else:
-				var packed_out: Dictionary = _pack_activity_cards(ids, env.homes, minus_out, {}, {}, curse, env.get("summon", []), env.get("face", {}))
-				var out_raw: PackedFloat64Array = bridge.LiveAllProfiles(
-					has_curse, env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
-					packed_out.ints, packed_out.doubles)
-				if _contest_prof_cache.size() >= 8192:
-					SolverBackend.evict_half(_contest_prof_cache)
-				_contest_prof_cache[out_pkey] = out_raw
-				outsider_cache[out_key] = out_raw
+			var packed_out: Dictionary = _pack_activity_cards(ids, env.homes, minus_out, {}, {}, curse, env.get("summon", []), env.get("face", {}))
+			outsider_cache[out_key] = bridge.LiveAllProfiles(
+				has_curse, env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
+				packed_out.ints, packed_out.doubles)
 		var raw: PackedFloat64Array = alt_cache[key]
 		var b: int = pi * stride
 		var alt: Array = [raw[b], raw[b + 1], raw[b + 2], raw[b + 3] if has_curse else 0.0]
-		var with_: Array = [float(profiles[pi].good), float(profiles[pi].minion), float(profiles[pi].demon)]
-		var with_c: Array = with_
+		var with_c: Array = [float(profiles[pi].good), float(profiles[pi].minion), float(profiles[pi].demon)]
 		var alt_c: Array = alt
 		if not private.is_empty():
 			var raw_o: PackedFloat64Array = outsider_cache[out_key]
@@ -701,10 +678,272 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 				per.append(alt_of.call(pi, full, sighters[j]))
 			conv.append(per)
 		out.append({"person": pi, "sighters": sighters, "subsets": subsets, "converted": conv})
-	if cr_key != "":
-		if _contests_result_cache.size() >= 2048:
-			SolverBackend.evict_half(_contests_result_cache)
-		_contests_result_cache[cr_key] = out
+	return out
+
+
+## Single C# batch for sighting contests: handles alt_of, quiet-night guards (Codex on #243),
+## witness vouches (Codex on #993), silent watcher slots (#1238), stolen-face recomputation,
+## dynamic alibi/refusal out-rates, and unbounded outsider exclusions (known_self cards,
+## Beadle Nov 17; disproved vouches, Michael Dec 22; forced outings re-inferred, review of #1252).
+static func _sighting_contests_cs_batch(
+	view: Dictionary,
+	ids: Array,
+	env: Dictionary,
+	cards: Array,
+	checked: Array,
+	curse: Dictionary,
+	profiles: Array,
+	guard_items: Array,
+	by_person: Dictionary,
+	silent: Dictionary,
+	cursed_by: Dictionary,
+	private_ids: Array,
+	disproved: Dictionary,
+	has_curse: bool,
+	stride: int,
+	bridge,
+	packed_checked: Dictionary = {},
+	shared_fm: Dictionary = {}
+) -> Array:
+	var n: int = ids.size()
+	assert(n <= 30)
+	var t0: int = Time.get_ticks_usec() if SolverBackend.profiling_enabled else 0
+	var nw_err: float = float(Tuning.Workshop.NIGHTWATCH_REPORT_ERROR)
+	var fm: Dictionary = _ensure_card_face_meta(shared_fm, ids, env, checked, nw_err)
+	var face_cfg: Dictionary = fm.face_cfg
+	var face_share: float = fm.face_share
+	var face_ends: int = fm.face_ends
+	var face_after_end: float = fm.face_after_end
+	var innocents_mask: int = fm.innocents_mask
+	var face_idle: PackedInt32Array = fm.face_idle
+	var id_idx: Dictionary = fm.id_idx
+	var card_raw_err: PackedFloat64Array = fm.card_raw_err
+	var card_meta: PackedInt32Array = fm.card_meta
+	var c_count: int = cards.size()
+	var card_rem_mask := PackedInt32Array()
+	var card_cur_mask := PackedInt32Array()
+	card_rem_mask.resize(c_count)
+	card_cur_mask.resize(c_count)
+	var card_indices_by_id: Dictionary = {}
+	for ci in range(c_count):
+		var c: Dictionary = cards[ci]
+		var cid: String = str(c.get("id", ""))
+		if not card_indices_by_id.has(cid):
+			card_indices_by_id[cid] = []
+		card_indices_by_id[cid].append(ci)
+		var ck: String = str(c.get("kind", ""))
+		var src: String = str(c.get("source", ""))
+		var rel: String = str(c.get("relay_source", "~"))
+		var si: int = int(id_idx.get(src, -1))
+		var ri: int = int(id_idx.get(rel, -1)) if c.has("relay_source") else -1
+		var is_cursed: bool = _told_cursed(curse, c)
+		var rm: int = 0
+		var cm: int = 0
+		if ck == "alibi" and c.has("relay_source") and not c.get("quoted", false):
+			if ri >= 0:
+				rm |= 1 << ri
+				if is_cursed:
+					cm |= 1 << ri
+		elif ck == "alibi" and not c.get("quoted", false) and str(c.get("subject", "")) != src:
+			if si >= 0:
+				rm |= 1 << si
+				if is_cursed:
+					cm |= 1 << si
+		else:
+			var movement: bool = ck == "sighting" or (ck == "report" and str(c.get("role", "")) in ["nightwatch", "confessor"]) or _monitor_nobody(c)
+			if movement:
+				if si >= 0:
+					rm |= 1 << si
+					if is_cursed:
+						cm |= 1 << si
+				if ri >= 0:
+					rm |= 1 << ri
+					if is_cursed:
+						cm |= 1 << ri
+		card_rem_mask[ci] = rm
+		card_cur_mask[ci] = cm
+
+	var packed_base: Dictionary = packed_checked
+	if packed_base.is_empty():
+		var role_tok_map: Dictionary = {}
+		# Pack `checked` (not `cards`) so inferred-out cards sit at c_count..summon_offset-1
+		# as ComputeContestBatch expects for Step B isFullPriv.
+		packed_base = _pack_activity_cards(ids, env.homes, checked, {}, role_tok_map, curse, env.get("summon", []), face_cfg, false)
+	var summon_offset: int = int(packed_base.base_cards)
+
+	var persons: Array = by_person.keys()
+	persons.sort()
+	var alt_idx_map: Dictionary = {}
+	var alt_queries := PackedInt32Array()
+	var out_idx_map: Dictionary = {}
+	var out_queries := PackedInt32Array()
+	var out_priv_cards := PackedInt32Array()
+	var reqs: Array = []  # per person: {"pi", "sighters", "sub_reqs", "conv_reqs"}
+
+	var get_alt_idx := func(full_mask: int, cursed_idx: int) -> int:
+		var k: String = "%d:%d" % [full_mask, cursed_idx]
+		if alt_idx_map.has(k):
+			return int(alt_idx_map[k])
+		var idx: int = alt_idx_map.size()
+		alt_idx_map[k] = idx
+		alt_queries.append(full_mask)
+		alt_queries.append(cursed_idx)
+		return idx
+
+	var get_out_idx := func(alt_idx: int, priv_idxs: Array, is_full_priv: int) -> int:
+		var k: String = "%d:%d:%s" % [alt_idx, is_full_priv, str(priv_idxs)]
+		if out_idx_map.has(k):
+			return int(out_idx_map[k])
+		var idx: int = out_idx_map.size()
+		out_idx_map[k] = idx
+		var start_pos: int = out_priv_cards.size()
+		for ci in priv_idxs:
+			out_priv_cards.append(int(ci))
+		out_queries.append(alt_idx)
+		out_queries.append(start_pos)
+		out_queries.append(priv_idxs.size())
+		out_queries.append(is_full_priv)
+		return idx
+
+	var base_priv_set: Dictionary = {}
+	for pid_s in private_ids:
+		base_priv_set[str(pid_s)] = true
+	var all_priv_cnt: int = private_ids.size()
+
+	var make_req := func(pi: int, full: Array, cursed: int) -> Array:
+		var full_mask: int = 0
+		for t in full:
+			full_mask |= 1 << int(t)
+		var a_idx: int = get_alt_idx.call(full_mask, cursed)
+		var p_set: Dictionary = base_priv_set.duplicate()
+		var p_id_s: String = str(ids[pi])
+		for t in full + ([cursed] if cursed >= 0 else []):
+			var dk: String = "%s:%s" % [p_id_s, str(ids[t])]
+			if disproved.has(dk):
+				for did in disproved[dk]:
+					p_set[str(did)] = true
+		var o_alt_idx: int = -1
+		var o_with_idx: int = -1
+		if not p_set.is_empty():
+			var priv_idxs: Array = []
+			for pid in p_set:
+				if card_indices_by_id.has(pid):
+					for ci in card_indices_by_id[pid]:
+						priv_idxs.append(ci)
+			priv_idxs.sort()
+			var is_full: int = 1 if p_set.size() == all_priv_cnt else 0
+			o_alt_idx = get_out_idx.call(a_idx, priv_idxs, is_full)
+			o_with_idx = get_out_idx.call(-1, priv_idxs, is_full)
+		return [a_idx, o_alt_idx, o_with_idx]
+
+	for pi in persons:
+		var counts: Dictionary = by_person[pi]
+		var sighters: Array = counts.keys()
+		sighters.sort_custom(func(a, b): return counts[a] > counts[b] or (counts[a] == counts[b] and a < b))
+		sighters = sighters.slice(0, Tuning.Workshop.SIGHTER_CONTEST_MAX)
+		# A watcher whose list leaves this person out gets a place of its own, so it never pushes out
+		# someone who told something of them: that liar's word would then stand (#1238).
+		var quiet: Dictionary = silent.get(pi, {})
+		var watchers: Array = quiet.keys().filter(func(t): return not t in sighters)
+		watchers.sort_custom(func(a, b): return quiet[a] > quiet[b] or (quiet[a] == quiet[b] and a < b))
+		sighters += watchers.slice(0, 1)
+		var k: int = sighters.size()
+		var sub_reqs: Array = []
+		for m in range(1, 1 << k):
+			var full: Array = []
+			for j in range(k):
+				if m & (1 << j):
+					full.append(sighters[j])
+			full.sort()
+			sub_reqs.append(make_req.call(pi, full, -1))
+		# A sighter the curse converted is evil only for what they told while converted
+		# (Chronology.statement_time against the curse window): in a world where they are the
+		# converted person, only those sightings are removed.
+		var conv_reqs: Array = []
+		for j in range(k):
+			if not cursed_by.has("%d:%d" % [pi, sighters[j]]):
+				conv_reqs.append([])
+				continue
+			var per: Array = []
+			for m in range(1, 1 << k):
+				if not (m & (1 << j)):
+					continue
+				var full: Array = []
+				for jj in range(k):
+					if jj != j and m & (1 << jj):
+						full.append(sighters[jj])
+				full.sort()
+				per.append(make_req.call(pi, full, sighters[j]))
+			conv_reqs.append(per)
+		reqs.append({"pi": pi, "sighters": sighters, "sub_reqs": sub_reqs, "conv_reqs": conv_reqs})
+
+	var g_count: int = guard_items.size()
+	var g_subs: int = (1 << g_count) - 1 if g_count > 0 else 0
+	var g_pack: Dictionary = _pack_guard_arrays(env, guard_items)
+
+	var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
+	SolverBackend.record_boundary_call("LiveActivity.contest_batch", pack_u)
+
+	var flat: PackedFloat64Array = bridge.LiveComputeContestBatch(
+		has_curse, env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
+		nw_err, GOOD_OWN_ALIBI_OUT, STAY_HOME_ALIBI_OUT,
+		face_share, face_ends, face_after_end, innocents_mask, face_idle, card_raw_err, card_meta,
+		c_count, summon_offset, int(packed_base.summon_count), int(packed_base.next_inc_tok),
+		packed_base.ints, packed_base.doubles,
+		card_rem_mask, card_cur_mask,
+		bool(g_pack.delayed_demon), g_pack.nights, g_pack.targets,
+		alt_queries, out_queries, out_priv_cards
+	)
+
+	var a_count: int = alt_idx_map.size()
+	var alt_len: int = a_count * n * stride
+	var guard_len: int = a_count * g_subs * n
+	var out_base: int = alt_len + guard_len
+	var evil_n: float = float(view.get("evil_count", 1))
+	var weights: Array = [maxf(0.0, 1.0 - evil_n / float(n)), maxf(0.0, evil_n - 1.0) / float(n), 1.0 / float(n)]
+
+	var unpack_sub := func(pi: int, r: Array) -> Dictionary:
+		var a_idx: int = int(r[0])
+		var o_alt_idx: int = int(r[1])
+		var o_with_idx: int = int(r[2])
+		var ab: int = (a_idx * n + pi) * stride
+		var alt: Array = [flat[ab], flat[ab + 1], flat[ab + 2], flat[ab + 3] if has_curse else 0.0]
+		var with_c: Array = [float(profiles[pi].good), float(profiles[pi].minion), float(profiles[pi].demon)]
+		var alt_c: Array = alt
+		if o_alt_idx >= 0:
+			var ob_a: int = out_base + (o_alt_idx * n + pi) * stride
+			var ob_w: int = out_base + (o_with_idx * n + pi) * stride
+			with_c = [flat[ob_w], flat[ob_w + 1], flat[ob_w + 2]]
+			alt_c = [flat[ob_a], flat[ob_a + 1], flat[ob_a + 2]]
+		var c: float = 0.0
+		for ai in range(3):
+			c += weights[ai] * (with_c[ai] / alt_c[ai] if alt_c[ai] > 1e-30 else 1.0)
+		var out_sub: Dictionary = {"alt": alt, "c": c}
+		if g_subs > 0:
+			var ga: Array = []
+			ga.resize(g_subs)
+			var gb: int = alt_len + a_idx * g_subs * n
+			for s in range(g_subs):
+				ga[s] = flat[gb + s * n + pi]
+			out_sub["guard_alt"] = ga
+		return out_sub
+
+	var out: Array = []
+	for req in reqs:
+		var pi: int = int(req.pi)
+		var subsets: Array = []
+		for r in req.sub_reqs:
+			subsets.append(unpack_sub.call(pi, r))
+		var conv: Array = []
+		for per_r in req.conv_reqs:
+			if per_r.is_empty():
+				conv.append([])
+				continue
+			var per: Array = []
+			for r in per_r:
+				per.append(unpack_sub.call(pi, r))
+			conv.append(per)
+		out.append({"person": pi, "sighters": req.sighters, "subsets": subsets, "converted": conv})
 	return out
 
 
@@ -1157,7 +1396,315 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 	_mru_norm = norm
 	return h
 
-static func _scion_succession_splits_cs(view: Dictionary, ids: Array, env: Dictionary, cards: Array, guard_items: Array = []) -> Array:
+static func _pack_guard_arrays(env: Dictionary, guard_items: Array) -> Dictionary:
+	var g_count: int = guard_items.size()
+	var delayed_demon: bool = false
+	var g_nights := PackedInt32Array()
+	var g_targets := PackedInt32Array()
+	if g_count > 0:
+		var h: int = 0
+		while h + 1 < env.demon_events.size() and int(env.demon_events[h]) > -10 and int(env.demon_events[h]) < 0:
+			if int(env.demon_events[h]) == -2 and int(env.demon_events[h + 1]) > 0:
+				delayed_demon = true
+			h += 2
+		g_nights.resize(g_count)
+		g_targets.resize(g_count)
+		for gi in range(g_count):
+			g_nights[gi] = int(guard_items[gi].night)
+			g_targets[gi] = int(guard_items[gi].target)
+	return {"delayed_demon": delayed_demon, "nights": g_nights, "targets": g_targets}
+
+
+static func _ensure_card_face_meta(shared_fm: Dictionary, ids: Array, env: Dictionary, cards: Array, nw_err: float) -> Dictionary:
+	if shared_fm.is_empty():
+		var built: Dictionary = _build_card_face_meta(ids, env, cards, nw_err)
+		for k in built:
+			shared_fm[k] = built[k]
+	return shared_fm
+
+
+static func _build_card_face_meta(ids: Array, env: Dictionary, cards: Array, nw_err: float) -> Dictionary:
+	var n: int = ids.size()
+	var face_cfg: Dictionary = env.get("face", {})
+	var face_share: float = float(face_cfg.get("share", 0.0))
+	var face_ends: int = int(face_cfg.get("ends", 2147483647))
+	var face_after_end: float = float(face_cfg.get("after_end", 0.0))
+	var innocents_mask: int = 0
+	var face_idle := PackedInt32Array([-1, -1, -1, -1, -1, -1, -1, -1, -1, -1])
+	var id_idx: Dictionary = {}
+	for i in range(n):
+		id_idx[str(ids[i])] = i
+	if face_share > 0.0:
+		for inn in face_cfg.get("innocents", []):
+			var ii: int = int(id_idx.get(str(inn), -1))
+			if ii >= 0:
+				innocents_mask |= 1 << ii
+		var idle_d: Dictionary = face_cfg.get("idle", {})
+		for r_name in idle_d:
+			var rc: int = _move_role_code(str(r_name))
+			if rc >= 0 and rc < face_idle.size():
+				face_idle[rc] = int(idle_d[r_name])
+	var c_count: int = cards.size()
+	var card_raw_err := PackedFloat64Array()
+	var card_meta := PackedInt32Array()
+	card_raw_err.resize(c_count)
+	card_meta.resize(c_count)
+	for ci in range(c_count):
+		var c: Dictionary = cards[ci]
+		var ck: String = str(c.get("kind", ""))
+		var src: String = str(c.get("source", ""))
+		var rel: String = str(c.get("relay_source", "~"))
+		var si: int = int(id_idx.get(src, -1))
+		var ri: int = int(id_idx.get(rel, -1)) if c.has("relay_source") else -1
+		card_raw_err[ci] = clampf(float(c.get("report_error", nw_err)), nw_err, 0.45)
+		var meta: int = 0
+		if face_share > 0.0 and ck == "report" and str(c.get("role", "")) == "sexton" and not bool(c.get("quoted", false)):
+			meta |= 1
+		if innocents_mask != 0:
+			# Removing an unquoted relay can take away its teller's implicit Medium role (Codex on #1338 / #1344).
+			if ri >= 0 and (innocents_mask & (1 << ri)) != 0 and not bool(c.get("quoted", false)):
+				meta |= 1
+			if si >= 0 and (innocents_mask & (1 << si)) != 0 and (ck in ["report", "claim", "secret_claim"] or c.has("hearing_weight")):
+				meta |= 1
+			elif ck == "sighting" and si >= 0 and not bool(c.get("quoted", false)):
+				for s_id in c.get("subjects", [c.get("subject", "")]):
+					var s_ii: int = int(id_idx.get(str(s_id), -1))
+					if s_ii >= 0 and (innocents_mask & (1 << s_ii)) != 0:
+						meta |= 1
+						break
+			elif ck == "report" and str(c.get("role", "")) == "confessor" and not bool(c.get("quoted", false)):
+				var t_ii: int = int(id_idx.get(str(c.get("data", {}).get("target", "")), -1))
+				if t_ii >= 0 and (innocents_mask & (1 << t_ii)) != 0:
+					meta |= 1
+			elif ck == "secret_claim" and not bool(c.get("quoted", false)):
+				var sc_ii: int = int(id_idx.get(str(c.get("subject", c.get("source", ""))), -1))
+				if sc_ii >= 0 and (innocents_mask & (1 << sc_ii)) != 0:
+					meta |= 1
+		if ck in ["report", "claim", "secret_claim"] or c.has("relay_source"):
+			meta |= 2
+		if (ck == "alibi" or is_night_refusal(c)) and not c.has("out_rate"):
+			meta |= 4
+		card_meta[ci] = meta
+	return {
+		"face_cfg": face_cfg,
+		"face_share": face_share,
+		"face_ends": face_ends,
+		"face_after_end": face_after_end,
+		"innocents_mask": innocents_mask,
+		"face_idle": face_idle,
+		"id_idx": id_idx,
+		"card_raw_err": card_raw_err,
+		"card_meta": card_meta,
+	}
+
+
+static func _scion_succession_splits_cs(view: Dictionary, ids: Array, env: Dictionary, cards: Array, guard_items: Array = [], packed_checked: Dictionary = {}, shared_fm: Dictionary = {}) -> Array:
+	var out: Array = []
+	# Same test the judge's role universe uses (Solver._scion_on_script / RoleConstraints):
+	# empty script_minions means unknown script (allow Scion); otherwise require "scion".
+	var minions: Array = view.get("script_minions", [])
+	if not (minions.is_empty() or ("scion" in minions)):
+		return out
+	var execs: Dictionary = view.get("timeline", {}).get("executions", {})
+	if execs.is_empty():
+		return out
+	# Own-face rules change every night's face chance and a split can drop the claim itself
+	# (Lantern on #1344): decide from the full card list and use the GDScript path.
+	if float(env.get("face", {}).get("share", 0.0)) > 0.0 and cards.any(func(c): return str(c.get("kind", "")) == "own_face" and not bool(c.get("quoted", false))):
+		return _scion_succession_splits_slow(view, ids, env, cards, guard_items)
+	var nights: Array = []
+	for c in relevant(cards):
+		if c.get("night", -1) >= 0 and c.night not in nights:
+			nights.append(c.night)
+	if nights.is_empty():
+		return out
+	var n: int = ids.size()
+	var death_ticks: Dictionary = view.get("timeline", {}).get("death_ticks", {})
+	var exec_days := PackedInt32Array()
+	var day_records: Array = []
+	for day_str in execs:
+		var exec_day: int = int(day_str)
+		if not nights.any(func(ng): return ng < exec_day):
+			continue
+		var alive_before: int = 0
+		for p in view.people:
+			if death_ticks.get(p.id, 2147483647) >= exec_day * 4 + 2:
+				alive_before += 1
+		if alive_before < 5:
+			continue
+		var alive_mask: int = 0
+		for i in range(n):
+			if exec_day < env.deaths[i]:
+				alive_mask |= (1 << i)
+		var exec_idxs: Array = []
+		for exec_id in execs[day_str]:
+			var idx: int = ids.find(exec_id)
+			if idx >= 0:
+				exec_idxs.append(idx)
+		if exec_idxs.is_empty():
+			continue
+		exec_days.append(exec_day)
+		day_records.append({"exec_day": exec_day, "alive_mask": alive_mask, "exec_idxs": exec_idxs})
+	if day_records.is_empty():
+		return out
+
+	var has_traces: bool = not view.get("trace_assessments", []).is_empty()
+	if not has_traces:
+		for c in cards:
+			if not c.get("quoted", false) and c.kind == "trace" and c.get("data", {}).has("family"):
+				has_traces = true
+				break
+
+	var d_count: int = day_records.size()
+	var side_specs: Array = []
+	side_specs.resize(d_count * 2)
+	var scene_queries := PackedInt32Array()
+	var scene_q_idx: Array = []
+	scene_q_idx.resize(d_count * 2)
+	for di in range(d_count):
+		var exec_day: int = int(day_records[di].exec_day)
+		for side_off in range(2):
+			var s_idx: int = di * 2 + side_off
+			if not has_traces:
+				side_specs[s_idx] = []
+				scene_q_idx[s_idx] = []
+				continue
+			var is_pre: bool = side_off == 0
+			var side_cards: Array = []
+			for c in cards:
+				var ng: int = int(c.get("night", -1))
+				if ng < 0 or (ng < exec_day if is_pre else ng >= exec_day):
+					side_cards.append(c)
+			var specs: Array = _collect_scene_specs(view, ids, side_cards)
+			var q_map: Array = []
+			q_map.resize(specs.size())
+			for si in range(specs.size()):
+				var sp: Dictionary = specs[si]
+				if sp.need_crossings:
+					q_map[si] = scene_queries.size() / 3
+					scene_queries.append(s_idx)
+					scene_queries.append(int(sp.night))
+					scene_queries.append(int(sp.block_code))
+				else:
+					q_map[si] = -1
+			side_specs[s_idx] = specs
+			scene_q_idx[s_idx] = q_map
+
+	var t0: int = Time.get_ticks_usec() if SolverBackend.profiling_enabled else 0
+	var curse_dict: Dictionary = view.get("chronology", {}).get("curse", {})
+	var nw_err: float = float(Tuning.Workshop.NIGHTWATCH_REPORT_ERROR)
+	var fm: Dictionary = _ensure_card_face_meta(shared_fm, ids, env, cards, nw_err)
+	var packed_base: Dictionary = packed_checked
+	if packed_base.is_empty():
+		var role_tok_map: Dictionary = {}
+		packed_base = _pack_activity_cards(ids, env.homes, cards, {}, role_tok_map, curse_dict, env.get("summon", []), fm.face_cfg, false)
+	var c_count: int = cards.size()
+	var card_nights := PackedInt32Array()
+	card_nights.resize(c_count)
+	for ci in range(c_count):
+		card_nights[ci] = int(cards[ci].get("night", -1))
+	var g_pack: Dictionary = _pack_guard_arrays(env, guard_items)
+	var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
+	SolverBackend.record_boundary_call("LiveActivity.scion_splits_batch", pack_u)
+
+	var bridge = SolverBackend._bridge()
+	var has_curse: bool = env.has_curse
+	var flat: PackedFloat64Array = bridge.LiveComputeScionSplitsBatch(
+		env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
+		nw_err, GOOD_OWN_ALIBI_OUT, STAY_HOME_ALIBI_OUT,
+		fm.face_share, fm.face_ends, fm.face_after_end, fm.innocents_mask, fm.face_idle, fm.card_raw_err, fm.card_meta, card_nights,
+		int(packed_base.base_cards), int(packed_base.summon_count),
+		packed_base.ints, packed_base.doubles,
+		bool(g_pack.delayed_demon), g_pack.nights, g_pack.targets,
+		exec_days, scene_queries
+	)
+
+	var s_count: int = d_count * 2
+	var g_count: int = guard_items.size()
+	var g_subs: int = (1 << g_count) - 1 if g_count > 0 else 0
+	var guard_base: int = s_count * n * 3
+	var scene_base: int = guard_base + s_count * g_subs * n
+	var c_stride: int = 3 if has_curse else 2
+
+	var unpack_side := func(s_idx: int) -> Dictionary:
+		var profs: Array = []
+		profs.resize(n)
+		var pb: int = s_idx * n * 3
+		for i in range(n):
+			var b: int = pb + i * 3
+			profs[i] = {"good": flat[b], "minion": flat[b + 1], "demon": flat[b + 2]}
+		var g_alt: Array = []
+		if g_subs > 0:
+			g_alt.resize(g_subs)
+			var g_off: int = guard_base + s_idx * g_subs * n
+			for sub in range(g_subs):
+				var col: Array = []
+				col.resize(n)
+				var col_off: int = g_off + sub * n
+				for p in range(n):
+					col[p] = flat[col_off + p]
+				g_alt[sub] = col
+		var specs: Array = side_specs[s_idx]
+		var q_map: Array = scene_q_idx[s_idx]
+		var scenes: Array = []
+		scenes.resize(specs.size())
+		for si in range(specs.size()):
+			var sp: Dictionary = specs[si]
+			var qi: int = int(q_map[si])
+			var c_good: Array = []
+			var c_minion: Array = []
+			var c_conv: Array = []
+			if qi >= 0:
+				c_good.resize(n)
+				c_minion.resize(n)
+				if has_curse:
+					c_conv.resize(n)
+				var sb: int = scene_base + qi * n * c_stride
+				for i in range(n):
+					var cb: int = sb + i * c_stride
+					c_good[i] = flat[cb]
+					c_minion[i] = flat[cb + 1]
+					if has_curse:
+						c_conv[i] = flat[cb + 2]
+			scenes[si] = {
+				"scene": sp.scene,
+				"night": sp.night,
+				"scene_block": sp.scene_block,
+				"victim_idx": sp.victim_idx,
+				"scene_trace_count": sp.scene_trace_count,
+				"two_cited": sp.two_cited,
+				"w1": sp.w1,
+				"w2": sp.w2,
+				"cross_good": c_good,
+				"cross_minion": c_minion,
+				"cross_converted": c_conv,
+			}
+		return {"profiles": profs, "scenes": scenes, "guard_alt": g_alt}
+
+	for di in range(d_count):
+		var rec: Dictionary = day_records[di]
+		var pre_side: Dictionary = unpack_side.call(di * 2)
+		var post_side: Dictionary = unpack_side.call(di * 2 + 1)
+		for idx in rec.exec_idxs:
+			var split: Dictionary = {
+				"exec_day": rec.exec_day,
+				"executed_idx": idx,
+				"alive_demon_mask": rec.alive_mask,
+				"pre_profiles": pre_side.profiles,
+				"post_profiles": post_side.profiles,
+				"pre_scenes": pre_side.scenes,
+				"post_scenes": post_side.scenes,
+			}
+			if g_subs > 0:
+				split["pre_guard_alt"] = pre_side.guard_alt
+				split["post_guard_alt"] = post_side.guard_alt
+			out.append(split)
+	return out
+
+
+## GDScript fallback for Scion succession splits when an unquoted own_face claim is in play
+## with a Changeling on the script (Lantern on #1344). Also used as the parity test oracle.
+static func _scion_succession_splits_slow(view: Dictionary, ids: Array, env: Dictionary, cards: Array, guard_items: Array = []) -> Array:
 	var out: Array = []
 	# Same test the judge's role universe uses (Solver._scion_on_script / RoleConstraints):
 	# empty script_minions means unknown script (allow Scion); otherwise require "scion".
@@ -1176,24 +1723,9 @@ static func _scion_succession_splits_cs(view: Dictionary, ids: Array, env: Dicti
 	var bridge = SolverBackend._bridge()
 	var n: int = ids.size()
 	var curse_dict: Dictionary = view.get("chronology", {}).get("curse", {})
-	var sc_env_key: String = SolverBackend.cache_key([ids, env, curse_dict])
-	var ta_key: Array = view.get("trace_assessments", []).map(func(ta): return str(ta.get("digest", "")) if ta is Dictionary and str(ta.get("digest", "")) != "" else ta)
-	var haunts_key: Dictionary = view.get("regular_haunts", {})
-	var sc_card_sigs: Array = []
-	sc_card_sigs.resize(cards.size())
-	for ci in range(cards.size()):
-		sc_card_sigs[ci] = SolverBackend.cache_key(cards[ci])
-	var side_eval := func(side_cards: Array, side_sigs: Array) -> Dictionary:
-		var sk: String = SolverBackend.cache_key([sc_env_key, side_sigs, ta_key, haunts_key, guard_items])
-		if _scion_side_cache.has(sk):
-			var hit: Dictionary = _scion_side_cache[sk]
-			SolverBackend.lru_touch(_scion_side_cache, sk, hit)
-			return hit
-		var t0: int = Time.get_ticks_usec() if SolverBackend.profiling_enabled else 0
+	var side_eval := func(side_cards: Array) -> Dictionary:
 		var rmap: Dictionary = {}
 		var packed: Dictionary = _pack_activity_cards(ids, env.homes, side_cards, {}, rmap, curse_dict, env.get("summon", []), env.get("face", {}))
-		var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
-		SolverBackend.record_boundary_call("LiveActivity.scion_split_profiles", pack_u)
 		var raw_p: PackedFloat64Array = bridge.LiveAllProfiles(
 			false, env.homes, env.deaths, env.demon_events, env.has_curse, env.curse_from, env.curse_until,
 			packed.ints, packed.doubles
@@ -1205,36 +1737,28 @@ static func _scion_succession_splits_cs(view: Dictionary, ids: Array, env: Dicti
 			profs[i] = {"good": raw_p[b], "minion": raw_p[b + 1], "demon": raw_p[b + 2]}
 		var scenes: Array = _build_scene_tables_cs(view, ids, env, side_cards, packed)
 		var g_alt: Array = _guard_alt(guard_items, env, packed, false, 3) if not guard_items.is_empty() else []
-		var entry: Dictionary = {"profiles": profs, "scenes": scenes, "guard_alt": g_alt}
-		if _scion_side_cache.size() >= 2048:
-			SolverBackend.evict_half(_scion_side_cache)
-		_scion_side_cache[sk] = entry
-		return entry
+		return {"profiles": profs, "scenes": scenes, "guard_alt": g_alt}
+	var death_ticks: Dictionary = view.get("timeline", {}).get("death_ticks", {})
 	for day_str in execs:
 		var exec_day: int = int(day_str)
 		if not nights.any(func(ng): return ng < exec_day):
 			continue
 		var alive_before: int = 0
 		for p in view.people:
-			if view.get("timeline", {}).get("death_ticks", {}).get(p.id, 2147483647) >= exec_day * 4 + 2:
+			if death_ticks.get(p.id, 2147483647) >= exec_day * 4 + 2:
 				alive_before += 1
 		if alive_before < 5:
 			continue
 		var pre_cards: Array = []
-		var pre_sigs: Array = []
 		var post_cards: Array = []
-		var post_sigs: Array = []
-		for ci in range(cards.size()):
-			var c: Dictionary = cards[ci]
+		for c in cards:
 			var ng: int = int(c.get("night", -1))
 			if ng < 0 or ng < exec_day:
 				pre_cards.append(c)
-				pre_sigs.append(sc_card_sigs[ci])
 			if ng < 0 or ng >= exec_day:
 				post_cards.append(c)
-				post_sigs.append(sc_card_sigs[ci])
-		var pre_side: Dictionary = side_eval.call(pre_cards, pre_sigs)
-		var post_side: Dictionary = side_eval.call(post_cards, post_sigs)
+		var pre_side: Dictionary = side_eval.call(pre_cards)
+		var post_side: Dictionary = side_eval.call(post_cards)
 		var alive_mask: int = 0
 		for i in range(n):
 			if exec_day < env.deaths[i]:
@@ -1249,12 +1773,9 @@ static func _scion_succession_splits_cs(view: Dictionary, ids: Array, env: Dicti
 				out.append(split)
 	return out
 
-static func _build_scene_tables_cs(view: Dictionary, ids: Array, env: Dictionary, cards: Array, packed_cards: Dictionary) -> Array:
+static func _collect_scene_specs(view: Dictionary, ids: Array, cards: Array) -> Array:
 	var out: Array = []
-	var has_curse: bool = env.has_curse
 	var n: int = ids.size()
-	var c_stride: int = 3 if has_curse else 2
-	var bridge = SolverBackend._bridge()
 	var compiled_by_scene: Dictionary = {}
 	var compiled_order: Array = []
 	for ta in view.get("trace_assessments", []):
@@ -1277,37 +1798,17 @@ static func _build_scene_tables_cs(view: Dictionary, ids: Array, env: Dictionary
 		var c_victim_idx: int = ids.find(str(cs.get("victim_id", "")))
 		var c_two: bool = bool(cs.get("two_cited", false)) and cs.get("w2", []).size() == n
 		var c_count: int = maxi(2 if c_two else 1, int(cs.get("scene_trace_count", 1)))
-		var c_good: Array = []
-		var c_minion: Array = []
-		var c_conv: Array = []
-		if c_two or c_count >= 2:
-			SolverBackend.record_boundary_call("LiveActivity.scene_crossings", 0)
-			var raw_c: PackedFloat64Array = bridge.LiveSceneCrossings(
-				c_night, _block_code(c_block), has_curse, env.homes, env.deaths, env.demon_events,
-				has_curse, env.curse_from, env.curse_until, packed_cards.ints, packed_cards.doubles
-			)
-			c_good.resize(n)
-			c_minion.resize(n)
-			if has_curse:
-				c_conv.resize(n)
-			for i in range(n):
-				var b: int = i * c_stride
-				c_good[i] = raw_c[b]
-				c_minion[i] = raw_c[b + 1]
-				if has_curse:
-					c_conv[i] = raw_c[b + 2]
 		out.append({
 			"scene": sc_key,
 			"night": c_night,
 			"scene_block": c_block,
+			"block_code": _block_code(c_block),
 			"victim_idx": c_victim_idx,
 			"scene_trace_count": c_count,
 			"two_cited": c_two,
 			"w1": cs.get("w1", []).duplicate(),
 			"w2": cs.get("w2", []).duplicate() if c_two else [],
-			"cross_good": c_good,
-			"cross_minion": c_minion,
-			"cross_converted": c_conv,
+			"need_crossings": c_two or c_count >= 2,
 		})
 	var by_scene: Dictionary = {}
 	var scene_order: Array = []
@@ -1340,37 +1841,58 @@ static func _build_scene_tables_cs(view: Dictionary, ids: Array, env: Dictionary
 			w1.append(evaluate_trace_for_person(view, cards, t1, p.id).weight)
 			if two_cited:
 				w2.append(evaluate_trace_for_person(view, cards, t2, p.id).weight)
-		var cross_good: Array = []
-		var cross_minion: Array = []
-		var cross_converted: Array = []
-		if two_cited or scene_trace_count >= 2:
-			SolverBackend.record_boundary_call("LiveActivity.scene_crossings", 0)
-			var raw_c2: PackedFloat64Array = bridge.LiveSceneCrossings(
-				night, _block_code(scene_block), has_curse, env.homes, env.deaths, env.demon_events,
-				has_curse, env.curse_from, env.curse_until, packed_cards.ints, packed_cards.doubles
-			)
-			cross_good.resize(n)
-			cross_minion.resize(n)
-			if has_curse:
-				cross_converted.resize(n)
-			for i in range(n):
-				var b2: int = i * c_stride
-				cross_good[i] = raw_c2[b2]
-				cross_minion[i] = raw_c2[b2 + 1]
-				if has_curse:
-					cross_converted[i] = raw_c2[b2 + 2]
 		out.append({
 			"scene": sc_id,
 			"night": night,
 			"scene_block": scene_block,
+			"block_code": _block_code(scene_block),
 			"victim_idx": victim_idx,
 			"scene_trace_count": scene_trace_count,
 			"two_cited": two_cited,
 			"w1": w1,
 			"w2": w2,
-			"cross_good": cross_good,
-			"cross_minion": cross_minion,
-			"cross_converted": cross_converted,
+			"need_crossings": two_cited or scene_trace_count >= 2,
+		})
+	return out
+
+static func _build_scene_tables_cs(view: Dictionary, ids: Array, env: Dictionary, cards: Array, packed_cards: Dictionary) -> Array:
+	var out: Array = []
+	var has_curse: bool = env.has_curse
+	var n: int = ids.size()
+	var c_stride: int = 3 if has_curse else 2
+	var bridge = SolverBackend._bridge()
+	for sp in _collect_scene_specs(view, ids, cards):
+		var c_good: Array = []
+		var c_minion: Array = []
+		var c_conv: Array = []
+		if sp.need_crossings:
+			SolverBackend.record_boundary_call("LiveActivity.scene_crossings", 0)
+			var raw_c: PackedFloat64Array = bridge.LiveSceneCrossings(
+				sp.night, sp.block_code, has_curse, env.homes, env.deaths, env.demon_events,
+				has_curse, env.curse_from, env.curse_until, packed_cards.ints, packed_cards.doubles
+			)
+			c_good.resize(n)
+			c_minion.resize(n)
+			if has_curse:
+				c_conv.resize(n)
+			for i in range(n):
+				var b: int = i * c_stride
+				c_good[i] = raw_c[b]
+				c_minion[i] = raw_c[b + 1]
+				if has_curse:
+					c_conv[i] = raw_c[b + 2]
+		out.append({
+			"scene": sp.scene,
+			"night": sp.night,
+			"scene_block": sp.scene_block,
+			"victim_idx": sp.victim_idx,
+			"scene_trace_count": sp.scene_trace_count,
+			"two_cited": sp.two_cited,
+			"w1": sp.w1,
+			"w2": sp.w2,
+			"cross_good": c_good,
+			"cross_minion": c_minion,
+			"cross_converted": c_conv,
 		})
 	return out
 

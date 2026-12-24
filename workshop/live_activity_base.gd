@@ -54,6 +54,8 @@ static func own_faces(cards: Array, skip: Dictionary = {}) -> Dictionary:
 		if night < 0 or skip.has(night):
 			continue
 		var told: float = clampf(float(c.get("hearing_weight", 1.0)), 0.0, 1.0)
+		if told <= 0.0:
+			continue
 		var who: String = str(c.get("source", ""))
 		out.any = maxf(float(out.any), told)
 		if not out.nights.has(night):
