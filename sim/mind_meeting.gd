@@ -212,7 +212,7 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 		# (a rival claim to its gift outranks being named; Codex on #763). A lie about someone it saw
 		# elsewhere is a trigger in itself, as being named is (Codex on #981).
 		var owed: bool = not st.get("rebut", {}).get(l.id, []).is_empty()
-		if trigger == 0 and st.get("rebut", {}).get(l.id, []).any(func(r): return str(r.get("liar", "")) == s.id and (r.has("other") or r.has("pair"))):
+		if trigger == 0 and st.get("rebut", {}).get(l.id, []).any(func(r): return str(r.get("liar", "")) == s.id and (r.has("other") or r.has("pair") or r.has("stayed_in"))):
 			trigger = 2
 		if trigger == 0:
 			continue
@@ -239,6 +239,12 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 ## Evil answers only where its own account says home, as its good self would (3c).
 static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
 	_queue_pair_rebuttals(w, st)
+	# It says it was out on a night a neighbour noticed it go in and stay in (Michael, Dec 24).
+	var stayed: Dictionary = load("res://sim/stayed_in.gd").answerer(w, s, facts)
+	if not stayed.is_empty():
+		if not st.has("rebut"):
+			st["rebut"] = {}
+		st["rebut"][stayed.by.id] = st["rebut"].get(stayed.by.id, []) + [{"liar": s.id, "night": int(stayed.night), "stayed_in": true}]
 	for f in facts:
 		if str(f.get("source", "")) != s.id:
 			continue
@@ -330,6 +336,9 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 			continue
 		if r.has("other"):
 			_rebut_lie_about_other(w, n, r, lines, facts)
+			continue
+		if r.has("stayed_in"):
+			load("res://sim/stayed_in.gd").say_to_town(w, n, w.by_id[str(r.liar)], int(r.night), lines, facts)
 			continue
 		var key: String = "rebutted:%s:%d" % [str(r.liar), int(r.night)]
 		if n.dialogue_memory.get(key, false) or not w.by_id.has(str(r.liar)):
