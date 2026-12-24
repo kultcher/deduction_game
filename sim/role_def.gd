@@ -29,6 +29,9 @@ var tags: Array = []
 var status: String = "ready"
 var first_night: bool = false
 var night_walk: bool = false
+## Out only on some nights (the Sexton, on its toll night). Owning one night out then says nothing about
+## another; a gift that walks every night it can explains them all (BorrowedFace.routine_covers; Michael, Dec 22).
+var walks_some_nights: bool = false
 var day: bool = false
 ## A day gift learned at the start of the night (the Augur; Michael, Dec 7): its reading and
 ## evil's made-up one come with the night, not the evening.

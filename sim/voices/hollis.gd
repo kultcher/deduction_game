@@ -368,6 +368,9 @@ const LINES = {
 	"ward_thanks_quiet": "The Demon did not, in the event, come for me.",
 	"ward_thanks_other_victim": "It was, regrettably, of no use to {name}.",
 	"sighting_borrowed_face": "{name}, however, is proven good. I should correct myself: I saw {name}'s face. Whose it was that night is another question.",
+	"own_face_watch": "I observed {block} {when}, and among those abroad was myself. As I cannot be in two places, a Changeling wears my face.",   # Michael, Dec 22
+	"own_face_seen": "On {block} {when}, I saw a person whose face was mine. A Changeling is the only account I can give of it.",   # Michael, Dec 22
+	"own_face_answer": "The person on {block} {when} was a Changeling, not I. I saw it that night, wearing my face.",   # Michael, Dec 22
 	"ward_thanks_attacked": "It proved timely: the Demon came for me, and I would otherwise be deceased.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "In that case, observe {name}. Note whether they leave their residence on {block} tonight.",
@@ -387,6 +390,7 @@ const LINES = {
 	"confront_suggest_confessor": ["A sighting of me on {night} is better explained by the Confessor than by me."],
 	"confront_suggest_changeling": ["It was not I on {block} on {night}. Something may have worn my face; I can think of no better account."],   # Michael, Dec 22
 	"suggest_changeling_public": "I was at home on {night}. If I was seen on {block}, I can only suppose that something may have worn my face.",   # Michael, Dec 22
+	"suggest_changeling_public_again": "As I have stated, I was at home on {night}. A Changeling on {block} remains a possibility, and no one has excluded it.",   # Michael, Dec 23
 	"confront_deny": ["That is not so, whatever {reader} says of {night}."],
 	"confront_deny_plain": ["The reading is in error. I am not evil."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading included {dead} and me. The Demon killed {dead}; by elimination it now names me. The reading is false."],   # Michael, Dec 12

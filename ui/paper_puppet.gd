@@ -3,7 +3,7 @@
 ## paper pieces that breathes, sways, blinks, glances, talks and gestures, each piece casting
 ## its own soft shadow. ui/puppet_portrait.gd shows one in the conversation view.
 ##
-## A scene is a rig (ui/puppets/constance.tscn, built by tools/art/build_puppet_constance.gd).
+## A scene is a rig (ui/puppets/, built by tools/art/build_puppet_cut.gd, or build_puppet_agnes.gd for hers).
 ## Every piece is a Sprite2D:
 ##   - its position is its pivot (what it sways or turns around). Move the pivot with the
 ##     editor's pivot tool (V), which shifts Offset so the art stays where it is;
@@ -15,6 +15,11 @@
 ##     and `half` (the closed and half-closed textures); for the mouth `frames` (its shapes
 ##     while talking, the first at rest) and `frame_weights`; `gaze`, `nod` and `shrug` (see
 ##     Glances and Gestures below).
+##     Or, for eyelids that slide shut (Edda, Dec 23), `lid`: the settings of puppets/lid.gdshader;
+##     for an iris drawn narrow, looking aside, `gaze_round`: {width (how many times wider it is
+##     when it faces you), at (how far it has slid by then, canvas px)};
+##     and for a curl that bends from its root instead of swaying stiffly, `bend`: {root_px and
+##     reach_px (as in puppets/bend.gdshader), amount (degrees per unit of breeze), stiffness}.
 ## Pieces under Head turn with the head around Head's position; everything under Body
 ## breathes with the body around Body's position.
 ## Shadows show in the editor too; the motion only runs in the game (F6 runs this scene:
@@ -22,6 +27,8 @@
 ## Presentation only: its own seeded RNG, no game state.
 extends Node2D
 
+const BEND_SHADER = preload("res://ui/puppets/bend.gdshader")
+const LID_SHADER = preload("res://ui/puppets/lid.gdshader")
 const SHADOW_SHADER = """shader_type canvas_item;
 uniform float radius = 4.0;
 uniform float strength = 0.35;
@@ -59,6 +66,8 @@ void fragment() {
 ## How fast every sway, breath and drift runs (1 = as built; 0.5 = half as fast). Blinks,
 ## glances and talking keep their own pace (Constance, Dec 6).
 @export var tempo = 1.0
+## How strong the breeze is on pieces with `bend` metadata (0 = still).
+@export var breeze = 1.0
 @export_group("Glances")
 ## Pieces with `gaze` metadata (the irises) glance now and then: they ease to a new spot over
 ## `gaze_ease` seconds and hold it. Range in canvas px: x from -gaze_back..1 of gaze_range.x
@@ -169,8 +178,23 @@ func _collect(node: Node) -> void:
 			# Internal: never saved into the scene, so the rig stays just the pieces.
 			c.add_child(shadow, false, Node.INTERNAL_MODE_FRONT)
 			pieces.append({"sprite": c, "shadow": shadow, "rest_pos": c.position,
-				"rest_rot": c.rotation, "rest_scale": c.scale, "index": pieces.size() + 1})
+				"rest_rot": c.rotation, "rest_scale": c.scale, "index": pieces.size() + 1,
+				"swing": 0.0, "swing_v": 0.0})
+			_add_material(c)
 		_collect(c)
+
+## The shader for a bending curl or a sliding eyelid. Made here, not saved in the scene, so two
+## copies of a puppet never share one.
+func _add_material(s: Sprite2D) -> void:
+	var settings: Dictionary = s.get_meta("bend", s.get_meta("lid", {}))
+	if settings.is_empty():
+		return
+	var m = ShaderMaterial.new()
+	m.shader = BEND_SHADER if s.has_meta("bend") else LID_SHADER
+	for k in settings:
+		if not k in ["amount", "stiffness"]:
+			m.set_shader_parameter(k, settings[k])
+	s.material = m
 
 func _depth(s: Sprite2D) -> float:
 	return float(s.get_meta("depth", 2))
@@ -203,6 +227,37 @@ func advance(delta: float) -> void:
 	t += delta
 	_talk = move_toward(_talk, 1.0 if talking else 0.0, delta / 0.35)
 	_pose(floor(t * step_fps) / step_fps if stepped else t)
+	_swing(delta)
+
+## Curls with `bend` metadata: a light spring in the breeze. They lag a little behind the head.
+var _last_head_rot = NAN
+func _swing(delta: float) -> void:
+	var turn = 0.0
+	if _head != null:
+		if not is_nan(_last_head_rot):      # the first frame isn't a turn: it would flick her curls
+			turn = rad_to_deg(_head.rotation - _last_head_rot) / maxf(delta, 0.001)
+		_last_head_rot = _head.rotation
+	var i = 0
+	for p in pieces:
+		var s: Sprite2D = p.sprite
+		if not s.has_meta("bend"):
+			continue
+		i += 1
+		if reduced:
+			p.swing = 0.0
+			p.swing_v = 0.0
+		else:
+			var b: Dictionary = s.get_meta("bend")
+			var ts = t * tempo
+			var wind = breeze * (sin(ts * 1.5 + i * 0.7) + 0.5 * sin(ts * 2.7 + i * 1.9)) * 1.5 * b.amount
+			var drag = -turn * 0.35 * absf(b.amount)
+			var left = minf(delta, 0.25)
+			while left > 0.0:       # small steps, so a slow frame can't make the spring blow up
+				var h = minf(left, 1.0 / 60.0)
+				p.swing_v += ((wind + drag - p.swing) * b.stiffness - p.swing_v * 5.0) * h
+				p.swing += p.swing_v * h
+				left -= h
+		s.material.set_shader_parameter("bend", deg_to_rad(clampf(p.swing, -8.0, 8.0)))
 
 func _hash(n: float) -> float:
 	return fposmod(sin(n * 127.1 + 311.7) * 43758.5453, 1.0)
@@ -233,7 +288,13 @@ func _pose(ts_real: float) -> void:
 			rot += (_hash(k + 5.0) - 0.5) * 0.5
 		s.rotation = p.rest_rot + deg_to_rad(rot)
 		if s.has_meta("gaze"):
-			nudge += _gaze() * Vector2(s.get_meta("gaze"))
+			var look: Vector2 = _gaze() * Vector2(s.get_meta("gaze"))
+			nudge += look
+			if s.has_meta("gaze_round"):
+				# An iris at the side of the eye is turned away, so it's drawn narrow; looking at you
+				# it's round. It widens as it slides, or she looks like a cat (Michael, Dec 23).
+				var r: Dictionary = s.get_meta("gaze_round")
+				s.scale.x = p.rest_scale.x * lerpf(1.0, r.width, smoothstep(0.0, 1.0, absf(look.x) / r.at))
 		if s.has_meta("nod"):
 			nudge += Vector2(s.get_meta("nod")) * _ch.nod
 		if s.has_meta("shrug"):
@@ -280,8 +341,12 @@ func _blink() -> void:
 	var into = t - blink_start
 	var shut = t < blink_until and into >= 0.05 and into < 0.13
 	var half = t < blink_until and not shut
+	# Sliding lids: down in 0.07 s, held a moment, and up a little slower.
+	var slide = clampf(into / 0.07, 0.0, 1.0) * (1.0 - smoothstep(0.11, 0.25, into)) if blink_start >= 0.0 else 0.0
 	for p in pieces:
 		var s: Sprite2D = p.sprite
+		if s.has_meta("lid"):
+			s.material.set_shader_parameter("blink", slide)
 		if s.has_meta("shut"):
 			if not p.has("open"):
 				p.open = s.texture
@@ -309,6 +374,9 @@ func _mouth() -> void:
 		else:
 			mouth_frame = 0
 		s.texture = frames[mouth_frame]
+		# Cropped shapes (Edda, Dec 23) each sit at their own spot.
+		if s.has_meta("frame_offsets"):
+			s.offset = s.get_meta("frame_offsets")[mouth_frame]
 
 # --- Running the scene by itself (F6) ---------------------------------------------------
 

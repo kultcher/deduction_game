@@ -75,6 +75,8 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 	var demon_kinds: Array = ["demon_death", "demon_attack", "silenced"] if delayed_share > 0.0 else ["demon_death", "demon_attack"]
 	var demon_evs: Array = tl.get("events", []).filter(func(ev): return str(ev.get("kind", "")) in demon_kinds)
 	var env_in: Array = [ids, view.people, tl.get("deaths", {}), demon_evs, view.get("chronology", {}), float(view.get("confessor_share", 0.0)), view.get("regular_haunts", {}), view.get("script_minions", []), view.get("evil_count", 2), delayed_share, bool(view.get("face_off", false)), view.get("confessor_open"), view.get("confessor_told")]
+	if view.has("faces_end"):
+		env_in.append(["faces_end", view.faces_end])
 	var innocents: Array = face_innocents(view)
 	if not innocents.is_empty():
 		env_in.append(innocents)  # whose glimpse uses up a night's one stolen face (face_used)
@@ -147,7 +149,7 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 				"share": c_share, "open": open_mask, "told": told_mask, "p_work": Tuning.Roles.CONFESSOR_SUMMON_WORKPLACE})
 	var env_out: Dictionary = {
 		"summon": summon,
-		"face": {"share": changeling_share(view), "deaths": deaths, "innocents": innocents, "idle": gift_idle_through(view)},
+		"face": {"share": changeling_share(view), "deaths": deaths, "innocents": innocents, "idle": gift_idle_through(view), "ends": int(view.get("faces_end", 2147483647))},
 		"homes": homes,
 		"deaths": deaths,
 		"demon_events": demon_events,
@@ -194,6 +196,12 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 		for tc in cards:
 			if str(tc.get("kind", "")) == "report" and str(tc.get("role", "")) == "sexton" and not bool(tc.get("quoted", false)):
 				tolled_nights[int(tc.get("night", tc.get("data", {}).get("night", -1)))] = true
+		# Nor on any night after the Changeling is known to be dead (mark_faces_end).
+		for ec in cards:
+			if int(ec.get("night", -1)) >= int(face.get("ends", 2147483647)):
+				tolled_nights[int(ec.night)] = true
+	# "I saw my own face": how far it's believed, a Changeling is in play and that night's face is spoken for.
+	var own: Dictionary = own_faces(cards, tolled_nights) if float(face.get("share", 0.0)) > 0.0 else {"any": 0.0, "nights": {}}
 	# One face a night: what glimpses of people proven innocent leave for everyone else's.
 	var innocents: Array = face.get("innocents", [])
 	var glimpsed: Dictionary = {}
@@ -480,17 +488,33 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			card_doubles[out_i * 2 + 1] = clampf(float(card.get("report_error", nw_err)), nw_err, 0.45)
 		# A Changeling on the script (FlagMayBeFace): this glimpse may be its stolen face, and a
 		# Night Watch list may name a face. Off the script, nothing here changes.
-		var face_share: float = float(face.get("share", 0.0))
+		var named: Array = []
+		if not own.nights.is_empty():
+			named = card.get("subjects", [card.get("subject", "")]) if kind_code == 1 else card.get("data", {}).get("seen", []) if kind_code == 7 and role_str == "nightwatch" else []
+		var face_share: float = share_told(float(face.get("share", 0.0)), own, named)
 		if face_share > 0.0 and not tolled_nights.has(int(card.get("night", -1))):
-			var fc: float = face_chance(face_share, face.deaths, int(card.get("night", -1)))
-			var fc_rest: float = face_left(fc, float(used.get(int(card.get("night", -1)), 0.0)))
+			var c_night: int = int(card.get("night", -1))
+			var fc: float = face_chance(face_share, face.deaths, c_night)
+			var fc_rest: float = face_left(fc, float(used.get(c_night, 0.0)))
+			var kept: int = int(glimpsed_mask.get(c_night, 0))  # who has a chance of their own, in [18] and [19]
+			if own.nights.has(c_night):
+				# Whoever told of their own face there keeps its chance; it leaves the others less.
+				var before: float = fc
+				fc_rest = face_told(fc_rest, own, c_night)
+				fc = face_told(before, own, c_night)
+				for who in own.nights[c_night]:
+					if who in named and id_idx.has(who):
+						kept = (kept if kind_code != 1 else 0) | (1 << int(id_idx[who]))
+						# Seen where they say they were anyway, there's nothing for the face to explain.
+						var there: String = str(card.get("block", "")) if kind_code == 1 else str(card.get("data", {}).get("block", ""))
+						fc = maxf(fc, before if says_there(cards, who, c_night, there, range(ids.size()).filter(func(h): return homes[h] == _block_code(there)).map(func(h): return ids[h])) else face_told(before, own, c_night, who))
 			if kind_code == 1 and face_eligible(card, ids):
 				card_ints[off + 1] |= (1 << 17)
 				# By person, like a list below: one glimpse may name several people, and an innocent
 				# among them mustn't keep the whole chance for the rest (Codex on #911).
 				card_doubles[out_i * 2 + 1] = fc_rest
 				if fc_rest < fc:
-					card_ints[off + 18] |= int(glimpsed_mask.get(int(card.get("night", -1)), 0))
+					card_ints[off + 18] |= kept
 					card_ints[off + 19] = roundi(fc * 1e9)
 			elif kind_code == 7 and role_str == "nightwatch":
 				# A list speaks of everyone, so its error is by person (Codex on #911): the proven
@@ -498,7 +522,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 				var told_err: float = card_doubles[out_i * 2 + 1]
 				card_doubles[out_i * 2 + 1] = clampf(maxf(told_err, fc_rest), nw_err, 0.45)
 				if fc_rest < fc:
-					card_ints[off + 18] |= int(glimpsed_mask.get(int(card.get("night", -1)), 0))
+					card_ints[off + 18] |= kept
 					card_ints[off + 19] = roundi(clampf(maxf(told_err, fc), nw_err, 0.45) * 1e9)
 		out_i += 1
 

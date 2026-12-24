@@ -161,19 +161,32 @@ static func _gossip_items(w, n) -> Array:
 			out.append(["hearsay", i])
 	return out
 
+## Whether n has gossip it can really tell. A hinted gift whose source it hides isn't: tell_hearsay gives nothing
+## for one, and the player would spend the phase on "I thought I had something" (playtest 84166, finding 1).
 static func has_gossip(w, n) -> bool:
-	return not _gossip_items(w, n).is_empty()
+	return _gossip_items(w, n).any(func(it): return it[0] == "secret" or _can_tell(w, n, int(it[1])))
+
+static func _can_tell(w, n, i: int) -> bool:
+	var h: Dictionary = n.hearsay[i]
+	return not (h["kind"] == "role_hint" and w.by_id.has(h["from"]) and hides_source(w, n, h))
 
 ## A busybody's best bit of news for the player: a secret, a relayed reading or sighting,
 ## never one they've already told you or one the whole town heard at a meeting.
+## A secret takes a roll, which leaves the way open to other news. With no other, having come to the player with
+## it, n tells it (playtest 84166, finding 1).
 static func gossip_item(w, n) -> Dictionary:
 	var items: Array = _gossip_items(w, n)
+	var other_news: bool = items.any(func(it): return it[0] == "hearsay" and _can_tell(w, n, int(it[1])))
+	var last_secret: String = ""
+	for it in items:
+		if it[0] == "secret":
+			last_secret = it[1]
 	for it in items:
 		if it[0] != "secret":
 			continue
 		var owner: String = it[1]
 		var o = w.by_id[owner]
-		if w.decision_roll(n, "approach_gossip_direct", Tuning.Social.APPROACH_SECRET_DIRECT_BASE + Tuning.Social.APPROACH_SECRET_DIRECT_INDISCRETION_SCALE * indiscretion(n), {"discretion": trait_of(n, "discretion")}):
+		if w.decision_roll(n, "approach_gossip_direct", Tuning.Social.APPROACH_SECRET_DIRECT_BASE + Tuning.Social.APPROACH_SECRET_DIRECT_INDISCRETION_SCALE * indiscretion(n), {"discretion": trait_of(n, "discretion")}) or (not other_news and owner == last_secret):
 			n.told_to["player|secret:" + owner] = true
 			w.dlog.think(n.id, "gossip", "Tells the player %s's secret (heard via %s)." % [owner, n.known_secrets[owner]])
 			o.secret_spread_by_npc = true

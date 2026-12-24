@@ -144,7 +144,33 @@ static func _blame(w, n, nd: int, slots: Dictionary, public: bool) -> Dictionary
 		w.dlog.think(n.id, "lie", "Seen out on night %d: says it was home and blames the Changeling%s." % [nd, to], data)
 	else:
 		w.dlog.think(n.id, "confront", "Seen out on night %d, when I was home: perhaps the Changeling wore my face%s." % [nd, to], data)
-	return _line(n, "suggest_changeling_public" if public else "suggest_changeling", slots)
+	if not public:
+		return _line(n, "suggest_changeling", slots)
+	# The same answer for the same night twice at one meeting comes in other words (Michael, Dec 23): "I've told
+	# you once". Another night's is new to the town, so it's said the first way.
+	var told: Dictionary = n.dialogue_memory.get("face_blamed_town", {})
+	var again: bool = int(told.get(str(nd), -1)) == int(w.day)
+	told[str(nd)] = int(w.day)
+	n.dialogue_memory["face_blamed_town"] = told
+	return _line(n, "suggest_changeling_public_again" if again else "suggest_changeling_public", slots)
+
+## One who met its own stolen face that night doesn't guess: it says so, every time (Michael, Dec 22). Before the
+## town, only where telling it gives nothing away (OwnFace). {} for anyone else.
+static func _own_face(w, n, nd: int, block: String, public: bool) -> Dictionary:
+	var OwnFace = load("res://sim/own_face.gd")
+	var b: Dictionary = OwnFace.of_night(n, nd)
+	if b.is_empty() or block == "" or (public and not OwnFace.can_say(w, n, b)):
+		return {}
+	_settle(n, nd, true)
+	OwnFace.note_answer(w, n, nd, public)
+	var when: String = C.spoken_when(nd, w.day)
+	if b.get("fake", false):
+		w.dlog.think(n.id, "lie", "Seen out on night %d: says it saw a Changeling in its face that night, though it was out itself." % nd,
+			{"lie": true, "why": "keeping to its made-up story", "answer": "own_face", "public": public})
+	else:
+		w.dlog.think(n.id, "confront", "Seen out on night %d: it was the Changeling, whom it met in its own face." % nd, {"answer": "own_face", "public": public})
+	return _mind().say_voiced(n, "own_face_answer", "That wasn't me on %s %s. It was a Changeling. I saw it wearing my face that night." % [C.block_name(block), when],
+		{"block": C.block_name(block), "when": C.public_nights(when) if public else when})
 
 ## Before the town, denying `witness`'s sighting of it on night `nd` or defending itself against one: the
 ## stolen-face guess, or {} to say what it would have said (Michael, Dec 22: beside "you're lying" at the
@@ -152,6 +178,9 @@ static func _blame(w, n, nd: int, slots: Dictionary, public: bool) -> Dictionary
 ## as in private, so it takes no new constant and moves nothing else. Speech only: no card, no extra relief.
 ## Never against the player's own lookout, which a stolen face can't fool: the caller sees to it.
 static func town_blames_face(w, n, nd: int, block: String, witness: String) -> Dictionary:
+	var sure: Dictionary = _own_face(w, n, nd, block, true)
+	if not sure.is_empty():
+		return sure
 	if not changeling_fits(w, n, nd, block):
 		return {}
 	if not _settled(n, nd):
@@ -164,6 +193,9 @@ static func town_blames_face(w, n, nd: int, block: String, witness: String) -> D
 ## was home", told by `witness` (a name): a Changeling or Confessor guess in place of "the witness
 ## is lying", where the script allows one and the draw picks it. {} to keep "the witness is lying".
 static func sighting(w, n, nd: int, block: String, witness: String) -> Dictionary:
+	var sure: Dictionary = _own_face(w, n, nd, block, false)
+	if not sure.is_empty():
+		return sure
 	var opts: Array = ["lying"]
 	if changeling_fits(w, n, nd, block) and (blamed_face(n, nd) or not _settled(n, nd)):
 		opts.append("changeling")
@@ -205,6 +237,8 @@ static func _line(n, kind: String, slots: Dictionary) -> Dictionary:
 			# Sure of being home, only wondering about the Changeling (Michael, Dec 22). It says "I was home", so
 			# no home alibi goes with it.
 			return M.say_voiced(n, "suggest_changeling_public", "I was home on %s. Could something have worn my face on %s?" % [night, slots.get("block", "")], slots)
+		"suggest_changeling_public_again":
+			return M.say_voiced(n, "suggest_changeling_public_again", "I've said I was home on %s. Could something have worn my face on %s?" % [night, slots.get("block", "")], slots)
 		"suggest_confessor":
 			return M.say_voiced(n, "confront_suggest_confessor", "If someone saw me out on %s, they saw the Confessor's work, not mine." % night, slots)
 	# The denial names the reader and the night; without both it can't, so it says less

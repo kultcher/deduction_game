@@ -1,56 +1,46 @@
 # Handoff: C# batching for LiveActivity Scion succession splits and shared view card pack
 
 - **Agent:** Argon
-- **Base:** `c6cb79a2` (`argon/cs-contest-batch`, PR #1338), branch `argon/cs-scion-splits`
-- **Status:** PR open (zero gameplay/belief drift; C# only — `_scion_side_cache` and old GDScript per-side loop removed)
-- **Next actor:** CI / Codex, Lantern (optional sanity check on shared uncompacted `packed_checked` and `cr_key` `forced_out_ids`), then Bailiff
-- **Overlapping files / merge order:** **PR #1338 (`argon/cs-contest-batch`) merges first** (PR #1338 CI is already green/`CLEAN`, including Linux golden). Touches `workshop/cs/LiveActivity.cs`, `workshop/cs/SolverBridge.cs`, `workshop/live_activity_pack.gd`, `workshop/live_activity_factors.gd`, `workshop/caches.gd`.
+- **Base:** merged `argon/cs-contest-batch` (`8b85f754`, includes `origin/main` `97d666b7` / PR `#1340`, `BASELINE = tools/golden/baseline_da997f5`), branch `argon/cs-scion-splits`
+- **Status:** PR #1344 updated (zero gameplay/belief drift; `own_face` slow path added; `faceEnds`/`faceAfterEnd` wired; Codex P2 fixed; 29/29 parity checks passing)
+- **Next actor:** CI / Codex, Lantern (re-review), then Bailiff
+- **Merge order:** **`#1340` (merged), then `#1338`, then `#1344`.** Touches `workshop/cs/LiveActivity.cs`, `workshop/cs/SolverBridge.cs`, `workshop/live_activity_pack.gd`, `workshop/live_activity_factors.gd`, `workshop/caches.gd`, `tools/test_contest_batch_parity.gd`, `tools/ci_fast_suites.txt`.
 
 ## What changed and why
 
-This PR batches `LiveActivity._scion_succession_splits_cs` into a single C# call (`ComputeScionSplitsBatch`), deletes `_scion_side_cache` and its old GDScript per-side loop, and eliminates the 3× duplicate card packing inside `_factors_core`:
-
-1. **`workshop/cs/LiveActivity.cs`:**
-   - Extracted `BuildGuardEvents` helper shared by `ComputeContestBatch` and `ComputeScionSplitsBatch`.
-   - Added `ComputeScionSplitsBatch` evaluating all `pre`/`post` execution-day sides, optional `guard_alt` demon columns, and requested scene crossings over uncompacted base cards, reusing `FilterPackedCards`, `RecomputeFaceFields`, `RecomputeOwnHomeOutRates`, `ProfilesCached`, and `ComputeSceneCrossings`.
-   - Updated `FilterPackedCards` and `ComputeContestBatch` to take `summonOffset` so a single uncompacted `packed_checked` buffer (`cards` at `0..cards.size()-1`, `inferred-out` tail at `cards.size()..summonOffset-1`, summons at `summonOffset`) serves every consumer in `_factors_core`; removed `hasBaseMinus` / `baseMinus` lazy `WithForcedOutings` call.
-   - Skipped dead `kind == 0` cards without `FlagHasRelaySource | FlagHasHearingWeight` when building `keepBuf` in both batch methods so dead cards never pollute `ProfilesCached`.
-2. **`workshop/cs/SolverBridge.cs`:** Added `LiveComputeScionSplitsBatch(...)` and forwarded `summonOffset` in `LiveComputeContestBatch(...)`.
-3. **`workshop/live_activity_pack.gd`:** Fast-skipped `kind_code == 0 and not has_relay` card body/face/token work when `compact == false` (emitting only the minimal placeholder slot to keep 1:1 indices).
-4. **`workshop/live_activity_factors.gd`:**
-   - Packed `checked` uncompacted **once** per `_factors_core` call and shared `packed_checked` + lazy `shared_fm` across `LiveAllProfiles`, `LiveUnrequitedProfiles`, `_quiet_guards`, `_build_scene_tables_cs`, `_build_monitor_tables_cs`, `_sighting_contests_cs_batch`, and `_scion_succession_splits_cs`.
-   - Replaced `_scion_succession_splits_cs` per-side loop with single `bridge.LiveComputeScionSplitsBatch(...)` call. Deleted `_scion_side_cache`, `sc_env_key`, `sc_card_sigs`, and `side_eval`.
-   - Shared `_pack_guard_arrays`, `_ensure_card_face_meta` / `_build_card_face_meta` (requiring `si >= 0` for `sighting` so `inferred-out` cards get `meta == 0`), and `_collect_scene_specs`.
-   - Replaced `packed_checked.ints`/`doubles` in `_sighting_contests`'s `cr_key` with `forced_out_ids` so uncompacted irrelevant cards don't cause false `_contests_result_cache` misses.
-5. **`workshop/caches.gd`:** Removed `LiveActivity._scion_side_cache.clear()` (zero references remain in `workshop/` or `tools/`).
+1. **Merged `argon/cs-contest-batch` (`8b85f754`, post-`#1340`):** Resolved conflicts in `workshop/cs/SolverBridge.cs` and `workshop/live_activity_factors.gd`, preserving both `#1344`'s shared uncompacted `packed_checked` / `summonOffset` / `BuildGuardEvents` / `ComputeScionSplitsBatch` / `forced_out_ids` in `cr_key` and `#1338`'s `own_face` slow path, `faceEnds` + `faceAfterEnd`, Codex fixes, and `tools/test_contest_batch_parity.gd`.
+2. **Lantern review items on `#1344`:**
+   - **`own_face` GDScript slow path:** Added standalone `_scion_succession_splits_slow(...)` (per-call side filter + `_pack_activity_cards` + `LiveAllProfiles` + `_build_scene_tables_cs` + `_guard_alt`, no `_scion_side_cache`). Decided from the **full** `cards` list before splitting by night whenever `face.share > 0` and any unquoted `own_face` card is present, so a split losing the claim reverts cleanly to ordinary stolen-face odds.
+   - **`faceEnds` + `faceAfterEnd`:** Wired into `ComputeScionSplitsBatch`, `LiveComputeScionSplitsBatch`, `_build_card_face_meta`, and `_scion_succession_splits_cs`, forwarding to `RecomputeFaceFields`.
+3. **Codex P2 (`5039685026`) + relay dependency:**
+   - `RecomputeFaceFields` uses `ri.RoleToken != 0` (from `#1338` merge) so implicit Mediums inferred from unquoted relays (`-5`) count as claimed.
+   - `_build_card_face_meta` marks unquoted cards whose `relay_source` is a proven innocent with `meta |= 1` before the `if/elif` chain (keeping `si >= 0` for `sighting` so `inferred-out` cards keep `meta == 0`).
+4. **Bug caught by parity test and fixed:** When `_sighting_contests_cs_batch` was called directly with `packed_checked = {}`, it packed `cards` instead of `checked`, missing `inferred-out` cards in Step B `isFullPriv` (0.050 diff on `sexton toll on contested night`). Fixed to pack `checked` and always call `_ensure_card_face_meta(..., checked, nw_err)`.
+5. **Scion split parity cases added to `tools/test_contest_batch_parity.gd`:** `own_face` before hanging, `own_face` after hanging, teller's Night Watch report on the other side from `own_face`, Sexton's toll on one side and sighting on the other, proven-innocent implicit Medium across split with `faces_end = 3`, and soft `faces_end` (`after_end = 0.4`) on post side.
 
 ## Measured
 
 - **Build:** `dotnet build Demonologist.csproj -c Debug --nologo -v q` — `0 Error(s)`, `28 Warning(s)` (pre-existing).
-- **Benchmark (`scratch/probe_cs_batches.gd` / `probe_pass3_diag.gd`, Windows, 10 NPCs, day limit 4):**
+- **Benchmark (`scratch/probe_cs_batches.gd`, Windows, 10 NPCs, day limit 4, post-`#1340`):**
 
-| Seed | Metric | `origin/main` (`80c8a1b3`) | PR #1338 (`c6cb79a2`) | This PR (`argon/cs-scion-splits`) | vs `main` | vs PR #1338 |
-|---|---|---:|---:|---:|---:|---:|
-| `54875` | Total wall | 85,866 ms | 74,933 ms | **73,980 ms** | **-11.89 s (-13.8%)** | -0.95 s (-1.3%) |
-| `54875` | `live_activity` self | 16,577.4 ms | 10,079.2 ms | **9,306.5 ms** | **-43.9%** | -7.7% |
-| `54875` | `live_activity` incl | 21,263.7 ms | 14,125.8 ms | **12,225.7 ms** | **-42.5%** | -13.4% |
-| `54875` | `pack_inputs` self | 8,750.5 ms | 7,773.6 ms | **6,732.1 ms** | **-23.1%** | -13.4% |
-| `54875` | `contest_batch` pack (calls) | — | 894.8 ms (1,322) | **345.6 ms (1,322)** | — | **-61.4%** |
-| `54875` | `scion_splits_batch` pack (calls) | — | 1,358.4 ms (2,039)* | **85.1 ms (2,039)** | — | **-93.7%** |
-| `692` | Total wall | 65,352 ms | 55,970 ms | **53,314 ms** | **-12.04 s (-18.4%)** | -2.66 s (-4.7%) |
-| `692` | `live_activity` self | 19,321.0 ms | 12,531.3 ms | **10,558.3 ms** | **-45.4%** | -15.7% |
-| `692` | `live_activity` incl | 23,489.4 ms | 16,789.9 ms | **13,755.5 ms** | **-41.4%** | -18.1% |
-| `692` | `pack_inputs` self | — | — | **5,051.8 ms** | — | — |
-| `692` | `contest_batch` pack (calls) | — | 1,180.1 ms (1,620) | **522.9 ms (1,620)** | — | **-55.7%** |
-| `692` | `scion_splits_batch` pack (calls) | — | 1,994.1 ms (2,718)* | **132.9 ms (2,718)** | — | **-93.3%** |
-| `692` | `LiveActivity.routes` pack (calls) | 1,644.7 ms (4,027) | 949.4 ms (2,799) | **729.1 ms (2,279)** | **-55.7%** | -23.2% |
+| Seed | Note | Metric | PR `#1338` (`8b85f754`) | PR `#1344` | Delta |
+|---|---|---|---:|---:|---:|
+| `54875` | Changeling, no `own_face` | Total wall | 78,528 ms | **73,678 ms** | **-4.85 s (-6.2%)** |
+| `54875` | Changeling, no `own_face` | `live_activity` self / incl | 10,416.2 / 14,960.1 ms | **9,335.1 / 12,452.0 ms** | **-16.8% incl** |
+| `54875` | Changeling, no `own_face` | `pack_inputs` self | 8,461.8 ms | **6,917.7 ms** | **-18.2%** |
+| `54875` | Changeling, no `own_face` | `contest_batch` (pack) | 1,322 (981.2 ms) | **1,322 (355.0 ms)** | **-63.8%** |
+| `54875` | Changeling, no `own_face` | `scion_splits_batch` (pack) | — | **2,039 (96.7 ms)** | — |
+| `692` | Changeling, has `own_face` | Total wall | 66,272 ms | 67,725 ms | +1.45 s (+2.2%, slow path has no side cache) |
+| `692` | Changeling, has `own_face` | `live_activity` self / incl | 21,228.3 / 26,271.7 ms | 23,332.7 / 27,235.6 ms | +3.7% incl |
+| `692` | Changeling, has `own_face` | `pack_inputs` self | 6,922.6 ms | **5,778.6 ms** | **-16.5%** |
+| `692` | Changeling, has `own_face` | `contest_batch` (pack) | 328 (176.9 ms) | **328 (88.0 ms)** | **-50.3%** |
+| `692` | Changeling, has `own_face` | `scion_splits_batch` (pack) | — | **229 (4.5 ms)** | rest use slow path |
 
-*\*Measured on first unshared `ComputeScionSplitsBatch` draft before sharing `packed_checked`.*
-
-- **Golden captures (Windows, dual parallel runs):**
-  - Self-diff (`scion_v3_1` vs `scion_v3_2`, `--tol 0 --ignore engine`): **identical** on all 5 seeds (`seed_42_7` 184, `seed_54875_10` 227, `seed_692_10` 319, `seed_900_7` 150, `seed_98933_10` 254 records).
-  - Parity vs PR #1338 (`scion_v3_1` vs `v3_1`, `--tol 0 --ignore engine`): **identical** on all 5 seeds.
-  - Baseline diff (`scion_v3_1` vs `tools/golden/baseline_450752b`, `--tol 1e-12 --ignore engine`): **matches within tolerance** on all 5 seeds (`seed_692_10` identical; others differ only in the last digits `~1e-15`–`1e-16` from Windows vs Linux float rounding). `BASELINE` was **not** overwritten.
-- **Test suites (14/14 passed, failures: none):**
-  `test_demon_when_hanged` (5.7s), `test_demon_types` (4.9s), `test_roles_evil` (14.3s), `test_trace_solver` (26.7s), `test_workshop_profile_traces` (34.6s), `test_workshop_two_traces` (27.3s), `test_warden_quiet_route` (4.9s), `test_warden_save_worth` (5.3s), `test_sighter_contest` (4.5s), `test_movement_cache_order` (4.8s), `test_changeling` (12.8s), `test_connections_cache` (204.9s), `test_connections_core` (99.8s), `test_beliefs` (10.2s).
-- **Not measured:** Linux CI `--tol 0` golden check, full suite run, 13/4 synthetic towns, and Release builds.
+- **Golden captures (Windows, dual parallel runs, `--ignore engine`):**
+  - Self-diff (`1344_post1340_1` vs `_2`, `--tol 0`): **identical** on all 5 seeds (`seed_42_7` 184, `seed_54875_10` 227, `seed_692_10` 308, `seed_900_7` 150, `seed_98933_10` 254 records).
+  - Parity vs PR `#1338` (`1344_post1340_1` vs `1338_post1340_1`, `--tol 0`): **identical** on all 5 seeds.
+  - Baseline diff vs `tools/golden/baseline_da997f5` (`--tol 1e-12`): **matches within tolerance** on all 5 seeds. `BASELINE` untouched.
+- **Test suites (12/12 passing):**
+  - `test_contest_batch_parity`: **29/29 checks passed, max diff `0.000000000000`** (after fixing the `packed_checked = {}` direct-call bug; initial batch run hit a 1-arg signature mismatch before fix).
+  - `test_own_face`, `test_own_face_judge`, `test_demon_when_hanged`, `test_demon_types`, `test_roles_evil`, `test_trace_solver`, `test_sighter_contest`, `test_movement_cache_order`, `test_changeling`, `test_connections_cache`, `test_beliefs` — **11/11 passed**.
+- **Not measured:** Linux CI `--tol 0` golden check on this updated commit, full suite run, 13/4 towns.

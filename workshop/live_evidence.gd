@@ -25,7 +25,7 @@ const FIELDS = ["assigned", "block", "loc", "locs", "home", "night", "role", "se
 	"work_phases", "occupation", "trait", "tier", "withdrawn", "bond_kind", "tavern_gossip", "workshop_usable", "pressable",
 	"trace_family", "trace_subtype", "trace_slot", "trace_scene_count", "scene_trace_count", "trace_key", "trace_home_block", "trace_evening_block", "victim_block", "item_label", "walked", "good", "forgot", "watches", "crowd_unseen", "partner",
 	"excuse", "excuses_night", "duty_role", "beloved", "spell_broken", "hearing"]
-const KINDS = ["home", "work", "haunt", "trait", "bond", "info", "claim", "town_hall", "sighting", "conversation", "vigil", "alibi",
+const KINDS = ["home", "work", "haunt", "trait", "bond", "info", "claim", "town_hall", "sighting", "conversation", "vigil", "alibi", "own_face",
 	"trace", "totem", "death", "execution", "quiet", "nomination", "martyr", "curse",
 	"curse_lifted", "silenced", "knell", "secret", "hint", "refusal", "opinion", "accusation", "case", "ward", "scorched_sigil", "watch_log"]
 
@@ -152,7 +152,7 @@ static func normalize_card(card: Dictionary) -> Dictionary:
 		issues.append("original_report_time_unknown")
 	if kind not in KINDS:
 		issues.append("evidence_kind_unsupported")
-	if kind not in ["info", "claim", "town_hall", "sighting", "alibi", "conversation", "home", "work", "haunt", "trait", "bond", "martyr", "watch_log"] or "report_semantics_unsupported" in issues:
+	if kind not in ["info", "claim", "town_hall", "sighting", "alibi", "own_face", "conversation", "home", "work", "haunt", "trait", "bond", "martyr", "watch_log"] or "report_semantics_unsupported" in issues:
 		# Several legacy cards carry semantics only in their visible text. Retain that
 		# receipt; do not invent a structured interpretation or merge distinct scenes.
 		content["statement"] = card.get("text", "")

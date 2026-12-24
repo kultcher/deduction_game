@@ -369,6 +369,9 @@ const LINES = {
 	"ward_thanks_quiet": "The Demon didn't come for me.",
 	"ward_thanks_other_victim": "I wish it could have helped {name} as well.",
 	"sighting_borrowed_face": "But {name} is proven good. If it wasn't {name} I saw, then someone was wearing their face. Who?",
+	"own_face_watch": "I watched {block} {when} and saw myself out there. I was on watch, so it wasn't me: a Changeling's wearing my face.",   # Michael, Dec 22
+	"own_face_seen": "I saw someone with my face on {block} {when}. It wasn't me, and only a Changeling could manage that.",   # Michael, Dec 22
+	"own_face_answer": "The one on {block} {when} was a Changeling. I can say so for certain: I saw it that night, and it had my face.",   # Michael, Dec 22
 	"ward_thanks_attacked": "It mattered: the Demon came for me, and I'd be dead without it.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "Then watch {name}. See whether they leave their house on {block} tonight.",
@@ -388,6 +391,7 @@ const LINES = {
 	"confront_suggest_confessor": ["A sighting of me on {night} fits the Confessor better than it fits me."],
 	"confront_suggest_changeling": ["It wasn't me on {block} on {night}. Could whoever it was have worn my face?"],   # Michael, Dec 22
 	"suggest_changeling_public": "I was home on {night}, so it wasn't me on {block}. Has anyone considered a Changeling?",   # Michael, Dec 22
+	"suggest_changeling_public_again": "My answer hasn't changed: I was home on {night}. Before you hang me over {block}, shouldn't you rule out a Changeling?",   # Michael, Dec 23
 	"confront_deny": ["No. Whatever {reader} says about {night}, it isn't so."],
 	"confront_deny_plain": ["That reading is wrong. I'm not evil."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading named {dead} and me. The Demon took {dead}, so by elimination it names me. It's false."],   # Michael, Dec 12
