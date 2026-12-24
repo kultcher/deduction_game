@@ -91,6 +91,7 @@ test_evil_frames
 test_evil_keeps_word
 test_evil_owned_lie
 test_execution_aftermath
+test_face_switch_cache
 test_factor_norm_handles
 test_failed_kill_memory
 test_field_manual
