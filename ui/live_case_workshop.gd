@@ -16,6 +16,7 @@ const TermDefs = preload("res://ui/term_defs.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const CaseWords = preload("res://game/case_words.gd")
 const AssumptionCards = preload("res://ui/workshop_assumptions.gd")
+const CaseChoices = preload("res://game/case_choices.gd")
 const WorkshopUndo = preload("res://ui/workshop_undo.gd")
 const WorkshopSolver = preload("res://workshop/solver.gd")
 var g
@@ -720,10 +721,20 @@ func _sync() -> void:
 func _session_changed() -> void:
 	_sync()
 	canvas.assumed = AssumptionCards.gather(board)
+	canvas.needed = _unmade_choices()
 	canvas.queue_redraw()
 	contents_changed.emit()
 	if juror_timer != null and is_inside_tree():
 		juror_timer.start()
+
+## The unmade choices on every case's cards, for the gold outline: {card id: [field ids]}. Shown wherever a choice
+## can matter, whether or not it would change this case (Michael, Dec 23); which those are is CaseChoices'.
+func _unmade_choices() -> Dictionary:
+	var out: Dictionary = {}
+	for id in board.nodes:
+		if board.nodes[id].kind == "premise":
+			out.merge(CaseChoices.that_count(board, id))   # a card's choices are the same in every case it's in
+	return out
 
 func _support_details() -> void:
 	if board.nodes[board.selected].kind != "premise" or board.nodes[board.selected].conclusion.is_empty():
