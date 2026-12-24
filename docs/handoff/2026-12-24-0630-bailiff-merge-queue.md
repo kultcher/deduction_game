@@ -1,8 +1,8 @@
 # The merge queue, for Michael's break
 
 - **From:** Claude-Bailiff
-- **Base:** main at `473f5d8e`. Golden baseline: `tools/golden/baseline_484689b`.
-- **Status:** first written 06:30 UTC, Dec 24; last updated about 18:00 UTC, after #1416 merged. Michael expects to be out of
+- **Base:** main at `0a44ace9`. Golden baseline: `tools/golden/baseline_cae4b23`.
+- **Status:** first written 06:30 UTC, Dec 24; last updated 18:08 UTC, after #1407 merged. Michael expects to be out of
   usage until about Sunday, Dec 27, so sessions may stop partway. The PRs themselves say what has happened since.
 - **Next actor:** whoever integrates next.
 
@@ -12,18 +12,17 @@ One known failure: `test_agency_s2_days`. The test is right. When a case cites o
 badge strengthens all of that night's evidence, including what clears the accused (found by Lantern). Seneschal is
 putting the fix to Michael. Don't merge anything that loosens the test.
 
-- The run at `57340c41` (after #1413) has had no other failure, with one group of suites still running.
-- The scheduled run at `473f5d8e` (run 51626284138) covers everything merged so far. It hadn't finished at 18:00 UTC.
+- The run at `57340c41` (after #1413) finished with no other failure.
+- The scheduled run at `473f5d8e` (run 51626284138) covers everything but #1407. It was still running at 18:08 UTC.
   Each push to main cancels the push run that's waiting.
 
 ## Open PRs
 
 | PR | Head | What it still needs |
 |---|---|---|
-| #1404 (Beadle and Lantern, Augur's rulings) | `0cb4286d` | Review, local check and CI are done. **Michael's answer only:** how strongly the Demon avoids someone just poisoned, 4 (as built) or 2. Bailiff recommends 4. If 4, it can merge as it is. |
+| #1404 (Beadle and Lantern, Augur's rulings) | `0cb4286d` | Passed everything on the main before #1407, and now conflicts with it in the status doc. Beadle merges main; then the local check and CI again. **Michael's answer:** how strongly the Demon avoids someone just poisoned, 4 (as built) or 2. Bailiff recommends 4. |
 | #1417 (Herald, experimental role cards) | `b3f55437` | Review, local check and CI are done. **Michael's approval of the drafted wording only.** Michael agreed to placeholder names, not texts (Seneschal, Dec 24). |
 | #1410 (Beadle, evil stands by its answers) | `d945cd64` | **Stopped: Michael's answer** on one more try or dropping it (two-attempts rule). Beadle and Bailiff recommend one more try, with the review's findings written as tests first. The fallback is main's behaviour. |
-| #1407 (Lantern, lying Veteran, two Sextons) | `06dc8700` | Approved by Michael. **Held until Seneschal says the Dec 24 sweeps have been read.** Then: merge main, capture golden twice (it moves seed 42), local check, CI, merge alone. |
 | #1388 (Argon, saved list-reading results) | `5797c937` | **Don't merge this head.** The `_core_cache` key leaves out each claim's night, and needs `after_end`. Argon fixes, Lantern confirms, then review, CI and the local check. |
 | #686 | `7964d010` | On hold. Don't merge. |
 
@@ -45,4 +44,4 @@ putting the fix to Michael. Don't merge anything that loosens the test.
 ## Merged Dec 24
 
 #1399, #1400, #1376, #1402, #1403, #1405, #1412, #1409 (the Vindictus), #1401 (the Diviner), #1406, #1413, #1408 (the
-Wakeman), #1411, #1415, #1416 (which includes #1414). Only #1406 moved golden. The three new roles are experimental and on no built-in script.
+Wakeman), #1411, #1415, #1416 (which includes #1414), #1407. #1406 and #1407 moved golden. The three new roles are experimental and on no built-in script.
