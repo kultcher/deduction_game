@@ -59,7 +59,9 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 	for k in n.heard:
 		if k != key and k.begins_with("ded:%s|" % Deduction.conclusion_key(c)):
 			seen = true
-	var mask = _evil_mask(w, n, c, times, seen)
+	# A case put again: what it answered last time, and what its good self thought then.
+	var before: Dictionary = n.dialogue_memory.get("case_answers", {}).get(key, {}) if times > 0 else {}
+	var mask = _evil_mask(w, n, c, times, seen, before)
 	var approved = descriptor(w, c, facts, mask.get("stance", "partial"))
 	var cover_stance: String = ""
 	approved["special"] = mask.get("special", "")
@@ -94,6 +96,8 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 			cover_stance = str(mine.get("stance", ""))
 			if mine.get("stance", "") == approved["stance"]:
 				approved = mine.duplicate(true)
+			elif not before.is_empty() and str(before.mine) == cover_stance:
+				pass   # nothing has changed for its good self: it stands by the answer it gave
 			else:
 				var rank = {"reject": 0, "partial": 1, "accept": 2}
 				var dev = absf(rank.get(mine["stance"], 1) - rank.get(approved["stance"], 1)) / 2.0
@@ -142,6 +146,9 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 				lines.append(Presentations.render_evil_override(w, n, Presentations.with_cause(c, ded.get("workshop_case", {})), str(approved.get("stance", "partial")), bool(approved.get("already", false)), bool(mine_answer.get("same_again", false)), audience, canon_ev, delivery_memory, causes))
 		else:
 			lines.append(line(n, approved, audience, delivery_memory))
+	var answers: Dictionary = n.dialogue_memory.get("case_answers", {})
+	answers[key] = {"stance": str(approved["stance"]), "special": "" if approved.has("voiced_text") else str(approved.get("special", "")), "mine": cover_stance}
+	n.dialogue_memory["case_answers"] = answers
 	# `reply_key`: the voiced reply's key when it is the good shadow's, for the sweep's "lost the
 	# thread" count (Michael, Dec 20). Log only.
 	var reply_key: String = str(approved.get("voiced_reply_key", "")) if workshop_covered and approved.has("voiced_text") else ""
@@ -212,10 +219,12 @@ static func _evil_argument_stakes(w, n, c: Dictionary, target) -> float:
 
 ## An evil listener's reply: drawn from the same lines a good listener uses, according to
 ## what serves evil, so the wording carries no alignment tell.
-static func _evil_mask(w, n, c: Dictionary, times: int, seen: bool) -> Dictionary:
+## A case put again gets the answer it gave before (`before`): it used to half-agree every time, whatever it had said,
+## and even to a case against itself (Quill and Beadle, Dec 24).
+static func _evil_mask(w, n, c: Dictionary, times: int, seen: bool, before: Dictionary = {}) -> Dictionary:
 	# Same branch order and RNG draws as the original mask; only its output is structured.
 	if times > 0:
-		return {"stance": "partial"}
+		return {"stance": str(before.stance), "special": str(before.special)} if not before.is_empty() else {"stance": "partial"}
 	var target = w.by_id.get(c.get("a", ""))
 	var accusing = c["type"] in ACCUSING
 	var serves = 0.5

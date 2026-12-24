@@ -203,6 +203,9 @@ func _gates() -> void:
 	check(Confront.changeling_fits(w, far, 2, s.blk), "but not for someone who never heard it")
 	Mind.apply_info(w, far, gd, e, 1.0, d.id)
 	check(Confront.changeling_fits(w, far, 2, s.blk), "nor on someone else's word that it said so")
+	# Even said before the town: the ledger marks it heard in public, but still only as passed on (#1376).
+	Mind.apply_info(w, far, gd, e, 1.0, d.id, false, true)
+	check(Confront.changeling_fits(w, far, 2, s.blk), "even when it's passed on before the town")
 	Mind.apply_info(w, far, gd, e, 1.0)
 	check(not Confront.changeling_fits(w, far, 2, s.blk), "until they hear it from the reader")
 	check(Confront.sighting(w, d, 2, s.blk, s.wit.name).is_empty(), "nor is it said in private then")

@@ -220,8 +220,32 @@ func _again() -> void:
 	again.same = true
 	var same: Dictionary = said.call(true)
 	check(same.broke and not same.why and same.text != second.text and same.text != first.text, "\"same as before\" when its good self would say so, with no reason: %s" % same.text)
+	_stands_by(cast)
 	# A witness's word is theirs, not the word of whoever it's about (Codex on #1400).
 	var a = good
 	var b = w.npcs.filter(func(n): return n != good and n != evil)[0]
 	var word := func(src: String, about: String) -> String: return Presentations._cause_phrase(w, evil.id, {"kind": "alibi", "source": src, "subject": about, "night": 1})
 	check(word.call(a.id, b.id).begins_with(a.name) and b.name in word.call(a.id, b.id) and word.call(b.id, b.id).begins_with(b.name), "a witness's alibi: \"%s\"; their own: \"%s\"" % [word.call(a.id, b.id), word.call(b.id, b.id)])
+
+
+## A case put again (Beadle, Dec 24): evil gives the answer it gave before, not half-agreement every time, unless its good
+## self has changed its mind. The good self's answer is a stand-in again, and the draws are held.
+func _stands_by(cast: Dictionary) -> void:
+	var w = cast.g.w
+	var evil = cast.evil
+	var mine: Dictionary = {"stance": "accept"}
+	w.workshop_present = func(n, card, _targets, _direction, _venue, _speak):
+		return {"lines": [{"speaker": n.id, "name": n.name, "text": "MINE."}], "facts": [], "agreement": 0.0, "repeated": false, "workshop": true, "assessment": {},
+			"causes": {}, "dialogue": {"kind": "argument", "key": "k", "facts": [], "stance": mine.stance, "claim": "c", "target_id": card.conclusion.a,
+			"special": "canon", "voiced_text": "MINE.", "voiced_reply_key": "present_accept_open", "voiced_named": [], "voiced_vote": "", "same_again": false}}
+	var stance := func(about, draw: float) -> String:
+		w.decision_draw_override = func(_d, _p, _who, _topic, _target, _event, _draw, _n): return draw
+		var card: Dictionary = {"n": 1, "kind": "deduction", "text": "a case", "supports": [], "conclusion": {"type": "evil", "a": about.id}}
+		return str(Reply.evaluate(w, evil, card, [], 1.0, true).dialogue.stance)
+	evil.heard.clear()
+	check(stance.call(cast.mate, 0.0) == "reject", "it turns down a case against its Demon")
+	check(stance.call(cast.mate, 0.99) == "reject", "and turns it down when it's put again")
+	check(stance.call(evil, 0.0) == "reject" and stance.call(evil, 0.99) == "reject", "it never half-agrees to a case against itself put again")
+	check(stance.call(cast.minion, 0.99) == "accept", "a Minion isn't worth breaking cover for: its good self's answer")
+	mine.stance = "reject"
+	check(stance.call(cast.minion, 0.99) == "reject", "and it follows its good self when that changes its mind")

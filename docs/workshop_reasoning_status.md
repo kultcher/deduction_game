@@ -347,6 +347,9 @@ Recency is attention-only (`sim/recency.gd`):
   (`Evil.failed_kill_explained`). Once that protector is dead and none can be left, the penalty
   lifts. Another soul's Veteran claim rules the target out as the Veteran (`believed_veteran`); a
   claimed Veteran whose escape is spent carries no penalty. Evil's choices only.
+- **Evil's own answer to a case** (`dialogue_memory.case_answers`; Beadle, Dec 24): evil remembers what it answered to each
+  case and what its good self thought then. Put to it again, it stands by that answer unless its good self's has changed. It used to
+  half-agree every time. Its answers only: no good mind's beliefs change.
 - **What evil has been told in private** (`Evil.known_role`, `known_hostility`, `kill_threat`; Michael, Dec 23): for the
   Demon's kill and the Poisoner's choice, a gift told to evil, or a reading in it, counts as a public claim of that gift,
   by whatever the team has pooled. The Demon counts a suspicion of evil told in private as a public accusation; the

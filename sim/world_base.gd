@@ -251,8 +251,11 @@ func evil_team() -> Array:
 
 ## The NPC holding a role who's alive, or null.
 func living_with_role(r: String):
-	var n = npc_with_role(r)
-	return n if n != null and n.alive else null
+	# The living one: a Scion takes the hanged Demon's role, so two people can share it.
+	for n in npcs:
+		if n.role == r and n.alive:
+			return n
+	return null
 
 ## Gifts that read people see a Marked townsfolk as evil (or the demon) half the time.
 func registers_evil(n) -> bool:
