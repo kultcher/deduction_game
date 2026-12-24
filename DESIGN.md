@@ -1744,9 +1744,10 @@ current balance results. **[watch]**
 - **Painted map** (`ui/map_view.gd`): painted block bases, building sprites with signs
   (the Town Hall third on the Square), each townsperson's own cottage (the owner's colour at the
   door where there's no art; crossed out as crime scenes), roads with lamps, paper standees (busy ones marked, your
-  conversation partner framed gold), night tint, zoom to a block. Clicking a townsfolk row
+  conversation partner framed gold), night tint, zoom to a block. At dusk and night the street lamps
+  and the buildings' windows light up; a dead person's cottage stays dark. Clicking a townsfolk row
   highlights their home, workplace, visible icon and known haunts. Block areas, streets, signs,
-  lots and cottage spots live in the editable scene `ui/map_layout/map_layout.tscn`.
+  lots, cottage spots and lamps live in the editable scene `ui/map_layout/map_layout.tscn`.
 - **Daytime conversations** (`ui/day_conversation_view.gd`): a visual-novel view with the
   speaker as a paper puppet and paced lines. The puppet's face takes on the line's mood (neutral,
   warm, harsh, concerned, sorrowful), and now and then they nod or raise their brows. When
