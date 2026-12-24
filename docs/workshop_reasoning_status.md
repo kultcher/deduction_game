@@ -27,7 +27,8 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
 2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209. Reading confirmations, an echo of the hanging and the smaller trust (section 2, memory): 21 December 2026, against `main` after #1229 with `claude/lantern-echo-trust`. Doubt allowances: the watch reports, "I was home" and the summons (section 4): 22 December 2026, against `main` at `6d1a2f22`. What evil has said at this meeting (section 2): 22 December 2026, against `main` after #1262. A “suspicious” case about the listener (section 1): 23 December 2026, against `main` at `59d402bb` with #1296. Evil's inference over an Archivist (section 2): 23 December 2026, against `main` after #1291. Evil's memory of a hinted family (section 2): 23 December 2026, against `main` after #1300. A Warden's saves told to the town (section 2): 23 December 2026, against `main` at `e007299e`. Blaming a stolen face (section 4): 23 December 2026, against `main` at `72715095` with #1316. A Confessor's reading read with its night (section 2): 23 December 2026, against `main` at `40f6acb9`. A Confessor's own summons (section 4): 23 December 2026, against `main` at `14df25fc`. One's own stolen face, and a known dead Changeling (section 4): 23 December 2026, against `main` at `14df25fc`. A witness's own window alibi (section 4): 23 December 2026, against `main` at `97d666b7`. A reading pressed on a nominee
-at the podium (card answers): 24 December 2026, against `c4da6c94`.
+at the podium (card answers): 24 December 2026, against `c4da6c94`. What evil has been told in private, and who it takes for
+the Augur (section 2): 24 December 2026, against `936b23b7`.
 
 ## Keeping this current
 
@@ -343,6 +344,14 @@ Recency is attention-only (`sim/recency.gd`):
   (`Evil.failed_kill_explained`). Once that protector is dead and none can be left, the penalty
   lifts. Another soul's Veteran claim rules the target out as the Veteran (`believed_veteran`); a
   claimed Veteran whose escape is spent carries no penalty. Evil's choices only.
+- **What evil has been told in private** (`Evil.known_role`, `known_hostility`, `kill_threat`; Michael, Dec 23): for the
+  Demon's kill and the Poisoner's choice, a gift told to evil, or a reading in it, counts as a public claim of that gift,
+  by whatever the team has pooled. The Demon counts a suspicion of evil told in private as a public accusation; the
+  Poisoner counts neither. A hint or a vague unease gives nothing. Evil's choices only: no good mind's beliefs change.
+- **Evil's memory of who can be the Augur** (`evil_plan.augur_target`, `augur_crowd`; Michael, Dec 23): when a Hot on the
+  Demon leaves only one person who could be the Augur, evil remembers them as its first target (`Evil.augur_target`).
+  Someone in that building known to claim the Augur is taken for it. If someone who wasn't there is known to claim it,
+  nobody is. The usual reasons to spare someone still hold. Evil's choices only.
 - **Evil's plan to keep a strong gift poisoned** (`evil_plan.poison_keep`; Michael, Dec 20; smarter
   evil 3.2): for each good claimant of a gift that keeps reporting, evil remembers whether it drew to
   keep them poisoned rather than kill them, why (a wrong reading from a poisoned night, or only true
@@ -729,6 +738,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-24 (a reading heard only second-hand; Michael, Dec 23; seed 3003):** A reading someone passed
   on was taken as its reader's own words, so evil's invention for the dead was blamed on the dead. →
   Where everyone who passed it on is evil, it says nothing of its reader. `test_second_hand_readings`. (#1376)
+- **2026-12-24 (what evil hears in private counts as in public; Michael, Dec 23):** Evil kept a separate list, worth up to 3
+  points, for what it was told in private, and a Hot on the Demon only added a little to whoever was near it. → A gift told in
+  private weighs as a claimed one, a suspicion as an accusation (for the Demon only), and nothing else told in private
+  counts. An Augur evil can work out is its first target. `test_poisoner_choice`, `test_augur_demon`. (#1380)
 - **2026-12-24 (a nominee answers a reading that calls them evil; Michael, Dec 23):** A nominee who had
   told the town everything couldn't be pressed with a reading that called them evil, and one with more to
   tell went straight to their gift. → They answer the reading: owning the Mark (which counts), or denying it
