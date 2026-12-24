@@ -34,6 +34,7 @@ test_card_font
 test_card_wording_fixes
 test_carried_answers
 test_case_assumptions
+test_case_choices
 test_case_eval
 test_case_metrics_dead
 test_case_reply_vote
