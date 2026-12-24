@@ -108,7 +108,8 @@ MOUTH = dict(
     slope=(-5, 67),
     top=[(0, -1), (0.13, -7.4), (0.35, -10.3), (0.58, -10.1), (0.8, -6.0), (1, 0)],
     line=[(0, 0), (0.12, -0.4), (0.27, -0.7), (0.49, -1.5), (0.76, -1.7), (1, 0)],
-    opening=[(0, 0), (0.15, 0.35), (0.4, 0.95), (0.7, 1), (0.9, 0.5), (1, 0)],
+    # widest under the nose, not toward the cheek: he faces left (Michael, Dec 23)
+    opening=[(0, 0), (0.1, 0.55), (0.3, 1), (0.5, 0.9), (0.75, 0.35), (1, 0)],
     bottom=[(0, 0), (0.03, 11.2), (0.25, 12.8), (0.48, 11.4), (0.66, 6.3), (0.86, 2.3), (1, 0)],
     crease=1.1,
     colours=dict(
@@ -122,7 +123,7 @@ MOUTH = dict(
         ("small", dict(opn=3.5)),
         ("open", dict(opn=7, teeth=2, lift=1)),
         ("wide", dict(opn=10, teeth=3, lift=0)),
-        ("oh", dict(opn=10, lift=1, gap=(0.12, 0.88))),
+        ("oh", dict(opn=9, lift=1, gap=(0.0, 0.74))),
     ],
 )
 
