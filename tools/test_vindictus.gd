@@ -85,7 +85,7 @@ func _dark() -> void:
 	check(_night_beliefs(w).is_empty(), "nobody saw anyone, or anyone stay in (%s)" % str(_night_beliefs(w)))
 	check(w.player_vigil_seen.is_empty(), "nor did the player's lookout")
 	var watch: Dictionary = _reading(f.nw)
-	check(watch.is_empty() or f.nw.gift_broken() or (watch.data.seen.is_empty() and "nobody stirred" in str(watch.text)), "the Night Watch saw nobody (%s)" % str(watch.get("text", "")))
+	check(watch.is_empty() or f.nw.gift_broken() or (watch.data.seen.is_empty() and "I saw nobody" in str(watch.text)), "the Night Watch saw nobody (%s)" % str(watch.get("text", "")))
 	var lamp: Dictionary = _reading(f.la)
 	var out: int = w.night_walkers.filter(func(wk): return wk.id != f.la.id).size()
 	check(lamp.is_empty() or f.la.gift_broken() or (int(lamp.data.count) == out and out > 0), "the Lamplighter still counts who's out (%s, %d out)" % [str(lamp.get("data", {})), out])
@@ -101,7 +101,7 @@ func _dark() -> void:
 	w.phase = C.NIGHT
 	var e = w.evil_team().filter(func(m): return m.alive)[0]
 	var bluff: Dictionary = C.role_def("nightwatch").generate_bluff_reading(w, e, w.evil_plan, str(w.evil_plan.get("scapegoat", "")), null, [])
-	check(bluff.entry.data.seen.is_empty(), "a Night Watch bluff says nobody stirred (%s)" % str(bluff.entry.text))
+	check(bluff.entry.data.seen.is_empty(), "a Night Watch bluff says it saw nobody (%s)" % str(bluff.entry.text))
 
 func _not_dark() -> void:
 	var f: Dictionary = _deal()
@@ -155,6 +155,13 @@ func _scion() -> void:
 	check(not w.is_dark(2), "and the Demon's hanging brings no dark")
 	w.day = 3
 	check(C.role_def("vindictus").dark_tonight(w, w.demon()).is_empty(), "nor does it the night after")
+	var other: Array = w.evil_team().filter(func(m): return m.alive and m.id != w.demon_id and C.is_minion(m.role))
+	check(not other.is_empty(), "another Minion lives")
+	if not other.is_empty():
+		w.phase = C.EVENING
+		w.execute(other[0].id, {"by": "player"})
+		w._settle_dark()
+		check(w.is_dark(3), "and the risen Scion's own nights go dark, once a Minion hangs")
 
 func _marked() -> void:
 	var f: Dictionary = _deal()

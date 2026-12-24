@@ -439,7 +439,7 @@ const ROLES = {
 	"breathstealer": {"name": "Breathstealer", "align": "evil", "kind": "evil",
 		"desc": "Each night, walks to a person's home. That person is silenced the next day and dies the following night."},
 	"vindictus": {"name": "Vindictus", "align": "evil", "kind": "evil",
-		"desc": "Each night, walks to someone's home and kills them. If a Minion was executed that day, nobody can be seen out that night."},
+		"desc": "Kills one person each night (not the night before you arrived), walking to their block to do it. If a Minion was hanged that day, nobody can be seen out that night."},
 	"revenant": {"name": "Revenant", "align": "evil", "kind": "evil", "minion": true, "day": true,
 		"desc": "Hides a totem somewhere each day it has none in play. If hanged while a totem is hidden, a good soul who voted for it turns evil until the totem is found (not while the Sexton's bell suppresses minions)."},
 	"brute": {"name": "Brute", "align": "evil", "kind": "evil", "minion": true, "night_walk": true,

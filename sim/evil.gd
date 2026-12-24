@@ -3424,7 +3424,7 @@ static func evil_hear_accusation(w, n, suspect, card: Dictionary, relevance: flo
 	else:
 		w.dlog.think(n.id, "evil_learns", "Player suspects good NPC %s; evil encourages it." % suspect.id)
 	# Replies come from the same set a good listener uses (see mind.gd hear_accusation).
-	var r = w.rng.randf()
+	var r = w.decision_draw(n, "evil_private_case", suspect.id)
 	var strength: float = relevance
 	var mem: Dictionary = n.get("dialogue_memory", {}) if n is Dictionary else n.dialogue_memory
 	if times > 0:
@@ -3438,6 +3438,7 @@ static func evil_hear_accusation(w, n, suspect, card: Dictionary, relevance: flo
 			lines.append(_say_voiced_pres(n, "present_unmoved", "That's only talk. Show me something real.", {"target": suspect.name}))
 		else:
 			lines.append(_say_voiced_pres(n, "present_partial", "Maybe. I'll keep an eye on %s." % suspect.name, {"target": suspect.name}))
+			return {"lines": lines, "facts": [], "repeated": false, "stance": "partial"}   # hear_accusation adds why
 	elif strength >= 0.9 and r < 0.35:
 		lines.append(_say_voiced_pres(n, "present_accept_open", "You're right. I'll not trust %s again." % suspect.name, {"target": suspect.name}))
 	elif r < 0.7:

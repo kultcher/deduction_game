@@ -485,12 +485,13 @@ public partial class SolverBridge : RefCounted
         int[] whoIndices,
         double[] factors,
         int[] stmtTicks,
+        int[] passers,
         bool hasCurse,
         int curseFrom,
         int curseUntil) =>
         RoleConstraintsKernel.BluffWeightsFactors(
             SolverContext.ResolveWorlds(universeHandle, subsetIndices, fallbackWorlds),
-            whoIndices, factors, stmtTicks, hasCurse, curseFrom, curseUntil);
+            whoIndices, factors, stmtTicks, passers, hasCurse, curseFrom, curseUntil);
 
     public static double[] RoleBluffWeightsTemporalByHandle(
         int universeHandle,

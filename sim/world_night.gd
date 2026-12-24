@@ -495,8 +495,9 @@ func note_own_face(o, walker_id: String, block: String, how: String) -> void:
 
 ## Whether tonight is dark: the Vindictus's, on the day a Minion was hanged (vindictus.gd).
 func _settle_dark() -> void:
-	var vi = living_with_role("vindictus")
-	if vi == null:
+	# The Demon as it stands: living_with_role would find a hanged Vindictus before the Scion that took its place.
+	var vi = demon()
+	if vi == null or not vi.alive or vi.role != "vindictus":
 		return
 	var dark: Dictionary = C.role_def("vindictus").dark_tonight(self, vi)
 	if dark.is_empty():
