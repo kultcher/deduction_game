@@ -845,8 +845,9 @@ and Nov 3 (`docs/archive/legacy_retirement_plan.md`): there are no link template
 
 The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd`):
 - **Premise:** a conclusion about a person or a piece of evidence. Supported types
-  (`LiveAssessment.CONCLUSIONS`): evil, good, the Demon, not the Demon, Marked,
-  suspicious, a modifier holder, doesn't hold their claimed gift (off the menu; saved
+  (`LiveAssessment.CONCLUSIONS`): evil, good, the Demon, not the Demon,
+  suspicious, holds a Burden (any burden on the script; it replaced "is Marked" and "carries a hidden
+  burden", Michael, Dec 23), Marked and a hidden burden's holder (off the menu; saved cases still evaluate), doesn't hold their claimed gift (off the menu; saved
   cases still evaluate), lied, truthful, misled, unreliable, and "was turned by the curse"
   (Michael, Nov 20: "these reports conflict" was removed, "is a Minion" folded into "is
   evil" and "holds their claimed gift" merged into "is good"; Dec 23: "not the Demon" and
@@ -894,6 +895,10 @@ The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd
   is off. Switching a relayed-reading challenge from the deceased reader to the Medium
   never silently chooses lying; if no applicable challenge remains selected, filing is
   blocked until the player chooses one or removes it (#1256, #1267).
+- **"X holds a Burden"** (Michael, Dec 23; `workshop/burden_case.gd`). The case's own evidence carries it: how far
+  its new cards move each listener's chance that X is the holder. The player's word adds a small push, about 3% to 5%
+  for a listener at the usual credibility, which is all a case with nothing new brings. Only one burden is in play,
+  so backing one claimant tells against the others, and against what their burden would excuse.
 - **Premise → card links** mean "this card's line runs through that premise", and the
   canvas labels them "given <premise>" (#159, triage 5.1). Only cases from before Workshop tabs have
   them (Michael, Dec 23).
@@ -1549,9 +1554,9 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   readings, so each death is judged by how guilty it would leave evil looking, on the readings
   already shared (Michael, Dec 10; playtest 73881, note 8).
   - **The same for every Demon (Michael, Dec 23):** "the general demon priority should be roughly the same for all demons,
-    unless their specific mechanics demand otherwise." The Breathstealer already picks its night victim by this list. The
-    Hexer has a shorter one for where it hexes, which looks only at claims and shared readings: decided, not brought into
-    line yet. The random victim among a hexed place's regulars is its own mechanic.
+    unless their specific mechanics demand otherwise." The Breathstealer picks its night victim by this list, and the
+    Hexer uses it by day for whom to go near and which place to hex (`Evil.kill_parts`, `hex_worth`). Living alone doesn't
+    draw the Hexer, since nobody sees it come or go. The random victim among a hexed place's regulars is its own mechanic.
   - **What evil hears in private counts just as it would in public** (Michael, Dec 23; `Evil.known_role`), for the kill and
     the Poisoner's choice. A gift told to evil, or a reading in it, weighs as if claimed before the town. The Demon
     counts a suspicion of evil as it would a public accusation; the Poisoner ignores it, as it does in public. A hint or

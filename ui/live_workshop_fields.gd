@@ -39,14 +39,14 @@ static func set_premise_field(m, id: String, field: String, value) -> void:
 		elif type != "" and pick.has("target"):
 			node.erase("draft")
 			node.erase("pick")
-			node.conclusion = {"type": type, "target": pick.get("target", m.board._default_target()), "at": m.board.view.alignment_epoch}
+			node.conclusion = m.board.new_conclusion(type, pick.get("target", m.board._default_target()), m.board.view.alignment_epoch)
 			default_detail(m, node)
 			m.case_root = id
 	elif field == "type" and value == "support":
 		node.conclusion = {}
 	elif field == "type":
 		var target: String = node.conclusion.get("target", m.board._default_target())
-		node.conclusion = {"type": value, "target": target, "at": node.conclusion.get("at", m.board.view.alignment_epoch) if value in m.EPOCH_TYPES else m.board.view.alignment_epoch}
+		node.conclusion = m.board.new_conclusion(value, target, node.conclusion.get("at", m.board.view.alignment_epoch) if value in m.EPOCH_TYPES else m.board.view.alignment_epoch)
 		default_detail(m, node)
 		m.case_root = id
 	elif field == "person":
@@ -100,16 +100,24 @@ static func default_detail(m, node: Dictionary) -> void:
 				conclusion["role"] = claims[0].role if not claims.is_empty() else roles[0]
 		"secret_mod":
 			if not conclusion.has("mod"):
-				conclusion["mod"] = Live.Assess.HIDDEN_BURDENS[0]
+				conclusion["mod"] = _default_burden(m, conclusion) if conclusion.get("holds", false) else Live.Assess.HIDDEN_BURDENS[0]
 		"inconsistent":
 			if not conclusion.has("cause"):
 				conclusion["cause"] = "any"
+
+## The burden a new "holds a Burden" starts on: the one the person has claimed on this canvas, else the script's first.
+static func _default_burden(m, conclusion: Dictionary) -> String:
+	var dealt: Array = m.board.script_burdens()
+	for card in m.board.view.cards:
+		if card.kind == "secret_claim" and str(card.get("subject", "")) == str(conclusion.target) and str(card.get("data", {}).get("secret_kind", "")) in dealt:
+			return str(card.data.secret_kind)
+	return dealt[0] if not dealt.is_empty() else ""
 
 ## The premises the type menu offers about `target`: not the ones taken off it (OFF_MENU; Michael,
 ## Dec 23), and "was turned" only once a curse has fallen. `current`, the type the premise already
 ## holds, stays either way.
 static func types_offered(m, current: String, target: String, cursed: bool) -> Array:
-	return m.premise_types().filter(func(t): return (t == current or (t not in m.OFF_MENU and (t != "turned" or cursed))) and m.board.premise_offered(t, target))
+	return m.premise_types().filter(func(t): return (t == current or (t not in m.OFF_MENU and (t != "turned" or cursed) and (t != "holds" or not m.board.script_burdens().is_empty()))) and m.board.premise_offered(t, target))
 
 static func reports_for(m, person: String) -> Array:
 	return m.board.view.cards.filter(func(card): return card.kind == "report" and card.source == person and not card.has("relay_source") and not card.get("testimony_only", false))
@@ -125,7 +133,7 @@ static func detail_label(m, node: Dictionary) -> Dictionary:
 				"tip": "The gift this premise is about. It judges the person's own declaration; it doesn't assign an unclaimed role."}
 		"secret_mod":
 			return {"field": "mod", "text": m.C.secret_name(conclusion.get("mod", "")), "icon": m.WorkshopSkin.tex("ui/roles/" + conclusion.get("mod", ""), 0.06),
-				"tip": "Which hidden burden you're arguing they hold, unknown even to them."}
+				"tip": "Which burden you're arguing they hold." if conclusion.get("holds", false) else "Which hidden burden you're arguing they hold, unknown even to them."}
 		"inconsistent":
 			return {"field": "cause", "text": m.INCONSISTENT_CAUSE_NAMES.get(conclusion.get("cause", "any"), "Any cause"),
 				"tip": "Link two or more of their readings. The cause decides the blame: a lie raises suspicion of them, poisoning points at whoever was out that night, Delusional clears them."}
@@ -210,7 +218,7 @@ static func field_popup(m, id: String, field: String) -> void:
 			# could have risen (CanvasModel.premise_offered; Michael, Nov 19).
 			# A draft holds its person in `pick` until both fields are chosen (Codex on #305).
 			var p_target: String = str(node.get("pick", {}).get("target", "")) if node.get("draft", false) else str(node.get("conclusion", {}).get("target", ""))
-			var types: Array = types_offered(m, str(node.get("conclusion", {}).get("type", "")), p_target, cursed)
+			var types: Array = types_offered(m, m.board.menu_type(node.get("conclusion", {})), p_target, cursed)
 			for i in range(types.size()):
 				m.field_menu.add_item(m.board.premise_text(types[i], p_target), values.size())
 				var hanged_demon: bool = types[i] == "demon" and m.board.premise_text(types[i], p_target) == m.board.HANGED_DEMON_TEXT
@@ -229,7 +237,7 @@ static func field_popup(m, id: String, field: String) -> void:
 					m.field_menu.add_item(m.C.role_name(role), values.size())
 				values.append(role)
 		"mod":
-			for kind in m.C.SECRET_MOD_LIST:
+			for kind in (m.board.script_burdens() if node.conclusion.get("holds", false) else m.C.SECRET_MOD_LIST):
 				m.field_menu.add_item(m.C.secret_name(kind), values.size())
 				values.append(kind)
 		"cause":

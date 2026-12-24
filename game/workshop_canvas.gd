@@ -175,7 +175,7 @@ static func snapshot(g, value: Dictionary, listener: String = "", venue: String 
 
 static func native_conclusion(g, conclusion: Dictionary) -> Dictionary:
 	var result = {"type": conclusion.type, "a": conclusion.target}
-	for field in ["role", "mod", "night"]:
+	for field in ["role", "mod", "night", "holds"]:
 		if conclusion.has(field):
 			result[field] = conclusion[field]
 	if conclusion.has("report"):
@@ -1273,7 +1273,7 @@ static func guard_reason_lines(g, result: Dictionary, case_value: Dictionary = {
 		return g.w.by_id[pid].name if g.w.by_id.has(pid) else pid
 	# `shift` moves the subject's chance of being evil, so for a case that someone is good
 	# (or Marked, an innocent who registers evil) a rise works against it (Codex on #299).
-	var innocence: bool = str(case_value.get("conclusion", {}).get("type", "")) in ["good", "marked"]
+	var innocence: bool = preload("res://sim/deduction.gd").spoken_type(case_value.get("conclusion", {})) in ["good", "marked"]
 	var out: Array = []
 	for gd in result.get("guards", []):
 		var warden: String = name_of.call(str(gd.warden))

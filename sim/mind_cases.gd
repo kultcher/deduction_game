@@ -62,7 +62,7 @@ static func card_clears(card: Dictionary, id: String, claims: bool = false) -> b
 			var conclusion: Dictionary = card.get("conclusion", {})
 			if conclusion.get("a", "") != id or card.get("unfounded", false):
 				return false
-			return conclusion.get("type", "") in ["good", "notdemon", "truthful", "secret", "marked", "red_herring"]
+			return preload("res://sim/deduction.gd").spoken_type(conclusion) in ["good", "notdemon", "truthful", "secret", "marked", "red_herring"]
 		"info":
 			return id in Gifts.clears(card)
 		"death", "vigil", "secret":

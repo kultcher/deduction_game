@@ -113,6 +113,7 @@ test_headline_clouds
 test_hint_caption
 test_hint_cards
 test_hint_families
+test_holds_burden
 test_home_refusals
 test_honest_forgetting
 test_honest_mistake
