@@ -324,13 +324,10 @@ static func _grimoire(g) -> String:
 ## (Michael, Dec 24). DRAFT wording.
 static func _dark_nights(w) -> PackedStringArray:
 	var out = PackedStringArray()
-	for e in w.dlog.entries:
-		if e["type"] != "dark_night" or not w.by_id.has(str(e["target"])):
-			continue
-		var hanged: String = w.by_id[str(e["target"])].name
-		var why: String = "%s, who was Marked, had been hanged that day and seemed a Minion" if e["data"].get("marked", false) \
-			else "%s, a Minion, had been hanged that day"
-		out.append("Night %d: %s, so the Vindictus hid the whole town. Nobody could be seen out." % [int(e["day"]), why % hanged])
+	for night in w.dark_nights:
+		var dark: Dictionary = w.dark_nights[night]
+		var why: String = "%s, who was Marked, had been hanged that day and seemed a Minion" if dark.marked else "%s, a Minion, had been hanged that day"
+		out.append("Night %d: %s, so the Vindictus hid the whole town. Nobody could be seen out." % [int(night), why % w.by_id[dark.hanged].name])
 	return out
 
 

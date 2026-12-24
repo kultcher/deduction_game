@@ -1,9 +1,9 @@
 # The experimental roles as the player sees them
 
 - **Agent:** Claude-Herald
-- **Base:** Quill's `claude/wakeman` (#1408, on top of the Diviner's #1401) and main, merged as of 10:00 UTC.
-- **Status:** built and pushed on `claude/experimental-roles-ui`. No PR yet: it opens after #1401 and #1408 merge.
-- **Next actor:** Herald opens the PR. Michael for the wording: every text here is a draft.
+- **Base:** main at 0682b7d0, with the Diviner (#1401), Wakeman (#1408) and Vindictus (#1409) merged.
+- **Status:** ready for review. The roles are on no built-in script, so today's games don't change.
+- **Next actor:** Bailiff. Michael for the wording: every text here is a draft.
 
 ## What changed
 
@@ -16,7 +16,7 @@
 - **The Wakeman's voices:** 15 lines for where it was, and 15 for holding back the name.
 - **Pressed twice about its night,** a Wakeman uses each voice's Night Watch answer ("My watch took me through …"), which fits as it is.
 - **End of the game:** "Night 3: Edda, a Minion, had been hanged that day, so the Vindictus hid the whole town. Nobody could be
-  seen out.", with another wording for a Marked soul. It reads Beadle's `dark_night` log entry. Nothing in play mentions it.
+  seen out.", with another wording for a Marked soul. It reads `World.dark_nights`. Nothing in play mentions it.
 - **Icons:** recoloured placeholders for all three roles.
 
 ## Not done
@@ -25,7 +25,8 @@
 
 ## Measured
 
-- `test_experimental_role_cards` (new, 29 checks) and 18 related suites pass: voices, both roles, the murder tag, Workshop,
+- `test_experimental_role_cards` (new, 32 checks) and 18 related suites pass: voices, both roles, the murder tag, Workshop,
   board, control flow.
-- Golden is identical on all five seeds, with #1401 and #1408 merged in.
+- The end-of-game line is checked on real nights the Vindictus hid, for a Minion and for a Marked soul.
+- Golden is identical on all five seeds.
 - Not measured: a whole game with these roles.

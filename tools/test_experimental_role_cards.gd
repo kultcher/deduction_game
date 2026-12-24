@@ -75,13 +75,7 @@ func _run() -> void:
 		check(("sensed a Minion" if yes else "sensed no Minion") in why[0] and why[0].begins_with("my own") and why[1].begins_with("the Diviner"), "and as a reason it reads: %s" % why[0])
 	await _wakeman(g, found.wm, good)
 	_pressed(g, found.wm, dv)
-	# Injected: the Vindictus isn't on this script, so its night is logged by hand, as the night's start logs it.
-	check(not ("Vindictus hid" in GameScreens._grimoire(g)), "no word of a hidden night where there was none")
-	w.dlog.add("dark_night", w.demon_id, minion.id, {"hanged": minion.id, "marked": false})
-	w.dlog.add("dark_night", w.demon_id, good[0].id, {"hanged": good[0].id, "marked": true})
-	var told: String = GameScreens._grimoire(g)
-	check("%s, a Minion, had been hanged that day, so the Vindictus hid the whole town." % minion.name in told, "the end of the game tells of a night hidden for a Minion")
-	check("%s, who was Marked, had been hanged that day and seemed a Minion, so the Vindictus" % good[0].name in told, "and for a Marked soul")
+	_dark_line()
 	_done()
 
 func _add(g, n, e: Dictionary) -> Dictionary:
@@ -138,6 +132,35 @@ func _pressed(g, wm, seer) -> void:
 	for i in range(2):
 		texts.append_array(Mind.press(w, wm, sight).lines.filter(func(l): return l is Dictionary).map(func(l): return str(l.text)))
 	check(texts.size() >= 2 and texts[0] != texts[1] and texts.all(func(t): return not "[PH]" in t) and "Market" in texts[0], "pressed twice about its night: %s" % [texts])
+
+## The end-of-game line, on real nights the Vindictus hid: a Minion hanged that day, and a Marked soul.
+func _dark_line() -> void:
+	for marked in [false, true]:
+		var script := func():
+			var sc = ScriptDef.default_script()
+			sc.demons = ["vindictus"]
+			return sc
+		var f: Dictionary = Seeds.search_deal(func(g):
+			var w = g.w
+			var ones: Array = w.living_good().filter(func(m): return not m.role in ["martyr", "veteran"]) if marked \
+				else w.evil_team().filter(func(m): return m.id != w.demon_id and m.role in ["changeling", "brute"])
+			return {} if ones.is_empty() else {"hanged": ones[0]}, 10, Seeds.SEEDS_FROM, 60, script)
+		check(not f.is_empty(), "a town with the Vindictus and %s to hang" % ("a good soul" if marked else "a Minion"))
+		if f.is_empty():
+			continue
+		var w = f.g.w
+		w.day = 2
+		w.phase = C.EVENING
+		check(not ("Vindictus hid" in GameScreens._grimoire(f.g)), "no word of a hidden night where there was none")
+		if marked:
+			f.hanged.secret_mod = "marked"   # injected: the deal has one burden, and not always this one
+		w.execute(f.hanged.id, {"by": "player"})
+		for i in range(60):   # the Storyteller decides whether a Marked soul seemed a Minion: ask until it does
+			if not w.is_dark(2):
+				w._settle_dark()
+		var why: String = "%s, who was Marked, had been hanged that day and seemed a Minion" if marked else "%s, a Minion, had been hanged that day"
+		var line: String = "Night 2: %s, so the Vindictus hid the whole town. Nobody could be seen out." % (why % f.hanged.name)
+		check(line in GameScreens._grimoire(f.g), "the end of the game tells of it: %s" % line)
 
 func _done() -> void:
 	print("Experimental role cards: %d checks, %d failures" % [checks, fails])

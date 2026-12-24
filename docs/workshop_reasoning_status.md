@@ -471,7 +471,8 @@ Most on-card answers are the player's theory, not evidence:
 
 - who registers in a pair or group, or who in a Diviner's crowd was the Minion (experimental). A Diviner's "yes" takes
   anyone there who could have been one that day, or "because Marked"; its "no" asks nothing. Several can be picked only if
-  all of them could be Minions at once, so after a hanging a Scion could have followed, not both the hanged soul and today's Demon;
+  all of them could be Minions at once, so after a hanging a Scion could have followed, not both the hanged soul and today's Demon.
+  The Diviner's card asks on the faces it read; a Wakeman's asks why the person was out only when it saw them out;
 - which blocks or residents a counting reading names;
 - who registered as Marked;
 - a Seer registration cause;
