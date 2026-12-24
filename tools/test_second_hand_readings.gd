@@ -297,10 +297,9 @@ func _says_nothing(a: Array) -> void:
 					wrong[how].append("%s: %.4f to %.4f" % [named, lo, hi])
 	view.cards = kept
 	check(said == 2 * (kinds.size() + 2) and wrong["passed on"].is_empty(), "a reading its passer made up tells no two towns apart %s" % str(wrong["passed on"]))
-	# Known, older than this rule and left to a change of its own (Lantern, Dec 24): the role check reads a Veteran's block
-	# and two Sextons' clashing nights before it asks whether the reader is evil, and the judge matches a Medium's account
-	# against the town even where the Medium is evil.
-	var known: Array = wrong["the reader's own"].filter(func(w): return w.begins_with("veteran") or w.begins_with("sexton (two)") or w.begins_with("medium"))
+	# Known, not looked into yet: the judge matches a Medium's account against the town even where the Medium is evil,
+	# tempered only by the listener's trust in them.
+	var known: Array = wrong["the reader's own"].filter(func(w): return w.begins_with("medium"))
 	print("  told by an evil reader, known: ", known)
 	check(known.size() == wrong["the reader's own"].size(), "nor does one an evil reader told %s" % str(wrong["the reader's own"].filter(func(w): return not w in known)))
 

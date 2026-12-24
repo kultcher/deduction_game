@@ -938,6 +938,27 @@ internal static class RoleConstraintsKernel
         bool MadeUp(int off) => bluffs && (cardInts[off + 1] & FlagContentOnly) == 0
             && PassersEvil(cardInts[off + SlotPassers], world.Evil, turned);
 
+        // In play a liar's reading says nothing, as in 6a: neither a Veteran's block nor a Sexton's night may rule
+        // out a town where whoever told it, or the Medium who passed it on, was evil then. Before, someone sure a
+        // Veteran was lying still took the lie as strong word of where the Demon lives (Michael, Dec 24).
+        bool Lied(int off)
+        {
+            int flags = cardInts[off + 1];
+            if (!bluffs || (flags & FlagContentOnly) != 0)
+            {
+                return false;
+            }
+            int medium = (flags & FlagHasRelaySource) != 0 ? cardInts[off + 6] : -1;
+            if (medium >= 0 && (world.Evil & (1 << medium)) != 0)
+            {
+                return true;
+            }
+            int teller = cardInts[off + 2];
+            int tick = cardInts[off + 12];
+            return teller >= 0 && ((world.Evil & (1 << teller)) != 0
+                || (!viewIsEmpty && turned == teller && hasCurse && tick >= curseFrom && tick < curseUntil));
+        }
+
         // 2. Medium relay source health, alive_at_night, and duplicate visit checks (lines 144-153)
         if (relayMediumSourceIndices.Length > 0)
         {
@@ -1015,7 +1036,7 @@ internal static class RoleConstraintsKernel
                 continue;
             }
             int roleId = cardInts[off + 5];
-            if (roleId == RoleSexton && !MadeUp(off))
+            if (roleId == RoleSexton && !MadeUp(off) && !Lied(off))
             {
                 int dataNight = cardInts[off + 10];
                 if (sextonNight >= 0 && sextonNight != dataNight)
@@ -1042,7 +1063,7 @@ internal static class RoleConstraintsKernel
             int off = c * CardStride;
             int kind = cardInts[off];
             int flags = cardInts[off + 1];
-            if (kind != KindReport || (flags & FlagQuoted) != 0 || cardInts[off + 5] != RoleVeteran || MadeUp(off))
+            if (kind != KindReport || (flags & FlagQuoted) != 0 || cardInts[off + 5] != RoleVeteran || MadeUp(off) || Lied(off))
             {
                 continue;
             }
