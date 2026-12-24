@@ -121,7 +121,7 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
    - Include built-in assumptions as cards automatically. For example, when a case cites evidence
      from someone the Demon killed, add their death card, to show it's being weighed.
    - Remove "Test juror" and other systems-level wording from what the player reads (Michael,
-     Dec 21).
+     Dec 21). Built, Dec 24.
    - Remove the answer/inspect option on cards, with its plumbing (Michael, Dec 21). Built, Dec 24.
 
    **Decided (Michael, Dec 23):**

@@ -14,6 +14,7 @@ test_anger_reasons
 test_anonymous_relay_model
 test_anonymous_sighting
 test_ask_night_results
+test_assumption_cards
 test_audit_ui
 test_augur_demon
 test_augur_rework
@@ -39,6 +40,7 @@ test_case_eval
 test_case_metrics_dead
 test_case_reply_vote
 test_case_script
+test_case_words
 test_caught_lie_softening
 test_caught_lying
 test_caught_out_ladder
