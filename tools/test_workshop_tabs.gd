@@ -28,7 +28,7 @@ func _run() -> void:
 	ed.g = g
 	root.add_child(ed)
 	await _frames(3)
-	ed.juror_timer.wait_time = 1000.0   # grading runs when it's called
+	ed.juror_timer.wait_time = 1000.0   # no grading while this runs
 	var tabs = ed.tabs
 	var sightings: Array = Live.view(g).cards.filter(func(c): return c.kind == "sighting" and int(c.night) >= 1)
 	check(sightings.size() >= 2 and tabs.tabs.size() == 1 and _words() == [Tabs.NEW_CASE], "it opens on one blank case")
@@ -39,7 +39,10 @@ func _run() -> void:
 	Fields.prefill_premise(ed, "nisha", "evil")
 	ed.board.connect_cards(first, ed.case_root)
 	ed._session_changed()
-	ed._run_test_juror()
+	# As _run_test_juror leaves it, without the seconds of grading: how a badge is worked out is test_badge_text's.
+	ed.canvas.badges = {ed.case_root: {"category": "weak", "ready": true, "text": ""}}
+	ed.tabs.tabs[0]["graded"] = ed.tabs.graded_on()
+	ed.tabs.refresh()
 	var badge: Dictionary = ed.canvas.badges[ed.case_root]
 	check(_words() == ["Nisha is evil"] and _faces()[0].info.strength == badge.category and _faces()[0].info.who == "nisha", "the tab shows who, what and how strong (%s)" % [_faces()[0].info])
 	ed.canvas.zoom = 0.77
