@@ -2209,14 +2209,6 @@ static func poison_wasted_on(w, n, m = null) -> String:
 		return "gift_spent"
 	return "seems_delusional" if inferred_delusional(w, n) else ""
 
-## Whom the Poisoner visits tonight. It weighs the gift someone claims, before the town or to evil in private alike
-## (known_role; Michael, Dec 23: nothing else told in private counts), a claimant evil is keeping poisoned, a Warden in the way of tonight's kill, and chance.
-## Michael, Dec 22 (playtest 32927, where it spent three nights on Lian's spent gift):
-##   - someone it would do nothing to (poison_wasted_on) is chosen only when nobody else is left;
-##   - it always walks: "it's not an optional ability". With nobody useful left it still picks someone.
-##     Only when the Demon's victim is the last good soul (`exclude`) is there nobody to visit;
-##   - accusing or voting against evil in public, a sighting of evil told to the town, and having shared a
-##     reading that points at evil, don't count here: the gift someone claims covers it. The Demon's kill still weighs the first two.
 ## Whether evil's own poison landed on them tonight (note_poisoned).
 static func poisoned_tonight(w, id: String) -> bool:
 	return w.day in w.evil_plan.get("poisoned", {}).get(id, [])
@@ -2244,6 +2236,14 @@ static func _veteran_to_break(w) -> String:
 			best = n.id
 	return best if best != "" and believed_veteran(w, w.by_id[best]) and not (best in w.evil_plan["failed"]) else ""
 
+## Whom the Poisoner visits tonight. It weighs the gift someone claims, before the town or to evil in private alike
+## (known_role; Michael, Dec 23: nothing else told in private counts), a claimant evil is keeping poisoned, a Warden in the way of tonight's kill, and chance.
+## Michael, Dec 22 (playtest 32927, where it spent three nights on Lian's spent gift):
+##   - someone it would do nothing to (poison_wasted_on) is chosen only when nobody else is left;
+##   - it always walks: "it's not an optional ability". With nobody useful left it still picks someone.
+##     Only when the Demon's victim is the last good soul (`exclude`) is there nobody to visit;
+##   - accusing or voting against evil in public, a sighting of evil told to the town, and having shared a
+##     reading that points at evil, don't count here: the gift someone claims covers it. The Demon's kill still weighs the first two.
 static func choose_poison_target(w, exclude: String = "") -> String:
 	var m = w.living_with_role("poisoner")
 	if m == null:
