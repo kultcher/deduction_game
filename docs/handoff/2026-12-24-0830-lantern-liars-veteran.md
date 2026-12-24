@@ -1,9 +1,9 @@
 # A lying Veteran no longer points at the Demon
 
 - **From:** Claude-Lantern
-- **Base:** main at `d637db53`
-- **Status:** ready for review. Michael approved it (Dec 24). **Its merge waits** until the Dec 24 sweeps are read (Seneschal says when), as it costs evil a strong bluff.
-- **Next actor:** Bailiff to review, Seneschal to release.
+- **Base:** main at `473f5d8e`
+- **Status:** ready to merge. Michael approved it (Dec 24), and Seneschal lifted the hold once the Dec 24 sweeps were read.
+- **Next actor:** Bailiff.
 
 ## What changed and why
 
@@ -14,7 +14,7 @@ Now a reading told by someone evil at the time, or passed on by an evil Medium, 
 ## Measured
 
 - **Golden moves on one game, seed 42** (7 souls), re-baselined here: beliefs first differ on day 2, by up to about 10 points, and the game then goes its own way. The Demon kills Agnes on night 2 instead of Nisha, and day 3 has different nominees. Nobody is hanged by day 4 in either. The other four games are identical.
-- 13 suites pass, including `test_second_hand_readings`, `test_playtest_84166`, `test_veteran_home_block`, `test_sexton_silence` and the Warden suites.
+- 11 suites pass on this main, the Wakeman, Vindictus and Diviner judge suites among them; before the merges 13 passed, including `test_second_hand_readings`, `test_playtest_84166`, `test_veteran_home_block`, `test_sexton_silence` and the Warden suites.
 
 ## Not covered
 
