@@ -1750,8 +1750,9 @@ current balance results. **[watch]**
 - **Daytime conversations** (`ui/day_conversation_view.gd`): a visual-novel view with the
   speaker as a paper puppet and paced lines. The puppet's face takes on the line's mood (neutral,
   warm, harsh, concerned, sorrowful), and now and then they nod or raise their brows. When
-  a line files evidence, a small numbered card marks it and points to the board. Talks and searches in a building or the Town Hall sit in its interior; homes and
-  crime scenes keep the blurred map.
+  a line files evidence, a small numbered card marks it and points to the board. Talks and
+  searches in a building or the Town Hall sit in its interior; the fires in the bakery, forge and
+  tavern flicker and warm the speaker's near side. Homes and crime scenes keep the blurred map.
 - **Headline notices** (`ui/headline_overlay.gd`): dawn, nightfall, deaths, nominations,
   executions, curses, burned totems and the end of the case, shown one at a time over the
   game; a click skips.
