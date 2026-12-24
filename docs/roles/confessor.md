@@ -198,15 +198,16 @@ it knows.
 
 | Who is bluffing | What it says |
 |---|---|
-| A Minion | Its Demon is good |
+| A Minion | About one time in three, it blends in: the good person the town trusts most is good. Otherwise, its Demon is good. |
 | The Demon or a Scion | 65% of the time, the good person the town trusts most is good |
 | Anyone | A teammate is good |
 | Anyone | Half the time, it can't remember. Otherwise a random good person is good, but never whoever evil is framing. |
 
 - **The place** is one of the named person's own. For "can't remember", it's one of the places used by whoever evil is
   framing.
-- **It answers "perhaps the Confessor called me" too,** once it has claimed in public. It confirms a teammate. It denies anyone
-  else, by naming whoever its made-up reading names that night, or by saying whoever came went somewhere else.
+- **It answers "perhaps the Confessor called me" too,** once it has claimed in public. It confirms a teammate, unless its
+  reading for that night says otherwise, and then it says nothing. For anyone else, it names whoever its made-up reading names,
+  or answers from the place it couldn't remember, as a real Confessor would.
 - **It has a cover for its own walks:** asked about a night it was out, it can say it was hearing a confession.
 - **Then it checks itself,** as a Seer bluffer does, and can hold a reading back.
 - **An evil Lamplighter** may shape its count to back a teammate bluffing the Confessor.
@@ -232,7 +233,7 @@ Medium's 60% are written into the code, not in `tuning.gd`.
 | `Roles.CONFESSOR.early_vouch_cost` | 0.6 | How much a hidden Confessor holds back: in full to day 2, half on day 3 |
 | `Setup.MARKED_CHECK_CHANCE` | 0.65 | A Marked soul registering, for the judge and under a neutral lean |
 | `Storyteller.MARKED_CHECK_EVIL`, `MARKED_CHECK_GOOD` | 0.8, 0.5 | The same when the Storyteller leans |
-| `Evil.BLUFF_BLEND_PROB` | 0.35 | How often a Demon or Scion bluffer skips vouching for a trusted good person |
+| `Evil.BLUFF_BLEND_PROB` | 0.35 | How often a Minion bluffer blends in, and how often a Demon or Scion bluffer doesn't |
 | `Evil.KILL_INFO_CLAIM`, `KILL_IDENTIFIER_BONUS` | 3.0, 1.0 | What its claim is worth to the Demon and Poisoner |
 
 **Tests:** `test_confessor_rework`, `test_confessor_summons`, `test_confessor_excuse`.
@@ -244,8 +245,8 @@ Medium's 60% are written into the code, not in `tuning.gd`.
 | | Should | Does today | Who |
 |---|---|---|---|
 | 1 | Evil can keep a Confessor poisoned (Dec 23). | Decided, not built yet. Evil can tell from some readings only. A good person named good shows the gift works. A teammate named good shows it's broken. "Can't remember" is only a hint: if no teammate uses that place, the person was good, so the gift is broken or they're Marked. If a teammate does, it tells evil nothing. | Beadle |
-| 2 | A Minion bluffer leans toward vouching for its Demon, but blends in some of the time (Dec 24). | Decided, not built yet. Its first made-up reading always clears the Demon, and its next always clears another teammate if there is one, unless it holds the reading back. Suggested rate: the existing `BLUFF_BLEND_PROB`, about one time in three. | Beadle |
 | 3 | Not ruled | When the Storyteller isn't leaning evil, a broken Confessor always "forgets" an evil person who hasn't claimed a role, so its reading is right. I'd use the same 60% whether they've claimed or not. | Michael |
 | 4 | Not ruled | It summons at random among the people it hasn't called. A Seer goes for the people it most suspects. I'd leave this: a summons isn't really the Confessor's choice, and it keeps a strong gift in check. | Michael |
-| 5 | A bluffer keeps to its own story | It confirms a teammate's excuse without checking its own reading for that night. So it can say it heard Odette's confession, then that it called Merrin the same night. | Beadle, fixing |
-| 6 | The same | With a "can't remember" reading, it says whoever came went somewhere else, even when its reading names that very place. A real Confessor would say someone did come there. | Beadle, fixing |
+
+*Rows 2, 5 and 6 are built (Dec 24): a Minion bluffer blends in (#1394), and a bluffer keeps to its own reading when it answers
+(#1389).*

@@ -739,6 +739,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-24 (the Diviner, experimental; Michael, Dec 24):** New: a gift that says only whether a crowd held a Minion. A yes
+  fits a Minion or a Marked soul there; the Demon never counts, so a no clears nobody of being the Demon; a Scion counts until
+  it rises. On experimental scripts only. `test_diviner_judge`.
 - **2026-12-24 (one premise to a tab; Michael, Dec 23):** A Workshop could hold several premises, linked to each
   other or to cards. → Each tab holds one case with one premise, so premises can't be linked. Old drafts are split,
   a tab each, and cases already filed are judged as they were. Weighing is unchanged. `test_workshop_tabs`,

@@ -54,6 +54,7 @@ internal static class SolverKernel
     public const int ContentRoleInGroupMinion = 13;// pairOrGroupMask has at least one non-Demon evil soul (Archivist)
     public const int ContentRoleTarget = 14;       // targetOrSecret: bits0-4 targetIdx, bits5-6 align (0 good, 1 minion, 2 demon), bit7 markedRegisters; pairOrGroupMask = scion alive-demon mask (Executor, Gravedigger)
     public const int ContentTargetNotDemon = 15;   // targetOrSecret is not the Demon (Registrar yes with minion in slate)
+    public const int ContentGroupMinion = 16;      // whether a crowd held a Minion (Diviner): pairOrGroupMask the crowd; targetOrSecret bit0 yes, bits1+ those hanged since whom a Scion may have followed as the Demon
 
     // Conclusion type codes (holds / _build_premise_mask):
     public const int ConclEvilOrSuspicious = 0;
@@ -710,6 +711,36 @@ internal static class SolverKernel
                 return (pairOrGroupMask & ((w.Evil & ~demonBit) | markedBit)) != 0;
             }
 
+            case ContentGroupMinion:
+            {
+                bool saidYes = (targetOrSecretCode & 1) != 0;
+                int hangedSince = targetOrSecretCode >> 1;
+                if (chosenBlocksInvalid || chosenBlockMasks.Length > 0 || ansPosHasUnknown || (hasAnsPos && !saidYes))
+                {
+                    return false;
+                }
+                foreach (int m in reqMarkedIndices)
+                {
+                    if (m < 0 || m != w.Marked)
+                    {
+                        return false;
+                    }
+                }
+                if (hasAnsPos)
+                {
+                    int demonNow = w.HasDemon && w.DemonOrMinusOne >= 0 ? 1 << w.DemonOrMinusOne : 0;
+                    int could = (hangedSince & w.Evil & ~demonNow) != 0 ? w.Evil : w.Evil & ~demonNow;
+                    could |= w.Marked >= 0 ? 1 << w.Marked : 0;
+                    if ((ansPosMask & ~(could & pairOrGroupMask)) != 0)
+                    {
+                        return false;
+                    }
+                }
+                // The Marked soul may register or not.
+                return CrowdHeldMinion(w, pairOrGroupMask, hangedSince, saidYes, true)
+                    || (reqMarkedIndices.Length == 0 && CrowdHeldMinion(w, pairOrGroupMask, hangedSince, saidYes, false));
+            }
+
             case ContentRoleTarget:
             {
                 int tIdx = targetOrSecretCode & 31;
@@ -743,6 +774,29 @@ internal static class SolverKernel
             default:
                 return true;
         }
+    }
+
+    /// Whether a Diviner's answer fits this world, with the Marked soul registering as a Minion or not (Michael, Dec 24).
+    /// The Demon never counts, so a "no" leaves everyone there possibly the Demon; nor does someone the curse turned.
+    /// A Scion counted until it rose: where someone evil was hanged after the reading, today's Demon may have been that
+    /// Scion and the hanged soul the Demon then, so either way of it may fit.
+    internal static bool CrowdHeldMinion(WorldEntry w, int crowd, int hangedSince, bool saidYes, bool markedRegisters)
+    {
+        int marked = markedRegisters && w.Marked >= 0 ? 1 << w.Marked : 0;
+        int demon = w.HasDemon && w.DemonOrMinusOne >= 0 ? 1 << w.DemonOrMinusOne : 0;
+        if (((crowd & ((w.Evil & ~demon) | marked)) != 0) == saidYes)
+        {
+            return true;
+        }
+        for (int left = demon != 0 ? hangedSince & w.Evil & ~demon : 0; left != 0; left &= left - 1)
+        {
+            int then = left & -left;
+            if (((crowd & ((w.Evil & ~then) | marked)) != 0) == saidYes)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static bool EvalTestimonyContentWorld(
@@ -932,7 +986,7 @@ internal static class SolverKernel
 
         // Content modes that depend on world.Demon (which sig_groups collapses) evaluate per world.
         if (cardKindCode == CardKindReport && (contentMode == ContentChronicler || contentMode == ContentAugur || contentMode == ContentMonitor
-            || contentMode == ContentRoleInGroupMinion || contentMode == ContentRoleTarget || contentMode == ContentTargetNotDemon))
+            || contentMode == ContentRoleInGroupMinion || contentMode == ContentRoleTarget || contentMode == ContentTargetNotDemon || contentMode == ContentGroupMinion))
         {
             byte[] valid = contentOnly ? AllOnes(n) : EvaluateValidTable(
                 universeHandle,

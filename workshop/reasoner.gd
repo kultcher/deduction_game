@@ -251,12 +251,12 @@ static func _salience(card: Dictionary, focus: Dictionary, listener: Dictionary,
 	return score
 
 ## Gift readings (always), and those that count only in a live game.
-const GIFT_ROLES = ["surveyor", "rumormonger", "dowser", "clerk", "archivist", "seer"]
+const GIFT_ROLES = ["surveyor", "rumormonger", "diviner", "dowser", "clerk", "archivist", "seer"]
 const LIVE_GIFT_ROLES = ["nightwatch", "gravedigger", "veteran", "lamplighter", "medium", "martyr", "sexton", "chronicler",
 	"augur", "magistrate", "executor", "registrar", "warden", "monitor", "confessor", "psychologist"]
 ## Readings that count evil over a group or pair: they bear on anyone's odds through the
 ## fixed evil count, even people they don't name.
-const COUNTED_GROUP_ROLES = ["dowser", "surveyor", "seer", "clerk", "rumormonger", "archivist", "registrar"]
+const COUNTED_GROUP_ROLES = ["diviner", "dowser", "surveyor", "seer", "clerk", "rumormonger", "archivist", "registrar"]
 
 ## The focus attention ranks against: the premise's target (the judging pass only) and
 ## everyone the presented cards name or come from. The belief update has no target: it's
