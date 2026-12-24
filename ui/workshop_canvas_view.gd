@@ -23,6 +23,7 @@ const TraceSolver = preload("res://workshop/trace_solver.gd")
 const LocationSolver = preload("res://workshop/location_solver.gd")
 const TraceTooltip = preload("res://ui/trace_tooltip.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
+const AssumptionCards = preload("res://ui/workshop_assumptions.gd")
 var model
 var zoom = 0.85
 var pan = Vector2(50, 10)
@@ -53,6 +54,9 @@ var tips: Array = []          # [{rect, text}] tooltips for drawn badges and fie
 var file_buttons: Dictionary = {}     # premise id -> screen rect of its File button
 var file_state: Callable    # (id) -> {label, disabled, tip, number}: how a premise draws that button
 var open_buttons: Dictionary = {}   # id -> screen rect of the Open button, on cards made in a tool
+var assumed: Array = []             # what the town already weighs in these cases (ui/workshop_assumptions.gd)
+var put_away: Dictionary = {}       # assumption id -> true (a tab) or false (open), once the player has said
+var assumed_at: Array = []          # where each is on screen
 var badges: Dictionary = {}   # id -> {category, text, reason, ready, issues} from the test juror
 var clashing: Dictionary = {} # card ids the test juror says clash with the chosen explanation
 var gather_set: Callable     # (person) -> their circumstantial record (game/circumstantial_set.gd), for a card that holds some
@@ -213,6 +217,7 @@ func _draw() -> void:
 			link_labels.append({"at": points[12], "text": "given " + model.title(edge.from), "fs": 13, "color": color})
 	for id in hit:
 		_draw_card(id, hit[id])
+	AssumptionCards.draw(self)
 	for lbl in link_labels:
 		var lfs: int = int(lbl["fs"])
 		var lw: float = font.get_string_size(lbl["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, lfs).x + 12.0
@@ -586,6 +591,9 @@ func _gui_input(event: InputEvent) -> void:
 					centre_on(mark.ids)
 					accept_event()
 					return
+		if event.button_index == MOUSE_BUTTON_LEFT and linking == "" and AssumptionCards.press(self, event.position):
+			accept_event()
+			return
 		# Empty space: left-drag pans, shift+left-drag draws a selection box (Michael, Nov 17).
 		if event.button_index == MOUSE_BUTTON_LEFT and chosen == "":
 			if event.shift_pressed:
@@ -675,6 +683,14 @@ func fit_case(all_evidence: bool = false, max_zoom: float = 1.1) -> void:
 			continue
 		bounds = world_rect(id) if first else bounds.merge(world_rect(id))
 		first = false
+	if not first and not assumed.is_empty():
+		var places: Dictionary = {}
+		for id in model.nodes:
+			if not model.nodes[id].has("merged"):
+				places[id] = world_rect(id)
+		for seat in AssumptionCards.seats(self, places):
+			if seat.host in ids:
+				bounds = bounds.merge(seat.rect)
 	if not first:
 		zoom = clampf(minf((size.x - 100) / bounds.size.x, (size.y - 60) / bounds.size.y), 0.35, max_zoom)
 		pan = Vector2((size.x - bounds.size.x * zoom) / 2.0 - bounds.position.x * zoom, (size.y - bounds.size.y * zoom) / 2.0 - bounds.position.y * zoom)
