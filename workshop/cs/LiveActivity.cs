@@ -399,14 +399,13 @@ internal static class LiveActivityKernel
         public int Heirs;
         /// <summary>The chance the Demon is the Vindictus, when this mixes the two; 0 for one night's node.</summary>
         public double TypeShare;
-        /// <summary>How often what was said of being seen is said on a dark night, against Alt, which leaves it out.</summary>
-        public double AltScale = 1.0;
         public double MarkedChance;
         /// <summary>Who told of seeing someone that night (-1 outside the town), whether under the curse, and how
-        /// likely a good one says so on a dark night.</summary>
+        /// often a good one and an evil one say so on a dark night, against Alt, which leaves it out.</summary>
         public int[] Tellers = Array.Empty<int>();
         public bool[] ToldCursed = Array.Empty<bool>();
-        public double[] Wrong = Array.Empty<double>();
+        public double[] GoodSays = Array.Empty<double>();
+        public double[] EvilSays = Array.Empty<double>();
     }
 
     /// <summary>Compiled per-card data for a Monitor "a R walked on B" report (walked == true).
@@ -2638,12 +2637,12 @@ internal static class LiveActivityKernel
     }
 
     /// <summary>ints: [heirs, H, hanged x H, then per teller: who, told cursed]. doubles: [type share, the Marked's
-    /// chance, alt scale, then per teller how likely a good one is wrong].</summary>
+    /// chance, then per teller how often a good one says it, and an evil one].</summary>
     public static void AttachDarkMix(int factorHandle, int nextHandle, int altHandle, int[] ints, double[] doubles)
     {
         var factor = SolverContext.GetMovementFactor(factorHandle);
         int h = ints[1];
-        int tellers = doubles.Length - 3;
+        int tellers = (doubles.Length - 2) / 2;
         var dark = new DarkMixData
         {
             Next = SolverContext.GetMovementFactor(nextHandle),
@@ -2651,16 +2650,18 @@ internal static class LiveActivityKernel
             Heirs = ints[0],
             Hanged = ints.AsSpan(2, h).ToArray(),
             TypeShare = doubles[0],
-            AltScale = doubles[2],
             MarkedChance = doubles[1],
             Tellers = new int[tellers],
             ToldCursed = new bool[tellers],
-            Wrong = doubles.AsSpan(3, tellers).ToArray(),
+            GoodSays = new double[tellers],
+            EvilSays = new double[tellers],
         };
         for (int t = 0; t < tellers; t++)
         {
             dark.Tellers[t] = ints[2 + h + 2 * t];
             dark.ToldCursed[t] = ints[3 + h + 2 * t] != 0;
+            dark.GoodSays[t] = doubles[2 + 2 * t];
+            dark.EvilSays[t] = doubles[3 + 2 * t];
         }
         factor.Dark = dark;
         SetListNorm(dark.Alt, factor);
@@ -2695,13 +2696,12 @@ internal static class LiveActivityKernel
         double p = DarkChance(world, dark);
         if (p <= 0.0)
             return ScoreMixed(world, dark.Next);
-        double said = dark.AltScale;
+        double said = 1.0;
         for (int t = 0; t < dark.Tellers.Length; t++)
         {
             int who = dark.Tellers[t];
             bool evil = who >= 0 && ((world.Evil & (1 << who)) != 0 || (dark.ToldCursed[t] && world.ConvertedOrMinusOne == who));
-            if (!evil)
-                said *= dark.Wrong[t];
+            said *= evil ? dark.EvilSays[t] : dark.GoodSays[t];
         }
         double next = p < 1.0 ? ScoreMixed(world, dark.Next) : 0.0;
         return (1.0 - p) * next + p * said * ScoreMixed(world, dark.Alt);

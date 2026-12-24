@@ -152,9 +152,9 @@ func _nobody(card: Dictionary, what: String) -> void:
 	check(alive >= 5 and not could.is_empty() and could.all(func(i): return heir[i] > heir_usual[i] and heir[i] < dark[i]), "with a Scion on the script the hanged soul may have been the Demon: in between")
 
 
-## Someone was seen that night: where it was dark, a good teller is wrong as often as `wrong`, an evil one says what it likes,
-## and what they said tells nothing more. How often it's said is one figure for every town: an honest teller's rate, from what
-## an outsider knows, so it is a little off the score with the words left out where the listener knows its own night.
+## Someone was seen that night. Where it was dark, a good teller says so only by mistake (`wrong`), and an evil one as often as
+## on any night (review of #1411). What they said tells nothing more: each is one figure for every town with that teller
+## good, or evil, against the words left out.
 func _said(card: Dictionary, wrong: float, what: String) -> void:
 	var usual: PackedFloat64Array = _scores(_with(view, "demon"), [card])
 	var dark: PackedFloat64Array = _scores(_with(view, "vindictus"), [card])
@@ -164,10 +164,15 @@ func _said(card: Dictionary, wrong: float, what: String) -> void:
 	var good: Array = _group(func(w): return _minion(w) and int(w.evil) & t == 0)
 	var evil: Array = _group(func(w): return _minion(w) and int(w.evil) & t != 0)
 	var near := func(a: float, b: float) -> bool: return absf(a - b) <= 1e-6 * maxf(absf(a), absf(b))
-	var rate: float = dark[evil[0]] / blind[evil[0]]
-	print("  %s: said at %.3f of the rate with the words left out" % [what, rate])
-	check(rate > 0.5 and rate < 2.0 and good.all(func(i): return near.call(dark[i], wrong * rate * blind[i])), "%s: in the dark a good teller is wrong, no more or less often than that" % what)
-	check(not evil.is_empty() and evil.all(func(i): return near.call(dark[i], rate * blind[i])), "and an evil one can say so on any night")
+	var rate: float = dark[good[0]] / blind[good[0]]
+	var lie: float = dark[evil[0]] / blind[evil[0]]
+	check(good.all(func(i): return near.call(dark[i], rate * blind[i])) and evil.all(func(i): return near.call(dark[i], lie * blind[i])), "%s: in the dark it tells nothing of who was out" % what)
+	# Over the towns where the teller lies, against an ordinary night. (Town by town an evil teller is sometimes truthful there.)
+	var sum := func(w: PackedFloat64Array, of: Array) -> float: return of.reduce(func(a, i): return a + w[i], 0.0)
+	var ratio: float = sum.call(dark, evil) / sum.call(usual, evil)
+	print("  %s: a good teller %.4f, an evil one %.4f, which is %.2f of an ordinary night" % [what, rate, lie, ratio])
+	check(ratio > 0.7 and ratio < 1.4, "an evil one says so as often as on any night")
+	check(rate <= wrong * 1.001 and rate < lie, "a good one no more often than it's wrong")
 	check(_group(_plain).all(func(i): return absf(dark[i] - usual[i]) <= 1e-9 * absf(usual[i])), "and nothing changes where the hanged soul was good")
 
 
@@ -176,6 +181,8 @@ func _seen(saw: Dictionary) -> void:
 	var hearsay: Dictionary = saw.duplicate(true)
 	hearsay["hearing_weight"] = 0.6
 	_said(hearsay, 0.4, "a glimpse heard at 60%")
+	# One they said was home, and a word that someone stayed in.
+	_said(_card("vouch", {"kind": "alibi", "source": other, "subject": seen}), Tuning.Workshop.OWN_ERR, "a window's word")
 
 
 ## A list that names someone counts its chance of being broken once (review of #1411).

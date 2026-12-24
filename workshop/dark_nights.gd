@@ -98,12 +98,13 @@ static func unseen(cards: Array, night: int) -> Array:
 
 
 ## `cards` as they read if `night` was dark: nobody saw anyone, so who was "seen" is gone too. A gift still took its
-## holder there, and whose word it was is kept, as how far they're believed bears on their other cards.
-static func dark(cards: Array, night: int) -> Array:
+## holder there, and whose word it was is kept, as how far they're believed bears on their other cards. `only`: just the
+## cards with these ids lose what they saw.
+static func dark(cards: Array, night: int, only = null) -> Array:
 	var out: Array = []
 	var emptied: bool = false
 	for c in unseen(cards, night):
-		if int(c.get("night", -1)) != night or says(c) != "seen":
+		if int(c.get("night", -1)) != night or says(c) != "seen" or (only != null and not str(c.get("id", "")) in only):
 			out.append(c)
 		elif str(c.kind) == "report":
 			var duty: Dictionary = c.duplicate(true)

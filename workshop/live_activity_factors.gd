@@ -52,7 +52,7 @@ static func _factors_cs(view: Dictionary, cards: Array, observations: Array) -> 
 	var alt: Dictionary = _dark_mix(this, cards, observations, nights, DarkNights.most(view))
 	var top: Dictionary = next.duplicate(false)
 	top.erase("list_mix")
-	top["dark_mix"] = {"night": -1, "hanged": [], "heirs": 0, "share": share, "scale": 1.0, "tellers": [], "next": next, "alt": alt,
+	top["dark_mix"] = {"night": -1, "hanged": [], "heirs": 0, "share": share, "tellers": [], "next": next, "alt": alt,
 		"key": SolverBackend.cache_key(["type", share, _mix_key(next), _mix_key(alt), alt.get("profiles", []), alt.get("contests", [])])}
 	return [top]
 
@@ -70,16 +70,11 @@ static func _dark_mix(view: Dictionary, cards: Array, observations: Array, night
 	var next: Dictionary = _dark_mix(view, cards, observations, nights.slice(1), left)
 	var in_dark: Array = DarkNights.dark(cards, int(it.night))
 	var alt: Dictionary = _dark_mix(view, in_dark, observations, nights.slice(1), left - 1)
-	# Whoever says they saw someone made it up, or their gift was broken: it's said as often as an honest word would be,
-	# from what an outsider could know, as a broken list is (_list_mix).
-	var scale: float = 1.0
-	if not it.seen.is_empty():
-		scale = exp(_log_good_of(view, _private_free(view, DarkNights.unseen(cards, int(it.night)))) - _log_good_of(view, _private_free(view, in_dark)))
 	var ids: Array = view.people.map(func(p): return p.id)
 	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
-	# Who told of seeing someone, and how likely they'd say so on a dark night were they good; an evil teller can
-	# say it on any night.
-	var tellers: Array = it.seen.map(func(c): return [ids.find(str(c.get("relay_source", c.get("source", "")))), DarkNights.wrong(c), _told_cursed(curse, c)])
+	# Who told of seeing someone, and how often they'd say so on a dark night: a good teller only by mistake
+	# (DarkNights.wrong), an evil one as often as on any night.
+	var tellers: Array = _dark_tellers(view, DarkNights.unseen(cards, int(it.night)), it, ids, curse)
 	# A hanged soul who was the Demon, a Scion rising after them, brings no dark: as likely as not where the script
 	# has a Scion and enough were alive, as the succession splits have it (ScoreTyped).
 	var minions: Array = view.get("script_minions", [])
@@ -94,9 +89,46 @@ static func _dark_mix(view: Dictionary, cards: Array, observations: Array, night
 	var top: Dictionary = next.duplicate(false)
 	top.erase("list_mix")
 	top["dark_mix"] = {"night": day, "hanged": it.hanged.map(func(h): return ids.find(str(h))).filter(func(i): return i >= 0), "heirs": heirs,
-		"share": 0.0, "scale": scale, "tellers": tellers, "next": next, "alt": alt}
-	top.dark_mix["key"] = SolverBackend.cache_key([day, top.dark_mix.hanged, heirs, scale, tellers, _mix_key(next), _mix_key(alt), alt.get("profiles", []), alt.get("contests", [])])
+		"share": 0.0, "tellers": tellers, "next": next, "alt": alt}
+	top.dark_mix["key"] = SolverBackend.cache_key([day, top.dark_mix.hanged, heirs, tellers, _mix_key(next), _mix_key(alt), alt.get("profiles", []), alt.get("contests", [])])
 	return top
+
+## Each teller of someone seen that night, as [person or -1, how often a good one says it in the dark, whether told under the
+## curse, how often an evil one does], against the night with their words left out. From what an outsider could know, as
+## the contests' balance is:
+##   - good: their gift broken or the word not quite theirs (DarkNights.wrong), and then as often as an honest teller would
+##     say it, their own being out included;
+##   - evil: as on an ordinary night, over each person it speaks of and any side they might be on, whoever was really out
+##     (review of #1411: priced as an honest teller's, a lie cleared the hanged soul nearly as well as the truth).
+## Words are taken away one teller at a time, so that together they are said as often as all of them would be.
+static func _dark_tellers(view: Dictionary, cards: Array, it: Dictionary, ids: Array, curse: Dictionary) -> Array:
+	var by: Dictionary = {}
+	for c in it.seen:
+		var key: Array = [ids.find(str(c.get("relay_source", c.get("source", "")))), _told_cursed(curse, c)]
+		if not by.has(key):
+			by[key] = {"cards": [], "wrong": 1.0}
+		by[key].cards.append(str(c.get("id", "")))
+		by[key].wrong *= DarkNights.wrong(c)
+	var keys: Array = by.keys()
+	keys.sort()
+	var evil_n: float = float(view.get("evil_count", 1))
+	var n: int = ids.size()
+	var sides: Array = [maxf(0.0, 1.0 - evil_n / float(n)), maxf(0.0, evil_n - 1.0) / float(n), 1.0 / float(n)]
+	var out: Array = []
+	var gone: Array = []
+	var had: Array = _plain_profiles(view, _private_free(view, cards)) if not keys.is_empty() else []
+	for key in keys:
+		gone.append_array(by[key].cards)
+		var left: Array = _plain_profiles(view, _private_free(view, DarkNights.dark(cards, int(it.night), gone)))
+		var honest: float = 0.0
+		var made_up: float = 1.0
+		for i in range(n):
+			honest += log(maxf(had[i][0], 1e-30)) - log(maxf(left[i][0], 1e-30))
+			if i != int(key[0]):
+				made_up *= range(3).reduce(func(sum, a): return sum + sides[a] * (had[i][a] / left[i][a] if left[i][a] > 1e-30 else 1.0), 0.0)
+		out.append([key[0], by[key].wrong * exp(honest), key[1], made_up])
+		had = left
+	return out
 
 ## What the branches under a factor turn on, for its key: "" with none.
 static func _mix_key(factor: Dictionary) -> String:
@@ -270,6 +302,10 @@ static func _log_good_of_memo(view: Dictionary, cards: Array, memo: Dictionary) 
 ## Sum of log good profiles of a card list's plain profiles (no contests or guards: they don't
 ## touch the good column), with the outings it forces.
 static func _log_good_of(view: Dictionary, cards: Array) -> float:
+	return _plain_profiles(view, cards).reduce(func(sum, p): return sum + log(maxf(p[0], 1e-30)), 0.0)
+
+## Each person's plain profiles from a card list, [good, minion, demon], with the outings it forces.
+static func _plain_profiles(view: Dictionary, cards: Array) -> Array:
 	var checked: Array = cards.duplicate()
 	var movement: Dictionary = _routes_dispatch(view, cards, {}, {}, false)
 	for night in movement.nights:
@@ -281,10 +317,7 @@ static func _log_good_of(view: Dictionary, cards: Array) -> float:
 	var raw: PackedFloat64Array = SolverBackend._bridge().LiveAllProfiles(env.has_curse, env.homes, env.deaths, env.demon_events, env.has_curse, env.curse_from, env.curse_until,
 		packed.ints, packed.doubles)
 	var stride: int = 4 if env.has_curse else 3
-	var out: float = 0.0
-	for i in range(ids.size()):
-		out += log(maxf(raw[i * stride], 1e-30))
-	return out
+	return range(ids.size()).map(func(i): return [raw[i * stride], raw[i * stride + 1], raw[i * stride + 2]])
 
 static func _factors_core(view: Dictionary, cards: Array, observations: Array) -> Array:
 	var checked: Array = cards.duplicate()
@@ -1458,11 +1491,12 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 		var d_alt: int = _ensure_factor_handle(dark.alt, norm if norm != 0 else own_scale, depth + 1)
 		var d_ints := PackedInt32Array([int(dark.heirs), dark.hanged.size()])
 		d_ints.append_array(PackedInt32Array(dark.hanged))
-		var d_doubles := PackedFloat64Array([float(dark.share), Tuning.Setup.MARKED_CHECK_CHANCE, float(dark.scale)])
+		var d_doubles := PackedFloat64Array([float(dark.share), Tuning.Setup.MARKED_CHECK_CHANCE])
 		for t in dark.tellers:
 			d_ints.append(int(t[0]))
 			d_ints.append(int(t[2]))
 			d_doubles.append(float(t[1]))
+			d_doubles.append(float(t[3]))
 		bridge.LiveAttachDarkMix(h, d_next, d_alt, d_ints, d_doubles)
 	_factor_handles[hkey] = h
 	# Never clear C#'s movement/case arenas mid-compile: earlier factors or presence weights
@@ -2022,6 +2056,9 @@ static func _build_monitor_tables_cs(view: Dictionary, ids: Array, env: Dictiona
 		var matched_d: Array = demon_roles.filter(func(d): return ("hexer" if C.is_day_demon(str(d)) else "walker") == declared_demon)
 		if not matched_d.is_empty():
 			actual_demon_roles = matched_d
+	if view.has("demon_pool"):
+		# One branch's Demon (_factors_cs): what a sound Monitor can have met. A broken one still names anyone on the script.
+		actual_demon_roles = actual_demon_roles.filter(func(d): return d in view.demon_pool)
 	var mon_good_idx: int = town_roles.find("monitor")
 
 	var claimed_good: Array = []
