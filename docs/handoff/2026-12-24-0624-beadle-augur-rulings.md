@@ -28,9 +28,10 @@
 - **A suspected Veteran:** the Demon normally asks the Poisoner to break their gift before it attacks. It can't ask in time now,
   so the two settle it beforehand: if a Veteran would be its pick once poisoned, the Poisoner goes for them.
 
-## Waiting for Michael
-- **A new value,** `KILL_JUST_POISONED`, -2.0: how far the Demon leans away. For scale, someone who has claimed an information
-  gift is worth 3 to it, and a Seer's or Augur's claim 4.
+## New value
+- `KILL_JUST_POISONED`, -2.0: how far the Demon leans away from someone just poisoned. Approved by Michael as a starting value
+  (Dec 24, through Seneschal), for scripts with an Augur only. For scale, someone who has claimed an information gift is
+  worth 3 to the Demon, and a Seer's or Augur's claim 4. Seneschal wants to know how often the poison is still wasted.
 
 ## Measured
 Nothing in play yet. `test_augur_night_order` is new (15 checks). `test_augur_rework`, `test_augur_demon`, `test_augur_wording`,
