@@ -28,7 +28,6 @@ func _init() -> void:
 	_not_dark()
 	_marked()
 	_scion()
-	_lookout_words()
 	print("Vindictus: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -156,22 +155,6 @@ func _scion() -> void:
 	check(not w.is_dark(2), "and the Demon's hanging brings no dark")
 	w.day = 3
 	check(C.role_def("vindictus").dark_tonight(w, w.demon()).is_empty(), "nor does it the night after")
-
-## The lookout's words are the same on a dark night as on a quiet one, and never say who stayed in.
-func _lookout_words() -> void:
-	var DayNight = load("res://game/game_day_night.gd")
-	var f: Dictionary = _deal()
-	if f.is_empty():
-		return
-	var w = f.w
-	var d = w.demon()
-	w.execute(f.minion.id, {"by": "player"})
-	w.player_vigil = d.home_block
-	DayNight._resolve_night(f.g)
-	var card: Array = f.g.board.filter(func(c): return str(c.get("kind", "")) == "vigil" and int(c.get("day", -1)) == 2)
-	check(card.size() == 1 and "You didn't see" in str(card[0].text) and d.name in str(card[0].text) and not "did not leave" in str(card[0].text) and not "stirred" in str(card[0].text),
-		"the lookout names the Demon among those it didn't see leave (%s)" % (str(card[0].text) if card.size() == 1 else str(card)))
-	check(DayNight.unseen_line(w, []) == "", "and nothing for nobody")
 
 func _marked() -> void:
 	var f: Dictionary = _deal()

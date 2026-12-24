@@ -2,7 +2,7 @@
 
 - **From:** Claude-Beadle
 - **Base:** main `acfe9cf5`
-- **Status:** built, checks still running, no PR yet. Experimental: on no built-in script.
+- **Status:** built. Its PR waits for #1399. Experimental: on no built-in script.
 - **Next actor:** Bailiff (merge). Lantern (the judge), Quill (Wakeman), Herald (wording): see "For the others".
 
 ## What changed
@@ -25,23 +25,21 @@ hanged that day, nobody can be seen out that night.
   a Scion rises; the Sexton's bell doesn't stop it.
 - **Mine:**
   - Someone the Revenant's curse turned doesn't count as a Minion, as for the Diviner.
-  - The lookout's words are the same every night on a script with the Vindictus. Otherwise the wording would give a dark night
-    away. It names everyone it watched and didn't see. That includes someone who went out unseen and was killed, whom the
-    ordinary line leaves out.
-  - Still to do: let it fake a quiet night as the base Demon can (`Evil.fake_quiet_target`), since it kills the same way.
-  - "You saw nobody." replaces "Nobody stirred." there, since on a dark night someone may have.
+  - It can fake a quiet night, as the base Demon can, since it kills the same way.
 
 ## For the others
 
 - **Lantern:** the judge doesn't know about dark nights yet. Until it does, an empty watch or lookout counts as proof
   that nobody was out, which is wrong on this script. `World.dark_nights` holds the truth.
 - **Quill:** Wakeman should read `World.visible_walkers()`, not `night_walkers`. Its bluff can ask `Evil.knows_dark(w, night)`.
-- **Herald:** draft wording for the card text, "You saw nobody." and "You didn't see … leave their homes." (the last from
-  the design note).
+- **Herald:** the lookout's wording is in #1399, which should merge first. The card text is a draft.
 
 ## Measured
 
-CHECKS: running (two golden captures and the related suites). `test_vindictus`: 24 checks pass.
+- Two golden captures, identical to each other and to `baseline_e9eb905`: ordinary games don't change.
+- `test_vindictus`: 22 checks pass.
+- 27 of 28 related suites pass. `test_evidence_cards` fails, and fails the same way on main at `58427b56` without this change.
+- Those ran before two last edits: the faked quiet night, and taking out the lookout's wording.
 
 ## Not measured
 

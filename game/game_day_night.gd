@@ -581,12 +581,6 @@ static func stayed_home_line(w, ids: Array) -> String:
 	return "%s did not leave %s home." % [listed, poss]
 
 
-## "You didn't see A, B and C leave their homes.": the same line where the Vindictus could be about, since there
-## not being seen doesn't mean staying in (Michael, Dec 24). "" for nobody.
-static func unseen_line(w, ids: Array) -> String:
-	return "" if ids.is_empty() else "You didn't see " + stayed_home_line(w, ids).replace(" did not leave ", " leave ")
-
-
 static func _resolve_night(g) -> void:
 	GameScreens.capture_prediction(g, "before_night")
 	# Each NPC's hunches at day's end: tomorrow's Confidence resists moves against them.
@@ -618,18 +612,12 @@ static func _resolve_night(g) -> void:
 		# sightings too, so only those who never went out count (Codex on #1201).
 		var stayed: Array = watched.filter(func(i): return not i in g.w.player_vigil_seen and not g.w.by_id[i].out_last_night)
 		var stayed_line: String = stayed_home_line(g.w, stayed)
-		var nobody: String = "Nobody stirred."
-		# Where the Vindictus could be about, someone unseen may still have gone out: the lookout says only what it
-		# saw, of everyone it watched, on every night alike, so the words never tell a dark night (Michael, Dec 24).
-		if "vindictus" in g.w.case_script.demons:
-			stayed_line = unseen_line(g.w, watched.filter(func(i): return not i in g.w.player_vigil_seen))
-			nobody = "You saw nobody."   # DRAFT wording (Herald and Michael)
 		if g.w.player_vigil_seen.is_empty():
-			g._narr("You kept watch over %s all night. %s" % [C.block_name(vig), nobody])
+			g._narr("You kept watch over %s all night. Nobody stirred." % C.block_name(vig))
 			if stayed_line != "":
 				g._narr(stayed_line)
 			GameBoard._facts(g, [{"kind": "vigil", "subject": [], "block": vig, "source": "player", "day": g.w.day, "phase": C.NIGHT,
-				"text": "Night %d lookout on %s: %s" % [g.w.day, C.block_name(vig), nobody.to_lower()] + ((" " + stayed_line) if stayed_line != "" else "")}])
+				"text": "Night %d lookout on %s: nobody stirred." % [g.w.day, C.block_name(vig)] + ((" " + stayed_line) if stayed_line != "" else "")}])
 		else:
 			var names: Array = g.w.player_vigil_seen.map(func(i): return g.w.by_id[i].name)
 			g._narr("You kept watch over %s. In the night, %s went out." % [C.block_name(vig), ", ".join(PackedStringArray(names))])

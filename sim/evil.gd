@@ -2110,7 +2110,7 @@ static func gift_live_tonight(w, n, m = null) -> bool:
 ## walks to tonight instead of killing, or "". It backs an evil soul's Warden bluff (every quiet night
 ## is a save it can claim) or Veteran bluff (it survived the attack: Veteran.generate_bluff_reading).
 ## `kill_t` is whom it would have killed. Conditions, all approved with the design:
-##   - the ordinary Demon only: a Hexer never walks, a Breathstealer's kill comes a night late, and a
+##   - the ordinary Demon, or the Vindictus, which kills as it does (Dec 24): a Hexer never walks, a Breathstealer's kill comes a night late, and a
 ##     hunting Brute leaves the Demon at home (World._resolve_night doesn't ask);
 ##   - once a game, at FAKE_QUIET_CHANCE on each night it could;
 ##   - night 2 or later with a dead soul to "attack", and five or more alive: below that the kill is
@@ -2121,7 +2121,7 @@ static func gift_live_tonight(w, n, m = null) -> bool:
 static func fake_quiet_target(w, kill_t: String) -> String:
 	var plan: Dictionary = w.evil_plan
 	var d = w.demon()
-	if plan.is_empty() or d == null or not d.alive or str(d.role) != "demon" or plan.has("fake_quiet"):
+	if plan.is_empty() or d == null or not d.alive or not str(d.role) in ["demon", "vindictus"] or plan.has("fake_quiet"):
 		return ""
 	if w.day < 2 or w.living().size() < Tuning.Evil.FAKE_QUIET_MIN_ALIVE:
 		return ""
