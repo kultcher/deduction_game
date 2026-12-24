@@ -27,7 +27,7 @@ static func _move_role_code(role: String) -> int:
 	if role == "":
 		return 0
 	match role:
-		"nightwatch":
+		"nightwatch", "wakeman":  # a Wakeman is a watch that speaks of one person (slot 16)
 			return 1
 		"warden":
 			return 2
@@ -415,12 +415,15 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 
 		if kind_code == 7 and move_rc == 1: # nightwatch
 			var seen_m: int = 0
-			for sn_id in data.get("seen", []):
+			for sn_id in WatchReports.seen(card):
 				var sn_i: int = int(id_idx.get(sn_id, -1))
 				if sn_i >= 0:
 					seen_m |= (1 << sn_i)
 			card_ints[off + 6] = seen_m
 			card_ints[off + 11] = _block_code(str(data.get("block", "")))
+			# The one person it speaks of, as a mask (the Wakeman; an unknown name is nobody here); 0 for a list.
+			var about: String = WatchReports.only_about(card)
+			card_ints[off + 16] = 0 if about == "" else 1 << int(id_idx.get(about, 30))
 			card_ints[off + 18] = 0  # who has an error of their own ([19]): set with the stolen face, below
 		elif kind_code == 7 and move_rc == 9: # confessor: the meeting place's block in [11], the named good in [16]
 			var cf_loc: String = str(data.get("loc", ""))
@@ -490,7 +493,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 		# Night Watch list may name a face. Off the script, nothing here changes.
 		var named: Array = []
 		if not own.nights.is_empty():
-			named = card.get("subjects", [card.get("subject", "")]) if kind_code == 1 else card.get("data", {}).get("seen", []) if kind_code == 7 and role_str == "nightwatch" else []
+			named = card.get("subjects", [card.get("subject", "")]) if kind_code == 1 else WatchReports.seen(card) if kind_code == 7 and move_rc == 1 else []
 		var face_share: float = share_told(float(face.get("share", 0.0)), own, named)
 		if face_share > 0.0 and not tolled_nights.has(int(card.get("night", -1))):
 			var c_night: int = int(card.get("night", -1))
@@ -516,7 +519,8 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 				if fc_rest < fc:
 					card_ints[off + 18] |= kept
 					card_ints[off + 19] = roundi(fc * 1e9)
-			elif kind_code == 7 and role_str == "nightwatch":
+			elif kind_code == 7 and move_rc == 1 and (card_ints[off + 16] == 0 or card_ints[off + 6] != 0):
+				# (A Wakeman's "wasn't there" is never told of a stolen face, so it takes no error from one.)
 				# A list speaks of everyone, so its error is by person (Codex on #911): the proven
 				# innocent keep the whole chance, in [18] (who) and [19] (their error, in billionths).
 				var told_err: float = card_doubles[out_i * 2 + 1]
@@ -567,7 +571,7 @@ static func _has_route_night(cards: Array) -> bool:
 			continue
 		if int(c.get("night", -1)) < 0:
 			continue
-		if k in ["sighting", "coverage", "alibi"] or is_night_refusal(c) or (k == "report" and str(c.get("role", "")) in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]):
+		if k in ["sighting", "coverage", "alibi"] or is_night_refusal(c) or (k == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]):
 			return true
 	return false
 
@@ -602,12 +606,14 @@ static func _route_cache_cards(cards: Array, answers: Dictionary, strict_reports
 			if role_s == "lamplighter":
 				var pos: Array = answers.get(c.get("id", ""), {}).get("positive", []) if not answers.is_empty() else []
 				out.append(["lamplighter", night, str(c.get("source", "")), bool(c.get("duty_only", false)), int(c.get("data", {}).get("count", 0)), pos])
-			elif role_s in ["nightwatch", "warden", "medium", "monitor", "veteran", "confessor"]:
+			elif role_s in ["nightwatch", "wakeman", "warden", "medium", "monitor", "veteran", "confessor"]:
 				if not strict_reports:
 					out.append(["r_night", night])
 				elif role_s == "nightwatch":
 					var nw_d: Dictionary = c.get("data", {}) if c.get("data") is Dictionary else {}
 					out.append(["nw", night, str(c.get("source", "")), bool(c.get("duty_only", false)), str(nw_d.get("block", "")), nw_d.get("seen", [])])
+				elif role_s == "wakeman":
+					out.append(["wk", night, str(c.get("source", "")), bool(c.get("duty_only", false)), str(c.get("data", {}).get("block", "")), WatchReports.only_about(c), WatchReports.seen(c)])
 				elif role_s == "monitor":
 					var m_d: Dictionary = c.get("data", {}) if c.get("data") is Dictionary else {}
 					out.append(["mon", night, str(c.get("source", "")), bool(c.get("duty_only", false)), str(m_d.get("block", "")), bool(m_d.get("walked", false))])

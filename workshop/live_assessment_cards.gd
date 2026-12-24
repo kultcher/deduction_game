@@ -469,9 +469,10 @@ static func testimony_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 	receipt.content.data = data
 	if not reading_valid(receipt, snapshot.people.map(func(p): return p.id), snapshot.rules.modifier_options):
 		return context
-	if role in ["nightwatch", "warden", "lamplighter", "veteran", "martyr", "sexton"]:
-		if role == "nightwatch" and not data.seen.is_empty():
-			context.merge({"kind": "sighting", "subject": data.seen[0], "subjects": data.seen.duplicate(), "night": observed.day, "block": data.block,
+	if role in ["nightwatch", "wakeman", "warden", "lamplighter", "veteran", "martyr", "sexton"]:
+		var seen: Array = WatchReports.seen_in(role, data)
+		if not seen.is_empty():
+			context.merge({"kind": "sighting", "subject": seen[0], "subjects": seen.duplicate(), "night": observed.day, "block": data.block,
 				"hearing_weight": 1.0 if context.get("private_relay", false) else C.RELAY_WEIGHT}, true)
 		return context # No identity/visit/protection proof from an unattributed original.
 	context.merge({"kind": "report", "role": role, "data": data.duplicate(true), "night": -1, "observed_at": observed,

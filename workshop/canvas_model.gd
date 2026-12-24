@@ -1,5 +1,6 @@
 ## Editable presentation graph. Layout never supplies evidence or increases its weight.
 extends RefCounted
+const WatchReports = preload("res://workshop/watch_reports.gd")
 const Solver = preload("res://workshop/solver.gd")
 const BurdenCase = preload("res://workshop/burden_case.gd")
 const Graph = preload("res://workshop/case_graph.gd")
@@ -612,10 +613,10 @@ func _gift_observations(a: Dictionary, b: Dictionary) -> Array:
 			continue
 		var observation = Solver.card_by_id(view, node.card)
 		var night: int = observation.get("night", -1)
-		if night < 1 or not (observation.kind == "sighting" or (observation.kind == "report" and observation.role == "nightwatch")):
+		if night < 1 or not (observation.kind == "sighting" or WatchReports.is_watch(observation)):
 			continue
 		var choices = {"citations": {"%s:%d" % [claim.subject, night]: claim.id}}
-		if claim.subject in observation.get("data", {}).get("seen", observation.get("subjects", [observation.get("subject", "")])) and not Graph.valid_citation(view, choices, claim.subject, night).is_empty():
+		if claim.subject in (WatchReports.seen(observation) if WatchReports.is_watch(observation) else observation.get("subjects", [observation.get("subject", "")])) and not Graph.valid_citation(view, choices, claim.subject, night).is_empty():
 			result.append(observation)
 	return result
 

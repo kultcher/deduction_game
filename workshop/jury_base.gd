@@ -2,6 +2,7 @@
 ## case adapters, source and card trust, and the pattern, signature and quality helpers both
 ## halves use (split from `workshop/jury.gd`; part of Jury's inheritance chain).
 extends RefCounted
+const WatchReports = preload("res://workshop/watch_reports.gd")
 
 const Tuning = preload("res://sim/tuning.gd")
 const C = preload("res://sim/content.gd")
@@ -136,7 +137,7 @@ static func _mentions(card: Dictionary) -> Array:
 			out.append(v)
 	var data = card.get("data", {})
 	if data is Dictionary:
-		for key in ["pair", "group", "seen", "nbrs", "trio", "target", "executed", "guarded", "nominator", "nominee"]:
+		for key in ["pair", "group", "seen", "nbrs", "trio", "target", "executed", "guarded", "nominator", "nominee", "who"]:
 			var v = data.get(key)
 			if v is Array:
 				out.append_array(v)
@@ -176,7 +177,7 @@ static func _pattern(view: Dictionary, case_data: Dictionary, listener: Dictiona
 	var contradictions: Array = []
 	var cards = Solver.selected(view, case_data)
 	for card in cards:
-		var out: bool = (card.kind == "sighting" and target in card.get("subjects", [card.subject])) or (card.kind == "report" and card.get("role", "") == "nightwatch" and target in card.data.seen)
+		var out: bool = (card.kind == "sighting" and target in card.get("subjects", [card.subject])) or (WatchReports.is_watch(card) and target in WatchReports.seen(card))
 		if not out:
 			continue
 		var key = "%s:%d" % [target, card.night]

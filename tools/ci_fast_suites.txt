@@ -324,6 +324,7 @@ test_vote_callouts
 test_vote_hands
 test_vote_shape
 test_wakeman
+test_wakeman_judge
 test_walker_read
 test_walker_self_conviction
 test_ward_thanks
