@@ -130,6 +130,7 @@ test_judgement_boost
 test_juror_claims
 test_juror_listener
 test_juror_own_reading
+test_keep_watch_confessor
 test_kill_score_roles
 test_kill_wheel
 test_lamplighter_bluff

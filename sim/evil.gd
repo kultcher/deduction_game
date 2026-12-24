@@ -1568,13 +1568,13 @@ static func inferred_delusional(w, n) -> bool:
 
 ## Smarter evil 3.2, Poison rather than kill a strong ongoing gift (Michael, Dec 20): a living good
 ## claimant of a gift that keeps reporting, whose shared readings evil can judge
-## (FabricationCheck.believed_true: it knows its team), is worth more to evil alive and misleading
-## than dead. Two cases make it worth it:
+## (FabricationCheck.keep_true: it knows its team; a Night Watch and a Confessor too, Michael, Dec 23), is
+## worth more to evil alive and misleading than dead. Two cases make it worth it:
 ##   "wrong": a shared reading from a night its own Poisoner poisoned them came out false. The
 ##     town forgives one wrong night as poison, but from the second it takes the reader for evil or
 ##     Delusional and weighs their later readings less (Lantern, Dec 20), so more poison compounds it.
 ##   "clears": at least POISON_KEEP_MIN_CLEARS shared readings, all true and none pointing at evil
-##     (a Seer's "no"s, a Dowser's empty crowd): poisoned, its readings start pointing at good souls
+##     (a Seer's "no"s, a Dowser's empty crowd, a watch none of evil's crossed): poisoned, its readings start pointing at good souls
 ##     and away from evil.
 ## The first night either holds, evil draws once (POISON_KEEP_CHANCE) whether to commit, so it isn't
 ## predictable, and remembers the answer. Committed, the Poisoner favours them (POISON_KEEP_BONUS,
@@ -1629,7 +1629,7 @@ static func _poison_keep_case(w, n) -> String:
 	for e in n.info_log:
 		if not bool(e.get("shared", false)) or bool(e.get("fake", false)):
 			continue
-		var t: int = FabricationCheck.believed_true(w, e, true, n.id)
+		var t: int = FabricationCheck.keep_true(w, e, n.id)
 		if t == -1:
 			continue
 		if t == 0 and evil_poisoned_reading(w, n.id, e):
@@ -1651,7 +1651,7 @@ static func _poison_keep_broken(w, n) -> String:
 	if inferred_delusional(w, n):
 		return "they seem Delusional, so poison would change nothing"
 	for e in n.info_log:
-		if bool(e.get("shared", false)) and evil_poisoned_reading(w, n.id, e) and FabricationCheck.believed_true(w, e, true, n.id) == 1 and _implicates_then(w, n.id, e):
+		if bool(e.get("shared", false)) and evil_poisoned_reading(w, n.id, e) and FabricationCheck.keep_true(w, e, n.id) == 1 and _implicates_then(w, n.id, e):
 			return "a reading from a night they were poisoned still pointed at us"
 	return ""
 
@@ -1661,6 +1661,8 @@ static func _implicates_then(w, holder_id: String, e: Dictionary) -> bool:
 	var then: Dictionary = FabricationCheck.team_then(w, holder_id, e)
 	if then.is_empty():
 		return info_implicates(w, e)
+	if str(e.get("role", "")) == "nightwatch":
+		return e.get("data", {}).get("seen", []).any(func(id): return id in then.get("evil", []))   # a list accuses nobody by itself
 	return Gifts.implicated(e).any(func(id): return id in then.get("evil", []))
 
 ## Whether evil is keeping n poisoned tonight: committed, and a Poisoner lives to do it.
@@ -3511,9 +3513,6 @@ static func plausibly_heard(m, it: Dictionary) -> bool:
 	return false
 
 # ---------------------------------------------------------------- day gifts
-
-## The Breathstealer picks whom to silence, among the good on its block (not the same
-## person twice running). Likelier as the day goes on; the most dangerous voice first.
 
 ## Whether the Revenant hides its totem here and now (it will by evening).
 static func place_totem_now(w, rv) -> bool:
