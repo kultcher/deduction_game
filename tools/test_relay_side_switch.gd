@@ -86,6 +86,14 @@ func _with_delusion() -> void:
 	if found.is_empty():
 		return
 	print("  seed %d, relay %s" % [found.seed, found.card])
+	# A relayed reading rests on the Medium as well as the dead soul whose reading it was (Michael, Dec 23).
+	var Assumes = preload("res://workshop/case_assumptions.gd")
+	var view: Dictionary = Live.view(found.g)
+	var passed: Dictionary = view.cards.filter(func(c): return str(c.id) == found.card)[0]
+	var rests_on: Array = Assumes._people(passed, view.people.map(func(p): return str(p.id)))
+	check(passed.source in rests_on and passed.relay_source in rests_on, "it rests on the dead soul and the Medium (%s)" % [rests_on])
+	check(Assumes._via(passed, passed.relay_source) == "passed_on" and Assumes._via(passed, passed.source) == "teller", "and knows which of them passed it on")
+	check(Assumes._leans_on_gift(passed, passed.relay_source), "it leans on the Medium's claimed gift")
 	for start in ["mistaken", "delusional", "lying"]:
 		var editor = await _open(found)
 		var node: Dictionary = _challenge(editor, found.card)
@@ -115,6 +123,9 @@ func _nothing_to_blame() -> void:
 		return
 	Fields.set_evidence_field(editor, node.id, "side:transmission")
 	check(node.mode == "", "moved to the Medium, the choice is left empty (got %s)" % node.mode)
+	# The gold outline (Michael, Dec 23): a choice that blocks the case is needed until it's made.
+	var Needs = preload("res://workshop/case_assumptions.gd")
+	check(Needs.needed_fields(editor.board, node.id) == ["mode:lying"], "the card asks for the choice still open to it (%s)" % [Needs.needed_fields(editor.board, node.id)])
 	# An empty choice says nothing to the judge, and draws.
 	check("The Medium lied or their gift failed" in editor.board.title(node.id), "the card still names its side: " + editor.board.title(node.id))
 	await process_frame
@@ -152,6 +163,7 @@ func _nothing_to_blame() -> void:
 	var why: String = again.restore(editor.board.export_data(), StubSession.new())
 	check(why == "" and again.nodes.has(node.id) and again.nodes[node.id].mode == "", "a canvas with an empty choice loads (%s)" % why)
 	Fields.set_evidence_field(editor, node.id, "mode:lying")
+	check(Needs.needed_fields(editor.board, node.id).is_empty(), "once it's made, nothing more is needed")
 	check(node.mode == "lying" and editor.board.compile(premise).get("reading_challenges", {}).has(found.card), "and the player can then choose, which is put to the judge")
 	var full: Dictionary = Live.status(found.g, editor.board.compile(premise))
 	check(not full.blocked and Live.UNCHOSEN_CHALLENGE not in full.issues, "and the case can be filed: %s" % [full.issues])
