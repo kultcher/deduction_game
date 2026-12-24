@@ -8,8 +8,8 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. The premise menu (section 1): 23 December
-2026, against `4e789129`. A night's account asks nothing
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. The premise menu and "holds a Burden" (section 1): 24 December
+2026, against `110ebbfc`. A night's account asks nothing
 (section 3): 22 December 2026, against `37c293fd`. What a Warden's
 save is worth (section 4): 22 December 2026, against `a8bf2917`. A lying Lamplighter's spare
 counts (section 4): 22 December 2026, against `main` with #1262. What a Revenant's curse
@@ -42,8 +42,9 @@ would give. A pure refactor with identical behaviour needs no entry.
 ## Quick answers
 
 1. **Premises matter unevenly.** Alignment premises centre a case on their subject.
-   “Suspicious” also halves the stored case's joint weight and adds pressure. “Marked” and
-   “carries a hidden burden” add the player's word as a secret claim. “Readings don't fit
+   “Suspicious” also halves the stored case's joint weight and adds pressure. “Holds a
+   Burden” adds the player's word that X holds it, as strong as the case's own new evidence
+   plus a small push. “Readings don't fit
    together” creates a group reading challenge. “Was turned” mainly changes the scoped
    question the listener answers.
 2. **Attention now reaches belief, but never removes a card.** Every held card still counts,
@@ -65,9 +66,9 @@ would give. A pure refactor with identical behaviour needs no entry.
 ## 1. Premises: which ones matter?
 
 The player-facing premise menu is `LIVE_TYPES` less `OFF_MENU` in `ui/live_case_workshop.gd`: evil,
-suspicious, good, Demon, hidden burden, turned, and Marked, plus supporting evidence with no
-claim. “Is not the Demon” and “readings don't fit together” came off the menu on Dec 23 (Michael);
-a premise that already holds one keeps it, and old cases still evaluate as below. Other conclusion types still exist
+suspicious, good, Demon, turned, and holds a Burden, plus supporting evidence with no
+claim. “Is not the Demon” and “readings don't fit together” came off the menu on Dec 23 (Michael), and
+“holds a Burden” replaced “is Marked” and “carries a hidden burden”; a premise that already holds one keeps it, and old cases still evaluate as below. Other conclusion types still exist
 internally for direct claims, challenges, and saved cases; they are not all Workshop
 premises.
 
@@ -82,8 +83,9 @@ applicable), and the claim recorded against the player's track record.
 | **Is good** | Centres on the subject. | Good track-record claim. If agreement is at least 0.5, it can steer protection preference toward the subject. |
 | **Is the Demon** | Centres on the subject, like “evil”. | Asks the narrower Demon question in the scoped assessment; evil-leaning track-record claim. It does not make the same cards weigh more than under “evil”. |
 | **Is not the Demon** (off the menu) | Centres on the subject. | Asks the narrower clearing question. No protection preference and no alignment track-record entry. |
-| **Is Marked** | No centring. Adds a “player's word” secret claim at the player's credibility, and that claim sits as context beside readings naming the subject. | Secret track-record claim. If the subject already claimed Marked, the player's word is scaled by 0.70 so endorsement is not an independent witness. |
-| **Carries a hidden burden** | Same player-word mechanism as Marked. The menu currently offers the hidden burden Delusional. | Secret track-record claim; no centring. |
+| **Holds a Burden** | No centring. Names X and one of the script's burdens (`workshop/burden_case.gd`). When the case is heard, two joint judgements say how far its new cards move that listener's chance that X is the holder. The word then counts by itself for only a small push from the player's credibility (about 3% to 5% at the usual credibility), and at the case's full strength as context beside readings, nights and claims that name X or anyone else who has claimed a burden. A group that holds or reads one of the case's new cards gets the push alone, so nothing counts twice. If the case's own cards argue against X, there is no word at all. | Backing one claimant tells against the others. Secret track-record claim. Answered as “is Marked” was, except the Delusional, answered as “carries a hidden burden” was. |
+| **Is Marked** (off the menu) | No centring. Adds a “player's word” secret claim at the player's credibility, and that claim sits as context beside readings naming the subject. | Secret track-record claim. If the subject already claimed Marked, the player's word is scaled by 0.70 so endorsement is not an independent witness. |
+| **Carries a hidden burden** (off the menu) | Same player-word mechanism as Marked. | Secret track-record claim; no centring. |
 | **Readings don't fit together** (off the menu) | No centring. Compiles into a group reading challenge over the subject's linked readings. | The chosen cause routes blame: lying toward the reader, impairment toward Poisoner candidates, Delusional toward clearing the reader. A challenge the evidence rejects can cost rapport. |
 | **Was turned** | No centring, player-word card, protection preference, or track-record entry. | Changes the scoped historical question, reply, and presentation rapport check. |
 | **Supporting evidence** | No claim and no centring target of its own. Its linked cards enter the root case. | Organisation only. |
@@ -987,3 +989,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - 2026-12-23, two premises off the menu (Michael, Dec 23): the premise menu offered "is not the Demon" and "has
   readings that don't fit together". → It offers neither. A premise already holding one keeps it, and old cases
   are judged as before. No belief changes. Verified with `test_premise_migration`.
+- 2026-12-24, "X holds a Burden" (Michael, Dec 23): "is Marked" and "carries a hidden burden" counted only the
+  player's credibility, however good or poor the case, and backing one claimant did nothing to a rival. → One premise
+  for any burden on the script, as strong as the case's new evidence plus a small push from the player's word, and
+  counted against anyone else who claims a burden. The two old premises are off the menu and still evaluate.
+  Verified with `test_holds_burden`.

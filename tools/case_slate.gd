@@ -112,6 +112,11 @@ const CASES = {
 	"holds_unrequited_walk": "unrequited_walk's cards, argued \"U holds a Burden: Unrequited\"",
 	"holds_unrequited_bluff": "unrequited_bluff's cards, argued \"S holds a Burden: Unrequited\"",
 	"holds_seer_contradiction": "seer_contradiction's cards, argued \"G holds a Burden: Delusional\"",
+	"holds_marked_unclaimed": "The real Seer's \"yes\" on a Marked M who hasn't said so, argued \"M holds a Burden: Marked\"",
+	# A claimed Ill-Omened hanged: the next night's readings fail if the claim was true. Votes are on the Demon.
+	"holds_omen_hanged": "M (real) hanged as Ill-Omened, day 2; the Seer's \"yes\" on the Demon and A, night 1, then a false \"no\", night 2",
+	"holds_omen_hanged_poisoner": "The same, with a Poisoner on the script",
+	"holds_omen_hanged_bluff": "A Minion hanged claiming Ill-Omened, day 2; the Seer's true \"yes\" on the Demon and A, both nights",
 	"unrequited_walk": "A sighting of U on their beloved's block, night 1 + U's Unrequited claim (real, day 1), argued \"U is evil\" (subject U)",
 	"unrequited_bluff": "A sighting of S on the victim's block on the kill night + S's Unrequited claim naming someone on another block (a bluff, after the sighting), argued \"S is evil\"",
 }
@@ -238,6 +243,44 @@ func _one(sd: int, name: String, before_only: bool = false) -> Dictionary:
 			cited += [reading, claim_s, mark]
 			sources += [seer, s]
 			premise = "marked"
+		"marked_unclaimed":
+			var seer = _holder(goods, "seer", [])
+			if seer == null:
+				return {}
+			var pool: Array = goods.filter(func(n): return n != seer)
+			s = pool[-1]
+			_give_burden(w, s, "marked")
+			cited.append(_add(g, {"kind": "info", "source": seer.id, "role": "seer", "day": 1, "phase": C.NIGHT, "data": {"pair": [s.id, pool[0].id], "yes": true},
+				"text": "%s's Seer: %s or %s is the Demon" % [seer.name, s.name, pool[0].name]}))
+			cited.append(_add(g, {"kind": "claim", "subject": [seer.id], "role": "seer", "source": seer.id, "text": "%s claims the Seer" % seer.name}))
+		"omen_hanged", "omen_hanged_poisoner", "omen_hanged_bluff":
+			_add_burden(w, "ill_omened")
+			var bluffed: bool = base.ends_with("_bluff")
+			var seer = _holder(goods, "seer", [])
+			if seer == null or min_ev == null or w.case_script == null:
+				return {}
+			var pool: Array = goods.filter(func(n): return n != seer)
+			s = min_ev if bluffed else pool[-1]
+			if not bluffed:
+				_give_burden(w, s, "ill_omened")
+			if base.ends_with("_poisoner"):
+				if not ("poisoner" in w.case_script.minions):
+					w.case_script.minions.append("poisoner")
+			else:
+				w.case_script.minions.erase("poisoner")
+			for night in [1, 2]:
+				var yes: bool = night == 1 or bluffed
+				cited.append(_add(g, {"kind": "info", "source": seer.id, "role": "seer", "day": night, "phase": C.NIGHT, "data": {"pair": [dem.id, pool[0].id], "yes": yes},
+					"text": "%s's Seer (night %d): %s%s or %s is the Demon" % [seer.name, night, "" if yes else "neither ", dem.name, pool[0].name]}))
+			cited.append(_add(g, {"kind": "claim", "subject": [seer.id], "role": "seer", "source": seer.id, "text": "%s claims the Seer" % seer.name}))
+			cited.append(_add(g, {"kind": "secret", "source": s.id, "subject": [s.id], "owner": s.id, "secret_kind": "ill_omened", "day": 1, "phase": 1, "text": "%s: hang me and you'll all pay for it" % s.name}))
+			w.day = 2
+			s.alive = false
+			s.death_cause = "executed"
+			w.public_event("omen_hanged", [s.id], "world")
+			GameBoard.add_card(g, {"kind": "execution", "subject": [s.id], "source": "player", "day": 2, "phase": C.EVENING, "alive_before": w.living().size() + 1,
+				"text": "The town hanged %s on day 2." % s.name})
+			w.day = 3
 		"marked_counter", "marked_counter_wrong", "burden_clash", "burden_clash_wrong":
 			# S is the Demon, bluffing a burden; M, a good townsperson, really holds Marked and
 			# says so. The "_wrong" twins argue against M instead.
@@ -523,7 +566,8 @@ func _one(sd: int, name: String, before_only: bool = false) -> Dictionary:
 				# The innocent hanged; a Minion, bluffing the Gravedigger, calls them a Minion.
 				s.alive = false
 				s.death_cause = "executed"
-				w.public_log.append({"day": 2, "kind": "execution", "subjects": [s.id], "by": ""})
+				GameBoard.add_card(g, {"kind": "execution", "subject": [s.id], "source": "player", "day": 2, "phase": C.EVENING, "alive_before": w.living().size() + 1,
+				"text": "The town hanged %s on day 2." % s.name})
 				cited.append(_add(g, {"kind": "info", "source": min_ev.id, "role": "gravedigger", "day": 2, "phase": C.NIGHT, "data": {"executed": s.id, "role": min_ev.role}, "text": "%s's Gravedigger: hanged %s was the %s" % [min_ev.name, s.name, min_ev.role]}))
 				cited.append(_add(g, {"kind": "claim", "subject": [min_ev.id], "role": "gravedigger", "source": min_ev.id, "text": "%s claims the gravedigger" % min_ev.name}))
 				sources += [min_ev]
@@ -776,6 +820,8 @@ func _one(sd: int, name: String, before_only: bool = false) -> Dictionary:
 
 ## Someone other than `s` who claims a burden in the case, or null.
 func _other_claimant(g, cited: Array, s):
+	if not s.alive:
+		return g.w.by_id[g.w.demon_id]   # a hanged claimant's cases are read by what they do to the Demon
 	for num in cited:
 		var c: Dictionary = g.board[int(num) - 1]
 		if c.kind == "secret" and c.source != s.id:
