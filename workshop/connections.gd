@@ -936,12 +936,20 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 	augur_keys.sort()
 	for day in augur_keys:
 		var same: Array = held.filter(func(x): return by_id[x].kind == "location" and int(by_id[x].get("day", -1)) == day and not placed.has(x))
-		if same.is_empty() and work_ctx.is_empty():
+		# A reading of the evening is read against that evening's sightings (Michael, Dec 23: it can read one).
+		var eve: Array = []
+		if augur_days[day].any(func(x): return by_id[x].get("data") is Dictionary and int(by_id[x].data.get("phase", -1)) == 2):
+			eve = held.filter(func(x): return by_id[x].kind == "evening" and int(by_id[x].get("day", by_id[x].get("observed_at", {}).get("day", -1))) == day)
+			same.append_array(eve.filter(func(x): return not placed.has(x)))
+		if same.is_empty() and eve.is_empty() and work_ctx.is_empty():
 			continue
 		var ids: Array = augur_days[day] + same
 		for x in ids:
 			placed[x] = true
 		var ctx: Array = explain.call(ids, ["claim"])
+		for x in eve:
+			if not x in ids and not x in ctx:
+				ctx.append(x)
 		for x in work_ctx:
 			if not x in ctx:
 				ctx.append(x)

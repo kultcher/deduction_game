@@ -157,10 +157,11 @@ static func _reading_group(w, rd: Dictionary, src_id: String = "") -> Array:
 		return []
 	var dd: Dictionary = rd.get("data", {})
 	if str(rd.get("role", "")) == "augur":
-		# A Hot or Warm reading at a place: whoever was there that part of the day, by the town's
+		# A Hot reading at a place (not a Warm, whose Demon may have been elsewhere on the block; Michael,
+		# Dec 23): whoever was there that part of the day, by the town's
 		# daytime whereabouts, the reader aside (Michael, Nov 29: "check the other person who
 		# fits" before "they're lying").
-		if not (str(dd.get("level", "")) in ["hot", "warm"]):
+		if str(dd.get("level", "")) != "hot":
 			return []
 		var loc: String = str(dd.get("loc", ""))
 		var tk: String = w.time_key(int(rd.get("day", -1)), int(dd.get("phase", 0)))

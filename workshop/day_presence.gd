@@ -10,7 +10,8 @@
 ##     listed rules that block's places out;
 ##   - the player's own sightings (certain);
 ##   - NPC-reported sightings (trusted at PRESENCE_TESTIMONY_TRUST).
-## Slots are independent of each other (the sim draws each phase afresh).
+## Slots are independent of each other (the sim draws each phase afresh), but for an evening after a
+## morning at home (_evening_out).
 extends RefCounted
 
 const Tuning = preload("res://sim/tuning.gd")
@@ -57,8 +58,30 @@ static func place_block(i: int) -> String:
 ## person's slots are all zero.
 static func build(view: Dictionary, cards: Array) -> Dictionary:
 	var out: Dictionary = build_prior(view, cards)
-	_apply_evidence(view, cards, out)
+	_apply_evidence(view, cards, out, [0, 1])
+	# Nobody spends both free parts of a day at home (Michael, Dec 23; World._choose_idle_location): the
+	# likelier someone stayed in that morning, the likelier they went out in the evening.
+	for pid in out:
+		for d in range(1, int(view.get("day", 1)) + 1):
+			_evening_out(out[pid], d)
+	_apply_evidence(view, cards, out, [2])
 	return out
+
+
+## Day d's evening prior given how likely the morning was spent at home: that share of the evening's chance of
+## home goes to its other places, in their usual shares.
+static func _evening_out(slots: Dictionary, d: int) -> void:
+	var morning: PackedFloat64Array = slots.get("%d:0" % d, PackedFloat64Array())
+	var key: String = "%d:2" % d
+	var evening: PackedFloat64Array = slots.get(key, PackedFloat64Array())
+	if morning.size() < SLOTS or evening.size() < SLOTS or morning[HOME] <= 0.0 or evening[HOME] <= 0.0 or evening[HOME] >= 1.0:
+		return
+	var nd: PackedFloat64Array = evening.duplicate()
+	nd[HOME] = evening[HOME] * (1.0 - morning[HOME])
+	var more: float = (1.0 - nd[HOME]) / (1.0 - evening[HOME])
+	for i in range(HOME):
+		nd[i] = evening[i] * more
+	slots[key] = nd
 
 
 ## The table before any sighting or watch: schedules and haunts only (build's first step).
@@ -181,13 +204,13 @@ static func watches(view: Dictionary, cards: Array) -> Array:
 	return out
 
 
-static func _apply_evidence(view: Dictionary, cards: Array, out: Dictionary) -> void:
+static func _apply_evidence(view: Dictionary, cards: Array, out: Dictionary, phases: Array = [0, 1, 2]) -> void:
 	# The player's watch: everyone at the block's public places is listed.
 	for wtch in watches(view, cards):
 		var p: int = phase_index(wtch.get("phase", ""))
 		var key: String = "%d:%d" % [int(wtch.get("day", -1)), p]
 		var blk: String = str(wtch.get("block", ""))
-		if p < 0 or blk not in C.BLOCKS:
+		if p < 0 or p not in phases or blk not in C.BLOCKS:
 			continue
 		var seen_at: Dictionary = {}
 		for l in wtch.get("at", {}):
@@ -205,6 +228,8 @@ static func _apply_evidence(view: Dictionary, cards: Array, out: Dictionary) -> 
 		if c.get("kind", "") not in ["location", "evening"] or c.get("quoted", false):
 			continue
 		var p: int = phase_index(c.get("observed_at", {}).get("phase", ""))
+		if p not in phases:
+			continue
 		var key: String = "%d:%d" % [int(c.get("day", c.get("observed_at", {}).get("day", -1))), p]
 		var li: int = HOME if c.get("at_home", false) else PLACES.find(str(c.get("loc", "")))
 		var blk: String = str(c.get("block", ""))

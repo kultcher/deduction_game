@@ -78,25 +78,11 @@ func _init() -> void:
 	a.death_day = 2
 	a.death_cause = "executed"
 	a.info_log = a.info_log.filter(func(e): return e.get("role", "") != "augur")
-	# The night-start hook's choice of Augur, as resolve_night makes it.
-	var picked = w.living_with_role("augur")
-	if picked == null:
-		for m in w.npcs:
-			if m.role == "augur" and not m.alive and int(m.death_day) == w.day:
-				picked = m
-				break
-	_check(picked == a, "the hook finds the Augur hanged this evening")
-	if picked != null:
-		Augur.run_night_start(w, picked, Mind)
-	var got: Array = a.info_log.filter(func(e): return e.get("role", "") == "augur" and int(e.get("day", -1)) == 2)
-	_check(got.size() == 1 and int(got[0].get("phase", -1)) == C.EVENING, "a hanged Augur still learns its day, stamped that evening, for a Medium to relay (%d)" % got.size())
-	a.death_day = 1
-	var picked2 = w.living_with_role("augur")
-	if picked2 == null:
-		for m in w.npcs:
-			if m.role == "augur" and not m.alive and int(m.death_day) == w.day:
-				picked2 = m
-	_check(picked2 == null, "one dead since an earlier day learns nothing")
+	# Dead before the night, it learns nothing, so a Medium has nothing of its last day to relay (Michael,
+	# Dec 23; it used to learn the day).
+	_check(w.living_with_role("augur") == null, "the night finds no living Augur")
+	Augur.run_night_start(w, a, Mind)
+	_check(not a.info_log.any(func(e): return e.get("role", "") == "augur"), "an Augur hanged that evening learns nothing")
 
 	# ---- A18, the Gravedigger: off, a broken reading draws among every other role in town and the
 	# Minions, as before the Storyteller.
