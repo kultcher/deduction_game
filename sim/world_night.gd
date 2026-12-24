@@ -802,7 +802,7 @@ func _kill(v, by = null, trace_night: int = -1) -> void:
 ## or a Scion has taken the Demon's place (FabricationCheck.believed_true, as_taken). A Magistrate
 ## reads at the day's nomination, before that day's hanging turned anyone.
 func _note_team_then(n, entry: Dictionary) -> void:
-	if evil_plan.is_empty() or not (str(entry.get("role", "")) in ["seer", "dowser", "archivist", "magistrate"]):
+	if evil_plan.is_empty() or not (str(entry.get("role", "")) in ["seer", "dowser", "archivist", "magistrate", "nightwatch", "confessor"]):
 		return
 	var evil_ids: Array = []
 	var roles: Dictionary = {}
@@ -819,7 +819,29 @@ func _note_team_then(n, entry: Dictionary) -> void:
 	# Kept in evil's plan, not on the reading: evil's knowledge, not the reader's.
 	if not evil_plan.has("team_then"):
 		evil_plan["team_then"] = {}
-	evil_plan["team_then"][FabricationCheck.team_key(n.id, entry)] = {"evil": evil_ids, "demon": demon_id, "roles": roles}
+	var note: Dictionary = {"evil": evil_ids, "demon": demon_id, "roles": roles}
+	# What evil knows of its own that night, to hold a watch's list or a Confessor's place against
+	# (FabricationCheck.keep_true; Michael, Dec 23).
+	match str(entry["role"]):
+		"nightwatch":
+			note["faces"] = _evil_faces_on(str(entry.get("data", {}).get("block", "")))
+		"confessor":
+			var loc: String = str(entry.get("data", {}).get("loc", ""))
+			note["ours_use_it"] = evil_team().any(func(o): return o.alive and loc != "" and (str(o.work) == loc or loc in o.haunts))
+	evil_plan["team_then"][FabricationCheck.team_key(n.id, entry)] = note
+
+## The faces evil's own showed on `block` tonight, as evil knows them: who of its team went there, and in
+## whose face its Changeling did. One taken out by a Confessor's summons believes it stayed home.
+func _evil_faces_on(block: String) -> Array:
+	var out: Array = []
+	for wk in night_walkers:
+		if not by_id.has(wk["id"]) or not by_id[wk["id"]].is_evil():
+			continue
+		if str(wk.get("why", "")).begins_with("summoned by the Confessor"):
+			continue
+		if block in wk.get("path", [wk["block"]]):
+			out.append(night_face_of(wk["id"], block))
+	return out
 
 ## Record a gift result in an NPC's info log (and the dev log). quiet: not a reading to
 ## pass on (the knell is public anyway).
