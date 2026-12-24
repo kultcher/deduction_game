@@ -1006,8 +1006,7 @@ static func on_proven_innocent(w, id: String) -> void:
 		var m = w.by_id.get(owner_id)
 		if m == null or _frame_told(m, id, nd, str(fs.get("block", ""))):
 			continue
-		var watch: Dictionary = _own_fake_reading(m, nd, "nightwatch")
-		if not watch.is_empty() and id in watch.get("data", {}).get("seen", []):
+		if id in Gifts.seen_out(_own_fake_watch(m, nd)):
 			continue
 		fs_map[k] = false  # "nothing seen that night", not erased: erased, it could be made up anew
 		w.dlog.think(owner_id, "evil_plan", "Drops its untold night-%d frame on %s, now proven innocent." % [nd, w.by_id[id].name], {"dropped_frame": id, "day": nd})
@@ -2965,9 +2964,9 @@ static func alibi_lies(w, nd: int) -> void:
 ## report it shared, or a watch or a guard it told of at the podium (note_walk_told).
 static func told_walks(w, d) -> Dictionary:
 	var out: Dictionary = w.evil_plan.get("walk_told", {}).get(d.id, {}).duplicate()
-	if d.claim_public and str(d.claimed_role) == "nightwatch":
+	if d.claim_public and str(d.claimed_role) in ["nightwatch", "wakeman"]:
 		for e in d.info_log:
-			if str(e.get("role", "")) == "nightwatch" and bool(e.get("shared", false)) and not e.get("disowned", false):
+			if str(e.get("role", "")) == str(d.claimed_role) and bool(e.get("shared", false)) and not e.get("disowned", false):
 				out[int(e.get("day", -1))] = str(e.get("data", {}).get("block", ""))
 	return out
 
@@ -3096,13 +3095,13 @@ static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String
 	# whisper as seen while out on its rounds (`how = "street"`), rather than dropping it.
 	if how == "window" and (bluff_forbids_window(bluff_r, nd) or bluff_forbids_window(claimed_r, nd)):
 		how = "street"
-		var nw_read: Dictionary = _own_fake_reading(n, nd, "nightwatch")
+		var nw_read: Dictionary = _own_fake_watch(n, nd)
 		if not nw_read.is_empty() and str(nw_read.get("data", {}).get("block", "")) != "":
 			vantage = str(nw_read["data"]["block"])
 	var key = "%s:%d" % [n.id, nd]
 	var cache: Dictionary = w.evil_plan["fake_sightings"]
 	if not cache.has(key):
-		if planter_id != "" and nd == w.day - 1 and n.id != planter_id and _own_fake_reading(n, nd, "nightwatch").is_empty():
+		if planter_id != "" and nd == w.day - 1 and n.id != planter_id and _own_fake_watch(n, nd).is_empty():
 			cache[key] = false
 			return null
 		# A made-up night sighting is the day's plant: the Demon frame's (two frames, section 3).
@@ -3114,12 +3113,12 @@ static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String
 		# One story per member per night: a made-up watch report for this night already says
 		# who passed where, so a sighting can only repeat it (Constance, 54875: "I saw Isolde"
 		# privately, "I saw Jory" in her Night Watch reading for the same night).
-		var watch: Dictionary = _own_fake_reading(n, nd, "nightwatch")
+		var watch: Dictionary = _own_fake_watch(n, nd)
 		# Never a sighting before the Demon's first walk (night 0 for most Demons): it would tell
 		# nothing, and a liar's would only make honest night-0 sighters look like liars
 		# (Michael, Nov 18). A delayed Demon walks night 0, so night 0 counts there (Dec 4).
 		if nd >= first_walk_night(w) and not watch.is_empty():
-			var seen: Array = watch.get("data", {}).get("seen", []).filter(func(x): return x != n.id and w.by_id.has(x))
+			var seen: Array = Gifts.seen_out(watch).filter(func(x): return x != n.id and w.by_id.has(x))
 			if watch["data"].get("block", "") == vantage and not seen.is_empty():
 				var who: String = s if s in seen else seen[0]
 				result = {"kind": "saw", "who": who, "loc": "", "block": vantage, "day": nd, "phase": C.NIGHT, "how": how, "detail": "street"}
@@ -3180,6 +3179,11 @@ static func _own_fake_reading(n, nd: int, role: String) -> Dictionary:
 		if e.get("fake", false) and e.get("role", "") == role and e.get("day", -1) == nd:
 			return e
 	return {}
+
+## Its made-up report of whom it saw out that night, a Night Watch's or a Wakeman's ({} if none).
+static func _own_fake_watch(n, nd: int) -> Dictionary:
+	var e: Dictionary = _own_fake_reading(n, nd, "nightwatch")
+	return e if not e.is_empty() else _own_fake_reading(n, nd, "wakeman")
 
 static func fake_gossip(w, speaker):
 	# A rumour of being out on the murder block: the Demon frame's (two frames, section 3).

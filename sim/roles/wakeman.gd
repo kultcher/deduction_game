@@ -39,12 +39,16 @@ func pick_targets(w, n, mind):
 ## Who shows on `block` tonight, by the face they show (a Changeling's stolen one), less the watcher's own face.
 ## Nobody, on a night no one can be seen (World.visible_walkers, Vindictus).
 static func _faces(w, n, block: String) -> Array:
+	return faces_out(w, n.id, block)
+
+
+static func faces_out(w, watcher: String, block: String) -> Array:
 	var out: Array = []
 	var walkers: Array = w.visible_walkers() if w.has_method("visible_walkers") else w.night_walkers
 	for wk in walkers:
-		if wk["id"] != n.id and block in wk.get("path", [wk["block"]]):
+		if wk["id"] != watcher and block in wk.get("path", [wk["block"]]):
 			var face: String = w.night_face_of(wk["id"], block)
-			if face != n.id and not (face in out):
+			if face != watcher and not (face in out):
 				out.append(face)
 	return out
 
@@ -164,32 +168,107 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 	return out
 
 
-## Stand-ins until evil's own rules (Beadle): evil's scapegoat, seen on their own block.
-func generate_bluff_reading(w, n, plan: Dictionary, s: String, _mate, _asked: Array) -> Dictionary:
-	if s == "" or s == n.id or not w.by_id.has(s):
+## Evil's made-up report (Michael, Dec 24; small calls, Beadle), one person like a real one:
+##   - about half the nights with a kill, from the murder block, as a false Night Watch is (Evil.watches_the_kill): it
+##     saw the Demon frame there; or it didn't see its own Demon there, the likelier the more the town suspects the
+##     Demon (the alibi lie's rule, Evil.alibi_lies: its Insight weighted by that pressure);
+##   - otherwise evil's frame `s`, out on their own block;
+##   - with nobody to frame, someone good it knows was out, or else someone good it didn't see: harmless, to pass as honest.
+## It never names a teammate as seen.
+func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: Array) -> Dictionary:
+	var ev = load("res://sim/evil.gd")
+	if ev.watches_the_kill(w, n, w.day):
+		var at: String = ev.strike_block(w, w.day)
+		var d = w.demon()
+		if d != null and d.alive and d != n and w.decision_roll(n, "wakeman_covers", clampf(float(n.traits.get("insight", 0.5)) * ev.town_view(w, d), 0.0, 1.0), {"block": at}, d.id):
+			return {"entry": _entry(w, at, d.id, false), "why": "claimed to have been at the murder block, and not to have seen %s, its Demon" % d.id}
+		var df: String = load("res://sim/evil_frames.gd").plant_target(w, false, n.id)
+		if df != "" and df != n.id:
+			return {"entry": _entry(w, at, df, true), "why": "claimed to have seen evil's frame %s at the murder block" % df}
+	if s != "" and s != n.id and w.by_id.has(s) and w.by_id[s].alive and w.day >= ev.first_walk_night(w):
+		return {"entry": _entry(w, w.by_id[s].home_block, s, true), "why": "claimed to have seen evil's scapegoat %s out on their own block" % s}
+	for k in n.intel:
+		var it: Dictionary = n.intel[k]
+		if it["kind"] == "walker" and int(it.get("night", -1)) == w.day and str(it.get("block", "")) != "" and it["about"] != n.id and w.by_id[it["about"]].alive and not w.by_id[it["about"]].is_evil():
+			return {"entry": _entry(w, str(it["block"]), it["about"], true), "why": "told of %s, whom it knows was out" % it["about"]}
+	return _harmless(w, n, "")
+
+
+## Someone good, not seen on their own block (or on `block`): never a frame of evil's, whom it would speak for.
+func _harmless(w, n, block: String) -> Dictionary:
+	var frames = load("res://sim/evil_frames.gd")
+	var pool: Array = w.living_good().filter(func(m): return m != n and not frames.is_frame(w, m.id) and (block == "" or _near(w, m.id, block)))
+	if pool.is_empty():
 		return {}
-	return {"entry": _entry(w, w.by_id[s].home_block, s, true), "why": "claimed to have seen evil's scapegoat %s out on their own block" % s}
+	var g = w.pick(pool)
+	return {"entry": _entry(w, g.home_block if block == "" else block, g.id, false), "why": "said it didn't see %s, which harms nobody" % g.id}
 
 
+## Another report from the same walk, for when evil lets up on a frame or won't clear one.
+func bluff_alternatives(w, n, _plan: Dictionary, s: String, _mate, entry: Dictionary) -> Array:
+	var d: Dictionary = entry.get("data", {})
+	var out: Array = []
+	if s != "" and s != n.id and w.by_id.has(s) and w.by_id[s].alive and not (s == d.get("who", "") and d.get("out", false)) and w.by_id[s].home_block == str(d.get("block", "")):
+		out.append({"entry": _entry(w, str(d.block), s, true), "why": "says it saw %s out there instead" % s})
+	var h: Dictionary = _harmless(w, n, str(d.get("block", "")))
+	if not h.is_empty():
+		out.append(h)
+	return out
+
+
+## An evil soul's made-up report for night `nd`, or {}.
+static func _fake_report(n, nd: int) -> Dictionary:
+	return load("res://sim/evil.gd")._own_fake_reading(n, nd, "wakeman")
+
+
+## A dead Wakeman's last round, made up by a Medium: evil's scapegoat, seen on the dead one's own block.
 func fake_medium_reading(w, _n, dd, s: String, _sg, _d, _goods: Array, _other: Callable, e: Dictionary, _demon_implicated: bool) -> Dictionary:
 	e.merge(_entry(w, dd.home_block, s, true), true)
 	return {"entry": e, "why": "made up a reading from the late Wakeman %s that saw %s, evil's scapegoat, on their last walk" % [dd.id, s], "frames": true}
 
 
-## Out on its rounds: a sound Wakeman says so when asked where it was. Evil's own story is Beadle's.
-func uses_night_duty_alibi(_w, n, _nd: int, was_out: bool) -> bool:
-	return not n.is_evil() and was_out and n.role == "wakeman" and n.claimed_role == "wakeman"
+## Out on its round: a real Wakeman says so when asked where it was, and so does an evil soul with a report for that night.
+func uses_night_duty_alibi(_w, n, nd: int, was_out: bool) -> bool:
+	if n.is_evil():
+		return not _fake_report(n, nd).is_empty()
+	return was_out and n.role == "wakeman" and n.claimed_role == "wakeman"
 
 
 func night_duty_alibi(w, n, nd: int, was_out: bool, block: String, mind, block_name_fn: Callable) -> Dictionary:
 	if not uses_night_duty_alibi(w, n, nd, was_out):
 		return {}
+	if n.is_evil():
+		block = str(_fake_report(n, nd).data.block)
+		w.dlog.think(n.id, "lie", "Claimed to have walked a Wakeman's round to %s %s." % [content().block_name(block), content().spoken_when(nd, -1)], {"lie": true})
 	var bn: String = block_name_fn.call(block)
 	return {
 		"handled": true,
 		"line": mind.say_voiced(n, "duty_wakeman", "Walking my round to %s, as is my duty." % bn, {"block": bn}),
-		"fact": {"kind": "sighting", "subject": [n.id], "block": block, "day": nd, "phase": 3, "source": n.id, "watch_claim": true,
+		"fact": {"kind": "sighting", "subject": [n.id], "block": block, "day": nd, "phase": 3, "source": n.id, "watch_claim": true, "duty": "wakeman",
 			"text": "%s says they walked their round to %s on night %d." % [n.name, bn, nd]},
 		"vantage": block,
 		"how": "street",
 	}
+
+
+## Pressed on a night it has accounted for: DRAFT wording (Herald and Michael).
+func pressed_night_line(_w, _n, fact: Dictionary, _night: int, when: String, alternate: bool, block_name_fn: Callable) -> String:
+	return ("I was on my round to %s %s; my account stands." if alternate else "My round took me to %s %s. That's where I was.") % [block_name_fn.call(fact.get("block", "")), when]
+
+
+func pressed_night_slots(_w, _n, fact: Dictionary, _night: int, when: String, block_name_fn: Callable) -> Dictionary:
+	return {"block": block_name_fn.call(fact.get("block", "")), "when": when}
+
+
+## An evil soul's story of the night is its report: it tells the town of no other sighting, nor of that one before the report.
+func check_public_sighting_pregate(_w, n, b: Dictionary, mind) -> int:
+	if not n.is_evil():
+		return 0
+	var story: Dictionary = _fake_report(n, int(b.day))
+	return 1 if not story.is_empty() and mind.reading_disclosed(n, story) and bool(story.data.out) and b.block == story.data.block and b.who == story.data.who else -1
+
+
+## Asked whom it saw: its report has been told or held back by now, and it adds nothing (what it truly saw from its
+## window would give the round away).
+func override_night_sightings(_w, n, nd: int, _reported: Array = []) -> Dictionary:
+	return {"handled": true, "reported": []} if n.is_evil() and not _fake_report(n, nd).is_empty() else {}

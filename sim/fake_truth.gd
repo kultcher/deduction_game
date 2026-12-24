@@ -55,6 +55,11 @@ static func judge(w, role: String, d: Dictionary, actor: String, night: int) -> 
 				return {}
 			var c: int = w.night_walkers.filter(func(wk): return wk["id"] != actor).size()
 			return {"truth": int(d.get("count", -1)) == c, "chance": 1.0 / float(maxi(3, w.living().size() - 1) + 1)}
+		"wakeman":
+			if night != _latest_night(w):
+				return {}
+			var there: bool = str(d.get("who", "")) in C.role_def("wakeman").faces_out(w, actor, str(d.get("block", "")))
+			return {"truth": bool(d.get("out", false)) == there, "chance": 0.5}
 		"nightwatch":
 			if night != _latest_night(w):
 				return {}

@@ -18,7 +18,7 @@
 ## Every outcome is logged (`think`, topic `lie`), and stored on the entry as `vet` for the
 ## measurement tools.
 ##
-## Scope: report-shaped readings only. Night Watch and Medium fabrications become sighting
+## Scope: report-shaped readings only. Night Watch, Wakeman and Medium fabrications become sighting
 ## cards in the judge and aren't checked (or used as public context) here.
 extends RefCounted
 
@@ -29,7 +29,7 @@ const CaseEval = preload("res://workshop/case_eval.gd")
 const Gifts = preload("res://sim/gifts.gd")
 const ReasonAttribution = preload("res://workshop/reason_attribution.gd")
 
-const SKIP_ROLES: Array = ["nightwatch", "medium"]
+const SKIP_ROLES: Array = ["nightwatch", "wakeman", "medium"]
 
 ## Public events that can change how a reading is judged. Talk (votes, accusations) isn't here.
 const RECORD_EVENTS: Array = ["demon_death", "silenced", "martyr", "martyr_declared", "ward_announced", "curse", "curse_lifted", "omen_hanged"]

@@ -904,13 +904,13 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 		what = "said I was out on night %d, and I was home" % nd
 	elif kind == "reading":
 		var e: Dictionary = data.get("entry", {})
-		# A movement report (a Night Watch's route) names who was out, not who is evil: it's a
+		# A movement report (a Night Watch's route, a Wakeman's one person) names who was out, not who is evil: it's a
 		# sighting, false only if it puts them out on a night they spent at home (Codex on #506).
 		var rdef = C.role_def(str(e.get("role", ""))) if C.has_role_def(str(e.get("role", ""))) else null
-		if rdef != null and str(rdef.get("shape")) == "NIGHT_ROUTE":
-			if not target.id in e.get("data", {}).get("seen", []):
+		if rdef != null and str(rdef.get("shape")) in ["NIGHT_ROUTE", "NIGHT_SPOT"]:
+			if not target.id in load("res://sim/gifts.gd").seen_out(e):
 				return false
-			return caught_lying(w, target, teller_id, "sighting", {"day": int(e.get("day", -1)), "block": str(e.get("data", {}).get("block", "")), "nightwatch_seen": e.get("data", {}).get("seen", []).duplicate()}, firsthand)
+			return caught_lying(w, target, teller_id, "sighting", {"day": int(e.get("day", -1)), "block": str(e.get("data", {}).get("block", "")), "nightwatch_seen": load("res://sim/gifts.gd").seen_out(e).duplicate()}, firsthand)
 		# Only a reading that asserts evil counts (Codex and Bailiff on #506): an allow-list of
 		# the shapes whose implicated() means "evil among these", plus the bespoke gifts that say
 		# so outright. A Medium relays what it heard; a Registrar's yes says it holds one of the
