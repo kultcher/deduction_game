@@ -117,13 +117,32 @@ it means the game must teach its own way of thinking and make evidence very read
 - End of Evening: **town meeting**.
 - Night: evil acts, gifts fire, the player takes one night action.
 - **Day gifts** fire during the day: the Dowser on its first public block with company,
-  the Augur at the start of the night, after the meeting (stamped as of that day's evening,
-  so the night before's poison breaks it; Michael, Dec 7), the Executor's reading in the
+  the Augur that night, after the meeting (stamped as of that day's evening; that night's poison
+  breaks it; Michael, Dec 23), the Executor's reading in the
   morning after its charge dies.
-- **Night order:** walkers are placed, then readings, then the demon's kill
-  (`C.INFO_BEFORE_KILL`, true; false gives BotC's kill-first order). Our dead can't speak,
-  so a victim's last reading only reaches the town through a Medium. A night is one
-  instant; timing within it isn't modelled.
+- **Night order** (Michael, Dec 24: the official list; `World.resolve_night`). It's a fixed order. A new role joins one of
+  these steps, or gets its own.
+  1. Last night's poison wears off.
+  2. The Sexton may toll the bell, which stops Minion powers.
+  3. The Poisoner strikes.
+  4. The Augur learns.
+  5. The Demon chooses its victim.
+  6. Everyone else chooses where to go: Warden, Night Watch, Wakeman, Medium, Confessor.
+  7. Everyone walks.
+  8. The Warden's guard and the player's ward go up.
+  9. The other gifts give their readings.
+  10. The Demon's kill happens.
+  11. People learn what they saw from windows and in the street.
+  - **Today step 3 comes in its place only with an Augur on the script,** dealt or not, and from the second night
+    (`World.poison_comes_first`; #1404). Otherwise the Demon chooses first, the Poisoner then picks someone else, and
+    the poison lands after everyone has walked, before the guard goes up. Beadle is bringing the list's order to every script.
+  - **Who steers around whom** (Michael, Dec 24: "We can just invert who steers around who"): the Demon will avoid killing
+    whoever the Poisoner chose, in place of the Poisoner avoiding the Demon's victim. Not built yet: on Augur scripts it
+    leans away by 4 instead.
+  - **Readings come before the kill** (`C.INFO_BEFORE_KILL`, true; false gives BotC's kill-first order). Our dead can't
+    speak, so a victim's last reading only reaches the town through a Medium.
+  - **The list is the order things are decided and take effect.** To the townsfolk a night is one instant: nobody can say
+    what came before what.
 - Night 0 is "the night before you arrived" in all player-facing text. The demon kills
   from night 1. The experimental Breathstealer can make its first visit on night 0, not
   its first kill. Spoken references to nights use ordinals ("the second night").
@@ -429,7 +448,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Gift | Ability |
 |---|---|
 | Archivist | Starts knowing that one of two people is a particular minion. |
-| Augur | At the start of each night from day 1, learns how close it came to evil in its first free part of that day, at the place it spent it. Hot: the Demon was in the same building (the Demon learns of it too). Warm: the Demon was elsewhere on the block, or a Minion was in the building. Cold: neither. No reading if it spent that time at home. A Marked soul can register as the Demon, at the Storyteller's rate. The reading names nobody; its card adds who your own sightings put there ("Sightings: A, B +at least N unknowns"; #162). See [docs/roles/augur.md](docs/roles/augur.md). |
+| Augur | At the start of each night from day 1, learns how close it came to evil in the first free part of that day it spent out in town, even the evening, at the place it spent it (Michael, Dec 23). Hot: the Demon was in the same building (the Demon learns of it too). Warm: the Demon was elsewhere on the block, or a Minion was in the building. Cold: neither. One hanged or turned that evening learns nothing. A Marked soul can register as the Demon, at the Storyteller's rate. The reading names nobody; its card adds who your own sightings put there ("Sightings: A, B +at least N unknowns"; #162). See [docs/roles/augur.md](docs/roles/augur.md). |
 | Chronicler | On night 2, learns three other people (living or dead): at case start, one was an ordinary townsperson, one carried a secret, one was a minion. Never holds a solo secret. |
 | Clerk | Starts knowing that one of two people holds a particular gift. |
 | Confessor | Each night from night 1, summons one living person to their workplace or one of their two haunts, and learns whether their spirit is good. The person summoned walks there in a trance and believes they stayed home. An evil soul, or a Marked one that registers, leaves no memory of who came, only of where. Is out at night. |
@@ -1589,7 +1608,8 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   dies without a public gift claim, evil can invent a plausible private reading and pass
   it on as theirs. It must fit an unclaimed script gift and the time of that last talk.
   A listener who heard a conflicting reading directly keeps their own account and trusts
-  the relay less.
+  the relay less. If the dead had told evil their gift in private, evil may invent one
+  in that same gift, for a night it hasn't heard of.
 - **Lamplighter bluff (#1198):** builds a count from known and claimed walkers, not the
   true number out, and keeps a small adjustment while its justification holds. The
   Storyteller also uses the claim-based count to choose plausible broken readings.
@@ -1620,7 +1640,11 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
     counts a suspicion of evil as it would a public accusation; the Poisoner ignores it, as it does in public. A hint or
     a vague unease gives nothing. Evil counts what the team has pooled, not only what this one heard.
   - **An Augur it can work out is its first target** (Michael, Dec 23; `Evil.augur_target`): when a Hot on the Demon leaves
-    only one person who could be the Augur.
+    only one person who could be the Augur. Its suspects take in everyone it shared a building with that day, the evening
+    included.
+  - **It leans away from someone just poisoned** (Michael, Dec 23; `KILL_JUST_POISONED`, −4), where the Poisoner strikes first, so
+    the poison isn't wasted. A suspected Veteran is the exception: the two settle beforehand that the Poisoner breaks
+    their gift for the Demon to kill them.
 - **After a failed kill**, the Demon avoids trying the same door while a protector might
   still save the target. A living person glimpsed there, a living Warden claimant, or
   room on the script for an unclaimed Warden can keep the penalty in place. The Demon

@@ -33,6 +33,7 @@ test_canvas_card_text
 test_canvas_tabs
 test_card_filing
 test_card_font
+test_card_hiding_log
 test_card_wording_fixes
 test_carried_answers
 test_case_assumptions
@@ -94,6 +95,7 @@ test_evil_frames
 test_evil_keeps_word
 test_evil_owned_lie
 test_execution_aftermath
+test_experimental_role_cards
 test_face_switch_cache
 test_factor_norm_handles
 test_failed_kill_memory

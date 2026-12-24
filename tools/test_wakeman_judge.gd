@@ -2,7 +2,8 @@
 ##   - "X was there" weighs on X as a Night Watch list naming X does, and "wasn't" as a list that leaves X out.
 ##   - It's no word about anyone else: the Storyteller picks whom it speaks of, and that choice says nothing.
 ##   - In towns where its teller is evil it says nothing of X either.
-##   - A broken Wakeman's reading is untrue, so its chance of being wrong is the chance the gift was broken.
+##   - A broken Wakeman's reading is wrong three times in four and true the rest (Michael, Dec 24), so its chance of being
+##     wrong is that share of the chance the gift was broken.
 ##   - "Wasn't there" takes no error from a stolen face; "was there" takes a list's.
 ## The view is a real listener's, at a real meeting; the readings are set on top, from the real holder, about the living.
 ##   godot --headless --path . --script res://tools/test_wakeman_judge.gd
@@ -14,6 +15,7 @@ const Solver = preload("res://workshop/solver.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
 const LiveActivity = preload("res://workshop/live_activity.gd")
 const SourceDoubt = preload("res://workshop/source_doubt.gd")
+const Tuning = preload("res://sim/tuning.gd")
 const Caches = preload("res://workshop/caches.gd")
 
 var checks := 0
@@ -169,5 +171,15 @@ func _town(f: Dictionary, changeling: bool) -> void:
 	var v3: Dictionary = v2.duplicate(true)
 	v3.cards = base + lst
 	var err: float = SourceDoubt.unmixed_error(v2, plan.prepared.listener, was)
-	check(err > 0.0 and absf(err - SourceDoubt._list_broken_base(v3, plan.prepared.listener, list)) < 1e-9 and SourceDoubt.list_broken_chance(v2, plan.prepared.listener, was) == 0.0,
-		"it's wrong as often as the gift is broken (%.3f), and isn't mixed as a whole list is" % err)
+	var share: float = Tuning.Storyteller.SEER_BROKEN_WRONG
+	var listener: Dictionary = plan.prepared.listener
+	check(err > 0.0 and absf(err - share * SourceDoubt._list_broken_base(v3, listener, list)) < 1e-9 and SourceDoubt.list_broken_chance(v2, listener, was) == 0.0,
+		"it's wrong three times in four that its gift is broken (%.3f), and isn't mixed as a whole list is" % err)
+	# Someone persuaded that the gift was turned that night, and the Wakeman itself about its own reading.
+	var told: Dictionary = listener.duplicate(false)
+	told["gift_doubt"] = {"was": 1.0}
+	check(absf(SourceDoubt.unmixed_error(v2, told, was) - share) < 1e-9, "sure its gift was turned, a listener still allows it one chance in four of being right")
+	var self_l: Dictionary = {"id": f.wm, "knowledge": {"self": f.wm}}
+	var own_list: Dictionary = list.duplicate(true)
+	var mine: float = SourceDoubt.unmixed_error(v2, self_l, was)
+	check(mine > 0.0 and absf(mine - share * SourceDoubt.unmixed_error(v3, self_l, own_list)) < 1e-9, "so does the Wakeman, of its own reading (%.3f)" % mine)

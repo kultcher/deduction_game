@@ -340,8 +340,9 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 				k_night = int(c.get("observed_at", {}).get("day", c.get("night", -1)))
 				# The night a Poisoner would have acted: a night reading's own, or for any reading
 				# by day (a Martyr's or Sexton's evening one too, whose card carries the coming
-				# night) the night before, whose poison still holds (Codex on #232).
-				p_night = k_night if str(c.get("observed_at", {}).get("phase", "")) == "night" else k_night - 1
+				# night) the night before, whose poison still holds (Codex on #232). An Augur learns
+				# its day that night, so that night's (Michael, Dec 23; History.poison_night).
+				p_night = preload("res://workshop/live_history.gd").poison_night(c, k_night)
 			if k_night < 0:
 				continue
 			# A Registrar's night-0 register can't be poisoned, only made wrong by Delusional
@@ -381,7 +382,7 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 			var o_night: int = int(c.get("observed_at", {}).get("day", c.get("night", -1)))
 			if o_night < 0 or (str(c.get("role", "")) == "registrar" and o_night == 0):
 				continue
-			var o_pnight: int = o_night if str(c.get("observed_at", {}).get("phase", "")) == "night" else o_night - 1
+			var o_pnight: int = preload("res://workshop/live_history.gd").poison_night(c, o_night)
 			var o_pi: float = ReadingChallenges.poison_chance(view, listener, o_pnight, o_src)
 			if o_pi <= 0.0:
 				continue
@@ -576,12 +577,14 @@ static func unmixed_error(view: Dictionary, listener: Dictionary, card: Dictiona
 	var me: String = str(listener.get("id", listener.get("knowledge", {}).get("self", "")))
 	if role == "nightwatch" and src != me:
 		return _list_broken_base(view, listener, card)
+	# A broken Wakeman's reading isn't empty: it's wrong about the one person it names SEER_BROKEN_WRONG of the time,
+	# and true the rest (sim/roles/wakeman.gd; Michael, Dec 24). So that share of the chance it's broken is the chance
+	# it's wrong, its own reader's and an argued one included: nothing to mix as a whole.
+	var wrong: float = Tuning.Storyteller.SEER_BROKEN_WRONG if role == "wakeman" else 1.0
 	if role == "wakeman" and src != me:
-		# A broken Wakeman's reading is untrue, not empty (sim/roles/wakeman.gd), so the chance it's broken
-		# is simply the chance it's wrong about the one person it names: nothing to mix as a whole.
-		return _watch_broken(view, listener, card, src)
+		return wrong * _watch_broken(view, listener, card, src)
 	var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
-	return maxf(ReadingChallenges.poison_chance(view, listener, night, "" if src == me else src), _argued_doubt(listener, card))
+	return wrong * maxf(ReadingChallenges.poison_chance(view, listener, night, "" if src == me else src), _argued_doubt(listener, card))
 
 static func _list_broken_base(view: Dictionary, listener: Dictionary, card: Dictionary) -> float:
 	if not list_mix_enabled or not view.get("live_activity", false) or str(card.get("kind", "")) != "report" or str(card.get("role", "")) != "nightwatch" or card.get("quoted", false) or card.get("duty_only", false):
@@ -1108,8 +1111,7 @@ static func _player_failed_gift(view: Dictionary, listener: Dictionary, cards: A
 			# A Registrar's night-0 register can't be poisoned (sim/roles/registrar.gd), so a
 			# call on it carries no poison chance, only the call; a Medium's transmission of it
 			# can be poisoned (Codex on #270).
-			var by_night: bool = transmission or str(rc.get("observed_at", {}).get("phase", "")) == "night"
-			var r_night: int = r_day if by_night else r_day - 1
+			var r_night: int = r_day if transmission else preload("res://workshop/live_history.gd").poison_night(rc, r_day)
 			var no_poison: bool = not poison_possible or (not transmission and str(rc.get("role", "")) == "registrar" and r_day == 0)
 			var prior: float = 0.0 if no_poison else ReadingChallenges.poison_chance(view, listener, r_night, r_id)
 			var w_doubt: float = maxf(call_doubt(c_player), witness_doubt(prior, c_player))

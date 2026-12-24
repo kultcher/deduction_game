@@ -182,6 +182,8 @@ const LINES = {
 	"duty_warden": "Posted right outside {target}'s door on guard duty!",
 	"duty_nightwatch": "Out watching {block} on Night Watch duty!",
 	"nightwatch_withhold": "Okay, you know where I watched, I'm just holding back who I spotted for now!",
+	"duty_wakeman": "Out on {block}, keeping the wake! Didn't nod off once.",
+	"wakeman_withhold": "Told you where! The name's a secret. For now!",
 	"duty_lamplighter": "Making the full lap on the lamp route, like every night!",
 	"duty_medium_hearth": "Over at {target}'s hearth, doing the Medium thing!",
 	"duty_medium_plain": "Out doing my Medium duty, listening for the dead!",
