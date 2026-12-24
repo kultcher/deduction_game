@@ -84,6 +84,23 @@ session notes are kept for the record; code pointers may have moved since.
   Owner **Herald**. [decided: direction]
   - **Closed Dec 24:** both halves are built, and Herald has nothing left on it.
 
+- **The belief-model purge and Argon's bloat audit** (from section 6). As it stood:
+
+  **The purge resumes (Michael, Nov 19).** Owner Lantern.
+  - Phase 7: **done** (#382).
+  - Phase 8: **done** (#386).
+  - Phase 6b: **done** (built Nov 17, 8fecdad). Re-measured on Nov 20: across 1,182 refreshes,
+  reading attended cards against held cards changed no one's chance.
+  - Phase 6a waits for the reprioritization.
+
+  **Argon's bloat and
+  obsolescence audit** (`docs/maintenance/bloat_and_obsolescence_audit_2026-11-19.md`) is to
+  be done "relatively soon, before we build any more larger features". Michael approved its
+  four groups on Nov 19; "Argon's audit: cleanup" closed on Dec 12 (BACKLOG_COMPLETED.md), except the
+  Tier 3 file splits, which closed on Dec 13 when #995 merged (BACKLOG_COMPLETED.md).
+  - **Closed Dec 24:** phase 6a is done too (Lantern): nobody can cite a reading they weren't attending to any more.
+    Nothing is left to do.
+
 - **The Nov 20 priorities,** replaced by the Priority section of Dec 23. As they stood:
 
   **Priorities (Michael, Nov 20 reprioritization):** clear section 2 (small features and

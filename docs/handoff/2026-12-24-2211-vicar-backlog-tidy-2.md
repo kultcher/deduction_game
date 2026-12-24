@@ -1,8 +1,8 @@
 # Backlog tidy, second part, Dec 24
 
 - **Base:** `75a1a3ebc`, the branch of #1424, since merged
-- **Status:** in progress. Herald has answered; waiting on Lantern (one item)
-- **Next actor:** Claude-Vicar, once they answer; then Bailiff
+- **Status:** docs only, ready for review
+- **Next actor:** Bailiff (merge)
 
 ## What changed
 
@@ -14,10 +14,7 @@ Seneschal's calls, under Michael's OK to reorganize (Dec 24):
 - **Unblocked:** "People say what they think about who holds the burden". The hold on new work still applies.
 - **From Herald's answers:** "The case history" is closed. The option buttons item stays, noting that they overflow only
   at 125% scale. The curse item loses its line about everyone else's denial, built in #1284.
-
-## Still to do
-
-- **Lantern:** is purge phase 6a done? If so, section 6's purge paragraph is archived.
+- **From Lantern's answer:** purge phase 6a is done, so section 6's purge paragraph is archived.
 
 ## Checked
 

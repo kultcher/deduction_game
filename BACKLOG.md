@@ -482,19 +482,6 @@ made on Michael's behalf, is `docs/archive/playtest_triage_2026-11-13.md`. These
 
 From the belief-model doc's open items (`docs/belief_model.md`), as of Nov 16.
 
-**The purge resumes (Michael, Nov 19).** Owner Lantern.
-- Phase 7: **done** (#382).
-- Phase 8: **done** (#386).
-- Phase 6b: **done** (built Nov 17, 8fecdad). Re-measured on Nov 20: across 1,182 refreshes,
-  reading attended cards against held cards changed no one's chance.
-- Phase 6a waits for the reprioritization.
-
- **Argon's bloat and
-obsolescence audit** (`docs/maintenance/bloat_and_obsolescence_audit_2026-11-19.md`) is to
-be done "relatively soon, before we build any more larger features". Michael approved its
-four groups on Nov 19; "Argon's audit: cleanup" closed on Dec 12 (BACKLOG_COMPLETED.md), except the
-Tier 3 file splits, which closed on Dec 13 when #995 merged (BACKLOG_COMPLETED.md).
-
 - **Evil's invented content that echoes a public claim shouldn't count as a lucky hit** (Michael,
   Dec 21). When a made-up reading or sighting from evil only repeats something already claimed in
   public, the judge shouldn't credit it as a true reading that happened to land. Owner
