@@ -842,8 +842,10 @@ static func passed_masks(view: Dictionary, card: Dictionary) -> PackedInt32Array
 		if i < 0:
 			return PackedInt32Array([0, 0])  # passed on by someone who isn't a suspect: not made up
 		out[0] |= 1 << i
-		var tick: int = Chronology.tick(card.passed_by[via])
-		if not curse.is_empty() and tick >= int(curse.from) and tick < int(curse.until):
+		# Under the curse only if every telling was: the first and the last tell, as there's one curse.
+		var told: Dictionary = card.passed_by[via]
+		var ticks: Array = [Chronology.tick(told), Chronology.tick(told.get("last", told))]
+		if not curse.is_empty() and ticks.all(func(t): return t >= int(curse.from) and t < int(curse.until)):
 			out[1] |= 1 << i
 	return out
 
