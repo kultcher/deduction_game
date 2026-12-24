@@ -1,5 +1,5 @@
-## How the experimental roles look to the player (Michael, Dec 24): the Diviner's card on the Workshop and the board,
-## and the end-of-game line about a night the Vindictus hid everyone.
+## How the experimental roles look to the player (Michael, Dec 24): the Diviner's and the Wakeman's cards on the Workshop
+## and the board, the Wakeman's murder tag, and the end-of-game line about a night the Vindictus hid everyone.
 ##   godot --headless --path . --script res://tools/test_experimental_role_cards.gd
 extends SceneTree
 const Seeds = preload("res://tools/fixture_seeds.gd")
@@ -11,6 +11,7 @@ const CardModel = preload("res://game/card_model.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const Editor = preload("res://ui/live_case_workshop.gd")
 const Mind = preload("res://sim/mind.gd")
+const MurderTag = preload("res://ui/murder_tag.gd")
 
 var checks := 0
 var fails := 0
@@ -27,8 +28,8 @@ func _init() -> void:
 static func dealt_from():
 	var s = ScriptDef.default_script()
 	s.name = "Experimental cards test"
-	s.town = s.town.map(func(r): return "diviner" if r == "dowser" else r)
-	s.forced = ["diviner"]
+	s.town = s.town.map(func(r): return {"dowser": "diviner", "nightwatch": "wakeman"}.get(r, r))
+	s.forced = ["diviner", "wakeman"]
 	return s
 
 func _run() -> void:
@@ -36,8 +37,9 @@ func _run() -> void:
 		check(ResourceLoader.exists("res://assets/ui/roles/%s.png" % r), "%s has an icon of its own" % r)
 	var found: Dictionary = Seeds.search(1, func(g):
 		var dv = g.w.living_with_role("diviner")
-		return {"dv": dv} if dv != null and dv.secret_mod == "" and not dv.gift_broken() else {}, 10, 1, 60, dealt_from)
-	check(not found.is_empty(), "a 10-person town with a sound Diviner")
+		var wm = g.w.living_with_role("wakeman")
+		return {"dv": dv, "wm": wm} if [dv, wm].all(func(n): return n != null and n.secret_mod == "" and not n.gift_broken()) else {}, 10, 1, 60, dealt_from)
+	check(not found.is_empty(), "a 10-person town with a sound Diviner and a sound Wakeman")
 	if found.is_empty():
 		_done()
 		return
@@ -57,27 +59,17 @@ func _run() -> void:
 		dv.dowsed_day = -1
 		var e: Dictionary = C.role_def("diviner").generate_reading(w, dv, {"day_phase": true}, Mind)
 		check(e.get("data", {}).get("yes") == yes, "the reading says %s" % ("yes" if yes else "no"))
-		w._add_info(dv, e)
-		var number: int = GameBoard.add_card(g, Mind.info_fact(w, dv, dv.info_log[-1]))
-		var marks: Array = CardModel.place_markers(g.board[number - 1])
+		var card: Dictionary = _add(g, dv, e)
+		var marks: Array = CardModel.place_markers(card)
 		check(marks.size() == 1 and marks[0].who == dv.id and marks[0].mark == "dowser" and marks[0].block == e.data.block, "the board has one mark for it, on the Diviner")
-		var editor = Editor.new()
-		editor.g = g
-		root.add_child(editor)
-		await process_frame
-		editor.add_evidence(number)
-		var node_id: String = "e:" + str(Live.Evidence.normalize_card(g.board[number - 1]).id)
-		var lay: Dictionary = editor.canvas.CardLayout.evidence_layout(editor.canvas, node_id)
-		var labels: Array = lay.els.filter(func(el): return el.t == "label").map(func(el): return el.text)
-		var faces: Array = lay.els.filter(func(el): return el.t == "face")
-		check(("A Minion among them" if yes else "No Minion among them") in labels, "the Workshop card says so: %s" % [labels])
-		var shown: Array = faces.map(func(el): return str(el.p))
+		var lay: Dictionary = await _layout(g, card)
+		check(("A Minion among them" if yes else "No Minion among them") in lay.labels, "the Workshop card says so: %s" % [lay.labels])
+		var shown: Array = lay.faces.map(func(el): return str(el.p))
 		var read: Array = crowd.map(func(n): return str(n.id))
 		shown.sort()
 		read.sort()
-		check(shown == read and faces.all(func(el): return el.field == ""), "and shows who it read, with nothing to pick")
-		editor.queue_free()
-		await process_frame
+		check(shown == read and lay.faces.all(func(el): return el.field == ""), "and shows who it read, with nothing to pick")
+	await _wakeman(g, found.wm, good)
 	# Injected: the Vindictus isn't on this script, so its night is logged by hand, as the night's start logs it.
 	check(not ("Vindictus hid" in GameScreens._grimoire(g)), "no word of a hidden night where there was none")
 	w.dlog.add("dark_night", w.demon_id, minion.id, {"hanged": minion.id, "marked": false})
@@ -86,6 +78,47 @@ func _run() -> void:
 	check("%s, a Minion, had been hanged that day, so the Vindictus hid the whole town." % minion.name in told, "the end of the game tells of a night hidden for a Minion")
 	check("%s, who was Marked, had been hanged that day and seemed a Minion, so the Vindictus" % good[0].name in told, "and for a Marked soul")
 	_done()
+
+func _add(g, n, e: Dictionary) -> Dictionary:
+	g.w._add_info(n, e)
+	return g.board[GameBoard.add_card(g, Mind.info_fact(g.w, n, n.info_log[-1])) - 1]
+
+## The card's labels and faces in the Workshop.
+func _layout(g, card: Dictionary) -> Dictionary:
+	var editor = Editor.new()
+	editor.g = g
+	root.add_child(editor)
+	await process_frame
+	editor.add_evidence(int(card.n))
+	var lay: Dictionary = editor.canvas.CardLayout.evidence_layout(editor.canvas, "e:" + str(Live.Evidence.normalize_card(card).id))
+	editor.queue_free()
+	await process_frame
+	return {"labels": lay.els.filter(func(el): return el.t == "label").map(func(el): return el.text), "faces": lay.els.filter(func(el): return el.t == "face")}
+
+func _wakeman(g, wm, good: Array) -> void:
+	var w = g.w
+	Seeds.inject_claim(wm, "wakeman")
+	var other = good.filter(func(n): return n != wm)[0]
+	for out in [true, false]:
+		# The night's walkers are set by hand: who is out is the town's choice; the reading is its own gift's.
+		w.changeling_id = ""
+		w.changeling_face = ""
+		w.night_walkers = [{"id": other.id, "block": "market", "path": ["market"], "why": "test"}] if out else []
+		var e: Dictionary = C.role_def("wakeman").generate_reading(w, wm, {"wake_block": "market"}, Mind)
+		check(e.get("data", {}).get("out") == out, "a Wakeman's reading: %s" % e.get("text", ""))
+		e["phase"] = C.NIGHT
+		var card: Dictionary = _add(g, wm, e)
+		var marks: Array = CardModel.place_markers(card)
+		var lay: Dictionary = await _layout(g, card)
+		var night: int = int(CardModel.when(card, -1, -1).get("day", -1))
+		var there: bool = MurderTag.near_murder(w, card, {night: ["market"]})
+		if out:
+			check(marks.size() == 1 and marks[0].who == other.id and marks[0].block == "market", "someone it saw out is placed there on the board")
+			check("Why were they out?" in lay.labels and lay.faces.size() == 1 and lay.faces[0].p == other.id and lay.faces[0].field != "", "its card asks why they were out, as a sighting's does")
+			check(there == (night >= 1), "and it's tagged near a murder there (night %d)" % night)
+		else:
+			check(marks.is_empty() and not there, "someone it didn't see is placed nowhere, with no murder tag")
+			check("Not seen out that night" in lay.labels and lay.faces.size() == 1 and lay.faces[0].p == e.data.who and lay.faces[0].field == "", "its card says so, with nothing to pick")
 
 func _done() -> void:
 	print("Experimental role cards: %d checks, %d failures" % [checks, fails])
