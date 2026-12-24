@@ -1192,6 +1192,7 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 		# routes are checked exactly below (RoleConstraints.batch_routes_match).
 		var batch_view_ok: bool = live_r and not role_cards_b.is_empty() \
 			and not counting_b.any(func(c): return str(c.get("source", "")) == self_id_b) \
+			and not (counting_b + forgot_b).any(func(c): return c.has("passed_by")) \
 			and not forgot_b.any(func(c): return str(c.get("source", "")) == self_id_b)
 		var role_card_ids: Dictionary = {}
 		if batch_view_ok:
@@ -1728,6 +1729,29 @@ static func declared_cards(cards: Array) -> Array:
 		claims.append(claim)
 	return claims
 
+## `weigh` over `cards`, one weight per class in `which`. A reading heard only second-hand (`passed_by`) is weighed
+## by itself and counts for nothing where everyone who passed it on is evil: there it was made up (Michael,
+## Dec 23; SharedLedger.passers).
+static func _weigh_heard(view: Dictionary, cc: Dictionary, which: Array, cards: Array, weigh: Callable) -> PackedFloat64Array:
+	var second_hand: Array = cards.filter(func(c): return c.has("passed_by"))
+	if second_hand.is_empty():
+		return weigh.call(cards)
+	var direct: Array = cards.filter(func(c): return not c.has("passed_by"))
+	var out: PackedFloat64Array = weigh.call(direct) if not direct.is_empty() else PackedFloat64Array()
+	var universe: Array = Solver.universe(view)
+	for c in second_hand:
+		var w: PackedFloat64Array = weigh.call([c])
+		if w.is_empty():
+			continue
+		if out.is_empty():
+			out.resize(w.size())
+			out.fill(1.0)
+		var passed: PackedInt32Array = Solver.Roles.passed_masks(view, c)
+		for x in range(w.size()):
+			if not Solver.Roles.passers_evil(universe[cc.rep[which[x]]], passed):
+				out[x] *= w[x]
+	return out
+
 static func _fits_over(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary, classes, w_all: PackedFloat64Array = PackedFloat64Array()) -> PackedFloat64Array:
 	var out = PackedFloat64Array()
 	out.resize(cc.team.size())
@@ -1787,11 +1811,11 @@ static func _fits_over(view: Dictionary, cc: Dictionary, cards: Array, knowledge
 	var self_id: String = str(knowledge.get("self", ""))
 	var mc_weights := PackedFloat64Array()
 	if not counting.is_empty() and Solver.marked_count_weighting:
-		mc_weights = _marked_count_weights_cs(view, reps, counting, self_id, live, cc_reps_handle, sub_idx)
+		mc_weights = _weigh_heard(view, cc, which, counting, func(cs): return _marked_count_weights_cs(view, reps, cs, self_id, live, cc_reps_handle, sub_idx))
 	# A forgotten Confessor reading names the place: worlds whose evil souls are tied to it fit
 	# better (Solver.confessor_forgot_weight; Michael, Nov 29). Vectorized in C# to avoid per-class GDScript loops.
 	var forgot_cards: Array = cards.filter(func(card): return _is_forgot_place(card))
-	var cf_weights: PackedFloat64Array = _confessor_forgot_weights_cs(view, reps, forgot_cards, self_id, live, cc_reps_handle, sub_idx) if not forgot_cards.is_empty() else PackedFloat64Array()
+	var cf_weights: PackedFloat64Array = _weigh_heard(view, cc, which, forgot_cards, func(cs): return _confessor_forgot_weights_cs(view, reps, cs, self_id, live, cc_reps_handle, sub_idx)) if not forgot_cards.is_empty() else PackedFloat64Array()
 	var which_packed := PackedInt32Array()
 	which_packed.resize(n_classes)
 	for k_i in range(n_classes):

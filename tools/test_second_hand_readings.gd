@@ -15,6 +15,8 @@ const C = preload("res://sim/content.gd")
 const Ledger = preload("res://workshop/shared_ledger.gd")
 const Roles = preload("res://workshop/role_constraints.gd")
 const Connections = preload("res://workshop/connections.gd")
+const CaseEval = preload("res://workshop/case_eval.gd")
+const Solver = preload("res://workshop/solver.gd")
 const Caches = preload("res://workshop/caches.gd")
 const Seeds = preload("res://tools/fixture_seeds.gd")
 
@@ -131,6 +133,7 @@ func _seed_3003() -> void:
 	i.close()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	var told: Array = a[0].cards.filter(func(c): return c.kind == "report" and str(c.source) == "nisha" and str(c.get("provenance", {}).get("via", "")) == "lian")
+	_weights(a, told[0] if not told.is_empty() else {})
 	check(told.size() == 1, "seed 3003 still holds the late Nisha's Augur reading, told by Lian")
 	if told.size() != 1:
 		return
@@ -144,6 +147,28 @@ func _seed_3003() -> void:
 	check(after.nisha < 0.2, "heard only from Lian, Isolde no longer does")
 	check(after.lian > before.lian, "and suspects Lian more")
 	check(both.nisha > after.nisha, "with an unlikely liar passing it on as well, Nisha is suspected more than with Lian alone")
+
+
+## A count's or a forgotten place's own weight (who may be Marked, whose street it is) says nothing either where the
+## reading was made up. The weight here is a stand-in: only which towns it reaches is checked.
+func _weights(a: Array, card: Dictionary) -> void:
+	if card.is_empty():
+		return
+	var cc: Dictionary = CaseEval.compile(a[0], a[0].cards.filter(func(c): return c.id == card.id), a[1])
+	var which: Array = range(cc.rep.size())
+	var weigh := func(cards: Array) -> PackedFloat64Array:
+		var w := PackedFloat64Array()
+		w.resize(which.size())
+		w.fill(pow(0.35, cards.size()))
+		return w
+	var second: Dictionary = card.duplicate()
+	second["passed_by"] = {"lian": {"day": 3, "phase": "evening"}}
+	var got: PackedFloat64Array = CaseEval._weigh_heard(a[0], cc, which, [card, second], weigh)
+	var lian: int = 1 << Solver.person_index(a[0], "lian")
+	var u: Array = Solver.universe(a[0])
+	var made_up: int = which.filter(func(x): return int(u[cc.rep[x]].evil) & lian != 0).size()
+	check(made_up > 0 and made_up < which.size() and which.all(func(x): return absf(got[x] - (0.35 if int(u[cc.rep[x]].evil) & lian != 0 else 0.35 * 0.35)) < 1e-9),
+		"a second-hand reading's own weight counts for nothing in the towns where Lian is evil, and the first-hand one's always does")
 
 
 func _judge(a: Array) -> Dictionary:
