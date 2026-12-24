@@ -1,6 +1,7 @@
 ## Editable presentation graph. Layout never supplies evidence or increases its weight.
 extends RefCounted
 const Solver = preload("res://workshop/solver.gd")
+const BurdenCase = preload("res://workshop/burden_case.gd")
 const Graph = preload("res://workshop/case_graph.gd")
 const C = preload("res://sim/content.gd")
 const TraceSolver = preload("res://workshop/trace_solver.gd")
@@ -97,7 +98,7 @@ func add_premise(target: String, type: String, at: Vector2) -> String:
 		serial += 1
 		id = "p:%d" % serial
 	nodes[id] = {"id": id, "kind": "premise", "at": [at.x, at.y], "positions": {},
-		"conclusion": {} if type == "support" else {"type": type, "target": target, "at": view.alignment_epoch}}
+		"conclusion": {} if type == "support" else new_conclusion(type, target, view.alignment_epoch)}
 	version += 1
 	return id
 
@@ -925,6 +926,22 @@ func premise_text(type: String, target: String) -> String:
 		return HANGED_DEMON_TEXT
 	return PREMISE_TEXT.get(type, "is " + type)
 
+## The menu's name for a premise: its type, or "holds" for "holds a Burden" (Michael, Dec 23), which is a
+## "secret_mod" premise with "holds" set (workshop/burden_case.gd).
+static func menu_type(conclusion: Dictionary) -> String:
+	return "holds" if BurdenCase.is_holds(conclusion) else str(conclusion.get("type", ""))
+
+## The conclusion a menu type makes about `target`.
+static func new_conclusion(type: String, target: String, at: String) -> Dictionary:
+	if type == "holds":
+		return {"type": "secret_mod", "holds": true, "target": target, "at": at}
+	return {"type": type, "target": target, "at": at}
+
+## The burdens this town's script could deal, in the game's order.
+func script_burdens() -> Array:
+	var dealt: Array = view.get("world_options", {}).get("modifiers", [])
+	return Solver.C.SECRET_MOD_LIST.filter(func(m): return m in dealt)
+
 ## Whether the type menu offers this premise for this target.
 func premise_offered(type: String, target: String) -> bool:
 	if type not in ["demon", "notdemon"] or target == "" or Solver.hanged_context(view, target).is_empty():
@@ -936,7 +953,7 @@ func premise_offered(type: String, target: String) -> bool:
 
 const PREMISE_TEXT = {"evil": "is evil", "suspicious": "is suspicious", "good": "is good", "marked": "is Marked",
 	"demon": "is the Demon",
-	"notdemon": "is not the Demon", "secret_mod": "carries a hidden burden", "turned": "was turned by the Revenant's curse",
+	"notdemon": "is not the Demon", "secret_mod": "carries a hidden burden", "holds": "holds a Burden", "turned": "was turned by the Revenant's curse",
 	"notrole": "is bluffing their claimed gift", "lied": "lied about a reading", "truthful": "told the truth about a reading",
 	"misled": "was misled by a reading", "unreliable": "gave an unreliable reading", "inconsistent": "has readings that don't fit together"}
 
@@ -947,7 +964,7 @@ func title(id: String) -> String:
 			return "New premise"
 		if node.conclusion.is_empty():
 			return "Supporting evidence"
-		return "%s %s" % [Solver.person_name(view, node.conclusion.target), premise_text(str(node.conclusion.type), str(node.conclusion.get("target", "")))]
+		return "%s %s" % [Solver.person_name(view, node.conclusion.target), premise_text(menu_type(node.conclusion), str(node.conclusion.get("target", "")))]
 	if node.kind == "contradiction":
 		return "Contradicted home alibi"
 	if node.kind == "modifier":

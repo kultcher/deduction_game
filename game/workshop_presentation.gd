@@ -114,7 +114,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		var result: Dictionary = cached_repeat.result.duplicate(true)
 		var text = "I heard you say that at the meeting. My assessment is unchanged." if existing.venue != "private" else "You've heard this from me already. My assessment is unchanged."
 		var rep_tic_mem: Dictionary = Mind._tic_memory(n) if (speak and not n.silenced and not n.is_shadow) else {}
-		var rep_line: Dictionary = Presentations.render_repeat(n, existing.venue != "private", text, rep_tic_mem, "good" if direction == "defend" else str(card.get("conclusion", {}).get("type", "")))
+		var rep_line: Dictionary = Presentations.render_repeat(n, existing.venue != "private", text, rep_tic_mem, "good" if direction == "defend" else PresentationReply.Deduction.spoken_type(card.get("conclusion", {})))
 		result.lines = [rep_line] if speak and not n.silenced else []
 		result.repeated = true
 		result.dialogue.special = text
@@ -287,6 +287,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 			if not was_def_hear:
 				Mind.flush_beliefs(g.w, n)
 	var voiced_stance: String = assessment.stance
+	var argued_as: String = PresentationReply.Deduction.spoken_type(headline.conclusion)
 	if not n.is_shadow:
 		g.influence.presentation(g.w, n, headline.conclusion, targets if direction != "deduction" else [],
 			influence_before, {"venue": venue, "card": card.get("n", 0), "key": key, "repeat": repeated,
@@ -303,14 +304,14 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		stance_after = after_susp
 		raw_after = float(n.suspicion.get(stance_subject, 0.1))
 		acting_after = _acting_chance(g, listener_key, stance_subject)
-		already_aligned = holds_claim(headline.conclusion.type, stance_before)
-		text = _belief_stance_text(g, n, headline.conclusion.type, stance_subject, stance_before, assessment.stance, text, fresh.is_empty())
-		if headline.conclusion.type in ["evil", "demon", "suspicious", "good", "marked"]:
-			var b_stance: String = belief_stance(headline.conclusion.type, stance_before, after_susp)
+		already_aligned = holds_claim(argued_as, stance_before)
+		text = _belief_stance_text(g, n, argued_as, stance_subject, stance_before, assessment.stance, text, fresh.is_empty())
+		if argued_as in ["evil", "demon", "suspicious", "good", "marked"]:
+			var b_stance: String = belief_stance(argued_as, stance_before, after_susp)
 			# Nothing new (or already convinced) keeps an accepting reply, but only if their belief
 			# didn't move away: a case that lowered their suspicion isn't voiced as agreement
 			# (Dorian, playtest 12926 day 4: "it changes how I see Kiran", then a no vote).
-			var toward: float = belief_toward(headline.conclusion.type, stance_before, after_susp)
+			var toward: float = belief_toward(argued_as, stance_before, after_susp)
 			fell = toward <= -STANCE_MOVE.partial
 			# Agreement kept for nothing new only if their belief didn't slip at all (triage
 			# 2.6: Agnes said "I'm convinced" as her suspicion fell slightly).
@@ -441,7 +442,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	elif self_support:
 		spoken_line = Presentations.render_self_support(n, self_support_variant, base_canonical, tic_mem)
 	elif repeated_same_audience:
-		spoken_line = Presentations.render_repeat(n, venue != "private", base_canonical, tic_mem, str(root.conclusion.get("type", "")))
+		spoken_line = Presentations.render_repeat(n, venue != "private", base_canonical, tic_mem, PresentationReply.Deduction.spoken_type(root.conclusion))
 	else:
 		spoken_line = Presentations.render_workshop_reply(g.w, n, Presentations.with_cause(root.conclusion, root.get("workshop_case", {})), targets, assessment, plan.prepared.view, snapshot, voiced_stance, already_aligned and not fell, fresh.is_empty() and not fell, base_canonical, tic_mem, _partial_vote_gap(g, n, root.conclusion, targets, voiced_stance),
 			_vote_beside_answer(g, n, root.conclusion, targets, voiced_stance, hang_before))

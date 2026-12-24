@@ -113,7 +113,7 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 				{"use": "said_" + said, "target": c.get("a", "")})
 	if audience == "town" and speak and not n.silenced:
 		Evil.note_said(w, n, c.get("a", ""), _side_of(c, str(approved["stance"])))
-	if speak and not n.silenced and str(c.get("a", "")) == n.id and str(c["type"]) in ["turned", "secret_mod", "inconsistent"]:
+	if speak and not n.silenced and str(c.get("a", "")) == n.id and Deduction.spoken_type(c) in ["turned", "secret_mod", "inconsistent"]:
 		# It says of itself what a good soul in its place would (Presentations.about_self_key).
 		w.dlog.think(n.id, "lie", ("Denies having turned, though the curse turned it." if n.turned and c["type"] == "turned"
 			else "Answers a claim about itself as a good soul would."), {"lie": true, "why": "an answer only evil gives would show what it is", "claim": c["type"]})
