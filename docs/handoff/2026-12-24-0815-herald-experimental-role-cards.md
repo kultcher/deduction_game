@@ -25,7 +25,7 @@
 
 ## Measured
 
-- `test_experimental_role_cards` (new, 25 checks) and 18 related suites pass: voices, both roles, the murder tag, Workshop,
+- `test_experimental_role_cards` (new, 29 checks) and 18 related suites pass: voices, both roles, the murder tag, Workshop,
   board, control flow.
 - Golden is identical on all five seeds, with #1401 and #1408 merged in.
 - Not measured: a whole game with these roles.

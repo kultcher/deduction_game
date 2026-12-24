@@ -63,6 +63,7 @@ func _run() -> void:
 		var card: Dictionary = _add(g, dv, e)
 		var marks: Array = CardModel.place_markers(card)
 		check(marks.size() == 1 and marks[0].who == dv.id and marks[0].mark == "dowser" and marks[0].block == e.data.block, "the board has one mark for it, on the Diviner")
+		check(e.data.group.all(func(id): return id in CardModel.about(card)), "and the card is about everyone it read")
 		var lay: Dictionary = await _layout(g, card)
 		check(("A Minion among them" if yes else "No Minion among them") in lay.labels, "the Workshop card says so: %s" % [lay.labels])
 		var shown: Array = lay.faces.map(func(el): return str(el.p))
@@ -118,6 +119,7 @@ func _wakeman(g, wm, good: Array) -> void:
 		var lay: Dictionary = await _layout(g, card)
 		var night: int = int(CardModel.when(card, -1, -1).get("day", -1))
 		var there: bool = MurderTag.near_murder(w, card, {night: ["market"]})
+		check(e.data.who in CardModel.about(card), "the card is about whoever it names")
 		if out:
 			check(marks.size() == 1 and marks[0].who == other.id and marks[0].block == "market", "someone it saw out is placed there on the board")
 			check("Why were they out?" in lay.labels and lay.faces.size() == 1 and lay.faces[0].p == other.id and lay.faces[0].field != "", "its card asks why they were out, as a sighting's does")

@@ -116,6 +116,8 @@ static func about(card: Dictionary) -> Array:
 		for x in d.get(key, []):
 			if not (x in out):
 				out.append(x)
+	if str(card.get("role", "")) == "wakeman" and str(d.get("who", "")) != "" and not (d["who"] in out):
+		out.append(d["who"])   # seen out or not, it's about them
 	for key2 in ["executed", "nominator", "nominee"]:
 		if d.has(key2) and str(d[key2]) != "" and not (d[key2] in out):
 			out.append(d[key2])
