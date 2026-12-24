@@ -100,16 +100,26 @@ static func _new_to(before: Dictionary, cited: Array) -> Array:
 ## The main causes as something to say. A group is named by the case's own cards in it: the ones new to them, or if
 ## they knew them all, the ones it made them weigh more. Two cards the judge weighs as one thing are named together,
 ## one teller's several readings as one, and a night's accounts as movements unless a single new one did it.
+## When it took two causes, the reason never names one as if it did it alone (Codex on #1400): beside something of
+## their own is said as that, and movements or the cards' joint weight beside another cause as the case taken together.
 static func _named(main: Array, view: Dictionary, cited: Array, fresh: Array, up: bool) -> Dictionary:
 	var cards: Array = []
+	var together: Dictionary = {"kind": "together", "cards": [], "up": up}
+	if main.any(func(c): return c.part == "core"):
+		return {"kind": "beside_own", "cards": [], "up": up}
+	var joint: bool = false
 	for cause in main:
-		if cause.part == "core":
-			return {"kind": "beside_own", "cards": [], "up": up}
 		if cause.part == "cases":
+			if main.size() > 1:
+				joint = true
+				continue
 			return {"kind": "together", "cards": cited.duplicate() if cited.size() == 2 and cited.all(func(id): return _can_name(Solver.card_by_id(view, id))) else [], "up": up}
 		var ours: Array = cause.cards.filter(func(id): return id in cited and _can_name(Solver.card_by_id(view, id)))
 		var brought: Array = ours.filter(func(id): return id in fresh)
 		if cause.movement and brought.size() != 1 and not ours.is_empty():
+			if main.size() > 1:
+				joint = true
+				continue
 			return {"kind": "movement", "cards": [], "up": up}
 		if brought.is_empty():
 			brought = ours
@@ -119,9 +129,10 @@ static func _named(main: Array, view: Dictionary, cited: Array, fresh: Array, up
 		if brought.size() > 1 and _one_teller(view, brought):
 			brought = brought.slice(0, 1)
 		if brought.size() > 2 or cards.size() + brought.size() > 2:
-			return {"kind": "together", "cards": [], "up": up}
+			joint = true
+			continue
 		cards.append_array(brought)
-	return {"kind": "cards", "cards": cards, "up": up}
+	return together if joint else {"kind": "cards", "cards": cards, "up": up}
 
 
 static func _one_teller(view: Dictionary, ids: Array) -> bool:

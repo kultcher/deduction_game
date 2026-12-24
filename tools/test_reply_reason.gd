@@ -52,6 +52,11 @@ func _run() -> void:
 	check(_of(none, _conn({"seer": [["seer"], 1.0], "dowse": [["dowse"], -3.0]}), 0.3, ["seer", "dowse"]).cards == ["seer"], "only what pushed the way they moved")
 	check(_of(none, _conn({"seer": [["seer"], -1.0]}), -0.3, ["seer"]) .up == false, "downward too")
 	check(_of(none, _conn({"seer": [["seer"], 0.4], "dowse": [["dowse"], 0.35], "a": [["home"], 0.3]}, 0.0), 0.3, ["seer", "dowse"]).cards == ["seer", "dowse"], "two that did it between them are both named")
+	# 0.40, 0.35 and 0.25: no one cause reached half (Codex on #1400).
+	for swap in [[0.40, 0.35], [0.35, 0.40]]:
+		check(_of(none, _conn({"movement": [["saw1", "saw2"], swap[0]], "seer": [["seer"], swap[1]], "a": [["home"], 0.25]}), 0.3, ["seer", "saw1", "saw2"]) == {"kind": "together", "cards": [], "up": true, "about": []}, "movements and a card that did it between them: the case together, neither alone")
+		check(_of(none, _conn({"seer": [["seer"], swap[0]], "a": [["home"], 0.25]}, 0.0, swap[1]), 0.3, ["seer", "dowse"]).cards.is_empty(), "nor a card beside the cards' joint weight")
+	check(_of(none, _conn({"movement": [["saw1", "saw2"], 0.40], "a": [["home"], 0.25]}, 0.35), 0.3, ["saw1", "saw2"]).kind == "beside_own", "movements and something of their own: said as that")
 	check(_of(none, _conn({"seer": [["seer"], 0.2]}, 1.0), 0.3, ["seer"]).kind == "beside_own", "what it said beside something of their own")
 	check(_of(none, _conn({"seer": [["seer"], 0.2]}, 0.0, 1.0), 0.3, ["seer", "dowse"]) .kind == "together", "a case's two cards taken together")
 	check(_of(none, _conn({"seer": [["seer"], 0.2]}, 0.0, 1.0), 0.3, ["seer", "home"]).cards.is_empty(), "but not one there's no way to name (Beadle)")
