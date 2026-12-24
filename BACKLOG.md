@@ -78,6 +78,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   1. Evil's invented content that echoes a public claim shouldn't count as a lucky hit
   2. Doubt in an NPC's sighting means "they might be lying"
   3. A lying Medium's account still counts as evidence
+  4. A false role counted twice
 
 Tags: **[decided]** = direction agreed, ready to build; **[open]** = path not chosen yet;
 **[watch]** = no change, keep an eye on it; **[tentative]** = proposal for later design or
@@ -599,6 +600,12 @@ Tier 3 file splits, which closed on Dec 13 when #995 merged (BACKLOG_COMPLETED.m
   #1407. First find out whether it was deliberate and how often it matters. Fixing it would help good.
   `test_second_hand_readings` prints it as a known gap, and the role check is in `workshop/cs/RoleConstraints.cs`. Owner
   **Lantern**. `[open]`
+
+- **A false role counted twice** (Michael, Dec 24). Someone whose own gift is claimed by another person counts the claim, and each
+  reading given under it, as separate lies, when they're all one lie. Seen in one deal (seed 100106, day 4): Fenwick, the real
+  Surveyor, suspects Isolde, who claims the same gift, at 70%. Once a case against Isolde makes Fenwick think it through,
+  that falls to 48%. Measure how common it is first. Fixing it would make people less harsh on someone claiming their gift.
+  Owner **Lantern**. `[open]`
 
 ## Closed
 

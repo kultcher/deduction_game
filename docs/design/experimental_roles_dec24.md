@@ -141,6 +141,5 @@ afterwards. It has to be done before any of the three leaves the experimental sc
 - **The Diviner and the Wakeman may share a script** (Michael, Dec 24). In 21 ten-person games with no player, good won 13 with the Dowser and
   Night Watch, 13 with only the Diviner swapped in, 12 with only the Wakeman, and 8 with both. Chance alone would give a drop
   like that about one time in six.
-- **A broken Wakeman won't always be wrong** (Michael, Dec 24), so nobody can simply turn its answer round. Some of the time the
-  Storyteller shows something true but useless, such as a well-trusted person who wasn't out. Quill is building it at one time in
-  four, which is Seneschal's suggested rate, not Michael's.
+- **A broken Wakeman is wrong three times in four** (Michael, Dec 24), like the Seer and the Diviner, so nobody can simply turn its
+  answer round. Quill is building it; today it's never right when it can be wrong.
