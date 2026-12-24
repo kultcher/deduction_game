@@ -578,6 +578,7 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 		if ignored_presented or not reasoning.get("ignored_lines", []).is_empty():
 			parts.append(_reply_line(listener.id, ctype, "present_partial_attention", ""))
 
+	var unexplained: int = parts.size()
 	# The movement notes ("seen elsewhere, so not the killer", "the movements incline me") only
 	# fit premises about whether someone is the killer's side (premises pass step 1; playtest
 	# issue #5: "Dorian is the Warden" drew a killer clause).
@@ -592,11 +593,13 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 		if not reason.is_empty() and targets.size() <= 1 and parts.size() == said and not (swayed and reason.kind == "movement"):
 			parts.append(_reason_line(w, listener.id, reason, swayed, against))
 
+	# Log only: whether a reason was said.
+	var gave_reason: bool = parts.size() > unexplained
 	var joined: String = " ".join(PackedStringArray(parts.filter(func(s): return str(s).strip_edges() != "")))
 	if joined == "":
 		joined = canonical
 	joined = Dialogue.apply_tics(listener.id, joined, tic_memory)
-	var line: Dictionary = {"speaker": listener.id, "name": listener.name, "text": joined, "statement": canonical, "reply_key": primary_key, "reply_named": named, "reply_suspects": suspects}
+	var line: Dictionary = {"speaker": listener.id, "name": listener.name, "text": joined, "statement": canonical, "reply_key": primary_key, "reply_named": named, "reply_suspects": suspects, "gave_reason": gave_reason}
 	# Whether the reply says how they'd vote, first or after another clause: the short answer in the room
 	# strip then says it of the same people (ResponseBundles.CHIME_VOTES; Michael, Dec 22).
 	var vote_key: String = _accept_key("", vote) + _reject_key("", vote)
@@ -694,4 +697,4 @@ static func render_evil_override(w, n, conclusion: Dictionary, stance: String, a
 		said += " " + why
 	var text: String = Dialogue.apply_tics(n.id, said, tic_memory)
 	# The kind of reply its mask shows, so a summarised meeting bundles it as it sounds.
-	return _attach_expression(n.id, {"speaker": n.id, "name": n.name, "text": text, "statement": canonical, "reply_key": key if key != "present_alt_reject" and key != "present_alt_reject_solo" else ""}, key)
+	return _attach_expression(n.id, {"speaker": n.id, "name": n.name, "text": text, "statement": canonical, "reply_key": key if key != "present_alt_reject" and key != "present_alt_reject_solo" else "", "gave_reason": why != ""}, key)

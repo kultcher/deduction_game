@@ -428,6 +428,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	var tic_mem: Dictionary = Mind._tic_memory(n) if (speak and not n.silenced and not n.is_shadow) else {}
 	var spoken_line: Dictionary
 	var causes: Dictionary = {}
+	var reason: Dictionary = {}
 	if trapped_out:
 		spoken_line = {"speaker": n.id, "name": n.name, "text": text, "statement": base_canonical}
 	elif self_support:
@@ -435,9 +436,10 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	elif repeated_same_audience:
 		spoken_line = Presentations.render_repeat(n, venue != "private", base_canonical, tic_mem, str(root.conclusion.get("type", "")))
 	else:
+		reason = _reply_reason(judged_before, judged_after, plan.prepared.view, stance_subject, stance_before, stance_after, snapshot.selected)
 		spoken_line = Presentations.render_workshop_reply(g.w, n, Presentations.with_cause(root.conclusion, root.get("workshop_case", {})), targets, assessment, plan.prepared.view, snapshot, voiced_stance, already_aligned and not fell, fresh.is_empty() and not fell, base_canonical, tic_mem, _partial_vote_gap(g, n, root.conclusion, targets, voiced_stance),
 			_vote_beside_answer(g, n, root.conclusion, targets, voiced_stance, hang_before),
-			_reply_reason(judged_before, judged_after, plan.prepared.view, stance_subject, stance_before, stance_after, snapshot.selected))
+			reason)
 		if n.is_shadow:   # for its evil self, should it answer otherwise (Presentations.render_evil_override)
 			causes = _causes_each_way(judged_before, judged_after, plan.prepared.view, stance_subject, snapshot.selected)
 		if hub_voiced_tail != "":
@@ -474,7 +476,8 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	# (`present_lost_thread`, Presentations.render_workshop_reply; Michael, Dec 20, with Quill). Log only.
 	var stance_data: Dictionary = {"key": signature, "stance": voiced_stance, "scoped_stance": assessment.stance,
 		"evil": false, "repeat": repeated, "model": "shared", "badge": str(snapshot.get("lift_cat", "")),
-		"claim": str(root.conclusion.get("type", "")), "reply_key": str(spoken_line.get("reply_key", ""))}
+		"claim": str(root.conclusion.get("type", "")), "reply_key": str(spoken_line.get("reply_key", "")),
+		"reason": str(reason.get("kind", "")) if bool(spoken_line.get("gave_reason", false)) else ""}   # log only
 	# The case's own stored push on its target, as this listener weighs its cards (Lantern, Dec 20:
 	# "cases the town reads backwards" — the cards' say, apart from the refresh's other terms). Log only.
 	var push_target: String = str(root.conclusion.get("a", root.conclusion.get("target", "")))

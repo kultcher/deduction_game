@@ -134,7 +134,8 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 	# `reply_key`: the voiced reply's key when it is the good shadow's, for the sweep's "lost the
 	# thread" count (Michael, Dec 20). Log only.
 	var reply_key: String = str(approved.get("voiced_reply_key", "")) if workshop_covered and approved.has("voiced_text") else ""
-	w.dlog.add("argument_stance", n.id, c.get("a", ""), {"key": Deduction.conclusion_key(c), "stance": approved["stance"], "evil": true, "repeat": times > 0, "reply_key": reply_key})
+	w.dlog.add("argument_stance", n.id, c.get("a", ""), {"key": Deduction.conclusion_key(c), "stance": approved["stance"], "evil": true, "repeat": times > 0, "reply_key": reply_key,
+		"override": workshop_covered and not approved.has("voiced_text"), "gave_reason": not lines.is_empty() and bool(lines[-1].get("gave_reason", false))})
 	w.dlog.decision(n.id, "argument", "outcome", approved, {"route": "evil_mask",
 		"agreement": 0.0, "updates_real_beliefs": false, "repeat_count": times}, c.get("a", ""), trace_id)
 	# "masked": what they said isn't what their good cover would say, so the cover's beliefs
