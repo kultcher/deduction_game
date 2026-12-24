@@ -18,13 +18,15 @@ const CaseWords = preload("res://game/case_words.gd")
 const AssumptionCards = preload("res://ui/workshop_assumptions.gd")
 const CaseChoices = preload("res://game/case_choices.gd")
 const WorkshopUndo = preload("res://ui/workshop_undo.gd")
+const WorkshopTabs = preload("res://ui/workshop_tabs.gd")
 const WorkshopSolver = preload("res://workshop/solver.gd")
 var g
 var case_world
 var support_label: Label
 var result_output: RichTextLabel
 var debug_menu: MenuButton
-var filed_row: HFlowContainer
+var tabs                         # ui/workshop_tabs.gd: the open cases, one premise each (Michael, Dec 23)
+var _known: Dictionary = {}      # card id -> the card as last seen on the board, for one that's gone from it
 var undo_button: Button
 var _undo: Dictionary = {}
 var fullscreen_btn: Button
@@ -127,12 +129,10 @@ func _ready() -> void:
 	var title = _label(title_row, "Case Workshop", 28, "accent")
 	UITheme.set_headline(title, 28)   # Michael, Nov 29
 	_one_line(title)
-	title.tooltip_text = "Build a case: add a premise, bring in cards from the board (double-click or drag them here), link them, answer their questions, then file and present it.\nDrag a card back out to the left, or right-click it, to remove it. Drafts are kept for this case only."
+	title.tooltip_text = "Build a case: choose who and what you're arguing, bring in cards from the board (double-click or drag them here), link them, answer their questions, then file and present it.\nDrag a card back out to the left, or right-click it, to remove it. Drafts are kept for this case only."
 	title.mouse_filter = Control.MOUSE_FILTER_PASS
 	# What adds things to the case shares the title's row, the rest runs along the bottom, and the
 	# canvas has the whole width between (Michael, Dec 22). Both rows wrap when the drawer is narrow.
-	var add_button = _button(title_row, "Add Premise", func(): Fields.add_premise(self))
-	add_button.tooltip_text = "Adds a blank premise. Click its fields to choose who and what you're arguing."
 	var add_profile_btn = _button(title_row, "Add Profile Info", _open_add_profile_menu)
 	add_profile_btn.name = "AddProfileInfo"
 	add_profile_btn.tooltip_text = "Adds a townsfolk profile card with selectable Home & Work, Haunts, Personality, and Bonds facets."
@@ -185,8 +185,9 @@ func _ready() -> void:
 	selection_label = _one_line(_label(info, "", 16))
 	support_label = _one_line(_label(info, "", 15, "accent"))
 	support_label.name = "EvaluatorSupport"
-	filed_row = HFlowContainer.new()
-	right.add_child(filed_row)
+	tabs = WorkshopTabs.new()
+	tabs.setup(self)
+	right.add_child(tabs)
 	canvas = CanvasView.new()
 	canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(canvas)
@@ -364,39 +365,13 @@ func refresh() -> void:
 	if reset:
 		case_world = g.w
 		preview_window.hide()
-		# Nothing from the previous case's board carries over: its undo snapshot and the
-		# box selection hold node ids the new board may reuse.
-		_undo = {}
+		_known = {}
 		say("")
-		if undo_button != null:
-			undo_button.disabled = true
-		if canvas.get("group") != null:
-			canvas.group = []
-		# The public library stays current for receipt lookup and answer controls;
-		# only explicitly transferred cards get a copy on the live canvas.
-		var empty_view = next_view.duplicate()
-		empty_view.cards = []
-		board = CanvasModel.new(empty_view)
-		board.marked_answers = false  # Marked is a secret premise here (premises step 2)
-		board.contradiction_links = true  # both cards stay, linked (premises step 2)
-		files = g.workshop_draft.get("files", {}).duplicate(true)
 		filed_answers = g.workshop_draft.get("filed_answers", {}).duplicate(true)
-		if g.workshop_draft.has("canvas"):
-			var saved: Dictionary = g.workshop_draft.canvas
-			board.nodes = saved.nodes.duplicate(true)
-			board.links = saved.links.duplicate(true)
-			board.selected = saved.selected
-			board.serial = saved.serial
-			board.version = saved.version
-			board.migrate_retired_premises()
-		else:
-			# A fresh Workshop starts with one blank premise, not a preset accusation.
-			var preset: String = board.selected
-			var at: Array = board.nodes[preset].at
-			board.nodes.erase(preset)
-			board.selected = board.add_blank_premise(Vector2(at[0], at[1]))
-		case_root = g.workshop_draft.get("root", board.selected)
-		canvas.put_away = g.workshop_draft.get("put_away", {}).duplicate()
+		tabs.load_draft(g.workshop_draft, next_view)
+		load_canvas(tabs.tabs[tabs.open])
+	for card in next_view.cards:
+		_known[card.id] = card
 	# Retain missing transferred originals; they block filing until unlinked.
 	# Refreshing the library must never add new evidence copies to the canvas.
 	var referenced_profile_ids = {}
@@ -415,7 +390,7 @@ func refresh() -> void:
 			for arr_key in ["log_ids", "report_ids"]:
 				for tid in node.get(arr_key, []):
 					referenced_profile_ids[tid] = true
-	for old in board.view.cards:
+	for old in _known.values():
 		if (board.nodes.has("e:" + old.id) or referenced_profile_ids.has(old.id)) and not next_view.cards.any(func(c): return c.id == old.id):
 			var missing: Dictionary = old.duplicate(true)
 			missing.support_note = "This card has changed or is no longer on your board."
@@ -431,6 +406,44 @@ func refresh() -> void:
 	_session_changed()
 	if reset:
 		_fit_initial_view()
+
+## Put a tab's canvas on screen (ui/workshop_tabs.gd). refresh() follows, and gives it the town's cards.
+func load_canvas(tab: Dictionary) -> void:
+	# Nothing from the canvas before it carries over: its undo snapshot and the box selection hold
+	# node ids this one may reuse.
+	_undo = tab.get("undo", {})
+	undo_button.disabled = _undo.is_empty()
+	_last_juror = {}
+	canvas.group = []
+	canvas.fresh = {}
+	canvas.linking = ""
+	show_badges({})
+	_numbers_key = []   # another tab's canvas can match this one's version and size (Codex on #1383)
+	# The public library stays current for receipt lookup and answer controls;
+	# only explicitly transferred cards get a copy on the live canvas.
+	var empty_view = Live.view(g).duplicate() if board == null else board.view.duplicate()
+	empty_view.cards = []
+	board = CanvasModel.new(empty_view)
+	board.marked_answers = false  # Marked is a secret premise here (premises step 2)
+	board.contradiction_links = true  # both cards stay, linked (premises step 2)
+	var saved: Dictionary = tab.get("canvas", {})
+	if saved.is_empty():
+		# A fresh case starts with one blank premise, not a preset accusation.
+		var preset: String = board.selected
+		var at: Array = board.nodes[preset].at
+		board.nodes.erase(preset)
+		board.selected = board.add_blank_premise(Vector2(at[0], at[1]))
+	else:
+		board.nodes = saved.nodes.duplicate(true)
+		board.links = saved.links.duplicate(true)
+		board.selected = saved.selected
+		board.serial = saved.serial
+		board.version = saved.version
+		board.migrate_retired_premises()
+	board.one_premise = true
+	files = tab.get("files", {}).duplicate()
+	case_root = tab.get("root", board.selected)
+	canvas.put_away = tab.get("put_away", {}).duplicate()
 
 func _open_add_profile_menu() -> void:
 	if board == null or board.view.people.is_empty():
@@ -679,7 +692,7 @@ func _wait_for_open_and_fit() -> void:
 
 func _store() -> void:
 	if board != null and case_world == g.w:
-		g.workshop_draft = {"canvas": board.export_data(), "files": files.duplicate(true), "filed_answers": filed_answers.duplicate(true), "root": case_root, "put_away": canvas.put_away.duplicate()}
+		g.workshop_draft = tabs.save_draft()
 
 func _support_warning(check: Dictionary) -> String:
 	if not check.ready:
@@ -712,7 +725,7 @@ func _sync() -> void:
 	var why_i: int = debug_menu.get_popup().get_item_index(DebugItem.WHY_RECORD)
 	if why_i >= 0:
 		debug_menu.get_popup().set_item_checked(why_i, g.workshop_why)
-	_refresh_filed()
+	tabs.refresh()
 	_store()
 	if g != null and g.has_meta("tutorial"):
 		var tut = g.get_meta("tutorial")
@@ -802,6 +815,7 @@ func _file() -> int:
 		if not weakens.is_empty():
 			filed_text = str(weakens.text) + ". " + filed_text
 		say(filed_text, "done")
+		tabs.filed(number, previous)
 		_store()
 		Sfx.cue(self, "file")   # the wax seal pressed (sfx catalog §3; Michael, Dec 19)
 		filed.emit()
@@ -909,27 +923,7 @@ func _why_recorded() -> void:
 		else "No listener breakdowns recorded. Tick \"Record why each listener moved\" in this menu, then present a case."
 	preview_window.popup_centered_clamped()
 
-## Filed cases, newest last: click one to select its premise on the canvas.
-func _refresh_filed() -> void:
-	if filed_row == null:
-		return
-	for child in filed_row.get_children():
-		child.queue_free()
-	var shown: Array = files.keys().filter(func(id): return board.nodes.has(id) and files[id] > 0)
-	if shown.is_empty():
-		return
-	_one_line(_label(filed_row, "Filed:", 15, "muted"))
-	for id in shown:
-		var key: String = id
-		var b = _button(filed_row, "#%d %s" % [files[id], board.title(id)], func():
-			_select_card(key)
-			canvas.fit_case())
-		# The release build has no command line (Steward #833 A12, Michael Dec 7).
-		b.tooltip_text = ("Case #%d." % files[id]) if GameSettings.release_ui() else "Case #%d. Present it with `present %d` at the meeting." % [files[id], files[id]]
-		if id == board.selected:
-			b.add_theme_color_override("font_color", Color("7a1f1a"))   # gold on the plaque couldn't be read
-
-## Take every card off the Workshop, leaving one blank premise. It doesn't ask: Undo brings everything
+## Take every card off the open tab, leaving one blank premise. It doesn't ask: Undo brings everything
 ## back, and filed cases stay filed (Michael, Dec 22).
 func clear_workshop() -> void:
 	if board == null:
@@ -1024,7 +1018,14 @@ func _undo_remove() -> void:
 		return
 	# Only what the removal took comes back; what's been done since stays (ui/workshop_undo.gd).
 	var held: int = board.nodes.size()
-	WorkshopUndo.restore(board, _undo.canvas, _undo.get("after", board.export_data()))
+	var now: Dictionary = board.export_data()
+	WorkshopUndo.restore(board, _undo.canvas, _undo.get("after", now))
+	if board.nodes.values().filter(func(n): return n.kind == "premise").size() > 1:
+		# Another case was started here since. A tab holds one, so what was taken away comes back in its own.
+		var back: Dictionary = _undo
+		load_canvas({"canvas": now, "root": case_root, "files": files, "put_away": canvas.put_away})
+		tabs.add_tab({"canvas": back.canvas, "root": back.root, "files": back.files}, true)
+		return
 	for id in _undo.files:
 		if board.nodes.has(id) and not files.has(id):
 			files[id] = _undo.files[id]
@@ -1176,27 +1177,36 @@ func _context_action(action: int) -> void:
 		return
 	super(action)
 
-## Board card numbers whose evidence is on this canvas (cached per canvas version).
+## Board card numbers whose evidence is in the open tab (cached per canvas version).
 func board_numbers() -> Array:
 	if board == null or g == null:
 		return []
-	var key = [board.version, board.nodes.size(), g.board.size(), case_world == g.w]
+	var key = [tabs.open, board.version, board.nodes.size(), g.board.size(), case_world == g.w]
 	if key == _numbers_key:
 		return _numbers
 	_numbers_key = key
-	_numbers = []
-	var bundled_ids: Dictionary = {}
-	for nd in board.nodes.values():
-		if nd.get("kind") == "trace_chain":
-			for tid in nd.get("trace_ids", []) + nd.get("sibling_trace_ids", []):
-				bundled_ids[tid] = true
-	for receipt in g.board:
-		if receipt.kind == "deduction" or receipt.get("deleted", false):
-			continue
-		var norm_id: String = Live.Evidence.normalize_card(receipt).id
-		if board.nodes.has("e:" + norm_id) or bundled_ids.has(norm_id):
-			_numbers.append(receipt.n)
+	_numbers = _numbers_on([board.nodes])
 	return _numbers
+
+## Those in another tab and not this one: a hollow ring on the board (Michael, Dec 23).
+func other_numbers() -> Array:
+	if board == null or g == null or case_world != g.w:
+		return []
+	var others: Array = range(tabs.tabs.size()).filter(func(i): return i != tabs.open).map(func(i): return tabs.tabs[i].get("canvas", {}).get("nodes", {}))
+	if others.is_empty():
+		return []
+	var here: Array = board_numbers()
+	return _numbers_on(others).filter(func(n): return n not in here)
+
+func _numbers_on(canvases: Array) -> Array:
+	var ids: Dictionary = {}
+	for nodes in canvases:
+		for id in nodes:
+			ids[id] = true
+			if nodes[id].get("kind") == "trace_chain":
+				for tid in nodes[id].get("trace_ids", []) + nodes[id].get("sibling_trace_ids", []):
+					ids["e:" + tid] = true
+	return g.board.filter(func(c): return c.kind != "deduction" and not c.get("deleted", false) and ids.has("e:" + Live.Evidence.normalize_card(c).id)).map(func(c): return c.n)
 
 ## Run the test juror on every premise with a claim (after a pause in editing).
 func _run_test_juror() -> void:
@@ -1224,11 +1234,17 @@ func _run_test_juror() -> void:
 			_explain_change(id, value, badge)
 			badge["guard_lines"] = Live.guard_reason_lines(g, badge, value)
 		badges[id] = badge
-	canvas.badges = badges
+	show_badges(badges)
+	tabs.tabs[tabs.open]["graded"] = tabs.graded_on()
+	tabs.refresh()
+
+## Put the badges up, with a red outline on the cards they say clash.
+func show_badges(badges: Dictionary) -> void:
 	var clashing: Dictionary = {}
 	for id in badges:
 		for card in badges[id].get("clashing", []):
 			clashing[card] = true
+	canvas.badges = badges
 	canvas.clashing = clashing
 	canvas.queue_redraw()
 

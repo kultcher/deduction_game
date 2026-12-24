@@ -95,6 +95,33 @@ func _run() -> void:
 	_check(view.map_blur.visible, "a talk at someone's home keeps the map blur")
 	view.set_location("town_hall")
 	_check(view.scenery.visible, "the Town Hall has its room")
+
+	# Firelight (Michael, Dec 24): the bakery, forge and tavern have a fire that flickers and warms the
+	# speaker; other rooms and objects don't; reduced motion keeps the light and stops the flicker.
+	const Firelight = preload("res://ui/firelight.gd")
+	var fires = func() -> Array: return view.scenery.material.get_shader_parameter("fires")
+	_check(fires.call().all(func(f): return f == Vector4.ZERO), "the Town Hall has no fire")
+	for l in Firelight.FIRES:
+		_check(ConversationView.scenery_path(l) != "" and Firelight.FIRES[l].size() <= Firelight.MAX_LIGHTS, "%s has a room, and no more lights than the shader takes" % l)
+		view.set_reduced_motion(false)
+		view.set_location(l)
+		view.begin("jory", "Jory")
+		_check(fires.call()[0].w > 0.0 and view.portrait.material != null, "%s: the fire lights the room and the speaker" % l)
+		var levels: Array = []
+		for i in range(40):
+			view._flicker(0.1)
+			levels.append(view.scenery.material.get_shader_parameter("flicker"))
+		_check(levels.max() - levels.min() > 0.05 and levels.max() < 1.25 and levels.min() > 0.75, "%s: it flickers, gently (%.2f to %.2f)" % [l, levels.min(), levels.max()])
+		view.set_reduced_motion(true)
+		view._flicker(0.1)
+		var still: float = view.scenery.material.get_shader_parameter("flicker")
+		view._flicker(0.7)
+		_check(still == 1.0 and view.scenery.material.get_shader_parameter("flicker") == 1.0, "%s: reduced motion holds the light steady" % l)
+	view.show_item("A torn glove", null, "Found by the hearth.")
+	_check(view.portrait.material == null, "an object isn't lit as a speaker")
+	view.begin("jory", "Jory")
+	view.set_location("chapel")
+	_check(view.portrait.material == null and fires.call()[0] == Vector4.ZERO, "leaving for a room without a fire puts the light out")
 	view.queue_free()
 
 	print("%d checks, %d failed" % [_checks, _fails])

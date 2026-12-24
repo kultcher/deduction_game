@@ -26,6 +26,16 @@ uniform vec2 arc_squash = vec2(1.0, 0.52);
 uniform float band_width : hint_range(0.05, 1.0) = 0.44;
 uniform float edge_grain : hint_range(0.0, 0.08) = 0.025;
 
+// The street lamps (ui/map_lighting.gd set_lights): red is how lit a spot is, green the glow
+// round a flame. They bring back the map's own colours, warmed, rather than painting over the night.
+uniform sampler2D lights : filter_linear, repeat_disable, hint_default_black;
+uniform vec3 lamp_color = vec3(1.14, 0.95, 0.70);
+uniform vec3 halo_color = vec3(1.0, 0.66, 0.28);
+
+float lamp_level(int p) {
+	return p == 3 ? 1.0 : (p == 2 ? 0.6 : 0.0);
+}
+
 struct Grade {
 	vec3 shadow_tint;
 	vec3 mid_tint;
@@ -247,14 +257,15 @@ vec3 apply_grade(vec3 col, Grade g) {
 
 void fragment() {
 	vec4 src = texture(screen_texture, SCREEN_UV);
+	vec2 map_uv = (UV * control_size - map_rect.xy) / max(map_rect.zw, vec2(1.0));
+	float lamps = lamp_level(to_phase);
 	Grade g;
 	if (from_phase == to_phase || progress >= 0.999) {
 		g = grade_for_phase(to_phase);
 	} else if (progress <= 0.001) {
 		g = grade_for_phase(from_phase);
+		lamps = lamp_level(from_phase);
 	} else {
-		vec2 local_px = UV * control_size;
-		vec2 map_uv = (local_px - map_rect.xy) / max(map_rect.zw, vec2(1.0));
 		// Elliptical arc sweeping from off-screen right across to the left corners.
 		float dist = length((map_uv - sun_origin) * arc_squash);
 		float d_norm = clamp((dist - 0.83) / 1.06, 0.0, 1.0);
@@ -266,6 +277,13 @@ void fragment() {
 		float front = mix(-0.05, 1.0 + bw + 0.05, progress);
 		float local_t = clamp((front - (d_norm + grain)) / bw, 0.0, 1.0);
 		g = transition_grade(from_phase, to_phase, local_t);
+		lamps = mix(lamp_level(from_phase), lamp_level(to_phase), smoothstep(0.35, 0.85, local_t));
 	}
-	COLOR = vec4(apply_grade(src.rgb, g), src.a);
+	vec3 col = apply_grade(src.rgb, g);
+	if (lamps > 0.001) {
+		vec2 light = texture(lights, map_uv).rg * lamps;
+		col = mix(col, max(col, src.rgb * lamp_color), light.r);
+		col += halo_color * light.g * light.g * 0.62 * (1.0 - col);
+	}
+	COLOR = vec4(col, src.a);
 }

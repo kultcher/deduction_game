@@ -28,8 +28,8 @@ The rules every role shares are in [general_rules.md](general_rules.md). The rew
 
 ## The reading
 
-It covers one place and one part of the day: wherever the Augur spent its **first free part of the day**, morning or
-afternoon. It learns the answer that night.
+It covers one place and one part of the day: the **first free part of the day the Augur spent out in town** (Dec 23; it was
+the first free part, out or not). It learns the answer that night.
 
 **The gift works at night (Dec 23).** The *learning* is the ability, not where the Augur was that day. So poison that lands
 that night breaks that night's reading, as with any other night gift. This replaces the Dec 7 ruling, under which it was
@@ -38,8 +38,11 @@ the night before's poison.
 - **Hot:** the Demon was in the same building.
 - **Warm:** the Demon was elsewhere on that block, or a Minion was in the same building.
 - **Cold:** neither.
-- **A first free part spent at home gives no reading.** That was a real cost of the role (Nov 29). Michael may change it:
-  see Part 3, #6.
+- **Staying home for its first free part doesn't cost it the reading (Dec 23).** It reads the next free part, even an evening,
+  so it always learns something. This replaces the Nov 29 ruling, which kept the lost reading as a real cost of the role.
+- **An Augur hanged that evening learns nothing,** nor does one the Revenant's curse turned evil that evening (Dec 23;
+  replaces Dec 7). It's dead, or evil, before the gift can work. So a reading a Medium passes on from a hanged Augur's last
+  day must be made up.
 - **Nobody works one part of the day and then spends the other two at home (Dec 23).** This goes for the whole town. Everyone
   works exactly one part, so there's never a day with no free part.
 - **A Marked good person** can register as the Demon, giving a false Hot or Warm.
@@ -47,7 +50,7 @@ the night before's poison.
 - **There's no Red Herring.**
 
 **A Hot is dangerous to have.** The Demon learns the same night that an Augur read it Hot that day. It doesn't learn who,
-or which part of the day, so it suspects everyone it shared a building with that morning and afternoon. A Warm or a
+or which part of the day, so it suspects everyone it shared a building with that day. A Warm or a
 Cold teaches it nothing, and Minions learn nothing.
 
 ## Reading a "Hot" *(proposed)*
@@ -190,7 +193,12 @@ since its first reading comes that night. A Hot doesn't make it hurry.
 everyone good it shared a building with that morning and afternoon. If one of them has publicly claimed the Augur, they
 get all of it. It only counts when the Demon was really there, so a Marked soul's Hot or a broken one tells it nothing.
 
-**Killing it.** A public claim is worth 4.0, as a Seer's is. A Hot on the Demon adds 1.0.
+**If that leaves only one person it could be, they're that night's first target** (`Evil.augur_target`; Dec 23), ahead of
+everyone on the Demon's list. The usual reasons to spare someone still hold: they're the person framed as the Demon, a ward
+was promised them that night, their gift is being kept poisoned, or an attack on them has failed and would again. A claim of the Augur counts the same whether it was made before the town or told to evil in
+private.
+
+**Killing it.** A claim is worth 4.0, as a Seer's is. A Hot on the Demon adds 1.0, shared as above.
 
 **Poisoning it.** The same 4.0 applies, plus some luck. The poison spoils the
 *next* day's reading.
@@ -237,24 +245,25 @@ into the code, not in `tuning.gd`.
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | If the Demon can work out who the Augur is, it becomes the first target (Nov 22). When a Hot leaves only one person who could be the Augur, they're the first target (Dec 23). | Decided, not built yet. A Hot adds only 1.0, even when just one person was with the Demon. A claimed Seer or Dowser, at 4.0, still comes first. An Augur who has claimed as well reaches 5.0. | Beadle |
 | 2 | Not ruled | Its first reading comes too late for the day 1 meeting, and a Hot gives it no push to speak up. The Demon hears of a Hot at once, so the Augur can die before telling anyone. Michael accepted that risk (Nov 22): better too weak than too strong. | Michael |
-| 3 | Not ruled | A nominee who was there on a **Warm** points at the others in the building, just as on a Hot. But a Warm may come from the Demon being elsewhere on the block. | Beadle |
+| 3 | A nominee who was there points at the others in the building after a **Hot** only (Dec 23). | They do it after a Warm too, though a Warm may come from the Demon being elsewhere on the block. | Beadle |
 | 4 | To check in play: is Hot still too strong? | I found no playtest with an Augur in it. | Michael |
 | 5 | Poison that lands on the night the Augur learns breaks that reading (Dec 23). The card drops its last sentence, about poison. | The poison of the night *before* breaks it. The Augur learns before the Poisoner acts, so that the Demon can hear of a Hot before choosing its victim. | Beadle, with Lantern (the judge) |
-| 6 | Nobody spends both free parts of a day at home (Dec 23). | It can happen. Someone off work stays in on 15% of mornings and 25% of evenings, never in the afternoon. So the groundskeeper, the miller, the water carrier and the net mender, who work afternoons, are home for both about 1 day in 27. **Not settled:** an Augur who doesn't work mornings still gets no reading on the 15% of mornings it stays in. | Beadle; Michael for the Augur |
-| 7 | Not ruled | An Augur hanged that evening, or turned by the Revenant's curse, still learns its last day. If the learning is the ability, it would be dead, or evil, before it could. | Michael |
+| 6 | It reads the first free part it spends out in town (Dec 23). | An Augur who doesn't work mornings gets no reading on the 15% of mornings it stays in. Nobody spends both free parts at home any more (#1377), so there's always a later part to read. | Beadle, with Lantern (the judge has to allow an evening) |
+| 7 | An Augur hanged that evening, or turned by the Revenant's curse, learns nothing (Dec 23). | It still learns its last day, and a Medium can pass that on. | Beadle, with Lantern (the judge should take such a reading as made up) |
+
+*Row 1, on the Augur evil can work out, is built (Dec 24, #1380).*
 
 **Building #5.** Today the Demon chooses after the Augur learns, and the Poisoner after the Demon, so as not to waste poison
-on that night's victim. If poison is to break the reading, those can't all hold. *(Proposed; Beadle has checked that it
-works)*
+on that night's victim. If poison is to break the reading, those can't all hold. Beadle has checked that this works:
 - **The new order:** the Poisoner chooses, then the Augur learns, then the Demon chooses. It applies whenever the Augur is
   on the script, not only when one is in town, because evil doesn't know that and mustn't act as if it did.
-- **What it costs evil:** the Poisoner sometimes poisons that night's victim, and doesn't know when the Demon plans to fake
-  a quiet night. **Not settled:** the Demon could lean away from someone just poisoned, which would soften the first.
+- **What it costs evil:** the Poisoner doesn't know when the Demon plans to fake a quiet night, and may poison that night's
+  victim. To avoid wasting it, the Demon leans away from killing someone just poisoned (Michael, Dec 23).
 - **An omen** from that evening's hanging breaks the reading too, as it does other gifts that night.
 - **The bell:** if the Sexton stops the Poisoner that night, the reading stands.
 - **A broken Hot** still tells the Demon nothing.
+- **For #6,** the Demon's suspects after a Hot take in the evening too, and the spoken readings need to name an evening.
 - **The judge's side** has to land in the same PR, or people will doubt the wrong nights (Lantern). The reading stays dated
   to the day.
 

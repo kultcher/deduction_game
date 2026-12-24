@@ -32,6 +32,13 @@ var auto_cards: Array = []
 ## editor, premises step 2), instead of merging into one contradiction card (the fixture
 ## workshop).
 var contradiction_links: bool = false
+## One premise to a canvas (Workshop tabs; Michael, Dec 23). The editor turns it on once it has tabs. Then a second
+## premise is refused, so premises can't support each other and no card is "given" one.
+var one_premise: bool = false
+
+## Whether another premise may go on this canvas.
+func can_add_premise() -> bool:
+	return not one_premise or not nodes.values().any(func(n): return n.kind == "premise")
 
 func _init(public_view: Dictionary) -> void:
 	view = public_view
@@ -88,10 +95,15 @@ func migrate_retired_premises() -> int:
 
 func add_blank_premise(at: Vector2) -> String:
 	var id: String = add_premise("", "support", at)
+	if id == "":
+		return ""
 	nodes[id]["draft"] = true
 	return id
 
+## "" where the canvas already has its one premise (`one_premise`).
 func add_premise(target: String, type: String, at: Vector2) -> String:
+	if not can_add_premise():
+		return ""
 	serial += 1
 	var id = "p:%d" % serial
 	while nodes.has(id):

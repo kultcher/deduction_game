@@ -62,12 +62,12 @@ func _ui(g, number: int, other: int) -> void:
 	editor.g = g
 	root.add_child(editor)
 	await process_frame
-	editor.add_evidence(number)
-	editor.add_evidence(other)
 	for type in ["secret_mod", "notrole", "unreliable"]:
 		LiveWorkshopFields.add_premise(editor)
 		var id: String = editor.board.selected
 		check(editor.board.nodes[id].get("draft", false), "Add premise adds a blank premise")
+		editor.add_evidence(number)   # each case has its own tab, and its own cards
+		editor.add_evidence(other)
 		LiveWorkshopFields.set_premise_field(editor, id, "type", type)
 		LiveWorkshopFields.set_premise_field(editor, id, "person", "greta")
 		check(editor.board.nodes[id].conclusion.get("type") == type and editor.board.nodes[id].conclusion.get("target") == "greta", type + " premise is set on the card")
