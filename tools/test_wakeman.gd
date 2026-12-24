@@ -107,6 +107,11 @@ func _run() -> void:
 	st.lean = "evil"
 	var others: Array = w.living().filter(func(m): return m != wm and m != demon)
 	check(w.night_face_of(demon.id, away) == wm.id and _reads(w, wm, away, 40 * others.size()).all(func(e): return not e.data.out and e.data.who != demon.id), "a walker in its own face is never one it \"didn't see\"")
+	# On a dark night nobody could be seen, so it may be (the Vindictus). Injected: the dark, which is that Demon's to bring.
+	w.dark_nights[w.day] = {"hanged": "", "marked": false}
+	var blind: Array = _reads(w, wm, away, 40 * others.size())
+	check(blind.all(func(e): return not e.data.out and e["true"]) and blind.any(func(e): return e.data.who == demon.id), "on a dark night it sees nobody, and that walker may be one it didn't see")
+	w.dark_nights.erase(w.day)
 	st.lean = "neutral"
 	var frame: String = frames.frame(w, "demon")
 	if frame != "" and frame != wm.id:

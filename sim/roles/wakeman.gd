@@ -44,8 +44,7 @@ static func _faces(w, n, block: String) -> Array:
 
 static func faces_out(w, watcher: String, block: String) -> Array:
 	var out: Array = []
-	var walkers: Array = w.visible_walkers() if w.has_method("visible_walkers") else w.night_walkers
-	for wk in walkers:
+	for wk in w.visible_walkers():
 		if wk["id"] != watcher and block in wk.get("path", [wk["block"]]):
 			var face: String = w.night_face_of(wk["id"], block)
 			if face != watcher and not (face in out):
@@ -64,7 +63,7 @@ func _entry(w, block: String, who: String, out: bool) -> Dictionary:
 func _options(w, n, block: String, faces: Array, false_ones: bool) -> Array:
 	var out: Array = []
 	var walked: Array = w.night_walkers.filter(func(wk): return block in wk.get("path", [wk["block"]])).map(func(wk): return wk["id"])
-	var dark: bool = w.has_method("visible_walkers") and not w.night_walkers.is_empty() and w.visible_walkers().is_empty()
+	var dark: bool = w.is_dark(w.day)
 	for m in w.living():
 		if m == n:
 			continue
