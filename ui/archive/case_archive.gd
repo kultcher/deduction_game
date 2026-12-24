@@ -50,7 +50,9 @@ static func set_favorite(id: String, on: bool, dir: String = default_dir()) -> b
 	head["favorite"] = on
 	var f := FileAccess.open(_path(id, dir), FileAccess.READ)
 	f.get_line()
-	return _write(id, JSON.stringify(head, "", false, true), f.get_line(), dir)
+	var reveal_line: String = f.get_line()
+	f.close()   # Windows can't move the new file over one that's still open (review of #1350)
+	return _write(id, JSON.stringify(head, "", false, true), reveal_line, dir)
 
 
 static func _write(id: String, head: String, reveal_line: String, dir: String) -> bool:
@@ -60,8 +62,13 @@ static func _write(id: String, head: String, reveal_line: String, dir: String) -
 		return false
 	f.store_line(head)
 	f.store_line(reveal_line)
-	var ok: bool = f.get_error() == OK
 	f.close()
+	# Measured once it's closed: a full disk can fail only as the last of it is written out, and a
+	# cut-off file mustn't replace a good one (review of #1350).
+	var written := FileAccess.open(path + ".tmp", FileAccess.READ)
+	var whole: int = head.to_utf8_buffer().size() + reveal_line.to_utf8_buffer().size() + 2
+	var ok: bool = written != null and written.get_length() == whole
+	written = null
 	if not ok:
 		DirAccess.remove_absolute(path + ".tmp")
 		return false

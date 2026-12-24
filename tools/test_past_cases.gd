@@ -12,6 +12,7 @@ const C = preload("res://sim/content.gd")
 const DIR := "user://test_past_cases"
 const DAY := 86400
 const START := 1797500000
+const OTHER_SCRIPT := "Some Other Script"
 
 var checks = 0
 var fails = 0
@@ -111,6 +112,12 @@ func _check_record() -> void:
 	check(r.ally.id == "greta" and r.ally.hits == 3 and r.ally.games == 4, "Best Ally, a person: Greta's good games only, by rate (%s)" % str(r.ally))
 	check(r.ally_role.id == "medium" and r.ally_role.hits == 2 and r.ally_role.games == 3, "Best Ally, a role: by rate, not by the most wins (the Seer's 3 of 5) (%s)" % str(r.ally_role))
 	check(r.enemy_role.id == "poisoner" and r.enemy_role.hits == 2 and r.enemy_role.games == 3, "Worst Enemy, a role, by loss rate (%s)" % str(r.enemy_role))
+	var turned: Array = []
+	for i in 3:
+		var lost = facts(200 + i, false, 5, [["agnes", "seer", "", 0], ["bart", "warden", "", 0], ["edda", ["poisoner", "brute", "hexer"][i], "", 1], ["isolde", "demon", "", 2]])
+		lost.people[0].evil = true   # turned by the Revenant
+		turned.append(lost)
+	check(Record.best(turned, true, true).is_empty() and Record.best(turned, true, false).id == "agnes", "a turned soul's gift is never the Worst Enemy, though they can be")
 	check(r.enemy.id == "edda" and r.enemy.games == 5, "Worst Enemy, a person, over at least three games (%s)" % str(r.enemy))
 	check(Record.best(cases.slice(0, 2), false, false).is_empty(), "nobody qualifies on fewer than three games")
 	check(r.scripts.map(func(s): return [s.name, s.won, s.lost]) == [[ScriptDef.DEFAULT_NAME, 3, 1], ["Dynamic", 0, 1]], "a line for each script, Dynamic ones together")
@@ -179,8 +186,29 @@ func _check_list() -> void:
 		check(spill.is_empty() and v._record.get_global_rect().end.x <= w and v._back.get_global_rect().end.x <= w, "at %d wide nothing runs off the edge" % int(w))
 		check((v._record.get_parent() == v._page) == (w < Screen.SIDE_BY_SIDE), "and the record is %s" % ("above the cases" if w < Screen.SIDE_BY_SIDE else "beside them"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR + "/case-9" + Archive.ENDING))
+	host.remove_child(v)   # two open at once would each take the keyboard back from the other
+	v.free()
+	await _check_keyboard(host)
 	host.queue_free()
 	await process_frame
+
+## Every case can be reached with Tab: the list follows the keyboard, and builds more as it nears the end.
+func _check_keyboard(host: Control) -> void:
+	for i in Screen.PAGE + 5:
+		Archive.save("many-%d" % i, START - (i + 1) * DAY, {"facts": facts(500 + i, true, 3, [["agnes", "seer", "", 0], ["isolde", "demon", "h3", 0]]), "reveal": {}}, DIR)
+	host.size = Vector2(1920, 640)
+	var v = Screen.open(host, DIR, true)
+	for i in 3:
+		await process_frame
+	check(v._list.get_child_count() == Screen.PAGE, "the list starts with one page")
+	v._list.get_child(-1).find_child("Star", true, false).grab_focus()
+	for i in 4:
+		await process_frame
+	check(v._scroll.scroll_vertical > 0 and v._list.get_child_count() == 41, "Tab down to its end brings the rest (%d)" % v._list.get_child_count())
+	host.remove_child(v)
+	v.free()
+	for i in Screen.PAGE + 5:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR + "/many-%d" % i + Archive.ENDING))
 
 func _check_main() -> void:
 	var m = load("res://ui/main.tscn").instantiate()
@@ -189,20 +217,42 @@ func _check_main() -> void:
 	await process_frame
 	m.show_script_at_start = false
 	m.archive_dir = DIR
+	var other: Dictionary = full_town()
+	other.script = other.script.duplicate(true)
+	other.script.name = OTHER_SCRIPT
+	Archive.save("case-9", START + 9 * DAY, {"facts": other, "reveal": {}}, DIR)
 	m.title_screen.open()
 	m.title_screen.buttons.get_node("Pastcases").pressed.emit()
 	await process_frame
 	var v = m.get_node_or_null("PastCases")
-	check(v != null and v.cases.size() == 6, "the title screen's button opens it")
+	check(v != null and v.cases.size() == 7, "the title screen's button opens it")
 	m.title_screen.buttons.get_child(0).grab_focus()
 	await process_frame
 	await process_frame
 	check(v.is_ancestor_of(root.gui_get_focus_owner()), "the keyboard can't reach the title behind it")
+	# Both ways out give the keyboard back to the title.
+	for way in ["Back", "Esc"]:
+		if way == "Back":
+			v._back.pressed.emit()
+		else:
+			var key := InputEventKey.new()
+			key.keycode = KEY_ESCAPE
+			key.pressed = true
+			v._unhandled_key_input(key)
+		for i in 3:
+			await process_frame
+		var held = root.gui_get_focus_owner()
+		check(m.get_node_or_null("PastCases") == null and held != null and m.title_screen.is_ancestor_of(held), "%s goes back to the title, with the keyboard" % way)
+		m.open_archive()
+		await process_frame
+		v = m.get_node("PastCases")
 	var usual: String = m.new_case_screen.storyteller
-	_press(_row_for(v, "case-3"), "PlayAgain")
+	check(int(m.size_opt.get_item_metadata(m.size_opt.selected)) == 7, "(fixture) the town size is seven")
+	_press(_row_for(v, "case-9"), "PlayAgain")
 	await process_frame
-	check(m.g.w.seed_value == 104, "Play again deals the same seed")
-	check(m.g.w.storyteller_setting == "friendly" and m.script_is_dynamic and m.new_case_screen.storyteller == usual, "with its Storyteller, and the New Case screen's own choice unchanged")
+	check(m.g.w.seed_value == 38229 and m.g.w.npcs.size() == 10, "Play again deals the same seed, at that case's town size (%d)" % m.g.w.npcs.size())
+	check(m.g.w.case_script != null and m.g.w.case_script.name == OTHER_SCRIPT, "from its script (%s)" % (m.g.w.case_script.name if m.g.w.case_script != null else "the usual one"))
+	check(m.g.w.storyteller_setting == "spiteful" and m.script_is_dynamic and m.new_case_screen.storyteller == usual, "with its Storyteller, and the New Case screen's own choice unchanged")
 	check(not m.title_screen.visible and m.get_node_or_null("PastCases") == null, "and goes to the town")
 	for i in 3:
 		await process_frame

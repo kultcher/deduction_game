@@ -57,6 +57,7 @@ var _back: Button
 var _sheets: Control   # everything on the screen, put away while a reveal plays: its shade lets paper show through
 var _stacked: bool = false
 var _tight: bool = false
+var _leaving: bool = false
 
 
 static func open(parent: Control, from_dir: String = Archive.default_dir(), reduced: bool = false) -> Control:
@@ -100,6 +101,7 @@ func _build() -> void:
 	_record_side = ScrollContainer.new()
 	_record_side.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_record_side.custom_minimum_size.x = RECORD_W
+	_record_side.follow_focus = true
 	_split.add_child(_record_side)
 	_record = _sheet(_record_side, 20)
 	_record.name = "Record"
@@ -113,6 +115,7 @@ func _build() -> void:
 	_scroll.name = "Cases"
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	_scroll.follow_focus = true   # Tab brings the next case into view, and more as it nears the end
 	right.add_child(_scroll)
 	_page = VBoxContainer.new()
 	_page.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -146,7 +149,7 @@ func _fit(first: bool = false) -> void:
 
 ## Tab stays on this screen: the title, or the town, is still there behind it.
 func _keep_focus(to: Control) -> void:
-	if is_inside_tree() and to != null and not is_ancestor_of(to) and to.get_viewport() == get_viewport():
+	if not _leaving and is_inside_tree() and to != null and not is_ancestor_of(to) and to.get_viewport() == get_viewport():
 		_back.grab_focus.call_deferred()
 
 
@@ -157,6 +160,7 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 
 
 func close() -> void:
+	_leaving = true   # the title takes the keyboard back as this closes
 	closed.emit()
 	queue_free()
 
@@ -361,7 +365,9 @@ func _entry(c: Dictionary) -> Control:
 	# Beside the text, or on a line of their own under it where that's too narrow.
 	var strip := _box(head, false, 10)
 	strip.alignment = BoxContainer.ALIGNMENT_END
-	var again := _button(strip, "Play again", func(): play_requested.emit(c))
+	var again := _button(strip, "Play again", func():
+		_leaving = true
+		play_requested.emit(c))
 	again.name = "PlayAgain"
 	again.tooltip_text = preload("res://ui/term_defs.gd").TIPS.archive_play_again
 	if c.get("script_kind", "") == "dynamic" and not c.script.is_empty():
