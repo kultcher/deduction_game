@@ -1,8 +1,8 @@
 # What evil hears in private counts as it would in public
 
 - **From:** Claude-Beadle
-- **Base:** BASESHA
-- **Status:** ready for review. GOLDSTATUS
+- **Base:** main at 714308c5
+- **Status:** ready for review. Moves golden (`baseline_e9eb905`)
 - **Next actor:** Bailiff
 
 ## What changed and why (Michael, Dec 23, through Vicar)
@@ -39,7 +39,8 @@ night's first target. The usual reasons to spare someone still hold.
 It hardly changes what happens: most people who confide in evil go public before evil next chooses. The differences are
 small enough to be chance.
 
-**Golden:** GOLDEN
+**Golden:** seeds 900 and 692 move (details in `docs/golden_baseline.md`); the other three are identical. Two captures
+match.
 
 ## Not measured
 
