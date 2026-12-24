@@ -220,8 +220,117 @@ func _again() -> void:
 	again.same = true
 	var same: Dictionary = said.call(true)
 	check(same.broke and not same.why and same.text != second.text and same.text != first.text, "\"same as before\" when its good self would say so, with no reason: %s" % same.text)
+	_stands_by(cast)
 	# A witness's word is theirs, not the word of whoever it's about (Codex on #1400).
 	var a = good
 	var b = w.npcs.filter(func(n): return n != good and n != evil)[0]
 	var word := func(src: String, about: String) -> String: return Presentations._cause_phrase(w, evil.id, {"kind": "alibi", "source": src, "subject": about, "night": 1})
 	check(word.call(a.id, b.id).begins_with(a.name) and b.name in word.call(a.id, b.id) and word.call(b.id, b.id).begins_with(b.name), "a witness's alibi: \"%s\"; their own: \"%s\"" % [word.call(a.id, b.id), word.call(b.id, b.id)])
+
+
+## A case put again (Beadle, Dec 24): evil gives the answer it gave before, not half-agreement every time, unless its good
+## self has changed its mind. The good self's answer is a stand-in again, and the draws are held.
+func _stands_by(cast: Dictionary) -> void:
+	var w = cast.g.w
+	var evil = cast.evil
+	var mine: Dictionary = {"stance": "accept"}
+	w.workshop_present = func(n, card, _targets, _direction, _venue, _speak):
+		return {"lines": [{"speaker": n.id, "name": n.name, "text": "MINE."}], "facts": [], "agreement": 0.0, "repeated": false, "workshop": true, "assessment": {},
+			"causes": {}, "dialogue": {"kind": "argument", "key": "k", "facts": [], "stance": mine.stance, "claim": "c", "target_id": card.conclusion.a,
+			"special": "canon", "voiced_text": "MINE.", "voiced_reply_key": "present_accept_open", "voiced_named": [], "voiced_vote": "", "same_again": bool(mine.get("same", false))}}
+	var stance := func(about, draw: float) -> String:
+		w.decision_draw_override = func(_d, _p, _who, _topic, _target, _event, _draw, _n): return draw
+		var card: Dictionary = {"n": 1, "kind": "deduction", "text": "a case", "supports": [], "conclusion": {"type": "evil", "a": about.id}}
+		return str(Reply.evaluate(w, evil, card, [], 1.0, true).dialogue.stance)
+	evil.heard.clear()
+	check(stance.call(cast.mate, 0.0) == "reject", "it turns down a case against its Demon")
+	check(stance.call(cast.mate, 0.99) == "reject", "and turns it down when it's put again")
+	check(stance.call(evil, 0.0) == "reject" and stance.call(evil, 0.99) == "reject", "it never half-agrees to a case against itself put again")
+	check(stance.call(cast.minion, 0.99) == "accept", "a Minion isn't worth breaking cover for: its good self's answer")
+	mine.stance = "reject"
+	check(stance.call(cast.minion, 0.99) == "reject", "and it follows its good self when that changes its mind")
+	# Its good self first took a case against its Demon, and evil went along; now it turns it down, which suits evil. The
+	# answer kept from before mustn't be taken for what evil wants (the stand-in review of #1410).
+	evil.heard.clear()
+	mine.stance = "accept"
+	stance.call(cast.mate, 0.0)
+	for k in evil.dialogue_memory.case_answers:   # injected: as if too exposed to break cover the first time
+		evil.dialogue_memory.case_answers[k] = {"stance": "accept", "special": "", "mine": "accept"}
+	mine.stance = "reject"
+	for g in w.living_good().slice(0, 3):
+		w.public_event("accusation", [cast.mate.id], g.id)   # its Demon in danger enough to break cover for
+	check(stance.call(cast.mate, 0.0) == "reject", "never breaking cover to agree with a case against its Demon")
+	# Heard while it was good, before the curse turned it: `heard`, with no answer given as evil.
+	stance.call(evil, 0.0)
+	evil.dialogue_memory.erase("case_answers")
+	check(stance.call(evil, 0.0) == "reject", "nor does one turned since half-agree to a case against itself it had heard before")
+	_review(w, evil, cast, mine)
+
+
+## The second stand-in review of #1410, each finding a sequence of tellings. `tell` puts one case at a meeting (or in private)
+## with the good self's answer and the draw given, and returns the stance and the words.
+func _review(w, evil, cast: Dictionary, mine: Dictionary) -> void:
+	var demon = cast.mate
+	var tell := func(about, good_self: String, draw: float, town: bool = true) -> Dictionary:
+		mine.stance = good_self
+		w.decision_draw_override = func(_d, _p, _who, _topic, _target, _event, _draw, _n): return draw
+		var card: Dictionary = {"n": 1, "kind": "deduction", "text": "a case", "supports": [], "conclusion": {"type": "evil", "a": about.id}}
+		var res: Dictionary = Reply.evaluate(w, evil, card, [], 0.75 if town else 1.0, true)
+		return {"stance": str(res.dialogue.stance), "text": str(res.lines[0].text)}
+	var fresh := func() -> void:
+		evil.heard.clear()
+		evil.dialogue_memory.erase("case_answers")
+		mine.same = false
+		w.open_meeting()
+	# 1. It breaks cover to turn a case down; put again, its good self comes round to turning it down too.
+	fresh.call()
+	check(tell.call(demon, "partial", 0.0, false).stance == "reject", "in private it breaks cover to turn down a case against its Demon")
+	check(tell.call(demon, "reject", 0.99).stance == "reject", "its good self now turns it down too: it doesn't half-agree instead")
+	check(tell.call(demon, "partial", 0.99).stance == "reject", "nor when its good self wavers back to what it thought at first")
+	# 2. A half-agreement forced by what it said aloud lasts for that meeting alone.
+	fresh.call()
+	check(tell.call(demon, "reject", 0.0).stance == "reject", "at a meeting it turns the case down")
+	Evil.note_said(w, evil, demon.id, "against")
+	var forced: Dictionary = tell.call(demon, "reject", 0.99)
+	check(forced.stance == "partial", "having spoken against them since, it half-agrees")
+	w.open_meeting()
+	check(tell.call(demon, "reject", 0.99).stance == "reject", "the next meeting it turns the case down again")
+	# Nor is it kept where its good self has changed its mind, and there's no earlier answer left to stand by (the third review).
+	fresh.call()
+	check(tell.call(demon, "accept", 0.99, false).stance == "partial", "in private it half-agrees where its good self accepts")
+	for k in evil.dialogue_memory.case_answers:   # injected: as if too exposed to break cover the first time
+		evil.dialogue_memory.case_answers[k] = {"stance": "accept", "special": "", "mine": "accept"}
+	Evil.note_said(w, evil, demon.id, "against")
+	check(tell.call(demon, "reject", 0.0).stance == "partial", "its good self now turns it down, but it has spoken against them: it half-agrees")
+	w.open_meeting()
+	check(tell.call(demon, "reject", 0.0).stance == "reject", "and turns it down at the next meeting")
+	# Standing by an answer isn't weighed again: for a Minion not worth breaking cover for now, it keeps to the one it gave.
+	fresh.call()
+	tell.call(cast.minion, "accept", 0.0, false)
+	for k in evil.dialogue_memory.case_answers:   # injected: as if it had been worth it the first time
+		evil.dialogue_memory.case_answers[k] = {"stance": "reject", "special": "", "mine": "accept"}
+	check(tell.call(cast.minion, "accept", 0.0, false).stance == "reject", "an answer it stands by isn't weighed afresh")
+	# 3. Nor does it call that forced answer unchanged, whichever of its answers it takes.
+	fresh.call()
+	tell.call(demon, "reject", 0.0)
+	Evil.note_said(w, evil, demon.id, "against")
+	mine.same = true
+	var again: Dictionary = tell.call(demon, "reject", 0.99)
+	var same_line: String = str(Presentations.render_evil_override(w, evil, {"type": "evil", "a": demon.id}, "partial", false, true, "town", "x", {}).text)
+	check(again.stance == "partial" and again.text == forced.text and again.text != same_line, "a forced half-agreement isn't \"the same as before\": %s" % again.text)
+	fresh.call()
+	tell.call(demon, "accept", 0.0)   # breaks cover to turn it down
+	Evil.note_said(w, evil, demon.id, "against")
+	mine.same = true
+	again = tell.call(demon, "accept", 0.0)
+	check(again.stance == "accept" and again.text != "MINE.", "nor its good self's answer, where it gave another before: %s" % again.text)
+	# 4. "I'm already convinced" only of what it has agreed to.
+	var soul = w.living_good().filter(func(m): return m != cast.good)[0]
+	fresh.call()
+	check(tell.call(soul, "reject", 0.99, false).stance != "accept", "a case against a good soul, not agreed to")
+	var claim: Dictionary = {"type": "evil", "a": soul.id}
+	var convinced := func() -> bool: return bool(Reply._evil_mask(w, evil, claim, Reply._agreed_before(evil, claim)).get("already", false))
+	check(not convinced.call(), "it isn't already convinced by another like it")
+	fresh.call()
+	check(tell.call(soul, "accept", 0.0, false).stance == "accept" and convinced.call(), "once it has agreed to one, it is")
+	w.decision_draw_override = Callable()
