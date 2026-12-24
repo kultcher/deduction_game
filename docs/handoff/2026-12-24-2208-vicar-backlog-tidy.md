@@ -12,6 +12,7 @@ Seneschal's calls, which Michael left to its judgment (Dec 24), except where a l
 - **Voting:** tactical voting is cleared for a test, not to merge (Michael, Dec 24).
 - **Archived:** the Nov 20 "Priorities" paragraph, which the Priority section replaced.
 - **scoring.md:** no "possible score" for now (Michael, Dec 24).
+- **progression.md:** says the archive is built and where profiles went.
 
 No new items. The hold on work outside Priority is as it was.
 
