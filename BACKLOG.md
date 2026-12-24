@@ -13,13 +13,8 @@ Dec 23). Each priority item goes to Michael through Seneschal before it's built,
 design work. It stays for everything else, the held Brute included.
 
 **Priority (Michael, Dec 23):** the items in the [Priority section](#priority-michael-dec-23)
-come first. What's left: five of the six moved there on Dec 23, and the Brute (held).
-
-**Priorities (Michael, Nov 20 reprioritization):** clear section 2 (small features and
-tuning) as far as possible, plus "Graded gossip". The rest of sections 3 and 4 waits.
-(Nov 20, later: "Insight helps an NPC notice…" moved into the deferred "What does Insight do
-now?".) Each lead has
-its owners and order from Seneschal.
+come first. Six items: four left from Dec 23, the scoring system (Michael
+started it, Dec 24), and the Brute (held).
 
 **State of play (Nov 16):** the connections belief model is on in play, and since purge
 phase 3 (Nov 18) it's the only one (design and spec in [docs/belief_model.md](docs/belief_model.md)).
@@ -31,11 +26,11 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 **Contents** (every open item, by section; closed ones are in BACKLOG_COMPLETED.md, open-ended ones in BACKLOG_EXPLORATION.md; `*` = in progress)
 
 - [Priority (Michael, Dec 23)](#priority-michael-dec-23)
-  1. Workshop cleanup and refinement *
+  1. Making more Workshop choices count (on hold)
   2. Count-aware voting, and the vote's presentation *
-  3. The case archive *
-  4. Storyteller: tailored evil bluff selection
-  5. Gift doubt for readings the judge doesn't check
+  3. Storyteller: tailored evil bluff selection
+  4. Gift doubt for readings the judge doesn't check *
+  5. Scoring system *
   6. The Brute, merged (held)
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
@@ -59,8 +54,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   6. Learning resources: Diabologue polish and later tutorials
   7. Player toolbox
   8. The case history
-  9. Scoring system *
-  10. Storyteller/director and solvability check
+  9. Storyteller/director and solvability check
 - [Release readiness](#release-readiness)
   1. Platforms and resolution
   2. Conversation option buttons overflow at 1280×800
@@ -97,38 +91,17 @@ step 4.
 
 ## Priority (Michael, Dec 23)
 
-**Michael, Dec 23.** Six items were moved here from the sections below, in the order Michael gave, not ranked. The podium answer and
-Workshop tabs are built and closed. Each goes to Michael through Seneschal before it's built, since some still need design work. The Brute stays
-here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
+Michael moved six items here on Dec 23, and the scoring system joined them on Dec 24. They aren't ranked. The podium answer, Workshop
+tabs, most of the Workshop cleanup and the case archive are built and closed, as is the Dec 11 slate (BACKLOG_COMPLETED.md).
+Each item goes to Michael through Seneschal before it's built, since some still need design work. The Brute stays here, held.
 
-1. **Workshop cleanup and refinement** (Michael, Dec 20).
-   - Remove or merge some of the more niche premises.
-   - Communicate the Workshop's shortcuts to the player. Built, Dec 24: a "?" list, the Diabologue, and beside
-     the right-click entries.
-   - Make clear when, and whether, selecting things on cards matters.
-   - Include built-in assumptions as cards automatically. For example, when a case cites evidence
-     from someone the Demon killed, add their death card, to show it's being weighed.
-   - Remove "Test juror" and other systems-level wording from what the player reads (Michael,
-     Dec 21). Built, Dec 24.
-   - Remove the answer/inspect option on cards, with its plumbing (Michael, Dec 21). Built, Dec 24.
+1. **Making more Workshop choices count** (what's left of "Workshop cleanup and refinement"; the rest is built and closed, Dec 24).
+   - **When a choice will count** (Michael, Dec 24): a pick counts if its card is in the case and the player's answer makes
+     the case's claim clearly more likely (half again, in odds). It's worth 0.5 at the top, for "X is evil" and "X is good"
+     alike.
+   - **On hold: not cleared to build.**
 
-   **Decided (Michael, Dec 23):**
-   - **Two premises removed:** "is not the Demon" and "has readings that don't fit together" (this
-     reverses Nov 20 for the second). Built in #1348.
-   - **"X holds a Burden"** replaces "carries a hidden burden" and "is Marked", and names the specific
-     burden. Its strength comes from the evidence, and backing one holder counts against anyone else
-     holding that burden. Built in #1382.
-   - **Card choices that don't change strength** stay as they are. A gold outline shows whenever an
-     unmade choice would count. The longer aim is to make more choices count.
-   - **When a choice will count** (Michael, Dec 24; **not cleared to build**): a pick counts if its card is in the case and
-     the player's answer makes the case's claim clearly more likely (half again, in odds). It's worth 0.5 at the top, for "X is
-     evil" and "X is good" alike.
-   - **Built-in assumptions show as cards:** Demon kills, Demon attacks a ward stopped, people proven
-     innocent, and public role claims. They look distinct and say why they're there. They can be
-     minimised to a tab on the card, but not removed.
-   - **Double-click** opens a card's matching tool, or starts a link on standard cards.
-
-   Owners **Quill** (the Workshop and the Test juror), with **Herald** (the UI). `[decided]`
+   Owner **Quill**, with **Herald** (the UI). `[decided]`
 
 2. **Count-aware voting, and the vote's presentation** (Michael, Dec 20).
    - **A more reactive tally:** voters watch how others intend to vote and change their decisions.
@@ -139,39 +112,12 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
    **Design note:** [docs/design/voting.md](docs/design/voting.md) (Michael and Vicar, Dec 23). Exploratory: anything that
    changes a vote is tested first. Presentation comes first, then tactical voting, then peer pressure; "wanting a hanging"
    is an option for later. **Step 1 is built (Dec 24; #1390, #1396):** raised
-   hands, waffling and two tallies, with no change to votes.
+   hands, waffling and two tallies, with no change to votes. **Step 2, tactical voting, is cleared for a test** (Michael, Dec 24),
+   with Beadle. It isn't cleared to merge. Peer pressure comes after.
 
    Owners **Beadle** (votes), with **Herald** (the tally's presentation). `[decided: direction]`
 
-3. **The case archive** (Michael, Nov 21; spec Dec 23): past cases are kept, with lifetime figures, and each
-   can be replayed through the grim reveal. It no longer waits for the progression design note.
-   - **Profiles:** per-user profiles are coming, and cases will belong to one. Files already go in a
-     profile's folder, with one default profile for now.
-   - **Summary:** total cases, wins and losses, win percentage; "Best Ally" (the town role the player
-     most often wins with) and "Worst Enemy" (the evil role tied to the most losses). Perhaps also
-     nominations and votes against good and evil, times a lookout caught the Demon, and end-of-game
-     figures such as minds changed.
-   - **Each case:** seed, script name, population and Storyteller setting; won or lost, how and on which
-     day, and on a good win how many of each side were left alive; a button to see a Dynamic script; a
-     button to replay the grim reveal; and a "Details" dropdown with everyone's true role and icon, the
-     Demon's bluffs, and which ones evil used.
-   - **Left out:** the tutorial, headless and test games.
-   - **Status:** built: saving each finished case, its reveal, the Past Cases screen and
-     importing old logs. Per-user profiles are still to come.
-   - **Rules (Michael, Dec 23):** every attempt at a case is kept, but only the first counts toward the
-     figures (the same seed, town size and script). Unfinished cases aren't kept. Old logs are
-     imported, marked as such, without the reveal button.
-   - **Also on each case:** date played, "Play this case again", the player's notes, a favourite star,
-     and final guesses beside the truth. The list filters by script, result and Storyteller.
-   - **Also in the summary:** Fastest Catch (the earliest day the Demon was hanged), The One That Got
-     Away (losses where the player had named the Demon), Unluckiest Soul (who dies most), Best Liar
-     (the most lies by one person in a case), win streaks, and the record for each script. Best Ally and
-     Worst Enemy go by win or loss rate, with at least three games together, for people as well as
-     roles. Left out: Closest Call and Most Fooled By.
-
-   Owner **Herald**. In progress: storage (#1343), the Past Cases screen (#1350) and importing old logs (#1360) are built. Herald closes it, or says what's left. [decided: direction]
-
-4. **Storyteller: tailored evil bluff selection** (Michael, Dec 21). The Storyteller chooses evil's
+3. **Storyteller: tailored evil bluff selection** (Michael, Dec 21). The Storyteller chooses evil's
    bluffs to suit the case, instead of leaving them to the deal's draw.
 
    **Decided (Michael, Dec 23):**
@@ -185,14 +131,27 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
 
    Owner **Beadle** (evil's bluffs), with **Lantern** (the Storyteller's choices). `[decided: direction]`
 
-5. **Gift doubt for readings the judge doesn't check** (Lantern's proposal; Michael accepted,
+4. **Gift doubt for readings the judge doesn't check** (Lantern's proposal; Michael accepted,
    Nov 19). `OwnGiftDoubt` asks whether a reading's content holds, so it never fires for
    readings that hold in every world: a Warden's quiet night, a Lamplighter's count, a Night
    Watch list, a Psychologist's or Sexton's reading, or a Medium's relayed transmission. That
    was about 40% of own readings in the Nov 19 measurement. Their clash is weighed through
    movement, or not at all. Extending the doubt there would use the movement factor's own
    "this list or guard was broken" posterior. Owner Lantern. Kept in BACKLOG (Michael, Dec 20):
-   minor, but a gap worth closing. Checked Dec 20: not built. **[open]**
+   minor, but a gap worth closing. Checked Dec 20: not built. **Lantern's Lamplighter PR (Dec 24) covers part of it;** once it
+   merges, Lantern closes this or says what's left. **[open]**
+
+5. **Scoring system** (moved here Dec 24): a score at the end of each case, and why the player lost. **Michael started it on Dec 24.** Herald
+   is building the framework: a score screen between the grim reveal and the final tabbed screen, and the score in Past Cases.
+   - **Only the actual score for now,** with no "possible score" (Michael, Dec 24). The numbers are placeholders.
+   - **What it scores:** identification credit (separating evil alignment, the exact Minion gift and a useful execution), the
+     accuracy of guesses, and why the player lost (wrong read, missed, never available, failed to persuade). Confidence marks were
+     dropped (Michael, Nov 20).
+   - It absorbs the removed voting prompt and the Scion credit rule. (61251: Jory identified as evil but guessed Breathstealer;
+     executing the Revenant turned the last good NPC.)
+   - **Design note:** [docs/design/scoring.md](docs/design/scoring.md).
+
+   Owner **Herald**. In progress. `[decided: direction]`
 
 6. **The Brute, merged** (merged by Michael, Dec 11, from section 6 items 1 and 2 and section 2's Cases item 4). Brute kill scoring (hexes): **Lantern** (Michael, Dec 11), with the hunts. **Held, unchanged (Michael, Dec 15).**
 
@@ -296,7 +255,7 @@ Nothing open. The last item, Log hiding and unhiding a card, was built Dec 24 (H
   Owners: **Herald** (the lines), with **Beadle** (evil's bluff). `[open]`
 - **People say what they think about who holds the burden** (Michael, Dec 23). New lines for townsfolk's
   views on who the burden holder is, in conversation and wherever else it fits. It follows "X holds a
-  Burden" (Quill, in the Workshop cleanup), since that settles how easily a listener's view of the holder
+  Burden" (built, #1382), since that settles how easily a listener's view of the holder
   can be read. The hold on new work applies. Owners: **Beadle** (when they say it), with **Herald**
   (wording). `[decided: direction]`
 
@@ -440,25 +399,16 @@ Nothing open. The last item, Log hiding and unhiding a card, was built Dec 24 (H
     [docs/design/progression.md](docs/design/progression.md). Score gives XP and levels,
     which unlock characters, roles, tools, perks and challenges. Two tool slots, and tools
     generate cards. Tool and perk pitches are listed, all with placeholder names.
+  - **Per-user profiles** (Michael, Nov 21 and Dec 23; moved from the case archive, Dec 24). Progress lives in a profile, and so
+    will saved cases. The archive already keeps them in a profile's folder, with one default profile for now. `[decided: direction]`
 
 - **The case history** (Michael's idea, Nov 27): a post-game breakdown, possibly built on the
   logging. The player's influence in it is designed in
   [docs/design/player_influence.md](docs/design/player_influence.md) (#1069), and its first
   screen, "Your hand in it" on the reveal, is built (#1081, #1083, #1086, #1109).
-  The archive it was merged with (Michael, Dec 20) is a Priority item since Dec 23.
+  The archive it was merged with (Michael, Dec 20) is built and closed (Dec 24).
 
   Owner **Herald**. [decided: direction]
-
-- **Scoring system:** identification credit (separating evil alignment, the exact minion
-  gift and a useful execution), accuracy of guesses with confidence, and why the player
-  lost (wrong read / missed / never available / failed to persuade). Absorbs the removed
-  voting prompt and the Scion credit rule. (61251: Jory identified as evil but guessed
-  Breathstealer; executing the Revenant turned the last good NPC.)
-  - **In progress (Michael, Dec 24):** Herald is building the framework: a score screen between the grim reveal and the final
-    tabbed screen, and the score out of the possible score in Past Cases. The numbers are placeholders. Design note:
-    [docs/design/scoring.md](docs/design/scoring.md). "With confidence" above was dropped (Michael, Nov 20).
-
-  Owner **Herald**. `[decided: direction]`
 
 - **Storyteller/director and solvability check:** Phase 1 gentle deal curation (`#732`–`#751`) and
   Phase 2 Friendly/Balanced/Spiteful director (`#843`–`#860`) are built. Still open: checking that a
