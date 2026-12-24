@@ -36,14 +36,39 @@ static func save(id: String, when: int, snapshot: Dictionary, dir: String = defa
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
 	var head: Dictionary = {"id": id, "played_at": when}
 	head.merge(snapshot.facts)
+	var before = _line(id, 0, dir)
+	if before != null and before.has("favorite"):
+		head["favorite"] = before.favorite   # the player's star, which the snapshot doesn't know
+	return _write(id, JSON.stringify(head, "", false, true), JSON.stringify(snapshot.reveal, "", false, true), dir)
+
+
+## Stars a case, or takes the star off (Michael, Dec 23). Its reveal is copied over as it stands.
+static func set_favorite(id: String, on: bool, dir: String = default_dir()) -> bool:
+	var head = _line(id, 0, dir) if _active(dir) else null
+	if head == null:
+		return false
+	head["favorite"] = on
+	var f := FileAccess.open(_path(id, dir), FileAccess.READ)
+	f.get_line()
+	var reveal_line: String = f.get_line()
+	f.close()   # Windows can't move the new file over one that's still open (review of #1350)
+	return _write(id, JSON.stringify(head, "", false, true), reveal_line, dir)
+
+
+static func _write(id: String, head: String, reveal_line: String, dir: String) -> bool:
 	var path: String = ProjectSettings.globalize_path(_path(id, dir))
 	var f := FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_line(JSON.stringify(head, "", false, true))
-	f.store_line(JSON.stringify(snapshot.reveal, "", false, true))
-	var ok: bool = f.get_error() == OK
+	f.store_line(head)
+	f.store_line(reveal_line)
 	f.close()
+	# Measured once it's closed: a full disk can fail only as the last of it is written out, and a
+	# cut-off file mustn't replace a good one (review of #1350).
+	var written := FileAccess.open(path + ".tmp", FileAccess.READ)
+	var whole: int = head.to_utf8_buffer().size() + reveal_line.to_utf8_buffer().size() + 2
+	var ok: bool = written != null and written.get_length() == whole
+	written = null
 	if not ok:
 		DirAccess.remove_absolute(path + ".tmp")
 		return false

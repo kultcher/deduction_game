@@ -63,8 +63,16 @@ func _init() -> void:
 	check(not rf.is_empty(), "a listener that saw a good soul out off its own block, and an evil member to vouch")
 	if not rf.is_empty():
 		var rw = rf.g.w
+		# With a Changeling on the script the listener may allow that its own glimpse was a stolen face (the
+		# seeded roll in Social._guilt_from_share), and then there's no catch. Set both ways here, so the check
+		# is of the judge and not of which town the search lands on.
+		var roll: String = "face_aside_other:%s:%s:%d" % [rf.liar, rf.who, rf.night]
+		rw.by_id[rf.listener].dialogue_memory[roll] = true
 		var real: Dictionary = Social.vouch_lie_guilt(rw, rw.by_id[rf.listener], rf.liar, rf.who, rf.night)
 		check(not real.is_empty() and float(real.guilt) > 0.0, "seed %d: saw them out elsewhere; the judge finds the vouch false (%s)" % [rf.seed, str(real.get("guilt", "none"))])
+		if "changeling" in rw.case_script.minions:
+			rw.by_id[rf.listener].dialogue_memory[roll] = false
+			check(Social.vouch_lie_guilt(rw, rw.by_id[rf.listener], rf.liar, rf.who, rf.night).is_empty(), "allowing it may have been a stolen face: no catch")
 	var l2 = goods[3]
 	l2.beliefs.append({"kind": "saw", "who": d.id, "loc": "", "block": str(d.home_block), "day": 1, "phase": C.NIGHT, "how": "window", "detail": "leaving_home"})
 	check(Social.vouch_lie_guilt(w, l2, s.id, d.id, 1).is_empty(), "a glimpse on their own block may be them leaving home: no catch")

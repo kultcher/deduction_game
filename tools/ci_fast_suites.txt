@@ -33,6 +33,7 @@ test_card_filing
 test_card_font
 test_card_wording_fixes
 test_carried_answers
+test_case_assumptions
 test_case_eval
 test_case_metrics_dead
 test_case_reply_vote
@@ -183,6 +184,7 @@ test_owned_outing_defence
 test_pacing
 test_paper_puppet
 test_partial_vote_reply
+test_past_cases
 test_peer_role_gossip
 test_place_icons
 test_planter_cooldown
@@ -317,6 +319,7 @@ test_warden_saves
 test_wave_once
 test_withdraw_ui
 test_withheld_cost
+test_witness_window_alibi
 test_wording_23973
 test_wording_89077
 test_workshop

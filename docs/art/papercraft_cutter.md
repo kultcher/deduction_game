@@ -219,6 +219,10 @@ Her hair is pinned up, so only her head, eyes, mouth and earrings move.
   it. The tuft on his chin looks best dropping about 4 px with the open mouths.
 - **A full beard is one layer in front of the face,** dropping 5 to 7 px with the open mouths. The moustache is
   another, in front of the mouth, and stays still. Trace the beard a little wide, or its rim is left on the collar.
+- **A mouth framed by a beard keeps its corners.** `u0` and `u1` narrow the whole mouth, which suits an "oh" on open
+  skin. Inside a beard, use `gap=(from, to)` instead: the lips stay full width and only the opening narrows.
+- **A mouth opens widest under the nose.** Flip the `opening` curve for a character who faces left, or they talk
+  out of one side of the mouth.
 - **Glasses are one still layer** in front of the eyes, lids and lashes.
 - **Run the neck well up under the ear and back hair,** or the background shows there when the head tilts.
 
