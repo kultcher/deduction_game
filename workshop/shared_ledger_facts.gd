@@ -85,7 +85,7 @@ static func _firsthand(fact: Dictionary, card: Dictionary, fact_owners: Array, l
 	return false
 
 ## Who passed a reading on to this listener, if they never heard it from its reader: {passer: when they
-## said it}. Empty when they heard it from the reader too, or can't be sure who said it. Any of these
+## said it, and "last" when they last did if they said it again}. Empty when they heard it from the reader too, or can't be sure who said it. Any of these
 ## people may have made it up, whoever it's about, so where all of them are evil it says nothing of its
 ## reader (Michael, Dec 23; seed 3003: the Demon gave the late Nisha a reading they never had, and the
 ## real Augur took Nisha for the liar). What the player presents counts as the player heard it.
@@ -116,15 +116,30 @@ static func passers(fact: Dictionary, fact_owners: Array, ledger: Dictionary, pr
 			for receipt in presented.get("evidence", []):
 				if str(receipt.get("id", "")) == str(fact.id):
 					for heard in receipt.get("disclosures", []):
-						told[str(heard.get("via", ""))] = heard.get("at", {})
+						_also_told(told, str(heard.get("via", "")), heard.get("at", {}))
 		for via in told:
 			if str(via) in ["", source, "player", "town"]:
 				return {}
-			if not out.has(via):
-				out[via] = Assess.Evidence.stamp(told[via])
+			_also_told(out, via, told[via])
+			_also_told(out, via, told[via].get("last", told[via]))
 		if told.is_empty():
 			return {}
 	return out
+
+## Adds a telling by `via` to `tellings`, {who: when they first said it, and "last" when they last did}.
+static func _also_told(tellings: Dictionary, via: String, at: Dictionary) -> void:
+	var said: Dictionary = Assess.Evidence.stamp(at)
+	var when := func(d: Dictionary) -> int: return Assess.Chronology.tick(d)
+	if not tellings.has(via):
+		tellings[via] = said
+		return
+	var had: Dictionary = tellings[via]
+	var had_last: Dictionary = had.get("last", had)
+	var first: Dictionary = said if when.call(said) < when.call(had) else {"day": had.day, "phase": had.phase}
+	var last: Dictionary = said if when.call(said) > when.call(had_last) else {"day": had_last.day, "phase": had_last.phase}
+	tellings[via] = first.duplicate()
+	if when.call(last) > when.call(first):
+		tellings[via]["last"] = last
 
 ## Premises pass step 2: a presented "X holds secret S" premise (the root, or a premise
 ## inside the case) is the player's word: one card per (X, S), a secret reading of X alone

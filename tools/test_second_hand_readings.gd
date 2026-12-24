@@ -92,6 +92,12 @@ func _heard_from() -> void:
 	check(not eff.is_empty() and int(eff.dropped) == 1, "the judge holds it")
 	Mind.apply_info(w, l, r, e, 0.5, b.id)
 	check(_passers(l, eid).size() == 2, "passed on by a second person: both")
+	var first_day: int = w.day
+	w.day += 1
+	Mind.apply_info(w, l, r, e, 0.5, a.id)
+	var again: Dictionary = _passers(l, eid)
+	w.day = first_day
+	check(int(again[a.id].day) == first_day and int(again[a.id].get("last", {}).get("day", -1)) == first_day + 1 and not again[b.id].has("last"), "repeated the day after: when they first said it and when they last did")
 	Mind.apply_info(w, l, r, e, 0.5, r.id)
 	check(_passers(l, eid).is_empty(), "then told by the reader too: heard from its reader")
 	Seeds.cards_effect(g, l.id, [r.id], func(_c): return false)
@@ -101,6 +107,18 @@ func _heard_from() -> void:
 	Mind.apply_info(w, l, r, e, 0.5, "", false, true)
 	Mind.apply_info(w, l, r, e, 0.5, a.id, false, true)
 	check(_passers(l, eid).is_empty(), "told the town by the reader, then repeated by someone else: heard from its reader")
+
+	# Told unnamed by two people first, then named by a third: one reading, passed on by all three (Codex on #1376).
+	var third: Array = w.living_good().filter(func(x): return not x in [r, l, b])
+	if not third.is_empty():
+		l.ledger = blank.duplicate(true)
+		Mind.apply_info(w, l, r, e, 0.5, b.id, true)
+		Mind.apply_info(w, l, r, e, 0.5, third[0].id, true)
+		Mind.apply_info(w, l, r, e, 0.5, a.id, false, true)
+		var all: Dictionary = _passers(l, eid)
+		check(all.size() == 3 and all.has(a.id) and all.has(b.id) and all.has(third[0].id), "told unnamed by two people, then named by a third: all three passed it on")
+		Mind.apply_info(w, l, r, e, 0.5, r.id)
+		check(_passers(l, eid).is_empty(), "and once the reader tells it, it's theirs")
 
 	# Private gossip, down the game's own path: it tells the reader's gift too, as the same receipt (Codex on #1376).
 	# The reader is made dead for the telling, as only a dead reader's name goes with a reading passed on.
@@ -123,6 +141,11 @@ func _heard_from() -> void:
 		shown["disclosures"] = [{"at": {"day": w.day, "phase": "afternoon"}, "via": via, "public": false}]
 		return {"5": {"evidence": [shown]}}
 	check(_passers(l, eid, heard.call(b.id), ["case:5"]).size() == 2, "the player heard it from a third person: two passers")
+	# The player heard the same person say it on two later days, the later one listed first.
+	var twice: Dictionary = heard.call(a.id)
+	twice["5"].evidence[0].disclosures = [{"at": {"day": w.day + 2, "phase": "evening"}, "via": a.id, "public": true}, {"at": {"day": w.day + 1, "phase": "evening"}, "via": a.id, "public": true}]
+	var told: Dictionary = _passers(l, eid, twice, ["case:5"])
+	check(told.keys() == [a.id] and int(told[a.id].day) == w.day and int(told[a.id].get("last", {}).get("day", -1)) == w.day + 2, "the same person, heard by the player on two later days: their first telling and their last")
 	check(_passers(l, eid, heard.call(r.id), ["case:5"]).is_empty(), "the player heard it from the reader: not second-hand")
 
 
@@ -134,6 +157,12 @@ func _masks() -> void:
 	check(not Roles.passers_evil({"evil": 1}, plain) and not Roles.passers_evil({"evil": 6}, plain) and Roles.passers_evil({"evil": 3}, plain), "made up only where every passer is evil")
 	var cursed: PackedInt32Array = Roles.passed_masks({"people": people, "chronology": {"curse": {"from": 12, "until": 16}}}, card)
 	check(Roles.passers_evil({"evil": 1, "converted": 1}, cursed) and not Roles.passers_evil({"evil": 2, "converted": 0}, cursed), "a turned soul could make it up only while turned")
+	# The same person telling it twice, once while turned: either way round, they also told it as themselves.
+	var twice := func(first: int, last: int) -> bool:
+		var c := {"kind": "report", "source": "r", "passed_by": {"p": {"day": first, "phase": "evening", "last": {"day": last, "phase": "evening"}}}}
+		return Roles.passers_evil({"evil": 0, "converted": 0}, Roles.passed_masks({"people": people, "chronology": {"curse": {"from": 12, "until": 16}}}, c))
+	check(not twice.call(3, 4) and not twice.call(2, 3) and Roles.passers_evil({"evil": 0, "converted": 0}, Roles.passed_masks({"people": people, "chronology": {"curse": {"from": 12, "until": 20}}}, {"kind": "report", "source": "r", "passed_by": {"p": {"day": 3, "phase": "evening", "last": {"day": 4, "phase": "evening"}}}})),
+		"told while turned and again as themselves, in either order: not made up; told only while turned: made up")
 	check(Roles.passed_masks({"people": people}, {"kind": "report", "source": "r"})[0] == 0, "a reading heard from its reader has no passers")
 
 
