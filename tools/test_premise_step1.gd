@@ -151,8 +151,8 @@ func _movement_notes() -> void:
 	var ev = {"movement": ["Seen elsewhere: %s's sighting on night 1 places them away from the victim." % other.name]}
 	var assessment = {"case_eval": ev, "reasoning": {"status": "provisional"}, "agreement": 0.7, "path_kind": "reading"}
 	var view = {"listener": {"reasoning_mode": "full"}}
-	var killer = Presentations.render_workshop_reply(g.w, n, {"type": "evil", "a": other.id}, [other.id], assessment, view, {}, "accept", false, false, "Those reports convince me.", {})
-	var marked = Presentations.render_workshop_reply(g.w, n, {"type": "marked", "a": other.id}, [other.id], assessment, view, {}, "accept", false, false, "Those reports convince me.", {})
+	var killer = Presentations.render_workshop_reply(g.w, n, {"type": "evil", "a": other.id}, [other.id], assessment, view, {}, "accept", false, false, "Those reports convince me.", {}, null, "", {"kind": "movement", "cards": [], "up": true})
+	var marked = Presentations.render_workshop_reply(g.w, n, {"type": "marked", "a": other.id}, [other.id], assessment, view, {}, "accept", false, false, "Those reports convince me.", {}, null, "", {"kind": "movement", "cards": [], "up": true})
 	check(killer.text.length() > marked.text.length(), "the 'seen elsewhere' note follows a killer-side premise (%d chars) but not a Marked premise (%d)" % [killer.text.length(), marked.text.length()])
 
 func _preview_hint() -> void:

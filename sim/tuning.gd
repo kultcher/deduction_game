@@ -1890,6 +1890,9 @@ class Workshop:
 		"meeting": 0.6,
 		"nomination": 0.5,
 	}
+	## How much of what moved a listener one cause must have done to be named as the reason in its reply; failing
+	## that, the biggest two between them (workshop/reply_reason.gd). A half, approved by Michael, Dec 23.
+	const REPLY_MAIN_CAUSE = 0.5
 	const STANCE_MOVE = {
 		"accept": 0.06,
 		"partial": 0.02,
