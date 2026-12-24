@@ -37,6 +37,7 @@ blink_every = Vector2(3, 7)
 mouth_rate = 7.0
 tempo = 0.75
 breeze = 0.7
+resting_smile = Vector2(9, 6)
 gaze_range = Vector2(0.55, 0.3)
 gaze_back = 0.0
 line_gestures = false

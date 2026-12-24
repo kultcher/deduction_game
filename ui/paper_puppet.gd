@@ -29,6 +29,7 @@ extends Node2D
 
 const BEND_SHADER = preload("res://ui/puppets/bend.gdshader")
 const LID_SHADER = preload("res://ui/puppets/lid.gdshader")
+const SMILE_SHADER = preload("res://ui/puppets/smile.gdshader")
 const SHADOW_SHADER = """shader_type canvas_item;
 uniform float radius = 4.0;
 uniform float strength = 0.35;
@@ -92,11 +93,55 @@ var blink_start = -1.0
 ##         face features further than the hair, which reads as the face tipping down;
 ##   shrug: the head settles and pieces with `shrug` metadata ([offset px, degrees, stretch])
 ##          rise.
+##   brow: the brows jump up (gesture_brow px at 1);
+##   dip:  a small nod: the whole head dips and tips forward a touch.
 const GESTURES = {
+	"brows": {"brow": [[0.0, 0.0], [0.13, 1.0], [0.5, 1.0], [0.85, 0.0]]},
+	"small_nod": {"dip": [[0.0, 0.0], [0.2, 1.0], [0.42, 0.15], [0.62, 0.7], [1.0, 0.0]]},
 	"nod": {"nod": [[0.0, 0.0], [0.22, 1.0], [0.42, 0.25], [0.62, 0.8], [0.95, 0.0]]},
 	"tilt": {"tilt": [[0.0, 0.0], [0.5, 1.0], [1.7, 1.0], [2.4, 0.0]]},
 	"shrug": {"shrug": [[0.0, 0.0], [0.3, 1.0], [0.65, 1.0], [1.15, 0.0]], "tilt": [[0.0, 0.0], [0.35, 0.35], [0.7, 0.35], [1.15, 0.0]]},
 }
+# Moods (Limner, Dec 24, an experiment): set_mood("warm" | "harsh" | "concerned" | "sorrowful" |
+# "neutral") eases the face into an expression and holds it. The same five cues as the old
+# portraits (docs/cast_expression_guide.md), made from the pieces every rig already has.
+##   lift:  the brows rise (canvas px);
+##   knit:  the brows' inner ends drop (degrees); negative raises them, a worried look;
+##   lids:  how far the lids rest shut, 0..1;
+##   meet:  how far the eyes turn from the drawn gaze to the viewer, 0..1; down: they lower (px);
+##   bow:   the head tips forward (degrees; negative pulls back); sink: it settles (px);
+##   smile: the mouth's corners rise (px; negative falls).
+const MOODS = {
+	"neutral": {},
+	"warm": {"lift": 6.0, "knit": -5.0, "lids": 0.05, "meet": 0.62, "bow": -0.8, "smile": 9.0},
+	"harsh": {"lift": -6.0, "knit": 10.0, "lids": 0.14, "meet": 0.62, "bow": 1.6, "smile": -3.0},
+	"concerned": {"lift": 5.0, "knit": -11.0, "meet": 0.5, "bow": -1.6, "smile": -4.0},
+	"sorrowful": {"lift": 1.0, "knit": -10.0, "lids": 0.36, "down": 5.0, "bow": 3.2, "sink": 4.0, "smile": -4.0},
+}
+## How strongly this character shows a mood (1 = as above).
+@export var mood_scale = 1.0
+## The smile already in the drawn mouth: how far its corners sit up (negative for a frown), and how much
+## further the one on the cheek side does, canvas px. A mood that goes against it takes it out first, or a
+## character who smiles at rest looks smug when they grieve.
+@export var resting_smile = Vector2.ZERO
+## The same for brows drawn raised in the middle (negative degrees): harsh takes this out first.
+@export var resting_knit = 0.0
+var mood = "neutral"
+var _mood = {"lift": 0.0, "knit": 0.0, "lids": 0.0, "meet": 0.0, "down": 0.0, "bow": 0.0, "sink": 0.0, "smile": 0.0, "slant": 0.0}
+var _facing = 0.0                   # -1 looks left, 1 looks right (from the irises)
+
+func set_mood(name: String) -> void:
+	mood = name if MOODS.has(name) else "neutral"
+
+func _ease_mood(delta: float) -> void:
+	for k in _mood:
+		var to: float = MOODS[mood].get(k, 0.0) * (1.0 if k == "meet" else mood_scale)
+		if k in ["smile", "slant"] and float(MOODS[mood].get("smile", 0.0)) * resting_smile.x < 0.0:
+			to -= resting_smile.x if k == "smile" else resting_smile.y
+		if k == "knit" and to > 0.0:
+			to -= resting_knit
+		_mood[k] = lerpf(_mood[k], to, 1.0 - exp(-delta * 7.0))
+
 @export_group("Gestures")
 ## Whether a new line may bring a gesture (ui/puppet_portrait.gd on_line). Off for Agnes and
 ## Constance: Michael isn't sold on the larger head movements (Dec 22).
@@ -106,7 +151,9 @@ const GESTURES = {
 @export var gesture_head_shrug = Vector2(0.0, 6.0)  ## head settles this far at a full shrug
 var gesture = ""
 var gesture_at = -10.0
-var _ch = {"tilt": 0.0, "nod": 0.0, "shrug": 0.0}
+@export var gesture_brow = 9.0         ## brow lift at a full raise, canvas px
+@export var gesture_dip = Vector2(7.0, 1.3)  ## a small nod: px down, degrees forward
+var _ch = {"tilt": 0.0, "nod": 0.0, "shrug": 0.0, "brow": 0.0, "dip": 0.0}
 
 ## Reduced motion (the game's setting): no sway, drift, glances or gestures; she still blinks
 ## and her mouth still moves as she talks.
@@ -186,6 +233,12 @@ func _collect(node: Node) -> void:
 ## The shader for a bending curl or a sliding eyelid. Made here, not saved in the scene, so two
 ## copies of a puppet never share one.
 func _add_material(s: Sprite2D) -> void:
+	if s.has_meta("gaze") and _facing == 0.0:
+		_facing = -signf(Vector2(s.get_meta("gaze")).x)
+	if s.has_meta("frames"):
+		s.material = ShaderMaterial.new()
+		s.material.shader = SMILE_SHADER
+		return
 	var settings: Dictionary = s.get_meta("bend", s.get_meta("lid", {}))
 	if settings.is_empty():
 		return
@@ -226,6 +279,7 @@ func _process(delta: float) -> void:
 func advance(delta: float) -> void:
 	t += delta
 	_talk = move_toward(_talk, 1.0 if talking else 0.0, delta / 0.35)
+	_ease_mood(delta)
 	_pose(floor(t * step_fps) / step_fps if stepped else t)
 	_swing(delta)
 
@@ -271,8 +325,8 @@ func _pose(ts_real: float) -> void:
 		_body.scale = _rest[_body][2] * Vector2(1.0, 1.0 + breath * sin(TAU * ts / 4.2))
 	if _head != null:
 		var nod = talk_nod * sin(TAU * ts * 1.7) if talking else 0.0
-		_head.rotation = _rest[_head][1] + deg_to_rad(head_sway * sin(TAU * ts / 5.1 + 1.0) + nod + gesture_tilt * _ch.tilt)
-		_head.position = _rest[_head][0] + gesture_head_drop * _ch.nod + gesture_head_shrug * _ch.shrug
+		_head.rotation = _rest[_head][1] + deg_to_rad(head_sway * sin(TAU * ts / 5.1 + 1.0) + nod + gesture_tilt * _ch.tilt + _facing * (_mood.bow + gesture_dip.y * _ch.dip))
+		_head.position = _rest[_head][0] + gesture_head_drop * _ch.nod + gesture_head_shrug * _ch.shrug + Vector2(0.0, _mood.sink + gesture_dip.x * _ch.dip)
 		if talk_bob > 0.0 and not reduced:
 			# Two rhythms that don't line up, so it reads as speech and not a metronome.
 			var beat = 0.6 * (0.5 - 0.5 * cos(TAU * t * 1.15)) + 0.4 * (0.5 - 0.5 * cos(TAU * t * 1.9))
@@ -288,13 +342,18 @@ func _pose(ts_real: float) -> void:
 			rot += (_hash(k + 5.0) - 0.5) * 0.5
 		s.rotation = p.rest_rot + deg_to_rad(rot)
 		if s.has_meta("gaze"):
-			var look: Vector2 = _gaze() * Vector2(s.get_meta("gaze"))
+			# A mood holds her eyes on something, so her glances shrink around it.
+			var aim: Vector2 = Vector2(_mood.meet, 0.0) + _gaze() * (1.0 - 0.8 * maxf(_mood.meet, minf(_mood.down / 5.0, 1.0)))
+			var look: Vector2 = aim.clamp(-Vector2.ONE, Vector2.ONE) * Vector2(s.get_meta("gaze")) + Vector2(0.0, _mood.down)
 			nudge += look
 			if s.has_meta("gaze_round"):
 				# An iris at the side of the eye is turned away, so it's drawn narrow; looking at you
 				# it's round. It widens as it slides, or she looks like a cat (Michael, Dec 23).
 				var r: Dictionary = s.get_meta("gaze_round")
 				s.scale.x = p.rest_scale.x * lerpf(1.0, r.width, smoothstep(0.0, 1.0, absf(look.x) / r.at))
+		if s.name == "LeftBrow" or s.name == "RightBrow":
+			nudge.y -= _mood.lift + gesture_brow * _ch.brow
+			s.rotation += deg_to_rad(_mood.knit * (1.0 if s.name == "LeftBrow" else -1.0))
 		if s.has_meta("nod"):
 			nudge += Vector2(s.get_meta("nod")) * _ch.nod
 		if s.has_meta("shrug"):
@@ -343,7 +402,7 @@ func _blink() -> void:
 	for p in pieces:
 		var s: Sprite2D = p.sprite
 		if s.has_meta("lid"):
-			s.material.set_shader_parameter("blink", slide)
+			s.material.set_shader_parameter("blink", lerpf(_mood.lids, 1.0, slide))
 
 ## How open each mouth shape is (rest, small, open, wide, oh), for pieces with `jaw` metadata.
 const JAW = [0.0, 0.3, 0.8, 1.0, 0.9]
@@ -368,6 +427,8 @@ func _mouth() -> void:
 		else:
 			mouth_frame = 0
 		s.texture = frames[mouth_frame]
+		s.material.set_shader_parameter("curve_px", _mood.smile)
+		s.material.set_shader_parameter("slant_px", -_facing * _mood.slant)
 		# Cropped shapes (Edda, Dec 23) each sit at their own spot.
 		if s.has_meta("frame_offsets"):
 			s.offset = s.get_meta("frame_offsets")[mouth_frame]
