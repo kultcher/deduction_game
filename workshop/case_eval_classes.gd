@@ -276,7 +276,7 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_fp: Strin
 					marked_m |= (1 << n_people) - 1
 			else:
 				var rdef = Solver.C.role_def(role_s)
-				if rdef != null and rdef.shape == "ROLE_AT_SITE" and rdef.site_mode == "group_count":
+				if rdef != null and rdef.shape == "ROLE_AT_SITE" and rdef.site_mode in ["group_count", "group_minion"]:
 					for person in cdata.get(rdef.site_group_key, []):
 						var pi: int = ids.find(str(person))
 						if pi >= 0:
@@ -2087,7 +2087,15 @@ static func _pack_marked_count_specs(view: Dictionary, counting: Array, self_id:
 			var rdef = Solver.C.role_def(role_str)
 			var is_site_group: bool = rdef != null and rdef.shape == "ROLE_AT_SITE" and rdef.site_mode == "group_count" and rdef.site_group_key == "group"
 			var is_surveyor: bool = rdef != null and rdef.shape == "GROUP_COUNT" and rdef.count_mode == "blocks"
-			if is_site_group:
+			if Solver.is_minion_group(role_str):
+				mode = 3
+				for pid in d.get(rdef.site_group_key, []):
+					var g_i: int = ids.find(str(pid))
+					if g_i >= 0:
+						group_mask |= (1 << g_i)
+				target_or_same = 1 if bool(d.get("yes", false)) else 0
+				group_size = Solver.augur_later_hanged_mask(view, int(obs_at.get("day", -1)))  # slot 6: those hanged since
+			elif is_site_group:
 				mode = 0
 				for pid in d.get(rdef.site_group_key, []):
 					var p_i: int = ids.find(str(pid))

@@ -148,6 +148,10 @@ static func _face_value(card: Dictionary, person: String) -> float:
 			var dgroup: Array = data.get("group", [])
 			if person in dgroup and int(data.get("count", 0)) > 0:
 				return float(data.count) / float(maxi(dgroup.size(), 1))
+		"diviner":
+			var vgroup: Array = data.get("group", [])
+			if person in vgroup and bool(data.get("yes", false)):
+				return 1.0 / float(maxi(vgroup.size(), 1))
 		"chronicler":
 			var ctrio: Array = data.get("trio", [])
 			if person in ctrio:

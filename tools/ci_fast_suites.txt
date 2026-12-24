@@ -81,6 +81,7 @@ test_dialogue_fixes_gossip_reasons
 test_dialogue_fixes_testimony
 test_dialogue_opinion_pass
 test_diviner
+test_diviner_judge
 test_double_claim
 test_doubt_allowances
 test_doubted_batch_parity
