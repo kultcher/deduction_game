@@ -43,7 +43,10 @@ func _init() -> void:
 	var w = found.g.w
 	var rv: String = found.rv
 	var sg: String = found.sg
-	EvilFrames.chance_override = {sg: 0.0, rv: 0.0}  # the brakes off: the town hardly suspects either
+	# The brakes off for the innocent: nobody has accused them. Three have accused the Revenant.
+	w.public_log = w.public_log.filter(func(ev): return str(ev.get("kind", "")) != "accusation")
+	for n in w.living_good().slice(0, 3):
+		w.public_event("accusation", [rv], n.id)
 
 	check(EvilFrames.revenant_frame(w) == rv, "the Revenant is evil's Minion frame while its curse is ready")
 	check(EvilFrames.push_target(w, true) == rv and EvilFrames.push_target(w) == rv, "evil's voices push the Revenant")
@@ -78,6 +81,5 @@ func _init() -> void:
 	_done()
 
 func _done() -> void:
-	EvilFrames.chance_override = {}
 	print("Revenant frame: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

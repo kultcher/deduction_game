@@ -40,8 +40,8 @@ func _init() -> void:
 	var w = found.g.w
 	var sg: String = found.sg
 	var df: String = found.df
-	# The brakes off for the checks before theirs: the town hardly suspects either frame.
-	EvilFrames.chance_override = {sg: 0.0, df: 0.0}
+	# The brakes off for the checks before theirs: nobody has accused either frame.
+	_accuse(w, {sg: 0, df: 0})
 	check(EvilFrames.frame(w, "minion") == sg and EvilFrames.frame(w, "demon") == df and sg != df, "two frames, never the same person (minion %s, demon %s)" % [sg, df])
 	check(not w.by_id[sg].is_evil() and not w.by_id[df].is_evil(), "both frames are good souls")
 	check(EvilFrames.push_target(w) == sg and EvilFrames.plant_target(w) == df, "early on evil pushes the Minion frame; the day's plant goes to the Demon frame")
@@ -344,7 +344,7 @@ func _init() -> void:
 	for n in killed:
 		n.alive = true
 	_check_brakes(w, sg, df, other_good, mate_id)
-	EvilFrames.chance_override = {sg: 0.0, df: 0.0}
+	_accuse(w, {sg: 0, df: 0})
 	# Proven innocent: replaced the same evening (Michael, Dec 11).
 	check(EvilFrames.proven_innocent(w, df) == Evil.proven_innocent(w, df), "the same proof as evil's own check")
 	w.public_event("ward_announced", [df], df)
@@ -360,7 +360,6 @@ func _init() -> void:
 	w.by_id[sg_now].alive = false
 	check(EvilFrames.frame(w, "minion") == "", "dead: no frame")
 	w.by_id[sg_now].alive = true
-	EvilFrames.chance_override = {}
 	print("Evil frames: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -371,27 +370,46 @@ func _noticed(w, id: String) -> bool:
 	r.seed = hash([w.seed_value, "frame_plenty", w.day, id])
 	return r.randf() < Tuning.Evil.FABRICATION_NOTICE_BASE + Tuning.Evil.FABRICATION_NOTICE_INSIGHT * ins
 
-## The brakes (two frames, section 6; Michael, Dec 12).
+## The public record's accusations replaced: for each id, that many different people accused them today.
+func _accuse(w, counts: Dictionary) -> void:
+	w.public_log = w.public_log.filter(func(ev): return str(ev.get("kind", "")) != "accusation")
+	for id in counts:
+		for n in w.npcs.filter(func(x): return x.id != id).slice(0, counts[id]):
+			w.public_event("accusation", [id], n.id)
+
+## The brakes (two frames, section 6; Michael, Dec 12 and 23).
 func _check_brakes(w, sg: String, df: String, other_good: String, mate_id: String) -> void:
 	var d0 = w.demon()
 	var ins_was = d0.traits.get("insight", 0.5)
 	d0.traits["insight"] = 1.0
 	var day0: int = w.day
-	var hi: float = Tuning.Evil.FRAME_PLENTY + 0.2
-	var lo: float = Tuning.Evil.FRAME_PLENTY - 0.2
+	var hi: int = Tuning.Evil.FRAME_ACCUSERS
+	var lo: int = hi - 1
 	for k in range(60):
 		w.day = day0 + k
 		if _noticed(w, sg) and _noticed(w, df):
 			break
 	check(_noticed(w, sg) and _noticed(w, df), "a day the Demon notices both frames' load (day %d)" % w.day)
-	EvilFrames.chance_override = {sg: lo, df: lo}
-	check(not EvilFrames.braked(w, sg) and EvilFrames.push_target(w) == sg and EvilFrames.plant_target(w) == df, "below plenty: no brakes")
-	EvilFrames.chance_override = {sg: hi, df: lo}
+	_accuse(w, {sg: lo, df: lo})
+	check(not EvilFrames.braked(w, sg) and EvilFrames.push_target(w) == sg and EvilFrames.plant_target(w) == df, "two accusers: no brakes")
+	_accuse(w, {sg: lo, df: lo})
+	w.public_event("accusation", [sg], w.public_log[-1].by if w.public_log[-1].subjects == [sg] else w.public_log.filter(func(ev): return ev.kind == "accusation" and ev.subjects == [sg])[0].by)
+	check(EvilFrames.recent_accusers(w, sg) == lo, "someone who accuses them again isn't counted twice")
+	_accuse(w, {sg: hi, df: lo})
+	for ev in w.public_log:
+		if ev.kind == "accusation":
+			ev.day = w.day - 1
+	check(EvilFrames.recent_accusers(w, sg) == hi, "yesterday's accusers count")
+	for ev in w.public_log:
+		if ev.kind == "accusation":
+			ev.day = w.day - 2
+	check(EvilFrames.recent_accusers(w, sg) == 0 and not EvilFrames.braked(w, sg), "those of the day before don't")
+	_accuse(w, {sg: hi, df: lo})
 	check(EvilFrames.braked(w, sg) and EvilFrames.push_target(w) == df and EvilFrames.frame_for(w, "archivist") == df and EvilFrames.plant_target(w) == df, "the Minion frame suspected plenty: evil's next lies and accusations go to the Demon frame")
 	check(EvilFrames.push_target(w, true) == sg and EvilFrames.frame_for(w, "archivist", true) == sg and EvilFrames.is_frame(w, sg), "unbraked for the Storyteller's rules, and still a frame evil votes to hang")
-	EvilFrames.chance_override = {sg: lo, df: hi}
+	_accuse(w, {sg: lo, df: hi})
 	check(EvilFrames.plant_target(w) == sg and EvilFrames.frame_for(w, "seer_yes") == sg and EvilFrames.push_target(w) == sg, "the Demon frame suspected plenty: the plant and a Seer 'yes' go to the Minion frame")
-	EvilFrames.chance_override = {sg: hi, df: hi}
+	_accuse(w, {sg: hi, df: hi})
 	check(EvilFrames.all_braked(w) and EvilFrames.push_target(w) == "" and EvilFrames.plant_target(w) == "" and EvilFrames.frame_for(w, "seer_yes") == "", "both suspected plenty: evil accuses and plants against nobody")
 	check(EvilFrames.bluff_target(w, "seer") != "", "a made-up reading still has someone to aim at, then is swapped for one that spares the frames")
 	var face: String = str(load("res://sim/content.gd").role_def("changeling").pick_face(w, w.by_id[mate_id]).get("face", ""))
@@ -418,28 +436,13 @@ func _check_brakes(w, sg: String, df: String, other_good: String, mate_id: Strin
 		w.by_id[sg].history.erase(tk)
 	else:
 		w.by_id[sg].history[tk] = hist_was
-	# A dead soul's reading a Medium retrieved, marked shared before it's told, isn't heard (Codex on #974).
-	var dead_t = w.living_good().filter(func(x): return x.id != sg and x.id != df)[0]
-	var log_t: Array = dead_t.info_log.duplicate(true)
-	var cards_before: int = EvilFrames.heard_cards(w).size()
-	dead_t.alive = false
-	dead_t.info_log.append({"role": "seer", "day": w.day, "data": {"pair": [sg, df], "yes": true}, "text": "x", "shared": true, "true": true})
-	var unheard: bool = EvilFrames.heard_cards(w).all(func(c): return str(c.get("source", "")) != dead_t.id or int(c.get("night", -9)) != w.day)
-	w.public_event("reading", [sg, df], other_good, {"reading": Gifts.identity(dead_t.id, dead_t.info_log[-1])})
-	var heard_now: bool = EvilFrames.heard_cards(w).any(func(c): return str(c.get("source", "")) == dead_t.id and str(c.get("role", "")) == "seer" and int(c.get("night", -9)) == w.day)
-	check(unheard and heard_now, "a dead soul's retrieved reading counts for the brakes only once the town has heard it (Codex on #974)")
-	dead_t.info_log[-1]["shared"] = false
-	check(EvilFrames.heard_cards(w).any(func(c): return str(c.get("source", "")) == dead_t.id and str(c.get("role", "")) == "seer" and int(c.get("night", -9)) == w.day), "and one a friend relayed after the death, its own entry left unshared, counts too (Codex on #974)")
-	w.public_log.pop_back()
-	dead_t.info_log = log_t
-	dead_t.alive = true
 	check(EvilFrames.bluff_target(w, "seer", true) == df and EvilFrames.plant_target(w, true) == df, "the Storyteller's broken Medium reads the frames unbraked (Codex on #974)")
 	# Careless: a day it doesn't notice, it keeps on.
 	for k in range(60):
 		w.day = day0 + k
 		if not _noticed(w, sg):
 			break
-	EvilFrames.chance_override = {sg: hi, df: lo}
+	_accuse(w, {sg: hi, df: lo})
 	check(not _noticed(w, sg) and not EvilFrames.braked(w, sg) and EvilFrames.push_target(w) == sg, "not noticed (an Insight roll): it keeps on at the Minion frame")
 	w.day = day0
 	# Two evil voices don't speak against the same frame on the same day.

@@ -6,10 +6,12 @@ extends SceneTree
 
 const Archive = preload("res://ui/archive/case_archive.gd")
 const Record = preload("res://ui/archive/case_record.gd")
+const LogImport = preload("res://ui/archive/log_import.gd")
 const Screen = preload("res://ui/archive/archive_screen.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const C = preload("res://sim/content.gd")
 const DIR := "user://test_past_cases"
+const LOGS := "user://test_past_cases_logs"
 const DAY := 86400
 const START := 1797500000
 const OTHER_SCRIPT := "Some Other Script"
@@ -93,6 +95,7 @@ func _run() -> void:
 	_check_record()
 	root.size = Vector2i(1920, 1080)
 	await _check_list()
+	await _check_old_logs()
 	await _check_main()
 	_clear()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR))
@@ -114,10 +117,12 @@ func _check_record() -> void:
 	check(r.enemy_role.id == "poisoner" and r.enemy_role.hits == 2 and r.enemy_role.games == 3, "Worst Enemy, a role, by loss rate (%s)" % str(r.enemy_role))
 	var turned: Array = []
 	for i in 3:
-		var lost = facts(200 + i, false, 5, [["agnes", "seer", "", 0], ["bart", "warden", "", 0], ["edda", ["poisoner", "brute", "hexer"][i], "", 1], ["isolde", "demon", "", 2]])
+		var lost = facts(200 + i, false, 5, [["agnes", "seer", "", 0], ["bart", "warden", "", 0], ["edda", ["poisoner", "brute", "scion"][i], "", 1], ["isolde", "demon", "", 2]])
 		lost.people[0].evil = true   # turned by the Revenant
 		turned.append(lost)
-	check(Record.best(turned, true, true).is_empty() and Record.best(turned, true, false).id == "agnes", "a turned soul's gift is never the Worst Enemy, though they can be")
+	# A loss without the Seer: a role in every case is passed over anyway, which would hide the fault.
+	turned.append(facts(203, false, 5, [["agnes", "medium", "", 0], ["bart", "warden", "", 0], ["edda", "revenant", "", 1], ["isolde", "demon", "", 2]]))
+	check(Record.best(turned, true, true).is_empty() and Record.best(turned.slice(0, 3), true, false).id == "agnes", "a turned soul's gift is never the Worst Enemy, though they can be")
 	check(r.enemy.id == "edda" and r.enemy.games == 5, "Worst Enemy, a person, over at least three games (%s)" % str(r.enemy))
 	check(Record.best(cases.slice(0, 2), false, false).is_empty(), "nobody qualifies on fewer than three games")
 	check(r.scripts.map(func(s): return [s.name, s.won, s.lost]) == [[ScriptDef.DEFAULT_NAME, 3, 1], ["Dynamic", 0, 1]], "a line for each script, Dynamic ones together")
@@ -129,7 +134,7 @@ func _check_list() -> void:
 	var host := Control.new()
 	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(host)
-	var v = Screen.open(host, DIR, true)
+	var v = Screen.open(host, DIR, true, LOGS)
 	await process_frame
 	check(_titles(v).size() == 6 and _titles(v)[0].ends_with("#105") and _titles(v)[-1].ends_with("#101"), "every case is listed, newest first (%s)" % str(_titles(v)))
 	check(v._count.text == "6 cases, 1 not counted", "the count says how many don't count (%s)" % v._count.text)
@@ -174,7 +179,7 @@ func _check_list() -> void:
 	host.remove_child(v)
 	v.free()
 	Archive.save("case-9", START + 9 * DAY, {"facts": full_town(), "reveal": {}}, DIR)
-	v = Screen.open(host, DIR, true)
+	v = Screen.open(host, DIR, true, LOGS)
 	_press(_row_for(v, "case-9"), "Details")
 	# 1536 and 1280 are the Steam Deck at 125% and 150%.
 	for w in [1920.0, 1536.0, 1430.0, 1280.0, 1000.0]:
@@ -188,16 +193,94 @@ func _check_list() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR + "/case-9" + Archive.ENDING))
 	host.remove_child(v)   # two open at once would each take the keyboard back from the other
 	v.free()
+	await _check_unreadable(host)
 	await _check_keyboard(host)
 	host.queue_free()
 	await process_frame
+
+## A log with only the events the import reads, in the log's own shape (a whole one is read in
+## test_case_archive, against the archive's copy of the same game).
+func _check_old_logs() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(LOGS))
+	var events: Array = [["case_start", "world", "", 0, {"seed": 777}],
+		["grimoire", "world", "", 0, {"bluffs": ["augur"], "npcs": [["agnes", "seer"], ["bart", "warden"], ["edda", "scion"], ["isolde", "demon"]].map(func(p): return {"id": p[0], "role": p[1], "align": "evil" if p[0] in ["edda", "isolde"] else "good", "secret_mod": ""})}],
+		["player_command", "player", "", 1, {"cmd": "talk agnes"}], ["execution", "world", "isolde", 1, {}], ["scion", "edda", "isolde", 1, {}],
+		["kill", "edda", "agnes", 1, {}], ["execution", "world", "edda", 2, {}], ["game_over", "world", "", 2, {"winner": "good"}]]
+	var f := FileAccess.open(LOGS + "/case_777.jsonl", FileAccess.WRITE)
+	for e in events:
+		f.store_line(JSON.stringify({"type": e[0], "actor": e[1], "target": e[2], "day": e[3], "data": e[4], "phase": "Evening", "reason": "", "seq": 1}))
+	f.close()
+	# A copy of an earlier attempt's log beside it is an entry of its own; which counts goes by when each was played.
+	DirAccess.copy_absolute(ProjectSettings.globalize_path(LOGS + "/case_777.jsonl"), ProjectSettings.globalize_path(LOGS + "/case_777 (1).jsonl"))
+	var both: String = DIR + "_both"
+	for file in LogImport.unread(both, LOGS):
+		LogImport.take(file, [], both, LOGS)
+	check(Archive.list(both).cases.size() == 2 and Record.build(Archive.list(both).cases).cases == 1, "two logs of one case are two entries, and one counts")
+	for file in DirAccess.get_files_at(both):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(both + "/" + file))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(both))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(LOGS + "/case_777 (1).jsonl"))
+	var host := Control.new()
+	host.size = Vector2(1920, 1080)
+	root.add_child(host)
+	# A folder where the entry's new file would go, so it can't be saved: the log is left to try again.
+	var blocked: String = ProjectSettings.globalize_path(DIR + "/log-case_777" + Archive.ENDING + ".tmp")
+	DirAccess.make_dir_recursive_absolute(blocked)
+	var v = Screen.open(host, DIR, true, LOGS)
+	await _logs_read(v)
+	check(_titles(v).size() == 6 and LogImport.unread(DIR, LOGS) == ["case_777.jsonl"], "a log whose case can't be saved is left to try again (%s, %s)" % [_titles(v), LogImport.unread(DIR, LOGS)])
+	host.remove_child(v)
+	v.free()
+	DirAccess.remove_absolute(blocked)
+	v = Screen.open(host, DIR, true, LOGS)
+	check(v._list.get_child_count() == 6, "the screen opens with what the archive has")
+	await _logs_read(v)
+	check(_titles(v).size() == 7, "then adds the case from the old log")
+	var old = v._list.get_children().filter(func(e): return str(e.get_meta("id", "")).begins_with("log-"))[0]
+	check(old.find_children("*", "Label", true, false).any(func(l): return l.text == Screen.OLD_LOG) and old.find_child("WatchReveal", true, false) == null and old.find_child("PlayAgain", true, false) != null, "marked as from an old log, with no reveal")
+	_press(old, "Details")
+	var words: Array = old.find_children("*", "Label", true, false).map(func(l): return l.text)
+	check(words.has("Scion (promoted to Demon)") and words.has("Killed on the first night") and words.has("Hanged on the second day"), "with who rose, who died and how")
+	check(v._record.find_children("*", "Label", true, false).any(func(l): return l.text == "6"), "and it counts in the record")
+	v.free()
+	v = Screen.open(host, DIR, true, LOGS)
+	check(not v.is_processing() and _titles(v).size() == 7, "the log isn't read again")
+	host.queue_free()
+	await process_frame
+	for path in [LOGS + "/case_777.jsonl", DIR + "/old_logs.json"] + Array(DirAccess.get_files_at(DIR)).filter(func(n): return n.begins_with("log-")).map(func(n): return DIR + "/" + n) + [LOGS]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+func _logs_read(v) -> void:
+	for i in 200:
+		await process_frame
+		if not v.is_processing():
+			break
+		OS.delay_msec(2)
+
+## Files it can't show are counted, not passed over in silence (Michael, Dec 23).
+func _check_unreadable(host: Control) -> void:
+	var dir: String = DIR + "_bad"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	for row in [["a", "{\"id\": \"brok", "1 saved case couldn't be read."], ["b", "", "2 saved cases couldn't be read."],
+			["c", "{\"schema\": 999}", "2 saved cases couldn't be read. 1 case was saved by a newer version of the game."]]:
+		var f := FileAccess.open("%s/%s%s" % [dir, row[0], Archive.ENDING], FileAccess.WRITE)
+		f.store_string(row[1])
+		f.close()
+		var v = Screen.open(host, dir, true, LOGS)
+		await process_frame
+		check(v._unseen.visible and v._unseen.text == row[2] and v._list.get_child_count() == 0, "the screen says so: " + v._unseen.text)
+		host.remove_child(v)
+		v.free()
+	for file in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(dir + "/" + file))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(dir))
 
 ## Every case can be reached with Tab: the list follows the keyboard, and builds more as it nears the end.
 func _check_keyboard(host: Control) -> void:
 	for i in Screen.PAGE + 5:
 		Archive.save("many-%d" % i, START - (i + 1) * DAY, {"facts": facts(500 + i, true, 3, [["agnes", "seer", "", 0], ["isolde", "demon", "h3", 0]]), "reveal": {}}, DIR)
 	host.size = Vector2(1920, 640)
-	var v = Screen.open(host, DIR, true)
+	var v = Screen.open(host, DIR, true, LOGS)
 	for i in 3:
 		await process_frame
 	check(v._list.get_child_count() == Screen.PAGE, "the list starts with one page")
@@ -217,6 +300,7 @@ func _check_main() -> void:
 	await process_frame
 	m.show_script_at_start = false
 	m.archive_dir = DIR
+	m.old_logs_dir = LOGS   # empty now; a test run's own logs are in the usual folder
 	var other: Dictionary = full_town()
 	other.script = other.script.duplicate(true)
 	other.script.name = OTHER_SCRIPT

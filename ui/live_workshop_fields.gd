@@ -350,15 +350,16 @@ static func reason_menu(m, id: String, card: Dictionary, person: String) -> void
 	var key: String = "%s:%d" % [person, card.get("night", -1)]
 	var options: Array = [["unexplained", ""]]
 	m.field_menu.add_item("? Unexplained", 0)
-	for claim in m.board.view.cards.filter(func(c): return c.kind == "claim" and c.subject == person):
+	# Only the claims that can explain a walk that night: any other left the case ungradable (Quill, Dec 23).
+	var claims: Array = preload("res://game/case_choices.gd").outing_claims(m.board.view, person, int(card.get("night", -1)))
+	for claim in claims.filter(func(c): return c.kind == "claim"):
 		m.field_menu.add_item("Out on their gift: " + m.C.role_name(claim.role) + " claim", options.size())
 		options.append(["gift", claim.id])
 	m.field_menu.add_item("Evil errand", options.size())
 	options.append(["evil", ""])
-	if m.board.view.get("live_activity", false):
-		for claim in m.board.view.cards.filter(func(c): return c.kind == "secret_claim" and c.subject == person and str(c.get("data", {}).get("secret_kind", "")) == "unrequited"):
-			m.field_menu.add_item(UNREQUITED_REASON, options.size())
-			options.append(["secret", claim.id])
+	for claim in claims.filter(func(c): return c.kind == "secret_claim"):
+		m.field_menu.add_item(UNREQUITED_REASON, options.size())
+		options.append(["secret", claim.id])
 	m._field_target = {"id": id, "field": "why", "values": options, "key": key}
 	m.field_menu.position = Vector2i(m.get_viewport().get_mouse_position())
 	m.field_menu.reset_size()

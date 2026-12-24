@@ -29,9 +29,10 @@ static func of_case(model, root: String) -> Array:
 	var in_case: Array = model.ancestors(root)
 	# The linked cards, since a premise with nothing claimed yet compiles to none, and the claims the case cites
 	# through an answer ("out on their gift"), which only compiling it finds.
+	# Known gap: on a premise with nobody chosen yet, a claim cited only through an answer still shows as assumed.
 	var cited_ids: Array = model._evidence(in_case)
 	var auto_cards: Array = model.auto_cards
-	for id in model.compile(root).cards:
+	for id in model.compile(root, false).cards:
 		if id not in cited_ids:
 			cited_ids.append(id)
 	model.auto_cards = auto_cards   # compiling notes them on the canvas: leave its own note as it was
@@ -94,8 +95,8 @@ static func of_case(model, root: String) -> Array:
 
 
 ## The choices on canvas card `node_id` the case can't be filed without, as the canvas's own field ids, or []
-## once they're made. One rule for every card, for the gold outline: unmade, and it blocks the case. A choice
-## that starts to block filing joins it here and in WorkshopCanvas.status through the same check.
+## once they're made. Those that can only change the case's strength are in game/case_choices.gd, which reads
+## these too. A choice that starts to block filing joins it here and in WorkshopCanvas.status through one check.
 static func needed_fields(model, node_id: String) -> Array:
 	var node: Dictionary = model.nodes.get(node_id, {})
 	if node.get("kind", "") == "modifier" and challenge_unmade(node):

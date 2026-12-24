@@ -119,10 +119,10 @@ func _kinds_of_card(view: Dictionary) -> void:
 	_link(model, seen[0].id, root)
 	model.nodes["e:" + seen[0].id].reasons["jory:0"] = "gift"
 	check(claim[0].id in model.compile(root).cards, "answered \"out on their gift\", the case cites Jory's claim")
-	var noted: Array = model.auto_cards.duplicate()
+	model.auto_cards = ["a note of its own"]
 	found = Assumptions.of_case(model, root)
 	check(_one(found, "public_claim", "jory").is_empty() and not _one(found, "public_claim", "kiran").is_empty(), "so it isn't assumed as well, though Kiran's is")
-	check(model.auto_cards == noted, "and the canvas keeps its own note of what it cited")
+	check(model.auto_cards == ["a note of its own"], "and the canvas keeps its own note of what it cited")
 	var warded: Dictionary = view.duplicate(true)
 	warded.timeline.events.append({"kind": "ward_announced", "subjects": ["kiran"], "by": "kiran", "at": {"day": 4, "phase": "unknown"}, "data": {"night": 3}})
 	hit = _one(_only(warded, seen, "agnes"), "demon_came", "kiran")

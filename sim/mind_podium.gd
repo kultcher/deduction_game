@@ -5,7 +5,8 @@
 ##   press readings  (already claimed) share what the gift has shown that the town hasn't heard
 ##   press night N   their account of night N: home, duty, a confessed errand or a hidden
 ##                   walking gift, a lie, or a refusal; then what they saw from there
-##   press card #    a board card about them: routed to the night, gift or counter-claim answer
+##   press card #    a board card about them: routed to the night, gift or counter-claim answer,
+##                   or their answer to a reading that calls them evil (Michael, Dec 23)
 ##
 ## Everything said here is public: board cards for the player, and every living listener
 ## hears the same receipts (claims and readings through the usual public paths; alibis,
@@ -20,6 +21,7 @@ const Evil = preload("res://sim/evil.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const Burdens = preload("res://sim/burdens.gd")
+const Confront = preload("res://sim/confront.gd")
 const WorkshopLedger = preload("res://workshop/shared_ledger.gd")
 
 static var _mind_script
@@ -415,7 +417,8 @@ static func _is_nightwatch_sighting(d, card: Dictionary) -> bool:
 
 ## Which podium response category `card` triggers for `d`: "claim" (counter-claim),
 ## "night" (night sighting, Night Watch sighting, secret or vigil), "gift" (reading naming
-## them when a gift/readings press is still live), or "" (no set podium response).
+## them when a gift/readings press is still live), "reading" (one that calls them evil, once
+## that is spent: Michael, Dec 23), or "" (no set podium response).
 static func card_category(w, d, card: Dictionary) -> String:
 	if card.get("deleted", false) or card.get("tavern_gossip", false) or not card.get("pressable", true) or not card.get("workshop_usable", true):
 		return ""
@@ -444,7 +447,10 @@ static func card_category(w, d, card: Dictionary) -> String:
 		var about_d: bool = my_block or d.id in subj or d.id in Array(d_data.get("pair", []))
 		if not about_d:
 			return ""
-		return "gift" if options(w, d).gift != "" else ""
+		if options(w, d).gift != "":
+			return "gift"
+		# They can still answer a reading that calls them evil, with nothing left to tell (Michael, Dec 23).
+		return "reading" if not d.silenced and Burdens.calls_evil(card, d.id) else ""
 	return ""
 
 
@@ -526,8 +532,19 @@ static func press_card(w, d, card: Dictionary, grounds: bool) -> Dictionary:
 						r.lines[i] = load("res://sim/mind_answers.gd").seen_but_home(d, r.lines[i])
 						break
 		return r
+	# A reading that calls them evil is answered first (Michael, Dec 23; Confront.town_reading). Owning the
+	# Mark stands alone; any other answer leads into their gift, as in private, if there's more to tell.
+	var ans: Dictionary = {}
+	if kind in ["info", "report"]:
+		ans = Confront.town_reading(w, d, {"role": str(card.get("role", "")), "data": card.get("data", {}), "day": int(card.get("day", -1))}, str(card.get("source", "")))
+	if not ans.is_empty() and (ans.get("done", false) or options(w, d).gift == ""):
+		var said: Array = [] if ans.fact.is_empty() else [ans.fact]
+		_town_hears(w, d, said)
+		return {"lines": [ans.line], "facts": said, "outcome": "marked" if ans.get("done", false) else "answered", "mode": "reading"}
 	# A reading or anything else about them presses on their gift.
 	var r2: Dictionary = press_readings(w, d) if d.claim_public else press_role(w, d, grounds)
+	if not ans.is_empty():
+		r2.lines.push_front(ans.line)
 	r2["mode"] = "gift"
 	return r2
 

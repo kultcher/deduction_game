@@ -241,6 +241,7 @@ const TIPS = {
 	"card_open": "Open the tool that made this card, to look closer or change it.",   # approved by Michael, Dec 23
 	"was_there": "A Hot reading says the Demon was at the same place as the Augur. Name who you think it was.",   # approved by Michael, Dec 23
 	"workshop_shortcuts": "Mouse and key shortcuts for the Workshop.",   # approved by Michael, Dec 23
+	"assumed_away": "Put this away. Its tab opens it again.",   # approved by Michael, Dec 23
 	"card_link": "Link this card to another: click here, then on the card it bears on.",
 	"unmerge": "Split this back into its two cards.",
 	"doubt_report": "Doubt the report, rather than the reading it contradicts.",

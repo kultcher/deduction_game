@@ -85,7 +85,8 @@ town's side in place of evil's.
 
 **A few gifts work differently:**
 - **Dowser and Martyr:** a day gift, or a Martyr's save at the next hanging, is broken by the night before.
-- **Augur:** it reads the day just gone, so it's broken by the poison that covered that day.
+- **Augur:** its gift is learning at night, so it's broken by that same night's poison (Dec 23). Today it's still the
+  poison that covered the day it reads ([augur.md](augur.md), Part 3, #5).
 - **Sexton:** poison can't touch the bell, because it wears off before the bell is tolled.
 - **Registrar:** its list of three roles is always sound. Only the checks it makes later can be broken.
 

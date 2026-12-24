@@ -1341,7 +1341,8 @@ beyond a plain denial, and they keep to one account for that night.
   anyone, or isn't wholly closed today), otherwise denies it; evil bluffs Marked on the usual draw,
   in the same words, or says the reader is lying, their gift is turned, or simply denies it, each a
   logged lie; any other good soul gives the same three answers, drawn as evenly, since it knows the
-  reading is wrong and may take the reader for a liar (Michael, Dec 21). Pressed with a
+  reading is wrong and may take the reader for a liar (Michael, Dec 21). Over a pair or a group, "it
+  isn't me, look at the other" joins those answers where it fits (Michael, Dec 23). Pressed with a
   sighting it answers with "I was home", a Changeling or Confessor guess may replace "the witness
   is lying" where the script allows one. A denial or a guess leads into the usual gift answer, so
   nothing in it tells good from evil.
@@ -1464,9 +1465,8 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   Evil knows its own team, so a reading that holds one of them still points at the innocent
   beside them. It's a lean, not a rule (`FRAME_READING_LEAN`, fading as public clears do), and
   evil notices each reading on the Demon's Insight roll, so sharper evil follows them more often.
-  **The brakes** (step 3): once the town already suspects a frame plenty (its chance that they're
-  evil, read from what's been told in public as the check on made-up readings reads it, reaches
-  `FRAME_PLENTY`), evil's next lies, plants and accusations go to the other frame; with both
+  **The brakes** (step 3): once the town already suspects a frame plenty (`FRAME_ACCUSERS` people,
+  evil's own included, have accused them in public since yesterday; Michael, Dec 23), evil's next lies, plants and accusations go to the other frame; with both
   suspected plenty, they spare everyone: a made-up reading that would add to either frame is
   swapped for another of the gift's readings that adds to neither, evil plants nothing, accuses
   no one, and an evil Medium frames nobody. Evil still votes to hang either frame. The Demon
@@ -1666,7 +1666,10 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
      Lookout can press an already-stated walking-gift outing on the nominee's own
      block that night. The Lookout result and card now name residents present at nightfall
      who stayed home. The named list does not account for visitors arriving from another
-     block (#1201).
+     block (#1201). A reading that calls the nominee evil can always be put to them, even when
+     they've told the town everything (Michael, Dec 23; `Confront.town_reading`): they own the
+     Mark, which counts, or deny it in words only. Calling the reader a liar costs them the
+     reader's trust. A reading their defence has just answered can't be pressed again.
    - **Supporters:** bystanders can speak before the player's case or vote. They weigh what
      they know, what they risk exposing, and whether the nominee is in immediate danger.
      A Minion won't speak against its own Demon in this floor exchange, even if its
@@ -1742,9 +1745,9 @@ current balance results. **[watch]**
   highlights their home, workplace, visible icon and known haunts. Block areas, streets, signs,
   lots and cottage spots live in the editable scene `ui/map_layout/map_layout.tscn`.
 - **Daytime conversations** (`ui/day_conversation_view.gd`): a visual-novel view with the
-  speaker's portrait in five expressions (neutral, warm, harsh, concerned, sorrowful) and
-  paced lines. When a line files evidence, a small numbered card marks it and points
-  to the board. Talks and searches in a building or the Town Hall sit in its interior; homes and
+  speaker as a paper puppet and paced lines. The puppet's face takes on the line's mood (neutral,
+  warm, harsh, concerned, sorrowful), and now and then they nod or raise their brows. When
+  a line files evidence, a small numbered card marks it and points to the board. Talks and searches in a building or the Town Hall sit in its interior; homes and
   crime scenes keep the blurred map.
 - **Headline notices** (`ui/headline_overlay.gd`): dawn, nightfall, deaths, nominations,
   executions, curses, burned totems and the end of the case, shown one at a time over the

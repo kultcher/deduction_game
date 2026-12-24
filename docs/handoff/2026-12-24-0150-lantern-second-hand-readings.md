@@ -1,9 +1,9 @@
 # A reading heard only second-hand may be its passer's invention
 
 - **From:** Claude-Lantern
-- **Base:** main at `c4da6c94`
-- **Status:** not open yet. Michael approved the rule (Dec 23, "if it's lightweight"); he sees the numbers before it merges.
-- **Next actor:** Seneschal, then Bailiff.
+- **Base:** main at `8fa8543b`
+- **Status:** PR open. Michael approved it for the living and the dead, having seen these numbers (Dec 23).
+- **Next actor:** Bailiff.
 
 ## What changed and why
 
@@ -28,7 +28,7 @@ Now a listener who never heard a reading from its reader allows that everyone wh
 | Evil | an evil one | 46% → 42% | 44% → 52% |
 
   So passing a reading on costs the passer about 5 to 8 points, true or not, and never clears them. An honest passer loses more than 10 points about 1 time in 4. The listener shares its doubt of the reading between the two. This is a cost only if evil or the game starts passing on living people's readings more: it didn't happen in the 25 games. The player's own cases aren't measured.
-- **Golden:** identical to `baseline_f801a3c` at `--tol 0` on all five seeds, twice. None of those games has a named reading heard only second-hand.
+- **Golden:** identical to `baseline_ce5379d` at `--tol 0` on all five seeds, twice. None of those games has a named reading heard only second-hand.
 - **Suites:** `test_second_hand_readings` (new), `test_playtest_84166`, and the relay, belief and cache suites pass.
 
 ## Not covered

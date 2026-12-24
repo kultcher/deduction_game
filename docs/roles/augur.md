@@ -1,6 +1,6 @@
 # Augur
 
-**Status:** first draft, for Michael's comments (Dec 23, 2026). The leads haven't checked it yet.
+**Status:** Michael has read it, and his comments are in (Dec 23, 2026). The leads haven't checked it yet.
 Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* it was never written up for
@@ -30,10 +30,17 @@ The rules every role shares are in [general_rules.md](general_rules.md). The rew
 It covers one place and one part of the day: wherever the Augur spent its **first free part of the day**, morning or
 afternoon. It learns the answer that night.
 
+**The gift works at night (Dec 23).** The *learning* is the ability, not where the Augur was that day. So poison that lands
+that night breaks that night's reading, as with any other night gift. This replaces the Dec 7 ruling, under which it was
+the night before's poison.
+
 - **Hot:** the Demon was in the same building.
 - **Warm:** the Demon was elsewhere on that block, or a Minion was in the same building.
 - **Cold:** neither.
-- **A day with no free part, or one spent at home, gives no reading.** That's a real cost of the role (Nov 29).
+- **A first free part spent at home gives no reading.** That was a real cost of the role (Nov 29). Michael may change it:
+  see Part 3, #6.
+- **Nobody works one part of the day and then spends the other two at home (Dec 23).** This goes for the whole town. Everyone
+  works exactly one part, so there's never a day with no free part.
 - **A Marked good person** can register as the Demon, giving a false Hot or Warm.
 - **A Scion** counts as a Minion until it has become the Demon (Nov 28).
 - **There's no Red Herring.**
@@ -46,7 +53,7 @@ Cold teaches it nothing, and Minions learn nothing.
 
 - One of the others in that building is the Demon.
 - Or a Marked good person there registered as the Demon.
-- Or the Augur was poisoned the night before, or is Delusional.
+- Or the Augur was poisoned that night, or is Delusional.
 
 The fewer people there, the sharper it is. With one other person, it nearly names the Demon.
 
@@ -55,7 +62,7 @@ The fewer people there, the sharper it is. With one other person, it nearly name
 - The Demon was elsewhere on the block.
 - Or a Minion was in the building.
 - Or a Marked good person elsewhere on the block registered as the Demon.
-- Or the Augur was poisoned the night before, or is Delusional.
+- Or the Augur was poisoned that night, or is Delusional.
 
 It says evil was about, but accuses nobody by itself, and it clears almost nobody. It does mean the *Demon* wasn't in the
 building.
@@ -65,7 +72,7 @@ building.
 - Nobody in the building is the Demon or a Minion.
 - Nobody elsewhere on the block is the Demon. They could still be a Minion.
 - If anyone there is Marked, they didn't register.
-- Or the Augur was poisoned the night before, or is Delusional.
+- Or the Augur was poisoned that night, or is Delusional.
 
 ## How a person who was there reads it *(proposed)*
 
@@ -100,7 +107,7 @@ the Demon already suspects someone who was near it.
 ## When it's poisoned or Delusional
 
 - **It mirrors the Seer:** a broken reading is wrong three times in four (Dec 6).
-- **It's the poison of the night before** that breaks a day's reading (Dec 7).
+- **It's the poison of the night it learns** that breaks the reading (Dec 23; it was the night before's, Dec 7).
 - **It never clears evil's Demon frame** (Dec 12).
 
 What the Storyteller chooses, and why, is in [storyteller.md](../design/storyteller.md#augur).
@@ -230,6 +237,14 @@ into the code, not in `tuning.gd`.
 | 2 | Not ruled | Its first reading comes too late for the day 1 meeting, and a Hot gives it no push to speak up. The Demon hears of a Hot at once, so the Augur can die before telling anyone. Michael accepted that risk (Nov 22): better too weak than too strong. | Michael |
 | 3 | Not ruled | A nominee who was there on a **Warm** points at the others in the building, just as on a Hot. But a Warm may come from the Demon being elsewhere on the block. | Beadle |
 | 4 | To check in play: is Hot still too strong? | I found no playtest with an Augur in it. | Michael |
+| 5 | Poison that lands on the night the Augur learns breaks that reading (Dec 23). The card drops its last sentence, about poison. | The poison of the night *before* breaks it. The Augur learns before the Poisoner acts, so that the Demon can hear of a Hot before choosing its victim. | Beadle, with Lantern (the judge) |
+| 6 | Nobody spends both free parts of a day at home (Dec 23). | It can happen. Someone off work stays in on 15% of mornings and 25% of evenings, never in the afternoon. So the groundskeeper, the miller, the water carrier and the net mender, who work afternoons, are home for both about 1 day in 27. **Not settled:** an Augur who doesn't work mornings still gets no reading on the 15% of mornings it stays in. | Beadle; Michael for the Augur |
+| 7 | Not ruled | An Augur hanged that evening, or turned by the Revenant's curse, still learns its last day. If the learning is the ability, it would be dead, or evil, before it could. | Michael |
+
+**Building #5.** Today the Poisoner chooses after the Demon, so as not to waste poison on that night's victim, and the
+Demon chooses after the Augur learns. If poison is to break the reading, those can't all hold. *(Proposed)* When an Augur is
+in town, the Poisoner chooses first, then the Augur learns, then the Demon chooses. An omen from that evening's hanging
+would break the reading too, as it does other gifts that night. A broken Hot still tells the Demon nothing.
 
 **Also waiting, in the exploration backlog:** making the Augur "blind" to who else is on its block, retuning its bluff, and
 letting the people a reading touches speak up.
