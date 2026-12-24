@@ -625,6 +625,13 @@ not NPC memory of the answer as a fact.
   not only for whoever claimed it by name: a Rumormonger never holds a burden alone, and the Unrequited
   never has a night-walking gift (`ScriptDef.PLACEMENT_RULES`). The judge weighs worlds in groups, and
   every world in a group is now possible or impossible alike (`test_grouped_worlds`).
+- **With the Vindictus on the script, a night after a hanging may have been one nobody could be seen on** (experimental;
+  Michael, Dec 24; `workshop/dark_nights.gd`, `LiveActivity._dark_mix`). In worlds where the hanged soul was a Minion, an empty
+  watch or lookout says nothing, and a good soul can't have seen anyone out, or seen a neighbour stay in. A Marked soul brings it at
+  the usual 65%. Where a Scion could have risen, it's even odds that the hanged soul was the Demon and the night an ordinary one.
+  Nobody is told of such a night. Counts, the Confessor's call, the Monitor's nights and traces are read as ever. A
+  watch that saw nobody no longer clashes with a gift that took someone there on such a night, but still does with someone who
+  says they saw a person there. With two Demons on the script, which it is counts as one fact for the whole game.
 - **A Wakeman's reading** (experimental; Michael, Dec 24; `workshop/watch_reports.gd`) is a Night Watch list about one person. "Was there"
   weighs on them as a list naming them, "wasn't" as one leaving them out, and neither says anything of others. "Wasn't there" is
   never told of a stolen face, so a Changeling doesn't soften it. An evil Wakeman's word is contested as any sighting is.
@@ -763,6 +770,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-24 (nights nobody can be seen on, experimental; Michael, Dec 24):** With the new Vindictus on the script, an empty watch
+  or lookout counted in full after a Minion's hanging, though nobody could be seen. → Each night after a hanging is weighed
+  both ways, by whether the hanged soul was a Minion. Other scripts are unchanged. `test_vindictus_judge`.
 - **2026-12-24 (the Wakeman, experimental; Michael, Dec 24):** New: a gift that says of one person whether they were out on a
   block that night. It weighs on that person as a Night Watch list would, and says nothing of anyone else: which person it
   names isn't read as a hint. A broken one is untrue rather than empty, so it is wrong as often as its gift may be broken. On

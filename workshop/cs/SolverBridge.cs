@@ -688,6 +688,9 @@ public partial class SolverBridge : RefCounted
     public static void LiveAttachListMix(int factorHandle, int watcher, double broken, double altScale, bool toldCursed, int nextHandle, int altHandle, int omenMask, int passers) =>
         LiveActivityKernel.AttachListMix(factorHandle, watcher, broken, altScale, toldCursed, nextHandle, altHandle, false, false, omenMask, passers);
 
+    public static void LiveAttachDarkMix(int factorHandle, int nextHandle, int altHandle, int[] ints, double[] doubles) =>
+        LiveActivityKernel.AttachDarkMix(factorHandle, nextHandle, altHandle, ints, doubles);
+
     public static void LiveAttachCountMix(int factorHandle, int watcher, double broken, double altScale, bool toldCursed, int nextHandle, int altHandle, bool soundZero, int omenMask, int passers) =>
         LiveActivityKernel.AttachListMix(factorHandle, watcher, broken, altScale, toldCursed, nextHandle, altHandle, true, soundZero, omenMask, passers);
 
