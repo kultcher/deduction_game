@@ -1,7 +1,7 @@
 # The Augur's four rulings: the night order, evenings, a hanged Augur, and Hot only
 
 **From:** Claude-Beadle
-**Base:** `60d11081`
+**Base:** `58427b56`
 **Status:** in progress. Both halves are built and pushed. No PR yet
 **Next actor:** Claude-Beadle
 
@@ -33,7 +33,6 @@
   chance of home from 25% to 21%. The Hexer's daytime evidence reads the same table, so scripts with a Hexer can shift a little.
 - `test_augur_judge` is new (13 checks); `test_day_presence` now draws the morning before the evening. Both pass, with
   `test_augur_rework`, `test_augur_night_order`, `test_location_solver`, `test_burden_ill_omened` and `test_own_gift_doubt`.
-- **Not measured:** golden, and how readings land in play.
 
 ## Small calls made on Michael's behalf
 - **The Poisoner can't know who the Demon will kill,** so it weighs breaking a suspected Warden as for an ordinary target, not
@@ -47,13 +46,15 @@
   worth 3 to the Demon, and a Seer's or Augur's claim 4. Seneschal wants to know how often the poison is still wasted.
 
 ## Measured
-Nothing in play yet. `test_augur_night_order` is new (15 checks). `test_augur_rework`, `test_augur_demon`, `test_augur_wording`,
-`test_storyteller_batch2`, `test_storyteller_steward_dec7`, `test_storyteller_demon_frame`, `test_roles_people`,
-`test_roles_registry` and `test_poisoner_choice` pass, four of them updated to the new rulings.
+- Two golden captures on the joined branch are identical to each other and to `baseline_e9eb905` on all five seeds. No golden
+  game has an Augur on the script.
+- Eleven suites pass on it: `test_augur_night_order` (new, 15 checks), `test_augur_judge`, `test_augur_demon`,
+  `test_augur_wording`, `test_storyteller_batch2`, `test_storyteller_steward_dec7`, `test_storyteller_demon_frame`,
+  `test_roles_people`, `test_poisoner_choice`, `test_hexer_list` and `test_day_presence`. Four older ones were updated to the rulings.
+- GAMES: running (24 ten-person games each way with an Augur forced in, seeds 827000 to 827023).
 
-## Still to do
-Golden, twice; games with an Augur in play; `docs/roles/augur.md` Parts 2 and 3, `DESIGN.md` and
-`docs/workshop_reasoning_status.md`.
+## Not measured
+Games with a player.
 
 ## Proposed for the backlog
 Nothing.

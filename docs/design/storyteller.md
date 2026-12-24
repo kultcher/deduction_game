@@ -188,7 +188,7 @@ The [Augur rework](../archive/design/augur_rework.md) uses the Augur's first fre
 
 **Dec 7 (Michael):** poison from the previous night breaks the Augur's reading (option a). The Augur's Field Manual entry says so. Quill builds it in batch 2.
 
-**Dec 23 (Michael), replacing Dec 7:** the learning is the ability, so poison that lands that same night breaks the reading. Not built yet ([augur.md](../roles/augur.md), Part 3, #5).
+**Dec 23 (Michael), replacing Dec 7:** the learning is the ability, so poison that lands that same night breaks the reading. Built Dec 24 ([augur.md](../roles/augur.md)).
 
 ## Chronicler
 
