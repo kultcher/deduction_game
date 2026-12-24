@@ -65,6 +65,16 @@ func _run() -> void:
 	var words: Array = asked.lines.map(func(l): return str(l.text))
 	check(asked.lines.size() == 2 and words.all(func(t): return not (w.by_id[last.data.who].name in t)), "asked where it was: %s" % [words])
 	var good: Array = w.living_good().filter(func(n): return n != wm)
+	# What it may tell the town of that night (stand-in review of #1408). Injected: the reading and whether it's told.
+	var said: Dictionary = last.data.duplicate()
+	var sight := func(who, block: String) -> Dictionary: return {"kind": "saw", "who": who.id, "block": block, "day": int(last.day), "phase": 3, "how": "street"}
+	var gate := func(who, block: String) -> int: return rdef.check_public_sighting_pregate(w, wm, sight.call(who, block), Mind)
+	last.data = {"block": "docks", "who": good[0].id, "out": false}
+	check(gate.call(good[1], "docks") == -1, "while its reading is held back, no sighting from that walk")
+	last["shared"] = true
+	check(gate.call(good[1], "docks") == 0 and gate.call(good[0], "docks") == -1 and gate.call(good[0], "hill") == 0, "once told, any but one of the person it said it didn't see there")
+	check(rdef.override_night_sightings(w, wm, int(last.day), [sight.call(good[0], "docks"), sight.call(good[1], "docks")]).reported.map(func(b): return b.who) == [good[1].id], "nor to the player")
+	last.data = said
 	var demon = w.by_id[w.demon_id]
 	var st = w.storyteller
 	var frames = load("res://sim/evil_frames.gd")
@@ -77,6 +87,15 @@ func _run() -> void:
 	check(quiet.all(func(e): return not e.data.out and e["true"] and not ("nobody" in e.text)), "with nobody out, always someone who wasn't, and never that the block was empty")
 	_night(w, [[demon, "docks"], [good[0], "docks"]])
 	check(_reads(w, wm, "docks", 20).all(func(e): return e.data.who == demon.id and e.data.out), "it catches an evil out before a good soul")
+	# A Changeling out in the Wakeman's own face: that face isn't told of here, but it did walk (stand-in review of #1408).
+	var away: String = C.BLOCKS.keys().filter(func(k): return k != demon.home_block)[0]
+	_night(w, [[demon, away]])
+	w.changeling_id = demon.id   # injected: who wore it doesn't matter, only that it's the Wakeman's face
+	w.changeling_face = wm.id
+	st.lean = "evil"
+	var others: Array = w.living().filter(func(m): return m != wm and m != demon)
+	check(w.night_face_of(demon.id, away) == wm.id and _reads(w, wm, away, 40 * others.size()).all(func(e): return not e.data.out and e.data.who != demon.id), "a walker in its own face is never one it \"didn't see\"")
+	st.lean = "neutral"
 	var frame: String = frames.frame(w, "demon")
 	if frame != "" and frame != wm.id:
 		_night(w, [])

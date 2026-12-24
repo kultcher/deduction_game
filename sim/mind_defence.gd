@@ -119,12 +119,12 @@ static func _day_when(w, sd: int, sp: int) -> String:
 		return "yesterday " + ph
 	return "the %s %s" % [C.ORDINALS[clampi(sd - 1, 0, C.ORDINALS.size() - 1)], ph]
 
-## The Night Watch list inside rd that shows d out ({} if none): rd itself, or the one a Medium relays.
+## The Night Watch list, or Wakeman's word, inside rd that shows d out ({} if none): rd itself, or the one a Medium relays.
 static func _list_showing(d, rd: Dictionary) -> Dictionary:
 	if str(rd.get("role", "")) == "medium":
 		var item: Dictionary = rd.get("data", {}).get("item", {})
 		return _list_showing(d, item.get("entry", {})) if str(item.get("type", "")) == "reading" else {}
-	return rd if d.id in rd.get("data", {}).get("seen", []) else {}
+	return rd if d.id in Gifts.seen_out(rd) else {}
 
 static func _account_of(d, night: int) -> Dictionary:
 	return d.dialogue_memory.get("night_accounts", {}).get(str(night), {})
@@ -798,7 +798,7 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			# (One whose routine explains the night, and who was out, gets here only with nothing else said.)
 			var owned: bool = outing_explained(w, d, rd)
 			var saw_me_true: bool = false
-			if owned or (not d.is_evil() and bool(rd.get("true", false)) and d.id in dd.get("seen", [])):
+			if owned or (not d.is_evil() and bool(rd.get("true", false)) and d.id in Gifts.seen_out(rd)):
 				var nd_s: int = int(rd.get("day", -1))
 				if str(rd.get("role", "")) == "medium":
 					nd_s = int(dd.get("item", {}).get("entry", {}).get("day", nd_s))

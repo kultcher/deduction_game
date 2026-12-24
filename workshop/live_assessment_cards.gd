@@ -284,8 +284,13 @@ static func activity_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 				card["watch_claim"] = true
 				card["duty_only"] = true
 				card["kind"] = "report"
-				card["role"] = "nightwatch"
-				card["data"] = {"block": block, "seen": []}
+				# Whose round it was: read as a Night Watch's, a Wakeman's own account clashed with its claim, and it was
+				# judged evil for certain (stand-in review of #1408).
+				var watch_role: String = str(e.content.get("duty", "nightwatch"))
+				if watch_role not in WatchReports.ROLES:
+					return {}
+				card["role"] = watch_role
+				card["data"] = {"block": block, "seen": []} if watch_role == "nightwatch" else {"block": block}
 			elif e.content.get("duty_claim", false) and str(e.content.get("duty", "")) in ["medium", "lamplighter", "sexton"]:
 				var duty_role: String = str(e.content.duty)
 				if e.subjects != [e.source] or block not in C.BLOCKS or night < (1 if duty_role in ["medium", "sexton"] else 0):
