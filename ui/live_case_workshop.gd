@@ -74,15 +74,15 @@ enum SolverItem { CIRCUMSTANTIAL, TRACE, WHEREABOUTS }
 ## "marked" is appended (burdens prototype): with Marked a known burden, "holds a secret" is
 ## only for the hidden one, so "is Marked" is its own premise; at the end, so indices hold.
 ## A premise in OFF_MENU isn't offered (Michael, Dec 23): "is not the Demon" and "has readings that
-## don't fit together". A premise already holding one keeps it in its menu, and old cases still evaluate.
-const LIVE_TYPES = ["evil", "suspicious", "good", "demon", "notdemon", "secret_mod", "inconsistent", "turned", "marked"]
+## don't fit together"; and "carries a hidden burden" and "is Marked", which "holds a Burden" replaces. A premise already holding one keeps it in its menu, and old cases still evaluate.
+const LIVE_TYPES = ["evil", "suspicious", "good", "demon", "notdemon", "secret_mod", "inconsistent", "turned", "marked", "holds"]
 
-const OFF_MENU = ["notdemon", "inconsistent"]
+const OFF_MENU = ["notdemon", "inconsistent", "secret_mod", "marked"]
 
 ## Premises whose truth can change with the Revenant's curse, so only these get a "When" field
 ## (playtest triage 1.6). The Demon can't change hands through the curse.
 const EPOCH_TYPES = ["evil", "suspicious", "good"]
-const LIVE_TYPE_NAMES = ["is evil", "is suspicious", "is good", "is the Demon", "is not the Demon", "carries a hidden burden", "has readings that don't fit together", "was turned by the Revenant's curse", "is Marked"]
+const LIVE_TYPE_NAMES = ["is evil", "is suspicious", "is good", "is the Demon", "is not the Demon", "carries a hidden burden", "has readings that don't fit together", "was turned by the Revenant's curse", "is Marked", "holds a Burden"]
 
 ## Why their readings don't fit together (premises step 3), and what each blames.
 ## What a claim asks of the town, beside each in the premise picker (triage 5.6, Michael
@@ -93,6 +93,7 @@ const PREMISE_TYPE_HINTS = {
 	"suspicious": "Put pressure on someone without necessarily getting them hanged. It counts for half, but leans on them to explain themselves. You pick the direction and drive it: the town won't sort out \"one of these two\" for you.",
 	"good": "Argue they're on the town's side: clear them.",
 	"demon": "Argue they're the Demon itself.",
+	"holds": "Argue they hold one of this town's burdens. Your evidence carries it, and it tells against anyone else who claims one.",
 	"marked": "Argue they carry the mark: good, but read as evil by gifts. Cite their claim and the reading it explains.",
 }
 const INCONSISTENT_CAUSES = ["any", "lying", "impaired", "delusional"]

@@ -204,11 +204,11 @@ func _locked() -> bool:
 	m.say(tut.reason(tut.current()))
 	return true
 
-## The tab whose premise is `type` about `target`, or -1. `at` is the side they're on ("" for a type that has none).
+## The tab whose premise is `type`, as the menu names it (CanvasModel.menu_type), about `target`, or -1. `at` is the side they're on ("" for a type that has none).
 func find_claim(target: String, type: String, at: String) -> int:
 	for i in tabs.size():
 		var c: Dictionary = _premise(i).get("conclusion", {})
-		if str(c.get("type", "")) == type and str(c.get("target", "")) == target and (at == "" or str(c.get("at", at)) == at):
+		if m.board.menu_type(c) == type and str(c.get("target", "")) == target and (at == "" or str(c.get("at", at)) == at):
 			return i
 	return -1
 
@@ -288,7 +288,7 @@ func claim(conclusion: Dictionary) -> String:
 	if conclusion.is_empty():
 		return NEW_CASE
 	var target: String = str(conclusion.get("target", ""))
-	return "%s %s" % [Solver.person_name(m.board.view, target), m.board.premise_text(str(conclusion.get("type", "")), target)]
+	return "%s %s" % [Solver.person_name(m.board.view, target), m.board.premise_text(m.board.menu_type(conclusion), target)]
 
 ## Rebuilt when what it shows changes: a click on a card comes here too.
 func refresh() -> void:
