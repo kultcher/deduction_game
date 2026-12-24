@@ -477,9 +477,11 @@ Exceptions, because they compile into another mechanism:
   In practice only an Unrequited love, or a walking gift not yet claimed in public, changes a
   grade: a public claim is weighed whether or not it's cited, and "evil errand" adds nothing. The
   menu offers only claims that can explain that night's walk (Dec 24).
-- **The gold outline's rule** (Michael, Dec 23; `game/case_choices.gd`): a choice counts if the case
-  can't be filed without it, or if making it would move the case's grade by a tier or a tenth. Each
-  unmade choice is tried and graded, so one that comes to count later lights up by itself.
+- **The gold outline's rule** (Michael, Dec 23; `game/case_choices.gd`): it shows wherever an unmade
+  choice can matter, whether or not it would change this case. Today that is a choice the case can't be
+  filed without, and why someone seen out was out, where a claim on the board could explain that night.
+  Who a reading means, a Town Hall role and which Psychologist statement was false change no case yet,
+  so they aren't outlined.
 - A reading-challenge modifier is separate from an answer. It acts inside its stored case:
   mistaken or impaired readings are discounted there, a lying challenge can put a floor
   under the teller, and the player's failed-gift call also counts as honest-doubt testimony.
@@ -1005,3 +1007,6 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   could change a presented case. → `game/case_choices.gd` finds the unmade choices that would move a case's grade,
   the menu offers only claims that fit the night, and section 3 says what was measured. No belief changes. Verified
   with `test_case_choices`.
+- 2026-12-24, a simpler gold outline (Michael, Dec 23): every unmade choice was tried and graded to see whether it
+  would change the case, which froze the Workshop for seconds. → It shows wherever a choice can matter, with no
+  grading. No belief changes. Verified with `test_case_choices`.
