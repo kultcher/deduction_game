@@ -9,7 +9,7 @@ It records **current behaviour**, not proposals. Design intent and history live 
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
 **Last verified:** 8 December 2026, against `main` at `fab62b4a`. Where cards ask their questions (section 3):
-24 December 2026, against `dc47cc22`. The premise menu (section 1): 23 December
+24 December 2026, against `dc47cc2d`. The premise menu (section 1): 23 December
 2026, against `4e789129`. A night's account asks nothing
 (section 3): 22 December 2026, against `37c293fd`. What a Warden's
 save is worth (section 4): 22 December 2026, against `a8bf2917`. A lying Lamplighter's spare

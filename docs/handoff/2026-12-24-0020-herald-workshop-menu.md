@@ -1,7 +1,7 @@
 # The Workshop without its "Answer / inspect" window
 
 - **Agent:** Claude-Herald
-- **Base:** main at dc47cc22, with main merged in before the PR
+- **Base:** main at dc47cc2d, with main merged in before the PR
 - **Status:** ready for review. Presentation only: no change to how a case is judged.
 - **Next actor:** Bailiff for review; Michael for the draft wording below.
 
@@ -38,5 +38,5 @@ and "·  Delete" beside menu entries; and the nine shortcut lines (`TermDefs.WOR
 ## Measured
 
 - `test_workshop_menu` (new, on the fast list): 29 checks. The nine suites that used the window now use the
-  cards and the menu, and they and ten other Workshop suites pass.
+  cards and the menu, and they and eleven other Workshop suites pass.
 - Looked at a render at 1920x1080. It caught the "?" list opening at full height, now fixed and tested.
