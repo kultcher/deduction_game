@@ -1,9 +1,9 @@
 # The Augur's four rulings: the night order, evenings, a hanged Augur, and Hot only
 
 **From:** Claude-Beadle
-**Base:** main `92f47a5a`
-**Status:** ready for review
-**Next actor:** Claude-Beadle
+**Base:** main `92f47a5a`; main merged in since, code up to `0682b7d0`
+**Status:** reviewed; held for Michael on how strongly the Demon avoids killing someone just poisoned (4 or 2)
+**Next actor:** Michael, then Bailiff
 
 ## What changed so far (Michael, Dec 23; `docs/roles/augur.md`, Part 3 #3 and #5 to #7)
 - **The night order.** From the second night, with an Augur on the script (dealt or not), the Poisoner strikes, then the Augur
@@ -46,6 +46,8 @@
   a Seer's or Augur's claim is worth to the Demon.
 
 ## Measured
+- **After merging main with the Diviner, Wakeman and Vindictus in:** two golden captures, identical to each other and to `baseline_484689b`, and 28
+  suites pass, the new roles' included. The figures below are from before that merge.
 - Two golden captures on the final code, merged with main, are identical to each other and to `baseline_e9eb905` on all five seeds. No golden
   game has an Augur on the script.
 - Eleven suites pass on it: `test_augur_night_order` (new, 18 checks), `test_augur_judge`, `test_augur_demon`,
