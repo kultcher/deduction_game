@@ -2907,6 +2907,12 @@ static func back_walking_claim(w, m) -> void:
 			w.evil_plan["walk_backing"] = {}
 		if w.evil_plan["walk_backing"].has(key):
 			continue
+		# A home account the Demon has given for that night still counts here, whatever it claims since. says_home
+		# leaves it out for a claimed Night Watch, whose routine explains a sighting (Michael, Dec 22), but a
+		# Minion doesn't back a walk its Demon has denied (Bailiff, Dec 23: main's red suite after #1307).
+		var told: Dictionary = d.dialogue_memory.get("night_accounts", {}).get(str(nd), {})
+		if str(told.get("kind", "")) == "alibi" and bool(told.get("home", false)):
+			continue
 		if not str(m.history.get(w.time_key(nd, C.NIGHT), "home")).begins_with("home") or load("res://sim/mind_meeting.gd").says_home(w, d, nd):
 			continue
 		var bluff: String = str(w.evil_plan.get("bluffs", {}).get(m.id, ""))

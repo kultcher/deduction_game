@@ -119,21 +119,18 @@ func _ui(g, out: int, secret: int, person: String) -> void:
 	var explanation: String = editor.board.selected
 	editor.board.connect_cards(explanation, root_id)
 	editor.board.nodes[outing].reasons[person + ":1"] = "secret"
-	editor._open_answer(outing)
-	await process_frame
-	var citation = editor.find_child("Citation_%s_1" % person, true, false)
-	# Premises step 2: the live picker leads with "Automatic" and "No supporting claim".
-	check(citation != null and citation.item_count == 3, "the actual live answer picker offers the secret claim: " + str(citation.item_count if citation != null else -1))
-	check(editor.board.compile(root_id).citations.get(person + ":1", "") == editor.board.nodes[explanation].card, "left automatic, it cites the errand claim on the board")
-	if citation != null and citation.item_count > 2:
-		citation.select(2)
-		citation.item_selected.emit(2)
-		check(editor.board.compile(root_id).citations.get(person + ":1", "") == editor.board.nodes[explanation].card, "the answer signal stores the exact explanation receipt")
-		citation.select(1)
-		citation.item_selected.emit(1)
-		check(not editor.board.compile(root_id).citations.has(person + ":1"), "'No supporting claim' declines it")
-		citation.select(2)
-		citation.item_selected.emit(2)
+	check(editor.board.compile(root_id).citations.get(person + ":1", "") == editor.board.nodes[explanation].card, "with no claim chosen, it cites the errand claim on the board")
+	# The card's own menu of reasons, clicked on their face.
+	LiveWorkshopFields.set_evidence_field(editor, outing, "why:" + person)
+	var reasons: Array = editor._field_target.values
+	var love: int = reasons.find(["secret", editor.board.nodes[explanation].card])
+	check(love >= 0 and editor.field_menu.get_item_text(love) == LiveWorkshopFields.UNREQUITED_REASON, "the card's menu offers their claim: %s" % [reasons])
+	LiveWorkshopFields.field_chosen(editor, love)
+	check(editor.board.compile(root_id).citations.get(person + ":1", "") == editor.board.nodes[explanation].card, "chosen, it cites that very claim")
+	LiveWorkshopFields.set_evidence_field(editor, outing, "why:" + person)
+	LiveWorkshopFields.field_chosen(editor, 0)
+	check(not editor.board.compile(root_id).citations.has(person + ":1"), "and left unexplained, it cites nothing")
+	editor.field_menu.hide()
 	editor.queue_free()
 	await process_frame
 

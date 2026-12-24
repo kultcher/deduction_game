@@ -368,6 +368,9 @@ const LINES = {
 	"ward_thanks_quiet": "The Demon never sat down at my table.",
 	"ward_thanks_other_victim": "Pity {name} didn't draw the same luck.",
 	"sighting_borrowed_face": "Which is awkward, with {name} proven good. One does wonder who'd borrowed the face.",
+	"own_face_watch": "I watched {block} {when}, and someone very handsome went by: me. A Changeling's wearing my face, and I'd like it back.",   # Michael, Dec 22
+	"own_face_seen": "I saw myself on {block} {when}. Flattering, but it wasn't me. A Changeling's borrowed my face.",   # Michael, Dec 22
+	"own_face_answer": "On {block} {when}? That was a Changeling playing my face. I saw it myself, so I'm sure of this one.",   # Michael, Dec 22
 	"ward_thanks_attacked": "Good hand to hold: the Demon came for me, and I'd be dead without it.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "Then watch {name}. See if they leave the table on {block} tonight.",

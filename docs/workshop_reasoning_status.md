@@ -8,7 +8,9 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. A night's account asks nothing
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. Where cards ask their questions (section 3):
+24 December 2026, against `dc47cc2d`. The premise menu (section 1): 23 December
+2026, against `4e789129`. A night's account asks nothing
 (section 3): 22 December 2026, against `37c293fd`. What a Warden's
 save is worth (section 4): 22 December 2026, against `a8bf2917`. A lying Lamplighter's spare
 counts (section 4): 22 December 2026, against `main` with #1262. What a Revenant's curse
@@ -23,7 +25,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209. Reading confirmations, an echo of the hanging and the smaller trust (section 2, memory): 21 December 2026, against `main` after #1229 with `claude/lantern-echo-trust`. Doubt allowances: the watch reports, "I was home" and the summons (section 4): 22 December 2026, against `main` at `6d1a2f22`. What evil has said at this meeting (section 2): 22 December 2026, against `main` after #1262. A “suspicious” case about the listener (section 1): 23 December 2026, against `main` at `59d402bb` with #1296. Evil's inference over an Archivist (section 2): 23 December 2026, against `main` after #1291. Evil's memory of a hinted family (section 2): 23 December 2026, against `main` after #1300. A Warden's saves told to the town (section 2): 23 December 2026, against `main` at `e007299e`. Blaming a stolen face (section 4): 23 December 2026, against `main` at `72715095` with #1316.
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209. Reading confirmations, an echo of the hanging and the smaller trust (section 2, memory): 21 December 2026, against `main` after #1229 with `claude/lantern-echo-trust`. Doubt allowances: the watch reports, "I was home" and the summons (section 4): 22 December 2026, against `main` at `6d1a2f22`. What evil has said at this meeting (section 2): 22 December 2026, against `main` after #1262. A “suspicious” case about the listener (section 1): 23 December 2026, against `main` at `59d402bb` with #1296. Evil's inference over an Archivist (section 2): 23 December 2026, against `main` after #1291. Evil's memory of a hinted family (section 2): 23 December 2026, against `main` after #1300. A Warden's saves told to the town (section 2): 23 December 2026, against `main` at `e007299e`. Blaming a stolen face (section 4): 23 December 2026, against `main` at `72715095` with #1316. A Confessor's reading read with its night (section 2): 23 December 2026, against `main` at `40f6acb9`. A Confessor's own summons (section 4): 23 December 2026, against `main` at `14df25fc`. One's own stolen face, and a known dead Changeling (section 4): 23 December 2026, against `main` at `14df25fc`. A witness's own window alibi (section 4): 23 December 2026, against `main` at `97d666b7`.
 
 ## Keeping this current
 
@@ -51,9 +53,9 @@ would give. A pure refactor with identical behaviour needs no entry.
    except what a graded case lifts (the acting layer, Michael, Dec 15 and 16). Insight,
    salience and recency still bound what the scoped pass explains or judges.
 3. **Card answers are mostly the player's theory.** They affect theory fit and whether a
-   reply is conditional. They do not add evidence or condition standing suspicion. The
-   Psychologist false-statement answer and outing explanations are exceptions because they
-   compile into challenges or movement citations.
+   reply is conditional. They do not add evidence or condition standing suspicion. An outing
+   explained by an Unrequited love, or by a gift not claimed in public, is the exception: it
+   brings that claim into the case.
 4. **Public role claims are assumed only for a presented case.** The latest public claim
    per person is background for the Test juror and a case put to an NPC. It is not a known
    role, earns the case no evidence credit, and does not change an NPC's own refresh.
@@ -63,9 +65,10 @@ would give. A pure refactor with identical behaviour needs no entry.
 
 ## 1. Premises: which ones matter?
 
-The player-facing premise menu is `LIVE_TYPES` in `ui/live_case_workshop.gd`: evil,
-suspicious, good, Demon, not Demon, hidden burden, inconsistent readings, turned, and
-Marked, plus supporting evidence with no claim. Other conclusion types still exist
+The player-facing premise menu is `LIVE_TYPES` less `OFF_MENU` in `ui/live_case_workshop.gd`: evil,
+suspicious, good, Demon, hidden burden, turned, and Marked, plus supporting evidence with no
+claim. “Is not the Demon” and “readings don't fit together” came off the menu on Dec 23 (Michael);
+a premise that already holds one keeps it, and old cases still evaluate as below. Other conclusion types still exist
 internally for direct claims, challenges, and saved cases; they are not all Workshop
 premises.
 
@@ -79,10 +82,10 @@ applicable), and the claim recorded against the player's track record.
 | **Is suspicious** | Centres like “evil”, but the stored case's joint value counts at half weight. Individual brought cards still count. A good soul told this about itself knows it's false and denies it, as it does “evil”; evil's answer is the same. | Adds pressure to explain, scaled by how far the cards lift the subject and by venue; evil-leaning track-record claim. |
 | **Is good** | Centres on the subject. | Good track-record claim. If agreement is at least 0.5, it can steer protection preference toward the subject. |
 | **Is the Demon** | Centres on the subject, like “evil”. | Asks the narrower Demon question in the scoped assessment; evil-leaning track-record claim. It does not make the same cards weigh more than under “evil”. |
-| **Is not the Demon** | Centres on the subject. | Asks the narrower clearing question. No protection preference and no alignment track-record entry. |
+| **Is not the Demon** (off the menu) | Centres on the subject. | Asks the narrower clearing question. No protection preference and no alignment track-record entry. |
 | **Is Marked** | No centring. Adds a “player's word” secret claim at the player's credibility, and that claim sits as context beside readings naming the subject. | Secret track-record claim. If the subject already claimed Marked, the player's word is scaled by 0.70 so endorsement is not an independent witness. |
 | **Carries a hidden burden** | Same player-word mechanism as Marked. The menu currently offers the hidden burden Delusional. | Secret track-record claim; no centring. |
-| **Readings don't fit together** | No centring. Compiles into a group reading challenge over the subject's linked readings. | The chosen cause routes blame: lying toward the reader, impairment toward Poisoner candidates, Delusional toward clearing the reader. A challenge the evidence rejects can cost rapport. |
+| **Readings don't fit together** (off the menu) | No centring. Compiles into a group reading challenge over the subject's linked readings. | The chosen cause routes blame: lying toward the reader, impairment toward Poisoner candidates, Delusional toward clearing the reader. A challenge the evidence rejects can cost rapport. |
 | **Was turned** | No centring, player-word card, protection preference, or track-record entry. | Changes the scoped historical question, reply, and presentation rapport check. |
 | **Supporting evidence** | No claim and no centring target of its own. Its linked cards enter the root case. | Organisation only. |
 
@@ -122,7 +125,8 @@ Standing suspicion comes from `workshop/connections.gd`:
 
 - Every held card counts at its single-card value, scaled by **attention** (below). Nothing
   expires from the held set.
-- Built-in pairings are weighed together: a night's movement cards, an Augur day, a
+- Built-in pairings are weighed together: a night's movement cards (a Confessor's reading of that night
+  among them), an Augur day, a
   Psychologist reading with its statements, a trace with profile context, one teller's
   readings of one gift, and a double claim.
 - Each NPC has a **core**: its firsthand readings and sightings, plus items worth enough
@@ -400,6 +404,11 @@ Recency is attention-only (`sim/recency.gd`):
 - **Night answers already given** (`dialogue_memory`): an NPC remembers which nights it has
   confessed its secret for (`secret_confessed_nights`), and its account of each night
   (`night_accounts`).
+  - Once it has owned a routine walk, that explains every night it could have walked (Michael, Dec 22): a claimed
+    gift that walks nightly, or an Unrequited love (`BorrowedFace.routine_covers`). It calls no sighting or Night
+    Watch list of such a night false, good or evil. A gift that walks only on some nights (the Sexton's,
+    `RoleDef.walks_some_nights`) explains only the night it owned. A denial names its night where its own
+    account of that night is "home".
   - The same secret confessed for another night is said as a repeat ("Again, I …";
     `MindAnswers.private_secret_line`).
   - A home alibi after a home account of the night before is prefixed "The same as the night
@@ -438,6 +447,10 @@ scoped reply says the conclusion follows only if the player's choices are grante
 not change the evidence posterior or standing suspicion. In particular, the Town Hall
 `in_play_role` answer does not condition the shared belief refresh.
 
+Every question is asked on the card itself: there is no separate answer window (Michael, Dec 23). The one
+exception is an Augur's Hot reading, whose card has no room for the town's faces. Its right-click menu asks
+"Who was there with them?".
+
 A night's account asks for no answer ("out on the lamp route", "keeping watch over the Square": a
 report with `duty_only`, no result). It says where the teller was and why, so its card shows only its
 own words, with nobody to pick. How it's weighed is unchanged: it places the teller out that night.
@@ -445,7 +458,9 @@ own words, with nobody to pick. How it's weighed is unchanged: it places the tel
 Exceptions, because they compile into another mechanism:
 
 - A Psychologist `false_slot` plus `false_reason` answer becomes a reading challenge or
-  test factor in `CaseGraph.compile_case`. It can therefore affect a presented case.
+  test factor in `CaseGraph.compile_case`, but nothing that grades or hears a case today reads it:
+  on three real deals every pick left the badge and each listener's suspicion exactly as they were
+  (measured Dec 24). It's a note, like the picks above.
 - Without any answer, a Psychologist pair is weighed per world by every listener, NPCs included
   (F25; Michael, Dec 12; `case_eval_classes.gd _psych_factors`, kernel kind 3). Where the
   Psychologist reads soundly, the pair's chance is 1 − tA × tB: a good speaker's statement holds
@@ -459,6 +474,12 @@ Exceptions, because they compile into another mechanism:
 - An outing reason and citation (“out on their gift”, “for love”, “evil errand”) are not
   mere answers. A valid citation can pull the cited claim into the case and change how the
   movement model reads the outing.
+  In practice only an Unrequited love, or a walking gift not yet claimed in public, changes a
+  grade: a public claim is weighed whether or not it's cited, and "evil errand" adds nothing. The
+  menu offers only claims that can explain that night's walk (Dec 24).
+- **The gold outline's rule** (Michael, Dec 23; `game/case_choices.gd`): a choice counts if the case
+  can't be filed without it, or if making it would move the case's grade by a tier or a tenth. Each
+  unmade choice is tried and graded, so one that comes to count later lights up by itself.
 - A reading-challenge modifier is separate from an answer. It acts inside its stored case:
   mistaken or impaired readings are discounted there, a lying challenge can put a floor
   under the teller, and the player's failed-gift call also counts as honest-doubt testimony.
@@ -505,6 +526,11 @@ not NPC memory of the answer as a fact.
   outright. A Night Watch's own list counts as its own glimpse
   (`_disproved_vouches`; Michael, Dec 22). A person's own word about its own night is
   still priced by its alignment (`_sighting_contests` in `workshop/live_activity_factors.gd`).
+- **A witness weighs its own window alibi.** Someone who saw a neighbour go in and never come out
+  holds that as a card of its own, told or not: the same card its spoken words make, so telling it
+  adds nothing twice. Before, only those it told weighed it (playtest 38229; Michael, Dec 22). The
+  alibi evil makes up for its Demon is left out: its cover mind can tell it, but doesn't weigh it
+  (`_listener` in `game/workshop_bridge.gd`).
 - **A Warden's claimed save counts as far as nothing else explains the quiet night** (Michael, Dec 22;
   before, a flat 70%). The rivals are a living Veteran claimant (an equal explanation), or with none
   the chance of an unclaimed Veteran, fading as others claim, and the chance the Demon is a Hexer. It
@@ -542,6 +568,10 @@ not NPC memory of the answer as a fact.
   many of that night's living haven't claimed another gift, down to none. That takes good people's
   claims as true: "we may need to revisit this when we add good NPCs that can lie"
   (`mark_confessor_open` and `summon_share` in `workshop/live_activity_base.gd`).
+  A Confessor holds no sighting of the person it called that night, since it met them. Once it has told of
+  calling someone, a sighting of them that night from the same Confessor is that summons, never a lie about
+  them (`SourceDoubt.innocent_share_of_claim`, and `LieGuilt.told_summons` for trust, which needs the claim
+  public and the reading shared; playtest 84166).
 - **A good person out who says "I was home"** (or refuses to say) is a 1-in-5 lie for a claimed
   walker, who hides a gift, and for someone with no claim. With a claimed gift that stays home it's
   1 in 50, since nothing in the game takes them out and has them hide it (Michael, Dec 21). The older
@@ -590,6 +620,23 @@ not NPC memory of the answer as a fact.
   for that night and keep to it, and they don't go on to call the witness a liar for it. They don't say it once they really know the
   Changeling was dead by then: their own Gravedigger's or Executor's reading, or one from someone publicly
   proven good (`Confront.town_blames_face`, `Confront.knows_changeling_dead`).
+
+- **"I saw my own face"** (Michael, Dec 22). A witness who met the Changeling wearing their face is
+  certain of it; anyone they tell believes it as far as they trust them, and someone who doesn't trust them
+  at all, not at all (Michael, Dec 23; most other words are half believed from anyone). To that extent a
+  Changeling is in play and that night's one face was the witness's: the others seen that night were
+  likelier really there, and other nights' sightings of other people tell a little less. A sighting of the
+  teller that night tells less against them, but their face is at most three times as likely as usual to be
+  the one worn (`OWN_FACE_EXCUSE_MAX`; Michael, Dec 23), so it still counts; what was seen of them on other
+  nights counts as it did. It earns the teller no trust, and it excuses only what clashes with their own account: seen where
+  they say they were anyway, the sighting still speaks for them (`says_there`). (`own_faces` in `workshop/live_activity_base.gd`.)
+  Seen from the window, it's told at the next meeting; on a watch, once that night's list is told; met out of
+  doors, once they've owned the walk. On trial or answering a case before the town, at once when that's where they own it. In private, they tell the player when asked about that night. Reported seen
+  out that night, they answer with it every time. Evil that was out on work it can't explain may say it too, on 1 in 4 of those nights
+  and once a game at most, with no Changeling of its own alive (`sim/own_face.gd`).
+- **Once the Changeling is really known to be dead, later nights have no stolen faces** (Michael, Dec 22):
+  by the listener's own Gravedigger or Executor reading, or one from someone publicly proven innocent.
+  Anyone else's word leaves the faces as they were. (`mark_faces_end` in `workshop/live_activity_profiles.gd`.)
 
 Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_evidence.gd`, `WorkshopBridge.capture` in
 `game/workshop_bridge.gd`, `LiveAssessment.prepare`, and `CaseEval.evaluate`.
@@ -923,12 +970,38 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - 2026-12-23, a "suspicious" case about the listener (playtest 38229): a good soul weighed it like a case about
   anyone else, while evil denied it. → Both deny it, as they do "evil", and its evidence no longer moves a good
   soul's trust either way. (#1296)
+- 2026-12-23, how far "I saw my own face" excuses its teller (Michael, Dec 23): the claim took away 53% to 110%
+  of what a report of its teller had added, a liar's as much as an honest witness's (eight games). → It's
+  believed only as far as the teller is trusted, it leaves reports of the teller on other nights alone, and
+  it makes their face at most three times as likely as usual to be the one worn. In those games it then took
+  away 16% to 62%. Verified with `test_own_face_judge`.
+- 2026-12-23, "I saw my own face" and a dead Changeling (Michael, Dec 22): nobody could tell of meeting their own
+  stolen face, and a sighting allowed for one even after the Changeling was hanged. → The claim is weighed as far as
+  its teller is believed, and a listener who really knows the Changeling is dead allows for no more faces.
 - 2026-12-23, evil drops a Lamplighter bluff (Michael, Dec 22; #1308): evil kept the bluff whatever it heard, and
   forgot which family a hint named. → It drops the bluff once it learns a Night Watch is in play, and leaves
   hinted families for last if it has to guess at another gift.
+- 2026-12-23, a Confessor's own summons (playtest 84166): a Confessor could hold a sighting of the person it called
+  that night, and that person took it for a lie. → It holds none, and a sighting of them from a Confessor who has
+  told of calling them isn't taken as a lie (`LieGuilt.told_summons`).
+- 2026-12-23, admitting a night out (playtest 84166; Michael, Dec 22): someone could own a walk and then call a list
+  showing it false. → A walk they've owned is never called false, and a routine one explains every night.
 - 2026-12-23, Wardens tell the town their saves (Michael, Dec 22): a Warden told only the person it guarded, and the
   Demonologist when asked. → It tells the town its saves when it comes out, and each new one after. An evil Warden
   bluff does the same with its made-up ones.
+- 2026-12-23, a witness's own window alibi (playtest 38229; Michael, Dec 22): someone who watched a neighbour go in
+  for the night never weighed it, though everyone they told did. → They weigh it themselves, as much as a listener does.
 - 2026-12-23, blaming a Changeling (Michael, Dec 22): only in private did someone seen out guess that something wore
   their face, chosen afresh each time, even after the Changeling was known dead. → They may say it before the town
   too, keep to the answer they gave for that night, and stop once they really know the Changeling was dead by then.
+- 2026-12-23, a Confessor's reading joins its night (playtest 84166; Michael, Dec 22): weighed by itself, it set the
+  soul it named's "I was home" against the Confessor once, and any sighting it explains did so again; a lookout
+  showing that soul out never spoke for it. → It is read with that night's movements, like a Night Watch's list.
+- 2026-12-23, two premises off the menu (Michael, Dec 23): the premise menu offered "is not the Demon" and "has
+  readings that don't fit together". → It offers neither. A premise already holding one keeps it, and old cases
+  are judged as before. No belief changes. Verified with `test_premise_migration`.
+- 2026-12-24, which card choices count (Michael, Dec 23): nothing told the player which choices matter, "why were
+  they out?" offered gifts that never walk (which left the case ungradable), and this file said a Psychologist's pick
+  could change a presented case. → `game/case_choices.gd` finds the unmade choices that would move a case's grade,
+  the menu offers only claims that fit the night, and section 3 says what was measured. No belief changes. Verified
+  with `test_case_choices`.

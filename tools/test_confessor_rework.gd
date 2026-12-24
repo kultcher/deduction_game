@@ -85,6 +85,7 @@ func _init() -> void:
 	_anyone_summoned()
 	_forgot_weight()
 	_forgot_in_judgement()
+	_one_reading_one_night()
 	print("Confessor rework: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -382,3 +383,34 @@ func _forgot_in_judgement() -> void:
 	max_cf_diff = maxf(max_cf_diff, absf(float(cs_del[0]) - gd_del))
 	check(max_cf_diff < 1e-12 and absf(float(cs_del[0]) - 1.0) < 1e-12, "C# ConfessorForgotWeights matches GDScript _confessor_weight across %d worlds + testimony_only + Delusional self (max_diff=%.12f)" % [u_par.size(), max_cf_diff])
 
+
+## A Confessor's reading is read with that night's movements (playtest 84166; Michael, Dec 22). d knows
+## it was home on night 2. g, the Confessor, says it called d to the wharf, across town; it may also
+## say it saw d there; and the player's lookout may have d out there. Read apart, the sighting counted "I was home"
+## against g a second time, and the lookout never spoke for the reading.
+func _one_reading_one_night() -> void:
+	var Connections = load("res://workshop/connections.gd")
+	var CaseEval = load("res://workshop/case_eval.gd")
+	var Caches = load("res://workshop/caches.gd")
+	var at: Dictionary = {"day": 2, "phase": "night"}
+	var reading: Dictionary = {"id": "cr", "fact_id": "cr", "kind": "report", "role": "confessor", "source": "g", "night": 2,
+		"data": {"target": "d", "good": true, "loc": "wharf"}, "observed_at": at}
+	var block: String = load("res://sim/content.gd").loc_block("wharf")
+	var sighting: Dictionary = {"id": "cs", "fact_id": "cs", "kind": "sighting", "source": "g", "subject": "d", "subjects": ["d"], "night": 2, "block": block, "role": "", "data": {}, "observed_at": at}
+	var lookout: Dictionary = {"id": "cl", "fact_id": "cl", "kind": "sighting", "source": "player", "subject": "d", "subjects": ["d"], "night": 2, "block": block, "role": "", "data": {}, "observed_at": at}
+	var suspects = func(cards: Array) -> float:
+		Caches.clear_all()
+		var v: Dictionary = _mview(cards, 0.5)
+		v["own_home"] = {"self": "d", "block": "square", "nights": {"2": 0.002}}
+		var me: Dictionary = CaseEval.neutral_listener(v)
+		me["id"] = "d"
+		me.knowledge["self"] = "d"
+		me.knowledge["good"] = ["d"]
+		var p: float = float(Connections.refresh(v, Solver.empty_case(), me, cards.map(func(c): return c.id)).posterior.get("g", -1.0))
+		return log(p / (1.0 - p))
+	var one: float = suspects.call([reading])
+	var both: float = suspects.call([reading, sighting])
+	var seen: float = suspects.call([reading, lookout])
+	print("d on the Confessor (log-odds of evil): the reading %.3f; and its own sighting %.3f; or a lookout %.3f" % [one, both, seen])
+	check(absf(both - one) < 0.25, "the Confessor's own sighting of the soul it called adds almost nothing (%+.3f)" % (both - one))
+	check(seen < one - 0.25, "a lookout that has them out there speaks for the reading (%+.3f)" % (seen - one))

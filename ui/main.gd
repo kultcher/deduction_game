@@ -29,6 +29,8 @@ const Roles = preload("res://ui/main_roles.gd")
 const Actions = preload("res://ui/main_actions.gd")
 const DailyGuess = preload("res://ui/daily_guess.gd")
 const RevealOverlay = preload("res://ui/reveal/reveal_overlay.gd")
+const CaseArchive = preload("res://ui/archive/case_archive.gd")
+const CaseSnapshot = preload("res://ui/archive/case_snapshot.gd")
 const PacingOverlay = preload("res://ui/pacing/pacing_overlay.gd")
 const PacingPlans = preload("res://ui/pacing/pacing_plans.gd")
 const DeliberatingOverlay = preload("res://ui/deliberating_overlay.gd")
@@ -128,6 +130,10 @@ var notes_dir: String = CaseNotesStore.NOTES_DIR
 ## The running case's notes key, fixed when it starts; "" for the tutorial's case, whose notes
 ## are never kept (not even after the tutorial ends mid-case).
 var _notes_key: String = ""
+var archive_dir: String = CaseArchive.default_dir()
+var old_logs_dir: String = "user://logs"   # where cases from before the archive are read from
+var script_is_dynamic: bool = false   # the script came from the New Case screen's Dynamic pick
+var _archived: Dictionary = {}        # {"g", "id", "when", "case"}: the finished case in the archive, as last saved
 var roles_win: Window
 var toolkit_win: Window   # ui/main_toolkit.gd
 var toolkit_box: VBoxContainer
@@ -303,6 +309,7 @@ func _on_new_case_start(count: int, script_def, case_seed: int) -> void:
 		if int(size_opt.get_item_metadata(i)) == count:
 			size_opt.select(i)
 	current_script = script_def
+	script_is_dynamic = new_case_screen.dynamic_mode
 	seed_box.value = case_seed
 	_end_tutorial()
 	_new_case()
@@ -447,6 +454,27 @@ func _set_reduced_motion(on: bool) -> void:
 	if headlines != null:
 		headlines.reduced_motion = on   # the headline clouds fade in place
 
+## Past Cases, over the title screen (Michael, Dec 23).
+func open_archive() -> void:
+	if has_node("PastCases"):
+		return
+	var screen = preload("res://ui/archive/archive_screen.gd").open(self, archive_dir, reduced_motion, old_logs_dir)
+	screen.closed.connect(func(): title_screen.open())
+	screen.play_requested.connect(func(facts: Dictionary):
+		screen.queue_free()
+		title_screen.hide()
+		_replay_case(facts))
+
+## Deals an archived case again: its seed, town size, script and Storyteller. The New Case screen keeps
+## its own Storyteller and script choice; its town size follows the case being played, as after any case.
+func _replay_case(facts: Dictionary) -> void:
+	var usual: Array = [new_case_screen.storyteller, new_case_screen.dynamic_mode]
+	new_case_screen.storyteller = facts.storyteller
+	new_case_screen.dynamic_mode = facts.script_kind == "dynamic"
+	_on_new_case_start(facts.people.size(), preload("res://sim/script_def.gd").from_dict(facts.script), facts.seed)
+	new_case_screen.storyteller = usual[0]
+	new_case_screen.dynamic_mode = usual[1]
+
 ## The credits and licences (release readiness, Dec 19), from the title screen or More.
 func open_credits() -> void:
 	preload("res://ui/credits_panel.gd").open(self)
@@ -551,17 +579,39 @@ func open_reveal() -> void:
 	if pacing_open:
 		_reveal_after_pacing = true   # the hanging or the night plays out first
 		return
+	_archive_case()
 	reveal_seen_for = g
 	var reveal := RevealOverlay.open(self, g, DailyGuess.verdict(g), Callable(), reduced_motion)
+	reveal.weighed.connect(_archive_case.bind(true))
 	# The reveal compares votes on another thread, with the solver the case board uses too. Behind
 	# it, the board's timers pause (the Workshop re-judges a case 0.45 s after a refresh) and the
 	# screen's refreshes wait (Bailiff on #1240, Dec 22).
 	case_view.process_mode = Node.PROCESS_MODE_DISABLED
 	reveal.tree_exited.connect(func():
+		# Closing while the last vote was being compared, or before they all were: keep what's known now
+		# (Codex on #1343).
+		if _archived.get("g") == g and _archived.case.facts.influence.unfinished:
+			_archive_case(true)
 		case_view.process_mode = Node.PROCESS_MODE_INHERIT
 		if _refresh_after_reveal:
 			_refresh_after_reveal = false
 			_refresh_all.call_deferred(), CONNECT_ONE_SHOT)
+
+## Keeps a finished case in the archive (Michael, Dec 23), as soon as it's over, so quitting before or
+## during the reveal still leaves it there. `again` saves the same entry once the reveal has weighed
+## every vote. The tutorial's case isn't kept: it has no notes key.
+func _archive_case(again: bool = false) -> void:
+	if g == null or g.state != "over" or _notes_key == "" or (_archived.get("g") == g and not again):
+		return
+	if archive_dir == CaseArchive.default_dir() and DisplayServer.get_name() == "headless":
+		return
+	if _archived.get("g") != g:
+		var when: int = int(Time.get_unix_time_from_system())
+		_archived = {"g": g, "when": when, "id": CaseArchive.new_id(_notes_key, when)}
+	var kind: String = "default" if g.w.case_script == null or g.w.case_script.is_default() else ("dynamic" if script_is_dynamic else "custom")
+	_archived["case"] = CaseSnapshot.build(g, DailyGuess.verdict(g), kind)
+	CaseArchive.save(_archived.id, _archived.when, _archived.case, archive_dir)
+
 
 var _refresh_after_reveal: bool = false
 
@@ -613,6 +663,9 @@ func _on_notes_changed() -> void:
 	g.case_notes = notes_edit.text
 	if _notes_key != "":
 		CaseNotesStore.save_notes(_notes_key, g.case_notes, notes_dir)
+	if _archived.get("g") == g:
+		_archived.case.facts.notes = g.case_notes   # written after the case ended
+		CaseArchive.save(_archived.id, _archived.when, _archived.case, archive_dir)
 ## The Notes button: a second click while the window is open puts it away again.
 func _toggle_notes() -> void:
 	if notes_win.visible:
@@ -1199,6 +1252,7 @@ var _day_pick: String = ""   # the person you clicked this phase (the profile pa
 var _loc_pick: String = ""   # a building picked on the zoomed block before committing to it (U4)
 
 func _refresh_all() -> void:
+	_archive_case()
 	if _held_for_reveal():
 		return
 	if conversation_finished or _phase_held:
