@@ -163,6 +163,10 @@ static func knows_changeling_dead(w, n, nd: int) -> bool:
 			if not (str(e.get("role", "")) in ["gravedigger", "executor"]):
 				continue
 			for r in ledger.get(_mind().info_eid(src.id, e), {}).get("meta", {}).get("workshop_receipts", {}).values():
+				# Heard only from others so far: it may be the passer's invention, even said before the town (Michael,
+				# Dec 23; the ledger's `passed_on`, #1376).
+				if r.has("passed_on"):
+					continue
 				var paths: Array = r.get("provenance_paths", [])
 				if paths.is_empty() or bool(r.get("heard_in_public", false)) or paths.any(func(p): return str(p.get("via", "")) == src.id):
 					known.append(e)

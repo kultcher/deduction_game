@@ -18,7 +18,7 @@
 ## Every outcome is logged (`think`, topic `lie`), and stored on the entry as `vet` for the
 ## measurement tools.
 ##
-## Scope: report-shaped readings only. Night Watch and Medium fabrications become sighting
+## Scope: report-shaped readings only. Night Watch, Wakeman and Medium fabrications become sighting
 ## cards in the judge and aren't checked (or used as public context) here.
 extends RefCounted
 
@@ -29,7 +29,7 @@ const CaseEval = preload("res://workshop/case_eval.gd")
 const Gifts = preload("res://sim/gifts.gd")
 const ReasonAttribution = preload("res://workshop/reason_attribution.gd")
 
-const SKIP_ROLES: Array = ["nightwatch", "medium"]
+const SKIP_ROLES: Array = ["nightwatch", "wakeman", "medium"]
 
 ## Public events that can change how a reading is judged. Talk (votes, accusations) isn't here.
 const RECORD_EVENTS: Array = ["demon_death", "silenced", "martyr", "martyr_declared", "ward_announced", "curse", "curse_lifted", "omen_hanged"]
@@ -321,7 +321,7 @@ static func _truth_instead(w, n, entry: Dictionary, alternatives: Callable, scap
 const TRUTH_NOTE: String = "the lie would have gained it little, so it told the truth"
 
 ## Whether evil, knowing its own team, takes a reading to be true: 1 true, 0 false, -1 can't say. Only
-## for gifts that read alignment, which evil knows (Seer, Dowser, Archivist, Magistrate); a Marked or
+## for gifts that read alignment, which evil knows (Seer, Dowser, Diviner, Archivist, Magistrate); a Marked or
 ## Delusional soul's quirks it doesn't know are ignored, as evil would.
 ## `as_taken`: judge by alignment on the night the reading was taken, as evil, knowing when its team
 ## grew, can: a soul the Revenant's curse turned since then was good when read (smarter evil 3.1;
@@ -353,6 +353,12 @@ static func believed_true(w, entry: Dictionary, as_taken: bool = false, holder_i
 			if not d.has("count"):
 				return -1
 			return 1 if int(d["count"]) == d.get("group", []).filter(func(id): return ev.call(str(id))).size() else 0
+		"diviner":
+			if not d.has("yes"):
+				return -1
+			# By role: the Demon doesn't count, nor a soul the curse turned, who keeps a townsfolk's gift.
+			var has_minion: bool = d.get("group", []).any(func(id): return str(id) != demon_now and C.is_minion(role_of.call(str(id))))
+			return 1 if bool(d["yes"]) == has_minion else 0
 		"archivist":
 			if not d.has("role"):
 				return -1

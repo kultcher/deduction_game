@@ -496,8 +496,13 @@ Augur, took Nisha for the liar at 87%.
   meant: the listener can't tell who made it up.
 - There, nothing in the judge may turn on it: the test makes up a reading of each kind, passed on by one other
   person, and every town where they're evil must weigh the same as if it had never been heard.
-- **Not covered:** a Night Watch list, a Lamplighter's count, a Monitor's report or a Confessor's summons
-  still counts through the movement model, which doesn't know who passed it on.
+- **Night Watch lists** (Michael, Dec 23), and a Confessor's summons or a Monitor's quiet night, count
+  through the movement model, so there whoever passed one on is contested for it beside its reader
+  (`LiveActivity._sighting_contests`, `passers_of`). That covers what it says of the passer too: a
+  watcher's own list never speaks of the watcher, but an invented one can clear whoever invented it.
+- **Lamplighter counts and Monitor reports** (Michael, Dec 23) say nothing either where everyone who passed them on is evil
+  (`LiveActivity.packed_passers`; the kernel's `ListMixPassers` and Monitor tables).
+- **Not covered:** the reader is still taken to have been out on that gift's round the night the reading names.
 - `tools/test_second_hand_readings.gd`; seed 3003's inputs are in `tests/fixtures/seed_3003/`.
 
 ### "Was my reading poisoned?" (Lantern with Quill, Nov 17-18)
@@ -995,6 +1000,32 @@ unanimous votes, good's passive wins) stays near where it was.
 - **Likely cause** (not proven): the broken-gift branch also discounts the claim, through the content's chance. On five clean deals, high doubt settled at the bare-claim level, as it should.
 - **Parked:** `claude/doubted-reading-scale` holds a one-line experiment, rescoring the broken share at likelihood 1 in `CaseEval._said_nothing_at_chance`. Results were mixed: it didn't fix 100009, and it shifted beliefs about unrelated readings.
 - **Pick it up** if a playtest shows a teller cleared because someone was sure their gift was turned.
+
+### Trust as the default for every report (measured by Lantern, dropped by Michael, Dec 23)
+
+**Don't propose this again without something new.** Readings and sightings already count by trust in
+their teller. A few reports don't: a Night Watch list, whom a Confessor called and where, a Medium's
+passed-on sighting, a vouch ("I saw them go in"), and a claimed gift that walks as an excuse for being
+out. The idea was to count these at half plus half times trust too, for playtest 84166.
+
+- **Why dropped:** too big a hit to evil ("that sounds like a potentially big hit to evil"), and 84166
+  passes without it. It stays as a regression test.
+- **Forty ten-soul towns, played with and without it, no player acting** (main at `79edf7ce`):
+
+| | Without | With | Night Watch part only (39 of the towns) |
+|---|---|---|---|
+| Good hanged | 55 | 38 | 47 |
+| Evil hanged | 44 | 58 | 47 |
+| Good wins | 12 | 15 | 13 |
+| Unanimous votes | 49 of 420 | 31 of 473 | 35 of 420 |
+
+- The change in who hangs is unlikely to be luck (about 1 in 50 for each). The Night Watch part alone
+  could be (about 1 in 3).
+- **It didn't pick out liars.** An honest watcher's list lost as much as an evil one's (12.7 to 8.1
+  points of suspicion moved, and 16.8 to 10.5). Evil claims the Night Watch more than any other gift, and
+  25 of the 55 good people hanged had been named by an evil list.
+- **Only deep distrust says much:** a watcher trusted below 0.35 was evil 91% of the time; anywhere above
+  that, about 60%.
 
 ### Judge priors and the Storyteller (audit, Lantern, Dec 6)
 

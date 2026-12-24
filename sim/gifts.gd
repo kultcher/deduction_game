@@ -6,6 +6,7 @@
 ##   {pair, secret}            Rumormonger: one of two carries a secret
 ##   {nbrs|group, count}       Hearthwitch, Dowser: how many of these are evil
 ##   {block, seen}             Night Watch: who passed
+##   {block, who, out}         Wakeman: one person seen out there, or not
 ##   {executed, role}          Gravedigger: what the hanged really were
 ##   {block, same} / {count}   Surveyor (block alignment parity), Lamplighter (others out)
 ##   {trio}                    Chronicler: case-start townsfolk, secret-holder, and minion
@@ -21,6 +22,7 @@
 extends RefCounted
 
 const C = preload("res://sim/content.gd")
+const WatchReports = preload("res://workshop/watch_reports.gd")
 
 static func group_of(d: Dictionary) -> Array:
 	return d.get("group", d.get("nbrs", []))
@@ -59,6 +61,11 @@ static func clears(e: Dictionary) -> Array:
 		return rdef.clears(d)
 	return []
 
+## Whom the reading says its reader saw out on its block that night: a Night Watch's list, or the one a Wakeman saw. To
+## anyone named, it's a sighting of them (Michael, Dec 24: the Wakeman is the Night Watch reworked).
+static func seen_out(e: Dictionary) -> Array:
+	return WatchReports.seen_in(str(e.get("role", "")), e.get("data", {}))
+
 ## Everyone the reading names.
 static func subjects(e: Dictionary) -> Array:
 	var d: Dictionary = e.get("data", {})
@@ -71,6 +78,8 @@ static func subjects(e: Dictionary) -> Array:
 		var v: String = d.get(k, "")
 		if v != "" and not (v in out):
 			out.append(v)
+	if str(e.get("role", "")) == "wakeman" and d.has("who"):
+		out.append(d.who)
 	var it: Dictionary = d.get("item", {})
 	for x in subjects(it["entry"]) if it.get("type", "") == "reading" else ([it.get("who", ""), it.get("about", "")]):
 		if x != "" and not (x in out):

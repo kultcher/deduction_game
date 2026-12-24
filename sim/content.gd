@@ -396,6 +396,9 @@ const ROLES = {
 		"desc": "Each night, summons one living person to confess at their workplace or one of their haunts, and learns whether their spirit is good. The summoned remembers nothing and believes they stayed home. Evil souls leave the Confessor no memory of who came, only of where."},
 	"monitor": {"name": "Monitor", "align": "good", "kind": "info",
 		"desc": "Each night (not the night before you arrived), learns the role of one person who walked abroad on their home block, or that no one walked by their house. Never receives window night sightings."},
+	# Placeholder name and wording (Michael, Dec 24).
+	"diviner": {"name": "Diviner", "align": "good", "kind": "info", "day": true,
+		"desc": "The first time each day the Diviner is out in public on a block with two or more others, learns whether at least one of them is a Minion."},
 	"dowser": {"name": "Dowser", "align": "good", "kind": "info", "day": true,
 		"desc": "The first time each day the Dowser is out in public on a block with two or more others, learns how many of them are evil."},
 	"executor": {"name": "Executor", "align": "good", "kind": "info",
@@ -412,6 +415,9 @@ const ROLES = {
 		"desc": "Each night after the first Demon kill, visits an unvisited Demon victim's hearth, or revisits the most recent victim. Learns something they knew but never shared, if anything new remains."},
 	"nightwatch": {"name": "Night Watch", "align": "good", "kind": "info", "night_walk": true,
 		"desc": "Each night, watches one block and learns who moved through it. Is out on that block."},
+	# Placeholder name and wording (Michael, Dec 24).
+	"wakeman": {"name": "Wakeman", "align": "good", "kind": "info", "night_walk": true,
+		"desc": "Each night, walks to one block and learns of one person who was out there, or one who wasn't. Is out on that block."},
 	"psychologist": {"name": "Psychologist", "align": "good", "kind": "info",
 		"desc": "Each night (not the night before you arrived), learns either two statements they heard directly that day (at least one of which was a lie or misreading), or that none of the eligible statements they heard that day were false."},
 	"registrar": {"name": "Registrar", "align": "good", "kind": "info",
@@ -438,6 +444,8 @@ const ROLES = {
 		"desc": "Each night, poisons one person; their gift fails or lies until the next night."},
 	"breathstealer": {"name": "Breathstealer", "align": "evil", "kind": "evil",
 		"desc": "Each night, walks to a person's home. That person is silenced the next day and dies the following night."},
+	"vindictus": {"name": "Vindictus", "align": "evil", "kind": "evil",
+		"desc": "Kills one person each night (not the night before you arrived), walking to their block to do it. If a Minion was hanged that day, nobody can be seen out that night."},
 	"revenant": {"name": "Revenant", "align": "evil", "kind": "evil", "minion": true, "day": true,
 		"desc": "Hides a totem somewhere each day it has none in play. If hanged while a totem is hidden, a good soul who voted for it turns evil until the totem is found (not while the Sexton's bell suppresses minions)."},
 	"brute": {"name": "Brute", "align": "evil", "kind": "evil", "minion": true, "night_walk": true,
@@ -449,16 +457,16 @@ const ROLES = {
 }
 
 ## The script: what may be in play in a case. No duplicates.
-const GOOD_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "dowser", "executor", "gravedigger", "lamplighter",
-	"magistrate", "martyr", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "sexton", "surveyor", "veteran", "warden"]
+const GOOD_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "diviner", "dowser", "executor", "gravedigger", "lamplighter",
+	"magistrate", "martyr", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "sexton", "surveyor", "veteran", "wakeman", "warden"]
 const MINION_ROLES = ["brute", "changeling", "poisoner", "revenant", "scion"]
-const EVIL_ROLES = ["demon", "daykiller", "breathstealer", "brute", "changeling", "poisoner", "revenant", "scion"]
+const EVIL_ROLES = ["demon", "daykiller", "breathstealer", "vindictus", "brute", "changeling", "poisoner", "revenant", "scion"]
 ## Gifts that produce readings to share.
-const INFO_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "dowser", "executor", "gravedigger", "hearthwitch",
-	"lamplighter", "magistrate", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "surveyor"]
+const INFO_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "diviner", "dowser", "executor", "gravedigger", "hearthwitch",
+	"lamplighter", "magistrate", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "surveyor", "wakeman"]
 ## Setup protection: at least two start-knowledge gifts and one strong identifier.
 const START_ROLES = ["archivist", "clerk", "surveyor", "rumormonger"]
-const IDENTIFIER_ROLES = ["seer", "dowser", "gravedigger", "augur", "registrar"]
+const IDENTIFIER_ROLES = ["seer", "diviner", "dowser", "gravedigger", "augur", "registrar"]
 ## Case sizes: townsfolk (one carries the secret), minions, demon.
 const SETUPS = Tuning.Setup.SETUPS
 
@@ -474,7 +482,7 @@ static func has_readings(r: String) -> bool:
 ## asks C.is_demon(role) instead of comparing with "demon". Only the night-walking Demon is
 ## built; "daykiller" is reserved for the day-killing demon (marks a place by day, kills at
 ## night without walking) and isn't a dealable role yet.
-const DEMON_ROLES = ["demon"]
+const DEMON_ROLES = ["demon", "vindictus"]
 const DAY_DEMONS = ["daykiller"]
 const DELAYED_DEMONS = ["breathstealer"]
 
@@ -524,7 +532,7 @@ const HINT_PACKAGES = {
 	"affairs": {"roles": ["magistrate", "surveyor", "rumormonger"], "name": "a gift of the town's affairs",
 		"card": "the town's affairs",
 		"text": "My gift deals in the town's affairs: its streets, its quarrels and its whispers."},
-	"night_sight": {"roles": ["seer", "nightwatch", "lamplighter", "hearthwitch", "monitor", "medium"], "name": "a night-sight gift",
+	"night_sight": {"roles": ["seer", "nightwatch", "wakeman", "lamplighter", "hearthwitch", "monitor", "medium"], "name": "a night-sight gift",
 		"card": "night sight",
 		"text": "My gift shows me things in the dark hours."},
 	"the_dead": {"roles": ["gravedigger", "medium", "executor", "martyr"], "name": "a gift of the dead",
@@ -533,7 +541,7 @@ const HINT_PACKAGES = {
 	"shelter": {"roles": ["warden", "veteran", "sexton"], "name": "a sheltering gift",
 		"card": "shelter",
 		"text": "My gift is a kind of shelter against the Demon and those who serve it."},
-	"people": {"roles": ["dowser", "psychologist", "confessor", "augur", "seer"], "name": "a gift for reading people",
+	"people": {"roles": ["diviner", "dowser", "psychologist", "confessor", "augur", "seer"], "name": "a gift for reading people",
 		"card": "reading people",
 		"text": "My gift lets me read people for what they truly are."},
 	"justice": {"roles": ["magistrate", "executor", "gravedigger", "martyr"], "name": "a gift of the gallows",
@@ -545,7 +553,7 @@ const HINT_PACKAGES = {
 	"chosen": {"roles": ["registrar", "seer", "confessor"], "name": "a searching gift",
 		"card": "searching",
 		"text": "My gift lets me look into whomever I choose."},
-	"against_dark": {"roles": ["nightwatch", "lamplighter", "psychologist", "sexton"], "name": "a gift of light against the dark",
+	"against_dark": {"roles": ["nightwatch", "wakeman", "lamplighter", "psychologist", "sexton"], "name": "a gift of light against the dark",
 		"card": "light against dark",
 		"text": "My gift brings to light what the night would keep hidden."},
 	"conquer_death": {"roles": ["medium", "martyr", "warden"], "name": "a gift that cheats death",

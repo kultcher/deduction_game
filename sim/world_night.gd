@@ -21,6 +21,7 @@ func resolve_night() -> void:
 		n.pressed_today = 0
 		n.busy_with = ""
 		n.pressure = n.pressure * Tuning.Setup.NIGHT_PRESSURE_DECAY
+	_settle_dark()
 	Mind.end_of_day_trust(self)
 	load("res://sim/burdens.gd").lift_omen(self)  # a fallen Ill-Omened's poison (burdens prototype)
 
@@ -90,6 +91,10 @@ func resolve_night() -> void:
 		var s_watch: String = ScriptedCase.night_choice(self, "watch")
 		if s_watch != "":
 			watch_block = s_watch
+	wake_block = ""
+	var wakeman = living_with_role("wakeman")
+	if wakeman != null and not wakeman.is_evil():
+		wake_block = C.role_def("wakeman").pick_targets(self, wakeman, Mind)
 	var medium = living_with_role("medium")
 	var medium_t = ""
 	if medium and not medium.is_evil():
@@ -365,6 +370,8 @@ func _night_movement(poison_t: String, kill_t: String, watch, watch_block: Strin
 			_walk(m, by_id[poison_t].home_block, "poisoning %s" % by_id[poison_t].name)
 	if watch and watch_block != "":
 		_walk(watch, watch_block, "keeping the night watch")
+	if wake_block != "":
+		_walk(living_with_role("wakeman"), wake_block, "walking the Wakeman's round")
 	if warden and warden_t != "":
 		# The Warden stands guard at the door, so it can be seen (and hunted).
 		_walk(warden, by_id[warden_t].home_block, "guarding %s" % by_id[warden_t].name)
@@ -504,8 +511,36 @@ func note_own_face(o, walker_id: String, block: String, how: String) -> void:
 	o.beliefs.append({"kind": "own_face", "who": o.id, "loc": "", "block": block, "day": day, "phase": C.NIGHT, "how": how, "really": walker_id})
 	dlog.add("own_face", o.id, walker_id, {"block": block, "how": how}, "%s met the Changeling on %s in its own face." % [o.name, C.block_name(block)])
 
+## Whether tonight is dark: the Vindictus's, on the day a Minion was hanged (vindictus.gd).
+func _settle_dark() -> void:
+	# The Demon as it stands: living_with_role would find a hanged Vindictus before the Scion that took its place.
+	var vi = demon()
+	if vi == null or not vi.alive or vi.role != "vindictus":
+		return
+	var dark: Dictionary = C.role_def("vindictus").dark_tonight(self, vi)
+	if dark.is_empty():
+		return
+	dark_nights[day] = dark
+	dlog.add("dark_night", vi.id, str(dark.hanged), dark.duplicate(), "Nobody can be seen out tonight: %s was hanged today%s." % [by_id[dark.hanged].name,
+		", a Marked soul who registered as a Minion" if dark.marked else ", a Minion"])
+
+func is_dark(night: int) -> bool:
+	return dark_nights.has(night)
+
+## The walkers a watcher could see tonight: none on a dark night. For gifts that see (the Night Watch); one that
+## learns without seeing (the Lamplighter, the Monitor) reads night_walkers (Michael, Dec 24).
+func visible_walkers() -> Array:
+	return [] if is_dark(day) else night_walkers
+
 func _night_sightings() -> void:
 	player_vigil_seen = []
+	if is_dark(day):
+		# No glimpse, from a window or in the street, no face met, no neighbour seen going in and staying in, and
+		# nothing for the lookout. A made-up alibi for the Demon only where evil doesn't know (Evil.knows_dark).
+		load("res://sim/evil.gd").alibi_lies(self, day)
+		if player_vigil != "":
+			dlog.add("player_vigil", "player", "", {"block": player_vigil, "seen": []})
+		return
 	for wk in night_walkers:
 		var wn = by_id[wk["id"]]
 		var path: Array = wk.get("path", [wk["block"]])
@@ -814,7 +849,7 @@ func _kill(v, by = null, trace_night: int = -1) -> void:
 ## or a Scion has taken the Demon's place (FabricationCheck.believed_true, as_taken). A Magistrate
 ## reads at the day's nomination, before that day's hanging turned anyone.
 func _note_team_then(n, entry: Dictionary) -> void:
-	if evil_plan.is_empty() or not (str(entry.get("role", "")) in ["seer", "dowser", "archivist", "magistrate", "nightwatch", "confessor"]):
+	if evil_plan.is_empty() or not (str(entry.get("role", "")) in ["seer", "dowser", "diviner", "archivist", "magistrate", "nightwatch", "confessor"]):
 		return
 	var evil_ids: Array = []
 	var roles: Dictionary = {}
@@ -847,6 +882,10 @@ func _note_team_then(n, entry: Dictionary) -> void:
 ## and one called aside on its own errand remembers only the errand (Codex on #1403).
 func _evil_faces_on(block: String) -> Array:
 	var out: Array = []
+	# On a dark night of its own Minion's hanging, evil knows a sound watch saw none of them. It isn't told of one a Marked
+	# soul's hanging brought, and takes the empty list for a wrong one.
+	if load("res://sim/evil.gd").knows_dark(self, day):
+		return out
 	for wk in night_walkers:
 		if not by_id.has(wk["id"]) or not by_id[wk["id"]].is_evil():
 			continue
@@ -918,7 +957,7 @@ func _receive_info(n, watch_block: String, medium_t: String = "", lamp = null, c
 	var rdef = C.role_def(r)
 	if rdef == null:
 		return
-	entry = rdef.generate_reading(self, n, {"watch_block": watch_block, "medium_t": medium_t, "lamp": lamp, "confessor_t": confessor_t, "confessor_loc": confessor_loc}, Mind)
+	entry = rdef.generate_reading(self, n, {"watch_block": watch_block, "wake_block": wake_block, "medium_t": medium_t, "lamp": lamp, "confessor_t": confessor_t, "confessor_loc": confessor_loc}, Mind)
 	if entry.is_empty():
 		return
 	var s_read: Dictionary = ScriptedCase.reading(self, n)
@@ -1004,7 +1043,7 @@ func _morning_executor_gifts() -> void:
 		Mind.update_from_own_info(self)
 
 func _day_gifts() -> void:
-	for role_id in ["dowser", "breathstealer", "revenant"] + C.DAY_DEMONS:
+	for role_id in ["dowser", "diviner", "breathstealer", "revenant"] + C.DAY_DEMONS:
 		var holder = living_with_role(role_id)
 		if holder != null:
 			C.role_def(role_id).run_day_gift(self, holder, Mind, Evil)

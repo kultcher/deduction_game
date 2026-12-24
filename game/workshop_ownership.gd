@@ -473,7 +473,7 @@ static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Diction
 		# (Beadle on #782: seed 2's first meeting, before anyone told a Seer reading).
 		var opts: Dictionary = plan.prepared.view.get("world_options", {}).duplicate()
 		opts["roles"] = true
-		if role in ["archivist", "seer", "gravedigger", "chronicler", "augur", "executor", "registrar"]:
+		if role in preload("res://workshop/live_assessment_validity.gd").IDENTITY_GIFTS:
 			opts["identities"] = true
 		judged.prepared.view["world_options"] = opts
 		judged.prepared["listener"] = plan.prepared.listener.duplicate()

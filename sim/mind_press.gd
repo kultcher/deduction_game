@@ -660,7 +660,7 @@ static func _answer_pressed_night(w, n, night: int, seen: bool = false) -> Dicti
 			text = Dialogue.apply_tics(n.id, Dialogue.voice_line(n.id, "pressed_refusal_stand_alt" if alternate else "pressed_refusal_stand", statement), n.dialogue_memory)
 			refused = true
 			break
-		var f_role: String = fact.get("role", "") if fact.get("kind", "") == "info" else ("nightwatch" if fact.get("watch_claim", false) else (fact.get("duty", "") if fact.get("duty_claim", false) else ""))
+		var f_role: String = fact.get("role", "") if fact.get("kind", "") == "info" else (str(fact.get("duty", "nightwatch")) if fact.get("watch_claim", false) else (fact.get("duty", "") if fact.get("duty_claim", false) else ""))
 		if f_role != "" and C.has_role_def(f_role):
 			var rdef_press = C.role_def(f_role)
 			statement = rdef_press.pressed_night_line(w, n, fact, night, when, alternate, C.block_name)

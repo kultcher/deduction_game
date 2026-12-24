@@ -119,12 +119,12 @@ static func _day_when(w, sd: int, sp: int) -> String:
 		return "yesterday " + ph
 	return "the %s %s" % [C.ORDINALS[clampi(sd - 1, 0, C.ORDINALS.size() - 1)], ph]
 
-## The Night Watch list inside rd that shows d out ({} if none): rd itself, or the one a Medium relays.
+## The Night Watch list, or Wakeman's word, inside rd that shows d out ({} if none): rd itself, or the one a Medium relays.
 static func _list_showing(d, rd: Dictionary) -> Dictionary:
 	if str(rd.get("role", "")) == "medium":
 		var item: Dictionary = rd.get("data", {}).get("item", {})
 		return _list_showing(d, item.get("entry", {})) if str(item.get("type", "")) == "reading" else {}
-	return rd if d.id in rd.get("data", {}).get("seen", []) else {}
+	return rd if d.id in Gifts.seen_out(rd) else {}
 
 static func _account_of(d, night: int) -> Dictionary:
 	return d.dialogue_memory.get("night_accounts", {}).get(str(night), {})
@@ -799,7 +799,7 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			# (One whose routine explains the night, and who was out, gets here only with nothing else said.)
 			var owned: bool = outing_explained(w, d, rd)
 			var saw_me_true: bool = false
-			if owned or (not d.is_evil() and bool(rd.get("true", false)) and d.id in dd.get("seen", [])):
+			if owned or (not d.is_evil() and bool(rd.get("true", false)) and d.id in Gifts.seen_out(rd)):
 				var nd_s: int = int(rd.get("day", -1))
 				if str(rd.get("role", "")) == "medium":
 					nd_s = int(dd.get("item", {}).get("entry", {}).get("day", nd_s))
@@ -817,7 +817,7 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 					defence_scopes["dispute_night"] = {"type": "plea"}
 			# Named by a Night Watch as out on a night it says it was home: a stolen face, perhaps, in place
 			# of "they're lying" (Michael, Dec 22). Having blamed one already, it leaves the watcher be.
-			if not saw_me_true and str(rd.get("role", "")) == "nightwatch" and d.id in dd.get("seen", []):
+			if not saw_me_true and d.id in Gifts.seen_out(rd):
 				var wnd: int = int(rd.get("day", -1))
 				var said: bool = Confront.blamed_face(d, wnd) and "dispute_night" in moves
 				if not said and moves.size() < 2 and not ("dispute_night" in moves) and _would_say_home(w, d, wnd) \
@@ -986,10 +986,10 @@ static func _good_self_catches_lie(w, d, ep: PackedStringArray) -> bool:
 	for e in w.by_id[ep[1]].info_log:
 		if info_eid(ep[1], e) != ":".join(ep):
 			continue
-		if str(e.get("role", "")) == "nightwatch":
-			var seen: Array = e.get("data", {}).get("seen", [])
+		if str(e.get("role", "")) in ["nightwatch", "wakeman"]:
+			var seen: Array = Gifts.seen_out(e)
 			var nw: int = int(e.get("day", -1))
-			return d.id in seen and _meeting().says_home(w, d, nw) and LieGuilt.guilt(w, d, ep[1], {"kind": "nightwatch", "night": nw, "block": str(e.data.get("block", "")), "seen": seen}) > 0.0
+			return d.id in seen and _meeting().says_home(w, d, nw) and LieGuilt.guilt(w, d, ep[1], {"kind": "nightwatch", "role": str(e.role), "night": nw, "block": str(e.data.get("block", "")), "seen": seen}) > 0.0
 		if not (d.id in Gifts.subjects(e)):
 			return false
 		var rf: Dictionary = LieGuilt.reading_false(w, d.shadow, ep[1], e)

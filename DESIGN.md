@@ -295,8 +295,9 @@ rather than particular gifts. Every role and secret has an icon
   bluff pools and seatings and weighs them (`sim/storyteller_deal.gd`,
   `docs/archive/storyteller_gentle_deal_plan.md`; see [The Storyteller](#the-storyteller)).
 - One demon per game. A script lists demon types (up to 4): the default **Demon** (walks
-  at night to kill), the experimental **Hexer** (`daykiller`, marks by day), and the
-  experimental **Breathstealer** (a delayed night kill). Multi-Demon scripts are Advanced;
+  at night to kill), the experimental **Hexer** (`daykiller`, marks by day), the
+  experimental **Breathstealer** (a delayed night kill) and the experimental **Vindictus** (kills as the Demon does, and
+  hides everyone the night after a Minion hangs). Multi-Demon scripts are Advanced;
   see the meeting rules for the Walker/Hexer declaration.
 
 ### The Storyteller
@@ -411,6 +412,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Chronicler | On night 2, learns three other people (living or dead): at case start, one was an ordinary townsperson, one carried a secret, one was a minion. Never holds a solo secret. |
 | Clerk | Starts knowing that one of two people holds a particular gift. |
 | Confessor | Each night from night 1, summons one living person to their workplace or one of their two haunts, and learns whether their spirit is good. The person summoned walks there in a trance and believes they stayed home. An evil soul, or a Marked one that registers, leaves no memory of who came, only of where. Is out at night. |
+| Diviner (experimental, placeholder name) | The Dowser rework (Michael, Dec 24): the first time each day they're out in public on a block with two or more others also in public, learns whether at least one of those is a Minion. The Demon doesn't count. Marked can register. |
 | Dowser | The first time each day they're out in public on a block with two or more others also in public, learns how many of those are evil. A day reading, shared with its time. |
 | Executor | Starts knowing one other person. If that person dies, learns their role the next morning (Marked reads as an evil role 30% of the time; poison or Delusional corrupts it). |
 | Gravedigger | Each night after an execution (a Martyr's hanging counts), learns the hanged person's true role. |
@@ -427,6 +429,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Sexton | Once per case, from night 1, may toll the church bell at the start of night and walk through every block. For that night and the next day the bell suppresses minion abilities: including poison, a Changeling's disguise, a Brute's hunt, and the Revenant's and Scion's abilities. The toll is not public: the Sexton keeps it quiet while the bell holds (refusing, never lying, when asked where they were) unless pressed hard, and is open about it from the morning after it wears off. Evil plays the bell only once a Sexton has told the town of it (no Scion fallback; a Revenant isn't worth hanging). A poisoned Sexton walks and tolls for nothing. |
 | Surveyor | Starts knowing whether all the residents of one random block (not their own, with at least two residents) share the same alignment. A Marked resident can register as evil, at the Storyteller's rate (80% leaning evil, 50% leaning good). |
 | Veteran | The first attack fails; they learn the block the attacker came from, its home (Michael, Dec 8). A second attack kills. |
+| Wakeman (experimental, placeholder name) | The Night Watch rework (Michael, Dec 24): each night walks to a block, and learns of one person who was out there, or one who wasn't. Is out on that block. |
 | Warden | Each night from the first kill night (not night 0, when there is no kill to stop) guards one other person's door against the demon. Stands at the door, so can be seen, framed and hunted. After a quiet night they may believe they made a save (see below). |
 
 Players may ask a gift-holder who has told them their gift to use it a particular way
@@ -521,6 +524,15 @@ Benched: **Hearthwitch** (learns how many living lane-neighbours are evil; kept 
   kills them the following night. Protection is checked on the visit; the death's trace
   refers back to the walker and the visit night. The earlier daytime-silencing Minion is
   historical (`sim/roles/breathstealer.gd`, `sim/world_night.gd`).
+- **Vindictus** (experimental, placeholder name; Michael, Dec 24): kills as the base Demon does. If a Minion was hanged
+  that day, **nobody can be seen out that night**: no glimpse from a window or in the street, no alibi from a neighbour
+  who watched someone stay in, an empty block for the Night Watch, and nobody for the player's lookout. It hides
+  sightings and nothing else: the kill, its trace, wards, the Lamplighter's count, the Confessor's gift and the Monitor's all
+  work. It's never announced. A Marked soul's hanging can bring it, at the Storyteller's usual rate, and evil isn't told
+  when that happens; evil knows when its own Minion hanged, and then claims no sighting of that night. A hanged Scion
+  counts unless it had become the Demon, hanging the Demon doesn't, and the Sexton's bell doesn't stop it. The lookout and
+  the Night Watch say only what they saw, on every script (#1399), so their words never give such a night away
+  (`sim/roles/vindictus.gd`, `World.is_dark`, `World.visible_walkers`, `Evil.knows_dark`).
 - **Minions:**
 
 | Minion | Ability |
