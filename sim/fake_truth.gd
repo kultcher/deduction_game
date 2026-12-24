@@ -58,7 +58,8 @@ static func judge(w, role: String, d: Dictionary, actor: String, night: int) -> 
 		"wakeman":
 			if night != _latest_night(w):
 				return {}
-			var there: bool = str(d.get("who", "")) in C.role_def("wakeman").faces_out(w, actor, str(d.get("block", "")))
+			# Asked by day too, when World.visible_walkers would speak of the night to come.
+			var there: bool = not w.is_dark(night) and str(d.get("who", "")) in C.role_def("wakeman").faces_out(w, actor, str(d.get("block", "")))
 			return {"truth": bool(d.get("out", false)) == there, "chance": 0.5}
 		"nightwatch":
 			if night != _latest_night(w):
@@ -68,7 +69,7 @@ static func judge(w, role: String, d: Dictionary, actor: String, night: int) -> 
 			# the Changeling's stolen face (its own at home), the watcher's own face left out (told apart from
 			# the list; Michael, Dec 22), and a name at most twice (Codex on #1148).
 			var real: Array = []
-			for wk in w.night_walkers:
+			for wk in (w.night_walkers if not w.is_dark(night) else []):
 				if blk in wk.get("path", [wk["block"]]) and wk["id"] != actor:
 					var shown: String = w.night_face_of(wk["id"], blk)
 					if shown == actor:

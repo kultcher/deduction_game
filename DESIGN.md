@@ -293,8 +293,9 @@ rather than particular gifts. Every role and secret has an icon
   bluff pools and seatings and weighs them (`sim/storyteller_deal.gd`,
   `docs/archive/storyteller_gentle_deal_plan.md`; see [The Storyteller](#the-storyteller)).
 - One demon per game. A script lists demon types (up to 4): the default **Demon** (walks
-  at night to kill), the experimental **Hexer** (`daykiller`, marks by day), and the
-  experimental **Breathstealer** (a delayed night kill). Multi-Demon scripts are Advanced;
+  at night to kill), the experimental **Hexer** (`daykiller`, marks by day), the
+  experimental **Breathstealer** (a delayed night kill) and the experimental **Vindictus** (kills as the Demon does, and
+  hides everyone the night after a Minion hangs). Multi-Demon scripts are Advanced;
   see the meeting rules for the Walker/Hexer declaration.
 
 ### The Storyteller
@@ -521,6 +522,15 @@ Benched: **Hearthwitch** (learns how many living lane-neighbours are evil; kept 
   kills them the following night. Protection is checked on the visit; the death's trace
   refers back to the walker and the visit night. The earlier daytime-silencing Minion is
   historical (`sim/roles/breathstealer.gd`, `sim/world_night.gd`).
+- **Vindictus** (experimental, placeholder name; Michael, Dec 24): kills as the base Demon does. If a Minion was hanged
+  that day, **nobody can be seen out that night**: no glimpse from a window or in the street, no alibi from a neighbour
+  who watched someone stay in, an empty block for the Night Watch, and nobody for the player's lookout. It hides
+  sightings and nothing else: the kill, its trace, wards, the Lamplighter's count, the Confessor's gift and the Monitor's all
+  work. It's never announced. A Marked soul's hanging can bring it, at the Storyteller's usual rate, and evil isn't told
+  when that happens; evil knows when its own Minion hanged, and then claims no sighting of that night. A hanged Scion
+  counts unless it had become the Demon, hanging the Demon doesn't, and the Sexton's bell doesn't stop it. The lookout and
+  the Night Watch say only what they saw, on every script (#1399), so their words never give such a night away
+  (`sim/roles/vindictus.gd`, `World.is_dark`, `World.visible_walkers`, `Evil.knows_dark`).
 - **Minions:**
 
 | Minion | Ability |

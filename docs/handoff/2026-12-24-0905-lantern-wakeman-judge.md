@@ -29,6 +29,11 @@ Night Watch list asks it, and the C# movement model packs a Wakeman as a watch t
 - Eight games with a Wakeman dealt, to day 4, with every kept judgement checked against a fresh one: no mismatch.
 - **Not measured:** how often a Wakeman's word decides a hanging; evil Wakemen in play.
 
+## A reading passed on (with #1406)
+
+A Wakeman's reading heard only second-hand may be the invention of whoever passed it on, "saw X" or "didn't see X" alike (`LiveActivity.passers_of`). An honest passer's
+counts as first-hand. On a night built by hand, an evil passer's tells about a tenth of what the Wakeman's own word would. `test_second_hand_readings` covers both.
+
 ## For others
 
 - **Quill:** `test_wakeman` takes about 35 s, over the 15 s the fast list allows.

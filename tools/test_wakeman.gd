@@ -74,6 +74,18 @@ func _run() -> void:
 	last["shared"] = true
 	check(gate.call(good[1], "docks") == 0 and gate.call(good[0], "docks") == -1 and gate.call(good[0], "hill") == 0, "once told, any but one of the person it said it didn't see there")
 	check(rdef.override_night_sightings(w, wm, int(last.day), [sight.call(good[0], "docks"), sight.call(good[1], "docks")]).reported.map(func(b): return b.who) == [good[1].id], "nor to the player")
+	# And in "when did you last see them?" (game/recent_sightings.gd). Injected: what it saw in the street on that walk.
+	var Recent = preload("res://game/recent_sightings.gd")
+	var kept_beliefs: Array = wm.beliefs
+	var kept_history: Dictionary = wm.history.duplicate()
+	wm.beliefs = [sight.call(good[0], "docks"), sight.call(good[1], "docks")]
+	wm.history[w.time_key(int(last.day), 3)] = "night:docks"
+	var told := func(who) -> int: return Recent._night_candidates(w, wm, who, []).size()
+	check(int(last.day) == w.day - 1 and told.call(good[1]) == 1 and told.call(good[0]) == 0, "asked when it last saw someone, it keeps to its own word (%d, %d)" % [told.call(good[1]), told.call(good[0])])
+	last["shared"] = false
+	check(told.call(good[1]) == 0, "and tells nothing of that walk while its reading is held back")
+	wm.beliefs = kept_beliefs
+	wm.history = kept_history
 	last.data = said
 	var demon = w.by_id[w.demon_id]
 	var st = w.storyteller
@@ -95,6 +107,11 @@ func _run() -> void:
 	st.lean = "evil"
 	var others: Array = w.living().filter(func(m): return m != wm and m != demon)
 	check(w.night_face_of(demon.id, away) == wm.id and _reads(w, wm, away, 40 * others.size()).all(func(e): return not e.data.out and e.data.who != demon.id), "a walker in its own face is never one it \"didn't see\"")
+	# On a dark night nobody could be seen, so it may be (the Vindictus). Injected: the dark, which is that Demon's to bring.
+	w.dark_nights[w.day] = {"hanged": "", "marked": false}
+	var blind: Array = _reads(w, wm, away, 40 * others.size())
+	check(blind.all(func(e): return not e.data.out and e["true"]) and blind.any(func(e): return e.data.who == demon.id), "on a dark night it sees nobody, and that walker may be one it didn't see")
+	w.dark_nights.erase(w.day)
 	st.lean = "neutral"
 	var frame: String = frames.frame(w, "demon")
 	if frame != "" and frame != wm.id:

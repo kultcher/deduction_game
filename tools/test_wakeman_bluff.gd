@@ -131,8 +131,36 @@ func _run() -> void:
 	var walkers: Array = w.night_walkers
 	w.night_walkers = [{"id": found.df.id, "block": kill, "path": [kill], "why": "test"}]   # set by hand: one walker, to judge both answers
 	check(bool(FakeTruth.judge(w, "wakeman", seen.data, d.id, night).get("truth", false)) and not bool(FakeTruth.judge(w, "wakeman", unseen.data, d.id, night).get("truth", true)), "the sweep's truth counter judges it")
+	_dark(w, d, mate, found, night, kill, seen, unseen)
 	w.night_walkers = walkers
 	_done()
+
+## A night evil knows was dark, nobody could be seen out (the Vindictus): it says it saw no one, whatever the draws.
+## Injected: the darkness, on a deal with another Demon; the rest is as the game dealt it.
+func _dark(w, d, mate, found: Dictionary, night: int, kill: String, seen: Dictionary, unseen: Dictionary) -> void:
+	var rdef = C.role_def("wakeman")
+	var late := func() -> Dictionary: return rdef.fake_medium_reading(w, d, mate, found.mf.id, found.mf, w.demon(), [], Callable(), {"role": "wakeman", "day": night}, false)
+	var alts := func() -> Array:
+		return rdef.bluff_alternatives(w, mate, w.evil_plan, found.mf.id, null, {"role": "wakeman", "day": night, "data": {"block": found.mf.home_block, "who": d.id, "out": false}})
+	check(not late.call().is_empty() and alts.call().any(func(a): return a.entry.data.out), "on another night it could make up a sighting, its own or a dead Wakeman's")
+	w.dark_nights[night] = {"hanged": mate.id, "marked": false}
+	check(late.call().is_empty() and not alts.call().is_empty() and alts.call().all(func(a): return not a.entry.data.out), "on a dark night neither, by day too")
+	check(not bool(FakeTruth.judge(w, "wakeman", seen.data, d.id, night).get("truth", true)) and bool(FakeTruth.judge(w, "wakeman", unseen.data, d.id, night).get("truth", false)), "and the truth counter takes nobody as seen, though one walked")
+	w.day = night
+	var made: Array = []
+	for at_kill in [true, false]:
+		_draws(w, at_kill, false)
+		for s in [found.mf.id, ""]:
+			made.append(rdef.generate_bluff_reading(w, mate, w.evil_plan, s, null, []).entry)
+	check(made.all(func(m): return not m.data.out and not w.by_id[m.data.who].is_evil() and not EvilFrames.is_frame(w, m.data.who)), "its reports are of someone good it didn't see (%s)" % str(made.map(func(m): return m.text)))
+	_draws(w, true, true)
+	check(rdef.generate_bluff_reading(w, mate, w.evil_plan, found.mf.id, null, []).entry.data == {"block": kill, "who": d.id, "out": false}, "or cover its Demon at the murder")
+	w.dark_nights[night].marked = true
+	_draws(w, false, false)
+	check(rdef.generate_bluff_reading(w, mate, w.evil_plan, found.mf.id, null, []).entry.data.out, "one a Marked soul's hanging brought it isn't told of, and says what it would")
+	w.dark_nights.erase(night)
+	w.decision_draw_override = Callable()
+	w.day = night + 1
 
 func _done() -> void:
 	print("Wakeman bluff: %d checks, %d failures" % [checks, fails])

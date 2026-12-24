@@ -62,7 +62,7 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 	var broken: bool = n.gift_broken()
 	var seen: Array = []
 	var own_face: bool = false
-	for wk in w.night_walkers:
+	for wk in w.visible_walkers():
 		if watch_block in wk.get("path", [wk["block"]]) and wk["id"] != n.id:
 			# The watch sees a face: the Changeling's stolen one. Its own is told beside the list, never in it
 			# (Michael, Dec 22): the watcher knows it for a Changeling, not who's behind it.
@@ -249,7 +249,10 @@ func generate_bluff_reading(w, n, plan: Dictionary, s: String, _mate, asked: Arr
 			if not (it["about"] in seen):
 				seen.append(it["about"])
 	var why: String = ""
-	if sg_valid and at_kill:
+	if ev.knows_dark(w, w.day):
+		seen = []
+		why = "said nobody stirred: with a Minion hanged today, nobody could be seen out"
+	elif sg_valid and at_kill:
 		if not (s in seen):
 			seen.append(s)
 		why = "watched the murder block, and saw evil's frame %s there" % s
@@ -267,7 +270,9 @@ func generate_bluff_reading(w, n, plan: Dictionary, s: String, _mate, asked: Arr
 	return {"entry": entry, "why": why}
 
 
-func fake_medium_reading(_w, _n, dd, s: String, sg, _d, _goods: Array, _other: Callable, e: Dictionary, _demon_implicated: bool) -> Dictionary:
+func fake_medium_reading(w, _n, dd, s: String, sg, _d, _goods: Array, _other: Callable, e: Dictionary, _demon_implicated: bool) -> Dictionary:
+	if load("res://sim/evil.gd").knows_dark(w, int(e.get("day", -1))):
+		return {}   # nobody could be seen out that night (the stand-in review of #1409)
 	e["data"] = {"block": dd.home_block, "seen": [s]}
 	e["text"] = "I watched %s: I saw %s out" % [content().block_name(dd.home_block), sg.name]
 	return {"entry": e, "why": "made up a reading from the late Night Watch %s that saw %s, evil's scapegoat, on their last watch" % [dd.id, s], "frames": true}

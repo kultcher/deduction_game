@@ -108,7 +108,7 @@ static var declared_demon_type: String = ""
 ## Breathstealer): the chance the Demon walked on night 0, and the Warden guarded then. 0 with
 ## none on the script or an unknown script.
 static func delayed_demon_share(view: Dictionary) -> float:
-	var demons: Array = view.get("script_demons", [])
+	var demons: Array = view.get("demon_pool", view.get("script_demons", []))   # the Demons one branch allows (_factors_cs)
 	if demons.is_empty():
 		return 0.0
 	# In thousandths, as the C# kernel receives it, so both models read the same rate.
@@ -193,7 +193,7 @@ static func day_demon_share(view: Dictionary) -> float:
 		return 0.0
 	if declared == "hexer":
 		return 1.0
-	var demons: Array = view.get("script_demons", [])
+	var demons: Array = view.get("demon_pool", view.get("script_demons", []))   # the Demons one branch allows (_factors_cs)
 	if demons.is_empty():
 		return 0.0
 	var day: int = 0
@@ -325,8 +325,12 @@ static func face_innocents(view: Dictionary) -> Array:
 ## soul as the Changeling: the listener's own, or one from someone publicly proven innocent. Anyone else's
 ## word leaves the faces as they were. Stamps `view` with "faces_end", the first such night: one hanged on
 ## a day is dead by that night; one the Demon killed may still have walked the night it died.
+## From then on a stolen face is only as likely as the reading is to be wrong ("faces_after"; "Make it softer", Michael,
+## Dec 23): its gift may have been turned, and a Demon's victim may be evil after all, at the usual 5%. Of several
+## readings the surest counts.
 static func mark_faces_end(view: Dictionary, me: String) -> void:
 	view.erase("faces_end")
+	view.erase("faces_after")
 	if changeling_share(view) <= 0.0:
 		return
 	var sure: Array = face_innocents(view) + ([me] if me != "" else [])
@@ -342,28 +346,53 @@ static func mark_faces_end(view: Dictionary, me: String) -> void:
 		if str(data.get("role", "")) != "changeling":
 			continue
 		var died: int = int(view.get("timeline", {}).get("deaths", {}).get(str(data.get("executed", data.get("target", ""))), -1))
-		if died >= 0:
-			view["faces_end"] = mini(int(view.get("faces_end", 2147483647)), died)
+		if died < 0:
+			continue
+		var wrong: float = _face_reading_wrong(view, c, me)
+		if not view.has("faces_end") or wrong < float(view.faces_after) or (wrong == float(view.faces_after) and died < int(view.faces_end)):
+			view["faces_end"] = died
+			view["faces_after"] = wrong
+
+## How likely a reading that counts for mark_faces_end is to be wrong: its gift poisoned that night or Delusional, and
+## its reader evil where only the Demon's visit speaks for them. No new number.
+static func _face_reading_wrong(view: Dictionary, card: Dictionary, me: String) -> float:
+	var src: String = str(card.source)
+	var at: Dictionary = card.get("observed_at", {})
+	var day: int = int(at.get("day", card.get("night", -1)))
+	var night: int = day if str(at.get("phase", "night")) == "night" else day - 1
+	var Doubt = load("res://workshop/source_doubt.gd")
+	var poison: float = load("res://workshop/reading_challenges.gd").poison_chance(view, {"id": me}, night, "" if src == me else src)
+	var delusional: float = Doubt._deal_delusion(view, src) if Doubt.could_hold_secret(str(card.role), "delusional") else 0.0
+	var right: float = (1.0 - poison) * (1.0 - delusional)
+	if src != me and src not in PublicEvidence.known_good(view.get("timeline", {}).get("events", []), view.get("people", []).map(func(p): return str(p.get("id", "")))):
+		right *= PublicEvidence.DEMON_VICTIM_GOOD
+	return clampf(1.0 - right, 0.0, 1.0)
+
+## How far a stolen face is still allowed for on `night`: 1 before the Changeling is known to have died, then the chance
+## that isn't so (mark_faces_end).
+static func faces_left(view: Dictionary, night: int) -> float:
+	return float(view.get("faces_after", 0.0)) if faces_over(view, night) else 1.0
 
 ## Whether `night` comes after the Changeling is known to have died (mark_faces_end).
 static func faces_over(view: Dictionary, night: int) -> bool:
 	return view.has("faces_end") and night >= int(view.faces_end)
 
 ## The nights in `view` no stolen face was worn: a Sexton's toll claimed (the Changeling walks in its own
-## face), or the Changeling known dead (mark_faces_end), as _pack_activity_cards has them. {night: true}.
+## face), or the Changeling dead for certain (mark_faces_end), as _pack_activity_cards has them. {night: true}.
 static func unworn_nights(view: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
 	for c in view.get("cards", []):
 		if str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "sexton" and not bool(c.get("quoted", false)):
 			out[int(c.get("night", c.get("data", {}).get("night", -1)))] = true
-		elif str(c.get("kind", "")) == "own_face" and faces_over(view, int(c.get("night", -1))):
+		elif str(c.get("kind", "")) == "own_face" and faces_left(view, int(c.get("night", -1))) <= 0.0:
 			out[int(c.get("night", -1))] = true
 	return out
 
 ## An "I saw my own face" about a night no face was worn is heard at nothing (its hearing weight, which
 ## SharedLedger leaves at 0 for a card marked "no_face"). Settled here, on everything the listener holds,
 ## because much of the judging sees only some of the cards (a night apart, a case's own, one left out) and
-## would miss the toll that rules the claim out; the weight is in every cache's key (Codex on #1340).
+## would miss the toll that rules the claim out; the weight is in every cache's key (Codex on #1340). After the
+## Changeling's death it's heard as far as that death may be wrong ("face_left"; mark_faces_end).
 static func mark_unworn_faces(view: Dictionary) -> void:
 	if not view.get("cards", []).any(func(c): return str(c.get("kind", "")) == "own_face"):
 		return
@@ -372,10 +401,14 @@ static func mark_unworn_faces(view: Dictionary) -> void:
 		if str(c.get("kind", "")) != "own_face":
 			continue
 		c.erase("no_face")
+		c.erase("face_left")
 		if none_worn.has(int(c.get("night", -1))):
 			c["no_face"] = true
 			c["hearing_weight"] = 0.0
 			c["base_hearing_weight"] = 0.0
+		elif faces_over(view, int(c.get("night", -1))):
+			c["face_left"] = faces_left(view, int(c.get("night", -1)))
+			c["hearing_weight"] = float(c.get("hearing_weight", 1.0)) * float(c.face_left)
 
 ## How far glimpses of `innocents` use up each night's one face: {night: the sum over them of
 ## 1/q - 1}, where q is the chance of that glimpse were it really them: out on that block on
@@ -462,7 +495,7 @@ static func face_left(fc: float, used: float) -> float:
 ## `person`, theirs: less when the night's one face was probably someone proven innocent.
 static func view_face_chance(view: Dictionary, night: int, person: String = "") -> float:
 	var share: float = changeling_share(view)
-	if share <= 0.0 or night < 0 or faces_over(view, night):
+	if share <= 0.0 or night < 0 or faces_left(view, night) <= 0.0:
 		return 0.0
 	# An own-face claim about a night no face was worn says nothing of any night (Codex on #1340).
 	var none_worn: Dictionary = unworn_nights(view)
@@ -473,7 +506,7 @@ static func view_face_chance(view: Dictionary, night: int, person: String = "") 
 	for p in view.get("people", []):
 		deaths.append(int(d_map.get(str(p.get("id", "")), 2147483647)))
 	var own: Dictionary = own_faces(view.get("cards", []), none_worn)
-	var fc: float = face_chance(share_told(share, own, [person]), deaths, night)
+	var fc: float = face_chance(share_told(share, own, [person]) * faces_left(view, night), deaths, night)
 	var innocents: Array = face_innocents(view) if person != "" else []
 	if innocents.is_empty():
 		return face_told(fc, own, night, person)

@@ -242,6 +242,12 @@ func _test_scion() -> void:
 	w.begin_meeting()
 	w.execute(d.id, {"by": "player", "yes": [], "player_yes": true})
 	_check(not w.game_over and w.demon_id == sc.id and sc.role == "demon", "the demon hangs with 5+ alive: the Scion becomes the demon")
+	# In either order round the table: the hanged one shares the role, and isn't found for it (Beadle, Dec 24).
+	var found: Array = [w.living_with_role("demon")]
+	w.npcs.reverse()
+	found.append(w.living_with_role("demon"))
+	w.npcs.reverse()
+	_check(found == [sc, sc], "and is the one found living in that role")
 	var w2 = _game(9131).w
 	w2.day = 4
 	var sc2 = w2.minions()[0]

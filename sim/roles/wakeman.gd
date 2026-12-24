@@ -44,8 +44,7 @@ static func _faces(w, n, block: String) -> Array:
 
 static func faces_out(w, watcher: String, block: String) -> Array:
 	var out: Array = []
-	var walkers: Array = w.visible_walkers() if w.has_method("visible_walkers") else w.night_walkers
-	for wk in walkers:
+	for wk in w.visible_walkers():
 		if wk["id"] != watcher and block in wk.get("path", [wk["block"]]):
 			var face: String = w.night_face_of(wk["id"], block)
 			if face != watcher and not (face in out):
@@ -64,7 +63,7 @@ func _entry(w, block: String, who: String, out: bool) -> Dictionary:
 func _options(w, n, block: String, faces: Array, false_ones: bool) -> Array:
 	var out: Array = []
 	var walked: Array = w.night_walkers.filter(func(wk): return block in wk.get("path", [wk["block"]])).map(func(wk): return wk["id"])
-	var dark: bool = w.has_method("visible_walkers") and not w.night_walkers.is_empty() and w.visible_walkers().is_empty()
+	var dark: bool = w.is_dark(w.day)
 	for m in w.living():
 		if m == n:
 			continue
@@ -183,17 +182,21 @@ func withholds_night_sightings(n, nd: int, mind) -> String:
 ##     Demon (the alibi lie's rule, Evil.alibi_lies: its Insight weighted by that pressure);
 ##   - otherwise evil's frame `s`, out on their own block;
 ##   - with nobody to frame, someone good it knows was out, or else someone good it didn't see: harmless, to pass as honest.
-## It never names a teammate as seen.
+## It never names a teammate as seen, nor anyone on a night evil knows was dark (Evil.knows_dark): there it covers its
+## Demon or tells of someone good it didn't see, as an evil Night Watch says it saw nobody.
 func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: Array) -> Dictionary:
 	var ev = load("res://sim/evil.gd")
+	var dark: bool = ev.knows_dark(w, w.day)
 	if ev.watches_the_kill(w, n, w.day):
 		var at: String = ev.strike_block(w, w.day)
 		var d = w.demon()
 		if d != null and d.alive and d != n and w.decision_roll(n, "wakeman_covers", clampf(float(n.traits.get("insight", 0.5)) * ev.town_view(w, d), 0.0, 1.0), {"block": at}, d.id):
 			return {"entry": _entry(w, at, d.id, false), "why": "claimed to have been at the murder block, and not to have seen %s, its Demon" % d.id}
 		var df: String = load("res://sim/evil_frames.gd").plant_target(w, false, n.id)
-		if df != "" and df != n.id:
+		if not dark and df != "" and df != n.id:
 			return {"entry": _entry(w, at, df, true), "why": "claimed to have seen evil's frame %s at the murder block" % df}
+	if dark:
+		return _harmless(w, n, "")
 	if s != "" and s != n.id and w.by_id.has(s) and w.by_id[s].alive and w.day >= ev.first_walk_night(w):
 		return {"entry": _entry(w, w.by_id[s].home_block, s, true), "why": "claimed to have seen evil's scapegoat %s out on their own block" % s}
 	for k in n.intel:
@@ -217,7 +220,8 @@ func _harmless(w, n, block: String) -> Dictionary:
 func bluff_alternatives(w, n, _plan: Dictionary, s: String, _mate, entry: Dictionary) -> Array:
 	var d: Dictionary = entry.get("data", {})
 	var out: Array = []
-	if s != "" and s != n.id and w.by_id.has(s) and w.by_id[s].alive and not (s == d.get("who", "") and d.get("out", false)) and w.by_id[s].home_block == str(d.get("block", "")):
+	var dark: bool = load("res://sim/evil.gd").knows_dark(w, int(entry.get("day", w.day)))   # the night it speaks of
+	if not dark and s != "" and s != n.id and w.by_id.has(s) and w.by_id[s].alive and not (s == d.get("who", "") and d.get("out", false)) and w.by_id[s].home_block == str(d.get("block", "")):
 		out.append({"entry": _entry(w, str(d.block), s, true), "why": "says it saw %s out there instead" % s})
 	var h: Dictionary = _harmless(w, n, str(d.get("block", "")))
 	if not h.is_empty():
@@ -230,8 +234,11 @@ static func _fake_report(n, nd: int) -> Dictionary:
 	return load("res://sim/evil.gd")._own_fake_reading(n, nd, "wakeman")
 
 
-## A dead Wakeman's last round, made up by a Medium: evil's scapegoat, seen on the dead one's own block.
+## A dead Wakeman's last round, made up by a Medium: evil's scapegoat, seen on the dead one's own block. None for a
+## night evil knows was dark, as for a dead Night Watch: nobody could be seen out.
 func fake_medium_reading(w, _n, dd, s: String, _sg, _d, _goods: Array, _other: Callable, e: Dictionary, _demon_implicated: bool) -> Dictionary:
+	if load("res://sim/evil.gd").knows_dark(w, int(e.get("day", -1))):
+		return {}
 	e.merge(_entry(w, dd.home_block, s, true), true)
 	return {"entry": e, "why": "made up a reading from the late Wakeman %s that saw %s, evil's scapegoat, on their last walk" % [dd.id, s], "frames": true}
 

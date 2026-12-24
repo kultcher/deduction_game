@@ -393,7 +393,7 @@ Recency is attention-only (`sim/recency.gd`):
   whether it came from the reader or who passed it on. A listener who never heard it from the reader
   allows that everyone who passed it on is evil and made it up; then it says nothing of its reader. One
   honest passer is enough to make it real. Night Watch lists, Lamplighter counts, Monitor reports and
-  Confessor summonses still count in full through the movement model.
+  Confessor summonses are doubted the same way in the movement model, as their passer's word.
 - **A dead soul's reading, swapped** (`Social.dead_reading_swap`; Michael, Dec 20; smarter evil 3.3):
   a dead soul's reading passed on, by gossip or at the meeting's late relay, is checked against the
   one that soul told this listener itself (its firsthand hearsay, same night and gift). If they
@@ -625,6 +625,13 @@ not NPC memory of the answer as a fact.
   not only for whoever claimed it by name: a Rumormonger never holds a burden alone, and the Unrequited
   never has a night-walking gift (`ScriptDef.PLACEMENT_RULES`). The judge weighs worlds in groups, and
   every world in a group is now possible or impossible alike (`test_grouped_worlds`).
+- **With the Vindictus on the script, a night after a hanging may have been one nobody could be seen on** (experimental;
+  Michael, Dec 24; `workshop/dark_nights.gd`, `LiveActivity._dark_mix`). In worlds where the hanged soul was a Minion, an empty
+  watch or lookout says nothing, and a good soul can't have seen anyone out, or seen a neighbour stay in. A Marked soul brings it at
+  the usual 65%. Where a Scion could have risen, it's even odds that the hanged soul was the Demon and the night an ordinary one.
+  Nobody is told of such a night. Counts, the Confessor's call, the Monitor's nights and traces are read as ever. A
+  watch that saw nobody no longer clashes with a gift that took someone there on such a night, but still does with someone who
+  says they saw a person there. With two Demons on the script, which it is counts as one fact for the whole game.
 - **A Wakeman's reading** (experimental; Michael, Dec 24; `workshop/watch_reports.gd`) is a Night Watch list about one person. "Was there"
   weighs on them as a list naming them, "wasn't" as one leaving them out, and neither says anything of others. "Wasn't there" is
   never told of a stolen face, so a Changeling doesn't soften it. An evil Wakeman's word is contested as any sighting is.
@@ -659,8 +666,8 @@ not NPC memory of the answer as a fact.
 - **Someone seen out may blame a stolen face themselves** (Michael, Dec 22), before the town as in private.
   It's a guess: no card, and it moves no belief beyond their "I was home". They remember the answer they gave
   for that night and keep to it, and they don't go on to call the witness a liar for it. They don't say it once they really know the
-  Changeling was dead by then: their own Gravedigger's or Executor's reading, or one from someone publicly
-  proven good (`Confront.town_blames_face`, `Confront.knows_changeling_dead`).
+  Changeling was dead by then: their own Gravedigger's or Executor's reading, or one heard from someone publicly
+  proven good, from that person's own mouth: one passed on doesn't count, even said before the town (`Confront.town_blames_face`, `Confront.knows_changeling_dead`).
 
 - **"I saw my own face"** (Michael, Dec 22). A witness who met the Changeling wearing their face is
   certain of it; anyone they tell believes it as far as they trust them, and someone who doesn't trust them
@@ -675,9 +682,12 @@ not NPC memory of the answer as a fact.
   doors, once they've owned the walk. On trial or answering a case before the town, at once when that's where they own it. In private, they tell the player when asked about that night. Reported seen
   out that night, they answer with it every time. Evil that was out on work it can't explain may say it too, on 1 in 4 of those nights
   and once a game at most, with no Changeling of its own alive (`sim/own_face.gd`).
-- **Once the Changeling is really known to be dead, later nights have no stolen faces** (Michael, Dec 22):
+- **Once the Changeling is really known to be dead, later nights have hardly any stolen faces** (Michael, Dec 22 and 23):
   by the listener's own Gravedigger or Executor reading, or one from someone publicly proven innocent.
   Anyone else's word leaves the faces as they were. (`mark_faces_end` in `workshop/live_activity_profiles.gd`.)
+  A stolen face is then only as likely as that reading is to be wrong: its gift may have been poisoned or Delusional, and
+  where only the Demon's visit speaks for the reader, there's the usual 5% that they're evil. Someone a Martyr died for has no
+  such 5%.
 
 Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_evidence.gd`, `WorkshopBridge.capture` in
 `game/workshop_bridge.gd`, `LiveAssessment.prepare`, and `CaseEval.evaluate`.
@@ -760,13 +770,23 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-24 (nights nobody can be seen on, experimental; Michael, Dec 24):** With the new Vindictus on the script, an empty watch
+  or lookout counted in full after a Minion's hanging, though nobody could be seen. → Each night after a hanging is weighed
+  both ways, by whether the hanged soul was a Minion. Other scripts are unchanged. `test_vindictus_judge`.
 - **2026-12-24 (the Wakeman, experimental; Michael, Dec 24):** New: a gift that says of one person whether they were out on a
   block that night. It weighs on that person as a Night Watch list would, and says nothing of anyone else: which person it
   names isn't read as a hint. A broken one is untrue rather than empty, so it is wrong as often as its gift may be broken. On
   experimental scripts only. `test_wakeman_judge`.
+- **2026-12-24 (an invented Night Watch list; Michael, Dec 23):** A Night Watch list heard only second-hand
+  still counted in full through who was out that night. → It can be the invention of whoever passed it on,
+  over what it says of them too. The same for a Confessor's summons, a Lamplighter's
+  count and a Monitor's report. Each unnamed teller also keeps their own times.
+  `test_second_hand_readings`, `test_contest_batch_parity`. (#1406)
 - **2026-12-24 (the Diviner, experimental; Michael, Dec 24):** New: a gift that says only whether a crowd held a Minion. A yes
   fits a Minion or a Marked soul there; the Demon never counts, so a no clears nobody of being the Demon; a Scion counts until
   it rises. On experimental scripts only. `test_diviner_judge`. (#1401)
+- **2026-12-24 (a dead Changeling, softer; Michael, Dec 23):** Once a trusted reading named a dead soul as the Changeling, later
+  nights had no stolen faces at all. → They have as many as that reading may be wrong. `test_own_face_judge`. (#1405)
 - **2026-12-24 (a reading heard only second-hand; Michael, Dec 23; seed 3003):** A reading someone passed
   on was taken as its reader's own words, so evil's invention for the dead was blamed on the dead. →
   Where everyone who passed it on is evil, it says nothing of its reader. `test_second_hand_readings`. (#1376)

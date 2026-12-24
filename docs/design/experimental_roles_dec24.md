@@ -96,3 +96,10 @@ in storyteller.md. Vindictus has no Storyteller choice of its own beyond whether
 The leads fill in section 1 of the [new role checklist](new_role_checklist.md) here as they build: **Beadle** for when each would
 claim, what it's worth to the Demon and how evil bluffs it, and **Quill** for what the Storyteller chooses. Vicar reviews it
 afterwards. It has to be done before any of the three leaves the experimental script.
+
+**Vindictus (Beadle).** It's a Demon, so nobody claims it and evil never bluffs it.
+- **Everything else is the base Demon's:** whom it kills and when, the bluff it's dealt, and faking a quiet night.
+- **On a dark night of its own making** (its own Minion hanged), evil knows nobody could be seen. It claims no sighting of that night, for or
+  against anyone, and a false Night Watch says it saw nobody.
+- **On one a Marked person's hanging made,** evil isn't told. Its made-up sightings of that night can then catch it out.
+- **It never sacrifices a Minion on purpose** to bring the dark.
