@@ -270,7 +270,9 @@ func generate_bluff_reading(w, n, plan: Dictionary, s: String, _mate, asked: Arr
 	return {"entry": entry, "why": why}
 
 
-func fake_medium_reading(_w, _n, dd, s: String, sg, _d, _goods: Array, _other: Callable, e: Dictionary, _demon_implicated: bool) -> Dictionary:
+func fake_medium_reading(w, _n, dd, s: String, sg, _d, _goods: Array, _other: Callable, e: Dictionary, _demon_implicated: bool) -> Dictionary:
+	if load("res://sim/evil.gd").knows_dark(w, int(e.get("day", -1))):
+		return {}   # nobody could be seen out that night (the stand-in review of #1409)
 	e["data"] = {"block": dd.home_block, "seen": [s]}
 	e["text"] = "I watched %s: I saw %s out" % [content().block_name(dd.home_block), sg.name]
 	return {"entry": e, "why": "made up a reading from the late Night Watch %s that saw %s, evil's scapegoat, on their last watch" % [dd.id, s], "frames": true}

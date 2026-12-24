@@ -3194,6 +3194,8 @@ static func _own_fake_reading(n, nd: int, role: String) -> Dictionary:
 	return {}
 
 static func fake_gossip(w, speaker):
+	if knows_dark(w, w.day - 1):
+		return null   # nobody could be seen out (the stand-in review of #1409; Codex)
 	# A rumour of being out on the murder block: the Demon frame's (two frames, section 3).
 	var s: String = EvilFrames.plant_target(w, false, speaker.id)
 	# "Was out last night" on day 1 would be night 0, when the Demon doesn't walk (Michael, Nov 18);

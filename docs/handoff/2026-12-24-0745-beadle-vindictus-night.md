@@ -1,7 +1,7 @@
 # The Vindictus's night (experimental Demon)
 
 - **From:** Claude-Beadle
-- **Base:** main `d637db53`, plus what merged since
+- **Base:** main `fad9c30d`
 - **Status:** ready for review. Experimental: on no built-in script.
 - **Next actor:** Bailiff (merge). Lantern (the judge), Quill (Wakeman), Herald (wording): see "For the others".
 
@@ -33,18 +33,23 @@ hanged that day, nobody can be seen out that night.
   that nobody was out, which is wrong on this script. `World.dark_nights` holds the truth.
 - **Quill:** Wakeman should read `World.visible_walkers()`, not `night_walkers`. Its bluff can ask `Evil.knows_dark(w, night)`.
 - **Herald:** the lookout and Night Watch wording came with #1399. The card text here is your draft.
-- **Whoever merges second of this, #1403 and the Wakeman:** on a dark night a sound Night Watch sees nobody, which #1403's check would
-  take for a wrong list; and a false Wakeman should only say "didn't see".
+- **#1403 (keep-watch) is allowed for here:** on a dark night evil knows a sound Night Watch saw none of its people. After a Marked person's
+  hanging it isn't told, so it takes the empty list for a wrong one.
+- **The Wakeman (#1408):** evil's should only say "didn't see" on a dark night. That goes in whichever merges second.
 
 ## Measured
 
 - Two golden captures, identical to each other and to `baseline_e9eb905`: ordinary games don't change.
-- `test_vindictus`: 24 checks pass, and five related suites with it on the final code. On an earlier version 27 of 28 related suites passed; the
+- `test_vindictus`: 28 checks pass. On an earlier version 27 of 28 related suites passed; the
   other, `test_evidence_cards`, was failing on main too (since fixed, #1402).
 - **Ten passive ten-person games** (seeds 830000 to 830009), a Night Watch on the script: good won 5, evil 5. Six nights were dark, across five games, all
   after a real Minion's hanging.
 - **Those games found a bug, now fixed:** once a Scion had taken the Vindictus's place, no night went dark. It cost one more dark
   night in them.
+
+- **The stand-in review** (a Claude review beside Codex, which ran out partway through the day) found three more ways evil could still claim a sighting of a night it
+  knew was dark: a tavern rumour (Codex too), meeting its own face, and a reading invented for a dead Night Watch. All fixed and tested.
+- FINAL
 
 ## Not measured
 

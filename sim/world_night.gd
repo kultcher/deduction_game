@@ -865,6 +865,10 @@ func _note_team_then(n, entry: Dictionary) -> void:
 ## and one called aside on its own errand remembers only the errand (Codex on #1403).
 func _evil_faces_on(block: String) -> Array:
 	var out: Array = []
+	# On a dark night of its own Minion's hanging, evil knows a sound watch saw none of them. It isn't told of one a Marked
+	# soul's hanging brought, and takes the empty list for a wrong one.
+	if load("res://sim/evil.gd").knows_dark(self, day):
+		return out
 	for wk in night_walkers:
 		if not by_id.has(wk["id"]) or not by_id[wk["id"]].is_evil():
 			continue
