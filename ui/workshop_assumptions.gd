@@ -87,7 +87,8 @@ static func why(model, a: Dictionary, who: String) -> String:
 
 
 ## Where each one goes, given the case cards' places: [{"a", "words", "rect", "open", "host"}] in the same units.
-## They stack down the left side of their card. One the player hasn't touched is open only where it covers no card.
+## They stack down the left side of their card, tabs from below its header, so as not to hide the time on the
+## header of a card beside it. One the player hasn't touched is open only where it covers no card.
 static func seats(m, cards: Dictionary) -> Array:
 	var out: Array = []
 	var down: Dictionary = {}    # host -> {"open": y, "tab": y}
@@ -101,7 +102,7 @@ static func seats(m, cards: Dictionary) -> Array:
 		if host == "":
 			continue
 		var said: Dictionary = words(m.model, a)
-		var at: Dictionary = down.get(host, {"open": 0.0, "tab": 8.0})
+		var at: Dictionary = down.get(host, {"open": 0.0, "tab": 48.0})
 		var top: Vector2 = cards[host].position
 		var full := Rect2(top + Vector2(-W - GAP - TAB.x, at.open), Vector2(W, height(m, said)))
 		var open: bool = m.put_away.get(a.id, null) == false

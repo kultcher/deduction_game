@@ -57,7 +57,6 @@ var open_buttons: Dictionary = {}   # id -> screen rect of the Open button, on c
 var assumed: Array = []             # what the town already weighs in these cases (ui/workshop_assumptions.gd)
 var put_away: Dictionary = {}       # assumption id -> true (a tab) or false (open), once the player has said
 var assumed_at: Array = []          # where each is on screen
-var needed: Dictionary = {}         # card id -> the unmade choices on it that would change the case (game/case_choices.gd)
 var badges: Dictionary = {}   # id -> {category, text, reason, ready, issues} from the test juror
 var clashing: Dictionary = {} # card ids the test juror says clash with the chosen explanation
 var gather_set: Callable     # (person) -> their circumstantial record (game/circumstantial_set.gd), for a card that holds some
@@ -172,19 +171,6 @@ func world_rect(id: String) -> Rect2:
 		lines += _lines(paragraph, WIDTH - 32, 16).size()
 	return Rect2(Vector2(model.nodes[id].at[0], model.nodes[id].at[1]), Vector2(WIDTH, 96 + lines * 20))
 
-## The gold outline on an unmade choice that would change the case (Michael, Dec 23): one round each choice.
-## Each person seen out is a choice of their own; a row of chips is one.
-const NEEDED_GOLD = Color("e0a526")
-func needed_rings(id: String) -> Array:
-	var rings: Dictionary = {}
-	for f in fields.get(id, []):
-		if f.field in needed.get(id, []):
-			var kind: String = str(f.field).get_slice(":", 0)
-			var key: String = f.field if kind == "why" else kind
-			var r: Rect2 = f.rect.grow_side(SIDE_BOTTOM, 36.0 * zoom) if kind == "why" else f.rect   # their name and answer are under the face
-			rings[key] = rings[key].merge(r) if rings.has(key) else r
-	return rings.values().map(func(r): return r.grow(5.0 * zoom))
-
 func _screen(rect: Rect2) -> Rect2:
 	return Rect2(rect.position * zoom + pan, rect.size * zoom)
 
@@ -231,8 +217,6 @@ func _draw() -> void:
 			link_labels.append({"at": points[12], "text": "given " + model.title(edge.from), "fs": 13, "color": color})
 	for id in hit:
 		_draw_card(id, hit[id])
-		for ring in needed_rings(id):
-			draw_style_box(CanvasSkin.flat(Color.TRANSPARENT, NEEDED_GOLD, 3, 8, 0), ring)
 	AssumptionCards.draw(self)
 	for lbl in link_labels:
 		var lfs: int = int(lbl["fs"])

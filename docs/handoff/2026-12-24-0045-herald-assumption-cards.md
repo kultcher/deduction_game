@@ -1,9 +1,9 @@
-# Assumption cards and the gold outline on the Workshop's canvas
+# Assumption cards on the Workshop's canvas
 
 - **Agent:** Claude-Herald
-- **Base:** `claude/workshop-inspect-menu` (#1355), and Quill's `claude/workshop-choices` (#1357)
-- **Status:** built. Its PR opens once #1355 and #1357 are in. Presentation only: nothing about how a case is judged.
-- **Next actor:** Herald, to open the PR.
+- **Base:** main at 8eb0f31
+- **Status:** ready for review. Presentation only: nothing about how a case is judged.
+- **Next actor:** Bailiff. Herald and Quill then settle how the gold outline can run without a pause.
 
 ## What it does (Michael, Dec 23)
 
@@ -12,9 +12,6 @@
   case leans on. Each says what is assumed and why it's there.
 - **The player can't add, move or remove them,** only put one away to a tab or open it again. That is kept with
   the canvas.
-- **A gold outline marks an unmade choice that would change the case.** It goes round each person or row of
-  choices that counts, and goes as soon as the choice is made. The rule is Quill's (`game/case_choices.gd`).
-  It's worked out after the badge, a case at a time, and stops if the player edits again.
 - The data is Quill's (`workshop/case_assumptions.gd`); the cards are `ui/workshop_assumptions.gd`.
 
 ## Small calls made on Michael's behalf
@@ -26,13 +23,17 @@
 
 ## Wording
 
-All approved (Michael, Dec 23), including the minimise tooltip and the two "Added because" lines for other cards.
+All approved (Michael, Dec 23).
+
+## The gold outline is not in this PR
+
+It's built, on `claude/gold-outline`, and works. But working out which choices count froze the game for 1.3 s
+on a 4-card case, 3.7 s at 12 cards and 5.1 s at 20, on this machine, after the badge's own 1.2 to 3.0 s. That
+needs solving first. Merging this branch reverts it here, so `claude/gold-outline` must revert that revert.
 
 ## Measured
 
 - `test_assumption_cards` (new, on the fast list): 23 checks, on playtest 84166's Day 4 board.
-- Working them out took 0.7 ms for that two-card case.
-- `test_needed_outline` (new, on the fast list, 16 s): 8 checks. On that board, why Nisha was out is outlined.
-- Looked at renders of that board at 1600x900, not at Steam Deck sizes.
-- Not measured: how long the outline takes on a large case. Quill puts it at up to half a second for each choice it
-  has to grade, and the game waits while one is graded.
+- Working them out took 0.7 ms with 4 cards in the case, 1.2 ms with 12 and 2.3 ms with 20.
+- Looked at renders of that board at 1600x900 and at the Steam Deck's 1280x800. The Deck one showed the tabs hiding
+  the time on the next card's header, so they now start below it.
