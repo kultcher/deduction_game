@@ -182,8 +182,8 @@ const LINES = {
 	"duty_warden": "Standing guard before {target}'s threshold, as my office requires.",
 	"duty_nightwatch": "Keeping watch over {block} in accordance with my duty.",
 	"nightwatch_withhold": "My post is one matter; whom I observed there, I am not yet prepared to disclose.",
-	"duty_wakeman": "Keeping vigil over {block}, as my gift requires.",  # DRAFT for Michael
-	"wakeman_withhold": "You have my post. Whose name I came away with, I am not yet prepared to say.",  # DRAFT for Michael
+	"duty_wakeman": "Keeping vigil over {block}, as my gift requires.",
+	"wakeman_withhold": "You have my post. Whose name I came away with, I am not yet prepared to say.",
 	"duty_lamplighter": "Making the appointed circuit of the town lamps.",
 	"duty_medium_hearth": "Keeping vigil at {target}'s hearth, as the Medium's office demands.",
 	"duty_medium_plain": "Keeping vigil for the departed, as the Medium's office demands.",

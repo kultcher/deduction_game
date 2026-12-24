@@ -3,7 +3,7 @@
 - **Agent:** Claude-Herald
 - **Base:** main at 0682b7d0, with the Diviner (#1401), Wakeman (#1408) and Vindictus (#1409) merged.
 - **Status:** ready for review. The roles are on no built-in script, so today's games don't change.
-- **Next actor:** Bailiff. Michael for the wording: every text here is a draft.
+- **Next actor:** Bailiff. The wording is approved (Michael, Dec 24); the role names are still placeholders.
 
 ## What changed
 
@@ -17,6 +17,9 @@
 - **Pressed twice about its night,** a Wakeman uses each voice's Night Watch answer ("My watch took me through …"), which fits as it is.
 - **End of the game:** "Night 3: Edda, a Minion, had been hanged that day, so the Vindictus hid the whole town. Nobody could be
   seen out.", with another wording for a Marked soul. It reads `World.dark_nights`. Nothing in play mentions it.
+- **The readings and the Wakeman's role text** now use the approved wording: "I sensed a Minion among …", "I watched the
+  Market: I saw Edda out".
+- **Two "saw nobody" lines,** Fenwick's and Merrin's, say what was seen, not that nobody was out (Michael, Dec 24).
 - **Icons:** recoloured placeholders for all three roles.
 
 ## Review

@@ -417,7 +417,7 @@ const ROLES = {
 		"desc": "Each night, watches one block and learns who moved through it. Is out on that block."},
 	# Placeholder name and wording (Michael, Dec 24).
 	"wakeman": {"name": "Wakeman", "align": "good", "kind": "info", "night_walk": true,
-		"desc": "Each night, walks to one block and learns of one person who was out there, or one who wasn't. Is out on that block."},
+		"desc": "Each night, watches one block and learns either one person who was out there, or one who wasn't. Is out on that block."},
 	"psychologist": {"name": "Psychologist", "align": "good", "kind": "info",
 		"desc": "Each night (not the night before you arrived), learns either two statements they heard directly that day (at least one of which was a lie or misreading), or that none of the eligible statements they heard that day were false."},
 	"registrar": {"name": "Registrar", "align": "good", "kind": "info",

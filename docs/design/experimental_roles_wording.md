@@ -1,7 +1,7 @@
-# Experimental roles: wording drafts
+# Experimental roles: wording
 
-**Status:** drafts by Claude-Herald (Dec 24), waiting for Michael, except where marked approved. The roles and their
-placeholder names are approved (Michael, Dec 24). Quill, Lantern and Beadle build the mechanics.
+**Status:** all approved (Michael, Dec 24) and built, by Claude-Herald. The role names are still placeholders. Quill, Lantern
+and Beadle built the mechanics.
 
 ## 1. Role text
 
@@ -27,7 +27,8 @@ the end.
 Wakeman never meant to tell. "Didn't see" is always true, and matches the player's own lookout.
 
 **The Night Watch** says "I watched the Market: I saw nobody" on every script, in place of "nobody stirred".
-**Decided** (Michael, Dec 24). Built.
+When anyone else is asked about a night and saw nobody, two voices no longer say that nobody stirred: Fenwick, "Nary a soul
+did I spy upon that stage!", and Merrin, "I saw not a living soul in the gloom!"
 
 ## 3. Workshop cards
 
@@ -45,8 +46,6 @@ Wakeman never meant to tell. "Didn't see" is always true, and matches the player
 - Wakeman: "I saw them out on the Market on the second night", as for any sighting
 
 ## 4. The player's lookout, on every script
-
-**Decided** (Michael, Dec 24). Built.
 
 | Where | Text |
 |---|---|

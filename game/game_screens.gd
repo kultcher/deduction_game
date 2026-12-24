@@ -321,7 +321,7 @@ static func _grimoire(g) -> String:
 
 
 ## The nights the Vindictus hid everyone, and why. Told only once the case is over: nothing in play may hint at one
-## (Michael, Dec 24). DRAFT wording.
+## (Michael, Dec 24).
 static func _dark_nights(w) -> PackedStringArray:
 	var out = PackedStringArray()
 	for night in w.dark_nights:

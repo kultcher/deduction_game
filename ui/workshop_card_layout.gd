@@ -135,7 +135,7 @@ static func evidence_layout(m, id: String) -> Dictionary:
 				"field": "pick:" + p, "tip": Solver.person_name(m.model.view, p) + (": click to mark as registering evil" + again_clause(m) if role == "dowser" else ": click to say they were out")})
 		y += ceili(group.size() / float(per_row)) * (m.FACE_R * 2 + 16) + 8.0
 	elif card.kind == "report" and role == "diviner":
-		# A yes asks who the Minion was, as a Dowser's count does; a no asks nothing (Quill, Dec 24). DRAFT wording for Michael.
+		# A yes asks who the Minion was, as a Dowser's count does; a no asks nothing (Quill, Dec 24). Wording: Michael, Dec 24.
 		var crowd: Array = card.data.get("group", [])
 		var sensed: bool = card.data.get("yes", false)
 		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "A Minion among them" if sensed else "No Minion among them"})
@@ -147,7 +147,7 @@ static func evidence_layout(m, id: String) -> Dictionary:
 				"tip": Solver.person_name(m.model.view, q) + (": click to mark as registering as a Minion" + again_clause(m) if sensed else "")})
 		y += ceili(crowd.size() / 5.0) * (m.FACE_R * 2 + 16) + 8.0
 	elif card.kind == "report" and role == "wakeman" and not card.data.get("out", false):
-		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "Not seen out that night"})   # DRAFT for Michael
+		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "Not seen out that night"})
 		y += 26.0
 		els.append({"t": "face", "p": str(card.data.get("who", "")), "at": Vector2(36, y + m.FACE_R + 2), "r": m.FACE_R, "state": "",
 			"field": "", "tip": Solver.person_name(m.model.view, str(card.data.get("who", "")))})
