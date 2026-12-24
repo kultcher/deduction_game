@@ -207,7 +207,8 @@ private.
 **What striking first costs evil.** The Poisoner can't know whom the Demon will kill, or that it means to fake a quiet night.
 - The Demon leans away from killing someone just poisoned (4 points less).
 - The Poisoner weighs breaking a suspected Warden as for an ordinary victim, not a prominent one.
-- If a suspected Veteran would be the Demon's pick once their gift is broken, the Poisoner goes for them.
+- If a suspected Veteran would be the Demon's pick once their gift is broken, the Poisoner goes for them. Not for a Hexer, which
+  doesn't choose whom it kills, unless a Brute hunts in its place.
 
 **Taking it for Delusional, or keeping it poisoned.** Evil does neither. It doesn't check an Augur's readings against what
 it knows.

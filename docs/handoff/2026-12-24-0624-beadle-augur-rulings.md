@@ -48,7 +48,7 @@
 ## Measured
 - Two golden captures on the final code, merged with main, are identical to each other and to `baseline_e9eb905` on all five seeds. No golden
   game has an Augur on the script.
-- Eleven suites pass on it: `test_augur_night_order` (new, 15 checks), `test_augur_judge`, `test_augur_demon`,
+- Eleven suites pass on it: `test_augur_night_order` (new, 18 checks), `test_augur_judge`, `test_augur_demon`,
   `test_augur_wording`, `test_storyteller_batch2`, `test_storyteller_steward_dec7`, `test_storyteller_demon_frame`,
   `test_roles_people`, `test_poisoner_choice`, `test_hexer_list` and `test_day_presence`. Four older ones were updated to the rulings.
 - 24 passive ten-person games each way, with an Augur and a Poisoner forced in (seeds 827000 to 827023):
@@ -66,8 +66,8 @@
 - An Augur lives longer and tells more, but over a third of what it learns is false, up from about a fifth.
 - Good won fewer games each time. 24 games are too few to say whether that's chance.
 
-- After those captures, two small fixes: the evening case in the sightings hint below (Codex on #1404), and a comment moved.
-  `test_fixes_crowd_augur_lovers_pan` covers the first; neither touches what anyone in town does.
+- After those captures, three small fixes: a Hexer's Poisoner no longer goes for a suspected Veteran (Codex on #1404), the evening case in the sightings hint below (Codex on #1404), and a comment moved.
+  `test_fixes_crowd_augur_lovers_pan` covers the first; none of them can change a golden game, which has no Augur.
 - The board's sightings hint now finds evening sightings for an evening reading.
 
 ## Not measured

@@ -2221,6 +2221,9 @@ static func _veteran_to_break(w) -> String:
 	var d = w.demon()
 	if d == null or not d.alive or w.day < 1 or not w.living_good().any(func(n): return believed_veteran(w, n)):
 		return ""
+	# A Hexer's victim is drawn from the regulars of its hexed place, not chosen, unless a Brute hunts for it (Codex on #1404).
+	if C.is_day_demon(d.role) and not C.role_def("brute").is_active_hunter(w, w.living_with_role("brute")):
+		return ""
 	var best: String = ""
 	var best_s: float = -5.0
 	for n in w.living_good():
