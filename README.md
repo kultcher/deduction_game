@@ -73,7 +73,7 @@ with the mouse; the typed prompt still works as a fallback.
   choose who and what), linked evidence cards with their answers clicked on the card,
   challenges (mistaken, lying), and a test-juror strength label (with a "No new
   info" note when the town already has what the case says), then **File case** to get a
-  presentable card. Left-drag on empty canvas to box-select cards, right-drag to pan. See [Building a case](#how-to-play) below.
+  presentable card. Shift+left-drag on empty canvas to box-select cards, left-drag or right-drag to pan. See [Building a case](#how-to-play) below.
 - **Debug** shows what NPCs privately make of things (each card's influence on those who've
   heard it; how the town credits and suspects each person). Turning it on mid-case leaves
   your identification unscored.

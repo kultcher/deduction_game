@@ -120,7 +120,7 @@ for l in json.load(open(b + "/cutout/layers.json")):
     if n == "mouth_0":
         for i in range(len(K.MOUTH["shapes"]) if K.MOUTH else 0):
             part(f"mouth_{i + 1}", "mouths")
-        for name in sorted(k for k in GIVEN if k.startswith("mouth_")):
+        for name in sorted(k for k in GIVEN if k.startswith("mouth_") and k != n):  # mouth_0 is already in
             supplied(name)
 json.dump(
     dict(

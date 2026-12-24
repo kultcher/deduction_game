@@ -66,7 +66,11 @@ enum SolverItem { CIRCUMSTANTIAL, TRACE, WHEREABOUTS }
 ## as it is for the older off-screen picker, which selects by index.
 ## "marked" is appended (burdens prototype): with Marked a known burden, "holds a secret" is
 ## only for the hidden one, so "is Marked" is its own premise; at the end, so indices hold.
+## A premise in OFF_MENU isn't offered (Michael, Dec 23): "is not the Demon" and "has readings that
+## don't fit together". A premise already holding one keeps it in its menu, and old cases still evaluate.
 const LIVE_TYPES = ["evil", "suspicious", "good", "demon", "notdemon", "secret_mod", "inconsistent", "turned", "marked"]
+
+const OFF_MENU = ["notdemon", "inconsistent"]
 
 ## Premises whose truth can change with the Revenant's curse, so only these get a "When" field
 ## (playtest triage 1.6). The Demon can't change hands through the curse.
@@ -238,7 +242,7 @@ func _ready() -> void:
 	_button(bottom_row, "Fit case", func(): canvas.fit_case()).tooltip_text = TermDefs.TIPS.fit_case
 	fullscreen_btn = _button(bottom_row, "Fullscreen", func(): fullscreen_toggled.emit())
 	fullscreen_btn.name = "WorkshopFullscreen"
-	fullscreen_btn.tooltip_text = "Give the Workshop the whole window (and back). Drag on empty canvas to box-select cards (drag one to move them all, Delete to remove them); right-drag to pan."
+	fullscreen_btn.tooltip_text = "Give the Workshop the whole window (and back). Shift+drag on empty canvas to box-select cards (drag one to move them all, Delete to remove them); drag without Shift to pan."
 	note = PanelContainer.new()
 	note.name = "WorkshopNote"
 	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
