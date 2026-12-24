@@ -526,8 +526,8 @@ Benched: **Hearthwitch** (learns how many living lane-neighbours are evil; kept 
   sightings and nothing else: the kill, its trace, wards, the Lamplighter's count, the Confessor's gift and the Monitor's all
   work. It's never announced. A Marked soul's hanging can bring it, at the Storyteller's usual rate, and evil isn't told
   when that happens; evil knows when its own Minion hanged, and then claims no sighting of that night. A hanged Scion
-  counts unless it had become the Demon, hanging the Demon doesn't, and the Sexton's bell doesn't stop it. On a script
-  with the Vindictus the lookout always says "You didn't see … leave their homes", never that they stayed in
+  counts unless it had become the Demon, hanging the Demon doesn't, and the Sexton's bell doesn't stop it. The lookout and
+  the Night Watch say only what they saw, on every script (#1399), so their words never give such a night away
   (`sim/roles/vindictus.gd`, `World.is_dark`, `World.visible_walkers`, `Evil.knows_dark`).
 - **Minions:**
 

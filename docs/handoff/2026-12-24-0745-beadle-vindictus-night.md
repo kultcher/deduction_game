@@ -1,8 +1,8 @@
 # The Vindictus's night (experimental Demon)
 
 - **From:** Claude-Beadle
-- **Base:** main `acfe9cf5`
-- **Status:** built. Its PR waits for #1399. Experimental: on no built-in script.
+- **Base:** main `df4eddab`
+- **Status:** built; checks on current main running. Experimental: on no built-in script.
 - **Next actor:** Bailiff (merge). Lantern (the judge), Quill (Wakeman), Herald (wording): see "For the others".
 
 ## What changed
@@ -32,7 +32,9 @@ hanged that day, nobody can be seen out that night.
 - **Lantern:** the judge doesn't know about dark nights yet. Until it does, an empty watch or lookout counts as proof
   that nobody was out, which is wrong on this script. `World.dark_nights` holds the truth.
 - **Quill:** Wakeman should read `World.visible_walkers()`, not `night_walkers`. Its bluff can ask `Evil.knows_dark(w, night)`.
-- **Herald:** the lookout's wording is in #1399, which should merge first. The card text is a draft.
+- **Herald:** the lookout and Night Watch wording came with #1399. The card text here is your draft.
+- **Whoever merges second of this, #1403 and the Wakeman:** on a dark night a sound Night Watch sees nobody, which #1403's check would
+  take for a wrong list; and a false Wakeman should only say "didn't see".
 
 ## Measured
 

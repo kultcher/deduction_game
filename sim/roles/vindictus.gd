@@ -11,8 +11,8 @@ func _init() -> void:
 	minion = false
 	day = false
 	status = "experimental"
-	# DRAFT wording (Herald and Michael).
-	desc = "Each night, walks to someone's home and kills them. If a Minion was executed that day, nobody can be seen out that night."
+	# DRAFT wording (Herald: docs/design/experimental_roles_wording.md), for Michael.
+	desc = "Kills one person each night (not the night before you arrived), walking to their block to do it. If a Minion was hanged that day, nobody can be seen out that night."
 	shape = "NONE"
 
 
