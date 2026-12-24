@@ -494,8 +494,10 @@ Augur, took Nisha for the liar at 87%.
 - `heard_in_public` can't stand in for "heard from the reader": a late relay before the town sets it too.
 - The doubt goes to the passer, so an honest one who repeats a false reading is suspected for it. That's
   meant: the listener can't tell who made it up.
-- **Not covered:** a Night Watch list or a Confessor's summons still counts through the movement model,
-  which doesn't know who passed it on.
+- There, nothing in the judge may turn on it: the test weighs each reading as if passed on by each other
+  person, and every town where they're evil must weigh the same as if it had never been heard.
+- **Not covered:** a Night Watch list, a Lamplighter's count, a Monitor's report or a Confessor's summons
+  still counts through the movement model, which doesn't know who passed it on.
 - `tools/test_second_hand_readings.gd`; seed 3003's inputs are in `tests/fixtures/seed_3003/`.
 
 ### "Was my reading poisoned?" (Lantern with Quill, Nov 17-18)

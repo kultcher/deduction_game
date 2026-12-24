@@ -13,6 +13,7 @@ Now a listener who never heard a reading from its reader allows that everyone wh
 
 - `Mind.apply_info` records who passed a reading on (`passed_on`), only while it has never been heard from its reader. `heard_in_public` couldn't say: a late relay before the town sets it too.
 - `SharedLedger.passers` turns that into `passed_by` on the judge's card; `Solver` and `RoleConstraints` (one new card slot) read it. A Dowser's or Surveyor's count and a forgotten Confessor place have a weight of their own (`CaseEval._weigh_heard`), which says nothing there either; such a card takes the unbatched path.
+- In that world its words aren't matched against the town (`Solver.report_table`), its reader hasn't claimed the gift (`RoleConstraints.bluff_weights`), and the gift rules out none of their burdens (`forbidden_specs`, one more int per spec). The first two are Codex's findings on #1376. The new test weighs each of Isolde's readings as if passed on by each other person, and checks that every town where that person is evil weighs the same as with the reading never heard.
 
 ## Measured
 
@@ -33,5 +34,5 @@ Now a listener who never heard a reading from its reader allows that everyone wh
 
 ## Not covered
 
-- An invented **Night Watch list** (or Confessor's summons) still counts through the movement model, which doesn't know who passed it on. A follow-up Michael has approved is next.
+- An invented **Night Watch list**, Lamplighter's count, Monitor's report or Confessor's summons still counts through the movement model, which doesn't know who passed it on. A follow-up Michael has approved is next.
 - **For Beadle:** `Confront.knows_changeling_dead` treats `heard_in_public` as heard from the reader, so someone else's late relay before the town may count as the proven soul's own word. A receipt with `passed_on` was never heard from its reader. Not changed here.
