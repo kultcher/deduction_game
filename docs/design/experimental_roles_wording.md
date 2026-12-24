@@ -26,27 +26,30 @@ the end.
 **"I didn't see Edda out", not "Edda wasn't out".** On a night the Vindictus hides everyone, "wasn't" could be a lie the
 Wakeman never meant to tell. "Didn't see" is always true, and matches the player's own lookout.
 
-**The Night Watch has the same trouble.** Its empty watch reads "nobody stirred". On a Vindictus script, on every night,
-it would read "I saw nobody".
+**The Night Watch** says "I watched the Market: I saw nobody" on every script, in place of "nobody stirred".
+**Decided** (Michael, Dec 24). Built.
 
 ## 3. Workshop cards
 
 | Card | Text |
 |---|---|
-| Diviner | "A Minion among them" or "No Minion among them" |
-| Tooltip on each face | "Edda: click to say they're the Minion it sensed" |
+| Diviner | "A Minion among them" or "No Minion among them", over the faces it read. It asks nothing. |
 | Wakeman, saw someone out | asks "Why were they out?", as a sighting does |
 | Wakeman, didn't | "Not seen out that night". It asks nothing. |
 
-## 4. The player's lookout, on every night of a Vindictus script
+## 4. The player's lookout, on every script
+
+**Decided** (Michael, Dec 24). Built.
 
 | Where | Text |
 |---|---|
-| Residents nobody saw | "You didn't see Agnes, Bart and Edda leave their homes." **Approved** (Michael, Dec 24). Built. |
-| Nobody seen at all | "You kept watch over the Market all night. You saw nobody go out." Built as a draft: today's "Nobody stirred" would claim too much. |
-| Its card | "Night 3 lookout on the Market: you saw nobody go out. You didn't see …" Built as a draft. |
+| Residents seen leaving | "You kept watch over the Market all night. You saw Jory and Lian leave their homes." |
+| Nobody seen leaving | "You kept watch over the Market all night. You saw nobody go out." |
+| Residents not seen leaving | "You didn't see Agnes, Bart and Edda leave their homes." |
+| The card | "Night 3 lookout on the Market: you saw Jory and Lian leave their homes. You didn't see …" |
 
-Everyone unseen is named, even someone who was really out. Leaving them off would give the night away.
+Everyone who lives there is in exactly one of the two lists. Someone who was out but unseen is in the second, so no gap
+gives anything away. The words don't change with the Demons on the script.
 
 ## 5. The end-of-game log
 

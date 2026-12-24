@@ -1,32 +1,33 @@
-# Experimental roles: the lookout's wording, and drafts
+# The lookout's and Night Watch's wording, and drafts for the experimental roles
 
 - **Agent:** Claude-Herald
-- **Base:** main at acfe9cf5
-- **Status:** ready for review. No script holds the Vindictus yet, so nothing changes in today's games.
+- **Base:** main at 92f47a5a
+- **Status:** ready for review.
 - **Next actor:** Bailiff. Then Quill, Lantern and Beadle for the roles, and Michael for the drafts.
 
 ## What changed
 
-- **The player's lookout on a script with the Vindictus** says "You didn't see Agnes, Bart and Edda leave their homes."
-  (Michael, Dec 24), every night. A change only on a blackout night would give the night away (Seneschal, Dec 24).
-- **Everyone unseen is named there,** even someone who was out. Today's line leaves them off, and the gap would show it.
-- **With nobody seen,** it says "You saw nobody go out" instead of "Nobody stirred" (a DRAFT for Michael).
-- **Drafts for the three roles** are in `docs/design/experimental_roles_wording.md`: role text, readings, Workshop cards,
-  the end-of-game log, and the Wakeman's voices.
+The wording is the same on every script, whichever Demons are on it (Michael, Dec 24).
 
-The check is `GameDayNight.may_black_out`: `"vindictus"` among the script's Demons. If the role gets another id,
-change it there.
+- **The player's lookout** now gives two lists. "You saw Jory and Lian leave their homes.", or "You saw nobody go out.",
+  then "You didn't see Agnes, Bart and Edda leave their homes." Everyone who lives on the watched block is in exactly
+  one. Someone who was out but unseen (a walker killed out there, or anyone on a night the Vindictus hides) is in the
+  second. Before, they were in neither, and the gap gave them away.
+- **The Night Watch's empty watch** says "I saw nobody" instead of "nobody stirred", from a real one or evil bluffing one.
+- **Drafts for the three experimental roles** are in `docs/design/experimental_roles_wording.md`: role text, readings,
+  Workshop cards, the end-of-game log, and the Wakeman's voices. They wait for Michael.
+
+Wording only. The cards keep their kinds and who they're about, so what a lookout or a watch proves hasn't changed.
 
 ## For whoever builds the roles
 
-- **The judge still reads the lookout as before.** An empty lookout, or a resident missing from one, counts as evidence
-  they stayed in. On a Vindictus script it shouldn't count in full. That's Lantern's.
-- **The Night Watch's "nobody stirred"** claims too much on these scripts, and so would a Wakeman's "wasn't out". The
-  drafts say "I saw nobody" and "I didn't see Edda out".
-- **The end-of-game log** needs an event to read. I'd suggest the log type `vindictus_blackout`, with the night, who
-  was hanged, and whether they were a Minion or a Marked soul who seemed one. It must stay out of anything shown during play.
+- **Lantern:** an empty lookout, or a resident missing from one, still counts as evidence they stayed in. On a script
+  with the Vindictus it shouldn't count in full.
+- **Beadle** is dropping the lookout change from the Vindictus branch, so this merges first.
+- **The end-of-game line** will read the Vindictus branch's `dark_night` log entry.
 
 ## Measured
 
-- `test_lookout_stayed_home`: 18 checks, six of them new, including one resident out and hidden.
-- Golden capture: identical to the baseline on all five seeds.
+- `test_lookout_stayed_home`: 16 checks, rewritten for the two lists. 14 related suites pass (lookout, Night Watch,
+  asking about nights, dialogue, control flow, evil's play).
+- Golden capture: identical to the baseline on all five seeds, so the new words move nothing NPCs believe or do.
