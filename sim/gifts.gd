@@ -22,6 +22,7 @@
 extends RefCounted
 
 const C = preload("res://sim/content.gd")
+const WatchReports = preload("res://workshop/watch_reports.gd")
 
 static func group_of(d: Dictionary) -> Array:
 	return d.get("group", d.get("nbrs", []))
@@ -63,13 +64,7 @@ static func clears(e: Dictionary) -> Array:
 ## Whom the reading says its reader saw out on its block that night: a Night Watch's list, or the one a Wakeman saw. To
 ## anyone named, it's a sighting of them (Michael, Dec 24: the Wakeman is the Night Watch reworked).
 static func seen_out(e: Dictionary) -> Array:
-	var d: Dictionary = e.get("data", {})
-	match str(e.get("role", "")):
-		"nightwatch":
-			return d.get("seen", [])
-		"wakeman":
-			return [d.who] if d.get("out", false) and d.has("who") else []
-	return []
+	return WatchReports.seen_in(str(e.get("role", "")), e.get("data", {}))
 
 ## Everyone the reading names.
 static func subjects(e: Dictionary) -> Array:

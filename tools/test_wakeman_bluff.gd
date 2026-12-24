@@ -93,6 +93,8 @@ func _run() -> void:
 	w.decision_draw_override = Callable()
 	var no_df: Dictionary = {"role": "wakeman", "day": night, "data": {"block": kill, "who": found.df.id, "out": false}}
 	check(EvilFrames.clears_demon_frame(w, no_df), "not seeing the Demon frame at the murder clears it, so evil won't say so")
+	var relayed: Dictionary = {"role": "medium", "day": night + 1, "data": {"dead": d.id, "item": {"type": "reading", "entry": no_df.duplicate(true)}}}
+	check(EvilFrames.clears_demon_frame(w, relayed), "nor pass it on for the dead")
 	no_df.data.block = C.BLOCKS.keys().filter(func(b): return b != kill)[0]
 	check(not EvilFrames.clears_demon_frame(w, no_df), "not seeing it elsewhere doesn't")
 	w.day = night + 1
@@ -117,6 +119,15 @@ func _run() -> void:
 	var seen: Dictionary = {"role": "wakeman", "day": night, "data": {"block": kill, "who": found.df.id, "out": true}}
 	var unseen: Dictionary = {"role": "wakeman", "day": night, "data": {"block": kill, "who": found.df.id, "out": false}}
 	check(Gifts.seen_out(seen) == [found.df.id] and Gifts.seen_out(unseen).is_empty() and Gifts.subjects(unseen) == [found.df.id], "seen out counts as a sighting of them; not seen doesn't")
+	# Someone home that night, named as out by it, knows it for a lie; told they weren't seen, they've nothing to say.
+	var LieGuilt = load("res://sim/lie_guilt.gd")
+	var homes: Array = w.living_good().filter(func(m): return str(m.history.get(w.time_key(night, C.NIGHT), "")).begins_with("home") and not m.summoned_nights.has(night))
+	check(not homes.is_empty(), "somebody good was home that night")
+	if not homes.is_empty():
+		var h = homes[0]
+		var lie: float = LieGuilt.guilt(w, h, d.id, {"kind": "nightwatch", "role": "wakeman", "night": night, "block": kill, "seen": [h.id]})
+		var none_seen: float = LieGuilt.guilt(w, h, d.id, {"kind": "nightwatch", "role": "wakeman", "night": night, "block": kill, "seen": []})
+		check(lie > 0.0 and none_seen < 0.0, "named as out, %s takes it for a lie (%.2f); not seen, there's none to take (%.2f)" % [h.name, lie, none_seen])
 	var walkers: Array = w.night_walkers
 	w.night_walkers = [{"id": found.df.id, "block": kill, "path": [kill], "why": "test"}]   # set by hand: one walker, to judge both answers
 	check(bool(FakeTruth.judge(w, "wakeman", seen.data, d.id, night).get("truth", false)) and not bool(FakeTruth.judge(w, "wakeman", unseen.data, d.id, night).get("truth", true)), "the sweep's truth counter judges it")

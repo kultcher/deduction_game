@@ -15,7 +15,8 @@
 - **One night story.** Asked where it was, an evil Wakeman was on its round, on the block its report names. It tells of no
   other sighting that night. It won't say it didn't see the Demon frame at the murder, which would clear them.
 - **"I saw X out there" is a sighting of X,** as a Night Watch's list is. So someone who was home can say so and call it a lie,
-  bystanders can bring it up, and it can be put to them at the podium. "I didn't see X" is none of those.
+  bystanders can bring it up, and it can be put to them at the podium. "I didn't see X" is none of those. The lie is weighed by
+  Lantern's judge as a Wakeman's own word.
 - **Worth to the Demon:** a little less than a Night Watch, and the same as a Seer.
 
 ## Small calls made on Michael's behalf
@@ -42,11 +43,12 @@
 
 ## Measured
 
-- `test_wakeman_bluff`: 17 checks pass.
+- `test_wakeman_bluff`: 20 checks pass, with Lantern's judge merged in. `test_wakeman`: 14.
+- CHECKS: golden, the related suites and nine games with the bluffs forced are running.
 
 ## Not measured
 
-- Golden, Quill's `test_wakeman` with these changes, and whole games.
+- Games with a player.
 
 ## Proposed for the backlog
 

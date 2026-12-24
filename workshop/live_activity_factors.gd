@@ -482,6 +482,9 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 						silent[x][ti] = int(silent[x].get(ti, 0)) + 1
 						if _told_cursed(curse, c):
 							cursed_by["%d:%d" % [x, ti]] = true
+		elif WatchReports.only_about(c) != "" and not c.get("duty_only", false):
+			# A Wakeman speaks of one person, seen there or not: an evil one can say either of anyone.
+			named = [WatchReports.only_about(c)]
 		elif c.kind == "report" and str(c.get("role", "")) == "confessor" and c.get("data") is Dictionary \
 				and bool(c.data.get("good", false)) and C.LOCATIONS.has(str(c.data.get("loc", ""))):
 			# A Confessor's word places the soul it names at the meeting block (the summons):
@@ -591,7 +594,7 @@ static func _sighting_contests_slow(
 			var minus: Array = cards.filter(func(c):
 				var src: String = str(c.get("source", ""))
 				var rel: String = str(c.get("relay_source", "~"))
-				var movement: bool = c.kind == "sighting" or (c.kind == "report" and str(c.get("role", "")) in ["nightwatch", "confessor"]) or _monitor_nobody(c)
+				var movement: bool = c.kind == "sighting" or (c.kind == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "confessor"]) or _monitor_nobody(c)
 				if c.kind == "alibi" and c.has("relay_source") and not c.get("quoted", false):
 					return not (rel in full_ids or (rel == cursed_id and _told_cursed(curse, c)))
 				if c.kind == "alibi" and not c.get("quoted", false) and str(c.get("subject", "")) != src:
@@ -750,7 +753,7 @@ static func _sighting_contests_cs_batch(
 				if is_cursed:
 					cm |= 1 << si
 		else:
-			var movement: bool = ck == "sighting" or (ck == "report" and str(c.get("role", "")) in ["nightwatch", "confessor"]) or _monitor_nobody(c)
+			var movement: bool = ck == "sighting" or (ck == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "confessor"]) or _monitor_nobody(c)
 			if movement:
 				if si >= 0:
 					rm |= 1 << si
@@ -983,8 +986,8 @@ static func _disproved_vouches(view: Dictionary, cards: Array) -> Dictionary:
 			if str(c.get("kind", "")) == "sighting":
 				saw = c.get("subjects", [c.get("subject", "")])
 				where = str(c.get("block", ""))
-			elif str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "nightwatch" and c.get("data") is Dictionary:
-				saw = c.data.get("seen", [])
+			elif WatchReports.is_watch(c):
+				saw = WatchReports.seen(c)
 				where = str(c.data.get("block", ""))
 			if who in saw and where != "" and where != str(home.get(who, "")):
 				var k: String = "%s:%s" % [who, teller]

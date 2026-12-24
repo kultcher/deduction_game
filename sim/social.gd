@@ -910,7 +910,7 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 		if rdef != null and str(rdef.get("shape")) in ["NIGHT_ROUTE", "NIGHT_SPOT"]:
 			if not target.id in load("res://sim/gifts.gd").seen_out(e):
 				return false
-			return caught_lying(w, target, teller_id, "sighting", {"day": int(e.get("day", -1)), "block": str(e.get("data", {}).get("block", "")), "nightwatch_seen": load("res://sim/gifts.gd").seen_out(e).duplicate()}, firsthand)
+			return caught_lying(w, target, teller_id, "sighting", {"day": int(e.get("day", -1)), "block": str(e.get("data", {}).get("block", "")), "role": str(e.get("role", "")), "nightwatch_seen": load("res://sim/gifts.gd").seen_out(e).duplicate()}, firsthand)
 		# Only a reading that asserts evil counts (Codex and Bailiff on #506): an allow-list of
 		# the shapes whose implicated() means "evil among these", plus the bespoke gifts that say
 		# so outright. A Medium relays what it heard; a Registrar's yes says it holds one of the
@@ -953,7 +953,7 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 		# the judge weighs where an honest teller would have had to be (Codex on #780).
 		var claim: Dictionary = {"kind": "sighting", "night": int(data.get("day", -1)), "block": str(data.get("block", ""))}
 		if data.has("nightwatch_seen"):
-			claim = {"kind": "nightwatch", "night": int(data.get("day", -1)), "block": str(data.get("block", "")), "seen": data["nightwatch_seen"]}
+			claim = {"kind": "nightwatch", "role": str(data.get("role", "nightwatch")), "night": int(data.get("day", -1)), "block": str(data.get("block", "")), "seen": data["nightwatch_seen"]}
 		guilt = load("res://sim/lie_guilt.gd").guilt(w, target, teller_id, claim)
 	elif kind == "reading":
 		guilt = reading_guilt

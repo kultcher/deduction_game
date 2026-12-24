@@ -250,6 +250,13 @@ static func entry_frame_kind(e: Dictionary) -> String:
 		return entry_frame_kind(it["entry"])
 	return str(LIE_KINDS.get(str(BLUFF_KINDS.get(str(e.get("role", "")), "evil_unspecified")), "either"))
 
+## The gift a reading speaks for: its own, or the one a Medium passes on.
+static func _gift_of(e: Dictionary) -> String:
+	var it: Dictionary = e.get("data", {}).get("item", {})
+	if str(e.get("role", "")) == "medium" and str(it.get("type", "")) == "reading" and it.get("entry", null) is Dictionary:
+		return _gift_of(it["entry"])
+	return str(e.get("role", ""))
+
 ## What evil has already called `id` before anyone, by a gift that names the kind (section 5: the
 ## swapping limit): "minion" for a told made-up Archivist reading naming them, "demon" for a told
 ## made-up Seer "yes" or Augur reading, "" for neither (or both, which locks nothing). Told to
@@ -266,7 +273,7 @@ static func called_as(w, id: String) -> String:
 			if not e.get("shared", false) and not Evil._lie_committed(m, i):
 				continue
 			# A Diviner's "yes" calls a whole crowd: only of a pair does it say as much about each as a Seer's.
-			if str(e.get("role", "")) == "diviner" and Gifts.implicated(e).size() > 2:
+			if _gift_of(e) == "diviner" and Gifts.implicated(e).size() > 2:
 				continue
 			match entry_frame_kind(e):
 				"minion":
@@ -291,15 +298,16 @@ static func clears_demon_frame(w, e: Dictionary) -> bool:
 	var d: String = frame(w, "demon")
 	if d == "":
 		return false
-	# A Diviner's "no Minion" leaves any of them free to be the Demon, so it doesn't clear the Demon frame (Michael, Dec 24).
-	if d in Gifts.clears(e) and str(e.get("role", "")) != "diviner":
-		return true
 	var data: Dictionary = e.get("data", {})
 	# A Medium's relay of a reading clears whom the relayed reading would, read with its own day
-	# and data (Codex on #955: a relayed Augur Cold or Magistrate parity).
+	# and data (Codex on #955: a relayed Augur Cold or Magistrate parity). Asked first, so a relayed
+	# Diviner's "no" is let off below as a direct one is (Codex on #1401).
 	var it: Dictionary = data.get("item", {})
 	if str(e.get("role", "")) == "medium" and str(it.get("type", "")) == "reading" and it.get("entry", null) is Dictionary:
 		return clears_demon_frame(w, it["entry"])
+	# A Diviner's "no Minion" leaves any of them free to be the Demon, so it doesn't clear the Demon frame (Michael, Dec 24).
+	if d in Gifts.clears(e) and str(e.get("role", "")) != "diviner":
+		return true
 	# An Augur's Cold (or Warm) where the Demon frame spent that part of the day says the Demon
 	# wasn't with them (Codex on #955): Cold or Warm at the same place, Cold anywhere on its block.
 	if str(e.get("role", "")) == "augur" and data.has("level") and w.by_id.has(d):

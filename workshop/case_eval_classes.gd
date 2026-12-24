@@ -83,7 +83,7 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 			# Whether a count is impossible reads the listener's own sightings (certain_for_count;
 			# Codex on #346), even for a listener with no home nights to key on below.
 			key_input.append(str(view.get("own_home", {}).get("self", "")))
-	if cards.any(func(c): return c.get("kind", "") == "sighting" or (c.get("kind", "") == "report" and str(c.get("role", "")) == "nightwatch")):
+	if cards.any(func(c): return c.get("kind", "") == "sighting" or (c.get("kind", "") == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman"])):
 		# So do the sighting contests, and which list is the listener's own (LiveActivity._disproved_vouches).
 		key_input.append(["listener", str(view.get("own_home", {}).get("self", ""))])
 	if cards.any(func(c): return c.get("testimony_only", false)):
@@ -276,7 +276,7 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_fp: Strin
 					marked_m |= (1 << n_people) - 1
 			else:
 				var rdef = Solver.C.role_def(role_s)
-				if rdef != null and rdef.shape == "ROLE_AT_SITE" and rdef.site_mode == "group_count":
+				if rdef != null and rdef.shape == "ROLE_AT_SITE" and rdef.site_mode in ["group_count", "group_minion"]:
 					for person in cdata.get(rdef.site_group_key, []):
 						var pi: int = ids.find(str(person))
 						if pi >= 0:
@@ -1038,7 +1038,7 @@ static func _is_role_card(card: Dictionary) -> bool:
 
 static func _is_movement_role_card(card: Dictionary) -> bool:
 	var k: String = str(card.get("kind", ""))
-	return k in _MOVEMENT_ROLE_KINDS or Movement.Live.is_night_refusal(card) or card.has("relay_source") or (k in ["report", "claim"] and str(card.get("role", "")) in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"])
+	return k in _MOVEMENT_ROLE_KINDS or Movement.Live.is_night_refusal(card) or card.has("relay_source") or (k in ["report", "claim"] and str(card.get("role", "")) in ["nightwatch", "wakeman", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"])
 
 ## Doubted readings in the role check: the one place that handles a reading the listener
 ## doubts honestly (a poisoned or misled night: listener.reading_doubt, from source doubt).
@@ -1098,7 +1098,7 @@ static func _report_content_affects_fits(card: Dictionary, cards: Array) -> bool
 	var cid: String = str(card.get("id", ""))
 	if not cards.any(func(c): return str(c.get("id", "")) != cid and c.get("kind", "") == "report"):
 		return true
-	if r in ["nightwatch", "warden", "medium", "monitor", "confessor"]:
+	if r in ["nightwatch", "wakeman", "warden", "medium", "monitor", "confessor"]:
 		var ng: int = int(card.get("night", -1))
 		if ng >= 0:
 			var covered: bool = false
@@ -1108,7 +1108,7 @@ static func _report_content_affects_fits(card: Dictionary, cards: Array) -> bool
 				if int(oc.get("night", -1)) != ng:
 					continue
 				var ok: String = str(oc.get("kind", ""))
-				if ok in ["sighting", "coverage", "alibi"] or Movement.Live.is_night_refusal(oc) or (ok == "report" and str(oc.get("role", "")) in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]):
+				if ok in ["sighting", "coverage", "alibi"] or Movement.Live.is_night_refusal(oc) or (ok == "report" and str(oc.get("role", "")) in ["nightwatch", "wakeman", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]):
 					covered = true
 					break
 			if not covered:
@@ -1270,7 +1270,7 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 				var batch_flat: PackedFloat64Array = Solver.Roles.fits_weights_batch(view, cc_reps_h, role_cards_b, personal_b, batch_swap_ids, DEFAULT_ERR, w_all_b, rs_w_b, mc_pack_b, cf_w_b)
 				if batch_flat.size() == batch_swap_ids.size() * nc:
 					batch_swaps.batched += batch_swap_ids.size()
-					if role_cards_b.any(func(rc): return rc.get("kind", "") == "report" and not bool(rc.get("quoted", false)) and str(rc.get("role", "")) in ["sexton", "lamplighter", "nightwatch", "warden", "medium", "monitor", "veteran", "confessor"]):
+					if role_cards_b.any(func(rc): return rc.get("kind", "") == "report" and not bool(rc.get("quoted", false)) and str(rc.get("role", "")) in ["sexton", "lamplighter", "nightwatch", "wakeman", "warden", "medium", "monitor", "veteran", "confessor"]):
 						batch_swaps.with_route_reports += batch_swap_ids.size()
 					var in_case_ids: Dictionary = {}
 					for c in cards:
@@ -2087,7 +2087,15 @@ static func _pack_marked_count_specs(view: Dictionary, counting: Array, self_id:
 			var rdef = Solver.C.role_def(role_str)
 			var is_site_group: bool = rdef != null and rdef.shape == "ROLE_AT_SITE" and rdef.site_mode == "group_count" and rdef.site_group_key == "group"
 			var is_surveyor: bool = rdef != null and rdef.shape == "GROUP_COUNT" and rdef.count_mode == "blocks"
-			if is_site_group:
+			if Solver.is_minion_group(role_str):
+				mode = 3
+				for pid in d.get(rdef.site_group_key, []):
+					var g_i: int = ids.find(str(pid))
+					if g_i >= 0:
+						group_mask |= (1 << g_i)
+				target_or_same = 1 if bool(d.get("yes", false)) else 0
+				group_size = Solver.augur_later_hanged_mask(view, int(obs_at.get("day", -1)))  # slot 6: those hanged since
+			elif is_site_group:
 				mode = 0
 				for pid in d.get(rdef.site_group_key, []):
 					var p_i: int = ids.find(str(pid))

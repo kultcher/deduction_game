@@ -98,7 +98,7 @@ static func _chance_chronicler(view: Dictionary) -> float:
 ##   movement) while MonitorScoreWorld scores "walked" tables in LiveActivity. The
 ##   Lamplighter's count isn't checked anywhere, so it takes the share.
 ## - cards with no report table.
-const ROLE_CONTENT_FIXED = ["nightwatch", "warden", "veteran", "seer", "martyr"]
+const ROLE_CONTENT_FIXED = ["nightwatch", "wakeman", "warden", "veteran", "seer", "martyr"]
 
 ## Whether `card` is a Warden's claimed save. It speaks only for the person guarded (Michael, Dec 22):
 ## its chance of naming someone good is the listener's own (uses_table_chance_content), so what it
@@ -191,7 +191,7 @@ static func _chance_content_fixed(view: Dictionary, card: Dictionary) -> float:
 		return _chance_chronicler(view)
 	if role_id in ["augur", "magistrate", "confessor"]:
 		return 0.5
-	if role_id in ["monitor", "martyr", "nightwatch"]:
+	if role_id in ["monitor", "martyr", "nightwatch", "wakeman"]:
 		# Night Watch's list is checked in LiveActivity while its report_table holds in every
 		# valid world (when all seen were alive), so q = 1.0 avoids double-counting / free
 		# honesty credit (just like Monitor and Martyr).

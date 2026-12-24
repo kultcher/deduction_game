@@ -988,7 +988,7 @@ static func _good_self_catches_lie(w, d, ep: PackedStringArray) -> bool:
 		if str(e.get("role", "")) in ["nightwatch", "wakeman"]:
 			var seen: Array = Gifts.seen_out(e)
 			var nw: int = int(e.get("day", -1))
-			return d.id in seen and _meeting().says_home(w, d, nw) and LieGuilt.guilt(w, d, ep[1], {"kind": "nightwatch", "night": nw, "block": str(e.data.get("block", "")), "seen": seen}) > 0.0
+			return d.id in seen and _meeting().says_home(w, d, nw) and LieGuilt.guilt(w, d, ep[1], {"kind": "nightwatch", "role": str(e.role), "night": nw, "block": str(e.data.get("block", "")), "seen": seen}) > 0.0
 		if not (d.id in Gifts.subjects(e)):
 			return false
 		var rf: Dictionary = LieGuilt.reading_false(w, d.shadow, ep[1], e)

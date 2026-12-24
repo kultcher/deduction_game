@@ -82,6 +82,7 @@ test_dialogue_fixes_testimony
 test_dialogue_opinion_pass
 test_diviner
 test_diviner_bluff
+test_diviner_judge
 test_double_claim
 test_doubt_allowances
 test_doubted_batch_parity
@@ -324,6 +325,7 @@ test_vote_hands
 test_vote_shape
 test_wakeman
 test_wakeman_bluff
+test_wakeman_judge
 test_walker_read
 test_walker_self_conviction
 test_ward_thanks

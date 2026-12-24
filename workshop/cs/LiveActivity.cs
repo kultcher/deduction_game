@@ -174,6 +174,11 @@ internal static class LiveActivityKernel
     // Movement role codes (slot 7):
     public const int MoveRoleEmpty = 0;
     public const int MoveRoleNightwatch = 1;
+    /// A Wakeman's reading is packed as a watch that speaks of one person only (the mask in slot 16;
+    /// 0 for a list, which speaks of everyone): of the rest it says nothing (Michael, Dec 24).
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool WatchSilentOn(int off, int personBit, int[] cardInts) =>
+        cardInts[off + 16] != 0 && (cardInts[off + 16] & personBit) == 0;
     public const int MoveRoleWarden = 2;
     public const int MoveRoleLamplighter = 3;
     public const int MoveRoleVeteran = 4;
@@ -769,7 +774,7 @@ internal static class LiveActivityKernel
                                 {
                                     pathOk = pathOk && isOut && watchBlk >= 0 && path.LastBlock == watchBlk;
                                 }
-                                else if (strictReports && (flags & FlagDutyOnly) == 0)
+                                else if (strictReports && (flags & FlagDutyOnly) == 0 && !WatchSilentOn(off, 1 << i, cardInts))
                                 {
                                     bool inPath = path.HasBlock(watchBlk);
                                     bool inSeen = (cardInts[off + 6] & (1 << i)) != 0;
@@ -1582,7 +1587,7 @@ internal static class LiveActivityKernel
                     {
                         return currentAlign == AlignGood ? ((isOut && blk >= 0 && path.LastBlock == blk) ? 1.0 : 0.0) : 1.0;
                     }
-                    if ((flags & FlagDutyOnly) != 0)
+                    if ((flags & FlagDutyOnly) != 0 || WatchSilentOn(off, personBit, cardInts))
                     {
                         return 1.0;
                     }
@@ -3901,7 +3906,9 @@ internal static class LiveActivityKernel
             else if (kind == KindReport && ints[off + 7] == MoveRoleNightwatch)
             {
                 double effShare = cNight >= faceEnds ? faceShare * faceAfterEnd : faceShare;
-                if (tolledNights.Contains(cNight) || effShare <= 0.0)
+                if (tolledNights.Contains(cNight) || effShare <= 0.0
+                    // A Wakeman's "wasn't there" is never told of a stolen face, so it takes no error from one.
+                    || (ints[off + 16] != 0 && ints[off + 6] == 0))
                 {
                     ints[off + 18] = 0;
                     ints[off + 19] = 0;

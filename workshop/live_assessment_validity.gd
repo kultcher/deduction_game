@@ -2,6 +2,7 @@
 ## the chain's preloads and shared constants (split from `workshop/live_assessment.gd`; part
 ## of LiveAssessment's inheritance chain).
 extends RefCounted
+const WatchReports = preload("res://workshop/watch_reports.gd")
 
 const Chronology = preload("res://workshop/chronology.gd")
 const Tuning = preload("res://sim/tuning.gd")

@@ -252,7 +252,7 @@ static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
 		elif str(f.get("kind", "")) == "info" and not f.has("phase") and f.get("data") is Dictionary and not Gifts.seen_out(f).is_empty():
 			var seen: Array = Gifts.seen_out(f)
 			for x in seen:
-				named.append([str(x), nd0, str(f.data.get("block", "")), {"kind": "nightwatch", "night": nd0, "block": str(f.data.get("block", "")), "seen": seen.duplicate()}])
+				named.append([str(x), nd0, str(f.data.get("block", "")), {"kind": "nightwatch", "role": str(f.role), "night": nd0, "block": str(f.data.get("block", "")), "seen": seen.duplicate()}])
 		# Anyone who saw the one named somewhere else that night (Michael, Dec 12): caught lying
 		# about someone else, it answers on the spot too. Evil, as its good self would: never about a
 		# teammate (its cover never saw them), never against one.

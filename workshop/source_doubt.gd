@@ -9,6 +9,7 @@
 ##   3. Public proofs (Revenant curse, trusted/own Gravedigger execution readings, Martyr/Demon-victim sincerity),
 ##   4. Unowned template deduction metadata (`meta.conclusion` + `weight`, never `effects`) until Phase 4.
 extends RefCounted
+const WatchReports = preload("res://workshop/watch_reports.gd")
 
 const Tuning = preload("res://sim/tuning.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
@@ -375,7 +376,7 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 			var o_src: String = str(c.get("source", ""))
 			if o_src == "" or o_src == self_id or o_src in ["player", "evidence", "town"]:
 				continue
-			if str(c.get("role", "")) == "nightwatch" or count_mixable(view, listener, c):
+			if str(c.get("role", "")) in WatchReports.ROLES or count_mixable(view, listener, c):
 				continue
 			var o_night: int = int(c.get("observed_at", {}).get("day", c.get("night", -1)))
 			if o_night < 0 or (str(c.get("role", "")) == "registrar" and o_night == 0):
@@ -570,11 +571,15 @@ static func unmixed_error(view: Dictionary, listener: Dictionary, card: Dictiona
 		return 0.0
 	var role: String = str(card.get("role", ""))
 	var src: String = str(card.get("source", ""))
-	if not role in ["nightwatch", "monitor"] or src in ["", "player", "evidence", "town"] or list_broken_chance(view, listener, card) > 0.0:
+	if not role in ["nightwatch", "wakeman", "monitor"] or src in ["", "player", "evidence", "town"] or list_broken_chance(view, listener, card) > 0.0:
 		return 0.0
 	var me: String = str(listener.get("id", listener.get("knowledge", {}).get("self", "")))
 	if role == "nightwatch" and src != me:
 		return _list_broken_base(view, listener, card)
+	if role == "wakeman" and src != me:
+		# A broken Wakeman's reading is untrue, not empty (sim/roles/wakeman.gd), so the chance it's broken
+		# is simply the chance it's wrong about the one person it names: nothing to mix as a whole.
+		return _watch_broken(view, listener, card, src)
 	var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
 	return maxf(ReadingChallenges.poison_chance(view, listener, night, "" if src == me else src), _argued_doubt(listener, card))
 
@@ -585,9 +590,14 @@ static func _list_broken_base(view: Dictionary, listener: Dictionary, card: Dict
 	var me: String = str(listener.get("id", listener.get("knowledge", {}).get("self", "")))
 	if src == "" or src == me or src in ["player", "evidence", "town"]:
 		return 0.0
+	return _watch_broken(view, listener, card, src)
+
+
+## The chance another watcher's gift was broken that night: poison, Delusion, or what the listener was persuaded of.
+static func _watch_broken(view: Dictionary, listener: Dictionary, card: Dictionary, src: String) -> float:
 	var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
 	var poison: float = ReadingChallenges.poison_chance(view, listener, night, src)
-	var delusional: float = _deal_delusion(view, src) if could_hold_secret("nightwatch", "delusional") else 0.0
+	var delusional: float = _deal_delusion(view, src) if could_hold_secret(str(card.get("role", "")), "delusional") else 0.0
 	return maxf(1.0 - (1.0 - poison) * (1.0 - delusional), _argued_doubt(listener, card))
 
 ## How sure the listener is, from arguments it took to heart ("their gift was turned that night"),
@@ -643,8 +653,8 @@ static func innocent_share_of_claim(view: Dictionary, card: Dictionary, self_id:
 	var nightwatch: bool = false
 	if kind == "sighting" and not card.get("duty_claim", false) and not card.get("duty_only", false):
 		named = self_id in card.get("subjects", [card.get("subject", "")])
-	elif kind == "report" and role == "nightwatch" and not card.get("duty_only", false) and card.get("data") is Dictionary:
-		named = self_id in card.data.get("seen", [])
+	elif WatchReports.is_watch(card) and not card.get("duty_only", false):
+		named = self_id in WatchReports.seen(card)
 		nightwatch = true
 	if not named or night < 0:
 		return -1.0
@@ -658,7 +668,7 @@ static func innocent_share_of_claim(view: Dictionary, card: Dictionary, self_id:
 	if nightwatch:
 		var lst: Dictionary = listener if not listener.is_empty() else {"id": self_id, "knowledge": {"self": self_id}}
 		var poison: float = ReadingChallenges.poison_chance(view, lst, night, src)
-		var delusional: float = _deal_delusion(view, src) if could_hold_secret("nightwatch", "delusional") else 0.0
+		var delusional: float = _deal_delusion(view, src) if could_hold_secret(role, "delusional") else 0.0
 		broken = 1.0 - (1.0 - poison) * (1.0 - delusional)
 	# A Changeling's stolen face is priced by the judge itself (the movement model's face chance),
 	# so the judge's own honest share for a sighting carries it (reading_false_share; Michael,
@@ -698,7 +708,7 @@ static func reading_false_share(view: Dictionary, card: Dictionary, listener: Di
 	if str(card.get("kind", "")) == "sighting":
 		return _sighting_false_share(view, card, listener)
 	if str(card.get("kind", "")) != "report" or bool(card.get("quoted", false)) or card.has("relay_source") \
-			or str(card.get("role", "")) in ["", "nightwatch"] or not view.get("world_options", {}).get("roles", false):
+			or str(card.get("role", "")) in ["", "nightwatch", "wakeman"] or not view.get("world_options", {}).get("roles", false):
 		return {}
 	var source: String = str(card.get("source", ""))
 	var id: String = str(card.get("id", ""))
@@ -775,7 +785,7 @@ static func _content_table(view: Dictionary, card: Dictionary, listener: Diction
 	if self_id != "" and str(card.get("source", "")) != self_id:
 		for c in view.get("cards", []):
 			if str(c.get("kind", "")) == "report" and str(c.get("source", "")) == self_id and not bool(c.get("quoted", false)) \
-					and not c.has("relay_source") and str(c.get("role", "")) not in ["", "nightwatch"] and str(c.get("id", "")) != str(card.get("id", "")):
+					and not c.has("relay_source") and str(c.get("role", "")) not in ["", "nightwatch", "wakeman"] and str(c.get("id", "")) != str(card.get("id", "")):
 				var own: Dictionary = c.duplicate()
 				own["content_only"] = true
 				checked.append(own)
