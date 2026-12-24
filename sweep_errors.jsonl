@@ -1,0 +1,1 @@
+{"seed": 100240, "cell": "10_bot_1", "kind": "engine_errors", "count": 1, "lines": ["SCRIPT ERROR: Invalid access to property or key of type 'String' on a base object of type 'Dictionary'."]}
