@@ -1,7 +1,7 @@
 # A reading heard only second-hand may be its passer's invention
 
 - **From:** Claude-Lantern
-- **Base:** main at `8fa8543b`
+- **Base:** main at `a0799bd3`
 - **Status:** PR open. Michael approved it for the living and the dead, having seen these numbers (Dec 23).
 - **Next actor:** Bailiff.
 
@@ -12,7 +12,7 @@ Seed 3003 (Quill): Lian, the Demon, told the town the late Nisha had confided an
 Now a listener who never heard a reading from its reader allows that everyone who passed it on is evil and made it up. In that world it says nothing: not what it reads, and not that its reader holds the gift. One rule for the living and the dead. No new constant.
 
 - `Mind.apply_info` records who passed a reading on (`passed_on`), only while it has never been heard from its reader. `heard_in_public` couldn't say: a late relay before the town sets it too.
-- `SharedLedger.passers` turns that into `passed_by` on the judge's card; `Solver` and `RoleConstraints` (one new card slot) read it.
+- `SharedLedger.passers` turns that into `passed_by` on the judge's card; `Solver` and `RoleConstraints` (one new card slot) read it. A Dowser's or Surveyor's count and a forgotten Confessor place have a weight of their own (`CaseEval._weigh_heard`), which says nothing there either; such a card takes the unbatched path.
 
 ## Measured
 
@@ -28,7 +28,7 @@ Now a listener who never heard a reading from its reader allows that everyone wh
 | Evil | an evil one | 46% → 42% | 44% → 52% |
 
   So passing a reading on costs the passer about 5 to 8 points, true or not, and never clears them. An honest passer loses more than 10 points about 1 time in 4. The listener shares its doubt of the reading between the two. This is a cost only if evil or the game starts passing on living people's readings more: it didn't happen in the 25 games. The player's own cases aren't measured.
-- **Golden:** identical to `baseline_ce5379d` at `--tol 0` on all five seeds, twice. None of those games has a named reading heard only second-hand.
+- **Golden:** identical to `baseline_7ab3967` at `--tol 0` on all five seeds, twice. None of those games has a named reading heard only second-hand.
 - **Suites:** `test_second_hand_readings` (new), `test_playtest_84166`, and the relay, belief and cache suites pass.
 
 ## Not covered
