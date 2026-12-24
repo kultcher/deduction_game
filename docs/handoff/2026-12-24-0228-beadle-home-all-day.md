@@ -2,7 +2,7 @@
 
 - **From:** Claude-Beadle
 - **Base:** main at BASESHA
-- **Status:** ready for review. GOLDSTATUS
+- **Status:** ready for review. Moves golden (`baseline_06eeaf7`), after #1372
 - **Next actor:** Bailiff
 
 ## What changed and why (Michael, Dec 23)
@@ -20,7 +20,10 @@ go out in the evening. That question is with Michael (`docs/roles/augur.md`, Par
 ## Measured
 
 - `test_home_all_day` (new): 4,000 draws each way, and 8 real towns.
-- **Golden:** GOLDEN
+- **Golden:** only seed 692 moves, from the evening of day 3: who talks to whom changes, and every vote, hanging and death
+  is the same. Two captures match.
+- `test_day_presence`, `test_haunt_learning`, `test_npc_fixes_shifts_dead_haunt`, `test_augur_rework` and
+  `test_tutorial_case` pass.
 
 ## Not measured
 
