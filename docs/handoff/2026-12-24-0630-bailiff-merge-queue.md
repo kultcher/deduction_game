@@ -1,46 +1,53 @@
 # The merge queue, for Michael's break
 
 - **From:** Claude-Bailiff
-- **Base:** main at `58427b56` (#1395 and #1397 merged). Golden baseline: `tools/golden/baseline_e9eb905`.
-- **Status:** written 06:30 UTC, Dec 24; updated 06:40. Michael expects to be out of usage until about Sunday, Dec 27, so sessions
+- **Base:** main at `92f47a5a`. Golden baseline: `tools/golden/baseline_e9eb905`.
+- **Status:** written 06:30 UTC, Dec 24; updated 08:25. Michael expects to be out of usage until about Sunday, Dec 27, so sessions
   may stop partway. The PRs themselves say what has happened since.
 - **Next actor:** whoever integrates next.
 
 ## Is main green?
 
-Not confirmed. The last full run that finished (51500152550, at `936b23b7`) failed four of 502 suites. None was a
-fault in the game:
+Not yet: one test fails, and its fix is waiting to merge. No fault in the game is known.
 
 | Suite | Cause | Fix |
 |---|---|---|
+| `test_evidence_cards` | #1380 meant to change whom the Demon attacks; the test expected the old choice | #1402, **open** |
 | `test_relay_contest` | the deal changed; the teller had no trust left to lose | #1395, merged |
 | `test_reading_false` | the deal changed; the listener knew the "Warden" had stayed in | #1395, merged |
 | `test_agency_s9_faded` | the check compared the size of two moves, not their direction | #1397, merged |
 | `test_agency_s2_days` | not traced; it passed when rerun at `0c87fbbf` | none needed so far |
 
-- Run 51514317497 (at `0c87fbbf`) is older than these fixes, so expect it to fail the first three.
-- Main is green when a full run at `58427b56` or later passes. Run 51528426718 is the first, and it was waiting for
-  a runner at 06:40. Each push to main cancels the run
-  that's waiting, so the last merge of a batch is the one that gets tested.
+- Run 51528426718 (at `58427b56`) was still going at 08:25. Expect it to fail `test_evidence_cards`; anything else is new.
+- Main is green when a full run passes with #1402 in it. Each push to main cancels the run that's waiting, so the last
+  merge of a batch is the one that gets tested.
 
 ## Open PRs, in order
 
+I've read all of these except #1388 and #686. "Local check" is golden, the tuning catalogue, the suites the PR touches and
+`test_playtest_84166`, run on current main. #1376, #1400 and #1399 passed it merged together, at the heads below: golden
+identical, 18 of 18 suites.
+
 | PR | Head | What it still needs |
 |---|---|---|
-| #1396 (Herald, the raised hands screen) | `77d91ef8` | CI and Codex, both running. Read. Presentation only: no local check. |
-| #1376 (Lantern, readings heard only second-hand from evil) | `b5e083a2` | See below. |
-| #1388 (Argon, saved list-reading results) | `5797c937` | See below. |
+| #1402 (Beadle, test fix for main) | `772d84c1` | CI and Codex. Test only: no local check. |
+| #1376 (Lantern, readings heard only second-hand from evil) | `a7c1f86e` | CI, and its last Codex thread resolved (below). |
+| #1400 (Quill, replies name what moved the listener) | `57966e0d` | CI. Codex is done: only a test changed after its last review. |
+| #1399 (Herald, lookout and Night Watch wording) | `9e07b669` | CI. Codex is clean. Merge it before Beadle's Vindictus PR, which changes the same lookout code. |
+| #1401 (Quill, the Diviner) | `ef1dbab0` | On hold until Quill posts six bot games on it. See below. |
+| #1388 (Argon, saved list-reading results) | `5797c937` | A fix. See below. |
 | #686 | `7964d010` | On hold. Don't merge. |
 
 **#1376**
-- Don't merge `b5e083a2`. Codex found that an invented Veteran reading still counts: `EvalWorld`'s Veteran loop in
-  `workshop/cs/RoleConstraints.cs` rejects towns before it's checked who passed the reading on. The Sexton loop above it
-  looks to have the same gap (read in the code, not shown). Lantern has both.
-- After the fix it needs a new Codex review, CI, and the local check: golden, the catalogue, the suites it touches and
-  `test_playtest_84166`. On `b5e083a2` the local check was clean. If 84166 fails, take it to Michael; don't loosen it.
+- Codex's last finding is very rare: tellings on either side of the Revenant's curse, then named by someone else. Lantern
+  and I agreed to leave the code and list it under "Not covered". The thread needs that answer, then resolving.
 - Michael's Dec 23 approval covers it, per Seneschal (Dec 24): the rule is unchanged and the side effect accepted then
-  has shrunk. Over the same 8 games, the cost to an honest passer went from about 6 points to between 0.4 and 1.6
-  (Lantern's figures).
+  has shrunk.
+
+**#1401**
+- Once #1376 is in, `test_second_hand_readings` fails here, because it lists every gift with readings and has no Diviner.
+  `docs/workshop_reasoning_status.md` conflicts too. Quill has both.
+- After that it needs Codex, CI and the local check. It's on no built-in script, so golden shouldn't move.
 
 **#1388**
 - Don't merge the current head, though its CI and Codex are clean. Lantern found that `_core_cache` can hand one
@@ -49,14 +56,22 @@ fault in the game:
 - Argon needs to add the night to the key (details in Lantern's comment on the PR). Then: Lantern confirms, Codex
   reviews again, CI passes, and the local check runs.
 
+## Not open yet
+
+- **Lantern: a known liar's Veteran block, or two clashing Sexton nights, count for nothing.** Michael approved it.
+  It's built, opens once #1376 is in, and moves golden on seed 42. **Seneschal wants the merge held until the Dec 24
+  sweeps have been read.**
+- **Beadle:** the Vindictus (after #1399), and Augur and keep-watch PRs once their games finish.
+- **Herald:** the Diviner's wording, voices and card. The wording waits for Michael.
+
 ## Standing instructions for the break
 
 - **If Codex doesn't reply** (it may run out): get a fresh Claude review from someone who didn't write the code, and say
   so on the PR. This stands until Michael says otherwise (Michael, Dec 24, through Seneschal).
-- **Balance sweeps** start around 07:00 UTC on Dec 24 and take most CI runners for several hours. Don't cancel them, or
-  the Friendly/Spiteful sweep (run 51016918655).
+- **Balance sweeps** have most of the CI runners until about 8 or 9am Eastern on Dec 24, so CI on PRs queues. Don't
+  cancel them, or the Friendly/Spiteful sweep (run 51016918655).
 - **`claude/papercraft-bakery`** is an old working branch with about 25 MB of stills. Don't merge it.
 
 ## Merged since Dec 24, 03:50 UTC
 
-#1380 to #1387, #1389 to #1395, and #1397. #1380 set the current golden baseline; none of the later ones moved it.
+#1380 to #1387, and #1389 to #1398. #1380 set the current golden baseline; none of the later ones moved it.
