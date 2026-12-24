@@ -91,6 +91,7 @@ test_evil_frames
 test_evil_keeps_word
 test_evil_owned_lie
 test_execution_aftermath
+test_face_switch_cache
 test_factor_norm_handles
 test_failed_kill_memory
 test_field_manual
@@ -364,6 +365,7 @@ test_workshop_refusals
 test_workshop_regressions
 test_workshop_remaining
 test_workshop_secrets
+test_workshop_tabs
 test_workshop_tuning_probe
 test_workshop_ui_selection
 test_workshop_vote_and_alibi

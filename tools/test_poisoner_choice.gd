@@ -104,7 +104,8 @@ func _run() -> void:
 	var kp: Dictionary = _scores(w, "kill_choice")[dowser.id]["parts"]
 	check(kp.has("publicly_against_us") and not kp.has("implicates_us"), "for the Demon the accusation counts, and the shared reading doesn't (Michael, Dec 22): %s" % str(kp))
 	check(not kp.has("gift_spent"), "nothing off for a gift that still works")
-	# The same count told to the Demon itself: covered by the claim once it's public, not before (Codex on #1300).
+	# The same count told to the Demon itself gives nothing, claimed before the town or not (Michael, Dec 23: this
+	# ends #1300's exception). The gift it names is weighed as if claimed.
 	var demon = w.demon()
 	for k in demon.intel.keys():
 		if str(demon.intel[k].get("about", "")) == dowser.id:
@@ -114,30 +115,74 @@ func _run() -> void:
 	check(not _scores(w, "kill_choice")[dowser.id]["parts"].has("known_threat"), "told to the Demon in private too, the reading still doesn't count for a public claimant")
 	dowser.claim_public = false
 	Evil.choose_kill_target(w)
-	check(float(_scores(w, "kill_choice")[dowser.id]["parts"].get("known_threat", 0.0)) == 2.0, "for someone who hasn't claimed before the town, it does")
+	var told: Dictionary = _scores(w, "kill_choice")[dowser.id]["parts"]
+	check(not told.has("known_threat") and is_equal_approx(float(told.get("info_claim", 0.0)), float(kp["info_claim"])), "nor for someone who hasn't claimed: the gift it names counts as a public claim of it does (%s)" % str(told))
 	dowser.claim_public = true
 	check(is_equal_approx(float(_scores(w, "kill_choice")[clerk.id]["parts"].get("gift_spent", 0.0)), Tuning.Evil.KILL_GIFT_SPENT), "the Clerk's used-up gift takes some off")
 	clerk.claimed_role = "veteran"
 	check(not Evil.gift_used_up(w, clerk), "a claimed Veteran is weighed by its own rules")
 	clerk.claimed_role = "clerk"
 
-	# A sighting of evil told to the whole town: the Demon counts it, the Poisoner doesn't, until it's told in
-	# private too (Michael, Dec 22).
-	var teller = w.living_good().filter(func(x): return x != clerk and x != dowser)[0]
-	var d = w.demon()
-	for m in [d, p]:
-		for k in m.intel.keys():
-			if str(m.intel[k].get("about", "")) == teller.id:
-				m.intel.erase(k)
-	var item := {"kind": "sighting", "about": d.id, "block": d.home_block, "day": 1, "from": teller.id, "key": "saw:test"}
-	for m in [d, p]:
-		Evil.intel_from_share(w, m, teller, item, true)
-	check(Evil.intel_threat(d, teller.id) == 2.0 and Evil.private_threat(p, teller.id) == 0.0, "told to the town: it counts for the Demon alone")
-	Evil.intel_from_share(w, p, teller, item)
-	check(Evil.private_threat(p, teller.id) == 2.0, "told the Poisoner in private as well: it counts")
+	_in_private(w, p, clerk, dowser)
 
 	# Nobody useful left: it still walks. Every other good soul is dead.
 	for n in w.living_good():
 		if n != clerk:
 			w._kill(n)
 	check(Evil.choose_poison_target(w) == clerk.id, "with only a spent gift left, it goes there")
+
+func _forget(w, id: String) -> void:
+	for m in w.evil_team():
+		for k in m.intel.keys():
+			if str(m.intel[k].get("about", "")) == id:
+				m.intel.erase(k)
+
+## What evil hears in private counts as it would in public, no more and no less (Michael, Dec 23).
+func _in_private(w, p, clerk, dowser) -> void:
+	var d = w.demon()
+	var kill: Callable = func(id): Evil.choose_kill_target(w); return _scores(w, "kill_choice")[id]["parts"]
+	var visit: Callable = func(id): Evil.choose_poison_target(w); return _scores(w, "poison_choice")[id]
+	# A gift told in private is weighed, and spent, as one claimed.
+	var in_public: Dictionary = {"k": kill.call(clerk.id), "p": visit.call(clerk.id)}
+	clerk.claim_public = false
+	clerk.claimed_role = ""
+	w.public_claims = w.public_claims.filter(func(pc): return pc.who != clerk.id)
+	_forget(w, clerk.id)
+	check(not visit.call(clerk.id).has("wasted"), "the Poisoner that has heard no claim takes the gift for a live one")
+	for m in [d, p]:
+		Evil.intel_from_share(w, m, clerk, {"kind": "role_claim", "role": "clerk", "from": clerk.id, "about": clerk.id})
+	var k: Dictionary = kill.call(clerk.id)
+	var v: Dictionary = visit.call(clerk.id)
+	for part in ["info_claim", "gift_spent", "known_threat"]:
+		check(k.get(part, 0.0) == in_public.k.get(part, 0.0), "the Clerk's gift told in private: the Demon's %s is as if claimed (%s)" % [part, str(k.get(part, 0.0))])
+	check(v.get("wasted", "") == "gift_spent" and v.parts.get("info_claim", 0.0) == in_public.p.parts.get("info_claim", 0.0) and not v.parts.has("known_threat"), "and the Poisoner takes it for spent: %s" % str(v))
+	# Told a teammate, who passes it on.
+	_forget(w, clerk.id)
+	Evil.intel_from_share(w, d, clerk, {"kind": "role_claim", "role": "clerk", "from": clerk.id, "about": clerk.id})
+	check(Evil.known_role(p, clerk) == "" and Evil.known_role(d, clerk) == "clerk", "told the Demon alone, the Poisoner doesn't know")
+	Evil.share_intel(w, d, p, "test")
+	check(Evil.known_role(p, clerk) == "clerk", "until they next confer")
+	# Someone else's word for it isn't their claim.
+	_forget(w, clerk.id)
+	Evil.intel_from_share(w, d, dowser, {"kind": "role_claim", "role": "clerk", "from": clerk.id, "about": clerk.id})
+	check(Evil.known_role(d, clerk) == "", "a third person naming their gift isn't a claim")
+
+	var teller = w.living_good().filter(func(x): return x != clerk and x != dowser and not x.claim_public and Evil.public_hostility(w, x) == 0.0)[0]
+	_forget(w, teller.id)
+	# A sighting of evil counts the same for the Demon however it was told, and never for the Poisoner.
+	for m in [d, p]:
+		Evil.intel_from_share(w, m, teller, {"kind": "sighting", "about": d.id, "block": d.home_block, "day": 1, "from": teller.id})
+	check(kill.call(teller.id).get("known_threat", 0.0) == 2.0 and not visit.call(teller.id).parts.has("known_threat"), "having seen the Demon out: for the kill alone")
+	_forget(w, teller.id)
+	# A hint, and a vague unease, give nothing.
+	Evil.intel_from_share(w, d, teller, {"kind": "role_hint", "package": "watchers", "from": teller.id, "about": teller.id})
+	Evil.intel_from_share(w, d, teller, {"kind": "unease", "about": d.id, "from": teller.id})
+	k = kill.call(teller.id)
+	check(not k.has("known_threat") and not k.has("publicly_against_us"), "a hint at a gift and a vague unease give nothing")
+	# A firm suspicion of evil is one public accusation, once, and not again once it's made before the town.
+	for i in 2:
+		Evil.intel_from_share(w, d, teller, {"kind": "opinion", "about": d.id, "from": teller.id})
+	var firm: float = float(kill.call(teller.id).get("publicly_against_us", 0.0))
+	check(is_equal_approx(firm, Tuning.Evil.KILL_HOSTILITY_SCALE), "\"I suspect\" one of evil, told in private, is one accusation (%.2f)" % firm)
+	w.public_event("accusation", [d.id], teller.id)
+	check(is_equal_approx(float(kill.call(teller.id).get("publicly_against_us", 0.0)), firm), "and said before the town too, still one")

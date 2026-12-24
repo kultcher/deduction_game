@@ -61,7 +61,7 @@ func _run() -> void:
 	ed = m.case_view.workshop.editor
 
 	# The rows.
-	check(_names(ed.top_row) == ["Add Premise", "Add Profile Info", "Solver Tools ▾"], "beside the title: %s" % str(_names(ed.top_row)))
+	check(_names(ed.top_row) == ["Add Profile Info", "Solver Tools ▾"], "beside the title: %s" % str(_names(ed.top_row)))
 	check(_names(ed.bottom_row) == ["Clear Workshop", "Undo", "All cards", "Fit case", "Fullscreen", "?"], "along the bottom: %s" % str(_names(ed.bottom_row)))
 	var pop: PopupMenu = ed.solver_menu.get_popup()
 	check(range(pop.item_count).map(func(i): return pop.get_item_text(i)) == ["Circumstantial Evidence", "Trace Solver", "Whereabouts Solver"], "Solver Tools lists all three")
@@ -121,9 +121,8 @@ func _run() -> void:
 	ed.say("A long refusal, " + "with a good many words in it, ".repeat(12) + "wraps.")
 	await _frames(3)
 	check(ed.note.size.y > 60.0 and ed.note.size.y < 200.0 and ed.note.size.x < 660.0 and over_canvas.encloses(ed.note.get_global_rect()), "a long one wraps, and stays over the cards (%s)" % ed.note.get_global_rect())
-	# A second premise is selected: the button files the card it's on, not the selection.
-	var other: String = ed.board.add_blank_premise(Vector2(700, 40))
-	ed.board.selected = other
+	# Another card is selected: the button files the premise it's on, not the selection.
+	ed.board.selected = card
 	ed.canvas.fit_case(true)
 	ed._session_changed()
 	await _frames(3)
@@ -131,7 +130,7 @@ func _run() -> void:
 	var filed: int = int(ed.files.get(pid, 0))
 	check(filed > 0 and g.board[filed - 1].conclusion.a == subject.id, "the button on the card files that case")
 	check(ed.status.text.begins_with("Filed as case #%d." % filed) and ed.note.visible, "and the note says so: %s" % ed.status.text)
-	check(ed.file_state(pid).label == "Update case" and ed.file_state(pid).number == filed and ed.file_state(other).label == "File case", "it now reads Update case; the other premise's still reads File case")
+	check(ed.file_state(pid).label == "Update case" and ed.file_state(pid).number == filed, "it now reads Update case")
 	await _click(ed.canvas.file_buttons[pid].get_center())
 	check(ed.status.text.begins_with("Updated case #"), "again, it updates: %s" % ed.status.text)
 
@@ -167,11 +166,9 @@ func _run() -> void:
 	check(second > 0 and second != filed, "the new case files as its own (#%d; %s)" % [second, ed.status.text])
 	ed.undo_button.pressed.emit()
 	await _frames(3)
-	check(ed.board.nodes.has(fresh_id) and nodes.keys().all(func(id): return ed.board.nodes.has(id)) and links.all(func(e): return ed.board.links.has(e)) and ed.board.links.size() == links.size() + 1, "a case built after a clear stays when Undo brings the old one back")
-	check(int(ed.files.get(pid, 0)) == int(files[pid]) and int(ed.files.get(fresh_id, 0)) == second and ed.file_state(pid).label == "Update case", "and both keep their filings (%s)" % str(ed.files))
-	var mine: Rect2 = ed.canvas.world_rect(fresh_id)
-	var mine2: Rect2 = ed.canvas.world_rect(card2)
-	check(nodes.keys().all(func(id): return not mine.intersects(ed.canvas.world_rect(id)) and not mine2.intersects(ed.canvas.world_rect(id))), "side by side, not one over the other")
+	# One case to a tab (Michael, Dec 23): the old one comes back in its own, beside the new one.
+	check(ed.tabs.tabs.size() == 2 and ed.tabs.open == 1 and JSON.stringify(ed.board.nodes) == JSON.stringify(nodes) and ed.board.links == links, "a case built after a clear stays when Undo brings the old one back in its own tab")
+	check(int(ed.files.get(pid, 0)) == int(files[pid]) and ed.tabs.number_of(0) == second and ed.tabs._premise(0).conclusion.target == third.id and ed.file_state(pid).label == "Update case", "and both keep their filings (%d, %d)" % [ed.tabs.number_of(0), ed.tabs.number_of(1)])
 	# The same card in both: one card, and the newer copy stands.
 	ed.clear_button.pressed.emit()
 	ed.add_evidence(number)
@@ -182,7 +179,7 @@ func _run() -> void:
 	check(ed.board.nodes[card].at == [900.0, 900.0] and ed.board.links.any(func(e): return e.from == card and e.to == pid), "a card in both cases keeps its newer place, linked as before")
 	# One card removed, another added, then Undo.
 	ed.remove_node(card)
-	var added: String = ed.board.add_blank_premise(Vector2(40, 1200))
+	var added: String = ed.add_evidence(number2)
 	ed.undo_button.pressed.emit()
 	await _frames(2)
 	check(ed.board.nodes.has(card) and ed.board.nodes[card].at == [900.0, 900.0] and ed.board.nodes.has(added) and ed.board.links.any(func(e): return e.from == card and e.to == pid), "a removed card goes back where it was, and one added since stays")
@@ -238,8 +235,9 @@ func _run() -> void:
 	await _frames(2)
 	check(ed.board.links.filter(func(e): return e.from == reading).map(func(e): return e.to) == [back_mark] and ed.board.links.any(func(e): return e.from == back_mark and e.to == added), "a string tied since runs through the challenge that came back")
 	# A contradiction whose cards also support each other's premises: not a circle (Codex on #1295).
+	var spare: String = ed.add_evidence(GameBoard.add_card(g, {"kind": "sighting", "source": "player", "subject": [third.id], "day": 1, "phase": 3, "block": "chapel", "text": "You saw %s on Chapel Hill." % third.name}))
 	# Meanwhile a string tied straight from the challenged reading is nothing to do with this undo.
-	ed.board.connect_cards(reading, fresh_id)
+	ed.board.connect_cards(reading, spare)
 	var alibi: int = GameBoard.add_card(g, {"kind": "alibi", "source": subject.id, "subject": [subject.id], "home": true, "day": 1, "phase": 3, "block": subject.home_block, "text": "%s says they were home on night 1." % subject.name})
 	ed.refresh()
 	var home: String = ed.add_evidence(alibi)
@@ -286,7 +284,7 @@ func _run() -> void:
 	ed.clear_button.pressed.emit()
 	ed.add_evidence(count)
 	ed.add_evidence(number)
-	var held: String = ed.board.add_blank_premise(Vector2(60, 60))
+	var held: String = ed.case_root
 	ed.board.connect_cards(reading, held)
 	ed.board.add_modifier(reading, "lying")
 	ed.board.connect_cards(card, ed.board.selected)
@@ -301,7 +299,7 @@ func _run() -> void:
 	ed.clear_button.pressed.emit()
 	ed.add_evidence(count)
 	ed.add_evidence(number)
-	ed.board.connect_cards(reading, ed.board.add_blank_premise(Vector2(60, 60)))
+	ed.board.connect_cards(reading, ed.case_root)
 	ed.board.add_modifier(reading, "lying")
 	var under: String = ed.board.selected
 	ed.board.connect_cards(card, under)

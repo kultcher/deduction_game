@@ -33,6 +33,7 @@ func _run() -> void:
 	var who = g.w.npcs[0]
 	check(canvas.STRENGTH_TEXT.none == "Negligible", "the bottom tier reads Negligible")
 
+	ed.board.one_premise = false   # each kind of premise side by side; a tab holds one
 	var accuse: String = ed.board.add_premise(who.id, "evil", Vector2(0, 0))
 	var top: Dictionary = canvas.top_tier(accuse)
 	check(top.label == "Damning" and top.line == "This case is damning: an ordinary townsperson would vote for %s over anyone else." % who.name, "an accusation's top tier is Damning (%s)" % top.line)

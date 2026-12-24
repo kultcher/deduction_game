@@ -8,21 +8,16 @@ const Live = preload("res://game/workshop_canvas.gd")
 
 # ------------------------------------------------------------ premises on the card
 
-## Add a premise. Blank unless a claim type was preselected (scripted callers).
+## A blank premise to fill in: the open tab's if nothing's been done with it, or a new tab's (one case to a tab;
+## Michael, Dec 23). Filled in when a claim type was preselected (scripted callers).
 static func add_premise(m) -> void:
-	if m.board.nodes.values().filter(func(n): return n.kind == "premise").size() >= 12:
-		m.say("A case board holds up to twelve premises.")
-		return
-	var at: Vector2 = (m.canvas.size / 2.0 - m.canvas.pan) / m.canvas.zoom - Vector2(150, 110)
+	if not m.board.nodes.has(m.case_root) or not preload("res://ui/workshop_undo.gd")._blank(m.board, m.case_root):
+		m.tabs.new_tab()
+	m.board.selected = m.case_root
 	if m.premise_type.selected >= 0:
 		var people: Array = m.session.scenario.public_view.people
-		var target: String = people[maxi(m.premise_person.selected, 0)].id
-		m.board.selected = m.board.add_premise(target, (m.premise_types() + ["support"])[m.premise_type.selected], at)
-		if not m.board.nodes[m.board.selected].conclusion.is_empty():
-			m.case_root = m.board.selected
-	else:
-		m.board.selected = m.board.add_blank_premise(at)
-	m._session_changed()
+		set_premise_field(m, m.case_root, "person", people[maxi(m.premise_person.selected, 0)].id)
+		set_premise_field(m, m.case_root, "type", (m.premise_types() + ["support"])[m.premise_type.selected])
 
 ## Choose one field of a premise: "person", "type", "role", "mod", "report", "epoch".
 static func set_premise_field(m, id: String, field: String, value) -> void:
@@ -73,31 +68,27 @@ static func set_premise_field(m, id: String, field: String, value) -> void:
 static func prefill_premise(m, target: String, type: String = "evil") -> String:
 	if m.board == null:
 		return ""
-	for id in m.board.nodes:
-		var node: Dictionary = m.board.nodes[id]
-		# The same claim about the same alignment: after a curse, a premise about someone's
-		# original alignment isn't the one to reuse (Codex, #370).
-		var c: Dictionary = node.get("conclusion", {})
-		if node.kind == "premise" and str(c.get("type", "")) == type and str(c.get("target", "")) == target \
-				and (not (type in m.EPOCH_TYPES) or str(c.get("at", m.board.view.alignment_epoch)) == str(m.board.view.alignment_epoch)):
-			m.board.selected = id
-			m.case_root = id
-			m.canvas.centre_on([id])
-			m._edit()
-			return id
-	var blank: String = ""
-	for id in m.board.nodes:
-		var node: Dictionary = m.board.nodes[id]
-		if node.kind == "premise" and node.get("draft", false) and node.get("pick", {}).is_empty():
-			blank = id
-			break
-	if blank == "":
-		var at: Vector2 = (m.canvas.size / 2.0 - m.canvas.pan) / m.canvas.zoom - Vector2(150, 110)
-		blank = m.board.add_blank_premise(at)
+	# The same claim about the same alignment: after a curse, a premise about someone's original alignment
+	# isn't the one to reuse (Codex, #370).
+	var found: int = m.tabs.find_claim(target, type, str(m.board.view.alignment_epoch) if type in m.EPOCH_TYPES else "")
+	if found >= 0:
+		m.tabs.show_tab(found)
+		m.board.selected = m.case_root
+		m.canvas.centre_on([m.case_root])
+		m._edit()
+		return m.case_root
+	if not _untouched(m.board.nodes.get(m.case_root, {})):
+		m.tabs.new_tab()
+	var blank: String = m.case_root
+	if not _untouched(m.board.nodes.get(blank, {})):
+		return ""   # a guided step holds the tabs
 	set_premise_field(m, blank, "person", target)
 	set_premise_field(m, blank, "type", type)
 	m.canvas.centre_on([blank])
 	return blank
+
+static func _untouched(node: Dictionary) -> bool:
+	return node.get("draft", false) and node.get("pick", {}).is_empty()
 
 static func default_detail(m, node: Dictionary) -> void:
 	var conclusion: Dictionary = node.conclusion

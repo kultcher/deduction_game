@@ -139,7 +139,7 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
 
    Owners **Quill** (the Workshop and the Test juror), with **Herald** (the UI). `[decided]`
 
-3. **Workshop tabs** (Michael accepted, Dec 23). Comes after the Workshop cleanup.
+3. **Workshop tabs** (Michael accepted, Dec 23). **Built, Dec 24** (#1378, #1383).
    - One case and one premise per tab. Each tab has its own copies of cards and choices.
    - Filing a case keeps its tab open. Filed cases can be reopened in a tab.
    - Tabs can be duplicated.

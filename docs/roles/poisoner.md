@@ -105,8 +105,8 @@ do nothing to:
   with no hanging that day, a Veteran, a Sexton;
 - someone evil takes for Delusional.
 
-Evil goes by *public* claims here, and assumes an unclaimed gift works. *Changing: claims it was told in private will
-count the same (Part 3, row 3).*
+Evil goes by the gift it knows someone claims: before the town, or to anyone on evil's side who has passed it on. A
+reading told in private counts as a claim of its gift. It assumes a gift it hasn't heard of works.
 
 **Within a group:**
 
@@ -188,9 +188,9 @@ kill.
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 3 | What it hears in private counts just as it would in public (Dec 23). So a gift told in private is worth what a claimed one is, and is a last resort once spent. | Decided, not built yet. Today it has a separate list for what it learns in private: up to 3.0 for being told a reading, a sighting, a gift, a hint or a suspicion, or for having someone near it at night. All of that goes. Whether a gift is spent goes by public claims only. | Beadle |
 | 4 | Evil can keep a Night Watch or a Confessor poisoned too (Dec 23) | Decided, not built yet. It can only happen to a Seer, a Dowser or a Magistrate, because those are the only ongoing gifts whose readings evil checks against what it knows. Evil can only check a Night Watch's list against where its own people were, not the good names on it, and what it can tell from a Confessor is still to be looked at (Beadle). It won't make evil take either for Delusional. | Beadle |
 
-*Rows 1 and 2, on town-wide sightings and sparing someone kept poisoned, are built (#1300).*
+*Rows 1 and 2, on town-wide sightings and sparing someone kept poisoned, are built (#1300). So is row 3, on what evil hears in
+private (Dec 24, #1380).*
 
 *Row 5, on whether its bluff should favour a gift that walks: nothing changes (Michael, Dec 23).*

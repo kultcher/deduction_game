@@ -12,6 +12,7 @@ const CardList = preload("res://ui/card_list.gd")
 const CardFiling = preload("res://ui/fx/card_filing.gd")
 const GameSettings = preload("res://ui/game_settings.gd")
 const HintCaption = preload("res://ui/hint_caption.gd")
+const Firelight = preload("res://ui/firelight.gd")
 const EXPRESSIONS = VNPortraits.EXPRESSIONS
 const FADE_SECONDS = 0.15
 const PORTRAIT_FRAME = [0.01, 0.02, 0.48, 1.0]   # anchors: left, top, right, bottom
@@ -35,6 +36,7 @@ const CARD_TAG_INK = Color("50204a")
 const SCENERY_SHADER = """shader_type canvas_item;
 uniform float blur = 1.6;
 uniform float dim = 0.7;
+//FIRE
 void fragment() {
 	vec3 sum = vec3(0.0);
 	for (int x = -2; x <= 2; x++) {
@@ -44,7 +46,8 @@ void fragment() {
 	}
 	vec2 d = UV - vec2(0.5);
 	float vignette = 1.0 - smoothstep(0.35, 0.85, length(d * vec2(1.0, 1.3)));
-	COLOR = vec4(sum / 25.0 * dim * (0.78 + 0.22 * vignette) * vec3(1.03, 0.98, 0.92), 1.0);
+	vec3 base = sum / 25.0 * dim * (0.78 + 0.22 * vignette) * vec3(1.03, 0.98, 0.92);
+	COLOR = vec4(lit(sum / 25.0, UV, base), 1.0);
 }"""
 
 ## The interior art for a location id, or "" where there's none (homes, crime scenes).
@@ -128,7 +131,7 @@ void fragment() {
 	scenery.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	scenery.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var soft = Shader.new()
-	soft.code = SCENERY_SHADER
+	soft.code = SCENERY_SHADER.replace("//FIRE", Firelight.ROOM_SHADER)
 	var soft_material = ShaderMaterial.new()
 	soft_material.shader = soft
 	scenery.material = soft_material
@@ -351,6 +354,7 @@ func begin(id: String, name: String) -> void:
 	portrait.texture = puppet_host.texture() if puppet_host != null else _expression_texture(id, "neutral")
 	if puppet_host != null:
 		puppet_host.set_mood("neutral")   # the same puppet may still wear the last talk's mood
+	_light_speaker()
 	_seat_portrait()
 	speaker.text = name
 	name_rule.visible = name != ""
@@ -367,6 +371,8 @@ func set_location(loc: String) -> void:
 	scenery.texture = tex
 	scenery.visible = tex != null
 	map_blur.visible = tex == null
+	Firelight.light_room(scenery.material, loc)
+	_light_speaker()
 
 ## Item mode: an object (a crime-scene trace) where the portrait goes, with its text in the
 ## speech bubble. No speaker, so expressions and speech events are ignored until `begin`.
@@ -378,12 +384,34 @@ func show_item(title: String, texture: Texture2D, text: String) -> void:
 	_set_puppet("")
 	_portrait_frame(ITEM_FRAME)
 	portrait.texture = texture
+	_light_speaker()
 	speaker.text = title
 	name_rule.visible = title != ""
 	speaker.add_theme_color_override("font_color", UITheme.color("ink"))
 	lines = [text]
 	line_cards.clear()   # an item page files no card; don't carry the last line's (Codex on #1160)
 	_render()
+
+## The speaker is warmed by a fire in the room (ui/firelight.gd); an object isn't.
+var _fire_time := 0.0
+var _fire_still := false   # reduced motion: a steady light
+func _light_speaker() -> void:
+	var on: bool = person_id != "" and scenery.visible and Firelight.has(location)
+	if on and portrait.material == null:
+		portrait.material = Firelight.speaker_material()
+	elif not on:
+		portrait.material = null
+	_fire_still = _reduced()
+	_flicker(0.0)
+
+func _flicker(delta: float) -> void:
+	if not scenery.visible or not Firelight.has(location):
+		return
+	_fire_time += delta
+	var level: float = 1.0 if _fire_still else Firelight.flicker(_fire_time)
+	scenery.material.set_shader_parameter("flicker", level)
+	if portrait.material != null:
+		portrait.material.set_shader_parameter("flicker", level)
 
 func _portrait_frame(frame: Array) -> void:
 	_frame = frame
@@ -427,6 +455,7 @@ func _set_puppet(id: String) -> void:
 ## Reduced motion changed (More or Settings): the puppet showing now, and any made later.
 func set_reduced_motion(on: bool) -> void:
 	reduced_motion = on
+	_fire_still = on
 	if puppet_host != null:
 		puppet_host.set_reduced_motion(on)
 
@@ -519,6 +548,8 @@ func _render() -> void:
 		reveal_hint.visible = reveal_total > 0
 
 func _process(delta: float) -> void:
+	if is_visible_in_tree():
+		_flicker(delta)
 	if puppet_host != null:
 		# She talks while her line is being revealed, and the puppet rests while the view is hidden.
 		puppet_host.set_active(is_visible_in_tree())
