@@ -39,6 +39,7 @@ test_case_eval
 test_case_metrics_dead
 test_case_reply_vote
 test_case_script
+test_case_words
 test_caught_lie_softening
 test_caught_lying
 test_caught_out_ladder
