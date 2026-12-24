@@ -10,7 +10,7 @@ var board
 var canvas
 var context_menu: PopupMenu
 var context_id = ""
-## After the menu entry a double-click on the card does (Michael, Dec 23). DRAFT for Michael
+## After the menu entry a double-click on the card does (wording approved by Michael, Dec 23).
 const BY_DOUBLE_CLICK = "  ·  double-click"
 var case_root = ""
 var premise_person: OptionButton

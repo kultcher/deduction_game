@@ -27,16 +27,18 @@
 
 ## No longer shown
 
-- The window's general explanations of some gifts (such as what a Warden's guard does and doesn't prove).
 - "No supporting claim" for an outing put down to a gift. "Unexplained" does the same job.
 
-## Draft wording, for Michael
+## Wording
 
-"Open"; "Who was there with them?"; the tooltips for both and for the "?"; "·  double-click", "·  drag out left"
-and "·  Delete" beside menu entries; and the nine shortcut lines (`TermDefs.WORKSHOP_SHORTCUTS`).
+- **Approved (Michael, Dec 23):** every new line in this PR but the two below.
+- **The gift explanations are kept,** in the card's tooltip (Michael, Dec 23): what a Warden's guard does and
+  doesn't prove, and so on. Seven are the old text, checked against today's rules.
+- **Drafts for Michael:** the Martyr's and the Confessor's. The old lines had the Martyr choosing someone and
+  the Confessor visiting; now they declare and summon.
 
 ## Measured
 
-- `test_workshop_menu` (new, on the fast list): 29 checks. The nine suites that used the window now use the
+- `test_workshop_menu` (new, on the fast list): 40 checks. The nine suites that used the window now use the
   cards and the menu, and they and eleven other Workshop suites pass.
 - Looked at a render at 1920x1080. It caught the "?" list opening at full height, now fixed and tested.

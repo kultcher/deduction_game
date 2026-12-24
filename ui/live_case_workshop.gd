@@ -1067,7 +1067,7 @@ func _tool_items(id: String) -> void:
 		_menu_item("Remove the contradiction", REMOVE_CONTRADICTION)
 	if Fields.asks_who_was_there(self, id):
 		var named: Array = node.answers.get(node.card, {}).get("positive", [])
-		_menu_item("Who was there with them? (%s)" % (_name(named[0]) if not named.is_empty() else "?"), WAS_THERE, TermDefs.TIPS.was_there)   # DRAFT for Michael
+		_menu_item("Who was there with them? (%s)" % (_name(named[0]) if not named.is_empty() else "?"), WAS_THERE, TermDefs.TIPS.was_there)   # approved by Michael, Dec 23
 
 ## One of _tool_items' entries; false when the menu item is someone else's.
 func _tool_action(action: int) -> bool:
@@ -1098,9 +1098,9 @@ func _extend_context(id: String) -> void:
 		_take_back_lie_item(id)
 	if board.nodes.has(id) and board.nodes[id].kind in ["evidence", "profile_info", "trace_chain", "whereabouts", "circumstantial", "modifier"]:
 		context_menu.add_separator()
-		context_menu.add_item("Remove from Workshop  ·  drag out left", 204)   # DRAFT for Michael
+		context_menu.add_item("Remove from Workshop  ·  drag out left", 204)   # approved by Michael, Dec 23
 	if id in canvas.group and canvas.group.size() > 1:
-		context_menu.add_item("Remove selected (%d)  ·  Delete" % canvas.group.size(), 205)   # DRAFT for Michael
+		context_menu.add_item("Remove selected (%d)  ·  Delete" % canvas.group.size(), 205)   # approved by Michael, Dec 23
 
 ## The filed case the selected premise would replace if presented now: one the town has heard
 ## whose premise has since changed on the canvas, or 0.

@@ -131,7 +131,7 @@ const CONTROLS = [
 ## different things in different places ("Talk to Agnes"). Wording as above (Michael, Dec 22).
 ## The Workshop's mouse and key shortcuts: [what you do, what it does]. The Workshop's "?" shows them,
 ## and the Diabologue's Workshop page lists the same ones (tools/test_workshop_menu.gd compares them).
-## DRAFT for Michael.
+## Approved by Michael, Dec 23.
 const WORKSHOP_SHORTCUTS = [
 	["Double-click a card in your case", "open the tool it came from, or start a link"],
 	["Right-click a card", "see everything you can do with it"],
@@ -236,9 +236,9 @@ const TIPS = {
 	"all_cards": "Zoom out to show every card in the Workshop.",
 	"fit_case": "Zoom to the case you've selected.",
 	"file_case": "File this case so you can present it at the meeting. Filing again after a change updates it.",
-	"card_open": "Open the tool that made this card, to look closer or change it.",   # DRAFT for Michael
-	"was_there": "A Hot reading means the Demon was with the Augur. Name who you think it was.",   # DRAFT for Michael
-	"workshop_shortcuts": "Mouse and key shortcuts for the Workshop.",   # DRAFT for Michael
+	"card_open": "Open the tool that made this card, to look closer or change it.",   # approved by Michael, Dec 23
+	"was_there": "A Hot reading says the Demon was at the same place as the Augur. Name who you think it was.",   # approved by Michael, Dec 23
+	"workshop_shortcuts": "Mouse and key shortcuts for the Workshop.",   # approved by Michael, Dec 23
 	"card_link": "Link this card to another: click here, then on the card it bears on.",
 	"unmerge": "Split this back into its two cards.",
 	"doubt_report": "Doubt the report, rather than the reading it contradicts.",

@@ -928,7 +928,9 @@ func _draw_evidence(id: String, rect: Rect2) -> void:
 		draw_style_box(CanvasSkin.flat(Color("f1e9d6"), Color("8c795c"), 1, 8, 0), chip)
 		draw_string(font, chip.position + Vector2(7, 15) * zoom, time_text, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(12), ink)
 	var note: String = str(card.get("support_note", ""))
-	tips.append({"rect": head, "text": card.get("text", "") + ("\n" + note if note != "" else "")})
+	var gift: String = CardLayout.gift_note(card)
+	var said: String = card.get("text", "") + ("\n" + gift if gift != "" else "")
+	tips.append({"rect": head, "text": said + ("\n" + note if note != "" else "")})
 	if CardLayout.unsupported(self, card):
 		var bad = Rect2(rect.position + Vector2(0, 40) * zoom, Vector2(rect.size.x, 4) * zoom)
 		draw_rect(bad, Color("b55a4c"))
@@ -940,7 +942,7 @@ func _draw_evidence(id: String, rect: Rect2) -> void:
 	for line in lay.text:
 		_draw_named(line, rect.position + Vector2(16, y + 12) * zoom, _fs(14), ink)
 		y += 18.0
-	tips.append({"rect": Rect2(rect.position + Vector2(0, 46) * zoom, Vector2(WIDTH, maxf(y - 46, 4)) * zoom), "text": card.get("text", "")})
+	tips.append({"rect": Rect2(rect.position + Vector2(0, 46) * zoom, Vector2(WIDTH, maxf(y - 46, 4)) * zoom), "text": said})
 	fields[id] = []
 	for el in lay.els:
 		_draw_element(id, rect.position, el)

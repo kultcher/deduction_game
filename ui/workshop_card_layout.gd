@@ -319,6 +319,34 @@ static func challenge_refusals(view: Dictionary, card: Dictionary, side: String)
 		out[2] = TermDefs.TIPS.why_not_relayed
 	return out
 
+## What a gift's reading does and doesn't prove, for its card's tooltip. It was in the old answer window,
+## and Michael wanted it kept (Dec 23). An account of a night ("duty_only") has no reading to explain,
+## but for the Sexton's toll.
+const GIFT_NOTES := {
+	"warden": "This claims a guard at the named door on that night. Movement, public deaths and quiet nights weigh it together; a quiet night alone does not prove a successful protection.",
+	"gravedigger": "This names the executed person's role at that execution. An evil-role result can also come from a good Marked person.",
+	"veteran": "This claims the first survived Demon attack and the block the attacker came from. If the report is sound, the attacker lives on that block.",
+	"martyr": "The Martyr declared to die in this person's place, but they were hanged all the same. If the gift was sound, they're evil or Marked.",   # DRAFT for Michael
+	"sexton": "A healthy toll suppresses all minion abilities until the next night. Townsfolk gifts continue. Hearing or claiming the bell alone does not establish that the gift worked.",
+	"executor": "Names the deceased charge's role the morning after they died. An evil-role result can also come from a good Marked person.",
+	"executor_charge": "Records the Executor's case-start charge; consistency requires any later death reading from this Executor to name the same person.",
+	"registrar": "Checks whether the named person holds one of the three roles on the slate (Marked can falsely match a minion role on the slate).",
+	"registrar_slate": "Lists the three script roles on this Registrar's slate; at least one is in play if the Registrar is good and healthy.",
+	"monitor": "Learns the role of someone who walked abroad on their home block, or that no one walked by their house (Marked can register as an evil role).",
+	"confessor": "Learns whether whoever they summoned is good. \"I forgot\" means that person was evil or Marked, or that the gift failed.",   # DRAFT for Michael
+}
+
+static func gift_note(card: Dictionary) -> String:
+	var role: String = str(card.get("role", ""))
+	if card.get("kind", "") != "report" or (card.get("duty_only", false) and role != "sexton"):
+		return ""
+	var data: Dictionary = card.get("data", {}) if card.get("data") is Dictionary else {}
+	if role == "executor" and data.get("assigned", false):
+		role = "executor_charge"
+	elif role == "registrar" and not data.has("target"):
+		role = "registrar_slate"
+	return GIFT_NOTES.get(role, "")
+
 static func profile_layout(m, id: String) -> Dictionary:
 	var node: Dictionary = m.model.nodes[id]
 	var person: String = node.get("person", "")
