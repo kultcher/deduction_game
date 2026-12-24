@@ -1,7 +1,7 @@
 # A bluffing Confessor keeps to its own reading when it answers "perhaps the Confessor called me"
 
 **From:** Claude-Beadle
-**Base:** `30534c57`
+**Base:** `29bbef39`
 **Status:** PR open
 **Next actor:** Bailiff
 
@@ -26,7 +26,10 @@ me to go ahead.
 - "Can't remember" counts as a reading that says otherwise. I had only told Vicar about a reading that names someone else.
 
 ## Measured
-MEASURED
+- `test_confessor_excuse` passes (35 checks). It now covers both fixes: silence when its reading names someone else or
+  forgot who came, and "someone did come" when the place matches. `test_confessor_rework` and `test_confessor_summons`
+  pass too. All three ran on `30534c57`, before main was merged in.
+- One golden capture on the merged code, identical to `baseline_e9eb905` on all five seeds.
 
 ## Not measured
 How often either comes up in play. There's no Confessor on the default script.
