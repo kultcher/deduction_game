@@ -213,6 +213,32 @@ func _night_watch() -> void:
 	var on := {"c": chance.call("c", {"b": said}), "b": chance.call("b", {"b": said})}
 	print("  a list naming c out, c saying home: heard from its watcher %s; only from b %s" % [own, on])
 	check(on.b > own.b + 0.01 and on.c < own.c - 0.01, "a list heard only from b: some of the suspicion of the one it names moves to b, whom it no longer clears")
+	# The passer is doubted beside the watcher, never in their place: where the watcher is evil the list still says nothing, of
+	# someone it leaves out as of someone it names, whoever passed it on (Codex on #1406).
+	var towns: Array = Solver.universe(view)
+	var weigh := func(who: Array, passed_by: Dictionary) -> PackedFloat64Array:
+		Caches.clear_all()
+		var l: Dictionary = list.duplicate(true)
+		l.data.seen = who
+		if not passed_by.is_empty():
+			l["passed_by"] = passed_by
+		var v: Dictionary = view.duplicate()
+		v["cards"] = [l, home]
+		var q: Dictionary = Solver.empty_case()
+		q.cards = ["nw", "hc"]
+		q.conclusion = {"type": "evil", "target": "c", "at": ""}
+		CaseEval.capture_worlds = true
+		CaseEval.captured = []
+		CaseEval.evaluate(v, q, {"id": "a", "suspicion": {}, "knowledge": {"self": "a", "own_role": "archivist"}, "reading_reliability": {}})
+		CaseEval.capture_worlds = false
+		var out: PackedFloat64Array = CaseEval.captured[-1].worlds
+		CaseEval.captured = []
+		return out
+	for who in [[], ["c"]]:
+		var first: PackedFloat64Array = weigh.call(who, {})
+		var second: PackedFloat64Array = weigh.call(who, {"b": said})
+		var apart: int = range(towns.size()).filter(func(i): return int(towns[i].evil) & 2 == 0 and absf(first[i] - second[i]) > 1e-9 * absf(first[i])).size()
+		check(apart == 0, "a list naming %s, passed on by an honest b: as first-hand in every town, the watcher evil or not (%d apart)" % [str(who), apart])
 
 
 ## A Lamplighter's count and a Monitor's night passed on (Michael, Dec 23): where whoever passed one on is evil, what it says

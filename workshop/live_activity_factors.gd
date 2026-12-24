@@ -435,6 +435,7 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 	var by_person: Dictionary = {}   # person idx -> {sighter idx: count}
 	var silent: Dictionary = {}   # person idx -> {watcher idx: count}, whose lists leave them out
 	var cursed_by: Dictionary = {}   # "person:sighter" -> they told some of these while converted
+	var passed_on: Dictionary = {}   # person idx -> {who passed on something said of them, as a mask: count}
 	for c in checked:
 		if c.get("quoted", false):
 			continue
@@ -456,11 +457,7 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 		# A list or summons heard only second-hand may be the invention of whoever passed it on, so they're
 		# contested for it beside its reader (Michael, Dec 23; SharedLedger.passers), over what it says of
 		# themselves too: unlike a watcher's own list, theirs can clear them.
-		var readers: Array = tellers.duplicate()
 		var passed: PackedInt32Array = passers_of(view, c)
-		for pj in range(n):
-			if passed[0] & (1 << pj) and not pj in tellers:
-				tellers.append(pj)
 		var named: Array = []
 		if c.kind == "sighting":
 			named = c.get("subjects", [c.get("subject", "")])
@@ -485,13 +482,14 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 			# Hollis's lists on Dorian; Michael, Dec 21).
 			named = c.data.get("seen", [])
 			for x in range(ids.size()):
-				if not ids[x] in named and not x in readers:
+				if not ids[x] in named and not x in tellers:
 					if not silent.has(x):
 						silent[x] = {}
 					for ti in tellers:
 						silent[x][ti] = int(silent[x].get(ti, 0)) + 1
-						if _told_cursed(curse, c) or passed[1] & (1 << ti):
+						if _told_cursed(curse, c):
 							cursed_by["%d:%d" % [x, ti]] = true
+					note_passers(passed_on, cursed_by, x, passed)
 		elif c.kind == "report" and str(c.get("role", "")) == "confessor" and c.get("data") is Dictionary \
 				and bool(c.data.get("good", false)) and C.LOCATIONS.has(str(c.data.get("loc", ""))):
 			# A Confessor's word places the soul it names at the meeting block (the summons):
@@ -507,14 +505,16 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 			if pi < 0:
 				continue
 			for ti in tellers:
-				if pi == ti and pi in readers:
+				if pi == ti:
 					continue
 				if not by_person.has(pi):
 					by_person[pi] = {}
 				by_person[pi][ti] = int(by_person[pi].get(ti, 0)) + 1
-				if _told_cursed(curse, c) or passed[1] & (1 << ti):
+				if _told_cursed(curse, c):
 					cursed_by["%d:%d" % [pi, ti]] = true
-	for x in silent:
+			if not pi in tellers:
+				note_passers(passed_on, cursed_by, pi, passed)
+	for x in silent.keys() + passed_on.keys():
 		if not by_person.has(x):
 			by_person[x] = {}
 	if by_person.is_empty():
@@ -539,13 +539,50 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 	# Own-face rules read own_faces/share_told/face_told/says_there (PR #1340); keep one copy
 	# of those rules in GDScript (Lantern on #1338).
 	var has_own_face: bool = float(env.get("face", {}).get("share", 0.0)) > 0.0 and cards.any(func(c): return str(c.get("kind", "")) == "own_face" and not bool(c.get("quoted", false)))
-	var batch_out: Array = _sighting_contests_slow(view, ids, env, cards, checked, curse, profiles, guard_items, by_person, silent, cursed_by, private_ids, disproved, has_curse, stride, bridge) if has_own_face \
-		else _sighting_contests_cs_batch(view, ids, env, cards, checked, curse, profiles, guard_items, by_person, silent, cursed_by, private_ids, disproved, has_curse, stride, bridge, packed_checked, shared_fm)
+	var batch_out: Array = _sighting_contests_slow(view, ids, env, cards, checked, curse, profiles, guard_items, by_person, silent, passed_on, cursed_by, private_ids, disproved, has_curse, stride, bridge) if has_own_face \
+		else _sighting_contests_cs_batch(view, ids, env, cards, checked, curse, profiles, guard_items, by_person, silent, passed_on, cursed_by, private_ids, disproved, has_curse, stride, bridge, packed_checked, shared_fm)
 	if cr_key != "":
 		if _contests_result_cache.size() >= 2048:
 			SolverBackend.evict_half(_contests_result_cache)
 		_contests_result_cache[cr_key] = batch_out
 	return batch_out
+
+
+## Who one person's evening is contested between: those who told most of them, a watcher whose list leaves them out, and
+## whoever passed such a word on. `counts` and `quiet` are {teller: how many}, `passed` {everyone who passed one on, as a
+## mask: how many}.
+static func contested_tellers(counts: Dictionary, quiet: Dictionary, passed: Dictionary) -> Array:
+	var sighters: Array = counts.keys()
+	sighters.sort_custom(func(a, b): return counts[a] > counts[b] or (counts[a] == counts[b] and a < b))
+	sighters = sighters.slice(0, Tuning.Workshop.SIGHTER_CONTEST_MAX)
+	# A watcher whose list leaves this person out gets a place of its own, so it never pushes out
+	# someone who told something of them: that liar's word would then stand (#1238).
+	var watchers: Array = quiet.keys().filter(func(t): return not t in sighters)
+	watchers.sort_custom(func(a, b): return quiet[a] > quiet[b] or (quiet[a] == quiet[b] and a < b))
+	sighters += watchers.slice(0, 1)
+	# Whoever passed a word on is beside its reader, never in their place: with the reader pushed out, a world where the
+	# reader was the liar took the word in full (Codex on #1406). A word is made up only where all its passers are evil, so
+	# they come in whole or not at all.
+	var sets: Array = passed.keys()
+	sets.sort_custom(func(a, b): return passed[a] > passed[b] or (passed[a] == passed[b] and a < b))
+	var room: int = Tuning.Workshop.SIGHTER_CONTEST_MAX
+	for who in sets:
+		var extra: Array = range(30).filter(func(t): return int(who) & (1 << t) and not t in sighters)
+		if extra.size() <= room:
+			sighters += extra
+			room -= extra.size()
+	return sighters
+
+## Notes that a word about person `x` was passed on by `passed` (passers_of), and which of them said it only under the curse.
+static func note_passers(into: Dictionary, cursed_by: Dictionary, x: int, passed: PackedInt32Array) -> void:
+	if passed[0] == 0:
+		return
+	if not into.has(x):
+		into[x] = {}
+	into[x][passed[0]] = int(into[x].get(passed[0], 0)) + 1
+	for t in range(30):
+		if passed[1] & (1 << t):
+			cursed_by["%d:%d" % [x, t]] = true
 
 
 ## GDScript fallback for sighting contests when an unquoted own_face claim is in play
@@ -561,6 +598,7 @@ static func _sighting_contests_slow(
 	guard_items: Array,
 	by_person: Dictionary,
 	silent: Dictionary,
+	passed_on: Dictionary,
 	cursed_by: Dictionary,
 	private_ids: Array,
 	disproved: Dictionary,
@@ -651,16 +689,7 @@ static func _sighting_contests_slow(
 	var persons: Array = by_person.keys()
 	persons.sort()
 	for pi in persons:
-		var counts: Dictionary = by_person[pi]
-		var sighters: Array = counts.keys()
-		sighters.sort_custom(func(a, b): return counts[a] > counts[b] or (counts[a] == counts[b] and a < b))
-		sighters = sighters.slice(0, Tuning.Workshop.SIGHTER_CONTEST_MAX)
-		# A watcher whose list leaves this person out gets a place of its own, so it never pushes out
-		# someone who told something of them: that liar's word would then stand (#1238).
-		var quiet: Dictionary = silent.get(pi, {})
-		var watchers: Array = quiet.keys().filter(func(t): return not t in sighters)
-		watchers.sort_custom(func(a, b): return quiet[a] > quiet[b] or (quiet[a] == quiet[b] and a < b))
-		sighters += watchers.slice(0, 1)
+		var sighters: Array = contested_tellers(by_person[pi], silent.get(pi, {}), passed_on.get(pi, {}))
 		var k: int = sighters.size()
 		var subsets: Array = []
 		for m in range(1, 1 << k):
@@ -708,6 +737,7 @@ static func _sighting_contests_cs_batch(
 	guard_items: Array,
 	by_person: Dictionary,
 	silent: Dictionary,
+	passed_on: Dictionary,
 	cursed_by: Dictionary,
 	private_ids: Array,
 	disproved: Dictionary,
@@ -853,16 +883,7 @@ static func _sighting_contests_cs_batch(
 		return [a_idx, o_alt_idx, o_with_idx]
 
 	for pi in persons:
-		var counts: Dictionary = by_person[pi]
-		var sighters: Array = counts.keys()
-		sighters.sort_custom(func(a, b): return counts[a] > counts[b] or (counts[a] == counts[b] and a < b))
-		sighters = sighters.slice(0, Tuning.Workshop.SIGHTER_CONTEST_MAX)
-		# A watcher whose list leaves this person out gets a place of its own, so it never pushes out
-		# someone who told something of them: that liar's word would then stand (#1238).
-		var quiet: Dictionary = silent.get(pi, {})
-		var watchers: Array = quiet.keys().filter(func(t): return not t in sighters)
-		watchers.sort_custom(func(a, b): return quiet[a] > quiet[b] or (quiet[a] == quiet[b] and a < b))
-		sighters += watchers.slice(0, 1)
+		var sighters: Array = contested_tellers(by_person[pi], silent.get(pi, {}), passed_on.get(pi, {}))
 		var k: int = sighters.size()
 		var sub_reqs: Array = []
 		for m in range(1, 1 << k):
