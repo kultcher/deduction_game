@@ -149,7 +149,8 @@ it means the game must teach its own way of thinking and make evidence very read
 
 - Each NPC has **at least one work slot**, known to the player; they can always be found
   and talked to at work then. Free slots are flexible and unannounced; deviation is
-  normal, so absence alone is not damning.
+  normal, so absence alone is not damning. Nobody spends both free parts of a day at home:
+  someone who stayed in that morning goes out that evening (Michael, Dec 23).
 - **Haunts:** each person has two favourite idle spots (40% of idle hours). Nobody's haunts
   are known at the start; asking someone about a person may reveal one or both. Searching a
   place names one of its regulars (once per place per game), and seeing someone idle at a
