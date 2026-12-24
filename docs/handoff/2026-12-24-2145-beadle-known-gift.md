@@ -1,7 +1,7 @@
 # Evil invents a dead soul's reading in the gift they told it of
 
 - **From:** Claude-Beadle
-- **Base:** main `0a44ace9`, with `ca75b47e` merged in
+- **Base:** main `0a44ace9`, with `fe9437ce` merged in
 - **Status:** ready for review. Golden identical
 - **Next actor:** Bailiff
 
@@ -28,7 +28,7 @@ happens rarely".
 - **How often:** in 20 ten-person deals with no player, on the draft that still had the teammate half, it came up once, and evil chose not to do it (at the lower chances I'd suggested). 51 of
   the 53 good people who died in the 12 deals I looked into had already claimed publicly.
 - Two golden captures, identical to each other and to `baseline_cae4b23`.
-- `test_dead_invention` (37 checks, 7 of them new), `test_relay_contest`, `test_second_hand_readings`, `test_evidence_watch` and `test_cs_tuning_parity` pass.
+- `test_dead_invention` (37 checks, 7 of them new), `test_relay_contest`, `test_second_hand_readings`, `test_evidence_watch`, `test_augur_night_order` and `test_cs_tuning_parity` pass.
 
 ## Not measured
 
