@@ -805,6 +805,10 @@ static func _fake_medium_item(w, n, dd, s: String, raw: bool = false) -> Diction
 ##     claimed by anyone, not evil's bluffs, as the frame bluffs choose;
 ##   - the reading is one the dead could have told at their last talk (invention_night);
 ##   - not with both frames braked, when it points at the good (as the Medium's relays).
+## Or its gift is known to evil, which was told it in private (pooled by the team: known_role; Michael, Dec 23): then only
+## in that very gift, for a night evil hasn't heard of. At its own chance (DEAD_INVENTION_KNOWN_CHANCE), likelier from a Minion with
+## no Scion's part to play (DEAD_INVENTION_KNOWN_MINION): someone else may have been told the truth, and could catch it. A teammate the
+## town hanged gets no such reading: built and dropped, as it never came up (Michael, Dec 24).
 ## The first time they hold for an evil soul and a dead soul, it draws once (DEAD_INVENTION_CHANCE;
 ## Michael set 0.5) and remembers: committed, every telling carries the same invented reading.
 ## Returns the record ({dead, entry, why, night}) to tell, or {}.
@@ -830,12 +834,24 @@ static func dead_invention(w, n, told: Callable = Callable()) -> Dictionary:
 				return recs[key]
 			continue
 		var talked: int = int(n.talked_with.get(dd.id, -1))
-		if talked < 0 or talked > int(dd.death_day) or told_evil_of_gift(n, dd.id):
+		if talked < 0 or talked > int(dd.death_day):
+			continue
+		var known: String = known_role(n, dd)
+		if known == "" and told_evil_of_gift(n, dd.id):
 			continue
 		var r: Dictionary = {}
 		var night: int = -1
-		for role in fitting_dead_gifts(w, n):
+		for role in ([known] if known != "" else fitting_dead_gifts(w, n)):
 			night = invention_night(dd, talked, role)
+			if known != "":
+				# Never one it knows was told: the latest night before that it hasn't heard of.
+				if not C.has_readings(role) or role in ["gravedigger", "executor"] or w.public_claims.any(func(pc): return str(pc.get("role", "")) == role):
+					continue
+				# Nor in a gift one of its own claims or means to, which the dead's word would give the lie to (Bailiff on #1425).
+				if w.npcs.any(func(x): return x.is_evil() and role in [str(x.claimed_role), str(plan.get("bluffs", {}).get(x.id, ""))]):
+					continue
+				while night >= 0 and _team_heard(n, dd.id, role, night):
+					night = -1 if role in C.START_ROLES else night - 1
 			if night < 0:
 				continue
 			# Not before the gift begins (a Confessor, Monitor or Psychologist starts on the second
@@ -855,14 +871,30 @@ static func dead_invention(w, n, told: Callable = Callable()) -> Dictionary:
 			r = {}
 		if r.is_empty():
 			continue
+		var p: float = Tuning.Evil.DEAD_INVENTION_CHANCE
+		if known != "":
+			p = Tuning.Evil.DEAD_INVENTION_KNOWN_CHANCE * (Tuning.Evil.DEAD_INVENTION_KNOWN_MINION if n.id != w.demon_id and n.role != "scion" else 1.0)
 		var rec := {"dead": dd.id, "entry": r["entry"], "why": str(r.get("why", "")), "night": night, "drawn": w.day,
-			"on": w.decision_roll(n, "dead_invention", Tuning.Evil.DEAD_INVENTION_CHANCE, {"dead": dd.id}, dd.id)}
+			"of": "known" if known != "" else "unknown",
+			"on": w.decision_roll(n, "dead_invention", p, {"dead": dd.id}, dd.id)}
 		recs[key] = rec
 		w.dlog.think(n.id, "dead_invention", ("Will say the late %s confided a %s reading they never gave: %s." if rec["on"] else "Could say the late %s confided a %s reading (%s), but won't.") % [dd.name, C.role_name(str(r["entry"].get("role", ""))), rec["why"]],
 			{"dead": dd.id, "on": rec["on"], "night": night, "role": str(r["entry"].get("role", ""))})
 		if rec["on"] and not (told.is_valid() and bool(told.call(rec))):
 			return rec
 	return {}
+
+## Whether the dead soul told evil that night's reading: evil's soul m itself, or a teammate who has passed it on.
+static func _team_heard(m, src_id: String, role: String, night: int) -> bool:
+	if heard_from(m, src_id, role, night):
+		return true
+	for k in m.intel:
+		var it: Dictionary = m.intel[k]
+		var e = it.get("entry", {})
+		if str(it.get("kind", "")) == "heard_reading" and str(it.get("about", "")) == src_id and str(it.get("teller", "")) == src_id and e is Dictionary \
+				and str(e.get("role", "")) == role and int(e.get("day", -2)) == night:
+			return true
+	return false
 
 ## The gifts evil can say an unclaimed dead soul confided (Michael, Dec 21): good gifts with readings on
 ## the script, that nobody has claimed publicly, and that aren't evil's bluffs (a teammate may claim

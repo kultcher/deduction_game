@@ -161,6 +161,7 @@ class Storyteller:
 	## A broken Seer's yes-or-no comes out wrong this often under a neutral lean, so poison
 	## usually does something without making the answer simply invertible (Michael, Dec 6).
 	## Also every other broken yes-or-no gift: the Surveyor, Magistrate and Registrar (Michael, Dec 7).
+	## And the Wakeman (Michael, Dec 24).
 	## Leaning evil, a gift with an answer of its own gives that instead (the Surveyor's only for an
 	## all-good block; Michael, Dec 22).
 	const SEER_BROKEN_WRONG = 0.75
@@ -1460,6 +1461,10 @@ class Evil:
 	## evil soul could pass on a reading a dead soul never gave, the chance it does, drawn once per evil
 	## soul and dead soul. Michael set 0.5 (Dec 20) and will tune it from the sweep's count.
 	const DEAD_INVENTION_CHANCE = 0.5
+	## The same in the dead's own gift, which they told evil of in private (Michael, Dec 23), and how many times likelier
+	## from a Minion who isn't the Scion. Michael set 30% and 60% (Dec 24), "since it happens rarely".
+	const DEAD_INVENTION_KNOWN_CHANCE = 0.3
+	const DEAD_INVENTION_KNOWN_MINION = 2.0
 	## Where an evil soul bluffing the Night Watch says it watched, on a night with a kill (Michael, Dec 22;
 	## Evil.watches_the_kill): the chance it's the murder block, with the Demon frame seen there, rather than
 	## the frame's home block. "More or less alternate": the murder is the stronger lie, but too obvious

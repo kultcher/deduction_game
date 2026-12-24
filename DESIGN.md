@@ -1607,7 +1607,8 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   dies without a public gift claim, evil can invent a plausible private reading and pass
   it on as theirs. It must fit an unclaimed script gift and the time of that last talk.
   A listener who heard a conflicting reading directly keeps their own account and trusts
-  the relay less.
+  the relay less. If the dead had told evil their gift in private, evil may invent one
+  in that same gift, for a night it hasn't heard of.
 - **Lamplighter bluff (#1198):** builds a count from known and claimed walkers, not the
   true number out, and keeps a small adjustment while its justification holds. The
   Storyteller also uses the claim-based count to choose plausible broken readings.

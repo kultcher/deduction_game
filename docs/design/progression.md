@@ -5,8 +5,9 @@ Claude-Vicar.
 - **Names:** every name here is a placeholder. The ones in quotes ("Super Slayer Shot",
   "Tribunal" and so on) are especially so.
 - **What it covers:** the backlog's "Player toolbox" (section 4, `[open]`), and it feeds
-  "Scoring system" and "A case archive".
-- **Scoring itself** has its own note, drafted and not yet published.
+  "Scoring system" (now in Priority). The case archive is built; per-user profiles moved from it to
+  "Player toolbox" (Dec 24).
+- **Scoring itself** has its own note, [scoring.md](scoring.md), and is being built (Michael, Dec 24).
 
 ---
 
@@ -158,8 +159,8 @@ Claude-Vicar.
   "Relationships" item).
 - **Cosmetics:** reveal card backs, board themes, portrait treatments, and player titles.
   Presentation only.
-- **The case archive** (on the backlog, Nov 21): past cases per profile, with lifetime stats
-  and replay through the grim reveal.
+- **The case archive** (built, Dec 24): past cases, with lifetime stats and replay through the grim
+  reveal. Per-user profiles are still to come.
 - **Fixed cases:** a daily or named seed everyone plays. Later.
 
 ## 6. Open questions
@@ -178,7 +179,7 @@ Claude-Vicar.
 ## 7. Who would build what
 
 - **Herald:** the profile, the level-up screens, the loadout screen for tools and perks, and
-  the case archive.
+  scores in the case archive.
 - **Quill:** tool results as cards, and the evidence each tool produces.
 - **Lantern:** how NPCs weigh tool cards, and what Rechristen would cost.
 - **Beadle:** NPC reactions (anger at Detain and Tribunal), and evil's answers to tools.

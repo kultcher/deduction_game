@@ -130,7 +130,7 @@ person when they would have had the reading.
   The gift fits: good, with readings, on the script, not claimed by anyone, not evil's bluff
   (`Evil.fitting_dead_gifts`). The reading is one the dead could have told at their last talk
   (`Evil.invention_night`: a day's talk comes before that night's reading; Codex). Not for a dead soul
-  that told this evil soul of its gift itself. Evil draws once per evil soul and dead soul
+  that told this evil soul of its gift itself, except as below. Evil draws once per evil soul and dead soul
   (`DEAD_INVENTION_CHANCE`, which Michael set at 0.5) and remembers the result.
   - **Why this scope:** claimants tell the town every reading at the next meeting, so a claimed soul's
     readings left nothing to invent (0 of 52 dead claimants in 28 games; Dec 21).
@@ -138,6 +138,12 @@ person when they would have had the reading.
     (`via`) and weighting are good's own, so only the dev log's lie and its reason set it apart.
   - **Catching it:** a listener the dead told a different reading for that night in that gift notices
     the swap (`Social.dead_reading_swap`). The contest (a living soul answering the relay) follows.
+  - **In a gift evil was told of (Michael, Dec 23):** when the dead good soul had told evil its gift in private, to this evil
+    soul or to a teammate who has passed it on, evil may invent a reading in that very gift, for a night it hasn't
+    heard of. The chance is 30%, or 60% from a Minion who isn't the Scion (Michael, Dec 24; `DEAD_INVENTION_KNOWN_CHANCE`,
+    `DEAD_INVENTION_KNOWN_MINION`). Someone else may have been told the truth, and can catch it.
+  - **Dropped (Michael, Dec 24):** the same for a teammate the town hanged. It never came up in 20 games: most had a reading against
+    them by then, a gift with no reading to invent, or had told theirs.
   - Sweep counter: `watch.dead_invention` (opportunities, fabrications, tellings by route, catches).
 
 ### 3.4 A faked quiet night, behind a Warden or Veteran bluff

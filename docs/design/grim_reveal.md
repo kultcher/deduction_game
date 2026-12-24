@@ -6,7 +6,7 @@ of case shows the full grimoire: who was what, who was poisoned when, and every 
 - **Today:** the end of a game offers three plain buttons: "Show the grimoire", "Show every
   lie" and "Show who told whom what" (`ui/main_actions.gd`).
 - **This note:** turns those into a paced reveal.
-- **Scoring:** shares the end screen. Its note is drafted separately and not yet published.
+- **Scoring:** has its own screen, after the reveal (Michael, Dec 24). See [scoring.md](scoring.md).
 - **The daily evil-team guess** (section 2a) is new player bookkeeping that feeds the end
   sheet.
 
@@ -50,7 +50,7 @@ for every lie and every poisoning, so the reveal can say *why*, not only *what*.
 - **There's no end-of-game verdict screen** (corrected by Michael, Nov 20). The scored
   verdict is the last guess locked in a daily window (section 2a).
 - **Stage 1** shows each guess as right or wrong only, with no points. Scoring follows; see
-  the scoring note.
+  [scoring.md](scoring.md).
 
 ## 2a. The daily evil-team guess
 
@@ -104,9 +104,9 @@ New (Michael, Nov 20). It has **no mechanical effect**; it's the player's own bo
 - **Confirming** with no new Demon pick, or an unchanged one, just moves on.
 - **A change asks first:** "Change your Demon selection? You can only do this two times per
   case. (n change(s) remaining)."
-- **Scoring:** each change costs a little score, so players lean toward being sure rather than
-  guessing that someone might happen to be the Demon. The game shows no line about that cost.
-  Details are in the scoring note.
+- **Scoring:** each unused change earns a small bonus (Michael, Nov 21), so players lean toward being sure rather than
+  guessing that someone might happen to be the Demon. The game shows no line about it before the end.
+  Details are in [scoring.md](scoring.md).
 - **No write-back to the profile:** the window's picks don't change the profile's marks.
 - **Wording:** all of Herald's wording for #496 and #499 is approved, including "Your guess"
   and "You named %d of the %d evil rightly."
@@ -198,8 +198,7 @@ misread). It can measure each one's weight by asking what would have changed wit
   only, so golden doesn't move.
 - **Lantern, with Quill:** the event graph and the falsehood-impact measure (section 3.2), on
   the belief and evidence side, run once at the end of a game.
-- **Scoring** (its own note, in draft): the locked guess and the score lines share the final
-  screen, so the two notes should agree on its layout.
+- **Scoring** ([scoring.md](scoring.md)): a screen of its own between the reveal and the final tabbed screen (Michael, Dec 24).
   - DESIGN's "Private theory" rule (scoring the last copy before the outcome) is replaced by
     the last locked daily guess (section 2a). DESIGN needs updating to match when this is
     built.
