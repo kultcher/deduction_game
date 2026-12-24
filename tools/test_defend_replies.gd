@@ -37,7 +37,7 @@ func _route(w, listener, subject, stance: String, status: String, extra: Diction
 		"reasoning": {"status": status, "support_exhausted": extra.has("rival"), "considered": ["c1"], "ignored": [], "ignored_lines": [],
 			"private_checks": {"fatal": extra.get("fatal", false), "objections": [], "rejected": []}}}
 	return str(Presentations.render_workshop_reply(w, listener, {"type": extra.get("ctype", "good"), "a": subject.id, "cause": extra.get("cause", ""), "at": "Original alignment"},
-		[subject.id], a, {"people": [], "listener": {}}, {"selected": ["c1"]}, stance, extra.get("already", false), false, "canonical", {}).get("text", ""))
+		[subject.id], a, {"people": [], "listener": {}}, {"selected": ["c1"]}, stance, extra.get("already", false), false, "canonical", {}, null, "", extra.get("reason", {})).get("text", ""))
 
 ## What `listener` says of a claim about itself, on its good route and its evil one.
 func _about_self(w, listener, ctype: String, cause: String, key: String) -> void:
@@ -83,8 +83,12 @@ func _init() -> void:
 		var moved := ["Movement / trace: near the scene"]
 		for ctype in ["good", "evil"]:
 			var lean: String = str(v[Presentations.clear_key(listener.id, "present_move_trace_lean") if ctype == "good" else "present_move_trace_lean"])
-			var against: String = _route(w, listener, subject, "reject", "counterexample_found", {"rival": suspect.id, "movement": moved, "ctype": ctype})
-			var agreed: String = _route(w, listener, subject, "accept", "provisional", {"movement": moved, "ctype": ctype})
+			var cause: Dictionary = {"kind": "movement", "cards": [], "up": ctype == "evil"}
+			var against: String = _route(w, listener, subject, "reject", "counterexample_found", {"rival": suspect.id, "movement": moved, "ctype": ctype, "reason": cause})
+			var agreed: String = _route(w, listener, subject, "accept", "provisional", {"movement": moved, "ctype": ctype, "reason": cause})
+			# Nor when movements weren't what moved them, however many the case holds (Michael, Dec 23).
+			var minor: String = _route(w, listener, subject, "accept", "provisional", {"movement": moved, "ctype": ctype})
+			check(not (lean in minor), "%s, %s: a case's movements go unsaid when they moved nobody" % [listener.id, ctype])
 			check(not (lean in against) and lean in agreed, "%s, %s: movements lean only when the evidence does: %s" % [listener.id, ctype, against])
 		# Told before the town that they're good, they thank the player, good or evil alike.
 		var mine: String = _route(w, listener, listener, "reject", "provisional", {"already": true})

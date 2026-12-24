@@ -1,0 +1,91 @@
+## Why a case moved its listener, for the reply (workshop/reply_reason.gd; Michael, Dec 23): the main cause or the two
+## that count together, movements only when they were it, and nothing when there's nothing clear to name.
+##   godot --headless --path . --script res://tools/test_reply_reason.gd
+extends SceneTree
+const Reason = preload("res://workshop/reply_reason.gd")
+const Presentations = preload("res://sim/dialogue_presentations.gd")
+const Frozen = preload("res://tools/fixtures/frozen_town.gd")
+const Live = preload("res://game/workshop_canvas.gd")
+const Tabs = preload("res://workshop/canvas_model.gd")
+const GamePresentation = preload("res://game/game_presentation.gd")
+
+var checks := 0
+var fails := 0
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		fails += 1
+
+func _init() -> void:
+	_run.call_deferred()
+
+## Hand-built judge results: the arithmetic of picking a cause, not a town.
+const VIEW = {"cards": [
+	{"id": "seer", "kind": "report", "role": "seer", "source": "a", "night": 1},
+	{"id": "dowse", "kind": "report", "role": "dowser", "source": "b", "night": -1},
+	{"id": "saw1", "kind": "sighting", "source": "a", "subject": "x", "night": 1},
+	{"id": "saw2", "kind": "sighting", "source": "b", "subject": "x", "night": 1},
+	{"id": "home", "kind": "context", "source": "a"}]}
+
+func _conn(items: Dictionary, core: float = 0.0, cases: float = 0.0) -> Dictionary:
+	var out: Array = []
+	for key in items:
+		out.append({"key": key, "kind": "movement" if key == "movement" else "card", "cards": items[key][0], "lean": {"x": items[key][1]}})
+	return {"items": out, "core": {"lean": {"x": core}}, "cases": {"lean": {"x": cases}}}
+
+func _of(before: Dictionary, after: Dictionary, moved: float, fresh: Array) -> Dictionary:
+	return Reason.of(before, after, VIEW, "x", moved, fresh)
+
+func _run() -> void:
+	var none: Dictionary = _conn({})
+	check(_of(none, _conn({"seer": [["seer"], 1.0]}), 0.3, ["seer"]) == {"kind": "cards", "cards": ["seer"], "up": true}, "one card that did it is named")
+	check(_of(none, _conn({"seer": [["seer"], 1.0]}), 0.01, ["seer"]).is_empty(), "a case that hardly moved them gives no reason")
+	check(_of(none, _conn({"seer": [["seer"], 1.0], "movement": [["saw1", "saw2"], 0.1]}), 0.3, ["seer", "saw1", "saw2"]).cards == ["seer"], "a minor piece isn't named in its place")
+	check(_of(none, _conn({"seer": [["seer"], 0.1], "movement": [["saw1", "saw2"], 1.0]}), 0.3, ["seer", "saw1", "saw2"]).kind == "movement", "movements are, when they were it")
+	check(_of(none, _conn({"movement": [["saw1"], 1.0]}), 0.3, ["saw1"]) == {"kind": "cards", "cards": ["saw1"], "up": true}, "and one new sighting is named itself")
+	check(_of(_conn({"movement": [["saw1"], 1.0]}), _conn({"movement": [["saw1", "saw2"], 1.8], "seer": [["seer"], 0.2]}), 0.3, ["saw2", "seer"]).cards == ["saw2"], "a night they knew counts only for what was added")
+	check(_of(_conn({"seer": [["seer"], 1.0]}), _conn({"seer": [["seer"], 1.0], "dowse": [["dowse"], 0.4]}), 0.1, ["dowse"]).cards == ["dowse"], "nor does a card they already weighed")
+	check(_of(none, _conn({"seer": [["seer"], 1.0], "dowse": [["dowse"], -3.0]}), 0.3, ["seer", "dowse"]).cards == ["seer"], "only what pushed the way they moved")
+	check(_of(none, _conn({"seer": [["seer"], -1.0]}), -0.3, ["seer"]) == {"kind": "cards", "cards": ["seer"], "up": false}, "downward too")
+	check(_of(none, _conn({"seer": [["seer"], 0.4], "dowse": [["dowse"], 0.35], "a": [["home"], 0.3]}, 0.0), 0.3, ["seer", "dowse"]).cards == ["seer", "dowse"], "two that did it between them are both named")
+	check(_of(none, _conn({"seer": [["seer"], 0.2]}, 1.0), 0.3, ["seer"]).kind == "beside_own", "what it said beside something of their own")
+	check(_of(none, _conn({"seer": [["seer"], 0.2]}, 0.0, 1.0), 0.3, ["seer", "dowse"]) == {"kind": "together", "cards": ["seer", "dowse"], "up": true}, "a case's two cards taken together")
+	check(_of(none, _conn({"home": [["home"], 1.0]}), 0.3, ["home"]).is_empty(), "a card there's no way to name gives no reason")
+	check(_of(none, _conn({"seer": [["seer"], 1.0]}), 0.3, []).is_empty(), "nor one the case didn't bring")
+	_real()
+	print("Reply reason: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails else 0)
+
+## Real listeners on playtest 84166's Day 4 board, hearing Kiran's Archivist reading argued against Agnes.
+func _real() -> void:
+	var g = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_84166_day4.town")).g
+	var view: Dictionary = Live.view(g)
+	var m = Tabs.new(view)
+	m.contradiction_links = true
+	var root: String = m.add_premise("agnes", "evil", Vector2.ZERO)
+	var card: Array = view.cards.filter(func(c): return c.source == "kiran" and c.role == "archivist" and c.kind == "report")
+	m.connect_cards("e:" + card[0].id, root)
+	var number: int = Live.file(g, m.compile(root))
+	check(number > 0, "a case files")
+	var heard: int = 0
+	for n in g.w.living_good():
+		if n.id == "agnes":
+			continue
+		var was: float = float(n.suspicion.get("agnes", 0.1))
+		var res: Dictionary = GamePresentation._evaluate_deduction(g, n, g.board[number - 1], 1.0, true)
+		if res.get("blocked", false):
+			continue
+		heard += 1
+		var text: String = " ".join(PackedStringArray(res.lines.map(func(l): return str(l.get("text", "")))))
+		print("  %s %.2f -> %.2f: %s" % [n.id, was, float(n.suspicion.get("agnes", 0.1)), text])
+		check(not ("{" in text) and not ("@" in text), "%s's reply has no empty slot" % n.id)
+	check(heard > 0, "someone heard it")
+	# What picking a cause costs, over a listener's real groups.
+	var judged: Dictionary = g._workshop_evaluations[g.w.living_good()[0].id + ":good"].proposal.connections
+	var t: int = Time.get_ticks_usec()
+	for i in range(100):
+		Reason.of({}, judged, view, "agnes", 0.3, [card[0].id])
+	var each: float = (Time.get_ticks_usec() - t) / 100000.0
+	check(each < 5.0, "and it costs %.2f ms a listener, over %d groups" % [each, judged.items.size()])

@@ -163,6 +163,56 @@ static func _pick_rival_pair(w, listener_id: String, suspicion_map: Dictionary, 
 	return {"demon_id": demon_id, "accomplice_id": accomplice_id}
 
 
+## DRAFTS for Herald and Michael (Dec 24): what moved a listener, said after its answer. "_against": it moved them away
+## from the claim. {cause} and {second} are `_cause_phrase`s.
+const REASON_LINES = {
+	"reason_cards": "It's {cause} that does it.",
+	"reason_two": "It's {cause} and {second}, taken together, that do it.",
+	"reason_beside_own": "It's your case set beside something I already knew.",
+	"reason_together": "It's how your pieces fit together that does it.",
+	"reason_cards_against": "If anything, {cause} points me the other way.",
+	"reason_two_against": "If anything, {cause} and {second}, taken together, point me the other way.",
+	"reason_beside_own_against": "Set beside something I already knew, it points me the other way.",
+	"reason_together_against": "Put together, your pieces point me the other way.",
+	"reason_movement_against": "Who went where points me the other way.",
+}
+
+static func _reason_line(w, listener_id: String, reason: Dictionary, view: Dictionary, swayed: bool) -> String:
+	var slots: Dictionary = {}
+	var kind: String = str(reason.kind)
+	var cards: Array = reason.get("cards", []).map(func(id): return _cause_phrase(w, listener_id, Solver.card_by_id(view, id)))
+	if kind in ["cards", "together"] and not cards.is_empty():
+		kind = "two" if cards.size() > 1 else "cards"
+		slots["cause"] = cards[0]
+		if cards.size() > 1:
+			slots["second"] = cards[1]
+	var key: String = "reason_" + kind + ("" if swayed else "_against")
+	return Dialogue.voice_line(listener_id, key, str(REASON_LINES[key]).format(slots), slots)
+
+
+## One of the case's cards, as the listener would name it inside a line.
+static func _cause_phrase(w, listener_id: String, card: Dictionary) -> String:
+	var name_of := func(id: String) -> String: return "me" if id == listener_id else (w.by_id[id].name if w.by_id.has(id) else "them")
+	var whose := func(id: String) -> String: return "my" if id == listener_id else ("your" if id == "player" else str(name_of.call(id)) + "'s")
+	var teller: String = str(card.get("source", ""))
+	var when: String = C.spoken_when(int(card.night), int(w.day)) if int(card.get("night", -1)) >= 0 else ""
+	match str(card.get("kind", "")):
+		"report":
+			if str(card.get("relay_source", "")) != "":
+				return "what %s passed on" % name_of.call(str(card.relay_source))
+			return "%s %s reading" % [whose.call(teller), C.role_name(str(card.role))]
+		"sighting":
+			var seen: Array = card.get("subjects", [card.get("subject", "")]).map(func(p): return name_of.call(str(p)))
+			return ("%s sighting of %s %s" % [whose.call(teller), " and ".join(PackedStringArray(seen)), when]).strip_edges()
+		"alibi":
+			return ("%s word on where they were %s" % [whose.call(str(card.get("subject", teller))), when]).strip_edges()
+		"claim":
+			return "%s claim to be the %s" % [whose.call(teller), C.role_name(str(card.role))]
+		"secret_claim":
+			return "%s burden" % whose.call(str(card.get("subject", teller)))
+	return "that trace"
+
+
 static func _append_movement_notes(w, listener_id: String, ctype: String, stance_subject: String, ev: Dictionary, parts: Array, used_circumstantial: bool, allow_lean: bool) -> void:
 	var mov: Array = ev.get("movement", [])
 	if mov.is_empty():
@@ -306,7 +356,9 @@ static func _clash_follow(listener, key: String, ctype: String, target_label: St
 ## (Michael, Dec 22; Lantern found listeners answer a case one way and vote the other): "no_hang" when it
 ## agrees but still wouldn't hang them, "would_hang" when it turns the case down but meant to hang them
 ## already, else "" (WorkshopPresentation._vote_beside_answer).
-static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targets: Array, assessment: Dictionary, view: Dictionary, snapshot: Dictionary, believed_stance: String, already_aligned: bool, nothing_new: bool, canonical: String, tic_memory: Dictionary, vote_gap = null, vote: String = "") -> Dictionary:
+## `reason`: what moved the listener (ReplyReason.of), or {}: said after its answer, and the notes on movements
+## only when movements were it (Michael, Dec 23: a minor piece of the case read as what swayed them).
+static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targets: Array, assessment: Dictionary, view: Dictionary, snapshot: Dictionary, believed_stance: String, already_aligned: bool, nothing_new: bool, canonical: String, tic_memory: Dictionary, vote_gap = null, vote: String = "", reason: Dictionary = {}) -> Dictionary:
 	if not Dialogue.has_voice(listener.id):
 		return {"speaker": listener.id, "name": listener.name, "text": canonical, "statement": canonical}
 	var ctype: String = str(root_conclusion.get("type", ""))
@@ -513,7 +565,12 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 		# "The movements lean your way" contradicts a reply that has just said the evidence points
 		# the other way (Michael, Dec 22; playtest 32927).
 		var against: bool = primary_key in ["present_points_elsewhere", "present_weighs_against"]
-		_append_movement_notes(w, listener.id, ctype, stance_subject, ev, parts, used_circumstantial, allow_lean and not against)
+		var swayed: bool = bool(reason.get("up", true)) != (ctype in CLEARING_TYPES)   # toward the claim
+		var said: int = parts.size()
+		if reason.get("kind", "") == "movement":
+			_append_movement_notes(w, listener.id, ctype, stance_subject, ev, parts, used_circumstantial, allow_lean and not against and swayed)
+		if not reason.is_empty() and targets.size() <= 1 and parts.size() == said and not (swayed and reason.kind == "movement"):
+			parts.append(_reason_line(w, listener.id, reason, view, swayed))
 
 	var joined: String = " ".join(PackedStringArray(parts.filter(func(s): return str(s).strip_edges() != "")))
 	if joined == "":
