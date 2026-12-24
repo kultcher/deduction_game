@@ -49,13 +49,6 @@ static func _faces(w, n, block: String) -> Array:
 	return out
 
 
-## Whether `id` lives on `block` or beside it: the only people "wasn't there" may name (Michael, Dec 24). Every block
-## is joined to every other today (Content.ROADS), so this leaves nobody out until that changes.
-func _near(w, id: String, block: String) -> bool:
-	var home: String = w.by_id[id].home_block
-	return home == block or content().ROADS.any(func(r): return block in r and home in r)
-
-
 func _entry(w, block: String, who: String, out: bool) -> Dictionary:
 	return {"data": {"block": block, "who": who, "out": out},
 		"text": ("I walked to %s: I saw %s out there" if out else "I walked to %s: I didn't see %s out there") % [content().block_name(block), w.by_id[who].name]}
@@ -72,7 +65,7 @@ func _options(w, n, block: String, faces: Array, false_ones: bool) -> Array:
 		var seen: bool = m.id in faces
 		if seen != false_ones:
 			out.append({"who": m.id, "out": true})
-		elif _near(w, m.id, block) and (false_ones or faces.is_empty() or not (m.id in walked)):
+		elif false_ones or faces.is_empty() or not (m.id in walked):
 			out.append({"who": m.id, "out": false})
 	return out
 
@@ -103,7 +96,7 @@ func _sound(w, block: String, opts: Array) -> Array:
 	var at_kill: bool = _kill_block(w) == block
 	var best: int = opts.map(func(o): return _help(w, o, at_kill)).max()
 	var pool: Array = opts.filter(func(o): return _help(w, o, at_kill) == best)
-	# Among equals, someone who lives there is the one worth hearing about.
+	# Among equals, someone who lives there is the one worth hearing about (Michael, Dec 24).
 	var local: Array = pool.filter(func(o): return not o.out and w.by_id[o.who].home_block == block)
 	return local if not local.is_empty() else pool
 
