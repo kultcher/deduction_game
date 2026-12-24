@@ -256,11 +256,11 @@ into the code, not in `tuning.gd`.
 
 **Building #5.** Today the Demon chooses after the Augur learns, and the Poisoner after the Demon, so as not to waste poison
 on that night's victim. If poison is to break the reading, those can't all hold. Beadle has checked that this works:
-- **The new order:** the Poisoner chooses, then the Augur learns, then the Demon chooses. It applies whenever the Augur is
-  on the script, not only when one is in town, because evil doesn't know that and mustn't act as if it did.
+- **The new order:** the Poisoner chooses, then the Augur learns, then the Demon chooses. **It's for every script** (Michael, Dec 24),
+  not only those with an Augur. #1404 brings it to Augur scripts first.
 - **What it costs evil:** the Poisoner doesn't know when the Demon plans to fake a quiet night, and may poison that night's
-  victim. To avoid wasting it, the Demon leans away from killing someone just poisoned (Michael, Dec 23), by 2 on its
-  list to start with (`KILL_JUST_POISONED`, approved Dec 24). It only applies on scripts with an Augur.
+  victim. To avoid wasting it, the Demon leans away from killing someone just poisoned (Michael, Dec 23), by 4 on its list
+  (`KILL_JUST_POISONED`; Michael, Dec 24, up from a first value of 2).
 - **An omen** from that evening's hanging breaks the reading too, as it does other gifts that night.
 - **The bell:** if the Sexton stops the Poisoner that night, the reading stands.
 - **A broken Hot** still tells the Demon nothing.

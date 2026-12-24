@@ -10,6 +10,16 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 
 ## Dec 24, 2026
 
+### Experimental roles (Beadle, Quill, Lantern, Herald)
+None of these is on a built-in script. The names are placeholders.
+- **The Vindictus** (Michael), a Demon. If a Minion was hanged that day, nobody can be seen out that night, and nobody is told. It hides
+  sightings and nothing else. An empty street now makes people suspect the hanged person was a Minion. In ten games with
+  no player it won 5, with six dark nights. #1409, #1411
+- **The Diviner** (Michael), after the Dowser: it learns only whether a Minion is in the crowd. #1401
+- **The Wakeman** (Michael), after the Night Watch: it learns one person who was out on a block, or one who wasn't. #1408
+- **With no player,** good won 13 of 21 games with the Dowser and Night Watch, 13 with only the Diviner swapped in, 12 with only the
+  Wakeman, and 8 with both. #1401, #1408
+
 ### Evil's behaviour (Beadle)
 - **The Hexer weighs its victims as every Demon does** (Michael). It counts what evil hears in private and who has turned on
   evil, and spares people evil is framing, keeping poisoned or taking for Delusional. In 24 games each way, the places it
@@ -30,6 +40,12 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   It's rare, and doesn't shift games. #1376
 - **A dead Changeling leaves a little doubt** about later nights (Michael: "Make it softer"). The chance of a stolen face used
   to drop to nothing once one reading said it was dead, even if that gift could have been poisoned. #1405
+- **A list or count heard second-hand** can be its passer's invention too (Michael), like any other reading. That covers Night Watch
+  lists, Lamplighter counts, Monitor reports and a Confessor's summons. #1406
+- **A lying Veteran no longer points at the Demon** (Michael). Someone sure the Veteran was lying still took the lie as strong word of
+  where the Demon lives. Two Sextons' readings had the same fault. Golden re-baselined: one game changes from night 2. #1407
+- **Only the reader's own word shows the Changeling is dead.** A Gravedigger's or Executor's reading passed on by someone else no
+  longer counts. #1413
 
 ### What the player sees (Herald, Quill)
 - **Raised hands at a vote** (Michael). People who are sure raise a hand before you vote, the rest as the count nears them, and
@@ -46,9 +62,12 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Four suites that failed on main are fixed.** The game was right in each. #1395, #1397, #1402
 
 ### Decided, not yet built
-- **Three experimental roles** (Michael): a Dowser that only finds Minions, a Night Watch that learns one name, and a Demon that
-  hides everyone's night walks after a Minion hangs. Cleared to build on an experimental script. See [the note](docs/design/experimental_roles_dec24.md).
-- **A known liar's word counts for nothing** (Michael), a fix for the Veteran and the Sexton. It merges once the sweeps are read.
+- **The Poisoner acts before the Demon** on every script (Michael), and the Demon leans well away from killing someone just poisoned. Augur
+  scripts come first, in #1404. Beadle.
+- **Evil can invent a reading for a dead good person** who told it their gift in private (Michael): 30% of the time, or 60% from most
+  Minions. Beadle.
+- **"You never left your house"** is approved to build (Michael). Beadle, with Herald's lines.
+- **A Lamplighter whose count can't be true** can suspect their own gift (Michael). Lantern.
 - **More Workshop choices will count** (Michael). The rule is in BACKLOG, and isn't cleared to build.
 
 ## Dec 23, 2026
