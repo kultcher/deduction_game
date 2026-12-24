@@ -153,9 +153,9 @@ some days give it no crowd to read. It hasn't been measured since.*
 
 **Killing it.** A public claim is worth 4.0 to the Demon, the same as a Seer's: 3.0 for an information gift and
 1.0 for one that can identify evil.
-A reading the Dowser has shared that points at evil doesn't add to that (Michael, Dec 22; #1300). One told to
-evil in private before they claimed in public still adds 2.0. *That goes too, once what evil hears in private counts as
-it would in public (Michael, Dec 23; not built yet).*
+A reading the Dowser has shared that points at evil doesn't add to that (Michael, Dec 22; #1300). Nor
+does one told to evil in private. A claim, or a reading, told to evil in private is worth the same 4.0 as a public claim
+(Michael, Dec 23).
 
 **Sparing it.** Evil may leave a Dowser alive because:
 - the Dowser is evil's Demon frame, and a murder would all but prove them good;
@@ -163,8 +163,7 @@ it would in public (Michael, Dec 23; not built yet).*
   count that's too high doesn't prove it if someone in the crowd has claimed the Mark;
 - it's keeping the Dowser poisoned, under the same rules as for the [Seer](seer.md#evil-and-the-seer).
 
-**Poisoning it.** The same 4.0 for its claim applies, plus some luck. *Today it also
-counts what it has learned in private. That's going (Michael, Dec 23; not built yet).*
+**Poisoning it.** The same 4.0 for its claim applies, plus some luck.
 
 Accusing or voting against evil in public doesn't count for the Poisoner; that only draws the Demon's kill. If evil takes the Dowser for Delusional, it's poisoned only when nobody
 better is left (Michael, Dec 22; #1288).
