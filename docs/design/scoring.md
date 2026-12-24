@@ -4,14 +4,14 @@
 numbers in section 5 are placeholders: starting points to argue with. Written by Claude-Vicar from a talk with Michael on
 Nov 21, and checked against the game on Dec 24.
 
-It expands BACKLOG section 4, "Scoring system", and folds in that item's notes.
+It expands the backlog's Priority item, "Scoring system", and folds in that item's notes.
 
 ---
 
 ## 1. Purpose and shape
 
 - **Now:** a score at the end of each game, on a screen of its own between the grim reveal and the final tabbed screen, and kept in
-  Past Cases as the score out of the possible score (Michael, Dec 24).
+  Past Cases (Michael, Dec 24). Only the actual score for now, with no "possible score".
 - **Later:** score turns into progression (XP or similar), which gates unlocks: larger towns,
   new roles, player perks and abilities. That ties into the player toolbox. It's out of scope
   here.
@@ -193,9 +193,8 @@ board" and "evidence reachable" are both missed, and "no evidence" is never avai
 
 ## 8. Open questions for Michael
 
-1. **What is the "possible" score?** (New, Dec 24.) I'd cap every objective, so each case has a fixed maximum. Objectives the case
-   can't offer, such as a burden when none is in play, don't count toward it. The awkward one is days left: a win on day 1 is almost pure luck,
-   so I'd count the possible score from a win on day 3. *(Proposed)*
+1. ~~**The "possible" score**~~: not for now (Michael, Dec 24). If it returns, each objective needs a cap, and days left needs an agreed
+   earliest win to count from.
 2. **The weights** in section 5, especially the Demon (100) against the verdict sheet's
    Demon guess (30). Should a loss with a correct verdict feel close to a win?
 3. **Loud evils:** half or zero for a publicly confirmed type? What counts as confirmed?
@@ -213,7 +212,7 @@ board" and "evidence reachable" are both missed, and "no evidence" is never avai
 **Michael, Dec 24 (relayed by Seneschal):**
 - **The scoring system starts now,** with Herald building the framework.
 - **A score screen** comes between the grim reveal and the final tabbed screen.
-- **Past Cases shows** the score and the possible score.
+- **Past Cases shows the score,** with no "possible score" for now.
 - **The numbers are placeholders for now.**
 
 **Michael, Nov 20 and 21 (relayed by Seneschal):**
