@@ -212,7 +212,7 @@ func _weights(a: Array, card: Dictionary) -> void:
 		"a second-hand reading's own weight counts for nothing in the towns where Lian is evil, and the first-hand one's always does")
 
 
-## Every kind of reading but a Psychologist's, as if one other person had passed it on: among the towns where that person is evil, the judge
+## Every kind of reading, as if one other person had passed it on: among the towns where that person is evil, the judge
 ## weighs every one the same as if the reading had never been heard, and so it does where the reader is evil and told it
 ## themselves. Held alone, or with the one card that could clash with it, since what one reading rules out changes how
 ## likely the others were by chance. Night Watch lists, Lamplighter counts, Monitor reports, Warden guards and Confessor
@@ -249,7 +249,9 @@ func _says_nothing(a: Array) -> void:
 	}
 	# A Medium's account of what the hanged soul read. In the reader's own case, the Medium is the evil one.
 	kinds["medium"] = [{"pair": [x, y], "role": str(view.script_minions[0])}, {"day": 0, "phase": "night"}]
-	var missing: Array = C.GOOD_ROLES.filter(func(r): return C.has_readings(r) and not kinds.has(r) and r != "psychologist")
+	# Two people's words, one of them false: weighed by who may be lying, so it tells towns apart unless it's made up.
+	kinds["psychologist"] = [{"mode": "pair", "day_heard": 2, "statements": [x, y].map(func(p): return {"fact_id": "said_" + p, "kind": "info", "source": p, "role": "dowser", "day": 1, "phase": "afternoon", "data": {"group": [src, living[4]], "count": 0}})}, night]
+	var missing: Array = C.GOOD_ROLES.filter(func(r): return C.has_readings(r) and not kinds.has(r))
 	check(missing.is_empty(), "every kind of reading is tried %s" % str(missing))
 	var walks: Array = ["nightwatch", "lamplighter", "warden", "monitor", "confessor"]
 	var kept: Array = view.cards
