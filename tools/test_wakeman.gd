@@ -7,6 +7,7 @@ const C = preload("res://sim/content.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const Validity = preload("res://workshop/live_assessment_validity.gd")
 const Mind = preload("res://sim/mind.gd")
+const Tuning = preload("res://sim/tuning.gd")
 
 var checks := 0
 var fails := 0
@@ -122,10 +123,19 @@ func _run() -> void:
 	st.lean = "evil"
 	st.mode = "evil"
 	_night(w, [[demon, "docks"], [good[0], "docks"]])
-	var broken: Array = _reads(w, wm, "docks", 60)
-	check(broken.all(func(e): return not e["true"]), "poisoned, it's never true")
+	var all_broken: Array = _reads(w, wm, "docks", 400)
+	var broken: Array = all_broken.filter(func(e): return not e["true"])
+	var right: Array = all_broken.filter(func(e): return e["true"])
+	# 400 answers from this one deal, expected wrong at the Seer's rate; 0.07 is about three times the draw's own spread.
+	check(absf(broken.size() / 400.0 - Tuning.Storyteller.SEER_BROKEN_WRONG) < 0.07, "poisoned and leaning evil, it's wrong three times in four (%d of 400), so it can't simply be turned round" % broken.size())
+	check(right.all(func(e): return e.data.out) and [demon, good[0]].all(func(m): return right.any(func(e): return e.data.who == m.id)), "the rest of the time it saw someone really out there, either of them: an evil soul isn't picked before a good one")
 	check(broken.all(func(e): return (e.data.out and e.data.who == frame) or (not e.data.out and e.data.who == demon.id)), "and leaning evil at the murder, it clears the Demon or sees evil's frame there")
-	check(broken.all(func(e): return e.data.out or e.data.who != frame), "never clearing that frame")
+	check(all_broken.all(func(e): return e.data.out or e.data.who != frame), "never clearing that frame")
+	_night(w, [])
+	var home: String = good[1].home_block
+	right = _reads(w, wm, home, 200).filter(func(e): return e["true"])
+	var locals: Array = w.living().filter(func(m): return m != wm and m.id != frame and m.home_block == home).map(func(m): return m.id)
+	check(not right.is_empty() and right.all(func(e): return not e.data.out and e.data.who != frame and (locals.is_empty() or e.data.who in locals)), "with nobody out, when it's right it didn't see someone who lives there, and still never clears that frame")
 	wm.poisoned = false
 	var ids: Array = w.npcs.map(func(p): return p.id)
 	var receipt := func(d: Dictionary) -> Dictionary: return {"kind": "info", "source": wm.id, "observed_at": {"day": 1, "phase": "night"}, "content": {"role": "wakeman", "data": d}}

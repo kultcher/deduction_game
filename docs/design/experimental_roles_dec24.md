@@ -49,6 +49,8 @@ wasn't**.
 - **When the gift works,** the choice generally helps good: it catches an evil person out, or confirms a good walker, or a good
   person who stayed in and whom evil has framed.
 - **When it's broken,** the opposite: it feeds evil's case against a good person, or clears the Demon, above all at a murder scene.
+  It's wrong three times in four, as a broken Seer or Diviner is, so nobody can simply turn it round. The rest of the time it gives an
+  ordinary true answer (Michael, Dec 24).
 
 **What changes from the Night Watch:** one name instead of a full list. So nobody is cleared by being left off it. The Night
 Watch is also the slowest gift for the judge to weigh, because its list speaks about everyone. One name should be lighter,
@@ -142,4 +144,4 @@ afterwards. It has to be done before any of the three leaves the experimental sc
   Night Watch, 13 with only the Diviner swapped in, 12 with only the Wakeman, and 8 with both. Chance alone would give a drop
   like that about one time in six.
 - **A broken Wakeman is wrong three times in four** (Michael, Dec 24), like the Seer and the Diviner, so nobody can simply turn its
-  answer round. Quill is building it; today it's never right when it can be wrong.
+  answer round. Built (section 2).
