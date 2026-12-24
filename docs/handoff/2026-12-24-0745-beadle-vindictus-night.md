@@ -49,7 +49,8 @@ hanged that day, nobody can be seen out that night.
 
 - **The stand-in review** (a Claude review beside Codex, which ran out partway through the day) found three more ways evil could still claim a sighting of a night it
   knew was dark: a tavern rumour (Codex too), meeting its own face, and a reading invented for a dead Night Watch. All fixed and tested.
-- FINAL
+- On that final code, merged with main at `fad9c30d`: two golden captures identical to each other and to `baseline_e9eb905`, and ten related suites
+  pass, `test_fake_quiet` included.
 
 ## Not measured
 
