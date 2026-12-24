@@ -48,6 +48,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     3. More NPC questions
     4. What the player says at the meeting counts as their word
     5. What someone freed from the Revenant's curse says when told they were turned
+    6. People say what they think about who holds the burden
   - [Numbers](#numbers)
     1. Evaluate lowering `SUSPECT_NAMING_FLOOR` to the new nomination floor
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
@@ -307,6 +308,11 @@ The last item before Dec 21, Succession breaks earlier clears, was checked and c
   - **Everyone else** flatly denies having been turned (agreed Dec 22; Herald is building it).
 
   Owners: **Herald** (the lines), with **Beadle** (evil's bluff). `[open]`
+- **People say what they think about who holds the burden** (Michael, Dec 23). New lines for townsfolk's
+  views on who the burden holder is, in conversation and wherever else it fits. It follows "X holds a
+  Burden" (Quill, in the Workshop cleanup), since that settles how easily a listener's view of the holder
+  can be read. The hold on new work applies. Owners: **Beadle** (when they say it), with **Herald**
+  (wording). `[decided: direction]`
 
 ### Numbers
 
