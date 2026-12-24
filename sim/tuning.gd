@@ -384,19 +384,6 @@ class Roles:
 		# the Demonologist watching and fewer than three others there for cover is less likely
 		# (never in the evening of a day it hasn't hexed yet).
 		"seek_target_chance": 0.35, "watched_penalty": 0.3, "cover_needed": 3}
-	const BREATHSTEALER = {
-		# Nov 14 (Michael: silence on about 90% of days): it hunts in free phases (seek_target_chance
-		# toward its preferred target's workplace; out to a busy public place otherwise), and it
-		# takes its shot in the evening whatever the target's threat.
-		"phase_probs_high": [0.4, 0.7, 1.0],
-		"phase_probs_low": [0.3, 0.55, 1.0],
-		"seek_target_chance": 0.6,
-		"high_score_threshold": 1.0,
-		"noise": 1.0,
-		# Cover in a crowd (Nov 9): this many others at the Breathstealer's place adds the bonus.
-		"crowd_size": 3,
-		"crowd_bonus": 0.3,
-	}
 
 	const REVENANT = {
 		"place_totem_probs": [0.45, 0.6, 1.0],
@@ -878,6 +865,12 @@ class Meeting:
 	const LATE_RELAY_TELLER_MARK = 0.02
 	const MAX_VOTE_RESISTANCE_SPEAKERS = 2
 	const VOTE_RESISTANCE_CLOSE_MARGIN = 0.35
+	## Raised hands at a vote, for the screen only (Michael, Dec 23; MindVote.early_hands and wafflers):
+	## how far past their bar someone must be, whichever way the player votes, to raise a hand before
+	## the count; how near it, on either side, someone wavers; and at most how many waver at one vote.
+	const EARLY_HAND_MARGIN = 0.15
+	const WAFFLE_MARGIN = 0.15
+	const WAFFLERS_MAX = 2
 	## Player nominations: with a filed case (anchored) or without (raw). A raw nomination
 	## still counts at the formal track-record weight (unchanged; revisit in M4's sweep).
 	# tuning-index: removal-candidate
@@ -1359,7 +1352,7 @@ class Evil:
 	const KILL_CLAIM_BY_ROLE = {"lamplighter": 2.0, "psychologist": 2.0, "warden": 3.0, "sexton": 2.0, "nightwatch": 3.5}
 	## Gifts that can point at the Demon or clear people get one shared bonus on top
 	## (Michael, Nov 20; Night Watch added Nov 29 at 3.5 + 1.0 = 4.5).
-	const KILL_IDENTIFIER_ROLES = ["seer", "augur", "dowser", "confessor", "nightwatch"]
+	const KILL_IDENTIFIER_ROLES = ["seer", "augur", "dowser", "diviner", "confessor", "nightwatch", "wakeman"]
 	const KILL_IDENTIFIER_BONUS = 1.0
 	# A first-night gift already public, its knowledge already out: no more worth killing than
 	# anyone else (triage 3.4, Michael: prefer a random target). Was 1.0 (and its shared
@@ -1757,6 +1750,10 @@ class Workshop:
 	## unclaimed-burden deductions at full credibility while keeping a reactive Marked bluff
 	## from clearing a Demon outright.
 	const PLAYER_WORD_CLAIMED_SCALE = 0.70
+	## "X holds a Burden" (Michael, Dec 23): what the player's word alone is worth when the case brings nothing new, as
+	## odds of 1 + this x credibility. At the usual credibility (0.5) a listener 3% sure goes to about 5%. The rest of
+	## the premise's strength is its evidence (workshop/burden_case.gd). Size approved by Michael, Dec 23.
+	const BURDEN_WORD_PUSH = 1.4
 	## Smallest chance a bluff fits by luck (`CaseEval.chance_content`, the share of worlds
 	## where a report's content holds).
 	const CHANCE_CONTENT_FLOOR = 0.01
@@ -1893,6 +1890,9 @@ class Workshop:
 		"meeting": 0.6,
 		"nomination": 0.5,
 	}
+	## How much of what moved a listener one cause must have done to be named as the reason in its reply; failing
+	## that, the biggest two between them (workshop/reply_reason.gd). A half, approved by Michael, Dec 23.
+	const REPLY_MAIN_CAUSE = 0.5
 	const STANCE_MOVE = {
 		"accept": 0.06,
 		"partial": 0.02,

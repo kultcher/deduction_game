@@ -27,8 +27,25 @@ internal static class RoleConstraintsKernel
     public const int RoleExecutor = 11;
     public const int RoleRegistrar = 12;
 
-    // Packed card stride (24 int32 slots per live card):
-    public const int CardStride = 24;
+    // Packed card stride (25 int32 slots per live card):
+    public const int CardStride = 25;
+    /// Slot 24: who passed on a reading heard only second-hand (low 16 bits), and which of them said it
+    /// under a Revenant's curse (high 16). 0 for a reading heard from its reader (Michael, Dec 23).
+    public const int SlotPassers = 24;
+
+    /// Whether everyone who passed the reading on was evil when they said it: then it was made up, and
+    /// says nothing of its reader (role_constraints.gd passers_evil).
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool PassersEvil(int packed, int evil, int converted)
+    {
+        int passers = packed & 0xFFFF;
+        if (passers == 0)
+        {
+            return false;
+        }
+        int bad = converted >= 0 ? evil | ((int)((uint)packed >> 16) & (1 << converted)) : evil;
+        return (passers & ~bad) == 0;
+    }
 
     // Card kind codes (slot 0):
     public const int KindOther = 0;
@@ -118,9 +135,12 @@ internal static class RoleConstraintsKernel
         return outMasks;
     }
 
+    /// Ints per impossible-pair spec: [source, relayer, stmtTick, forbiddenBits, passers].
+    public const int ForbiddenStride = 5;
+
     /// <summary>
-    /// Extracts [source, relayer, stmtTick, forbiddenBits] quads for every unquoted, non-contentOnly
-    /// KindClaim card with a non-zero forbidden-burden mask.
+    /// Extracts [source, relayer, stmtTick, forbiddenBits, passers] (ForbiddenStride) for every unquoted,
+    /// non-contentOnly KindClaim card with a non-zero forbidden-burden mask.
     /// </summary>
     public static int[] ExtractForbiddenSpecs(int[] cardInts, int baseCardCount)
     {
@@ -147,12 +167,13 @@ internal static class RoleConstraintsKernel
             list.Add((flags & FlagHasRelaySource) != 0 ? cardInts[off + 6] : -1); // relayer
             list.Add(cardInts[off + 12]); // stmtTick
             list.Add(forbidden);
+            list.Add(cardInts[off + SlotPassers]);
         }
         return list != null ? list.ToArray() : Array.Empty<int>();
     }
 
     /// <summary>
-    /// True iff any good claimant (good at claim time, not behind an evil relayer in play)
+    /// True iff any good claimant (good at claim time, not behind an evil relayer or only evil passers in play)
     /// holds a burden forbidden for their claimed role (impossible pairs; Michael, Nov 21).
     /// Pure binary kill: lets CoarseMask omit forbidden-burden claimants and global Marked splits.
     /// </summary>
@@ -170,7 +191,7 @@ internal static class RoleConstraintsKernel
         bool worldHasConverted = world.HasConverted;
         int worldConverted = worldHasConverted ? world.ConvertedRaw : -1;
         int count = forbiddenSpecs.Length;
-        for (int i = 0; i < count; i += 4)
+        for (int i = 0; i < count; i += ForbiddenStride)
         {
             int source = forbiddenSpecs[i];
             if (source < 0)
@@ -179,6 +200,10 @@ internal static class RoleConstraintsKernel
             }
             int relayer = forbiddenSpecs[i + 1];
             if (live && relayer >= 0 && (evil & (1 << relayer)) != 0)
+            {
+                continue;
+            }
+            if (live && PassersEvil(forbiddenSpecs[i + 4], evil, worldConverted))
             {
                 continue;
             }
@@ -465,6 +490,12 @@ internal static class RoleConstraintsKernel
                     int cntEvil = cntGood + 1;
                     asGood = (cntGood == 0 || cntGood == grpSz) == wantSame;
                     asEvil = (cntEvil == 0 || cntEvil == grpSz) == wantSame;
+                }
+                else if (mode == 3)
+                {
+                    // The Diviner: slot 6 holds those hanged since (SolverKernel.CrowdHeldMinion).
+                    asGood = SolverKernel.CrowdHeldMinion(w, groupMask, cardSpecs[off + 6], targetOrSame != 0, false);
+                    asEvil = SolverKernel.CrowdHeldMinion(w, groupMask, cardSpecs[off + 6], targetOrSame != 0, true);
                 }
                 else
                 {
@@ -907,6 +938,33 @@ internal static class RoleConstraintsKernel
         double markedEvil = headerInts.Length > 18 ? (headerInts[18] / 1000.0) : 0.5;
         double archMarkedRealRole = headerInts.Length > 19 ? (headerInts[19] / 1000.0) : 0.75;
 
+        // A reading heard only second-hand is made up where everyone who passed it on is evil: none of the
+        // checks before the role assignment may read it either (Codex and Bailiff on #1376).
+        int turned = world.HasConverted ? world.ConvertedRaw : -1;
+        bool MadeUp(int off) => bluffs && (cardInts[off + 1] & FlagContentOnly) == 0
+            && PassersEvil(cardInts[off + SlotPassers], world.Evil, turned);
+
+        // In play a liar's reading says nothing, as in 6a: neither a Veteran's block nor a Sexton's night may rule
+        // out a town where whoever told it, or the Medium who passed it on, was evil then. Before, someone sure a
+        // Veteran was lying still took the lie as strong word of where the Demon lives (Michael, Dec 24).
+        bool Lied(int off)
+        {
+            int flags = cardInts[off + 1];
+            if (!bluffs || (flags & FlagContentOnly) != 0)
+            {
+                return false;
+            }
+            int medium = (flags & FlagHasRelaySource) != 0 ? cardInts[off + 6] : -1;
+            if (medium >= 0 && (world.Evil & (1 << medium)) != 0)
+            {
+                return true;
+            }
+            int teller = cardInts[off + 2];
+            int tick = cardInts[off + 12];
+            return teller >= 0 && ((world.Evil & (1 << teller)) != 0
+                || (!viewIsEmpty && turned == teller && hasCurse && tick >= curseFrom && tick < curseUntil));
+        }
+
         // 2. Medium relay source health, alive_at_night, and duplicate visit checks (lines 144-153)
         if (relayMediumSourceIndices.Length > 0)
         {
@@ -919,7 +977,7 @@ internal static class RoleConstraintsKernel
             {
                 int off = c * CardStride;
                 int flags = cardInts[off + 1];
-                if ((flags & FlagHasRelaySource) == 0 || (flags & FlagQuoted) != 0)
+                if ((flags & FlagHasRelaySource) == 0 || (flags & FlagQuoted) != 0 || MadeUp(off))
                 {
                     continue;
                 }
@@ -984,7 +1042,7 @@ internal static class RoleConstraintsKernel
                 continue;
             }
             int roleId = cardInts[off + 5];
-            if (roleId == RoleSexton)
+            if (roleId == RoleSexton && !MadeUp(off) && !Lied(off))
             {
                 int dataNight = cardInts[off + 10];
                 if (sextonNight >= 0 && sextonNight != dataNight)
@@ -1011,7 +1069,7 @@ internal static class RoleConstraintsKernel
             int off = c * CardStride;
             int kind = cardInts[off];
             int flags = cardInts[off + 1];
-            if (kind != KindReport || (flags & FlagQuoted) != 0 || cardInts[off + 5] != RoleVeteran)
+            if (kind != KindReport || (flags & FlagQuoted) != 0 || cardInts[off + 5] != RoleVeteran || MadeUp(off) || Lied(off))
             {
                 continue;
             }
@@ -1225,6 +1283,11 @@ internal static class RoleConstraintsKernel
                 {
                     continue;
                 }
+            }
+
+            if (!contentOnly && live && PassersEvil(cardInts[off + SlotPassers], evil, worldHasConverted ? worldConverted : -1))
+            {
+                continue;
             }
 
             bool sourceEvil = (evil & (1 << source)) != 0;
@@ -1684,6 +1747,18 @@ internal static class RoleConstraintsKernel
         for (int r = 0; r < relayMediumSourceIndices.Length; r++)
         {
             int source = relayMediumSourceIndices[r];
+            // Every account in their name made up by whoever passed it on: they never spoke (Codex on #1376).
+            bool spoke = false;
+            for (int c = 0; c < baseCardCount && !spoke; c++)
+            {
+                int off = c * CardStride;
+                spoke = (cardInts[off + 1] & (FlagHasRelaySource | FlagQuoted)) == FlagHasRelaySource
+                    && cardInts[off + 6] == source && !MadeUp(off);
+            }
+            if (!spoke)
+            {
+                continue;
+            }
             if (source < 0)
             {
                 return 0.0;
@@ -2419,16 +2494,19 @@ internal static class RoleConstraintsKernel
         {
             factors[d] = SolverBridge.GodotLerpf(1.0, bluffWeight, hearingWeights[d]);
         }
-        return BluffWeightsFactors(packedWorlds, whoIndices, factors, stmtTicks, hasCurse, curseFrom, curseUntil);
+        return BluffWeightsFactors(packedWorlds, whoIndices, factors, stmtTicks, Array.Empty<int>(), hasCurse, curseFrom, curseUntil);
     }
 
     /// Each declaration's own factor on the worlds where its declarer was evil when they spoke
     /// (BluffWeightsTemporal's, and a claimed burden's: role_constraints.gd burden_claim_factors).
+    /// `passers`: who passed on a gift declared only second-hand (PassersEvil; 0 for the reader's own word),
+    /// or empty. Where they're all evil it was never declared (Codex on #1376).
     public static double[] BluffWeightsFactors(
         long[] packedWorlds,
         int[] whoIndices,
         double[] factors,
         int[] stmtTicks,
+        int[] passers,
         bool hasCurse,
         int curseFrom,
         int curseUntil)
@@ -2452,7 +2530,7 @@ internal static class RoleConstraintsKernel
                 }
                 bool isEvilThen = ((evil & (1 << j)) != 0)
                     || (converted && convIdx == j && hasCurse && stmtTicks[d] >= curseFrom && stmtTicks[d] < curseUntil);
-                if (isEvilThen)
+                if (isEvilThen && !(d < passers.Length && PassersEvil(passers[d], evil, converted ? convIdx : -1)))
                 {
                     weight *= factors[d];
                 }
@@ -2470,7 +2548,7 @@ internal static class RoleConstraintsKernel
         cardInts[off + 10] = -1;
         cardInts[off + 11] = 0;
         cardInts[off + 13] = forbiddenBurdens;
-        for (int j = 14; j < CardStride; j++)
+        for (int j = 14; j < SlotPassers; j++)
         {
             cardInts[off + j] = 0;
         }

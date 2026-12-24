@@ -12,6 +12,7 @@ const GameBoard = preload("res://game/game_board.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Mind = preload("res://sim/mind.gd")
+const Gifts = preload("res://sim/gifts.gd")
 const Social = preload("res://sim/social.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
 const RecentSightings = preload("res://game/recent_sightings.gd")
@@ -36,7 +37,7 @@ static func press_contradiction(g, n, pc: Dictionary) -> Dictionary:
 		if x.get("kind", "") == "sighting" and int(x.get("phase", -1)) == C.NIGHT and n.id in x.get("subject", []) and x.get("source", "") != n.id:
 			nd = int(x.get("day", -1))
 			blk = str(x.get("block", ""))
-		elif x.get("kind", "") == "info" and x.get("role", "") == "nightwatch" and n.id in x.get("data", {}).get("seen", []) and x.get("source", "") != n.id:
+		elif x.get("kind", "") == "info" and n.id in Gifts.seen_out(x) and x.get("source", "") != n.id:
 			nd = int(x.get("day", -1))
 			blk = str(x.get("data", {}).get("block", ""))
 		if nd < 0:

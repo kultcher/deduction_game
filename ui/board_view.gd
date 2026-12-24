@@ -413,6 +413,9 @@ func _draw_card_item(it: Dictionary, row: String, col: String, k: int) -> void:
 		draw_rect(r.grow(2), UITheme.color("string") if selected else UITheme.color("accent"), false, 2.0)
 	if n in _staged():
 		draw_circle(r.position + Vector2(r.size.x - 4, 4), 4, UITheme.color("accent"))
+	elif n in _staged("staged_elsewhere"):   # in another Workshop tab (Michael, Dec 23)
+		draw_circle(r.position + Vector2(r.size.x - 4, 4), 4.5, Color(0.2, 0.17, 0.12, 0.6))
+		draw_arc(r.position + Vector2(r.size.x - 4, 4), 4, 0, TAU, 24, UITheme.color("accent"), 1.5, true)
 
 ## A card at reading zoom (option B, Michael, Nov 18): the speaker's colour bar on the
 ## left; a gutter down the right with the kind icon on top and the role or place icon
@@ -1030,11 +1033,11 @@ func _draw_headers() -> void:
 	var corner = {"places": "Places" if state.rows_by == "place" else "People", "statements": "About", "process": "People"}
 	draw_string(_font, Vector2(10, HEAD_H - 11), corner.get(lay["view"], ""), HORIZONTAL_ALIGNMENT_LEFT, HEAD_W - 14, 14, UITheme.color("muted"))
 
-func _staged() -> Array:
+func _staged(which: String = "staged") -> Array:
 	var p = get_parent()
 	while p != null and not ("staged" in p):
 		p = p.get_parent()
-	return p.staged if p != null else []
+	return p.get(which) if p != null else []
 
 # ---------------------------------------------------------------- input
 

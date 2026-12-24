@@ -39,7 +39,8 @@ var learns_at_night: bool = false
 var minion: bool = false
 
 # Reading shape & solver metadata
-# Shapes: "GROUP_COUNT", "ROLE_AT_SITE", "PING", "ROLE_IN_GROUP", "SECRET_PAIR", "SOCIAL_PAIR", "NIGHT_ROUTE", "NIGHT_EVENT", "NONE"
+# Shapes: "GROUP_COUNT", "ROLE_AT_SITE", "PING", "ROLE_IN_GROUP", "SECRET_PAIR", "SOCIAL_PAIR", "NIGHT_ROUTE",
+# "NIGHT_SPOT" (Wakeman: one person seen out on a block, or not: data["block"], ["who"], ["out"]), "NIGHT_EVENT", "NONE"
 var shape: String = "NONE"
 var produces_readings: bool = false
 var marked_registers: bool = false
@@ -70,6 +71,7 @@ var role_target_pool: String = "good"
 
 # ROLE_AT_SITE shape parameters:
 # - site_mode: "group_count" (Dowser: crowd on a block; Hearthwitch: living lane neighbours)
+#              or "group_minion" (Diviner: whether any of a crowd is a Minion, data["yes"])
 #              or "hearth_relay" (Medium: visits a dead victim's hearth and relays one item)
 # - site_group_key: "group" (Dowser) or "nbrs" (Hearthwitch)
 var site_mode: String = "group_count"
@@ -168,6 +170,8 @@ func implicated(d: Dictionary) -> Array:
 		"ROLE_AT_SITE":
 			if site_mode == "group_count":
 				return group_of(d) if d.get("count", 0) > 0 else []
+			if site_mode == "group_minion":
+				return group_of(d) if d.get("yes", false) else []
 		"ROLE_IN_GROUP":
 			if role_target_pool in ["minion", "demon"]:
 				return _role_group_list(d)
@@ -193,6 +197,9 @@ func clears(d: Dictionary) -> Array:
 		"ROLE_AT_SITE":
 			if site_mode == "group_count":
 				return group_of(d) if d.get("count", 0) == 0 else []
+			# Of being a Minion only: any of them may still be the Demon (Michael, Dec 24).
+			if site_mode == "group_minion":
+				return [] if d.get("yes", false) else group_of(d)
 		"ROLE_IN_GROUP":
 			if role_target_pool == "good":
 				return _role_group_list(d)

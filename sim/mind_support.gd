@@ -335,7 +335,7 @@ static func _backed_against(w, s, d, x: Dictionary) -> Dictionary:
 		return {}
 	if p[0] == "info":
 		var e: Dictionary = x.get("entry", {})
-		if str(e.get("role", "")) == "nightwatch" and d.id in e.get("data", {}).get("seen", []):
+		if d.id in Gifts.seen_out(e):
 			return {"key": "back_sighting_against", "kind": "sighting", "id": eid, "src": p[1], "night": int(e.get("day", -1))}
 		if d.id in Gifts.implicated(e):
 			return {"key": "back_reading_against", "kind": "reading", "id": eid, "src": p[1], "night": -1}

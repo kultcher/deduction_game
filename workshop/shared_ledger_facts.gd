@@ -13,6 +13,7 @@ const ReasonAttribution = preload("res://workshop/reason_attribution.gd")
 const Reasoner = preload("res://workshop/reasoner.gd")
 const TimeModel = preload("res://workshop/chronology.gd")
 const SourceDoubt = preload("res://workshop/source_doubt.gd")
+const BurdenCase = preload("res://workshop/burden_case.gd")
 
 ## A lie about me that I know is false (docs/design/lied_about_me.md, part 1): every claim the
 ## listener heard firsthand from its teller that its own knowledge proves false
@@ -83,6 +84,63 @@ static func _firsthand(fact: Dictionary, card: Dictionary, fact_owners: Array, l
 				return true
 	return false
 
+## Who passed a reading on to this listener, if they never heard it from its reader: {passer: when they
+## said it, and "last" when they last did if they said it again}. Empty when they heard it from the reader too, or can't be sure who said it. Any of these
+## people may have made it up, whoever it's about, so where all of them are evil it says nothing of its
+## reader (Michael, Dec 23; seed 3003: the Demon gave the late Nisha a reading they never had, and the
+## real Augur took Nisha for the liar). What the player presents counts as the player heard it.
+static func passers(fact: Dictionary, fact_owners: Array, ledger: Dictionary, presentations: Dictionary, listener_id: String) -> Dictionary:
+	var source: String = str(fact.get("source", ""))
+	if str(fact.get("kind", "")) != "info" or source in ["", "player", "town", "evidence", listener_id]:
+		return {}
+	var out: Dictionary = {}
+	var heard_reading: bool = fact_owners.any(func(o): return str(o).begins_with("reading:"))
+	for owner in fact_owners:
+		var key: String = owner.substr(owner.find(":") + 1)
+		var told: Dictionary = {}
+		if owner.begins_with("reading:"):
+			var receipt: Dictionary = ledger.get(key, {}).get("meta", {}).get("workshop_receipts", {}).get(fact.id, {})
+			told = receipt.get("passed_on", {})   # none: heard from its reader
+		elif owner.begins_with("share:") or owner.begins_with("testimony:"):
+			var teller: String = str(ledger.get(key, {}).get("meta", {}).get("workshop_teller", ""))
+			told = {teller: {"day": int(ledger.get(key, {}).get("day", fact.observed_at.day)), "phase": "evening"}}
+		elif owner.begins_with("claim:"):
+			# Gossip about a named reader tells their gift with the reading, as one receipt (Social._deliver):
+			# the reading's own entry says who it came from (Codex on #1376).
+			if heard_reading:
+				continue
+			var card: Dictionary = ledger.get(key, {}).get("meta", {}).get("workshop_card", {})
+			told = {str(card.get("provenance", {}).get("via", "")): {"day": int(ledger.get(key, {}).get("day", fact.observed_at.day)), "phase": "evening"}}
+		elif owner.begins_with("case:"):
+			var presented: Dictionary = presentations.get(key, presentations.get(int(key) if key.is_valid_int() else key, {}))
+			for receipt in presented.get("evidence", []):
+				if str(receipt.get("id", "")) == str(fact.id):
+					for heard in receipt.get("disclosures", []):
+						_also_told(told, str(heard.get("via", "")), heard.get("at", {}))
+		for via in told:
+			if str(via) in ["", source, "player", "town"]:
+				return {}
+			_also_told(out, via, told[via])
+			_also_told(out, via, told[via].get("last", told[via]))
+		if told.is_empty():
+			return {}
+	return out
+
+## Adds a telling by `via` to `tellings`, {who: when they first said it, and "last" when they last did}.
+static func _also_told(tellings: Dictionary, via: String, at: Dictionary) -> void:
+	var said: Dictionary = Assess.Evidence.stamp(at)
+	var when := func(d: Dictionary) -> int: return Assess.Chronology.tick(d)
+	if not tellings.has(via):
+		tellings[via] = said
+		return
+	var had: Dictionary = tellings[via]
+	var had_last: Dictionary = had.get("last", had)
+	var first: Dictionary = said if when.call(said) < when.call(had) else {"day": had.day, "phase": had.phase}
+	var last: Dictionary = said if when.call(said) > when.call(had_last) else {"day": had_last.day, "phase": had_last.phase}
+	tellings[via] = first.duplicate()
+	if when.call(last) > when.call(first):
+		tellings[via]["last"] = last
+
 ## Premises pass step 2: a presented "X holds secret S" premise (the root, or a premise
 ## inside the case) is the player's word: one card per (X, S), a secret reading of X alone
 ## told by the player, so it counts like any card heard only from them (their credibility
@@ -100,6 +158,8 @@ static func secret_claims(presented: Dictionary) -> Array:
 		if target == "" or mod == "":
 			return
 		var entry = {"target": target, "mod": mod}
+		if BurdenCase.is_holds(conclusion):
+			entry["holds"] = true   # weighed by its evidence (_add_holder_word), not the player's word alone
 		if entry not in out:
 			out.append(entry)
 	for argument in presented.get("arguments", []):
@@ -134,6 +194,9 @@ static func _add_player_words(prepared: Dictionary, presentations: Dictionary, w
 		for claim in secret_claims(presentations[key]):
 			if claim.target not in people or claim.mod not in allowed:
 				continue  # a secret this case can't have says nothing about its worlds
+			if claim.get("holds", false):
+				_add_holder_word(prepared, claim, str(key), presentations[key], owners, added, now)
+				continue
 			var id: String = player_word_id(claim.target, claim.mod)
 			if not owners.has(id):
 				owners[id] = []
@@ -157,6 +220,51 @@ static func _add_player_words(prepared: Dictionary, presentations: Dictionary, w
 			view.cards = view.cards + [card]
 			if id not in prepared.case.cards:
 				prepared.case.cards = prepared.case.cards + [id]
+
+static func holder_word_id(target: String, mod: String) -> String:
+	return "word:holds:%s:%s" % [target, mod]
+
+## "X holds burden B" as a presented case argues it (workshop/burden_case.gd): the push card, held and counted like
+## the player's word above, and the full card, in the view only, which Connections.items reads as context.
+## Two cases arguing the same holder make one word, at the stronger one's strength.
+static func _add_holder_word(prepared: Dictionary, claim: Dictionary, key: String, presented: Dictionary, owners: Dictionary, added: Array, now: Dictionary) -> void:
+	var view: Dictionary = prepared.view
+	# A listener who'd know its own burden isn't told it: own_burden settles that. One it could carry unawares
+	# (the Delusional) it hears about like anyone's.
+	if claim.target == str(prepared.listener.get("id", "")) and claim.mod not in Assess.HIDDEN_BURDENS:
+		return
+	var id: String = holder_word_id(claim.target, claim.mod)
+	var kept: Dictionary = presented.get("burden_strength", {}).get(id, {})
+	var ratio: float = float(kept.get("ratio", 1.0))
+	if ratio < 1.0 - 1e-6:
+		return   # its own evidence says otherwise, so the player's word counts for nothing (Michael, Dec 23)
+	var push: float = BurdenCase.push_odds(float(prepared.listener.get("player_credibility", 0.5)))
+	var full: String = BurdenCase.full_id(id)
+	if not owners.has(id):
+		owners[id] = []
+	if ("case:" + key) not in owners[id]:
+		owners[id].append("case:" + key)
+	if id in added:
+		var worth: float = BurdenCase.reliability_for(ratio * push)
+		if worth > float(prepared.listener.reading_reliability.get(full, 0.0)):
+			prepared.listener.reading_reliability[full] = worth
+			for c in view.cards:
+				if c.id == full:
+					c["rests_on"] = kept.get("new", []).duplicate()
+		return
+	added.append(id)
+	var at: Dictionary = now if not now.is_empty() else {"day": int(view.get("day", 0)), "phase": "morning"}
+	var card = {"id": id, "fact_id": id, "kind": "report", "role": "rumormonger", "source": "player",
+		"testimony_only": true, "player_word": true, "night": -1, "observed_at": at.duplicate(true), "reported_at": at.duplicate(true),
+		"data": {"pair": [claim.target], "secret": claim.mod}, "holds": claim.target,
+		"text": "The Demonologist says %s holds a burden: %s." % [_name(view, claim.target), Assess.C.secret_name(claim.mod)]}
+	var context: Dictionary = card.duplicate(true)
+	context.merge({"id": full, "fact_id": full, "context_only": true, "push": id, "rests_on": kept.get("new", []).duplicate()}, true)
+	prepared.listener.reading_reliability[id] = BurdenCase.reliability_for(push)
+	prepared.listener.reading_reliability[full] = BurdenCase.reliability_for(ratio * push)
+	view.cards = view.cards + [card, context]
+	if id not in prepared.case.cards:
+		prepared.case.cards = prepared.case.cards + [id]
 
 static func _root_type(presented: Dictionary) -> String:
 	for argument in presented.get("arguments", []):

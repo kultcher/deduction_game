@@ -8,9 +8,11 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. Where cards ask their questions (section 3):
-24 December 2026, against `dc47cc2d`. The premise menu (section 1): 23 December
-2026, against `4e789129`. A night's account asks nothing
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. Readings heard only
+second-hand (section 2): 24 December 2026, against `168bf0e7`. One premise to a tab (section 5):
+24 December 2026, against `main` with #1378 and #1383. Where cards ask their questions (section 3):
+24 December 2026, against `dc47cc2d`. The premise menu and "holds a Burden"
+(section 1): 24 December 2026, against `f00928eb`. A night's account asks nothing
 (section 3): 22 December 2026, against `37c293fd`. What a Warden's
 save is worth (section 4): 22 December 2026, against `a8bf2917`. A lying Lamplighter's spare
 counts (section 4): 22 December 2026, against `main` with #1262. What a Revenant's curse
@@ -27,7 +29,8 @@ The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Cha
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
 2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209. Reading confirmations, an echo of the hanging and the smaller trust (section 2, memory): 21 December 2026, against `main` after #1229 with `claude/lantern-echo-trust`. Doubt allowances: the watch reports, "I was home" and the summons (section 4): 22 December 2026, against `main` at `6d1a2f22`. What evil has said at this meeting (section 2): 22 December 2026, against `main` after #1262. A “suspicious” case about the listener (section 1): 23 December 2026, against `main` at `59d402bb` with #1296. Evil's inference over an Archivist (section 2): 23 December 2026, against `main` after #1291. Evil's memory of a hinted family (section 2): 23 December 2026, against `main` after #1300. A Warden's saves told to the town (section 2): 23 December 2026, against `main` at `e007299e`. Blaming a stolen face (section 4): 23 December 2026, against `main` at `72715095` with #1316. A Confessor's reading read with its night (section 2): 23 December 2026, against `main` at `40f6acb9`. A Confessor's own summons (section 4): 23 December 2026, against `main` at `14df25fc`. One's own stolen face, and a known dead Changeling (section 4): 23 December 2026, against `main` at `14df25fc`. A witness's own window alibi (section 4): 23 December 2026, against `main` at `97d666b7`. A reading pressed on a nominee
 at the podium (card answers): 24 December 2026, against `c4da6c94`. What evil has been told in private, and who it takes for
-the Augur (section 2): 24 December 2026, against `936b23b7`.
+the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sections 3 and 4): 24 December 2026, against
+`92f47a5a` with #1401.
 
 ## Keeping this current
 
@@ -45,8 +48,9 @@ would give. A pure refactor with identical behaviour needs no entry.
 ## Quick answers
 
 1. **Premises matter unevenly.** Alignment premises centre a case on their subject.
-   “Suspicious” also halves the stored case's joint weight and adds pressure. “Marked” and
-   “carries a hidden burden” add the player's word as a secret claim. “Readings don't fit
+   “Suspicious” also halves the stored case's joint weight and adds pressure. “Holds a
+   Burden” adds the player's word that X holds it, as strong as the case's own new evidence
+   plus a small push. “Readings don't fit
    together” creates a group reading challenge. “Was turned” mainly changes the scoped
    question the listener answers.
 2. **Attention now reaches belief, but never removes a card.** Every held card still counts,
@@ -68,9 +72,9 @@ would give. A pure refactor with identical behaviour needs no entry.
 ## 1. Premises: which ones matter?
 
 The player-facing premise menu is `LIVE_TYPES` less `OFF_MENU` in `ui/live_case_workshop.gd`: evil,
-suspicious, good, Demon, hidden burden, turned, and Marked, plus supporting evidence with no
-claim. “Is not the Demon” and “readings don't fit together” came off the menu on Dec 23 (Michael);
-a premise that already holds one keeps it, and old cases still evaluate as below. Other conclusion types still exist
+suspicious, good, Demon, turned, and holds a Burden, plus supporting evidence with no
+claim. “Is not the Demon” and “readings don't fit together” came off the menu on Dec 23 (Michael), and
+“holds a Burden” replaced “is Marked” and “carries a hidden burden”; a premise that already holds one keeps it, and old cases still evaluate as below. Other conclusion types still exist
 internally for direct claims, challenges, and saved cases; they are not all Workshop
 premises.
 
@@ -85,8 +89,9 @@ applicable), and the claim recorded against the player's track record.
 | **Is good** | Centres on the subject. | Good track-record claim. If agreement is at least 0.5, it can steer protection preference toward the subject. |
 | **Is the Demon** | Centres on the subject, like “evil”. | Asks the narrower Demon question in the scoped assessment; evil-leaning track-record claim. It does not make the same cards weigh more than under “evil”. |
 | **Is not the Demon** (off the menu) | Centres on the subject. | Asks the narrower clearing question. No protection preference and no alignment track-record entry. |
-| **Is Marked** | No centring. Adds a “player's word” secret claim at the player's credibility, and that claim sits as context beside readings naming the subject. | Secret track-record claim. If the subject already claimed Marked, the player's word is scaled by 0.70 so endorsement is not an independent witness. |
-| **Carries a hidden burden** | Same player-word mechanism as Marked. The menu currently offers the hidden burden Delusional. | Secret track-record claim; no centring. |
+| **Holds a Burden** | No centring. Names X and one of the script's burdens (`workshop/burden_case.gd`). When the case is heard, two joint judgements say how far its new cards move that listener's chance that X is the holder. The word then counts by itself for only a small push from the player's credibility (about 3% to 5% at the usual credibility), and at the case's full strength as context beside readings, nights and claims that name X or anyone else who has claimed a burden. A group that holds or reads one of the case's new cards gets the push alone, so nothing counts twice. If the case's own cards argue against X, there is no word at all. | Backing one claimant tells against the others. Secret track-record claim. Answered as “is Marked” was, except the Delusional, answered as “carries a hidden burden” was. |
+| **Is Marked** (off the menu) | No centring. Adds a “player's word” secret claim at the player's credibility, and that claim sits as context beside readings naming the subject. | Secret track-record claim. If the subject already claimed Marked, the player's word is scaled by 0.70 so endorsement is not an independent witness. |
+| **Carries a hidden burden** (off the menu) | Same player-word mechanism as Marked. | Secret track-record claim; no centring. |
 | **Readings don't fit together** (off the menu) | No centring. Compiles into a group reading challenge over the subject's linked readings. | The chosen cause routes blame: lying toward the reader, impairment toward Poisoner candidates, Delusional toward clearing the reader. A challenge the evidence rejects can cost rapport. |
 | **Was turned** | No centring, player-word card, protection preference, or track-record entry. | Changes the scoped historical question, reply, and presentation rapport check. |
 | **Supporting evidence** | No claim and no centring target of its own. Its linked cards enter the root case. | Organisation only. |
@@ -357,8 +362,11 @@ Recency is attention-only (`sim/recency.gd`):
   clears), and whether and why it broke off. A refusal is remembered too, so it never draws again.
   While a commitment stands and a Poisoner lives, the Poisoner leans to them (not on a night the gift
   is idle) and the Demon spares them. It ends when a reading from a poisoned night still came out true
-  against evil, the gift is spent for good, or evil takes them for Delusional. Evil's choices only: no
-  good mind's beliefs change.
+  against evil, the gift is spent for good, or evil takes them for Delusional. A Night Watch and a Confessor
+  count too (Michael, Dec 23): evil judges a Night Watch's list by where its own people were that night, and a Confessor's
+  reading by whom it names, or by whether any of evil's use the place when it can't remember
+  (`FabricationCheck.keep_true`, from `evil_plan.team_then`). Neither makes evil take them for Delusional. Evil's
+  choices only: no good mind's beliefs change.
 - **The family of a gift someone hinted at** (Michael, Dec 22; Codex on #1308): evil told a hint in private
   remembers which family it named, on its record of the threat, and teammates pool it. It's read only when an
   evil soul drops a Lamplighter bluff, having learned a Night Watch is in play, and has to guess at another
@@ -381,6 +389,11 @@ Recency is attention-only (`sim/recency.gd`):
   tie (common: many have no view of one teller or the other). Third parties lose no trust in either
   teller; the teller and the answerer, each told otherwise by the dead, doubt each other through the
   swap rule. Lantern reviewed the weighing (Dec 21).
+- **A reading heard only second-hand** (`SharedLedger.passers`; Michael, Dec 23): each hearing records
+  whether it came from the reader or who passed it on. A listener who never heard it from the reader
+  allows that everyone who passed it on is evil and made it up; then it says nothing of its reader. One
+  honest passer is enough to make it real. Night Watch lists, Lamplighter counts, Monitor reports and
+  Confessor summonses are doubted the same way in the movement model, as their passer's word.
 - **A dead soul's reading, swapped** (`Social.dead_reading_swap`; Michael, Dec 20; smarter evil 3.3):
   a dead soul's reading passed on, by gossip or at the meeting's late relay, is checked against the
   one that soul told this listener itself (its firsthand hearsay, same night and gift). If they
@@ -456,7 +469,9 @@ Recency is attention-only (`sim/recency.gd`):
 
 Most on-card answers are the player's theory, not evidence:
 
-- who registers in a pair or group;
+- who registers in a pair or group, or who in a Diviner's crowd was the Minion (experimental). A Diviner's "yes" takes
+  anyone there who could have been one that day, or "because Marked"; its "no" asks nothing. Several can be picked only if
+  all of them could be Minions at once, so after a hanging a Scion could have followed, not both the hanged soul and today's Demon;
 - which blocks or residents a counting reading names;
 - who registered as Marked;
 - a Seer registration cause;
@@ -610,6 +625,16 @@ not NPC memory of the answer as a fact.
   not only for whoever claimed it by name: a Rumormonger never holds a burden alone, and the Unrequited
   never has a night-walking gift (`ScriptDef.PLACEMENT_RULES`). The judge weighs worlds in groups, and
   every world in a group is now possible or impossible alike (`test_grouped_worlds`).
+- **With the Vindictus on the script, a night after a hanging may have been one nobody could be seen on** (experimental;
+  Michael, Dec 24; `workshop/dark_nights.gd`, `LiveActivity._dark_mix`). In worlds where the hanged soul was a Minion, an empty
+  watch or lookout says nothing, and a good soul can't have seen anyone out, or seen a neighbour stay in. A Marked soul brings it at
+  the usual 65%. Where a Scion could have risen, it's even odds that the hanged soul was the Demon and the night an ordinary one.
+  Nobody is told of such a night. Counts, the Confessor's call, the Monitor's nights and traces are read as ever. A
+  watch that saw nobody no longer clashes with a gift that took someone there on such a night, but still does with someone who
+  says they saw a person there. With two Demons on the script, which it is counts as one fact for the whole game.
+- **A Wakeman's reading** (experimental; Michael, Dec 24; `workshop/watch_reports.gd`) is a Night Watch list about one person. "Was there"
+  weighs on them as a list naming them, "wasn't" as one leaving them out, and neither says anything of others. "Wasn't there" is
+  never told of a stolen face, so a Changeling doesn't soften it. An evil Wakeman's word is contested as any sighting is.
 - **A Night Watch list or Monitor report** is doubted only as far as its watcher may have been
   poisoned or Delusional (Michael, Dec 21). The flat 8% error on top is gone
   (`SourceDoubt.unmixed_error` covers the ones not weighed whole). From a watcher taken for evil, a
@@ -641,8 +666,8 @@ not NPC memory of the answer as a fact.
 - **Someone seen out may blame a stolen face themselves** (Michael, Dec 22), before the town as in private.
   It's a guess: no card, and it moves no belief beyond their "I was home". They remember the answer they gave
   for that night and keep to it, and they don't go on to call the witness a liar for it. They don't say it once they really know the
-  Changeling was dead by then: their own Gravedigger's or Executor's reading, or one from someone publicly
-  proven good (`Confront.town_blames_face`, `Confront.knows_changeling_dead`).
+  Changeling was dead by then: their own Gravedigger's or Executor's reading, or one heard from someone publicly
+  proven good, from that person's own mouth: one passed on doesn't count, even said before the town (`Confront.town_blames_face`, `Confront.knows_changeling_dead`).
 
 - **"I saw my own face"** (Michael, Dec 22). A witness who met the Changeling wearing their face is
   certain of it; anyone they tell believes it as far as they trust them, and someone who doesn't trust them
@@ -657,12 +682,21 @@ not NPC memory of the answer as a fact.
   doors, once they've owned the walk. On trial or answering a case before the town, at once when that's where they own it. In private, they tell the player when asked about that night. Reported seen
   out that night, they answer with it every time. Evil that was out on work it can't explain may say it too, on 1 in 4 of those nights
   and once a game at most, with no Changeling of its own alive (`sim/own_face.gd`).
-- **Once the Changeling is really known to be dead, later nights have no stolen faces** (Michael, Dec 22):
+- **Once the Changeling is really known to be dead, later nights have hardly any stolen faces** (Michael, Dec 22 and 23):
   by the listener's own Gravedigger or Executor reading, or one from someone publicly proven innocent.
   Anyone else's word leaves the faces as they were. (`mark_faces_end` in `workshop/live_activity_profiles.gd`.)
+  A stolen face is then only as likely as that reading is to be wrong: its gift may have been poisoned or Delusional, and
+  where only the Demon's visit speaks for the reader, there's the usual 5% that they're evil. Someone a Martyr died for has no
+  such 5%.
 
 Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_evidence.gd`, `WorkshopBridge.capture` in
 `game/workshop_bridge.gd`, `LiveAssessment.prepare`, and `CaseEval.evaluate`.
+
+- **A Diviner's reading (experimental; Michael, Dec 24).** A "yes" fits a town where someone in the crowd was a Minion, or
+  Marked and registering as one (65%, the judge's usual rate). The Demon never counts, so a "no" leaves everyone there as
+  likely to be the Demon as before. Someone the Revenant turned doesn't count. A Scion counts until it rises: when
+  someone evil was hanged after the reading, the judge accepts it if it fits either today's Demon or the hanged soul having been the
+  Demon that day, without weighing how likely the rise was. Anchors: `SolverKernel.CrowdHeldMinion`, `Solver._crowd_minion_holds`.
 
 ### Must be explicit
 
@@ -686,7 +720,15 @@ teller.
 
 ## 5. Interlinked premises
 
-There are two link shapes that get called interlinking:
+**A player can't make these any more (Michael, Dec 23).** Each Workshop tab holds one case with exactly one premise
+(`CanvasModel.one_premise`, on in the live editor), so there's no second premise to link. They remain in:
+
+- **Cases filed before tabs.** A filed case keeps its nested form, and is still judged as below.
+- **Drafts from before tabs.** They open as one tab a premise (`split` in `workshop/canvas_tabs.gd`). A supporting
+  premise's cards are linked straight into the main one, and it also gets its own tab. A filed case opened
+  without its saved canvas is flattened the same way (`rebuild`).
+
+The two link shapes that got called interlinking:
 
 - **Supporting premise → root premise.** The supporting branch's cards are endorsed and
   enter the root case. The supporting conclusion is assessed as a scoped claim, and the
@@ -721,14 +763,40 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Slated / not built
 
-- **Helper text for interlinked premises:** slated as a clarity change only. As of the
-  verified base, the canvas has the “given <premise>” link label, but no extra helper text
-  on the cards explaining that the link is organisational rather than conditional.
+- **Helper text for interlinked premises:** no longer needed. Players can't link premises since Workshop tabs
+  (section 5).
 - **Full conditional Test-juror reporting** for a premise → card link remains later work in
-  `BACKLOG.md`. It would need new juror machinery.
+  `BACKLOG.md`. It would need new juror machinery, and a way to make such a link, which tabs took away.
 
 ## Change log
 
+- **2026-12-24 (a lying Veteran or Sexton; Michael, Dec 24):** A Veteran's block was read as word of where the Demon lives even in
+  towns where the Veteran is evil, and two Sextons' clashing nights counted against every town. → What someone evil told says
+  nothing there. `test_second_hand_readings`. (#1407)
+- **2026-12-24 (nights nobody can be seen on, experimental; Michael, Dec 24):** With the new Vindictus on the script, an empty watch
+  or lookout counted in full after a Minion's hanging, though nobody could be seen. → Each night after a hanging is weighed
+  both ways, by whether the hanged soul was a Minion. Other scripts are unchanged. `test_vindictus_judge`.
+- **2026-12-24 (the Wakeman, experimental; Michael, Dec 24):** New: a gift that says of one person whether they were out on a
+  block that night. It weighs on that person as a Night Watch list would, and says nothing of anyone else: which person it
+  names isn't read as a hint. A broken one is untrue rather than empty, so it is wrong as often as its gift may be broken. On
+  experimental scripts only. `test_wakeman_judge`.
+- **2026-12-24 (an invented Night Watch list; Michael, Dec 23):** A Night Watch list heard only second-hand
+  still counted in full through who was out that night. → It can be the invention of whoever passed it on,
+  over what it says of them too. The same for a Confessor's summons, a Lamplighter's
+  count and a Monitor's report. Each unnamed teller also keeps their own times.
+  `test_second_hand_readings`, `test_contest_batch_parity`. (#1406)
+- **2026-12-24 (the Diviner, experimental; Michael, Dec 24):** New: a gift that says only whether a crowd held a Minion. A yes
+  fits a Minion or a Marked soul there; the Demon never counts, so a no clears nobody of being the Demon; a Scion counts until
+  it rises. On experimental scripts only. `test_diviner_judge`. (#1401)
+- **2026-12-24 (a dead Changeling, softer; Michael, Dec 23):** Once a trusted reading named a dead soul as the Changeling, later
+  nights had no stolen faces at all. → They have as many as that reading may be wrong. `test_own_face_judge`. (#1405)
+- **2026-12-24 (a reading heard only second-hand; Michael, Dec 23; seed 3003):** A reading someone passed
+  on was taken as its reader's own words, so evil's invention for the dead was blamed on the dead. →
+  Where everyone who passed it on is evil, it says nothing of its reader. `test_second_hand_readings`. (#1376)
+- **2026-12-24 (one premise to a tab; Michael, Dec 23):** A Workshop could hold several premises, linked to each
+  other or to cards. → Each tab holds one case with one premise, so premises can't be linked. Old drafts are split,
+  a tab each, and cases already filed are judged as they were. Weighing is unchanged. `test_workshop_tabs`,
+  `test_canvas_tabs`. (#1378, #1383)
 - **2026-12-24 (what evil hears in private counts as in public; Michael, Dec 23):** Evil kept a separate list, worth up to 3
   points, for what it was told in private, and a Hot on the Demon only added a little to whoever was near it. → A gift told in
   private weighs as a claimed one, a suspicion as an accusation (for the Demon only), and nothing else told in private
@@ -1041,3 +1109,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - 2026-12-24, a simpler gold outline (Michael, Dec 23): every unmade choice was tried and graded to see whether it
   would change the case, which froze the Workshop for seconds. → It shows wherever a choice can matter, with no
   grading. No belief changes. Verified with `test_case_choices`.
+- 2026-12-24, "X holds a Burden" (Michael, Dec 23): "is Marked" and "carries a hidden burden" counted only the
+  player's credibility, however good or poor the case, and backing one claimant did nothing to a rival. → One premise
+  for any burden on the script, as strong as the case's new evidence plus a small push from the player's word, and
+  counted against anyone else who claims a burden. The two old premises are off the menu and still evaluate.
+  Verified with `test_holds_burden`.

@@ -439,6 +439,170 @@ static func dry_vote(w, v, nominee: String, nominator: String = "", player_yes =
 		return {"yes": cast, "margin": null, "parts": {}, "evil": false, "early": true}
 	return {"yes": bool(vp.get("yes", false)), "margin": float(vp.get("margin", 0.0)), "parts": vp.get("parts", {}), "evil": false}
 
+# ---------------------------------------------------------------- raised hands (presentation)
+
+## Who raises a hand before the count (Michael, Dec 23; docs/design/voting.md, step 1): ids in the
+## order the hands go up, the nominator's first, then the surest. Someone well past their bar
+## (Tuning.Meeting.EARLY_HAND_MARGIN) whether the Demonologist votes yes or no. The nominator's hand
+## is up whatever their margin, unless they may vote no. Evil raises one only when its good self
+## would and its real vote is a sure yes however the count goes.
+##
+## For the screen only, called once the vote is open. It decides nothing and leaves no trace: no
+## draw, no log entry, no belief refresh and no field on the meeting (golden compares that record).
+## It reads beliefs as they stand, and the vote refreshes them first, so now and then someone thinks
+## again: the screen takes that hand down as the count reaches them.
+static func early_hands(w) -> Array:
+	var nm: Dictionary = w.meeting.get("pending", {})
+	var nominee: String = str(nm.get("nominee", ""))
+	if not w.by_id.has(nominee):
+		return []
+	var by: String = str(nm.get("by", ""))
+	# A scripted vote (the tutorial): nobody up early who then votes no.
+	var scripted = _scripted_case().scripted_yes(w, nominee, false)
+	if scripted != null:
+		var also: Array = _scripted_case().scripted_yes(w, nominee, true)
+		scripted = scripted.filter(func(id): return id in also)
+	var found: Array = []   # [[margin, place in the order, id]]
+	_untraced(w, func():
+		var order: Array = w.vote_order(nominee)
+		for i in range(order.size()):
+			var id: String = str(order[i])
+			if id == nominee or not w.by_id.has(id) or (scripted != null and not (id in scripted)):
+				continue
+			var v = w.by_id[id]
+			var m: float = _sure_margin(w, v, nominee, by, scripted != null)
+			if id == by and (m >= 0.0 or scripted != null):
+				found.append([INF, i, id])
+			elif m >= Tuning.Meeting.EARLY_HAND_MARGIN:
+				found.append([m, i, id]))
+	found.sort_custom(func(a, b): return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
+	return found.map(func(f): return f[2])
+
+
+static func _scripted_case():
+	return load("res://sim/scripted_case.gd")
+
+
+## How far past their bar `v` is, on the worse for the nomination of the player's two votes; -INF when
+## a yes isn't sure. An evil voter's is its good self's. `scripted`: the script casts the vote, so only
+## how sure they look counts.
+static func _sure_margin(w, v, nominee: String, by: String, scripted: bool) -> float:
+	var mind = v
+	if v.is_evil():
+		if not scripted and not _evil_surely_yes(w, v, nominee, by):
+			return -INF
+		if v.id == by and not scripted:
+			return 0.0   # it follows through on its own nomination, or its good self does
+		mind = v.shadow
+		if mind == null:
+			return -INF
+	# Someone who fears the Revenant's curse isn't sure. Their score would also need a Demon chance no
+	# one has worked out since the last refresh, a second or so of waiting as the vote buttons appear.
+	if w.living().size() > 4 and revenant_curse_feared(w, mind, nominee):
+		return -INF
+	var least: float = INF
+	for player_yes in [false, true]:
+		w.meeting["player_votes_no"] = not player_yes
+		if not scripted and MartyrDeclare.holds_vote(w, mind, nominee, by) != "":
+			return -INF
+		var score: Dictionary = threshold_score(w, mind, nominee, by, player_yes)
+		least = minf(least, float(score.total) - float(score.need))
+	return least
+
+
+## Whether evil `v`'s real vote (`_vote_impl`) is yes however the count goes and whatever it draws.
+static func _evil_surely_yes(w, v, nominee: String, by: String) -> bool:
+	# With every draw against it: whether a Martyr bluffer means to declare may not be drawn yet.
+	var holds: bool = _with_draws(w, 0.0, func(): return MartyrDeclare.holds_vote(w, v, nominee, by) != "")
+	if holds:
+		return false
+	var scion_safe: bool = Evil.scion_fallback_active(w)
+	if C.is_demon(w.by_id[nominee].role) and not scion_safe:
+		return false
+	if Evil.said_side(w, v, nominee) == "for":
+		return false
+	var mate: bool = Evil.is_teammate(w, v, nominee)
+	if v.id == by and not mate:
+		return true
+	if v.shadow == null:
+		return false
+	if w.living().size() > 4 and revenant_curse_feared(w, v.shadow, nominee):
+		return false   # as in _sure_margin
+	# Its good self has to vote yes too; then a yes is sure if evil's own choice is yes with no votes in
+	# and every draw against it, or if it wouldn't break cover for a no even at the most it could gain.
+	for player_yes in [false, true]:
+		w.meeting["player_votes_no"] = not player_yes
+		var score: Dictionary = threshold_score(w, v.shadow, nominee, by, player_yes)
+		if float(score.total) < float(score.need):
+			return false
+	if _with_draws(w, 1.0, func(): return Evil.evil_vote(w, v, nominee, 0, false)):
+		return true
+	var stakes: float = 0.3
+	if mate or C.is_demon(w.by_id[nominee].role):
+		stakes = Evil.teammate_value(w, nominee)
+	return not evil_override(w, v, "vote", stakes, 0.6, "whether its yes is sure")
+
+
+## `f` with every decision draw fixed at `draw`, and only for `f`: the next voter is looked at with the
+## draws as they were (Codex on #1390).
+static func _with_draws(w, draw: float, f: Callable) -> bool:
+	var was: Callable = w.decision_draw_override
+	w.decision_draw_override = func(_d, _p, _who, _topic, _target, _event, _draw, _n): return draw
+	var out: bool = f.call()
+	w.decision_draw_override = was
+	return out
+
+
+## Who wavers as the count reaches them (Michael, Dec 23; the same note): {id: 0 to 1, how plainly it
+## shows, from low Composure}. Those nearest their bar on either side, within
+## Tuning.Meeting.WAFFLE_MARGIN, at most WAFFLERS_MAX. Never the nominator, whom the game nudges just
+## over their own bar. `res`: the finished vote (vote_pending); an evil voter's margin there is its
+## good self's. A scripted vote keeps no margins, so nobody wavers.
+static func wafflers(w, res: Dictionary) -> Dictionary:
+	var near: Array = []
+	var parts: Dictionary = res.get("voter_parts", {})
+	var order: Array = res.get("order", [])
+	for i in range(order.size()):
+		var id: String = str(order[i])
+		if id in [str(res.get("by", "")), str(res.get("nominee", ""))] or not parts.has(id) or not w.by_id.has(id):
+			continue
+		var m: float = absf(float(parts[id].get("margin", INF)))
+		if m < Tuning.Meeting.WAFFLE_MARGIN:
+			near.append([m, i, id])
+	near.sort_custom(func(a, b): return a[0] < b[0] if a[0] != b[0] else a[1] < b[1])
+	var out: Dictionary = {}
+	for f in near.slice(0, Tuning.Meeting.WAFFLERS_MAX):
+		out[f[2]] = clampf(1.0 - trait_of(w.by_id[f[2]], "composure"), 0.0, 1.0)
+	return out
+
+
+## Run `f` with the world put back exactly as it was: its random stream, meeting, evil's plan
+## and log. The meeting and the plan are swapped for copies, so whoever holds the real ones
+## (the pending nomination) still does.
+static func _untraced(w, f: Callable) -> void:
+	var rng_state = w.rng.state
+	var meeting_was: Dictionary = w.meeting
+	var plan_was: Dictionary = w.evil_plan
+	var log_size: int = w.dlog.entries.size()
+	var log_seq = w.dlog._seq
+	var was_detailed: bool = w.dlog.detailed
+	var was_feed = w.dlog.live_feed
+	var was_echo: bool = w.dlog.echo
+	w.meeting = meeting_was.duplicate(true)
+	w.evil_plan = plan_was.duplicate(true)
+	w.dlog.detailed = false
+	w.dlog.live_feed = null
+	w.dlog.echo = false
+	f.call()
+	w.rng.state = rng_state
+	w.meeting = meeting_was
+	w.evil_plan = plan_was
+	w.dlog.entries.resize(log_size)
+	w.dlog._seq = log_seq
+	w.dlog.detailed = was_detailed
+	w.dlog.live_feed = was_feed
+	w.dlog.echo = was_echo
+
 ## Whether a case catches `target` in a home lie: among `ids`, their own "I was home"
 ## for a night and something that puts them out that night (a sighting, a Night Watch
 ## report, their own walking gift's reading). The judge's own dispute rule

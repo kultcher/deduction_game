@@ -249,10 +249,10 @@ static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
 		var nd0: int = int(f.get("day", -1))
 		if str(f.get("kind", "")) == "sighting" and int(f.get("phase", -1)) == C.NIGHT and f.get("subject", []).size() == 1:
 			named.append([str(f.subject[0]), nd0, str(f.get("block", "")), {"kind": "sighting", "night": nd0, "block": str(f.get("block", ""))}])
-		elif str(f.get("kind", "")) == "info" and str(f.get("role", "")) == "nightwatch" and not f.has("phase") and f.get("data") is Dictionary:
-			var seen: Array = f.data.get("seen", [])
+		elif str(f.get("kind", "")) == "info" and not f.has("phase") and f.get("data") is Dictionary and not Gifts.seen_out(f).is_empty():
+			var seen: Array = Gifts.seen_out(f)
 			for x in seen:
-				named.append([str(x), nd0, str(f.data.get("block", "")), {"kind": "nightwatch", "night": nd0, "block": str(f.data.get("block", "")), "seen": seen.duplicate()}])
+				named.append([str(x), nd0, str(f.data.get("block", "")), {"kind": "nightwatch", "role": str(f.role), "night": nd0, "block": str(f.data.get("block", "")), "seen": seen.duplicate()}])
 		# Anyone who saw the one named somewhere else that night (Michael, Dec 12): caught lying
 		# about someone else, it answers on the spot too. Evil, as its good self would: never about a
 		# teammate (its cover never saw them), never against one.
@@ -1306,10 +1306,10 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 				weights[x] = ReasonAttribution.score_reading_entry_in_world(w, n.id, e, x)["strength"]
 			w.public_event("reading", implicated(e), n.id, {"weights": weights, "reading": Gifts.identity(n.id, e)})
 			w.public_event("clear", Gifts.clears(e), n.id)
-			if str(e.get("role", n.claimed_role)) == "nightwatch":
+			if str(e.get("role", n.claimed_role)) in ["nightwatch", "wakeman"]:
 				var nw_day: int = int(e.get("day", -1))
 				var nw_blk: String = str(e.get("data", {}).get("block", ""))
-				for seen_id in e.get("data", {}).get("seen", []):
+				for seen_id in Gifts.seen_out(e):
 					n.told_to["town|sighting:%s:%s:%d:%d:%s" % [n.id, str(seen_id), nw_day, C.NIGHT, nw_blk]] = true
 			shared_this_turn.append(e)
 			# Anyone the reading names who knows it's false about them (caught lying): caught_lying

@@ -110,9 +110,11 @@ var player_ward = ""
 var ward_saves: Array = [] # Player-only aftermath, recorded only when their sigil stops an attack.
 var ward_nights: Dictionary = {} # night -> the NPC the Demonologist warded (its thanks at the next meeting)
 var stock_beat_day: int = -1     # the day the meeting took stock of a hanging (once a game; Michael, Dec 18), -1 before
+var wake_block: String = ""    # where the Wakeman walks tonight, "" when nowhere
 var confessor_loc: String = "" # tonight's summons place (the Confessor rework), "" when none
 var player_vigil = ""
 var player_vigil_seen: Array = []
+var dark_nights: Dictionary = {}  # night -> {hanged, marked}: nobody could be seen out (the Vindictus)
 ## A scripted case (the tutorial): what it fixes instead of rolling. Empty for every ordinary case
 ## (sim/scripted_case.gd).
 var scripted: Dictionary = {}
@@ -251,8 +253,11 @@ func evil_team() -> Array:
 
 ## The NPC holding a role who's alive, or null.
 func living_with_role(r: String):
-	var n = npc_with_role(r)
-	return n if n != null and n.alive else null
+	# The living one: a Scion takes the hanged Demon's role, so two people can share it.
+	for n in npcs:
+		if n.role == r and n.alive:
+			return n
+	return null
 
 ## Gifts that read people see a Marked townsfolk as evil (or the demon) half the time.
 func registers_evil(n) -> bool:

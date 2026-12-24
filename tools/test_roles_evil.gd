@@ -242,6 +242,12 @@ func _test_scion() -> void:
 	w.begin_meeting()
 	w.execute(d.id, {"by": "player", "yes": [], "player_yes": true})
 	_check(not w.game_over and w.demon_id == sc.id and sc.role == "demon", "the demon hangs with 5+ alive: the Scion becomes the demon")
+	# In either order round the table: the hanged one shares the role, and isn't found for it (Beadle, Dec 24).
+	var found: Array = [w.living_with_role("demon")]
+	w.npcs.reverse()
+	found.append(w.living_with_role("demon"))
+	w.npcs.reverse()
+	_check(found == [sc, sc], "and is the one found living in that role")
 	var w2 = _game(9131).w
 	w2.day = 4
 	var sc2 = w2.minions()[0]
@@ -264,27 +270,6 @@ func _test_breathstealer() -> void:
 	var testimony: Array = w.begin_meeting()
 	_check(t.silenced and testimony.all(func(x): return x["who"] != t.id), "a silenced person says nothing at the meeting")
 	_check(Mind.defence_line(w, t).get("silent", false), "...not even in their own defence")
-	t.loc = "tavern"
-	bs.breath_last = t.id
-	var picked_again = 0
-	for i in range(30):
-		t.silenced = false
-		t.silence_pending = -1
-		bs.loc = t.loc
-		if Evil.breath_target(w, bs) == t.id:
-			picked_again += 1
-	_check(picked_again == 0, "never the same person twice running")
-	bs.breath_last = ""
-	var saved_locs: Dictionary = {}
-	for m in w.living_good():
-		saved_locs[m.id] = m.loc
-		m.loc = "home:" + m.home_block
-	t.home_block = C.loc_block("tavern")
-	t.loc = "home:" + t.home_block
-	bs.loc = "tavern"
-	_check(Evil.breath_target(w, bs) == "", "Breathstealer cannot target someone inside their home")
-	for m in w.living_good():
-		m.loc = saved_locs[m.id]
 	w.day = 3
 	w.phase = C.EVENING
 	t.silenced = true

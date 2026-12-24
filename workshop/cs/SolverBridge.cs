@@ -485,12 +485,13 @@ public partial class SolverBridge : RefCounted
         int[] whoIndices,
         double[] factors,
         int[] stmtTicks,
+        int[] passers,
         bool hasCurse,
         int curseFrom,
         int curseUntil) =>
         RoleConstraintsKernel.BluffWeightsFactors(
             SolverContext.ResolveWorlds(universeHandle, subsetIndices, fallbackWorlds),
-            whoIndices, factors, stmtTicks, hasCurse, curseFrom, curseUntil);
+            whoIndices, factors, stmtTicks, passers, hasCurse, curseFrom, curseUntil);
 
     public static double[] RoleBluffWeightsTemporalByHandle(
         int universeHandle,
@@ -635,6 +636,7 @@ public partial class SolverBridge : RefCounted
         double[] baseDoubles,
         int[] cardRemoveMask,
         int[] cardCursedMask,
+        int[] cardPassers,
         bool delayedDemon,
         int[] guardNights,
         int[] guardTargets,
@@ -646,7 +648,7 @@ public partial class SolverBridge : RefCounted
             nwErr, goodOwnAlibiOut, stayHomeAlibiOut,
             faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, baseCardReportErrs, cardMeta,
             baseCardCount, summonOffset, summonCount, nextIncTok, baseInts, baseDoubles,
-            cardRemoveMask, cardCursedMask,
+            cardRemoveMask, cardCursedMask, cardPassers,
             delayedDemon, guardNights, guardTargets, altQueries, outQueries, outPrivCards);
 
     public static double[] LiveComputeScionSplitsBatch(
@@ -683,11 +685,14 @@ public partial class SolverBridge : RefCounted
             baseCardCount, summonCount, baseInts, baseDoubles,
             delayedDemon, guardNights, guardTargets, execDays, sceneQueries);
 
-    public static void LiveAttachListMix(int factorHandle, int watcher, double broken, double altScale, bool toldCursed, int nextHandle, int altHandle, int omenMask) =>
-        LiveActivityKernel.AttachListMix(factorHandle, watcher, broken, altScale, toldCursed, nextHandle, altHandle, false, false, omenMask);
+    public static void LiveAttachListMix(int factorHandle, int watcher, double broken, double altScale, bool toldCursed, int nextHandle, int altHandle, int omenMask, int passers) =>
+        LiveActivityKernel.AttachListMix(factorHandle, watcher, broken, altScale, toldCursed, nextHandle, altHandle, false, false, omenMask, passers);
 
-    public static void LiveAttachCountMix(int factorHandle, int watcher, double broken, double altScale, bool toldCursed, int nextHandle, int altHandle, bool soundZero, int omenMask) =>
-        LiveActivityKernel.AttachListMix(factorHandle, watcher, broken, altScale, toldCursed, nextHandle, altHandle, true, soundZero, omenMask);
+    public static void LiveAttachDarkMix(int factorHandle, int nextHandle, int altHandle, int[] ints, double[] doubles) =>
+        LiveActivityKernel.AttachDarkMix(factorHandle, nextHandle, altHandle, ints, doubles);
+
+    public static void LiveAttachCountMix(int factorHandle, int watcher, double broken, double altScale, bool toldCursed, int nextHandle, int altHandle, bool soundZero, int omenMask, int passers) =>
+        LiveActivityKernel.AttachListMix(factorHandle, watcher, broken, altScale, toldCursed, nextHandle, altHandle, true, soundZero, omenMask, passers);
 
     public static void LiveAttachGuards(int factorHandle, int[] ints, double[] doubles) =>
         LiveActivityKernel.AttachGuards(factorHandle, ints, doubles);

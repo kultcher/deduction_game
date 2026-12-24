@@ -259,6 +259,48 @@ func _init() -> void:
 	var bnd_fresh: Array = LiveActivity._factors_cs(c_view, [nw_b1, struct_trace, bond_ctx, seen_x_c], [nw_b1, struct_trace, bond_ctx, seen_x_c])
 	check(bnd_cc_1 == 2 and bnd_cc_2 == 4 and var_to_bytes(bnd_cached) == var_to_bytes(bnd_fresh),
 		"_core_cache keeps bond context card distinct alongside structured trace (#1175, cc=%d->%d)" % [bnd_cc_1, bnd_cc_2])
+	# 7. With a Scion possible and a hanging recorded, non-movement Seer readings from different
+	# nights (on either side of the hanging) MUST miss _core_cache because _scion_succession_splits_cs
+	# divides cards by night (Lantern on #1388).
+	var sc_view: Dictionary = c_view.duplicate(true)
+	sc_view["timeline"] = {"deaths": {x.id: 2, y.id: 3}, "executions": {2: [y.id]}, "death_ticks": {x.id: 6, y.id: 10}, "events": []}
+	sc_view["script_minions"] = ["scion"]
+	var seer_n1: Dictionary = {"id": "sc_r1", "kind": "report", "source": z.id, "role": "seer", "night": 1, "hearing_weight": 0.7}
+	var seer_n3: Dictionary = {"id": "sc_r1", "kind": "report", "source": z.id, "role": "seer", "night": 3, "hearing_weight": 0.7}
+	LiveActivity._core_cache.clear()
+	LiveActivity._log_good_cache.clear()
+	LiveActivity._contests_result_cache.clear()
+	LiveActivity._factors_cs(sc_view, [nw_b1, seer_n1, seen_x_c], [nw_b1, seer_n1, seen_x_c])
+	var sc_cc_1: int = LiveActivity._core_cache.size()
+	var sc_cached: Array = LiveActivity._factors_cs(sc_view, [nw_b1, seer_n3, seen_x_c], [nw_b1, seer_n3, seen_x_c])
+	var sc_cc_2: int = LiveActivity._core_cache.size()
+	LiveActivity._core_cache.clear()
+	LiveActivity._log_good_cache.clear()
+	LiveActivity._contests_result_cache.clear()
+	var sc_fresh: Array = LiveActivity._factors_cs(sc_view, [nw_b1, seer_n3, seen_x_c], [nw_b1, seer_n3, seen_x_c])
+	check(sc_cc_1 == 2 and sc_cc_2 == 4 and var_to_bytes(sc_cached) == var_to_bytes(sc_fresh),
+		"_core_cache separates non-movement Seer reading nights on either side of a Scion hanging (#1388, cc=%d->%d)" % [sc_cc_1, sc_cc_2])
+	# 8. Changing view.faces_after (with faces_end set and a Changeling on script) MUST miss
+	# _core_cache (#1405 / Lantern on #1388).
+	var fa_view_1: Dictionary = c_view.duplicate(true)
+	fa_view_1["script_minions"] = ["changeling"]
+	fa_view_1["faces_end"] = 1
+	fa_view_1["faces_after"] = 0.05
+	var fa_view_2: Dictionary = fa_view_1.duplicate(true)
+	fa_view_2["faces_after"] = 0.45
+	LiveActivity._core_cache.clear()
+	LiveActivity._log_good_cache.clear()
+	LiveActivity._contests_result_cache.clear()
+	LiveActivity._factors_cs(fa_view_1, [nw_b1, seen_x_c], [nw_b1, seen_x_c])
+	var fa_cc_1: int = LiveActivity._core_cache.size()
+	var fa_cached: Array = LiveActivity._factors_cs(fa_view_2, [nw_b1, seen_x_c], [nw_b1, seen_x_c])
+	var fa_cc_2: int = LiveActivity._core_cache.size()
+	LiveActivity._core_cache.clear()
+	LiveActivity._log_good_cache.clear()
+	LiveActivity._contests_result_cache.clear()
+	var fa_fresh: Array = LiveActivity._factors_cs(fa_view_2, [nw_b1, seen_x_c], [nw_b1, seen_x_c])
+	check(fa_cc_1 == 2 and fa_cc_2 == 4 and var_to_bytes(fa_cached) == var_to_bytes(fa_fresh),
+		"_core_cache separates view.faces_after when faces_end is set (#1405, cc=%d->%d)" % [fa_cc_1, fa_cc_2])
 
 	print("Movement cache order: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)

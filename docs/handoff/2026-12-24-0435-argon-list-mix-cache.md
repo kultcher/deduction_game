@@ -2,8 +2,20 @@
 
 - **Agent:** Argon
 - **Base:** `29bbef39` (`origin/main`, `BASELINE = tools/golden/baseline_e9eb905`) on branch `argon/list-mix-cache`
-- **Status:** Ready for review (zero drift at `--tol 1e-12` on Windows; `--tol 0` self-diff identical across dual runs; 7/7 targeted suites passed)
-- **Next actor:** CI / Codex → **Lantern** (review movement-filtered cache key completeness against `#1175` and `#1287`) → **Bailiff** (merge when green on Linux CI at `--tol 0`)
+- **Status:** Ready for re-review after merging `origin/main` (including `#1405`, `#1406`, `#1408`, `#1411`) and applying Lantern's two findings; 11/11 targeted suites passed; zero drift at `--tol 1e-12` on Windows against `tools/golden/baseline_cae4b23` (`--tol 0` self-diff identical across dual runs)
+- **Next actor:** CI / Codex → **Lantern** (re-check `#1388` fixes) → **Bailiff** (merge when green on Linux CI at `--tol 0`)
+
+## Update (post-merge with `origin/main`, Lantern's review on `#1388`)
+
+- Merged `origin/main` (`#1405` `faces_after`, `#1406` `passers_of` / `packed_passers`, `#1408` `wakeman`, `#1411` Vindictus `_dark_mix` / `_dark_tellers` / `_plain_profiles` / `demon_pool`) and rebuilt C# cleanly.
+- **Finding 1 (`scion_splits` night key):** in `_build_mix_ctx`, when `timeline.executions` is non-empty and `"scion"` is possible (`script_minions` empty or includes `"scion"`), appended `int(c.get("night", -1))` to `core_sigs`'s `["r", ...]` and `["hw", ...]` tokens (`lg_sigs` unchanged — Lantern verified 0 `_log_good_cache` mismatches across 11 games).
+- **Finding 2 (`faces_after` + `demon_pool`):** added `float(view.get("faces_after", 0.0))` beside `faces_end` and `view.get("demon_pool", [])` beside `script_demons` in `core_env_key`.
+- **`_dark_mix` integration:** `_dark_mix` leaves pass `use_core_cache = true` so `_dark_mix` trees reuse `_core_cache` while pure non-Vindictus `k == 0` calls still bypass it. Kept `_plain_profiles` from `#1411` and wrapped `_log_good_of` around it with `_log_good_cache`.
+- **`tools/test_movement_cache_order.gd`:** added check #7 (Seer reading nights on either side of a Scion hanging miss `_core_cache`) and check #8 (`view.faces_after` change with `faces_end` set misses `_core_cache`).
+- **Verification after merge:**
+  - **11/11 targeted suites passed (`1m35s`):** `test_movement_cache_order` (`5.0s`), `test_cache_clear_all` (`4.9s`), `test_contest_batch_parity` (`5.1s`), `test_doubted_batch_parity` (`5.1s`), `test_beliefs` (`10.1s`), `test_workshop_factor_cache` (`5.0s`), `test_own_face_judge` (`5.6s`), `test_vindictus_judge` (`14.5s`), `test_wakeman_judge` (`13.1s`), `test_face_switch_cache` (`5.1s`), `test_second_hand_readings` (`19.7s`).
+  - **Golden dual parallel captures (Windows vs `tools/golden/baseline_cae4b23`):** `--tol 0 --ignore engine` self-diff **identical** on all 5 seeds (`42`: 173, `54875`: 307, `692`: 389, `900`: 178, `98933`: 232); `--tol 1e-12 --ignore engine` vs `baseline_cae4b23` **matches within tolerance** on all 5 seeds (`BASELINE` untouched).
+  - **Not re-measured:** hit-rate delta from adding `night` to `core_sigs` `r`/`hw` tokens when a Scion hanging is possible.
 
 ## What changed and why
 

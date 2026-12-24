@@ -76,6 +76,10 @@ static func assertions(card: Dictionary) -> Array:
 			if role2 == "nightwatch":
 				out.append({"t": "watch", "who": src, "block": d["block"], "night": day, "seen": d["seen"], "src": src, "card": n})
 				out.append({"t": "out", "who": src, "block": d["block"], "night": day, "src": src, "card": n, "dest": true})
+			if role2 == "wakeman":
+				out.append({"t": "out", "who": src, "block": d["block"], "night": day, "src": src, "card": n, "dest": true})
+				if d["out"]:
+					out.append({"t": "out", "who": d["who"], "block": d["block"], "night": day, "src": src, "card": n})
 			if role2 == "gravedigger":
 				out.append({"t": "was_role", "who": d["executed"], "role": d["role"], "src": src, "night": day, "card": n})
 				if C.ROLES.get(d["role"], {}).get("align", "") == "evil":
@@ -140,6 +144,13 @@ static func _nm(w, id: String) -> String:
 
 # ---------------------------------------------------------------- conclusions
 
+## The type a conclusion is answered as. "X holds a Burden" (Michael, Dec 23) of a burden its holder knows about is
+## answered as "is Marked" always was: only a good soul carries one, so it speaks for them. A hidden one is
+## answered as "carries a hidden burden" was.
+static func spoken_type(c: Dictionary) -> String:
+	var t: String = str(c.get("type", ""))
+	return "marked" if t == "secret_mod" and c.get("holds", false) and str(c.get("mod", "")) != "delusional" else t
+
 static func conclusion_text(w, c: Dictionary) -> String:
 	c = normalize(c)
 	var a = _nm(w, c.get("a", ""))
@@ -184,6 +195,8 @@ static func conclusion_text(w, c: Dictionary) -> String:
 		"red_herring":
 			return "%s is the Seer's red herring (good, but reads as the Demon)" % a
 		"secret_mod":
+			if c.get("holds", false):
+				return "%s holds a Burden: %s" % [a, C.secret_name(c.get("mod", ""))]
 			match c.get("mod", ""):
 				"delusional":
 					return "%s is Delusional (their gift tells them nothing true)" % a
@@ -311,7 +324,7 @@ static func filing_problem(w, c: Dictionary, supports: Array, board: Array, matc
 			return "Card #%d is an unattributed tavern rumour and cannot be used to build a case." % int(x.get("n", 0))
 	if matched:
 		return ""
-	var positive = c["type"] in ["good", "notdemon", "truthful", "secret", "marked", "red_herring"] \
+	var positive = spoken_type(c) in ["good", "notdemon", "truthful", "secret", "marked", "red_herring"] \
 		or (c["type"] == "secret_mod" and c.get("mod", "") != "delusional")
 	if not positive:
 		return ""

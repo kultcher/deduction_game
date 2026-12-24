@@ -1,6 +1,7 @@
 # Confessor
 
-**Status:** first draft, for Michael's comments (Dec 23, 2026). The leads haven't checked it yet.
+**Status:** first draft, for Michael's comments (Dec 23, 2026). Lantern has checked the judge's lines, and Beadle
+evil's side.
 Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* it was never written up for
@@ -108,8 +109,9 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 
 ## Evil's side
 
-- **A Minion bluffer tries to vouch for its Demon.** A Demon or Scion leans toward blending in, by vouching for a good
-  person the town already trusts (Nov 18).
+- **A Minion bluffer leans toward vouching for its Demon** (Nov 18), **but blends in some of the time** (Dec 24), so its first
+  name doesn't give the Demon away. A Demon or Scion leans the other way, toward vouching for a good person the town already
+  trusts (Nov 18).
 - **No evil bluff clears the Demon frame** (Dec 12).
 - **Evil can keep a Confessor poisoned** instead of killing it (Dec 23).
 
@@ -166,8 +168,12 @@ who", or "whoever came to me came somewhere else".
   knows counts in full. If the listener doesn't know someone's haunts, a little of the doubt falls on them too.
 - **It's weighed together with that night's sightings** (Dec 23; #1320). Real Confessors are suspected less for it: about 33%
   likely to be evil, down from 40%, across 16 ten-person games.
-- **A summons explains a sighting,** for good and evil alike. How well depends on whether anyone could still be the Confessor.
-  Once everyone alive has claimed some other gift, it explains nothing (Dec 21; #1238).
+- **A broken gift only gets the soul wrong.** The judge doubts that the meeting happened only if the Confessor is evil. So a
+  poisoned "A is good" still puts A out that night.
+- **Trust doesn't change it.** Whom the Confessor called, and where, counts in full however little the listener trusts them.
+- **A summons explains a sighting,** for good and evil alike. How well depends on how many of the living haven't claimed
+  another gift; once everyone has, it explains nothing (Dec 21; #1238). If someone has claimed the Confessor, or told of a
+  reading, and was alive that night, it counts at the full chance that the script dealt one.
 - **A Confessor who names you isn't lying about you,** even if you're sure you were home (Dec 23; #1307).
 - **An evil Confessor can be caught** by a neighbour who watched the person it named stay in (Dec 23; #1337).
 - **A reading thought broken** [counts as saying nothing](general_rules.md#how-far-people-trust-what-they-learn). The judge
@@ -185,28 +191,34 @@ Demon avoids killing its frame.
 
 **Poisoning it.** The same 4.0 applies, plus some luck.
 
-**Taking it for Delusional, or keeping it poisoned.** Evil does neither. It doesn't check a Confessor's readings against what
-it knows.
+**Keeping it poisoned.** Evil can, as with a Seer ([poisoner.md](poisoner.md#keeping-someone-poisoned)). It can tell some
+readings are true or false from whom they name, or from the place. That's too little for it to take a Confessor for
+Delusional, so it never does.
 
 **Bluffing it** (`generate_bluff_reading`). It takes the first of these that fits, and names each person only once:
 
 | Who is bluffing | What it says |
 |---|---|
-| A Minion | Its Demon is good |
+| A Minion | About one time in three, it blends in: the good person the town trusts most is good. Otherwise, its Demon is good. |
 | The Demon or a Scion | 65% of the time, the good person the town trusts most is good |
 | Anyone | A teammate is good |
 | Anyone | Half the time, it can't remember. Otherwise a random good person is good, but never whoever evil is framing. |
 
 - **The place** is one of the named person's own. For "can't remember", it's one of the places used by whoever evil is
   framing.
-- **It answers "perhaps the Confessor called me" too,** once it has claimed in public. It confirms a teammate, and denies
-  everyone else.
+- **It answers "perhaps the Confessor called me" too,** once it has claimed in public. It confirms a teammate, unless its
+  reading for that night says otherwise, and then it says nothing. For anyone else, it names whoever its made-up reading names,
+  or answers from the place it couldn't remember, as a real Confessor would.
+- **It has a cover for its own walks:** asked about a night it was out, it can say it was hearing a confession.
 - **Then it checks itself,** as a Seer bluffer does, and can hold a reading back.
 - **An evil Lamplighter** may shape its count to back a teammate bluffing the Confessor.
 
-**Using the excuse.** An evil person seen out on its night's work may say it was home and blame a summons. It only does so if
-the sighting was on the block of its own workplace or haunts, it has given no other account of that night, and nothing
-else in its defence covers it. It doesn't if everyone who claimed the Confessor had died before that night.
+**Using the excuse.** An evil person seen out on its night's work may say it was home and blame a summons, if the sighting was
+on the block of its own workplace or haunts. It doesn't if everyone who claimed the Confessor had died before that night.
+- **At a nomination,** it does so only if nothing else in its defence covers the walk and it has given no other account of
+  that night. Blaming a Changeling comes first, where that fits. Someone bluffing the Confessor doesn't use the excuse.
+- **Confronted with the sighting,** it picks evenly among the answers that fit: the witness is lying, a Changeling wore its
+  face, or the Confessor called it.
 
 **Faking a dead Confessor.** An evil Medium can invent a late Confessor's reading. If the Demon has been named, 60% of the time
 it clears the Demon. Otherwise it "couldn't remember", at a place used by whoever evil is framing.
@@ -222,7 +234,7 @@ Medium's 60% are written into the code, not in `tuning.gd`.
 | `Roles.CONFESSOR.early_vouch_cost` | 0.6 | How much a hidden Confessor holds back: in full to day 2, half on day 3 |
 | `Setup.MARKED_CHECK_CHANCE` | 0.65 | A Marked soul registering, for the judge and under a neutral lean |
 | `Storyteller.MARKED_CHECK_EVIL`, `MARKED_CHECK_GOOD` | 0.8, 0.5 | The same when the Storyteller leans |
-| `Evil.BLUFF_BLEND_PROB` | 0.35 | How often a Demon or Scion bluffer skips vouching for a trusted good person |
+| `Evil.BLUFF_BLEND_PROB` | 0.35 | How often a Minion bluffer blends in, and how often a Demon or Scion bluffer doesn't |
 | `Evil.KILL_INFO_CLAIM`, `KILL_IDENTIFIER_BONUS` | 3.0, 1.0 | What its claim is worth to the Demon and Poisoner |
 
 **Tests:** `test_confessor_rework`, `test_confessor_summons`, `test_confessor_excuse`.
@@ -233,7 +245,8 @@ Medium's 60% are written into the code, not in `tuning.gd`.
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | Evil can keep a Confessor poisoned (Dec 23). | Decided, not built yet. Evil can tell from some readings only. A good person named good shows the gift works. A teammate named good shows it's broken. "Can't remember" tells evil nothing, since a summoned teammate doesn't know they were called. | Beadle |
-| 2 | A Minion bluffer *tries* to vouch for its Demon (Nov 18). | Its first made-up reading always clears the Demon, and its next always clears another teammate if there is one, unless it holds the reading back. A player who learns this can treat a doubtful Confessor's first name as the Demon. **I'd let a Minion blend in some of the time,** as the Demon and the Scion do. | Michael |
 | 3 | Not ruled | When the Storyteller isn't leaning evil, a broken Confessor always "forgets" an evil person who hasn't claimed a role, so its reading is right. I'd use the same 60% whether they've claimed or not. | Michael |
 | 4 | Not ruled | It summons at random among the people it hasn't called. A Seer goes for the people it most suspects. I'd leave this: a summons isn't really the Confessor's choice, and it keeps a strong gift in check. | Michael |
+
+*Rows 1, 2, 5 and 6 are built (Dec 24): evil can keep a Confessor poisoned; a Minion bluffer blends in (#1394), and a bluffer keeps to its own reading when it answers
+(#1389).*

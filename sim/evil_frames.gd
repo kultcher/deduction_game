@@ -28,6 +28,7 @@ const LIE_KINDS: Dictionary = {
 	"augur_hot": "demon",              # puts the Demon where the frame was
 	"changeling_face": "demon",        # a walk past the victim's block looks like the killer's
 	"archivist": "minion",             # names a Minion's role
+	"diviner_yes": "minion",           # "one of these is a Minion"
 	"leaving_home_sighting": "either", # anyone might walk at night
 	"evil_unspecified": "either",      # Dowser, Magistrate, Hearthwitch: evil, not which kind
 	"gravedigger": "neither",
@@ -39,6 +40,7 @@ const BLUFF_KINDS: Dictionary = {
 	"seer": "seer_yes",
 	"augur": "augur_hot",
 	"archivist": "archivist",
+	"diviner": "diviner_yes",
 	"gravedigger": "gravedigger",
 }
 
@@ -248,6 +250,13 @@ static func entry_frame_kind(e: Dictionary) -> String:
 		return entry_frame_kind(it["entry"])
 	return str(LIE_KINDS.get(str(BLUFF_KINDS.get(str(e.get("role", "")), "evil_unspecified")), "either"))
 
+## The gift a reading speaks for: its own, or the one a Medium passes on.
+static func _gift_of(e: Dictionary) -> String:
+	var it: Dictionary = e.get("data", {}).get("item", {})
+	if str(e.get("role", "")) == "medium" and str(it.get("type", "")) == "reading" and it.get("entry", null) is Dictionary:
+		return _gift_of(it["entry"])
+	return str(e.get("role", ""))
+
 ## What evil has already called `id` before anyone, by a gift that names the kind (section 5: the
 ## swapping limit): "minion" for a told made-up Archivist reading naming them, "demon" for a told
 ## made-up Seer "yes" or Augur reading, "" for neither (or both, which locks nothing). Told to
@@ -262,6 +271,9 @@ static func called_as(w, id: String) -> String:
 			if not e.get("fake", false) or not id in Gifts.implicated(e):
 				continue
 			if not e.get("shared", false) and not Evil._lie_committed(m, i):
+				continue
+			# A Diviner's "yes" calls a whole crowd: only of a pair does it say as much about each as a Seer's.
+			if _gift_of(e) == "diviner" and Gifts.implicated(e).size() > 2:
 				continue
 			match entry_frame_kind(e):
 				"minion":
@@ -286,14 +298,16 @@ static func clears_demon_frame(w, e: Dictionary) -> bool:
 	var d: String = frame(w, "demon")
 	if d == "":
 		return false
-	if d in Gifts.clears(e):
-		return true
 	var data: Dictionary = e.get("data", {})
 	# A Medium's relay of a reading clears whom the relayed reading would, read with its own day
-	# and data (Codex on #955: a relayed Augur Cold or Magistrate parity).
+	# and data (Codex on #955: a relayed Augur Cold or Magistrate parity). Asked first, so a relayed
+	# Diviner's "no" is let off below as a direct one is (Codex on #1401).
 	var it: Dictionary = data.get("item", {})
 	if str(e.get("role", "")) == "medium" and str(it.get("type", "")) == "reading" and it.get("entry", null) is Dictionary:
 		return clears_demon_frame(w, it["entry"])
+	# A Diviner's "no Minion" leaves any of them free to be the Demon, so it doesn't clear the Demon frame (Michael, Dec 24).
+	if d in Gifts.clears(e) and str(e.get("role", "")) != "diviner":
+		return true
 	# An Augur's Cold (or Warm) where the Demon frame spent that part of the day says the Demon
 	# wasn't with them (Codex on #955): Cold or Warm at the same place, Cold anywhere on its block.
 	if str(e.get("role", "")) == "augur" and data.has("level") and w.by_id.has(d):
@@ -305,6 +319,10 @@ static func clears_demon_frame(w, e: Dictionary) -> bool:
 				return true
 			if lvl == "cold" and w.loc_block(at) == w.loc_block(loc):
 				return true
+	# A Wakeman who didn't see the Demon frame at the murder says it wasn't them.
+	if str(e.get("role", "")) == "wakeman" and not bool(data.get("out", true)) and str(data.get("who", "")) == d:
+		var struck: String = load("res://sim/evil.gd").strike_block(w, int(e.get("day", w.day)))
+		return struck != "" and struck == str(data.get("block", ""))
 	# A Surveyor's "same" or "mixed" about the Demon frame's block, by the same rule as its broken
 	# reading's (Vicar's docs/roles/surveyor.md, Part 3; Michael's Dec 12 rule).
 	# Beside a teammate the Demon frame isn't cleared by "same" (Michael, Dec 22: keep it), nor by "mixed"
