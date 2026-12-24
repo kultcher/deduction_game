@@ -11,8 +11,9 @@
 So it could turn down a case against its Demon and half-agree when you put it again, and even half-agree to a case against itself. Now:
 - **It gives the answer it gave before,** while its good self still thinks what it did then, or has come round to that answer.
 - **If its good self comes to think something else,** evil chooses afresh, as for a new case. So does someone the curse turned after they first heard it.
-- **If it has spoken the other way aloud since, at that meeting,** it half-agrees (the rule from #1268). That lasts for that meeting alone: the next
-  day it stands by its own answer again.
+- **If it has spoken the other way aloud since, at that meeting,** it gives whichever of its answers fits what it said, or half-agrees if neither does (the
+  rule from #1268). The half-agreement lasts for that meeting alone: the next day it stands by its own answer again. An answer of its own that it chose
+  afresh to match what it had said is kept.
 - **It never calls a forced answer "the same as before".**
 - **It says "I'm already convinced" only of something it has agreed to,** not of anything it has heard.
 
@@ -22,10 +23,16 @@ The two other changes that were here, on a relayed reading and a risen Scion, we
 
 - If its good self hasn't changed its mind, evil doesn't reconsider, even if protecting that person matters more or less to it than before.
 
+## Known, and left
+
+The third review found two oddities of wording that real commands couldn't reach:
+- It can say "same as before" in private after a forced half-agreement the same day.
+- A second forced answer at one meeting can repeat the earlier line word for word.
+
 ## The reviews
 
 This fell short twice, so Michael was asked before this try. The second stand-in review's four findings were written as tests first: `test_reply_reason` has eleven
-checks for them, six of which failed on the old code.
+checks for them, six of which failed on the old code. The third found nothing that blocks it; four more checks cover what it could break unnoticed.
 
 ## Measured
 

@@ -295,6 +295,21 @@ func _review(w, evil, cast: Dictionary, mine: Dictionary) -> void:
 	check(forced.stance == "partial", "having spoken against them since, it half-agrees")
 	w.open_meeting()
 	check(tell.call(demon, "reject", 0.99).stance == "reject", "the next meeting it turns the case down again")
+	# Nor is it kept where its good self has changed its mind, and there's no earlier answer left to stand by (the third review).
+	fresh.call()
+	check(tell.call(demon, "accept", 0.99, false).stance == "partial", "in private it half-agrees where its good self accepts")
+	for k in evil.dialogue_memory.case_answers:   # injected: as if too exposed to break cover the first time
+		evil.dialogue_memory.case_answers[k] = {"stance": "accept", "special": "", "mine": "accept"}
+	Evil.note_said(w, evil, demon.id, "against")
+	check(tell.call(demon, "reject", 0.0).stance == "partial", "its good self now turns it down, but it has spoken against them: it half-agrees")
+	w.open_meeting()
+	check(tell.call(demon, "reject", 0.0).stance == "reject", "and turns it down at the next meeting")
+	# Standing by an answer isn't weighed again: for a Minion not worth breaking cover for now, it keeps to the one it gave.
+	fresh.call()
+	tell.call(cast.minion, "accept", 0.0, false)
+	for k in evil.dialogue_memory.case_answers:   # injected: as if it had been worth it the first time
+		evil.dialogue_memory.case_answers[k] = {"stance": "reject", "special": "", "mine": "accept"}
+	check(tell.call(cast.minion, "accept", 0.0, false).stance == "reject", "an answer it stands by isn't weighed afresh")
 	# 3. Nor does it call that forced answer unchanged, whichever of its answers it takes.
 	fresh.call()
 	tell.call(demon, "reject", 0.0)

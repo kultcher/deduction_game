@@ -161,8 +161,9 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 				lines.append(Presentations.render_evil_override(w, n, Presentations.with_cause(c, ded.get("workshop_case", {})), str(approved.get("stance", "partial")), bool(approved.get("already", false)), forced == "" and bool(mine_answer.get("same_again", false)), audience, canon_ev, delivery_memory, causes))
 		else:
 			lines.append(line(n, approved, audience, delivery_memory))
-	# What it stands by is the answer it chose, kept while it repeats it. One it only gave to match what it had said aloud
-	# lasts for that meeting, as what it said does (Evil.said_side).
+	# What it stands by is the answer it chose, kept while it repeats it. A half-agreement it was only left with by what it
+	# had said aloud lasts for that meeting, as what it said does (Evil.said_side). One of its own two answers, chosen afresh
+	# to match what it had said, is kept: it stands by that at the next meeting too.
 	var answers: Dictionary = n.dialogue_memory.get("case_answers", {})
 	if before.is_empty() and forced != "half":
 		answers[key] = {"stance": str(approved["stance"]), "special": "" if approved.has("voiced_text") else str(approved.get("special", "")), "mine": cover_stance}
