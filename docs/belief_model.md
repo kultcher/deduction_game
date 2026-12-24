@@ -494,7 +494,7 @@ Augur, took Nisha for the liar at 87%.
 - `heard_in_public` can't stand in for "heard from the reader": a late relay before the town sets it too.
 - The doubt goes to the passer, so an honest one who repeats a false reading is suspected for it. That's
   meant: the listener can't tell who made it up.
-- There, nothing in the judge may turn on it: the test weighs each reading as if passed on by each other
+- There, nothing in the judge may turn on it: the test makes up a reading of each kind, passed on by one other
   person, and every town where they're evil must weigh the same as if it had never been heard.
 - **Not covered:** a Night Watch list, a Lamplighter's count, a Monitor's report or a Confessor's summons
   still counts through the movement model, which doesn't know who passed it on.

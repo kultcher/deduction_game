@@ -13,7 +13,8 @@ Now a listener who never heard a reading from its reader allows that everyone wh
 
 - `Mind.apply_info` records who passed a reading on (`passed_on`), only while it has never been heard from its reader. `heard_in_public` couldn't say: a late relay before the town sets it too.
 - `SharedLedger.passers` turns that into `passed_by` on the judge's card; `Solver` and `RoleConstraints` (one new card slot) read it. A Dowser's or Surveyor's count and a forgotten Confessor place have a weight of their own (`CaseEval._weigh_heard`), which says nothing there either; such a card takes the unbatched path.
-- In that world its words aren't matched against the town (`Solver.report_table`), its reader hasn't claimed the gift (`RoleConstraints.bluff_weights`), and the gift rules out none of their burdens (`forbidden_specs`, one more int per spec). The first two are Codex's findings on #1376. The new test weighs each of Isolde's readings as if passed on by each other person, and checks that every town where that person is evil weighs the same as with the reading never heard.
+- In that world its words aren't matched against the town (`Solver.report_table`), its reader hasn't claimed the gift (`RoleConstraints.bluff_weights`), and the gift rules out none of their burdens (`forbidden_specs`, one more int per spec). Nor may the role check's early loops read it: a Medium's visits, a Sexton's night, a Veteran's block (`EvalWorld`'s `MadeUp`). Codex found the first, second and last of these, and Bailiff the Sexton's.
+- The new test makes up one reading of every kind but a Medium's and a Psychologist's, on seed 3003's town, as if passed on by someone else. The role check must not change in any town where that person is evil, and the judge must weigh those towns as if the reading had never been heard. The five kinds about who walked are held to the role check only.
 
 ## Measured
 
@@ -35,5 +36,6 @@ Now a listener who never heard a reading from its reader allows that everyone wh
 
 ## Not covered
 
+- **A lying Veteran told first-hand (older, not changed here).** The role check reads a Veteran's block before it asks whether the Veteran is evil. So a listener sure that a Veteran is lying still takes the lie as strong word of where the Demon lives: about 100 to 1 against every other block. Two Sexton readings of different nights have the same gap: they count against every town, a lying Sexton's included. The test prints both as known. A change of its own, for Michael first.
 - An invented **Night Watch list**, Lamplighter's count, Monitor's report or Confessor's summons still counts through the movement model, which doesn't know who passed it on. A follow-up Michael has approved is next.
 - **For Beadle:** `Confront.knows_changeling_dead` treats `heard_in_public` as heard from the reader, so someone else's late relay before the town may count as the proven soul's own word. A receipt with `passed_on` was never heard from its reader. Not changed here.

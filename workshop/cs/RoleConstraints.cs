@@ -932,6 +932,12 @@ internal static class RoleConstraintsKernel
         double markedEvil = headerInts.Length > 18 ? (headerInts[18] / 1000.0) : 0.5;
         double archMarkedRealRole = headerInts.Length > 19 ? (headerInts[19] / 1000.0) : 0.75;
 
+        // A reading heard only second-hand is made up where everyone who passed it on is evil: none of the
+        // checks before the role assignment may read it either (Codex and Bailiff on #1376).
+        int turned = world.HasConverted ? world.ConvertedRaw : -1;
+        bool MadeUp(int off) => bluffs && (cardInts[off + 1] & FlagContentOnly) == 0
+            && PassersEvil(cardInts[off + SlotPassers], world.Evil, turned);
+
         // 2. Medium relay source health, alive_at_night, and duplicate visit checks (lines 144-153)
         if (relayMediumSourceIndices.Length > 0)
         {
@@ -944,7 +950,7 @@ internal static class RoleConstraintsKernel
             {
                 int off = c * CardStride;
                 int flags = cardInts[off + 1];
-                if ((flags & FlagHasRelaySource) == 0 || (flags & FlagQuoted) != 0)
+                if ((flags & FlagHasRelaySource) == 0 || (flags & FlagQuoted) != 0 || MadeUp(off))
                 {
                     continue;
                 }
@@ -1009,7 +1015,7 @@ internal static class RoleConstraintsKernel
                 continue;
             }
             int roleId = cardInts[off + 5];
-            if (roleId == RoleSexton)
+            if (roleId == RoleSexton && !MadeUp(off))
             {
                 int dataNight = cardInts[off + 10];
                 if (sextonNight >= 0 && sextonNight != dataNight)
@@ -1036,7 +1042,7 @@ internal static class RoleConstraintsKernel
             int off = c * CardStride;
             int kind = cardInts[off];
             int flags = cardInts[off + 1];
-            if (kind != KindReport || (flags & FlagQuoted) != 0 || cardInts[off + 5] != RoleVeteran)
+            if (kind != KindReport || (flags & FlagQuoted) != 0 || cardInts[off + 5] != RoleVeteran || MadeUp(off))
             {
                 continue;
             }
