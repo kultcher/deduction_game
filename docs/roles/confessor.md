@@ -191,8 +191,9 @@ Demon avoids killing its frame.
 
 **Poisoning it.** The same 4.0 applies, plus some luck.
 
-**Taking it for Delusional, or keeping it poisoned.** Evil does neither. It doesn't check a Confessor's readings against what
-it knows.
+**Keeping it poisoned.** Evil can, as with a Seer ([poisoner.md](poisoner.md#keeping-someone-poisoned)). It can tell some
+readings are true or false from whom they name, or from the place. That's too little for it to take a Confessor for
+Delusional, so it never does.
 
 **Bluffing it** (`generate_bluff_reading`). It takes the first of these that fits, and names each person only once:
 
@@ -244,9 +245,8 @@ Medium's 60% are written into the code, not in `tuning.gd`.
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | Evil can keep a Confessor poisoned (Dec 23). | Decided, not built yet. Evil can tell from some readings only. A good person named good shows the gift works. A teammate named good shows it's broken. "Can't remember" is only a hint: if no teammate uses that place, the person was good, so the gift is broken or they're Marked. If a teammate does, it tells evil nothing. | Beadle |
 | 3 | Not ruled | When the Storyteller isn't leaning evil, a broken Confessor always "forgets" an evil person who hasn't claimed a role, so its reading is right. I'd use the same 60% whether they've claimed or not. | Michael |
 | 4 | Not ruled | It summons at random among the people it hasn't called. A Seer goes for the people it most suspects. I'd leave this: a summons isn't really the Confessor's choice, and it keeps a strong gift in check. | Michael |
 
-*Rows 2, 5 and 6 are built (Dec 24): a Minion bluffer blends in (#1394), and a bluffer keeps to its own reading when it answers
+*Rows 1, 2, 5 and 6 are built (Dec 24): evil can keep a Confessor poisoned; a Minion bluffer blends in (#1394), and a bluffer keeps to its own reading when it answers
 (#1389).*
