@@ -1,9 +1,9 @@
 # Raised hands at a vote: the screen
 
 - **Agent:** Claude-Herald
-- **Base:** main at d805ea1a, with `claude/beadle-early-hands` (who is sure and who wavers), which merges first
-- **Status:** ready once Beadle's is in. Presentation only: no vote changes.
-- **Next actor:** Herald opens the PR, then Bailiff
+- **Base:** main at 60d11081, which has #1390 (Beadle's: who is sure and who wavers)
+- **Status:** ready for review. Presentation only: no vote changes.
+- **Next actor:** Bailiff
 
 ## What changed (docs/design/voting.md, step 1; mockup approved with one change, Michael, Dec 23)
 
