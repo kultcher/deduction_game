@@ -100,6 +100,7 @@ func _run() -> void:
 	_nobody(lookout, "an empty lookout")
 	_seen(saw)
 	_listed()
+	_passed_on(empty)
 	_other(empty, count)
 	_two_demons(empty, saw)
 	_martyr()
@@ -200,6 +201,34 @@ func _other(empty: Dictionary, count: Dictionary) -> void:
 	before.night = 1
 	before.observed_at.day = 1
 	check(not LiveActivity.factors(v, [before], {})[0].has("dark_mix"), "nor is a night with no hanging before it")
+
+
+## A list heard only second-hand is its passer's invention where they're evil (#1406), and in the dark an evil soul's word is
+## as common as on any night, whoever the list's reader is.
+func _passed_on(empty: Dictionary) -> void:
+	var by: Dictionary = {other: {"day": 3, "phase": "evening"}}
+	var first: Dictionary = _card("list", {"kind": "report", "source": watcher, "role": "nightwatch", "data": {"block": block, "seen": [seen]}, "broken_chance": 0.05})
+	var second: Dictionary = first.duplicate(true)
+	second["passed_by"] = by
+	var own: PackedFloat64Array = _scores(_with(view, "vindictus"), [first])
+	var on: PackedFloat64Array = _scores(_with(view, "vindictus"), [second])
+	Caches.clear_all()
+	var blind: PackedFloat64Array = LiveActivity.scores(towns, LiveActivity.factors(_with(view, "demon"), DarkNights.dark([second], 2), {})[0])
+	var w: int = 1 << Solver.person_index(view, watcher)
+	var p: int = 1 << Solver.person_index(view, other)
+	var near := func(a: float, b: float) -> bool: return absf(a - b) <= 1e-6 * maxf(absf(a), absf(b))
+	var lied: Array = _group(func(t): return _minion(t) and int(t.evil) & w != 0 and int(t.evil) & p == 0)
+	var theirs: Array = _group(func(t): return _minion(t) and int(t.evil) & w == 0 and int(t.evil) & p != 0)
+	var sound: Array = _group(func(t): return _minion(t) and int(t.evil) & p == 0)
+	var lie: float = own[lied[0]] / blind[lied[0]]
+	check(not theirs.is_empty() and theirs.all(func(i): return near.call(on[i], lie * blind[i])), "an honest watcher's list, passed on by an evil soul: as common in the dark as the watcher's own lie")
+	check(theirs.all(func(i): return on[i] > 5.0 * own[i]), "where heard from the watcher it would have been a rare mistake")
+	check(sound.all(func(i): return near.call(on[i], own[i])), "passed on by an honest one, it's as first-hand")
+	var none: Dictionary = empty.duplicate(true)
+	none["passed_by"] = by
+	var a: PackedFloat64Array = _scores(_with(view, "vindictus"), [empty])
+	var b: PackedFloat64Array = _scores(_with(view, "vindictus"), [none])
+	check(_group(_minion).all(func(i): return near.call(a[i], b[i])), "\"I saw nobody\", passed on: it says nothing in the dark, whoever made it up")
 
 
 ## Which Demon it is, is one fact for the whole game: a night someone was seen on after a Minion's hanging bears on every

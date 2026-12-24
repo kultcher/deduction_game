@@ -36,8 +36,8 @@ picks between them town by town (`ScoreDark`). On a dark night whoever says they
 - **Speed:** six ten-person games to day 3 or 4, one or two hangings each. A full rethink by every good listener, from cold, takes 28.6 s with it
   and 25.0 s without. The worst was a game with two hangings: 7.0 s against 4.3 s. The movement step alone takes about 2.1 times as long. Only scripts
   with the Vindictus pay it. Three or more hangings weren't timed.
-- **Other scripts are unchanged:** golden is identical to `baseline_e9eb905` on all five seeds.
-- `test_vindictus_judge` (new, 48 checks, about 24 s): town by town, the whole judge moves exactly as the night's two readings say. 9 covering
+- **Other scripts are unchanged:** golden is identical on all five seeds.
+- `test_vindictus_judge` (new, 52 checks, about 24 s): town by town, the whole judge moves exactly as the night's two readings say. 9 covering
   suites pass.
 - Three games with a dark night, every kept judgement checked against a fresh one: no mismatch.
 
@@ -57,8 +57,13 @@ A second look at `7de9546c` found two more, fixed too:
    and NPCs don't reason about what evil knows, so I left that out on purpose.
 6. With two Demons on the script, a Monitor's reading that names one now bears on which it is.
 
-## Known limit
+**Joined with #1406** (Bailiff's question): a list someone passed on may be the passer's invention. On a dark night an honest watcher's list passed on by an evil soul was
+still priced as the watcher's own rare mistake. Now it's as common as any lie. A passed-on "I saw nobody" needed no change: it says nothing on a dark night, whoever made it up.
 
+## Known limits
+
+- When several people tell of the same sighting on one dark night, their words are priced one after another. With a good and an evil teller of one glimpse, the pair can come out up to
+  about twice as likely as the good one's word alone (0.0036 against 0.0019; the second reviewer).
 - With a Hexer on the same script, how far a Warden's quiet night is believed is worked out before the two Demons are told apart, so it carries the Hexer's share into the
   Vindictus's half.
 

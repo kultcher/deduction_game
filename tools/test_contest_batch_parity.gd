@@ -104,6 +104,7 @@ func _setup_contest(view: Dictionary, cards: Array) -> Dictionary:
 		profiles.append(p_dict)
 	var by_person: Dictionary = {}
 	var silent: Dictionary = {}
+	var passed_on: Dictionary = {}
 	var cursed_by: Dictionary = {}
 	for c in checked:
 		if c.get("quoted", false):
@@ -117,6 +118,7 @@ func _setup_contest(view: Dictionary, cards: Array) -> Dictionary:
 			tellers.append(si)
 		if tellers.is_empty():
 			continue
+		var passed: PackedInt32Array = Activity.passers_of(view, c)
 		var named: Array = []
 		if c.kind == "sighting":
 			named = c.get("subjects", [c.get("subject", "")])
@@ -134,6 +136,7 @@ func _setup_contest(view: Dictionary, cards: Array) -> Dictionary:
 						silent[x][ti] = int(silent[x].get(ti, 0)) + 1
 						if Activity._told_cursed(curse, c):
 							cursed_by["%d:%d" % [x, ti]] = true
+					Activity.note_passers(passed_on, cursed_by, x, passed)
 		for who in named:
 			var pi: int = ids.find(str(who))
 			if pi < 0:
@@ -146,7 +149,9 @@ func _setup_contest(view: Dictionary, cards: Array) -> Dictionary:
 				by_person[pi][ti] = int(by_person[pi].get(ti, 0)) + 1
 				if Activity._told_cursed(curse, c):
 					cursed_by["%d:%d" % [pi, ti]] = true
-	for x in silent:
+			if not pi in tellers:
+				Activity.note_passers(passed_on, cursed_by, pi, passed)
+	for x in silent.keys() + passed_on.keys():
 		if not by_person.has(x):
 			by_person[x] = {}
 	var private_ids: Array = cards.filter(func(x): return x.get("known_self", false)).map(func(x): return str(x.get("id", "")))
@@ -154,7 +159,7 @@ func _setup_contest(view: Dictionary, cards: Array) -> Dictionary:
 	return {
 		"view": view, "ids": ids, "env": env, "cards": cards, "checked": checked,
 		"curse": curse, "profiles": profiles, "guard_items": [],
-		"by_person": by_person, "silent": silent, "cursed_by": cursed_by,
+		"by_person": by_person, "silent": silent, "passed_on": passed_on, "cursed_by": cursed_by,
 		"private_ids": private_ids, "disproved": disproved,
 		"has_curse": has_curse, "stride": stride, "bridge": bridge, "packed": packed,
 	}
@@ -177,11 +182,11 @@ func _check_contest_parity(label: String, view: Dictionary, cards: Array) -> voi
 	check(not s.by_person.is_empty(), label + ": has contested sighter")
 	var slow: Array = Activity._sighting_contests_slow(
 		s.view, s.ids, s.env, s.cards, s.checked, s.curse, s.profiles, s.guard_items,
-		s.by_person, s.silent, s.cursed_by, s.private_ids, s.disproved, s.has_curse, s.stride, s.bridge
+		s.by_person, s.silent, s.passed_on, s.cursed_by, s.private_ids, s.disproved, s.has_curse, s.stride, s.bridge
 	)
 	var batch: Array = Activity._sighting_contests_cs_batch(
 		s.view, s.ids, s.env, s.cards, s.checked, s.curse, s.profiles, s.guard_items,
-		s.by_person, s.silent, s.cursed_by, s.private_ids, s.disproved, s.has_curse, s.stride, s.bridge
+		s.by_person, s.silent, s.passed_on, s.cursed_by, s.private_ids, s.disproved, s.has_curse, s.stride, s.bridge
 	)
 	var d: float = _max_diff(batch, slow)
 	check(d <= TOL, "%s: cs_batch matches slow (max diff %.12f)" % [label, d])
@@ -193,7 +198,7 @@ func _check_contest_dispatch(label: String, view: Dictionary, cards: Array) -> v
 	check(not s.by_person.is_empty(), label + ": has contested sighter")
 	var slow: Array = Activity._sighting_contests_slow(
 		s.view, s.ids, s.env, s.cards, s.checked, s.curse, s.profiles, s.guard_items,
-		s.by_person, s.silent, s.cursed_by, s.private_ids, s.disproved, s.has_curse, s.stride, s.bridge
+		s.by_person, s.silent, s.passed_on, s.cursed_by, s.private_ids, s.disproved, s.has_curse, s.stride, s.bridge
 	)
 	var got: Array = Activity._sighting_contests(
 		s.view, s.ids, s.env, s.cards, s.checked, s.profiles, s.guard_items, s.packed
@@ -275,7 +280,7 @@ func _init() -> void:
 	soft_env.face["after_end"] = 0.4
 	var batch_soft: Array = Activity._sighting_contests_cs_batch(
 		s_soft.view, s_soft.ids, soft_env, s_soft.cards, s_soft.checked, s_soft.curse, s_soft.profiles, s_soft.guard_items,
-		s_soft.by_person, s_soft.silent, s_soft.cursed_by, s_soft.private_ids, s_soft.disproved, s_soft.has_curse, s_soft.stride, s_soft.bridge
+		s_soft.by_person, s_soft.silent, s_soft.passed_on, s_soft.cursed_by, s_soft.private_ids, s_soft.disproved, s_soft.has_curse, s_soft.stride, s_soft.bridge
 	)
 	# Reference: compute slow path on night-2-only cards with face.share * 0.4 and no faces_end.
 	var s_ref_env: Dictionary = s_soft.env.duplicate(true)
@@ -336,6 +341,23 @@ func _init() -> void:
 			_card("sd", "sighting", "f", "a", 1, "square"),
 		]
 	)
+
+	# 4c. A Night Watch list heard only second-hand (Michael, Dec 23): from one person, from two, and from one who
+	# told it under a Revenant's curse.
+	var told_2: Dictionary = {"day": 2, "phase": "evening"}
+	for way in [["one passer", {"b": told_2}, {}], ["two passers", {"b": told_2, "g": told_2}, {}],
+			["a turned passer", {"b": told_2}, {"chronology": {"curse": {"from": 8, "until": 12, "executed": "g", "yes_voters": ["b"], "alive": ["b"]}, "epochs": {}}}]]:
+		_check_contest_parity(
+			"a list passed on, " + way[0],
+			_view(way[2]),
+			[
+				_card("nw", "report", "e", "e", 1, "docks", {"role": "nightwatch", "data": {"block": "docks", "seen": ["c"]}, "passed_by": way[1]}),
+				_card("hc", "alibi", "c", "c", 1, "market"),
+				_card("sd", "sighting", "b", "d", 1, "docks"),
+				_card("hd", "alibi", "d", "d", 1, "square"),
+				_card("sc", "sighting", "g", "c", 1, "docks"),
+			]
+		)
 
 	# 5. Sexton's toll on a contested night (kept and removed via private exclusion).
 	_check_contest_parity(

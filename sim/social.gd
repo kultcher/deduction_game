@@ -861,9 +861,9 @@ static func _asserts_evil(e: Dictionary) -> bool:
 		return false
 	var rdef = C.role_def(role)
 	var shape: String = str(rdef.get("shape"))
-	# ROLE_AT_SITE counts only in its evil-count mode (Dowser, Hearthwitch); the Medium's
+	# ROLE_AT_SITE counts only when it reads for evil (Dowser, Hearthwitch, Diviner); the Medium's
 	# hearth relay passes on what it heard, asserting nothing itself (Codex on #506).
-	if shape == "ROLE_AT_SITE" and str(rdef.get("site_mode")) != "group_count":
+	if shape == "ROLE_AT_SITE" and str(rdef.get("site_mode")) not in ["group_count", "group_minion"]:
 		return false
 	return shape in EVIL_ASSERTING_SHAPES
 

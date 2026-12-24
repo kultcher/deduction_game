@@ -396,6 +396,9 @@ const ROLES = {
 		"desc": "Each night, summons one living person to confess at their workplace or one of their haunts, and learns whether their spirit is good. The summoned remembers nothing and believes they stayed home. Evil souls leave the Confessor no memory of who came, only of where."},
 	"monitor": {"name": "Monitor", "align": "good", "kind": "info",
 		"desc": "Each night (not the night before you arrived), learns the role of one person who walked abroad on their home block, or that no one walked by their house. Never receives window night sightings."},
+	# Placeholder name and wording (Michael, Dec 24).
+	"diviner": {"name": "Diviner", "align": "good", "kind": "info", "day": true,
+		"desc": "The first time each day the Diviner is out in public on a block with two or more others, learns whether at least one of them is a Minion."},
 	"dowser": {"name": "Dowser", "align": "good", "kind": "info", "day": true,
 		"desc": "The first time each day the Dowser is out in public on a block with two or more others, learns how many of them are evil."},
 	"executor": {"name": "Executor", "align": "good", "kind": "info",
@@ -451,16 +454,16 @@ const ROLES = {
 }
 
 ## The script: what may be in play in a case. No duplicates.
-const GOOD_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "dowser", "executor", "gravedigger", "lamplighter",
+const GOOD_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "diviner", "dowser", "executor", "gravedigger", "lamplighter",
 	"magistrate", "martyr", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "sexton", "surveyor", "veteran", "warden"]
 const MINION_ROLES = ["brute", "changeling", "poisoner", "revenant", "scion"]
 const EVIL_ROLES = ["demon", "daykiller", "breathstealer", "vindictus", "brute", "changeling", "poisoner", "revenant", "scion"]
 ## Gifts that produce readings to share.
-const INFO_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "dowser", "executor", "gravedigger", "hearthwitch",
+const INFO_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "diviner", "dowser", "executor", "gravedigger", "hearthwitch",
 	"lamplighter", "magistrate", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "surveyor"]
 ## Setup protection: at least two start-knowledge gifts and one strong identifier.
 const START_ROLES = ["archivist", "clerk", "surveyor", "rumormonger"]
-const IDENTIFIER_ROLES = ["seer", "dowser", "gravedigger", "augur", "registrar"]
+const IDENTIFIER_ROLES = ["seer", "diviner", "dowser", "gravedigger", "augur", "registrar"]
 ## Case sizes: townsfolk (one carries the secret), minions, demon.
 const SETUPS = Tuning.Setup.SETUPS
 
@@ -535,7 +538,7 @@ const HINT_PACKAGES = {
 	"shelter": {"roles": ["warden", "veteran", "sexton"], "name": "a sheltering gift",
 		"card": "shelter",
 		"text": "My gift is a kind of shelter against the Demon and those who serve it."},
-	"people": {"roles": ["dowser", "psychologist", "confessor", "augur", "seer"], "name": "a gift for reading people",
+	"people": {"roles": ["diviner", "dowser", "psychologist", "confessor", "augur", "seer"], "name": "a gift for reading people",
 		"card": "reading people",
 		"text": "My gift lets me read people for what they truly are."},
 	"justice": {"roles": ["magistrate", "executor", "gravedigger", "martyr"], "name": "a gift of the gallows",

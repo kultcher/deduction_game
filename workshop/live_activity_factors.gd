@@ -94,17 +94,18 @@ static func _dark_mix(view: Dictionary, cards: Array, observations: Array, night
 	return top
 
 ## Each teller of someone seen that night, as [person or -1, how often a good one says it in the dark, whether told under the
-## curse, how often an evil one does], against the night with their words left out. From what an outsider could know, as
+## curse, how often an evil one does, who passed it on (packed_passers; 0 where it was heard from them)], against the night with their words left out. From what an outsider could know, as
 ## the contests' balance is:
 ##   - good: their gift broken or the word not quite theirs (DarkNights.wrong), and then as often as an honest teller would
 ##     say it, their own being out included;
 ##   - evil: as on an ordinary night, over each person it speaks of and any side they might be on, whoever was really out
-##     (review of #1411: priced as an honest teller's, a lie cleared the hanged soul nearly as well as the truth).
+##     (review of #1411: priced as an honest teller's, a lie cleared the hanged soul nearly as well as the truth). So is one
+##     heard only second-hand where everyone who passed it on is evil, whoever its reader is: it's theirs (#1406).
 ## Words are taken away one teller at a time, so that together they are said as often as all of them would be.
 static func _dark_tellers(view: Dictionary, cards: Array, it: Dictionary, ids: Array, curse: Dictionary) -> Array:
 	var by: Dictionary = {}
 	for c in it.seen:
-		var key: Array = [ids.find(str(c.get("relay_source", c.get("source", "")))), _told_cursed(curse, c)]
+		var key: Array = [ids.find(str(c.get("relay_source", c.get("source", "")))), _told_cursed(curse, c), packed_passers(view, c)]
 		if not by.has(key):
 			by[key] = {"cards": [], "wrong": 1.0}
 		by[key].cards.append(str(c.get("id", "")))
@@ -126,7 +127,7 @@ static func _dark_tellers(view: Dictionary, cards: Array, it: Dictionary, ids: A
 			honest += log(maxf(had[i][0], 1e-30)) - log(maxf(left[i][0], 1e-30))
 			if i != int(key[0]):
 				made_up *= range(3).reduce(func(sum, a): return sum + sides[a] * (had[i][a] / left[i][a] if left[i][a] > 1e-30 else 1.0), 0.0)
-		out.append([key[0], by[key].wrong * exp(honest), key[1], made_up])
+		out.append([key[0], by[key].wrong * exp(honest), key[1], made_up, key[2]])
 		had = left
 	return out
 
@@ -147,7 +148,8 @@ static func _spare_counts(view: Dictionary, cards: Array, mixed: Array) -> Array
 	for c in cards:
 		if not (c.get("count_rest", false) or (c.get("count_mix", false) and not str(c.get("id", "")) in kept)) or not ids.has(str(c.get("source", ""))):
 			continue
-		var k: String = "%s:%s" % [c.source, _told_cursed(curse, c)]   # a converted soul is evil only from then on
+		# A converted soul is evil only from then on; and one heard only from someone else may be theirs.
+		var k: String = "%s:%s:%s" % [c.source, _told_cursed(curse, c), packed_passers(view, c)]
 		if not by.has(k):
 			by[k] = c.duplicate()
 			by[k]["together"] = []
@@ -170,7 +172,8 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 	var spare: bool = list.has("together")
 	var said: Array = list.get("together", [str(list.id)])
 	var rest_broken: Array = rest
-	if spare:
+	var passers: int = packed_passers(view, list)
+	if spare and passers == 0:
 		# This branch is only read where the teller is evil, and there its mixed counts say nothing
 		# either: drop them here too, rather than build tables for each. The scales multiply out the same.
 		var curse: Dictionary = view.get("chronology", {}).get("curse", {})
@@ -213,8 +216,8 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 	# spare counts: they're several nights' at once, and a good teller's stand in full.
 	var omen: int = 0 if spare else preload("res://workshop/role_constraints.gd").omen_mask(view.people.map(func(p): return p.id), list)
 	top["list_mix"] = {"watcher": view.people.map(func(p): return p.id).find(str(list.source)), "broken": b, "scale": exp(log_scale), "cursed": _told_cursed(view.get("chronology", {}).get("curse", {}), list), "next": sound, "alt": broken,
-		"count": is_count, "sound_zero": sound_zero, "omen": omen,
-		"key": "%s:%s:%s:%s:%s:%s:%s|%s|%s" % [",".join(PackedStringArray(said)), b, log_scale, _told_cursed(view.get("chronology", {}).get("curse", {}), list), is_count, sound_zero, omen, sound.get("list_mix", {}).get("key", ""), broken.get("list_mix", {}).get("key", "")]}
+		"count": is_count, "sound_zero": sound_zero, "omen": omen, "passers": passers,
+		"key": ("" if passers == 0 else "by%d:" % passers) + "%s:%s:%s:%s:%s:%s:%s|%s|%s" % [",".join(PackedStringArray(said)), b, log_scale, _told_cursed(view.get("chronology", {}).get("curse", {}), list), is_count, sound_zero, omen, sound.get("list_mix", {}).get("key", ""), broken.get("list_mix", {}).get("key", "")]}
 	return top
 
 ## `cards` as an outsider could know them: without the listener's own nights, nor a sighting it knows is false of itself.
@@ -530,6 +533,7 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 	var by_person: Dictionary = {}   # person idx -> {sighter idx: count}
 	var silent: Dictionary = {}   # person idx -> {watcher idx: count}, whose lists leave them out
 	var cursed_by: Dictionary = {}   # "person:sighter" -> they told some of these while converted
+	var passed_on: Dictionary = {}   # person idx -> {who passed on something said of them, as a mask: count}
 	for c in checked:
 		if c.get("quoted", false):
 			continue
@@ -548,6 +552,10 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 			tellers.append(si)
 		if tellers.is_empty():
 			continue
+		# A list or summons heard only second-hand may be the invention of whoever passed it on, so they're
+		# contested for it beside its reader (Michael, Dec 23; SharedLedger.passers), over what it says of
+		# themselves too: unlike a watcher's own list, theirs can clear them.
+		var passed: PackedInt32Array = passers_of(view, c)
 		var named: Array = []
 		if c.kind == "sighting":
 			named = c.get("subjects", [c.get("subject", "")])
@@ -579,6 +587,7 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 						silent[x][ti] = int(silent[x].get(ti, 0)) + 1
 						if _told_cursed(curse, c):
 							cursed_by["%d:%d" % [x, ti]] = true
+					note_passers(passed_on, cursed_by, x, passed)
 		elif c.kind == "report" and str(c.get("role", "")) == "confessor" and c.get("data") is Dictionary \
 				and bool(c.data.get("good", false)) and C.LOCATIONS.has(str(c.data.get("loc", ""))):
 			# A Confessor's word places the soul it names at the meeting block (the summons):
@@ -601,7 +610,9 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 				by_person[pi][ti] = int(by_person[pi].get(ti, 0)) + 1
 				if _told_cursed(curse, c):
 					cursed_by["%d:%d" % [pi, ti]] = true
-	for x in silent:
+			if not pi in tellers:
+				note_passers(passed_on, cursed_by, pi, passed)
+	for x in silent.keys() + passed_on.keys():
 		if not by_person.has(x):
 			by_person[x] = {}
 	if by_person.is_empty():
@@ -626,13 +637,50 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 	# Own-face rules read own_faces/share_told/face_told/says_there (PR #1340); keep one copy
 	# of those rules in GDScript (Lantern on #1338).
 	var has_own_face: bool = float(env.get("face", {}).get("share", 0.0)) > 0.0 and cards.any(func(c): return str(c.get("kind", "")) == "own_face" and not bool(c.get("quoted", false)))
-	var batch_out: Array = _sighting_contests_slow(view, ids, env, cards, checked, curse, profiles, guard_items, by_person, silent, cursed_by, private_ids, disproved, has_curse, stride, bridge) if has_own_face \
-		else _sighting_contests_cs_batch(view, ids, env, cards, checked, curse, profiles, guard_items, by_person, silent, cursed_by, private_ids, disproved, has_curse, stride, bridge, packed_checked, shared_fm)
+	var batch_out: Array = _sighting_contests_slow(view, ids, env, cards, checked, curse, profiles, guard_items, by_person, silent, passed_on, cursed_by, private_ids, disproved, has_curse, stride, bridge) if has_own_face \
+		else _sighting_contests_cs_batch(view, ids, env, cards, checked, curse, profiles, guard_items, by_person, silent, passed_on, cursed_by, private_ids, disproved, has_curse, stride, bridge, packed_checked, shared_fm)
 	if cr_key != "":
 		if _contests_result_cache.size() >= 2048:
 			SolverBackend.evict_half(_contests_result_cache)
 		_contests_result_cache[cr_key] = batch_out
 	return batch_out
+
+
+## Who one person's evening is contested between: those who told most of them, a watcher whose list leaves them out, and
+## whoever passed such a word on. `counts` and `quiet` are {teller: how many}, `passed` {everyone who passed one on, as a
+## mask: how many}.
+static func contested_tellers(counts: Dictionary, quiet: Dictionary, passed: Dictionary) -> Array:
+	var sighters: Array = counts.keys()
+	sighters.sort_custom(func(a, b): return counts[a] > counts[b] or (counts[a] == counts[b] and a < b))
+	sighters = sighters.slice(0, Tuning.Workshop.SIGHTER_CONTEST_MAX)
+	# A watcher whose list leaves this person out gets a place of its own, so it never pushes out
+	# someone who told something of them: that liar's word would then stand (#1238).
+	var watchers: Array = quiet.keys().filter(func(t): return not t in sighters)
+	watchers.sort_custom(func(a, b): return quiet[a] > quiet[b] or (quiet[a] == quiet[b] and a < b))
+	sighters += watchers.slice(0, 1)
+	# Whoever passed a word on is beside its reader, never in their place: with the reader pushed out, a world where the
+	# reader was the liar took the word in full (Codex on #1406). A word is made up only where all its passers are evil, so
+	# they come in whole or not at all.
+	var sets: Array = passed.keys()
+	sets.sort_custom(func(a, b): return passed[a] > passed[b] or (passed[a] == passed[b] and a < b))
+	var room: int = Tuning.Workshop.SIGHTER_CONTEST_MAX
+	for who in sets:
+		var extra: Array = range(30).filter(func(t): return int(who) & (1 << t) and not t in sighters)
+		if extra.size() <= room:
+			sighters += extra
+			room -= extra.size()
+	return sighters
+
+## Notes that a word about person `x` was passed on by `passed` (passers_of), and which of them said it only under the curse.
+static func note_passers(into: Dictionary, cursed_by: Dictionary, x: int, passed: PackedInt32Array) -> void:
+	if passed[0] == 0:
+		return
+	if not into.has(x):
+		into[x] = {}
+	into[x][passed[0]] = int(into[x].get(passed[0], 0)) + 1
+	for t in range(30):
+		if passed[1] & (1 << t):
+			cursed_by["%d:%d" % [x, t]] = true
 
 
 ## GDScript fallback for sighting contests when an unquoted own_face claim is in play
@@ -648,6 +696,7 @@ static func _sighting_contests_slow(
 	guard_items: Array,
 	by_person: Dictionary,
 	silent: Dictionary,
+	passed_on: Dictionary,
 	cursed_by: Dictionary,
 	private_ids: Array,
 	disproved: Dictionary,
@@ -689,6 +738,8 @@ static func _sighting_contests_slow(
 				var src: String = str(c.get("source", ""))
 				var rel: String = str(c.get("relay_source", "~"))
 				var movement: bool = c.kind == "sighting" or (c.kind == "report" and str(c.get("role", "")) in ["nightwatch", "confessor"]) or _monitor_nobody(c)
+				if made_up_by(passers_of(view, c), full, cursed):
+					return false
 				if c.kind == "alibi" and c.has("relay_source") and not c.get("quoted", false):
 					return not (rel in full_ids or (rel == cursed_id and _told_cursed(curse, c)))
 				if c.kind == "alibi" and not c.get("quoted", false) and str(c.get("subject", "")) != src:
@@ -736,16 +787,7 @@ static func _sighting_contests_slow(
 	var persons: Array = by_person.keys()
 	persons.sort()
 	for pi in persons:
-		var counts: Dictionary = by_person[pi]
-		var sighters: Array = counts.keys()
-		sighters.sort_custom(func(a, b): return counts[a] > counts[b] or (counts[a] == counts[b] and a < b))
-		sighters = sighters.slice(0, Tuning.Workshop.SIGHTER_CONTEST_MAX)
-		# A watcher whose list leaves this person out gets a place of its own, so it never pushes out
-		# someone who told something of them: that liar's word would then stand (#1238).
-		var quiet: Dictionary = silent.get(pi, {})
-		var watchers: Array = quiet.keys().filter(func(t): return not t in sighters)
-		watchers.sort_custom(func(a, b): return quiet[a] > quiet[b] or (quiet[a] == quiet[b] and a < b))
-		sighters += watchers.slice(0, 1)
+		var sighters: Array = contested_tellers(by_person[pi], silent.get(pi, {}), passed_on.get(pi, {}))
 		var k: int = sighters.size()
 		var subsets: Array = []
 		for m in range(1, 1 << k):
@@ -793,6 +835,7 @@ static func _sighting_contests_cs_batch(
 	guard_items: Array,
 	by_person: Dictionary,
 	silent: Dictionary,
+	passed_on: Dictionary,
 	cursed_by: Dictionary,
 	private_ids: Array,
 	disproved: Dictionary,
@@ -821,6 +864,8 @@ static func _sighting_contests_cs_batch(
 	var card_cur_mask := PackedInt32Array()
 	card_rem_mask.resize(c_count)
 	card_cur_mask.resize(c_count)
+	var card_passers := PackedInt32Array()   # who passed it on, packed as RoleConstraints' card slot is
+	card_passers.resize(c_count)
 	var card_indices_by_id: Dictionary = {}
 	for ci in range(c_count):
 		var c: Dictionary = cards[ci]
@@ -859,6 +904,8 @@ static func _sighting_contests_cs_batch(
 						cm |= 1 << ri
 		card_rem_mask[ci] = rm
 		card_cur_mask[ci] = cm
+		var passed: PackedInt32Array = passers_of(view, c)
+		card_passers[ci] = passed[0] | (passed[1] << 16)
 
 	var packed_base: Dictionary = packed_checked
 	if packed_base.is_empty():
@@ -934,16 +981,7 @@ static func _sighting_contests_cs_batch(
 		return [a_idx, o_alt_idx, o_with_idx]
 
 	for pi in persons:
-		var counts: Dictionary = by_person[pi]
-		var sighters: Array = counts.keys()
-		sighters.sort_custom(func(a, b): return counts[a] > counts[b] or (counts[a] == counts[b] and a < b))
-		sighters = sighters.slice(0, Tuning.Workshop.SIGHTER_CONTEST_MAX)
-		# A watcher whose list leaves this person out gets a place of its own, so it never pushes out
-		# someone who told something of them: that liar's word would then stand (#1238).
-		var quiet: Dictionary = silent.get(pi, {})
-		var watchers: Array = quiet.keys().filter(func(t): return not t in sighters)
-		watchers.sort_custom(func(a, b): return quiet[a] > quiet[b] or (quiet[a] == quiet[b] and a < b))
-		sighters += watchers.slice(0, 1)
+		var sighters: Array = contested_tellers(by_person[pi], silent.get(pi, {}), passed_on.get(pi, {}))
 		var k: int = sighters.size()
 		var sub_reqs: Array = []
 		for m in range(1, 1 << k):
@@ -987,7 +1025,7 @@ static func _sighting_contests_cs_batch(
 		face_share, face_ends, face_after_end, innocents_mask, face_idle, card_raw_err, card_meta,
 		c_count, summon_offset, int(packed_base.summon_count), int(packed_base.next_inc_tok),
 		packed_base.ints, packed_base.doubles,
-		card_rem_mask, card_cur_mask,
+		card_rem_mask, card_cur_mask, card_passers,
 		bool(g_pack.delayed_demon), g_pack.nights, g_pack.targets,
 		alt_queries, out_queries, out_priv_cards
 	)
@@ -1045,6 +1083,31 @@ static func _sighting_contests_cs_batch(
 
 
 ## `cards` with the outings they force ("inferred-out" cards), in a new list.
+## Who passed on a Night Watch list, a Confessor's summons or a Monitor's quiet night heard only second-hand
+## (RoleConstraints.passed_masks), or [0, 0]: the readings a contest can take away.
+static func passers_of(view: Dictionary, c: Dictionary) -> PackedInt32Array:
+	if c.has("passed_by") and str(c.get("kind", "")) == "report" and (str(c.get("role", "")) in ["nightwatch", "confessor"] or _monitor_nobody(c)):
+		return preload("res://workshop/role_constraints.gd").passed_masks(view, c)
+	return PackedInt32Array([0, 0])
+
+## Everyone who passed `c` on, whatever it says, as the kernel takes them (RoleConstraintsKernel.PassersEvil); 0 where it was
+## heard from its reader. A list or count mixed whole, and a Monitor's table, say nothing where they're all evil.
+static func packed_passers(view: Dictionary, c: Dictionary) -> int:
+	if not c.has("passed_by"):
+		return 0
+	var by: PackedInt32Array = preload("res://workshop/role_constraints.gd").passed_masks(view, c)
+	return by[0] | (by[1] << 16)
+
+## Whether everyone who passed a reading on is among `full` (evil throughout) or is `cursed` and said it while
+## turned: then it's their invention, whoever its reader is.
+static func made_up_by(passed: PackedInt32Array, full: Array, cursed: int) -> bool:
+	if passed[0] == 0:
+		return false
+	var evil: int = 0
+	for t in full:
+		evil |= 1 << int(t)
+	return preload("res://workshop/role_constraints.gd").passers_evil({"evil": evil, "converted": cursed}, passed)
+
 static func _with_forced(view: Dictionary, cards: Array) -> Array:
 	var out: Array = cards.duplicate()
 	var mv: Dictionary = _routes_dispatch(view, cards, {}, {}, false)
@@ -1456,6 +1519,7 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 			m_ints.append(int(mt.get("declared_demon_count", mt.demon_count)))
 			m_ints.append(int(mt.omen_mask))
 			m_ints.append((1 if bool(mt.told_cursed) else 0) | (2 if bool(mt.night_cursed) else 0) | (4 if has_mc else 0) | (8 if bool(mt.get("demon_role_matches_actual", true)) else 0) | (16 if bool(mt.get("nobody", false)) else 0))
+			m_ints.append(int(mt.get("passers", 0)))
 			for cg in mt.claimed_good_idx:
 				m_ints.append(int(cg))
 			m_doubles.append(float(mt.broken_chance))
@@ -1480,9 +1544,9 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 		var next_h: int = _ensure_factor_handle(mix.next, norm, depth + 1)
 		var alt_h: int = _ensure_factor_handle(mix.alt, norm if norm != 0 else own_scale, depth + 1)
 		if mix.get("count", false):
-			bridge.LiveAttachCountMix(h, int(mix.watcher), float(mix.broken), float(mix.get("scale", 1.0)), bool(mix.get("cursed", false)), next_h, alt_h, bool(mix.get("sound_zero", false)), int(mix.get("omen", 0)))
+			bridge.LiveAttachCountMix(h, int(mix.watcher), float(mix.broken), float(mix.get("scale", 1.0)), bool(mix.get("cursed", false)), next_h, alt_h, bool(mix.get("sound_zero", false)), int(mix.get("omen", 0)), int(mix.get("passers", 0)))
 		else:
-			bridge.LiveAttachListMix(h, int(mix.watcher), float(mix.broken), float(mix.get("scale", 1.0)), bool(mix.get("cursed", false)), next_h, alt_h, int(mix.get("omen", 0)))
+			bridge.LiveAttachListMix(h, int(mix.watcher), float(mix.broken), float(mix.get("scale", 1.0)), bool(mix.get("cursed", false)), next_h, alt_h, int(mix.get("omen", 0)), int(mix.get("passers", 0)))
 	var dark: Dictionary = factor.get("dark_mix", {})
 	if not dark.is_empty():
 		# Both branches on the ordinary night's scale, so an empty watch counts for the dark by as much as an
@@ -1495,6 +1559,7 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 		for t in dark.tellers:
 			d_ints.append(int(t[0]))
 			d_ints.append(int(t[2]))
+			d_ints.append(int(t[4]))
 			d_doubles.append(float(t[1]))
 			d_doubles.append(float(t[3]))
 		bridge.LiveAttachDarkMix(h, d_next, d_alt, d_ints, d_doubles)
@@ -2139,6 +2204,7 @@ static func _build_monitor_tables_cs(view: Dictionary, ids: Array, env: Dictiona
 			"demon_role_matches_actual": role_kind == 2 and (named_role in actual_demon_roles),
 			"omen_mask": rc_script.omen_mask(ids, c),
 			"told_cursed": _told_cursed(curse, c),
+			"passers": packed_passers(view, c),
 			"night_cursed": night_cursed,
 			"nobody": not bool(data.get("walked", false)),
 			"broken_chance": b_chance,
