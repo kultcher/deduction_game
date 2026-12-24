@@ -38,8 +38,47 @@ static func _mixed_lists(view: Dictionary, cards: Array) -> Array:
 ## sighting contest already lets it say anything. The kernel weighs the two by fit
 ## (LiveActivityKernel.ScoreMixed).
 static func _factors_cs(view: Dictionary, cards: Array, observations: Array) -> Array:
-	var mixed: Array = _mixed_lists(view, cards)
-	return [_list_mix(view, cards, observations, _spare_counts(view, cards, mixed) + mixed, {})]
+	return [_dark_mix(view, cards, observations, DarkNights.to_weigh(view, cards), DarkNights.most(view))]
+
+const DarkNights = preload("res://workshop/dark_nights.gd")
+
+## The movement factor, weighed over each night after a hanging being an ordinary one or one nobody could be seen on
+## (the Vindictus; Michael, Dec 24: DarkNights). Which it was turns on the world: the kernel (LiveActivityKernel.ScoreMixed)
+## reads "next" where the hanged soul was no Minion and "alt" where they were. `left`: how many more nights can have been
+## dark in one world, so the branches stop there. With nobody watching in vain, both branches are the one factor.
+static func _dark_mix(view: Dictionary, cards: Array, observations: Array, nights: Array, left: int) -> Dictionary:
+	if nights.is_empty() or left <= 0:
+		var mixed: Array = _mixed_lists(view, cards)
+		return _list_mix(view, cards, observations, _spare_counts(view, cards, mixed) + mixed, {})
+	var it: Dictionary = nights[0]
+	var next: Dictionary = _dark_mix(view, cards, observations, nights.slice(1), left)
+	var alt: Dictionary = _dark_mix(view, DarkNights.unseen(cards, int(it.night)), observations, nights.slice(1), left - 1) if it.nobody else {}
+	var ids: Array = view.people.map(func(p): return p.id)
+	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
+	# Who told of seeing someone, and how likely they'd say so on a dark night were they good; an evil teller can
+	# say it on any night.
+	var tellers: Array = it.seen.map(func(c): return [ids.find(str(c.get("relay_source", c.get("source", "")))), DarkNights.wrong(c), _told_cursed(curse, c)])
+	# A hanged soul who was the Demon, a Scion rising after them, brings no dark: as likely as not where the script
+	# has a Scion and enough were alive, as the succession splits have it (ScoreTyped).
+	var minions: Array = view.get("script_minions", [])
+	var day: int = int(it.night)
+	var ticks: Dictionary = view.get("timeline", {}).get("death_ticks", {})
+	var before: int = view.people.filter(func(p): return int(ticks.get(p.id, 2147483647)) >= day * 4 + 2).size()
+	var heirs: int = 0
+	if (minions.is_empty() or "scion" in minions) and before >= 5:
+		for i in range(ids.size()):
+			if int(ticks.get(ids[i], 2147483647)) > day * 4 + 2:
+				heirs |= 1 << i
+	var top: Dictionary = next.duplicate(false)
+	top.erase("list_mix")
+	top["dark_mix"] = {"night": day, "hanged": it.hanged.map(func(h): return ids.find(str(h))).filter(func(i): return i >= 0), "heirs": heirs,
+		"share": DarkNights.share(view), "tellers": tellers, "next": next, "alt": alt}
+	top.dark_mix["key"] = SolverBackend.cache_key([day, top.dark_mix.hanged, heirs, top.dark_mix.share, tellers, _mix_key(next), _mix_key(alt), alt.get("profiles", []), alt.get("contests", [])])
+	return top
+
+## What the branches under a factor turn on, for its key: "" with none.
+static func _mix_key(factor: Dictionary) -> String:
+	return str(factor.get("list_mix", {}).get("key", "")) + str(factor.get("dark_mix", {}).get("key", ""))
 
 ## The Lamplighter counts past the mixing cap ("count_rest", CaseEval._list_broken, and any count
 ## meant for the mix that a list under a fallen omen pushed out of `mixed`: review of #1255), one entry
@@ -1191,7 +1230,7 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 		_factor_clear_pending = false
 		_mru_epoch = epoch
 	var day_share: float = float(factor.get("day_demon_share", 0.0))
-	var mix_key: String = str(factor.get("list_mix", {}).get("key", ""))
+	var mix_key: String = _mix_key(factor)
 	var fkey: int = hash([factor.get("profiles", []), factor.get("scene_tables", []), factor.get("monitor_tables", []), factor.get("scion_splits", []), factor.get("contests", []), factor.get("guards", {}), mix_key]) if day_share <= 0.0 \
 		else hash([factor.get("profiles", []), factor.get("scene_tables", []), factor.get("monitor_tables", []), factor.get("scion_splits", []), day_share, factor.get("hex_kills", []), factor.get("hex_successions", []), factor.get("contests", []), factor.get("guards", {}), mix_key])
 	# Its own scale: what a broken branch under it is normed to (unless an outer mix norms
@@ -1386,6 +1425,20 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 			bridge.LiveAttachCountMix(h, int(mix.watcher), float(mix.broken), float(mix.get("scale", 1.0)), bool(mix.get("cursed", false)), next_h, alt_h, bool(mix.get("sound_zero", false)), int(mix.get("omen", 0)))
 		else:
 			bridge.LiveAttachListMix(h, int(mix.watcher), float(mix.broken), float(mix.get("scale", 1.0)), bool(mix.get("cursed", false)), next_h, alt_h, int(mix.get("omen", 0)))
+	var dark: Dictionary = factor.get("dark_mix", {})
+	if not dark.is_empty():
+		# Both branches on the ordinary night's scale, so an empty watch counts for the dark by as much as an
+		# ordinary night would have shown someone.
+		var d_next: int = _ensure_factor_handle(dark.next, norm, depth + 1)
+		var d_alt: int = _ensure_factor_handle(dark.alt, norm if norm != 0 else own_scale, depth + 1) if not dark.alt.is_empty() else -1
+		var d_ints := PackedInt32Array([int(dark.heirs), dark.hanged.size()])
+		d_ints.append_array(PackedInt32Array(dark.hanged))
+		var d_doubles := PackedFloat64Array([float(dark.share), Tuning.Setup.MARKED_CHECK_CHANCE])
+		for t in dark.tellers:
+			d_ints.append(int(t[0]))
+			d_ints.append(int(t[2]))
+			d_doubles.append(float(t[1]))
+		bridge.LiveAttachDarkMix(h, d_next, d_alt, d_ints, d_doubles)
 	_factor_handles[hkey] = h
 	# Never clear C#'s movement/case arenas mid-compile: earlier factors or presence weights
 	# in the same compile loop would become stale (Bailiff on #1047). Defer to compile entry.

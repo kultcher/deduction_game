@@ -613,6 +613,12 @@ not NPC memory of the answer as a fact.
   not only for whoever claimed it by name: a Rumormonger never holds a burden alone, and the Unrequited
   never has a night-walking gift (`ScriptDef.PLACEMENT_RULES`). The judge weighs worlds in groups, and
   every world in a group is now possible or impossible alike (`test_grouped_worlds`).
+- **With the Vindictus on the script, a night after a hanging may have been one nobody could be seen on** (experimental;
+  Michael, Dec 24; `workshop/dark_nights.gd`, `LiveActivity._dark_mix`). In worlds where the hanged soul was a Minion, an empty
+  watch or lookout says nothing, and a good soul can't have seen anyone out, or seen a neighbour stay in. A Marked soul brings it at
+  the usual 65%. Where a Scion could have risen, it's even odds that the hanged soul was the Demon and the night an ordinary one.
+  Nobody is told of such a night. Counts, the Confessor's call, the Monitor's nights and traces are read as ever. A card
+  that saw nobody no longer clashes with one that saw someone, on those nights.
 - **A Night Watch list or Monitor report** is doubted only as far as its watcher may have been
   poisoned or Delusional (Michael, Dec 21). The flat 8% error on top is gone
   (`SourceDoubt.unmixed_error` covers the ones not weighed whole). From a watcher taken for evil, a
@@ -739,6 +745,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-24 (nights nobody can be seen on, experimental; Michael, Dec 24):** With the new Vindictus on the script, an empty watch
+  or lookout counted in full after a Minion's hanging, though nobody could be seen. → Each night after a hanging is weighed
+  both ways, by whether the hanged soul was a Minion. Other scripts are unchanged. `test_vindictus_judge`.
 - **2026-12-24 (one premise to a tab; Michael, Dec 23):** A Workshop could hold several premises, linked to each
   other or to cards. → Each tab holds one case with one premise, so premises can't be linked. Old drafts are split,
   a tab each, and cases already filed are judged as they were. Weighing is unchanged. `test_workshop_tabs`,

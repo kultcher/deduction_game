@@ -381,8 +381,30 @@ internal static class LiveActivityKernel
         /// holds Ill-Omened, every good reader's gift was poisoned that night, so a good teller's
         /// list or count takes the broken branch outright (Codex on #547). 0 for none.</summary>
         public int ListMixOmenMask;
+        /// <summary>A night after a hanging that may have been one nobody could be seen on (the Vindictus;
+        /// Michael, Dec 24; LiveActivity._dark_mix), or null. The factor's own profiles go unused.</summary>
+        public DarkMixData Dark;
         /// <summary>Monitor `walked == true` role-crossing tables attached via AttachMonitorTables.</summary>
         public MonitorTableData[] MonitorTables = Array.Empty<MonitorTableData>();
+    }
+
+    /// <summary>One night weighed as an ordinary one (Next) and as a dark one (Alt; null when the cards read the
+    /// same either way), by whether the hanged soul was a Minion.</summary>
+    internal sealed class DarkMixData
+    {
+        public CompiledMovementFactor Next;
+        public CompiledMovementFactor Alt;
+        public int[] Hanged = Array.Empty<int>();
+        /// <summary>Who could have risen as a Scion had the hanged soul been the Demon; 0 where none could.</summary>
+        public int Heirs;
+        /// <summary>The share of the script's Demons that bring such nights.</summary>
+        public double Share;
+        public double MarkedChance;
+        /// <summary>Who told of seeing someone that night (-1 outside the town), whether under the curse, and how
+        /// likely a good one says so on a dark night.</summary>
+        public int[] Tellers = Array.Empty<int>();
+        public bool[] ToldCursed = Array.Empty<bool>();
+        public double[] Wrong = Array.Empty<double>();
     }
 
     /// <summary>Compiled per-card data for a Monitor "a R walked on B" report (walked == true).
@@ -2609,6 +2631,75 @@ internal static class LiveActivityKernel
         }
         SetListNorm(f.ListMixNext, src);
         SetListNorm(f.ListMixAlt, src);
+        SetListNorm(f.Dark?.Next, src);
+        SetListNorm(f.Dark?.Alt, src);
+    }
+
+    /// <summary>ints: [heirs, H, hanged x H, then per teller: who, told cursed]. doubles: [share, the Marked's chance,
+    /// then per teller how likely a good one is wrong].</summary>
+    public static void AttachDarkMix(int factorHandle, int nextHandle, int altHandle, int[] ints, double[] doubles)
+    {
+        var factor = SolverContext.GetMovementFactor(factorHandle);
+        int h = ints[1];
+        int tellers = doubles.Length - 2;
+        var dark = new DarkMixData
+        {
+            Next = SolverContext.GetMovementFactor(nextHandle),
+            Alt = altHandle >= 0 ? SolverContext.GetMovementFactor(altHandle) : null,
+            Heirs = ints[0],
+            Hanged = ints.AsSpan(2, h).ToArray(),
+            Share = doubles[0],
+            MarkedChance = doubles[1],
+            Tellers = new int[tellers],
+            ToldCursed = new bool[tellers],
+            Wrong = doubles.AsSpan(2, tellers).ToArray(),
+        };
+        for (int t = 0; t < tellers; t++)
+        {
+            dark.Tellers[t] = ints[2 + h + 2 * t];
+            dark.ToldCursed[t] = ints[3 + h + 2 * t] != 0;
+        }
+        factor.Dark = dark;
+        SetListNorm(dark.Alt, factor);
+    }
+
+    /// <summary>The chance that night was dark in this world: certain where a Minion was hanged, the usual rate where a
+    /// Marked soul was. Someone the Revenant turned is no Minion, and the Demon's own hanging doesn't bring it.</summary>
+    private static double DarkChance(WorldEntry world, DarkMixData dark)
+    {
+        double ordinary = 1.0;
+        int demon = world.DemonOrMinusOne;
+        foreach (int who in dark.Hanged)
+        {
+            int bit = 1 << who;
+            if ((world.Evil & bit) != 0)
+            {
+                if (who != demon)
+                    ordinary *= demon >= 0 && (dark.Heirs & (1 << demon)) != 0 ? 0.5 : 0.0;
+            }
+            else if (world.Marked == who)
+            {
+                ordinary *= 1.0 - dark.MarkedChance;
+            }
+        }
+        return dark.Share * (1.0 - ordinary);
+    }
+
+    private static double ScoreDark(WorldEntry world, DarkMixData dark)
+    {
+        double p = DarkChance(world, dark);
+        if (p <= 0.0)
+            return ScoreMixed(world, dark.Next);
+        double said = 1.0;
+        for (int t = 0; t < dark.Tellers.Length; t++)
+        {
+            int who = dark.Tellers[t];
+            bool evil = who >= 0 && ((world.Evil & (1 << who)) != 0 || (dark.ToldCursed[t] && world.ConvertedOrMinusOne == who));
+            if (!evil)
+                said *= dark.Wrong[t];
+        }
+        double next = p < 1.0 || dark.Alt == null ? ScoreMixed(world, dark.Next) : 0.0;
+        return (1.0 - p) * next + p * said * (dark.Alt == null ? next : ScoreMixed(world, dark.Alt));
     }
 
     public static void AttachMonitorTables(int factorHandle, int[] ints, double[] doubles)
@@ -2935,6 +3026,13 @@ internal static class LiveActivityKernel
             mask |= MonitorMarkedMask(factor.ListMixNext);
             mask |= MonitorMarkedMask(factor.ListMixAlt);
         }
+        if (factor.Dark != null)
+        {
+            foreach (int who in factor.Dark.Hanged)
+                mask |= 1 << who;
+            mask |= MonitorMarkedMask(factor.Dark.Next);
+            mask |= MonitorMarkedMask(factor.Dark.Alt);
+        }
         return mask;
     }
 
@@ -3154,6 +3252,8 @@ internal static class LiveActivityKernel
     /// (CompiledMovementFactor.ListMixWatcher).</summary>
     private static double ScoreMixed(WorldEntry world, CompiledMovementFactor factor)
     {
+        if (factor.Dark != null)
+            return ScoreDark(world, factor.Dark);
         if (factor.ListMixWatcher < 0)
             return ScoreWorldCore(world, factor);
         bool evilTeller = (world.Evil & (1 << factor.ListMixWatcher)) != 0
