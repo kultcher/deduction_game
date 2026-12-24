@@ -48,10 +48,24 @@ static func mark(files: Array, archive_dir: String, logs_dir: String = LOGS_DIR)
 
 
 ## Reads one log into the archive. True if it became an entry. `cases` is what the archive already holds:
-## a log is written over each time its seed is played, so once the archive has kept a case with that seed
-## itself, the log is of that case and has nothing to add.
+## a log of a playthrough the archive kept itself has nothing to add.
 static func take(file: String, cases: Array, archive_dir: String, logs_dir: String = LOGS_DIR, notes_dir: String = CaseNotesStore.NOTES_DIR) -> bool:
 	return keep(file, scan(logs_dir + "/" + file), cases, archive_dir, logs_dir, notes_dir) == KEPT
+
+
+## Whether two entries are the same playthrough: the same town, ending, deaths, votes and nominations. The seed
+## alone isn't enough, since a copy of an earlier attempt's log can be in the folder (Codex on #1360).
+static func same_attempt(a: Dictionary, b: Dictionary) -> bool:
+	var told := func(c: Dictionary) -> Array:
+		var fates: Dictionary = {}
+		for p in c.people:
+			fates[str(p.id)] = [str(p.role), str(p.death_cause), int(p.death_day)]
+		var tally: Array = []
+		for counts in [["votes", ["hang_good", "hang_evil", "spare_good", "spare_evil"]], ["nominations", ["good", "evil"]]]:
+			for k in counts[1]:
+				tally.append(int(c.get(counts[0], {}).get(k, 0)))
+		return [int(c.seed), bool(c.won), int(c.day), fates, tally]
+	return told.call(a) == told.call(b)
 
 
 ## What became of a log: it's an entry now, it had nothing to add, or it couldn't be opened or saved. The
@@ -64,7 +78,7 @@ static func keep(file: String, found: Dictionary, cases: Array, archive_dir: Str
 	if found.is_empty() and FileAccess.open(path, FileAccess.READ) == null:
 		return FAILED
 	var facts: Dictionary = _facts(found, notes_dir) if not found.is_empty() else {}
-	if facts.is_empty() or cases.any(func(c): return c.seed == facts.seed and c.get("source", "") != "log"):
+	if facts.is_empty() or cases.any(func(c): return c.get("source", "") != "log" and same_attempt(c, facts)):
 		return SKIPPED
 	# By file, not by case: a copy of an earlier attempt's log is an entry of its own.
 	return KEPT if Archive.save("log-" + file.trim_suffix(".jsonl").validate_filename(), FileAccess.get_modified_time(path), {"facts": facts, "reveal": {}}, archive_dir) else FAILED

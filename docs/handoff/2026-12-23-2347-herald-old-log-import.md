@@ -17,8 +17,7 @@
   only cover cases the archive saved itself. The date is when the log was written.
 - **Skipped:** unfinished cases, the tutorial, and logs where the player never spoke to, nominated or
   presented to anyone (tests and passive bots).
-- A log is written over each time its seed is played. If the archive already holds a case with that seed it
-  saved itself, the log is of that case and is skipped.
+- A log of a playthrough the archive already saved itself is skipped.
 
 ## Small calls made on Michael's behalf
 
@@ -61,3 +60,6 @@ log is in the folder (any name starting `case_`). "When it was played" is the fi
 
 - A log whose case couldn't be saved (a full disk, say) was marked as read and never tried again. Now only a
   log that was imported, or had nothing to add, is marked. One that can't be opened is tried again too.
+- A log was skipped whenever the archive already held a case with its seed, so a kept copy of an earlier
+  attempt was lost. It's now skipped only when it's the same playthrough: the same town, ending, deaths, votes
+  and nominations. Two attempts that match in all of those count as one.

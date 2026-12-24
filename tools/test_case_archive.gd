@@ -163,6 +163,12 @@ func _check_log(g, own: Dictionary) -> void:
 	check(read.bluffs == own.bluffs, "from its log: the Demon's bluffs, and who used them (%s, saved as %s)" % [str(read.bluffs), str(own.bluffs)])
 	var elsewhere: String = DIR + "_import"
 	check(LogImport.unread(elsewhere, LOGS).has(file) and not LogImport.take(file, [own], elsewhere, LOGS), "a case the archive kept itself isn't taken again from its log")
+	# A later attempt at the same case, kept by the archive, is no reason to skip an earlier one's log.
+	for change in [{"day": own.day + 1}, {"won": not own.won}, {"votes": own.votes.merged({"hang_good": own.votes.hang_good + 1}, true)}]:
+		check(not LogImport.same_attempt(own.merged(change, true), read), "nor is another attempt taken for it (%s)" % [change.keys()[0]])
+	var later: Dictionary = own.duplicate(true)
+	later.people[0].death_day = int(later.people[0].death_day) + 1
+	check(LogImport.take(file, [later], elsewhere, LOGS, DIR + "_none") and Archive.list(elsewhere).cases.size() == 1, "an earlier attempt's log is still taken when the archive kept a later one")
 	check(LogImport.take(file, [], elsewhere, LOGS, DIR + "_none") and Archive.list(elsewhere).cases.size() == 1, "one it doesn't have is")
 	LogImport.mark([file], elsewhere, LOGS)
 	check(not LogImport.unread(elsewhere, LOGS).has(file) and Archive.list(elsewhere).damaged == 0, "and its log isn't read twice")
@@ -226,7 +232,7 @@ func _check_star(id: String) -> void:
 	var host := Control.new()
 	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(host)
-	var v = load("res://ui/archive/archive_screen.gd").open(host, DIR, true)
+	var v = load("res://ui/archive/archive_screen.gd").open(host, DIR, true, DIR + "_none")
 	await process_frame
 	var watch: Button = v._list.get_child(0).find_child("WatchReveal", true, false)
 	watch.grab_focus()

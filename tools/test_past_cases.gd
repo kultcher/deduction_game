@@ -134,7 +134,7 @@ func _check_list() -> void:
 	var host := Control.new()
 	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(host)
-	var v = Screen.open(host, DIR, true)
+	var v = Screen.open(host, DIR, true, LOGS)
 	await process_frame
 	check(_titles(v).size() == 6 and _titles(v)[0].ends_with("#105") and _titles(v)[-1].ends_with("#101"), "every case is listed, newest first (%s)" % str(_titles(v)))
 	check(v._count.text == "6 cases, 1 not counted", "the count says how many don't count (%s)" % v._count.text)
@@ -179,7 +179,7 @@ func _check_list() -> void:
 	host.remove_child(v)
 	v.free()
 	Archive.save("case-9", START + 9 * DAY, {"facts": full_town(), "reveal": {}}, DIR)
-	v = Screen.open(host, DIR, true)
+	v = Screen.open(host, DIR, true, LOGS)
 	_press(_row_for(v, "case-9"), "Details")
 	# 1536 and 1280 are the Steam Deck at 125% and 150%.
 	for w in [1920.0, 1536.0, 1430.0, 1280.0, 1000.0]:
@@ -228,7 +228,7 @@ func _check_old_logs() -> void:
 	DirAccess.make_dir_recursive_absolute(blocked)
 	var v = Screen.open(host, DIR, true, LOGS)
 	await _logs_read(v)
-	check(_titles(v).size() == 6 and LogImport.unread(DIR, LOGS) == ["case_777.jsonl"], "a log whose case can't be saved is left to try again")
+	check(_titles(v).size() == 6 and LogImport.unread(DIR, LOGS) == ["case_777.jsonl"], "a log whose case can't be saved is left to try again (%s, %s)" % [_titles(v), LogImport.unread(DIR, LOGS)])
 	host.remove_child(v)
 	v.free()
 	DirAccess.remove_absolute(blocked)
@@ -280,7 +280,7 @@ func _check_keyboard(host: Control) -> void:
 	for i in Screen.PAGE + 5:
 		Archive.save("many-%d" % i, START - (i + 1) * DAY, {"facts": facts(500 + i, true, 3, [["agnes", "seer", "", 0], ["isolde", "demon", "h3", 0]]), "reveal": {}}, DIR)
 	host.size = Vector2(1920, 640)
-	var v = Screen.open(host, DIR, true)
+	var v = Screen.open(host, DIR, true, LOGS)
 	for i in 3:
 		await process_frame
 	check(v._list.get_child_count() == Screen.PAGE, "the list starts with one page")
