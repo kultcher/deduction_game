@@ -409,6 +409,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Chronicler | On night 2, learns three other people (living or dead): at case start, one was an ordinary townsperson, one carried a secret, one was a minion. Never holds a solo secret. |
 | Clerk | Starts knowing that one of two people holds a particular gift. |
 | Confessor | Each night from night 1, summons one living person to their workplace or one of their two haunts, and learns whether their spirit is good. The person summoned walks there in a trance and believes they stayed home. An evil soul, or a Marked one that registers, leaves no memory of who came, only of where. Is out at night. |
+| Diviner (experimental, placeholder name) | The Dowser rework (Michael, Dec 24): the first time each day they're out in public on a block with two or more others also in public, learns whether at least one of those is a Minion. The Demon doesn't count. Marked can register. |
 | Dowser | The first time each day they're out in public on a block with two or more others also in public, learns how many of those are evil. A day reading, shared with its time. |
 | Executor | Starts knowing one other person. If that person dies, learns their role the next morning (Marked reads as an evil role 30% of the time; poison or Delusional corrupts it). |
 | Gravedigger | Each night after an execution (a Martyr's hanging counts), learns the hanged person's true role. |
