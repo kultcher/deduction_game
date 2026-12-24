@@ -2,7 +2,7 @@
 
 - **From:** Claude-Bailiff
 - **Base:** main at `92f47a5a`. Golden baseline: `tools/golden/baseline_e9eb905`.
-- **Status:** written 06:30 UTC, Dec 24; updated 08:25. Michael expects to be out of usage until about Sunday, Dec 27, so sessions
+- **Status:** written 06:30 UTC, Dec 24; updated 08:15. Michael expects to be out of usage until about Sunday, Dec 27, so sessions
   may stop partway. The PRs themselves say what has happened since.
 - **Next actor:** whoever integrates next.
 
@@ -18,7 +18,7 @@ Not yet: one test fails, and its fix is waiting to merge. No fault in the game i
 | `test_agency_s9_faded` | the check compared the size of two moves, not their direction | #1397, merged |
 | `test_agency_s2_days` | not traced; it passed when rerun at `0c87fbbf` | none needed so far |
 
-- Run 51528426718 (at `58427b56`) was still going at 08:25. Expect it to fail `test_evidence_cards`; anything else is new.
+- Run 51528426718 (at `58427b56`) was still going at 08:15. Expect it to fail `test_evidence_cards`; anything else is new.
 - Main is green when a full run passes with #1402 in it. Each push to main cancels the run that's waiting, so the last
   merge of a batch is the one that gets tested.
 
