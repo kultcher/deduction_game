@@ -49,6 +49,7 @@ test_confessed_night
 test_confessor_rework
 test_connections_cases
 test_connections_why
+test_contest_batch_parity
 test_contextual_option_badge
 test_control_flow
 test_conversation_nights
@@ -339,6 +340,7 @@ test_workshop_live
 test_workshop_live_activity
 test_workshop_live_cognition
 test_workshop_live_ui
+test_workshop_menu
 test_workshop_nav
 test_workshop_nested_cases
 test_workshop_ownership

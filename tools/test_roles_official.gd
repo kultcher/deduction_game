@@ -1,6 +1,7 @@
 ## Gifts of official business (hint package 'official'): Surveyor, Clerk, Archivist, Chronicler, Magistrate, Registrar; plus the Seer's pair reading, which the Clerk/Archivist suite shares.
 ## Merged from: test_chunk2_world_mask_roles, test_chunk3_executor_registrar, test_workshop_clerk_archivist_seer, test_workshop_surveyor_answers.
 extends SceneTree
+const LiveWorkshopFields = preload("res://ui/live_workshop_fields.gd")
 
 const GamePresentation = preload("res://game/game_presentation.gd")
 const GameConversation = preload("res://game/game_conversation.gd")
@@ -866,19 +867,15 @@ func _ui() -> void:
 
 	editor.add_evidence(number)
 	var evidence: String = editor.board.selected
-	editor._open_answer(evidence)
-	var selectors: Array = editor.case_box.find_children("*", "OptionButton", true, false)
-	check(selectors.size() == 2, "live Seer answer offers person and registration-cause choices")
-	selectors[0].item_selected.emit(1)
-	selectors = editor.case_box.find_children("*", "OptionButton", true, false)
-	selectors[1].item_selected.emit(2)
 	var id: String = editor.board.nodes[evidence].card
-	check(editor.board.nodes[evidence].answers[id].positive == [editor._report(id).data.pair[0]] and editor.board.nodes[evidence].answers[id].registration == "red_herring", "actual Seer UI retains chosen person and cause together")
-	selectors = editor.case_box.find_children("*", "OptionButton", true, false)
-	selectors[0].item_selected.emit(2)
-	check(editor.board.nodes[evidence].answers[id].registration == "red_herring", "changing the selected person preserves the registration explanation")
-	editor.answer_window.hide()
-	check(str(editor.canvas.body(evidence)).contains("Red Herring"), "closed Seer card displays its registration explanation")
+	var named: Array = editor._report(id).data.pair
+	# Clicked on the card, where the questions are asked.
+	LiveWorkshopFields.set_evidence_field(editor, evidence, "pick:" + named[0])
+	LiveWorkshopFields.set_evidence_field(editor, evidence, "reg:red_herring")
+	check(editor.board.nodes[evidence].answers[id].positive == [named[0]] and editor.board.nodes[evidence].answers[id].registration == "red_herring", "the Seer's card keeps the chosen person and cause together")
+	LiveWorkshopFields.set_evidence_field(editor, evidence, "pick:" + named[1])
+	check(editor.board.nodes[evidence].answers[id].positive == [named[1]] and editor.board.nodes[evidence].answers[id].registration == "red_herring", "changing the person keeps the cause")
+	check(str(editor.canvas.body(evidence)).contains("Red Herring"), "the Seer's card displays its registration explanation")
 	editor._context(evidence)
 	check(editor.context_menu.get_item_index(202) < 0 and editor.context_menu.get_item_index(201) >= 0, "the menu offers no Unlikely call, and still offers Lying")
 	editor.context_menu.hide()

@@ -115,13 +115,14 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
 
 2. **Workshop cleanup and refinement** (Michael, Dec 20).
    - Remove or merge some of the more niche premises.
-   - Communicate the Workshop's shortcuts to the player.
+   - Communicate the Workshop's shortcuts to the player. Built, Dec 24: a "?" list, the Diabologue, and beside
+     the right-click entries.
    - Make clear when, and whether, selecting things on cards matters.
    - Include built-in assumptions as cards automatically. For example, when a case cites evidence
      from someone the Demon killed, add their death card, to show it's being weighed.
    - Remove "Test juror" and other systems-level wording from what the player reads (Michael,
      Dec 21).
-   - Remove the answer/inspect option on cards, with its plumbing (Michael, Dec 21).
+   - Remove the answer/inspect option on cards, with its plumbing (Michael, Dec 21). Built, Dec 24.
 
    **Decided (Michael, Dec 23):**
    - **Two premises removed:** "is not the Demon" and "has readings that don't fit together" (this

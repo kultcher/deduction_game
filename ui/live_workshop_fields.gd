@@ -281,6 +281,13 @@ static func field_chosen(m, index: int) -> void:
 		m.board.set_profile_person(target.id, target.values[index])
 		m._edit()
 		return
+	if target.field == "there":
+		var asked: Dictionary = m.board.nodes[target.id]
+		var who: String = target.values[index]
+		asked.answers[asked.card] = {"positive": [who], "slots": [who]} if who != "" else {}
+		m.board.selected = target.id
+		m._edit()
+		return
 	if target.field == "why":
 		var node: Dictionary = m.board.nodes[target.id]
 		var choice: Array = target.values[index]
@@ -353,6 +360,32 @@ static func reason_menu(m, id: String, card: Dictionary, person: String) -> void
 			m.field_menu.add_item(UNREQUITED_REASON, options.size())
 			options.append(["secret", claim.id])
 	m._field_target = {"id": id, "field": "why", "values": options, "key": key}
+	m.field_menu.position = Vector2i(m.get_viewport().get_mouse_position())
+	m.field_menu.reset_size()
+	m.field_menu.popup()
+
+## Whether card `id` is an Augur's Hot reading: the Demon was there with them. The card has no room
+## for the whole town's faces, so the right-click menu asks.
+static func asks_who_was_there(m, id: String) -> bool:
+	var node: Dictionary = m.board.nodes[id]
+	if node.kind != "evidence":
+		return false
+	var card: Dictionary = m._report(node.card)
+	return card.get("kind", "") == "report" and card.get("role", "") == "augur" and not card.get("unweighable", false) \
+		and card.get("data", {}) is Dictionary and str(card.get("data", {}).get("level", "")) == "hot"
+
+static func there_menu(m, id: String) -> void:
+	var card: Dictionary = m._report(m.board.nodes[id].card)
+	var named: Array = m.board.nodes[id].answers.get(card.id, {}).get("positive", [])
+	m.field_menu.clear()
+	var values: Array = [""]
+	m.field_menu.add_radio_check_item("? No one named", 0)
+	m.field_menu.set_item_checked(0, named.is_empty())
+	for person in m.board.view.people.filter(func(p): return p.id != card.source):
+		m.field_menu.add_radio_check_item(person.name, values.size())
+		m.field_menu.set_item_checked(values.size(), person.id in named)
+		values.append(person.id)
+	m._field_target = {"id": id, "field": "there", "values": values}
 	m.field_menu.position = Vector2i(m.get_viewport().get_mouse_position())
 	m.field_menu.reset_size()
 	m.field_menu.popup()

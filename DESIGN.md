@@ -796,7 +796,9 @@ The meeting's `present` is the same act in public.
 - **The Case Workshop** (`ui/workshop_drawer.gd`, `ui/live_case_workshop.gd`) is a sheet
   over the board's right edge: a handle by default, free drag with snaps at half and full
   width. Double-click, drag or right-click adds a card; dragging it back out (or
-  right-click) removes it, with one step of undo. Clear Workshop takes everything off,
+  right-click) removes it, with one step of undo. Double-clicking a card on the sheet opens the tool
+  it was made in, or starts a link; its other actions are on its right-click menu, and a "?" lists the
+  shortcuts (Michael, Dec 23). Clear Workshop takes everything off,
   and Undo restores only what that removal took, preserving cards, links, and filings
   made since (#1295). Add Premise, Add Profile Info and Solver Tools (Circumstantial
   Evidence, Trace Solver, Whereabouts Solver) sit beside the title, the view buttons along the
