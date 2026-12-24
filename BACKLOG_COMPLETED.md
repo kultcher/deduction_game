@@ -12,6 +12,26 @@ session notes are kept for the record; code pointers may have moved since.
 
 ## Closed, Dec 23, 2026 (Michael; recorded by Claude-Vicar)
 
+- **Answering an accusing reading at the podium** (Michael accepted, Dec 11; from the review of
+  #891). Once a claimed nominee has told everything, a reading that names it as evil has no
+  podium press: the gift press only asks for what its own gift has shown. Owner: **Beadle**.
+
+  **Approved to build (Michael, Dec 23):**
+  - The answer is words only, except when the nominee owns up to the Mark.
+  - Calling the reader a liar turns the reader against them.
+  - It uses the one podium press.
+
+  `[decided]`
+  - **Closed Dec 23:** built in #1362 (Beadle).
+
+- **Workshop tabs** (Michael accepted, Dec 23). **Built, Dec 24** (#1378, #1383).
+  - One case and one premise per tab. Each tab has its own copies of cards and choices.
+  - Filing a case keeps its tab open. Filed cases can be reopened in a tab.
+  - Tabs can be duplicated.
+
+  Owners **Herald** and **Quill**, mockup first. `[decided]`
+  - **Closed Dec 23:** built in #1378 (Quill) and #1383 (Herald).
+
 - **Smarter evil** (merged by Michael, Dec 11). **All built; closed Dec 22** with the Warden save rework
   (Lantern). Design note, with every ruling:
   [docs/design/smarter_evil.md](docs/design/smarter_evil.md). The decided pieces are built and
