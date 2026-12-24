@@ -393,7 +393,7 @@ Recency is attention-only (`sim/recency.gd`):
   whether it came from the reader or who passed it on. A listener who never heard it from the reader
   allows that everyone who passed it on is evil and made it up; then it says nothing of its reader. One
   honest passer is enough to make it real. Night Watch lists, Lamplighter counts, Monitor reports and
-  Confessor summonses still count in full through the movement model.
+  Confessor summonses are doubted the same way in the movement model, as their passer's word.
 - **A dead soul's reading, swapped** (`Social.dead_reading_swap`; Michael, Dec 20; smarter evil 3.3):
   a dead soul's reading passed on, by gossip or at the meeting's late relay, is checked against the
   one that soul told this listener itself (its firsthand hearsay, same night and gift). If they
@@ -767,6 +767,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   block that night. It weighs on that person as a Night Watch list would, and says nothing of anyone else: which person it
   names isn't read as a hint. A broken one is untrue rather than empty, so it is wrong as often as its gift may be broken. On
   experimental scripts only. `test_wakeman_judge`.
+- **2026-12-24 (an invented Night Watch list; Michael, Dec 23):** A Night Watch list heard only second-hand
+  still counted in full through who was out that night. → It can be the invention of whoever passed it on,
+  over what it says of them too. The same for a Confessor's summons, a Lamplighter's
+  count and a Monitor's report. Each unnamed teller also keeps their own times.
+  `test_second_hand_readings`, `test_contest_batch_parity`. (#1406)
 - **2026-12-24 (the Diviner, experimental; Michael, Dec 24):** New: a gift that says only whether a crowd held a Minion. A yes
   fits a Minion or a Marked soul there; the Demon never counts, so a no clears nobody of being the Demon; a Scion counts until
   it rises. On experimental scripts only. `test_diviner_judge`. (#1401)

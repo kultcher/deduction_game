@@ -386,6 +386,10 @@ internal static class LiveActivityKernel
         /// holds Ill-Omened, every good reader's gift was poisoned that night, so a good teller's
         /// list or count takes the broken branch outright (Codex on #547). 0 for none.</summary>
         public int ListMixOmenMask;
+        /// <summary>Who passed the list or count on, where it was heard only second-hand (LiveActivity.packed_passers;
+        /// Michael, Dec 23): in a world where they're all evil it's their invention, and takes the evil teller's
+        /// path. 0 for one heard from its reader.</summary>
+        public int ListMixPassers;
         /// <summary>Monitor `walked == true` role-crossing tables attached via AttachMonitorTables.</summary>
         public MonitorTableData[] MonitorTables = Array.Empty<MonitorTableData>();
     }
@@ -395,6 +399,8 @@ internal static class LiveActivityKernel
     /// is the broken/lying Monitor baseline for naming a specific role.</summary>
     internal sealed class MonitorTableData
     {
+        /// <summary>Who passed the report on, where it was heard only second-hand (LiveActivity.packed_passers).</summary>
+        public int Passers;
         public int SourceIdx;
         public int Night;
         public int RoleKind;            // 0 good, 1 minion, 2 demon, -1 off-script
@@ -2581,8 +2587,9 @@ internal static class LiveActivityKernel
 
     /// <summary>AttachListMix with the omen claimants whose window covers the list or count
     /// (CompiledMovementFactor.ListMixOmenMask).</summary>
-    public static void AttachListMix(int factorHandle, int watcher, double broken, double altScale, bool toldCursed, int nextHandle, int altHandle, bool evilTakesAlt, bool soundZero, int omenMask)
+    public static void AttachListMix(int factorHandle, int watcher, double broken, double altScale, bool toldCursed, int nextHandle, int altHandle, bool evilTakesAlt, bool soundZero, int omenMask, int passers = 0)
     {
+        SolverContext.GetMovementFactor(factorHandle).ListMixPassers = passers;
         SolverContext.GetMovementFactor(factorHandle).ListMixOmenMask = omenMask;
         SolverContext.GetMovementFactor(factorHandle).ListMixToldCursed = toldCursed;
         var factor = SolverContext.GetMovementFactor(factorHandle);
@@ -2649,6 +2656,7 @@ internal static class LiveActivityKernel
             bool hasConv = (flags & 4) != 0;
             bool demonRoleMatchesActual = (flags & 8) != 0;
             bool nobody = (flags & 16) != 0;
+            int passers = ints[iPos++];
 
             var claimed = new int[n];
             for (int p = 0; p < n; p++)
@@ -2678,6 +2686,7 @@ internal static class LiveActivityKernel
                 NightCursed = nightCursed,
                 DemonRoleMatchesActual = demonRoleMatchesActual,
                 Nobody = nobody,
+                Passers = passers,
                 BrokenChance = brokenChance,
                 HearingWeight = hearingWeight,
                 MarkedEvilChance = markedEvilChance,
@@ -2856,7 +2865,8 @@ internal static class LiveActivityKernel
             if (src < 0)
                 continue;
             bool evilTeller = (world.Evil & (1 << src)) != 0
-                || (mt.ToldCursed && world.ConvertedOrMinusOne == src);
+                || (mt.ToldCursed && world.ConvertedOrMinusOne == src)
+                || RoleConstraintsKernel.PassersEvil(mt.Passers, world.Evil, world.ConvertedOrMinusOne);
             if (evilTeller)
                 continue;
 
@@ -3162,7 +3172,8 @@ internal static class LiveActivityKernel
         if (factor.ListMixWatcher < 0)
             return ScoreWorldCore(world, factor);
         bool evilTeller = (world.Evil & (1 << factor.ListMixWatcher)) != 0
-            || (factor.ListMixToldCursed && world.ConvertedOrMinusOne == factor.ListMixWatcher);
+            || (factor.ListMixToldCursed && world.ConvertedOrMinusOne == factor.ListMixWatcher)
+            || RoleConstraintsKernel.PassersEvil(factor.ListMixPassers, world.Evil, world.ConvertedOrMinusOne);
         if (evilTeller && factor.ListMixEvilTakesAlt)
             return factor.ListMixAltScale * ScoreMixed(world, factor.ListMixAlt);
         // A good teller's reading under a fallen omen, in a world where its claimant truly held
@@ -4035,6 +4046,7 @@ internal static class LiveActivityKernel
         double[] baseDoubles,
         int[] cardRemoveMask,
         int[] cardCursedMask,
+        int[] cardPassers,
         bool delayedDemon,
         int[] guardNights,
         int[] guardTargets,
@@ -4085,7 +4097,8 @@ internal static class LiveActivityKernel
             bool removedRole = false;
             for (int c = 0; c < baseCardCount; c++)
             {
-                if ((cardRemoveMask[c] & fullMask) != 0 || (cursedBit != 0 && (cardCursedMask[c] & cursedBit) != 0))
+                if ((cardRemoveMask[c] & fullMask) != 0 || (cursedBit != 0 && (cardCursedMask[c] & cursedBit) != 0)
+                    || RoleConstraintsKernel.PassersEvil(cardPassers[c], fullMask, cursedIdx))
                 {
                     int meta = cardMeta[c];
                     if (needFaceCheck && (meta & 1) != 0)
@@ -4160,7 +4173,8 @@ internal static class LiveActivityKernel
                 bool removedRole = false;
                 for (int c = 0; c < baseCardCount; c++)
                 {
-                    if ((cardRemoveMask[c] & fullMask) != 0 || (cursedBit != 0 && (cardCursedMask[c] & cursedBit) != 0) || privExcl[c])
+                    if ((cardRemoveMask[c] & fullMask) != 0 || (cursedBit != 0 && (cardCursedMask[c] & cursedBit) != 0) || privExcl[c]
+                        || RoleConstraintsKernel.PassersEvil(cardPassers[c], fullMask, cursedIdx))
                     {
                         int meta = cardMeta[c];
                         if (needFaceCheck && (meta & 1) != 0)
