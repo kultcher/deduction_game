@@ -2,6 +2,7 @@
 ## math (fits, the curse, per-person probabilities, strength from a shift) and the trust and
 ## mention helpers (split from `workshop/reason_attribution.gd`; part of its inheritance chain).
 extends RefCounted
+const WatchReports = preload("res://workshop/watch_reports.gd")
 
 const Tuning = preload("res://sim/tuning.gd")
 const C = preload("res://sim/content.gd")
@@ -205,7 +206,7 @@ static func _mentions(card: Dictionary) -> Array:
 			out.append(v)
 	var data = card.get("data", {})
 	if data is Dictionary:
-		for key in ["pair", "group", "seen", "nbrs", "trio", "target", "executed", "guarded", "nominator", "nominee"]:
+		for key in ["pair", "group", "seen", "nbrs", "trio", "target", "executed", "guarded", "nominator", "nominee", "who"]:
 			var v = data.get(key)
 			if v is Array:
 				out.append_array(v)

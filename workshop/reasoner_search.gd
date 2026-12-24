@@ -2,6 +2,7 @@
 ## memo, plus the Reasoner chain's preloads (split from `workshop/reasoner.gd`; part of
 ## Reasoner's inheritance chain).
 extends RefCounted
+const WatchReports = preload("res://workshop/watch_reports.gd")
 
 const Recency = preload("res://sim/recency.gd")
 const Tuning = preload("res://sim/tuning.gd")
@@ -53,7 +54,7 @@ static func _local_conflict(cards: Array) -> Array:
 		for sight in cards:
 			if home.get("night", -1) != sight.get("night", -2):
 				continue
-			if (sight.kind == "sighting" and home.subject in sight.get("subjects", [sight.subject])) or (sight.kind == "report" and sight.role == "nightwatch" and home.subject in sight.data.seen):
+			if (sight.kind == "sighting" and home.subject in sight.get("subjects", [sight.subject])) or (WatchReports.is_watch(sight) and home.subject in WatchReports.seen(sight)):
 				return [home.id, sight.id]
 	return []
 
@@ -127,7 +128,7 @@ static func _live_person_priority(id: String, is_target: bool, cards: Array, lis
 				score += 2.0
 			elif role == "clerk" and id in d.get("pair", []):
 				score -= 1.5
-			elif role == "nightwatch" and id in d.get("seen", []):
+			elif role in WatchReports.ROLES and id in WatchReports.seen_in(role, d):
 				score += 1.5
 			elif role == "chronicler" and id in d.get("trio", []):
 				score += 1.0
@@ -353,8 +354,8 @@ static func _ordered_live_candidates(view: Dictionary, cards: Array, value: Dict
 						var pidx: int = Solver.person_index(view, pid)
 						if pidx >= 0:
 							neg_demon_mask |= (1 << pidx)
-				elif role == "nightwatch":
-					for pid in d.get("seen", []):
+				elif role in WatchReports.ROLES:
+					for pid in WatchReports.seen_in(role, d):
 						var pidx: int = Solver.person_index(view, pid)
 						if pidx >= 0:
 							pos_demon_mask |= (1 << pidx)

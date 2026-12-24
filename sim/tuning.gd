@@ -1352,7 +1352,7 @@ class Evil:
 	const KILL_CLAIM_BY_ROLE = {"lamplighter": 2.0, "psychologist": 2.0, "warden": 3.0, "sexton": 2.0, "nightwatch": 3.5}
 	## Gifts that can point at the Demon or clear people get one shared bonus on top
 	## (Michael, Nov 20; Night Watch added Nov 29 at 3.5 + 1.0 = 4.5).
-	const KILL_IDENTIFIER_ROLES = ["seer", "augur", "dowser", "diviner", "confessor", "nightwatch"]
+	const KILL_IDENTIFIER_ROLES = ["seer", "augur", "dowser", "diviner", "confessor", "nightwatch", "wakeman"]
 	const KILL_IDENTIFIER_BONUS = 1.0
 	# A first-night gift already public, its knowledge already out: no more worth killing than
 	# anyone else (triage 3.4, Michael: prefer a random target). Was 1.0 (and its shared
@@ -1890,6 +1890,9 @@ class Workshop:
 		"meeting": 0.6,
 		"nomination": 0.5,
 	}
+	## How much of what moved a listener one cause must have done to be named as the reason in its reply; failing
+	## that, the biggest two between them (workshop/reply_reason.gd). A half, approved by Michael, Dec 23.
+	const REPLY_MAIN_CAUSE = 0.5
 	const STANCE_MOVE = {
 		"accept": 0.06,
 		"partial": 0.02,

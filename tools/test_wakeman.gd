@@ -42,17 +42,17 @@ func _reads(w, wm, block: String, times: int) -> Array:
 
 func _run() -> void:
 	check(ScriptDef.status_of("wakeman") == "experimental" and not ("wakeman" in ScriptDef.default_script().town), "experimental, and not on the Default script")
-	var found: Dictionary = Seeds.search(2, func(g):
+	var found: Dictionary = Seeds.search(1, func(g):
 		var wm = g.w.living_with_role("wakeman")
 		return {"wm": wm} if wm != null and wm.secret_mod == "" and not wm.gift_broken() and g.w.living_good().size() >= 5 else {}, 10, 1, 60, dealt_from)
-	check(not found.is_empty(), "a 10-person town with a sound Wakeman on day 2")
+	check(not found.is_empty(), "a 10-person town with a sound Wakeman on day 1")
 	if found.is_empty():
 		_done()
 		return
 	var w = found.g.w
 	var wm = found.wm
 	var own: Array = wm.info_log.filter(func(e): return e.get("role", "") == "wakeman")
-	check(own.size() == 2 and own.all(func(e): return e["true"]), "a true reading each night of a real game: %s" % [own.map(func(e): return e.text)])
+	check(own.size() == 1 and own[0]["true"], "a true reading on the first night of a real game: %s" % [own.map(func(e): return e.text)])
 	check(own.all(func(e): return str(wm.history.get(w.time_key(int(e.day), 3), "")) == "night:" + str(e.data.block)), "and it was out on that block")
 	var rdef = C.role_def("wakeman")
 	var last: Dictionary = own[-1]

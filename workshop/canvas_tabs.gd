@@ -179,7 +179,7 @@ static func _saw(card: Dictionary, key: String) -> bool:
 		return false
 	if card.get("kind", "") == "sighting":
 		return parts[0] in card.get("subjects", [card.get("subject", "")])
-	return parts[0] in card.get("data", {}).get("seen", [])
+	return parts[0] in preload("res://workshop/watch_reports.gd").seen(card)
 
 
 ## A live canvas (its cards only by transfer, contradicting cards linked) holding `canvas`, or empty.

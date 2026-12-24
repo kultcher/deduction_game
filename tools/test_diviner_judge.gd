@@ -105,6 +105,13 @@ func _scion(view: Dictionary, card: Callable, crowd: Array) -> void:
 	var both := func(w): return int(w.evil) & gone != 0 and int(w.demon) >= 0 and (1 << int(w.demon)) == other
 	var yes: Array = _fits(view, card.call(true), both)
 	check(yes[0] > 0 and yes[0] == yes[1], "a yes fits where the crowd held someone evil since hanged and today's Demon")
+	# The player may call either of them the Minion, but not both: one was the Demon that day (Codex on #1401).
+	var towns: Array = Solver.universe(view)
+	var valid: PackedByteArray = Solver.valid_table(view, card.call(true))
+	var picks := func(who: Array) -> int:
+		var table: PackedByteArray = Solver.report_table(view, card.call(true), who, [], [])
+		return range(towns.size()).filter(func(i): return valid[i] == 1 and both.call(towns[i]) and int(towns[i].marked) < 0 and table[i] == 1).size()
+	check(picks.call([crowd[0]]) > 0 and picks.call([crowd[1]]) > 0 and picks.call(crowd) == 0, "either can be named the Minion, never both")
 	# Nobody but today's Demon evil in the crowd, and the hanged soul good: it was the Demon then too.
 	var alone := func(w): return int(w.evil) & gone == 0 and int(w.demon) >= 0 and (1 << int(w.demon)) == other and int(w.marked) < 0
 	var no: Array = _fits(view, card.call(false), alone)
