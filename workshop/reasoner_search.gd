@@ -119,6 +119,8 @@ static func _live_person_priority(id: String, is_target: bool, cards: Array, lis
 			var d: Dictionary = card.get("data", {})
 			if role in ["dowser", "hearthwitch"] and id in d.get("group", d.get("nbrs", [])):
 				score += 2.0 if int(d.get("count", 0)) > 0 else -2.0
+			elif role == "diviner" and id in d.get("group", []):
+				score += 2.0 if d.get("yes", false) else -1.0  # a "no" leaves them possibly the Demon
 			elif role == "seer" and id in d.get("pair", []):
 				score += 2.0 if d.get("yes", false) else -2.0
 			elif role == "archivist" and id in d.get("pair", []):
@@ -332,7 +334,7 @@ static func _ordered_live_candidates(view: Dictionary, cards: Array, value: Dict
 						no_delusion_mask |= (1 << src_idx)
 				var role: String = card.get("role", "")
 				var d: Dictionary = card.get("data", {})
-				if role in ["dowser", "hearthwitch"] and int(d.get("count", 0)) > 0:
+				if (role in ["dowser", "hearthwitch"] and int(d.get("count", 0)) > 0) or (role == "diviner" and bool(d.get("yes", false))):
 					for pid in d.get("group", d.get("nbrs", [])):
 						var pidx: int = Solver.person_index(view, pid)
 						if pidx >= 0:
@@ -389,9 +391,9 @@ static func _ordered_live_candidates(view: Dictionary, cards: Array, value: Dict
 	var needs_holders: bool = type == "secret_mod" or (req_modifier != "" and req_modifier != "marked")
 	for card in cards:
 		var role: String = card.get("role", "")
-		if role in ["seer", "archivist", "gravedigger", "chronicler", "augur", "executor", "registrar"] or card.get("kind", "") == "totem" or card.get("testimony_only", false):
+		if role in ["seer", "archivist", "gravedigger", "chronicler", "augur", "executor", "registrar", "diviner"] or card.get("kind", "") == "totem" or card.get("testimony_only", false):
 			needs_demon = true
-		if role in ["seer", "dowser", "surveyor", "rumormonger", "martyr", "gravedigger", "chronicler", "augur", "magistrate", "executor", "registrar"] or card.get("testimony_only", false):
+		if role in ["seer", "diviner", "dowser", "surveyor", "rumormonger", "martyr", "gravedigger", "chronicler", "augur", "magistrate", "executor", "registrar"] or card.get("testimony_only", false):
 			needs_marked = true
 		if role == "chronicler" or (role == "rumormonger" and card.get("data", {}).get("secret", "marked") != "marked"):
 			needs_holders = true

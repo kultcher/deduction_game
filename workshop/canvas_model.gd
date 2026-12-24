@@ -1154,6 +1154,8 @@ func apply_answer(card: Dictionary, previous: Dictionary, kind: String, value: S
 			count = 0 if bool(cdata.get("same", false)) else maxi(1, res_cnt - 1)
 		elif role in ["dowser", "lamplighter", "surveyor"]:
 			count = int(cdata.get("count", 0))
+		elif role == "diviner":
+			count = cdata.get("group", []).size() if bool(cdata.get("yes", false)) else 0
 		elif role == "magistrate":
 			count = 0 if bool(cdata.get("same", false)) else 1
 		elif role == "augur":
@@ -1193,13 +1195,13 @@ func apply_answer(card: Dictionary, previous: Dictionary, kind: String, value: S
 			if value != "marked" or marked_answers_open():
 				answer["registration"] = value
 		"pick":
-			if (role in ["dowser", "magistrate"] or is_parity_surv) and not marked_answers:
+			if (role in ["diviner", "dowser", "magistrate"] or is_parity_surv) and not marked_answers:
 				if value in positive:
 					positive.erase(value)
 				elif positive.size() < count:
 					positive.append(value)
 				answer["slots"] = positive.duplicate()
-			elif role in ["dowser", "magistrate"] or is_parity_surv:
+			elif role in ["diviner", "dowser", "magistrate"] or is_parity_surv:
 				# ? -> registered (evil or Marked) -> registered as Marked -> ?
 				if value not in positive:
 					if positive.size() < count:
