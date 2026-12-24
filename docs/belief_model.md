@@ -86,7 +86,7 @@ Was `Tuning.Workshop.CONNECTIONS`, on since Nov 16 (#160), and removed with the 
 | Pairing | Read together | Context |
 |---|---|---|
 | A night | that night's sightings, home alibis, Night Watch reports and Lamplighter counts | the named people's claims and confessed secrets |
-| An Augur day | every Augur reading that day, and that day's sightings | claims, known work schedules |
+| An Augur day | every Augur reading that day, and that day's sightings (the evening's too, if a reading is of the evening) | claims, known work schedules |
 | A Psychologist reading | the reading and its two statements | none |
 | A trace | the trace | profile cards |
 | A double claim | every claim of one gift, when two or more people claim it | the other held cards that name a claimant, except night and trace cards |
@@ -772,6 +772,22 @@ readings the judge checks, 10 of them false):
   ([open]) is the follow-up.
 - **Behaviour:** nothing reads it yet besides tools; beliefs, votes and hangings don't move
   (golden identical apart from the stored doubt). Beadle's #316 makes it speak.
+
+### When an Augur learns its day (Lantern, Dec 24; Michael, Dec 23)
+
+An Augur learns its day early that night, after the Poisoner strikes and before the Demon does. Its card is still
+stamped the evening it reads, so `History.learned_at` gives the judge the time that matters, for any gift marked
+`learns_at_night`.
+
+- **That night's poison** is the chance it was broken (`History.poison_night`); it was the night before's. An omen
+  covers it only from that evening's hanging.
+- **Hanged that evening, it learned nothing,** so a reading of that day in its name is made up and says nothing. One
+  turned by the curse that evening was already read as evil. One the Demon killed that night had learned it first.
+- **It can read an evening,** weighed against where people were that evening. The evening's sightings join the
+  Augur's day, or are its context where they already sit with a trace.
+- **A morning at home means an evening out** (`DayPresence._evening_out`; `World._choose_idle_location`): the likelier
+  someone stayed in that morning, the likelier they went out in the evening. The Hexer's daytime evidence reads it too.
+- `tools/test_augur_judge.gd`, `tools/test_day_presence.gd`.
 
 ### A sighting places its teller (Lantern, Nov 20; Michael's decision)
 

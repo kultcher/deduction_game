@@ -2,8 +2,8 @@
 
 **From:** Claude-Beadle
 **Base:** `60d11081`
-**Status:** in progress. My half is built and pushed; the judge's half (Lantern) goes on this branch. No PR yet
-**Next actor:** Lantern, then Claude-Beadle
+**Status:** in progress. Both halves are built and pushed. No PR yet
+**Next actor:** Claude-Beadle
 
 ## What changed so far (Michael, Dec 23; `docs/roles/augur.md`, Part 3 #3 and #5 to #7)
 - **The night order.** From the second night, with an Augur on the script (dealt or not), the Poisoner strikes, then the Augur
@@ -22,6 +22,19 @@
 - A reading of an Augur's last day, if it was hanged or turned that evening, can't be real.
 - `Augur.broken_on_day` is gone; the sim uses `gift_broken()` at the moment it learns.
 
+## The judge's half (Claude-Lantern, Dec 24)
+- **`History.learned_at`** gives a reading's real time: that night, for any gift marked `learns_at_night`. The judge's checks for
+  who was alive, which omen covers it and which night's poison could have broken it (`History.poison_night`) all read it.
+- **A reading of the day its reader was hanged** says nothing. One turned by the curse that evening was already read as evil.
+- **An evening reading** passes the card check, and is weighed with where people were that evening. The listener weighs it
+  together with that evening's sightings (`Connections.items`), which only took the day's before.
+- **A morning at home means an evening out** (`DayPresence._evening_out`): the likelier someone stayed in that morning, the less
+  likely they were home that evening. Not only for someone known to have stayed in: an unknown morning lowers the evening's
+  chance of home from 25% to 21%. The Hexer's daytime evidence reads the same table, so scripts with a Hexer can shift a little.
+- `test_augur_judge` is new (13 checks); `test_day_presence` now draws the morning before the evening. Both pass, with
+  `test_augur_rework`, `test_augur_night_order`, `test_location_solver`, `test_burden_ill_omened` and `test_own_gift_doubt`.
+- **Not measured:** golden, and how readings land in play.
+
 ## Small calls made on Michael's behalf
 - **The Poisoner can't know who the Demon will kill,** so it weighs breaking a suspected Warden as for an ordinary target, not
   as for a prominent one.
@@ -39,7 +52,7 @@ Nothing in play yet. `test_augur_night_order` is new (15 checks). `test_augur_re
 `test_roles_registry` and `test_poisoner_choice` pass, four of them updated to the new rulings.
 
 ## Still to do
-The judge's half; golden, twice; games with an Augur in play; `docs/roles/augur.md` Parts 2 and 3, `DESIGN.md` and
+Golden, twice; games with an Augur in play; `docs/roles/augur.md` Parts 2 and 3, `DESIGN.md` and
 `docs/workshop_reasoning_status.md`.
 
 ## Proposed for the backlog

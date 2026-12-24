@@ -131,7 +131,7 @@ Standing suspicion comes from `workshop/connections.gd`:
 - Every held card counts at its single-card value, scaled by **attention** (below). Nothing
   expires from the held set.
 - Built-in pairings are weighed together: a night's movement cards (a Confessor's reading of that night
-  among them), an Augur day, a
+  among them), an Augur day (with that evening's sightings for a reading of the evening), a
   Psychologist reading with its statements, a trace with profile context, one teller's
   readings of one gift, and a double claim.
 - Each NPC has a **core**: its firsthand readings and sightings, plus items worth enough
@@ -739,6 +739,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-24 (when an Augur learns its day; Michael, Dec 23):** The judge blamed the night before's poison for a broken Augur
+  reading, took a reading of the day its reader was hanged as real, and read no evening. → It's that night's poison and that
+  evening's omen; one hanged that evening learned nothing; an evening reading is weighed with that evening's sightings. Someone
+  likely to have stayed in that morning is likelier out in the evening. `test_augur_judge`, `test_day_presence`.
 - **2026-12-24 (one premise to a tab; Michael, Dec 23):** A Workshop could hold several premises, linked to each
   other or to cards. → Each tab holds one case with one premise, so premises can't be linked. Old drafts are split,
   a tab each, and cases already filed are judged as they were. Weighing is unchanged. `test_workshop_tabs`,
