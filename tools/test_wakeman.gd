@@ -1,0 +1,91 @@
+## The Wakeman (experimental; Michael, Dec 24): one person seen out on a block, or one who wasn't. What a sound gift
+## says, a broken one, a night with nobody out, and that it walks.
+##   godot --headless --path . --script res://tools/test_wakeman.gd
+extends SceneTree
+const Seeds = preload("res://tools/fixture_seeds.gd")
+const C = preload("res://sim/content.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
+const Validity = preload("res://workshop/live_assessment_validity.gd")
+const Mind = preload("res://sim/mind.gd")
+
+var checks := 0
+var fails := 0
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		fails += 1
+
+func _init() -> void:
+	_run.call_deferred()
+
+static func dealt_from():
+	var s = ScriptDef.default_script()
+	s.name = "Wakeman test"
+	s.town = s.town.map(func(r): return "wakeman" if r == "nightwatch" else r)
+	s.forced = ["wakeman"]
+	return s
+
+## A night's walkers set by hand, `kill` the block the Demon hunted on: who is out is the town's choice, and what's
+## tested is what the Wakeman makes of it. [person, block] each.
+func _night(w, walks: Array) -> void:
+	w.changeling_id = ""
+	w.changeling_face = ""
+	w.night_walkers = walks.map(func(x): return {"id": x[0].id, "block": x[1], "path": C.route(x[0].home_block, x[1]) if x[0].home_block != x[1] else [x[1]], "why": "test"})
+
+func _reads(w, wm, block: String, times: int) -> Array:
+	var out: Array = []
+	for i in range(times):
+		out.append(C.role_def("wakeman").generate_reading(w, wm, {"wake_block": block}, Mind))
+	return out
+
+func _run() -> void:
+	check(ScriptDef.status_of("wakeman") == "experimental" and not ("wakeman" in ScriptDef.default_script().town), "experimental, and not on the Default script")
+	var found: Dictionary = Seeds.search(2, func(g):
+		var wm = g.w.living_with_role("wakeman")
+		return {"wm": wm} if wm != null and wm.secret_mod == "" and not wm.gift_broken() and g.w.living_good().size() >= 5 else {}, 10, 1, 60, dealt_from)
+	check(not found.is_empty(), "a 10-person town with a sound Wakeman on day 2")
+	if found.is_empty():
+		_done()
+		return
+	var w = found.g.w
+	var wm = found.wm
+	var own: Array = wm.info_log.filter(func(e): return e.get("role", "") == "wakeman")
+	check(own.size() == 2 and own.all(func(e): return e["true"]), "a true reading each night of a real game: %s" % [own.map(func(e): return e.text)])
+	check(own.all(func(e): return str(wm.history.get(w.time_key(int(e.day), 3), "")) == "night:" + str(e.data.block)), "and it was out on that block")
+	var good: Array = w.living_good().filter(func(n): return n != wm)
+	var demon = w.by_id[w.demon_id]
+	var st = w.storyteller
+	var frames = load("res://sim/evil_frames.gd")
+	st.lean = "neutral"
+	# Someone walked past from another block: they don't count where they live unless they were out there.
+	_night(w, [[good[0], "docks"]])
+	check(_reads(w, wm, "docks", 20).all(func(e): return e.data.out and e.data.who == good[0].id and e["true"]), "with someone out there, it's told of them")
+	_night(w, [])
+	var quiet: Array = _reads(w, wm, "docks", 20)
+	check(quiet.all(func(e): return not e.data.out and e["true"] and not ("nobody" in e.text)), "with nobody out, always someone who wasn't, and never that the block was empty")
+	_night(w, [[demon, "docks"], [good[0], "docks"]])
+	check(_reads(w, wm, "docks", 20).all(func(e): return e.data.who == demon.id and e.data.out), "it catches an evil out before a good soul")
+	var frame: String = frames.frame(w, "demon")
+	if frame != "" and frame != wm.id:
+		_night(w, [])
+		check(_reads(w, wm, w.by_id[frame].home_block, 20).all(func(e): return e.data.who == frame or frames.is_frame(w, e.data.who) or e.data.who == str(w.evil_plan.get("scapegoat", ""))), "with nobody out, it speaks for someone evil has been framing")
+	# Injected: the poison is set by hand, to test the broken reading alone.
+	wm.poisoned = true
+	st.lean = "evil"
+	st.mode = "evil"
+	_night(w, [[demon, "docks"], [good[0], "docks"]])
+	var broken: Array = _reads(w, wm, "docks", 60)
+	check(broken.all(func(e): return not e["true"]), "poisoned, it's never true")
+	check(broken.all(func(e): return (e.data.out and e.data.who == frame) or (not e.data.out and e.data.who == demon.id)), "and leaning evil at the murder, it clears the Demon or sees evil's frame there")
+	check(broken.all(func(e): return e.data.out or e.data.who != frame), "never clearing that frame")
+	wm.poisoned = false
+	var ids: Array = w.npcs.map(func(p): return p.id)
+	var receipt := func(d: Dictionary) -> Dictionary: return {"kind": "info", "source": wm.id, "observed_at": {"day": 1, "phase": "night"}, "content": {"role": "wakeman", "data": d}}
+	check(Validity.reading_valid(receipt.call({"block": "docks", "who": good[0].id, "out": false}), ids, []) and not Validity.reading_valid(receipt.call({"block": "docks", "who": wm.id, "out": true}), ids, []), "its reading is good evidence, about anyone but itself")
+	_done()
+
+func _done() -> void:
+	print("Wakeman: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails > 0 else 0)
