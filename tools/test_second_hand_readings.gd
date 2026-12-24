@@ -10,6 +10,7 @@
 ##   godot --headless --path . --script res://tools/test_second_hand_readings.gd
 extends SceneTree
 
+const Social = preload("res://sim/social.gd")
 const Mind = preload("res://sim/mind.gd")
 const C = preload("res://sim/content.gd")
 const Ledger = preload("res://workshop/shared_ledger.gd")
@@ -99,6 +100,19 @@ func _heard_from() -> void:
 	Mind.apply_info(w, l, r, e, 0.5, a.id, false, true)
 	check(_passers(l, eid).is_empty(), "told the town by the reader, then repeated by someone else: heard from its reader")
 
+	# Private gossip, down the game's own path: it tells the reader's gift too, as the same receipt (Codex on #1376).
+	# The reader is made dead for the telling, as only a dead reader's name goes with a reading passed on.
+	l.ledger = blank.duplicate(true)
+	var item := {"kind": "reading", "entry": e, "from": r.id, "about": r.id, "key": "relay:reading:%s:%s:%d" % [r.id, e.role, int(e.day)], "relay": true}
+	r.alive = false
+	Social._deliver(w, a, l, item)
+	r.alive = true
+	var claim_eid: String = "claim:" + Mind.claim_eid(r.id, str(e.role))
+	check(l.ledger.has(eid) and l.ledger.has(Mind.claim_eid(r.id, str(e.role))) and _passers(l, eid, {}, [claim_eid]).keys() == [a.id], "gossip about the dead: heard only from the one who told it, though it tells their gift too")
+	l.ledger = blank.duplicate(true)
+	Social._deliver(w, r, l, {"kind": "reading", "entry": e, "from": r.id, "about": r.id, "key": "reading:%s:%s:%d" % [r.id, e.role, int(e.day)]})
+	check(l.ledger.has(eid) and _passers(l, eid, {}, [claim_eid]).is_empty(), "told in private by the reader: theirs")
+
 	l.ledger = blank.duplicate(true)
 	Mind.apply_info(w, l, r, e, 0.5, a.id)
 	var fact: Dictionary = l.ledger[eid].meta.workshop_receipts.values()[0]
@@ -161,6 +175,30 @@ func _weights(a: Array, card: Dictionary) -> void:
 		w.resize(which.size())
 		w.fill(pow(0.35, cards.size()))
 		return w
+	# The Augur's own factor, read with that day's sightings (Codex on #1376).
+	var day_cards: Array = a[0].cards.filter(func(c): return c.id == card.id or (c.kind == "location" and int(c.get("day", -1)) == int(card.observed_at.day)))
+	var moved := func(passed_by: Dictionary, held: Array) -> Dictionary:
+		var cs: Array = held.duplicate(true)
+		for c in cs:
+			if c.id == card.id and not passed_by.is_empty():
+				c["passed_by"] = passed_by
+		var dc: Dictionary = CaseEval.compile(a[0], cs, a[1])
+		return dc
+	# Each town's weight from where people were seen, with the reading, with it passed on, and without it.
+	var own_words: Dictionary = moved.call({}, day_cards)
+	var passed_on: Dictionary = moved.call({"lian": {"day": 3, "phase": "evening"}}, day_cards)
+	var without: Dictionary = moved.call({}, day_cards.filter(func(c): return c.id != card.id))
+	var towns: Array = Solver.universe(a[0])
+	var bit: int = 1 << Solver.person_index(a[0], "lian")
+	var at := func(dc: Dictionary, i: int) -> float:
+		return float(dc.move[dc.class_of[i]])
+	var some: bool = false
+	var right: bool = true
+	for i in range(towns.size()):
+		if absf(at.call(own_words, i) - at.call(without, i)) > 1e-9:
+			some = true
+		right = right and absf(at.call(passed_on, i) - at.call(without if int(towns[i].evil) & bit != 0 else own_words, i)) < 1e-9
+	check(some and right, "an Augur's reading passed on says nothing of where evil was in the towns where Lian is evil, and all it did elsewhere")
 	var second: Dictionary = card.duplicate()
 	second["passed_by"] = {"lian": {"day": 3, "phase": "evening"}}
 	var got: PackedFloat64Array = CaseEval._weigh_heard(a[0], cc, which, [card, second], weigh)

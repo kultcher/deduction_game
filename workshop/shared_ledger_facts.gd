@@ -93,6 +93,7 @@ static func passers(fact: Dictionary, fact_owners: Array, ledger: Dictionary, pr
 	if str(fact.get("kind", "")) != "info" or source in ["", "player", "town", "evidence", listener_id]:
 		return {}
 	var out: Dictionary = {}
+	var heard_reading: bool = fact_owners.any(func(o): return str(o).begins_with("reading:"))
 	for owner in fact_owners:
 		var key: String = owner.substr(owner.find(":") + 1)
 		var told: Dictionary = {}
@@ -102,6 +103,13 @@ static func passers(fact: Dictionary, fact_owners: Array, ledger: Dictionary, pr
 		elif owner.begins_with("share:") or owner.begins_with("testimony:"):
 			var teller: String = str(ledger.get(key, {}).get("meta", {}).get("workshop_teller", ""))
 			told = {teller: {"day": int(ledger.get(key, {}).get("day", fact.observed_at.day)), "phase": "evening"}}
+		elif owner.begins_with("claim:"):
+			# Gossip about a named reader tells their gift with the reading, as one receipt (Social._deliver):
+			# the reading's own entry says who it came from (Codex on #1376).
+			if heard_reading:
+				continue
+			var card: Dictionary = ledger.get(key, {}).get("meta", {}).get("workshop_card", {})
+			told = {str(card.get("provenance", {}).get("via", "")): {"day": int(ledger.get(key, {}).get("day", fact.observed_at.day)), "phase": "evening"}}
 		elif owner.begins_with("case:"):
 			var presented: Dictionary = presentations.get(key, presentations.get(int(key) if key.is_valid_int() else key, {}))
 			for receipt in presented.get("evidence", []):

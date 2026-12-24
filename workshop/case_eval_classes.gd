@@ -334,11 +334,12 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_fp: Strin
 
 	var move_specs := PackedInt32Array()
 	var move_doubles := PackedFloat64Array()
-	move_specs.resize(movement.size() * 4)
+	move_specs.resize(movement.size() * 5)
 	move_doubles.resize(movement.size() * 2)
 	for fi in range(movement.size()):
 		var f: Dictionary = movement[fi]
-		var m_off: int = fi * 4
+		var m_off: int = fi * 5
+		move_specs[m_off + 4] = int(f.get("passed", 0))  # who passed the reading on (RoleConstraints.PassersEvil)
 		if f.get("joint_live", false):
 			move_specs[m_off] = 0
 			move_specs[m_off + 1] = Movement.Live._ensure_factor_handle(f)
@@ -506,6 +507,12 @@ static func _own_burden_fits(view: Dictionary, cc: Dictionary, fits: PackedFloat
 
 ## A world's movement/trace likelihood ratio (good everywhere = 1), as the support
 ## model's world_score without its prior ranks.
+## Who passed on a reading heard only second-hand, packed as the role check's card slot is. An Augur's and a
+## Psychologist's factor counts for nothing where they're all evil (Codex on #1376).
+static func _passed_packed(view: Dictionary, card: Dictionary) -> int:
+	var passed: PackedInt32Array = Solver.Roles.passed_masks(view, card)
+	return passed[0] | (passed[1] << 16)
+
 static func _augur_factors(view: Dictionary, cards: Array, case_data: Dictionary, live: bool) -> Array:
 	var result: Array = []
 	var challenges: Dictionary = case_data.get("reading_challenges", {})
@@ -537,6 +544,7 @@ static func _augur_factors(view: Dictionary, cards: Array, case_data: Dictionary
 			"is_live": live,
 			"spec": spec,
 			"p_ref": float(spec.p_ref),
+			"passed": _passed_packed(view, card),
 		})
 	return result
 
@@ -610,6 +618,7 @@ static func _psych_factors(view: Dictionary, cards: Array, case_data: Dictionary
 			"b_at": preload("res://workshop/live_evidence.gd").stamp(data.statements[1]),
 			"a_conv": Solver._curse_active_at(view, preload("res://workshop/live_evidence.gd").stamp(data.statements[0])),
 			"b_conv": Solver._curse_active_at(view, preload("res://workshop/live_evidence.gd").stamp(data.statements[1])),
+			"passed": _passed_packed(view, card),
 			"relay_idx": relay_idx,
 			"relayer": relayer,
 			"relay_at": relay_at,
@@ -1455,7 +1464,7 @@ static func _save_factors(view: Dictionary, cards: Array, live: bool) -> Array:
 	for card in cards:
 		var credit: float = float(card.get("save_credit", 1.0))
 		var src: String = str(card.get("source", ""))
-		if credit <= 1.0 or card.has("relay_source") or Solver.person_index(view, src) < 0:
+		if credit <= 1.0 or card.has("relay_source") or card.has("passed_by") or Solver.person_index(view, src) < 0:
 			continue
 		if live and (not Domain._gift_time_gd(card) or not Solver.History.observer_alive(view, src, card.get("observed_at", {}))):
 			continue
