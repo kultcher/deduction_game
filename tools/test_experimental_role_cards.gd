@@ -11,6 +11,7 @@ const CardModel = preload("res://game/card_model.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const Editor = preload("res://ui/live_case_workshop.gd")
 const Mind = preload("res://sim/mind.gd")
+const Whys = preload("res://workshop/reason_attribution_whys.gd")
 const MurderTag = preload("res://ui/murder_tag.gd")
 
 var checks := 0
@@ -68,7 +69,9 @@ func _run() -> void:
 		var read: Array = crowd.map(func(n): return str(n.id))
 		shown.sort()
 		read.sort()
-		check(shown == read and lay.faces.all(func(el): return el.field == ""), "and shows who it read, with nothing to pick")
+		check(shown == read and lay.faces.all(func(el): return el.field == ("pick:" + str(el.p) if yes else "")), "and shows who it read, %s" % ("to pick the Minion from" if yes else "with nothing to pick"))
+		var why: Array = Whys._report_why_pair(Live.view(g), Live.Evidence.normalize_card(card), good[0].id, dv.id)
+		check(("sensed a Minion" if yes else "sensed no Minion") in why[0] and why[0].begins_with("my own") and why[1].begins_with("the Diviner"), "and as a reason it reads: %s" % why[0])
 	await _wakeman(g, found.wm, good)
 	# Injected: the Vindictus isn't on this script, so its night is logged by hand, as the night's start logs it.
 	check(not ("Vindictus hid" in GameScreens._grimoire(g)), "no word of a hidden night where there was none")

@@ -135,13 +135,16 @@ static func evidence_layout(m, id: String) -> Dictionary:
 				"field": "pick:" + p, "tip": Solver.person_name(m.model.view, p) + (": click to mark as registering evil" + again_clause(m) if role == "dowser" else ": click to say they were out")})
 		y += ceili(group.size() / float(per_row)) * (m.FACE_R * 2 + 16) + 8.0
 	elif card.kind == "report" and role == "diviner":
-		# Who it read, to look at: there's no answer to give yet, as nothing weighs one.
+		# A yes asks who the Minion was, as a Dowser's count does; a no asks nothing (Quill, Dec 24). DRAFT wording for Michael.
 		var crowd: Array = card.data.get("group", [])
-		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "A Minion among them" if card.data.get("yes", false) else "No Minion among them"})   # DRAFT for Michael
+		var sensed: bool = card.data.get("yes", false)
+		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "A Minion among them" if sensed else "No Minion among them"})
 		y += 26.0
 		for i in range(crowd.size()):
-			els.append({"t": "face", "p": crowd[i], "at": Vector2(36 + (i % 5) * m.FACE_STEP, y + m.FACE_R + 2 + (i / 5) * (m.FACE_R * 2 + 16)), "r": m.FACE_R, "state": "",
-				"field": "", "tip": Solver.person_name(m.model.view, crowd[i])})
+			var q: String = crowd[i]
+			els.append({"t": "face", "p": q, "at": Vector2(36 + (i % 5) * m.FACE_STEP, y + m.FACE_R + 2 + (i / 5) * (m.FACE_R * 2 + 16)), "r": m.FACE_R,
+				"state": ("marked" if q in marked else "on") if sensed and q in positive else "", "field": "pick:" + q if sensed else "",
+				"tip": Solver.person_name(m.model.view, q) + (": click to mark as registering as a Minion" + again_clause(m) if sensed else "")})
 		y += ceili(crowd.size() / 5.0) * (m.FACE_R * 2 + 16) + 8.0
 	elif card.kind == "report" and role == "wakeman" and not card.data.get("out", false):
 		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "Not seen out that night"})   # DRAFT for Michael

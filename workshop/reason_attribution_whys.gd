@@ -135,6 +135,11 @@ static func _report_why_pair(view: Dictionary, card: Dictionary, pid: String, se
 				"%s reading pointed at that crowd" % own_poss,
 				"%s reading pointed at that crowd" % third_poss,
 			]
+		"diviner":   # DRAFT wording for Michael
+			var dv_blk: String = C.block_name(str(data.get("block", "")))
+			var dv_txt: String = "%s reading on %s sensed a Minion in a crowd that included them" if data.get("yes", false) \
+				else "%s reading on %s sensed no Minion in a crowd that included them, but that doesn't rule out the Demon"
+			return [dv_txt % [own_poss, dv_blk], dv_txt % [third_poss, dv_blk]]
 		"hearthwitch":
 			return [
 				"%s reading pointed at their neighbours" % own_poss,
