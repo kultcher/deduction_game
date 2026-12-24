@@ -183,7 +183,7 @@ func _not_for_full_counts_or_relayed_lists() -> void:
 	var relayed_count: Dictionary = {"role": "medium", "data": {"item": {"type": "reading", "entry": part}}}
 	_check(d.id in MindDefence._reading_group(w, relayed_count), "a relayed Dowser count is")
 
-## An Augur's Hot or Warm at a place: "check the other who was there" before "they're lying"
+## An Augur's Hot at a place: "check the other who was there" before "they're lying"
 ## (Michael, Nov 29; playtest 94541). Who was there is the town's daytime whereabouts.
 func _augur_place() -> void:
 	var C = preload("res://sim/content.gd")
@@ -204,8 +204,9 @@ func _augur_place() -> void:
 			var r: Dictionary = _defend(g, src, d, "augur", {"level": level, "phase": C.MORNING, "loc": loc})
 			var said: Array = _said(r)
 			var who: String = "an evil defender" if evil_d else "a good defender"
-			if level == "cold":
-				_check(not ("group_other" in r.get("moves", [])), "a Cold Augur reading names no one: no 'another of us' (%s)" % who)
+			# After a Hot only (Michael, Dec 23; augur.md Part 3 #3): a Warm may come from the Demon being elsewhere on the block.
+			if level != "hot":
+				_check(not ("group_other" in r.get("moves", [])), "a %s Augur reading points at nobody in the building: no 'another of us' (%s)" % [level.capitalize(), who])
 			else:
 				_check("group_other" in r.get("moves", []) and said.any(func(t): return other.name in t and "isn't me" in t) and not said.any(func(t): return src.name + " is lying" in t),
 					"an Augur %s at a place %s shared with one other: look at them, not 'they're lying' (%s)" % [level, who, str(said)])

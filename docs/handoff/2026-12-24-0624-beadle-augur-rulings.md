@@ -68,6 +68,8 @@
 
 - After those captures, three small fixes: a Hexer's Poisoner no longer goes for a suspected Veteran (Codex on #1404), the evening case in the sightings hint below (Codex on #1404), and a comment moved.
   `test_fixes_crowd_augur_lovers_pan` covers the first; none of them can change a golden game, which has no Augur.
+- `test_group_defence` still expected a Warm to point at the others there, and now expects a Hot only (Codex on #1404). It and the 12 other
+  suites that mention the Augur and had not been run also pass.
 - The board's sightings hint now finds evening sightings for an evening reading.
 
 ## Not measured
