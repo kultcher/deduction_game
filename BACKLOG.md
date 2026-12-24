@@ -154,8 +154,8 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
 
    **Design note:** [docs/design/voting.md](docs/design/voting.md) (Michael and Vicar, Dec 23). Exploratory: anything that
    changes a vote is tested first. Presentation comes first, then tactical voting, then peer pressure; "wanting a hanging"
-   is an option for later. What counts as a
-   "substantial" gap for a tactical voter is still open, until Beadle's count is in.
+   is an option for later. **Step 1 is approved to build (Michael, Dec 23):** raised hands, waffling and two tallies, with
+   no change to votes. Herald's mockup first.
 
    Owners **Beadle** (votes), with **Herald** (the tally's presentation). `[decided: direction]`
 

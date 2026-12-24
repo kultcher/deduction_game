@@ -9,6 +9,7 @@ const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 const Mind = preload("res://sim/mind.gd")
 const MindPodium = preload("res://sim/mind_podium.gd")
+const GameMeeting = preload("res://game/game_meeting.gd")
 const CardList = preload("res://ui/card_list.gd")
 const EvidenceContext = preload("res://ui/evidence_context.gd")
 const OptionBadge = preload("res://ui/option_badge.gd")
@@ -124,13 +125,14 @@ static func press_menu(m, anchor: Control, id: String) -> void:
 	if case_n > 0:
 		case_cards = Array(m.g.board[case_n - 1].get("supports", [])).map(func(x): return int(x))
 	var fits = func(c): return MindPodium.card_fits(m.g.w, t, c)
+	var just = func(c): return GameMeeting.press_refusal(m.g, c)
 	if case_cards.any(func(n): return n >= 1 and n <= m.g.board.size() and fits.call(m.g.board[n - 1])):
 		m._button(v, "Press a card from case #%d…" % case_n, func():
 			m.popup.hide()
-			card(m, "Press %s with which card from the case?" % t.name, func(c): return int(c.n) in case_cards and fits.call(c), func(num, _x): m._run("press card %d" % num), false))
+			card(m, "Press %s with which card from the case?" % t.name, func(c): return int(c.n) in case_cards and fits.call(c), func(num, _x): m._run("press card %d" % num), false, false, "", false, just))
 	var press_card_btn = m._button(v, "Press them with a card…", func():
 		m.popup.hide()
-		card(m, "Press %s with which card?" % t.name, fits, func(num, _x): m._run("press card %d" % num), false))
+		card(m, "Press %s with which card?" % t.name, fits, func(num, _x): m._run("press card %d" % num), false, false, "", false, just))
 	if not m.g.board.any(fits):
 		press_card_btn.disabled = true
 		press_card_btn.tooltip_text = "No cards on the board give %s something specific to answer." % t.name
@@ -342,7 +344,7 @@ static func list(m, anchor: Control, title: String, items: Array) -> void:
 ## `note`: a line under the title, such as why the list is empty.
 ## `workshop` adds a button that opens the Case Workshop, for the case pickers: a case can be
 ## built there and then presented from the picker (playtest 35941, U10).
-static func card(m, title: String, keep: Callable, cb: Callable, allow_none: bool, with_target: bool = false, note: String = "", workshop: bool = false) -> void:
+static func card(m, title: String, keep: Callable, cb: Callable, allow_none: bool, with_target: bool = false, note: String = "", workshop: bool = false, refusal: Callable = Callable()) -> void:
 	var v = VBoxContainer.new()
 	v.custom_minimum_size = CARD_PICKER
 	var t = Label.new()
@@ -387,6 +389,12 @@ static func card(m, title: String, keep: Callable, cb: Callable, allow_none: boo
 			if with_target and not m.show_day_sightings and m.is_day_sighting(c):
 				continue
 			if keep.call(c):
+				# Greyed out with its reason: about them, but not to be used (Michael, Dec 23).
+				var why_not: String = refusal.call(c) if refusal.is_valid() else ""
+				if why_not != "":
+					var off = lst.add(CardList.line_for(c, m.g.w) + "\n" + why_not, c["n"], why_not, Color(0.55, 0.55, 0.55))
+					off.set_selectable(0, false)
+					continue
 				lst.add(("[hidden] " if hidden else "") + CardList.line_for(c, m.g.w), c["n"], c["text"], CardList.color_for(c, Color(0.95, 0.8, 0.45) if c["kind"] == "deduction" else CardList.tint_for(c)))
 	fill.call()
 	# Compact when there's little to list; searching doesn't change its height.

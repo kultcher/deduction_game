@@ -65,6 +65,7 @@ var case_notes = ""       # the player's free-form notes on the case
 var town_quiet = false     # the town has had its say since the last nomination (allows 'done')
 var talk_approached = false  # this conversation began with them approaching you (it costs the phase)
 var statement_used = false # the player has put their one case on the pending nomination
+var answered_reading = "" # the reading the nominee's defence just answered: not to be pressed again (Michael, Dec 23)
 var presented_today = false # player has had the meeting floor today
 var public_presentations = {} # card number -> the day you last put that case to the town (floor, nomination, statement)
 var public_citations = {}     # card numbers of plain cards you've cited at a meeting

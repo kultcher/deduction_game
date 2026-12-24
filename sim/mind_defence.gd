@@ -186,6 +186,58 @@ static func _reading_group(w, rd: Dictionary, src_id: String = "") -> Array:
 		return []
 	return g if g.size() >= 2 else []
 
+## "It isn't me, look at the other": whether `d` can answer so a reading over a pair or a group that points at it:
+## {move, pointed, key, plain, slots}, else {}. Used by the defence, and by the answer to a reading pressed on it
+## at the podium or in private (Michael, Dec 23; Confront). Good points at the others only if it suspects one of
+## them at least as much as the reader; evil never at a teammate. `say_elsewhere` says it.
+static func look_elsewhere(w, d, rd: Dictionary, src_id: String) -> Dictionary:
+	var src = w.by_id.get(src_id)
+	if src == null:
+		return {}
+	var pair: Array = rd.get("data", {}).get("pair", [])
+	if pair.size() == 2 and d.id in pair and d.id in Gifts.implicated(rd):
+		# Only a reading that points the pair toward evil (a Seer's "yes", an Archivist's
+		# Minion): a Rumormonger's "one of them is Delusional" or a Seer's "no" accuses
+		# nobody, so "it isn't me, look at the other" doesn't follow (Michael, Dec 21;
+		# playtest 35941, B2: Dorian answered Isolde's Delusional pair that way).
+		var other: String = pair[0] if pair[1] == d.id else pair[1]
+		var fits: bool = (not Evil.is_teammate(w, d, other)) if d.is_evil() else susp(d, other) >= susp(d, src_id)
+		if not fits or not w.by_id.has(other) or not w.by_id[other].alive:
+			return {}
+		var other_name: String = w.by_id[other].name
+		return {"move": "pair_other", "source": src_id, "pointed": [other], "key": "defence_pair_other", "slots": {"source": src.name, "other": other_name},
+			"plain": "One of the two, %s said. It isn't me, so look at %s." % [src.name, other_name]}
+	# "It's another of us" (89077, Coroner finding 1; Michael, Nov 17): the pair
+	# defence for a reading over a group, naming the others where they're few.
+	var group: Array = _reading_group(w, rd, src_id)
+	if not (d.id in group):
+		return {}
+	var others: Array = group.filter(func(x): return x != d.id and w.by_id.has(x) and w.by_id[x].alive)
+	var pointed: Array = others.filter(func(x): return not Evil.is_teammate(w, d, x)) if d.is_evil() else others
+	if pointed.is_empty() or not (d.is_evil() or pointed.any(func(x): return susp(d, x) >= susp(d, src_id))):
+		return {}
+	# Named when there are one or two others (a group of three at most) and none is
+	# a teammate it would be shielding; otherwise "the others" (a small call).
+	if others.size() <= 2 and pointed.size() == others.size():
+		var named_s: String = w._names(pointed)
+		return {"move": "group_other", "source": src_id, "pointed": pointed, "key": "defence_group_named", "slots": {"source": src.name, "others": named_s},
+			"plain": "%s's reading points at one of us. It isn't me, so look at %s." % [src.name, named_s]}
+	return {"move": "group_other", "source": src_id, "pointed": pointed, "key": "defence_group_others", "slots": {"source": src.name},
+		"plain": "%s's reading points at one of several of us. It isn't me, so look among the rest." % src.name}
+
+## The line for `look_elsewhere`'s answer, evil's logged as the lie it is. In private, a voice whose usual line
+## speaks to the town has its own (Greta; Michael, Dec 23).
+static func say_elsewhere(w, d, away: Dictionary, in_private: bool = false) -> Dictionary:
+	if d.is_evil():
+		# Every lie has a logged reason (Michael, Dec 7; A7, seed 100041).
+		var named: String = w._names(away.pointed)
+		w.dlog.think(d.id, "lie", "Turned %s's reading from themselves onto %s, though they are evil and %s not." % [w.by_id[away.source].name, named, ("%s is" % named) if away.move == "pair_other" else "those named are"],
+			{"lie": true, "move": away.move, "source": away.source, "pointed": away.pointed})
+	var key: String = away.key
+	if in_private and load("res://sim/dialogue.gd").Voices.VOICES.get(d.id, {}).has(key + "_private"):
+		key += "_private"
+	return say_voiced(d, key, away.plain, away.slots)
+
 ## The block of the sighting for night nd among the items against them (the hinge first).
 static func _sighting_block(out_items: Array, hinge: Dictionary, nd: int) -> String:
 	for x in [hinge] + out_items:
@@ -672,6 +724,7 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 		move_scales["day_whereabouts"] = absf(float(Tuning.Meeting.DEFENCE_PLEA_RELIEF))
 		defence_scopes["day_whereabouts"] = {"type": "plea"}
 	# 3. Against a reading that names them (against a filed case, the one it rests on).
+	var answered: String = ""  # the reading this defence answers, so the podium doesn't ask it again (Michael, Dec 23)
 	if moves.size() < 2:
 		var rd = {}
 		var src_id = ""
@@ -694,6 +747,8 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 						src_id = sn.id
 				if not rd.is_empty():
 					break
+		var cited: String = info_eid(src_id, rd) if not rd.is_empty() else ""
+		var before: int = moves.size()
 		# A reading that calls them evil, answered by Marked (burdens prototype): a real holder's
 		# forced reveal, or evil's bluff. It explains the reading, so no "they're lying" follows.
 		var burden_ans: Dictionary = Burdens.answer_evil_reading(w, d, rd, true, "town", w.by_id[src_id].name if w.by_id.has(src_id) else "") if not rd.is_empty() else {}
@@ -725,50 +780,17 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 				move_strengths[mv_name] = 1.0
 				move_scales[mv_name] = float(custom_def.get("hearing_scale", 0.05))
 				defence_scopes[mv_name] = custom_def["scope"]
-			elif pair.size() == 2 and d.id in pair and d.id in Gifts.implicated(rd):
-				# Only a reading that points the pair toward evil (a Seer's "yes", an Archivist's
-				# Minion): a Rumormonger's "one of them is Delusional" or a Seer's "no" accuses
-				# nobody, so "it isn't me, look at the other" doesn't follow (Michael, Dec 21;
-				# playtest 35941, B2: Dorian answered Isolde's Delusional pair that way).
-				# One incident, one hearing: "it's the other one" accepts the reading, "the
-				# reading is wrong" rejects it, so never both. Point at the other only when
-				# that's what they believe (good: they suspect the other at least as much as
-				# the source; evil: the other isn't a teammate); otherwise challenge it below.
-				var other: String = pair[0] if pair[1] == d.id else pair[1]
-				var fits: bool = (not Evil.is_teammate(w, d, other)) if d.is_evil() else susp(d, other) >= susp(d, src_id)
-				if fits and w.by_id.has(other) and w.by_id[other].alive:
-					var other_name: String = w.by_id[other].name
-					lines.append(say_voiced(d, "defence_pair_other", "One of the two, %s said. It isn't me, so look at %s." % [src.name, other_name], {"source": src.name, "other": other_name}))
-					if d.is_evil():
-						# Every lie has a logged reason (Michael, Dec 7; A7, seed 100041).
-						w.dlog.think(d.id, "lie", "Turned %s's reading from themselves onto %s, though they are evil and %s is not." % [src.name, other_name, other_name],
-							{"lie": true, "move": "pair_other", "source": src_id, "pointed": [other]})
-					moves.append("pair_other")
-					move_strengths["pair_other"] = 1.0
-					move_scales["pair_other"] = Tuning.Meeting.DEFENCE_PAIR_OTHER_DELTA
-					defence_scopes["pair_other"] = {"type": "rival", "source": src_id, "other": other}
-			elif d.id in _reading_group(w, rd, src_id):
-				# "It's another of us" (89077, Coroner finding 1; Michael, Nov 17): the pair
-				# defence for a reading over a group, naming the others where they're few.
-				var others: Array = _reading_group(w, rd, src_id).filter(func(x): return x != d.id and w.by_id.has(x) and w.by_id[x].alive)
-				var pointed: Array = others.filter(func(x): return not Evil.is_teammate(w, d, x)) if d.is_evil() else others
-				var fits_g: bool = not pointed.is_empty() and (d.is_evil() or pointed.any(func(x): return susp(d, x) >= susp(d, src_id)))
-				if fits_g:
-					# Named when there are one or two others (a group of three at most) and none is
-					# a teammate it would be shielding; otherwise "the others" (a small call).
-					if others.size() <= 2 and pointed.size() == others.size():
-						var named_s: String = w._names(pointed)
-						lines.append(say_voiced(d, "defence_group_named", "%s's reading points at one of us. It isn't me, so look at %s." % [src.name, named_s], {"source": src.name, "others": named_s}))
-					else:
-						lines.append(say_voiced(d, "defence_group_others", "%s's reading points at one of several of us. It isn't me, so look among the rest." % src.name, {"source": src.name}))
-					if d.is_evil():
-						# Every lie has a logged reason (Michael, Dec 7; A7, seed 100041).
-						w.dlog.think(d.id, "lie", "Turned %s's reading from themselves onto %s, though they are evil and those named are not." % [src.name, w._names(pointed)],
-							{"lie": true, "move": "group_other", "source": src_id, "pointed": pointed})
-					moves.append("group_other")
-					move_strengths["group_other"] = 1.0
-					move_scales["group_other"] = Tuning.Meeting.DEFENCE_PAIR_OTHER_DELTA
-					defence_scopes["group_other"] = {"type": "rival", "source": src_id, "others": pointed}
+			else:
+				# "It isn't me, look at the other" (one incident, one hearing: it accepts the reading, "the reading
+				# is wrong" rejects it, so never both). Otherwise it's challenged below.
+				var away: Dictionary = look_elsewhere(w, d, rd, src_id)
+				if not away.is_empty():
+					var mv_a: String = away["move"]
+					lines.append(say_elsewhere(w, d, away))
+					moves.append(mv_a)
+					move_strengths[mv_a] = 1.0
+					move_scales[mv_a] = Tuning.Meeting.DEFENCE_PAIR_OTHER_DELTA
+					defence_scopes[mv_a] = {"type": "rival", "source": src_id, "other": away["pointed"][0]} if mv_a == "pair_other" else {"type": "rival", "source": src_id, "others": away["pointed"]}
 			# A good defender who knows the sighting is true (they were out that night) owns it and gives their account,
 			# rather than calling the watcher a liar (Case 12926: Nisha, the Sexton, out
 			# tolling the bell, called Fenwick's and Hollis's sightings fabricated).
@@ -846,6 +868,8 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 					move_strengths["misled"] = 1.0
 					move_scales["misled"] = absf(float(Tuning.Meeting.DEFENCE_MISLED_RELIEF))
 					defence_scopes["misled"] = {"type": "challenge", "mode": "misled", "reading": WorkshopLedger.reading(src_id, rd).id}
+		if moves.size() > before:
+			answered = cited
 	# 4. Nothing to show: fear, or the desperation play.
 	if moves.is_empty():
 		if _afraid(w, d) and not d.claim_public:
@@ -901,7 +925,7 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 	if not omen.is_empty():
 		moves.push_front("ill_omened")
 	load("res://sim/own_face.gd").tell_now(w, d, lines, facts)  # anything it told above may have freed it to
-	return {"lines": lines, "facts": facts, "moves": moves}
+	return {"lines": lines, "facts": facts, "moves": moves, "answered": answered}
 
 ## With nothing to show, whether d says it's being framed rather than that it doesn't know what's going on
 ## (Michael, Dec 22): when it takes its nominator for evil, or the main evidence against it is a lie it has
