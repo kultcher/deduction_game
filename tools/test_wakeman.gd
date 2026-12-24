@@ -74,6 +74,18 @@ func _run() -> void:
 	last["shared"] = true
 	check(gate.call(good[1], "docks") == 0 and gate.call(good[0], "docks") == -1 and gate.call(good[0], "hill") == 0, "once told, any but one of the person it said it didn't see there")
 	check(rdef.override_night_sightings(w, wm, int(last.day), [sight.call(good[0], "docks"), sight.call(good[1], "docks")]).reported.map(func(b): return b.who) == [good[1].id], "nor to the player")
+	# And in "when did you last see them?" (game/recent_sightings.gd). Injected: what it saw in the street on that walk.
+	var Recent = preload("res://game/recent_sightings.gd")
+	var kept_beliefs: Array = wm.beliefs
+	var kept_history: Dictionary = wm.history.duplicate()
+	wm.beliefs = [sight.call(good[0], "docks"), sight.call(good[1], "docks")]
+	wm.history[w.time_key(int(last.day), 3)] = "night:docks"
+	var told := func(who) -> int: return Recent._night_candidates(w, wm, who, []).size()
+	check(int(last.day) == w.day - 1 and told.call(good[1]) == 1 and told.call(good[0]) == 0, "asked when it last saw someone, it keeps to its own word (%d, %d)" % [told.call(good[1]), told.call(good[0])])
+	last["shared"] = false
+	check(told.call(good[1]) == 0, "and tells nothing of that walk while its reading is held back")
+	wm.beliefs = kept_beliefs
+	wm.history = kept_history
 	last.data = said
 	var demon = w.by_id[w.demon_id]
 	var st = w.storyteller
