@@ -8,6 +8,7 @@
 ##     over; the fakeout tears nothing and leaves the pitchfork gone off screen;
 ##   - a collapse (a quiet night that isn't the player's ward) lands on no one: the pitchfork
 ##     gives out at half speed and the wheel turns on (Michael, Dec 21);
+##   - in the overlay, both scenes use the full-size portraits (Michael, Dec 24);
 ##   - the isolated portrait moves without jumps;
 ##   - reduced motion shows no wheel, no spin and no shake, and is quicker;
 ##   - the execution mark greys the portrait and tears it in three clean tears, hiding the
@@ -21,6 +22,7 @@ const KillWheel = preload("res://ui/fx/kill_wheel.gd")
 const ExecutionMark = preload("res://ui/fx/execution_mark.gd")
 const PortraitFx = preload("res://ui/portrait_fx.gd")
 const PaperTear = preload("res://ui/fx/paper_tear.gd")
+const PacingOverlay = preload("res://ui/pacing/pacing_overlay.gd")
 
 const TOWN = ["agnes", "bart", "constance", "dorian", "edda", "fenwick", "greta", "kiran", "lian", "odette"]
 
@@ -77,6 +79,23 @@ func _run() -> void:
 	root.add_child(w)
 	await process_frame
 	w.set_process(false)
+
+	# In the game's own overlay both death scenes show the full-size art, not the small portraits
+	# stretched (Michael, Dec 24: "noticeably low-res").
+	var host = Control.new()
+	host.size = Vector2(1920, 1080)
+	root.add_child(host)
+	var o = PacingOverlay.open(host, null, [{"type": "beat", "secs": 99.0}])
+	o.set_process(false)
+	var sharp = true
+	for id in TOWN:
+		o._show_portrait(id)
+		sharp = sharp and o._centre.texture.get_height() >= 850
+	_check(sharp, "a hanging shows each person's portrait at full size")
+	o._wheel({"people": _people(10), "victim": "greta", "kill": true})
+	_check(o._busy.tear.texture.get_width() == KillWheel.DISC_PX and o._busy.people.filter(func(p): return p.has("large")).size() == 1
+		and o._busy.people[o._busy.victim_index].large.get_height() >= 850, "a demon's kill tears a face cut from the full-size portrait, loaded for the victim alone")
+	host.queue_free()
 
 	# A kill.
 	var got = _run_step(w, {"people": _people(10), "victim": "greta", "kill": true})

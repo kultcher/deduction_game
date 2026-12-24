@@ -25,6 +25,14 @@ const CONSTANCE_EXPRESSIONS = {
 const PAPER_DIR = "res://assets/art/portraits_paper/%s.webp"
 
 
+## The head and shoulders at full size, for a scene that shows one large: the same picture as
+## art/portraits/, which is only 440 px tall (tools/art/small_portraits.py makes both).
+const LARGE_DIR = "res://assets/art/portraits_large/%s.webp"
+
+static func large(id: String) -> Texture2D:
+	return load(LARGE_DIR % id) if ResourceLoader.exists(LARGE_DIR % id) else UITheme.tex("art/portraits/" + id)
+
+
 ## The portrait for `id` wearing `expression` (falls back to neutral, then the small portrait).
 static func texture(id: String, expression: String = "neutral") -> Texture2D:
 	var fallback: Texture2D = UITheme.tex("art/portraits/" + id)
