@@ -3,8 +3,8 @@
 **Status (Dec 24): exploratory (Michael).** Only step 1 is built. Every part that changes a vote needs testing before
 it goes in: "we don't want to mess with the sim too much without more testing."
 
-**Step 1 is built (Dec 24; #1390, #1396):** the raised hands, waiting, waffling and the two tallies. No vote changes. Steps 2 to
-4 aren't approved to build yet.
+**Step 1 is built (Dec 24; #1390, #1396):** the raised hands, waiting, waffling and the two tallies. No vote changes. **Step 2, tactical voting, is
+cleared for a test** (Michael, Dec 24), with Beadle, but not to merge. Steps 3 and 4 aren't approved to build yet.
 
 Written by Claude-Vicar from a conversation with Michael, Dec 23. Owners: **Beadle** (the votes), with **Herald** (the
 tally, the hands and the lines). Lines marked *(proposed)* are Vicar's and wait for Michael.

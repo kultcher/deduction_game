@@ -577,12 +577,14 @@ static func unmixed_error(view: Dictionary, listener: Dictionary, card: Dictiona
 	var me: String = str(listener.get("id", listener.get("knowledge", {}).get("self", "")))
 	if role == "nightwatch" and src != me:
 		return _list_broken_base(view, listener, card)
+	# A broken Wakeman's reading isn't empty: it's wrong about the one person it names SEER_BROKEN_WRONG of the time,
+	# and true the rest (sim/roles/wakeman.gd; Michael, Dec 24). So that share of the chance it's broken is the chance
+	# it's wrong, its own reader's and an argued one included: nothing to mix as a whole.
+	var wrong: float = Tuning.Storyteller.SEER_BROKEN_WRONG if role == "wakeman" else 1.0
 	if role == "wakeman" and src != me:
-		# A broken Wakeman's reading is untrue, not empty (sim/roles/wakeman.gd), so the chance it's broken
-		# is simply the chance it's wrong about the one person it names: nothing to mix as a whole.
-		return _watch_broken(view, listener, card, src)
+		return wrong * _watch_broken(view, listener, card, src)
 	var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
-	return maxf(ReadingChallenges.poison_chance(view, listener, night, "" if src == me else src), _argued_doubt(listener, card))
+	return wrong * maxf(ReadingChallenges.poison_chance(view, listener, night, "" if src == me else src), _argued_doubt(listener, card))
 
 static func _list_broken_base(view: Dictionary, listener: Dictionary, card: Dictionary) -> float:
 	if not list_mix_enabled or not view.get("live_activity", false) or str(card.get("kind", "")) != "report" or str(card.get("role", "")) != "nightwatch" or card.get("quoted", false) or card.get("duty_only", false):

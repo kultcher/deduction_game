@@ -34,5 +34,5 @@ The backlog item "Gift doubt for readings the judge doesn't check" is closed.
 
 ## For the backlog
 
-- **A false role counted twice** (Michael accepted it, Dec 24; Vicar is adding it). Someone whose own gift is claimed by another counts the claim and the reading given
+- **A false role counted twice** (Michael accepted it, Dec 24; it's in BACKLOG.md since #1420). Someone whose own gift is claimed by another counts the claim and the reading given
   under it as two lies, until something makes them put the two together. Seen in seed 100106. Suggested: [open], owner Lantern.

@@ -33,6 +33,7 @@ test_canvas_card_text
 test_canvas_tabs
 test_card_filing
 test_card_font
+test_card_hiding_log
 test_card_wording_fixes
 test_carried_answers
 test_case_assumptions

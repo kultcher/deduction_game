@@ -134,6 +134,18 @@ func _harmful(w, block: String, wrong: Array) -> Array:
 	return out
 
 
+## What a broken gift draws from when it comes out right: an ordinary true answer, "was there" when it can and otherwise
+## someone who lives there, as a sound one prefers, but not steered to help good (Michael, Dec 24). Never one that clears
+## evil's Demon frame (Michael, Dec 12).
+func _plain(w, block: String, right: Array, demon_frame: String) -> Array:
+	var pool: Array = right.filter(func(o): return o.out or o.who != demon_frame)
+	var seen: Array = pool.filter(func(o): return o.out)
+	if not seen.is_empty():
+		return seen
+	var local: Array = pool.filter(func(o): return w.by_id[o.who].home_block == block)
+	return local if not local.is_empty() else pool
+
+
 func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 	var block: String = ctx.get("wake_block", "")
 	if block == "":
@@ -147,10 +159,18 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 		# No broken reading clears evil's Demon frame (Michael, Dec 12).
 		var wrong: Array = _options(w, n, block, faces, true).filter(func(o): return o.out or o.who != frame)
 		var harmful: Array = _harmful(w, block, wrong)
-		if not wrong.is_empty():
+		var plain: Array = _plain(w, block, right, frame)
+		# Wrong three times in four, whichever way the Storyteller leans, so nobody who knows it's broken can simply turn
+		# its answer round (Michael, Dec 24).
+		var wrong_rate: float = Tuning.Storyteller.SEER_BROKEN_WRONG
+		var errs: bool = not wrong.is_empty() and (plain.is_empty() or (st.choose_chance(w, "wakeman_broken_wrong", wrong_rate, true, {"for": n.id}, false, true, wrong_rate) \
+			if st != null else w.chance(wrong_rate)))
+		if errs:
 			picked = st.choose_mistaken(w, "wakeman_broken", harmful, wrong.filter(func(o): return not (o in harmful)), {"for": n.id, "block": block}) \
 				if st != null else w.pick(wrong)
-		if picked != null and st != null:
+		elif not plain.is_empty():
+			picked = st.choose(w, "wakeman_broken_right", plain, Callable(), {"for": n.id, "block": block}) if st != null else w.pick(plain)
+		if errs and st != null:
 			st.note_reading(w, st.broken_cause(n), n, [picked.who], picked.out, not picked.out)
 	if picked == null:
 		if right.is_empty():
