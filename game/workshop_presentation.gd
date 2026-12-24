@@ -110,6 +110,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		result.repeated = true
 		result.dialogue.special = text
 		result.dialogue["voiced_text"] = rep_line["text"]
+		result["causes"] = {}   # "same as before" gives no reason, whichever self says it
 		result.dialogue["same_again"] = true   # an evil listener told twice about itself answers with this (PresentationReply._evil)
 		g.w.dlog.trace_event("workshop_repeat", n.id, "", {"card": card.get("n", 0), "venue": venue}, "Reuse an unchanged discussion without evaluating or rewarding it again.")
 		return result
@@ -437,13 +438,19 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		spoken_line = Presentations.render_repeat(n, venue != "private", base_canonical, tic_mem, str(root.conclusion.get("type", "")))
 	else:
 		reason = _reply_reason(judged_before, judged_after, plan.prepared.view, stance_subject, stance_before, stance_after, snapshot.selected)
-		spoken_line = Presentations.render_workshop_reply(g.w, n, Presentations.with_cause(root.conclusion, root.get("workshop_case", {})), targets, assessment, plan.prepared.view, snapshot, voiced_stance, already_aligned and not fell, fresh.is_empty() and not fell, base_canonical, tic_mem, _partial_vote_gap(g, n, root.conclusion, targets, voiced_stance),
-			_vote_beside_answer(g, n, root.conclusion, targets, voiced_stance, hang_before),
-			reason)
+		var answer := func(why: Dictionary) -> Dictionary:
+			return Presentations.render_workshop_reply(g.w, n, Presentations.with_cause(root.conclusion, root.get("workshop_case", {})), targets, assessment, plan.prepared.view, snapshot, voiced_stance, already_aligned and not fell, fresh.is_empty() and not fell, base_canonical, tic_mem, _partial_vote_gap(g, n, root.conclusion, targets, voiced_stance),
+				_vote_beside_answer(g, n, root.conclusion, targets, voiced_stance, hang_before),
+				why)
+		spoken_line = answer.call(reason)
 		if n.is_shadow:   # for its evil self, should it answer otherwise (Presentations.render_evil_override)
 			causes = _causes_each_way(judged_before, judged_after, plan.prepared.view, stance_subject, snapshot.selected)
+			if str(reason.get("kind", "")) == "beside_own":
+				causes["unexplained"] = str(answer.call({}).text)   # without it (PresentationReply.hides_what_it_knew)
 		if hub_voiced_tail != "":
 			spoken_line["text"] = str(spoken_line["text"]) + Mind.Dialogue.apply_tics(n.id, hub_voiced_tail, tic_mem)
+			if causes.has("unexplained"):
+				causes.unexplained += Mind.Dialogue.apply_tics(n.id, hub_voiced_tail, tic_mem)
 	var descriptor_special: String = text if trapped_out else base_canonical
 	var descriptor = {"kind": "argument", "key": signature, "facts": snapshot.selected, "stance": voiced_stance,
 		"claim": card.get("text", "the presented case"), "target_id": root.conclusion.get("a", ""), "special": descriptor_special, "voiced_text": spoken_line["text"],

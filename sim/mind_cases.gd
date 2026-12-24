@@ -192,6 +192,8 @@ static func hear_accusation(w, n, suspect, card: Dictionary) -> Dictionary:
 				if why != "" and not er.lines.is_empty():
 					er.lines[-1]["text"] = str(er.lines[-1].text) + " " + why
 				return er
+			if load("res://sim/presentation_reply.gd").hides_what_it_knew(w, n, suspect.id, sr.get("causes", {})) and not sr.lines.is_empty():
+				sr.lines[0]["text"] = str(sr.causes.unexplained)
 		return sr
 	if w.workshop_present.is_valid():
 		var interpreted: Dictionary = w.workshop_present.call(n, card, [suspect.id], "accuse", "private", true)

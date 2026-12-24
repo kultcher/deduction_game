@@ -4,6 +4,8 @@
 extends SceneTree
 const Reason = preload("res://workshop/reply_reason.gd")
 const Presentations = preload("res://sim/dialogue_presentations.gd")
+const Reply = preload("res://sim/presentation_reply.gd")
+const Mind = preload("res://sim/mind.gd")
 const Frozen = preload("res://tools/fixtures/frozen_town.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const Tabs = preload("res://workshop/canvas_model.gd")
@@ -57,6 +59,7 @@ func _run() -> void:
 	check(_of(_conn({"seer": [["seer"], 1.0]}), _conn({"seer": [["seer"], 1.5]}), 0.1, ["seer"]).cards == ["seer"], "a card they knew that the case made them weigh more is named")
 	check(_of(none, _conn({"pair": [["seer", "dowse"], 1.0]}), 0.3, ["seer", "dowse"]).cards == ["dowse", "seer"], "two the judge weighs as one thing are named together")
 	_override()
+	_teammate()
 	_real()
 	print("Reply reason: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
@@ -110,3 +113,45 @@ func _override() -> void:
 		return str(Presentations.render_evil_override(g.w, evil, {"type": "evil", "a": other.id}, stance, already, false, "town", "canonical", {}, why).text)
 	check(said.call("accept", false, causes).length() > said.call("accept", false, {}).length() and "Seer" in said.call("accept", false, causes), "an evil accept says why: %s" % said.call("accept", false, causes))
 	check(said.call("reject", false, causes) == said.call("reject", false, {}) and said.call("accept", true, causes) == said.call("accept", true, {}), "a refusal, or \"already thought so\", doesn't")
+
+
+## Evil taking up its good self's answer about a teammate drops "something I already knew" (Beadle, Dec 24), before the
+## town and in private; an override in private says why. The good self's answer is a stand-in (w.workshop_present), so
+## what's tested is what evil does with it: a town where the real one lands on each cause can't be searched for.
+func _teammate() -> void:
+	var g = load("res://game/game.gd").new()
+	g.new_case(100001, 10)
+	var w = g.w
+	var evils: Array = w.npcs.filter(func(n): return n.is_evil())
+	var voiced: Array = evils.filter(func(n): return Presentations.Dialogue.has_voice(n.id))
+	var mate = w.by_id[w.demon_id]
+	var evil = voiced.filter(func(n): return n != mate)[0]
+	var good = w.npcs.filter(func(n): return not n.is_evil())[0]
+	check(Reply.hides_what_it_knew(w, evil, mate.id, {"unexplained": "x"}) and not Reply.hides_what_it_knew(w, evil, good.id, {"unexplained": "x"}) \
+		and not Reply.hides_what_it_knew(w, evil, mate.id, {}), "only about a teammate, and only that reason")
+	var seer: Dictionary = {"kind": "cards", "cards": ["seer"], "up": true, "about": [VIEW.cards[0].merged({"source": good.id}, true)]}
+	var answer: Dictionary = {"text": "MOVED. ALREADY KNEW."}
+	w.workshop_present = func(n, _card, targets, _direction, _venue, _speak):
+		return {"lines": [{"speaker": n.id, "name": n.name, "text": answer.text}], "facts": [], "agreement": 0.5, "repeated": false, "workshop": true, "assessment": {},
+			"causes": {"up": seer, "down": {}, "unexplained": "MOVED."}, "dialogue": {"kind": "argument", "key": "k", "facts": [], "stance": "partial", "claim": "c",
+			"target_id": targets[0] if not targets.is_empty() else "", "special": "canon", "voiced_text": answer.text, "voiced_reply_key": "present_partial", "voiced_named": [], "voiced_vote": ""}}
+	var tell := func(about, text: String) -> String:
+		var card: Dictionary = {"kind": "sighting", "subject": [about.id], "source": good.id, "day": 1, "phase": 3, "block": about.home_block, "text": text}
+		evil.heard.clear()
+		var res: Dictionary = Mind.hear_accusation(w, evil, about, card)
+		return " ".join(PackedStringArray(res.lines.map(func(l): return str(l.text))))
+	var kept: Array = evils.filter(func(n): return n != evil and n.id != w.demon_id)
+	check(not kept.is_empty(), "a Minion beside the Demon to be told about")
+	# Cover kept (a Minion isn't worth breaking it for) and broken (the Demon is): evil's own scoped choice each time.
+	for about in kept.slice(0, 1) + [mate]:
+		var seen: Dictionary = {}
+		for i in range(40):
+			var line: String = tell.call(about, "a sighting, telling %d" % i)
+			seen["plain" if line == "MOVED." else ("leak" if "ALREADY KNEW" in line else ("why" if "Seer" in line else "other"))] = line
+		print("  in private, about %s: %s" % [about.name, seen])
+		check(not seen.has("leak"), "in private, evil never hints at what it knew of a teammate")
+		if about == mate:
+			check(seen.has("why"), "breaking cover for the Demon, half persuaded, it names the case's card")
+		else:
+			check(seen.has("plain"), "keeping it, it says what its good self would, less that")
+	check("ALREADY KNEW" in tell.call(good, "a sighting of someone good"), "about someone good it keeps its good self's true reason")

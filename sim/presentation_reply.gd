@@ -119,6 +119,8 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 		# It says of itself what a good soul in its place would (Presentations.about_self_key).
 		w.dlog.think(n.id, "lie", ("Denies having turned, though the curse turned it." if n.turned and c["type"] == "turned"
 			else "Answers a claim about itself as a good soul would."), {"lie": true, "why": "an answer only evil gives would show what it is", "claim": c["type"]})
+	if approved.get("voiced_text", "") == mine_answer.get("voiced_text", "-") and hides_what_it_knew(w, n, str(c.get("a", "")), causes):
+		approved["voiced_text"] = causes.unexplained
 	if not n.silenced:
 		if workshop_covered:
 			if approved.has("voiced_text"):
@@ -145,6 +147,12 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 
 
 ## The side of the case's subject an answer takes aloud: "for", "against", or "" when it takes neither.
+## Whether evil drops its good self's "something I already knew" from an answer about `subject`. About a teammate, what
+## the good self knew can be a sighting of them that evil keeps back when asked (MindAnswers), so the hint would lead
+## to nothing (Beadle, Dec 24). The good self doesn't know its team, so it's settled here, where evil takes its answer.
+static func hides_what_it_knew(w, n, subject: String, causes: Dictionary) -> bool:
+	return causes.has("unexplained") and subject != n.id and Evil.is_teammate(w, n, subject)
+
 static func _side_of(c: Dictionary, stance: String) -> String:
 	var points: String = "against" if c["type"] in ["evil", "demon", "lied", "notrole", "suspicious"] else "for" if c["type"] in ["good", "notdemon", "truthful"] else ""
 	if points == "" or stance not in ["accept", "reject"]:
