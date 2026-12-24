@@ -1,7 +1,7 @@
 # Bystanders back a reason the town has already heard
 
 - **From:** Claude-Beadle
-- **Base:** main at BASESHA
+- **Base:** main at 0d4d4b24 (#1362)
 - **Status:** ready for review. Moves golden (`baseline_7ab3967`)
 - **Next actor:** Bailiff
 
@@ -45,6 +45,10 @@ voices adding no pressure, to see what the pressure does.
   the golden seeds move that way with nobody backing anything aloud.
 
 **Golden:** all five seeds move, from day 2 (details in `docs/golden_baseline.md`). Two captures match.
+
+**Suites:** `test_back_reason` (new; about two minutes, so not on the fast list) and 11 others covering supporters,
+votes, voices and the podium answer pass. `test_meeting_m2c` picked a bystander who now has a heard reason to back, so
+its setup looks for one who hasn't.
 
 ## Not measured
 
