@@ -11,6 +11,8 @@ const CardModel = preload("res://game/card_model.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const Editor = preload("res://ui/live_case_workshop.gd")
 const Mind = preload("res://sim/mind.gd")
+const Canvas = preload("res://workshop/canvas_model.gd")
+const Dialogue = preload("res://sim/dialogue.gd")
 const Whys = preload("res://workshop/reason_attribution_whys.gd")
 const MurderTag = preload("res://ui/murder_tag.gd")
 
@@ -36,16 +38,19 @@ static func dealt_from():
 func _run() -> void:
 	for r in ["diviner", "wakeman", "vindictus"]:
 		check(ResourceLoader.exists("res://assets/ui/roles/%s.png" % r), "%s has an icon of its own" % r)
-	var found: Dictionary = Seeds.search(1, func(g):
+	var found: Dictionary = Seeds.search_deal(func(g):
 		var dv = g.w.living_with_role("diviner")
 		var wm = g.w.living_with_role("wakeman")
-		return {"dv": dv, "wm": wm} if [dv, wm].all(func(n): return n != null and n.secret_mod == "" and not n.gift_broken()) else {}, 10, 1, 60, dealt_from)
+		return {"dv": dv, "wm": wm} if [dv, wm].all(func(n): return n != null and n.alive and n.secret_mod == "" and not n.gift_broken()) else {}, 10, Seeds.SEEDS_FROM, 60, dealt_from)
 	check(not found.is_empty(), "a 10-person town with a sound Diviner and a sound Wakeman")
 	if found.is_empty():
 		_done()
 		return
 	var g = found.g
 	var w = g.w
+	# The second day, set by hand on a fresh deal: playing there takes minutes, and only the readings below matter.
+	w.day = 2
+	w.dlog.day = 2
 	var dv = found.dv
 	Seeds.inject_claim(dv, "diviner")
 	var good: Array = w.living_good().filter(func(n): return n != dv and n.secret_mod != "marked")
@@ -96,42 +101,68 @@ func _layout(g, card: Dictionary) -> Dictionary:
 	await process_frame
 	return {"card": report, "labels": lay.els.filter(func(el): return el.t == "label").map(func(el): return el.text), "faces": lay.els.filter(func(el): return el.t == "face")}
 
+## Whether a case resting on this card alone can be judged.
+func _judged(g, card: Dictionary, target: String) -> Dictionary:
+	var board = Canvas.new(Live.view(g))
+	var root_id: String = board.selected
+	board.nodes[root_id].conclusion = {"type": "evil", "target": target, "at": board.view.alignment_epoch}
+	board.connect_cards("e:" + str(Live.Evidence.normalize_card(card).id), root_id)
+	return Live.test_juror(g, board.compile(root_id))
+
 func _wakeman(g, wm, good: Array) -> void:
 	var w = g.w
 	Seeds.inject_claim(wm, "wakeman")
+	var today: int = w.day
+	var now: int = w.phase
 	var other = good.filter(func(n): return n != wm)[0]
 	for out in [true, false]:
-		# The night's walkers are set by hand: who is out is the town's choice; the reading is its own gift's.
+		# The night before is told again with its walkers set by hand: who is out is the town's choice; the reading is its own gift's.
+		w.day = today - 1
+		w.phase = C.NIGHT
 		w.changeling_id = ""
 		w.changeling_face = ""
 		w.night_walkers = [{"id": other.id, "block": "market", "path": ["market"], "why": "test"}] if out else []
+		wm.history[w.time_key(w.day, C.NIGHT)] = "night:market"
+		wm.info_log = wm.info_log.filter(func(x): return int(x.day) != w.day)
 		var e: Dictionary = C.role_def("wakeman").generate_reading(w, wm, {"wake_block": "market"}, Mind)
 		check(e.get("data", {}).get("out") == out, "a Wakeman's reading: %s" % e.get("text", ""))
-		e["phase"] = C.NIGHT
-		var card: Dictionary = _add(g, wm, e)
+		w._add_info(wm, e)
+		w.day = today
+		w.phase = now
+		if out:
+			_withholds(w, wm)
+		var card: Dictionary = g.board[GameBoard.add_card(g, Mind.info_fact(w, wm, wm.info_log[-1])) - 1]
 		var marks: Array = CardModel.place_markers(card)
 		var lay: Dictionary = await _layout(g, card)
 		var night: int = int(CardModel.when(card, -1, -1).get("day", -1))
+		var verdict: Dictionary = _judged(g, card, e.data.who)
+		check(int(lay.card.get("night", -1)) == today - 1 and night == today - 1 and verdict.get("ready", false), "its card is of that night, and can be judged (%s)" % [verdict.get("category", verdict.get("issues", ""))])
 		var there: bool = MurderTag.near_murder(w, card, {night: ["market"]})
 		check(e.data.who in CardModel.about(card), "the card is about whoever it names")
 		if out:
 			check(marks.size() == 1 and marks[0].who == other.id and marks[0].block == "market", "someone it saw out is placed there on the board")
 			check("Why were they out?" in lay.labels and lay.faces.size() == 1 and lay.faces[0].p == other.id and lay.faces[0].field != "", "its card asks why they were out, as a sighting's does")
-			check(there == (night >= 1), "and it's tagged near a murder there (night %d)" % night)
+			check(there, "and it's tagged near a murder there")
 		else:
 			check(marks.is_empty() and not there, "someone it didn't see is placed nowhere, with no murder tag")
 			check("Not seen out that night" in lay.labels and lay.faces.size() == 1 and lay.faces[0].p == e.data.who and lay.faces[0].field == "", "its card says so, with nothing to pick")
 
-## Pressed twice about a night it has accounted for, a Wakeman answers in its own voice, not the plain stand-in.
+## Asked where it was, before it has told its reading: where, then its own refusal to name anyone.
+func _withholds(w, wm) -> void:
+	var said: Array = Mind.answer_night(w, wm, w.day - 1).lines.map(func(l): return str(l.text) if l is Dictionary else str(l))
+	var line: String = Dialogue.voice_line(wm.id, "wakeman_withhold", "")
+	check(line != "" and said.any(func(t): return line in t), "asked about the night, it holds the name back in its own words: %s" % [said])
+
+## Pressed twice about a night it has accounted for, a Wakeman uses its voice's Night Watch answers, not the plain stand-in.
 func _pressed(g, wm, seer) -> void:
 	var w = g.w
 	var night: int = w.day - 1
-	wm.history[w.time_key(night, C.NIGHT)] = "night:market"
 	var sight: Dictionary = {"kind": "sighting", "source": seer.id, "subject": [wm.id], "block": "market", "day": night, "phase": C.NIGHT, "text": "Saw %s out" % wm.name}
-	var texts: Array = []
-	for i in range(2):
-		texts.append_array(Mind.press(w, wm, sight).lines.filter(func(l): return l is Dictionary).map(func(l): return str(l.text)))
-	check(texts.size() >= 2 and texts[0] != texts[1] and texts.all(func(t): return not "[PH]" in t) and "Market" in texts[0], "pressed twice about its night: %s" % [texts])
+	for key in ["pressed_nightwatch_night", "pressed_nightwatch_night_alt"]:
+		var said: Array = Mind.press(w, wm, sight).lines.map(func(l): return str(l.text) if l is Dictionary else str(l))
+		# The voice's line up to where it names the night, which the answer words for itself.
+		var start: String = Dialogue.voice_line(wm.id, key, "", {"block": C.block_name("market"), "when": "|"}).get_slice("|", 0)
+		check(start != "" and said.any(func(t): return start in t), "%s: \"%s\" in %s" % [key, start, said])
 
 ## The end-of-game line, on real nights the Vindictus hid: a Minion hanged that day, and a Marked soul.
 func _dark_line() -> void:

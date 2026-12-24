@@ -19,14 +19,22 @@
   seen out.", with another wording for a Marked soul. It reads `World.dark_nights`. Nothing in play mentions it.
 - **Icons:** recoloured placeholders for all three roles.
 
+## Review
+
+Codex was over its usage limit, so a fresh Claude review stood in. It found nothing wrong in what the player sees. Fixed after it:
+
+- The suite now fails if either voice change in `sim/` is undone, and its Wakeman cards are of a real night that can be judged.
+- The status doc said picks on a Diviner's yes are limited to people who could all be Minions. They aren't limited.
+
 ## Not done
 
 - **The "Can't be judged" badge** can cover part of a long name on a card's first line. That isn't new; any card can do it.
 
 ## Measured
 
-- `test_experimental_role_cards` (new, 32 checks) and 18 related suites pass: voices, both roles, the murder tag, Workshop,
+- `test_experimental_role_cards` (new, 36 checks) and 18 related suites pass: voices, both roles, the murder tag, Workshop,
   board, control flow.
 - The end-of-game line is checked on real nights the Vindictus hid, for a Minion and for a Marked soul.
+- **On screen:** the cards, icons and board marks, with crowds of two, three and seven. Seven faces wrap to a second row and fit.
 - Golden is identical on all five seeds.
 - Not measured: a whole game with these roles.
