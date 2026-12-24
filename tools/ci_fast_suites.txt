@@ -30,6 +30,7 @@ test_burden_unrequited_walk
 test_burdens_ui
 test_cache_clear_all
 test_canvas_card_text
+test_canvas_tabs
 test_card_filing
 test_card_font
 test_card_wording_fixes
