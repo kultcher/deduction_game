@@ -134,6 +134,9 @@ static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 			var snap: Dictionary = earlier[key].duplicate(true)
 			snap.selected = snap.selected.filter(func(id): return not (str(id) in own))
 			before_cases[key] = snap
+	# "X holds a Burden": each stored case's strength for this listener, as a real one keeps it, in the order heard.
+	_weigh_burdens(current, before_cases, before_ledger)
+	_weigh_burdens(current, with_case, ledger)
 	var before: Dictionary = _evaluate(current, before_cases, before_ledger, [])
 	var after: Dictionary = _evaluate(current, with_case, ledger, draft.selected)
 	if not after.ready:
@@ -251,6 +254,19 @@ static func _public_hearing(g, value: Dictionary) -> Dictionary:
 			"day": int(card.get("day", g.w.day)), "times": 1, "justs": [],
 			"meta": {"kind": "tell", "workshop_card": receipt, "workshop_teller": teller, "text": str(receipt.get("text", ""))}}
 	return ledger
+
+
+static func _weigh_burdens(current: Dictionary, presentations: Dictionary, ledger: Dictionary) -> void:
+	var heard: Dictionary = {}
+	for key in presentations:
+		heard[key] = presentations[key]
+		var claims: Array = Shared.secret_claims(presentations[key]).filter(func(c): return c.get("holds", false))
+		if claims.is_empty():
+			continue
+		presentations[key] = presentations[key].duplicate(true)   # the before and after sets share their snapshots
+		presentations[key].erase("burden_strength")
+		heard[key] = presentations[key]
+		presentations[key]["burden_strength"] = Shared.BurdenCase.strength(Shared.prepare(current, heard, ledger, {}, []), str(key), claims, ledger, Shared.holder_word_id)
 
 
 static func _evaluate(current: Dictionary, presentations: Dictionary, ledger: Dictionary, focus: Array) -> Dictionary:

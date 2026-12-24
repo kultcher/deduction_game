@@ -23,15 +23,17 @@ static func regulars(w, loc: String) -> Array:
 const PUBLIC: Array = ["tavern", "well", "chapel", "bakery", "wharf", "smithy", "mill", "graveyard"]
 
 
-## The good townsperson the Hexer most wants dead: the biggest public threat.
-static func preferred_target(w, evil):
+## The good townsperson the Hexer most wants dead, by the list every Demon weighs its victims by (Evil.kill_parts;
+## Michael, Dec 23), or null when nobody is worth going out of its way for. Someone who can only be the Augur that
+## read it Hot comes first (Evil.augur_target).
+static func preferred_target(w, dk, evil):
+	var augur: String = evil.augur_target(w)
+	if augur != "":
+		return w.by_id[augur]
 	var best = null
-	var best_s: float = -1.0
+	var best_s: float = 0.0
 	for n in w.living_good():
-		var s: float = 0.0
-		var parts: Dictionary = evil._public_threat(w, n)
-		for k in parts:
-			s += float(parts[k])
+		var s: float = evil.hex_worth(w, dk, n)
 		if s > best_s:
 			best_s = s
 			best = n
@@ -45,7 +47,7 @@ func free_location(w, dk, idle: String, evil) -> String:
 	var C = content()
 	if dk.role != id or not dk.alive or dk.hex_day == w.day or w.day < 1:
 		return idle
-	var target = preferred_target(w, evil)
+	var target = preferred_target(w, dk, evil)
 	if target != null and w.phase in target.work_phases and target.work in PUBLIC:
 		if w.decision_roll(dk, "hex_seek_target", Tuning.Roles.HEXER.seek_target_chance, {"target": target.id}, target.work):
 			return target.work
@@ -86,9 +88,7 @@ func hex_decision(w, dk, evil) -> void:
 		return
 	var threat: float = 0.0
 	for n in regs:
-		var parts: Dictionary = evil._public_threat(w, n)
-		for k in parts:
-			threat += float(parts[k])
+		threat += evil.hex_worth(w, dk, n)
 	threat /= float(regs.size())
 	var p: float = Tuning.Roles.HEXER.phase_probs[w.phase]
 	p += Tuning.Roles.HEXER.threat_slope * threat + Tuning.Roles.HEXER.busy_slope * float(regs.size() - 1)

@@ -310,9 +310,13 @@ static func about_self_key(w, n, conclusion: Dictionary) -> String:
 			return "present_false_self" if str(conclusion.get("cause", "any")) == "lying" else "present_self_unsure"
 	return ""
 
-## A filed case's conclusion with the cause its premise named, which the board's plain form leaves out.
+## A filed case's conclusion as it's answered: with the cause its premise named, which the board's plain form leaves
+## out, and the type a "holds a Burden" case is answered as (Deduction.spoken_type).
 static func with_cause(conclusion: Dictionary, workshop_case) -> Dictionary:
 	var cause: String = str(workshop_case.get("conclusion", {}).get("cause", "")) if workshop_case is Dictionary else ""
+	var type: String = preload("res://sim/deduction.gd").spoken_type(conclusion)
+	if type != str(conclusion.get("type", "")):
+		conclusion = conclusion.merged({"type": type}, true)
 	return conclusion if cause == "" else conclusion.merged({"cause": cause})
 
 static func render_about_self(n, key: String, canonical: String, tic_memory: Dictionary) -> Dictionary:

@@ -529,7 +529,7 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 	if l.is_evil():
 		if item["kind"] == "player_word":
 			PlayerWords.hear(w, s, l, item, PlayerWords.relay_weight(l, s.id))  # its good self heard it too
-		Evil.intel_from_share(w, l, s, item, public)
+		Evil.intel_from_share(w, l, s, item)
 		if item["kind"] == "secret":
 			l.known_secrets[item["about"]] = s.id
 			if item["about"] == s.id and str(item.get("burden", "")) != "":
