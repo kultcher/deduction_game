@@ -85,8 +85,8 @@ town's side in place of evil's.
 
 **A few gifts work differently:**
 - **Dowser and Martyr:** a day gift, or a Martyr's save at the next hanging, is broken by the night before.
-- **Augur:** its gift is learning at night, so it's broken by that same night's poison (Dec 23). Today it's still the
-  poison that covered the day it reads ([augur.md](augur.md), Part 3, #5).
+- **Augur:** its gift is learning at night, so it's broken by that same night's poison (Dec 23). With an Augur
+  on the script the Poisoner strikes before the Demon chooses, not after ([augur.md](augur.md)).
 - **Sexton:** poison can't touch the bell, because it wears off before the bell is tolled.
 - **Registrar:** its list of three roles is always sound. Only the checks it makes later can be broken.
 
@@ -200,7 +200,7 @@ kill.
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 6 | The Poisoner chooses before the Demon, on every script, and the Demon leans well away from killing someone just poisoned: 4 off its list (Dec 24). | Decided, not built yet. The Demon chooses first, and the Poisoner is told whom it will kill and picks someone else. #1404 changes this for scripts with an Augur; the rest follow. | Beadle |
+| 6 | The Poisoner chooses before the Demon, on every script, and the Demon leans well away from killing someone just poisoned: 4 off its list (Dec 24). | Built for scripts with an Augur (#1404). On the rest, the Demon still chooses first, and the Poisoner is told whom it will kill and picks someone else. | Beadle |
 
 *Rows 1 and 2, on town-wide sightings and sparing someone kept poisoned, are built (#1300). So is row 3, on what evil hears in
 private (Dec 24, #1380), and row 4, on keeping a Night Watch or a Confessor poisoned (Dec 24).*

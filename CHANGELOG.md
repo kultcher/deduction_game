@@ -33,6 +33,11 @@ None of these is on a built-in script. The names are placeholders.
   Magistrate. With a Night Watch and a Poisoner in play, it did so in 5 of 24 games. The town heard 17 wrong lists, up from
   13, and wins didn't change. With a Confessor, the choice came up once in 9 games and
   evil passed it up. #1403
+- **The Augur's gift works at night** (Michael; Beadle, Lantern). On scripts with an Augur, the Poisoner strikes first, then the Augur
+  learns, then the Demon chooses, so poison that lands that night breaks the reading. The Augur reads the first free part of the
+  day it spent out in town, even an evening, and one hanged that evening learns nothing. Only a Hot makes a nominee point at the
+  others who were there. In 24 games each way with an Augur and a Poisoner, false readings rose from 9 of 47 to 23 of 62, and
+  good's wins went from 11 to 7, which could be chance. #1404
 
 ### Belief (Lantern)
 - **A reading people only hear second-hand** may be the invention of whoever passed it on (Michael). In one game the Demon
@@ -62,8 +67,8 @@ None of these is on a built-in script. The names are placeholders.
 - **Four suites that failed on main are fixed.** The game was right in each. #1395, #1397, #1402
 
 ### Decided, not yet built
-- **The Poisoner acts before the Demon** on every script (Michael), and the Demon leans well away from killing someone just poisoned. Augur
-  scripts come first, in #1404. Beadle.
+- **The Poisoner acts before the Demon** on every script (Michael), and the Demon leans well away from killing someone just poisoned. Built for
+  Augur scripts in #1404; the rest follow. Beadle.
 - **Evil can invent a reading for a dead good person** who told it their gift in private (Michael): 30% of the time, or 60% from most
   Minions. Beadle.
 - **"You never left your house"** is approved to build (Michael). Beadle, with Herald's lines.
@@ -219,8 +224,6 @@ None of these is on a built-in script. The names are placeholders.
 ### Decided, not yet built
 - **Tactical voting** (Michael): someone may drop their vote once there are enough, if a far better suspect can still be
   nominated. To be tested first. Beadle.
-- **The Augur's gift works at night** (Michael): poison that lands that night breaks its reading, it reads the first free part of
-  the day it spends out in town, and one hanged that evening learns nothing. Beadle, with Lantern.
 
 ## Dec 22, 2026
 

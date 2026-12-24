@@ -1120,7 +1120,7 @@ static func _collect_people(g, v, named: Dictionary) -> void:
 			_collect_people(g, v[k], named)
 
 ## What you saw around an Augur reading (triage 5.10): the reading names nobody, so its
-## hint lists who your own sightings put on the Augur's block that morning and afternoon,
+## hint lists who your own sightings put on the Augur's block that part of the day,
 ## where your sightings place the Augur, and how many more you couldn't make out at those
 ## places ("crowd_unseen"). "Sightings: Edda, Kiran +at least 2 unknowns", or "" if you
 ## never saw where the Augur was that day.
@@ -1128,14 +1128,14 @@ static func augur_sightings(view: Dictionary, card: Dictionary) -> String:
 	var Solver = preload("res://workshop/solver.gd")
 	var augur: String = str(card.get("source", ""))
 	var day: int = int(card.get("observed_at", {}).get("day", -1))
-	# (Daytime sightings are "location" cards in the case view.)
-	var mine: Array = view.get("cards", []).filter(func(c): return str(c.get("kind", "")) in ["location", "sighting"] and str(c.get("source", "")) == "player" and int(c.get("observed_at", {}).get("day", -2)) == day)
+	# (Sightings by day are "location" cards in the case view, and those of an evening "evening" ones.)
+	var mine: Array = view.get("cards", []).filter(func(c): return str(c.get("kind", "")) in ["location", "evening", "sighting"] and str(c.get("source", "")) == "player" and int(c.get("observed_at", {}).get("day", -2)) == day)
 	var names: Array = []
 	var unknowns: int = 0
 	var placed: bool = false
 	# The reading names one part of the day (the Augur rework): only that one, where it says.
 	var a_phase: int = int(card.get("data", {}).get("phase", -1)) if card.get("data") is Dictionary else -1
-	var phases: Array = [["morning", "afternoon"][a_phase]] if a_phase in [0, 1] else ["morning", "afternoon"]
+	var phases: Array = [["morning", "afternoon", "evening"][a_phase]] if a_phase in [0, 1, 2] else ["morning", "afternoon", "evening"]
 	for phase in phases:
 		var at: Array = mine.filter(func(c): return str(c.observed_at.get("phase", "")) == phase)
 		var blocks: Array = at.filter(func(c): return augur in c.get("subjects", [])).map(func(c): return str(c.get("block", "")))

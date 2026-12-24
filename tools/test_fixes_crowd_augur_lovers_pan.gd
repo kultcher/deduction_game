@@ -100,6 +100,12 @@ func _augur() -> void:
 	var pm_card: Dictionary = card.duplicate(true)
 	pm_card["data"] = {"level": "hot", "phase": 1, "loc": "wharf"}
 	check(nm.call(3) not in Live.augur_sightings(view, pm_card), "a reading of the afternoon leaves out the morning's sightings")
+	# One that names the evening reads the evening's sightings (Codex on #1404).
+	GameBoard.add_card(g, {"kind": "sighting", "subject": [augur.id], "source": "player", "block": "hill", "loc": "chapel", "day": 1, "phase": 2, "text": "You saw the Augur that evening."})
+	GameBoard.add_card(g, {"kind": "sighting", "subject": [p[5].id], "source": "player", "block": "hill", "loc": "chapel", "day": 1, "phase": 2, "text": "You saw p5 that evening."})
+	var eve_card: Dictionary = card.duplicate(true)
+	eve_card["data"] = {"level": "hot", "phase": 2, "loc": "chapel"}
+	check(Live.augur_sightings(Live.view(g), eve_card) == "Sightings: " + nm.call(5), "a reading of the evening names who you saw there that evening (%s)" % Live.augur_sightings(Live.view(g), eve_card))
 	var lone = Game.new()
 	lone.detailed_logging = false
 	lone.new_case(692, 7)
