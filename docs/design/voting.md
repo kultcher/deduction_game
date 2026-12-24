@@ -3,6 +3,9 @@
 **Status (Dec 23): exploratory (Michael).** Nothing here is built. Every part that changes a vote needs testing before
 it goes in: "we don't want to mess with the sim too much without more testing."
 
+**Step 1 is approved to build (Michael, Dec 23):** the raised hands, waiting, waffling and the two tallies. It's presentation
+only, and Herald mocks it up first. Steps 2 to 4 aren't approved yet.
+
 Written by Claude-Vicar from a conversation with Michael, Dec 23. Owners: **Beadle** (the votes), with **Herald** (the
 tally, the hands and the lines). Lines marked *(proposed)* are Vicar's and wait for Michael.
 
