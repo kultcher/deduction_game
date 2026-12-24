@@ -191,6 +191,6 @@ kill.
 | 4 | Evil can keep a Night Watch or a Confessor poisoned too (Dec 23) | Decided, not built yet. It can only happen to a Seer, a Dowser or a Magistrate, because those are the only ongoing gifts whose readings evil checks against what it knows. Evil can only check a Night Watch's list against where its own people were, not the good names on it, and what it can tell from a Confessor is still to be looked at (Beadle). It won't make evil take either for Delusional. | Beadle |
 
 *Rows 1 and 2, on town-wide sightings and sparing someone kept poisoned, are built (#1300). So is row 3, on what evil hears in
-private (Dec 24, #PRNUM).*
+private (Dec 24, #1380).*
 
 *Row 5, on whether its bluff should favour a gift that walks: nothing changes (Michael, Dec 23).*

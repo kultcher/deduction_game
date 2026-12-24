@@ -71,7 +71,7 @@ to Argon".
 ### Current baseline (Dec 24, what evil hears in private counts as in public): `baseline_e9eb905`
 
 `tools/golden/baseline_e9eb905/` is a local Linux capture of `claude/beadle-private-as-public` at `e9eb905` (with #1377 merged in), captured twice and identical. It is `baseline_06eeaf7` with the Demon's kill and the Poisoner's choice weighing what evil hears in private just as they would in public (Michael, Dec 23).
-- **900 (7 NPCs):** play differs from the first night. The Demon kills Greta on night 1 instead of Lian, and Odette on night 2 instead of Greta. Constance is hanged on day 3 by 3 votes, and good wins; before, nobody was hanged and it was still running at day 4.
+- **900 (7 NPCs):** play differs from night 1. The Demon kills Greta on night 1 instead of Lian, and Odette on night 2 instead of Greta. Constance is hanged on day 3 by 3 votes, and good wins; before, nobody was hanged and it was still running at day 4.
 - **692 (10 NPCs):** differs only from the night of day 3. The same votes, hangings and deaths. Still running at day 4.
 - **42, 54875 and 98933:** identical to `baseline_06eeaf7`.
 

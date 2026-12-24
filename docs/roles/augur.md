@@ -249,7 +249,7 @@ into the code, not in `tuning.gd`.
 | 6 | Not ruled | Someone who stays in on a free morning goes out that evening, so nobody is home for both (Dec 23; #1377). But an Augur who doesn't work mornings still gets no reading on the 15% of mornings it stays in. | Michael |
 | 7 | Not ruled | An Augur hanged that evening, or turned by the Revenant's curse, still learns its last day. If the learning is the ability, it would be dead, or evil, before it could. | Michael |
 
-*Row 1, on the Augur evil can work out, is built (Dec 24, #PRNUM).*
+*Row 1, on the Augur evil can work out, is built (Dec 24, #1380).*
 
 **Building #5.** Today the Demon chooses after the Augur learns, and the Poisoner after the Demon, so as not to waste poison
 on that night's victim. If poison is to break the reading, those can't all hold. *(Proposed; Beadle has checked that it
