@@ -51,7 +51,21 @@
 - Eleven suites pass on it: `test_augur_night_order` (new, 15 checks), `test_augur_judge`, `test_augur_demon`,
   `test_augur_wording`, `test_storyteller_batch2`, `test_storyteller_steward_dec7`, `test_storyteller_demon_frame`,
   `test_roles_people`, `test_poisoner_choice`, `test_hexer_list` and `test_day_presence`. Four older ones were updated to the rulings.
-- GAMES: running (24 ten-person games each way with an Augur forced in, seeds 827000 to 827023).
+- 24 passive ten-person games each way, with an Augur and a Poisoner forced in (seeds 827000 to 827023), `KILL_JUST_POISONED` at -2:
+
+| | Before | After |
+|---|---|---|
+| The Demon killed the person just poisoned | 5 of 75 nights | **35 of 76** |
+| Nights the Augur itself was poisoned | 8 | 22 |
+| Augur's readings: taken / false | 47 / 9 | 55 / 19 |
+| Readings told to the town | 29 | 37 |
+| Evening readings | none | 4 |
+| Augurs killed by the Demon | 21 | 18 |
+| Good / evil wins | 11 / 13 | 9 / 15 |
+
+- **A lean of 2 is too weak.** The Poisoner and the Demon both want whoever has claimed the strongest gift. The Poisoner used to
+  avoid the Demon's victim and can't now, so nearly half its poison lands on someone who dies that night. A lean of 4 is being tried on
+  the same seeds.
 
 ## Not measured
 Games with a player.
