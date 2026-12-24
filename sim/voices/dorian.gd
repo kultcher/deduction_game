@@ -236,9 +236,9 @@ const LINES = {
 	"present_self_unsure": "About me? I don't think so. I mean, I'd know. Probably.",
 	"present_circumstantial_only": "Okay, getting caught out like that definitely looks bad and makes me nervous, even if lying about bed isn't proof someone's evil.",
 	"present_move_trace_lean": "Looking at the streets definitely makes your version feel likelier, even if it's still circumstantial.",
-	# What moved them, after their answer to a case: DRAFTS for Michael (Herald, Dec 24).
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause}, mostly. I can't seem to argue my way around it.",
-	"reason_two": "It's {cause}, and then {second}. Either one I could explain away. Not both. I did try.",
+	"reason_two": "It's {cause}, and then {second}. I keep arguing with one, and there's the other.",
 	"reason_beside_own": "There's something I already knew, and next to your case it—well, it counts for more now.",
 	"reason_together": "It isn't any one piece, it's—it's all of them at once, if that makes sense.",
 	"reason_cards_against": "Sorry, it's just that {cause} sort of pulls me the other way.",

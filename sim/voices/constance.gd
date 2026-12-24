@@ -234,7 +234,7 @@ const LINES = {
 	"present_self_unsure": "I do not recognise that in myself, though I cannot rule it out.",
 	"present_circumstantial_only": "That discrepancy warrants suspicion, even a false claim of remaining indoors, yet circumstantial conduct is not proof of evil.",
 	"present_move_trace_lean": "The movement coverage inclines me toward your reading, though as circumstantial support rather than proof.",
-	# What moved them, after their answer to a case: DRAFTS for Michael (Herald, Dec 24).
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It is {cause} that weighs with me.",
 	"reason_two": "It is {cause}, taken with {second}, that weighs with me.",
 	"reason_beside_own": "Something was already known to me. Set beside it, your case carries weight.",

@@ -163,7 +163,7 @@ static func _pick_rival_pair(w, listener_id: String, suspicion_map: Dictionary, 
 	return {"demon_id": demon_id, "accomplice_id": accomplice_id}
 
 
-## DRAFTS for Herald and Michael (Dec 24): what moved a listener, said after its answer. "_against": it moved them away
+## Approved with the voiced lines (Michael, Dec 23): what moved a listener, said after its answer. "_against": it moved them away
 ## from the claim. {cause} and {second} are `_cause_phrase`s.
 const REASON_LINES = {
 	"reason_cards": "It's {cause} that does it.",

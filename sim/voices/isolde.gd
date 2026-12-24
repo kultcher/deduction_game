@@ -236,7 +236,7 @@ const LINES = {
 	"present_self_unsure": "I don't feel that in myself. Could I be wrong about my own heart?",
 	"present_circumstantial_only": "Finding someone out when they said they were home is troubling, forgive me, yet people hide harmless secrets too; it doesn't prove evil.",
 	"present_move_trace_lean": "The paths through the dark do lean toward your view, though it isn't certain proof.",
-	# What moved them, after their answer to a case: DRAFTS for Michael (Herald, Dec 24).
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause}. I can't put it out of my mind.",
 	"reason_two": "It's {cause}, and {second} as well. I might have doubted one, but not the two together.",
 	"reason_beside_own": "There was something I already knew, and I can't see it the same way beside what you've told me.",

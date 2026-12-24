@@ -234,9 +234,9 @@ const LINES = {
 	"present_self_unsure": "How novel to be told about myself. I don't see it, though I'd be the last to.",
 	"present_circumstantial_only": "Lying about staying tucked in bed is delightfully suspicious, though half this town has sordid little errands that aren't demonic.",
 	"present_move_trace_lean": "The street sightings give your theory the better odds, circumstantial though it remains.",
-	# What moved them, after their answer to a case: DRAFTS for Michael (Herald, Dec 24).
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause} that did it, since you'll want to know.",
-	"reason_two": "It's {cause} and {second}. Separately, forgettable. Together, rather less so.",
+	"reason_two": "It's {cause} and {second}. Together, harder to dismiss than I'd like.",
 	"reason_beside_own": "I already knew something. Your case, inconveniently, goes with it.",
 	"reason_together": "No one part of it impressed me. All of it together did.",
 	"reason_cards_against": "Unhelpfully for you, {cause} sends me the other way.",

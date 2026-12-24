@@ -235,7 +235,7 @@ const LINES = {
 	"present_self_unsure": "Me? I don't think so! I'd have noticed, wouldn't I?",
 	"present_circumstantial_only": "Yeah, getting caught out like that looks super sketchy, even if sneaking around doesn't automatically prove someone's evil!",
 	"present_move_trace_lean": "Who went where definitely tips the odds your way, even if it's circumstantial, not total proof!",
-	# What moved them, after their answer to a case: DRAFTS for Michael (Herald, Dec 24).
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause}. That's the big one!",
 	"reason_two": "It's {cause}, plus {second}. Both together, that's what got me!",
 	"reason_beside_own": "Thing is, I already knew something. Put your bit next to it and, well, there you go!",

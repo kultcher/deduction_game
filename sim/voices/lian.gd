@@ -235,9 +235,9 @@ const LINES = {
 	"present_self_unsure": "I don't see it in myself. That's not proof either way.",
 	"present_circumstantial_only": "Flags suspicious behavior and breaks the home alibi, yes. Circumstantial lead, though, not proof of evil.",
 	"present_move_trace_lean": "Who could have been where favors your explanation, though it stays circumstantial.",
-	# What moved them, after their answer to a case: DRAFTS for Michael (Herald, Dec 24).
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "What moved me was {cause}.",
-	"reason_two": "What moved me was {cause}, with {second}. One alone wouldn't have.",
+	"reason_two": "What moved me was {cause}, with {second}. Both counted.",
 	"reason_beside_own": "I already knew something. Your case checks against it.",
 	"reason_together": "No single piece did it. All of them together.",
 	"reason_cards_against": "One problem: {cause} points me the other way.",

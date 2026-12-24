@@ -234,9 +234,9 @@ const LINES = {
 	"present_self_unsure": "I find no such thing in myself, though I concede I may be a poor judge of it.",
 	"present_circumstantial_only": "Those observations establish circumstantial grounds for suspicion, including an impeached alibi, without demonstrating evil.",
 	"present_move_trace_lean": "The movements, weighed together, tip the balance your way, though it remains circumstantial.",
-	# What moved them, after their answer to a case: DRAFTS for Michael (Herald, Dec 24).
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "What tells, for me, is {cause}.",
-	"reason_two": "Neither {cause} nor {second} would have moved me alone; together, they do.",
+	"reason_two": "Both {cause} and {second} tell with me, the more so together.",
 	"reason_beside_own": "I already knew something, and your case bears upon it. That is what tells.",
 	"reason_together": "No single account tells. It is all of them, read together.",
 	"reason_cards_against": "If anything (and I have weighed it), {cause} inclines me to the contrary.",

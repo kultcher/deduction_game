@@ -235,9 +235,9 @@ const LINES = {
 	"present_self_unsure": "I don't see it in myself. Prove it or leave it.",
 	"present_circumstantial_only": "Sure, getting caught out when you said you were home looks shady as hell, just don't confuse shady with proven evil.",
 	"present_move_trace_lean": "Who went where tilts things toward your read, even if it's still circumstantial.",
-	# What moved them, after their answer to a case: DRAFTS for Michael (Herald, Dec 24).
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause} I can't get past.",
-	"reason_two": "It's {cause} and {second}. One I could wave off. Not both.",
+	"reason_two": "It's {cause} and {second}. Hard to wave off the pair.",
 	"reason_beside_own": "I already knew something, and your case squares with it. Don't expect thanks.",
 	"reason_together": "Any one of those I'd have shown the door. It's the lot of them together.",
 	"reason_cards_against": "And did you look hard at {cause}? It points me the other way.",

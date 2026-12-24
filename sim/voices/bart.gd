@@ -234,10 +234,10 @@ const LINES = {
 	"present_self_unsure": "Can't see it in myself.",
 	"present_circumstantial_only": "Gives cause to watch closely, aye, even caught out of bed. Still circumstantial, not proof of evil.",
 	"present_move_trace_lean": "Who went where leans your way. Circumstantial, mind, not hard proof.",
-	# What moved them, after their answer to a case: DRAFTS for Michael (Herald, Dec 24).
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "What did it was {cause}.",
 	"reason_two": "What did it was {cause}, and {second}. The two together.",
-	"reason_beside_own": "I knew something already. This sits with it.",
+	"reason_beside_own": "I knew something already. Your case fits it.",
 	"reason_together": "No one piece. All of it.",
 	"reason_cards_against": "If anything, {cause} cuts the other way.",
 	"reason_two_against": "If anything, {cause} and {second} cut the other way. Both together.",

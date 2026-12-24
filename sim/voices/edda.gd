@@ -234,7 +234,7 @@ const LINES = {
 	"present_self_unsure": "I can't see that in myself, dear, but I'll not swear to it.",
 	"present_circumstantial_only": "Sneaking about when you claimed to be abed smells smoky, sure enough, though smoke alone doesn't prove the Demon.",
 	"present_move_trace_lean": "Where folks walked tips the pan your way, even if it's circumstantial rather than gospel.",
-	# What moved them, after their answer to a case: DRAFTS for Michael (Herald, Dec 24).
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause} that's done it.",
 	"reason_two": "It's {cause} and {second} that have done it, the pair of them together.",
 	"reason_beside_own": "There's something I knew already, and your case sits well with it.",

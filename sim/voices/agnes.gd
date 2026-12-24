@@ -235,7 +235,7 @@ const LINES = {
 	"present_self_unsure": "You may see something in me that I don't. I can't say you're right.",
 	"present_circumstantial_only": "Catching someone out like that is fair cause for worry, mind you, though secrets aren't proof of evil by themselves.",
 	"present_move_trace_lean": "The night paths you've pieced together tip the scales toward your view, even if they don't prove it outright.",
-	# What moved them, after their answer to a case: DRAFTS for Michael (Herald, Dec 24).
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause} I keep coming back to, dear.",
 	"reason_two": "It's {cause} and {second}. One alone I might have let pass, but not the pair.",
 	"reason_beside_own": "Set it beside something I already knew, love, and it tells.",

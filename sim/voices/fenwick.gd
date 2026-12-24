@@ -254,7 +254,7 @@ const LINES = {
 	"present_self_unsure": "A curious part to cast me in. I don't know the role, but I can't swear I'm not playing it.",
 	"present_circumstantial_only": "Oh, a broken alibi raises an eyebrow alright, though skulking in the wings isn't proof of a dark pact by itself!",
 	"present_move_trace_lean": "The footfalls tilt the story neatly toward your telling, persuasive if not final proof!",
-	# What moved them, after their answer to a case: DRAFTS for Michael (Herald, Dec 24).
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "The turn in the tale, for me, is {cause}.",
 	"reason_two": "The turn in the tale is {cause}, with {second} hard on its heels.",
 	"reason_beside_own": "You see, I came to your tale already knowing something, and the two belong together.",

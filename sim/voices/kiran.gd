@@ -234,9 +234,9 @@ const LINES = {
 	"present_self_unsure": "News to me, and I'm usually the first to hear about myself.",
 	"present_circumstantial_only": "A busted alibi is a nasty tell, I'll grant you, though folks bluff for plenty of reasons short of being evil.",
 	"present_move_trace_lean": "The street coverage leans the odds your way: strong persuasion, not a cold lock.",
-	# What moved them, after their answer to a case: DRAFTS for Michael (Herald, Dec 24).
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "The card that counted was {cause}, if you're wondering.",
-	"reason_two": "The cards that counted were {cause} and {second}. Either one alone, I'd have shrugged.",
+	"reason_two": "The cards that counted were {cause} and {second}. A fair pair.",
 	"reason_beside_own": "I already knew something, as it happens, and your case plays nicely beside it.",
 	"reason_together": "No one card took it. It was the whole hand.",
 	"reason_cards_against": "Careful with {cause}. It's nudging me the other way.",

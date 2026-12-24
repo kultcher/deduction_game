@@ -238,7 +238,7 @@ const LINES = {
 	"present_self_unsure": "Is that in me? I can't feel it, and that frightens me more!",
 	"present_circumstantial_only": "Caught creeping abroad after swearing they were abed! A dark sign indeed, though mortal folly can mimic the fiend!",
 	"present_move_trace_lean": "The shadowy paths tip the scales toward your telling, though dread suspicion is not final proof!",
-	# What moved them, after their answer to a case: DRAFTS for Michael (Herald, Dec 24).
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It was {cause} that struck me, right to the heart!",
 	"reason_two": "It was {cause}, and then {second}! One alone I might have doubted, but the two together!",
 	"reason_beside_own": "I knew something already, and when you spoke, oh, the two rang out together!",

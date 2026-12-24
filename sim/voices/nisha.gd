@@ -235,7 +235,7 @@ const LINES = {
 	"present_self_unsure": "I can't confirm that of myself, and I can't rule it out.",
 	"present_circumstantial_only": "That flags a suspicious pattern and falsifies the home alibi, though by itself it stays circumstantial rather than proving evil.",
 	"present_move_trace_lean": "Taken together, the movements tilt toward your account, though they don't rule the others out.",
-	# What moved them, after their answer to a case: DRAFTS for Michael (Herald, Dec 24).
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "The part that carries it, for me, is {cause}.",
 	"reason_two": "Two parts carry it: {cause} and {second}. Take either away and I'd still be asking.",
 	"reason_beside_own": "I already knew something, and your case meets it. That's the link I was missing.",
