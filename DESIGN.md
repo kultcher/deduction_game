@@ -1338,7 +1338,8 @@ beyond a plain denial, and they keep to one account for that night.
   anyone, or isn't wholly closed today), otherwise denies it; evil bluffs Marked on the usual draw,
   in the same words, or says the reader is lying, their gift is turned, or simply denies it, each a
   logged lie; any other good soul gives the same three answers, drawn as evenly, since it knows the
-  reading is wrong and may take the reader for a liar (Michael, Dec 21). Pressed with a
+  reading is wrong and may take the reader for a liar (Michael, Dec 21). Over a pair or a group, "it
+  isn't me, look at the other" joins those answers where it fits (Michael, Dec 23). Pressed with a
   sighting it answers with "I was home", a Changeling or Confessor guess may replace "the witness
   is lying" where the script allows one. A denial or a guess leads into the usual gift answer, so
   nothing in it tells good from evil.
@@ -1662,7 +1663,10 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
      Lookout can press an already-stated walking-gift outing on the nominee's own
      block that night. The Lookout result and card now name residents present at nightfall
      who stayed home. The named list does not account for visitors arriving from another
-     block (#1201).
+     block (#1201). A reading that calls the nominee evil can always be put to them, even when
+     they've told the town everything (Michael, Dec 23; `Confront.town_reading`): they own the
+     Mark, which counts, or deny it in words only. Calling the reader a liar costs them the
+     reader's trust. A reading their defence has just answered can't be pressed again.
    - **Supporters:** bystanders can speak before the player's case or vote. They weigh what
      they know, what they risk exposing, and whether the nominee is in immediate danger.
      A Minion won't speak against its own Demon in this floor exchange, even if its

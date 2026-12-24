@@ -325,7 +325,11 @@ func _test_cards() -> void:
 		e["shared"] = true
 	_check(FixtureSeeds.claim_issues(g3.w).is_empty(), "fixture claims are ones the game could make (%s)" % str(FixtureSeeds.claim_issues(g3.w)))
 	_check(MindPodium.options(g3.w, nw_target).gift == "", "test fixture has no remaining gift/readings press (%s)" % nw_target.role)
-	_check(not MindPodium.card_fits(g3.w, nw_target, pair_reading), "non-Night-Watch reading no longer fits once nominee has told town everything")
+	# One that calls them evil can still be put to them, to answer the reading itself (Michael, Dec 23); one that
+	# doesn't (a Seer's "no") can't.
+	_check(MindPodium.card_category(g3.w, nw_target, pair_reading) == "reading", "a reading that calls the nominee evil still fits once they've told the town everything")
+	var no_reading: Dictionary = {"kind": "info", "role": "seer", "source": arch_n.id, "day": 0, "subject": [nw_target.id, rival_n.id], "data": {"pair": [nw_target.id, rival_n.id], "yes": false}, "text": "no"}
+	_check(not MindPodium.card_fits(g3.w, nw_target, no_reading), "but one that doesn't no longer fits")
 	_check(MindPodium.card_fits(g3.w, nw_target, rival_claim) and MindPodium.card_category(g3.w, nw_target, rival_claim) == "claim", "rival public claim still fits as counter-claim")
 	_check(MindPodium.card_fits(g3.w, nw_target, nw_seen) and MindPodium.card_category(g3.w, nw_target, nw_seen) == "night", "Night Watch report seeing them fits as a night press even after a public claim with nothing left to tell")
 	g3.command("nominate %s raw" % nw_target.name.to_lower())
