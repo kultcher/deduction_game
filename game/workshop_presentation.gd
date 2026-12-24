@@ -10,6 +10,7 @@ const Shared = preload("res://workshop/shared_ledger.gd")
 const Assess = preload("res://workshop/live_assessment.gd")
 const Mind = preload("res://sim/mind.gd")
 const Deduction = preload("res://sim/deduction.gd")
+const ReplyReason = preload("res://workshop/reply_reason.gd")
 const PresentationReply = preload("res://sim/presentation_reply.gd")
 const Profiler = preload("res://workshop/profiler.gd")
 const Recency = preload("res://sim/recency.gd")
@@ -119,6 +120,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		result.repeated = true
 		result.dialogue.special = text
 		result.dialogue["voiced_text"] = rep_line["text"]
+		result["causes"] = {}   # "same as before" gives no reason, whichever self says it
 		result.dialogue["same_again"] = true   # an evil listener told twice about itself answers with this (PresentationReply._evil)
 		g.w.dlog.trace_event("workshop_repeat", n.id, "", {"card": card.get("n", 0), "venue": venue}, "Reuse an unchanged discussion without evaluating or rewarding it again.")
 		return result
@@ -183,6 +185,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	# What they believed before this case, for its claims' credibility snapshot (Muse #6; Codex on #959).
 	var beliefs_then: Dictionary = preload("res://game/credibility.gd").beliefs_now(n)
 	var items_before: Array = _judged_items(g, listener_key)
+	var judged_before: Dictionary = _judged(g, listener_key)
 	var initial_span = Profiler.open("initial_refresh")
 	Mind.refresh_beliefs(g.w, n, " (interpreted presentation)")
 	Profiler.close(initial_span)
@@ -193,6 +196,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		state.attention_focus = previous_focus
 		Mind.refresh_beliefs(g.w, n, " (presentation refused: no shared plan)")
 		return _unavailable(g, n, card, "ownership", state.get("issues", ["Ownership was not activated."]))
+	var judged_after: Dictionary = _judged(g, listener_key)
 	var items_after: Array = _judged_items(g, listener_key)   # read here: later refreshes in this command move them again
 	var plan: Dictionary = g._workshop_plans[listener_key]
 	var next_sd: Dictionary = state.get("source_doubt", {})
@@ -437,6 +441,8 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		base_canonical = trapped_canonical + base_canonical.substr(trapped_voiced.length())
 	var tic_mem: Dictionary = Mind._tic_memory(n) if (speak and not n.silenced and not n.is_shadow) else {}
 	var spoken_line: Dictionary
+	var causes: Dictionary = {}
+	var reason: Dictionary = {}
 	if trapped_out:
 		spoken_line = {"speaker": n.id, "name": n.name, "text": text, "statement": base_canonical}
 	elif self_support:
@@ -444,14 +450,27 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	elif repeated_same_audience:
 		spoken_line = Presentations.render_repeat(n, venue != "private", base_canonical, tic_mem, PresentationReply.Deduction.spoken_type(root.conclusion))
 	else:
-		spoken_line = Presentations.render_workshop_reply(g.w, n, Presentations.with_cause(root.conclusion, root.get("workshop_case", {})), targets, assessment, plan.prepared.view, snapshot, voiced_stance, already_aligned and not fell, fresh.is_empty() and not fell, base_canonical, tic_mem, _partial_vote_gap(g, n, root.conclusion, targets, voiced_stance),
-			_vote_beside_answer(g, n, root.conclusion, targets, voiced_stance, hang_before))
+		reason = _reply_reason(judged_before, judged_after, plan.prepared.view, stance_subject, stance_before, stance_after, snapshot.selected)
+		var answer := func(why: Dictionary) -> Dictionary:
+			return Presentations.render_workshop_reply(g.w, n, Presentations.with_cause(root.conclusion, root.get("workshop_case", {})), targets, assessment, plan.prepared.view, snapshot, voiced_stance, already_aligned and not fell, fresh.is_empty() and not fell, base_canonical, tic_mem, _partial_vote_gap(g, n, root.conclusion, targets, voiced_stance),
+				_vote_beside_answer(g, n, root.conclusion, targets, voiced_stance, hang_before),
+				why)
+		spoken_line = answer.call(reason)
+		if n.is_shadow:   # for its evil self, should it answer otherwise (Presentations.render_evil_override)
+			causes = _causes_each_way(judged_before, judged_after, plan.prepared.view, stance_subject, snapshot.selected)
+			if str(reason.get("kind", "")) == "beside_own":
+				causes["unexplained"] = str(answer.call({}).text)   # without it (PresentationReply.hides_what_it_knew)
 		if hub_voiced_tail != "":
 			spoken_line["text"] = str(spoken_line["text"]) + Mind.Dialogue.apply_tics(n.id, hub_voiced_tail, tic_mem)
+			if causes.has("unexplained"):
+				causes.unexplained += Mind.Dialogue.apply_tics(n.id, hub_voiced_tail, tic_mem)
 	var descriptor_special: String = text if trapped_out else base_canonical
 	var descriptor = {"kind": "argument", "key": signature, "facts": snapshot.selected, "stance": voiced_stance,
 		"claim": card.get("text", "the presented case"), "target_id": root.conclusion.get("a", ""), "special": descriptor_special, "voiced_text": spoken_line["text"],
-		"voiced_reply_key": str(spoken_line.get("reply_key", "")), "voiced_named": spoken_line.get("reply_named", []), "voiced_vote": str(spoken_line.get("vote_reply", ""))}
+		"voiced_reply_key": str(spoken_line.get("reply_key", "")), "voiced_named": spoken_line.get("reply_named", []), "voiced_vote": str(spoken_line.get("vote_reply", "")),
+		"voiced_reason": bool(spoken_line.get("gave_reason", false))}
+	if repeated_same_audience:
+		descriptor["same_again"] = true
 	var lines: Array = [spoken_line] if speak and not n.silenced else []
 	var trapped_facts: Array = []
 	if trapped_out and speak and not n.silenced:
@@ -480,7 +499,8 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	# (`present_lost_thread`, Presentations.render_workshop_reply; Michael, Dec 20, with Quill). Log only.
 	var stance_data: Dictionary = {"key": signature, "stance": voiced_stance, "scoped_stance": assessment.stance,
 		"evil": false, "repeat": repeated, "model": "shared", "badge": str(snapshot.get("lift_cat", "")),
-		"claim": str(root.conclusion.get("type", "")), "reply_key": str(spoken_line.get("reply_key", ""))}
+		"claim": str(root.conclusion.get("type", "")), "reply_key": str(spoken_line.get("reply_key", "")),
+		"reason": str(reason.get("kind", "")) if bool(spoken_line.get("gave_reason", false)) else ""}   # log only
 	# The case's own stored push on its target, as this listener weighs its cards (Lantern, Dec 20:
 	# "cases the town reads backwards" — the cards' say, apart from the refresh's other terms). Log only.
 	var push_target: String = str(root.conclusion.get("a", root.conclusion.get("target", "")))
@@ -518,7 +538,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		# The case's key, so a withdrawn case takes the grant with it (Codex P2 on #215).
 		n.dialogue_memory["granted_lies"][ctarget] = {"day": g.w.day, "key": key}
 	var result = {"lines": lines, "facts": trapped_facts, "agreement": assessment.agreement, "repeated": repeated,
-		"dialogue": descriptor, "workshop": true, "assessment": assessment}
+		"dialogue": descriptor, "workshop": true, "assessment": assessment, "causes": causes}
 	g._workshop_repeats[repeat_key] = {"input": state.discussion[signature], "result": result.duplicate(true)}
 	return result
 
@@ -701,7 +721,21 @@ static func _acting_chance(g, listener_key: String, subject: String) -> float:
 
 ## The items the listener's last connections refresh judged (each [{"key", "cards", "lean"}]). Log only.
 static func _judged_items(g, listener_key: String) -> Array:
-	return g._workshop_evaluations.get(listener_key, {}).get("proposal", {}).get("connections", {}).get("items", [])
+	return _judged(g, listener_key).get("items", [])
+
+## The listener's last connections refresh, whole.
+static func _judged(g, listener_key: String) -> Dictionary:
+	return g._workshop_evaluations.get(listener_key, {}).get("proposal", {}).get("connections", {})
+
+## What moved this listener, for its reply (ReplyReason.of), or {}: `stance_after` is below 0 when no belief was read.
+static func _reply_reason(before: Dictionary, after: Dictionary, view: Dictionary, subject: String, stance_before: float, stance_after: float, cited: Array) -> Dictionary:
+	if stance_after < 0.0:
+		return {}
+	return ReplyReason.of(before, after, view, subject, stance_after - stance_before, cited)
+
+static func _causes_each_way(before: Dictionary, after: Dictionary, view: Dictionary, subject: String, cited: Array) -> Dictionary:
+	return {"up": ReplyReason.toward(before, after, view, subject, true, cited), "down": ReplyReason.toward(before, after, view, subject, false, cited),
+		"held": {"up": ReplyReason.held(after, view, subject, true, cited), "down": ReplyReason.held(after, view, subject, false, cited)}}
 
 ## How much more the items connected to these cards say against `target` in `after` than in `before`, in
 ## the judge's log-odds (attention included, the acting squash not). A card the listener already held

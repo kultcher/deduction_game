@@ -1039,6 +1039,11 @@ player's case; it doesn't search for theories.**
   isn't resisted.
 - **Execution priority:** a separate input to nomination and voting scores, not another
   belief update. It rewards an actionable lead without raising the evidence's weight.
+- **Why it moved them** (Michael, Dec 23; `workshop/reply_reason.gd`). A reply names what really moved the listener:
+  the card of the case that did at least half the work, the two that did it between them, or the case beside
+  something they know for themselves, which they don't say what. Movements are mentioned only when they were it, and
+  with nothing clear to name they give no reason. It reads what the judge already kept, so it costs no judgement.
+  Evil, saying something its good self didn't think, gives a reason by the same rule.
 - **Two runs per listener:** a belief refresh (everything they hold: how do their
   suspicions move?) and a scoped reply (what they say about this case; its effects are
   never applied). **Replies match beliefs:** the stance they voice comes from how far the
