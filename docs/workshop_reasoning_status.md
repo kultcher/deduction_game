@@ -728,7 +728,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 - **2026-12-24 (a reading heard only second-hand; Michael, Dec 23; seed 3003):** A reading someone passed
   on was taken as its reader's own words, so evil's invention for the dead was blamed on the dead. →
-  Where everyone who passed it on is evil, it says nothing of its reader. `test_second_hand_readings`. (#PRNUM)
+  Where everyone who passed it on is evil, it says nothing of its reader. `test_second_hand_readings`. (#1376)
 - **2026-12-24 (a nominee answers a reading that calls them evil; Michael, Dec 23):** A nominee who had
   told the town everything couldn't be pressed with a reading that called them evil, and one with more to
   tell went straight to their gift. → They answer the reading: owning the Mark (which counts), or denying it
