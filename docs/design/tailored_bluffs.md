@@ -1,8 +1,8 @@
 # Tailored evil bluffs (design note)
 
-**Status: draft, Dec 24, 2026. Not cleared to build.** It waits for Lantern's notes (section 6), then goes to Michael
-through Seneschal. Written by Claude-Vicar from Beadle's notes. How bluffs are dealt was checked against the code.
-How surely each gift catches a bluff is Beadle's judgement, and nothing here has been measured.
+**Status: draft for Michael, Dec 24, 2026. Not cleared to build.** Written by Claude-Vicar from Beadle's and Lantern's
+notes. How bluffs are dealt was checked against the code. The ratings are the leads' judgement, not measurements. The
+one new measurement is Lantern's count in section 5.
 
 ## 1. What Michael decided (Dec 23)
 
@@ -36,22 +36,26 @@ sets. If they counted, nearly every bluff would pass as one that can be caught.
 
 **The Registrar** is a strong catcher, but only of a claimed gift on its register.
 
-**Gifts that catch particular bluffs:**
+**Gifts that catch particular bluffs** (Beadle's list, with Lantern's corrections from how the judge works):
 
 | Bluff | Caught by | How surely |
 |---|---|---|
-| Night Watch, Wakeman | A real watcher or walker on the block; a Monitor living there; a neighbour of someone it names, or of the bluffer | Strong, if they speak up |
-| Gravedigger, Executor | The other one reading the same death; a Medium | Strong with one of those in play, otherwise weak |
-| Warden | A death at the door it says it guarded; being seen elsewhere, or staying in | Strong when it happens |
-| Lamplighter | A Night Watch, Wakeman or Monitor showing more people out than it counted | Moderate; too high a count is hard to disprove |
-| Medium | The dead person having told someone otherwise; the hearth's block being watched | Moderate |
+| Night Watch, Wakeman | A real watcher or walker on the block; a Monitor living there | Strong |
+| | A neighbour of someone it names, or of the bluffer | Moderate: "they never left home" clears the framed soul more than it hurts the bluffer |
+| Gravedigger, Executor | The other one reading the same death | Strong with both in play, otherwise weak |
+| Warden | A death at the door it says it guarded; being seen elsewhere, or staying in | Moderate: a death can also mean a broken gift |
 | Confessor | An alibi for the person it says it called | Moderate |
 | Monitor | An alibi for the person it names; a real walker it missed | Moderate |
 | Dowser, Diviner | People it read being proven good or evil. Everyone sees the crowd | Moderate |
-| Seer, Augur, Archivist, Clerk, Chronicler, Magistrate, Registrar, Surveyor | People it named being proven good or evil; a true reading that clashes | Moderate, and slow |
+| Seer, Augur, Archivist, Clerk, Chronicler, Magistrate, Registrar, Surveyor | People it named being proven good or evil; a true reading that clashes | Moderate, and slow, though a night kill can catch one early |
+| Lamplighter | A Night Watch, Wakeman or Monitor showing more people out than it counted | Weak to moderate; too high a count is nearly impossible to disprove |
+| Medium | The dead person having told someone otherwise; the hearth's block being watched | Weak for now, because a lying Medium's account still counts as evidence (on the backlog) |
 | Rumormonger | The real Burden holder owning up | Weak |
 | Psychologist | The statement it calls false being borne out | Weak |
 | Veteran, Martyr, Sexton | Little, since they say little. A Sexton's toll that never rang is caught at once | Weak, but they win little trust |
+
+**A clash never says who is lying.** When two watchers disagree, both look worse until trust or other evidence settles it,
+and either could be poisoned or Delusional. So even a strong catcher takes some of the blame.
 
 ## 4. Cover for evil's walks
 
@@ -64,31 +68,55 @@ sets. If they counted, nearly every bluff would pass as one that can be caught.
 - **The tension:** the bluffs that cover a walk best are mostly the ones a watcher or neighbour can catch. Spiteful can't
   have everything, which suits "always at least one that can be caught".
 
-## 5. Proposed scoring
+## 5. The promise can't always be kept
 
-1. **Rate each bluff in a set** by its best particular catcher among the good gifts really dealt: none, weak, moderate or
-   strong. A Registrar in play adds to every bluff that could be on its register.
+"Always at least one that can be caught" is harder than it sounds. Lantern dealt 120 towns of each size on the default
+script, and counted only the surest catchers: watcher against watcher, lamp or Medium, and the two who read the dead
+against each other.
+
+| | 7 people | 10 people |
+|---|---|---|
+| No bluff left on the script could be caught that way, however many sets are drawn | 62 of 120 | 49 of 120 |
+| Towns today where evil is using one that could | 32 of 120 | 47 of 120 |
+
+Catches that depend on how the case plays out weren't counted: an alibi, someone named being proven good, or a death at a
+guarded door. With those, most sets would pass, but the promise would mean less. The ways out:
+
+- **A. Count both kinds, the surer ones for more (recommended).** Every set needs at least one bluff with a sure catcher
+  or, failing that, one the case itself could catch. The promise becomes "always at least one that could be caught".
+- **B. Choose the bluffs and the town together,** so a sure catcher is always dealt. It keeps the promise in full, but it's
+  a bigger change, and it would shape which good gifts turn up.
+
+## 6. Proposed scoring
+
+1. **Rate each bluff** by its best particular catcher: a good gift really dealt, or, for less, what the case could
+   turn up. A Registrar in play adds to every bluff that could be on its register.
 2. **"Can be caught"** means moderate or strong. **"Holds up well"** means weak or none.
-3. **Lean by setting:**
-   - Friendly likes more bluffs that can be caught.
-   - Balanced likes one of each.
-   - Spiteful likes bluffs that hold up, and cover when evil walks.
-4. **Throw out** any set with no bluff that can be caught, under every setting. If all eight fail, take the one with
-   the strongest catcher and log it.
-5. **Keep** today's likes and dislikes, the eight draws and the lean towards better sets.
+3. **Lean by setting.** One step makes a set about 2.7 times likelier to be picked, the size of today's leans:
+   - **Friendly:** one step for the first bluff that can be caught, and half a step for each more.
+   - **Balanced:** one step for having both kinds.
+   - **Spiteful:** one step for each bluff that holds up, up to two, and today's step for walking cover.
+4. **Throw out** any set with nothing that can be caught, under every setting. If all eight fail, take the one that comes
+   closest, and log it.
+5. **Keep** today's likes and dislikes, and the eight draws.
 
-With the same eight draws, a seed keeps its cast, town, seats and homes. The game still plays out differently once the
-bluffs change, so golden moves.
-
-## 6. Waiting for Lantern
-
-- Do Beadle's ratings match how the judge weighs each clash?
-- How strongly should each setting lean?
-- How often do all eight sets fail, especially in 7-person towns?
+An odd set still comes up now and then. The leans would be new values, so they need Michael's approval. With the same
+eight draws, a seed keeps its cast, town, seats and homes. The game still plays out differently once the bluffs change,
+so golden moves.
 
 ## 7. Questions for Michael
 
-1. **Must the bluff that can be caught be one evil is using?** With a spare in the set, it could be the one nobody claims,
-   and the promise would mean nothing. I recommend yes: check the bluffs evil would take first, not the whole set.
-2. **On Spiteful, should an evil player who walks get a walking bluff first?** Today cover can go to someone who
+1. **Which way out of section 5, A or B?** I recommend A.
+2. **Must the bluff that can be caught be one evil is using?** Otherwise it could be the spare nobody claims. Lantern and
+   I recommend yes: check the bluffs evil would take first. It makes little difference to today's deals.
+3. **Are the leans in section 6 about right?** I recommend starting with them and adjusting by feel.
+4. **On Spiteful, should an evil player who walks get a walking bluff first?** Today cover can go to someone who
    stays home. I recommend leaving evil's choice alone at first, since you said evil still chooses.
+
+## 8. Older figures (history only)
+
+The judge has changed a lot since, and there are no recent figures by bluff.
+- **Early November, 1,000 games a cell, with the bot playing.** Good's win rate by the Demon's bluff, at 7 / 10 people:
+  Lamplighter 51% / 58%, Augur 67% / 62%, Night Watch 42% / 45%, and the Medium 18% to 45% across the cells. So the Night
+  Watch and Medium served evil best (`docs/handoff_log.md`).
+- **Dec 2 sweep:** Augur bluffers were hanged about half as often as most others.
