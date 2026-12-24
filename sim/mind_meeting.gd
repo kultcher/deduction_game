@@ -1182,7 +1182,6 @@ static func acknowledge_reading(w, listener, source, entry: Dictionary, teller: 
 	receipts.erase(anonymous.id)
 	var named = WorkshopLedger.reading(source.id, entry, teller)
 	named["heard_in_public"] = true
-	named["from_source"] = true  # the reader owned to it before the town
 	named.provenance.origin_certainty = "public_acknowledgement"
 	paths.append(named.provenance.duplicate(true))
 	if receipts.has(named.id):

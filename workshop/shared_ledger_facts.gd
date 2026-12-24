@@ -98,9 +98,7 @@ static func passers(fact: Dictionary, fact_owners: Array, ledger: Dictionary, pr
 		var told: Dictionary = {}
 		if owner.begins_with("reading:"):
 			var receipt: Dictionary = ledger.get(key, {}).get("meta", {}).get("workshop_receipts", {}).get(fact.id, {})
-			if bool(receipt.get("from_source", true)):
-				return {}
-			told = receipt.get("passed_on", {})
+			told = receipt.get("passed_on", {})   # none: heard from its reader
 		elif owner.begins_with("share:") or owner.begins_with("testimony:"):
 			var teller: String = str(ledger.get(key, {}).get("meta", {}).get("workshop_teller", ""))
 			told = {teller: {"day": int(ledger.get(key, {}).get("day", fact.observed_at.day)), "phase": "evening"}}

@@ -488,8 +488,8 @@ Augur, took Nisha for the liar at 87%.
 - Now, in a world where **everyone** who passed the reading on is evil, it says nothing: not what it
   reads, and not that its reader holds that gift. It's one rule for the living and the dead, though evil
   only invents for the dead today. A Medium's relay keeps its own rule (`relay_source`).
-- `SharedLedger.passers` decides who that is, from what each hearing records (`from_source`,
-  `passed_on` on the receipt). Hearing it from its reader, before or after, makes it theirs. What the
+- `SharedLedger.passers` decides who that is, from what each hearing records
+  (`passed_on` on the receipt, there only while it's second-hand). Hearing it from its reader, before or after, makes it theirs. What the
   player presents counts as the player heard it.
 - `heard_in_public` can't stand in for "heard from the reader": a late relay before the town sets it too.
 - The doubt goes to the passer, so an honest one who repeats a false reading is suspected for it. That's
