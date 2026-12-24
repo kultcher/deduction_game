@@ -8,16 +8,44 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 24, 2026
+
+### Evil's behaviour (Beadle)
+- **The Hexer weighs its victims as every Demon does** (Michael). It counts what evil hears in private and who has turned on
+  evil, and spares people evil is framing, keeping poisoned or taking for Delusional. In 24 games each way, the places it
+  hexed had someone evil was framing among their regulars 73% of the time, down from 83%. With nobody worth going for, it
+  keeps to its ordinary day. #1393
+- **A Minion bluffing the Confessor blends in** about one time in three (Michael), vouching for a good person the town trusts.
+  Its first reading always used to clear its Demon, which gave the Demon away. #1394
+- **A bluffing Confessor no longer contradicts itself** when someone says "perhaps the Confessor called me". It won't back a
+  teammate against its own reading, or deny that someone came to the very place it named. #1389
+
+### What the player sees (Herald, Quill)
+- **Raised hands at a vote** (Michael). People who are sure raise a hand before you vote, the rest as the count nears them, and
+  about one person a vote wavers. The screen shows hands up beside votes counted. No vote changes. In 87 test votes there were
+  about 1.6 early hands each, and none ended in a no. #1390, #1396
+- **"X holds a Burden"** (Michael) is one Workshop premise for any burden on the script. The case's own evidence carries it, and
+  backing one claimant tells against anyone else claiming a burden. It replaces "is Marked" and "carries a hidden burden". #1382
+
+### Tests and logs
+- **Three suites that failed on main are fixed.** The game was right in each. #1395, #1397
+
+### Decided, not yet built
+- **Three experimental roles** (Michael): a Dowser that only finds Minions, a Night Watch that learns one name, and a Demon that
+  hides everyone's night walks after a Minion hangs. Cleared to build on an experimental script. See [the note](docs/design/experimental_roles_dec24.md).
+- **A known liar's word counts for nothing** (Michael), a fix for the Veteran and the Sexton. It merges once the sweeps are read.
+- **More Workshop choices will count** (Michael). The rule is in BACKLOG, and isn't cleared to build.
+
 ## Dec 23, 2026
 
 ### Evil's behaviour (Beadle)
 - **Whom the Demon kills** (Michael). Having shared a reading that points at evil no longer counts, because the gift
   someone claims covers it, and a murder makes the town believe the victim's old readings more. One told to evil in
-  private still counts until its owner claims. Someone whose gift is used up for good is a poorer victim, except the
+  private still counted until its owner claimed (ended later that day, #1380). Someone whose gift is used up for good is a poorer victim, except the
   Veteran and Sexton. The Demon spares someone evil is keeping poisoned much more often. Scoring 82 kill nights both
   ways, the victim changed on 7. Golden re-baselined. #1300
-- **The Poisoner ignores sightings of evil told to the whole town** (Michael). Ones told to it in private still count.
-  #1300
+- **The Poisoner ignores sightings of evil told to the whole town** (Michael). Ones told to it in private still
+  counted, until #1380 the same day. #1300
 - **Evil never takes an Archivist for Delusional** while Marked is on the script (Michael), since a Marked soul shown
   as a Minion looks just the same. #1300
 - **Evil's Surveyor bluff about a block its frame shares with the Demon** says "same" 65% of the time, up from 35%, and
@@ -31,6 +59,14 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   broken this by accident for a few hours. #1353
 - **A Seer or Medium bluffer with nobody to frame** no longer hits an error. The Seer makes up a harmless reading or
   clears a teammate; the Medium has nothing that night. Rare: once in about 100 games. #1325
+- **What evil hears in private counts as it would in public** (Michael), when the Demon picks a victim and the Poisoner a
+  target. It ends the exception for a reading told to evil in private. Over 32 games each way it made almost no
+  difference. Golden re-baselined. #1380
+- **An Augur evil can work out is the Demon's first target** (Michael). When a Hot on the Demon leaves only one person
+  it could be, they come first that night, unless there's a reason to spare them. #1380
+- **Evil lets up on a scapegoat once three or more people have accused them in public** since the day before (Michael; 84166),
+  its own people counted. It used to guess from the readings told in public, and often stopped too soon. Over 32 games it
+  let up 17 times, down from 30. Golden re-baselined. #1359
 
 ### Belief (Lantern)
 - **A Confessor's reading is weighed with that night's sightings** (Michael; 84166). "I was home" had counted against
@@ -67,6 +103,15 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **People only come to you with gossip they can really tell.** #1307
 - **Blaming a Changeling twice at one meeting** comes in other words the second time (Michael). Golden re-baselined for
   two lines of speech. #1329
+- **A nominee can always be pressed with a reading that calls them evil** (Michael), even once they've told everything. They
+  own up to the Mark, or say the reader is lying, the gift was turned or the reading is wrong. Only the Mark is more than
+  words, though calling the reader a liar costs them that reader's trust. If it covers a pair or a group, they can point at
+  the others, in private too. #1362
+- **People can back a reason the town has already heard** (Michael): "I believe Greta's reading. It counts against Jory."
+  It comes up about twice a game. Someone now speaks against the nominee in about 1 nomination in 3, up from 1 in 6.
+  Golden re-baselined. #1372
+- **Nobody spends both free parts of a day at home** (Michael). Someone who stayed in that morning goes out that evening.
+  Golden re-baselined: only who talks to whom changes, in one game. #1377
 
 ### What the player sees (Herald, Quill)
 - **"On the block" has its own section in the meeting view,** with the person's portrait, name and votes. The curse
@@ -88,12 +133,22 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   Odette's "Disappointingly pure, as it happens" word for word, which could give the reader away. #1299
 - **Past Cases:** a button on the title screen opens every finished case (Michael). It shows your record, with Best Ally,
   Worst Enemy, Fastest Catch and more, and each case can be played again or have its reveal replayed. Only the first
-  try at a case counts toward the record. Importing old logs comes next. #1343, #1350
+  try at a case counts toward the record. #1343, #1350
 - **"Is not the Demon" and "has readings that don't fit together" are off the premise menu** (Michael). Old cases that
   use them still work. #1348
 - **Block signs on the map** are pale gold, bold and a little larger, and three have moved to where Michael put them.
   #1336
 - **The Workshop's Fullscreen tooltip** now says Shift+drag selects cards. #1347
+- **Workshop tabs** (Michael): one case and one premise to a tab. Tabs can be duplicated, a filed case can be opened again in
+  one, and the limit of twelve premises is gone. #1378, #1383
+- **The Workshop shows what the town already takes for granted** (Michael), as gray-blue "Assumed" cards: Demon kills, your
+  ward's saves, people proven innocent, and public claims. Each says why it's there and can be shrunk to a tab. #1364
+- **A gold outline marks choices still to make** in the Workshop, wherever one can matter (Michael). #1357, #1368, #1374
+- **The Workshop speaks plainly** (Michael): "Test juror" and similar words are gone from what you read, and there's a
+  plain line for each reason a case can't be judged, filed or presented. #1369
+- **The Workshop's "Answer / inspect" window is gone** (Michael). What only it could do is on the right-click menu.
+  Double-clicking a card opens the tool it was made in, or starts a link. A "?" lists the shortcuts. #1355
+- **Past Cases brings in old cases from their logs,** marked as such and without the reveal button (Michael). #1360
 
 ### Art (Limner, Artisan)
 - **Everyone is now a moving paper puppet in conversations** (Michael): all 15 characters talk, blink, glance and idle,
@@ -101,11 +156,18 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Bart and Hollis talk with the middle of the mouth,** not one side of it. #1356
 - **The papercraft cutter,** the scripts that cut a portrait into moving layers, is in the repo with every character's
   settings. #1331, #1334, #1342, #1351, #1358
+- **Puppets show each line's mood** (Michael), in the brows, eyes and mouth, and sometimes nod or raise their brows. #1363
+- **The night map has street lamps and lit windows** (Michael). A dead person's cottage stays dark. #1381
+- **Firelight in the bakery, forge and tavern** (Michael): it warms the room and the side of whoever is speaking. #1386
+- **The hanging and the Demon's kill use sharp portraits.** #1375
+- **Four room pictures are repaired:** the bakery, tavern, smithy and mill. #1371
 
 ### Speed (Argon)
 - **The judge reuses more of its work,** for about 1% off a passive game. No change to what anyone thinks or does. #1319
 - **What each role costs in speed is measured:** burdens more than double the judge's work, and the Night Watch is the
   dearest gift. #1317
+- **Weighing doubtful sightings and readings is faster.** One golden game ran 6% quicker with the first batch, and two ran
+  8% and 17% quicker with the second. No change to what anyone thinks or does. #1338, #1344, #1373; notes restored in #1366
 
 ### Tests and logs
 - **The end-of-case summary counts every lie told.** Its old figure was a count per listener, not a
@@ -118,19 +180,15 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **A dropped bluff's untold readings** no longer count in the end-of-case list of lies. #1326
 - **What a case takes for granted is worked out as data,** ready for the Workshop's assumption cards. Nothing shows yet.
   #1352
+- **The judge no longer mixes up two answers about a stolen face,** a rare fault Argon found. No golden change. #1384
 
 ### Decided, not yet built
-- **What evil hears in private counts just as it would in public** (Michael), for the Poisoner's choice and the Demon's
-  kill. A gift told in private is worth what a claimed one is, and a spent one stops drawing poison. The separate
-  scores for private readings, sightings, hints and suspicions go. That ends the Dec 22 exception under which a reading
-  told to evil in private still drew the Demon. Beadle.
-- **Every Demon uses roughly the same priorities** for whom it wants dead, unless its own mechanics call for something
-  else (Michael). The Hexer has a shorter list of its own today. Beadle.
-- **A Hot that leaves only one person who could be the Augur** makes them the Demon's first target (Michael). Beadle.
 - **Evil can keep a Night Watch or a Confessor poisoned** instead of killing them (Michael), as it can a Seer, Dowser or
   Magistrate today. Beadle.
-- **The Workshop cleanup's design is settled,** and Workshop tabs follow it (Michael). The rulings are in BACKLOG's
-  Priority section. Quill, Herald.
+- **Tactical voting** (Michael): someone may drop their vote once there are enough, if a far better suspect can still be
+  nominated. To be tested first. Beadle.
+- **The Augur's gift works at night** (Michael): poison that lands that night breaks its reading, it reads the first free part of
+  the day it spends out in town, and one hanged that evening learns nothing. Beadle, with Lantern.
 
 ## Dec 22, 2026
 

@@ -865,6 +865,12 @@ class Meeting:
 	const LATE_RELAY_TELLER_MARK = 0.02
 	const MAX_VOTE_RESISTANCE_SPEAKERS = 2
 	const VOTE_RESISTANCE_CLOSE_MARGIN = 0.35
+	## Raised hands at a vote, for the screen only (Michael, Dec 23; MindVote.early_hands and wafflers):
+	## how far past their bar someone must be, whichever way the player votes, to raise a hand before
+	## the count; how near it, on either side, someone wavers; and at most how many waver at one vote.
+	const EARLY_HAND_MARGIN = 0.15
+	const WAFFLE_MARGIN = 0.15
+	const WAFFLERS_MAX = 2
 	## Player nominations: with a filed case (anchored) or without (raw). A raw nomination
 	## still counts at the formal track-record weight (unchanged; revisit in M4's sweep).
 	# tuning-index: removal-candidate
@@ -1744,6 +1750,10 @@ class Workshop:
 	## unclaimed-burden deductions at full credibility while keeping a reactive Marked bluff
 	## from clearing a Demon outright.
 	const PLAYER_WORD_CLAIMED_SCALE = 0.70
+	## "X holds a Burden" (Michael, Dec 23): what the player's word alone is worth when the case brings nothing new, as
+	## odds of 1 + this x credibility. At the usual credibility (0.5) a listener 3% sure goes to about 5%. The rest of
+	## the premise's strength is its evidence (workshop/burden_case.gd). Size approved by Michael, Dec 23.
+	const BURDEN_WORD_PUSH = 1.4
 	## Smallest chance a bluff fits by luck (`CaseEval.chance_content`, the share of worlds
 	## where a report's content holds).
 	const CHANCE_CONTENT_FLOOR = 0.01

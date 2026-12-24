@@ -845,8 +845,9 @@ and Nov 3 (`docs/archive/legacy_retirement_plan.md`): there are no link template
 
 The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd`):
 - **Premise:** a conclusion about a person or a piece of evidence. Supported types
-  (`LiveAssessment.CONCLUSIONS`): evil, good, the Demon, not the Demon, Marked,
-  suspicious, a modifier holder, doesn't hold their claimed gift (off the menu; saved
+  (`LiveAssessment.CONCLUSIONS`): evil, good, the Demon, not the Demon,
+  suspicious, holds a Burden (any burden on the script; it replaced "is Marked" and "carries a hidden
+  burden", Michael, Dec 23), Marked and a hidden burden's holder (off the menu; saved cases still evaluate), doesn't hold their claimed gift (off the menu; saved
   cases still evaluate), lied, truthful, misled, unreliable, and "was turned by the curse"
   (Michael, Nov 20: "these reports conflict" was removed, "is a Minion" folded into "is
   evil" and "holds their claimed gift" merged into "is good"; Dec 23: "not the Demon" and
@@ -894,6 +895,10 @@ The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd
   is off. Switching a relayed-reading challenge from the deceased reader to the Medium
   never silently chooses lying; if no applicable challenge remains selected, filing is
   blocked until the player chooses one or removes it (#1256, #1267).
+- **"X holds a Burden"** (Michael, Dec 23; `workshop/burden_case.gd`). The case's own evidence carries it: how far
+  its new cards move each listener's chance that X is the holder. The player's word adds a small push, about 3% to 5%
+  for a listener at the usual credibility, which is all a case with nothing new brings. Only one burden is in play,
+  so backing one claimant tells against the others, and against what their burden would excuse.
 - **Premise → card links** mean "this card's line runs through that premise", and the
   canvas labels them "given <premise>" (#159, triage 5.1). Only cases from before Workshop tabs have
   them (Michael, Dec 23).

@@ -47,6 +47,18 @@ static func _confirm_readings(g, n, key: String, plan: Dictionary) -> bool:
 	return load("res://sim/social.gd").reading_confirm_trust(g.w, n, plan.prepared.view,
 		load("res://workshop/jury.gd")._eval_listener(plan.prepared.listener, know.get("own_reports", [])), prior_chances)
 
+## True when a kept burden strength was worked out again (workshop/burden_case.gd `stale`).
+static func _reweigh_burdens(plan: Dictionary, presentations: Dictionary, ledger: Dictionary, manual: Dictionary) -> bool:
+	var changed := false
+	for k in presentations:
+		var kept: Dictionary = presentations[k].get("burden_strength", {})
+		if kept.is_empty() or not Shared.BurdenCase.stale(plan, ledger, kept, manual):
+			continue
+		var claims: Array = Shared.secret_claims(presentations[k]).filter(func(c): return c.get("holds", false))
+		presentations[k]["burden_strength"] = Shared.BurdenCase.strength(plan, str(k), claims, ledger, Shared.holder_word_id, kept, manual)
+		changed = true
+	return changed
+
 static func _refresh(g, n, phase: String) -> void:
 	if g._workshop_busy:
 		return
@@ -89,6 +101,9 @@ static func _refresh(g, n, phase: String) -> void:
 		else:
 			plan.input.listener.source_doubt = pre_bundle.pre_eval.duplicate(true)
 			plan.input.listener.suspicion = cand_outside.duplicate(true)
+			plan = Shared.prepare(plan.input, state.get("presentations", {}), n.ledger, state.get("withdrawn", {}), state.get("attention_focus", []))
+		# "X holds a Burden": a case whose own cards this listener now weighs differently is weighed again.
+		if plan.ready and _reweigh_burdens(plan, state.get("presentations", {}), n.ledger, manual_sd):
 			plan = Shared.prepare(plan.input, state.get("presentations", {}), n.ledger, state.get("withdrawn", {}), state.get("attention_focus", []))
 		state.issues = plan.issues
 		if not plan.ready:
