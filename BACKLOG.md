@@ -52,8 +52,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   5. The "words matter" script
   6. Learning resources: Diabologue polish and later tutorials
   7. Player toolbox
-  8. The case history
-  9. Storyteller/director and solvability check
+  8. Storyteller/director and solvability check
 - [Release readiness](#release-readiness)
   1. Platforms and resolution
   2. Conversation option buttons overflow at 1280×800
@@ -242,7 +241,6 @@ No known bug that moves golden is waiting.
     evil can sometimes bluff the same answer once the curse has lifted. It rewards a player who worked it out,
     and stays a clue rather than proof.
   - **Until then,** they answer as now: like any other listener, speaking of themselves by name.
-  - **Everyone else** flatly denies having been turned (agreed Dec 22; Herald is building it).
 
   Owners: **Herald** (the lines), with **Beadle** (evil's bluff). `[open]`
 - **People say what they think about who holds the burden** (Michael, Dec 23). New lines for townsfolk's
@@ -372,14 +370,6 @@ None open. The last one, declaring the Changeling, is on hold in BACKLOG_EXPLORA
   - **Per-user profiles** (Michael, Nov 21 and Dec 23; moved from the case archive, Dec 24). Progress lives in a profile, and so
     will saved cases. The archive already keeps them in a profile's folder, with one default profile for now. `[decided: direction]`
 
-- **The case history** (Michael's idea, Nov 27): a post-game breakdown, possibly built on the
-  logging. The player's influence in it is designed in
-  [docs/design/player_influence.md](docs/design/player_influence.md) (#1069), and its first
-  screen, "Your hand in it" on the reveal, is built (#1081, #1083, #1086, #1109).
-  The archive it was merged with (Michael, Dec 20) is built and closed (Dec 24).
-
-  Owner **Herald**. [decided: direction]
-
 - **Storyteller/director and solvability check:** Phase 1 gentle deal curation (`#732`–`#751`) and
   Phase 2 Friendly/Balanced/Spiteful director (`#843`–`#860`) are built. Still open: checking that a
   case can be solved, arbitrary plausible poisoned readings, and Storyteller-driven Medium visits
@@ -416,6 +406,8 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
 - **Conversation option buttons overflow at 1280×800** (Michael accepted, Dec 19). On the Steam
   Deck's resolution, the conversation's option buttons ("Offer…", "Present a card…") run past the
   right edge of the panel. It's already like that on main; Limner spotted it while building #1126.
+  **Rechecked Dec 24 (Herald):** it still happens, but only at 125% scale, the Deck's default. "Present a card…" is cut
+  off, and the button beside "Ask about [someone]'s gift…" is almost hidden. At 100% everything fits.
   **Held:** Michael is thinking of reworking the button formatting anyway, and wants to see whether
   that changes it first. Related: "Platforms and resolution", above. Owner **Herald**. `[held]`
 - **Music licences: check before release** (left from "Credits, licences and a visible version",

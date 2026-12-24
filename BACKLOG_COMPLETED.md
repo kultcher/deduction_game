@@ -71,6 +71,15 @@ session notes are kept for the record; code pointers may have moved since.
   - **Closed Dec 24:** checked against main (`ui/archive/`). Everything in the spec is built except per-user profiles, which moved to
     "Player toolbox" in BACKLOG.md.
 
+- **The case history** (Michael's idea, Nov 27): a post-game breakdown, possibly built on the
+  logging. The player's influence in it is designed in
+  [docs/design/player_influence.md](docs/design/player_influence.md) (#1069), and its first
+  screen, "Your hand in it" on the reveal, is built (#1081, #1083, #1086, #1109).
+  The archive it was merged with (Michael, Dec 20) is built and closed (Dec 24).
+
+  Owner **Herald**. [decided: direction]
+  - **Closed Dec 24:** both halves are built, and Herald has nothing left on it.
+
 - **The Nov 20 priorities,** replaced by the Priority section of Dec 23. As they stood:
 
   **Priorities (Michael, Nov 20 reprioritization):** clear section 2 (small features and
