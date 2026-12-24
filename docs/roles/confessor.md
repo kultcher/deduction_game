@@ -1,6 +1,7 @@
 # Confessor
 
-**Status:** first draft, for Michael's comments (Dec 23, 2026). The leads haven't checked it yet.
+**Status:** first draft, for Michael's comments (Dec 23, 2026). Lantern has checked the judge's lines; Beadle hasn't
+checked evil's side yet.
 Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* it was never written up for
@@ -166,8 +167,12 @@ who", or "whoever came to me came somewhere else".
   knows counts in full. If the listener doesn't know someone's haunts, a little of the doubt falls on them too.
 - **It's weighed together with that night's sightings** (Dec 23; #1320). Real Confessors are suspected less for it: about 33%
   likely to be evil, down from 40%, across 16 ten-person games.
-- **A summons explains a sighting,** for good and evil alike. How well depends on whether anyone could still be the Confessor.
-  Once everyone alive has claimed some other gift, it explains nothing (Dec 21; #1238).
+- **A broken gift only gets the soul wrong.** The judge doubts that the meeting happened only if the Confessor is evil. So a
+  poisoned "A is good" still puts A out that night.
+- **Trust doesn't change it.** Whom the Confessor called, and where, counts in full however little the listener trusts them.
+- **A summons explains a sighting,** for good and evil alike. How well depends on how many of the living haven't claimed
+  another gift; once everyone has, it explains nothing (Dec 21; #1238). If someone has claimed the Confessor, or told of a
+  reading, and was alive that night, it counts at the full chance that the script dealt one.
 - **A Confessor who names you isn't lying about you,** even if you're sure you were home (Dec 23; #1307).
 - **An evil Confessor can be caught** by a neighbour who watched the person it named stay in (Dec 23; #1337).
 - **A reading thought broken** [counts as saying nothing](general_rules.md#how-far-people-trust-what-they-learn). The judge
