@@ -32,7 +32,7 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 
 ### Decided, not yet built
 - **Three experimental roles** (Michael): a Dowser that only finds Minions, a Night Watch that learns one name, and a Demon that
-  hides everyone's night walks after a Minion hangs. See [the note](docs/design/experimental_roles_dec24.md).
+  hides everyone's night walks after a Minion hangs. Cleared to build on an experimental script. See [the note](docs/design/experimental_roles_dec24.md).
 - **A known liar's word counts for nothing** (Michael), a fix for the Veteran and the Sexton. It merges once the sweeps are read.
 - **More Workshop choices will count** (Michael). The rule is in BACKLOG, and isn't cleared to build.
 
