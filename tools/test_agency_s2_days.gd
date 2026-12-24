@@ -17,7 +17,8 @@
 ##   backward is printed. (Measured: a Strong case's public cards still move the town +0.037 on days 1-2,
 ##   about nothing from day 3; seed 100014.)
 ##   under the lift: at least as much as today's judge on the same deal and day (when the layer-off
-##   run found the deal, with the same person accused: play differs between the two rules, and can change whom), never backward (>= -0.005), and from day 3 on at least 0.4 of day 1's move,
+##   run found the deal, with the same person accused: play differs between the two rules, and can change
+##   whom), never backward (>= -0.005), and from day 3 on at least 0.4 of day 1's move,
 ##   compared over the same listeners: those alive on both days who haven't already come to the case's
 ##   level by themselves (their suspicion before it on day k is below where day 1's telling left them).
 ##   Someone who already put the cards together is owed no move: seed 100014 day 4, lian holds every
