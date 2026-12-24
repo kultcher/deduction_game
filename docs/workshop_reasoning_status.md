@@ -626,8 +626,9 @@ not NPC memory of the answer as a fact.
   Michael, Dec 24; `workshop/dark_nights.gd`, `LiveActivity._dark_mix`). In worlds where the hanged soul was a Minion, an empty
   watch or lookout says nothing, and a good soul can't have seen anyone out, or seen a neighbour stay in. A Marked soul brings it at
   the usual 65%. Where a Scion could have risen, it's even odds that the hanged soul was the Demon and the night an ordinary one.
-  Nobody is told of such a night. Counts, the Confessor's call, the Monitor's nights and traces are read as ever. A card
-  that saw nobody no longer clashes with one that saw someone, on those nights.
+  Nobody is told of such a night. Counts, the Confessor's call, the Monitor's nights and traces are read as ever. A
+  watch that saw nobody no longer clashes with a gift that took someone there on such a night, but still does with someone who
+  says they saw a person there. With two Demons on the script, which it is counts as one fact for the whole game.
 - **A Night Watch list or Monitor report** is doubted only as far as its watcher may have been
   poisoned or Delusional (Michael, Dec 21). The flat 8% error on top is gone
   (`SourceDoubt.unmixed_error` covers the ones not weighed whole). From a watcher taken for evil, a

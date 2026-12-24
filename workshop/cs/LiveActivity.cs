@@ -388,8 +388,8 @@ internal static class LiveActivityKernel
         public MonitorTableData[] MonitorTables = Array.Empty<MonitorTableData>();
     }
 
-    /// <summary>One night weighed as an ordinary one (Next) and as a dark one (Alt; null when the cards read the
-    /// same either way), by whether the hanged soul was a Minion.</summary>
+    /// <summary>One night weighed as an ordinary one (Next) and as a dark one (Alt), by whether the hanged soul was a
+    /// Minion; or, with TypeShare, the whole town with another Demon (Next) and with the Vindictus (Alt).</summary>
     internal sealed class DarkMixData
     {
         public CompiledMovementFactor Next;
@@ -397,8 +397,10 @@ internal static class LiveActivityKernel
         public int[] Hanged = Array.Empty<int>();
         /// <summary>Who could have risen as a Scion had the hanged soul been the Demon; 0 where none could.</summary>
         public int Heirs;
-        /// <summary>The share of the script's Demons that bring such nights.</summary>
-        public double Share;
+        /// <summary>The chance the Demon is the Vindictus, when this mixes the two; 0 for one night's node.</summary>
+        public double TypeShare;
+        /// <summary>How often what was said of being seen is said on a dark night, against Alt, which leaves it out.</summary>
+        public double AltScale = 1.0;
         public double MarkedChance;
         /// <summary>Who told of seeing someone that night (-1 outside the town), whether under the curse, and how
         /// likely a good one says so on a dark night.</summary>
@@ -2635,24 +2637,25 @@ internal static class LiveActivityKernel
         SetListNorm(f.Dark?.Alt, src);
     }
 
-    /// <summary>ints: [heirs, H, hanged x H, then per teller: who, told cursed]. doubles: [share, the Marked's chance,
-    /// then per teller how likely a good one is wrong].</summary>
+    /// <summary>ints: [heirs, H, hanged x H, then per teller: who, told cursed]. doubles: [type share, the Marked's
+    /// chance, alt scale, then per teller how likely a good one is wrong].</summary>
     public static void AttachDarkMix(int factorHandle, int nextHandle, int altHandle, int[] ints, double[] doubles)
     {
         var factor = SolverContext.GetMovementFactor(factorHandle);
         int h = ints[1];
-        int tellers = doubles.Length - 2;
+        int tellers = doubles.Length - 3;
         var dark = new DarkMixData
         {
             Next = SolverContext.GetMovementFactor(nextHandle),
-            Alt = altHandle >= 0 ? SolverContext.GetMovementFactor(altHandle) : null,
+            Alt = SolverContext.GetMovementFactor(altHandle),
             Heirs = ints[0],
             Hanged = ints.AsSpan(2, h).ToArray(),
-            Share = doubles[0],
+            TypeShare = doubles[0],
+            AltScale = doubles[2],
             MarkedChance = doubles[1],
             Tellers = new int[tellers],
             ToldCursed = new bool[tellers],
-            Wrong = doubles.AsSpan(2, tellers).ToArray(),
+            Wrong = doubles.AsSpan(3, tellers).ToArray(),
         };
         for (int t = 0; t < tellers; t++)
         {
@@ -2682,15 +2685,17 @@ internal static class LiveActivityKernel
                 ordinary *= 1.0 - dark.MarkedChance;
             }
         }
-        return dark.Share * (1.0 - ordinary);
+        return 1.0 - ordinary;
     }
 
     private static double ScoreDark(WorldEntry world, DarkMixData dark)
     {
+        if (dark.TypeShare > 0.0)
+            return (1.0 - dark.TypeShare) * ScoreMixed(world, dark.Next) + dark.TypeShare * ScoreMixed(world, dark.Alt);
         double p = DarkChance(world, dark);
         if (p <= 0.0)
             return ScoreMixed(world, dark.Next);
-        double said = 1.0;
+        double said = dark.AltScale;
         for (int t = 0; t < dark.Tellers.Length; t++)
         {
             int who = dark.Tellers[t];
@@ -2698,8 +2703,8 @@ internal static class LiveActivityKernel
             if (!evil)
                 said *= dark.Wrong[t];
         }
-        double next = p < 1.0 || dark.Alt == null ? ScoreMixed(world, dark.Next) : 0.0;
-        return (1.0 - p) * next + p * said * (dark.Alt == null ? next : ScoreMixed(world, dark.Alt));
+        double next = p < 1.0 ? ScoreMixed(world, dark.Next) : 0.0;
+        return (1.0 - p) * next + p * said * ScoreMixed(world, dark.Alt);
     }
 
     public static void AttachMonitorTables(int factorHandle, int[] ints, double[] doubles)

@@ -7,19 +7,27 @@
 extends RefCounted
 
 const Tuning = preload("res://sim/tuning.gd")
+const C = preload("res://sim/content.gd")
 
 
 ## Diagnostics: off, every night is an ordinary one (tests and tools only).
 static var enabled: bool = true
 
 
-## The share of the script's Demons that bring such nights: 0 off the script, or where the script isn't known.
+## The chance the Demon is one that brings such nights: its share of the script's, 0 off it or where the script isn't
+## known. The town's word on the Demon's kind narrows it, as it does the Hexer's (LiveActivity.day_demon_share).
 static func share(view: Dictionary) -> float:
 	var demons: Array = view.get("script_demons", [])
+	match str(view.get("declared_demon_type", "")):
+		"hexer":
+			return 0.0
+		"walker":
+			demons = demons.filter(func(d): return not C.is_day_demon(str(d)))
 	return float(demons.count("vindictus")) / float(demons.size()) if enabled and not demons.is_empty() else 0.0
 
 
-## {night: [who was hanged that day]}: the nights that may have been dark.
+## {night: [who was hanged that day]}: the nights that may have been dark. A Martyr hanged in another's place counts: it's
+## the day's execution (Michael, playtest 73881, note 7), and a Marked one can bring the dark.
 static func nights(view: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
 	if share(view) <= 0.0:
@@ -27,7 +35,15 @@ static func nights(view: Dictionary) -> Dictionary:
 	var hanged: Dictionary = view.get("timeline", {}).get("executions", {})
 	for day in hanged:
 		if not hanged[day].is_empty():
-			out[int(day)] = hanged[day]
+			out[int(day)] = hanged[day].duplicate()
+	for e in view.get("timeline", {}).get("events", []):
+		if str(e.get("kind", "")) == "martyr" and str(e.get("by", "")) != "":
+			var d: int = int(e.get("at", {}).get("day", -1))
+			if d >= 0:
+				if not out.has(d):
+					out[d] = []
+				if not str(e.by) in out[d]:
+					out[d].append(str(e.by))
 	return out
 
 
@@ -61,7 +77,7 @@ static func says(card: Dictionary) -> String:
 	return ""
 
 
-## `cards` as they read if `night` was dark: a watch that saw nobody says only that its watcher was there.
+## `cards` with nothing read into a watch that saw nobody on `night`: it says only that its watcher was there.
 static func unseen(cards: Array, night: int) -> Array:
 	var out: Array = []
 	for c in cards:
@@ -79,6 +95,42 @@ static func unseen(cards: Array, night: int) -> Array:
 			blind["hearing_weight"] = 0.0
 			out.append(blind)
 	return out
+
+
+## `cards` as they read if `night` was dark: nobody saw anyone, so who was "seen" is gone too. A gift still took its
+## holder there, and whose word it was is kept, as how far they're believed bears on their other cards.
+static func dark(cards: Array, night: int) -> Array:
+	var out: Array = []
+	var emptied: bool = false
+	for c in unseen(cards, night):
+		if int(c.get("night", -1)) != night or says(c) != "seen":
+			out.append(c)
+		elif str(c.kind) == "report":
+			var duty: Dictionary = c.duplicate(true)
+			duty["duty_only"] = true
+			for k in ["broken_chance", "report_error"]:
+				duty.erase(k)
+			out.append(duty)
+		else:
+			var word: Dictionary = c.duplicate()
+			word["kind"] = "context"
+			word["subject"] = ""
+			word["subjects"] = []
+			out.append(word)
+			emptied = true
+	if emptied:
+		# Saying nothing itself: it keeps the night one the model reads, as the ordinary reading of it does.
+		out.append({"id": "dark:%d" % night, "kind": "coverage", "source": "player", "block": C.BLOCKS.keys()[0], "night": night, "excluded": [], "hearing_weight": 0.0})
+	return out
+
+
+## Whether `cards` could all be true with `night` dark, as `knowledge` has it: nobody whose word is taken in full saw
+## anyone, and someone hanged that day may have been a Minion, or Marked. Two words that clash whether it was dark or not
+## still clash (review of #1411).
+static func could_be(view: Dictionary, cards: Array, night: int, hanged: Array, knowledge: Dictionary) -> bool:
+	if cards.any(func(c): return int(c.get("night", -1)) == night and float(c.get("hearing_weight", 1.0)) >= 1.0 and says(c) == "seen"):
+		return false
+	return "marked" in view.get("world_options", {}).get("modifiers", []) or not hanged.all(func(h): return h in knowledge.get("good", []))
 
 
 ## How likely a good teller is to say they saw someone on a dark night: as far as the word isn't theirs or isn't

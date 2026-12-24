@@ -665,10 +665,12 @@ static func _all_move_role_codes(ids: Array, cards: Array, knowledge: Dictionary
 static func _routes_dispatch(view: Dictionary, cards: Array, answers: Dictionary, knowledge: Dictionary, strict_reports: bool) -> Dictionary:
 	if strict_reports:
 		# Whether the cards can all be true: a watch that saw nobody clashes with no outing on a night that may have
-		# been dark (the Vindictus; Michael, Dec 24).
-		var dark = preload("res://workshop/dark_nights.gd")
-		for night in dark.nights(view):
-			cards = dark.unseen(cards, night)
+		# been dark (the Vindictus; Michael, Dec 24), unless someone it takes in full did see someone.
+		var Dark = preload("res://workshop/dark_nights.gd")
+		var maybe: Dictionary = Dark.nights(view)
+		for night in maybe:
+			if Dark.could_be(view, cards, night, maybe[night], knowledge):
+				cards = Dark.unseen(cards, night)
 	if not _has_route_night(cards):
 		return {"okay": true, "nights": {}, "forced_lamp": []}
 	# Checked list of fields read by _routes_cs / LiveEvaluateRoutes (note: re-check if
