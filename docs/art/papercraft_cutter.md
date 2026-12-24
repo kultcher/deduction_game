@@ -5,12 +5,25 @@ model (Claude-Artisan, Dec 23). No image model was used: every visible pixel com
 portrait, and hidden parts are filled by script. The scripts are in `tools/art/papercraft/`.
 
 Everything done by eye for one character lives in `characters/<name>.py`: the outlines, and the
-numbers the scripts use. The scripts themselves name no character. Two exist so far:
+numbers the scripts use. The scripts themselves name no character. The ones so far:
 
 | Character | Traced pieces | Layers in the puppet | State |
 |---|---|---|---|
 | Edda | 123 (traced for the Blender model too) | 45 | Finished first pass |
 | Nisha | 29 (only what moves, and what it uncovers) | 26 | First cut, not polished |
+| Constance | 19 | 23 | Polished after a look in the rig |
+| Jory | 19 | 22 | First cut |
+| Merrin | 21 | 24 | First cut |
+| Lian | 19 | 22 | Polished after a look in the rig |
+| Dorian | 21 | 24 | First cut |
+| Isolde | 22 | 24 | First cut |
+| Agnes | 19 | 22 | First cut, with supplied mouths |
+| Greta | 21 | 23 | First cut |
+| Odette | 17 | 20 | First cut |
+| Kiran | 24 | 27 | First cut |
+| Bart | 19 | 20 | First cut |
+| Fenwick | 30 | 30 | First cut |
+| Hollis | 26 | 26 | First cut |
 
 ## Run it
 
@@ -22,6 +35,7 @@ pip install numpy scipy opencv-python-headless pillow    # add bpy for the Blend
 
 N=edda; T=tools/art/papercraft; W=/tmp/$N; mkdir -p $W
 python3 -c "from PIL import Image; Image.open('assets/art/portraits_paper/$N.webp').save('$W/src.png')"
+python3 $T/lids.py $N $W        # suggests the eyelid numbers (LIDS) to paste into the character file
 python3 $T/overlay.py $N $W     # check the outlines: o_head.png, o_body.png, grid.png
 python3 $T/prep.py $N $W        # colours, depths, paper textures
 python3 $T/cut.py $N $W         # the layers, in cutout/
@@ -164,6 +178,49 @@ to the first poses, then 2 of fixes. Part of that went on splitting Edda's detai
 scripts. The pieces weren't timed one by one. The long lock, the braid, the crown's lower edge and
 the face took the most points. The mouths, the eyelids and the loose shawl outline were what needed
 a second pass. This is one character, so treat it as a rough guide. It leaves out review and polish.
+
+## What Constance added
+
+Her hair is pinned up, so only her head, eyes, mouth and earrings move.
+- **Hanging pieces swing as one.** `sway` in `RIG` gives an earring's degrees each way and its period;
+  it turns around its pivot, at the lobe.
+- **A wavy lip line needs its own lower lip.** Copying the line down made the lip lumpy, so `bottom`
+  gives the lower edge directly. `crease` draws the dark line on past both corners, which is what
+  keeps her mouth turned down as it opens.
+- **Hair behind the neck and earrings is repainted along their edges,** or a bright outline stays
+  behind when they part.
+- **Lid corners go at the tips of the lash,** not of the eye, or a long lash kinks when she blinks.
+
+## The rest of the cast
+
+- **Only split what moves apart.** Neck and clothes are one layer, and so is hair that just follows the head.
+- **`lids.py` works out the eyelids** from the traced lash and eye, so the closed lash lands on the lower rim.
+- **Turn `TUCK` off** when loose tips rest on other hair, or they pull scraps out with them. Instead, run
+  each outline on under whatever covers it.
+- **A lock that loops back behind other hair** needs its hidden end traced too, and a smaller swing.
+- **Keep the eye whites inside the face's edge** on the far eye, or a white sliver shows past it.
+
+- **Art that was supplied is used as it is.** List it under `SUPPLIED`, and set `MOUTH = None` if that covers
+  the talking mouths. Agnes's mouths each carry a smile crease, so the portrait's own crease is cut into
+  `mouth_0` and off the face.
+  Michael's originals are kept in `supplied/agnes/`. `MATCH` can shift the colour of a separate shape in them
+  to the portrait's. Her crease, redder in the talking mouths, is recoloured this way (Michael, Dec 23).
+- **A beard or tuft below the lower lip** is its own layer, with `jaw` in `RIG`: how far it drops, in px, with the
+  mouth wide open.
+- **If you raise a lid's `drop` by hand,** make its `canvas` taller too, or the closed lash is cut off flat.
+- **Don't repaint a wide band of skin** just so a lock can bend over it: it leaves a torn edge. Keep that
+  lock still instead.
+
+- **Curls too fine to separate move as one mass.** Odette's puff and the side by her far cheek each bend a
+  little, with the seam between them kept short and set in a dark gap.
+- **Don't repaint around a curl's root** when it runs on into hair of the same colour: the repaint draws a line
+  across it.
+- **Facial hair gets its own layer over the mouth.** Kiran's moustache stays still and the mouth opens beneath
+  it. The tuft on his chin looks best dropping about 4 px with the open mouths.
+- **A full beard is one layer in front of the face,** dropping 5 to 7 px with the open mouths. The moustache is
+  another, in front of the mouth, and stays still. Trace the beard a little wide, or its rim is left on the collar.
+- **Glasses are one still layer** in front of the eyes, lids and lashes.
+- **Run the neck well up under the ear and back hair,** or the background shows there when the head tilts.
 
 ## For the next character
 

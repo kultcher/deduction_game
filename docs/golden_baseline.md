@@ -68,7 +68,15 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 23, "I saw my own face"): `baseline_da997f5`
+### Current baseline (Dec 23, a witness's own window alibi): `baseline_f801a3c`
+
+`tools/golden/baseline_f801a3c/` is a local Linux capture of `claude/witness-window-alibi` at `f801a3c` (main after #1340 merged in), captured twice and identical. It is `baseline_da997f5` with someone who watched a neighbour go in for the night weighing that themselves, in full (playtest 38229; Michael, Dec 22 and 23).
+- **54875 (10 NPCs):** play differs from day 2. Isolde (the Changeling) is hanged on day 3 by 7 votes instead of day 2, and Agnes (the Revenant) isn't hanged on day 3. Still running at day 4.
+- **692 (10 NPCs):** Nisha nominates Merrin on day 1, which nobody did before. Hollis (the Demon) is hanged on day 3 by 5 votes to 3 instead of day 2 by 5 to 4, and Constance (the Poisoner) isn't hanged on day 3. Still running at day 4.
+- **98933 (10 NPCs):** on day 3 Hollis nominates Agnes (the Poisoner) instead of Odette; the same count of five votes hangs Agnes.
+- **42 and 900:** the same words and outcomes.
+
+### Previous baseline (Dec 23, "I saw my own face"): `baseline_da997f5` (replaced Dec 23)
 
 `tools/golden/baseline_da997f5/` is a local Linux capture of `claude/beadle-own-face` at `da997f5` (main after #1329, with #1307 merged in), captured twice and identical. It is `baseline_58ebdd1` with people meeting the Changeling in their own stolen face and telling of it, and evil lying about it (Michael, Dec 22 and 23). #1307 moves nothing.
 - **692 (10 NPCs):** on day 2 Constance (the Poisoner) tells the town a Changeling wore their face the night before. Hollis is still hanged that day by 5 votes. On day 3 Constance is hanged by 6 votes, where nobody was before. Still running at day 4.

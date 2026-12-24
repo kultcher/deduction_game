@@ -243,6 +243,15 @@ static func _listener(input: Dictionary, n, now: Dictionary, w = null) -> void:
 		# Michael, Dec 13): public deaths and public claims only, the same for every listener.
 		input.listener["spared"] = spared_nights(w)
 	for belief in n.beliefs:
+		# A neighbour it saw go in and not come out: its own eyes, weighed as everyone it tells weighs
+		# it, in the form it's told (MindAnswers.sighting_report), so telling it adds nothing twice.
+		# Never the alibi evil made up for its Demon. Before, the witness alone ignored it, and
+		# believed a lie its own window disproved (playtest 38229, Lian on Nisha; Michael, Dec 22).
+		if belief.get("kind") == "stayed_in" and not belief.get("fake", false):
+			var alibi = {"kind": "alibi", "source": n.id, "subject": [belief.who], "home": true, "witness": true,
+				"day": belief.day, "phase": belief.phase, "block": belief.get("block", ""), "text": "I saw them go in for the night and not come out."}
+			alibi["when"] = CardModel.when(alibi, now.day, now.phase)
+			input.receipts.append({"card": alibi, "private": true})
 		# The Changeling, met wearing its own face (Michael, Dec 22): certain, for the one who saw it.
 		# Never a made-up one.
 		if belief.get("kind") == "own_face" and not belief.get("fake", false):

@@ -183,8 +183,9 @@ it means the game must teach its own way of thinking and make evidence very read
   Lamplighter on the lamp route). The Unrequited can be out for a private errand even
   without a walking gift. A Changeling can put someone else's face on a real outing.
 - A walker can be seen by someone out on their route (50%) or from a home window on it
-  (15%). Neighbours at home sometimes notice someone stayed in (20%): a weak, true
-  **witness alibi** card.
+  (15%). Neighbours at home sometimes notice someone stayed in (20%): a true
+  **witness alibi** card, which counts in full. The witness weighs it too, told or not, as much as
+  those it tells do (Michael, Dec 22 and 23; playtest 38229).
 - **Sightings are told from where you say you were.** From home: "from my window, I saw X
   leave their house"; out: "I saw X out on the Docks". Someone who claims home won't report
   what they saw on another block (a rattled few let it slip: a catchable contradiction).
@@ -403,7 +404,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Gift | Ability |
 |---|---|
 | Archivist | Starts knowing that one of two people is a particular minion. |
-| Augur | Each day from day 1, learns at the start of that night whether they crossed paths with the Demon in public on the same block that morning or afternoon. Marked may register as the Demon (50%). The reading names nobody; its card adds who your own sightings put on the Augur's block that phase ("Sightings: A, B +at least N unknowns"; #162). |
+| Augur | At the start of each night from day 1, learns how close it came to evil in its first free part of that day, at the place it spent it. Hot: the Demon was in the same building (the Demon learns of it too). Warm: the Demon was elsewhere on the block, or a Minion was in the building. Cold: neither. No reading if it spent that time at home. A Marked soul can register as the Demon, at the Storyteller's rate. The reading names nobody; its card adds who your own sightings put there ("Sightings: A, B +at least N unknowns"; #162). See [docs/roles/augur.md](docs/roles/augur.md). |
 | Chronicler | On night 2, learns three other people (living or dead): at case start, one was an ordinary townsperson, one carried a secret, one was a minion. Never holds a solo secret. |
 | Clerk | Starts knowing that one of two people holds a particular gift. |
 | Confessor | Each night (not the first), visits one living person in secret and learns whether their spirit is good. Evil and Marked souls return no memory of the visit. Is out at night. |
@@ -842,7 +843,9 @@ The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd
   suspicious, a modifier holder, doesn't hold their claimed gift (off the menu; saved
   cases still evaluate), lied, truthful, misled, unreliable, and "was turned by the curse"
   (Michael, Nov 20: "these reports conflict" was removed, "is a Minion" folded into "is
-  evil" and "holds their claimed gift" merged into "is good"). "Was turned by the curse" names
+  evil" and "holds their claimed gift" merged into "is good"; Dec 23: "not the Demon" and
+  "has readings that don't fit together" came off the menu, and old cases with them still
+  evaluate). "Was turned by the curse" names
   the Revenant's turning itself: the person was good before the curse, evil only
   while it held, and good again after it, so their earlier and later word stands. "Evil
   during the curse" also allows that they were evil all along. It needs a public curse and
@@ -1538,6 +1541,12 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   three that are close enough to choose between, it marks down a death that would prove too much: the town trusts a murdered soul's
   readings, so each death is judged by how guilty it would leave evil looking, on the readings
   already shared (Michael, Dec 10; playtest 73881, note 8).
+  - **The same for every Demon (Michael, Dec 23):** "the general demon priority should be roughly the same for all demons,
+    unless their specific mechanics demand otherwise." The Breathstealer already picks its night victim by this list. The
+    Hexer has a shorter one for where it hexes, which looks only at claims and shared readings: decided, not brought into
+    line yet. The random victim among a hexed place's regulars is its own mechanic.
+  - **What evil hears in private counts just as it would in public** (Michael, Dec 23): decided, not live yet. That ends
+    the exception above for a reading told in private.
 - **After a failed kill**, the Demon avoids trying the same door while a protector might
   still save the target. A living person glimpsed there, a living Warden claimant, or
   room on the script for an unclaimed Warden can keep the penalty in place. The Demon

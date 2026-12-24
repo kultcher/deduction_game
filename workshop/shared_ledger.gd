@@ -411,7 +411,10 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 			# "I saw my own face" excuses its teller whoever they turn out to be, so only trust holds it back:
 			# it's believed as far as they're trusted, and by someone who doesn't trust them, not at all
 			# (Michael, Dec 23). The weight above gives half to anyone's word. Only the witness is certain.
-			if facts[id].kind == "own_face" and adapted.has(id) and not ("learned" in owners[id] and facts[id].source == input.listener.id):
+			if facts[id].kind == "own_face" and adapted.has(id) and bool(adapted[id].get("no_face", false)):
+				adapted[id]["base_hearing_weight"] = 0.0   # no face was worn that night (LiveActivity.mark_unworn_faces)
+				adapted[id]["hearing_weight"] = 0.0
+			elif facts[id].kind == "own_face" and adapted.has(id) and not ("learned" in owners[id] and facts[id].source == input.listener.id):
 				var whole: float = float(adapted[id].get("base_hearing_weight", 0.0))
 				if shared and whole > 0.0:
 					# Trust when it was told (MindPodium._town_hears), less the doubt of its teller since. The base

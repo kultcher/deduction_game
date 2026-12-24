@@ -171,6 +171,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 	LiveActivity.mark_confessor_open(view, gifts)
 	LiveActivity.mark_guards(view, cards, gifts)
 	LiveActivity.mark_faces_end(view, str(snapshot.get("listener", {}).get("id", "")))
+	LiveActivity.mark_unworn_faces(view)
 	if bool(snapshot.get("presented", false)) and not view.public_claim_events.is_empty():
 		view.timeline.events.append_array(view.public_claim_events)
 		view.world_options["roles"] = true  # the claims are role evidence, cited or not (Codex on #814)
