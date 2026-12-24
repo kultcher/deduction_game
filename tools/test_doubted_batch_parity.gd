@@ -6,6 +6,17 @@
 ##      alongside other doubted reports.
 ## Every check compares the batched swap directly against _class_fits via CaseEval.verify_shortcuts = true
 ## (exact == float equality), and verifies the swaps actually went through the batch.
+##
+## Synthetic-kernel fixture exception (Tests rule; Codex on #1373):
+##   This suite deliberately uses a minimal synthetic 7-person town rather than tools/fixture_seeds.gd.
+##   It is a pure kernel numerical-parity test targeting specific bitmask/flag branches inside
+##   RoleConstraintsKernel.MarkedCountWeightsFiltered and FitsWeightsBatch — notably skipping a
+##   swapped counting card in mc_card_indices, clearing skip_deluded via bit 8 on a testimony_only
+##   own_counting card under Delusional, and batching Lamplighter + Dowser + Seer together with
+##   personal public_roles knowledge. tools/fixture_seeds.gd deals initial worlds only and does not
+##   produce multi-role reading_doubt + testimony_only own_counting states without simulating full
+##   games. Real-deal coverage is exercised by the 5-seed golden captures and verify_shortcuts runs
+##   on seeds 54875 (5,510 batched swaps) and 692 (2,250 batched swaps).
 extends SceneTree
 
 const CaseEval = preload("res://workshop/case_eval.gd")
@@ -24,6 +35,8 @@ func check(ok: bool, label: String) -> void:
 		push_error("FAIL: " + label)
 
 
+# Deliberately synthetic kernel view (see header exception note): exercises exact C#/GDScript
+# parity across counting-card and Lamplighter flag combinations without full-game simulation.
 func _base_view(extra: Dictionary = {}) -> Dictionary:
 	var homes: Dictionary = {"a": "hill", "b": "docks", "c": "market", "d": "square", "e": "market", "f": "square", "g": "docks"}
 	var people: Array = []
