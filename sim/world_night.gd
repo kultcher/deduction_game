@@ -416,6 +416,7 @@ func _summon(t, block: String) -> void:
 	else:
 		path = to_summons + _tail(C.route(block, t.home_block), block)
 		path += _tail(walked, t.home_block)
+	wk["own_path"] = walked   # the way it remembers going: nobody remembers a summons (_evil_faces_on)
 	wk["path"] = path
 	wk["why"] = str(wk.get("why", "")) + "; summoned by the Confessor first, in a trance"
 	if t.night_block == str(wk["block"]):
@@ -831,7 +832,8 @@ func _note_team_then(n, entry: Dictionary) -> void:
 	evil_plan["team_then"][FabricationCheck.team_key(n.id, entry)] = note
 
 ## The faces evil's own showed on `block` tonight, as evil knows them: who of its team went there, and in
-## whose face its Changeling did. One taken out by a Confessor's summons believes it stayed home.
+## whose face its Changeling did. One taken out by a Confessor's summons believes it stayed home,
+## and one called aside on its own errand remembers only the errand (Codex on #1403).
 func _evil_faces_on(block: String) -> Array:
 	var out: Array = []
 	for wk in night_walkers:
@@ -839,7 +841,7 @@ func _evil_faces_on(block: String) -> Array:
 			continue
 		if str(wk.get("why", "")).begins_with("summoned by the Confessor"):
 			continue
-		if block in wk.get("path", [wk["block"]]):
+		if block in wk.get("own_path", wk.get("path", [wk["block"]])):
 			out.append(night_face_of(wk["id"], block))
 	return out
 

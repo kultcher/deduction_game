@@ -107,12 +107,24 @@ func _watch() -> void:
 	_night(w, {demon: b})
 	w.night_walkers[0].why = "summoned by the Confessor, in a trance"
 	check(truth.call([demon]) == 0, "one of evil's called out in a trance believes it stayed home, so the list looks wrong")
+	# Called aside on the way to its own errand: it remembers the errand, not the summons (Codex on #1403).
+	var home: String = w.by_id[demon].home_block
+	var away: Array = C.BLOCKS.keys().filter(func(x): return x != home)
+	_night(w, {demon: away[0]})
+	w.night_walkers[0].path = C.route(home, away[0])
+	var aside: String = C.BLOCKS.keys().filter(func(x): return not x in w.night_walkers[0].path)[0]
+	w._summon(w.by_id[demon], aside)
+	var truth_on := func(block: String, seen: Array) -> int:
+		n.info_log.clear()
+		return FabricationCheck.keep_true(w, _reading(w, n, {"block": block, "seen": seen}), n.id)
+	check(aside in w.night_walkers[0].path and truth_on.call(aside, [demon]) == 0 and truth_on.call(aside, [good]) == 1, "nor does one called aside know it was seen there")
+	check(truth_on.call(away[0], [demon]) == 1 and truth_on.call(away[0], [good]) == 0, "though it knows its own errand")
 	# The Changeling in someone's face.
 	w.changeling_id = poisoner
 	w.changeling_face = good
 	b = "docks" if w.by_id[poisoner].home_block != "docks" else "market"
 	_night(w, {poisoner: b})
-	check(truth.call([good]) == 1 and truth.call([poisoner]) == 0, "the Changeling is looked for by the face it wore")
+	check(truth_on.call(b, [good]) == 1 and truth_on.call(b, [poisoner]) == 0, "the Changeling is looked for by the face it wore")
 	w.changeling_id = ""
 	w.changeling_face = ""
 

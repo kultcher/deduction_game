@@ -40,7 +40,9 @@ Passive 10-person games, each played with and without the change, a Poisoner alw
 - **Confessor:** only 9 pairs finished before the time limit. The choice came up once, and evil didn't take it. So the games don't
   show evil keeping a Confessor. The suite covers it.
 - The games ran before main was merged in.
-- `test_keep_watch_confessor`: 19 checks.
+- `test_keep_watch_confessor`: 21 checks. Two are for Codex's finding on #1403: one of evil's called aside by a Confessor on its own errand
+  remembers the errand, not the summons. `test_confessor_summons` passes too. Golden was captured before that fix, which only
+  matters with a Confessor in play, and no golden game has one.
 - On the merge with main: two golden captures, identical to each other and to `baseline_e9eb905`. `test_poison_keep`,
   `test_spare_delusional` and `test_poisoner_choice` pass too.
 
