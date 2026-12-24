@@ -19,6 +19,11 @@ None of these is on a built-in script. The names are placeholders.
 - **The Wakeman** (Michael), after the Night Watch: it learns one person who was out on a block, or one who wasn't. #1408
 - **With no player,** good won 13 of 21 games with the Dowser and Night Watch, 13 with only the Diviner swapped in, 12 with only the
   Wakeman, and 8 with both. #1401, #1408
+- **A broken Wakeman is wrong three times in four** (Michael), like the Seer and the Diviner, so nobody can simply turn its answer
+  round. #1421
+- **All three have cards, voices, icons and approved wording** (Michael). The end of the game now names the nights the Vindictus hid
+  the town. In ordinary games, only two spoken lines change: Fenwick and Merrin now say they saw nobody, not that nobody was
+  out. #1417
 
 ### Evil's behaviour (Beadle)
 - **The Hexer weighs its victims as every Demon does** (Michael). It counts what evil hears in private and who has turned on
@@ -38,6 +43,11 @@ None of these is on a built-in script. The names are placeholders.
   day it spent out in town, even an evening, and one hanged that evening learns nothing. Only a Hot makes a nominee point at the
   others who were there. In 24 games each way with an Augur and a Poisoner, false readings rose from 9 of 47 to 23 of 62, and
   good's wins went from 11 to 7, which could be chance. #1404
+- **Evil can invent a reading for a dead good person who told it their gift in private** (Michael), if they never claimed it before the
+  town. The chance is 30%, or 60% from most Minions. Anyone the dead person told the truth can catch it. It came up once in
+  20 games with no player. #1425
+- **Evil stands by its answer when you put the same case to it again.** It used to half-agree the second time, even against its own
+  Demon. In 19 repeated tellings where it had turned the case down, it softened 11 times before and never now. #1410
 
 ### Belief (Lantern)
 - **A reading people only hear second-hand** may be the invention of whoever passed it on (Michael). In one game the Demon
@@ -51,6 +61,9 @@ None of these is on a built-in script. The names are placeholders.
   where the Demon lives. Two Sextons' readings had the same fault. Golden re-baselined: one game changes from night 2. #1407
 - **Only the reader's own word shows the Changeling is dead.** A Gravedigger's or Executor's reading passed on by someone else no
   longer counts. #1413
+- **A Lamplighter doubts its own count when it can't be true** (Michael), such as counting nobody out on a night it saw someone out
+  itself. It tells the town its gift may have been turned. In 36 games it caught 4 of 25 false counts and doubted no true
+  one. #1426
 
 ### What the player sees (Herald, Quill)
 - **Raised hands at a vote** (Michael). People who are sure raise a hand before you vote, the rest as the count nears them, and
@@ -65,14 +78,23 @@ None of these is on a built-in script. The names are placeholders.
 
 ### Tests and logs
 - **Four suites that failed on main are fixed.** The game was right in each. #1395, #1397, #1402
+- **A fifth, on how a case holds up on later days, now follows Michael's decision** to leave the case badge as it is. Only the test
+  changed. #1430
+- **The play log records each card you hide or bring back,** so a playtest review can tell when a case was put away. #1423
+
+### Speed (Argon)
+- **Weighing who was out at night reuses more of its work.** Two of three test games ran 3% and 6% faster, and the third was
+  unchanged. Nothing NPCs do changes. #1388
 
 ### Decided, not yet built
 - **One night order for every script** (Michael). The Poisoner acts before the Demon, and the Demon avoids killing whoever was just poisoned.
   Augur scripts have most of it already (#1404); the rest follow. The full list is in DESIGN, under "Time". Beadle.
-- **A poisoned Wakeman is wrong three times in four** (Michael), like the Seer, so nobody can simply turn its answer round. Quill.
-- **Evil can invent a reading for a dead good person** who told it their gift in private (Michael): 30% of the time, or 60% from most
-  Minions. Beadle.
-- **"You never left your house"** is approved to build (Michael). Beadle, with Herald's lines.
+- **"You never left your house"** is approved to build (Michael). It's testimony: a card for the player, and the town weighs it. Evil may
+  use it to frame a true night walker, but only from day 3, and only if no other sighting of them is public. Beadle, with
+  Herald's lines.
+- **A score at the end of each case** (Michael). The screen and its wording are approved, and the points are placeholders. It shows only what
+  you earned, and "Days to spare" is dropped. Herald.
+- **The conversation buttons that run off the panel on the Steam Deck** are cleared to fix (Michael). Herald.
 - **A Lamplighter whose count can't be true** can suspect their own gift (Michael). Lantern.
 - **More Workshop choices will count** (Michael). The rule is in BACKLOG, and isn't cleared to build.
 
