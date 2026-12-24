@@ -799,9 +799,12 @@ The meeting's `present` is the same act in public.
   width. Double-click, drag or right-click adds a card; dragging it back out (or
   right-click) removes it, with one step of undo. Double-clicking a card on the sheet opens the tool
   it was made in, or starts a link; its other actions are on its right-click menu, and a "?" lists the
-  shortcuts (Michael, Dec 23). Clear Workshop takes everything off,
+  shortcuts (Michael, Dec 23). Each case has its own tab, with exactly one premise (`ui/workshop_tabs.gd`;
+  Michael, Dec 23): "+" starts another, a tab can be duplicated or closed, and Filed cases opens any filed
+  case as it was. On the board, a solid dot marks a card in the open tab and a hollow ring one that's only in
+  another. Clear Workshop takes everything off the open tab,
   and Undo restores only what that removal took, preserving cards, links, and filings
-  made since (#1295). Add Premise, Add Profile Info and Solver Tools (Circumstantial
+  made since (#1295). Add Profile Info and Solver Tools (Circumstantial
   Evidence, Trace Solver, Whereabouts Solver) sit beside the title, the view buttons along the
   bottom, and each premise files its own case (Michael, Dec 22).
 - **Filed cases** wait in a fold-up tray under the grid and pin to the board where
@@ -892,7 +895,8 @@ The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd
   never silently chooses lying; if no applicable challenge remains selected, filing is
   blocked until the player chooses one or removes it (#1256, #1267).
 - **Premise → card links** mean "this card's line runs through that premise", and the
-  canvas labels them "given <premise>" (#159, triage 5.1).
+  canvas labels them "given <premise>" (#159, triage 5.1). Only cases from before Workshop tabs have
+  them (Michael, Dec 23).
 - **File case** turns it into a presentable case, usable as a premise later.
 - **Strength while building:** doesn't support / weakly / moderately / strongly, from the
   Test juror, an average listener (Michael, Nov 19, juror fix (a)). The juror hears the
@@ -1754,8 +1758,9 @@ current balance results. **[watch]**
 - **Daytime conversations** (`ui/day_conversation_view.gd`): a visual-novel view with the
   speaker as a paper puppet and paced lines. The puppet's face takes on the line's mood (neutral,
   warm, harsh, concerned, sorrowful), and now and then they nod or raise their brows. When
-  a line files evidence, a small numbered card marks it and points to the board. Talks and searches in a building or the Town Hall sit in its interior; homes and
-  crime scenes keep the blurred map.
+  a line files evidence, a small numbered card marks it and points to the board. Talks and
+  searches in a building or the Town Hall sit in its interior; the fires in the bakery, forge and
+  tavern flicker and warm the speaker's near side. Homes and crime scenes keep the blurred map.
 - **Headline notices** (`ui/headline_overlay.gd`): dawn, nightfall, deaths, nominations,
   executions, curses, burned totems and the end of the case, shown one at a time over the
   game; a click skips.
