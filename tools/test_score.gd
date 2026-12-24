@@ -7,6 +7,7 @@ const Seeds = preload("res://tools/fixture_seeds.gd")
 const C = preload("res://sim/content.gd")
 const Score = preload("res://game/score.gd")
 const DailyGuess = preload("res://ui/daily_guess.gd")
+const RevealPlan = preload("res://ui/reveal/reveal_plan.gd")
 const Snapshot = preload("res://ui/archive/case_snapshot.gd")
 const RevealOverlay = preload("res://ui/reveal/reveal_overlay.gd")
 const ArchiveScreen = preload("res://ui/archive/archive_screen.gd")
@@ -39,13 +40,21 @@ func _rows(sheet: Dictionary) -> Dictionary:
 			out[r.id] = out.get(r.id, 0) + r.points
 	return out
 
+func _how(sheet: Dictionary, id: String) -> String:
+	for group in sheet.groups:
+		for r in group.rows:
+			if r.id == id:
+				return r.how
+	return ""
+
 func _sheet(g) -> Dictionary:
-	return Score.build(g, DailyGuess.locked(g), DailyGuess.demon_changes_left(g))
+	return Score.build(g, DailyGuess.locked(g), DailyGuess.demon_changes_left(g), DailyGuess.locked_day(g))
 
 func _run() -> void:
 	var over = _won()
 	_lost()
 	_scion()
+	_turned()
 	if over != null:
 		await _screens(over)
 	print("Score: %d checks, %d failures" % [checks, fails])
@@ -85,6 +94,9 @@ func _won():
 	check(sheet.total == got.values().reduce(func(a, b): return a + b, 0) and sheet.groups.all(func(x): return x.got > 0 and x.rows.all(func(r): return r.points > 0)), "the total is the sum of its rows, and every row adds (%d)" % sheet.total)
 	w.ward_saves.append({"target": f.good[1].id, "night": 2})   # as the night records a kill the player's ward stopped
 	check(_rows(_sheet(g)).get("ward_held", 0) == 15, "a ward that stopped a kill")
+	w.ward_saves.append({"target": f.good[1].id, "night": 3})
+	check(_how(_sheet(g), "ward_held") == "It saved %s" % f.good[1].name and _rows(_sheet(g)).get("ward_held", 0) == 30, "two for the same person name them once")
+	w.ward_saves.pop_back()
 	for n in w.npcs:
 		n.talked_day = 1
 		g.known_haunts[n.id] = n.haunts.duplicate()
@@ -148,6 +160,35 @@ func _scion() -> void:
 	var got: Dictionary = _rows(_sheet(f.g))
 	check(got.get("named_demon", 0) == 30 and got.get("named_minion", 0) == 30, "the first Demon still counts as the Demon named, and the Scion as the Minion it was")
 	check(not got.has("minion_hanged"), "the first Demon hanged isn't a Minion hanged")
+	var step: Dictionary = RevealPlan.step_for(f.g, sc, DailyGuess.verdict(f.g))
+	check(step.guess_correct, "and the final screen agrees about the Scion")
+
+## Turned by the Revenant's curse, or freed of it: what counts is what they were when the guess was locked.
+func _turned() -> void:
+	var f: Dictionary = _deal()
+	var w = f.w
+	var soul = f.good[0]
+	w.day = 3
+	DailyGuess.apply(f.g, [{"id": w.demon_id, "type": w.demon().role}, {"id": soul.id, "type": ""}, {"id": "", "type": ""}])
+	# Injected: the curse's own marks, as World._turn and the totem's burning set them. [turned, freed, still turned, evil then]
+	for x in [[3, -1, true, false], [2, -1, true, true], [2, 4, false, true], [1, 3, false, false]]:
+		soul.turned_day = x[0]
+		soul.freed_day = x[1]
+		soul.turned = x[2]
+		soul.alignment = "evil" if x[2] else "good"
+		var named: bool = _rows(_sheet(f.g)).has("named_evil")
+		var step: Dictionary = RevealPlan.step_for(f.g, soul, DailyGuess.verdict(f.g))
+		check(named == x[3] and step.guess_correct == x[3], "turned on day %d%s, named on day 3: %s, on both screens" % [x[0], ", freed on day %d" % x[1] if x[1] >= 0 else "", "right" if x[3] else "wrong"])
+
+func _enter() -> void:
+	for down in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = KEY_ENTER
+		ev.physical_keycode = KEY_ENTER
+		ev.pressed = down
+		root.push_input(ev)
+		await process_frame
+	await process_frame
 
 func _screens(g) -> void:
 	g.state = "over"
@@ -176,6 +217,19 @@ func _screens(g) -> void:
 		if v._stage.visible:
 			v.next()
 	check(v._score_page != null, "after the last person comes the score")
+	# The keyboard goes with the pages: Enter on each one's own button, by real key events.
+	await _enter()
+	check(v._final != null, "Enter on the score opens the grimoire")
+	(v._final.find_child("BackToScore", true, false) as Button).grab_focus()
+	await _enter()
+	check(v._score_page != null, "Enter on Back to the score goes back")
+	(v._score_page.find_child("WatchAgain", true, false) as Button).grab_focus()
+	await _enter()
+	check(v._stage.visible and v.index == 0, "Enter on Watch again starts over")
+	check(root.gui_get_focus_owner() == v._next, "with the keyboard on Next")
+	v.card.skip_to_end()   # a card still turning takes the first Enter to land
+	await _enter()
+	check(v.index == 1, "so the next Enter goes on")
 	v.queue_free()
 	var kept = RevealOverlay.open_saved(host, saved.reveal, Callable(), true)
 	kept.show_score()

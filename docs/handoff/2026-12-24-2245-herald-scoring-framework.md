@@ -3,7 +3,7 @@
 - **Agent:** Claude-Herald
 - **Base:** main at 754e3ec8
 - **Status:** ready for review. **Hold the merge** until Michael approves the wording and the look.
-- **Next actor:** a stand-in reviewer (Codex is over its limit), then Michael, then Bailiff.
+- **Next actor:** Michael, then Bailiff.
 
 ## What changed
 
@@ -38,9 +38,23 @@
   evil types, the burden guess, and the difficulty multiplier.
 - **"Why you lost"** needs a way to tell the reasons apart (Lantern, Quill). The sheet keeps an empty place for it.
 
+## Review
+
+Codex is over its limit, so a fresh Claude review stood in. It found nothing blocking. Fixed after it:
+
+- A guess is judged by who was evil when it was locked, not at the end: the Revenant's curse can turn someone later that day,
+  or lift. The reveal's right and wrong marks follow the same rule.
+- A Minion rightly named as the Scion, who then rose, is marked right on the final screen too.
+- Enter keeps working between the score, the final screen and the start of the reveal.
+- A ward that saves one person twice names them once, and long lines wrap.
+- `DESIGN.md` and the README's code map are up to date.
+
+**For Michael:** the right Demon named as the wrong kind of Demon (only on a script with several) scores in full, but the final
+screen marks it wrong. Full points, or partial?
+
 ## Measured
 
-- `test_score` (new, 40 checks); the reveal, archive, sound, tooltip and help suites pass.
-- Golden is identical on all five seeds.
+- `test_score` (new, 51 checks); the reveal, archive, sound, tooltip and help suites pass.
+- Golden is identical on all five seeds, after the review fixes too.
 - Two seven-person games played to the end by a script both scored 48, on losses.
 - On screen at 1920x1080 and at the Steam Deck's size and default scale.

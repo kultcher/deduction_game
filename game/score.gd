@@ -39,11 +39,11 @@ const WELL_LIKED := 0.65
 
 ## {"version", "total", "groups": [{"title", "got", "right", "rows": [{"id", "what", "how", "points"}]}], "missed": [names]}.
 ## `picks` is the last guess locked in the daily window (DailyGuess.locked: the Demon's circle, then the Minions'), and
-## `changes_left` how many changes of the Demon were never used.
-static func build(g, picks: Array, changes_left: int) -> Dictionary:
+## `changes_left` how many changes of the Demon were never used, and `locked_day` the day of that last guess.
+static func build(g, picks: Array, changes_left: int, locked_day: int) -> Dictionary:
 	var rows: Array = _town(g.w) + _deeds(g.w) + _extras(g)
 	if not g.prediction_spoiled:   # the hidden grimoire was opened: the guesses prove nothing
-		rows += _guesses(g.w, picks, changes_left)
+		rows += _guesses(g.w, picks, changes_left, locked_day)
 	var groups: Array = []
 	for key in GROUPS:
 		var mine: Array = rows.filter(func(r): return POINTS[r.id][0] == key)
@@ -76,7 +76,7 @@ static func _town(w) -> Array:
 
 
 ## The guesses score win or lose (docs/design/scoring.md, principle 4).
-static func _guesses(w, picks: Array, changes_left: int) -> Array:
+static func _guesses(w, picks: Array, changes_left: int, locked_day: int) -> Array:
 	var out: Array = []
 	for i in picks.size():
 		var n = w.by_id.get(str(picks[i].get("id", "")))
@@ -88,10 +88,10 @@ static func _guesses(w, picks: Array, changes_left: int) -> Array:
 			out.append(_row("named_demon", "You named the Demon", n.name))
 		elif i > 0 and n.id in w.initial_minion_ids and type == _dealt_role(w, n):
 			out.append(_row("named_minion", "You named a Minion", "%s, the %s" % [n.name, C.role_name(type)]))
-		elif n.is_evil():
+		elif evil_when(n, locked_day):
 			var truly: String = "%s was the %s" % [n.name, C.role_name(_dealt_role(w, n))]
 			var said: String = type if type != "" else ("demon" if i == 0 else "")
-			if n.turned:
+			if n.turned_day >= 0:
 				truly = "%s was turned by the Revenant's curse" % n.name
 			elif said != "" and said != _dealt_role(w, n):
 				truly += ", not the " + C.role_name(said)
@@ -99,6 +99,14 @@ static func _guesses(w, picks: Array, changes_left: int) -> Array:
 	if changes_left > 0 and not picks.is_empty() and str(picks[0].get("id", "")) != "":
 		out.append(_row("changes_unused", "Sure of yourself", "You changed your mind about the Demon only once" if changes_left == 1 else "You never changed your mind about the Demon", changes_left))
 	return out
+
+
+## Whether they were evil when the guess of `day` was locked, after that day's meeting and before its hanging. The
+## Revenant turns someone at its own hanging, so a guess that day came first; a totem burned that day came before it.
+static func evil_when(n, day: int) -> bool:
+	if n.turned_day < 0:
+		return n.is_evil()
+	return n.turned_day < day and (n.freed_day < 0 or n.freed_day > day)
 
 
 ## The part they were dealt: a risen Scion has the Demon's role by the end.
@@ -110,7 +118,7 @@ static func _deeds(w) -> Array:
 	var out: Array = []
 	var saves: int = w.ward_saves.size()
 	if saves > 0:
-		out.append(_row("ward_held", STILL_TO_EARN.ward_held, "It saved %s" % _names(w.ward_saves.map(func(s): return w.by_id[s.target])), saves))
+		out.append(_row("ward_held", STILL_TO_EARN.ward_held, "It saved %s" % _names(w.npcs.filter(func(n): return w.ward_saves.any(func(s): return s.target == n.id))), saves))
 	if w.winner == "good" and w.living().size() + 1 <= 3:
 		out.append(_row("last_day", "Won at the last", "Only three were left"))
 	var eyes: Array = w.living_good().filter(func(n): return str(C.ROLES[n.role].get("kind", "")) == "info" and not C.ROLES[n.role].get("first_night", false))

@@ -75,7 +75,7 @@ func _group(parent: Node, g: Dictionary) -> void:
 		words.size_flags_horizontal = SIZE_EXPAND_FILL
 		_label(words, r.what, 19, "ink")
 		if str(r.get("how", "")) != "":
-			_label(words, r.how, 15, "ink_soft")
+			_label(words, r.how, 15, "ink_soft").autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_label(line, "+%d" % r.points, 21, "ink_soft", UITheme.plaque_font()).size_flags_vertical = SIZE_SHRINK_CENTER
 
 

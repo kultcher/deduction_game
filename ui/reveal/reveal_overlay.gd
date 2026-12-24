@@ -347,6 +347,7 @@ func _on_card_finished() -> void:
 func _put_away() -> void:
 	for page in [_final, _score_page]:
 		if page != null:
+			page.hide()   # lets go of the keyboard now, so _take_focus can hand it on (Bailiff's review of #1427)
 			page.queue_free()
 	_final = null
 	_score_page = null

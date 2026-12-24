@@ -40,7 +40,7 @@ static func pages(g) -> Array:
 ## The score sheet, from the last guess locked in the daily window.
 static func score_of(g) -> Dictionary:
 	var daily = load("res://ui/daily_guess.gd")
-	return Score.build(g, daily.locked(g), daily.demon_changes_left(g))
+	return Score.build(g, daily.locked(g), daily.demon_changes_left(g), daily.locked_day(g))
 
 ## The influence panel's report. Votes still being compared when it's saved count as unknown: nobody
 ## is weighing them once the game is gone, so the entry never says it's waiting. It's saved again when
