@@ -40,7 +40,7 @@ func _init() -> void:
 	add_theme_constant_override("separation", 8)
 
 	intro_label = Label.new()
-	intro_label.text = "Cross-reference who was where. Pick a death, a silencing or a place, and see what you know of everyone's day: what you saw, what others told you, and work hours. Committing adds one Whereabouts card that hands the town your record of that day."
+	intro_label.text = "Cross-reference who was where. Pick a death, a silencing or a place, and see what you know of everyone's day: what you saw, what others told you, and work hours. This adds one Whereabouts card that hands the town your record of that day."
 	intro_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	intro_label.add_theme_font_size_override("font_size", 14)
 	intro_label.add_theme_color_override("font_color", UITheme.color("muted"))

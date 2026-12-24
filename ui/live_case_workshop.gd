@@ -143,7 +143,7 @@ func _ready() -> void:
 	var sp: PopupMenu = solver_menu.get_popup()
 	for item in [["Circumstantial Evidence", SolverItem.CIRCUMSTANTIAL, TermDefs.TIPS.add_circumstantial],
 			["Trace Solver", SolverItem.TRACE, TermDefs.TIPS.open_trace_solver],
-			["Whereabouts Solver", SolverItem.WHEREABOUTS, "Opens the Whereabouts panel to cross-reference who was where on a day and commit one Whereabouts card citing your record of that day."]]:
+			["Whereabouts Solver", SolverItem.WHEREABOUTS, "Compare who was where on a chosen day, then add what you find to your case as one Whereabouts card."]]:
 		sp.add_item(item[0], item[1])
 		sp.set_item_tooltip(sp.get_item_index(item[1]), item[2])
 	sp.id_pressed.connect(_solver_action)

@@ -17,6 +17,8 @@ this case (Michael, Dec 23). It appears as soon as the card is linked into a cas
 
 This replaces the version that graded every option, which froze the Workshop for seconds.
 
+Also here: the two Whereabouts Solver tooltips that still said "commit" (both approved, Michael, Dec 23).
+
 ## Measured
 
 - On playtest 84166's Day 4 board with two sightings in a case, finding the outlines takes under 1 ms an edit.
