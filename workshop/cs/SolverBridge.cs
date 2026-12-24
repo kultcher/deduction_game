@@ -605,6 +605,45 @@ public partial class SolverBridge : RefCounted
     public static void LiveAttachContests(int factorHandle, int[] ints, double[] doubles) =>
         LiveActivityKernel.AttachContests(factorHandle, ints, doubles);
 
+    public static double[] LiveComputeContestBatch(
+        bool includeConverted,
+        int[] personHomes,
+        int[] personDeaths,
+        int[] demonEvents,
+        bool hasCurse,
+        int curseFrom,
+        int curseUntil,
+        double nwErr,
+        double goodOwnAlibiOut,
+        double stayHomeAlibiOut,
+        double faceShare,
+        int faceEnds,
+        double faceAfterEnd,
+        int innocentsMask,
+        int[] faceIdleByRole,
+        double[] baseCardReportErrs,
+        int[] cardMeta,
+        int baseCardCount,
+        int summonCount,
+        int nextIncTok,
+        int[] baseInts,
+        double[] baseDoubles,
+        int[] cardRemoveMask,
+        int[] cardCursedMask,
+        bool delayedDemon,
+        int[] guardNights,
+        int[] guardTargets,
+        int[] altQueries,
+        int[] outQueries,
+        int[] outPrivCards) =>
+        LiveActivityKernel.ComputeContestBatch(
+            includeConverted, personHomes, personDeaths, demonEvents, hasCurse, curseFrom, curseUntil,
+            nwErr, goodOwnAlibiOut, stayHomeAlibiOut,
+            faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, baseCardReportErrs, cardMeta,
+            baseCardCount, summonCount, nextIncTok, baseInts, baseDoubles,
+            cardRemoveMask, cardCursedMask,
+            delayedDemon, guardNights, guardTargets, altQueries, outQueries, outPrivCards);
+
     public static void LiveAttachListMix(int factorHandle, int watcher, double broken, double altScale, bool toldCursed, int nextHandle, int altHandle, int omenMask) =>
         LiveActivityKernel.AttachListMix(factorHandle, watcher, broken, altScale, toldCursed, nextHandle, altHandle, false, false, omenMask);
 

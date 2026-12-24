@@ -59,7 +59,6 @@ static func clear_all() -> void:
 	LiveActivity._mru_norm = 0
 	LiveActivity._mru_epoch = -1
 	LiveActivity._factor_clear_pending = false
-	LiveActivity._contest_prof_cache.clear()
 	LiveActivity._contests_result_cache.clear()
 	LiveActivity._scion_side_cache.clear()
 	LiveActivity._env_cache.clear()

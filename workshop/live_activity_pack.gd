@@ -185,7 +185,7 @@ static func _own_home_out_rate(card: Dictionary, cards: Array) -> float:
 			return GOOD_OWN_ALIBI_OUT
 	return STAY_HOME_ALIBI_OUT
 
-static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Array, answers: Dictionary, role_tok_map: Dictionary, curse: Dictionary = {}, summon: Array = [], face: Dictionary = {}) -> Dictionary:
+static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Array, answers: Dictionary, role_tok_map: Dictionary, curse: Dictionary = {}, summon: Array = [], face: Dictionary = {}, compact: bool = true) -> Dictionary:
 	var c_count: int = cards.size()
 	# A night someone says the Sexton's bell tolled: the bell stops the minions, and the
 	# Changeling walks in its own face (Michael, Dec 6), so no glimpse that night is a stolen
@@ -255,7 +255,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 		var testimony_only: bool = bool(card.get("testimony_only", false))
 		var has_hw: bool = card.has("hearing_weight")
 		var src_idx: int = int(id_idx.get(str(card.get("source", "")), -1))
-		if kind_code == 0 and not has_relay:
+		if compact and kind_code == 0 and not has_relay:
 			if src_idx >= 0 and has_hw and not src_emitted_hw.has(src_idx):
 				var m_off: int = out_i * _CARD_STRIDE
 				card_ints[m_off + 1] = (1 << 3)
@@ -275,7 +275,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 				first_role_by_src[r_src] = "medium"
 		var role_str: String = str(card.get("role", ""))
 		var move_rc: int = _move_role_code(role_str)
-		if (kind_code == 7 or kind_code == 8) and not has_relay and move_rc == 6:
+		if compact and (kind_code == 7 or kind_code == 8) and not has_relay and move_rc == 6:
 			if quoted or testimony_only or src_idx < 0:
 				if src_idx >= 0 and has_hw and not src_emitted_hw.has(src_idx):
 					var m_off: int = out_i * _CARD_STRIDE
@@ -407,7 +407,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 		card_ints[off + 7] = move_rc
 		# Preserve role-token parity between compacted and relayed MoveRoleOther cards so
 		# LiveActivityKernel.RoleHearing takes the max across both (Codex on #1264).
-		var tok_role: String = "_other" if (kind_code == 7 or kind_code == 8) and not quoted and not testimony_only and move_rc == 6 and src_idx >= 0 and str(first_role_by_src.get(src_idx, "")) == role_str else role_str
+		var tok_role: String = "_other" if compact and (kind_code == 7 or kind_code == 8) and not quoted and not testimony_only and move_rc == 6 and src_idx >= 0 and str(first_role_by_src.get(src_idx, "")) == role_str else role_str
 		card_ints[off + 8] = _intern_tok(role_tok_map, tok_role)
 		card_ints[off + 9] = int(card.get("night", -1))
 		card_ints[off + 10] = _block_code(str(card.get("block", "")))
@@ -544,7 +544,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 		card_doubles[(out_i + s_i) * 2] = float(sm.share)
 		card_doubles[(out_i + s_i) * 2 + 1] = float(sm.p_work)
 
-	return {"ints": card_ints, "doubles": card_doubles}
+	return {"ints": card_ints, "doubles": card_doubles, "count": out_i, "base_cards": c_count, "summon_count": summon.size(), "next_inc_tok": inc_map.size() + 1}
 
 static func routes(view: Dictionary, cards: Array, answers: Dictionary = {}, knowledge: Dictionary = {}, strict_reports: bool = true) -> Dictionary:
 	if not SolverBackend.profiling_enabled:
