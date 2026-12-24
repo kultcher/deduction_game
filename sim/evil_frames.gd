@@ -28,6 +28,7 @@ const LIE_KINDS: Dictionary = {
 	"augur_hot": "demon",              # puts the Demon where the frame was
 	"changeling_face": "demon",        # a walk past the victim's block looks like the killer's
 	"archivist": "minion",             # names a Minion's role
+	"diviner_yes": "minion",           # "one of these is a Minion"
 	"leaving_home_sighting": "either", # anyone might walk at night
 	"evil_unspecified": "either",      # Dowser, Magistrate, Hearthwitch: evil, not which kind
 	"gravedigger": "neither",
@@ -39,6 +40,7 @@ const BLUFF_KINDS: Dictionary = {
 	"seer": "seer_yes",
 	"augur": "augur_hot",
 	"archivist": "archivist",
+	"diviner": "diviner_yes",
 	"gravedigger": "gravedigger",
 }
 
@@ -263,6 +265,9 @@ static func called_as(w, id: String) -> String:
 				continue
 			if not e.get("shared", false) and not Evil._lie_committed(m, i):
 				continue
+			# A Diviner's "yes" calls a whole crowd: only of a pair does it say as much about each as a Seer's.
+			if str(e.get("role", "")) == "diviner" and Gifts.implicated(e).size() > 2:
+				continue
 			match entry_frame_kind(e):
 				"minion":
 					minion = true
@@ -286,7 +291,8 @@ static func clears_demon_frame(w, e: Dictionary) -> bool:
 	var d: String = frame(w, "demon")
 	if d == "":
 		return false
-	if d in Gifts.clears(e):
+	# A Diviner's "no Minion" leaves any of them free to be the Demon, so it doesn't clear the Demon frame (Michael, Dec 24).
+	if d in Gifts.clears(e) and str(e.get("role", "")) != "diviner":
 		return true
 	var data: Dictionary = e.get("data", {})
 	# A Medium's relay of a reading clears whom the relayed reading would, read with its own day
