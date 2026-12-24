@@ -2,7 +2,9 @@
 ## Evil.dead_invention, MindMeeting._late_relay, Social.dead_reading_swap). Checks:
 ##   - an evil soul that talked with a dead good soul who never claimed publicly may say it confided a
 ##     gift that fits and a reading in it (Michael, Dec 21): one draw per pair, remembered;
-##   - not for a dead soul that claimed publicly, nor one that told this evil soul of its gift;
+##   - not for a dead soul that claimed publicly;
+##   - for a gift the dead told evil of, itself or through a teammate: only in that gift, never for a night evil has heard
+##     of, more rarely, and likelier from a Minion who isn't the Scion (Michael, Dec 23);
 ##   - told at the meeting, it reads exactly as a good soul's late relay (the line, the card's via,
 ##     no trace of the lie on the card), and the lie is logged with its reason;
 ##   - a listener the dead told otherwise notices the swap, doesn't take it, and trusts the teller
@@ -14,6 +16,7 @@ const Evil = preload("res://sim/evil.gd")
 const C = preload("res://sim/content.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const Social = preload("res://sim/social.gd")
+const Tuning = preload("res://sim/tuning.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var checks := 0
@@ -30,6 +33,7 @@ func check(ok: bool, label: String) -> void:
 
 func _init() -> void:
 	_run()
+	_known()
 	print("A reading invented for the dead: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -99,7 +103,8 @@ func _run() -> void:
 	var before_keys: Array = n.intel.keys()
 	Evil.note_heard(w, n, dd, {"kind": "reading", "entry": told_n, "from": dd.id})
 	rec = Evil.dead_invention(w, n)
-	check(rec.is_empty() or str(rec.get("dead", "")) != dd.id, "the dead told this evil soul of its gift itself: nothing invented")
+	check(rec.is_empty() or str(rec.get("dead", "")) != dd.id or (str(rec.entry.role) == str(dd.role) and int(rec.night) != 0),
+		"the dead told this evil soul of its gift itself: nothing in another gift, nor for the night it told of")
 	for k in n.intel.keys():
 		if not (k in before_keys):
 			n.intel.erase(k)
@@ -237,3 +242,57 @@ func _run() -> void:
 	check(not fresh_caught, "a listener the dead told nothing notices nothing")
 	check(Social.dead_reading_swap(w, knows, n.id, dd, e), "told again, it still doesn't take it")
 	check(not Social.dead_reading_swap(w, knows, n.id, dd, real), "the version the dead told it is no swap")
+
+
+## The odds of an invention are read off the one draw: `p` just under and just over them.
+func _drawn_at(w, n, key: String, p: float) -> Dictionary:
+	w.evil_plan["dead_inventions"].erase(key)
+	w.decision_draw_override = func(_day, _phase, _who, topic, _target, _event, draw, _size): return p if topic == "dead_invention" else draw
+	return Evil.dead_invention(w, n)
+
+
+## A day-3 game with a dead good soul that never claimed before the town, dead on day 2 or later, a living Minion who isn't
+## the Scion, the Demon, and a gift read each night that nobody has claimed.
+func _known() -> void:
+	var found: Dictionary = FixtureSeeds.search(3, func(g):
+		var w = g.w
+		var mins: Array = w.evil_team().filter(func(m): return m.alive and m.id != w.demon_id and m.role != "scion")
+		var dead: Array = w.npcs.filter(func(m): return not m.alive and not m.is_evil() and not m.claim_public and int(m.death_day) >= 2)
+		if mins.is_empty() or not w.demon().alive or dead.is_empty():
+			return {}
+		var gifts: Array = ["seer", "nightwatch", "lamplighter"].filter(func(r): return r in w.case_script.town and not w.public_claims.any(func(pc): return str(pc.role) == r))
+		return {"n": mins[0], "dd": dead[0], "gift": gifts[0]} if not gifts.is_empty() else {}, 7, FixtureSeeds.SEEDS_FROM, 40)
+	check(not found.is_empty(), "a day-3 game with a dead good soul who never claimed, a Minion and the Demon")
+	if found.is_empty():
+		return
+	var w = found["g"].w
+	var n = found.n
+	var dd = found.dd
+	var d = w.demon()
+	if not w.evil_plan.has("dead_inventions"):
+		w.evil_plan["dead_inventions"] = {}
+	# Injected: who talked with whom, what the dead told, and that nobody else is dead to speak for.
+	for m in [n, d]:
+		m.talked_with = {dd.id: int(dd.death_day)}
+		m.known_claims.erase(dd.id)
+		for k in m.intel.keys():
+			if str(m.intel[k].get("about", "")) == dd.id:
+				m.intel.erase(k)
+	var last: int = Evil.invention_night(dd, int(dd.death_day), found.gift)
+	var tell := func(night: int) -> void:
+		Evil.note_heard(w, d, dd, {"kind": "reading", "entry": {"role": found.gift, "day": night, "data": {"test": true}, "text": "x"}, "from": dd.id})
+	tell.call(last)
+	var key: String = "%s:%s" % [n.id, dd.id]
+	check(Evil.known_role(n, dd) == "", "told to the Demon alone, the Minion doesn't know it")
+	Evil.share_intel(w, d, n, "test")
+	check(Evil.known_role(n, dd) == found.gift, "until the two pool what they know")
+	var rec: Dictionary = _drawn_at(w, n, key, 0.0)
+	check(str(rec.get("dead", "")) == dd.id and str(rec.entry.role) == found.gift and int(rec.night) == last - 1, "then it invents in that gift, for the night before the one evil heard of")
+	var minion_p: float = Tuning.Evil.DEAD_INVENTION_KNOWN_CHANCE * Tuning.Evil.DEAD_INVENTION_KNOWN_MINION
+	check(not _drawn_at(w, n, key, minion_p - 0.01).is_empty() and _drawn_at(w, n, key, minion_p + 0.01).is_empty(), "a Minion does it %d%% of the time" % roundi(minion_p * 100))
+	var dkey: String = "%s:%s" % [d.id, dd.id]
+	check(not _drawn_at(w, d, dkey, Tuning.Evil.DEAD_INVENTION_KNOWN_CHANCE - 0.01).is_empty() and _drawn_at(w, d, dkey, Tuning.Evil.DEAD_INVENTION_KNOWN_CHANCE + 0.01).is_empty(), "the Demon more rarely")
+	for night in range(last):
+		tell.call(night)
+	check(_drawn_at(w, d, dkey, 0.0).is_empty(), "with every night heard of, nothing is left to invent")
+	w.decision_draw_override = Callable()

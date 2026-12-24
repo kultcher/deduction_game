@@ -400,7 +400,8 @@ Recency is attention-only (`sim/recency.gd`):
   differ, the listener keeps its own, takes nothing from the relay, and trusts the teller less, by
   the caught-lying amounts. Once per teller and reading. It applies to every relay, so an honest
   teller passing on a version that clashes is doubted too. Evil uses it: an evil soul that talked
-  with a dead claimant may invent a reading in its gift (`Evil.dead_invention`), and only a listener
+  with a dead good soul who never claimed publicly may invent a reading for it (`Evil.dead_invention`): in a gift that fits,
+  or, more rarely, in the very gift the dead had told evil of in private, for a night evil hasn't heard of. Only a listener
   the dead told otherwise can catch it.
 - **A made-up alibi for the Demon** (`Evil.alibi_lies`; Michael, Dec 12): a Minion home on its
   Demon's block, on a night the Demon went out, may hold a `stayed_in` belief about the Demon that
@@ -770,6 +771,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-24 (a reading invented in a gift evil was told of; Michael, Dec 23):** Evil invented nothing for a dead soul who had told it
+  of their gift. → Now and then it does, in that gift, for a night it hasn't heard of. Evil's choices only; how people weigh a
+  passed-on reading is unchanged. `test_dead_invention`.
 - **2026-12-24 (a lying Veteran or Sexton; Michael, Dec 24):** A Veteran's block was read as word of where the Demon lives even in
   towns where the Veteran is evil, and two Sextons' clashing nights counted against every town. → What someone evil told says
   nothing there. `test_second_hand_readings`. (#1407)

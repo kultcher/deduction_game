@@ -1461,6 +1461,10 @@ class Evil:
 	## evil soul could pass on a reading a dead soul never gave, the chance it does, drawn once per evil
 	## soul and dead soul. Michael set 0.5 (Dec 20) and will tune it from the sweep's count.
 	const DEAD_INVENTION_CHANCE = 0.5
+	## The same in the dead's own gift, which they told evil of in private (Michael, Dec 23: rarer than the ordinary chance,
+	## and likelier from a Minion who isn't the Scion). PROPOSED values, waiting on Michael (Dec 24): 0.2, and half as much again.
+	const DEAD_INVENTION_KNOWN_CHANCE = 0.2
+	const DEAD_INVENTION_KNOWN_MINION = 1.5
 	## Where an evil soul bluffing the Night Watch says it watched, on a night with a kill (Michael, Dec 22;
 	## Evil.watches_the_kill): the chance it's the murder block, with the Demon frame seen there, rather than
 	## the frame's home block. "More or less alternate": the murder is the stronger lie, but too obvious
