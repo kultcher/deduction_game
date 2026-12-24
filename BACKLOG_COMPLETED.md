@@ -10,6 +10,12 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Closed, Dec 24, 2026
+
+- **Log hiding and unhiding a card** (Michael, Dec 21, from playtest 35941), so a playtest review can
+  tell when a case was hidden. Owner **Herald**. `[open]`
+  - **Built Dec 24** (cleared by Michael the same day): the play log records each hide and unhide, with the card, day and phase.
+
 ## Closed, Dec 23, 2026 (Michael; recorded by Claude-Vicar)
 
 - **Answering an accusing reading at the podium** (Michael accepted, Dec 11; from the review of
