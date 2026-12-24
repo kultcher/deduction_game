@@ -8,6 +8,34 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 24, 2026
+
+### Evil's behaviour (Beadle)
+- **The Hexer weighs its victims as every Demon does** (Michael). It counts what evil hears in private and who has turned on
+  evil, and spares people evil is framing, keeping poisoned or taking for Delusional. In 24 games each way, the places it
+  hexed had someone evil was framing among their regulars 73% of the time, down from 83%. With nobody worth going for, it
+  keeps to its ordinary day. #1393
+- **A Minion bluffing the Confessor blends in** about one time in three (Michael), vouching for a good person the town trusts.
+  Its first reading always used to clear its Demon, which gave the Demon away. #1394
+- **A bluffing Confessor no longer contradicts itself** when someone says "perhaps the Confessor called me". It won't back a
+  teammate against its own reading, or deny that someone came to the very place it named. #1389
+
+### What the player sees (Herald, Quill)
+- **Raised hands at a vote** (Michael). People who are sure raise a hand before you vote, the rest as the count nears them, and
+  about one person a vote wavers. The screen shows hands up beside votes counted. No vote changes. In 87 test votes there were
+  about 1.6 early hands each, and none ended in a no. #1390, #1396
+- **"X holds a Burden"** (Michael) is one Workshop premise for any burden on the script. The case's own evidence carries it, and
+  backing one claimant tells against anyone else claiming a burden. It replaces "is Marked" and "carries a hidden burden". #1382
+
+### Tests and logs
+- **Three suites that failed on main are fixed.** The game was right in each. #1395, #1397
+
+### Decided, not yet built
+- **Three experimental roles** (Michael): a Dowser that only finds Minions, a Night Watch that learns one name, and a Demon that
+  hides everyone's night walks after a Minion hangs. Cleared to build on an experimental script. See [the note](docs/design/experimental_roles_dec24.md).
+- **A known liar's word counts for nothing** (Michael), a fix for the Veteran and the Sexton. It merges once the sweeps are read.
+- **More Workshop choices will count** (Michael). The rule is in BACKLOG, and isn't cleared to build.
+
 ## Dec 23, 2026
 
 ### Evil's behaviour (Beadle)
@@ -155,13 +183,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **The judge no longer mixes up two answers about a stolen face,** a rare fault Argon found. No golden change. #1384
 
 ### Decided, not yet built
-- **Every Demon uses roughly the same priorities** for whom it wants dead, unless its own mechanics call for something
-  else (Michael). The Hexer has a shorter list of its own today. Beadle.
 - **Evil can keep a Night Watch or a Confessor poisoned** instead of killing them (Michael), as it can a Seer, Dowser or
   Magistrate today. Beadle.
-- **"X holds a Burden"** as one Workshop premise that names the burden (Michael), in place of two vaguer ones. Quill.
-- **Raised hands at a vote** (Michael): people who are sure raise a hand before you vote, others waver, and the screen shows
-  hands up beside votes counted. No votes change. Herald, with Beadle.
 - **Tactical voting** (Michael): someone may drop their vote once there are enough, if a far better suspect can still be
   nominated. To be tested first. Beadle.
 - **The Augur's gift works at night** (Michael): poison that lands that night breaks its reading, it reads the first free part of
