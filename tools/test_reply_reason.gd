@@ -61,6 +61,7 @@ func _run() -> void:
 	check(_of(none, _conn({"pair": [["seer", "dowse"], 1.0]}), 0.3, ["seer", "dowse"]).cards == ["dowse", "seer"], "two the judge weighs as one thing are named together")
 	_override()
 	_teammate()
+	_again()
 	_real()
 	print("Reply reason: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
@@ -105,6 +106,9 @@ func _override() -> void:
 	check(Reason.toward(none, both, VIEW, "x", true, fresh).cards == ["seer"] and Reason.toward(none, both, VIEW, "x", false, fresh).cards == ["dowse"], "it names a card that points the way it speaks")
 	check(Reason.toward(none, _conn({"seer": [["seer"], 1.0]}), VIEW, "x", false, fresh).is_empty(), "and none when no card does")
 	check(Reason.toward(none, _conn({}, 2.0), VIEW, "x", true, fresh).is_empty(), "never \"something I already knew\"")
+	check(Reason.toward(both, both, VIEW, "x", true, fresh).is_empty() and Reason.held(both, VIEW, "x", true, fresh).cards == ["seer"], "a case put again changes nothing, but it can name what the case already counted for")
+	check(Reason.held(_conn({"seer": [["seer"], 1.0], "dowse": [["dowse"], 3.0]}), VIEW, "x", true, ["seer"]).cards == ["seer"] and Reason.held(_conn({"dowse": [["dowse"], 3.0]}), VIEW, "x", true, ["seer"]).is_empty(), "the case's own cards only")
+	check(Reason.held(_conn({"movement": [["saw1", "saw2"], 1.0]}), VIEW, "x", true, ["saw1"]).kind == "movement", "a night they already knew is movements, not one sighting")
 	var g = load("res://game/game.gd").new()
 	g.new_case(100001, 10)
 	var evil = g.w.npcs.filter(func(n): return n.is_evil() and Presentations.Dialogue.has_voice(n.id))[0]
@@ -156,3 +160,43 @@ func _teammate() -> void:
 		else:
 			check(seen.has("plain"), "keeping it, it says what its good self would, less that")
 	check("ALREADY KNEW" in tell.call(good, "a sighting of someone good"), "about someone good it keeps its good self's true reason")
+
+
+## Evil breaking from its good self over a case put again (Seneschal and Beadle, Dec 24): it answers in full and gives a
+## reason, as good listeners do, unless its good self would say "same as before". Again a stand-in for its good self.
+func _again() -> void:
+	var g = load("res://game/game.gd").new()
+	g.new_case(100001, 10)
+	var w = g.w
+	var mate = w.by_id[w.demon_id]   # worth breaking cover for
+	var evil = w.npcs.filter(func(n): return n.is_evil() and n != mate and Presentations.Dialogue.has_voice(n.id))[0]
+	var good = w.npcs.filter(func(n): return not n.is_evil())[0]
+	var seer: Dictionary = {"kind": "cards", "cards": ["seer"], "up": true, "about": [VIEW.cards[0].merged({"source": good.id}, true)]}
+	var again: Dictionary = {"same": false}
+	w.workshop_present = func(n, _card, _targets, _direction, _venue, _speak):
+		return {"lines": [{"speaker": n.id, "name": n.name, "text": "MINE."}], "facts": [], "agreement": 0.0, "repeated": false, "workshop": true, "assessment": {},
+			"causes": {"up": {}, "down": {}, "held": {"up": seer, "down": {}}}, "dialogue": {"kind": "argument", "key": "k", "facts": [], "stance": "accept", "claim": "c",
+			"target_id": mate.id, "special": "canon", "voiced_text": "MINE.", "voiced_reply_key": "present_accept_open", "voiced_named": [], "voiced_vote": "", "same_again": again.same}}
+	# What it says each time it breaks from its good self: `heard` is how often it has heard this case.
+	var said := func(heard: bool) -> Dictionary:
+		var out: Dictionary = {}
+		for i in range(5):
+			evil.heard.clear()
+			var card: Dictionary = {"n": 1, "kind": "deduction", "text": "a case, telling %d" % i, "supports": [], "conclusion": {"type": "evil", "a": mate.id}}
+			if heard:
+				Reply.evaluate(w, evil, card, [], 0.75, false)
+			w.dlog.entries.clear()
+			var res: Dictionary = Reply.evaluate(w, evil, card, [], 0.75, true)
+			var log: Array = w.dlog.entries.filter(func(e): return e.type == "argument_stance")
+			if not log.is_empty() and log[-1].data.override and log[-1].data.stance == "partial":
+				out[str(res.lines[0].text)] = bool(log[-1].data.gave_reason)
+		return out
+	var first: Dictionary = said.call(false)
+	var second: Dictionary = said.call(true)
+	print("  first: %s\n  again: %s" % [first, second])
+	check(first.size() > 0 and not first.values().has(true), "a new case its good self saw nothing in gives it no reason")
+	check(second.size() > 0 and not second.values().has(false), "put again, it names what the case already counted for")
+	again.same = true
+	var same: Dictionary = said.call(true)
+	print("  same: %s" % same)
+	check(same.size() > 0 and not same.values().has(true) and same.keys().all(func(t): return not second.has(t)), "\"same as before\" when its good self would say so, with no reason")

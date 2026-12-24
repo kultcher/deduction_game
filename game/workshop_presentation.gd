@@ -469,6 +469,8 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		"claim": card.get("text", "the presented case"), "target_id": root.conclusion.get("a", ""), "special": descriptor_special, "voiced_text": spoken_line["text"],
 		"voiced_reply_key": str(spoken_line.get("reply_key", "")), "voiced_named": spoken_line.get("reply_named", []), "voiced_vote": str(spoken_line.get("vote_reply", "")),
 		"voiced_reason": bool(spoken_line.get("gave_reason", false))}
+	if repeated_same_audience:
+		descriptor["same_again"] = true
 	var lines: Array = [spoken_line] if speak and not n.silenced else []
 	var trapped_facts: Array = []
 	if trapped_out and speak and not n.silenced:
@@ -732,7 +734,8 @@ static func _reply_reason(before: Dictionary, after: Dictionary, view: Dictionar
 	return ReplyReason.of(before, after, view, subject, stance_after - stance_before, cited)
 
 static func _causes_each_way(before: Dictionary, after: Dictionary, view: Dictionary, subject: String, cited: Array) -> Dictionary:
-	return {"up": ReplyReason.toward(before, after, view, subject, true, cited), "down": ReplyReason.toward(before, after, view, subject, false, cited)}
+	return {"up": ReplyReason.toward(before, after, view, subject, true, cited), "down": ReplyReason.toward(before, after, view, subject, false, cited),
+		"held": {"up": ReplyReason.held(after, view, subject, true, cited), "down": ReplyReason.held(after, view, subject, false, cited)}}
 
 ## How much more the items connected to these cards say against `target` in `after` than in `before`, in
 ## the judge's log-odds (attention included, the acting squash not). A card the listener already held

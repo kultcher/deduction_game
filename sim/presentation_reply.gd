@@ -79,6 +79,11 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 			return {"blocked": true, "lines": sr.get("lines", []), "facts": [], "agreement": 0.0}
 		workshop_covered = sr != null and sr.get("workshop", false)
 		causes = sr.get("causes", {}) if sr != null else {}
+		if times > 0 and causes.has("held"):   # a case put again: what it already counted for (ReplyReason.held)
+			causes = causes.duplicate()
+			for way in ["up", "down"]:
+				if causes[way].is_empty():
+					causes[way] = causes.held[way]
 		if target == n and workshop_covered and sr["dialogue"].get("same_again", false):
 			# Told the same thing about itself again: "same as before", as a good soul says, not the
 			# denial word for word (playtest 38229, finding 1).
@@ -131,8 +136,10 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 					"reply_key": str(approved.get("voiced_reply_key", "")), "reply_named": approved.get("voiced_named", []), "vote_reply": str(approved.get("voiced_vote", "")),
 					"gave_reason": bool(approved.get("voiced_reason", false))})
 			else:
+				# "Same as before" only when its good self would say so: a good listener answers a later day's
+				# repeat on its merits (Michael, Nov 20; Beadle, Dec 24).
 				var canon_ev: String = Mind.Dialogue.decision(n.id, approved, audience, delivery_memory.duplicate(true))["text"]
-				lines.append(Presentations.render_evil_override(w, n, Presentations.with_cause(c, ded.get("workshop_case", {})), str(approved.get("stance", "partial")), bool(approved.get("already", false)), times > 0 and delivery_memory.get("decisions", {}).has(JSON.stringify([audience, Deduction.conclusion_key(c)])), audience, canon_ev, delivery_memory, causes))
+				lines.append(Presentations.render_evil_override(w, n, Presentations.with_cause(c, ded.get("workshop_case", {})), str(approved.get("stance", "partial")), bool(approved.get("already", false)), bool(mine_answer.get("same_again", false)), audience, canon_ev, delivery_memory, causes))
 		else:
 			lines.append(line(n, approved, audience, delivery_memory))
 	# `reply_key`: the voiced reply's key when it is the good shadow's, for the sweep's "lost the
