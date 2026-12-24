@@ -806,6 +806,14 @@ static func _valid_table_dispatch(view: Dictionary, card: Dictionary) -> PackedB
 	var u_key: String = _universe_key(view)
 	var u_worlds: Array = universe(view)
 	var out: PackedByteArray = _valid_table_cs(view, u_key, u_worlds, card)
+	var passed: PackedInt32Array = Roles.passed_masks(view, card)
+	if passed[0] != 0:
+		# A reading heard only second-hand, where everyone who passed it on is evil: made up, so it says
+		# nothing (Michael, Dec 23; SharedLedger.passers).
+		out = out.duplicate()
+		for i in range(mini(out.size(), u_worlds.size())):
+			if Roles.passers_evil(u_worlds[i], passed):
+				out[i] = 0
 	var omen: int = Roles.omen_mask(person_ids(view), card)
 	if omen != 0:
 		# A reading inside a fallen omen's window is unhealthy wherever its claimant truly held

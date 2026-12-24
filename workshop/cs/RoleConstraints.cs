@@ -27,8 +27,25 @@ internal static class RoleConstraintsKernel
     public const int RoleExecutor = 11;
     public const int RoleRegistrar = 12;
 
-    // Packed card stride (24 int32 slots per live card):
-    public const int CardStride = 24;
+    // Packed card stride (25 int32 slots per live card):
+    public const int CardStride = 25;
+    /// Slot 24: who passed on a reading heard only second-hand (low 16 bits), and which of them said it
+    /// under a Revenant's curse (high 16). 0 for a reading heard from its reader (Michael, Dec 23).
+    public const int SlotPassers = 24;
+
+    /// Whether everyone who passed the reading on was evil when they said it: then it was made up, and
+    /// says nothing of its reader (role_constraints.gd passers_evil).
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool PassersEvil(int packed, int evil, int converted)
+    {
+        int passers = packed & 0xFFFF;
+        if (passers == 0)
+        {
+            return false;
+        }
+        int bad = converted >= 0 ? evil | ((int)((uint)packed >> 16) & (1 << converted)) : evil;
+        return (passers & ~bad) == 0;
+    }
 
     // Card kind codes (slot 0):
     public const int KindOther = 0;
@@ -1208,6 +1225,11 @@ internal static class RoleConstraintsKernel
                 {
                     continue;
                 }
+            }
+
+            if (!contentOnly && live && PassersEvil(cardInts[off + SlotPassers], evil, worldHasConverted ? worldConverted : -1))
+            {
+                continue;
             }
 
             bool sourceEvil = (evil & (1 << source)) != 0;
@@ -2453,7 +2475,7 @@ internal static class RoleConstraintsKernel
         cardInts[off + 10] = -1;
         cardInts[off + 11] = 0;
         cardInts[off + 13] = forbiddenBurdens;
-        for (int j = 14; j < CardStride; j++)
+        for (int j = 14; j < SlotPassers; j++)
         {
             cardInts[off + j] = 0;
         }

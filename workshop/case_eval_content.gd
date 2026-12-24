@@ -145,6 +145,9 @@ static func chance_content(view: Dictionary, card: Dictionary) -> float:
 	if rdef != null and rdef.shape == "SECRET_PAIR":
 		return _chance_rumormonger(view, card.get("data", {}))
 	if card.get("kind", "") == "report":
+		if card.has("passed_by"):
+			card = card.duplicate()  # how likely its content is by chance doesn't turn on who passed it on
+			card.erase("passed_by")
 		var cc_ref: Array = [
 			Solver._universe_key(view), view.people, view.get("timeline", {}), view.get("chronology", {}),
 			card.get("kind", ""), card.get("event", ""), card.get("id", ""), card.get("role", ""),
@@ -225,7 +228,7 @@ static var _valid_cache: Dictionary = {}
 
 ## Per world: can this card's source give a healthy reading? (cached per card and universe)
 static func _valid_table(view: Dictionary, card: Dictionary) -> PackedByteArray:
-	var ref: Array = [Solver._universe_key(view), card.kind, card.get("source", ""), card.get("observed_at", {}), card.get("role", ""), view.get("timeline", {}), card.get("testimony_only", false), card.get("reported_at"), card.get("duty_only", false), card.get("omen_claimants", [])]
+	var ref: Array = [Solver._universe_key(view), card.kind, card.get("source", ""), card.get("observed_at", {}), card.get("role", ""), view.get("timeline", {}), card.get("testimony_only", false), card.get("reported_at"), card.get("duty_only", false), card.get("omen_claimants", []), card.get("passed_by", {})]
 	var key: int = hash(ref)
 	if _valid_cache.has(key) and _valid_cache[key].ref == ref:
 		return _valid_cache[key].out

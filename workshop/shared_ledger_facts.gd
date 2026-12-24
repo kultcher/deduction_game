@@ -83,6 +83,42 @@ static func _firsthand(fact: Dictionary, card: Dictionary, fact_owners: Array, l
 				return true
 	return false
 
+## Who passed a reading on to this listener, if they never heard it from its reader: {passer: when they
+## said it}. Empty when they heard it from the reader too, or can't be sure who said it. Any of these
+## people may have made it up, whoever it's about, so where all of them are evil it says nothing of its
+## reader (Michael, Dec 23; seed 3003: the Demon gave the late Nisha a reading they never had, and the
+## real Augur took Nisha for the liar). What the player presents counts as the player heard it.
+static func passers(fact: Dictionary, fact_owners: Array, ledger: Dictionary, presentations: Dictionary, listener_id: String) -> Dictionary:
+	var source: String = str(fact.get("source", ""))
+	if str(fact.get("kind", "")) != "info" or source in ["", "player", "town", "evidence", listener_id]:
+		return {}
+	var out: Dictionary = {}
+	for owner in fact_owners:
+		var key: String = owner.substr(owner.find(":") + 1)
+		var told: Dictionary = {}
+		if owner.begins_with("reading:"):
+			var receipt: Dictionary = ledger.get(key, {}).get("meta", {}).get("workshop_receipts", {}).get(fact.id, {})
+			if bool(receipt.get("from_source", true)):
+				return {}
+			told = receipt.get("passed_on", {})
+		elif owner.begins_with("share:") or owner.begins_with("testimony:"):
+			var teller: String = str(ledger.get(key, {}).get("meta", {}).get("workshop_teller", ""))
+			told = {teller: {"day": int(ledger.get(key, {}).get("day", fact.observed_at.day)), "phase": "evening"}}
+		elif owner.begins_with("case:"):
+			var presented: Dictionary = presentations.get(key, presentations.get(int(key) if key.is_valid_int() else key, {}))
+			for receipt in presented.get("evidence", []):
+				if str(receipt.get("id", "")) == str(fact.id):
+					for heard in receipt.get("disclosures", []):
+						told[str(heard.get("via", ""))] = heard.get("at", {})
+		for via in told:
+			if str(via) in ["", source, "player", "town"]:
+				return {}
+			if not out.has(via):
+				out[via] = Assess.Evidence.stamp(told[via])
+		if told.is_empty():
+			return {}
+	return out
+
 ## Premises pass step 2: a presented "X holds secret S" premise (the root, or a premise
 ## inside the case) is the player's word: one card per (X, S), a secret reading of X alone
 ## told by the player, so it counts like any card heard only from them (their credibility

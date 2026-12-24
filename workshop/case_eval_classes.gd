@@ -64,6 +64,8 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		cards.map(func(c): return [c.get("fact_id", c.id), c.kind, c.get("source", ""), c.get("role", ""), c.get("observed_at", {}), c.get("data", {}), c.get("event", ""), c.has("relay_source"), c.get("quoted", false), c.get("block", ""), c.get("night", -1), c.get("subject", ""), c.get("subjects", []), c.get("duty_only", false)])]
 	if cards.any(func(c): return c.has("hearing_weight")):
 		key_input.append(cards.map(func(c): return c.get("hearing_weight", 1.0)))
+	if cards.any(func(c): return c.has("passed_by")):
+		key_input.append(["passed_by", cards.map(func(c): return c.get("passed_by", {}))])
 	if cards.any(func(c): return c.has("route_trust")):
 		key_input.append(cards.map(func(c): return c.get("route_trust", 1.0)))
 	if cards.any(func(c): return c.has("guard_share") or c.has("save_credit")):

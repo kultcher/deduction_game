@@ -943,6 +943,9 @@ player's case; it doesn't search for theories.**
   error 0.01 (a Night Watch list or Monitor report only by its watcher's poison and Delusional
   chance; Michael, Dec 21), each discounted by source doubt (below). The
   Seer's red herring is averaged over every possible herring, including Marked's 50%.
+- **Readings heard only second-hand:** where everyone who passed one on is evil, they may have made it
+  up, whoever it's about, so it says nothing of its supposed reader (Michael, Dec 23). Hearing it from
+  the reader too, before or after, makes it theirs again.
 - **Soft testimony:** a good source's claims bind; an evil source's role declaration may
   be a bluff (bluff weight 0.92, so bare claims count weakly). One lie never voids every
   world.

@@ -399,6 +399,14 @@ static func apply_info(w, listener, source, entry: Dictionary, weight: float, vi
 	if (via != "" or anonymous or not paths.is_empty()) and receipt.provenance not in paths:
 		paths.append(receipt.provenance.duplicate(true))
 	receipt.provenance_paths = paths
+	# Who the listener heard it from, and when. `heard_in_public` can't say: a late relay before the town
+	# sets it too. The judge reads this (SharedLedger.passers): a reading heard only second-hand may be the
+	# passer's invention (Michael, Dec 23).
+	var earlier: Dictionary = receipts.get(receipt.id, {})
+	receipt["from_source"] = bool(earlier.get("from_source", false)) or via in ["", source.id] or bool(entry.get("shared", false))
+	receipt["passed_on"] = earlier.get("passed_on", {}).duplicate(true)
+	if not receipt.from_source and not receipt.passed_on.has(via):
+		receipt.passed_on[via] = {"day": w.day, "phase": w.phase}
 	receipts[receipt.id] = receipt
 	ledger_hear(w, listener, eid, [], weight, [source.id if named else via, entry["day"], "reading"], {"kind": "reading", "workshop_receipts": receipts})
 	if fresh and named and source != listener and weight > 0.2:

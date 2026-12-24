@@ -77,7 +77,7 @@ static func _role_cache_card_tuples(cards: Array) -> Array:
 			c.get("block", ""), c.get("night", -1), c.get("event", ""), flags,
 			c.get("relay_source", ""), int(c.relay_observed_at.day) if has_rel else -1,
 			c.get("observed_at", {}), c.get("reported_at", null), c.get("data", {}),
-			c.get("roles", []), c.get("omen_claimants", []), c.get("applies", {}), hw_bin,
+			c.get("roles", []), c.get("omen_claimants", []), c.get("applies", {}), hw_bin, c.get("passed_by", {}),
 		]
 	return out
 
@@ -153,7 +153,7 @@ const _FIXED_ROLES = {
 	"executor": 11,
 	"registrar": 12,
 }
-const _CARD_STRIDE = 24
+const _CARD_STRIDE = 25
 
 static func fits(view: Dictionary, world: Dictionary, cards: Array, knowledge: Dictionary, answers: Dictionary = {}) -> bool:
 	return fit_weight(view, world, cards, knowledge, answers) > 0.0
@@ -385,6 +385,9 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 					c_omen |= 1 << oi
 			if c_omen != 0:
 				flags |= (1 << 18) # RoleConstraints.FlagOmenWindow
+
+		var passed: PackedInt32Array = passed_masks(view, card)
+		card_ints[off + 24] = passed[0] | (passed[1] << 16)  # who passed it on (RoleConstraints.PassersEvil)
 
 		var src_str: String = str(card.get("source", ""))
 		var src_idx: int = int(id_idx.get(src_str, -1))
@@ -813,6 +816,34 @@ static func relay_mediums(ids: Array, cards: Array) -> int:
 		elif burden_code(card) > 0 and str(card.data.secret_kind) != "marked":
 			claim_bits |= 1 << teller
 	return bits | (claim_bits << 16)
+
+## Who passed on a reading heard only second-hand (`passed_by`, SharedLedger.passers), as bits of the
+## people, and which of them said it while a Revenant's curse was on: [passers, under the curse].
+static func passed_masks(view: Dictionary, card: Dictionary) -> PackedInt32Array:
+	var out := PackedInt32Array([0, 0])
+	if not card.has("passed_by") or card.get("quoted", false) or card.get("content_only", false):
+		return out
+	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
+	for via in card.passed_by:
+		var i: int = -1
+		for j in range(view.people.size()):
+			if str(view.people[j].id) == str(via):
+				i = j
+		if i < 0:
+			return PackedInt32Array([0, 0])  # passed on by someone who isn't a suspect: not made up
+		out[0] |= 1 << i
+		var tick: int = Chronology.tick(card.passed_by[via])
+		if not curse.is_empty() and tick >= int(curse.from) and tick < int(curse.until):
+			out[1] |= 1 << i
+	return out
+
+## Whether everyone who passed the reading on was evil when they said it, in this world.
+static func passers_evil(world: Dictionary, passed: PackedInt32Array) -> bool:
+	var bad: int = int(world.get("evil", 0))
+	var turned: int = int(world.get("converted", -1))
+	if turned >= 0:
+		bad |= passed[1] & (1 << turned)
+	return passed[0] != 0 and (passed[0] & ~bad) == 0
 
 static func _live_cards(cards: Array) -> Array:
 	return cards.filter(func(card): return not card.get("testimony_only", false))
