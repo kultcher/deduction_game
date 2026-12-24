@@ -82,6 +82,7 @@ test_dialogue_fixes_testimony
 test_dialogue_opinion_pass
 test_double_claim
 test_doubt_allowances
+test_doubted_batch_parity
 test_evidence_context
 test_evidence_honesty
 test_evidence_stats

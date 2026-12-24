@@ -674,7 +674,7 @@ static func batch_routes_match(view: Dictionary, cards: Array, personal: Diction
 	return out
 
 ## Evaluates N single-report-to-claim swaps over `u_handle` in one C# call (case 58715 part 2).
-static func fits_weights_batch(view: Dictionary, u_handle: int, cards: Array, personal: Dictionary, swap_card_ids: Array, default_err: float, w_all: PackedFloat64Array, rs_weights: PackedFloat64Array = PackedFloat64Array(), mc_weights: PackedFloat64Array = PackedFloat64Array(), cf_weights: PackedFloat64Array = PackedFloat64Array()) -> PackedFloat64Array:
+static func fits_weights_batch(view: Dictionary, u_handle: int, cards: Array, personal: Dictionary, swap_card_ids: Array, default_err: float, w_all: PackedFloat64Array, rs_weights: PackedFloat64Array = PackedFloat64Array(), mc_pack: Dictionary = {}, cf_weights: PackedFloat64Array = PackedFloat64Array()) -> PackedFloat64Array:
 	var ids: Array = view.people.map(func(p): return p.id)
 	var packed: Dictionary = _pack_eval_inputs(view, ids, cards, {}, {}, true, true)
 	var live_cards: Array = packed.live_cards
@@ -684,8 +684,10 @@ static func fits_weights_batch(view: Dictionary, u_handle: int, cards: Array, pe
 	var has_personal: int = 0 if personal.is_empty() else 1
 	var pers_header := PackedInt32Array()
 	var pers_pub_roles := PackedInt32Array()
+	var mc_self_idx: int = -1
 	if has_personal != 0:
 		pers_header = base_header.duplicate()
+		mc_self_idx = int(id_idx.get(str(personal.get("self", "")), -1))
 		var own_idx: int = int(id_idx.get(personal.get("self", ""), -1))
 		var own_role_str: String = str(personal.get("own_role", ""))
 		var own_role_id: int = -1
@@ -735,12 +737,20 @@ static func fits_weights_batch(view: Dictionary, u_handle: int, cards: Array, pe
 		var s_key: String = str(sid)
 		swap_indices.append(int(card_idx_by_id[s_key]))
 		swap_forbidden.append(int(card_forb_by_id[s_key]))
+	var mc_card_specs: PackedInt32Array = mc_pack.get("card_specs", PackedInt32Array())
+	var mc_block_masks: PackedInt32Array = mc_pack.get("block_masks", PackedInt32Array())
+	var mc_card_indices := PackedInt32Array()
+	if not mc_card_specs.is_empty():
+		var mc_ids: Array = mc_pack.get("card_ids", [])
+		mc_card_indices.resize(mc_ids.size())
+		for mi in range(mc_ids.size()):
+			mc_card_indices[mi] = int(card_idx_by_id.get(str(mc_ids[mi]), -1))
 	return SolverBackend._bridge().RoleFitsWeightsBatch(
 		u_handle, PackedInt32Array(), PackedInt64Array(),
 		base_header, packed.pub_roles, packed.forced_lamp, packed.card_ints,
 		has_personal, pers_header, pers_pub_roles,
 		report_indices, report_forbidden, swap_indices, swap_forbidden,
-		default_err, w_all, rs_weights, mc_weights, cf_weights
+		default_err, w_all, rs_weights, mc_card_specs, mc_card_indices, mc_block_masks, float(Tuning.Setup.MARKED_CHECK_CHANCE), mc_self_idx, cf_weights
 	)
 
 static func coarse_mask(people: int, world: Dictionary, marked_m: int, mediums: int) -> int:
