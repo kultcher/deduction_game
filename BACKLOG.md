@@ -77,6 +77,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 - [6. The connections model: open items](#6-the-connections-model-open-items)
   1. Evil's invented content that echoes a public claim shouldn't count as a lucky hit
   2. Doubt in an NPC's sighting means "they might be lying"
+  3. A lying Medium's account still counts as evidence
 
 Tags: **[decided]** = direction agreed, ready to build; **[open]** = path not chosen yet;
 **[watch]** = no change, keep an eye on it; **[tentative]** = proposal for later design or
@@ -591,6 +592,13 @@ Tier 3 file splits, which closed on Dec 13 when #995 merged (BACKLOG_COMPLETED.m
   lying. It needs a solver change. Lantern's approximation barely moved NPC sightings: listeners left
   at 80% or more by one sighting went from 6 of 107 to 2 of 167. See V2 in
   `docs/design/nothing_explains_it.md` §7. Owner **Lantern**. `[tentative]`
+
+- **A lying Medium's account still counts as evidence** (Michael, Dec 24: "Backlog it"). When someone weighs the possibility that a
+  Medium is evil, the dead person's reading that Medium passed on should tell them nothing about the town. It still does,
+  softened only by their trust in the Medium. The same fault in a lying Veteran's reading, and in two Sextons', was fixed in
+  #1407. First find out whether it was deliberate and how often it matters. Fixing it would help good.
+  `test_second_hand_readings` prints it as a known gap, and the role check is in `workshop/cs/RoleConstraints.cs`. Owner
+  **Lantern**. `[open]`
 
 ## Closed
 

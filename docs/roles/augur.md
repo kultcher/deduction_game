@@ -257,7 +257,8 @@ into the code, not in `tuning.gd`.
 | 4 | To check in play: is Hot still too strong? | I found no playtest with an Augur in it. | Michael |
 
 *Row 1, on the Augur evil can work out, is built (Dec 24, #1380). So are rows 3 and 5 to 7, on a Hot only, the
-night's order, evenings and a hanged Augur (Dec 24).*
+night's order, evenings and a hanged Augur (Dec 24, #1404).* The Poisoner acting before the Demon is for every script (Michael,
+Dec 24); the rest is still to be built ([poisoner.md](poisoner.md), Part 3, row 6).
 
 **Also waiting, in the exploration backlog:** making the Augur "blind" to who else is on its block, retuning its bluff, and
 letting the people a reading touches speak up.

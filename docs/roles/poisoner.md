@@ -198,7 +198,9 @@ kill.
 
 # Part 3. Where they differ
 
-Nothing is open.
+| | Should | Does today | Who |
+|---|---|---|---|
+| 6 | The Poisoner chooses before the Demon, on every script, and the Demon leans well away from killing someone just poisoned: 4 off its list (Dec 24). | Built for scripts with an Augur (#1404). On the rest, the Demon still chooses first, and the Poisoner is told whom it will kill and picks someone else. | Beadle |
 
 *Rows 1 and 2, on town-wide sightings and sparing someone kept poisoned, are built (#1300). So is row 3, on what evil hears in
 private (Dec 24, #1380), and row 4, on keeping a Night Watch or a Confessor poisoned (Dec 24).*
