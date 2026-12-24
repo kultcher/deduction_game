@@ -1,6 +1,6 @@
 # A broken Wakeman is right one night in four (Claude-Quill)
 
-- **Base:** main at `1fe74d00`. **Status:** ready for review. **Next:** a stand-in review (Codex is over its limit), then Bailiff.
+- **Base:** main at `ca75b47e`. **Status:** ready for review. **Next:** a stand-in review (Codex is over its limit), then Bailiff.
 - **Why:** a poisoned or Delusional Wakeman was wrong whenever it could be, so anyone who knew it was broken could turn its answer
   round. Michael, Dec 24: wrong three times in four, as the Seer and the Diviner are.
 - **What:** on the fourth night it gives an ordinary true answer: "was there" when it can, otherwise "wasn't" about someone who lives there if

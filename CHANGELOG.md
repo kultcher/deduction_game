@@ -69,8 +69,7 @@ None of these is on a built-in script. The names are placeholders.
 ### Decided, not yet built
 - **One night order for every script** (Michael). The Poisoner acts before the Demon, and the Demon avoids killing whoever was just poisoned.
   Augur scripts have most of it already (#1404); the rest follow. The full list is in DESIGN, under "Time". Beadle.
-- **A poisoned Wakeman won't always be wrong** (Michael). Some of the time it's shown something true but useless, such as a trusted
-  person who wasn't out. Quill.
+- **A poisoned Wakeman is wrong three times in four** (Michael), like the Seer, so nobody can simply turn its answer round. Quill.
 - **Evil can invent a reading for a dead good person** who told it their gift in private (Michael): 30% of the time, or 60% from most
   Minions. Beadle.
 - **"You never left your house"** is approved to build (Michael). Beadle, with Herald's lines.
