@@ -68,7 +68,8 @@ though that isn't measured.
 - **It covers** sightings and alibis from windows, walkers seeing each other, the Night Watch, and the player's lookout, which reads
   "You didn't see {people} leave their homes".
 - **It covers the Wakeman too,** which can then only learn a "wasn't".
-- **It doesn't cover** the Lamplighter, who still counts who's out, or the Confessor, whose gift still works.
+- **It hides sightings and nothing else.** So the Lamplighter still counts who's out, the Confessor's gift still works, and so
+  does the Monitor's: "It's not a sighting, so it still functions" (Michael, Dec 24).
 - **A Marked person's hanging can trigger it.**
 - **The base Demon stays,** for the tutorial and early scripts.
 
@@ -78,8 +79,6 @@ chance of seeing the Demon that night. Michael sees that as fair.
 **Considered and dropped (Michael):** random sightings in place of none.
 
 **Small calls**
-- **The Monitor** keeps working (Lantern's suggestion, Seneschal's call; Michael has been told). **Open question:** Vicar would have
-  it go blind too, since it notices people out as the Night Watch does.
 - **A hanged Scion** counts as a Minion, unless it had become the Demon.
 - **Hanging the Demon** doesn't trigger it, even if a Scion rises.
 - **The Sexton's bell** doesn't stop it. The bell stops Minions, and this is the Demon's power.
