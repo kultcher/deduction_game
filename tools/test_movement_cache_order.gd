@@ -126,10 +126,13 @@ func _init() -> void:
 	var seen_x_c: Dictionary = {"id": "cr_s1", "kind": "sighting", "source": z.id, "subject": x.id, "subjects": [x.id], "block": other, "night": 1}
 	LiveActivity.cache.clear()
 	LiveActivity._contests_result_cache.clear()
+	LiveActivity._core_cache.clear()
+	LiveActivity._log_good_cache.clear()
 	LiveActivity._factor_handles.clear()
 	var f_weak: Array = LiveActivity._factors_core(c_view, [nw_relay, seer_weak, seen_x_c], [])
 	var f_strong_cached: Array = LiveActivity._factors_core(c_view, [nw_relay, seer_strong, seen_x_c], [])
 	LiveActivity._contests_result_cache.clear()
+	LiveActivity._core_cache.clear()
 	var f_strong_fresh: Array = LiveActivity._factors_core(c_view, [nw_relay, seer_strong, seen_x_c], [])
 	var c_weak: Array = f_weak[0].get("contests", [])
 	var c_strong_cached: Array = f_strong_cached[0].get("contests", [])
@@ -144,12 +147,15 @@ func _init() -> void:
 	var clerk_weak: Dictionary = {"id": "cr_clk", "kind": "claim", "source": x.id, "role": "clerk", "hearing_weight": 0.2}
 	var clerk_strong: Dictionary = {"id": "cr_clk", "kind": "claim", "source": x.id, "role": "clerk", "hearing_weight": 0.9}
 	LiveActivity._contests_result_cache.clear()
+	LiveActivity._core_cache.clear()
 	var f_no_clk: Array = LiveActivity._factors_core(c_view, [nw_relay, seen_x_c], [])
 	var f_clk_weak_cached: Array = LiveActivity._factors_core(c_view, [nw_relay, clerk_weak, seen_x_c], [])
 	LiveActivity._contests_result_cache.clear()
+	LiveActivity._core_cache.clear()
 	var f_clk_weak_fresh: Array = LiveActivity._factors_core(c_view, [nw_relay, clerk_weak, seen_x_c], [])
 	var f_clk_strong_cached: Array = LiveActivity._factors_core(c_view, [nw_relay, clerk_strong, seen_x_c], [])
 	LiveActivity._contests_result_cache.clear()
+	LiveActivity._core_cache.clear()
 	var f_clk_strong_fresh: Array = LiveActivity._factors_core(c_view, [nw_relay, clerk_strong, seen_x_c], [])
 	var c_no_clk: Array = f_no_clk[0].get("contests", [])
 	var c_clk_wc: Array = f_clk_weak_cached[0].get("contests", [])
@@ -160,6 +166,99 @@ func _init() -> void:
 		"contest result cache separates missing vs present private Clerk claim behind relayed Night Watch report")
 	check(var_to_bytes(c_clk_wf) != var_to_bytes(c_clk_sf) and var_to_bytes(c_clk_sc) == var_to_bytes(c_clk_sf),
 		"contest result cache separates weak (0.2) vs strong (0.9) private Clerk claim behind relayed Night Watch report")
+
+	# _list_mix cache parity (_core_cache + _log_good_cache):
+	# 1. Night Watch broken_chance changes reuse _core_cache and _log_good_cache and match fresh.
+	var nw_b1: Dictionary = {"id": "lm_nw", "kind": "report", "source": y.id, "role": "nightwatch", "night": 1, "broken_chance": 0.1, "data": {"block": other, "seen": [x.id]}}
+	var nw_b2: Dictionary = {"id": "lm_nw", "kind": "report", "source": y.id, "role": "nightwatch", "night": 1, "broken_chance": 0.35, "data": {"block": other, "seen": [x.id]}}
+	var lm_obs: Array = [nw_b1, seen_x_c]
+	var lm_obs2: Array = [nw_b2, seen_x_c]
+	LiveActivity._core_cache.clear()
+	LiveActivity._log_good_cache.clear()
+	var lm1: Array = LiveActivity._factors_cs(c_view, lm_obs, lm_obs)
+	var cc_after_1: int = LiveActivity._core_cache.size()
+	var lg_after_1: int = LiveActivity._log_good_cache.size()
+	var lm2_cached: Array = LiveActivity._factors_cs(c_view, lm_obs2, lm_obs2)
+	check(cc_after_1 == 2 and LiveActivity._core_cache.size() == 2 and lg_after_1 == 2 and LiveActivity._log_good_cache.size() == 2,
+		"_core_cache and _log_good_cache reuse entries when Night Watch broken_chance changes (cc=%d->%d, lg=%d->%d)" % [cc_after_1, LiveActivity._core_cache.size(), lg_after_1, LiveActivity._log_good_cache.size()])
+	LiveActivity._core_cache.clear()
+	LiveActivity._log_good_cache.clear()
+	var lm2_fresh: Array = LiveActivity._factors_cs(c_view, lm_obs2, lm_obs2)
+	check(not lm1.is_empty() and var_to_bytes(lm2_cached) == var_to_bytes(lm2_fresh),
+		"_list_mix cached result matches fresh build bit-for-bit after broken_chance change")
+	# 2. Monitor broken_chance change MUST miss _core_cache (monitor_tables reads broken_chance).
+	# Include a Night Watch card and call _factors_cs so _core_cache runs through mix_ctx.
+	var mon_b1: Dictionary = {"id": "lm_mon", "kind": "report", "source": y.id, "role": "monitor", "night": 1, "broken_chance": 0.1, "data": {"block": other, "walked": true, "role": "seer"}}
+	var mon_b2: Dictionary = {"id": "lm_mon", "kind": "report", "source": y.id, "role": "monitor", "night": 1, "broken_chance": 0.35, "data": {"block": other, "walked": true, "role": "seer"}}
+	LiveActivity._core_cache.clear()
+	LiveActivity._log_good_cache.clear()
+	LiveActivity._factors_cs(c_view, [nw_b1, mon_b1, seen_x_c], [nw_b1, mon_b1, seen_x_c])
+	var mon_cc_1: int = LiveActivity._core_cache.size()
+	var mon2_cached: Array = LiveActivity._factors_cs(c_view, [nw_b1, mon_b2, seen_x_c], [nw_b1, mon_b2, seen_x_c])
+	var mon_cc_sz: int = LiveActivity._core_cache.size()
+	LiveActivity._core_cache.clear()
+	LiveActivity._log_good_cache.clear()
+	var mon2_fresh: Array = LiveActivity._factors_cs(c_view, [nw_b1, mon_b2, seen_x_c], [nw_b1, mon_b2, seen_x_c])
+	check(mon_cc_1 == 2 and mon_cc_sz == 4 and var_to_bytes(mon2_cached) == var_to_bytes(mon2_fresh),
+		"_core_cache keeps Monitor broken_chance distinct (size=%d->%d)" % [mon_cc_1, mon_cc_sz])
+	# 3. Swapping card order MUST miss _core_cache and _log_good_cache.
+	LiveActivity._core_cache.clear()
+	LiveActivity._log_good_cache.clear()
+	LiveActivity._factors_cs(c_view, [nw_b1, seen_x_c], [nw_b1, seen_x_c])
+	var swap_cached: Array = LiveActivity._factors_cs(c_view, [seen_x_c, nw_b1], [seen_x_c, nw_b1])
+	var swap_cc_sz: int = LiveActivity._core_cache.size()
+	var swap_lg_sz: int = LiveActivity._log_good_cache.size()
+	LiveActivity._core_cache.clear()
+	LiveActivity._log_good_cache.clear()
+	var swap_fresh: Array = LiveActivity._factors_cs(c_view, [seen_x_c, nw_b1], [seen_x_c, nw_b1])
+	check(swap_cc_sz == 4 and swap_lg_sz == 4 and var_to_bytes(swap_cached) == var_to_bytes(swap_fresh),
+		"_core_cache and _log_good_cache keep card order distinct (cc=%d lg=%d)" % [swap_cc_sz, swap_lg_sz])
+	# 4. Adding an irrelevant context (work) card with no Hexer and no structured trace reuses
+	# _core_cache and matches fresh bit-for-bit.
+	var work_ctx: Dictionary = {"id": "lm_work", "kind": "context", "context_kind": "work", "subject": x.id, "data": {"loc": "bakery"}}
+	LiveActivity._core_cache.clear()
+	LiveActivity._log_good_cache.clear()
+	LiveActivity._factors_cs(c_view, [nw_b1, seen_x_c], [nw_b1, seen_x_c])
+	var work_cc_1: int = LiveActivity._core_cache.size()
+	var work_cached: Array = LiveActivity._factors_cs(c_view, [nw_b1, work_ctx, seen_x_c], [nw_b1, work_ctx, seen_x_c])
+	var work_cc_2: int = LiveActivity._core_cache.size()
+	LiveActivity._core_cache.clear()
+	LiveActivity._log_good_cache.clear()
+	var work_fresh: Array = LiveActivity._factors_cs(c_view, [nw_b1, work_ctx, seen_x_c], [nw_b1, work_ctx, seen_x_c])
+	check(work_cc_1 == 2 and work_cc_2 == 2 and var_to_bytes(work_cached) == var_to_bytes(work_fresh),
+		"_core_cache ignores irrelevant work context card with no Hexer/structured trace (cc=%d->%d)" % [work_cc_1, work_cc_2])
+	# 5. Changing a non-movement claim (seer) hearing_weight behind a relayed Night Watch report
+	# MUST miss _core_cache and match fresh bit-for-bit (#1287 guard).
+	var nw_relay_m: Dictionary = nw_relay.duplicate(true)
+	nw_relay_m["broken_chance"] = 0.2
+	LiveActivity._core_cache.clear()
+	LiveActivity._log_good_cache.clear()
+	LiveActivity._contests_result_cache.clear()
+	LiveActivity._factors_cs(c_view, [nw_relay_m, seer_weak, seen_x_c], [nw_relay_m, seer_weak, seen_x_c])
+	var rhw_cc_1: int = LiveActivity._core_cache.size()
+	var rhw_cached: Array = LiveActivity._factors_cs(c_view, [nw_relay_m, seer_strong, seen_x_c], [nw_relay_m, seer_strong, seen_x_c])
+	var rhw_cc_2: int = LiveActivity._core_cache.size()
+	LiveActivity._core_cache.clear()
+	LiveActivity._log_good_cache.clear()
+	LiveActivity._contests_result_cache.clear()
+	var rhw_fresh: Array = LiveActivity._factors_cs(c_view, [nw_relay_m, seer_strong, seen_x_c], [nw_relay_m, seer_strong, seen_x_c])
+	check(rhw_cc_1 == 2 and rhw_cc_2 == 4 and var_to_bytes(rhw_cached) == var_to_bytes(rhw_fresh),
+		"_core_cache separates non-movement claim hearing_weight behind relayed Night Watch (#1287, cc=%d->%d)" % [rhw_cc_1, rhw_cc_2])
+	# 6. Adding a context (bond) card alongside a structured trace (data.family = "connection")
+	# MUST miss _core_cache and match fresh bit-for-bit (#1175 guard).
+	var struct_trace: Dictionary = {"id": "lm_tr", "kind": "trace", "subject": x.id, "night": 1, "block": other, "data": {"family": "connection", "night": 1, "block": other}}
+	var bond_ctx: Dictionary = {"id": "lm_bond", "kind": "context", "context_kind": "bond", "subjects": [x.id, z.id], "data": {"kind": "bond", "subjects": [x.id, z.id]}}
+	LiveActivity._core_cache.clear()
+	LiveActivity._log_good_cache.clear()
+	LiveActivity._factors_cs(c_view, [nw_b1, struct_trace, seen_x_c], [nw_b1, struct_trace, seen_x_c])
+	var bnd_cc_1: int = LiveActivity._core_cache.size()
+	var bnd_cached: Array = LiveActivity._factors_cs(c_view, [nw_b1, struct_trace, bond_ctx, seen_x_c], [nw_b1, struct_trace, bond_ctx, seen_x_c])
+	var bnd_cc_2: int = LiveActivity._core_cache.size()
+	LiveActivity._core_cache.clear()
+	LiveActivity._log_good_cache.clear()
+	var bnd_fresh: Array = LiveActivity._factors_cs(c_view, [nw_b1, struct_trace, bond_ctx, seen_x_c], [nw_b1, struct_trace, bond_ctx, seen_x_c])
+	check(bnd_cc_1 == 2 and bnd_cc_2 == 4 and var_to_bytes(bnd_cached) == var_to_bytes(bnd_fresh),
+		"_core_cache keeps bond context card distinct alongside structured trace (#1175, cc=%d->%d)" % [bnd_cc_1, bnd_cc_2])
 
 	print("Movement cache order: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
