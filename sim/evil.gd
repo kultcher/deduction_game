@@ -3513,9 +3513,6 @@ static func plausibly_heard(m, it: Dictionary) -> bool:
 
 # ---------------------------------------------------------------- day gifts
 
-## The Breathstealer picks whom to silence, among the good on its block (not the same
-## person twice running). Likelier as the day goes on; the most dangerous voice first.
-
 ## Whether the Revenant hides its totem here and now (it will by evening).
 static func place_totem_now(w, rv) -> bool:
 	return C.role_def("revenant").place_totem_now(w, rv)
