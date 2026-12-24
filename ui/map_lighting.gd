@@ -5,6 +5,7 @@
 extends RefCounted
 
 const C = preload("res://sim/content.gd")
+const Geo = preload("res://ui/map_layout/map_geometry.gd")
 const SHADER_PATH := "res://ui/map_lighting.gdshader"
 
 # Transition durations (seconds) by target phase transition.
@@ -56,6 +57,36 @@ func attach(owner: Control) -> void:
 		_overlay.material = _material
 	owner.add_child(_overlay)
 	_sync_shader()
+
+
+## The lamps' light (Michael, Dec 24), painted once into a small picture of the whole map that the grade
+## reads: red is how much a spot is lit, green the glow round a flame. One texture read a pixel however
+## many lamps there are.
+const LIGHT_SCALE := 0.25                # the picture's size against the map's
+const POOL_RADIUS := Vector2(150, 96)    # the pool of light round the foot of a post, map px
+const HALO_RADIUS := 62.0                # the glow round its flame
+
+func set_lights(map_px: Vector2, lamps: Array) -> void:
+	if _material == null:
+		return
+	var img := Image.create(int(map_px.x * LIGHT_SCALE), int(map_px.y * LIGHT_SCALE), false, Image.FORMAT_RGH)
+	for foot in lamps:
+		_add_light(img, foot + Vector2(0, -8), POOL_RADIUS, Color(0.92, 0, 0))
+		_add_light(img, Geo.lamp_flame(foot), Vector2.ONE * HALO_RADIUS, Color(0.6, 0.62, 0))
+		_add_light(img, Geo.lamp_flame(foot), Vector2(17, 20), Color(1.0, 0.85, 0))   # the glass itself
+	_material.set_shader_parameter("lights", ImageTexture.create_from_image(img))
+
+static func _add_light(img: Image, at: Vector2, radius: Vector2, amount: Color) -> void:
+	var c: Vector2 = at * LIGHT_SCALE
+	var r: Vector2 = radius * LIGHT_SCALE
+	for y in range(maxi(0, int(c.y - r.y)), mini(img.get_height(), int(c.y + r.y) + 2)):
+		for x in range(maxi(0, int(c.x - r.x)), mini(img.get_width(), int(c.x + r.x) + 2)):
+			var d: float = ((Vector2(x + 0.5, y + 0.5) - c) / r).length()
+			if d < 1.0:
+				var f: float = (1.0 - d) * (1.0 - d) * (1.0 + 2.0 * d)   # soft at the rim, rounded at the middle
+				var was: Color = img.get_pixel(x, y)
+				# Lights overlap without burning out.
+				img.set_pixel(x, y, Color(1.0 - (1.0 - was.r) * (1.0 - amount.r * f), 1.0 - (1.0 - was.g) * (1.0 - amount.g * f), 0))
 
 
 func update_bounds(control_size: Vector2, map_rect: Rect2) -> void:
@@ -152,6 +183,15 @@ func standee_tint() -> Color:
 	var a: Color = STANDEE_TINTS[clampi(from_phase, 0, 3)]
 	var b: Color = STANDEE_TINTS[clampi(to_phase, 0, 3)]
 	return a.lerp(b, clampf(progress, 0.0, 1.0)) if from_phase != to_phase else b
+
+
+## How brightly the lamps and windows are lit now (the shader's lamp_level, eased with the grade).
+const LAMP_LEVELS = [0.0, 0.0, 0.6, 1.0]
+
+func lamp_level() -> float:
+	var a: float = LAMP_LEVELS[clampi(from_phase, 0, 3)]
+	var b: float = LAMP_LEVELS[clampi(to_phase, 0, 3)]
+	return lerpf(a, b, smoothstep(0.25, 0.85, progress)) if from_phase != to_phase else b
 
 
 ## Afternoon's grade is the painted map as it is, so while it's settled the overlay and its

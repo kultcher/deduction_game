@@ -36,6 +36,14 @@ static func cottage_art_box(c: Vector2) -> Rect2:
 static func cottage_lot(c: Vector2) -> Rect2:
 	return Rect2(c.x - 64, c.y - 12, 128, 58)
 
+## A street lamp from the foot of its post, and where its flame is.
+const LAMP_ART = "decor/lamp"
+const LAMP_SIZE = Vector2(24, 68)
+static func lamp_box(foot: Vector2) -> Rect2:
+	return Rect2(foot - Vector2(LAMP_SIZE.x / 2.0, LAMP_SIZE.y - 2.0), LAMP_SIZE)
+static func lamp_flame(foot: Vector2) -> Vector2:
+	return foot - Vector2(0, LAMP_SIZE.y * 0.71)
+
 ## Fits a texture into a box keeping its aspect ("contain").
 static func contain(tex: Texture2D, box: Rect2) -> Rect2:
 	var ts := Vector2(tex.get_width(), tex.get_height())
