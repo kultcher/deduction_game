@@ -78,7 +78,9 @@ it means the game must teach its own way of thinking and make evidence very read
    future changes intended to make the town less independently competent should ideally preserve this
    kind of ending." See [the review](docs/playtests/84166.md).
 6. **Hindsight reveal.** End of case shows the full grimoire: who was what, who was
-   poisoned when, and every lie.
+   poisoned when, and the lies in play. Invented readings discarded with an abandoned bluff
+   before anyone could hear them are kept separately in the dev log, not presented as lies
+   the player could have uncovered (#1326).
 
 ---
 
@@ -94,6 +96,13 @@ it means the game must teach its own way of thinking and make evidence very read
   - **7 townsfolk:** 5 good (one carries the secret), 1 minion, the demon. 6 days.
   - **10 townsfolk:** 7 good (one carries the secret), 2 minions, the demon. 8 days.
   - Larger towns (12–15) only once the core loop works at 7/10. **[watch]**
+- **Past Cases** (#1343, #1350, #1360): the title screen opens a local archive of finished
+  cases, with filters, favourites, details, a replay option and aggregate record. A saved
+  reveal is a snapshot of the original ending, not a new run of its seed; it is saved before
+  the reveal and updated when the influence comparison finishes. Only first attempts count
+  toward the record. Finished older play logs are imported once without changing the logs;
+  imported cases lack a saved reveal and influence totals. Tutorial, unfinished, test and
+  bot cases are excluded.
 - **Win:** the demon's host is executed. **Lose:** only two townsfolk remain, or the last
   day ends.
 - **Cast pool (15):** persistent characters with fixed personalities (trait baselines in
@@ -201,7 +210,10 @@ it means the game must teach its own way of thinking and make evidence very read
   which can add a stop at a workplace or haunt on a Confessor script, so there an off-route
   sighting isn't always exculpatory. That explanation shrinks for a particular night as its
   living villagers claim other gifts, to zero if none can still be the Confessor; a known
-  Confessor for that night preserves the explanation (#1238). Otherwise an honest sighting off the possible route
+  Confessor for that night preserves the explanation (#1238). The Confessor's reading is
+  weighed jointly with that night's movement evidence: a summoned person's home account
+  is not counted twice against the Confessor, and a Lookout can corroborate the summons
+  (#1320). Otherwise an honest sighting off the possible route
   rules a person out as that night's killer; a sighting can still be a lie or a mistake, so as a
   claim it argues strongly rather than absolutely. Scattered sightings corroborate a
   walking-gift claim; previews and replies name both relationships ("Seen elsewhere",
@@ -231,7 +243,19 @@ it means the game must teach its own way of thinking and make evidence very read
   home, not that no one visited. In the judge both positive and empty player Lookouts are
   weighted by credibility, so they are not hard clears (#1249). Unlike a window glimpse,
   a Lookout records the Changeling as the real walker, not the face it wore
-  (`sim/content.gd`, `sim/roles/changeling.gd`).
+  (`sim/content.gd`, `sim/roles/changeling.gd`). The result says who was seen leaving and
+  who was not seen leaving; someone who walked unseen belongs in the latter list (#1399).
+- **Seeing one's own face** (#1340, #1405; `sim/own_face.gd`): a window glimpse, street
+  encounter or working Night Watch can reveal the Changeling to the person whose face it
+  wears. A watch omits the stolen self from its list and reports the encounter separately.
+  They can tell the town when the vantage no longer exposes a hidden walk (from home at
+  the next meeting; after sharing the watch or owning the walk). Evil on an unexplained
+  outing can fabricate this claim once per team per case, never while its Changeling was
+  alive on that night or still lives, or when it knows the Changeling was hanged. Unlike a
+  generic Changeling excuse, this is a dated claim the judge weighs by trust, capped in
+  how much it explains that night's sightings; it does not itself earn trust. Reliable
+  firsthand knowledge of the Changeling's death reduces later-night disguise likelihood
+  by the reading's reliability, rather than ruling it out despite possible poison or Delusion.
 
 ### Physical evidence
 
@@ -804,7 +828,8 @@ The meeting's `present` is the same act in public.
   case as it was. On the board, a solid dot marks a card in the open tab and a hollow ring one that's only in
   another. Clear Workshop takes everything off the open tab,
   and Undo restores only what that removal took, preserving cards, links, and filings
-  made since (#1295). Add Profile Info and Solver Tools (Circumstantial
+  made since (#1295). If a cleared case is restored after starting another in its tab, it
+  returns in a separate tab (#1383). Add Profile Info and Solver Tools (Circumstantial
   Evidence, Trace Solver, Whereabouts Solver) sit beside the title, the view buttons along the
   bottom, and each premise files its own case (Michael, Dec 22).
 - **Filed cases** wait in a fold-up tray under the grid and pin to the board where
@@ -931,6 +956,12 @@ The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd
   **"Mostly heard"** (Michael, Dec 22; `mostly_heard_note`) is its milder level: at least half the case's
   strength is already heard, and what's left would earn a lower grade than the badge. Only one of them
   shows, and the grade badge stays as it is.
+- **Assumed cards** (#1352, #1364): gray-blue cards show the public context the judge
+  already uses for the people in the case (Demon kills, player's ward saves, proven good
+  and public gift claims), with why a canvas card brought it in. They can be minimised,
+  not added or removed, and have no extra evidential weight. Gold outlines flag unmade
+  choices that can matter, including required choices that prevent filing (#1357, #1368,
+  #1374); the Workshop states why a case cannot be judged, filed or presented (#1369).
 - **Canvas controls:** left-drag on empty canvas draws a selection box (the cards inside
   move together; Delete removes them); right-drag or middle-drag pans; the wheel zooms;
   right-click a card for its menu (#162, triage 8.1).
@@ -958,8 +989,10 @@ player's case; it doesn't search for theories.**
   chance; Michael, Dec 21), each discounted by source doubt (below). The
   Seer's red herring is averaged over every possible herring, including Marked's 50%.
 - **Readings heard only second-hand:** where everyone who passed one on is evil, they may have made it
-  up, whoever it's about, so it says nothing of its supposed reader (Michael, Dec 23). Hearing it from
-  the reader too, before or after, makes it theirs again.
+  up, whoever it's about, so the role/reading model does not treat it as its supposed reader's
+  word (Michael, Dec 23). Hearing it from the reader too, before or after, makes it theirs again.
+  The separate movement factors for relayed Watch lists, counts, Monitor and Confessor reports
+  still need the same provenance treatment (#1376; follow-up not yet shipped).
 - **Soft testimony:** a good source's claims bind; an evil source's role declaration may
   be a bluff (bluff weight 0.92, so bare claims count weakly). One lie never voids every
   world.
@@ -1308,7 +1341,12 @@ accounts for, so neither the reveal nor the owned lie is a tell.
 A person claiming home can also blame a Changeling for a townsperson's sighting in
 public, including at a nomination (#1322). Both sides can use the excuse, but not against
 the player's Lookout, or if they know the Changeling was already dead. It adds no evidence
-beyond a plain denial, and they keep to one account for that night.
+beyond a plain denial, and they keep to one account for that night. Once a walk is admitted
+it cannot be disputed as a false sighting; a disclosed routine that explains nightly
+outings covers every applicable night, unlike the Sexton's one-time outing. Denials name
+their night. A Confessor does not independently report seeing someone it summoned that
+night, and the summoned person does not treat that sighting as a lie after learning the
+summons (#1307, #1353).
 
 ### The town talks (NPC to NPC)
 
@@ -1580,7 +1618,9 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
 - **Threats inferred from what evil knows (#1180, #1187, #1206):** the Demon gives less
   priority to a good reader it suspects is Delusional after a shared false reading with
   no known alternative explanation. If a living Poisoner can keep a strong ongoing gift
-  misleading the town, evil may prefer recurring poison to a kill. Conversely, seeing an
+  misleading the town, evil may prefer recurring poison to a kill (Seer, Dowser, Magistrate,
+  Night Watch, Confessor). The latter two use only readings evil can check against its own
+  team's knowledge; neither establishes Delusion (#1403). Conversely, seeing an
   unclaimed good soul out firsthand can raise their kill priority as a possible walking
   gift. Hearsay and sightings through a borrowed face don't trigger that inference.
 - **Poisoner sense** (Michael, Dec 22; playtest 32927): someone the poison would do nothing to tonight
@@ -1682,9 +1722,9 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
    - **Podium press:** ask the nominee one public question about their role/readings, a
      night or a specific card, or pass. A silenced nominee can't answer. An empty
      Lookout can press an already-stated walking-gift outing on the nominee's own
-     block that night. The Lookout result and card now name residents present at nightfall
-     who stayed home. The named list does not account for visitors arriving from another
-     block (#1201). A reading that calls the nominee evil can always be put to them, even when
+     block that night. The Lookout result and card describe residents seen leaving home
+     and those not seen leaving; the second list does not prove they all stayed in or
+     account for visitors arriving from another block (#1201, #1399). A reading that calls the nominee evil can always be put to them, even when
      they've told the town everything (Michael, Dec 23; `Confront.town_reading`): they own the
      Mark, which counts, or deny it in words only. Calling the reader a liar costs them the
      reader's trust. A reading their defence has just answered can't be pressed again.
@@ -1722,7 +1762,12 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
 Square (you at the bottom, a candle for your seat), the nominee's portrait in the centre,
 nominee framed red and nominator gold. A gold hand sweeps clockwise counting votes: yes
 voters step in with a numbered red token, no voters grey out; a tally shows the count
-against the threshold, then the outcome. A vote starting brings the circle back from the
+against the threshold, then the outcome. Before the player votes, confident yes voters
+can raise hands early. Others raise hands as the count approaches, and near-threshold
+voters may visibly waver. "Hands up" and "Votes counted" are separate tallies; the count
+is still the actual vote, not a promise from an early hand. Evil raises early only if
+both cover and real vote are sure yes regardless of the player's vote; the display does
+not change voting decisions (#1390, #1396). A vote starting brings the circle back from the
 map.
 
 **Dead NPCs:** no ghost votes. Keep the door open to the dead affecting the game, e.g. a
