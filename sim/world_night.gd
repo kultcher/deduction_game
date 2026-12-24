@@ -35,6 +35,7 @@ func resolve_night() -> void:
 		n.pressed_today = 0
 		n.busy_with = ""
 		n.pressure = n.pressure * Tuning.Setup.NIGHT_PRESSURE_DECAY
+	_settle_dark()
 	Mind.end_of_day_trust(self)
 	load("res://sim/burdens.gd").lift_omen(self)  # a fallen Ill-Omened's poison (burdens prototype)
 
@@ -492,8 +493,35 @@ func note_own_face(o, walker_id: String, block: String, how: String) -> void:
 	o.beliefs.append({"kind": "own_face", "who": o.id, "loc": "", "block": block, "day": day, "phase": C.NIGHT, "how": how, "really": walker_id})
 	dlog.add("own_face", o.id, walker_id, {"block": block, "how": how}, "%s met the Changeling on %s in its own face." % [o.name, C.block_name(block)])
 
+## Whether tonight is dark: the Vindictus's, on the day a Minion was hanged (vindictus.gd).
+func _settle_dark() -> void:
+	var vi = living_with_role("vindictus")
+	if vi == null:
+		return
+	var dark: Dictionary = C.role_def("vindictus").dark_tonight(self, vi)
+	if dark.is_empty():
+		return
+	dark_nights[day] = dark
+	dlog.add("dark_night", vi.id, str(dark.hanged), dark.duplicate(), "Nobody can be seen out tonight: %s was hanged today%s." % [by_id[dark.hanged].name,
+		", a Marked soul who registered as a Minion" if dark.marked else ", a Minion"])
+
+func is_dark(night: int) -> bool:
+	return dark_nights.has(night)
+
+## The walkers a watcher could see tonight: none on a dark night. For gifts that see (the Night Watch); one that
+## learns without seeing (the Lamplighter, the Monitor) reads night_walkers (Michael, Dec 24).
+func visible_walkers() -> Array:
+	return [] if is_dark(day) else night_walkers
+
 func _night_sightings() -> void:
 	player_vigil_seen = []
+	if is_dark(day):
+		# No glimpse, from a window or in the street, no face met, no neighbour seen going in and staying in, and
+		# nothing for the lookout. A made-up alibi for the Demon only where evil doesn't know (Evil.knows_dark).
+		load("res://sim/evil.gd").alibi_lies(self, day)
+		if player_vigil != "":
+			dlog.add("player_vigil", "player", "", {"block": player_vigil, "seen": []})
+		return
 	for wk in night_walkers:
 		var wn = by_id[wk["id"]]
 		var path: Array = wk.get("path", [wk["block"]])

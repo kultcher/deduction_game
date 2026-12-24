@@ -438,6 +438,8 @@ const ROLES = {
 		"desc": "Each night, poisons one person; their gift fails or lies until the next night."},
 	"breathstealer": {"name": "Breathstealer", "align": "evil", "kind": "evil",
 		"desc": "Each night, walks to a person's home. That person is silenced the next day and dies the following night."},
+	"vindictus": {"name": "Vindictus", "align": "evil", "kind": "evil",
+		"desc": "Each night, walks to someone's home and kills them. If a Minion was executed that day, nobody can be seen out that night."},
 	"revenant": {"name": "Revenant", "align": "evil", "kind": "evil", "minion": true, "day": true,
 		"desc": "Hides a totem somewhere each day it has none in play. If hanged while a totem is hidden, a good soul who voted for it turns evil until the totem is found (not while the Sexton's bell suppresses minions)."},
 	"brute": {"name": "Brute", "align": "evil", "kind": "evil", "minion": true, "night_walk": true,
@@ -452,7 +454,7 @@ const ROLES = {
 const GOOD_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "dowser", "executor", "gravedigger", "lamplighter",
 	"magistrate", "martyr", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "sexton", "surveyor", "veteran", "warden"]
 const MINION_ROLES = ["brute", "changeling", "poisoner", "revenant", "scion"]
-const EVIL_ROLES = ["demon", "daykiller", "breathstealer", "brute", "changeling", "poisoner", "revenant", "scion"]
+const EVIL_ROLES = ["demon", "daykiller", "breathstealer", "vindictus", "brute", "changeling", "poisoner", "revenant", "scion"]
 ## Gifts that produce readings to share.
 const INFO_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "dowser", "executor", "gravedigger", "hearthwitch",
 	"lamplighter", "magistrate", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "surveyor"]
@@ -474,7 +476,7 @@ static func has_readings(r: String) -> bool:
 ## asks C.is_demon(role) instead of comparing with "demon". Only the night-walking Demon is
 ## built; "daykiller" is reserved for the day-killing demon (marks a place by day, kills at
 ## night without walking) and isn't a dealable role yet.
-const DEMON_ROLES = ["demon"]
+const DEMON_ROLES = ["demon", "vindictus"]
 const DAY_DEMONS = ["daykiller"]
 const DELAYED_DEMONS = ["breathstealer"]
 

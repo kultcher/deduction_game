@@ -525,6 +525,12 @@ static func frame_fits_kill(w, s: String, nd: int, block: String) -> bool:
 static func plant_cooling(w, sid: String, day: int = -1) -> bool:
 	return int(w.evil_plan.get("plant_denied", {}).get(sid, -99)) >= (day if day >= 0 else int(w.day)) - Tuning.Evil.PLANT_DENIAL_COOLDOWN_DAYS
 
+## Whether evil knows nobody could be seen out that night: its Vindictus lives and a Minion of its own was hanged that
+## day. Then it claims no sighting of that night, which would give it away. A Marked soul's hanging can bring the
+## dark too, but evil isn't told, so it may be caught out (Michael, Dec 24).
+static func knows_dark(w, night: int) -> bool:
+	return w.is_dark(night) and not bool(w.dark_nights[night].marked)
+
 ## Phase 4.3: Select at most one daily_planter from Day 2 onward (day 1 for a delayed Demon) to seed a plausible
 ## murder-block sighting of the scapegoat into town whispers, using ONLY Evil's own intel
 ## and public log facts (never peeking at the player's private vigil or unshared Good info).
@@ -545,6 +551,8 @@ static func plan_daily_frame(w) -> void:
 	if proven_innocent(w, sg_id):
 		return
 	var nd: int = w.day - 1
+	if knows_dark(w, nd):
+		return
 	var death_block: String = strike_block(w, nd)
 	if death_block == "":
 		return
@@ -737,7 +745,7 @@ static func _fake_medium_item(w, n, dd, s: String, raw: bool = false) -> Diction
 	if w.chance(C.MEDIUM_USELESS_CHANCE):
 		# An empty one names someone harmless: never a frame, whom it would clear.
 		var gs: Array = w.living_good().filter(func(x): return x.id != s and x.id != s_read and x.id != s_sight)
-		if not gs.is_empty() and w.chance(0.5):
+		if not gs.is_empty() and not knows_dark(w, night) and w.chance(0.5):
 			var g = w.pick(gs)
 			return {"item": {"type": "sighting", "who": g.id, "block": g.home_block, "night": night, "lie": true, "idle": true},
 				"why": "passed on a harmless sighting from the late %s: %s out on their own street" % [dd.id, g.id]}
@@ -759,7 +767,7 @@ static func _fake_medium_item(w, n, dd, s: String, raw: bool = false) -> Diction
 	var frame_night: int = night if night >= 1 else maxi(1, dd.death_day)
 	# A delayed Demon's frame is told the day after the visit, never late (Michael, Dec 4): the
 	# dead mark's relay would only come two nights after it, so the Medium frames nobody then.
-	if frame_ok and sg.home_block != dd.home_block and not _delayed_demon(w):
+	if frame_ok and sg.home_block != dd.home_block and not _delayed_demon(w) and not knows_dark(w, frame_night):
 		opts.append([1.5, {"item": {"type": "sighting", "who": s_sight, "block": dd.home_block, "night": frame_night, "lie": true},
 			"why": "claimed the late %s saw %s, evil's scapegoat, out near their cottage on their last night" % [dd.id, s_sight], "frames": true}])
 	if dd.info_log.any(func(e): return e.get("shared", false)):
@@ -2935,7 +2943,7 @@ static func _stamp_fake(w, entry: Dictionary, bluff: String, day_only: bool) -> 
 ## constant. A logged lie. Its own seeded draw, so it never moves the world's stream.
 static func alibi_lies(w, nd: int) -> void:
 	var d = w.demon()
-	if d == null or not d.alive or not str(d.history.get(w.time_key(nd, C.NIGHT), "")).begins_with("night:"):
+	if d == null or not d.alive or knows_dark(w, nd) or not str(d.history.get(w.time_key(nd, C.NIGHT), "")).begins_with("night:"):
 		return
 	for m in w.living():
 		if not m.is_evil() or m == d or m.silenced or str(m.home_block) != str(d.home_block):
@@ -2997,7 +3005,7 @@ static func back_walking_claim(w, m) -> void:
 	var walks: Dictionary = told_walks(w, d)
 	for k in walks:
 		var nd: int = int(k)
-		if nd < 0 or nd >= w.day or str(walks[k]) != str(m.home_block) or str(walks[k]) in [strike_block(w, nd), strike_block(w, nd, true)]:
+		if nd < 0 or nd >= w.day or knows_dark(w, nd) or str(walks[k]) != str(m.home_block) or str(walks[k]) in [strike_block(w, nd), strike_block(w, nd, true)]:
 			continue
 		var key: String = "%s:%d" % [m.id, nd]
 		if not w.evil_plan.has("walk_backing"):
@@ -3078,6 +3086,8 @@ static func has_shared_window_sighting(w, n) -> bool:
 ## (Night Watch, Warden). One story per night: if the cached one was told from elsewhere, it
 ## isn't repeated here (it wouldn't fit). "" vantage = their own home.
 static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String = "window"):
+	if knows_dark(w, nd):
+		return null
 	var planter_id: String = str(w.evil_plan.get("daily_planter", ""))
 	if vantage == "":
 		var ps: Dictionary = w.evil_plan.get("planter_sighting", {})
