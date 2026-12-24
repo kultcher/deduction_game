@@ -1,4 +1,5 @@
 extends SceneTree
+const Fields = preload("res://ui/live_workshop_fields.gd")
 const GameBoard = preload("res://game/game_board.gd")
 const Session = preload("res://workshop/session.gd")
 const Model = preload("res://workshop/canvas_model.gd")
@@ -175,47 +176,32 @@ func _ui() -> void:
 	_mouse(canvas, dest, true)
 	_mouse(canvas, dest, false)
 	check(scene.board.links.any(func(e): return e.from == r_id and e.to == d_id) and canvas.drag == "", "Link then destination connects actual cards without starting a drag")
-	# A reading's answer slots (ui/case_workshop.gd _question).
-	scene._open_answer(r_id)
-	await process_frame
-	var slot = scene.find_children("Answer_*", "OptionButton", true, false)[0]
-	# The option for goods[2] by its name (the list is in name order, not seat order).
-	var pick_i: int = 1
-	for i in range(slot.item_count):
-		if slot.get_item_text(i) == goods[2].name:
-			pick_i = i
-	slot.select(pick_i)
-	slot.item_selected.emit(pick_i)
-	await process_frame
+	# Double-click on an ordinary card starts a link (Michael, Dec 23), and on its Link button keeps the one begun.
+	_mouse(canvas, canvas.hit[r_id].position + Vector2(20, 65), true, true)
+	check(canvas.linking == r_id, "a double-click starts a link")
+	_mouse(canvas, canvas._link_rect(canvas.hit[r_id]).get_center(), true, true)
+	check(canvas.linking == r_id, "a double-click on Link leaves its link begun")
+	canvas.linking = ""
+	# A reading is answered on its card.
 	var fact: String = r_id.trim_prefix("e:")
-	check(scene.board.nodes[r_id].answers.get(fact, {}).get("slots", []) == [goods[2].id], "an actual answer signal records the chosen slot")
-	scene._open_answer(r_id)
-	await process_frame
-	check(scene.find_children("Answer_*", "OptionButton", true, false)[0].selected == pick_i, "the chosen slot survives the answer window's rebuild")
-	scene.answer_window.hide()
-	scene._open_answer(d_id)
-	await process_frame
-	var d_slots: Array = scene.find_children("Answer_*", "OptionButton", true, false)
-	check(d_slots.size() == 2, "a count-two reading offers two slots (%d)" % d_slots.size())
-	d_slots[1].select(1)
-	d_slots[1].item_selected.emit(1)
-	await process_frame
-	d_slots = scene.find_children("Answer_*", "OptionButton", true, false)
-	check(d_slots[0].selected == 0 and d_slots[1].selected == 1, "a later slot can be answered while an earlier one stays unknown")
-	d_slots[0].select(1)
-	d_slots[0].item_selected.emit(1)
-	await process_frame
-	d_slots = scene.find_children("Answer_*", "OptionButton", true, false)
-	check(d_slots[0].selected == 0 and scene.status.text.contains("already fills a slot"), "a duplicate slot is blocked with specific feedback and stays unknown")
-	scene.answer_window.hide()
+	Fields.set_evidence_field(scene, r_id, "pick:" + goods[2].id)
+	check(scene.board.nodes[r_id].answers.get(fact, {}).get("slots", []) == [goods[2].id], "a click on a face records who it names")
+	var d_fact: String = d_id.trim_prefix("e:")
+	var asked: Array = scene._report(d_fact).data.group
+	Fields.set_evidence_field(scene, d_id, "pick:" + asked[1])
+	Fields.set_evidence_field(scene, d_id, "pick:" + asked[0])
+	check(scene.board.nodes[d_id].answers[d_fact].positive == [asked[1], asked[0]], "a reading of two takes two")
+	Fields.set_evidence_field(scene, d_id, "pick:" + asked[0])
+	check(scene.board.nodes[d_id].answers[d_fact].positive == [asked[1]], "and a second click takes one back")
 	scene.queue_free()
 	await process_frame
 
-func _mouse(canvas, at: Vector2, pressed: bool) -> void:
+func _mouse(canvas, at: Vector2, pressed: bool, double: bool = false) -> void:
 	var event = InputEventMouseButton.new()
 	event.position = at
 	event.button_index = MOUSE_BUTTON_LEFT
 	event.pressed = pressed
+	event.double_click = double
 	canvas._gui_input(event)
 
 func check(okay: bool, label: String) -> void:

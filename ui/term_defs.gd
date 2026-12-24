@@ -129,6 +129,21 @@ const CONTROLS = [
 
 ## Tooltips the screens set themselves: buttons outside the action pane, and labels that mean
 ## different things in different places ("Talk to Agnes"). Wording as above (Michael, Dec 22).
+## The Workshop's mouse and key shortcuts: [what you do, what it does]. The Workshop's "?" shows them,
+## and the Diabologue's Workshop page lists the same ones (tools/test_workshop_menu.gd compares them).
+## DRAFT for Michael.
+const WORKSHOP_SHORTCUTS = [
+	["Double-click a card in your case", "open the tool it came from, or start a link"],
+	["Right-click a card", "see everything you can do with it"],
+	["Drag a card out to the left", "take it out of the Workshop"],
+	["Shift + drag", "select several cards; drag one to move them all"],
+	["Delete", "take out the cards you’ve selected"],
+	["Drag the background", "move around"],
+	["Mouse wheel", "zoom in or out"],
+	["Click a marker at the edge", "go to the cards it points to"],
+	["Esc", "cancel a link, or clear your selection"],
+]
+
 const TIPS = {
 	# Title, new case and script editor.
 	"title_tutorial": "Play a short, guided first case.",
@@ -202,7 +217,7 @@ const TIPS = {
 	"where_question": "Choose whose movements, and on which day.",
 	"where_place": "Choose the place to check.",
 	"where_person": "Show their profile.",
-	# The Case Workshop and its answer window.
+	# The Case Workshop.
 	"add_circumstantial": "See how someone has behaved (votes, nominations and more) and add it to your case as one card.",   # approved by Michael, Dec 22
 	"circ_face": "See how this person has behaved.",   # the Circumstantial Evidence panel: approved by Michael, Dec 22
 	"circ_toward": "Show only what they did toward one person.",
@@ -221,20 +236,15 @@ const TIPS = {
 	"all_cards": "Zoom out to show every card in the Workshop.",
 	"fit_case": "Zoom to the case you've selected.",
 	"file_case": "File this case so you can present it at the meeting. Filing again after a change updates it.",
-	"card_answer": "Answer what this card asks of you, or look at it closely.",
+	"card_open": "Open the tool that made this card, to look closer or change it.",   # DRAFT for Michael
+	"was_there": "A Hot reading means the Demon was with the Augur. Name who you think it was.",   # DRAFT for Michael
+	"workshop_shortcuts": "Mouse and key shortcuts for the Workshop.",   # DRAFT for Michael
 	"card_link": "Link this card to another: click here, then on the card it bears on.",
-	"facet_locked": "You haven't learned this about them yet.",
-	"facet_sync": "Add what you've learned about them since this card was made.",
-	"haunts_sync": "Add the haunts you've learned of since.",
-	"record_sync": "Add the sightings you've heard of since.",
 	"unmerge": "Split this back into its two cards.",
 	"doubt_report": "Doubt the report, rather than the reading it contradicts.",
-	"challenge_side": "Challenge the report as it reached you, or the reading it came from.",
-	"challenge_how": "How you think the reading went wrong.",
 	"why_not_mistaken": "Nothing in this script could have fooled this reading.",
 	"why_not_delusional": "This script has no Delusional burden.",
 	"why_not_relayed": "Only for the reading itself, not how it was passed on.",
-	"use_card": "Bring this card into the case, so your answers about it count.",
 	# The Diabologue and the tutorial.
 	"replay_tutorial": "Close the Diabologue and play the guided first case again.",
 	"note_drag": "Drag to move this note.",
