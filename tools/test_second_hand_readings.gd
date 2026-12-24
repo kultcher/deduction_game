@@ -120,6 +120,22 @@ func _heard_from() -> void:
 		check(all.size() == 3 and all.has(a.id) and all.has(b.id) and all.has(third[0].id), "told unnamed by two people, then named by a third: all three passed it on")
 		Mind.apply_info(w, l, r, e, 0.5, r.id)
 		check(_passers(l, eid).is_empty(), "and once the reader tells it, it's theirs")
+		# Each unnamed teller keeps their own times: one that afternoon, another that evening and again the day after.
+		l.ledger = blank.duplicate(true)
+		var phase: int = w.phase
+		w.phase = C.AFTERNOON
+		Mind.apply_info(w, l, r, e, 0.5, b.id, true)
+		w.phase = C.EVENING
+		Mind.apply_info(w, l, r, e, 0.5, third[0].id, true)
+		w.day += 1
+		Mind.apply_info(w, l, r, e, 0.5, third[0].id, true)
+		Mind.apply_info(w, l, r, e, 0.5, a.id, false, true)
+		var times: Dictionary = _passers(l, eid)
+		w.day = first_day
+		w.phase = phase
+		check([int(times[b.id].day), str(times[b.id].phase), times[b.id].has("last")] == [first_day, "afternoon", false]
+			and [int(times[third[0].id].day), str(times[third[0].id].phase), int(times[third[0].id].get("last", {}).get("day", -1))] == [first_day, "evening", first_day + 1]
+			and int(times[a.id].day) == first_day + 1, "named later, each unnamed teller keeps when they first and last said it")
 
 	# Private gossip, down the game's own path: it tells the reader's gift too, as the same receipt (Codex on #1376).
 	# The reader is made dead for the telling, as only a dead reader's name goes with a reading passed on.
