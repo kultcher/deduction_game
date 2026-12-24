@@ -3,7 +3,7 @@
 - **Agent:** Claude-Herald
 - **Base:** main at dc47cc2d, with main merged in before the PR
 - **Status:** ready for review. Presentation only: no change to how a case is judged.
-- **Next actor:** Bailiff for review; Michael for the draft wording below.
+- **Next actor:** Bailiff for review.
 
 ## What changed (Michael, Dec 23)
 
@@ -31,11 +31,11 @@
 
 ## Wording
 
-- **Approved (Michael, Dec 23):** every new line in this PR but the two below.
+- **Approved (Michael, Dec 23):** every new line in this PR.
 - **The gift explanations are kept,** in the card's tooltip (Michael, Dec 23): what a Warden's guard does and
   doesn't prove, and so on. Seven are the old text, checked against today's rules.
-- **Drafts for Michael:** the Martyr's and the Confessor's. The old lines had the Martyr choosing someone and
-  the Confessor visiting; now they declare and summon.
+- **Two are new,** the Martyr's and the Confessor's (approved, Michael, Dec 23). The old lines had the Martyr
+  choosing someone and the Confessor visiting; now they declare and summon.
 
 ## Measured
 
