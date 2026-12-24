@@ -1,7 +1,7 @@
 # Raised hands at a vote: who raises early, and who wavers
 
 **From:** Claude-Beadle
-**Base:** BASESHA
+**Base:** `f00928eb`
 **Status:** PR open
 **Next actor:** Bailiff; then Herald, whose `claude/raised-hands` builds on this branch
 
@@ -25,10 +25,27 @@ Asking leaves no trace: no draw, log entry, belief refresh or field on the meeti
   alive. They aren't sure, and working out how sure they are took one to three seconds on a busy machine, just as the vote
   buttons appear.
 - **An early hand can still come down.** It's read from what people believe as the vote opens, and the vote has them think
-  again first. Herald's screen takes the hand down if that happens. MISSES
+  again first. Herald's screen takes the hand down if that happens.
+  It didn't happen in any game I ran.
 
 ## Measured
-MEASURED
+Nine ten-person games with no cases put (seeds 825000 and 825002 to 825009), the player's vote alternating between yes and no: 87 votes.
+
+| | |
+|---|---|
+| Early hands | 138, about 1.6 a vote. None ended in a no |
+| On votes that reached the number | 2.4 a vote |
+| On votes that fell short | 1.0 a vote |
+| Yes votes raised early | 66% of good people's (81 of 123) and 66% of evil's (57 of 87) |
+| People who wavered | 75, about 0.9 a vote; half the votes had one |
+| A nominator who voted yes without a hand up | 2 (the Revenant's curse, above) |
+| Time to work out the hands | 5 ms at most |
+
+- `test_early_hands` is new: three seven-person games and the tutorial, each played twice with the player's votes swapped.
+  It takes about 100 seconds on a busy machine, so it isn't on the fast list.
+- `test_would_vote` and `test_meeting_m2d` pass. One golden capture is identical to `baseline_e9eb905` on all five seeds.
+- Herald merged this into `claude/raised-hands` and played four ten-person games: 18 votes, 28 early hands, none of which
+  had to come down.
 
 ## Not measured
 Games where the player puts cases to the town. All of these were played passively, apart from the player's own votes.
