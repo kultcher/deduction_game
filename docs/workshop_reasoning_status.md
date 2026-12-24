@@ -715,7 +715,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   tell went straight to their gift. → They answer the reading: owning the Mark (which counts), or denying it
   in words only, where calling the reader a liar costs them that reader's trust. For a pair or a
   group, "it isn't me, look at the other" joins the answers, there and in private. `test_podium_reading`.
-  (#PRNUM)
+  (#1362)
 - **2026-12-22 (a night's account isn't a reading; playtest 32927):** A Lamplighter's or Night Watch's
   account of a night was drawn as that night's reading: "0 others out that night" or "Nobody seen", and
   the card asked who else was out, or why. → It shows only what they said, and asks nothing. Weighing
