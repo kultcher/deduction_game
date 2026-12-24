@@ -3,10 +3,11 @@
 ## words only where the player reads them.
 extends RefCounted
 
+const GONE := "A card in this case is no longer on your board. Take it out."
 ## The judge's reason, by how it starts or what it holds -> what the player reads.
 const STARTS := {
 	"Connect evidence to the selected premise": "Link some evidence to this premise first.",
-	"Missing or changed original evidence": "A card in this case is no longer on your board. Take it out.",
+	"Missing or changed original evidence": GONE,
 	"No supported reading is presented": "Nothing in this case can be weighed. Add a card the town can judge.",
 	"Invalid reading challenge or missing grounds": "One of your challenges doesn't fit its reading. Change it, or remove it.",
 	"Tavern rumours are unattributed": "Tavern gossip can't be used in a case.",
@@ -36,6 +37,9 @@ const PLAIN := [
 	"This town's script has no such burden",
 ]
 
+## The codes LiveAssessment.prepare puts in front of a reason.
+const CODES := ["missing_card", "cyclic_argument", "argument_depth", "unknown_listener", "cover_unavailable", "invalid_venue"]
+
 
 ## `issues` as the player reads them, each once. An unexpected one is logged as it was, once a game.
 static func plain(g, issues: Array) -> Array:
@@ -46,10 +50,13 @@ static func plain(g, issues: Array) -> Array:
 			_log(g, str(issue))
 		if words not in out:
 			out.append(words)
+	if GONE in out:
+		out.erase(UNKNOWN)   # a card off the board also makes the case's sources differ: one cause, one line
 	return out
 
 
-static func _words(issue: String) -> String:
+static func _words(raw: String) -> String:
+	var issue: String = _uncoded(raw)
 	if PLAIN.any(func(p): return issue.begins_with(p)):
 		return issue
 	for start in STARTS:
@@ -60,6 +67,13 @@ static func _words(issue: String) -> String:
 	if "isn't supported yet (" in issue or issue.begins_with("Incomplete or invalid "):
 		return CARD
 	return UNKNOWN
+
+
+## Some of the judge's reasons come with their code in front ("missing_card: Missing or changed…", from
+## LiveAssessment.prepare). The reason itself is what's matched and shown (Codex on #1369).
+static func _uncoded(issue: String) -> String:
+	var at: int = issue.find(": ")
+	return issue.substr(at + 2) if at > 0 and issue.left(at) in CODES else issue
 
 
 static func _log(g, issue: String) -> void:
