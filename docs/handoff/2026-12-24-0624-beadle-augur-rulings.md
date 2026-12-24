@@ -66,6 +66,10 @@
 - An Augur lives longer and tells more, but over a third of what it learns is false, up from about a fifth.
 - Good won fewer games each time. 24 games are too few to say whether that's chance.
 
+- After those captures, two small fixes: the evening case in the sightings hint below (Codex on #1404), and a comment moved.
+  `test_fixes_crowd_augur_lovers_pan` covers the first; neither touches what anyone in town does.
+- The board's sightings hint now finds evening sightings for an evening reading.
+
 ## Not measured
 Games with a player.
 

@@ -1128,8 +1128,8 @@ static func augur_sightings(view: Dictionary, card: Dictionary) -> String:
 	var Solver = preload("res://workshop/solver.gd")
 	var augur: String = str(card.get("source", ""))
 	var day: int = int(card.get("observed_at", {}).get("day", -1))
-	# (Daytime sightings are "location" cards in the case view.)
-	var mine: Array = view.get("cards", []).filter(func(c): return str(c.get("kind", "")) in ["location", "sighting"] and str(c.get("source", "")) == "player" and int(c.get("observed_at", {}).get("day", -2)) == day)
+	# (Sightings by day are "location" cards in the case view, and those of an evening "evening" ones.)
+	var mine: Array = view.get("cards", []).filter(func(c): return str(c.get("kind", "")) in ["location", "evening", "sighting"] and str(c.get("source", "")) == "player" and int(c.get("observed_at", {}).get("day", -2)) == day)
 	var names: Array = []
 	var unknowns: int = 0
 	var placed: bool = false
