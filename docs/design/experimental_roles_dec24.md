@@ -140,7 +140,9 @@ afterwards. It has to be done before any of the three leaves the experimental sc
 **Before any of them leaves the experimental script:**
 - **Questions 5 to 14** still need short answers here: what the judge learns from it (Lantern), hint families, script tags and caps, Burdens,
   how it meets the other night walkers, and what the player can do with it.
-- **The Diviner and the Wakeman together.** In 21 ten-person games with no player, good won 13 with the Dowser and Night Watch, 13 with only
-  the Diviner swapped in, 12 with only the Wakeman, and 8 with both. Chance alone would give a drop like
-  that about one time in six. **They may share a script** (Michael, Dec 24).
-- **A broken Wakeman** is now right one time in four, with something useless (Michael, Dec 24; section 2).
+- **The Diviner and the Wakeman may share a script** (Michael, Dec 24). In 21 ten-person games with no player, good won 13 with the Dowser and
+  Night Watch, 13 with only the Diviner swapped in, 12 with only the Wakeman, and 8 with both. Chance alone would give a drop
+  like that about one time in six.
+- **A broken Wakeman won't always be wrong** (Michael, Dec 24), so nobody can simply turn its answer round. Some of the time the
+  Storyteller shows something true but useless, such as a well-trusted person who wasn't out. Built at one time in
+  four, which is Seneschal's suggested rate, not Michael's (section 2).

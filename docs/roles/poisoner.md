@@ -73,6 +73,9 @@ town's side in place of evil's.
 
 ## The order of the night
 
+The official order for every script is in [DESIGN.md](../../DESIGN.md#time), under "Night order" (Michael, Dec 24). There the
+Poisoner strikes third, before the Demon chooses. That's built only for scripts with an Augur. On the others, it still goes:
+
 1. Last night's poison wears off.
 2. The Sexton may toll the bell.
 3. The Demon chooses its victim, then the Poisoner chooses its own.
@@ -200,7 +203,7 @@ kill.
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 6 | The Poisoner chooses before the Demon, on every script, and the Demon leans well away from killing someone just poisoned: 4 off its list (Dec 24). | Built for scripts with an Augur (#1404). On the rest, the Demon still chooses first, and the Poisoner is told whom it will kill and picks someone else. | Beadle |
+| 6 | The Poisoner chooses before the Demon, on every script, and the Demon avoids killing whoever it chose (Dec 24: "We can just invert who steers around who"). | Built in part. With an Augur on the script, the Poisoner goes first and the Demon only leans away, by 4 (#1404). On the rest, the Demon chooses first, and the Poisoner is told whom it will kill and picks someone else. | Beadle |
 
 *Rows 1 and 2, on town-wide sightings and sparing someone kept poisoned, are built (#1300). So is row 3, on what evil hears in
 private (Dec 24, #1380), and row 4, on keeping a Night Watch or a Confessor poisoned (Dec 24).*

@@ -120,12 +120,29 @@ it means the game must teach its own way of thinking and make evidence very read
   the Augur that night, after the meeting (stamped as of that day's evening; that night's poison
   breaks it; Michael, Dec 23), the Executor's reading in the
   morning after its charge dies.
-- **With an Augur on the script** (Michael, Dec 23; `World.poison_comes_first`): from the second night the Poisoner
-  strikes, then the Augur learns, then the Demon chooses its kill. On any other script the Demon chooses first.
-- **Night order:** walkers are placed, then readings, then the demon's kill
-  (`C.INFO_BEFORE_KILL`, true; false gives BotC's kill-first order). Our dead can't speak,
-  so a victim's last reading only reaches the town through a Medium. A night is one
-  instant; timing within it isn't modelled.
+- **Night order** (Michael, Dec 24: the official list; `World.resolve_night`). It's a fixed order. A new role joins one of
+  these steps, or gets its own.
+  1. Last night's poison wears off.
+  2. The Sexton may toll the bell, which stops Minion powers.
+  3. The Poisoner strikes.
+  4. The Augur learns.
+  5. The Demon chooses its victim.
+  6. Everyone else chooses where to go: Warden, Night Watch, Wakeman, Medium, Confessor.
+  7. Everyone walks.
+  8. The Warden's guard and the player's ward go up.
+  9. The other gifts give their readings.
+  10. The Demon's kill happens.
+  11. People learn what they saw from windows and in the street.
+  - **Today step 3 comes in its place only with an Augur on the script,** dealt or not, and from the second night
+    (`World.poison_comes_first`; #1404). Otherwise the Demon chooses first, the Poisoner then picks someone else, and
+    the poison lands after everyone has walked, before the guard goes up. Beadle is bringing the list's order to every script.
+  - **Who steers around whom** (Michael, Dec 24: "We can just invert who steers around who"): the Demon will avoid killing
+    whoever the Poisoner chose, in place of the Poisoner avoiding the Demon's victim. Not built yet: on Augur scripts it
+    leans away by 4 instead.
+  - **Readings come before the kill** (`C.INFO_BEFORE_KILL`, true; false gives BotC's kill-first order). Our dead can't
+    speak, so a victim's last reading only reaches the town through a Medium.
+  - **The list is the order things are decided and take effect.** To the townsfolk a night is one instant: nobody can say
+    what came before what.
 - Night 0 is "the night before you arrived" in all player-facing text. The demon kills
   from night 1. The experimental Breathstealer can make its first visit on night 0, not
   its first kill. Spoken references to nights use ordinals ("the second night").
