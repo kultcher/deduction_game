@@ -415,6 +415,9 @@ const ROLES = {
 		"desc": "Each night after the first Demon kill, visits an unvisited Demon victim's hearth, or revisits the most recent victim. Learns something they knew but never shared, if anything new remains."},
 	"nightwatch": {"name": "Night Watch", "align": "good", "kind": "info", "night_walk": true,
 		"desc": "Each night, watches one block and learns who moved through it. Is out on that block."},
+	# Placeholder name and wording (Michael, Dec 24).
+	"wakeman": {"name": "Wakeman", "align": "good", "kind": "info", "night_walk": true,
+		"desc": "Each night, walks to one block and learns of one person who was out there, or one who wasn't. Is out on that block."},
 	"psychologist": {"name": "Psychologist", "align": "good", "kind": "info",
 		"desc": "Each night (not the night before you arrived), learns either two statements they heard directly that day (at least one of which was a lie or misreading), or that none of the eligible statements they heard that day were false."},
 	"registrar": {"name": "Registrar", "align": "good", "kind": "info",
@@ -455,12 +458,12 @@ const ROLES = {
 
 ## The script: what may be in play in a case. No duplicates.
 const GOOD_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "diviner", "dowser", "executor", "gravedigger", "lamplighter",
-	"magistrate", "martyr", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "sexton", "surveyor", "veteran", "warden"]
+	"magistrate", "martyr", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "sexton", "surveyor", "veteran", "wakeman", "warden"]
 const MINION_ROLES = ["brute", "changeling", "poisoner", "revenant", "scion"]
 const EVIL_ROLES = ["demon", "daykiller", "breathstealer", "vindictus", "brute", "changeling", "poisoner", "revenant", "scion"]
 ## Gifts that produce readings to share.
 const INFO_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "diviner", "dowser", "executor", "gravedigger", "hearthwitch",
-	"lamplighter", "magistrate", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "surveyor"]
+	"lamplighter", "magistrate", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "surveyor", "wakeman"]
 ## Setup protection: at least two start-knowledge gifts and one strong identifier.
 const START_ROLES = ["archivist", "clerk", "surveyor", "rumormonger"]
 const IDENTIFIER_ROLES = ["seer", "diviner", "dowser", "gravedigger", "augur", "registrar"]
@@ -529,7 +532,7 @@ const HINT_PACKAGES = {
 	"affairs": {"roles": ["magistrate", "surveyor", "rumormonger"], "name": "a gift of the town's affairs",
 		"card": "the town's affairs",
 		"text": "My gift deals in the town's affairs: its streets, its quarrels and its whispers."},
-	"night_sight": {"roles": ["seer", "nightwatch", "lamplighter", "hearthwitch", "monitor", "medium"], "name": "a night-sight gift",
+	"night_sight": {"roles": ["seer", "nightwatch", "wakeman", "lamplighter", "hearthwitch", "monitor", "medium"], "name": "a night-sight gift",
 		"card": "night sight",
 		"text": "My gift shows me things in the dark hours."},
 	"the_dead": {"roles": ["gravedigger", "medium", "executor", "martyr"], "name": "a gift of the dead",
@@ -550,7 +553,7 @@ const HINT_PACKAGES = {
 	"chosen": {"roles": ["registrar", "seer", "confessor"], "name": "a searching gift",
 		"card": "searching",
 		"text": "My gift lets me look into whomever I choose."},
-	"against_dark": {"roles": ["nightwatch", "lamplighter", "psychologist", "sexton"], "name": "a gift of light against the dark",
+	"against_dark": {"roles": ["nightwatch", "wakeman", "lamplighter", "psychologist", "sexton"], "name": "a gift of light against the dark",
 		"card": "light against dark",
 		"text": "My gift brings to light what the night would keep hidden."},
 	"conquer_death": {"roles": ["medium", "martyr", "warden"], "name": "a gift that cheats death",

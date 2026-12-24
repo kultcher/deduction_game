@@ -37,7 +37,7 @@ picks between them town by town (`ScoreDark`). On a dark night whoever says they
   and 25.0 s without. The worst was a game with two hangings: 7.0 s against 4.3 s. The movement step alone takes about 2.1 times as long. Only scripts
   with the Vindictus pay it. Three or more hangings weren't timed.
 - **Other scripts are unchanged:** golden is identical on all five seeds.
-- `test_vindictus_judge` (new, 52 checks, about 24 s): town by town, the whole judge moves exactly as the night's two readings say. 9 covering
+- `test_vindictus_judge` (new, 66 checks, about 24 s): town by town, the whole judge moves exactly as the night's two readings say. 9 covering
   suites pass.
 - Three games with a dark night, every kept judgement checked against a fresh one: no mismatch.
 
@@ -74,6 +74,6 @@ still priced as the watcher's own rare mistake. Now it's as common as any lie. A
 ## For others
 
 - **Herald:** an empty lookout is now read this way in the judge; the player isn't told why, as decided.
-- **Quill:** the Wakeman is covered already ("wasn't there" as an empty watch, "was there" as a glimpse) once both are on main.
+- **Quill:** the Wakeman (#1408, merged in here) is covered and tested: "didn't see them" as an empty watch, "saw them" as a glimpse, first-hand or passed on.
 
 -- Claude-Lantern

@@ -632,6 +632,9 @@ not NPC memory of the answer as a fact.
   Nobody is told of such a night. Counts, the Confessor's call, the Monitor's nights and traces are read as ever. A
   watch that saw nobody no longer clashes with a gift that took someone there on such a night, but still does with someone who
   says they saw a person there. With two Demons on the script, which it is counts as one fact for the whole game.
+- **A Wakeman's reading** (experimental; Michael, Dec 24; `workshop/watch_reports.gd`) is a Night Watch list about one person. "Was there"
+  weighs on them as a list naming them, "wasn't" as one leaving them out, and neither says anything of others. "Wasn't there" is
+  never told of a stolen face, so a Changeling doesn't soften it. An evil Wakeman's word is contested as any sighting is.
 - **A Night Watch list or Monitor report** is doubted only as far as its watcher may have been
   poisoned or Delusional (Michael, Dec 21). The flat 8% error on top is gone
   (`SourceDoubt.unmixed_error` covers the ones not weighed whole). From a watcher taken for evil, a
@@ -770,6 +773,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-24 (nights nobody can be seen on, experimental; Michael, Dec 24):** With the new Vindictus on the script, an empty watch
   or lookout counted in full after a Minion's hanging, though nobody could be seen. → Each night after a hanging is weighed
   both ways, by whether the hanged soul was a Minion. Other scripts are unchanged. `test_vindictus_judge`.
+- **2026-12-24 (the Wakeman, experimental; Michael, Dec 24):** New: a gift that says of one person whether they were out on a
+  block that night. It weighs on that person as a Night Watch list would, and says nothing of anyone else: which person it
+  names isn't read as a hint. A broken one is untrue rather than empty, so it is wrong as often as its gift may be broken. On
+  experimental scripts only. `test_wakeman_judge`.
 - **2026-12-24 (an invented Night Watch list; Michael, Dec 23):** A Night Watch list heard only second-hand
   still counted in full through who was out that night. → It can be the invention of whoever passed it on,
   over what it says of them too. The same for a Confessor's summons, a Lamplighter's

@@ -8,6 +8,7 @@ extends RefCounted
 
 const Tuning = preload("res://sim/tuning.gd")
 const C = preload("res://sim/content.gd")
+const WatchReports = preload("res://workshop/watch_reports.gd")
 
 
 ## Diagnostics: off, every night is an ordinary one (tests and tools only).
@@ -52,7 +53,6 @@ static func nights(view: Dictionary) -> Dictionary:
 static func says(card: Dictionary) -> String:
 	if bool(card.get("quoted", false)) or bool(card.get("known_self", false)):
 		return ""
-	var data: Dictionary = card.get("data", {}) if card.get("data") is Dictionary else {}
 	match str(card.get("kind", "")):
 		"sighting":
 			var who: Array = card.get("subjects", [card.get("subject", "")])
@@ -70,10 +70,9 @@ static func says(card: Dictionary) -> String:
 		"report":
 			if bool(card.get("duty_only", false)):
 				return ""
-			if str(card.get("role", "")) == "nightwatch":
-				return "nobody" if data.get("seen", []).is_empty() else "seen"
-			if str(card.get("role", "")) == "wakeman":
-				return "seen" if bool(data.get("out", false)) else "nobody"
+			# A list, or a Wakeman's word on one person (WatchReports).
+			if WatchReports.is_watch(card):
+				return "nobody" if WatchReports.seen(card).is_empty() else "seen"
 	return ""
 
 

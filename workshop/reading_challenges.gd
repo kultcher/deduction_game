@@ -1,5 +1,6 @@
 ## Player-raised questions about a report. Never consult referee truth.
 extends RefCounted
+const WatchReports = preload("res://workshop/watch_reports.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Solver = preload("res://workshop/solver.gd")
 const Domain = preload("res://workshop/world_domain.gd")
@@ -280,7 +281,7 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 			# listener's own, against it). Lie calls only (Michael, Dec 21; playtest 73956).
 			if not conflict and challenge.mode == "lying" and str(report.get("role", "")) == "lamplighter" and report.get("data", {}).has("count"):
 				conflict = not alone.worlds.is_empty() and alone.movement_ok and LiveFactors.count_ruled_out(view, report, grounds + [report], str(listener.get("id", "")))
-			if conflict and attribution != "transmission" and report.get("role", "") in ["nightwatch", "warden", "medium", "lamplighter"]:
+			if conflict and attribution != "transmission" and report.get("role", "") in ["nightwatch", "wakeman", "warden", "medium", "lamplighter"]:
 				var duty_probe: Dictionary = report.duplicate(true)
 				duty_probe["duty_only"] = true
 				var duty_together = Solver.solve(view, grounds + [duty_probe], {}, {}, listener.knowledge)
@@ -659,8 +660,8 @@ static func _outing_poison_chance(view: Dictionary, listener: Dictionary, night:
 		var blk: String = str(c.get("block", ""))
 		if c.get("kind", "") == "sighting":
 			who = c.get("subjects", [c.get("subject", "")])
-		elif c.get("kind", "") == "report" and str(c.get("role", "")) == "nightwatch" and c.get("data") is Dictionary:
-			who = c.data.get("seen", [])
+		elif WatchReports.is_watch(c):
+			who = WatchReports.seen(c)
 			blk = str(c.data.get("block", blk))
 		for x in who:
 			var xs: String = str(x)
@@ -796,8 +797,8 @@ static func poisoner_candidates(view: Dictionary, report: Dictionary, value: Dic
 		var blk: String = str(c.get("block", ""))
 		if c.get("kind", "") == "sighting" and int(c.get("night", -1)) == night:
 			seen = c.get("subjects", [c.get("subject", "")])
-		elif c.get("kind", "") == "report" and c.get("role", "") == "nightwatch" and int(c.get("night", -1)) == night:
-			seen = c.get("data", {}).get("seen", [])
+		elif WatchReports.is_watch(c) and int(c.get("night", -1)) == night:
+			seen = WatchReports.seen(c)
 			blk = str(c.get("data", {}).get("block", blk))
 		for person in seen:
 			var key: String = "%s:%d" % [person, night]

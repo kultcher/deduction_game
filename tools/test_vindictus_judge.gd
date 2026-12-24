@@ -100,7 +100,9 @@ func _run() -> void:
 	_nobody(lookout, "an empty lookout")
 	_seen(saw)
 	_listed()
-	_passed_on(empty)
+	_wakeman()
+	_passed_on(empty, func(b: float) -> Dictionary: return _card("list", {"kind": "report", "source": watcher, "role": "nightwatch", "data": {"block": block, "seen": [seen]}, "broken_chance": b}), "list")
+	_passed_on(_wake(false), func(b: float) -> Dictionary: return _wake(true, b), "word as a Wakeman")
 	_other(empty, count)
 	_two_demons(empty, saw)
 	_martyr()
@@ -203,11 +205,22 @@ func _other(empty: Dictionary, count: Dictionary) -> void:
 	check(not LiveActivity.factors(v, [before], {})[0].has("dark_mix"), "nor is a night with no hanging before it")
 
 
+func _wake(out: bool, b: float = 0.0) -> Dictionary:
+	return _card("wake", {"kind": "report", "source": watcher, "role": "wakeman", "data": {"block": block, "who": seen, "out": out}}.merged({"report_error": b} if b > 0.0 else {}))
+
+
+## A Wakeman speaks of one person: "didn't see them" is what a dark night always brings, and "saw them" can't be sound then.
+func _wakeman() -> void:
+	check(DarkNights.says(_wake(true)) == "seen" and DarkNights.says(_wake(false)) == "nobody", "a Wakeman's word is a glimpse, or a watch in vain")
+	_nobody(_wake(false), "a Wakeman who didn't see them")
+	_said(_wake(true, 0.05), 0.05, "a Wakeman who saw them, broken 5 in 100")
+
+
 ## A list heard only second-hand is its passer's invention where they're evil (#1406), and in the dark an evil soul's word is
 ## as common as on any night, whoever the list's reader is.
-func _passed_on(empty: Dictionary) -> void:
+func _passed_on(empty: Dictionary, seeing: Callable, what: String) -> void:
 	var by: Dictionary = {other: {"day": 3, "phase": "evening"}}
-	var first: Dictionary = _card("list", {"kind": "report", "source": watcher, "role": "nightwatch", "data": {"block": block, "seen": [seen]}, "broken_chance": 0.05})
+	var first: Dictionary = seeing.call(0.05)
 	var second: Dictionary = first.duplicate(true)
 	second["passed_by"] = by
 	var own: PackedFloat64Array = _scores(_with(view, "vindictus"), [first])
@@ -221,14 +234,14 @@ func _passed_on(empty: Dictionary) -> void:
 	var theirs: Array = _group(func(t): return _minion(t) and int(t.evil) & w == 0 and int(t.evil) & p != 0)
 	var sound: Array = _group(func(t): return _minion(t) and int(t.evil) & p == 0)
 	var lie: float = own[lied[0]] / blind[lied[0]]
-	check(not theirs.is_empty() and theirs.all(func(i): return near.call(on[i], lie * blind[i])), "an honest watcher's list, passed on by an evil soul: as common in the dark as the watcher's own lie")
+	check(not theirs.is_empty() and theirs.all(func(i): return near.call(on[i], lie * blind[i])), "an honest watcher's %s, passed on by an evil soul: as common in the dark as the watcher's own lie" % what)
 	check(theirs.all(func(i): return on[i] > 5.0 * own[i]), "where heard from the watcher it would have been a rare mistake")
 	check(sound.all(func(i): return near.call(on[i], own[i])), "passed on by an honest one, it's as first-hand")
 	var none: Dictionary = empty.duplicate(true)
 	none["passed_by"] = by
 	var a: PackedFloat64Array = _scores(_with(view, "vindictus"), [empty])
 	var b: PackedFloat64Array = _scores(_with(view, "vindictus"), [none])
-	check(_group(_minion).all(func(i): return near.call(a[i], b[i])), "\"I saw nobody\", passed on: it says nothing in the dark, whoever made it up")
+	check(_group(_minion).all(func(i): return near.call(a[i], b[i])), "\"I saw nobody\", passed on (%s): it says nothing in the dark, whoever made it up" % what)
 
 
 ## Which Demon it is, is one fact for the whole game: a night someone was seen on after a Minion's hanging bears on every

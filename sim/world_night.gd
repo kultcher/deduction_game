@@ -96,6 +96,10 @@ func resolve_night() -> void:
 		var s_watch: String = ScriptedCase.night_choice(self, "watch")
 		if s_watch != "":
 			watch_block = s_watch
+	wake_block = ""
+	var wakeman = living_with_role("wakeman")
+	if wakeman != null and not wakeman.is_evil():
+		wake_block = C.role_def("wakeman").pick_targets(self, wakeman, Mind)
 	var medium = living_with_role("medium")
 	var medium_t = ""
 	if medium and not medium.is_evil():
@@ -355,6 +359,8 @@ func _night_movement(poison_t: String, kill_t: String, watch, watch_block: Strin
 			_walk(m, by_id[poison_t].home_block, "poisoning %s" % by_id[poison_t].name)
 	if watch and watch_block != "":
 		_walk(watch, watch_block, "keeping the night watch")
+	if wake_block != "":
+		_walk(living_with_role("wakeman"), wake_block, "walking the Wakeman's round")
 	if warden and warden_t != "":
 		# The Warden stands guard at the door, so it can be seen (and hunted).
 		_walk(warden, by_id[warden_t].home_block, "guarding %s" % by_id[warden_t].name)
@@ -940,7 +946,7 @@ func _receive_info(n, watch_block: String, medium_t: String = "", lamp = null, c
 	var rdef = C.role_def(r)
 	if rdef == null:
 		return
-	entry = rdef.generate_reading(self, n, {"watch_block": watch_block, "medium_t": medium_t, "lamp": lamp, "confessor_t": confessor_t, "confessor_loc": confessor_loc}, Mind)
+	entry = rdef.generate_reading(self, n, {"watch_block": watch_block, "wake_block": wake_block, "medium_t": medium_t, "lamp": lamp, "confessor_t": confessor_t, "confessor_loc": confessor_loc}, Mind)
 	if entry.is_empty():
 		return
 	var s_read: Dictionary = ScriptedCase.reading(self, n)

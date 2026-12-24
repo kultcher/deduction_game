@@ -12,6 +12,7 @@ const Live = preload("res://game/workshop_canvas.gd")
 const Canvas = preload("res://workshop/canvas_model.gd")
 const Editor = preload("res://ui/live_case_workshop.gd")
 const Mind = preload("res://sim/mind.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
 var checks := 0
 var fails := 0
 
@@ -31,6 +32,12 @@ func _init() -> void:
 func _account(role: String) -> Dictionary:
 	if role in ["lamplighter", "nightwatch"]:
 		return FixtureSeeds.search_deal(func(g): return _told(g, role, [0]), 10)
+	if role == "wakeman":   # experimental, so it needs a script with it
+		return FixtureSeeds.search_deal(func(g): return _told(g, role, [0]), 10, FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_COUNT, func():
+			var s = ScriptDef.default_script()
+			s.town = s.town.map(func(r): return "wakeman" if r == "nightwatch" else r)
+			s.forced = ["wakeman"]
+			return s)
 	for seed_v in range(FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_FROM + FixtureSeeds.SEEDS_COUNT):
 		var deal = Game.new()
 		deal.detailed_logging = false
@@ -54,8 +61,26 @@ func _told(g, role: String, nights: Array) -> Dictionary:
 					return {"g": g, "n": n, "fact": fact}
 	return {}
 
+## Beside their own claim of the gift, the account of its work doesn't make them evil: a Wakeman's was read as a Night
+## Watch's, two gifts for one person, and went from 48% to certain (stand-in review of #1408).
+func _convicts(g, n, role: String, number: int) -> void:
+	var claim: int = GameBoard.add_card(g, {"kind": "claim", "role": role, "source": n.id, "subject": [n.id], "day": 1, "phase": 1, "text": "%s claims the %s." % [n.name, role]})
+	var ids: Array = [claim, number].map(func(k): return "e:" + str(Live.Evidence.normalize_card(g.board[k - 1]).id))
+	var chance := func(cards: Array) -> float:
+		var board = Canvas.new(Live.view(g))
+		var top: String = board.selected
+		board.nodes[top].conclusion = {"type": "evil", "target": n.id, "at": board.view.alignment_epoch}
+		for id in cards:
+			board.connect_cards(id, top)
+		var r: Dictionary = Live.test_juror(g, board.compile(top))
+		return float(r.listener.chance) if r.get("ready", false) else -1.0
+	var alone: float = chance.call([ids[0]])
+	var both: float = chance.call(ids)
+	check(alone > 0.0 and both > 0.0 and both < alone + 0.1, "%s: claiming the gift and telling of its round doesn't convict them (%.2f, then %.2f)" % [role, alone, both])
+
+
 func _run() -> void:
-	for role in ["lamplighter", "nightwatch", "medium", "sexton"]:
+	for role in ["lamplighter", "nightwatch", "wakeman", "medium", "sexton"]:
 		var found: Dictionary = _account(role)
 		check(not found.is_empty(), "a real %s tells of a night out on their gift's work" % role)
 		if found.is_empty():
@@ -72,6 +97,7 @@ func _run() -> void:
 		var node_id: String = "e:" + card_id
 		var card: Dictionary = editor._report(card_id)
 		check(card.get("duty_only", false), "%s: it's read as an account, not a reading" % role)
+		check(str(card.get("role", "")) == role, "%s: of their own gift's work (%s)" % [role, card.get("role", "")])
 		var lay: Dictionary = editor.canvas.CardLayout.evidence_layout(editor.canvas, node_id)
 		check(lay.els.is_empty() and not lay.text.is_empty() and n.name in " ".join(PackedStringArray(lay.text)), "%s: the card says only where they were: %s" % [role, " ".join(PackedStringArray(lay.text))])
 		var body: String = "\n".join(PackedStringArray(editor.canvas.body(node_id)))
@@ -85,6 +111,7 @@ func _run() -> void:
 		board.nodes[node_id].answers[card_id] = {"positive": [], "slots": []}
 		var emptied: Dictionary = Live.test_juror(g, board.compile(root_id))
 		check(plain.get("ready", false) and JSON.stringify(plain) == JSON.stringify(emptied), "%s: an empty answer left on it changes nothing in how the case is judged (%s)" % [role, plain.get("category", plain.get("issues", ""))])
+		_convicts(g, n, role, number)
 		editor.queue_free()
 		await process_frame
 	print("Duty account card: %d checks, %d failures" % [checks, fails])

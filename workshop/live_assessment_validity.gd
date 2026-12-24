@@ -2,6 +2,7 @@
 ## the chain's preloads and shared constants (split from `workshop/live_assessment.gd`; part
 ## of LiveAssessment's inheritance chain).
 extends RefCounted
+const WatchReports = preload("res://workshop/watch_reports.gd")
 
 const Chronology = preload("res://workshop/chronology.gd")
 const Tuning = preload("res://sim/tuning.gd")
@@ -16,7 +17,7 @@ const Solver = preload("res://workshop/solver.gd")
 const Jury = preload("res://workshop/jury.gd")
 const Domain = preload("res://workshop/world_domain.gd")
 const C = preload("res://sim/content.gd")
-const ROLES = ["surveyor", "rumormonger", "diviner", "dowser", "clerk", "archivist", "seer", "nightwatch", "warden", "gravedigger", "veteran", "lamplighter", "medium", "martyr", "sexton", "psychologist", "chronicler", "augur", "magistrate", "executor", "registrar", "monitor", "confessor"]
+const ROLES = ["surveyor", "rumormonger", "diviner", "dowser", "clerk", "archivist", "seer", "nightwatch", "wakeman", "warden", "gravedigger", "veteran", "lamplighter", "medium", "martyr", "sexton", "psychologist", "chronicler", "augur", "magistrate", "executor", "registrar", "monitor", "confessor"]
 ## Gifts whose readings mean something only where a town says which evil soul is the Demon: without it a Diviner's "no
 ## Minion" would clear the Demon too (Codex on #1408), and a Seer's "yes" would hold nowhere (Beadle on #782).
 const IDENTITY_GIFTS = ["archivist", "diviner", "seer", "gravedigger", "chronicler", "augur", "executor", "registrar"]
@@ -61,6 +62,8 @@ static func reading_valid(receipt: Dictionary, ids: Array, modifiers: Array) -> 
 		return _count_valid(data.get("count"), 4 if rdef.count_mode == "blocks" else (ids.size() - 1))
 	elif rdef != null and rdef.shape == "NIGHT_ROUTE":
 		return data.get("block") in C.BLOCKS and data.get("seen") is Array and (data.seen.is_empty() or _seen_valid(data.seen, ids)) and receipt.source not in data.seen
+	elif rdef != null and rdef.shape == "NIGHT_SPOT":
+		return data.get("block") in C.BLOCKS and data.get("who") in ids and data.who != receipt.source and data.get("out") is bool and receipt.observed_at.phase == "night"
 	elif rdef != null and rdef.shape == "PING":
 		if not _group_valid(data.get("pair"), ids) or data.pair.size() != 2 or receipt.source in data.pair:
 			return false

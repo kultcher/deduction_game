@@ -173,7 +173,7 @@ static func _mentions(card: Dictionary) -> Array:
 			out.append(v)
 	var data = card.get("data", {})
 	if data is Dictionary:
-		for key in ["pair", "group", "seen", "nbrs", "trio", "target", "executed", "guarded", "nominator", "nominee"]:
+		for key in ["pair", "group", "seen", "nbrs", "trio", "target", "executed", "guarded", "nominator", "nominee", "who"]:
 			var v = data.get(key)
 			if v is Array:
 				out.append_array(v)
@@ -207,8 +207,8 @@ static func _linked_counterparts(view: Dictionary, full: Dictionary, card_id: St
 			var subjects: Array = []
 			if card.get("kind", "") == "sighting":
 				subjects = card.get("subjects", [card.get("subject", "")])
-			elif card.get("kind", "") == "report" and card.get("role", "") == "nightwatch":
-				subjects = card.get("data", {}).get("seen", [])
+			elif WatchReports.is_watch(card):
+				subjects = WatchReports.seen(card)
 			for subj in subjects:
 				var key = "%s:%d" % [subj, night]
 				var claim_id: String = citations.get(key, "")
@@ -252,7 +252,7 @@ static func _salience(card: Dictionary, focus: Dictionary, listener: Dictionary,
 
 ## Gift readings (always), and those that count only in a live game.
 const GIFT_ROLES = ["surveyor", "rumormonger", "diviner", "dowser", "clerk", "archivist", "seer"]
-const LIVE_GIFT_ROLES = ["nightwatch", "gravedigger", "veteran", "lamplighter", "medium", "martyr", "sexton", "chronicler",
+const LIVE_GIFT_ROLES = ["nightwatch", "wakeman", "gravedigger", "veteran", "lamplighter", "medium", "martyr", "sexton", "chronicler",
 	"augur", "magistrate", "executor", "registrar", "warden", "monitor", "confessor", "psychologist"]
 ## Readings that count evil over a group or pair: they bear on anyone's odds through the
 ## fixed evil count, even people they don't name.
@@ -323,7 +323,7 @@ static func direct_checks(view: Dictionary, case_data: Dictionary, knowledge: Di
 		if card.kind == "report" and card.role == "lamplighter" and self_id in case_data.answers.get(card.id, {}).get("positive", []) and not was_out:
 			objections.append("Your answer to %s says I was out, but I know I was home." % card.id)
 			fatal = true
-		var says_out: bool = (card.kind == "sighting" and self_id in card.get("subjects", [card.subject])) or (card.kind == "report" and card.role == "nightwatch" and self_id in card.data.seen)
+		var says_out: bool = (card.kind == "sighting" and self_id in card.get("subjects", [card.subject])) or (WatchReports.is_watch(card) and self_id in WatchReports.seen(card))
 		if says_out and not was_out:
 			# Kept in the weighing (not rejected): the listener's own knowledge that they were
 			# home makes it evidence about whoever told it, a lie or a failed gift
