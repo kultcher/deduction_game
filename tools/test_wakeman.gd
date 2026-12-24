@@ -54,6 +54,16 @@ func _run() -> void:
 	var own: Array = wm.info_log.filter(func(e): return e.get("role", "") == "wakeman")
 	check(own.size() == 2 and own.all(func(e): return e["true"]), "a true reading each night of a real game: %s" % [own.map(func(e): return e.text)])
 	check(own.all(func(e): return str(wm.history.get(w.time_key(int(e.day), 3), "")) == "night:" + str(e.data.block)), "and it was out on that block")
+	var rdef = C.role_def("wakeman")
+	var last: Dictionary = own[-1]
+	last["shared"] = false
+	check(rdef.withholds_night_sightings(wm, int(last.day), Mind) != "" and rdef.withholds_night_sightings(wm, 99, Mind) == "", "it holds back a name it hasn't told, for that night only")
+	# Asked where it was, before it shares readings: the block, one refusal, and no name.
+	wm.claimed_role = "wakeman"
+	wm.max_tier = 3
+	var asked: Dictionary = Mind.answer_night(w, wm, int(last.day))
+	var words: Array = asked.lines.map(func(l): return str(l.text))
+	check(asked.lines.size() == 2 and words.all(func(t): return not (w.by_id[last.data.who].name in t)), "asked where it was: %s" % [words])
 	var good: Array = w.living_good().filter(func(n): return n != wm)
 	var demon = w.by_id[w.demon_id]
 	var st = w.storyteller
