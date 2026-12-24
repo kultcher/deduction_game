@@ -19,6 +19,9 @@ const C = preload("res://sim/content.gd")
 const UITheme = preload("res://ui/theme.gd")
 const CourtroomStage = preload("res://ui/courtroom_stage.gd")
 const BlockPanel = preload("res://ui/block_panel.gd")
+const VoteHands = preload("res://ui/vote_hands.gd")
+const GameSettings = preload("res://ui/game_settings.gd")
+const MindVote = preload("res://sim/mind_vote.gd")
 
 const STEP = 0.5          # seconds per seat as the hand goes round
 const IN = 0.24           # how far a yes voter steps in (fraction of the ring radius)
@@ -29,6 +32,7 @@ const OUT = 0.1           # how far a no voter pulls back
 ## screen draws as before, and an ultrawide one draws the 1080p ring in the middle of its wider
 ## stage (Herald, Dec 19: release readiness, the ultrawide centre stage).
 const RING_WIDEST = 1.75
+const HAND = 0.34         # a raised hand's icon, as a part of the voter's height
 const DUSK_ARRIVAL = 1.2  # seconds the town gathers in the ring before the first speaker
 const VOTE_MARK = "Votes to execute "   # the tally's narration: what's said after it waits for the count
 const MEETING_HEADER = "the town meeting"   # GameMeeting._start_meeting's header ("Day N: the town meeting")
@@ -40,6 +44,7 @@ var _pending_key = ""
 var _vote_hint = ""   # captured before the count: never infer it from the final result
 var _t = -1.0                # hand position in seats along the order; -1 = idle
 var _counted = 0             # how many seats along the order have been counted
+var hands = VoteHands.new()  # who has a hand up (docs/design/voting.md, step 1; Michael, Dec 23)
 var _offset = {}             # id -> current step (-1 back .. +1 in)
 var _target = {}
 var _hits: Array = []        # {rect, id}
@@ -86,6 +91,7 @@ func set_game(game) -> void:
 	_callouts = {}
 	_callout_on = {}
 	_explaining = false
+	hands.clear()
 	stage.reset()
 	set_process(false)
 	queue_redraw()
@@ -160,6 +166,7 @@ func _on_stage_finished() -> void:
 		var res: Dictionary = _deferred
 		_deferred = {}
 		_start(res)
+	_open_hands()
 	queue_redraw()
 	if not animating() and not stage.busy():
 		settled.emit()
@@ -263,12 +270,14 @@ func refresh() -> void:
 	if results.size() < _seen_results:
 		_seen_results = 0  # a new meeting
 		_res = {}
+		hands.clear()
 		_reset_steps()
 	var pend: Dictionary = m.get("pending", {})
 	var pk = "" if pend.is_empty() else "%s>%s" % [pend.get("by", ""), pend.get("nominee", "")]
 	if pk != "" and pk != _pending_key:
 		_vote_hint = g.vote_requirement_text()
 		_res = {}
+		hands.clear()
 		_reset_steps()
 		_t = -1.0
 	_pending_key = pk
@@ -278,8 +287,19 @@ func refresh() -> void:
 			_deferred = results.back()   # count once the speakers before it are done
 		else:
 			_start(results.back())
+	_open_hands()
 	_show_block()
 	queue_redraw()
+
+## Once the vote is the player's to cast and nobody's speaking, those who are sure raise their hands. The player can
+## watch, or vote at once.
+func _open_hands() -> void:
+	var pend: Dictionary = g.w.meeting.get("pending", {}) if g != null else {}
+	if g == null or g.state != "nomination" or not pend.get("proceeded", false) or stage.busy() or counting() or hands.is_open():
+		return
+	hands.still = GameSettings.reduced_motion()
+	hands.open(MindVote.early_hands(g.w))
+	set_process(true)
 
 func finish() -> void:
 	if not _deferred.is_empty():
@@ -294,6 +314,7 @@ func finish() -> void:
 	for id in _target:
 		_offset[id] = _target[id]
 	_t = -1.0
+	hands.finish(_voted_yes())
 	set_process(false)
 	_count_done()
 	queue_redraw()
@@ -310,7 +331,12 @@ func _start(res: Dictionary) -> void:
 		_count_done()   # nothing to count: what was said after the tally comes forward now
 		return
 	_t = 0.0
+	hands.still = GameSettings.reduced_motion()
+	hands.count(res["order"], _voted_yes(), MindVote.wafflers(g.w, res), STEP)
 	set_process(true)
+
+func _voted_yes() -> Array:
+	return _res["yes"] + (["player"] if _res["player_yes"] else [])
 
 func _count_next() -> void:
 	var id: String = _res["order"][_counted]
@@ -323,6 +349,7 @@ func _count_next() -> void:
 		Sfx.cue(self, "vote")   # a token into the pot, so the count is heard (Michael, Dec 7; coin, Dec 20)
 
 func _process(delta: float) -> void:
+	hands.advance(delta)
 	if _t >= 0.0:
 		_t += delta / STEP
 		while _counted < _res["order"].size() and _t >= _counted:
@@ -336,7 +363,7 @@ func _process(delta: float) -> void:
 		var nxt = move_toward(cur, _target[id], delta * 4.0)
 		_offset[id] = nxt
 		moving = moving or not is_equal_approx(nxt, _target[id])
-	if _t < 0.0 and not moving:
+	if _t < 0.0 and not moving and not hands.moving():
 		set_process(false)
 	queue_redraw()
 
@@ -445,6 +472,7 @@ func _draw_person(id: String, foot: Vector2, h: float, is_nominee: bool, is_nomi
 		_label(foot + Vector2(0, fs + 4), "You", fs, yes and counted, counted and not yes)
 		if yes:
 			_token(foot + Vector2(h * 0.38, -h * 0.25), _yes_number(id), fs)  # beside the candle, clear of the nominee
+		VoteHands.draw_hand(self, foot + Vector2(-h * 0.36, -h * 0.28), h * HAND, hands.size_of(id))
 		_hits.append({"rect": cr, "id": ""})
 		return
 	var n = g.w.by_id[id]
@@ -467,6 +495,7 @@ func _draw_person(id: String, foot: Vector2, h: float, is_nominee: bool, is_nomi
 	_label(foot + Vector2(0, fs + 4), n.name, fs, yes, counted and not yes, C.npc_color(id))
 	if yes:
 		_token(rr.position + Vector2(rr.size.x / 2.0, -fs * 0.6), _yes_number(id), fs)
+	VoteHands.draw_hand(self, rr.position + Vector2(rr.size.x * 0.5 + h * 0.36, h * 0.1), h * HAND, hands.size_of(id))
 	# A bubble keeps clear of the standee and its name plaque below it.
 	var plaque_w: float = _font.get_string_size(n.name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + fs * 1.2
 	_heads[id] = rr.merge(Rect2(foot.x - plaque_w / 2.0, foot.y, plaque_w, fs * 1.9))
@@ -672,7 +701,11 @@ func _tally_text() -> String:
 			var o: String = _res["order"][j]
 			if (o == "player" and _res["player_yes"]) or o in _res["yes"]:
 				count += 1
-		lines.append("Votes to execute: %d" % count)
+		if animating():
+			# A hand leaves the first number for the second as it's counted (Michael, Dec 23).
+			lines.append("Hands up: %d        Votes counted: %d" % [hands.up_among(_res["order"].slice(_counted)), count])
+		else:
+			lines.append("Votes to execute: %d" % count)
 		lines.append(_vote_hint if _vote_hint != "" else "Minimum votes: %d" % _res["threshold"])
 		if not animating():
 			lines.append({"on_block": "%s goes on the block." % g.w.by_id[_res["nominee"]].name,
@@ -682,6 +715,8 @@ func _tally_text() -> String:
 		else:
 			lines.append("Counting... (click to finish)")
 	else:
+		if hands.is_open():
+			lines.append("Hands up: %d" % hands.up_among(_seats()))
 		lines.append(g.vote_requirement_text())
 	return "\n".join(PackedStringArray(lines.filter(func(x): return x != "")))
 
