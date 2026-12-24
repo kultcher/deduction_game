@@ -349,6 +349,8 @@ func begin(id: String, name: String) -> void:
 	_portrait_frame(PORTRAIT_FRAME)
 	_set_puppet(id)
 	portrait.texture = puppet_host.texture() if puppet_host != null else _expression_texture(id, "neutral")
+	if puppet_host != null:
+		puppet_host.set_mood("neutral")   # the same puppet may still wear the last talk's mood
 	_seat_portrait()
 	speaker.text = name
 	name_rule.visible = name != ""
@@ -435,7 +437,8 @@ func _expression_texture(id: String, expression: String) -> Texture2D:
 func set_expression(expression: String) -> void:
 	_build()
 	if puppet_host != null:
-		return   # a puppet has no expressions yet
+		puppet_host.set_mood(expression)
+		return
 	var texture = _expression_texture(person_id, expression)
 	if portrait.texture == texture:
 		return

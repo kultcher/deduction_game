@@ -3,7 +3,7 @@
 ##   xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/art/puppet_capture.gd -- \
 ##       <out_dir> [stepped|smooth|still] [seconds] [scene] [speaker id] [quiet]
 ## "quiet" leaves her silent throughout (a puppet with no mouth shapes yet); "gestures" has her
-## talk in four bursts and play each gesture once (ui/paper_puppet.gd play_gesture), named on
+## talk in four bursts and play its gestures (ui/paper_puppet.gd play_gesture), named on
 ## screen as it plays.
 ## She talks from 1 s to 4 s and from 5.5 s to 7.5 s. Deterministic: 1/30 s a frame. No simulation.
 extends SceneTree
@@ -16,7 +16,7 @@ const RENDER_SCALE = 0.6
 const LINE = "Thou wert at the mill the second night? Then thou saw'st what I saw, and said nothing of it."
 const TALK = [[1.0, 4.0], [5.5, 7.5]]
 const DEMO_TALK = [[0.6, 3.0], [4.2, 6.6], [8.2, 10.8], [12.4, 14.4]]
-const DEMO_GESTURES = [[1.3, "nod"], [4.6, "tilt"], [12.9, "shrug"]]
+const DEMO_GESTURES = [[1.3, "nod"], [4.6, "brows"], [8.8, "nod"], [12.9, "brows"]]
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -77,8 +77,8 @@ func _run() -> void:
 		puppet.talking = not quiet and talk_windows.any(func(w): return t >= w[0] and t < w[1])
 		if demo:
 			for g in DEMO_GESTURES:
-				if t >= g[0] and not played.has(g[1]):
-					played[g[1]] = true
+				if t >= g[0] and not played.has(g[0]):
+					played[g[0]] = true
 					puppet.play_gesture(g[1])
 		if mode != "still":
 			puppet.advance(1.0 / FPS)

@@ -5,12 +5,31 @@
 ## moves with, and how it bends, sways, blinks or glances. Then:
 ##   godot --headless --path . --script res://tools/art/build_puppet_cut.gd -- edda nisha
 ## writes ui/puppets/<id>.tscn. Everyone moves as Michael asked on Dec 22: talking with a slight bob,
-## blinks, glances and a slow idle; no nod, tilt or shrug.
+## blinks, glances and a slow idle; and as of Dec 24, moods, a brow raise and a small nod.
 extends SceneTree
 
 const BODY_AT = Vector2(512, 1519)
+## What each face is like at rest, so a mood can take it out first (see ui/paper_puppet.gd), and how strongly
+## they show one: reserved people a little less, theatrical ones a little more (docs/cast_expression_guide.md).
+const FACES = {
+	"agnes": {"resting_smile": Vector2(20, 11), "resting_knit": -9.0},
+	"bart": {"mood_scale": 0.9, "moustache": 1.0},
+	"constance": {"resting_smile": Vector2(-7, 0)},
+	"dorian": {"resting_knit": -11.0, "mood_scale": 1.1},
+	"edda": {"resting_smile": Vector2(12, 14), "resting_knit": -6.0},
+	"fenwick": {"resting_smile": Vector2(11, -9), "resting_knit": -12.0, "mood_scale": 1.1, "moustache": 1.6},
+	"greta": {"resting_knit": -8.0},
+	"hollis": {"resting_knit": -3.0, "mood_scale": 0.9, "moustache": 1.0},
+	"isolde": {"resting_knit": -3.0},
+	"jory": {"resting_smile": Vector2(9, 6), "resting_knit": -8.0, "mood_scale": 1.1},
+	"kiran": {"resting_smile": Vector2(10, 8), "moustache": 1.0},
+	"lian": {"resting_smile": Vector2(9, 6), "mood_scale": 0.9},
+	"merrin": {"resting_smile": Vector2(3, 1), "resting_knit": -2.0, "mood_scale": 1.15},
+	"nisha": {"mood_scale": 0.9},
+	"odette": {"resting_smile": Vector2(11, 8)},
+}
 const SETTINGS = {"head_sway": 0.6, "body_sway": 0.2, "stepped": false, "tempo": 0.75, "mouth_rate": 7.0,
-	"blink_every": Vector2(3.0, 7.0), "line_gestures": false, "talk_nod": 0.0, "talk_bob": 4.0, "breeze": 0.7,
+	"blink_every": Vector2(3.0, 7.0), "line_gestures": true, "talk_nod": 0.0, "talk_bob": 4.0, "breeze": 0.7,
 	# A share of how far each iris may go (the manifest's `gaze`), always back toward the viewer.
 	"gaze_range": Vector2(0.55, 0.3), "gaze_back": 0.0}
 ## Rest, small, open, wide, oh: weighted toward the small ones, so the wide shapes are accents.
@@ -36,6 +55,9 @@ func _build(id: String) -> void:
 	root.set_script(load("res://ui/paper_puppet.gd"))
 	for k in SETTINGS:
 		root.set(k, SETTINGS[k])
+	for k in FACES.get(id, {}):
+		if k != "moustache":
+			root.set(k, FACES[id][k])
 	var body = Node2D.new()
 	body.name = "Body"
 	body.position = BODY_AT
@@ -73,6 +95,8 @@ func _build(id: String) -> void:
 			# The rig's breeze peaks at 2.25 times the amount.
 			s.set_meta("bend", {"root_px": _v(l.bend.root) - at, "reach_px": l.bend.reach,
 				"amount": l.bend.degrees / 2.25, "stiffness": 45.0})
+		if l.name == "moustache":   # it curves with the mouth in a mood
+			s.set_meta("smile", FACES[id].get("moustache", 1.0))
 		if l.has("jaw"):            # a beard or tuft that drops as the mouth opens
 			s.set_meta("jaw", l.jaw)
 		if l.has("sway"):           # hangs and swings stiffly, like an earring

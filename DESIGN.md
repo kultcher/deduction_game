@@ -1738,9 +1738,9 @@ current balance results. **[watch]**
   highlights their home, workplace, visible icon and known haunts. Block areas, streets, signs,
   lots and cottage spots live in the editable scene `ui/map_layout/map_layout.tscn`.
 - **Daytime conversations** (`ui/day_conversation_view.gd`): a visual-novel view with the
-  speaker's portrait in five expressions (neutral, warm, harsh, concerned, sorrowful) and
-  paced lines. When a line files evidence, a small numbered card marks it and points
-  to the board. Talks and searches in a building or the Town Hall sit in its interior; homes and
+  speaker as a paper puppet and paced lines. The puppet's face takes on the line's mood (neutral,
+  warm, harsh, concerned, sorrowful), and now and then they nod or raise their brows. When
+  a line files evidence, a small numbered card marks it and points to the board. Talks and searches in a building or the Town Hall sit in its interior; homes and
   crime scenes keep the blurred map.
 - **Headline notices** (`ui/headline_overlay.gd`): dawn, nightfall, deaths, nominations,
   executions, curses, burned totems and the end of the case, shown one at a time over the
