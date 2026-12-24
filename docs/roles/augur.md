@@ -190,7 +190,12 @@ since its first reading comes that night. A Hot doesn't make it hurry.
 everyone good it shared a building with that morning and afternoon. If one of them has publicly claimed the Augur, they
 get all of it. It only counts when the Demon was really there, so a Marked soul's Hot or a broken one tells it nothing.
 
-**Killing it.** A public claim is worth 4.0, as a Seer's is. A Hot on the Demon adds 1.0.
+**If that leaves only one person it could be, they're that night's first target** (`Evil.augur_target`; Dec 23), ahead of
+everyone on the Demon's list. The usual reasons to spare someone still hold: they're the person framed as the Demon, a ward
+was promised them that night, their gift is being kept poisoned, or an attack on them has failed and would again. A claim of the Augur counts the same whether it was made before the town or told to evil in
+private.
+
+**Killing it.** A claim is worth 4.0, as a Seer's is. A Hot on the Demon adds 1.0, shared as above.
 
 **Poisoning it.** The same 4.0 applies, plus some luck. The poison spoils the
 *next* day's reading.
@@ -237,13 +242,14 @@ into the code, not in `tuning.gd`.
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | If the Demon can work out who the Augur is, it becomes the first target (Nov 22). When a Hot leaves only one person who could be the Augur, they're the first target (Dec 23). | Decided, not built yet. A Hot adds only 1.0, even when just one person was with the Demon. A claimed Seer or Dowser, at 4.0, still comes first. An Augur who has claimed as well reaches 5.0. | Beadle |
 | 2 | Not ruled | Its first reading comes too late for the day 1 meeting, and a Hot gives it no push to speak up. The Demon hears of a Hot at once, so the Augur can die before telling anyone. Michael accepted that risk (Nov 22): better too weak than too strong. | Michael |
 | 3 | Not ruled | A nominee who was there on a **Warm** points at the others in the building, just as on a Hot. But a Warm may come from the Demon being elsewhere on the block. | Beadle |
 | 4 | To check in play: is Hot still too strong? | I found no playtest with an Augur in it. | Michael |
 | 5 | Poison that lands on the night the Augur learns breaks that reading (Dec 23). The card drops its last sentence, about poison. | The poison of the night *before* breaks it. The Augur learns before the Poisoner acts, so that the Demon can hear of a Hot before choosing its victim. | Beadle, with Lantern (the judge) |
-| 6 | Nobody spends both free parts of a day at home (Dec 23). | It can happen. Someone off work stays in on 15% of mornings and 25% of evenings, never in the afternoon. So the groundskeeper, the miller, the water carrier and the net mender, who work afternoons, are home for both about 1 day in 27. **Not settled:** an Augur who doesn't work mornings still gets no reading on the 15% of mornings it stays in. | Beadle; Michael for the Augur |
+| 6 | Not ruled | Someone who stays in on a free morning goes out that evening, so nobody is home for both (Dec 23; #1377). But an Augur who doesn't work mornings still gets no reading on the 15% of mornings it stays in. | Michael |
 | 7 | Not ruled | An Augur hanged that evening, or turned by the Revenant's curse, still learns its last day. If the learning is the ability, it would be dead, or evil, before it could. | Michael |
+
+*Row 1, on the Augur evil can work out, is built (Dec 24, #1380).*
 
 **Building #5.** Today the Demon chooses after the Augur learns, and the Poisoner after the Demon, so as not to waste poison
 on that night's victim. If poison is to break the reading, those can't all hold. *(Proposed; Beadle has checked that it
