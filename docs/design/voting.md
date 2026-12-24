@@ -40,10 +40,17 @@ Read from the code at `8eb0f311` (`sim/mind_vote.gd`, `sim/world_meeting.gd`, `s
 **Votes don't press on other voters.** A good person never looks at the count. The only pressure from the town is from what
 was said before the vote.
 
-**Evil does watch the count.** It joins a vote against a good person once that vote is within two of passing, and otherwise
-votes yes 35% to 55% of the time to look natural. It always votes for its own frames, and against a good nominee while a
-teammate is on the block. It protects teammates, though a Demon may join a vote on its own Minion that will pass anyway.
-Unless breaking cover is worth it, it votes as its good self would.
+**Strong trust in the nominee** blunts the town's talk and the player's yes, but never the evidence.
+
+**Evil does watch the count,** and works out who is still to vote.
+- **What it wants:** to hang its own frames, or a good nominee while a teammate is on the block. It joins a vote against a
+  good person once the votes counted, leaving out the player's, are within two of the usual threshold. That ignores whoever
+  is on the block, so it can pile onto a vote that still won't put anyone there. Otherwise it wants a yes 35% to 55% of the
+  time, to look natural. It protects teammates, though a Demon may join a vote on its own Minion that will pass anyway.
+- **What it does:** where its good self would vote differently, it votes as its good self unless breaking cover is worth it.
+  It breaks cover more readily when its vote could decide things.
+- **Fixed votes:** evil votes no on the Demon, unless a Scion could take over. An evil nominator votes yes on a good nominee
+  of its own. If it spoke up for someone at that meeting it votes no, unless it's saving its Demon.
 
 **Afterwards:** the nominee trusts yes-voters less, and people who voted the same way trust each other a little more. A
 vote changes nobody's view of who is guilty.
@@ -92,7 +99,8 @@ How committed someone is comes from their suspicion, their Confidence and their 
 
 **Who waffles.** Michael suggested the people in range of the "almost voted the other way" lines. That range is wider than
 it sounds: in 32 votes from six test games it took in about 7 votes in 10, because the game only ever gives the line to the
-closest voter. *(Proposed)* Use the closest fifth or so, about two people a vote in a ten-person town.
+closest voter. **Aim for about one waffler a vote (Michael, Dec 23).** In the same votes, that's roughly the closest tenth
+of voters in a ten-person town.
 
 ---
 
@@ -176,6 +184,8 @@ comes last. It would need new constants, which are Michael's to approve.
 
 ## 10. What else a dropped vote touches *(proposed)*
 
+- **It draws less attention from evil.** Voting to hang an evil soul makes someone more of a threat when the Demon picks a
+  victim, so dropping out spares them that.
 - **It counts as a no** in the record, the nomination card and the Revenant's curse.
 - **It earns no warmth.** Today the nominee, and the others who voted no, trust a no-voter a little more. Someone who lowered
   a hand only for tactics hasn't stood up for anyone.
@@ -188,19 +198,19 @@ comes last. It would need new constants, which are Michael's to approve.
 
 ## 11. Lines
 
-Someone who drops out says why, in the same bubbles and within the same limit of three. **Drafts for Michael**, one stock
-wording each. Herald would write the voices.
+Someone who drops out says why, in the same bubbles and within the same limit of three. **Michael approved these stock
+wordings (Dec 23).** Herald writes the voices, and those go to Michael as drafts.
 
-| When | Draft |
+| When | Line |
 |---|---|
-| Drops out, and has already accused their suspect in public | "That's enough for {nominee} without me. I'm saving my hand for {suspect}." |
-| Drops out, and hasn't named anyone | "There are votes enough already. There's another I'd sooner see up there." |
+| Drops out, and has accused their suspect in public, today or before | "That's enough for {nominee} without me. I'm saving my hand for {suspect}." |
+| Drops out, and has never accused them in public | "There are votes enough already. There's another I'd sooner see up there." |
 | Votes yes only to put someone on the block | "It's not {nominee} I'd choose, but somebody must answer for this today." |
 | Goes over the line with the room | "I wasn't sure. But so many of you are." |
 | Falls back with nobody else committed | "I'd thought to vote for it, but I'll not stand alone in this." |
 
-**Naming the suspect is an accusation.** The town hears it and weighs it, and the player learns whom to nominate next. *(Proposed)*
-So a voter names their suspect only if they've already accused them in public.
+**Naming the suspect is an accusation.** The town hears it and weighs it, and the player learns whom to nominate next. So a
+voter names their suspect only if they've already accused them in public, on this day or an earlier one (Michael, Dec 23).
 
 ---
 
@@ -219,8 +229,9 @@ nominee said yes, days with nobody hanged, and who won.
 
 ---
 
-## 13. Open questions for Michael
+## 13. Still to settle
 
-1. **Naming the suspect** when dropping out: only if they've already accused them in public (recommended), always, or never?
-2. **Waffling:** the closest fifth of voters (recommended), or the wider range?
-3. **The five draft lines** in section 11.
+- **How big a gap is "substantial"?** Beadle is counting how often each size would come up. Michael decides once that's in.
+- Everything marked *(proposed)* above.
+
+**Settled by Michael, Dec 23:** when a voter names their suspect, how many people waffle, and the lines in section 11.
