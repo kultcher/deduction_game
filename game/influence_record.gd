@@ -58,7 +58,7 @@ func presentation(w, listener, claim: Dictionary, direct: Array, before: Diction
 			continue
 		seen[subject] = true
 		var row := details.duplicate()
-		row.merge({"listener": listener.id, "subject": subject, "claim": claim.type,
+		row.merge({"listener": listener.id, "subject": subject, "claim": preload("res://sim/deduction.gd").spoken_type(claim),
 			"before": before.get(subject, 0.0), "after": Mind.susp(listener, subject),
 			"evil": w.by_id[subject].is_evil()})
 		add(w, "presentation", row)

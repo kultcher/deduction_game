@@ -9,9 +9,10 @@ It records **current behaviour**, not proposals. Design intent and history live 
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
 **Last verified:** 8 December 2026, against `main` at `fab62b4a`. Readings heard only
-second-hand (section 2): 24 December 2026, against `a0799bd3`. Where cards ask their questions (section 3):
-24 December 2026, against `dc47cc2d`. The premise menu (section 1): 23 December
-2026, against `4e789129`. A night's account asks nothing
+second-hand (section 2): 24 December 2026, against `168bf0e7`. One premise to a tab (section 5):
+24 December 2026, against `main` with #1378 and #1383. Where cards ask their questions (section 3):
+24 December 2026, against `dc47cc2d`. The premise menu and "holds a Burden"
+(section 1): 24 December 2026, against `f00928eb`. A night's account asks nothing
 (section 3): 22 December 2026, against `37c293fd`. What a Warden's
 save is worth (section 4): 22 December 2026, against `a8bf2917`. A lying Lamplighter's spare
 counts (section 4): 22 December 2026, against `main` with #1262. What a Revenant's curse
@@ -46,8 +47,9 @@ would give. A pure refactor with identical behaviour needs no entry.
 ## Quick answers
 
 1. **Premises matter unevenly.** Alignment premises centre a case on their subject.
-   “Suspicious” also halves the stored case's joint weight and adds pressure. “Marked” and
-   “carries a hidden burden” add the player's word as a secret claim. “Readings don't fit
+   “Suspicious” also halves the stored case's joint weight and adds pressure. “Holds a
+   Burden” adds the player's word that X holds it, as strong as the case's own new evidence
+   plus a small push. “Readings don't fit
    together” creates a group reading challenge. “Was turned” mainly changes the scoped
    question the listener answers.
 2. **Attention now reaches belief, but never removes a card.** Every held card still counts,
@@ -69,9 +71,9 @@ would give. A pure refactor with identical behaviour needs no entry.
 ## 1. Premises: which ones matter?
 
 The player-facing premise menu is `LIVE_TYPES` less `OFF_MENU` in `ui/live_case_workshop.gd`: evil,
-suspicious, good, Demon, hidden burden, turned, and Marked, plus supporting evidence with no
-claim. “Is not the Demon” and “readings don't fit together” came off the menu on Dec 23 (Michael);
-a premise that already holds one keeps it, and old cases still evaluate as below. Other conclusion types still exist
+suspicious, good, Demon, turned, and holds a Burden, plus supporting evidence with no
+claim. “Is not the Demon” and “readings don't fit together” came off the menu on Dec 23 (Michael), and
+“holds a Burden” replaced “is Marked” and “carries a hidden burden”; a premise that already holds one keeps it, and old cases still evaluate as below. Other conclusion types still exist
 internally for direct claims, challenges, and saved cases; they are not all Workshop
 premises.
 
@@ -86,8 +88,9 @@ applicable), and the claim recorded against the player's track record.
 | **Is good** | Centres on the subject. | Good track-record claim. If agreement is at least 0.5, it can steer protection preference toward the subject. |
 | **Is the Demon** | Centres on the subject, like “evil”. | Asks the narrower Demon question in the scoped assessment; evil-leaning track-record claim. It does not make the same cards weigh more than under “evil”. |
 | **Is not the Demon** (off the menu) | Centres on the subject. | Asks the narrower clearing question. No protection preference and no alignment track-record entry. |
-| **Is Marked** | No centring. Adds a “player's word” secret claim at the player's credibility, and that claim sits as context beside readings naming the subject. | Secret track-record claim. If the subject already claimed Marked, the player's word is scaled by 0.70 so endorsement is not an independent witness. |
-| **Carries a hidden burden** | Same player-word mechanism as Marked. The menu currently offers the hidden burden Delusional. | Secret track-record claim; no centring. |
+| **Holds a Burden** | No centring. Names X and one of the script's burdens (`workshop/burden_case.gd`). When the case is heard, two joint judgements say how far its new cards move that listener's chance that X is the holder. The word then counts by itself for only a small push from the player's credibility (about 3% to 5% at the usual credibility), and at the case's full strength as context beside readings, nights and claims that name X or anyone else who has claimed a burden. A group that holds or reads one of the case's new cards gets the push alone, so nothing counts twice. If the case's own cards argue against X, there is no word at all. | Backing one claimant tells against the others. Secret track-record claim. Answered as “is Marked” was, except the Delusional, answered as “carries a hidden burden” was. |
+| **Is Marked** (off the menu) | No centring. Adds a “player's word” secret claim at the player's credibility, and that claim sits as context beside readings naming the subject. | Secret track-record claim. If the subject already claimed Marked, the player's word is scaled by 0.70 so endorsement is not an independent witness. |
+| **Carries a hidden burden** (off the menu) | Same player-word mechanism as Marked. | Secret track-record claim; no centring. |
 | **Readings don't fit together** (off the menu) | No centring. Compiles into a group reading challenge over the subject's linked readings. | The chosen cause routes blame: lying toward the reader, impairment toward Poisoner candidates, Delusional toward clearing the reader. A challenge the evidence rejects can cost rapport. |
 | **Was turned** | No centring, player-word card, protection preference, or track-record entry. | Changes the scoped historical question, reply, and presentation rapport check. |
 | **Supporting evidence** | No claim and no centring target of its own. Its linked cards enter the root case. | Organisation only. |
@@ -692,7 +695,15 @@ teller.
 
 ## 5. Interlinked premises
 
-There are two link shapes that get called interlinking:
+**A player can't make these any more (Michael, Dec 23).** Each Workshop tab holds one case with exactly one premise
+(`CanvasModel.one_premise`, on in the live editor), so there's no second premise to link. They remain in:
+
+- **Cases filed before tabs.** A filed case keeps its nested form, and is still judged as below.
+- **Drafts from before tabs.** They open as one tab a premise (`split` in `workshop/canvas_tabs.gd`). A supporting
+  premise's cards are linked straight into the main one, and it also gets its own tab. A filed case opened
+  without its saved canvas is flattened the same way (`rebuild`).
+
+The two link shapes that got called interlinking:
 
 - **Supporting premise → root premise.** The supporting branch's cards are endorsed and
   enter the root case. The supporting conclusion is assessed as a scoped claim, and the
@@ -727,17 +738,20 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Slated / not built
 
-- **Helper text for interlinked premises:** slated as a clarity change only. As of the
-  verified base, the canvas has the “given <premise>” link label, but no extra helper text
-  on the cards explaining that the link is organisational rather than conditional.
+- **Helper text for interlinked premises:** no longer needed. Players can't link premises since Workshop tabs
+  (section 5).
 - **Full conditional Test-juror reporting** for a premise → card link remains later work in
-  `BACKLOG.md`. It would need new juror machinery.
+  `BACKLOG.md`. It would need new juror machinery, and a way to make such a link, which tabs took away.
 
 ## Change log
 
 - **2026-12-24 (a reading heard only second-hand; Michael, Dec 23; seed 3003):** A reading someone passed
   on was taken as its reader's own words, so evil's invention for the dead was blamed on the dead. →
   Where everyone who passed it on is evil, it says nothing of its reader. `test_second_hand_readings`. (#1376)
+- **2026-12-24 (one premise to a tab; Michael, Dec 23):** A Workshop could hold several premises, linked to each
+  other or to cards. → Each tab holds one case with one premise, so premises can't be linked. Old drafts are split,
+  a tab each, and cases already filed are judged as they were. Weighing is unchanged. `test_workshop_tabs`,
+  `test_canvas_tabs`. (#1378, #1383)
 - **2026-12-24 (what evil hears in private counts as in public; Michael, Dec 23):** Evil kept a separate list, worth up to 3
   points, for what it was told in private, and a Hot on the Demon only added a little to whoever was near it. → A gift told in
   private weighs as a claimed one, a suspicion as an accusation (for the Demon only), and nothing else told in private
@@ -1050,3 +1064,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - 2026-12-24, a simpler gold outline (Michael, Dec 23): every unmade choice was tried and graded to see whether it
   would change the case, which froze the Workshop for seconds. → It shows wherever a choice can matter, with no
   grading. No belief changes. Verified with `test_case_choices`.
+- 2026-12-24, "X holds a Burden" (Michael, Dec 23): "is Marked" and "carries a hidden burden" counted only the
+  player's credibility, however good or poor the case, and backing one claimant did nothing to a rival. → One premise
+  for any burden on the script, as strong as the case's new evidence plus a small push from the player's word, and
+  counted against anyone else who claims a burden. The two old premises are off the menu and still evaluate.
+  Verified with `test_holds_burden`.

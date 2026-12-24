@@ -113,6 +113,7 @@ test_headline_clouds
 test_hint_caption
 test_hint_cards
 test_hint_families
+test_holds_burden
 test_home_refusals
 test_honest_forgetting
 test_honest_mistake
@@ -366,6 +367,7 @@ test_workshop_refusals
 test_workshop_regressions
 test_workshop_remaining
 test_workshop_secrets
+test_workshop_tabs
 test_workshop_tuning_probe
 test_workshop_ui_selection
 test_workshop_vote_and_alibi

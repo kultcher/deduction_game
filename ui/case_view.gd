@@ -62,6 +62,7 @@ var theory_label: Label
 var conf_opt: OptionButton:
 	get: return profile.conf_opt
 var hidden_check: CheckBox
+var staged_elsewhere: Array = []   # and those only in another of its tabs
 var staged: Array = []        # board cards currently in the Case Workshop (marked on the board)
 var workshop                  # ui/workshop_drawer.gd
 var trace_solver              # ui/trace_solver_panel.gd
@@ -784,7 +785,9 @@ func add_to_workshop(num: int) -> void:
 func open_workshop(num: int = 0) -> void:
 	visible = true
 	workshop.open(0.5)
-	if num > 0:
+	if num > 0 and num <= g.board.size() and g.board[num - 1].has("workshop_case"):
+		workshop.editor.tabs.open_filed(num)   # "Update case #4 in the Workshop first"
+	elif num > 0:
 		add_to_workshop(num)
 
 func open_workshop_profile(person_id: String, facet: String = "home_work") -> void:
@@ -818,8 +821,10 @@ func open_workshop_whereabouts(question: Dictionary) -> String:
 func _refresh_staged() -> void:
 	if workshop == null or workshop.editor == null or g == null:
 		staged = []
+		staged_elsewhere = []
 	else:
 		staged = workshop.editor.board_numbers()
+		staged_elsewhere = workshop.editor.other_numbers()
 	if board != null:
 		board.queue_redraw()
 

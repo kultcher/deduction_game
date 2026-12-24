@@ -799,9 +799,12 @@ The meeting's `present` is the same act in public.
   width. Double-click, drag or right-click adds a card; dragging it back out (or
   right-click) removes it, with one step of undo. Double-clicking a card on the sheet opens the tool
   it was made in, or starts a link; its other actions are on its right-click menu, and a "?" lists the
-  shortcuts (Michael, Dec 23). Clear Workshop takes everything off,
+  shortcuts (Michael, Dec 23). Each case has its own tab, with exactly one premise (`ui/workshop_tabs.gd`;
+  Michael, Dec 23): "+" starts another, a tab can be duplicated or closed, and Filed cases opens any filed
+  case as it was. On the board, a solid dot marks a card in the open tab and a hollow ring one that's only in
+  another. Clear Workshop takes everything off the open tab,
   and Undo restores only what that removal took, preserving cards, links, and filings
-  made since (#1295). Add Premise, Add Profile Info and Solver Tools (Circumstantial
+  made since (#1295). Add Profile Info and Solver Tools (Circumstantial
   Evidence, Trace Solver, Whereabouts Solver) sit beside the title, the view buttons along the
   bottom, and each premise files its own case (Michael, Dec 22).
 - **Filed cases** wait in a fold-up tray under the grid and pin to the board where
@@ -842,8 +845,9 @@ and Nov 3 (`docs/archive/legacy_retirement_plan.md`): there are no link template
 
 The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd`):
 - **Premise:** a conclusion about a person or a piece of evidence. Supported types
-  (`LiveAssessment.CONCLUSIONS`): evil, good, the Demon, not the Demon, Marked,
-  suspicious, a modifier holder, doesn't hold their claimed gift (off the menu; saved
+  (`LiveAssessment.CONCLUSIONS`): evil, good, the Demon, not the Demon,
+  suspicious, holds a Burden (any burden on the script; it replaced "is Marked" and "carries a hidden
+  burden", Michael, Dec 23), Marked and a hidden burden's holder (off the menu; saved cases still evaluate), doesn't hold their claimed gift (off the menu; saved
   cases still evaluate), lied, truthful, misled, unreliable, and "was turned by the curse"
   (Michael, Nov 20: "these reports conflict" was removed, "is a Minion" folded into "is
   evil" and "holds their claimed gift" merged into "is good"; Dec 23: "not the Demon" and
@@ -891,8 +895,13 @@ The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd
   is off. Switching a relayed-reading challenge from the deceased reader to the Medium
   never silently chooses lying; if no applicable challenge remains selected, filing is
   blocked until the player chooses one or removes it (#1256, #1267).
+- **"X holds a Burden"** (Michael, Dec 23; `workshop/burden_case.gd`). The case's own evidence carries it: how far
+  its new cards move each listener's chance that X is the holder. The player's word adds a small push, about 3% to 5%
+  for a listener at the usual credibility, which is all a case with nothing new brings. Only one burden is in play,
+  so backing one claimant tells against the others, and against what their burden would excuse.
 - **Premise → card links** mean "this card's line runs through that premise", and the
-  canvas labels them "given <premise>" (#159, triage 5.1).
+  canvas labels them "given <premise>" (#159, triage 5.1). Only cases from before Workshop tabs have
+  them (Michael, Dec 23).
 - **File case** turns it into a presentable case, usable as a premise later.
 - **Strength while building:** doesn't support / weakly / moderately / strongly, from the
   Test juror, an average listener (Michael, Nov 19, juror fix (a)). The juror hears the
@@ -1548,9 +1557,9 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   readings, so each death is judged by how guilty it would leave evil looking, on the readings
   already shared (Michael, Dec 10; playtest 73881, note 8).
   - **The same for every Demon (Michael, Dec 23):** "the general demon priority should be roughly the same for all demons,
-    unless their specific mechanics demand otherwise." The Breathstealer already picks its night victim by this list. The
-    Hexer has a shorter one for where it hexes, which looks only at claims and shared readings: decided, not brought into
-    line yet. The random victim among a hexed place's regulars is its own mechanic.
+    unless their specific mechanics demand otherwise." The Breathstealer picks its night victim by this list, and the
+    Hexer uses it by day for whom to go near and which place to hex (`Evil.kill_parts`, `hex_worth`). Living alone doesn't
+    draw the Hexer, since nobody sees it come or go. The random victim among a hexed place's regulars is its own mechanic.
   - **What evil hears in private counts just as it would in public** (Michael, Dec 23; `Evil.known_role`), for the kill and
     the Poisoner's choice. A gift told to evil, or a reading in it, weighs as if claimed before the town. The Demon
     counts a suspicion of evil as it would a public accusation; the Poisoner ignores it, as it does in public. A hint or
@@ -1757,8 +1766,9 @@ current balance results. **[watch]**
 - **Daytime conversations** (`ui/day_conversation_view.gd`): a visual-novel view with the
   speaker as a paper puppet and paced lines. The puppet's face takes on the line's mood (neutral,
   warm, harsh, concerned, sorrowful), and now and then they nod or raise their brows. When
-  a line files evidence, a small numbered card marks it and points to the board. Talks and searches in a building or the Town Hall sit in its interior; homes and
-  crime scenes keep the blurred map.
+  a line files evidence, a small numbered card marks it and points to the board. Talks and
+  searches in a building or the Town Hall sit in its interior; the fires in the bakery, forge and
+  tavern flicker and warm the speaker's near side. Homes and crime scenes keep the blurred map.
 - **Headline notices** (`ui/headline_overlay.gd`): dawn, nightfall, deaths, nominations,
   executions, curses, burned totems and the end of the case, shown one at a time over the
   game; a click skips.
