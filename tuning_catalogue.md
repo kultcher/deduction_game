@@ -443,6 +443,9 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `LATE_RELAY_TELLER_MARK` | `0.02` | Vote resistance lines (Step 6, M2d): after the tally, at most this many voters say why. Someone who accepted the Demonologist's case and still voted no explains; failing that, the voter who swung a close count. A "short of rope" no needs a close margin. | `sim/mind_meeting.gd` |
 | `MAX_VOTE_RESISTANCE_SPEAKERS` | `2` |  | `sim/mind_vote.gd` |
 | `VOTE_RESISTANCE_CLOSE_MARGIN` | `0.35` |  | `sim/mind_support.gd`, `sim/mind_vote.gd` |
+| `EARLY_HAND_MARGIN` | `0.15` | Raised hands at a vote, for the screen only (Michael, Dec 23; MindVote.early_hands and wafflers): how far past their bar someone must be, whichever way the player votes, to raise a hand before the count; how near it, on either side, someone wavers; and at most how many waver at one vote. | `sim/mind_vote.gd` |
+| `WAFFLE_MARGIN` | `0.15` |  | `sim/mind_vote.gd` |
+| `WAFFLERS_MAX` | `2` |  | `sim/mind_vote.gd` |
 | `ALLOW_UNANCHORED_PLAYER_NOMINATION` | `true` | Player nominations: with a filed case (anchored) or without (raw). A raw nomination still counts at the formal track-record weight (unchanged; revisit in M4's sweep). | **Removal candidate:** no tracked call site in the audit |
 | `VOLUNTEER_SIGHTING_BASE` | `1.2` |  | `sim/mind_meeting.gd` |
 | `PUBLIC_CLAIM_BASE` | `-0.35` |  | `sim/mind_meeting.gd` |
