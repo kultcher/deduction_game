@@ -7,6 +7,8 @@ extends SceneTree
 const Game = preload("res://game/game.gd")
 const Archive = preload("res://ui/archive/case_archive.gd")
 const Snapshot = preload("res://ui/archive/case_snapshot.gd")
+const LogImport = preload("res://ui/archive/log_import.gd")
+const LOGS := "user://test_case_archive_logs"
 const RevealOverlay = preload("res://ui/reveal/reveal_overlay.gd")
 const DailyGuess = preload("res://ui/daily_guess.gd")
 const C = preload("res://sim/content.gd")
@@ -65,6 +67,7 @@ func _step(g) -> String:
 ## needs a real one's records.
 func _play(g) -> void:
 	var guessed := false
+	g.command("talk " + g.w.npcs[0].name)   # someone played it: a log where nobody is ever spoken to is a test's
 	for i in 900:
 		if g.state == "over":
 			return
@@ -96,7 +99,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
 	_clear()
 	var g = Game.new()
-	g.log_dir = "user://test_logs"
+	g.log_dir = LOGS
 	g.detailed_logging = false
 	g.new_case(3, 7)
 	_play(g)
@@ -117,6 +120,7 @@ func _run() -> void:
 	var listed: Dictionary = Archive.list(DIR)
 	check(listed.cases.size() == 1 and listed.damaged == 0 and not listed.cases[0].influence.unfinished, "as the same entry, now finished")
 	_check_facts(g, listed.cases[0])
+	_check_log(g, listed.cases[0])
 	await _check_reveal(g, verdict, id)
 	await _check_star(id)
 	_check_files(id)
@@ -143,6 +147,43 @@ func _check_facts(g, f: Dictionary) -> void:
 	check(not ballots.is_empty() and f.votes.values().reduce(func(a, b): return a + b, 0) == ballots.size(), "every vote is counted once (%s)" % f.votes)
 	var seen: int = w.dlog.entries.filter(func(e): return e.type == "player_vigil" and (w.first_demon_id in e.data.seen or w.demon_id in e.data.seen)).size()
 	check(f.demon_lookouts <= seen, "lookouts that saw the Demon (%d)" % f.demon_lookouts)
+
+## The same case read back from its log: everything the log holds matches what the archive saved itself.
+func _check_log(g, own: Dictionary) -> void:
+	var file: String = str(g.log_paths[0]).get_file()
+	var read: Dictionary = LogImport.read(LOGS + "/" + file, DIR + "_none")
+	check(not read.is_empty() and read.source == "log", "a finished case's log is read")
+	if read.is_empty():
+		return
+	for key in ["case_key", "seed", "population", "storyteller", "script_kind", "script", "won", "day", "ending", "good_alive", "good_total", "evil_alive", "evil_total",
+			"demon", "first_demon", "nominations", "votes", "demon_lookouts", "identified", "spoiled"]:
+		check(Snapshot.plain(read[key]) == own[key], "from its log: %s (%s, saved as %s)" % [key, str(read[key]).left(60), str(own[key]).left(60)])
+	for key in ["name", "role", "role_text", "evil", "alive", "burden", "death_cause", "death_day", "lies"]:
+		check(read.people.map(func(p): return p[key]) == own.people.map(func(p): return p[key]), "from its log: everyone's %s" % key)
+	check(read.bluffs == own.bluffs, "from its log: the Demon's bluffs, and who used them (%s, saved as %s)" % [str(read.bluffs), str(own.bluffs)])
+	var elsewhere: String = DIR + "_import"
+	check(LogImport.unread(elsewhere, LOGS).has(file) and not LogImport.take(file, [own], elsewhere, LOGS), "a case the archive kept itself isn't taken again from its log")
+	# A later attempt at the same case, kept by the archive, is no reason to skip an earlier one's log.
+	for change in [{"day": own.day + 1}, {"won": not own.won}, {"votes": own.votes.merged({"hang_good": own.votes.hang_good + 1}, true)}]:
+		check(not LogImport.same_attempt(own.merged(change, true), read), "nor is another attempt taken for it (%s)" % [change.keys()[0]])
+	var later: Dictionary = own.duplicate(true)
+	later.people[0].death_day = int(later.people[0].death_day) + 1
+	check(LogImport.take(file, [later], elsewhere, LOGS, DIR + "_none") and Archive.list(elsewhere).cases.size() == 1, "an earlier attempt's log is still taken when the archive kept a later one")
+	check(LogImport.take(file, [], elsewhere, LOGS, DIR + "_none") and Archive.list(elsewhere).cases.size() == 1, "one it doesn't have is")
+	LogImport.mark([file], elsewhere, LOGS)
+	check(not LogImport.unread(elsewhere, LOGS).has(file) and Archive.list(elsewhere).damaged == 0, "and its log isn't read twice")
+	# The tutorial's case and an unfinished one, by their logs.
+	var lines: PackedStringArray = FileAccess.get_file_as_string(LOGS + "/" + file).split("\n", false)
+	for pair in [["tutorial", Array(lines) + ["{\"type\":\"scripted_case\",\"data\":{}}"]], ["unfinished", Array(lines).filter(func(l): return not l.contains("\"type\":\"game_over\""))],
+			["a test's", Array(lines).filter(func(l): return not l.contains("\"type\":\"player_command\""))], ["damaged", ["{\"type\":", "nonsense"]]]:
+		var f := FileAccess.open(LOGS + "/odd.jsonl", FileAccess.WRITE)
+		f.store_string("\n".join(PackedStringArray(pair[1])))
+		f.close()
+		check(LogImport.read(LOGS + "/odd.jsonl").is_empty(), "%s log isn't taken" % pair[0])
+	for folder in [LOGS, elsewhere]:
+		for f in DirAccess.get_files_at(folder):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(folder + "/" + f))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(folder))
 
 func _check_reveal(g, verdict: Dictionary, id: String) -> void:
 	var host := Control.new()
@@ -177,10 +218,21 @@ func _check_star(id: String) -> void:
 	check(Archive.set_favorite(id, true, DIR) and Archive.list(DIR).cases[0].favorite and JSON.stringify(Archive.reveal(id, DIR)) == before and before.length() > 1000, "a star leaves the reveal as it was")
 	check(not FileAccess.file_exists("%s/%s%s.tmp" % [DIR, id, Archive.ENDING]), "and nothing half-written beside it")
 	Archive.set_favorite(id, false, DIR)
+	# A save that stopped before its new file was moved into place (Windows takes the old one away first).
+	var path: String = ProjectSettings.globalize_path("%s/%s%s" % [DIR, id, Archive.ENDING])
+	var whole: String = FileAccess.get_file_as_string(path)
+	DirAccess.rename_absolute(path, path + ".tmp")
+	check(Archive.list(DIR).cases.map(func(c): return c.id) == [id] and JSON.stringify(Archive.reveal(id, DIR)) == before and not FileAccess.file_exists(path + ".tmp"), "a case left only as its new file is put back")
+	for text in [whole.left(whole.length() / 2), whole.get_slice("\n", 0) + "\n", whole.trim_suffix("\n")]:
+		var cut := FileAccess.open("%s/cut%s.tmp" % [DIR, Archive.ENDING], FileAccess.WRITE)
+		cut.store_string(text)
+		cut.close()
+		check(Archive.list(DIR).cases.size() == 1 and not FileAccess.file_exists("%s/cut%s" % [DIR, Archive.ENDING]), "a cut-off one isn't")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/cut%s.tmp" % [DIR, Archive.ENDING]))
 	var host := Control.new()
 	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(host)
-	var v = load("res://ui/archive/archive_screen.gd").open(host, DIR, true)
+	var v = load("res://ui/archive/archive_screen.gd").open(host, DIR, true, DIR + "_none")
 	await process_frame
 	var watch: Button = v._list.get_child(0).find_child("WatchReveal", true, false)
 	watch.grab_focus()

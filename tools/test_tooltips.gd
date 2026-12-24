@@ -239,7 +239,7 @@ func _run() -> void:
 		if b is Button:
 			check(not ("0.0" in b.tooltip_text) and not ("Stage 2" in b.tooltip_text), "\"%s\" is explained in game terms" % b.text)
 	# "Challenge: how": each greyed choice has its reason, from the script and the reading alone.
-	var Workshop = preload("res://ui/live_case_workshop.gd")
+	var Workshop = preload("res://ui/workshop_card_layout.gd")
 	var bare_view := {"world_options": {"modifiers": []}, "script_minions": ["brute"]}
 	var full_view := {"world_options": {"modifiers": ["delusional"]}, "script_minions": ["brute"]}
 	var count := {"kind": "report", "role": "surveyor", "data": {"count": 1}}
@@ -251,13 +251,13 @@ func _run() -> void:
 	var seen: Dictionary = {"kind": "report", "role": "seer", "data": {"pair": ["agnes", "greta"], "yes": true}, "relay_source": "medium"}
 	check(Workshop.challenge_refusals(marked_view, seen, "original")[0] == "" and Workshop.challenge_refusals(marked_view, seen, "transmission")[0] == TermDefs.TIPS.why_not_relayed, "a Marked soul could fool the reading, not its passing-on")
 	check(Workshop.challenge_refusals(bare_view, {"kind": "report", "role": "clerk", "data": {}, "relay_source": "medium"}, "transmission")[0] == TermDefs.TIPS.why_not_mistaken, "nothing could fool either side")
-	# The Answer and Link buttons are drawn on the card; the topmost card under the pointer answers.
+	# The Open and Link buttons are drawn on the card; the topmost card under the pointer answers.
 	preload("res://ui/live_workshop_fields.gd").add_premise(ed)
 	var card_id: String = ed.board.nodes.keys()[0]
 	ed.canvas.hit = {card_id: Rect2(0, 0, 300, 200)}
 	ed.canvas.tips = []
-	ed.canvas.answer_buttons = {card_id: ed.canvas._answer_rect(Rect2(0, 0, 300, 200))}
-	check(ed.canvas._get_tooltip(ed.canvas._answer_rect(Rect2(0, 0, 300, 200)).get_center()) == TermDefs.TIPS.card_answer, "a card's Answer button has a tooltip")
+	ed.canvas.open_buttons = {card_id: ed.canvas._open_rect(Rect2(0, 0, 300, 200))}
+	check(ed.canvas._get_tooltip(ed.canvas._open_rect(Rect2(0, 0, 300, 200)).get_center()) == TermDefs.TIPS.card_open, "a card's Open button has a tooltip")
 	check(ed.canvas._get_tooltip(ed.canvas._link_rect(Rect2(0, 0, 300, 200)).get_center()) == TermDefs.TIPS.card_link, "and its Link button")
 
 	# A card link in the log: its line while the pointer is on it, nothing elsewhere.

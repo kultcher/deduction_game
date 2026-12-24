@@ -126,7 +126,6 @@ func _init() -> void:
 	var seen_x_c: Dictionary = {"id": "cr_s1", "kind": "sighting", "source": z.id, "subject": x.id, "subjects": [x.id], "block": other, "night": 1}
 	LiveActivity.cache.clear()
 	LiveActivity._contests_result_cache.clear()
-	LiveActivity._contest_prof_cache.clear()
 	LiveActivity._factor_handles.clear()
 	var f_weak: Array = LiveActivity._factors_core(c_view, [nw_relay, seer_weak, seen_x_c], [])
 	var f_strong_cached: Array = LiveActivity._factors_core(c_view, [nw_relay, seer_strong, seen_x_c], [])
@@ -145,7 +144,6 @@ func _init() -> void:
 	var clerk_weak: Dictionary = {"id": "cr_clk", "kind": "claim", "source": x.id, "role": "clerk", "hearing_weight": 0.2}
 	var clerk_strong: Dictionary = {"id": "cr_clk", "kind": "claim", "source": x.id, "role": "clerk", "hearing_weight": 0.9}
 	LiveActivity._contests_result_cache.clear()
-	LiveActivity._contest_prof_cache.clear()
 	var f_no_clk: Array = LiveActivity._factors_core(c_view, [nw_relay, seen_x_c], [])
 	var f_clk_weak_cached: Array = LiveActivity._factors_core(c_view, [nw_relay, clerk_weak, seen_x_c], [])
 	LiveActivity._contests_result_cache.clear()

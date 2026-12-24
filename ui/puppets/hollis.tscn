@@ -41,9 +41,10 @@ blink_every = Vector2(3, 7)
 mouth_rate = 7.0
 tempo = 0.75
 breeze = 0.7
+resting_knit = -3.0
+mood_scale = 0.9
 gaze_range = Vector2(0.55, 0.3)
 gaze_back = 0.0
-line_gestures = false
 
 [node name="Body" type="Node2D" parent="." unique_id=1576416947]
 position = Vector2(512, 1519)
@@ -279,6 +280,7 @@ position = Vector2(-193, -11)
 texture = ExtResource("27_4vmqf")
 centered = false
 offset = Vector2(-71, -47)
+metadata/smile = 1.0
 metadata/depth = 0
 
 [node name="Glasses" type="Sprite2D" parent="Body/Head" unique_id=712875895]

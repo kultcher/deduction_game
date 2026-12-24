@@ -75,6 +75,19 @@ static func _write(id: String, head: String, reveal_line: String, dir: String) -
 	return DirAccess.rename_absolute(path + ".tmp", path) == OK
 
 
+## Puts back a case whose last save stopped between taking the old file away and moving the new one in,
+## as Windows can: all that's left of it is the whole new file (review of #1350). A cut-off one stays put.
+static func _restore(name: String, dir: String) -> bool:
+	var path: String = dir + "/" + name.trim_suffix(".tmp")
+	if FileAccess.file_exists(path):
+		return false   # an abandoned copy beside the case itself; the next save writes over it
+	var lines: PackedStringArray = FileAccess.get_file_as_string(dir + "/" + name).split("\n")
+	var parser := JSON.new()
+	if lines.size() != 3 or lines[2] != "" or not [lines[0], lines[1]].all(func(l): return parser.parse(l) == OK and parser.data is Dictionary):
+		return false
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(dir + "/" + name), ProjectSettings.globalize_path(path)) == OK
+
+
 ## Every case's facts, newest first, and how many files couldn't be read:
 ## {"cases": [facts...], "damaged": int, "newer": int}. A newer build's entries are left alone.
 static func list(dir: String = default_dir()) -> Dictionary:
@@ -82,6 +95,8 @@ static func list(dir: String = default_dir()) -> Dictionary:
 	if not _active(dir) or not DirAccess.dir_exists_absolute(dir):
 		return out
 	for name in DirAccess.get_files_at(dir):
+		if name.ends_with(ENDING + ".tmp") and _restore(name, dir):
+			name = name.trim_suffix(".tmp")
 		if not name.ends_with(ENDING):
 			continue
 		var head = _line(name.trim_suffix(ENDING), 0, dir)

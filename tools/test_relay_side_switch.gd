@@ -128,7 +128,6 @@ func _nothing_to_blame() -> void:
 	check(Needs.needed_fields(editor.board, node.id) == ["mode:lying"], "the card asks for the choice still open to it (%s)" % [Needs.needed_fields(editor.board, node.id)])
 	# An empty choice says nothing to the judge, and draws.
 	check("The Medium lied or their gift failed" in editor.board.title(node.id), "the card still names its side: " + editor.board.title(node.id))
-	editor._open_answer(node.id)
 	await process_frame
 	var premise: String = editor.case_root
 	Fields.set_premise_field(editor, premise, "type", "evil")

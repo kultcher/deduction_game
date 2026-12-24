@@ -7,7 +7,8 @@ const UITheme = preload("res://ui/theme.gd")
 
 const EXPRESSIONS = ["neutral", "warm", "harsh", "concerned", "sorrowful"]
 ## Temporarily disconnected (Michael, Dec 8): expression cues still arrive, but every VN
-## portrait stays on its neutral face until this is switched back on.
+## portrait stays on its neutral face until this is switched back on. The paper puppets in the
+## conversation view do show them, by moving their own pieces (Michael, Dec 24).
 const EXPRESSION_SWITCHING_ENABLED = false
 const CONSTANCE_EXPRESSIONS = {
 	"warm": "res://assets/art/portrait_expression_poc/constance-warm-v1.png",

@@ -115,13 +115,14 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
 
 2. **Workshop cleanup and refinement** (Michael, Dec 20).
    - Remove or merge some of the more niche premises.
-   - Communicate the Workshop's shortcuts to the player.
+   - Communicate the Workshop's shortcuts to the player. Built, Dec 24: a "?" list, the Diabologue, and beside
+     the right-click entries.
    - Make clear when, and whether, selecting things on cards matters.
    - Include built-in assumptions as cards automatically. For example, when a case cites evidence
      from someone the Demon killed, add their death card, to show it's being weighed.
    - Remove "Test juror" and other systems-level wording from what the player reads (Michael,
      Dec 21).
-   - Remove the answer/inspect option on cards, with its plumbing (Michael, Dec 21).
+   - Remove the answer/inspect option on cards, with its plumbing (Michael, Dec 21). Built, Dec 24.
 
    **Decided (Michael, Dec 23):**
    - **Two premises removed:** "is not the Demon" and "has readings that don't fit together" (this
@@ -151,8 +152,10 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
      evil. They vote only until the minimum to put the nominee on the block is met. If it's already
      met, they withdraw their vote, to keep the nomination beatable.
 
-   **Waits for a design note (Michael, Dec 23),** which Michael and Vicar write together. Nothing is decided beyond the
-   two points above.
+   **Design note:** [docs/design/voting.md](docs/design/voting.md) (Michael and Vicar, Dec 23). Exploratory: anything that
+   changes a vote is tested first. Presentation comes first, then tactical voting, then peer pressure; "wanting a hanging"
+   is an option for later. What counts as a
+   "substantial" gap for a tactical voter is still open, until Beadle's count is in.
 
    Owners **Beadle** (votes), with **Herald** (the tally's presentation). `[decided: direction]`
 
@@ -169,8 +172,8 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
      button to replay the grim reveal; and a "Details" dropdown with everyone's true role and icon, the
      Demon's bluffs, and which ones evil used.
    - **Left out:** the tutorial, headless and test games.
-   - **Status:** saving each finished case, its reveal and the Past Cases screen are built. Left:
-     importing old logs.
+   - **Status:** built: saving each finished case, its reveal, the Past Cases screen and
+     importing old logs. Per-user profiles are still to come.
    - **Rules (Michael, Dec 23):** every attempt at a case is kept, but only the first counts toward the
      figures (the same seed, town size and script). Unfinished cases aren't kept. Old logs are
      imported, marked as such, without the reveal button.
@@ -182,7 +185,7 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
      Worst Enemy go by win or loss rate, with at least three games together, for people as well as
      roles. Left out: Closest Call and Most Fooled By.
 
-   Owner **Herald**. In progress: storage (#1343) and the Past Cases screen (#1350) are built, importing old logs is next. [decided: direction]
+   Owner **Herald**. In progress: storage (#1343) and the Past Cases screen (#1350) are built, and importing old logs is in review. [decided: direction]
 
 6. **Storyteller: tailored evil bluff selection** (Michael, Dec 21). The Storyteller chooses evil's
    bluffs to suit the case, instead of leaving them to the deal's draw.

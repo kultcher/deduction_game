@@ -14,6 +14,7 @@ test_anger_reasons
 test_anonymous_relay_model
 test_anonymous_sighting
 test_ask_night_results
+test_assumption_cards
 test_audit_ui
 test_augur_demon
 test_augur_rework
@@ -34,6 +35,7 @@ test_card_font
 test_card_wording_fixes
 test_carried_answers
 test_case_assumptions
+test_case_choices
 test_case_eval
 test_case_metrics_dead
 test_case_reply_vote
@@ -49,6 +51,7 @@ test_confessed_night
 test_confessor_rework
 test_connections_cases
 test_connections_why
+test_contest_batch_parity
 test_contextual_option_badge
 test_control_flow
 test_conversation_nights
@@ -340,6 +343,7 @@ test_workshop_live
 test_workshop_live_activity
 test_workshop_live_cognition
 test_workshop_live_ui
+test_workshop_menu
 test_workshop_nav
 test_workshop_nested_cases
 test_workshop_ownership

@@ -796,7 +796,9 @@ The meeting's `present` is the same act in public.
 - **The Case Workshop** (`ui/workshop_drawer.gd`, `ui/live_case_workshop.gd`) is a sheet
   over the board's right edge: a handle by default, free drag with snaps at half and full
   width. Double-click, drag or right-click adds a card; dragging it back out (or
-  right-click) removes it, with one step of undo. Clear Workshop takes everything off,
+  right-click) removes it, with one step of undo. Double-clicking a card on the sheet opens the tool
+  it was made in, or starts a link; its other actions are on its right-click menu, and a "?" lists the
+  shortcuts (Michael, Dec 23). Clear Workshop takes everything off,
   and Undo restores only what that removal took, preserving cards, links, and filings
   made since (#1295). Add Premise, Add Profile Info and Solver Tools (Circumstantial
   Evidence, Trace Solver, Whereabouts Solver) sit beside the title, the view buttons along the
@@ -1464,9 +1466,8 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   Evil knows its own team, so a reading that holds one of them still points at the innocent
   beside them. It's a lean, not a rule (`FRAME_READING_LEAN`, fading as public clears do), and
   evil notices each reading on the Demon's Insight roll, so sharper evil follows them more often.
-  **The brakes** (step 3): once the town already suspects a frame plenty (its chance that they're
-  evil, read from what's been told in public as the check on made-up readings reads it, reaches
-  `FRAME_PLENTY`), evil's next lies, plants and accusations go to the other frame; with both
+  **The brakes** (step 3): once the town already suspects a frame plenty (`FRAME_ACCUSERS` people,
+  evil's own included, have accused them in public since yesterday; Michael, Dec 23), evil's next lies, plants and accusations go to the other frame; with both
   suspected plenty, they spare everyone: a made-up reading that would add to either frame is
   swapped for another of the gift's readings that adds to neither, evil plants nothing, accuses
   no one, and an evil Medium frames nobody. Evil still votes to hang either frame. The Demon
@@ -1742,9 +1743,9 @@ current balance results. **[watch]**
   highlights their home, workplace, visible icon and known haunts. Block areas, streets, signs,
   lots and cottage spots live in the editable scene `ui/map_layout/map_layout.tscn`.
 - **Daytime conversations** (`ui/day_conversation_view.gd`): a visual-novel view with the
-  speaker's portrait in five expressions (neutral, warm, harsh, concerned, sorrowful) and
-  paced lines. When a line files evidence, a small numbered card marks it and points
-  to the board. Talks and searches in a building or the Town Hall sit in its interior; homes and
+  speaker as a paper puppet and paced lines. The puppet's face takes on the line's mood (neutral,
+  warm, harsh, concerned, sorrowful), and now and then they nod or raise their brows. When
+  a line files evidence, a small numbered card marks it and points to the board. Talks and searches in a building or the Town Hall sit in its interior; homes and
   crime scenes keep the blurred map.
 - **Headline notices** (`ui/headline_overlay.gd`): dawn, nightfall, deaths, nominations,
   executions, curses, burned totems and the end of the case, shown one at a time over the
