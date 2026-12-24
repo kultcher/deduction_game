@@ -878,6 +878,12 @@ class Meeting:
 	const LATE_RELAY_TELLER_MARK = 0.02
 	const MAX_VOTE_RESISTANCE_SPEAKERS = 2
 	const VOTE_RESISTANCE_CLOSE_MARGIN = 0.35
+	## Raised hands at a vote, for the screen only (Michael, Dec 23; MindVote.early_hands and wafflers):
+	## how far past their bar someone must be, whichever way the player votes, to raise a hand before
+	## the count; how near it, on either side, someone wavers; and at most how many waver at one vote.
+	const EARLY_HAND_MARGIN = 0.15
+	const WAFFLE_MARGIN = 0.15
+	const WAFFLERS_MAX = 2
 	## Player nominations: with a filed case (anchored) or without (raw). A raw nomination
 	## still counts at the formal track-record weight (unchanged; revisit in M4's sweep).
 	# tuning-index: removal-candidate
