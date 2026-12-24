@@ -6,6 +6,8 @@ static var _factor_handles: Dictionary = {}
 static var _factor_handle_cap: int = 2048
 static var _factor_clear_pending: bool = false
 static var _contests_result_cache: Dictionary = {}
+static var _log_good_cache: Dictionary = {}
+static var _core_cache: Dictionary = {}
 static var _mru_factor = null
 static var _mru_handle: int = -1
 static var _mru_epoch: int = -1
@@ -37,19 +39,161 @@ static func _mixed_lists(view: Dictionary, cards: Array) -> Array:
 ## Delusional priors; a broken list clears nobody. In a world where the watcher is evil the
 ## sighting contest already lets it say anything. The kernel weighs the two by fit
 ## (LiveActivityKernel.ScoreMixed).
+static func _join_nonempty(sigs: PackedStringArray) -> String:
+	var out := PackedStringArray()
+	for s in sigs:
+		if s != "":
+			out.append(s)
+	return "|".join(out)
+
+static func _build_mix_ctx(view: Dictionary, cards: Array) -> Dictionary:
+	var ids: Array = view.people.map(func(p): return p.id)
+	var env: Dictionary = _pack_view_env(view, ids)
+	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
+	var ch_share: bool = changeling_share(view) > 0.0
+	var s_reach = summon_reach(view)
+	var has_mon: bool = cards.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "monitor")
+	var has_struct_trace: bool = cards.any(func(x): return str(x.get("kind", "")) == "trace" and x.get("data", {}) is Dictionary and x.get("data", {}).has("family"))
+	var d_share: float = day_demon_share(view)
+	var need_presence: bool = d_share > 0.0 and hex_factor_enabled
+	# _scion_succession_splits_cs splits cards by night around executions (Lantern on #1388).
+	var need_split_night: bool = not view.get("timeline", {}).get("executions", {}).is_empty() and (view.get("script_minions", []).is_empty() or "scion" in view.get("script_minions", []))
+	var face_ends: int = int(env.get("face", {}).get("ends", 2147483647)) if float(env.get("face", {}).get("share", 0.0)) > 0.0 else 2147483647
+	var own: Dictionary = view.get("own_home", {})
+	var me_id: String = str(own.get("self", ""))
+	var home_nights: Dictionary = own.get("nights", {})
+	var out_nights: Dictionary = own.get("out_nights", {})
+	var n: int = cards.size()
+	var core_sigs := PackedStringArray()
+	core_sigs.resize(n)
+	var lg_sigs := PackedStringArray()
+	lg_sigs.resize(n)
+	var priv_mask := PackedByteArray()
+	priv_mask.resize(n)
+	var seen_core_meta: Dictionary = {}
+	var seen_lg_meta: Dictionary = {}
+	var core_tn: Dictionary = {}
+	var lg_tn: Dictionary = {}
+	for i in range(n):
+		var c: Dictionary = cards[i]
+		var ck: String = str(c.get("kind", ""))
+		var role: String = str(c.get("role", ""))
+		var is_priv: bool = bool(c.get("known_self", false))
+		if not is_priv and me_id != "" and ck == "sighting" and not bool(c.get("quoted", false)) and me_id in c.get("subjects", [c.get("subject", "")]):
+			var nk: String = str(int(c.get("night", -1)))
+			is_priv = home_nights.has(nk) or (out_nights.has(nk) and str(c.get("block", "")) not in out_nights[nk])
+		priv_mask[i] = 1 if is_priv else 0
+		var has_relay: bool = c.has("relay_source")
+		var is_move: bool = ck in ["sighting", "alibi", "coverage", "secret_claim", "trace", "own_face"] or is_night_refusal(c) or has_relay or bool(c.get("known_self", false)) \
+			or (ck in ["report", "claim"] and (_move_role_code(role) != 6 or bool(C.ROLES.get(role, {}).get("night_walk", false))))
+		var is_trace_ctx: bool = has_struct_trace and (ck in ["location", "evening"] or (ck == "context" and str(c.get("context_kind", "")) in ["home", "work", "haunt", "bond"]))
+		var is_hex_pres: bool = need_presence and ck in ["context", "location", "evening", "watch_log"]
+		var tok_key: String = ""
+		var core_tok_key: String = ""
+		var stripped_lg: Dictionary = {}
+		var lg_computed: bool = false
+		if is_move or is_trace_ctx:
+			if not is_priv:
+				stripped_lg = _strip_mix_card(c, false)
+				lg_computed = true
+				lg_sigs[i] = SolverBackend.cache_key(stripped_lg)
+			else:
+				lg_sigs[i] = ""
+		elif ck in ["report", "claim"]:
+			# Non-movement role claims can be compacted out of packed_checked behind an earlier
+			# relayed report, then re-exposed when alt_of strips that relayer's report (Codex on #1287).
+			tok_key = SolverBackend.cache_key(["r", str(c.get("source", "")), role, bool(c.get("quoted", false)), bool(c.get("testimony_only", false)), c.has("hearing_weight"), float(c.get("hearing_weight", 1.0))])
+			core_tok_key = SolverBackend.cache_key(["r", str(c.get("source", "")), role, bool(c.get("quoted", false)), bool(c.get("testimony_only", false)), c.has("hearing_weight"), float(c.get("hearing_weight", 1.0)), int(c.get("night", -1))]) if need_split_night else tok_key
+			if not is_priv and not seen_lg_meta.has(tok_key):
+				seen_lg_meta[tok_key] = true
+				lg_sigs[i] = tok_key
+			else:
+				lg_sigs[i] = ""
+		elif c.has("hearing_weight"):
+			tok_key = SolverBackend.cache_key(["hw", str(c.get("source", ""))])
+			core_tok_key = SolverBackend.cache_key(["hw", str(c.get("source", "")), int(c.get("night", -1))]) if need_split_night else tok_key
+			if not is_priv and not seen_lg_meta.has(tok_key):
+				seen_lg_meta[tok_key] = true
+				lg_sigs[i] = tok_key
+			else:
+				lg_sigs[i] = ""
+		else:
+			lg_sigs[i] = ""
+		if not is_priv and lg_sigs[i] == "" and face_ends < 2147483647 and int(c.get("night", -1)) >= face_ends:
+			lg_tn[int(c.get("night", -1))] = true
+		if is_move or is_trace_ctx or is_hex_pres:
+			if is_move and role == "monitor":
+				if not lg_computed:
+					stripped_lg = _strip_mix_card(c, false)
+					lg_computed = true
+				if stripped_lg.size() != c.size():
+					core_sigs[i] = SolverBackend.cache_key(c)
+				elif lg_sigs[i] != "":
+					core_sigs[i] = lg_sigs[i]
+				else:
+					core_sigs[i] = SolverBackend.cache_key(stripped_lg)
+			elif (is_move or is_trace_ctx) and lg_sigs[i] != "":
+				core_sigs[i] = lg_sigs[i]
+			else:
+				core_sigs[i] = SolverBackend.cache_key(_strip_mix_card(c, true))
+		elif ck in ["report", "claim"]:
+			if not seen_core_meta.has(core_tok_key):
+				seen_core_meta[core_tok_key] = true
+				core_sigs[i] = core_tok_key
+			else:
+				core_sigs[i] = ""
+		elif c.has("hearing_weight"):
+			if not seen_core_meta.has(core_tok_key):
+				seen_core_meta[core_tok_key] = true
+				core_sigs[i] = core_tok_key
+			else:
+				core_sigs[i] = ""
+		else:
+			core_sigs[i] = ""
+		if core_sigs[i] == "" and face_ends < 2147483647 and int(c.get("night", -1)) >= face_ends:
+			core_tn[int(c.get("night", -1))] = true
+	var lg_tn_keys: Array = lg_tn.keys()
+	lg_tn_keys.sort()
+	var core_tn_keys: Array = core_tn.keys()
+	core_tn_keys.sort()
+	var lg_env_key: String = SolverBackend.cache_key([ids, env, curse, ch_share, s_reach, lg_tn_keys])
+	var ta_key: Array = view.get("trace_assessments", []).map(func(ta): return str(ta.get("digest", "")) if ta is Dictionary and str(ta.get("digest", "")) != "" else ta)
+	var core_env_key: String = SolverBackend.cache_key([
+		view.people, view.get("timeline", {}), ta_key, view.get("regular_haunts", {}),
+		sighter_contests_enabled, quiet_guards_enabled, quiet_guards_skip,
+		view.get("script_minions", []), view.get("evil_count", 2),
+		bool(view.get("face_off", false)), view.has("faces_end"), view.get("faces_end"), float(view.get("faces_after", 0.0)),
+		str(view.get("own_home", {}).get("self", "")),
+		curse, ch_share, s_reach,
+		is_delayed_demon(view), view.get("script_demons", []), view.get("demon_pool", []),
+		d_share, view.get("watched", []) if d_share > 0.0 else [], hex_factor_enabled,
+		float(view.get("confessor_share", 0.0)), view.get("confessor_open"), view.get("confessor_told"),
+		deals_unrequited(view), view.get("world_options", {}),
+		[view.get("script_town", []), str(view.get("declared_demon_type", "")), declared_demon_type] if has_mon else [],
+		core_tn_keys,
+	])
+	return {
+		"lg_env_key": lg_env_key,
+		"core_env_key": core_env_key,
+		"core_sigs": core_sigs,
+		"lg_sigs": lg_sigs,
+		"priv_mask": priv_mask,
+		"duty_sigs": {},
+	}
+
 static func _factors_cs(view: Dictionary, cards: Array, observations: Array) -> Array:
 	var nights: Array = DarkNights.to_weigh(view, cards)
 	var share: float = DarkNights.share(view)
 	if nights.is_empty() or share >= 1.0:
-		return [_dark_mix(view, cards, observations, nights, DarkNights.most(view))]
+		return [_dark_mix(view, cards, observations, nights, DarkNights.most(view), not nights.is_empty())]
 	# Which Demon it is, is one hidden fact for the whole game, as with the Hexer (LiveActivityKernel.ScoreWorldCore): the
 	# town as it is with another Demon, and with this one, mixed once (review of #1411).
 	var other: Dictionary = view.duplicate(false)
 	other["demon_pool"] = view.script_demons.filter(func(d): return str(d) != "vindictus")
 	var this: Dictionary = view.duplicate(false)
 	this["demon_pool"] = ["vindictus"]
-	var next: Dictionary = _dark_mix(other, cards, observations, [], 0)
-	var alt: Dictionary = _dark_mix(this, cards, observations, nights, DarkNights.most(view))
+	var next: Dictionary = _dark_mix(other, cards, observations, [], 0, true)
+	var alt: Dictionary = _dark_mix(this, cards, observations, nights, DarkNights.most(view), true)
 	var top: Dictionary = next.duplicate(false)
 	top.erase("list_mix")
 	top["dark_mix"] = {"night": -1, "hanged": [], "heirs": 0, "share": share, "tellers": [], "next": next, "alt": alt,
@@ -62,14 +206,18 @@ const DarkNights = preload("res://workshop/dark_nights.gd")
 ## (the Vindictus; Michael, Dec 24: DarkNights). Which it was turns on the world: the kernel (LiveActivityKernel.ScoreDark)
 ## reads "next" where the hanged soul was no Minion and "alt" where they were. `left`: how many more nights can have been
 ## dark in one world, so the branches stop there.
-static func _dark_mix(view: Dictionary, cards: Array, observations: Array, nights: Array, left: int) -> Dictionary:
+static func _dark_mix(view: Dictionary, cards: Array, observations: Array, nights: Array, left: int, use_core_cache: bool = false) -> Dictionary:
 	if nights.is_empty() or left <= 0:
 		var mixed: Array = _mixed_lists(view, cards)
-		return _list_mix(view, cards, observations, _spare_counts(view, cards, mixed) + mixed, {})
+		var all_lists: Array = _spare_counts(view, cards, mixed) + mixed
+		if all_lists.is_empty() and not use_core_cache:
+			return _factors_core(view, cards, observations)[0]
+		var mix_ctx: Dictionary = _build_mix_ctx(view, cards)
+		return _list_mix(view, cards, observations, all_lists, {}, mix_ctx, mix_ctx.core_sigs, mix_ctx.lg_sigs)
 	var it: Dictionary = nights[0]
-	var next: Dictionary = _dark_mix(view, cards, observations, nights.slice(1), left)
+	var next: Dictionary = _dark_mix(view, cards, observations, nights.slice(1), left, true)
 	var in_dark: Array = DarkNights.dark(cards, int(it.night))
-	var alt: Dictionary = _dark_mix(view, in_dark, observations, nights.slice(1), left - 1)
+	var alt: Dictionary = _dark_mix(view, in_dark, observations, nights.slice(1), left - 1, true)
 	var ids: Array = view.people.map(func(p): return p.id)
 	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
 	# Who told of seeing someone, and how often they'd say so on a dark night: a good teller only by mistake
@@ -159,12 +307,12 @@ static func _spare_counts(view: Dictionary, cards: Array, mixed: Array) -> Array
 	keys.sort()
 	return keys.map(func(k): return by[k])
 
-static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists: Array, log_memo: Dictionary = {}) -> Dictionary:
+static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists: Array, log_memo: Dictionary = {}, mix_ctx: Dictionary = {}, core_sigs: PackedStringArray = PackedStringArray(), lg_sigs: PackedStringArray = PackedStringArray()) -> Dictionary:
 	if lists.is_empty():
-		return _factors_core(view, cards, observations)[0]
+		return _factors_core(view, cards, observations, str(mix_ctx.get("core_env_key", "")), core_sigs)[0]
 	var list: Dictionary = lists[0]
 	var rest: Array = lists.slice(1)
-	var sound: Dictionary = _list_mix(view, cards, observations, rest, log_memo)
+	var sound: Dictionary = _list_mix(view, cards, observations, rest, log_memo, mix_ctx, core_sigs, lg_sigs)
 	# Broken, the list says nothing about who walked, but the watcher still went out to
 	# watch that block (sim/world.gd walks it there whatever its gift): a duty-only copy
 	# keeps that (Codex on #273).
@@ -181,18 +329,36 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 			return str(c.get("role", "")) == "lamplighter" and str(c.source) == str(list.source) and _told_cursed(curse, c) == _told_cursed(curse, list)
 		said = said + rest.filter(theirs).map(func(c): return str(c.id))
 		rest_broken = rest.filter(func(c): return not theirs.call(c))
-	var on_duty := func(c: Dictionary) -> Dictionary:
-		if not str(c.get("id", "")) in said:
-			return c
+	var said_set: Dictionary = {}
+	for sid in said:
+		said_set[str(sid)] = true
+	var use_ctx: bool = not mix_ctx.is_empty()
+	var broken_cards: Array = cards.duplicate()
+	var broken_core_sigs := PackedStringArray(core_sigs)
+	var broken_lg_sigs := PackedStringArray(lg_sigs)
+	var duty_sigs: Dictionary = mix_ctx.duty_sigs if use_ctx else {}
+	for i in range(cards.size()):
+		var c: Dictionary = cards[i]
+		if not said_set.has(str(c.get("id", ""))):
+			continue
 		var duty: Dictionary = c.duplicate(true)
 		duty["duty_only"] = true
-		for k in ["broken_chance", "count_mix", "count_rest"]:
-			duty.erase(k)
+		for dk in ["broken_chance", "count_mix", "count_rest"]:
+			duty.erase(dk)
 		# A broken count says nothing about who was out; the Lamplighter still walked its round.
 		duty["data"] = {} if is_count else {"block": c.get("data", {}).get("block", ""), "seen": []}
-		return duty
-	var broken_cards: Array = cards.map(on_duty)
-	var broken: Dictionary = _list_mix(view, broken_cards, observations, rest_broken, log_memo)
+		broken_cards[i] = duty
+		if use_ctx:
+			var dkey: String = "%d:%s" % [i, "c" if is_count else "l"]
+			var dsig: String
+			if duty_sigs.has(dkey):
+				dsig = str(duty_sigs[dkey])
+			else:
+				dsig = SolverBackend.cache_key(_strip_mix_card(duty, false))
+				duty_sigs[dkey] = dsig
+			broken_core_sigs[i] = dsig
+			broken_lg_sigs[i] = dsig
+	var broken: Dictionary = _list_mix(view, broken_cards, observations, rest_broken, log_memo, mix_ctx, broken_core_sigs, broken_lg_sigs)
 	var b: float = clampf(float(list.get("broken_chance", 0.0)), 0.0, 1.0)
 	# The kernel scores the broken branch on the sound branch's scale (it divides by the sound
 	# branch's good profiles in every component; LiveActivityKernel.SetListNorm, Codex on #273).
@@ -202,7 +368,26 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 	# Nor a card the listener's own knowledge proves false: a sighting of the listener out on a
 	# night it knows it spent at home can't make a count look honest (#506, seed 100100: Lian's
 	# false sighting of Constance supplied one of his count's "others", so his lie spoke for him).
-	var log_scale: float = _log_good_of_memo(view, _private_free(view, cards), log_memo) - _log_good_of_memo(view, _private_free(view, broken_cards), log_memo)
+	var log_scale: float
+	if use_ctx:
+		var priv_mask: PackedByteArray = mix_ctx.priv_mask
+		var lg_env_key: String = str(mix_ctx.lg_env_key)
+		var priv_sound: Array = []
+		var priv_sound_sigs := PackedStringArray()
+		var priv_broken: Array = []
+		var priv_broken_sigs := PackedStringArray()
+		for i in range(cards.size()):
+			if priv_mask[i] != 0:
+				continue
+			priv_sound.append(cards[i])
+			if lg_sigs[i] != "":
+				priv_sound_sigs.append(lg_sigs[i])
+			priv_broken.append(broken_cards[i])
+			if broken_lg_sigs[i] != "":
+				priv_broken_sigs.append(broken_lg_sigs[i])
+		log_scale = _log_good_of_memo(view, priv_sound, log_memo, lg_env_key, priv_sound_sigs) - _log_good_of_memo(view, priv_broken, log_memo, lg_env_key, priv_broken_sigs)
+	else:
+		log_scale = _log_good_of_memo(view, _private_free(view, cards), log_memo) - _log_good_of_memo(view, _private_free(view, broken_cards), log_memo)
 	# A count that no route mask of the other movement evidence fits makes the sound branch
 	# impossible (Lantern, Nov 19): it scores 0, so the count tells against its teller by fit.
 	# Only evidence that can't be a lie decides it (Lantern on #346): the count itself, the
@@ -294,18 +479,52 @@ static func own_glimpse_of_other(c: Dictionary, night_key: String, me: String, t
 		return false
 	return c.get("subjects", [c.get("subject", "")]).any(func(p): return str(p) != "" and str(p) != src and str(p) != teller)
 
-static func _log_good_of_memo(view: Dictionary, cards: Array, memo: Dictionary) -> float:
+static func _log_good_of_memo(view: Dictionary, cards: Array, memo: Dictionary, lg_env_key: String = "", lg_sigs: PackedStringArray = PackedStringArray()) -> float:
 	var key: String = "|".join(PackedStringArray(cards.map(func(c): return str(c.get("id", "")) + (":d" if bool(c.get("duty_only", false)) else ""))))
 	if memo.has(key):
 		return float(memo[key])
-	var v: float = _log_good_of(view, cards)
+	var v: float = _log_good_of(view, cards, lg_env_key, lg_sigs)
 	memo[key] = v
 	return v
 
+## Copy of `c` without `_list_mix`-only keys (keeping Monitor mix fields when requested),
+## so sibling branches and calls whose Night Watch/Lamplighter `broken_chance` changed share
+## `_log_good_cache` and `_core_cache` entries while keeping every card in exact order (#1175).
+static func _strip_mix_card(c: Dictionary, keep_monitor_mix: bool) -> Dictionary:
+	if keep_monitor_mix and str(c.get("role", "")) == "monitor":
+		return c
+	if not (c.has("broken_chance") or c.has("count_mix") or c.has("count_rest") or c.has("omen_claimants")):
+		return c
+	var d: Dictionary = c.duplicate(false)
+	d.erase("broken_chance")
+	d.erase("count_mix")
+	d.erase("count_rest")
+	d.erase("omen_claimants")
+	return d
+
 ## Sum of log good profiles of a card list's plain profiles (no contests or guards: they don't
 ## touch the good column), with the outings it forces.
-static func _log_good_of(view: Dictionary, cards: Array) -> float:
-	return _plain_profiles(view, cards).reduce(func(sum, p): return sum + log(maxf(p[0], 1e-30)), 0.0)
+static func _log_good_of(view: Dictionary, cards: Array, lg_env_key: String = "", lg_sigs: PackedStringArray = PackedStringArray()) -> float:
+	var lg_key: String
+	if lg_env_key != "":
+		lg_key = lg_env_key + "|" + _join_nonempty(lg_sigs)
+	else:
+		var ids: Array = view.people.map(func(p): return p.id)
+		var env: Dictionary = _pack_view_env(view, ids)
+		var curse: Dictionary = view.get("chronology", {}).get("curse", {})
+		lg_key = SolverBackend.cache_key([
+			ids, env, curse, changeling_share(view) > 0.0, summon_reach(view),
+			cards.map(func(c): return _strip_mix_card(c, false)),
+		])
+	if _log_good_cache.has(lg_key):
+		var lg_hit: float = float(_log_good_cache[lg_key])
+		SolverBackend.lru_touch(_log_good_cache, lg_key, lg_hit)
+		return lg_hit
+	var out: float = _plain_profiles(view, cards).reduce(func(sum, p): return sum + log(maxf(p[0], 1e-30)), 0.0)
+	if _log_good_cache.size() >= 4096:
+		SolverBackend.evict_half(_log_good_cache)
+	_log_good_cache[lg_key] = out
+	return out
 
 ## Each person's plain profiles from a card list, [good, minion, demon], with the outings it forces.
 static func _plain_profiles(view: Dictionary, cards: Array) -> Array:
@@ -316,13 +535,23 @@ static func _plain_profiles(view: Dictionary, cards: Array) -> Array:
 			checked.append({"id": "inferred-out:%s:%s" % [person, night], "kind": "sighting", "source": "evidence", "subject": person, "subjects": [person], "block": "", "night": int(night)})
 	var ids: Array = view.people.map(func(p): return p.id)
 	var env: Dictionary = _pack_view_env(view, ids)
-	var packed: Dictionary = _pack_activity_cards(ids, env.homes, checked, {}, {}, view.get("chronology", {}).get("curse", {}), env.get("summon", []), env.get("face", {}))
+	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
+	var packed: Dictionary = _pack_activity_cards(ids, env.homes, checked, {}, {}, curse, env.get("summon", []), env.get("face", {}))
 	var raw: PackedFloat64Array = SolverBackend._bridge().LiveAllProfiles(env.has_curse, env.homes, env.deaths, env.demon_events, env.has_curse, env.curse_from, env.curse_until,
 		packed.ints, packed.doubles)
 	var stride: int = 4 if env.has_curse else 3
 	return range(ids.size()).map(func(i): return [raw[i * stride], raw[i * stride + 1], raw[i * stride + 2]])
 
-static func _factors_core(view: Dictionary, cards: Array, observations: Array) -> Array:
+static func _factors_core(view: Dictionary, cards: Array, observations: Array, core_env_key: String = "", core_sigs: PackedStringArray = PackedStringArray()) -> Array:
+	var core_key: String = ""
+	if core_env_key != "":
+		core_key = core_env_key + "|" + _join_nonempty(core_sigs)
+		if _core_cache.has(core_key):
+			var c_hit: Dictionary = _core_cache[core_key]
+			SolverBackend.lru_touch(_core_cache, core_key, c_hit)
+			var out_hit: Dictionary = c_hit.duplicate(false)
+			out_hit["cards"] = observations.map(func(c): return c.id)
+			return [out_hit]
 	var checked: Array = cards.duplicate()
 	var movement: Dictionary = _routes_dispatch(view, cards, {}, {}, false)
 	for night in movement.nights:
@@ -392,6 +621,10 @@ static func _factors_core(view: Dictionary, cards: Array, observations: Array) -
 		result[0]["hex_kills"] = hex_kills(view, cards, ids) if hex_factor_enabled else []
 		result[0]["hex_floor"] = Tuning.Workshop.HEX_UNKNOWN_FLOOR
 		result[0]["hex_successions"] = hex_successions(view, ids, result[0]["hex_kills"])
+	if core_key != "":
+		if _core_cache.size() >= 2048:
+			SolverBackend.evict_half(_core_cache)
+		_core_cache[core_key] = result[0].duplicate(false)
 	return result
 
 
