@@ -83,8 +83,9 @@ func _run() -> void:
 	root.add_child(mv)
 	mv.set_game(g)
 	var votes: int = 0
+	var spared: bool = false
 	for turn in 400:
-		if g.state == "over" or votes >= 3:
+		if g.state == "over" or (votes >= 3 and spared):
 			break
 		match g.state:
 			"approach": g.command("decline")
@@ -93,7 +94,17 @@ func _run() -> void:
 			"talk": g.command("bye")
 			"night": g.command("sleep")
 			"nomination":
-				if g.w.meeting.pending.get("proceeded", false):
+				if g.w.meeting.pending.get("proceeded", false) and not spared and g.w.tools.clemency > 0:
+					# Called off by Clemency, with no vote (Codex on #1396).
+					mv.refresh()
+					for i in 60:
+						mv._process(0.05)
+					var up: int = mv.hands.up_among(g.w.seats())
+					g.command("clemency")
+					mv.refresh()
+					spared = true
+					check(up > 0 and not mv.hands.is_open() and mv.hands.up_among(g.w.seats()) == 0 and not "Hands up" in mv._tally_text(), "Clemency takes every hand down (%d were up)" % up)
+				elif g.w.meeting.pending.get("proceeded", false):
 					votes += 1
 					_ballot(g, mv, votes)
 				else:
@@ -101,7 +112,7 @@ func _run() -> void:
 					if mv.hands.is_open():
 						check(false, "no hands before the vote is the player's to cast")
 					g.command("hear")
-	check(votes == 3, "the game holds three votes (%d)" % votes)
+	check(votes == 3 and spared, "the game holds three votes, and one called off (%d)" % votes)
 	mv.queue_free()
 	await process_frame
 	print("Vote hands: %d checks, %d failures" % [checks, fails])

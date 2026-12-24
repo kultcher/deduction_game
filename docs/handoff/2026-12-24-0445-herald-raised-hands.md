@@ -20,7 +20,7 @@ in a no comes down as the count reaches it, and a hand already up never wavers (
 
 ## Measured
 
-- `test_vote_hands` (new, on the fast list): 26 checks, on three real votes cast both ways.
+- `test_vote_hands` (new, on the fast list): 27 checks, on three real votes cast both ways and one called off by Clemency.
 - 18 votes in four ten-person games: the hands up at the end always matched the votes to hang. 28 went up early and
   none came down. About one person a vote wavered (20). Working out the early hands took at most 13 ms.
 - The guided tutorial plays through (`test_tutorial_walkthrough`), and the meeting stage and callout suites pass.

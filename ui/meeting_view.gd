@@ -280,6 +280,8 @@ func refresh() -> void:
 		hands.clear()
 		_reset_steps()
 		_t = -1.0
+	if pk == "" and _pending_key != "" and results.size() <= _seen_results:
+		hands.clear()   # called off with no vote, by Clemency (Codex on #1396)
 	_pending_key = pk
 	if results.size() > _seen_results:
 		_seen_results = results.size()
