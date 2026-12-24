@@ -259,7 +259,8 @@ on that night's victim. If poison is to break the reading, those can't all hold.
 - **The new order:** the Poisoner chooses, then the Augur learns, then the Demon chooses. It applies whenever the Augur is
   on the script, not only when one is in town, because evil doesn't know that and mustn't act as if it did.
 - **What it costs evil:** the Poisoner doesn't know when the Demon plans to fake a quiet night, and may poison that night's
-  victim. To avoid wasting it, the Demon leans away from killing someone just poisoned (Michael, Dec 23).
+  victim. To avoid wasting it, the Demon leans away from killing someone just poisoned (Michael, Dec 23), by 2 on its
+  list to start with (`KILL_JUST_POISONED`, approved Dec 24). It only applies on scripts with an Augur.
 - **An omen** from that evening's hanging breaks the reading too, as it does other gifts that night.
 - **The bell:** if the Sexton stops the Poisoner that night, the reading stands.
 - **A broken Hot** still tells the Demon nothing.
