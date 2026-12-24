@@ -46,7 +46,7 @@
   a Seer's or Augur's claim is worth to the Demon.
 
 ## Measured
-- Two golden captures on the branch before the lean changed were identical to each other and to `baseline_e9eb905` on all five seeds. No golden
+- Two golden captures on the final code, merged with main, are identical to each other and to `baseline_e9eb905` on all five seeds. No golden
   game has an Augur on the script.
 - Eleven suites pass on it: `test_augur_night_order` (new, 15 checks), `test_augur_judge`, `test_augur_demon`,
   `test_augur_wording`, `test_storyteller_batch2`, `test_storyteller_steward_dec7`, `test_storyteller_demon_frame`,
