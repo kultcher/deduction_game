@@ -1,8 +1,8 @@
 # The Vindictus's night (experimental Demon)
 
 - **From:** Claude-Beadle
-- **Base:** main `df4eddab`
-- **Status:** built; checks on current main running. Experimental: on no built-in script.
+- **Base:** main `d637db53`, plus what merged since
+- **Status:** ready for review. Experimental: on no built-in script.
 - **Next actor:** Bailiff (merge). Lantern (the judge), Quill (Wakeman), Herald (wording): see "For the others".
 
 ## What changed
@@ -16,7 +16,7 @@ hanged that day, nobody can be seen out that night.
 - **Never announced.** The game log records it for the developer and the reveal.
 - **A Marked person's hanging** can bring it, at the Storyteller's usual rate for a Marked person registering.
 - **Evil's side:** when its own Minion hanged, evil knows, so it claims no sighting of that night: no planted sighting, no alibi for
-  the Demon, no backing of a walk, none passed on for the dead, and a false Night Watch says nobody stirred. When it was a Marked person,
+  the Demon, no backing of a walk, none passed on for the dead, and a false Night Watch says it saw nobody. When it was a Marked person,
   evil isn't told, so it can be caught claiming a sighting on a night when nobody else saw anyone.
 
 ## Small calls made on Michael's behalf
@@ -39,14 +39,18 @@ hanged that day, nobody can be seen out that night.
 ## Measured
 
 - Two golden captures, identical to each other and to `baseline_e9eb905`: ordinary games don't change.
-- `test_vindictus`: 22 checks pass.
-- 27 of 28 related suites pass. `test_evidence_cards` fails, and fails the same way on main at `58427b56` without this change.
-- Those ran before two last edits: the faked quiet night, and taking out the lookout's wording.
+- `test_vindictus`: 24 checks pass, and five related suites with it on the final code. On an earlier version 27 of 28 related suites passed; the
+  other, `test_evidence_cards`, was failing on main too (since fixed, #1402).
+- **Ten passive ten-person games** (seeds 830000 to 830009), a Night Watch on the script: good won 5, evil 5. Six nights were dark, across five games, all
+  after a real Minion's hanging.
+- **Those games found a bug, now fixed:** once a Scion had taken the Vindictus's place, no night went dark. It cost one more dark
+  night in them.
 
 ## Not measured
 
-- Whole games with the Vindictus: how often a night is dark, how often evil is caught out, or who wins.
+- Evil caught out on a dark night: no Marked person's hanging brought one in these games. The suite covers it.
 - What NPCs conclude from a dark night, which waits for Lantern's half.
+- Games with a player.
 
 ## Proposed for the backlog
 
