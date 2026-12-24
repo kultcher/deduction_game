@@ -108,6 +108,18 @@ func _heard_from() -> void:
 	Mind.apply_info(w, l, r, e, 0.5, a.id, false, true)
 	check(_passers(l, eid).is_empty(), "told the town by the reader, then repeated by someone else: heard from its reader")
 
+	# Told unnamed by two people first, then named by a third: one reading, passed on by all three (Codex on #1376).
+	var third: Array = w.living_good().filter(func(x): return not x in [r, l, b])
+	if not third.is_empty():
+		l.ledger = blank.duplicate(true)
+		Mind.apply_info(w, l, r, e, 0.5, b.id, true)
+		Mind.apply_info(w, l, r, e, 0.5, third[0].id, true)
+		Mind.apply_info(w, l, r, e, 0.5, a.id, false, true)
+		var all: Dictionary = _passers(l, eid)
+		check(all.size() == 3 and all.has(a.id) and all.has(b.id) and all.has(third[0].id), "told unnamed by two people, then named by a third: all three passed it on")
+		Mind.apply_info(w, l, r, e, 0.5, r.id)
+		check(_passers(l, eid).is_empty(), "and once the reader tells it, it's theirs")
+
 	# Private gossip, down the game's own path: it tells the reader's gift too, as the same receipt (Codex on #1376).
 	# The reader is made dead for the telling, as only a dead reader's name goes with a reading passed on.
 	l.ledger = blank.duplicate(true)
