@@ -349,6 +349,10 @@ Recency is attention-only (`sim/recency.gd`):
   (`Evil.failed_kill_explained`). Once that protector is dead and none can be left, the penalty
   lifts. Another soul's Veteran claim rules the target out as the Veteran (`believed_veteran`); a
   claimed Veteran whose escape is spent carries no penalty. Evil's choices only.
+- **Evil's own answer to a case** (`dialogue_memory.case_answers`; Beadle, Dec 24): evil remembers the answer it chose to each
+  case and what its good self thought then. Put to it again, it stands by that answer unless its good self has come to think
+  something else. A half-agreement forced by what it has said aloud lasts for that meeting and isn't remembered. It used to
+  half-agree every time. Its answers only: no good mind's beliefs change.
 - **What evil has been told in private** (`Evil.known_role`, `known_hostility`, `kill_threat`; Michael, Dec 23): for the
   Demon's kill and the Poisoner's choice, a gift told to evil, or a reading in it, counts as a public claim of that gift,
   by whatever the team has pooled. The Demon counts a suspicion of evil told in private as a public accusation; the
@@ -401,7 +405,8 @@ Recency is attention-only (`sim/recency.gd`):
   differ, the listener keeps its own, takes nothing from the relay, and trusts the teller less, by
   the caught-lying amounts. Once per teller and reading. It applies to every relay, so an honest
   teller passing on a version that clashes is doubted too. Evil uses it: an evil soul that talked
-  with a dead claimant may invent a reading in its gift (`Evil.dead_invention`), and only a listener
+  with a dead good soul who never claimed publicly may invent a reading for it (`Evil.dead_invention`): in a gift that fits,
+  or in the very gift the dead had told evil of in private, for a night evil hasn't heard of. Only a listener
   the dead told otherwise can catch it.
 - **A made-up alibi for the Demon** (`Evil.alibi_lies`; Michael, Dec 12): a Minion home on its
   Demon's block, on a night the Demon went out, may hold a `stayed_in` belief about the Demon that
@@ -773,6 +778,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-24 (a reading invented in a gift evil was told of; Michael, Dec 23):** Evil invented nothing for a dead soul who had told it
+  of their gift. → Now and then it does, in that gift, for a night it hasn't heard of. Evil's choices only; how people weigh a
+  passed-on reading is unchanged. `test_dead_invention`.
 - **2026-12-24 (when an Augur learns its day; Michael, Dec 23):** The judge blamed the night before's poison for a broken Augur
   reading, took a reading of the day its reader was hanged as real, and read no evening. → It's that night's poison and that
   evening's omen; one hanged that evening learned nothing; an evening reading is weighed with that evening's sightings. Someone

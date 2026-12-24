@@ -33,7 +33,6 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   5. Scoring system *
   6. The Brute, merged (held)
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
-  1. Log hiding and unhiding a card *
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [NPC behaviour](#npc-behaviour)
     1. A gift-holder seeks protection before revealing
@@ -178,8 +177,7 @@ Each item goes to Michael through Seneschal before it's built, since some still 
 
 No known bug that moves golden is waiting.
 
-- **Log hiding and unhiding a card** (Michael, Dec 21, from playtest 35941), so a playtest review can
-  tell when a case was hidden. Owner **Herald**. **Cleared to build (Michael, Dec 24).** In progress. `[decided]`
+Nothing open. The last item, Log hiding and unhiding a card, was built Dec 24 (Herald).
 
 ## 2. Small features and tuning (a day or so each)
 

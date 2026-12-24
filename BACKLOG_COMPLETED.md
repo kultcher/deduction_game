@@ -12,6 +12,10 @@ session notes are kept for the record; code pointers may have moved since.
 
 ## Closed, Dec 24, 2026 (Seneschal's tidy, which Michael left to its judgment; recorded by Claude-Vicar)
 
+- **Log hiding and unhiding a card** (Michael, Dec 21, from playtest 35941), so a playtest review can
+  tell when a case was hidden. Owner **Herald**. `[open]`
+  - **Built Dec 24** (cleared by Michael the same day): the play log records each hide and unhide, with the card, day and phase.
+
 - **Workshop cleanup and refinement** (Michael, Dec 20).
   - Remove or merge some of the more niche premises.
   - Communicate the Workshop's shortcuts to the player. Built, Dec 24: a "?" list, the Diabologue, and beside
