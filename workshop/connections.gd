@@ -863,6 +863,32 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 				if p not in who:
 					who.append(p)
 		return context.filter(func(c): return by_id[c].kind in kinds and (by_id[c].kind == "context" or str(by_id[c].get("subject", by_id[c].get("source", ""))) in who or str(by_id[c].get("source", "")) in who))
+	# "X holds a Burden" (Michael, Dec 23; workshop/burden_case.gd): the player's word that X is the holder, read
+	# beside anything about X or about a rival, someone else who has claimed a burden. Only one is in play, so
+	# backing one holder tells against the others, their claims and what those claims would excuse. A group that
+	# holds any of the case's own new cards, or reads one as context, reads the word without the case's evidence, which is counted there.
+	var holder_words: Array = by_id.values().filter(func(c): return c.get("context_only", false) and c.has("holds"))
+	holder_words.sort_custom(func(a, b): return str(a.id) < str(b.id))
+	var burden_claimants: Array = []
+	if not holder_words.is_empty():
+		for id in held:
+			if by_id[id].kind == "secret_claim":
+				burden_claimants.append(str(by_id[id].get("subject", "")))
+	var holder_ctx := func(ids: Array, ctx: Array) -> Array:
+		if holder_words.is_empty():
+			return ctx
+		var got: Array = ctx.duplicate()
+		var who: Array = []
+		for id in ids:
+			if not names_memo.has(id):
+				names_memo[id] = _names(by_id, [id], people)
+			who = _union(who, names_memo[id])
+		for w in holder_words:
+			if str(w.push) not in held or str(w.push) in ids:
+				continue
+			if str(w.holds) in who or burden_claimants.any(func(p): return p in who):
+				got.append(str(w.push) if w.get("rests_on", []).any(func(x): return x in ids or x in ctx) else str(w.id))
+		return got
 	var is_night := func(c: Dictionary) -> bool:
 		return (c.kind in NIGHT_KINDS or (c.kind == "report" and str(c.get("role", "")) in NIGHT_ROLES)) and int(c.get("night", -1)) >= 0
 	if row_name == "walker":
@@ -871,7 +897,7 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 		if not mv.is_empty():
 			for id in mv:
 				placed[id] = true
-			out.append({"key": "movement", "ids": mv, "ctx": explain.call(mv, CONTEXT_KINDS), "kind": "movement"})
+			out.append({"key": "movement", "ids": mv, "ctx": holder_ctx.call(mv, explain.call(mv, CONTEXT_KINDS)), "kind": "movement"})
 	else:
 		var nights: Dictionary = {}
 		for id in held:
@@ -887,7 +913,7 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 				placed[id] = true
 			# "I saw my own face" on another night still says a Changeling is about (Michael, Dec 22).
 			var faces: Array = held.filter(func(id): return by_id[id].kind == "own_face" and id not in nights[k])
-			out.append({"key": "night:%d" % k, "ids": nights[k], "ctx": explain.call(nights[k], ["claim", "secret_claim"]) + faces, "kind": "unit"})
+			out.append({"key": "night:%d" % k, "ids": nights[k], "ctx": holder_ctx.call(nights[k], explain.call(nights[k], ["claim", "secret_claim"]) + faces), "kind": "unit"})
 		for id in held:
 			if by_id[id].kind in TRACE_KINDS and not placed.has(id):
 				placed[id] = true
@@ -1077,7 +1103,7 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 	# without them a Seer's "yes" on a person who claims, or is argued, to be Marked counts in
 	# full against them, while the joint judgement explains it by the mark (Marked badge
 	# against the town, Nov 22).
-	var burden_ctx: Array = held.filter(func(x): return by_id[x].kind == "secret_claim" or by_id[x].get("player_word", false))
+	var burden_ctx: Array = held.filter(func(x): return by_id[x].kind == "secret_claim" or (by_id[x].get("player_word", false) and not by_id[x].has("holds")))
 	var burden_about := func(ids: Array) -> Array:
 		var got: Array = []
 		if burden_ctx.is_empty():
@@ -1104,11 +1130,13 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 			continue
 		for id in ids:
 			placed[id] = true
-		out.append({"key": "teller:" + tk, "ids": ids, "ctx": burden_about.call(ids), "kind": "unit"})
+		out.append({"key": "teller:" + tk, "ids": ids, "ctx": holder_ctx.call(ids, burden_about.call(ids)), "kind": "unit"})
 	for id in held:
 		if not placed.has(id):
 			var c: Dictionary = by_id[id]
-			var lone_ctx: Array = burden_about.call([id]) if c.kind == "report" and not c.get("player_word", false) else []
+			var lone_ctx: Array = holder_ctx.call([id], burden_about.call([id])) if c.kind == "report" and not c.get("player_word", false) else []
+			if c.kind == "secret_claim":
+				lone_ctx = holder_ctx.call([id], [])   # a rival's claim, or X's own
 			out.append({"key": id, "ids": [id], "ctx": lone_ctx, "kind": "card"})
 	if row_name == "hexer":
 		# The Hexer's day evidence, in one always-on connection (see the header).

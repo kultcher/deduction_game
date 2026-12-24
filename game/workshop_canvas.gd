@@ -175,7 +175,7 @@ static func snapshot(g, value: Dictionary, listener: String = "", venue: String 
 
 static func native_conclusion(g, conclusion: Dictionary) -> Dictionary:
 	var result = {"type": conclusion.type, "a": conclusion.target}
-	for field in ["role", "mod", "night"]:
+	for field in ["role", "mod", "night", "holds"]:
 		if conclusion.has(field):
 			result[field] = conclusion[field]
 	if conclusion.has("report"):

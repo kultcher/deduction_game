@@ -78,6 +78,16 @@ static func present(g, n, card: Dictionary, targets: Array, direction: String, v
 	Profiler.close(span)
 	return result
 
+## Works out how far the case under `key` moves this listener on each burden it argues (workshop/burden_case.gd), and
+## keeps it with the presentation. Nothing for any other case.
+static func _weigh_burdens(g, n, proposals: Dictionary, key: String, venue: String, focus: Array) -> void:
+	var claims: Array = Shared.secret_claims(proposals[key]).filter(func(c): return c.get("holds", false))
+	if claims.is_empty():
+		return
+	proposals[key].erase("burden_strength")
+	var plan: Dictionary = Shared.prepare(Bridge.capture(g, [], n.id, venue, n), proposals, n.ledger, n.workshop_state.get("withdrawn", {}), focus)
+	proposals[key]["burden_strength"] = Shared.BurdenCase.strength(plan, key, claims, n.ledger, Shared.holder_word_id)
+
 static func _present(g, n, card: Dictionary, targets: Array, direction: String, venue: String, speak: bool) -> Dictionary:
 	if n.is_evil():
 		return {}
@@ -139,6 +149,8 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		var argued: String = str(argued_root[0].conclusion.get("a", argued_root[0].conclusion.get("target", ""))) if not argued_root.is_empty() else ""
 		if argued != "" and not g.w.meeting_arguments.any(func(e): return e.day == g.w.day and e.target == argued):
 			g.w.meeting_arguments.append({"day": g.w.day, "target": argued})
+	# "X holds a Burden": how far this case's evidence moves this listener on it, kept with the case.
+	_weigh_burdens(g, n, proposals, key, venue, snapshot.selected)
 	if retired or previous.has(key) or capability.proposals.keys() != proposals.keys() or capability.get("withdrawn", {}) != state.get("withdrawn", {}):
 		var current = Bridge.capture(g, [], n.id, venue, n)
 		var proposed = Shared.prepare(current, proposals, n.ledger, state.get("withdrawn", {}), snapshot.selected)

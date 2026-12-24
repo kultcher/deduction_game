@@ -1756,6 +1756,10 @@ class Workshop:
 	## unclaimed-burden deductions at full credibility while keeping a reactive Marked bluff
 	## from clearing a Demon outright.
 	const PLAYER_WORD_CLAIMED_SCALE = 0.70
+	## "X holds a Burden" (Michael, Dec 23): what the player's word alone is worth when the case brings nothing new, as
+	## odds of 1 + this x credibility. At the usual credibility (0.5) a listener 3% sure goes to about 5%. The rest of
+	## the premise's strength is its evidence (workshop/burden_case.gd).
+	const BURDEN_WORD_PUSH = 1.4
 	## Smallest chance a bluff fits by luck (`CaseEval.chance_content`, the share of worlds
 	## where a report's content holds).
 	const CHANCE_CONTENT_FLOOR = 0.01
