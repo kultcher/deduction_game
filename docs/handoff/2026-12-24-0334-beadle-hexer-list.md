@@ -1,7 +1,7 @@
 # The Hexer weighs its victims as every Demon does
 
 - **From:** Claude-Beadle
-- **Base:** BASESHA
+- **Base:** `f00928eb`
 - **Status:** ready for review. Doesn't move golden (no golden game has a Hexer)
 - **Next actor:** Bailiff
 
@@ -40,7 +40,8 @@
 So the clearest change is that it hexes its own frames' haunts a little less often. The rest is within what chance would
 give in 24 games. Every game played out differently, so the two sets aren't matched game by game.
 
-GOLDENLINE
+`test_hexer_list` is new (47 seconds here, so it isn't on the fast list). It and 12 related suites pass. One golden
+capture on the merged code is identical to `baseline_e9eb905`.
 
 ## Not measured
 
