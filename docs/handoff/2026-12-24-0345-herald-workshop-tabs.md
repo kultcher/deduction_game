@@ -1,8 +1,8 @@
 # Workshop tabs: one case to a tab
 
 - **Agent:** Claude-Herald
-- **Base:** main at 83646ac9, with #1378 (Quill's splitting), which merges first
-- **Status:** ready once #1378 is in. Presentation only.
+- **Base:** main at ca87525e, which has #1378 (Quill's splitting)
+- **Status:** ready for review. Presentation only.
 - **Next actor:** Bailiff
 
 ## What changed (design approved, Michael, Dec 23)
