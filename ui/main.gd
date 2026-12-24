@@ -454,7 +454,6 @@ func _set_reduced_motion(on: bool) -> void:
 	if headlines != null:
 		headlines.reduced_motion = on   # the headline clouds fade in place
 
-## The credits and licences (release readiness, Dec 19), from the title screen or More.
 ## Past Cases, over the title screen (Michael, Dec 23).
 func open_archive() -> void:
 	if has_node("PastCases"):
@@ -466,8 +465,8 @@ func open_archive() -> void:
 		title_screen.hide()
 		_replay_case(facts))
 
-## Deals an archived case again: its seed, town size, script and Storyteller. The New Case screen's own
-## choices stay as the player left them.
+## Deals an archived case again: its seed, town size, script and Storyteller. The New Case screen keeps
+## its own Storyteller and script choice; its town size follows the case being played, as after any case.
 func _replay_case(facts: Dictionary) -> void:
 	var usual: Array = [new_case_screen.storyteller, new_case_screen.dynamic_mode]
 	new_case_screen.storyteller = facts.storyteller
@@ -476,6 +475,7 @@ func _replay_case(facts: Dictionary) -> void:
 	new_case_screen.storyteller = usual[0]
 	new_case_screen.dynamic_mode = usual[1]
 
+## The credits and licences (release readiness, Dec 19), from the title screen or More.
 func open_credits() -> void:
 	preload("res://ui/credits_panel.gd").open(self)
 

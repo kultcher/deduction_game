@@ -88,14 +88,15 @@ static func _scripts(counted: Array) -> Array:
 
 ## The good role or person the player wins with at the best rate, or the evil one they lose to at the
 ## worst, over at least TOGETHER_MIN cases: {"id", "name", "hits", "games"}, or {} when nobody qualifies.
-## People count on the side they were on in each case. An evil role that was in every case (the plain
+## People count on the side they were on in each case; a role only on its own side, so a good soul turned
+## by the Revenant doesn't make their gift the Worst Enemy (review of #1350). An evil role that was in every case (the plain
 ## Demon, usually) says nothing about which is worst, so it's passed over.
 static func best(counted: Array, evil: bool, roles: bool) -> Dictionary:
 	var by := {}
 	for c in counted:
 		var here := {}
 		for p in c.people:
-			if bool(p.evil) == evil:
+			if bool(p.evil) == evil and (not roles or (p.role in C.MINION_ROLES or C.is_demon(p.role)) == evil):
 				here[p.role if roles else p.id] = C.role_name(p.role) if roles else p.name
 		for k in here:
 			if not by.has(k):

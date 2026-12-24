@@ -47,3 +47,12 @@
 
 A log is written over when its seed is played again, so an earlier attempt can only be imported if a copy of its
 log is in the folder (any name starting `case_`). "When it was played" is the file's modified time.
+
+## Follow-ups from #1350's second read (Dec 24)
+
+- **A case can't drop off the list after a failed save.** On Windows the old file goes before the new one
+  arrives, so a failure in between leaves only the new file. The list now puts a whole one back and leaves
+  a cut-off one alone. Tested by moving the files by hand, not on Windows.
+- **The Worst Enemy test** has a case without the turned soul's gift, and fails without its fix.
+- **A correction to #1350's handoff:** its fixes for a full disk and for starring on Windows have no test.
+- **"Reading your old logs: 3 of 40"** is approved (Michael, Dec 23).

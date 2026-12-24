@@ -121,7 +121,8 @@ func _run() -> void:
 	check(listed.cases.size() == 1 and listed.damaged == 0 and not listed.cases[0].influence.unfinished, "as the same entry, now finished")
 	_check_facts(g, listed.cases[0])
 	_check_log(g, listed.cases[0])
-	_check_reveal(g, verdict, id)
+	await _check_reveal(g, verdict, id)
+	await _check_star(id)
 	_check_files(id)
 	await _check_screen()
 	_clear()
@@ -204,6 +205,42 @@ func _check_reveal(g, verdict: Dictionary, id: String) -> void:
 	v._final.find_child("Close", true, false).pressed.emit()
 	check(closed[0] == 1, "and it closes")
 	host.free()
+
+## Starred from Past Cases, a case keeps its reveal, which opens from there and comes back.
+func _check_star(id: String) -> void:
+	var before: String = JSON.stringify(Archive.reveal(id, DIR))
+	check(Archive.set_favorite(id, true, DIR) and Archive.list(DIR).cases[0].favorite and JSON.stringify(Archive.reveal(id, DIR)) == before and before.length() > 1000, "a star leaves the reveal as it was")
+	check(not FileAccess.file_exists("%s/%s%s.tmp" % [DIR, id, Archive.ENDING]), "and nothing half-written beside it")
+	Archive.set_favorite(id, false, DIR)
+	# A save that stopped before its new file was moved into place (Windows takes the old one away first).
+	var path: String = ProjectSettings.globalize_path("%s/%s%s" % [DIR, id, Archive.ENDING])
+	var whole: String = FileAccess.get_file_as_string(path)
+	DirAccess.rename_absolute(path, path + ".tmp")
+	check(Archive.list(DIR).cases.map(func(c): return c.id) == [id] and JSON.stringify(Archive.reveal(id, DIR)) == before and not FileAccess.file_exists(path + ".tmp"), "a case left only as its new file is put back")
+	for text in [whole.left(whole.length() / 2), whole.get_slice("\n", 0) + "\n", whole.trim_suffix("\n")]:
+		var cut := FileAccess.open("%s/cut%s.tmp" % [DIR, Archive.ENDING], FileAccess.WRITE)
+		cut.store_string(text)
+		cut.close()
+		check(Archive.list(DIR).cases.size() == 1 and not FileAccess.file_exists("%s/cut%s" % [DIR, Archive.ENDING]), "a cut-off one isn't")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/cut%s.tmp" % [DIR, Archive.ENDING]))
+	var host := Control.new()
+	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(host)
+	var v = load("res://ui/archive/archive_screen.gd").open(host, DIR, true)
+	await process_frame
+	var watch: Button = v._list.get_child(0).find_child("WatchReveal", true, false)
+	watch.grab_focus()
+	watch.pressed.emit()
+	await process_frame
+	var shown = v.get_node_or_null("GrimReveal")
+	check(shown != null and not v._sheets.visible, "Past Cases opens the saved reveal")
+	if shown != null:
+		shown._close()
+	for i in 3:
+		await process_frame
+	check(v._sheets.visible and v.get_node_or_null("GrimReveal") == null and root.gui_get_focus_owner() == watch, "and comes back to the case it was opened from")
+	host.queue_free()
+	await process_frame
 
 func _check_files(id: String) -> void:
 	var path: String = DIR + "/" + id + Archive.ENDING
