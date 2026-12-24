@@ -109,8 +109,9 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 
 ## Evil's side
 
-- **A Minion bluffer tries to vouch for its Demon.** A Demon or Scion leans toward blending in, by vouching for a good
-  person the town already trusts (Nov 18).
+- **A Minion bluffer leans toward vouching for its Demon** (Nov 18), **but blends in some of the time** (Dec 24), so its first
+  name doesn't give the Demon away. A Demon or Scion leans the other way, toward vouching for a good person the town already
+  trusts (Nov 18).
 - **No evil bluff clears the Demon frame** (Dec 12).
 - **Evil can keep a Confessor poisoned** instead of killing it (Dec 23).
 
@@ -151,7 +152,7 @@ extra early cost of its own.
 
 | Day | How often it came forward (40 test deals each) |
 |---|---|
-| 2 | 16 |
+| 2 | A Minion bluffer leans toward vouching for its Demon, but blends in some of the time (Dec 24). | Decided, not built yet. Its first made-up reading always clears the Demon, and its next always clears another teammate if there is one, unless it holds the reading back. Suggested rate: the existing `BLUFF_BLEND_PROB`, about one time in three. | Beadle |
 | 2, with someone else firmly on the block | 1 |
 | 3 | 37 |
 | 4 | 40 |
