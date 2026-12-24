@@ -41,7 +41,8 @@ learns only **whether at least one Minion is among them**, with no count.
 wasn't**.
 
 - **The Storyteller picks** which, and prefers "was there".
-- **"Wasn't" names someone who lives on that block or next to it,** so that it means something.
+- **"Wasn't" prefers someone who lives on that block,** so that it means something. It may name anyone when that helps more:
+  every block touches every other today, so "or next to it" ruled nobody out (Seneschal for Michael, Dec 24).
 - **When the gift works,** the choice generally helps good: it catches an evil person out, or confirms a good walker, or a good
   person who stayed in and whom evil has framed.
 - **When it's broken,** the opposite: it feeds evil's case against a good person, or clears the Demon, above all at a murder scene.
@@ -88,6 +89,9 @@ chance of seeing the Demon that night. Michael sees that as fair.
 ---
 
 ## The checklist
+
+**What the Storyteller chooses (Quill):** the [Diviner](storyteller.md#diviner) and [Wakeman](storyteller.md#wakeman) entries
+in storyteller.md. Vindictus has no Storyteller choice of its own beyond whether a hanged Marked person registers as a Minion.
 
 The leads fill in section 1 of the [new role checklist](new_role_checklist.md) here as they build: **Beadle** for when each would
 claim, what it's worth to the Demon and how evil bluffs it, and **Quill** for what the Storyteller chooses. Vicar reviews it
