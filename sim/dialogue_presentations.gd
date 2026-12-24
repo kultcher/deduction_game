@@ -177,7 +177,7 @@ const REASON_LINES = {
 	"reason_movement_against": "Who went where points me the other way.",
 }
 
-static func _reason_line(w, listener_id: String, reason: Dictionary, view: Dictionary, swayed: bool) -> String:
+static func _reason_line(w, listener_id: String, reason: Dictionary, view: Dictionary, swayed: bool, said_against: bool = false) -> String:
 	var slots: Dictionary = {}
 	var kind: String = str(reason.kind)
 	var cards: Array = reason.get("cards", []).map(func(id): return _cause_phrase(w, listener_id, Solver.card_by_id(view, id)))
@@ -186,7 +186,10 @@ static func _reason_line(w, listener_id: String, reason: Dictionary, view: Dicti
 		slots["cause"] = cards[0]
 		if cards.size() > 1:
 			slots["second"] = cards[1]
-	var key: String = "reason_" + kind + ("" if swayed else "_against")
+	# An answer that has just said the case points the other way needs only the cause: "If anything, …the other way"
+	# would say it twice.
+	var plain: bool = swayed or (said_against and kind in ["cards", "two", "together"])
+	var key: String = "reason_" + kind + ("" if plain else "_against")
 	return Dialogue.voice_line(listener_id, key, str(REASON_LINES[key]).format(slots), slots)
 
 
@@ -199,17 +202,21 @@ static func _cause_phrase(w, listener_id: String, card: Dictionary) -> String:
 	match str(card.get("kind", "")):
 		"report":
 			if str(card.get("relay_source", "")) != "":
-				return "what %s passed on" % name_of.call(str(card.relay_source))
+				return "what %s passed on" % ("I" if str(card.relay_source) == listener_id else str(name_of.call(str(card.relay_source))))
 			return "%s %s reading" % [whose.call(teller), C.role_name(str(card.role))]
 		"sighting":
 			var seen: Array = card.get("subjects", [card.get("subject", "")]).map(func(p): return name_of.call(str(p)))
 			return ("%s sighting of %s %s" % [whose.call(teller), " and ".join(PackedStringArray(seen)), when]).strip_edges()
 		"alibi":
-			return ("%s word on where they were %s" % [whose.call(str(card.get("subject", teller))), when]).strip_edges()
+			var about: String = str(card.get("subject", teller))
+			return ("%s word on where %s %s" % [whose.call(about), "I was" if about == listener_id else "they were", when]).strip_edges()
 		"claim":
 			return "%s claim to be the %s" % [whose.call(teller), C.role_name(str(card.role))]
 		"secret_claim":
 			return "%s burden" % whose.call(str(card.get("subject", teller)))
+		"trace":
+			if teller in ["player", "evidence"]:
+				return "the trace you found"
 	return "that trace"
 
 
@@ -570,7 +577,7 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 		if reason.get("kind", "") == "movement":
 			_append_movement_notes(w, listener.id, ctype, stance_subject, ev, parts, used_circumstantial, allow_lean and not against and swayed)
 		if not reason.is_empty() and targets.size() <= 1 and parts.size() == said and not (swayed and reason.kind == "movement"):
-			parts.append(_reason_line(w, listener.id, reason, view, swayed))
+			parts.append(_reason_line(w, listener.id, reason, view, swayed, against))
 
 	var joined: String = " ".join(PackedStringArray(parts.filter(func(s): return str(s).strip_edges() != "")))
 	if joined == "":
