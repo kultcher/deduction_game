@@ -96,7 +96,7 @@ static func _named(main: Array, view: Dictionary, cited: Array, fresh: Array, up
 		if cause.part == "core":
 			return {"kind": "beside_own", "cards": [], "up": up}
 		if cause.part == "cases":
-			return {"kind": "together", "cards": cited.duplicate() if cited.size() == 2 else [], "up": up}
+			return {"kind": "together", "cards": cited.duplicate() if cited.size() == 2 and cited.all(func(id): return _can_name(Solver.card_by_id(view, id))) else [], "up": up}
 		var ours: Array = cause.cards.filter(func(id): return id in cited and _can_name(Solver.card_by_id(view, id)))
 		var brought: Array = ours.filter(func(id): return id in fresh)
 		if cause.movement and brought.size() != 1 and not ours.is_empty():

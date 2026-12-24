@@ -147,17 +147,17 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 
 
 ## The side of the case's subject an answer takes aloud: "for", "against", or "" when it takes neither.
-## Whether evil drops its good self's "something I already knew" from an answer about `subject`. About a teammate, what
-## the good self knew can be a sighting of them that evil keeps back when asked (MindAnswers), so the hint would lead
-## to nothing (Beadle, Dec 24). The good self doesn't know its team, so it's settled here, where evil takes its answer.
-static func hides_what_it_knew(w, n, subject: String, causes: Dictionary) -> bool:
-	return causes.has("unexplained") and subject != n.id and Evil.is_teammate(w, n, subject)
-
 static func _side_of(c: Dictionary, stance: String) -> String:
 	var points: String = "against" if c["type"] in ["evil", "demon", "lied", "notrole", "suspicious"] else "for" if c["type"] in ["good", "notdemon", "truthful"] else ""
 	if points == "" or stance not in ["accept", "reject"]:
 		return ""
 	return points if stance == "accept" else ("for" if points == "against" else "against")
+
+## Whether evil drops its good self's "something I already knew" from an answer about `subject`. About a teammate, what
+## the good self knew can be a sighting of them that evil keeps back when asked (MindAnswers), so the hint would lead
+## to nothing (Beadle, Dec 24). The good self doesn't know its team, so it's settled here, where evil takes its answer.
+static func hides_what_it_knew(w, n, subject: String, causes: Dictionary) -> bool:
+	return causes.has("unexplained") and subject != n.id and Evil.is_teammate(w, n, subject)
 
 ## The first of these answers that doesn't speak against the side already taken aloud, or {}.
 static func _answer_that_fits(c: Dictionary, said: String, answers: Array) -> Dictionary:
