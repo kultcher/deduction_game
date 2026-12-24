@@ -33,7 +33,6 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   5. Scoring system *
   6. The Brute, merged (held)
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
-  1. Log hiding and unhiding a card *
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [NPC behaviour](#npc-behaviour)
     1. A gift-holder seeks protection before revealing
@@ -189,8 +188,7 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
 The last item before Dec 21, Succession breaks earlier clears, was checked and closed Dec 20
 (Lantern): the shared model already held it (BACKLOG_COMPLETED.md).
 
-- **Log hiding and unhiding a card** (Michael, Dec 21, from playtest 35941), so a playtest review can
-  tell when a case was hidden. Owner **Herald**. **Cleared to build (Michael, Dec 24).** In progress. `[decided]`
+Nothing open. The last item, Log hiding and unhiding a card, was built Dec 24 (Herald).
 
 ## 2. Small features and tuning (a day or so each)
 

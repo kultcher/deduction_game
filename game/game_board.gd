@@ -427,7 +427,12 @@ static func file_deduction(g, conclusion: Dictionary, supports: Array, workshop_
 static func hide_card(g, num: int, on: bool) -> String:
 	if num < 1 or num > g.board.size() or g.board[num - 1].get("deleted", false):
 		return "No such card."
-	g.board[num - 1]["hidden"] = on
+	var c: Dictionary = g.board[num - 1]
+	# Logged so a playtest review can tell when a case or card was put away (Michael, Dec 21; playtest 35941). The entry's
+	# own day and phase say when.
+	if bool(c.get("hidden", false)) != on:
+		g.w.dlog.add("card_hidden" if on else "card_unhidden", "player", "", {"card": num, "kind": str(c.get("kind", ""))}, str(c.get("text", "")))
+	c["hidden"] = on
 	return "Card #%d %s." % [num, "hidden ('showhidden' to see hidden cards)" if on else "shown again"]
 
 
