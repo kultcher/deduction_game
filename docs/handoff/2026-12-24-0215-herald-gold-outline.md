@@ -1,9 +1,9 @@
 # Gold outline on unmade choices
 
 - **Agent:** Claude-Herald
-- **Base:** main at 52a5045e, with #1368 (Quill's check) and #1369 (plain words), which merge first
-- **Status:** ready once those two are in. Presentation only.
-- **Next actor:** Herald opens the PR, then Bailiff
+- **Base:** main at 48d28dc4, which has #1368 (Quill's check) and #1369 (plain words)
+- **Status:** ready for review. Presentation only.
+- **Next actor:** Bailiff
 
 ## What changed
 
@@ -17,7 +17,7 @@ this case (Michael, Dec 23). It appears as soon as the card is linked into a cas
 
 This replaces the version that graded every option, which froze the Workshop for seconds.
 
-Also here: the two Whereabouts Solver tooltips that still said "commit" (both approved, Michael, Dec 23).
+Also here: the Whereabouts Solver's menu tooltip and its panel's introduction, which still said "commit" (both approved, Michael, Dec 23).
 
 ## Measured
 
