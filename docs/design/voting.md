@@ -40,10 +40,17 @@ Read from the code at `8eb0f311` (`sim/mind_vote.gd`, `sim/world_meeting.gd`, `s
 **Votes don't press on other voters.** A good person never looks at the count. The only pressure from the town is from what
 was said before the vote.
 
-**Evil does watch the count.** It joins a vote against a good person once that vote is within two of passing, and otherwise
-votes yes 35% to 55% of the time to look natural. It always votes for its own frames, and against a good nominee while a
-teammate is on the block. It protects teammates, though a Demon may join a vote on its own Minion that will pass anyway.
-Unless breaking cover is worth it, it votes as its good self would.
+**Strong trust in the nominee** blunts the town's talk and the player's yes, but never the evidence.
+
+**Evil does watch the count,** and works out who is still to vote.
+- **What it wants:** to hang its own frames, or a good nominee while a teammate is on the block. It joins a vote against a
+  good person once the votes counted, leaving out the player's, are within two of the usual threshold. That ignores whoever
+  is on the block, so it can pile onto a vote that still won't put anyone there. Otherwise it wants a yes 35% to 55% of the
+  time, to look natural. It protects teammates, though a Demon may join a vote on its own Minion that will pass anyway.
+- **What it does:** where its good self would vote differently, it votes as its good self unless breaking cover is worth it.
+  It breaks cover more readily when its vote could decide things.
+- **Fixed votes:** evil votes no on the Demon, unless a Scion could take over. An evil nominator votes yes on a good nominee
+  of its own. If it spoke up for someone at that meeting it votes no, unless it's saving its Demon.
 
 **Afterwards:** the nominee trusts yes-voters less, and people who voted the same way trust each other a little more. A
 vote changes nobody's view of who is guilty.
@@ -176,6 +183,8 @@ comes last. It would need new constants, which are Michael's to approve.
 
 ## 10. What else a dropped vote touches *(proposed)*
 
+- **It draws less attention from evil.** Voting to hang an evil soul makes someone more of a threat when the Demon picks a
+  victim, so dropping out spares them that.
 - **It counts as a no** in the record, the nomination card and the Revenant's curse.
 - **It earns no warmth.** Today the nominee, and the others who voted no, trust a no-voter a little more. Someone who lowered
   a hand only for tactics hasn't stood up for anyone.
