@@ -222,6 +222,8 @@ static func _cause_phrase(w, listener_id: String, card: Dictionary) -> String:
 			return ("%s sighting of %s %s" % [whose.call(teller), " and ".join(PackedStringArray(seen)), when]).strip_edges()
 		"alibi":
 			var about: String = str(card.get("subject", teller))
+			if teller != "" and teller != about:   # a witness's word on someone else (Codex on #1400)
+				return ("%s word on where %s %s" % [whose.call(teller), "I was" if about == listener_id else str(name_of.call(about)) + " was", when]).strip_edges()
 			return ("%s word on where %s %s" % [whose.call(about), "I was" if about == listener_id else "they were", when]).strip_edges()
 		"claim":
 			return "%s claim to be the %s" % [whose.call(teller), C.role_name(str(card.role))]

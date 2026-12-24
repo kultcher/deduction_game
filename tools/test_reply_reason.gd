@@ -153,19 +153,22 @@ func _teammate() -> void:
 		return " ".join(PackedStringArray(res.lines.map(func(l): return str(l.text))))
 	var kept: Array = evils.filter(func(n): return n != evil and n.id != w.demon_id)
 	check(not kept.is_empty(), "a Minion beside the Demon to be told about")
-	# Cover kept (a Minion isn't worth breaking it for) and broken (the Demon is): evil's own scoped choice each time.
-	for about in kept.slice(0, 1) + [mate]:
-		var seen: Dictionary = {}
-		for i in range(40):
-			var line: String = tell.call(about, "a sighting, telling %d" % i)
-			seen["plain" if line == "MOVED." else ("leak" if "ALREADY KNEW" in line else ("why" if "Seer" in line else "other"))] = line
-		print("  in private, about %s: %s" % [about.name, seen])
-		check(not seen.has("leak"), "in private, evil never hints at what it knew of a teammate")
-		if about == mate:
-			check(seen.has("why"), "breaking cover for the Demon, half persuaded, it names the case's card")
-		else:
-			check(seen.has("plain"), "keeping it, it says what its good self would, less that")
+	# The draw is held at each end, and whether it breaks cover follows from who the case is about: a Minion isn't worth
+	# it, the Demon is.
+	for draw in [0.0, 0.99]:
+		w.decision_draw_override = func(_d, _p, _who, _topic, _target, _event, _draw, _n): return draw
+		var kept_line: String = tell.call(kept[0], "a sighting, told at %.2f" % draw)
+		check(_broke(w, evil) == false and kept_line == "MOVED.", "keeping cover over a Minion, it says what its good self would, less what it knew: %s" % kept_line)
+		var broke_line: String = tell.call(mate, "a sighting, told at %.2f" % draw)
+		check(_broke(w, evil) and "Seer" in broke_line and not ("ALREADY KNEW" in broke_line), "breaking it for the Demon, half persuaded, it names the case's card: %s" % broke_line)
+	w.decision_draw_override = Callable()
 	check("ALREADY KNEW" in tell.call(good, "a sighting of someone good"), "about someone good it keeps its good self's true reason")
+
+
+## Whether `n`'s last choice to break cover was yes.
+static func _broke(w, n) -> bool:
+	var log: Array = w.dlog.entries.filter(func(e): return e.type == "think" and e.data.get("topic", "") == "override" and e.actor == n.id)
+	return not log.is_empty() and bool(log[-1].data.get("override", false))
 
 
 ## Evil breaking from its good self over a case put again (Seneschal and Beadle, Dec 24): it answers in full and gives a
@@ -183,26 +186,26 @@ func _again() -> void:
 		return {"lines": [{"speaker": n.id, "name": n.name, "text": "MINE."}], "facts": [], "agreement": 0.0, "repeated": false, "workshop": true, "assessment": {},
 			"causes": {"up": {}, "down": {}, "held": {"up": seer, "down": {}}}, "dialogue": {"kind": "argument", "key": "k", "facts": [], "stance": "accept", "claim": "c",
 			"target_id": mate.id, "special": "canon", "voiced_text": "MINE.", "voiced_reply_key": "present_accept_open", "voiced_named": [], "voiced_vote": "", "same_again": again.same}}
-	# What it says each time it breaks from its good self: `heard` is how often it has heard this case.
+	# Drawn to half-agree (PresentationReply._evil_mask), where its good self accepts: `heard` is whether it has had this case.
+	w.decision_draw_override = func(_d, _p, _who, _topic, _target, _event, _draw, _n): return 0.99
 	var said := func(heard: bool) -> Dictionary:
-		var out: Dictionary = {}
-		for i in range(5):
-			evil.heard.clear()
-			var card: Dictionary = {"n": 1, "kind": "deduction", "text": "a case, telling %d" % i, "supports": [], "conclusion": {"type": "evil", "a": mate.id}}
-			if heard:
-				Reply.evaluate(w, evil, card, [], 0.75, false)
-			w.dlog.entries.clear()
-			var res: Dictionary = Reply.evaluate(w, evil, card, [], 0.75, true)
-			var log: Array = w.dlog.entries.filter(func(e): return e.type == "argument_stance")
-			if not log.is_empty() and log[-1].data.override and log[-1].data.stance == "partial":
-				out[str(res.lines[0].text)] = bool(log[-1].data.gave_reason)
-		return out
+		evil.heard.clear()
+		var card: Dictionary = {"n": 1, "kind": "deduction", "text": "a case", "supports": [], "conclusion": {"type": "evil", "a": mate.id}}
+		if heard:
+			Reply.evaluate(w, evil, card, [], 0.75, false)
+		w.dlog.entries.clear()
+		var res: Dictionary = Reply.evaluate(w, evil, card, [], 0.75, true)
+		var log: Array = w.dlog.entries.filter(func(e): return e.type == "argument_stance")
+		return {"text": str(res.lines[0].text), "broke": log[-1].data.override and log[-1].data.stance == "partial", "why": log[-1].data.gave_reason}
 	var first: Dictionary = said.call(false)
+	check(first.broke and not first.why, "a new case its good self saw nothing in gives it no reason: %s" % first.text)
 	var second: Dictionary = said.call(true)
-	print("  first: %s\n  again: %s" % [first, second])
-	check(first.size() > 0 and not first.values().has(true), "a new case its good self saw nothing in gives it no reason")
-	check(second.size() > 0 and not second.values().has(false), "put again, it names what the case already counted for")
+	check(second.broke and second.why and "Seer" in second.text, "put again, it names what the case already counted for: %s" % second.text)
 	again.same = true
 	var same: Dictionary = said.call(true)
-	print("  same: %s" % same)
-	check(same.size() > 0 and not same.values().has(true) and same.keys().all(func(t): return not second.has(t)), "\"same as before\" when its good self would say so, with no reason")
+	check(same.broke and not same.why and same.text != second.text and same.text != first.text, "\"same as before\" when its good self would say so, with no reason: %s" % same.text)
+	# A witness's word is theirs, not the word of whoever it's about (Codex on #1400).
+	var a = good
+	var b = w.npcs.filter(func(n): return n != good and n != evil)[0]
+	var word := func(src: String, about: String) -> String: return Presentations._cause_phrase(w, evil.id, {"kind": "alibi", "source": src, "subject": about, "night": 1})
+	check(word.call(a.id, b.id).begins_with(a.name) and b.name in word.call(a.id, b.id) and word.call(b.id, b.id).begins_with(b.name), "a witness's alibi: \"%s\"; their own: \"%s\"" % [word.call(a.id, b.id), word.call(b.id, b.id)])

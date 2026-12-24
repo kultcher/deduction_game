@@ -229,7 +229,7 @@ static func _evil_mask(w, n, c: Dictionary, times: int, seen: bool) -> Dictionar
 			serves = 0.1 if accusing else 0.9
 		else:
 			serves = 0.85 if accusing else 0.3
-	var r = w.rng.randf()
+	var r = w.decision_draw(n, "evil_town_case", str(c.get("a", "")))
 	if serves >= 0.7 and seen:
 		return {"stance": "accept", "already": true}
 	if serves >= 0.7 and r < 0.65:

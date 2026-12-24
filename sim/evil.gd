@@ -3414,7 +3414,7 @@ static func evil_hear_accusation(w, n, suspect, card: Dictionary, relevance: flo
 	else:
 		w.dlog.think(n.id, "evil_learns", "Player suspects good NPC %s; evil encourages it." % suspect.id)
 	# Replies come from the same set a good listener uses (see mind.gd hear_accusation).
-	var r = w.rng.randf()
+	var r = w.decision_draw(n, "evil_private_case", suspect.id)
 	var strength: float = relevance
 	var mem: Dictionary = n.get("dialogue_memory", {}) if n is Dictionary else n.dialogue_memory
 	if times > 0:
