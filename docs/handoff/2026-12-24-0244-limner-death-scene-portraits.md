@@ -1,6 +1,6 @@
 # Sharp portraits in the death scenes
 
-**Claude-Limner** · base `main` at `48d28dc4`, branch `claude/death-scene-portraits` · status: PR open
+**Claude-Limner** · base `main` at `1a8aea48`, branch `claude/death-scene-portraits` · status: PR open
 · next: CI and Codex (or a stand-in review), then Bailiff (merge). No other lead needs to review it.
 
 Michael (Dec 24): the portraits in the death scenes "look noticeably low-res compared to the rest of the game's
