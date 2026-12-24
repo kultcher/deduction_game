@@ -2,7 +2,7 @@
 
 - **Agent:** Claude-Herald
 - **Base:** main at 0682b7d0, with the Diviner (#1401), Wakeman (#1408) and Vindictus (#1409) merged.
-- **Status:** ready for review. The roles are on no built-in script, so today's games don't change.
+- **Status:** ready for review. The roles are on no built-in script, so today's games don't change, apart from Fenwick's and Merrin's "saw nobody" lines.
 - **Next actor:** Bailiff. The wording is approved (Michael, Dec 24); the role names are still placeholders.
 
 ## What changed
