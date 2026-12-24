@@ -8,7 +8,8 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. Where cards ask their questions (section 3):
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. One premise to a tab (section 5):
+24 December 2026, against `main` with #1378 and #1383. Where cards ask their questions (section 3):
 24 December 2026, against `dc47cc2d`. The premise menu (section 1): 23 December
 2026, against `4e789129`. A night's account asks nothing
 (section 3): 22 December 2026, against `37c293fd`. What a Warden's
@@ -686,7 +687,15 @@ teller.
 
 ## 5. Interlinked premises
 
-There are two link shapes that get called interlinking:
+**A player can't make these any more (Michael, Dec 23).** Each Workshop tab holds one case with exactly one premise
+(`CanvasModel.one_premise`, on in the live editor), so there's no second premise to link. They remain in:
+
+- **Cases filed before tabs.** A filed case keeps its nested form, and is still judged as below.
+- **Drafts from before tabs.** They open as one tab a premise (`split` in `workshop/canvas_tabs.gd`). A supporting
+  premise's cards are linked straight into the main one, and it also gets its own tab. A filed case opened
+  without its saved canvas is flattened the same way (`rebuild`).
+
+The two link shapes that got called interlinking:
 
 - **Supporting premise → root premise.** The supporting branch's cards are endorsed and
   enter the root case. The supporting conclusion is assessed as a scoped claim, and the
@@ -721,14 +730,17 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Slated / not built
 
-- **Helper text for interlinked premises:** slated as a clarity change only. As of the
-  verified base, the canvas has the “given <premise>” link label, but no extra helper text
-  on the cards explaining that the link is organisational rather than conditional.
+- **Helper text for interlinked premises:** no longer needed. Players can't link premises since Workshop tabs
+  (section 5).
 - **Full conditional Test-juror reporting** for a premise → card link remains later work in
-  `BACKLOG.md`. It would need new juror machinery.
+  `BACKLOG.md`. It would need new juror machinery, and a way to make such a link, which tabs took away.
 
 ## Change log
 
+- **2026-12-24 (one premise to a tab; Michael, Dec 23):** A Workshop could hold several premises, linked to each
+  other or to cards. → Each tab holds one case with one premise, so premises can't be linked. Old drafts are split,
+  a tab each, and cases already filed are judged as they were. Weighing is unchanged. `test_workshop_tabs`,
+  `test_canvas_tabs`. (#1378, #1383)
 - **2026-12-24 (what evil hears in private counts as in public; Michael, Dec 23):** Evil kept a separate list, worth up to 3
   points, for what it was told in private, and a Hot on the Demon only added a little to whoever was near it. → A gift told in
   private weighs as a claimed one, a suspicion as an accusation (for the Demon only), and nothing else told in private

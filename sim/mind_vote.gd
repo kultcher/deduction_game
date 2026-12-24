@@ -512,7 +512,9 @@ static func _sure_margin(w, v, nominee: String, by: String, scripted: bool) -> f
 
 ## Whether evil `v`'s real vote (`_vote_impl`) is yes however the count goes and whatever it draws.
 static func _evil_surely_yes(w, v, nominee: String, by: String) -> bool:
-	if MartyrDeclare.holds_vote(w, v, nominee, by) != "":
+	# With every draw against it: whether a Martyr bluffer means to declare may not be drawn yet.
+	var holds: bool = _with_draws(w, 0.0, func(): return MartyrDeclare.holds_vote(w, v, nominee, by) != "")
+	if holds:
 		return false
 	var scion_safe: bool = Evil.scion_fallback_active(w)
 	if C.is_demon(w.by_id[nominee].role) and not scion_safe:
@@ -533,13 +535,22 @@ static func _evil_surely_yes(w, v, nominee: String, by: String) -> bool:
 		var score: Dictionary = threshold_score(w, v.shadow, nominee, by, player_yes)
 		if float(score.total) < float(score.need):
 			return false
-	w.decision_draw_override = func(_d, _p, _who, _topic, _target, _event, _draw, _n): return 1.0
-	if Evil.evil_vote(w, v, nominee, 0, false):
+	if _with_draws(w, 1.0, func(): return Evil.evil_vote(w, v, nominee, 0, false)):
 		return true
 	var stakes: float = 0.3
 	if mate or C.is_demon(w.by_id[nominee].role):
 		stakes = Evil.teammate_value(w, nominee)
 	return not evil_override(w, v, "vote", stakes, 0.6, "whether its yes is sure")
+
+
+## `f` with every decision draw fixed at `draw`, and only for `f`: the next voter is looked at with the
+## draws as they were (Codex on #1390).
+static func _with_draws(w, draw: float, f: Callable) -> bool:
+	var was: Callable = w.decision_draw_override
+	w.decision_draw_override = func(_d, _p, _who, _topic, _target, _event, _draw, _n): return draw
+	var out: bool = f.call()
+	w.decision_draw_override = was
+	return out
 
 
 ## Who wavers as the count reaches them (Michael, Dec 23; the same note): {id: 0 to 1, how plainly it
@@ -565,14 +576,13 @@ static func wafflers(w, res: Dictionary) -> Dictionary:
 	return out
 
 
-## Run `f` with the world put back exactly as it was: its random stream, meeting, evil's plan, draw
-## override and log. The meeting and the plan are swapped for copies, so whoever holds the real ones
+## Run `f` with the world put back exactly as it was: its random stream, meeting, evil's plan
+## and log. The meeting and the plan are swapped for copies, so whoever holds the real ones
 ## (the pending nomination) still does.
 static func _untraced(w, f: Callable) -> void:
 	var rng_state = w.rng.state
 	var meeting_was: Dictionary = w.meeting
 	var plan_was: Dictionary = w.evil_plan
-	var draw_was: Callable = w.decision_draw_override
 	var log_size: int = w.dlog.entries.size()
 	var log_seq = w.dlog._seq
 	var was_detailed: bool = w.dlog.detailed
@@ -587,7 +597,6 @@ static func _untraced(w, f: Callable) -> void:
 	w.rng.state = rng_state
 	w.meeting = meeting_was
 	w.evil_plan = plan_was
-	w.decision_draw_override = draw_was
 	w.dlog.entries.resize(log_size)
 	w.dlog._seq = log_seq
 	w.dlog.detailed = was_detailed
