@@ -121,6 +121,31 @@ func _init() -> void:
 	lt.set_phase(C.AFTERNOON, false)
 	_check(lt.standee_tint() == Color(1, 1, 1), "afternoon standees are untinted")
 
+	# 12. Street lamps and lit windows (Michael, Dec 24): on at dusk and brighter at night, off by day;
+	# each lamp in the layout scene lights its own spot; a dead person's windows stay dark.
+	for p in [C.MORNING, C.AFTERNOON, C.EVENING, C.NIGHT]:
+		lt.set_phase(p, false)
+		_check(is_equal_approx(lt.lamp_level(), MapLighting.LAMP_LEVELS[p]), "the lamps' level in phase %d" % p)
+	_check(MapLighting.LAMP_LEVELS[C.MORNING] == 0.0 and MapLighting.LAMP_LEVELS[C.AFTERNOON] == 0.0
+		and MapLighting.LAMP_LEVELS[C.EVENING] < MapLighting.LAMP_LEVELS[C.NIGHT], "dark by day, faint at dusk, full at night")
+	_check(not MapView.MAP_LAMPS.is_empty(), "the layout scene has street lamps")
+	var lights: Image = lt._material.get_shader_parameter("lights").get_image()
+	var lit_at = func(at: Vector2) -> float:
+		return lights.get_pixelv(Vector2i(at * MapLighting.LIGHT_SCALE)).r
+	_check(MapView.MAP_LAMPS.all(func(at): return lit_at.call(at) > 0.6), "every lamp lights the ground at its foot")
+	_check(lit_at.call(Vector2(1000, 950)) == 0.0, "and a corner with no lamp stays dark")
+	mv.queue_redraw()
+	await process_frame
+	var lit_before: int = mv._lit_windows.size()
+	var gone = g.w.npcs.filter(func(n): return n.alive)[0]
+	gone.alive = false
+	mv.queue_redraw()
+	await process_frame
+	_check(lit_before > g.w.npcs.size() and mv._lit_windows.size() == lit_before - 1, "a dead person's cottage goes dark, and only theirs (%d, then %d)" % [lit_before, mv._lit_windows.size()])
+	gone.alive = true
+	var missing: Array = Array(DirAccess.get_files_at("res://assets/art/cottages_poc")).filter(func(f): return f.ends_with(".png") and not ResourceLoader.exists("res://assets/art/window_glow/cottages_poc/" + f))
+	_check(missing.is_empty(), "every cottage has its lit windows (missing: %s)" % [missing])
+
 	host.free()
 	print("Map lighting: %d checks, %d failures" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)

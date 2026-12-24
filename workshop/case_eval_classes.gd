@@ -1188,8 +1188,9 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 		var forgot_b: Array = role_cards_b.filter(func(card): return _is_forgot_place(card)) if live_r else []
 		# Route reports no longer bar the batch outright (Lantern, Dec 20, on #1175): each swap's
 		# routes are checked exactly below (RoleConstraints.batch_routes_match).
+		# Counting cards (Dowser/Surveyor, own counting cards) and Lamplighter are batched too
+		# (per-card mc_pack/self handling inside FitsWeightsBatch).
 		var batch_view_ok: bool = live_r and not role_cards_b.is_empty() \
-			and not counting_b.any(func(c): return str(c.get("source", "")) == self_id_b) \
 			and not forgot_b.any(func(c): return str(c.get("source", "")) == self_id_b)
 		var role_card_ids: Dictionary = {}
 		if batch_view_ok:
@@ -1211,7 +1212,7 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 			total += alone_broken
 			alone_list.append(alone_broken)
 			var c_role: String = str(card.get("role", ""))
-			var indiv_excl: bool = c_role == "lamplighter" or Solver.marked_counts(card) or _is_forgot_place(card) \
+			var indiv_excl: bool = _is_forgot_place(card) \
 				or (card.get("kind", "") == "report" and c_role == "seer" and bool(card.get("testimony_only", false)) and not bool(card.get("quoted", false)))
 			if live_r and not _report_content_affects_fits(card, cards):
 				alts_by_d[d_i] = fits
@@ -1264,9 +1265,9 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 					w_all_b = Solver.Roles.bluff_weights(view, [], role_cards_b, cc_reps_h, PackedInt32Array())
 				var relayed_seers_b: Array = role_cards_b.filter(func(card): return card.kind == "report" and card.get("role", "") == "seer" and card.get("testimony_only", false) and not card.get("quoted", false))
 				var rs_w_b: PackedFloat64Array = _relayed_seer_weights_cs(view, [], relayed_seers_b, cc_reps_h, PackedInt32Array()) if not relayed_seers_b.is_empty() else PackedFloat64Array()
-				var mc_w_b: PackedFloat64Array = _marked_count_weights_cs(view, [], counting_b, self_id_b, live_r, cc_reps_h, PackedInt32Array()) if not counting_b.is_empty() else PackedFloat64Array()
+				var mc_pack_b: Dictionary = _pack_marked_count_specs(view, counting_b, "", live_r) if not counting_b.is_empty() else {}
 				var cf_w_b: PackedFloat64Array = _confessor_forgot_weights_cs(view, [], forgot_b, self_id_b, live_r, cc_reps_h, PackedInt32Array()) if not forgot_b.is_empty() else PackedFloat64Array()
-				var batch_flat: PackedFloat64Array = Solver.Roles.fits_weights_batch(view, cc_reps_h, role_cards_b, personal_b, batch_swap_ids, DEFAULT_ERR, w_all_b, rs_w_b, mc_w_b, cf_w_b)
+				var batch_flat: PackedFloat64Array = Solver.Roles.fits_weights_batch(view, cc_reps_h, role_cards_b, personal_b, batch_swap_ids, DEFAULT_ERR, w_all_b, rs_w_b, mc_pack_b, cf_w_b)
 				if batch_flat.size() == batch_swap_ids.size() * nc:
 					batch_swaps.batched += batch_swap_ids.size()
 					if role_cards_b.any(func(rc): return rc.get("kind", "") == "report" and not bool(rc.get("quoted", false)) and str(rc.get("role", "")) in ["sexton", "lamplighter", "nightwatch", "warden", "medium", "monitor", "veteran", "confessor"]):
@@ -1632,7 +1633,8 @@ static func _class_fits_base(view: Dictionary, cc: Dictionary, cards: Array, kno
 		base_fit_ref = [u_key, view.people, tl, view.get("live_activity", false), live, rep_key, role_cards,
 			Solver.Roles.burden_claim_factors(view, role_cards) if live else [],
 			Solver.Roles.missed_triggers(view, role_cards) if live else [],  # reads nominations, a soft event
-			Movement.Live.summon_reach(view)]  # the routes the role fit is built on (Codex on #914)
+			Movement.Live.summon_reach(view),  # the routes the role fit is built on (Codex on #914)
+			Movement.Live.changeling_share(view) > 0.0]  # and whether a stolen face can explain one: SourceDoubt asks with faces off (Argon, #1373)
 	# A forgotten Confessor reading's place weight reads the listener's haunt knowledge, which
 	# can differ while the meeting mask (in the class representatives) doesn't (Codex on #659).
 	if cards.any(func(c): return _is_forgot_place(c)):
@@ -2033,10 +2035,11 @@ static func _relayed_seer_weights_cs(view: Dictionary, reps: Array, relayed_seer
 ## (`sub_indices`) or fallback `reps`: evaluates `source_valid` (pre-checking world-independent
 ## gift_time / observer_alive once per card), Delusional / omen skips, and as-evil/as-good
 ## content checks in one C# call with zero per-world boundary crossings.
-static func _marked_count_weights_cs(view: Dictionary, reps: Array, counting: Array, self_id: String, live: bool, u_handle: int, sub_indices: PackedInt32Array) -> PackedFloat64Array:
+static func _pack_marked_count_specs(view: Dictionary, counting: Array, self_id: String, live: bool) -> Dictionary:
 	var ids: Array = Solver.person_ids(view)
 	var card_specs := PackedInt32Array()
 	var block_masks := PackedInt32Array()
+	var card_ids: Array = []
 	var need_blocks: bool = false
 
 	for card in counting:
@@ -2102,7 +2105,9 @@ static func _marked_count_weights_cs(view: Dictionary, reps: Array, counting: Ar
 		var src_conv: bool = Solver._curse_active_at(view, src_stamp)
 		var content_conv: bool = Solver._curse_active_at(view, content_stamp)
 		var skip_deluded: bool = (live and not testimony_only) or (src_str != self_id)
-		var flags: int = (1 if src_conv else 0) | (2 if content_conv else 0) | (4 if skip_deluded else 0)
+		# Bit 8 tells FitsWeightsBatch this card clears skip_deluded on the personal side when src == listener.
+		var deluded_by_self: bool = not (live and not testimony_only)
+		var flags: int = (1 if src_conv else 0) | (2 if content_conv else 0) | (4 if skip_deluded else 0) | (8 if deluded_by_self else 0)
 		var omen_m: int = Solver.Roles.omen_mask(ids, card)
 
 		card_specs.append(mode)
@@ -2112,9 +2117,10 @@ static func _marked_count_weights_cs(view: Dictionary, reps: Array, counting: Ar
 		card_specs.append(group_mask)
 		card_specs.append(target_or_same)
 		card_specs.append(group_size)
+		card_ids.append(str(card.get("id", "")))
 
 	if card_specs.is_empty():
-		return PackedFloat64Array()
+		return {}
 
 	if need_blocks:
 		var blk_dict: Dictionary = {}
@@ -2124,12 +2130,18 @@ static func _marked_count_weights_cs(view: Dictionary, reps: Array, counting: Ar
 		for bm in blk_dict.values():
 			block_masks.append(int(bm))
 
+	return {"card_specs": card_specs, "block_masks": block_masks, "card_ids": card_ids}
+
+static func _marked_count_weights_cs(view: Dictionary, reps: Array, counting: Array, self_id: String, live: bool, u_handle: int, sub_indices: PackedInt32Array) -> PackedFloat64Array:
+	var mc_pack: Dictionary = _pack_marked_count_specs(view, counting, self_id, live)
+	if mc_pack.is_empty():
+		return PackedFloat64Array()
 	var st: int = SolverBackend.begin_stage("world_domain") if SolverBackend.profiling_enabled else -1
 	var t0: int = Time.get_ticks_usec() if SolverBackend.profiling_enabled else 0
 	var fallback: PackedInt64Array = SolverBackend.pack_worlds(reps) if u_handle < 0 else PackedInt64Array()
 	var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 	SolverBackend.record_boundary_call("RoleConstraints.marked_count_weights", pack_u)
-	var out: PackedFloat64Array = SolverBackend._bridge().RoleMarkedCountWeightsByHandle(u_handle, sub_indices, fallback, card_specs, block_masks, float(Tuning.Setup.MARKED_CHECK_CHANCE))
+	var out: PackedFloat64Array = SolverBackend._bridge().RoleMarkedCountWeightsByHandle(u_handle, sub_indices, fallback, mc_pack.card_specs, mc_pack.block_masks, float(Tuning.Setup.MARKED_CHECK_CHANCE))
 	if st >= 0:
 		SolverBackend.end_stage(st)
 	return out

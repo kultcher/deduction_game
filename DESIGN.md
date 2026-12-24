@@ -408,7 +408,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Augur | At the start of each night from day 1, learns how close it came to evil in its first free part of that day, at the place it spent it. Hot: the Demon was in the same building (the Demon learns of it too). Warm: the Demon was elsewhere on the block, or a Minion was in the building. Cold: neither. No reading if it spent that time at home. A Marked soul can register as the Demon, at the Storyteller's rate. The reading names nobody; its card adds who your own sightings put there ("Sightings: A, B +at least N unknowns"; #162). See [docs/roles/augur.md](docs/roles/augur.md). |
 | Chronicler | On night 2, learns three other people (living or dead): at case start, one was an ordinary townsperson, one carried a secret, one was a minion. Never holds a solo secret. |
 | Clerk | Starts knowing that one of two people holds a particular gift. |
-| Confessor | Each night (not the first), visits one living person in secret and learns whether their spirit is good. Evil and Marked souls return no memory of the visit. Is out at night. |
+| Confessor | Each night from night 1, summons one living person to their workplace or one of their two haunts, and learns whether their spirit is good. The person summoned walks there in a trance and believes they stayed home. An evil soul, or a Marked one that registers, leaves no memory of who came, only of where. Is out at night. |
 | Dowser | The first time each day they're out in public on a block with two or more others also in public, learns how many of those are evil. A day reading, shared with its time. |
 | Executor | Starts knowing one other person. If that person dies, learns their role the next morning (Marked reads as an evil role 30% of the time; poison or Delusional corrupts it). |
 | Gravedigger | Each night after an execution (a Martyr's hanging counts), learns the hanged person's true role. |
@@ -799,9 +799,12 @@ The meeting's `present` is the same act in public.
   width. Double-click, drag or right-click adds a card; dragging it back out (or
   right-click) removes it, with one step of undo. Double-clicking a card on the sheet opens the tool
   it was made in, or starts a link; its other actions are on its right-click menu, and a "?" lists the
-  shortcuts (Michael, Dec 23). Clear Workshop takes everything off,
+  shortcuts (Michael, Dec 23). Each case has its own tab, with exactly one premise (`ui/workshop_tabs.gd`;
+  Michael, Dec 23): "+" starts another, a tab can be duplicated or closed, and Filed cases opens any filed
+  case as it was. On the board, a solid dot marks a card in the open tab and a hollow ring one that's only in
+  another. Clear Workshop takes everything off the open tab,
   and Undo restores only what that removal took, preserving cards, links, and filings
-  made since (#1295). Add Premise, Add Profile Info and Solver Tools (Circumstantial
+  made since (#1295). Add Profile Info and Solver Tools (Circumstantial
   Evidence, Trace Solver, Whereabouts Solver) sit beside the title, the view buttons along the
   bottom, and each premise files its own case (Michael, Dec 22).
 - **Filed cases** wait in a fold-up tray under the grid and pin to the board where
@@ -892,7 +895,8 @@ The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd
   never silently chooses lying; if no applicable challenge remains selected, filing is
   blocked until the player chooses one or removes it (#1256, #1267).
 - **Premise → card links** mean "this card's line runs through that premise", and the
-  canvas labels them "given <premise>" (#159, triage 5.1).
+  canvas labels them "given <premise>" (#159, triage 5.1). Only cases from before Workshop tabs have
+  them (Michael, Dec 23).
 - **File case** turns it into a presentable case, usable as a premise later.
 - **Strength while building:** doesn't support / weakly / moderately / strongly, from the
   Test juror, an average listener (Michael, Nov 19, juror fix (a)). The juror hears the
@@ -1747,14 +1751,16 @@ current balance results. **[watch]**
 - **Painted map** (`ui/map_view.gd`): painted block bases, building sprites with signs
   (the Town Hall third on the Square), each townsperson's own cottage (the owner's colour at the
   door where there's no art; crossed out as crime scenes), roads with lamps, paper standees (busy ones marked, your
-  conversation partner framed gold), night tint, zoom to a block. Clicking a townsfolk row
+  conversation partner framed gold), night tint, zoom to a block. At dusk and night the street lamps
+  and the buildings' windows light up; a dead person's cottage stays dark. Clicking a townsfolk row
   highlights their home, workplace, visible icon and known haunts. Block areas, streets, signs,
-  lots and cottage spots live in the editable scene `ui/map_layout/map_layout.tscn`.
+  lots, cottage spots and lamps live in the editable scene `ui/map_layout/map_layout.tscn`.
 - **Daytime conversations** (`ui/day_conversation_view.gd`): a visual-novel view with the
   speaker as a paper puppet and paced lines. The puppet's face takes on the line's mood (neutral,
   warm, harsh, concerned, sorrowful), and now and then they nod or raise their brows. When
-  a line files evidence, a small numbered card marks it and points to the board. Talks and searches in a building or the Town Hall sit in its interior; homes and
-  crime scenes keep the blurred map.
+  a line files evidence, a small numbered card marks it and points to the board. Talks and
+  searches in a building or the Town Hall sit in its interior; the fires in the bakery, forge and
+  tavern flicker and warm the speaker's near side. Homes and crime scenes keep the blurred map.
 - **Headline notices** (`ui/headline_overlay.gd`): dawn, nightfall, deaths, nominations,
   executions, curses, burned totems and the end of the case, shown one at a time over the
   game; a click skips.
