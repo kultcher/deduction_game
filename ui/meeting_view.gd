@@ -338,12 +338,15 @@ func _start(res: Dictionary) -> void:
 	set_process(true)
 
 func _voted_yes() -> Array:
-	return _res["yes"] + (["player"] if _res["player_yes"] else [])
+	return _res["order"].filter(_votes_yes)
+
+func _votes_yes(id: String) -> bool:
+	return _res["player_yes"] if id == "player" else id in _res["yes"]
 
 func _count_next() -> void:
 	var id: String = _res["order"][_counted]
 	_counted += 1
-	var yes = _res["player_yes"] if id == "player" else id in _res["yes"]
+	var yes: bool = _votes_yes(id)
 	_target[id] = 1.0 if yes else -1.0
 	if _callouts.has(id):
 		_callout_on[id] = true
