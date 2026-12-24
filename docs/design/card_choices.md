@@ -71,3 +71,59 @@ picking the likeliest option averaged -0.13, because the judge is overconfident:
 reveal ("you read 4 of 5 right, two of them against the odds"). It rewards good reading, leaks nothing during play,
 and costs one run per case. In play, keep NPCs judging picks by what they themselves know (part 1), if Argon can make
 it fast enough. If only one is built, I'd build the reveal score first.
+
+## Part 3. The truth-scored version, in detail (Dec 24)
+
+**Status: design only. Michael hasn't committed to it, and nothing is built.** He shelved part 1 (Dec 23) and asked for this
+one. His answers so far, through Seneschal: top size 0.5; Lying and Mistaken calls count as picks; no extra cost for
+waffling; and "any reading that's relevant to the case should be counted", not only picks about the accused.
+
+- **Score:** a right pick earns 1 - *p*, a wrong one loses *p*, with *p* from everything on the player's own board. In 14
+  towns a right pick earned 0.37 on average, and always picking the likeliest option about zero.
+- **Bump:** grows evenly with the score, reaching its top at a score of 1.0 (about three good picks). Zero or below gives
+  nothing. It uses the push the player's own answers already give (`Connections.words_push`), which fades by the day and
+  never counts as evidence.
+- **Subject:** the case's subject only. "X is evil" raises suspicion of X; "X is good" lowers it by the same amount.
+- **When:** town presentations and nominations. It lands after the replies, so they don't give the score away. The badge
+  and preview never show it. Still to check for leaks: the room's reaction strip, anything showing suspicion later, and
+  the player's log.
+- **Revised cases:** with new evidence, score afresh; without, the case keeps its first score.
+- **Evil:** the bump goes to the good self, and evil answers and votes from that as usual.
+- **End of the game:** count each vote with and without the bump as it's cast, for a line in the reveal.
+- **Cost:** one run per case, 0.8 to 3.3 seconds (1.5 on average) on a busy 4-core machine.
+
+### Votes, on day 3 of 14 towns (seeds 2 to 16)
+
+The top push was given to every case, whatever its picks, so this shows the most it could do. Good voters only.
+
+| Top size | "X is evil", X evil (24 cases, 112 votes) | Enough to hang | "X is good", X evil (24 cases, 112 votes) | Enough to hang | "X is good", X good (11 cases, 38 votes) |
+|---|---|---|---|---|---|
+| None | 62 | 7 | 60 | 6 | 20 |
+| **0.5** | **75** | **7** | **45** | **1** | **17** |
+| 0.75 | 82 | 11 | 44 | 1 | 15 |
+| 1.0 | 88 | 12 | 44 | 1 | 12 |
+
+No good subject had enough votes to hang, with or without the push, in either direction. For "X is evil" on the 11 good subjects
+the votes went from 22 of 38 to 25 at 0.5. The cards were chosen by a script (up to three that name X), not by a player
+making an argument, so the "X is good" cases did little by themselves.
+
+**What it shows:** at 0.5 the push saves people more easily than it hangs them. Five of the six evil people about to hang
+were saved; no extra evil person was hanged. A case has to earn the full score to do that.
+
+### What "relevant" means (proposed, not agreed)
+
+1. The card is in the case. This is all the gold outline's rule checks, and the player can join any card.
+2. The answer makes the case's claim at least half again as likely (its odds), on the player's own board. This comes from
+   the same run as *p*, so it costs nothing more.
+
+Measured on 35 readings in 12 of those towns, taking each living person as the accused in turn:
+
+| Right picks that count | About the accused (27) | About other people (76) |
+|---|---|---|
+| Any effect on the claim, either way (3%) | 27 | 72 |
+| Half again, either way | 23 | 36 |
+| **Half again, and it helps the claim** | **12** | **15** |
+
+"Any effect" stops nothing: with one Demon and a fixed number of evil, almost every answer moves everyone a little.
+Counting only answers that help the claim is narrower than Michael's words, so it is his to decide. It also means a right pick that
+argues against the case earns nothing.
