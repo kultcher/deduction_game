@@ -68,14 +68,20 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 24, what evil hears in private counts as in public): `baseline_e9eb905`
+### Current baseline (Dec 24, a lying Veteran says nothing): `baseline_8dbaae5`
+
+`tools/golden/baseline_8dbaae5/` is a local Linux capture of `claude/liars-veteran` at `8dbaae5` (main after #1376, #1399 and #1400 merged in), captured twice and identical. It is `baseline_e9eb905` with a lying Veteran's block, and two lying Sextons' nights, saying nothing in towns where their teller is evil (Michael, Dec 24).
+- **42 (7 NPCs):** beliefs differ from day 2. Nisha accuses Fenwick instead of Kiran, and Kiran is no longer nominated that day. The Demon kills Agnes on night 2 instead of Nisha. On day 3 the nominees are Kiran, Nisha and Isolde, instead of Isolde, Fenwick and Kiran. Nobody is hanged in either, and Dorian dies on night 3 in both. Still running at day 4.
+- **54875, 692, 900 and 98933:** identical to `baseline_e9eb905`.
+
+### Previous baseline (Dec 24, what evil hears in private counts as in public): `baseline_e9eb905` (replaced Dec 24)
 
 `tools/golden/baseline_e9eb905/` is a local Linux capture of `claude/beadle-private-as-public` at `e9eb905` (with #1377 merged in), captured twice and identical. It is `baseline_06eeaf7` with the Demon's kill and the Poisoner's choice weighing what evil hears in private just as they would in public (Michael, Dec 23).
 - **900 (7 NPCs):** play differs from night 1. The Demon kills Greta on night 1 instead of Lian, and Odette on night 2 instead of Greta. Constance is hanged on day 3 by 3 votes, and good wins; before, nobody was hanged and it was still running at day 4.
 - **692 (10 NPCs):** differs only from the night of day 3. The same votes, hangings and deaths. Still running at day 4.
 - **42, 54875 and 98933:** identical to `baseline_06eeaf7`.
 
-### Previous baseline (Dec 24, nobody home all day): `baseline_06eeaf7` (replaced Dec 24)
+### Earlier baseline (Dec 24, nobody home all day): `baseline_06eeaf7` (replaced Dec 24)
 
 `tools/golden/baseline_06eeaf7/` is a local Linux capture of `claude/beadle-home-all-day` at `06eeaf7` (with #1372 merged in), captured twice and identical. It is `baseline_7ab3967` with someone off work who stayed home in the morning going out in the evening (Michael, Dec 23).
 - **692 (10 NPCs):** from the evening of day 3, someone who had stayed in goes out, so people pair up and talk differently before the meeting. The same votes on Merrin, Hollis and Odette, and the same hanging and deaths. Still running at day 4.

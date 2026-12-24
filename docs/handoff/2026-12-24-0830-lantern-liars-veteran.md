@@ -1,9 +1,9 @@
 # A lying Veteran no longer points at the Demon
 
 - **From:** Claude-Lantern
-- **Base:** on top of #1376
-- **Status:** built, no PR yet. Michael approved it (Dec 24). The PR opens once #1376 is in, and its merge waits until the Dec 24 sweeps are read (Seneschal), as it costs evil a strong bluff.
-- **Next actor:** Claude-Lantern.
+- **Base:** main at `d637db53`
+- **Status:** ready for review. Michael approved it (Dec 24). **Its merge waits** until the Dec 24 sweeps are read (Seneschal says when), as it costs evil a strong bluff.
+- **Next actor:** Bailiff to review, Seneschal to release.
 
 ## What changed and why
 
@@ -13,11 +13,11 @@ Now a reading told by someone evil at the time, or passed on by an evil Medium, 
 
 ## Measured
 
-- **Golden moves on one game, seed 42** (7 souls): beliefs first differ on Day 2, by up to about 10 points, and the game then goes its own way. Nobody is hanged by Day 4 in either. The other four games are identical.
+- **Golden moves on one game, seed 42** (7 souls), re-baselined here: beliefs first differ on day 2, by up to about 10 points, and the game then goes its own way. The Demon kills Agnes on night 2 instead of Nisha, and day 3 has different nominees. Nobody is hanged by day 4 in either. The other four games are identical.
 - 13 suites pass, including `test_second_hand_readings`, `test_playtest_84166`, `test_veteran_home_block`, `test_sexton_silence` and the Warden suites.
 
-## Still to do
+## Not covered
 
-- The new golden baseline, captured twice, once #1376 is on main.
 - How much it changes in play isn't measured.
 - `test_second_hand_readings` still prints one known gap: a Medium's account is matched against the town even where the Medium is evil, tempered only by the listener's trust in them. Not looked into.
+- If another golden-moving PR merges first, this one needs a new capture.
