@@ -309,10 +309,10 @@ func _mate() -> void:
 		for m in mins:
 			var bluff: String = str(w.evil_plan.get("bluffs", {}).get(m.id, ""))
 			if not m.claim_public and m.role != "revenant" and C.has_readings(bluff) and not bluff in C.START_ROLES + ["gravedigger", "executor", "confessor", "psychologist", "monitor"] \
-					and not w.public_claims.any(func(pc): return str(pc.role) == bluff):
+					and not Evil._mate_told(w, m, bluff, 1) and not w.public_claims.any(func(pc): return str(pc.role) == bluff):
 				return {"dd": m, "bluff": bluff}
 		return {}, 7, FixtureSeeds.SEEDS_FROM, 40)
-	check(not found.is_empty(), "a day-2 game with a Minion who hasn't claimed its bluff, a gift that reads each night")
+	check(not found.is_empty(), "a day-2 game with a Minion who has claimed no gift and told or hinted at nothing, whose bluff reads each night")
 	if found.is_empty():
 		return
 	var w = found["g"].w
