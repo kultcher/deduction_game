@@ -3331,6 +3331,7 @@ static func evil_hear_accusation(w, n, suspect, card: Dictionary, relevance: flo
 			lines.append(_say_voiced_pres(n, "present_unmoved", "That's only talk. Show me something real.", {"target": suspect.name}))
 		else:
 			lines.append(_say_voiced_pres(n, "present_partial", "Maybe. I'll keep an eye on %s." % suspect.name, {"target": suspect.name}))
+			return {"lines": lines, "facts": [], "repeated": false, "stance": "partial"}   # hear_accusation adds why
 	elif strength >= 0.9 and r < 0.35:
 		lines.append(_say_voiced_pres(n, "present_accept_open", "You're right. I'll not trust %s again." % suspect.name, {"target": suspect.name}))
 	elif r < 0.7:

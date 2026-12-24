@@ -177,10 +177,10 @@ const REASON_LINES = {
 	"reason_movement_against": "Who went where points me the other way.",
 }
 
-static func _reason_line(w, listener_id: String, reason: Dictionary, view: Dictionary, swayed: bool) -> String:
+static func _reason_line(w, listener_id: String, reason: Dictionary, swayed: bool) -> String:
 	var slots: Dictionary = {}
 	var kind: String = str(reason.kind)
-	var cards: Array = reason.get("cards", []).map(func(id): return _cause_phrase(w, listener_id, Solver.card_by_id(view, id)))
+	var cards: Array = reason.get("about", []).map(func(card): return _cause_phrase(w, listener_id, card))
 	if kind in ["cards", "together"] and not cards.is_empty():
 		kind = "two" if cards.size() > 1 else "cards"
 		slots["cause"] = cards[0]
@@ -188,6 +188,19 @@ static func _reason_line(w, listener_id: String, reason: Dictionary, view: Dicti
 			slots["second"] = cards[1]
 	var key: String = "reason_" + kind + ("" if swayed else "_against")
 	return Dialogue.voice_line(listener_id, key, str(REASON_LINES[key]).format(slots), slots)
+
+
+## The reason an evil soul gives for an answer its good self didn't, or "": logged as part of the lie.
+static func override_reason(w, n, ctype: String, stance: String, already: bool, causes: Dictionary) -> String:
+	if already or stance not in ["accept", "partial"] or not (ctype in MOVEMENT_NOTE_TYPES or ctype == "marked"):
+		return ""
+	var reason: Dictionary = causes.get("down" if ctype in CLEARING_TYPES else "up", {})
+	if reason.is_empty():
+		return ""
+	var line: String = _reply_line(n.id, ctype, "present_move_trace_lean", "The movements favor that reading, though as circumstantial support rather than proof.") \
+		if reason.kind == "movement" else _reason_line(w, n.id, reason, true)
+	w.dlog.think(n.id, "lie", "Gives a reason from the case for an answer its good self didn't give.", {"lie": true, "why": "an answer that never says why would stand out", "reason": reason.kind, "cards": reason.cards})
+	return line
 
 
 ## One of the case's cards, as the listener would name it inside a line.
@@ -570,7 +583,7 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 		if reason.get("kind", "") == "movement":
 			_append_movement_notes(w, listener.id, ctype, stance_subject, ev, parts, used_circumstantial, allow_lean and not against and swayed)
 		if not reason.is_empty() and targets.size() <= 1 and parts.size() == said and not (swayed and reason.kind == "movement"):
-			parts.append(_reason_line(w, listener.id, reason, view, swayed))
+			parts.append(_reason_line(w, listener.id, reason, swayed))
 
 	var joined: String = " ".join(PackedStringArray(parts.filter(func(s): return str(s).strip_edges() != "")))
 	if joined == "":
@@ -621,7 +634,10 @@ static func _partial_key(ctype: String, targets: Array, vote_gap) -> String:
 
 ## Render an Evil listener's presentation reaction when overriding their good-shadow or
 ## answering about themselves, using the exact same Batch 5 voice pool as Good listeners.
-static func render_evil_override(w, n, conclusion: Dictionary, stance: String, already: bool, repeated: bool, audience: String, canonical: String, tic_memory: Dictionary) -> Dictionary:
+## `causes`: what in the case could have moved its good self each way ({"up", "down"}: ReplyReason.toward). An
+## answer that says it was moved gives a reason as a good listener's does, by the same rule; one that never said
+## why would stand out (Beadle, Dec 24). A refusal, a repeat or an "already thought so" gives none, as theirs do.
+static func render_evil_override(w, n, conclusion: Dictionary, stance: String, already: bool, repeated: bool, audience: String, canonical: String, tic_memory: Dictionary, causes: Dictionary = {}) -> Dictionary:
 	if not Dialogue.has_voice(n.id):
 		return {"speaker": n.id, "name": n.name, "text": canonical, "statement": canonical}
 	var ctype: String = str(conclusion.get("type", ""))
@@ -665,6 +681,10 @@ static func render_evil_override(w, n, conclusion: Dictionary, stance: String, a
 			else:
 				key = "present_alt_reject_solo"
 				slots = {"demon": w.by_id[sg_id].name}
-	var text: String = Dialogue.apply_tics(n.id, _reply_line(n.id, ctype, key, canonical, slots), tic_memory)
+	var said: String = _reply_line(n.id, ctype, key, canonical, slots)
+	var why: String = override_reason(w, n, ctype, stance, already, causes)
+	if why != "":
+		said += " " + why
+	var text: String = Dialogue.apply_tics(n.id, said, tic_memory)
 	# The kind of reply its mask shows, so a summarised meeting bundles it as it sounds.
 	return _attach_expression(n.id, {"speaker": n.id, "name": n.name, "text": text, "statement": canonical, "reply_key": key if key != "present_alt_reject" and key != "present_alt_reject_solo" else ""}, key)

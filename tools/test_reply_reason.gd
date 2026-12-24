@@ -40,20 +40,21 @@ func _of(before: Dictionary, after: Dictionary, moved: float, fresh: Array) -> D
 
 func _run() -> void:
 	var none: Dictionary = _conn({})
-	check(_of(none, _conn({"seer": [["seer"], 1.0]}), 0.3, ["seer"]) == {"kind": "cards", "cards": ["seer"], "up": true}, "one card that did it is named")
+	check(_of(none, _conn({"seer": [["seer"], 1.0]}), 0.3, ["seer"]) .cards == ["seer"], "one card that did it is named")
 	check(_of(none, _conn({"seer": [["seer"], 1.0]}), 0.01, ["seer"]).is_empty(), "a case that hardly moved them gives no reason")
 	check(_of(none, _conn({"seer": [["seer"], 1.0], "movement": [["saw1", "saw2"], 0.1]}), 0.3, ["seer", "saw1", "saw2"]).cards == ["seer"], "a minor piece isn't named in its place")
 	check(_of(none, _conn({"seer": [["seer"], 0.1], "movement": [["saw1", "saw2"], 1.0]}), 0.3, ["seer", "saw1", "saw2"]).kind == "movement", "movements are, when they were it")
-	check(_of(none, _conn({"movement": [["saw1"], 1.0]}), 0.3, ["saw1"]) == {"kind": "cards", "cards": ["saw1"], "up": true}, "and one new sighting is named itself")
+	check(_of(none, _conn({"movement": [["saw1"], 1.0]}), 0.3, ["saw1"]) .cards == ["saw1"], "and one new sighting is named itself")
 	check(_of(_conn({"movement": [["saw1"], 1.0]}), _conn({"movement": [["saw1", "saw2"], 1.8], "seer": [["seer"], 0.2]}), 0.3, ["saw2", "seer"]).cards == ["saw2"], "a night they knew counts only for what was added")
 	check(_of(_conn({"seer": [["seer"], 1.0]}), _conn({"seer": [["seer"], 1.0], "dowse": [["dowse"], 0.4]}), 0.1, ["dowse"]).cards == ["dowse"], "nor does a card they already weighed")
 	check(_of(none, _conn({"seer": [["seer"], 1.0], "dowse": [["dowse"], -3.0]}), 0.3, ["seer", "dowse"]).cards == ["seer"], "only what pushed the way they moved")
-	check(_of(none, _conn({"seer": [["seer"], -1.0]}), -0.3, ["seer"]) == {"kind": "cards", "cards": ["seer"], "up": false}, "downward too")
+	check(_of(none, _conn({"seer": [["seer"], -1.0]}), -0.3, ["seer"]) .up == false, "downward too")
 	check(_of(none, _conn({"seer": [["seer"], 0.4], "dowse": [["dowse"], 0.35], "a": [["home"], 0.3]}, 0.0), 0.3, ["seer", "dowse"]).cards == ["seer", "dowse"], "two that did it between them are both named")
 	check(_of(none, _conn({"seer": [["seer"], 0.2]}, 1.0), 0.3, ["seer"]).kind == "beside_own", "what it said beside something of their own")
-	check(_of(none, _conn({"seer": [["seer"], 0.2]}, 0.0, 1.0), 0.3, ["seer", "dowse"]) == {"kind": "together", "cards": ["seer", "dowse"], "up": true}, "a case's two cards taken together")
+	check(_of(none, _conn({"seer": [["seer"], 0.2]}, 0.0, 1.0), 0.3, ["seer", "dowse"]) .kind == "together", "a case's two cards taken together")
 	check(_of(none, _conn({"home": [["home"], 1.0]}), 0.3, ["home"]).is_empty(), "a card there's no way to name gives no reason")
 	check(_of(none, _conn({"seer": [["seer"], 1.0]}), 0.3, []).is_empty(), "nor one the case didn't bring")
+	_override()
 	_real()
 	print("Reply reason: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
@@ -89,3 +90,21 @@ func _real() -> void:
 		Reason.of({}, judged, view, "agnes", 0.3, [card[0].id])
 	var each: float = (Time.get_ticks_usec() - t) / 100000.0
 	check(each < 5.0, "and it costs %.2f ms a listener, over %d groups" % [each, judged.items.size()])
+
+## What an evil soul says when it breaks from its good self (Beadle, Dec 24): the arithmetic, from the same results.
+func _override() -> void:
+	var none: Dictionary = _conn({})
+	var both: Dictionary = _conn({"seer": [["seer"], 1.0], "dowse": [["dowse"], -0.8]}, 2.0)
+	var fresh: Array = ["seer", "dowse"]
+	check(Reason.toward(none, both, VIEW, "x", true, fresh).cards == ["seer"] and Reason.toward(none, both, VIEW, "x", false, fresh).cards == ["dowse"], "it names a card that points the way it speaks")
+	check(Reason.toward(none, _conn({"seer": [["seer"], 1.0]}), VIEW, "x", false, fresh).is_empty(), "and none when no card does")
+	check(Reason.toward(none, _conn({}, 2.0), VIEW, "x", true, fresh).is_empty(), "never \"something I already knew\"")
+	var g = load("res://game/game.gd").new()
+	g.new_case(100001, 10)
+	var evil = g.w.npcs.filter(func(n): return n.is_evil() and Presentations.Dialogue.has_voice(n.id))[0]
+	var other = g.w.npcs.filter(func(n): return n != evil and not n.is_evil())[0]
+	var causes: Dictionary = {"up": Reason.toward(none, both, VIEW, "x", true, fresh), "down": {}}
+	var said := func(stance: String, already: bool, why: Dictionary) -> String:
+		return str(Presentations.render_evil_override(g.w, evil, {"type": "evil", "a": other.id}, stance, already, false, "town", "canonical", {}, why).text)
+	check(said.call("accept", false, causes).length() > said.call("accept", false, {}).length() and "Seer" in said.call("accept", false, causes), "an evil accept says why: %s" % said.call("accept", false, causes))
+	check(said.call("reject", false, causes) == said.call("reject", false, {}) and said.call("accept", true, causes) == said.call("accept", true, {}), "a refusal, or \"already thought so\", doesn't")

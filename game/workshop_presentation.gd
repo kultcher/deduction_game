@@ -10,6 +10,7 @@ const Shared = preload("res://workshop/shared_ledger.gd")
 const Assess = preload("res://workshop/live_assessment.gd")
 const Mind = preload("res://sim/mind.gd")
 const Deduction = preload("res://sim/deduction.gd")
+const ReplyReason = preload("res://workshop/reply_reason.gd")
 const PresentationReply = preload("res://sim/presentation_reply.gd")
 const Profiler = preload("res://workshop/profiler.gd")
 const Recency = preload("res://sim/recency.gd")
@@ -426,6 +427,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		base_canonical = trapped_canonical + base_canonical.substr(trapped_voiced.length())
 	var tic_mem: Dictionary = Mind._tic_memory(n) if (speak and not n.silenced and not n.is_shadow) else {}
 	var spoken_line: Dictionary
+	var causes: Dictionary = {}
 	if trapped_out:
 		spoken_line = {"speaker": n.id, "name": n.name, "text": text, "statement": base_canonical}
 	elif self_support:
@@ -436,6 +438,8 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		spoken_line = Presentations.render_workshop_reply(g.w, n, Presentations.with_cause(root.conclusion, root.get("workshop_case", {})), targets, assessment, plan.prepared.view, snapshot, voiced_stance, already_aligned and not fell, fresh.is_empty() and not fell, base_canonical, tic_mem, _partial_vote_gap(g, n, root.conclusion, targets, voiced_stance),
 			_vote_beside_answer(g, n, root.conclusion, targets, voiced_stance, hang_before),
 			_reply_reason(judged_before, judged_after, plan.prepared.view, stance_subject, stance_before, stance_after, snapshot.selected))
+		if n.is_shadow:   # for its evil self, should it answer otherwise (Presentations.render_evil_override)
+			causes = _causes_each_way(judged_before, judged_after, plan.prepared.view, stance_subject, snapshot.selected)
 		if hub_voiced_tail != "":
 			spoken_line["text"] = str(spoken_line["text"]) + Mind.Dialogue.apply_tics(n.id, hub_voiced_tail, tic_mem)
 	var descriptor_special: String = text if trapped_out else base_canonical
@@ -508,7 +512,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		# The case's key, so a withdrawn case takes the grant with it (Codex P2 on #215).
 		n.dialogue_memory["granted_lies"][ctarget] = {"day": g.w.day, "key": key}
 	var result = {"lines": lines, "facts": trapped_facts, "agreement": assessment.agreement, "repeated": repeated,
-		"dialogue": descriptor, "workshop": true, "assessment": assessment}
+		"dialogue": descriptor, "workshop": true, "assessment": assessment, "causes": causes}
 	g._workshop_repeats[repeat_key] = {"input": state.discussion[signature], "result": result.duplicate(true)}
 	return result
 
@@ -701,11 +705,19 @@ static func _judged(g, listener_key: String) -> Dictionary:
 static func _reply_reason(before: Dictionary, after: Dictionary, view: Dictionary, subject: String, stance_before: float, stance_after: float, cited: Array) -> Dictionary:
 	if stance_after < 0.0:
 		return {}
+	return ReplyReason.of(before, after, view, subject, stance_after - stance_before, _new_to(before, cited))
+
+static func _causes_each_way(before: Dictionary, after: Dictionary, view: Dictionary, subject: String, cited: Array) -> Dictionary:
+	var fresh: Array = _new_to(before, cited)
+	return {"up": ReplyReason.toward(before, after, view, subject, true, fresh), "down": ReplyReason.toward(before, after, view, subject, false, fresh)}
+
+## The cited cards the listener wasn't weighing yet.
+static func _new_to(before: Dictionary, cited: Array) -> Array:
 	var held: Dictionary = {}
 	for it in before.get("items", []):
 		for id in it.cards:
 			held[id] = true
-	return preload("res://workshop/reply_reason.gd").of(before, after, view, subject, stance_after - stance_before, cited.filter(func(id): return not held.has(id)))
+	return cited.filter(func(id): return not held.has(id))
 
 ## How much more the items connected to these cards say against `target` in `after` than in `before`, in
 ## the judge's log-odds (attention included, the acting squash not). A card the listener already held

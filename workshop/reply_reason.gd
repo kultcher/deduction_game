@@ -16,13 +16,25 @@ const Tuning = preload("res://sim/tuning.gd")
 ##   "movement"   who was where that night, with no one account to point to
 ##   "beside_own" the case beside something they know for themselves
 ##   "together"   the case's own cards, taken together
-## "up": whether it raised their suspicion.
+## "up": whether it raised their suspicion. "about": the cards themselves, to word them from.
 static func of(before: Dictionary, after: Dictionary, view: Dictionary, target: String, moved: float, fresh: Array) -> Dictionary:
-	if absf(moved) < Tuning.Workshop.STANCE_MOVE.partial or after.is_empty() or target == "":
+	if absf(moved) < Tuning.Workshop.STANCE_MOVE.partial:
 		return {}
-	var way: float = signf(moved)
+	return _pick(before, after, view, target, signf(moved), fresh, ["core", "cases"])
+
+
+## What in the case could have moved this listener that way, whether or not it did: for an evil soul saying something
+## its good self didn't think, from its good self's weights (Beadle, Dec 24). By the same rule, so it's silent as
+## often as an honest listener; never "something I already knew", which would be made up.
+static func toward(before: Dictionary, after: Dictionary, view: Dictionary, target: String, up: bool, fresh: Array) -> Dictionary:
+	return _pick(before, after, view, target, 1.0 if up else -1.0, fresh, ["cases"])
+
+
+static func _pick(before: Dictionary, after: Dictionary, view: Dictionary, target: String, way: float, fresh: Array, joint: Array) -> Dictionary:
+	if after.is_empty() or target == "":
+		return {}
 	var causes: Array = groups(before.get("items", []), after.get("items", []), target)
-	for part in ["core", "cases"]:
+	for part in joint:
 		causes.append({"part": part, "cards": [], "movement": false,
 			"push": _lean(after, part, target) - _lean(before, part, target)})
 	causes = causes.filter(func(c): return c.push * way > 0.0)
@@ -36,7 +48,10 @@ static func of(before: Dictionary, after: Dictionary, view: Dictionary, target: 
 		if causes.size() < 2 or absf(causes[0].push) + absf(causes[1].push) < bar:
 			return {}
 		main.append(causes[1])
-	return _named(main, view, fresh, way > 0.0)
+	var out: Dictionary = _named(main, view, fresh, way > 0.0)
+	if not out.is_empty():
+		out["about"] = out.cards.map(func(id): return Solver.card_by_id(view, id))
+	return out
 
 
 static func _lean(conn: Dictionary, part: String, target: String) -> float:

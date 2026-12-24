@@ -67,6 +67,7 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 	if approved["stance"] != "accept" and approved["special"] == "":
 		_evil_reason(w, n, c, ded, approved)
 	var masked_answer: Dictionary = approved.duplicate(true)
+	var causes: Dictionary = {}   # what in the case could have moved its good self, each way
 	var mine_answer: Dictionary = {}
 	# Shadow self (step 2): answer as their good self would, unless breaking cover is
 	# worth it. Arguments about themselves keep the mask ("it's about me").
@@ -77,6 +78,7 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 		if sr != null and sr.get("blocked", false):
 			return {"blocked": true, "lines": sr.get("lines", []), "facts": [], "agreement": 0.0}
 		workshop_covered = sr != null and sr.get("workshop", false)
+		causes = sr.get("causes", {}) if sr != null else {}
 		if target == n and workshop_covered and sr["dialogue"].get("same_again", false):
 			# Told the same thing about itself again: "same as before", as a good soul says, not the
 			# denial word for word (playtest 38229, finding 1).
@@ -126,7 +128,7 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 					"reply_key": str(approved.get("voiced_reply_key", "")), "reply_named": approved.get("voiced_named", []), "vote_reply": str(approved.get("voiced_vote", ""))})
 			else:
 				var canon_ev: String = Mind.Dialogue.decision(n.id, approved, audience, delivery_memory.duplicate(true))["text"]
-				lines.append(Presentations.render_evil_override(w, n, Presentations.with_cause(c, ded.get("workshop_case", {})), str(approved.get("stance", "partial")), bool(approved.get("already", false)), times > 0 and delivery_memory.get("decisions", {}).has(JSON.stringify([audience, Deduction.conclusion_key(c)])), audience, canon_ev, delivery_memory))
+				lines.append(Presentations.render_evil_override(w, n, Presentations.with_cause(c, ded.get("workshop_case", {})), str(approved.get("stance", "partial")), bool(approved.get("already", false)), times > 0 and delivery_memory.get("decisions", {}).has(JSON.stringify([audience, Deduction.conclusion_key(c)])), audience, canon_ev, delivery_memory, causes))
 		else:
 			lines.append(line(n, approved, audience, delivery_memory))
 	# `reply_key`: the voiced reply's key when it is the good shadow's, for the sweep's "lost the
