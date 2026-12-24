@@ -70,7 +70,7 @@ func _run() -> void:
 		shown.sort()
 		read.sort()
 		check(shown == read and lay.faces.all(func(el): return el.field == ("pick:" + str(el.p) if yes else "")), "and shows who it read, %s" % ("to pick the Minion from" if yes else "with nothing to pick"))
-		var why: Array = Whys._report_why_pair(Live.view(g), Live.Evidence.normalize_card(card), good[0].id, dv.id)
+		var why: Array = Whys._report_why_pair(Live.view(g), lay.card, good[0].id, dv.id)
 		check(("sensed a Minion" if yes else "sensed no Minion") in why[0] and why[0].begins_with("my own") and why[1].begins_with("the Diviner"), "and as a reason it reads: %s" % why[0])
 	await _wakeman(g, found.wm, good)
 	# Injected: the Vindictus isn't on this script, so its night is logged by hand, as the night's start logs it.
@@ -93,10 +93,12 @@ func _layout(g, card: Dictionary) -> Dictionary:
 	root.add_child(editor)
 	await process_frame
 	editor.add_evidence(int(card.n))
-	var lay: Dictionary = editor.canvas.CardLayout.evidence_layout(editor.canvas, "e:" + str(Live.Evidence.normalize_card(card).id))
+	var id: String = Live.Evidence.normalize_card(card).id
+	var lay: Dictionary = editor.canvas.CardLayout.evidence_layout(editor.canvas, "e:" + id)
+	var report: Dictionary = editor._report(id)
 	editor.queue_free()
 	await process_frame
-	return {"labels": lay.els.filter(func(el): return el.t == "label").map(func(el): return el.text), "faces": lay.els.filter(func(el): return el.t == "face")}
+	return {"card": report, "labels": lay.els.filter(func(el): return el.t == "label").map(func(el): return el.text), "faces": lay.els.filter(func(el): return el.t == "face")}
 
 func _wakeman(g, wm, good: Array) -> void:
 	var w = g.w
