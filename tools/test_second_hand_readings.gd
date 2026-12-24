@@ -38,6 +38,7 @@ func _init() -> void:
 	_heard_from()
 	_masks()
 	_night_watch()
+	_wakeman()
 	_counts_and_monitors()
 	_seed_3003()
 	print("Second-hand readings: %d checks, %d failures" % [checks, fails])
@@ -239,6 +240,58 @@ func _night_watch() -> void:
 		var second: PackedFloat64Array = weigh.call(who, {"b": said})
 		var apart: int = range(towns.size()).filter(func(i): return int(towns[i].evil) & 2 == 0 and absf(first[i] - second[i]) > 1e-9 * absf(first[i])).size()
 		check(apart == 0, "a list naming %s, passed on by an honest b: as first-hand in every town, the watcher evil or not (%d apart)" % [str(who), apart])
+
+
+## A Wakeman's reading passed on, "saw c" and "didn't see c" (Michael, Dec 23 and 24): an evil passer may have made up either,
+## an honest one can't have. Built by hand, as above, on the movement model.
+func _wakeman() -> void:
+	var homes := {"a": "hill", "b": "docks", "c": "market", "d": "square", "e": "market", "f": "square", "g": "docks"}
+	var view := {"people": homes.keys().map(func(id): return {"id": id, "name": id, "home": homes[id], "alive": true, "work": ""}),
+		"evil_count": 2, "day": 3, "live_activity": true, "world_options": {"roles": true, "identities": true, "modifiers": ["marked"]},
+		"script_town": ["dowser", "wakeman", "seer", "archivist", "warden", "medium", "surveyor"], "script_minions": ["poisoner"], "script_demons": ["demon"],
+		"timeline": {"events": [], "deaths": {}, "death_ticks": {}, "executions": {}}}
+	var night := {"day": 1, "phase": "night"}
+	var weigh := func(data: Dictionary, passed_by: Dictionary, duty: bool = false) -> PackedFloat64Array:
+		Caches.clear_all()
+		var card := {"id": "wk", "fact_id": "wk", "kind": "report", "source": "e", "role": "wakeman", "subject": "", "subjects": [], "night": 1, "data": data, "observed_at": night, "reported_at": night}
+		if not passed_by.is_empty():
+			card["passed_by"] = passed_by
+		if duty:
+			card["duty_only"] = true
+		var v: Dictionary = view.duplicate()
+		v["cards"] = [card]
+		var q: Dictionary = Solver.empty_case()
+		q.cards = ["wk"]
+		q.conclusion = {"type": "evil", "target": "c", "at": ""}
+		CaseEval.capture_worlds = true
+		CaseEval.captured = []
+		CaseEval.evaluate(v, q, {"id": "a", "suspicion": {}, "knowledge": {"self": "a", "own_role": "archivist"}, "reading_reliability": {}})
+		CaseEval.capture_worlds = false
+		var out: PackedFloat64Array = CaseEval.captured[-1].worlds
+		CaseEval.captured = []
+		return out
+	var towns: Array = Solver.universe(view)
+	# How unevenly a reading moves the towns where e is good and b evil, from what the same gift saying nothing does.
+	var spread := func(w: PackedFloat64Array, blank: PackedFloat64Array) -> float:
+		var lo: float = INF
+		var hi: float = 0.0
+		for i in range(towns.size()):
+			if int(towns[i].evil) & 2 != 0 and int(towns[i].evil) & 16 == 0 and blank[i] > 0.0:
+				lo = minf(lo, w[i] / blank[i])
+				hi = maxf(hi, w[i] / blank[i])
+		return hi / lo - 1.0 if lo > 0.0 else INF
+	var by := {"b": {"day": 2, "phase": "evening"}}
+	for out in [true, false]:
+		var said: Dictionary = {"block": "docks", "who": "c", "out": out}
+		var own: PackedFloat64Array = weigh.call(said, {})
+		var on: PackedFloat64Array = weigh.call(said, by)
+		var apart: int = range(towns.size()).filter(func(i): return int(towns[i].evil) & 2 == 0 and absf(own[i] - on[i]) > 1e-9 * absf(own[i])).size()
+		var real: float = spread.call(own, weigh.call(said, {}, true))
+		var made_up: float = spread.call(on, weigh.call(said, by, true))
+		var what: String = "a Wakeman who %s c" % ("saw" if out else "didn't see")
+		print("  %s, honest: tells towns apart by %.3f; passed on by an evil b, %.3f" % [what, real, made_up])
+		check(apart == 0, "%s, passed on by an honest b: as first-hand in every town (%d apart)" % [what, apart])
+		check(real > 0.01 and made_up < 0.4 * real, "%s, passed on by an evil b: b may have made it up, so it tells little of c" % what)
 
 
 ## A Lamplighter's count and a Monitor's night passed on (Michael, Dec 23): where whoever passed one on is evil, what it says

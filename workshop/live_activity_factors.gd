@@ -988,10 +988,10 @@ static func _sighting_contests_cs_batch(
 
 
 ## `cards` with the outings they force ("inferred-out" cards), in a new list.
-## Who passed on a Night Watch list, a Confessor's summons or a Monitor's quiet night heard only second-hand
+## Who passed on a Night Watch list, a Wakeman's reading, a Confessor's summons or a Monitor's quiet night heard only second-hand
 ## (RoleConstraints.passed_masks), or [0, 0]: the readings a contest can take away.
 static func passers_of(view: Dictionary, c: Dictionary) -> PackedInt32Array:
-	if c.has("passed_by") and str(c.get("kind", "")) == "report" and (str(c.get("role", "")) in ["nightwatch", "confessor"] or _monitor_nobody(c)):
+	if c.has("passed_by") and str(c.get("kind", "")) == "report" and (str(c.get("role", "")) in ["nightwatch", "wakeman", "confessor"] or _monitor_nobody(c)):
 		return preload("res://workshop/role_constraints.gd").passed_masks(view, c)
 	return PackedInt32Array([0, 0])
 
