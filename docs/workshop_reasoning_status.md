@@ -778,6 +778,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-24 (knowing the Changeling was dead):** A Gravedigger's or Executor's reading passed on before the whole town counted
   as heard from its reader, so people stopped blaming a stolen face on someone else's word. → It counts only once they hear it
   from the reader. `test_blame_changeling`. (#1413)
+- **2026-12-24 (a lying Veteran or Sexton; Michael, Dec 24):** A Veteran's block was read as word of where the Demon lives even in
+  towns where the Veteran is evil, and two Sextons' clashing nights counted against every town. → What someone evil told says
+  nothing there. `test_second_hand_readings`. (#1407)
 - **2026-12-24 (nights nobody can be seen on, experimental; Michael, Dec 24):** With the new Vindictus on the script, an empty watch
   or lookout counted in full after a Minion's hanging, though nobody could be seen. → Each night after a hanging is weighed
   both ways, by whether the hanged soul was a Minion. Other scripts are unchanged. `test_vindictus_judge`.
