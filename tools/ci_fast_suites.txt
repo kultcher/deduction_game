@@ -339,6 +339,7 @@ test_workshop_live
 test_workshop_live_activity
 test_workshop_live_cognition
 test_workshop_live_ui
+test_workshop_menu
 test_workshop_nav
 test_workshop_nested_cases
 test_workshop_ownership

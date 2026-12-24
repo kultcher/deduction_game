@@ -3,6 +3,7 @@
 ## Split from that file (Tier 2, Nov 20); each takes the canvas view as `m`.
 extends RefCounted
 
+const TermDefs = preload("res://ui/term_defs.gd")
 const CanvasSkin = preload("res://ui/theme.gd")
 const Solver = preload("res://workshop/solver.gd")
 const C = preload("res://sim/content.gd")
@@ -32,7 +33,7 @@ static func people_home(m, block: String) -> Array:
 	return m.model.view.people.filter(func(p): return p.get("home", "") == block).map(func(p): return p.id)
 
 ## What the card asks and how its answer is drawn, in card-local world units:
-## {h, els: [{t: face|tile|chip|label, ...}], details: bool}. Shared by sizing and drawing.
+## {h, els: [{t: face|tile|chip|label, ...}], text}. Shared by sizing and drawing.
 static func evidence_layout(m, id: String) -> Dictionary:
 	var node: Dictionary = m.model.nodes[id]
 	var card: Dictionary = m._evidence_card(id)
@@ -47,7 +48,6 @@ static func evidence_layout(m, id: String) -> Dictionary:
 			last = last.substr(0, last.length() - 1).strip_edges(false, true)
 		text_lines[2] = last + " …"
 	y += text_lines.size() * 18.0 + 6.0
-	var details = false
 	if node.kind == "modifier":
 		y += 4.0
 		var x: float = 16.0
@@ -67,9 +67,10 @@ static func evidence_layout(m, id: String) -> Dictionary:
 			var w: float = 84.0
 			var disabled: bool = (side == "transmission" and mode not in preload("res://workshop/reading_challenges.gd").TRANSMISSION_MODES) \
 				or (mode == RCh.HONEST and not RCh.honest_allowed(m.model.view, card, side))
+			var refused: String = challenge_refusals(m.model.view, card, side)[0] if mode == RCh.HONEST and disabled else ""
 			var is_on: bool = RCh.canonical(node.mode) == mode or (mode == RCh.HONEST and node.mode == "delusional")
 			els.append({"t": "chip", "rect": Rect2(x, y, w, 26), "text": label, "on": is_on, "disabled": disabled, "field": "mode:" + mode,
-				"tip": {"lying": "The reader is lying about this result.", RCh.HONEST: RCh.HONEST_TIP}[mode]})
+				"tip": refused if refused != "" else {"lying": "The reader is lying about this result.", RCh.HONEST: RCh.HONEST_TIP}[mode]})
 			x += w + 8.0
 		y += 36.0
 		# Mistaken's cause (Michael, Nov 22): that night only, or Delusional all along, where
@@ -81,7 +82,7 @@ static func evidence_layout(m, id: String) -> Dictionary:
 				els.append({"t": "chip", "rect": Rect2(16.0, y, m.WIDTH - 32.0, 26), "text": cause[1], "on": cause_on, "disabled": false, "field": "mode:" + cause[0], "tip": cause[2]})
 				y += 32.0
 			y += 4.0
-		return {"h": y + 44.0, "els": els, "text": text_lines, "details": false}
+		return {"h": y + 44.0, "els": els, "text": text_lines}
 	var answer: Dictionary = node.answers.get(card.get("id", ""), {})
 	var positive: Array = answer.get("positive", [])
 	var marked: Array = answer.get("marked", [])
@@ -89,8 +90,8 @@ static func evidence_layout(m, id: String) -> Dictionary:
 	if card.get("duty_only", false):
 		# A night's account ("out on the lamp route"), not that night's reading: only its own words.
 		# Read as a reading it said "0 others out that night", or "Nobody seen" (Michael, Dec 22;
-		# playtest 32927, card 90). A Sexton's toll keeps its Details, as its reading has.
-		details = role == "sexton"
+		# playtest 32927, card 90).
+		pass
 	elif card.kind == "report" and role in m.PAIR_ROLES and card.get("data", {}).has("pair"):
 		var pair: Array = card.data.pair
 		var subject: String = ""
@@ -203,7 +204,6 @@ static func evidence_layout(m, id: String) -> Dictionary:
 		if a_seen != "":
 			els.append({"t": "label", "at": Vector2(16, y + 12), "text": "(" + a_seen + ")", "fs": 13, "tip": a_seen + "\nFrom your own sightings on the Augur's block in that part of the day."})
 			y += 22.0
-		details = true
 	elif (card.kind == "report" and role == "nightwatch") or (card.kind == "sighting" and card.get("night", -1) >= 0):
 		var seen: Array = card.data.get("seen", []) if role == "nightwatch" else card.get("subjects", [card.get("subject", "")])
 		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "Why were they out?" if not seen.is_empty() else "Nobody seen"})
@@ -242,7 +242,6 @@ static func evidence_layout(m, id: String) -> Dictionary:
 		var ex_lbl: String = ("Charge: %s" % ex_t) if card.data.get("assigned", false) else ("%s was %s" % [ex_t, C.role_name(str(card.data.get("role", "")))])
 		els.append({"t": "label", "at": Vector2(16, y + 14), "text": ex_lbl})
 		y += 26.0
-		details = true
 	elif card.kind == "report" and role == "monitor":
 		var b_name: String = C.block_name(str(card.data.get("block", "")))
 		var mon_lbl: String = ""
@@ -252,7 +251,6 @@ static func evidence_layout(m, id: String) -> Dictionary:
 			mon_lbl = "No one walked on %s" % b_name
 		els.append({"t": "label", "at": Vector2(16, y + 14), "text": mon_lbl})
 		y += 26.0
-		details = true
 	elif card.kind == "report" and role == "confessor":
 		var conf_lbl: String = ""
 		if bool(card.data.get("forgot", false)):
@@ -262,20 +260,17 @@ static func evidence_layout(m, id: String) -> Dictionary:
 			conf_lbl = "Visited %s: confirmed Good" % tgt_nm
 		els.append({"t": "label", "at": Vector2(16, y + 14), "text": conf_lbl})
 		y += 26.0
-		details = true
 	elif card.kind == "report" and role == "registrar":
 		var r_list: String = ", ".join(PackedStringArray(card.data.get("roles", []).map(func(r): return C.role_name(str(r)))))
 		var reg_lbl: String = ("Slate: %s" % r_list) if not card.data.has("target") else ("%s in [%s]: %s" % [Solver.person_name(m.model.view, str(card.data.get("target", ""))), r_list, "Yes" if bool(card.data.get("yes", false)) else "No"])
 		els.append({"t": "label", "at": Vector2(16, y + 14), "text": reg_lbl})
 		y += 26.0
-		details = true
 	elif card.kind == "report" and role == "psychologist":
 		var p_mode_ui: String = str(card.data.get("mode", ""))
 		var p_dh_ui: int = int(card.data.get("day_heard", card.get("observed_at", {}).get("day", 1)))
 		if p_mode_ui == "none_false":
 			els.append({"t": "label", "at": Vector2(16, y + 14), "text": "Day %d: no false statements heard" % p_dh_ui})
 			y += 26.0
-			details = true
 		elif p_mode_ui == "pair" and card.data.get("statements") is Array and card.data.statements.size() == 2:
 			var stmts_ui: Array = card.data.statements
 			for si in range(2):
@@ -306,10 +301,51 @@ static func evidence_layout(m, id: String) -> Dictionary:
 						"tip": "Direct night sightings cannot be misled." if dis_w else ("Why the statement was wrong: " + wopt[1])})
 					wx += ww + 5.0
 				y += 31.0
-			details = true
-	else:
-		details = card.kind == "report" and role in ["warden", "gravedigger", "veteran", "martyr", "sexton"]
-	return {"h": y + 44.0, "els": els, "text": text_lines, "details": details}
+	return {"h": y + 44.0, "els": els, "text": text_lines}
+
+## Why each way of challenging this reading is greyed, or "" where it's open, in this
+## order: mistaken, a lie, delusional all along (wording Michael, Dec 22). `side`: which
+## part of a Medium's relay is challenged.
+static func challenge_refusals(view: Dictionary, card: Dictionary, side: String) -> Array:
+	var RCh = preload("res://workshop/reading_challenges.gd")
+	var passed_on: bool = card.has("relay_source") and side == "transmission"
+	var out: Array = ["", "", ""]
+	if not RCh.honest_allowed(view, card, side):
+		# On a relay, what can't touch the passing-on may still have fooled the reading itself.
+		out[0] = TermDefs.TIPS.why_not_relayed if passed_on and RCh.honest_allowed(view, card, "original") else TermDefs.TIPS.why_not_mistaken
+	if not RCh.delusion_possible(view):
+		out[2] = TermDefs.TIPS.why_not_delusional
+	elif passed_on:
+		out[2] = TermDefs.TIPS.why_not_relayed
+	return out
+
+## What a gift's reading does and doesn't prove, for its card's tooltip. It was in the old answer window,
+## and Michael wanted it kept (Dec 23). An account of a night ("duty_only") has no reading to explain,
+## but for the Sexton's toll.
+const GIFT_NOTES := {
+	"warden": "This claims a guard at the named door on that night. Movement, public deaths and quiet nights weigh it together; a quiet night alone does not prove a successful protection.",
+	"gravedigger": "This names the executed person's role at that execution. An evil-role result can also come from a good Marked person.",
+	"veteran": "This claims the first survived Demon attack and the block the attacker came from. If the report is sound, the attacker lives on that block.",
+	"martyr": "The Martyr declared to die in this person's place, but the town hanged this person all the same. If the gift was sound, they're evil or Marked.",   # approved by Michael, Dec 23
+	"sexton": "A healthy toll suppresses all minion abilities until the next night. Townsfolk gifts continue. Hearing or claiming the bell alone does not establish that the gift worked.",
+	"executor": "Names the deceased charge's role the morning after they died. An evil-role result can also come from a good Marked person.",
+	"executor_charge": "Records the Executor's case-start charge; consistency requires any later death reading from this Executor to name the same person.",
+	"registrar": "Checks whether the named person holds one of the three roles on the slate (Marked can falsely match a minion role on the slate).",
+	"registrar_slate": "Lists the three script roles on this Registrar's slate; at least one is in play if the Registrar is good and healthy.",
+	"monitor": "Learns the role of someone who walked abroad on their home block, or that no one walked by their house (Marked can register as an evil role).",
+	"confessor": "Learns whether whoever they summoned is good. \"I forgot\" means that person was evil or Marked, or that the gift failed.",   # approved by Michael, Dec 23
+}
+
+static func gift_note(card: Dictionary) -> String:
+	var role: String = str(card.get("role", ""))
+	if card.get("kind", "") != "report" or (card.get("duty_only", false) and role != "sexton"):
+		return ""
+	var data: Dictionary = card.get("data", {}) if card.get("data") is Dictionary else {}
+	if role == "executor" and data.get("assigned", false):
+		role = "executor_charge"
+	elif role == "registrar" and not data.has("target"):
+		role = "registrar_slate"
+	return GIFT_NOTES.get(role, "")
 
 static func profile_layout(m, id: String) -> Dictionary:
 	var node: Dictionary = m.model.nodes[id]
@@ -417,6 +453,11 @@ static func trace_chain_layout(m, id: String) -> Dictionary:
 
 ## A Whereabouts card (workshop/location_solver.gd): the question, who fits, and a sync chip
 ## when a later watch or report has grown the day's record.
+## Everyone the Whereabouts card weighs, and why each fits or doesn't: its tooltip.
+static func whereabouts_rows(m, id: String) -> Array:
+	return LocationSolver.evaluate(m.model.view, m.model.nodes[id].get("question", {})).get("rows", []).slice(0, 12).map(func(row):
+		return "%s %s: %s" % [{"fits": "✓", "unknown": "?", "ruled_out": "✕"}.get(str(row.verdict), ""), row.name, row.reason])
+
 static func whereabouts_layout(m, id: String) -> Dictionary:
 	var node: Dictionary = m.model.nodes[id]
 	var res: Dictionary = LocationSolver.evaluate(m.model.view, node.get("question", {}))

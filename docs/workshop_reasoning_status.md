@@ -8,7 +8,8 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. The premise menu (section 1): 23 December
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. Where cards ask their questions (section 3):
+24 December 2026, against `dc47cc2d`. The premise menu (section 1): 23 December
 2026, against `4e789129`. A night's account asks nothing
 (section 3): 22 December 2026, against `37c293fd`. What a Warden's
 save is worth (section 4): 22 December 2026, against `a8bf2917`. A lying Lamplighter's spare
@@ -445,6 +446,10 @@ These affect `CaseEval._theory_fit`, validation, the case signature, and whether
 scoped reply says the conclusion follows only if the player's choices are granted. They do
 not change the evidence posterior or standing suspicion. In particular, the Town Hall
 `in_play_role` answer does not condition the shared belief refresh.
+
+Every question is asked on the card itself: there is no separate answer window (Michael, Dec 23). The one
+exception is an Augur's Hot reading, whose card has no room for the town's faces. Its right-click menu asks
+"Who was there with them?".
 
 A night's account asks for no answer ("out on the lamp route", "keeping watch over the Square": a
 report with `duty_only`, no result). It says where the teller was and why, so its card shows only its

@@ -222,20 +222,11 @@ func _ui() -> void:
 	var modifier: String = editor.board.selected
 	check(editor.board.nodes[modifier].kind == "modifier" and editor.board.nodes[modifier].mode == "misled", "actual context action attaches Misled card")
 	editor.board.connect_cards(modifier, premise)
-	editor._open_answer(modifier)
-	var selectors: Array = editor.case_box.find_children("*", "OptionButton", true, false)
-	check(selectors.size() == 1, "modifier inspection offers one explanation selector")
-	selectors[0].item_selected.emit(1)
-	check(editor.board.nodes[modifier].mode == "lying", "actual answer signal changes the proposed cause")
-	# Each entry sets the call it names: the menu picks by position (Dec 22, when "unlikely" left it).
-	for pick in [["Mistaken", "impaired"], ["Suspected lie", "lying"], ["all along", "delusional"]]:
-		selectors = editor.case_box.find_children("*", "OptionButton", true, false)
-		var at: int = range(selectors[0].item_count).filter(func(i): return selectors[0].get_item_text(i).contains(pick[0])).back() if pick[0] == "all along" else range(selectors[0].item_count).filter(func(i): return selectors[0].get_item_text(i).contains(pick[0])).front()
-		selectors[0].item_selected.emit(at)
-		check(editor.board.nodes[modifier].mode == pick[1], "\"%s\" sets %s (got %s)" % [pick[0], pick[1], editor.board.nodes[modifier].mode])
-	check(selectors[0].item_count == 3, "three ways to challenge a reading")
+	# The card's own chips change the call, and each sets the one it names.
+	for pick in ["lying", "impaired", "delusional"]:
+		LiveWorkshopFields.set_evidence_field(editor, modifier, "mode:" + pick)
+		check(editor.board.nodes[modifier].mode == pick, "the card's chip sets %s (got %s)" % [pick, editor.board.nodes[modifier].mode])
 	LiveWorkshopFields.set_evidence_field(editor, modifier, "mode:lying")
-	editor.answer_window.hide()
 	editor.board.selected = premise
 	var filed: int = editor._file()
 	check(filed > 0 and g.board[filed - 1].workshop_case.reading_challenges.size() == 1, "UI filing retains modifier semantics")
