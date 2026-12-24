@@ -99,7 +99,8 @@ How committed someone is comes from their suspicion, their Confidence and their 
 
 **Who waffles.** Michael suggested the people in range of the "almost voted the other way" lines. That range is wider than
 it sounds: in 32 votes from six test games it took in about 7 votes in 10, because the game only ever gives the line to the
-closest voter. *(Proposed)* Use the closest fifth or so, about two people a vote in a ten-person town.
+closest voter. **Aim for about one waffler a vote (Michael, Dec 23).** In the same votes, that's roughly the closest tenth
+of voters in a ten-person town.
 
 ---
 
@@ -197,19 +198,19 @@ comes last. It would need new constants, which are Michael's to approve.
 
 ## 11. Lines
 
-Someone who drops out says why, in the same bubbles and within the same limit of three. **Drafts for Michael**, one stock
-wording each. Herald would write the voices.
+Someone who drops out says why, in the same bubbles and within the same limit of three. **Michael approved these stock
+wordings (Dec 23).** Herald writes the voices, and those go to Michael as drafts.
 
-| When | Draft |
+| When | Line |
 |---|---|
-| Drops out, and has already accused their suspect in public | "That's enough for {nominee} without me. I'm saving my hand for {suspect}." |
-| Drops out, and hasn't named anyone | "There are votes enough already. There's another I'd sooner see up there." |
+| Drops out, and has accused their suspect in public, today or before | "That's enough for {nominee} without me. I'm saving my hand for {suspect}." |
+| Drops out, and has never accused them in public | "There are votes enough already. There's another I'd sooner see up there." |
 | Votes yes only to put someone on the block | "It's not {nominee} I'd choose, but somebody must answer for this today." |
 | Goes over the line with the room | "I wasn't sure. But so many of you are." |
 | Falls back with nobody else committed | "I'd thought to vote for it, but I'll not stand alone in this." |
 
-**Naming the suspect is an accusation.** The town hears it and weighs it, and the player learns whom to nominate next. *(Proposed)*
-So a voter names their suspect only if they've already accused them in public.
+**Naming the suspect is an accusation.** The town hears it and weighs it, and the player learns whom to nominate next. So a
+voter names their suspect only if they've already accused them in public, on this day or an earlier one (Michael, Dec 23).
 
 ---
 
@@ -228,8 +229,9 @@ nominee said yes, days with nobody hanged, and who won.
 
 ---
 
-## 13. Open questions for Michael
+## 13. Still to settle
 
-1. **Naming the suspect** when dropping out: only if they've already accused them in public (recommended), always, or never?
-2. **Waffling:** the closest fifth of voters (recommended), or the wider range?
-3. **The five draft lines** in section 11.
+- **How big a gap is "substantial"?** Beadle is counting how often each size would come up. Michael decides once that's in.
+- Everything marked *(proposed)* above.
+
+**Settled by Michael, Dec 23:** when a voter names their suspect, how many people waffle, and the lines in section 11.
