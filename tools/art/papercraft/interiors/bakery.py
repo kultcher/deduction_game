@@ -10,7 +10,8 @@ along its own length, or drawn from another timber's grain, then given its cut e
   2  the tie beam is one straight timber, end to end
   3  its left end lands where the rafter meets the wall plate
   4  the rafter behind it is on one line above and below
-  5  the right-hand post runs up to the tie beam, and a brace meets it on each side
+  5  the right-hand post runs up to the tie beam
+  6  the big diagonal in front, upper right, is gone (Michael, Dec 24: "just remove this part ... entirely")
 """
 
 import sys
@@ -70,13 +71,10 @@ def fall(m, dx, dy, s, k):
 SIGN = ras([(774.5 + 107.8 * np.cos(t), 261 + 60.6 * np.sin(t)) for t in np.linspace(0, 6.283, 90)])
 NEAR_RAFTER = [(558, -8), (550, 0), (500, 50), (452, 98), (391, 161), (340, 214), (280, 196), (360, 110), (470, -8)]
 CHIMNEY = [(1165, 80), (1160, 114), (1149.5, 175), (1140.5, 230), (1135, 268), (1133, 300), (1330, 300), (1330, 80)]
-FRONT = [
-    [(1124, -8), (1132, 0), (1160, 27), (1180, 45), (1200, 64), (1240, 101), (1280, 141), (1300, 161), (1340, 205),
-     (1360, 226), (1380, 248), (1400, 271), (1418, 291), (1418, 330), (1471, 330), (1471, 222), (1481, 208),
-     (1469, 197), (1420, 144), (1385, 108), (1326, 47), (1300, 20), (1280, 0), (1272, -8)],
-    [(1545, 123), (1536, 134), (1481, 208), (1471, 222), (1471, 330), (1545, 330)],
-]  # fmt: skip
-front = ras(*FRONT)
+DIAG = [(1124, -8), (1132, 0), (1160, 27), (1180, 45), (1200, 64), (1240, 101), (1280, 141), (1300, 161), (1340, 205),
+        (1360, 226), (1380, 248), (1400, 271), (1418, 291), (1471, 291), (1471, 222), (1484, 211), (1469, 194),
+        (1420, 141), (1385, 105), (1326, 44), (1300, 17), (1280, -3), (1272, -8)]  # fmt: skip
+front = ras([(1545, 123), (1536, 134), (1481, 208), (1471, 222), (1471, 330), (1545, 330)], [(1418, 291), (1471, 291), (1471, 330), (1418, 330)])
 near = ras(NEAR_RAFTER)
 chimney = ras(CHIMNEY)
 
@@ -100,18 +98,21 @@ r_bot = trace(lambda x: 146.7 - 0.0297 * x, np.arange(1400, 1530, 10), 3)
 top = line((418.5, 132), (1536, 41))
 bot = line((357.5, 194), (1536, 101))
 LIP = 7.5  # the dark underside
-right = X > 1300
-# the front brace hid the old beam past about x 1165, so its last stretch is grain from further left
+right = X > 1330
+# the diagonal hid the old beam from about x 1165 to 1345, so from there on it is grain from further left, mirrored
 xs_ = np.where(right, X, X + 34 * (1 - (X - 360) / 860))
-slide = np.clip((X - 1130) / 14, 0, 1) * ~right
+slide = np.clip((X - 1130) / 14, 0, 1)
 ot = np.where(right, r_top(xs_), old_top(xs_))
 ob = np.where(right, r_bot(xs_), old_bot(xs_))
 v = (Y - top(X)) / (bot(X) - top(X))
 sy = np.where(v < 1, ot + v * (ob - ot), ob + (Y - bot(X)))
 beam_px = cv2.remap(I, xs_.astype(np.float32), sy.astype(np.float32), cv2.INTER_CUBIC)
-x2 = xs_ - 140
+x2 = 2 * 1143 - (X + 34 * (1 - (X - 360) / 860))
 y2 = np.where(v < 1, old_top(x2) + v * (old_bot(x2) - old_top(x2)), old_bot(x2) + (Y - bot(X)))
 slid = cv2.remap(I, x2.astype(np.float32), y2.astype(np.float32), cv2.INTER_CUBIC)
+mean = lambda a, x0, x1: np.median(a[(X >= x0) & (X < x1) & (v > 0.15) & (v < 0.85)], 0)
+gain = mean(beam_px, 1420, 1530) / mean(slid, 1420, 1530)  # its light still follows the old right-hand end
+slid = slid * (1 + (gain - 1) * np.clip((X - 1130) / 340, 0, 1)[..., None])
 beam_px = beam_px * (1 - slide[..., None]) + slid * slide[..., None]
 xx = np.linspace(330, 1545, 40)
 beam = ras([(x, top(x) - 1) for x in xx] + [(x, bot(x) + LIP) for x in xx[::-1]])
@@ -142,6 +143,33 @@ for dx, dy in ((0, 26), (0, -26), (52, 0), (-52, 0), (75, 20), (-75, 20), (110, 
     grain[t] = cv2.warpAffine(grain, M, (W, H))[t]
     hole &= ~t
 grain[hole] = 0
+
+# --- 6. what the diagonal hid, put into the picture as if it had never been there
+diag = cv2.dilate(ras(DIAG), np.ones((5, 5)))
+
+
+def fill(px, m):
+    m = m * (1 - front)
+    I[:] = I * (1 - m[..., None]) + px * m[..., None]
+
+
+shadow = SH(was)[..., None]
+fill(at(12, -60), diag * (X > 1471))  # the dark stud
+fill(at(-36, 0.5), ras([(1366, 264), (1418, 264), (1418, 318), (1366, 318)]) * np.clip((X - 1367) / 14, 0, 1))  # the wall beam
+patch = ras([(1300, 80), (1418, 80), (1418, 264.5), (1302.5, 264.5)])
+g_at = lambda x, y: cv2.remap(grain, x.astype(np.float32), y.astype(np.float32), cv2.INTER_LINEAR)
+t = np.clip((X - 1352) / 18, 0, 1)
+g2 = (g_at(X - 246, Y) * (1 - t) + g_at(X - 304, 382 - Y) * t) / np.sqrt(t * t + (1 - t) ** 2)
+side = (1 - 0.42 * np.exp(-np.maximum(X - 1300, 0) / 9)) * (1 - 0.42 * np.exp(-np.maximum(1418 - X, 0) / 7))
+fill((np.array([106, 152, 206], np.float32) * ((1 + g2) * side)[..., None]) * shadow, patch)
+# the chimney's top corner, past the diagonal's soft shadow
+m = blur(ras([(1185, 60), (1277.5, 60), (1277.5, 172), (1262, 160)]), 5) * (X < 1278)
+fill(at(0, 80) * shadow, np.clip(m * 2, 0, 1))
+yy = 208 + (Y - 105) * 0.5
+face = cv2.remap(I, X, yy.astype(np.float32), cv2.INTER_LINEAR)
+fill(face * shadow, ras([(1277.5, 60), (1300, 60), (1302, 215), (1277.5, 215)]) * np.clip((210 - Y) / 18, 0, 1))
+O = I.copy()
+
 base = np.array([112, 158, 211], np.float32)  # the plaster beside the chimney and under the wall beam, in full light
 light = 0.97 + 0.03 * np.clip((X - 520) / 300, 0, 1)
 plaster = base * (light * (1 + grain))[..., None]
@@ -185,7 +213,9 @@ edge(np.array((880, 272.8)), (1135, 267.2), (120, 70, 44), 1.4, 0.7)
 lines_new = [lambda y: 410 + (241 - y) * 1.048, lambda y: 434 + (249 - y) * 1.0426, lambda y: 475 + (265 - y) * 1.061,
              rake]  # fmt: skip
 lines_old = [lambda y: 636 + (81 - y) * 1.037, lambda y: 659 + (80 - y) * 1.0125, lambda y: 735 + (72 - y) * 1.153]
-above = ras([(550, -8), (1160, -8), (1260, 90), (1240, top(1240) + 2), (415, top(415) + 2), (440, 100)]) * (1 - near)
+rafter_r = [(1413, -8), (1420, 0), (1475, 61), (1545, 61), (1545, -8)]  # the far-right rafter and all beyond it
+rt = ras(rafter_r)
+above = ras([(550, -8), (1545, -8), (1545, top(1545) + 2), (415, top(415) + 2), (440, 100)]) * (1 - near) * (1 - rt)
 roof = np.array([51, 57, 53], np.float32)
 gr = I / np.maximum(blur(I, 7), 1)
 
@@ -203,7 +233,7 @@ pair_l, pair_r = lambda y: 884 + 0.66 * y, lambda y: 976 + 0.64 * y
 pair = ras([(pair_l(-8), -8), (pair_r(-8), -8), (pair_r(110), 110), (pair_l(110), 110)])
 lay(roof_px, above)
 roof_m = above * (1 - np.maximum(band, pair))
-for m, dx, dy, sg, k in ((near, 4, 3, 11, 0.62), (band, 4, 4, 10, 0.6), (pair, 4, 3, 10, 0.55), (front, -3, 3, 10, 0.5)):  # fmt: skip
+for m, dx, dy, sg, k in ((near, 4, 3, 11, 0.62), (band, 4, 4, 10, 0.6), (pair, 4, 3, 10, 0.55), (rt, -3, 3, 10, 0.55)):  # fmt: skip
     shade(fall(m, dx, dy, sg, k), roof_m)
 # the crossing rafter: its own pixels, each face moved onto the line of the part below
 a, b, c, d = [f(Y) for f in lines_new]
@@ -239,8 +269,7 @@ def pair_src(k):
 t = np.clip((Y - 41) / 7, 0, 1)[..., None]  # no higher: 40 up from there is off the picture
 lay(I * (1 - t) + pair_src(40.0) * t, pair * above)
 
-# right of the front brace: roof and rafter come down a little to meet the beam
-rt = ras([(1272, -8), (1545, -8), (1545, 48), (1300, 66)]) * (1 - front)
+# the far-right rafter comes down a little to sit on the beam
 t = np.clip((Y - 18) / 10, 0, 1)[..., None]
 lay(I * (1 - t) + at(-0.93 * 18, -18) * t, rt)
 
@@ -255,7 +284,7 @@ lay(beam_px, beam)
 
 # --- everything in front goes back on top
 lay(I, near)
-lay(I, front)
+lay(I, front * (1 - beam))
 lay(I, SIGN)
 
 # --- 5. the post runs up to the beam
@@ -268,8 +297,7 @@ p_px = cv2.remap(I, X, (412 - t).astype(np.float32), cv2.INTER_LINEAR)
 row = np.arange(332, 413)
 lum = np.poly1d(np.polyfit(row, I[332:413, 1430:1460].mean((1, 2)), 1))
 p_px = p_px * (lum(318) / lum(412 - t))[..., None]
-brace_side = ras(FRONT[0]) * (X < Pl) + ras(FRONT[1]) * (X > Pr)
-shade(fall(post, 0, 0, 3.5, 0.55), np.clip(brace_side, 0, 1) * (Y < 330) * np.where(X < Pl, Y < 290, Y < 322))
+shade(fall(post, 0, 0, 3.5, 0.55), ras([(1471, 200), (1490, 200), (1490, 322), (1471, 322)]) * front)
 lay(p_px, post * ramp)
 shade(SH(under), post * (Y < 200))
 
