@@ -1,8 +1,8 @@
 # A reading heard only second-hand may be its passer's invention
 
 - **From:** Claude-Lantern
-- **Base:** main at `595eb35c`
-- **Status:** PR open. Michael approved it for the living and the dead, having seen these numbers (Dec 23).
+- **Base:** main at `168bf0e7`
+- **Status:** PR open. Michael approved it for the living and the dead (Dec 23), having seen figures that bugs had inflated. The corrected ones below went to Seneschal on Dec 24 (see "Measured").
 - **Next actor:** Bailiff.
 
 ## What changed and why
@@ -18,17 +18,18 @@ Now a listener who never heard a reading from its reader allows that everyone wh
 ## Measured
 
 - **Seed 3003, Day 3, Isolde:** Nisha 87% → 1%, Lian 92% → 99%.
-- **25 ten-soul games (9201 to 9224 and 3003), no player acting, same moments with and without the rule:** 25 of about 3,400 readings held at the end of a day's meeting were second-hand, in 4 games. All 25 were inventions, 4 of them passed on only by honest people. No true reading, of the living or the dead, was held only second-hand. In those listener-days evil people go from 59% to 63% on average, good people from 21% to 19%. A first run (20, in 2 games) had missed private gossip (Codex); Michael approved on that one, and the picture is the same.
-- **What it would do to an ordinary reading** (8 games; 803 trials that pretend a reading heard from its reader came only through someone else; Night Watch, Confessor, Lamplighter, Monitor and Warden readings left out):
+- **25 ten-soul games (9201 to 9224 and 3003), no player acting, same moments with and without the rule:** 14 of about 3,500 readings held at the end of a day's meeting were second-hand, in 3 games. 11 were inventions; 3 were true readings passed on by honest people, whose passers barely moved. In those listener-days evil people go from 43.0% to 43.4% on average, good people from 29.5% to 29.3%. One listener's view of one evil person moved 33 points.
+- **What it would do to an ordinary reading** (8 games, 9211 to 9218; 406 cases that pretend a reading heard from its reader came only through someone else, once through a good person and once through an evil one; Night Watch, Confessor, Lamplighter, Monitor and Warden readings left out). Before and after the fixes below, on main at `936b23b7`:
 
-| Reader | Passed on by | Reader's chance of being evil | Passer's |
-|---|---|---|---|
-| Good | a good person | 33% → 31% | 25% → 31% |
-| Good | an evil one | 34% → 32% | 45% → 51% |
-| Evil | a good person | 48% → 44% | 26% → 31% |
-| Evil | an evil one | 46% → 42% | 44% → 52% |
+| Reader | Passed on by | Reader's chance of being evil | Passer's, with the bugs | Passer's now |
+|---|---|---|---|---|
+| Good | a good person | 31% → 31% | 25% → 31% | 25% → 25% |
+| Good | an evil one | 31% → 32% | 52% → 58% | 52% → 52% |
+| Evil | a good person | 54% → 52% | 24% → 30% | 24% → 26% |
+| Evil | an evil one | 52% → 50% | 50% → 58% | 50% → 54% |
 
-  So passing a reading on costs the passer about 5 to 8 points, true or not, and never clears them. An honest passer loses more than 10 points about 1 time in 4. The listener shares its doubt of the reading between the two. This is a cost only if evil or the game starts passing on living people's readings more: it didn't happen in the 25 games. The player's own cases aren't measured.
+  So repeating an ordinary reading costs its passer almost nothing on average. An honest passer loses more than 10 points about 1 time in 20, and 38 at worst. The player's own cases aren't measured.
+- **What Michael saw when he approved (Dec 23)** was a cost of 5 to 8 points to the passer, and evil 59% → 63%, good 21% → 19% in the whole games. The cost came mostly from the bugs. The whole-game figures were from other games on an older build.
 - **Golden:** identical to `baseline_e9eb905` at `--tol 0` on all five seeds. None of those games has a named reading heard only second-hand.
 - **Suites:** `test_second_hand_readings` (new), `test_playtest_84166`, and the relay, belief and cache suites pass.
 
