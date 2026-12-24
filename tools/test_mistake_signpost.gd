@@ -158,7 +158,7 @@ func _workshop_side(sd: int) -> void:
 	var ed = scene.case_view.workshop.editor
 	ed.refresh()
 	var ev: String = ed.add_evidence(g.board.size())
-	var premise: String = ed.board.add_premise(goods[2].id, "good", Vector2(400, 40))
+	var premise: String = preload("res://ui/live_workshop_fields.gd").prefill_premise(ed, goods[2].id, "good")
 	ed.board.add_modifier(ev, "lying")
 	var mod: String = ed.board.selected
 	ed.board.connect_cards(mod, premise)
