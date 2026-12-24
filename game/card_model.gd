@@ -156,7 +156,10 @@ static func place_markers(card: Dictionary, learned_day: int = -1, learned_phase
 			if card.get("role", "") == "nightwatch" and d.has("block"):
 				for who3 in d.get("seen", []):
 					out.append({"who": who3, "block": d["block"], "loc": "", "time": t, "mark": "dotted" if is_rumour else "ability"})
-			elif card.get("role", "") == "dowser" and d.has("block"):
+			elif card.get("role", "") == "wakeman" and d.has("block"):
+				if d.get("out", false):   # someone not seen out is placed nowhere
+					out.append({"who": str(d.get("who", "")), "block": d["block"], "loc": "", "time": t, "mark": "dotted" if is_rumour else "ability"})
+			elif card.get("role", "") in ["dowser", "diviner"] and d.has("block"):
 				# One node for the reading, on the Dowser (their icon and "evil / scanned");
 				# the tooltip names the group. Not a dot per person: those read as a crowd.
 				out.append({"who": src if src != "rumour" else "", "block": d["block"], "loc": "", "time": t, "mark": "dotted" if is_rumour else "dowser"})

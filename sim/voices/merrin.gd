@@ -182,6 +182,8 @@ const LINES = {
 	"duty_warden": "Barring {target}'s door with my own trembling frame against the fiend!",
 	"duty_nightwatch": "Keeping perilous watch over {block} in the dead of night!",
 	"nightwatch_withhold": "Ask not whom I glimpsed there yet—naming my post is peril enough!",
+	"duty_wakeman": "Keeping the wake over {block}, alone with the dreadful dark!",  # DRAFT for Michael
+	"wakeman_withhold": "I have told you where, and that is peril enough! The name must stay with me.",  # DRAFT for Michael
 	"duty_lamplighter": "Bearing flame along the lamp route while shadows pressed close!",
 	"duty_medium_hearth": "Communing in dread silence beside {target}'s cold hearth!",
 	"duty_medium_plain": "Communing in dread silence with the departed!",

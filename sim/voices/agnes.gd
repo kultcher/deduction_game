@@ -183,6 +183,8 @@ const LINES = {
 	"duty_warden": "Standing watch outside {target}'s door so they could sleep safe.",
 	"duty_nightwatch": "Keeping watch over {block}, as my gift calls for.",
 	"nightwatch_withhold": "Where I watched is one thing; who I saw out, I'll hold onto for now.",
+	"duty_wakeman": "Sitting up with {block}, dear, as my gift asks.",  # DRAFT for Michael
+	"wakeman_withhold": "I've told you where I sat up, love. The name I came away with, I'll keep a while.",  # DRAFT for Michael
 	"duty_lamplighter": "Out walking the lamp route, keeping the lanes lit.",
 	"duty_medium_hearth": "Sitting by {target}'s hearth to listen for what they left unsaid.",
 	"duty_medium_plain": "Out listening for what the departed left unsaid.",

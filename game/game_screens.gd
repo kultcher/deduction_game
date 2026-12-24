@@ -315,8 +315,23 @@ static func _grimoire(g) -> String:
 		out.append("  %-12s %-11s %-5s %s" % [n.name, role_label, n.alignment.to_upper(), "; ".join(extra)])
 		out.append("  %-12s traits: %s; rapport %.2f, credibility %.2f" % ["", ", ".join(traits), n.trust, n.credibility])
 	out.append("Demon temperament: %s." % g.w.evil_plan["mood"])
+	out.append_array(_dark_nights(g.w))
 	out.append("Type 'grimoire lies' to see every lie and false reading with its reason, or 'grimoire talk' for who told whom what.")
 	return "\n".join(out)
+
+
+## The nights the Vindictus hid everyone, and why. Told only once the case is over: nothing in play may hint at one
+## (Michael, Dec 24). DRAFT wording.
+static func _dark_nights(w) -> PackedStringArray:
+	var out = PackedStringArray()
+	for e in w.dlog.entries:
+		if e["type"] != "dark_night" or not w.by_id.has(str(e["target"])):
+			continue
+		var hanged: String = w.by_id[str(e["target"])].name
+		var why: String = "%s, who was Marked, had been hanged that day and seemed a Minion" if e["data"].get("marked", false) \
+			else "%s, a Minion, had been hanged that day"
+		out.append("Night %d: %s, so the Vindictus hid the whole town. Nobody could be seen out." % [int(e["day"]), why % hanged])
+	return out
 
 
 ## Hindsight: every piece of information NPCs passed to each other, and the evil team's

@@ -478,7 +478,7 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 	if C.has_role_def(n.claimed_role):
 		var withhold_msg: String = C.role_def(n.claimed_role).withholds_night_sightings(n, nd, _mind())
 		if withhold_msg != "":
-			lines.append(say_voiced(n, "nightwatch_withhold", withhold_msg))
+			lines.append(say_voiced(n, str(n.claimed_role) + "_withhold", withhold_msg))
 			return {"lines": lines, "facts": facts}
 	# Its own stolen face, met that night, comes before who else it saw (Michael, Dec 22).
 	var own_face: bool = load("res://sim/own_face.gd").answer(w, n, nd, vantage, refused_whereabouts, lines, facts)

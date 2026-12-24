@@ -134,6 +134,21 @@ static func evidence_layout(m, id: String) -> Dictionary:
 			els.append({"t": "face", "p": p, "at": Vector2(36 + (i % per_row) * m.FACE_STEP, y + m.FACE_R + 2 + (i / per_row) * (m.FACE_R * 2 + 16)), "r": m.FACE_R, "state": state,
 				"field": "pick:" + p, "tip": Solver.person_name(m.model.view, p) + (": click to mark as registering evil" + again_clause(m) if role == "dowser" else ": click to say they were out")})
 		y += ceili(group.size() / float(per_row)) * (m.FACE_R * 2 + 16) + 8.0
+	elif card.kind == "report" and role == "diviner":
+		# Who it read, to look at: there's no answer to give yet, as nothing weighs one.
+		var crowd: Array = card.data.get("group", [])
+		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "A Minion among them" if card.data.get("yes", false) else "No Minion among them"})   # DRAFT for Michael
+		y += 26.0
+		for i in range(crowd.size()):
+			els.append({"t": "face", "p": crowd[i], "at": Vector2(36 + (i % 5) * m.FACE_STEP, y + m.FACE_R + 2 + (i / 5) * (m.FACE_R * 2 + 16)), "r": m.FACE_R, "state": "",
+				"field": "", "tip": Solver.person_name(m.model.view, crowd[i])})
+		y += ceili(crowd.size() / 5.0) * (m.FACE_R * 2 + 16) + 8.0
+	elif card.kind == "report" and role == "wakeman" and not card.data.get("out", false):
+		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "Not seen out that night"})   # DRAFT for Michael
+		y += 26.0
+		els.append({"t": "face", "p": str(card.data.get("who", "")), "at": Vector2(36, y + m.FACE_R + 2), "r": m.FACE_R, "state": "",
+			"field": "", "tip": Solver.person_name(m.model.view, str(card.data.get("who", "")))})
+		y += m.FACE_R * 2 + 16.0
 	elif card.kind == "report" and role == "surveyor" and card.get("data", {}).has("block"):
 		var s_blk: String = str(card.data.get("block", ""))
 		var s_same: bool = bool(card.data.get("same", false))
@@ -204,8 +219,8 @@ static func evidence_layout(m, id: String) -> Dictionary:
 		if a_seen != "":
 			els.append({"t": "label", "at": Vector2(16, y + 12), "text": "(" + a_seen + ")", "fs": 13, "tip": a_seen + "\nFrom your own sightings on the Augur's block in that part of the day."})
 			y += 22.0
-	elif (card.kind == "report" and role == "nightwatch") or (card.kind == "sighting" and card.get("night", -1) >= 0):
-		var seen: Array = card.data.get("seen", []) if role == "nightwatch" else card.get("subjects", [card.get("subject", "")])
+	elif (card.kind == "report" and role in ["nightwatch", "wakeman"]) or (card.kind == "sighting" and card.get("night", -1) >= 0):
+		var seen: Array = card.data.get("seen", []) if role == "nightwatch" else [card.data.get("who", "")] if role == "wakeman" else card.get("subjects", [card.get("subject", "")])
 		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "Why were they out?" if not seen.is_empty() else "Nobody seen"})
 		y += 26.0
 		for i in range(seen.size()):
