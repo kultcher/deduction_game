@@ -15,7 +15,9 @@
   a reading told to evil before a claim (Michael: "Yes, end the exception").
 
 **2. The Augur's first-target rule.** When a Hot on the Demon leaves only one person who could be the Augur, they're that
-night's first target. The usual reasons to spare someone still hold.
+night's first target. The usual reasons to spare someone still hold. Someone who was there and has claimed the Augur,
+before the town or to evil, is taken for it (Codex on #1380). If someone who wasn't there claims it later, the earlier
+suspect is let go (Bailiff on #1380).
 
 ## Small calls made on Michael's behalf
 

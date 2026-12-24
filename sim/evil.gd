@@ -1147,10 +1147,18 @@ static func known_hostility(w, m, n) -> float:
 ## The one soul who can be the Augur that read the Demon Hot, still worth going for tonight, or "". The usual
 ## reasons to spare someone come first (Vicar, Dec 23): the Demon frame, a ward promised tonight, a gift kept
 ## poisoned, or an attack on them that failed and would again.
+## A claim of the Augur made since, before the town or to evil, settles it (Bailiff on #1380): the claimant, if they
+## were in that building too, or nobody, if they weren't or have died.
 static func augur_target(w) -> String:
 	var id: String = str(w.evil_plan.get("augur_target", ""))
 	var d = w.demon()
-	if id == "" or d == null or not w.by_id.has(id) or not w.by_id[id].alive or w.by_id[id].is_evil() or not known_role(d, w.by_id[id]) in ["", "augur"]:
+	if d == null:
+		return ""
+	var claimants: Array = known_claimants(w, d, "augur") if w.evil_plan.has("augur_crowd") else []
+	if not claimants.is_empty():
+		var there: Array = claimants.filter(func(x): return x in w.evil_plan["augur_crowd"])
+		id = str(there[0]) if there.size() == 1 else ""
+	if id == "" or not w.by_id.has(id) or not w.by_id[id].alive or w.by_id[id].is_evil() or not known_role(d, w.by_id[id]) in ["", "augur"]:
 		return ""
 	if id == EvilFrames.frame(w, "demon") or _knows_promised_ward_tonight(d, id, w.day) or kept_poisoned(w, id):
 		return ""
@@ -1161,8 +1169,8 @@ static func augur_target(w) -> String:
 ## An Augur got a Hot on the Demon today (docs/design/augur_rework.md; Michael, Nov 22): the
 ## Demon learns it the same night, before it chooses its kill, but not who or which part of the
 ## day. It suspects everyone it shared a building with this morning and afternoon, its teammates
-## aside: a threat of 1.0 shared among them, as a known accuser's is, or the whole of it on a
-## public Augur claimant among them. Warm and Cold teach it nothing; Minions learn nothing.
+## aside: a threat of 1.0 shared among them, as a known accuser's is, or the whole of it on an
+## Augur claimant among them, claimed before the town or to evil in private (Michael, Dec 23). Warm and Cold teach it nothing; Minions learn nothing.
 static func note_augur_hot(w, day_num: int) -> void:
 	var d = w.demon()
 	if d == null or not d.alive:
@@ -1179,13 +1187,14 @@ static func note_augur_hot(w, day_num: int) -> void:
 				crowd.append(m)
 	if crowd.is_empty():
 		return
-	var claimed: Array = crowd.filter(func(m): return m.claim_public and m.claimed_role == "augur")
+	var claimed: Array = crowd.filter(func(m): return known_role(d, m) == "augur")
 	var suspects: Array = claimed if not claimed.is_empty() else crowd
 	var share: float = snappedf(1.0 / float(suspects.size()), 0.01)
 	for m in suspects:
 		add_intel(w, d, "threat", m.id, share, "an Augur read me Hot on day %d; %s shared a building with me" % [day_num, m.id])
 	# Only one of them can be the Augur, going by the gifts it knows they claim: its first target
 	# (docs/roles/augur.md; Michael, Dec 23). Evil takes a claim at its word, so a false one can hide a real Augur.
+	w.evil_plan["augur_crowd"] = crowd.map(func(m): return m.id)
 	var could_be: Array = claimed if not claimed.is_empty() else crowd.filter(func(m): return known_role(d, m) in ["", "augur"])
 	if could_be.size() == 1:
 		w.evil_plan["augur_target"] = could_be[0].id

@@ -12,6 +12,7 @@ const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 const Mind = preload("res://sim/mind.gd")
 const Evil = preload("res://sim/evil.gd")
+const Seeds = preload("res://tools/fixture_seeds.gd")
 
 var checks = 0
 var fails = 0
@@ -91,8 +92,7 @@ func _hot_in_crowd() -> void:
 
 func _claimant() -> void:
 	var s: Dictionary = _setup(5153, 3)
-	s.ag.claim_public = true
-	s.ag.claimed_role = "augur"
+	Seeds.inject_claim(s.ag, "augur")
 	_run(s)
 	_check(_threat_on(s.d, s.ag.id) >= 0.99 and s.others.all(func(m): return _threat_on(s.d, m.id) == 0.0), "a public Augur claimant in the crowd takes it all")
 
@@ -116,8 +116,7 @@ func _only_one() -> void:
 	# Someone else is worth far more to kill, and the Demon would never be unpredictable here.
 	var juicy = w.living_good().filter(func(m): return m != s.ag and m.id != Evil.EvilFrames.frame(w, "demon"))[0]
 	Evil.add_intel(w, s.d, "threat", juicy.id, 3.0, "a far greater threat")
-	juicy.claim_public = true
-	juicy.claimed_role = "seer"
+	Seeds.inject_claim(juicy, str(juicy.role))
 	w.evil_plan["demon_frame"] = juicy.id if s.ag.id == w.evil_plan["demon_frame"] else w.evil_plan["demon_frame"]
 	w.evil_plan["failed"] = []
 	_check(Evil.augur_target(w) == s.ag.id and Evil.choose_kill_target(w) == s.ag.id, "alone with the Demon on a Hot day, they're its first target")
@@ -132,16 +131,36 @@ func _only_one() -> void:
 		if s.d.intel[k].kind == "player_ward":
 			s.d.intel.erase(k)
 	# A claim to another gift is taken at its word, even a false one.
-	s.ag.claim_public = true
-	s.ag.claimed_role = "dowser"
+	Seeds.inject_claim(s.ag, "dowser", true, "an Augur hiding its gift behind another, to show evil takes a claim at its word")
 	_check(Evil.augur_target(w) == "", "nor once they've claimed another gift")
 	# In company, one who hasn't claimed another gift among those who have.
 	var c: Dictionary = _setup(5152, 3)
 	for m in c.others:
-		m.claim_public = true
-		m.claimed_role = "clerk"
+		Seeds.inject_claim(m, str(m.role))  # each its own gift
 	_run(c)
 	_check(str(c.w.evil_plan.get("augur_target", "")) == c.ag.id, "in company, the only one who hasn't claimed another gift")
 	var many: Dictionary = _setup(5152, 3)
 	_run(many)
 	_check(str(many.w.evil_plan.get("augur_target", "")) == "", "with several it could be, nobody")
+	# Told to evil in private, a claim singles them out as one before the town does (Codex on #1380).
+	var told: Dictionary = _setup(5152, 3)
+	_tell(told, told.ag)
+	_run(told)
+	_check(str(told.w.evil_plan.get("augur_target", "")) == told.ag.id and _threat_on(told.d, told.ag.id) >= 0.99, "in company, one who has told evil they're the Augur")
+	# The only suspect lives, and then someone good who wasn't there is known to claim the Augur (Bailiff on #1380).
+	var later: Dictionary = _setup(5151, 0)
+	_run(later)
+	later.w.evil_plan["demon_frame"] = ""  # whoever it had framed is spared for that
+	var away = later.w.living_good().filter(func(m): return m != later.ag)[0]
+	_check(Evil.augur_target(later.w) == later.ag.id, "(setup) the only suspect")
+	Seeds.inject_claim(away, "augur", true, "a good soul bluffing a gift to draw evil off")
+	_check(Evil.augur_target(later.w) == "", "once someone who wasn't there claims the Augur, the suspect is no longer the first target")
+	# Someone who was there claims it: them.
+	many.ag.role = "augur"
+	Seeds.inject_claim(many.ag, "augur")
+	_check(Evil.augur_target(many.w) == many.ag.id, "with several it could be, the one of them who then claims it")
+
+
+## `n` tells the Demon in private that it's the Augur.
+func _tell(s: Dictionary, n) -> void:
+	Evil.add_intel(s.w, s.d, "heard_claim", n.id, 0.0, "told me they're the Augur", {"role": "augur", "teller": n.id, "hearer": s.d.id, "day": s.w.day})
