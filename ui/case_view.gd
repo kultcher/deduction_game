@@ -801,7 +801,7 @@ func open_workshop_trace_chain(selected_by_night: Dictionary) -> String:
 	var node_id: String = workshop.add_trace_chain(selected_by_night)
 	_refresh_staged()
 	if node_id != "":
-		status_label.text = "Committed Trace Chain (%d night%s) to the Case Workshop." % [selected_by_night.size(), "" if selected_by_night.size() == 1 else "s"]
+		status_label.text = "Added a Trace Chain card to the Case Workshop."
 	return node_id
 
 func open_workshop_whereabouts(question: Dictionary) -> String:
@@ -810,7 +810,7 @@ func open_workshop_whereabouts(question: Dictionary) -> String:
 	var node_id: String = workshop.add_whereabouts(question)
 	_refresh_staged()
 	if node_id != "":
-		status_label.text = "Committed a Whereabouts card to the Case Workshop."
+		status_label.text = "Added a Whereabouts card to the Case Workshop."
 	else:
 		status_label.text = "Nothing recorded for that day yet: watch a block or hear where people were first."
 	return node_id

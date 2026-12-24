@@ -50,7 +50,7 @@ func _run() -> void:
 	await process_frame
 	var gift_tip: String = ""
 	for t in canvas.tips:
-		if "Test juror:" in str(t.text):
+		if "To an ordinary townsperson" in str(t.text):
 			gift_tip = t.text
 	check("strongly supports" in gift_tip and not ("conclusive" in gift_tip), "its chip reads the tier its evidence earns, here Strong (%s)" % gift_tip.get_slice("\n", 0))
 	canvas.badges[gift].lr = 1.6
@@ -58,7 +58,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	for t in canvas.tips:
-		if "Test juror:" in str(t.text):
+		if "To an ordinary townsperson" in str(t.text):
 			gift_tip = t.text
 	check("weakly supports" in gift_tip, "and Weak when that's all the evidence earns (%s)" % gift_tip.get_slice("\n", 0))
 
@@ -70,7 +70,7 @@ func _run() -> void:
 	await process_frame
 	var tip: String = ""
 	for t in canvas.tips:
-		if "Test juror:" in str(t.text) and who.name in str(t.text):
+		if str(t.get("chip", "")) != "" and who.name in str(t.text):
 			tip = t.text
 	check("would vote for %s over anyone else" % who.name in tip and not ("placeholder" in tip), "the drawn chip's tooltip gives the Damning line, not the placeholder")
 	check("Your word against %s's." % who.name in tip, "and the lie call's line (%s)" % tip.replace("\n", " | "))
@@ -84,7 +84,7 @@ func _run() -> void:
 	await process_frame
 	var pe: Dictionary = {}
 	for t in canvas.tips:
-		if "Test juror: placeholder" in str(t.text):
+		if "To an ordinary townsperson, placeholder" in str(t.text):
 			pe = t
 	check(pe.get("chip", "") == "Weak · points elsewhere", "a misframed accusation's chip reads \"Weak · points elsewhere\" (%s)" % pe.get("chip", ""))
 	check(("This evidence may say more about someone else than about %s." % who.name) in str(pe.get("text", "")) and not (other.name in str(pe.get("text", ""))), "its tooltip says so without naming anyone else")
@@ -94,7 +94,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	for t in canvas.tips:
-		if "Test juror: placeholder" in str(t.text):
+		if "To an ordinary townsperson, placeholder" in str(t.text):
 			pe = t
 	check(pe.get("chip", "") == "Weak" and not ("someone else" in str(pe.get("text", ""))), "without the flag it's the band alone (%s)" % pe.get("chip", ""))
 
