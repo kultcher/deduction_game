@@ -1,0 +1,104 @@
+## Evil and the Diviner (experimental; Michael, Dec 24): its made-up answers, the frame they go to, and how evil, which
+## knows its own team, judges a real Diviner's readings.
+##   godot --headless --path . --script res://tools/test_diviner_bluff.gd
+extends SceneTree
+const Seeds = preload("res://tools/fixture_seeds.gd")
+const C = preload("res://sim/content.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
+const Evil = preload("res://sim/evil.gd")
+const EvilFrames = preload("res://sim/evil_frames.gd")
+const FabricationCheck = preload("res://sim/fabrication_check.gd")
+const FakeTruth = preload("res://sim/fake_truth.gd")
+const Tuning = preload("res://sim/tuning.gd")
+const Mind = preload("res://sim/mind.gd")
+
+var checks := 0
+var fails := 0
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		fails += 1
+
+func _init() -> void:
+	_run.call_deferred()
+
+static func dealt_from():
+	var s = ScriptDef.default_script()
+	s.name = "Diviner bluff test"
+	s.town = s.town.map(func(r): return "diviner" if r == "dowser" else r)
+	return s
+
+## The bluffer in the market with exactly these others, everyone else at home. Placed by hand: which crowd it meets is
+## the town's choice, and what's tested is what it says of one.
+func _stand(w, who, crowd: Array) -> void:
+	for n in w.npcs:
+		n.loc = "home"
+	for n in [who] + crowd:
+		n.loc = "bakery"
+	who.dowsed_day = -1
+
+func _bluff(w, who, crowd: Array, s: String) -> Dictionary:
+	_stand(w, who, crowd)
+	return C.role_def("diviner").generate_bluff_reading(w, who, w.evil_plan, s, null, []).entry
+
+func _run() -> void:
+	# Two Minions and an evil bluffer of the Diviner, which isn't in play.
+	var found: Dictionary = Seeds.search(1, func(g):
+		var frame: String = EvilFrames.frame(g.w, "minion")
+		var df: String = EvilFrames.frame(g.w, "demon")
+		var mins: Array = g.w.living().filter(func(m): return C.role_def("diviner").is_minion_now(g.w, m))
+		if mins.size() != 2 or frame == "" or df == "" or frame == df or not "diviner" in g.w.bluffs:
+			return {}
+		return {"mins": mins, "frame": g.w.by_id[frame], "df": g.w.by_id[df]}, 10, 1, 120, dealt_from)
+	check(not found.is_empty(), "a town with two Minions, two frames, and the Diviner among evil's bluffs")
+	if found.is_empty():
+		_done()
+		return
+	var w = found.g.w
+	var liar = found.mins[0]
+	var ally = found.mins[1]
+	var fr = found.frame
+	var good: Array = w.living_good().filter(func(n): return n != fr and n != found.df)
+	check(EvilFrames.bluff_target(w, "diviner", true) == fr.id, "a made-up Diviner aims at the Minion frame")
+	var e: Dictionary = _bluff(w, liar, [good[0], fr], fr.id)
+	check(e.data.yes and e.data.group.size() == 2, "the frame in a small crowd: yes (%s)" % e.text)
+	check(not _bluff(w, liar, [good[0], good[1]], fr.id).data.yes, "no frame in a small crowd: no")
+	check(_bluff(w, liar, [ally, fr], fr.id).data.yes, "a Minion nobody suspects doesn't stop it")
+	# Two good people accuse the ally before the town, as the public log records it.
+	var before: int = w.public_log.size()
+	for g in good.slice(0, 2):
+		w.public_event("accusation", [ally.id], g.id)
+	check(Evil.public_heat(w, ally) >= float(Tuning.Roles.DOWSER.ally_hot_heat), "(the town suspects the ally)")
+	check(not _bluff(w, liar, [ally, fr], fr.id).data.yes, "one the town already suspects does")
+	check(_bluff(w, liar, [ally, fr, good[0], good[1]], fr.id).data.yes, "but not in a crowd of four")
+	w.public_log.resize(before)
+	var yes := 0
+	for i in range(400):
+		yes += int(_bluff(w, liar, good.slice(0, 4), fr.id).data.yes)
+	check(absf(yes / 400.0 - float(Tuning.Roles.DOWSER.bluff_pad_prob)) < 0.07, "four good people: usually yes (%d of 400)" % yes)
+	check(_bluff(w, liar, [ally] + good.slice(0, 3), fr.id).data.yes, "a Minion among four: yes, the truth")
+	_stand(w, liar, [good[0]])
+	check(C.role_def("diviner").generate_bluff_reading(w, liar, w.evil_plan, fr.id, null, []).is_empty(), "no crowd, no reading")
+	# What it says of the frames.
+	var no_df: Dictionary = {"role": "diviner", "day": w.day, "data": {"group": [found.df.id, good[0].id], "block": "market", "yes": false}}
+	check(not EvilFrames.clears_demon_frame(w, no_df), "a 'no' about the Demon frame doesn't clear it: the Demon isn't read")
+	check(EvilFrames.clears_demon_frame(w, {"role": "dowser", "day": w.day, "data": {"group": [found.df.id, good[0].id], "block": "market", "count": 0}}), "(a Dowser's 0 does)")
+	# Injected: a told reading in the liar's log, to read back what evil has called someone.
+	liar.info_log.append({"role": "diviner", "day": w.day, "fake": true, "shared": true, "data": {"group": [good[0].id, good[1].id, good[2].id], "block": "market", "yes": true}})
+	check(EvilFrames.called_as(w, good[0].id) == "", "a 'yes' over three calls none of them a Minion")
+	liar.info_log[-1].data.group = [good[0].id, good[1].id]
+	check(EvilFrames.called_as(w, good[0].id) == "minion", "over two, it does")
+	liar.info_log.pop_back()
+	# Evil judging a real one's reading.
+	var judge := func(group: Array, y: bool) -> int: return FabricationCheck.believed_true(w, {"role": "diviner", "day": w.day, "data": {"group": group.map(func(m): return m.id), "yes": y}})
+	check(judge.call([ally, good[0]], true) == 1 and judge.call([ally, good[0]], false) == 0, "evil knows a yes about its Minion is true")
+	check(judge.call([w.demon(), good[0]], false) == 1 and judge.call([w.demon(), good[0]], true) == 0, "and that the Demon doesn't count")
+	var t: Dictionary = FakeTruth.judge(w, "diviner", {"group": [ally.id, good[0].id], "yes": true}, liar.id, w.day)
+	check(bool(t.get("truth", false)), "the sweep's truth counter agrees")
+	_done()
+
+func _done() -> void:
+	print("Diviner bluff: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails > 0 else 0)
