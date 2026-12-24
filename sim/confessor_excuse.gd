@@ -20,7 +20,9 @@
 ##   - it forgot who came, elsewhere: whoever came, came somewhere else.
 ##   A Confessor already public always answers. A hidden one comes forward only to confirm, and
 ##   only if it chooses to (the reveal's usual cost against the defender's danger). An evil NPC
-##   publicly claiming the Confessor answers too: it confirms a teammate, and denies anyone else.
+##   publicly claiming the Confessor answers too, in keeping with its own made-up reading for that
+##   night: it confirms a teammate unless that reading says otherwise, when it says nothing, and
+##   denies anyone else.
 extends RefCounted
 
 const C = preload("res://sim/content.gd")
@@ -124,12 +126,22 @@ static func _answerer(w, d, nd: int, block: String) -> Dictionary:
 			var mine: Dictionary = _reading_of(c, nd)
 			var loc_b: String = str(mine.get("data", {}).get("loc", ""))
 			var ally: bool = load("res://sim/evil.gd").is_teammate(w, c, d.id)
+			var data_b: Dictionary = mine.get("data", {})
 			if ally:
+				# Its reading for that night already names someone else, or says it forgot who came: "I called
+				# them" would contradict it, so it says nothing (Beadle, Dec 24; found checking Vicar's
+				# confessor.md, #1387).
+				if not data_b.is_empty() and str(data_b.get("target", "")) != d.id:
+					w.dlog.think(c.id, "confessor_answer", "Can't back %s's summons excuse for night %d: its own reading for that night says otherwise." % [d.name, nd], {"kind": "silent"})
+					continue
 				return {"by": c, "kind": "confirm", "other": "", "loc": loc_b, "reveal": false, "lie": true}
 			var other: String = str(mine.get("data", {}).get("target", ""))
 			if other != "" and other != d.id:
 				return {"by": c, "kind": "deny_other", "other": other, "loc": loc_b, "reveal": false, "lie": false}
-			return {"by": c, "kind": "came_elsewhere", "other": "", "loc": loc_b, "reveal": false, "lie": true}
+			# It "forgot" who came, and to a place on that very block: it says so, as a real one would
+			# (same source).
+			var here: bool = bool(data_b.get("forgot", false)) and loc_b != "" and C.loc_block(loc_b) == block
+			return {"by": c, "kind": "came_here" if here else "came_elsewhere", "other": "", "loc": loc_b, "reveal": false, "lie": true}
 		if c.role != "confessor":
 			continue
 		var e: Dictionary = _reading_of(c, nd)
