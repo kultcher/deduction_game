@@ -134,7 +134,7 @@ static func _people(card: Dictionary, ids: Array) -> Array:
 		if data.get(field) is Array:
 			for p in data[field]:
 				add.call(p)
-	for field in ["target", "nominator", "nominee", "chosen", "victim"]:
+	for field in ["target", "nominator", "nominee", "chosen", "victim", "who"]:
 		add.call(data.get(field, ""))
 	return out
 
