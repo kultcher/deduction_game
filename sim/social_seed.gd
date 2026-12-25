@@ -56,7 +56,7 @@ static func maybe_seed(w, s, l) -> bool:
 	var demon: String = ""
 	for e in s.info_log:
 		var key: String = Gifts.telling_key(e)
-		if e.get("shared", false) or e.get("fake", false) or Soc._told(s, l, key) or Soc._told(s, l, "seed:" + key) or not Gifts.follows_on(s, l, e):
+		if e.get("shared", false) or e.get("fake", false) or Gifts.withdrawn(e) or Soc._told(s, l, key) or Soc._told(s, l, "seed:" + key) or not Gifts.follows_on(s, l, e):
 			continue
 		if C.has_role_def(str(e.get("role", ""))) and not C.role_def(str(e.get("role", ""))).may_share_reading(w, s, e):
 			continue
@@ -87,7 +87,7 @@ static func maybe_pass_seed(w, l, m) -> bool:
 		return false
 	var Soc = _social()
 	for h in l.hearsay:
-		if not h.get("seed", false) or str(h.get("from", "")) == m.id:
+		if not h.get("seed", false) or Gifts.withdrawn(h.get("entry", {})) or str(h.get("from", "")) == m.id:
 			continue
 		var rkey: String = "relay:" + str(h["key"])
 		if Soc._told(l, m, rkey) or Soc._told(l, m, "seedpass:" + str(h["key"])):

@@ -7,6 +7,7 @@
 ## `sim/mind_meeting_base.gd`. `Mind` keeps forwarding wrappers for the main entry points.
 extends "res://sim/mind_meeting_base.gd"
 
+const TakeBack = preload("res://sim/take_back.gd")
 const LampBluff = preload("res://sim/lamp_bluff.gd")
 const PlayerWords = preload("res://sim/player_words.gd")
 const ValueTally = preload("res://sim/value_tally.gd")  # the sweep's source tracker (log-only)
@@ -64,7 +65,11 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		Evil.recheck_lies(w, n)  # and a liar looks again at what it meant to say
 		var reacting: bool = st["reactive"].has(n.id)
 		_rebut_lies(w, st, n, lines, facts)  # a lie about it just told: answered first
-		if not n.claim_public and _public_claim_decision(w, n) != "":
+		# With "Good townsfolk may lie" on, a claim can be taken back for another, once a game (Michael, Dec 24; sim/take_back.gd).
+		var change: Dictionary = TakeBack.wants(w, n) if w.good_lies else {}
+		if not change.is_empty():
+			TakeBack.take_back(w, n, change.now, change.why, lines, facts, change.how, change.rival)
+		elif not n.claim_public and _public_claim_decision(w, n) != "":
 			_public_disclosure(w, n, lines, facts)
 		elif n.claim_public:
 			_public_disclosure(w, n, lines, facts)  # already out: share any new readings
@@ -202,7 +207,7 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 			for x in accused:
 				if x == l.id or not w.by_id.has(x):
 					continue
-				var clears_x: bool = l.info_log.any(func(e): return not e.get("shared", false) and x in Gifts.clears(e))
+				var clears_x: bool = l.info_log.any(func(e): return not e.get("shared", false) and x in Gifts.clears(e) and not Gifts.withdrawn(e))
 				if clears_x:
 					trigger = 3
 					subject = x
@@ -399,7 +404,7 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 ## reading. Nothing is added to the case board: the answer is bookkeeping (Michael, Dec 12).
 static func _queue_pair_rebuttals(w, st: Dictionary) -> void:
 	for pe in w.public_log:
-		if str(pe.get("kind", "")) != "reading" or not (pe.get("subjects", []) is Array) or pe.subjects.size() != 2:
+		if str(pe.get("kind", "")) != "reading" or pe.get("withdrawn", false) or not (pe.get("subjects", []) is Array) or pe.subjects.size() != 2:
 			continue
 		var ident = pe.get("data", {}).get("reading", null)
 		# Only a reading that points toward evil at both of the pair ("one of them reads as the
@@ -660,7 +665,7 @@ static func _offer_late(w, n, src, e: Dictionary, lines: Array, facts: Array, li
 	if lie_why == "":
 		apply_info(w, n, src, e, Tuning.Meeting.LATE_RELAY_TELLER_MARK, "", false, true)  # evil knows its invention false
 	Evil.note_told_town(w, src_id, e)  # the town has now heard that night's reading, true or not
-	w.public_event("reading", Gifts.implicated(e), n.id, {"reading": Gifts.identity(src_id, e)})
+	w.public_event("reading", Gifts.implicated(e), n.id, {"reading": Gifts.identity(src_id, e), "relayed": true})  # the dead's, not its own (TakeBack._own_reading)
 	if lie_why != "":
 		w.dlog.think(n.id, "lie", "Told the town the late %s's %s reading, which they never gave: %s." % [src.name, rn, lie_why], {"lie": true, "use": "dead_invention", "route": "meeting", "dead": src_id})
 	else:
@@ -715,7 +720,7 @@ static func _answer_relay(w, n, src, e: Dictionary, contest: Dictionary, lines: 
 		Social.dead_reading_swap(w, c, n.id, src, e)  # it keeps its own and doubts the teller
 	if not n.is_evil():
 		Social.dead_reading_swap(w, n, c.id, src, alt)  # the teller, told otherwise, doubts the answer
-	w.public_event("reading", Gifts.implicated(alt), c.id, {"reading": Gifts.identity(src.id, alt)})
+	w.public_event("reading", Gifts.implicated(alt), c.id, {"reading": Gifts.identity(src.id, alt), "relayed": true})
 	if bool(contest.get("evil", false)):
 		w.dlog.think(c.id, "lie", "Answered %s before the town with a reading the late %s never gave: %s." % [n.name, src.name, str(contest.get("why", ""))],
 			{"lie": true, "use": "relay_contest", "dead": src.id, "teller": n.id})
@@ -862,6 +867,12 @@ static func _change_bluff(w, n, old: String, new: String, keep_told: bool = fals
 		s.role = new if C.ROLES.has(new) and C.ROLES[new]["align"] == "good" else ""
 	Evil.backfill_start_reading(w, n, new)
 
+## A Minion's one roll per game on whether it's looking to double-claim at all (Michael, Nov 20).
+static func double_claim_draw(w, l) -> float:
+	var intent := RandomNumberGenerator.new()
+	intent.seed = hash([w.seed_value, l.id, "minion_double_claim_intent"])
+	return intent.randf()
+
 ## A Minion that hears a claim may take that gift as its own bluff: a deliberate double
 ## claim (Michael, Nov 19). Never the Demon or a Scion, never once it has claimed, nor if a
 ## told fake reading commits it to its bluff. Heat (being already implicated, Evil.exposure's
@@ -888,9 +899,7 @@ static func choose_double_claim(w, l, rival, role: String) -> bool:
 	# at all? Then at each claim it hears, heat decides whether it acts: already implicated
 	# (Evil.exposure's public talk), it lets the chance pass. Both draws are its own, seeded
 	# from the case, so the world's stream moves only when a double claim is made.
-	var intent := RandomNumberGenerator.new()
-	intent.seed = hash([w.seed_value, l.id, "minion_double_claim_intent"])
-	var intent_draw: float = intent.randf()
+	var intent_draw: float = double_claim_draw(w, l)
 	if intent_draw >= Tuning.Evil.MINION_DOUBLE_CLAIM_CHANCE:
 		return false
 	var heat: float = float(Evil.exposure(w, l).get("public_talk", 0.0))
@@ -1131,7 +1140,7 @@ static func _bare_for_evil(w, n, t) -> bool:
 ## Evil: an unshared fake reading of theirs that points at t, or {}.
 static func _unshared_fake_on(n, t_id: String) -> Dictionary:
 	for e in n.info_log:
-		if e.get("fake", false) and not e.get("shared", false) and not e.get("quiet", false) and t_id in Gifts.implicated(e):
+		if e.get("fake", false) and not e.get("shared", false) and not e.get("quiet", false) and t_id in Gifts.implicated(e) and not Gifts.withdrawn(e):
 			return e
 	return {}
 
@@ -1146,7 +1155,7 @@ static func _heard_reading(w, n, eid: String) -> Dictionary:
 	var src = w.by_id[parts[1]]
 	for e in src.info_log:
 		if info_eid(src.id, e) == eid:
-			return {} if e.get("shared", false) else {"src": src, "entry": e}
+			return {} if e.get("shared", false) or Gifts.withdrawn(e) else {"src": src, "entry": e}
 	var kc_readings: Array = n.known_claims.get(src.id, {}).get("readings", [])
 	for re in kc_readings:
 		if info_eid(src.id, re) == eid:

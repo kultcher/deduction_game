@@ -114,7 +114,7 @@ static func _visits_ended(o, night: int) -> bool:
 ## town, or one it heard. The summoned remembers nothing, so no account of theirs would say it
 ## (Codex on #912).
 static func known_summons(w, n, o, night: int) -> bool:
-	var of_o: Callable = func(e): return str(e.get("role", "")) == "confessor" and int(e.get("day", -1)) == night and str(e.get("data", {}).get("target", "")) == o.id
+	var of_o: Callable = func(e): return str(e.get("role", "")) == "confessor" and not e.has("withdrawn_day") and int(e.get("day", -1)) == night and str(e.get("data", {}).get("target", "")) == o.id
 	for src in w.npcs:
 		if src.info_log.any(func(e): return of_o.call(e) and (src == n or (src.claim_public and bool(e.get("shared", false))))) \
 				or n.known_claims.get(src.id, {}).get("readings", []).any(of_o):

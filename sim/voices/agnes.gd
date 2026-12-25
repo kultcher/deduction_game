@@ -93,6 +93,7 @@ const LINES = {
 	"defence_true_sighting": "{source} saw true, love: I was out that night. Let me tell you why.",
 	"defence_desperation": "I don't know what's brought suspicion to my door, neighbors, but you know me—I'm not evil.",
 	"defence_framed": "Somebody wicked wants me blamed, neighbors. Don't let them make you do their work.",   # Michael, Dec 22
+	"take_back_claim": "I told you all I was the {role}, and it wasn't true. I was frightened, and I'm sorry for it.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Bless you for that, love. I'll sleep a little easier tonight.",
 	"distrust_action": "It's hard to trust you after what happened. {action}",
 	"distrust_outsider": "You're an outsider to us, and I'm not sure I can trust you yet.",

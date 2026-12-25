@@ -43,7 +43,7 @@ static func card_implicates(w, card: Dictionary, id: String) -> bool:
 			var role: String = card.get("role", "")
 			if role == "" or role == "none":
 				return false
-			for pc in w.public_claims:
+			for pc in w.standing_claims():
 				if pc["role"] == role and pc["who"] != id:
 					return true
 	return false

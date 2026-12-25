@@ -583,6 +583,9 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 					flags |= (1 << 15)
 			elif role_str == "registrar":
 				var reg_meta: int = _pack_registrar_card(data, ids, role_map, card_ints, off)
+				if data.get("roles") is Array and "scion" in data.roles:
+					for lh in _seer_later_hangings(view, ids, c_night if c_night >= 0 else int(card.get("observed_at", {}).get("day", -1))):
+						card_ints[off + 11] |= 1 << int(lh[0])  # a Scion on the register may have risen after them
 				card_ints[off + 23] = reg_meta
 			elif role_str == "martyr":
 				var m_tgt: String = str(data.get("target", ""))

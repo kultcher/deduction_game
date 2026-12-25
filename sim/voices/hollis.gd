@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source}'s observation is accurate: I was out that night. Permit me to account for it.",
 	"defence_desperation": "I cannot account for the suspicion directed at me, but one fact is certain: I am not evil.",
 	"defence_framed": "The case against me is evil's contrivance. To hang me would be to finish its work.",   # Michael, Dec 22
+	"take_back_claim": "I must correct something I said. I am not the {role}. I knew it was false when I said it; I was afraid.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "A most welcome precaution, Demonologist. I shall rest considerably easier.",
 	"distrust_action": "My confidence in your good faith is regrettably low. {action}",
 	"distrust_outsider": "As you are an outsider to the town, I am not yet sure I can trust you.",

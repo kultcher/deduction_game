@@ -208,6 +208,7 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	var movement: Array = Movement.factors(view, move_cards, case_data).duplicate()
 	movement.append_array(PublicEvidence.factors(view))
 	movement.append_array(SpeechEvidence.factors(cards))
+	movement.append_array(Withdrawn.factors(cards))
 	movement.append_array(_augur_factors(view, cards, case_data, live))
 	movement.append_array(_psych_factors(view, cards, case_data, live))
 	movement.append_array(_save_factors(view, cards, live))

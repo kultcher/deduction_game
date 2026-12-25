@@ -33,7 +33,7 @@ static func view_for(w, n) -> Dictionary:
 		var heard: String = str(n.known_claims[id].get("role", ""))
 		if heard != "" and id != n.id:
 			gifts[id] = [heard]
-	for pc in w.public_claims:
+	for pc in w.standing_claims():
 		if str(pc["who"]) != n.id:
 			gifts[str(pc["who"])] = gifts.get(str(pc["who"]), []) + [str(pc["role"])]
 	Activity.mark_confessor_open(view, gifts)

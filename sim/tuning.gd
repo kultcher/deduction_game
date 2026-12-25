@@ -1461,6 +1461,9 @@ class Evil:
 	const KILL_FAILED_CAUTION_GAIN = 1.0
 	const KILL_FAILED_CAUTION_CAP = 1.5
 	const KILL_NOISE = 0.8
+	## The same for the Maniac, whose choice is much more random (Michael, Dec 25): it kills the Demon's own first choice on about
+	## half its nights, where the Demon does on nine in ten. The Demon keeps KILL_NOISE, also on nights it hunts itself.
+	const KILL_NOISE_MANIAC = 12.0
 	const KILL_UNPREDICTABLE_CHANCE = 0.03
 	## What a kill would prove (Michael, Dec 10; playtest 73881, note 8). A murder all but proves
 	## its victim good, so the town trusts that person's readings more. Of its likeliest targets (the top three, within reach of the first),
@@ -1489,6 +1492,9 @@ class Evil:
 	##   suspected Warden (POISON_WARDEN_OTHER plus the Warden's own claim) on most nights, as the
 	##   priority asks.
 	## - KILL_KEEP_POISONED (the Demon's side, in the kill table above): as strong as sparing a frame.
+	## "You never left your house", made up by an evil neighbour of someone good who told the town they were out (Michael, Dec 24;
+	## StayedIn.framer): the chance each time it could, once a game (confirmed by Michael, Dec 24: said in 3 of 20 ten-person games).
+	const STAYED_IN_FRAME_CHANCE = 0.5
 	## A reading invented for the dead (Michael, Dec 20; smarter evil 3.3; Evil.dead_invention): when an
 	## evil soul could pass on a reading a dead soul never gave, the chance it does, drawn once per evil
 	## soul and dead soul. Michael set 0.5 (Dec 20) and will tune it from the sweep's count.
@@ -1854,6 +1860,15 @@ class Workshop:
 	## doubt so the dead aren't proven good and their readings near-certain (Michael, Dec 21: leave it).
 	const DEMON_VICTIM_GOOD = 0.95
 	const REFUSAL_LR = 1.5
+	## Taking a claim back (only with "Good townsfolk may lie" on; docs/design/good_lies.md, section 4). How much likelier evil is
+	## to have done it than someone good. Starting values (Michael, Dec 24),
+	## to be matched to how often each side really does it. From one in three evil, a
+	## modest lie brings someone to even odds.
+	const WITHDRAWN_CLAIM_ODDS = 2.0
+	## Times this where a reading told under the old gift pointed at someone, or cleared them: two in three.
+	const WITHDRAWN_HARM_ODDS = 2.0
+	## Times this where the new gift explains a night they'd been seen out and the old one didn't: three in four with both.
+	const WITHDRAWN_EXCUSE_ODDS = 1.5
 
 	## Consequence & Jury conclusion weights and stance thresholds
 	const CONCLUSION_COEFFS = {

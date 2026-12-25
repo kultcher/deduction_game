@@ -61,6 +61,11 @@ static func follows_on(s, l, e: Dictionary) -> bool:
 	return s.info_log.any(func(o): return not o.get("late", false) and str(o.get("role", "")) == str(e.get("role", "")) and int(o.get("day", -1)) == int(e.get("day", -1)) \
 		and (o.get("shared", false) or load("res://sim/social.gd")._told(s, l, telling_key(o))))
 
+## Whether its teller has taken this one back with the claim it was told under (sim/take_back.gd). Nobody cites it, passes it on or
+## answers for it again (Bailiff on #1468). Apart from "disowned", which also marks what someone said while turned.
+static func withdrawn(e: Dictionary) -> bool:
+	return e.has("withdrawn_day")
+
 ## People the reading points toward evil.
 static func implicated(e: Dictionary) -> Array:
 	var d: Dictionary = e.get("data", {})
