@@ -68,12 +68,12 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 25, evil chooses its targets together): `baseline_c193b59`
+### Current baseline (Dec 25, evil chooses its targets together): `baseline_3c93fda`
 
-`tools/golden/baseline_c193b59/` is a local Linux capture of `claude/beadle-evil-targets` at `c193b59d` (main at `0e1fa8e5` merged in), captured twice and identical. It is `baseline_5af1ca9` with the Demon and the Poisoner agreeing whom to kill and whom to poison on a day they've talked (Michael, Dec 24; approved Dec 25).
-- **42 (7 NPCs):** the same until the night of day 2, when Merrin, the Demon, and Isolde, the Poisoner, agree to kill Agnes and poison Dorian. The Demon kills Agnes on night 2 and Nisha on night 3, instead of Nisha and then Agnes. On day 3 the nominees are Merrin, Kiran and Isolde in both, by other people. Nobody is hanged in either. Still running at day 4.
-- **692 (10 NPCs):** they agree on day 1, but the Poisoner breaks nobody that night in either, and the kill is the same. From there the small chances of the game fall differently. The same people are hanged: Merrin on day 2 and Hollis, the Demon, on day 3, by Bart's nomination instead of Odette's. Fenwick, the Scion, and the Poisoner then agree to kill Odette, where before the Demon killed Lian. Still running at day 4.
-- **98933 (10 NPCs):** on day 2 Edda, the Demon, and Agnes, the Poisoner, agree to poison and kill Hollis, a Veteran they know of, who dies that night instead of Odette. On day 3 the town hangs Agnes instead of Isolde. The Demon kills Odette on night 3 instead of Merrin. Still running at day 4.
+`tools/golden/baseline_3c93fda/` is a local Linux capture of `claude/beadle-evil-targets` at `3c93fda` (main at `0e1fa8e5` merged in), captured twice and identical. It is `baseline_5af1ca9` with the Demon and the Poisoner agreeing whom to kill and whom to poison on a day they've talked (Michael, Dec 24; approved Dec 25).
+- **42 (7 NPCs):** the same until the night of day 2, when Merrin, the Demon, and Isolde, the Poisoner, agree to kill Dorian and poison Nisha, and on day 3 to kill Agnes and poison Nisha again. Before, the Demon killed Nisha and then Agnes, and the Poisoner broke Dorian. On day 3 the nominees are Kiran, Fenwick and Nisha, instead of Merrin, Kiran and Isolde. Nobody is hanged in either. Still running at day 4.
+- **692 (10 NPCs):** on day 1 Hollis, the Demon, and Constance, the Poisoner, agree to kill Greta and poison Odette, but the bell stops the poison. The same two die on nights 1 and 2, Greta and Nisha, but the town votes differently: Merrin and Hollis, hanged on days 2 and 3 before, aren't now, and nobody is. The Demon kills Agnes on night 3 instead of Lian. Still running at day 4.
+- **98933 (10 NPCs):** on day 2 Edda, the Demon, and Agnes, the Poisoner, agree to poison and kill Hollis, a Veteran they know of, who dies that night instead of Odette. On day 3 the town hangs Agnes instead of Isolde. The Demon kills Nisha on night 3 instead of Merrin. Still running at day 4.
 - **54875 and 900:** identical to `baseline_5af1ca9`.
 
 ### Previous baseline (Dec 25, the Hexer shares its hex and evil meets in the evening): `baseline_5af1ca9` (replaced Dec 25)

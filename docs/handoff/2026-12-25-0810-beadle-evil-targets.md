@@ -35,17 +35,19 @@ an info role, or if they want to kill the Seer first, they can poison the warden
 
 ## Measured
 
-The same games with nobody playing the Demonologist, before any of evil's teamwork beyond the Hexer's sharing, and with the meetings and agreed targets:
+The same games with nobody playing the Demonologist, on main (with the evening meetings) and with this, on the final code:
 
 | | Games | Agreed targets | Evil wins | Kill fell on someone just poisoned |
 |---|---|---|---|---|
-| Ten people | 24 | 16 times | 15 to 16 | 14% to 8% |
-| Seven people | 40 | 30 times | 30 to 31 | 12% to 13% |
+| Ten people | 24 | 14 times | 15 to 16 | 7 of 64 to 9 of 65 |
+| Seven people | 40 | 28 times | 29 to 29 | 15 of 106 to 14 of 107 |
 
-- The town's suspicion of evil didn't rise.
+- One ten-person game went to evil instead of good. In sevens, one went each way. That's small enough to be chance.
+- **A known Veteran** was poisoned and killed on 3 of the 42 agreed nights. Those count as a kill on someone just poisoned, on purpose.
+- Attacks that failed: 3 to 4 in tens, 1 to 1 in sevens.
+- The town's suspicion of evil moved a little both ways by day, with no clear rise.
 - `test_evil_teamwork`: 48 checks. 26 suites about evil's kills, poison and planning pass on the final code.
-- **Golden moves,** so the baseline is now `baseline_c193b59`, captured twice and identical. Seeds 42, 692 and 98933 change. In 98933 they poison and kill a Veteran they know of on one night.
-- These win counts were taken before main was last merged in, and before #1473's review fixes.
+- **Golden moves,** so the baseline is now `baseline_3c93fda`, captured twice and identical. Seeds 42, 692 and 98933 change. In 98933 they poison and kill a Veteran they know of on one night.
 
 ## About #1473
 
