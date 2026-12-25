@@ -897,7 +897,7 @@ static func _team_heard(m, src_id: String, role: String, night: int) -> bool:
 	return false
 
 ## The gifts evil can say an unclaimed dead soul confided (Michael, Dec 21): good gifts with readings on
-## the script, that nobody has claimed publicly, and that aren't evil's bluffs (a teammate may claim
+## the script, that nobody has claimed publicly or to evil, and that aren't evil's bluffs (a teammate may claim
 ## one), in the script's order. Not a gift whose reading is about a hanging or a death (Codex on #1209).
 static func fitting_dead_gifts(w, n) -> Array:
 	var sc = w.case_script
@@ -910,6 +910,9 @@ static func fitting_dead_gifts(w, n) -> Array:
 		if str(C.ROLES.get(r, {}).get("align", "")) != "good" or not C.has_readings(r):
 			continue
 		if r in claimed or r in w.bluffs or r in team_bluffs:
+			continue
+		# Nor one someone good has told evil in private that they hold, as far as the team has passed it on (Michael, Dec 24).
+		if not known_claimants(w, n, r).is_empty():
 			continue
 		# A reading about a hanging or a death (the Gravedigger's, the Executor's) is made from the
 		# deaths known now, which may postdate the talk with the dead: left out (Codex on #1209).

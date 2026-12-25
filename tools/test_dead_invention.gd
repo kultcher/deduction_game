@@ -305,4 +305,18 @@ func _known() -> void:
 	for night in range(last):
 		tell.call(night)
 	check(_drawn_at(w, d, dkey, 0.0).is_empty(), "with every night heard of, nothing is left to invent")
+	# For someone dead who told nobody: not in a gift a living good soul has told evil they hold (Michael, Dec 24). Injected:
+	# that they haven't claimed, and what they told, to the Demon alone and then passed on.
+	var free: Array = Evil.fitting_dead_gifts(w, n)
+	var l = w.living_good()[0]
+	l.claim_public = false
+	for m in [n, d]:
+		for k in m.intel.keys():
+			if str(m.intel[k].get("about", "")) == l.id:
+				m.intel.erase(k)
+	if not free.is_empty():
+		Evil.note_heard(w, d, l, {"kind": "reading", "entry": {"role": free[0], "day": 1, "data": {"test": true}, "text": "y"}, "from": l.id})
+		check(free[0] in Evil.fitting_dead_gifts(w, n), "a gift a living soul told the Demon of is still open to a Minion who hasn't heard")
+		Evil.share_intel(w, d, n, "test")
+		check(not free[0] in Evil.fitting_dead_gifts(w, n), "but not once it's passed on: the real holder could give it the lie")
 	w.decision_draw_override = Callable()
