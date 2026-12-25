@@ -46,6 +46,11 @@ static func heard(g, listeners: Array, ded: Dictionary, moved: Dictionary = {}) 
 	# What the case first did to each listener, kept with its score: one who already holds the case isn't moved by hearing it again.
 	if not result.has("gained"):
 		result["gained"] = {}
+	# One score is felt once, whichever case it's told by: the same cards filed anew take the first case's push with its score.
+	if not result.has("told_by"):
+		result["told_by"] = []
+	result.told_by.append(number)
+	versions = versions + result.told_by
 	for n in listeners:
 		var dropped: bool = _drop(n, func(m): return int(m.case) in versions)
 		# With picks on it, every case takes the same work here, whatever they earned, so the wait gives nothing away.
