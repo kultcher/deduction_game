@@ -2855,8 +2855,8 @@ internal static class LiveActivityKernel
         double each = 1.0 / RoleConstraintsKernel.KindsLeft(minions, mz.Barred, mz.Kinds);
         double none = Math.Max(0.0, 1.0 - each * BitOperations.PopCount((uint)(minions & ~mz.Barred)));
         double total = 0.0;
-        // Whose the killings were is a public fact, counted once for the whole town (Maniac.hanged_odds): here it only says which of
-        // this town's Minions it could have been, so what it leaves is scaled back up.
+        // Whose the killings were is a public fact, counted once for the whole town (Maniac.hanged_odds), so what it says of this town is
+        // divided out here. It knows of no bell: what a believed one changes is this evidence's own, and stays (review of #1478).
         bool known = (mz.ManiacHunted | mz.DemonHunted) != 0;
         double fitted = 0.0;
         if (known && mz.ManiacHunted != 0)
@@ -2889,14 +2889,13 @@ internal static class LiveActivityKernel
             // A poisoned Sexton rang it and stopped nobody, and still tells of it: the Maniac hunted that night too.
             double failed = bell >= 0 ? mz.Bells[bell].Broken : 1.0;
             double fits = 1.0;
+            if (known)
+                fitted += each * FitsHunts(mz, m, -1);
             for (int k = 0; k < 2; k++)
             {
                 double part = k == 0 ? 1.0 - failed : failed;
                 if (known)
-                {
                     fits = FitsHunts(mz, m, k == 0 ? bell : -1);
-                    fitted += each * part * fits;
-                }
                 double read = part > 0.0 ? ManiacReadings(world, mz, m, k == 0 ? bell : -1) : 0.0;
                 if (read > 0.0)
                     total += each * part * fits * read * HunterScore(world, factor, m, k == 0 ? bell : -1);

@@ -113,7 +113,7 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	# movement factor: without it in the key, a declaration kept the old movement scores.
 	var share: float = Movement.Live.day_demon_share(view)
 	var is_live_view: bool = Domain.live(view)
-	var has_rel_move: bool = Movement.Live.available(view) and not Movement.Live.relevant(cards).is_empty()
+	var has_rel_move: bool = Movement.Live.available(view) and not Movement.Live.observed(view, cards).is_empty()
 	var has_move_factor: bool = has_rel_move or (Movement.Live.available(view) and share > 0.0 and Movement.Live.hex_factor_enabled and Movement.Live.has_day_evidence(cards))
 	var has_silenced: bool = view.get("timeline", {}).get("events", []).any(func(e): return e.get("kind", "") == "silenced")
 	var reads_watch: bool = cards.any(func(c): return str(c.get("role", "")) == "augur")  # Augur levels read DayPresence (Codex on #609)

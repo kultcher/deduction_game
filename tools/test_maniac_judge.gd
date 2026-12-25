@@ -17,6 +17,7 @@ const Seeds = preload("res://tools/fixture_seeds.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const ScriptBuilder = preload("res://sim/script_builder.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
+const Protection = preload("res://workshop/live_protection.gd")
 const Solver = preload("res://workshop/solver.gd")
 const History = preload("res://workshop/live_history.gd")
 const Roles = preload("res://workshop/role_constraints.gd")
@@ -395,6 +396,61 @@ func _breathstealer() -> void:
 	var with_bell: float = _odds(tolled, walks + [bell], b, a)
 	print("  the one at both doors the Maniac: x%.2f, x%.2f with a bell told of on the night between" % [no_bell, with_bell])
 	check(with_bell > no_bell, "a bell explains the Demon's visit between the Maniac's killings")
+	# A believed bell changes what the killings say of whoever hanged (review of #1478): each town's own weight, not one soul against another.
+	# A town where the teller is good and sound believes it.
+	var hanged_evil := func(v: Dictionary, cards: Array, who: String) -> float:
+		v.cards = cards
+		v["live_activity"] = true
+		v.world_options["roles"] = true
+		# Whoever hanged is dead, so no longer the Demon: the game would be over.
+		v.people = v.people.map(func(p): return p.merged({"alive": p.id != who}, true))
+		var q: Dictionary = Solver.empty_case()
+		q.cards = cards.map(func(c): return c.id)
+		q.conclusion = {"type": "evil", "target": who, "at": v.get("alignment_epoch", "")}
+		Caches.clear_all()
+		CaseEval.capture_worlds = true
+		CaseEval.captured = []
+		CaseEval.evaluate(v, q)
+		CaseEval.capture_worlds = false
+		var w: PackedFloat64Array = CaseEval.captured[-1].worlds
+		CaseEval.captured = []
+		var tb: int = 1 << ids.find(teller)
+		var now: Array = Solver.universe(v)
+		var all: float = 0.0
+		var hit: float = 0.0
+		for i in range(now.size()):
+			if int(now[i].evil) & tb != 0 or (str(now[i].modifier) == "delusional" and int(now[i].holders) & tb != 0) or int(now[i].demon) == ids.find(who):
+				continue
+			all += w[i]
+			hit += w[i] if int(now[i].evil) & (1 << ids.find(who)) != 0 else 0.0
+		return hit / all
+	var toll: Dictionary = _card("toll", 2, {"kind": "report", "source": teller, "role": "sexton", "data": {"night": 2}})
+	var hanged_before: Dictionary = bs.call([[victim, 1]], [[a, 2]], [[b, 3]])
+	var blamed: float = hanged_evil.call(hanged_before.duplicate(true), [], a)
+	var excused: float = hanged_evil.call(hanged_before.duplicate(true), [toll], a)
+	var hanged_after: Dictionary = bs.call([[victim, 1], [me, 3], [b, 3]], [[a, 4]], [[b, 3], [teller, 5]])
+	var muddled: float = hanged_evil.call(hanged_after.duplicate(true), [], a)
+	var restored: float = hanged_evil.call(hanged_after.duplicate(true), [toll], a)
+	var even: float = hanged_evil.call(bs.call([[victim, 1]], [[a, 2]], []), [], a)
+	print("  the one hanged evil, their teller believed: %.3f then %.3f with a bell that night; hanged after a bell, %.3f then %.3f; %.3f with nothing after" % [blamed, excused, muddled, restored, even])
+	check(blamed > even + 0.1 and absf(excused - even) < 0.05, "a believed bell on the night they hanged takes back the blame, with no other card")
+	check(restored > muddled + 0.1, "and one between the Maniac's killings restores the case against a Maniac hanged later")
+	# Nothing kept from one judgement to the next.
+	Caches.clear_all()
+	var twice := func(v: Dictionary, cards: Array) -> float:
+		v.cards = cards
+		var q: Dictionary = Solver.empty_case()
+		q.cards = cards.map(func(c): return c.id)
+		q.conclusion = {"type": "evil", "target": a, "at": v.get("alignment_epoch", "")}
+		return float(CaseEval.evaluate(v, q).people[a].posterior)
+	var warm: Array = [hanged_before, hanged_after, _with([[victim, 1]], [[a, 2]]), hanged_before].map(func(v): return twice.call(v.duplicate(true), [toll]))
+	var fresh: Array = [hanged_before, hanged_after, _with([[victim, 1]], [[a, 2]]), hanged_before].map(func(v):
+		Caches.clear_all()
+		return twice.call(v.duplicate(true), [toll]))
+	check(range(4).all(func(i): return is_equal_approx(warm[i], fresh[i])), "judged one after another, each comes out as it does afresh")
+	# A quiet night after the Maniac's killing has no guard of the night before to thank.
+	var quiet: Dictionary = bs.call([[victim, 1]], [[a, 2]], [[b, 3]])
+	check(Protection.cause_nights(quiet, 2) == [2] and Protection.cause_nights(quiet, 4) == [3, 4], "a quiet night when the killing changes hands credits nobody for the night before")
 	# One Demon to a script.
 	var s = ScriptDef.default_script()
 	s.minions = ["maniac", "poisoner", "revenant", "changeling"]

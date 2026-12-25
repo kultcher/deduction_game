@@ -14,7 +14,18 @@ the figures).
 
 **Small calls made on Michael's behalf**
 - The town keeps the same doubt about whose killing it was as it has that a Demon's victim was good (one part in twenty).
+- Marked beside a Breathstealer, the Maniac takes it for its Demon in place of the ordinary one, which nobody marked.
 - The refusal reads "Maniac and two Demons can't share a script (the townsfolk can't yet reason about the two together)." A draft, in the pattern of the approved ones.
+
+**After the review of #1478**
+- **A believed bell now changes what the killings say of whoever hanged.** The scaling divided the bell's effect away with the public fact. A toll with no other card about that
+  night counts too.
+- **Marks in the script builder:** beside a marked Breathstealer the Maniac takes it for its Demon, and the ordinary Demon gives way. With two Demons marked, a Maniac marked
+  "In play" stays.
+- **Evil's planted sightings** use the Maniac's scene on its nights (`Evil.strike_block`, `World.maniac_scene`).
+- **The first quiet night after the Maniac is gone** credits no guard, in the town or the judge.
+- **Someone the Revenant had turned** before hanging isn't taken for a Maniac.
+- **Left alone:** when evil weighs what a kill would prove, a Breathstealer's victim still looks killed at once, which now reads as the Maniac's. Every target gets the same error.
 
 **When the Coroner merges:** a list naming the Breathstealer dates the visit by the death, which is a night late. `_maniac_factor` needs the night before where the dead
 person was silenced. I'll do it on whichever of the two merges second.

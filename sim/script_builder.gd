@@ -69,8 +69,13 @@ static func dynamic(opts: Dictionary = {}):
 	s.name = str(opts.get("name", "Dynamic"))
 	s.demons = ["demon"] if "demon" in pool.demons and not "demon" in excluded else []
 	var forced: Array = opts.get("forced", [])
-	for id in opts.get("include", []) + forced:
-		if jinxed(id, s.minions + s.town + s.demons + s.secrets) or (not id in forced and jinxed(id, forced)):
+	# A Maniac goes with one Demon. Marked beside another, it takes that one: the ordinary Demon, which nobody marked, gives way.
+	var marks: Array = opts.get("include", []) + forced
+	var marked_demons: Array = marks.filter(func(r): return ScriptDef.C.is_demon(str(r)) and not r in excluded)
+	if "maniac" in marks and not "maniac" in excluded and not marked_demons.is_empty() and not "demon" in marked_demons and not jinxed("maniac", marked_demons):
+		s.demons = []
+	for id in marks:
+		if jinxed(id, s.minions + s.town + s.demons + s.secrets) or (not id in forced and jinxed(id, forced + s.demons)):
 			continue
 		var side: String = _side_of(id, roster)  # marks may name experimental roles
 		if side != "" and not s.get(side).has(id) and not id in excluded:

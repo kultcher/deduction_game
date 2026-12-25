@@ -469,11 +469,14 @@ static func first_walk_night(w) -> int:
 
 ## The block where the Demon's walk on night nd ended, as evil knows it: the scene of that
 ## night's death (the first, or with `last` the last, when there were two), or for a delayed
-## Demon its mark's home. "" when it struck no one.
+## Demon its mark's home, and on a night the Maniac hunted in its place, the Maniac's scene (review of #1478).
+## "" when nobody was struck.
 static func strike_block(w, nd: int, last: bool = false) -> String:
 	if _delayed_demon(w):
 		var mark: String = str(w.breath_marks.get(str(nd), ""))
-		return w.by_id[mark].home_block if w.by_id.has(mark) else ""
+		if w.by_id.has(mark):
+			return w.by_id[mark].home_block
+		return str(w.maniac_scene(nd).get("block", ""))
 	var out: String = ""
 	for sid in w.scenes:
 		if int(w.scenes[sid].get("day", -2)) == nd:
