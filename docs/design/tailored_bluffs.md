@@ -76,7 +76,7 @@ and either could be poisoned or Delusional. So even a strong catcher takes some 
 
 ## 4. Cover for evil's walks
 
-- **Who needs it:** the ordinary Demon, Breathstealer and Vindictus, and the Poisoner, Changeling and Brute. The Hexer, the
+- **Who needs it:** the ordinary Demon, Breathstealer and Vindictus, and the Poisoner, Changeling and Maniac. The Hexer, the
   Revenant and a Scion who hasn't risen don't walk.
 - **Good cover every night:** the Night Watch, Wakeman, Lamplighter, Warden, Confessor and Medium. The Lamplighter
   explains being seen anywhere. The Confessor and Warden have to fit one place, and the Medium works only at a

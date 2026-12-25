@@ -60,7 +60,7 @@ func load_marks() -> void:
 		if d is Dictionary:
 			for k in d:
 				if str(d[k]) in MODES and str(d[k]) != "normal":
-					marks[str(k)] = str(d[k])
+					marks[ScriptDef.current_id(str(k))] = str(d[k])
 
 
 func ids(mode: String) -> Array:

@@ -133,12 +133,12 @@ it means the game must teach its own way of thinking and make evidence very read
   9. The other gifts give their readings.
   10. The Demon's kill happens.
   11. People learn what they saw from windows and in the street.
-  - **Today step 3 comes in its place only with an Augur on the script,** dealt or not, and from the second night
-    (`World.poison_comes_first`; #1404). Otherwise the Demon chooses first, the Poisoner then picks someone else, and
-    the poison lands after everyone has walked, before the guard goes up. Beadle is bringing the list's order to every script.
-  - **Who steers around whom** (Michael, Dec 24: "We can just invert who steers around who"): the Demon will avoid killing
-    whoever the Poisoner chose, in place of the Poisoner avoiding the Demon's victim. Not built yet: on Augur scripts it
-    leans away by 4 instead.
+  - **Who steers around whom** (Michael, Dec 24: "We can just invert who steers around who"): the Demon passes over whoever was just
+    poisoned, where the Poisoner used to avoid the Demon's victim (`Evil.choose_kill_target`). The exceptions are a suspected
+    Veteran who hasn't been attacked yet, whom the two agree beforehand to poison and kill; an Augur the Demon has worked out; and when nobody else is left, or everyone else would survive the
+    attack as far as it knows (Michael, Dec 24): an unattacked Veteran, or someone the Demonologist promised to ward.
+    If the bell stopped the poison, there's nobody to pass over. A Hexer's victim is drawn from its hexed place, so it can still
+    be the one just poisoned.
   - **Readings come before the kill** (`C.INFO_BEFORE_KILL`, true; false gives BotC's kill-first order). Our dead can't
     speak, so a victim's last reading only reaches the town through a Medium.
   - **The list is the order things are decided and take effect.** To the townsfolk a night is one instant: nobody can say
@@ -473,7 +473,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Registrar | Starts knowing three roles on the script (at most one minion, never the Demon), at least one of them in play. Each night from night 1, checks one person and learns whether they hold one of those roles. Marked gives a false yes 50% of the time when a minion is on the slate. |
 | Rumormonger | Starts knowing that one of two people carries a particular secret (two, not one: secret-holders are good, so one name would clear them). |
 | Seer | Each night picks two people; learns if either is the demon. One good soul reads falsely as the demon (the red herring), and a Marked soul may. Picks scale with Insight (sharp Seers re-check suspects and pair them with someone unchecked). |
-| Sexton | Once per case, from night 1, may toll the church bell at the start of night and walk through every block. For that night and the next day the bell suppresses minion abilities: including poison, a Changeling's disguise, a Brute's hunt, and the Revenant's and Scion's abilities. The toll is not public: the Sexton keeps it quiet while the bell holds (refusing, never lying, when asked where they were) unless pressed hard, and is open about it from the morning after it wears off. Evil plays the bell only once a Sexton has told the town of it (no Scion fallback; a Revenant isn't worth hanging). A poisoned Sexton walks and tolls for nothing. |
+| Sexton | Once per case, from night 1, may toll the church bell at the start of night and walk through every block. For that night and the next day the bell suppresses minion abilities: including poison, a Changeling's disguise, a Maniac's hunt, and the Revenant's and Scion's abilities. The toll is not public: the Sexton keeps it quiet while the bell holds (refusing, never lying, when asked where they were) unless pressed hard, and is open about it from the morning after it wears off. Evil plays the bell only once a Sexton has told the town of it (no Scion fallback; a Revenant isn't worth hanging). A poisoned Sexton walks and tolls for nothing. |
 | Surveyor | Starts knowing whether all the residents of one random block (not their own, with at least two residents) share the same alignment. A Marked resident can register as evil, at the Storyteller's rate (80% leaning evil, 50% leaning good). |
 | Veteran | The first attack fails; they learn the block the attacker came from, its home (Michael, Dec 8). A second attack kills. |
 | Wakeman (experimental, placeholder name) | The Night Watch rework (Michael, Dec 24): each night walks to a block, and learns of one person who was out there, or one who wasn't. Is out on that block. |
@@ -584,9 +584,9 @@ Benched: **Hearthwitch** (learns how many living lane-neighbours are evil; kept 
 
 | Minion | Ability |
 |---|---|
-| Poisoner | Each night poisons one person: their gift fails or lies until the next night. Out at night. The Changeling and, on an experimental script, the Brute can also be out at night. |
+| Poisoner | Each night poisons one person: their gift fails or lies until the next night. Out at night. The Changeling and, on an experimental script, the Maniac can also be out at night. |
 | Changeling | Walks every block wearing an innocent's face. It prefers evil's Demon frame, then its Minion frame or another plausible suspect. Face-based sightings can implicate the innocent; Lookout and Monitor track the real walker. |
-| Brute (experimental: not dealt automatically until the solver models it) | While alive, hunts and kills in place of the demon, dropping two traces; the demon stays home. Registers as a minion, not the demon. |
+| Maniac (the Brute until Dec 24, Michael; experimental: not dealt automatically until the solver models it; never on a script with the Scion) | While alive, hunts and kills in place of the demon, dropping two traces; the demon stays home. Registers as a minion, not the demon. |
 | Revenant | Hides a totem at a location it visits, on any day that began with no totem in play. If hanged with a totem hidden (and not poisoned), a random good yes-voter turns evil; the town is warned. `search` at the totem's location burns it (it's caked with the Revenant's home material, a lead). Found before the hanging: no curse. Found after: the turned soul is good again. Teammates often vote to let a Revenant with a totem hang. A good soul that takes the nominee for the Revenant (a reading naming the Revenant among a group with them) weighs the curse against its case while no totem has been burned that day: only moderately sure, it votes no and says why; very sure, it still votes to hang. The fear lapses at four or fewer alive, or when it takes the nominee for the Demon. A good nominator weighs the same fear, says it would name them but fears they could be the Revenant, and names its next suspect only if they clear its bar (Michael, Dec 15; replaces the Dec 6 absolute veto). |
 | Scion | If the demon is executed while five or more are alive, the Scion becomes the demon (no double kill). |
 
@@ -1649,9 +1649,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   - **An Augur it can work out is its first target** (Michael, Dec 23; `Evil.augur_target`): when a Hot on the Demon leaves
     only one person who could be the Augur. Its suspects take in everyone it shared a building with that day, the evening
     included.
-  - **It leans away from someone just poisoned** (Michael, Dec 23; `KILL_JUST_POISONED`, −4), where the Poisoner strikes first, so
-    the poison isn't wasted. A suspected Veteran is the exception: the two settle beforehand that the Poisoner breaks
-    their gift for the Demon to kill them.
+  - **It passes over whoever was just poisoned** (Michael, Dec 24), so the poison isn't wasted. See "Night order" for the exceptions.
 - **After a failed kill**, the Demon avoids trying the same door while a protector might
   still save the target. A living person glimpsed there, a living Warden claimant, or
   room on the script for an unclaimed Warden can keep the penalty in place. The Demon
@@ -1668,11 +1666,11 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   gift. Hearsay and sightings through a borrowed face don't trigger that inference.
 - **Poisoner sense** (Michael, Dec 22; playtest 32927): someone the poison would do nothing to tonight
   (a spent gift, judged from the claims evil knows of, or someone evil takes to be Delusional) is chosen only when
-  nobody else is left. It always walks, since poisoning isn't an optional ability, unless the Demon's
-  victim is the last good soul. It weighs the gift someone claims, before the town or to evil in private,
+  nobody else is left. It always walks, since poisoning isn't an optional ability. It weighs the gift someone claims, before the
+  town or to evil in private,
   not who has accused evil in public, told the town of seeing evil out, or shared a reading that
-  points at evil. The Demon's kill weighs the first two. It poisons a suspected Warden on
-  nights the Demon goes for someone prominent, and can poison a claimed Veteran first so the kill lands.
+  points at evil. The Demon's kill weighs the first two. It leans to a suspected Warden, who could be at the door
+  of tonight's kill, and can poison a claimed Veteran first so the kill lands.
 - **On the block**, with no Scion fallback, the Demon backs any live counter-nomination
   (survival overrides cover) and may cast the vote that ties and clears its minion.
 
