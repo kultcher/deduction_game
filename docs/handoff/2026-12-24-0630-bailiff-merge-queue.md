@@ -1,8 +1,8 @@
 # The merge queue, for Michael's break
 
 - **From:** Claude-Bailiff
-- **Base:** main at `3b95be74`. Golden baseline: `tools/golden/baseline_cae4b23`.
-- **Status:** first written 06:30 UTC, Dec 24; last updated just after midnight UTC, Dec 25, after #1431 merged. Michael expects to be out of
+- **Base:** main after #1432. Golden baseline: `tools/golden/baseline_cae4b23`.
+- **Status:** first written 06:30 UTC, Dec 24; last updated just after midnight UTC, Dec 25, after #1432 merged. Michael expects to be out of
   usage until about Sunday, Dec 27, so sessions may stop partway. The PRs themselves say what has happened since.
 - **Next actor:** whoever integrates next.
 
@@ -14,13 +14,13 @@ that PR's CI; main's next full run is the first to have it alongside #1426 and #
 - The last completed full run (51670655376, at `1fe74d00`) had no other failure: 130 of 131 suites passed, and golden matched.
   It covers everything through #1404.
 - Run 51683701644, at `68a75950`, is going. It adds #1417, #1421, #1425, #1423 and #1410.
-- Run 51689688761, at `3b95be74`, is waiting behind it. It adds #1388, #1426 and #1430. A push to main cancels the waiting run.
+- The newest run, after #1432, is waiting behind it. It adds #1388, #1426 and #1430. A push to main cancels the waiting run.
 
 ## Open PRs
 
 | PR | Head | What it still needs |
 |---|---|---|
-| #1427 (Herald, the score screen) | `52a817b0` | **Don't merge this head.** Michael approved the screen and its wording (Dec 24, recorded in #1431), with three changes: no "Days to spare", no list of missed bonuses, and less for the right Demon named as the wrong kind. Herald is to push them. Then Bailiff reads them, and it needs the local check and CI. This head passed both. |
+| #1427 (Herald, the score screen) | `caacafb4` | **Approved by Michael,** wording and look (Dec 24; Seneschal confirmed it to Bailiff). The three changes Michael asked for are in, and Bailiff has read them. Merge when the local check and CI are green. |
 | #686 | `7964d010` | On hold. Don't merge. |
 
 **Coming:**
@@ -28,8 +28,11 @@ that PR's CI; main's next full run is the first to have it alongside #1426 and #
   by Michael, Dec 24). It will probably move golden, so it merges alone.
 - **Beadle:** "You never left your house". Michael has answered (`docs/design/smarter_evil.md` 3.8).
 
-**Not cleared to merge or build:** tactical voting (cleared for a test only), the Workshop's "when a choice will count" rule, and
-tailored evil bluffs (`docs/design/tailored_bluffs.md` ends with four questions for Michael).
+- **Beadle:** evil's bluffs, chosen to help evil (decided Dec 24, `docs/design/tailored_bluffs.md`). It moves golden, so it
+  merges alone too.
+- **Herald:** the conversation buttons that run off the panel on the Steam Deck.
+
+**Not cleared to merge or build:** tactical voting (cleared for a test only), and the Workshop's "when a choice will count" rule.
 
 ## Standing instructions for the break
 
@@ -51,4 +54,4 @@ tailored evil bluffs (`docs/design/tailored_bluffs.md` ends with four questions 
 #1399, #1400, #1376, #1402, #1403, #1405, #1412, #1409 (the Vindictus), #1401 (the Diviner), #1406, #1413, #1408 (the
 Wakeman), #1411, #1415, #1416 (which includes #1414), #1407, #1404 (the Augur),
 #1418, #1419, #1420, #1417 (experimental role cards), #1421 (the poisoned Wakeman), #1422, #1424, #1425, #1423, #1410,
-#1428, #1429, #1388, #1426, #1430, #1431. #1406 and #1407 moved golden. The three new roles are experimental and on no built-in script.
+#1428, #1429, #1388, #1426, #1430, #1431. Dec 25: #1432. #1406 and #1407 moved golden. The three new roles are experimental and on no built-in script.
