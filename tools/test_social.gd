@@ -141,15 +141,17 @@ func _test_veteran_combo() -> void:
 		w.public_claims.append({"day": 1, "who": vet.id, "role": "veteran"})
 		# Make them the obvious target.
 		Evil.add_intel(w, w.demon(), "threat", vet.id, 6.0, "test")
-		var kt = Evil.choose_kill_target(w)
-		if kt != vet.id:
+		# The Poisoner strikes first (Michael, Dec 24), so the two settle it beforehand.
+		if Evil._veteran_to_break(w) != vet.id:
 			continue
 		asked += 1
-		var pt = Evil.choose_poison_target(w, kt)
-		if pt == vet.id:
+		if Evil.choose_poison_target(w) != vet.id:
+			continue
+		Evil.note_poisoned(w, vet.id)
+		if not Evil.kill_parts(w, w.demon(), vet, false).has("veteran_first_attack_wasted") and Evil.choose_kill_target(w) == vet.id:
 			killed += 1
-	print("Veteran targeted in %d cases; poisoned first in %d" % [asked, killed])
-	_check(asked > 0 and killed == asked, "the Poisoner poisons the Veteran the demon is going for")
+	print("Veteran wanted dead in %d cases; poisoned, then chosen, in %d" % [asked, killed])
+	_check(asked > 0 and killed == asked, "the Poisoner poisons the Veteran the demon is going for, and the demon goes for them")
 
 ## Off your block, only people at work or talking are visible; on it, everyone there.
 func _test_visibility() -> void:
