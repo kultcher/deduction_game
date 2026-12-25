@@ -66,6 +66,9 @@ None of these is on a built-in script. The names are placeholders.
   one. #1426
 
 ### What the player sees (Herald, Quill)
+- **A score at the end of each case** (Michael), on its own screen after the grim reveal, and kept in Past Cases. It counts the
+  Demon and Minions hanged, good people alive, your last locked guess, and a few deeds and extras. It shows only what you earned.
+  The points are placeholders. #1427
 - **Raised hands at a vote** (Michael). People who are sure raise a hand before you vote, the rest as the count nears them, and
   about one person a vote wavers. The screen shows hands up beside votes counted. No vote changes. In 87 test votes there were
   about 1.6 early hands each, and none ended in a no. #1390, #1396
@@ -81,6 +84,8 @@ None of these is on a built-in script. The names are placeholders.
 - **A fifth, on how a case holds up on later days, now follows Michael's decision** to leave the case badge as it is. Only the test
   changed. #1430
 - **The play log records each card you hide or bring back,** so a playtest review can tell when a case was put away. #1423
+- **The sweep report shows which good roles counter which bluffs and Minions** (Michael). Its first find: with the bot playing in towns of
+  ten, a Lamplighter bluffer was hanged in 84% of deals with a real Night Watch, and 59% without. #1433
 
 ### Speed (Argon)
 - **Weighing who was out at night reuses more of its work.** Two of three test games ran 3% and 6% faster, and the third was
@@ -92,13 +97,13 @@ None of these is on a built-in script. The names are placeholders.
 - **"You never left your house"** is approved to build (Michael). It's testimony: a card for the player, and the town weighs it. Evil may
   use it to frame a true night walker, but only from day 3, and only if no other sighting of them is public. Listeners will suspect
   the witness as well as the accused; Lantern builds that first, then Beadle evil's version. Herald has the lines.
-- **A score at the end of each case** (Michael). The screen and its wording are approved, and the points are placeholders. It shows only what
-  you earned, and "Days to spare" is dropped. Herald.
 - **The conversation buttons that run off the panel on the Steam Deck** are cleared to fix (Michael). Herald.
 - **Evil's bluffs are chosen to help evil** (Michael). Every set will have a night walker and a gift with
   ongoing readings, and will lean towards one with a first-night reading too. The Lamplighter becomes a rare bluff when a Night
   Watch is in play. The Storyteller's setting makes no difference. Beadle.
-- **The sweep report** gets tables of each bluff, and each Minion, against the good roles in play (Michael). Quill.
+- **The Brute becomes the Maniac** (Michael), never on a script with the Scion. Quill and Lantern are planning it.
+- **Good people may lie tactically** (Michael): a Veteran baiting the Demon, or someone under pressure hiding a valuable gift. It's being
+  designed first, in `docs/design/good_lies.md`.
 - **More Workshop choices will count** (Michael). The rule is in BACKLOG, and isn't cleared to build.
 
 ## Dec 23, 2026
