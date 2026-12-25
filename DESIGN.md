@@ -589,7 +589,8 @@ Benched: **Hearthwitch** (learns how many living lane-neighbours are evil; kept 
     `StorytellerDeal._curate_bluffs`, [tailored_bluffs.md](docs/design/tailored_bluffs.md)). A Lamplighter fits both but fills only
     one. The rest are wildcards, with a lean towards a first-night role. When the good people hold every role of one kind, the
     nearest set is dealt. Forced bluffs count towards the two.
-  - **The Lamplighter is about seven times less likely** when a good Night Watch was dealt, who'd contradict its counts.
+  - **The Lamplighter is about seven times less likely** when a good Night Watch was dealt, who'd contradict its counts. It doesn't count
+    as the set's walker then either, even when that leaves evil with no walking bluff (Michael, Dec 25).
   - It's the same on every Storyteller setting.
 - A demon kill is **strong but not certain** evidence of goodness: future demons may kill
   their own minion. Rules text must not promise otherwise.

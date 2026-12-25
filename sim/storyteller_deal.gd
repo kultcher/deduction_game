@@ -111,7 +111,7 @@ static func curate_setup(w) -> void:
 		"burden_holder_role": holder_role,
 		"bluff_score": bluff_res.score,
 		"bluffs": w.bluffs,
-		"bluff_slots_unfilled": BLUFF_SLOTS_REQUIRED.size() - bluff_slots_filled(bluff_res.bluffs, BLUFF_SLOTS_REQUIRED),
+		"bluff_slots_unfilled": BLUFF_SLOTS_REQUIRED.size() - bluff_slots_filled(bluff_res.bluffs, BLUFF_SLOTS_REQUIRED, good),
 	}, "Storyteller curated deal (burden %s on %s, bag %.1f, bluffs %.1f)." % [
 		burden_kind if burden_kind != "" else "none",
 		holder_role if holder_role != "" else "-",
@@ -259,17 +259,21 @@ const BLUFF_SLOTS_REQUIRED = ["night_walker", "ongoing_info"]
 ## Redraws of a set that lacks a required kind, before the nearest one stands.
 const BLUFF_REDRAWS = 200
 
-static func _fits_bluff_slot(role: String, slot: String) -> bool:
+## With a good Night Watch dealt, who'd contradict its counts, a Lamplighter isn't the set's night walker, even when that leaves evil no walking
+## bluff: the lean away from it wins (Michael, Dec 25). It may still be the one with ongoing info.
+static func _fits_bluff_slot(role: String, slot: String, good: Array = []) -> bool:
+	if slot == "night_walker" and role == "lamplighter" and "nightwatch" in good:
+		return false
 	return is_curated_ongoing_info(role) if slot == "ongoing_info" else slot in ScriptDef.tags_of(role)
 
 ## How many of these kinds a set fills at most, with a role that fits two (Lamplighter, Registrar) filling only one.
-static func bluff_slots_filled(pool: Array, slots: Array = BLUFF_SLOTS) -> int:
+static func bluff_slots_filled(pool: Array, slots: Array = BLUFF_SLOTS, good: Array = []) -> int:
 	if slots.is_empty():
 		return 0
-	var best: int = bluff_slots_filled(pool, slots.slice(1))
+	var best: int = bluff_slots_filled(pool, slots.slice(1), good)
 	for b in pool:
-		if _fits_bluff_slot(b, slots[0]):
-			best = maxi(best, 1 + bluff_slots_filled(pool.filter(func(o): return o != b), slots.slice(1)))
+		if _fits_bluff_slot(b, slots[0], good):
+			best = maxi(best, 1 + bluff_slots_filled(pool.filter(func(o): return o != b), slots.slice(1), good))
 	return best
 
 
@@ -298,7 +302,7 @@ static func _score_bluffs(pool: Array, mins: Array, demon_role: String, good: Ar
 	if bricked_cnt >= 2:
 		s += float(T.BLUFF_BRICKED_EXCESS) * float(bricked_cnt - 1)
 	# The same on every Storyteller setting (Michael, Dec 24).
-	if bluff_slots_filled(pool) > bluff_slots_filled(pool, BLUFF_SLOTS_REQUIRED):
+	if bluff_slots_filled(pool, BLUFF_SLOTS, good) > bluff_slots_filled(pool, BLUFF_SLOTS_REQUIRED, good):
 		s += float(T.BLUFF_FIRST_NIGHT)
 	if "lamplighter" in pool and "nightwatch" in good:
 		s += float(T.BLUFF_LAMP_WATCHED)
@@ -326,12 +330,12 @@ static func _curate_bluffs(r: RandomNumberGenerator, sc, good: Array, mins: Arra
 		var pool: Array = fb + _shuffled(r, pool_src).slice(0, need)
 		# A set without its required kinds is drawn again (forced bluffs stay and count towards them). When the deal can't
 		# fill them, with every walking gift in good hands, say, the nearest set stands.
-		var filled: int = bluff_slots_filled(pool, BLUFF_SLOTS_REQUIRED)
+		var filled: int = bluff_slots_filled(pool, BLUFF_SLOTS_REQUIRED, good)
 		for _t in range(BLUFF_REDRAWS):
 			if filled == BLUFF_SLOTS_REQUIRED.size():
 				break
 			var other: Array = fb + _shuffled(again, pool_src).slice(0, need)
-			var other_filled: int = bluff_slots_filled(other, BLUFF_SLOTS_REQUIRED)
+			var other_filled: int = bluff_slots_filled(other, BLUFF_SLOTS_REQUIRED, good)
 			if other_filled > filled:
 				filled = other_filled
 				pool = other

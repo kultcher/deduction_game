@@ -42,6 +42,9 @@ func _check(ok: bool, label: String) -> void:
 func _counting() -> void:
 	_check(Deal.bluff_slots_filled(["lamplighter", "martyr", "clerk"], Deal.BLUFF_SLOTS_REQUIRED) == 1, "a Lamplighter walks and keeps learning, but fills one slot")
 	_check(Deal.bluff_slots_filled(["lamplighter", "warden", "martyr"], Deal.BLUFF_SLOTS_REQUIRED) == 2, "beside a Warden it can be the one that keeps learning")
+	_check(Deal.bluff_slots_filled(["lamplighter", "seer", "clerk"], Deal.BLUFF_SLOTS_REQUIRED) == 2 and Deal.bluff_slots_filled(["lamplighter", "seer", "clerk"], Deal.BLUFF_SLOTS_REQUIRED, ["nightwatch"]) == 1,
+		"with a good Night Watch dealt it isn't the one that walks (Michael, Dec 25)")
+	_check(Deal.bluff_slots_filled(["lamplighter", "warden", "martyr"], Deal.BLUFF_SLOTS_REQUIRED, ["nightwatch"]) == 2, "but can still be the one that keeps learning")
 	_check(Deal.bluff_slots_filled(["registrar", "warden", "martyr"]) == 2, "a Registrar fills one of its two slots")
 	_check(Deal.bluff_slots_filled(["registrar", "warden", "seer"]) == 3, "or the first-night one, beside a Seer")
 	_check(Deal.bluff_slots_filled(["warden", "executor", "gravedigger"], Deal.BLUFF_SLOTS_REQUIRED) == 1, "an Executor or Gravedigger isn't ongoing info")
@@ -84,8 +87,8 @@ func _cohort() -> void:
 				var sc = ScriptBuilder.dynamic({"seed": sd}) if dyn else ScriptDef.default_script()
 				var d: Dictionary = _deal(sd, size, sc)
 				var undealt: Array = sc.town.filter(func(x): return not x in d.good)
-				var most: int = Deal.bluff_slots_filled(undealt, Deal.BLUFF_SLOTS_REQUIRED)
-				var got: int = Deal.bluff_slots_filled(d.bluffs, Deal.BLUFF_SLOTS_REQUIRED)
+				var most: int = Deal.bluff_slots_filled(undealt, Deal.BLUFF_SLOTS_REQUIRED, d.good)
+				var got: int = Deal.bluff_slots_filled(d.bluffs, Deal.BLUFF_SLOTS_REQUIRED, d.good)
 				could += int(most == 2)
 				did += int(most == 2 and got == 2)
 				nearest = nearest and got == most
@@ -117,4 +120,4 @@ func _real_game() -> void:
 	g.log_dir = "user://test_logs"
 	g.new_case(500000, 7)
 	var e: Array = g.w.dlog.entries.filter(func(x): return x.type == "storyteller_deal")
-	_check(e.size() == 1 and int(e[0].data.get("bluff_slots_unfilled", -1)) == 2 - Deal.bluff_slots_filled(g.w.bluffs, Deal.BLUFF_SLOTS_REQUIRED), "a real deal logs how many slots it couldn't fill")
+	_check(e.size() == 1 and int(e[0].data.get("bluff_slots_unfilled", -1)) == 2 - Deal.bluff_slots_filled(g.w.bluffs, Deal.BLUFF_SLOTS_REQUIRED, g.w.initial_good_roles), "a real deal logs how many slots it couldn't fill")

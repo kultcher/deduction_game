@@ -14,6 +14,8 @@ The goal is to help evil, by not giving it bluffs that a good role in play easil
 - **Lean away from the Lamplighter when a Night Watch is in play:** about seven times less likely (-5). Michael called it "honestly the
   only super hard counter I can think of". The sweeps agree (Seneschal): it's the only pairing that clearly stands out, with
   82% hanged against 60%.
+  **The lean wins over the walking role** (Michael, Dec 25): with a real Night Watch dealt, a Lamplighter doesn't count as the set's night walker,
+  even when that leaves evil with no walking bluff. It can still be the one with ongoing information.
 - **The same on every Storyteller setting.** Friendly, Balanced and Spiteful no longer differ here.
 - **Dropped:** "always at least one that can be caught". Section 5 shows the deal often couldn't keep it.
 
