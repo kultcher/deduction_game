@@ -39,9 +39,10 @@ The Excisor starts knowing three facts, all learned together on the first night:
 - The person named **can be a Minion.** The fact clears them of being the Demon, not of being evil.
 - The Minion and the burden are picked from the script, so a role that can't be in play is never named.
 - Under a neutral Storyteller, each pick is at random among those that fit.
-- **There's no Red Herring** *(proposed)*: the Seer's false Demon registers only to the Seer.
-- **The Mark plays no part** *(proposed)*: a Marked soul can be named like anyone else. The reading doesn't
-  check them as the Demon, so there's nothing for them to register against.
+- **There's no Red Herring** (Michael, Dec 24): the Seer's false Demon registers only to the Seer.
+- **A Marked soul can be named, but is weighted against** (Michael, Dec 24). The Mark "may register as the
+  Demon", so it's less likely to be picked as someone who isn't. How strongly is for tuning: half an ordinary
+  person's chance would be a starting point *(proposed)*.
 - It was read before the game began, so nobody had been turned.
 - It can still be poisoned: the Poisoner acts on the first night, before anyone learns anything.
 
@@ -121,7 +122,29 @@ held back might speak up when someone claims the excluded one.
 - **A fact that comes out right** is drawn as for a healthy Excisor.
 - **It never clears evil's Demon frame** *(proposed, from the general rule of Dec 12)*: a broken person fact that
   comes out right never names the good soul evil is framing as the Demon.
-- **When the Storyteller leans evil:** not designed yet (Michael, Dec 24). Until then it uses the neutral rules.
+
+### When the Storyteller leans evil (Michael, Dec 24)
+
+A broken reading is **two lies and a truth, or two truths and a lie.** It's never all true or all false. Each
+fact leans its own way:
+
+| Fact | Usually | Why |
+|---|---|---|
+| **Burden** | **True:** names a burden that isn't in play. | It's the easiest fact to check, since people claim burdens. |
+| **Burden, when Delusional is the real one** | **False:** names Delusional. | Nobody can disprove it, since its holder doesn't know. It also keeps the Delusional holder trusting their own gift. |
+| **Minion** | **False:** names a Minion that is dealt, preferring one that's hard to confirm. The Poisoner and the Revenant come first. | A Poisoner leaves no sign of itself, and a Revenant shows only if it's hanged with a totem hidden. A Changeling's stolen faces or a Scion's rising would give it away sooner. |
+| **Person** | **The Demon or a Minion.** Naming the Demon is a lie, and naming a Minion is true. | Either way the fact clears evil. It can never name a good soul, so it never clears evil's Demon frame. |
+
+**How the three combine** *(proposed)*: the facts that lean true and false are drawn first, and then the person
+fact settles the count. Naming the Demon makes it a lie and naming a Minion a truth, so the person fact can always
+bring the reading to one or two lies:
+- Burden true and Minion false: the person is the Demon or a Minion, either way.
+- Burden false (Delusional) and Minion false: the person must be a Minion.
+- If a leaning fact comes out the other way (they lean "usually", not always) and leaves two truths, the person is
+  the Demon.
+
+**What "usually" means** is for tuning *(proposed)*. The Balanced setting's share, `LEAN_SHARE` (65%), is the
+obvious starting point, with the rest drawn as under neutral and then held to one or two lies.
 
 What the Storyteller chooses, and why, would go in [storyteller.md](../design/storyteller.md); it has no entry
 yet.
@@ -166,7 +189,7 @@ These answer the design questions in [new_role_checklist.md](../design/new_role_
 | **Start roles** | Join `START_ROLES`, with the Archivist, Clerk, Surveyor and Rumormonger, so it counts toward the deal's two start-knowledge gifts. |
 | **Hint family** | "Official business" (records and reports), with the Archivist, Clerk, Chronicler and Registrar. |
 | **Jinxes** | None needed. Its overlaps with the Archivist and Rumormonger are contradictions that catch lies, not duplicates. |
-| **Script limits** | It needs at least one Minion and one burden on the script that can't all be dealt. If every Minion on the script is dealt, the Minion fact is skipped, and likewise the burden fact. |
+| **Script limits** | It needs at least one Minion and one burden on the script that aren't all dealt. Only a custom script can fall short. The script editor warns when one does (Michael, Dec 24): "The Excisor doesn't have any valid targets for one or more of its readings." (wording to approve) If such a script is launched anyway, the fact with nothing to name is skipped *(proposed)*. |
 | **Burdens it can carry** | All four. Delusional makes every fact broken. Marked and the Unrequited change nothing about the reading. The Ill-Omened changes nothing either. |
 | **Sexton, Scion, Changeling** | The Sexton's bell doesn't matter (it's a first-night reading, and the bell comes later). The Scion is covered above. It doesn't deal in sightings, so the Changeling doesn't matter. |
 | **Strong against** | Burden bluffs, and scripts with few Minions. |
@@ -176,16 +199,12 @@ These answer the design questions in [new_role_checklist.md](../design/new_role_
 
 # Open questions
 
-1. **The name.** The brainstorm doc calls every name a placeholder. Is "Excisor" the one?
-2. **Whether a skipped fact should be possible.** A script that lists exactly as many Minions as it deals leaves
-   nothing to name. Skipping the fact is simplest, but it tells the town the script was full. The other way is a
-   script rule that the Excisor needs at least one spare Minion and one spare burden, which the editor enforces.
-3. **The Red Herring and the Mark.** The draft gives neither a part in the person fact. Either could be added: a
-   Marked soul registering as the Demon would mean it's never named.
-4. **The evil lean.** Deferred by Michael (Dec 24). Obvious options when it's designed: name a good person the
-   town already trusts (the clearing adds little), or a Minion the town suspects (the clearing rescues them).
-5. **How the judge takes a claimed-burden contradiction.** The draft treats "claims the excluded burden" as
+1. **The name.** Michael: "Excisor" fits well enough, but he's open to other pitches (Dec 24).
+2. **How the judge takes a claimed-burden contradiction.** The draft treats "claims the excluded burden" as
    strong against the claimant. Lantern would need to say how the judge weighs that against the Excisor being
    broken or lying.
-6. **Who checks it.** By the checklist, Beadle checks behaviour and evil's side, Quill the Storyteller and broken
+3. **Whether the judge should know the evil lean's pattern.** Under the evil lean, a broken person fact always
+   clears evil. The general rule is that the judge doesn't know which way the Storyteller leans, so it would treat
+   a broken fact as saying nothing. Lantern to confirm that holds here.
+4. **Who checks it.** By the checklist, Beadle checks behaviour and evil's side, Quill the Storyteller and broken
    readings, and Lantern the judge. This draft hasn't been through any of them.
