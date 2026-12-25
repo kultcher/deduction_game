@@ -67,7 +67,7 @@ const DEAL_RULES = [
 ## Dynamic scripts keep to them, playtest marks included, and a script with both can't be used: an error, where the limits
 ## above only warn (Michael, Dec 24: "they can never both appear on the same script").
 const JINXES = [
-	# Michael, Dec 24. The reason's wording is a draft.
+	# Michael, Dec 24 (the reason's wording is his too).
 	{"roles": ["maniac", "scion"], "why": "each takes the Demon's place in its own way"},
 ]
 ## Deal-level placement of the one secret (the Storyteller's deal: placement_allows). `except` lists the

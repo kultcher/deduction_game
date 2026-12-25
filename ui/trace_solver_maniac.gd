@@ -22,16 +22,6 @@ const BELL = "Someone claims to have rung the Sexton's bell this night. If it he
 const BROKEN = "The Maniac was already hanged by this night, so two traces can't be its work."
 
 
-## The traces lit for a night after clicking `card_id`: at most two, and a third puts out the first one lit.
-static func toggled(lit: Array, card_id: String) -> Array:
-	var out: Array = lit.duplicate()
-	if card_id in out:
-		out.erase(card_id)
-		return out
-	out.append(card_id)
-	return out.slice(-2)
-
-
 static func scene_line(count: int) -> String:
 	return "%d traces at this cottage." % count if count >= 2 else "Single trace found at this cottage."
 
@@ -87,7 +77,7 @@ class Bracket extends Control:
 ## A hanging between two nights, clicked to say the Maniac was the one hanged.
 static func divider(div: Dictionary, on: bool, fit: String) -> Button:
 	var b := Button.new()
-	b.name = "Hanging%d" % int(div.exec_day)
+	b.set_meta("hanged", str(div.executed_id))
 	b.toggle_mode = true
 	b.set_pressed_no_signal(on)
 	b.custom_minimum_size = Vector2(DIVIDER_W, 0)
@@ -142,8 +132,8 @@ static func reasons(entry: Dictionary) -> Array:
 
 static func summary(ev: Dictionary) -> String:
 	var parts: Array = []
-	for kind in [["Maniac", 2, "maniac_fit"], ["Demon", 1, "demon_fit"]]:
-		var nights: int = ev.selected_by_night.values().filter(func(ids): return ids is Array and ids.size() == kind[1]).size()
+	for kind in [["Maniac", "maniac_nights", "maniac_fit"], ["Demon", "demon_nights", "demon_fit"]]:
+		var nights: int = ev.get(kind[1], []).size()
 		if nights == 0:
 			continue
 		var fits: Array = ev.all_entries.map(func(e): return str(e.get(kind[2], "idle")))

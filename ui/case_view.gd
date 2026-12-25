@@ -311,7 +311,7 @@ func build(font: Font) -> void:
 	trace_solver.person_clicked.connect(func(pid: String):
 		state.select_person(pid)
 		show_profile(pid, true))
-	trace_solver.commit_requested.connect(func(sel_map: Dictionary, _marked: String):
+	trace_solver.commit_requested.connect(func(sel_map: Dictionary):
 		open_workshop_trace_chain(sel_map))
 	traces_panel.content.add_child(trace_solver)
 	# Tall enough to show its buttons without scrolling (Michael, Dec 22; playtests 84166 and 38229).

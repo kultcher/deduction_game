@@ -3,7 +3,7 @@
 ## Case Workshop toolbar) and commits bundled `trace_chain` nodes to the Workshop canvas.
 extends VBoxContainer
 
-signal commit_requested(selected_by_night: Dictionary, marked_maniac: String)
+signal commit_requested(selected_by_night: Dictionary)
 signal person_clicked(person_id: String)
 
 const UITheme = preload("res://ui/theme.gd")
@@ -149,9 +149,8 @@ class SuspectTile extends Control:
 
 
 var g
-var selected_by_night: Dictionary = {} # night_int -> trace_card_id, or the one or two lit, in order, on a script with the Maniac
+var selected_by_night: Dictionary = {} # night_int -> trace_card_id, or the Maniac's two (TraceSolver.MARK holds who hanged as it)
 var maniac: bool = false               # the script has the Maniac: two traces a night may be one killer's
-var marked_maniac: String = ""         # the hanged person the player takes for the Maniac
 var last_evaluation: Dictionary = {}
 var _case_world = null
 
@@ -246,7 +245,6 @@ func set_game(game) -> void:
 	if _case_world != (game.w if game != null else null):
 		_case_world = game.w if game != null else null
 		selected_by_night.clear()
-		marked_maniac = ""
 		for t in _tiles_by_id.values():
 			t.queue_free()
 		_tiles_by_id.clear()
@@ -255,59 +253,37 @@ func set_game(game) -> void:
 
 
 func toggle_trace(night: int, card_id: String) -> void:
-	if maniac:
-		var lit: Array = Maniac.toggled(lit_on(night), card_id)
-		if lit.is_empty():
-			selected_by_night.erase(night)
-		else:
-			selected_by_night[night] = lit
-		refresh()
-		return
-	if selected_by_night.get(night, "") == card_id:
-		selected_by_night.erase(night)
-	else:
-		selected_by_night[night] = card_id
+	selected_by_night = TraceSolver.toggled(selected_by_night, night, card_id, maniac)
 	refresh()
 
 
-## The traces lit for a night, first lit first.
-func lit_on(night: int) -> Array:
-	var got = selected_by_night.get(night, [])
-	return got if got is Array else [got]
-
-
-## Say the hanged `person_id` was the Maniac, or take it back; one at a time.
-func toggle_maniac(person_id: String) -> void:
-	marked_maniac = "" if marked_maniac == person_id else person_id
+## Marks a hanged person as having been the Maniac, or takes the mark off (Michael, Dec 24).
+func toggle_mark(person: String) -> void:
+	selected_by_night = TraceSolver.marked(selected_by_night, person)
 	refresh()
 
 
-func set_selection(selection_map: Dictionary, marked: String = "") -> void:
-	selected_by_night.clear()
-	for k in selection_map:
-		selected_by_night[int(k)] = selection_map[k].duplicate() if selection_map[k] is Array else str(selection_map[k])
-	marked_maniac = marked
+func set_selection(selection_map: Dictionary) -> void:
+	selected_by_night = selection_map.duplicate(true)   # refresh() tidies it
 	refresh()
 
 
 func clear_selection() -> void:
 	selected_by_night.clear()
-	marked_maniac = ""
 	refresh()
 
 
 func _on_commit() -> void:
 	if selected_by_night.is_empty():
 		return
-	commit_requested.emit(selected_by_night.duplicate(true), marked_maniac)
+	commit_requested.emit(selected_by_night.duplicate(true))
 
 
 func refresh() -> void:
 	if g == null:
 		return
-	last_evaluation = _evaluate()
+	last_evaluation = TraceSolver.evaluate_selection(WorkshopCanvas.view(g), selected_by_night)
 	selected_by_night = last_evaluation.selected_by_night.duplicate(true)
-	marked_maniac = str(last_evaluation.get("marked_maniac", ""))
 	var matrix: Dictionary = last_evaluation.matrix
 	var cols: Array = matrix.columns
 	maniac = bool(matrix.get("maniac_script", false))
@@ -322,10 +298,6 @@ func refresh() -> void:
 	_rebuild_matrix(matrix)
 	_rebuild_suspects(last_evaluation)
 	_update_footer(last_evaluation)
-
-
-func _evaluate() -> Dictionary:
-	return TraceSolver.evaluate_selection(WorkshopCanvas.view(g), selected_by_night, marked_maniac)
 
 
 func _rebuild_matrix(matrix: Dictionary) -> void:
@@ -364,7 +336,7 @@ func _rebuild_matrix(matrix: Dictionary) -> void:
 		head.add_theme_font_size_override("font_size", 14)
 		head.add_theme_color_override("font_color", UITheme.color("accent"))
 		if maniac:
-			head.text += Maniac.whose(lit_on(night).size())
+			head.text += Maniac.whose(TraceSolver.lit(selected_by_night, night).size())
 			if broken:
 				head.add_theme_color_override("font_color", Maniac.WRONG)
 				head.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -378,7 +350,7 @@ func _rebuild_matrix(matrix: Dictionary) -> void:
 			if r_idx < col.rows.size():
 				var cell: Dictionary = col.rows[r_idx]
 				var cid: String = str(cell.id)
-				var active: bool = cid in lit_on(night)
+				var active: bool = cid in TraceSolver.lit(selected_by_night, night)
 				var btn = Button.new()
 				btn.toggle_mode = true
 				btn.button_pressed = active
@@ -468,13 +440,13 @@ func _add_hangings(matrix: Dictionary, after_night: int) -> void:
 		if int(div.after_night) != after_night:
 			continue
 		var who: String = str(div.executed_id)
-		var on: bool = who == marked_maniac
+		var on: bool = who == last_evaluation.get("marked_maniac", "")
 		var fit: String = ""
 		for e in last_evaluation.get("all_entries", []):
 			if on and str(e.id) == who:
 				fit = str(e.get("maniac_fit", ""))
 		var b: Button = Maniac.divider(div, on, fit)
-		b.pressed.connect(func(): toggle_maniac(who))
+		b.pressed.connect(func(): toggle_mark(who))
 		matrix_row.add_child(b)
 
 
@@ -509,7 +481,7 @@ func _rebuild_suspects(ev: Dictionary) -> void:
 
 
 func _update_footer(ev: Dictionary) -> void:
-	var sel_count: int = ev.get("selected_traces", []).size()
+	var sel_count: int = ev.get("selected_by_night", {}).keys().filter(func(k): return k is int).size()
 	clear_btn.disabled = sel_count == 0
 	commit_btn.disabled = sel_count == 0
 	if sel_count == 0:
