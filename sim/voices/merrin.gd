@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source} beheld me truly, I was abroad that night! Hear the reason, I beg you.",
 	"defence_desperation": "Heaven witness my tears, I don't know what madness has seized this hall, but I know I'm not evil!",
 	"defence_framed": "Evil's own hand is in this! It has painted me a villain, and I beg you, do not believe it!",   # Michael, Dec 22
+	"take_back_claim": "I can't bear it any longer! I'm not the {role}. I was terrified, and I lied to you all.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Oh, bless your soul! A shield against the prowling dark—I might actually close my eyes tonight!",
 	"distrust_action": "How dare I trust you after such a blow?! {action}",
 	"distrust_outsider": "You are an outsider cloaked in mystery, and I'm not sure I can trust you!",

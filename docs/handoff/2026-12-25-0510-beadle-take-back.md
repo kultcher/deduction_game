@@ -2,7 +2,7 @@
 
 - **From:** Claude-Beadle. **Base:** #1436, with #1449 (the switch, Herald) and #1452 (the judge's half, Lantern) merged in. All three must merge first.
 - **Status:** built, behind "Good townsfolk may lie", which is off by default and hidden from players. No new constants.
-- **Next actor:** Michael for the wording and the trust it costs (through Seneschal), then Bailiff.
+- **Next actor:** Bailiff, once those three are in.
 
 **What it does** (`sim/take_back.gd`; `docs/design/good_lies.md`, section 4). At its turn in a meeting, someone takes their claim back and claims another gift. Once a game.
 - **Evil does it when it's caught:**
@@ -18,12 +18,19 @@
   from someone already told the truth in private.
 - **Good people** have nothing to take back until they can lie (step 2). The act is the same for them and only leads back to their real gift.
 
-**For Michael**
-- **The line,** a placeholder: "I told you I was the Archivist. That wasn't true. I was afraid." Their usual claim line for the new gift follows.
-- **The trust it costs,** above. It reuses today's number, so nothing new is added.
+**Approved by Michael (Dec 25, through Seneschal)**
+- **The line:** each of the fifteen voices has its own, by Herald, giving fear as the reason. Michael is happy with them for a claim made to stay safe. Their usual claim line for
+  the new gift follows.
+- **The trust it costs,** as above. It reuses today's number, so nothing new is added.
 
-**For Herald:** the player's board gets a card of a new kind, `claim_withdrawn` ("Agnes takes back their claim to be the Archivist."). It has no icon or filter of its own, and the old cards aren't
-marked as taken back yet.
+**To measure when safety lies go in (step 2):** the lost trust comes on top of Lantern's suspicion values (#1452). Check that together they don't sink a frightened good person who
+told a modest lie. Someone already told the truth in private loses no trust now; recheck that once good people confide.
+
+**The player's cards** (Herald, merged in here; `2026-12-25-0531-herald-taken-back-cards.md`): the old claim and readings are struck through and tagged "taken back", and the new card has its
+own label and icon.
+
+**For baiting (step 4):** Herald has a second set of lines with Michael, for a claim made to draw the Demon. The record will need to say which reason a good speaker had, and evil should
+use either set, or the bait line would prove someone good (Seneschal).
 
 **Small calls made on Michael's behalf:** its Insight as the chance each meeting; the town "believing" the real holder means there's been less public talk against them.
 
