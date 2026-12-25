@@ -189,6 +189,9 @@ const LINES = {
 	"gainsayer_minion": "There is no {minion} among us. It would be improper to go on suspecting anyone of it.",
 	"gainsayer_burden": "No one here is {burden}. I learned it on the first night, and I stand by it.",
 	"gainsayer_person": "{person} was not the Demon on the first night. That is no judgment of their conduct, only a fact.",
+	"gainsayer_callout": "{claimant} claims to be {burden}. No one here is. One of us owes this town an explanation.",
+	"gainsayer_callout_objection": "I am {burden}, and I will not be told otherwise. Your gift is mistaken, or you are being dishonest.",
+	"gainsayer_callout_answer": "I have reported faithfully what I learned. If it is wrong, the fault is in my gift, and not in my word.",
 	"day_only_here": "No one beyond those presently before your eyes.",
 	"day_you_were_there": "As you ought to recall, for you were there yourself.",   # Michael, Dec 22
 	"duty_warden": "Standing guard before {target}'s threshold, as my office requires.",
