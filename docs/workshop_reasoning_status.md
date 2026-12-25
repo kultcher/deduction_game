@@ -31,7 +31,7 @@ The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Cha
 at the podium (card answers): 24 December 2026, against `c4da6c94`. What evil has been told in private, and who it takes for
 the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sections 3 and 4): 24 December 2026, against
 `92f47a5a` with #1401. Knowing the Changeling was dead (section 4): 24 December
-2026, against `1a3bdd82` with #1413.
+2026, against `1a3bdd82` with #1413. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`.
 
 ## Keeping this current
 
@@ -479,6 +479,8 @@ Most on-card answers are the player's theory, not evidence:
   anyone there who could have been one that day, or "because Marked"; its "no" asks nothing. Any number
   of the crowd can be picked, even more than the town has Minions, and the strength is the same however many are.
   The Diviner's card asks on the faces it read; a Wakeman's asks why the person was out only when it saw them out;
+- on a Trace Chain with the Maniac on the script (experimental), which traces of a night one killer left (two for the Maniac, one for
+  the Demon), and which hanged person was the Maniac. The judge doesn't read either choice, and doesn't know of the Maniac yet;
 - which blocks or residents a counting reading names;
 - who registered as Marked;
 - a Seer registration cause;
@@ -785,6 +787,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-25 (the Maniac's traces, experimental; Michael, Dec 24):** A Trace Chain took one trace a night, as one killer's. → With the
+  Maniac on the script it can take two, as the Maniac's, and mark a hanged person as having been the Maniac. The
+  player's theory only: no listener weighs it. Other scripts are unchanged. `test_maniac_traces`. (#NNNN)
 - **2026-12-24 ("I never saw them come out", against a walker; Michael, Dec 24):** One neighbour's word against someone who had told of a
   walk that night all but convicted the walker, and made the neighbour look better, since the judge thought hardly anyone would make it
   up. → An evil witness may have picked the lie because it heard the claim, so the two share the suspicion. `test_never_left`,
