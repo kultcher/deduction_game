@@ -446,6 +446,13 @@ func _entry(c: Dictionary) -> Control:
 		_label(line, tag, 14, "red").size_flags_vertical = SIZE_SHRINK_CENTER
 	_label(text, ending_of(c), 16, "ink").autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label(text, "%d townsfolk · %s Storyteller · %s" % [c.people.size(), NewCaseScreen.STORYTELLER_NAMES.get(c.get("storyteller", ""), str(c.get("storyteller", "")).capitalize()), date_of(c.played_at)], 14, "ink_soft")
+	# Cases finished before scoring, and those read from old logs, have none (Michael, Dec 24).
+	if c.has("score"):
+		var won := _box(left, true, -6)
+		won.name = "Score"
+		won.size_flags_vertical = SIZE_SHRINK_CENTER
+		_label(won, str(int(c.score.total)), 30, "ink", UITheme.plaque_font()).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_label(won, "Score", 14, "ink_soft").horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# Beside the text, or on a line of their own under it where that's too narrow.
 	var strip := _box(head, false, 10)
 	strip.alignment = BoxContainer.ALIGNMENT_END

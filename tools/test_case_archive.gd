@@ -203,6 +203,8 @@ func _check_reveal(g, verdict: Dictionary, id: String) -> void:
 		check(v.index == i and v._moments.text == "\n".join(PackedStringArray(steps[i].moments)), "%s's card plays" % steps[i].name)
 		v.card.skip_to_end()
 		v.next()
+	check(v._score_page != null, "then the score it was saved with")
+	v._score_page.find_child("OpenGrimoire", true, false).pressed.emit()
 	check(v._final != null and _words(v) == words, "its final screen says every word the first one did")
 	check(v.verdict_score() == score, "and scores the guesses the same")
 	v._final.find_child("WatchAgain", true, false).pressed.emit()

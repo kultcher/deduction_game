@@ -6,6 +6,7 @@
 extends RefCounted
 
 const C = preload("res://sim/content.gd")
+const Score = preload("res://game/score.gd")
 const World = preload("res://sim/world.gd")
 const RevealFrames = preload("res://game/reveal_frames.gd")
 
@@ -137,7 +138,9 @@ static func step_for(g, n, verdict: Dictionary) -> Dictionary:
 		"moments": key_moments(g, n)}
 	if guess != "?" and guess != "":
 		step["guess"] = GUESS_LINE % guess_text(guess)
-		step["guess_correct"] = guess_correct(guess, n)
+		# As it was when the guess was locked, as the score has it: a risen Scion named as the Scion, and someone the
+		# curse had turned by then (Bailiff's review of #1427).
+		step["guess_correct"] = (guess == "scion" and n.id == w.scion_rose) or guess_correct(guess, n, Score.evil_when(n, load("res://ui/daily_guess.gd").locked_day(g)))
 	else:
 		step["guess"] = ""
 	return step
@@ -153,11 +156,11 @@ static func guess_text(guess: String) -> String:
 
 ## A role guess is right on the exact role; "good" or "evil" on the alignment. A Demon guess
 ## on a Scion promoted to Demon counts, as the role it ended as.
-static func guess_correct(guess: String, n) -> bool:
+static func guess_correct(guess: String, n, evil: bool) -> bool:
 	if guess == "good":
-		return not n.is_evil()
+		return not evil
 	if guess == "evil":
-		return n.is_evil()
+		return evil
 	return guess == n.role
 
 
