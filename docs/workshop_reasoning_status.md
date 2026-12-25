@@ -31,7 +31,8 @@ The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Cha
 at the podium (card answers): 24 December 2026, against `c4da6c94`. What evil has been told in private, and who it takes for
 the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sections 3 and 4): 24 December 2026, against
 `92f47a5a` with #1401. Knowing the Changeling was dead (section 4): 24 December
-2026, against `1a3bdd82` with #1413.
+2026, against `1a3bdd82` with #1413. A neighbour who noticed you stay in (section 2): 25 December 2026,
+against `8fbe55fd`.
 
 ## Keeping this current
 
@@ -408,6 +409,10 @@ Recency is attention-only (`sim/recency.gd`):
   with a dead good soul who never claimed publicly may invent a reading for it (`Evil.dead_invention`): in a gift that fits,
   or in the very gift the dead had told evil of in private, for a night evil hasn't heard of. Only a listener
   the dead told otherwise can catch it.
+- **A neighbour who noticed you stay in** (`dialogue_memory.said_out`, `sim/stayed_in.gd`; Michael, Dec 24): each person keeps the
+  nights they've told the town they were out, and whether a neighbour has answered it. A neighbour with a real `stayed_in` belief
+  for that night answers once, and the town hears it as a window alibi. The judge weighs it as it did before: only how often
+  it's said has changed. The made-up alibi below is never used for it.
 - **A made-up alibi for the Demon** (`Evil.alibi_lies`; Michael, Dec 12): a Minion home on its
   Demon's block, on a night the Demon went out, may hold a `stayed_in` belief about the Demon that
   never happened (`fake: true`, a window glimpse), on a roll of its Insight times the pressure on the
@@ -780,6 +785,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-24 ("You never left your house"; Michael, Dec 24):** A neighbour who had noticed someone stay in never brought it up when
+  that person claimed to have been out. → They say so, before the town or to the player in private, as ordinary testimony. How it's
+  weighed is unchanged. `test_stayed_in`. (#PRNUM)
 - **2026-12-24 (a Lamplighter's own impossible count; Michael, Dec 24):** A good Lamplighter whose count couldn't be true, given
   who it saw out itself, never doubted its gift. → It's now sure its gift was turned that night, and tells the town so with the line
   every gift already has. Other people's word never causes it. `test_own_gift_doubt`.
