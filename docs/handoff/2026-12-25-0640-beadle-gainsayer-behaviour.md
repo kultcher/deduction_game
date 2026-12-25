@@ -26,6 +26,8 @@
 
 **Measured:** `test_gainsayer` (42), `test_gainsayer_town` (28, new) and Herald's `test_gainsayer_voiced` pass. Asked outright, up for hanging or in its last words, it uses the approved line for each.
 
+After the last review's fixes, 22 related suites pass (relays, dead readings, gossip, Call on, the podium), and golden is identical to `baseline_8ceebb0`, twice.
+
 **Not measured:** whole games with a Gainsayer.
 
 **When taking a claim back merges** (`sim/take_back.gd`), it must call `drop_kept` too.

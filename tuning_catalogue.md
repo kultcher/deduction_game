@@ -731,7 +731,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `KILL_IDENTIFIER_ROLES` | `["seer", "augur", "dowser", "diviner", "confessor", "nightwatch", "wakeman"]` | Gifts that can point at the Demon or clear people get one shared bonus on top (Michael, Nov 20; Night Watch added Nov 29 at 3.5 + 1.0 = 4.5). | `sim/evil.gd` |
 | `KILL_IDENTIFIER_BONUS` | `1.0` |  | `sim/evil.gd`, `sim/roles/seer.gd` |
 | `KILL_SPENT_INFO_CLAIM` | `0.0` |  | `sim/evil.gd` |
-| `KILL_GAINSAYER_HELD_SHARE` | `0.5` | A claimed Gainsayer still keeping a fact back, once the town has heard there's more, is worth this share of a claimed Seer to the Demon (Beadle, adopted by Michael, Dec 24; the share is a starting point). | `sim/evil.gd` |
+| `KILL_GAINSAYER_HELD_SHARE` | `0.5` | A claimed Gainsayer still keeping a fact back, once the town has heard there's more, is worth this share of a claimed Seer to the Demon (Beadle, adopted by Michael, Dec 24; the share accepted by him as a starting point, Dec 25). | `sim/evil.gd` |
 | `KILL_GIFT_SPENT` | `-2.0` | Off for someone whose claimed gift is used up for good (Michael, Dec 22): a cost, not a last resort, since a kill still takes away a voice and a vote. Not the Veteran or the Sexton, whose own rules say when they're worth killing (Evil.gift_used_up). | `sim/evil.gd` |
 | `KILL_IMPLICATES_US` | `2.0` |  | `sim/evil.gd` |
 | `KILL_HOSTILITY_SCALE` | `0.8` |  | `sim/evil.gd` |

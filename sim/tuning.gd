@@ -1389,7 +1389,7 @@ class Evil:
 	# readings still scored implicates_us).
 	const KILL_SPENT_INFO_CLAIM = 0.0
 	## A claimed Gainsayer still keeping a fact back, once the town has heard there's more, is worth this share
-	## of a claimed Seer to the Demon (Beadle, adopted by Michael, Dec 24; the share is a starting point).
+	## of a claimed Seer to the Demon (Beadle, adopted by Michael, Dec 24; the share accepted by him as a starting point, Dec 25).
 	const KILL_GAINSAYER_HELD_SHARE = 0.5
 	## Off for someone whose claimed gift is used up for good (Michael, Dec 22): a cost, not a last resort, since
 	## a kill still takes away a voice and a vote. Not the Veteran or the Sexton, whose own rules say when
