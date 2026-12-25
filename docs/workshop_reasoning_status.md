@@ -787,7 +787,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 - **2026-12-24 ("You never left your house"; Michael, Dec 24):** A neighbour who had noticed someone stay in never brought it up when
   that person claimed to have been out. → They say so, before the town or to the player in private, as ordinary testimony. How it's
-  weighed is unchanged. `test_stayed_in`. (#PRNUM)
+  weighed is unchanged. `test_stayed_in`. (#1437)
 - **2026-12-24 (a Lamplighter's own impossible count; Michael, Dec 24):** A good Lamplighter whose count couldn't be true, given
   who it saw out itself, never doubted its gift. → It's now sure its gift was turned that night, and tells the town so with the line
   every gift already has. Other people's word never causes it. `test_own_gift_doubt`.
