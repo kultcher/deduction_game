@@ -26,10 +26,11 @@ passed its own CI and Bailiff's golden check.
 
 **Approved to build:** good people lying, and the Maniac plans.
 
-**Approved to go in (Michael, Dec 25, through Seneschal), one at a time after teamwork 2:**
-- **Evil's bluff rules** (Beadle): the ones under "The decision" in `docs/design/tailored_bluffs.md`, not its sections 1 and 5
-  to 7. One change: the lean away from the Lamplighter beats "at least one night walker" when a real Night Watch is dealt.
-- **Quill's card choices.** May move golden. It can go earlier if it's ready first.
+**After teamwork 2:** Quill's card choices (approved by Michael, Dec 25, through Seneschal). May move golden.
+
+**On hold: evil's bluff rules** (Beadle, `docs/design/tailored_bluffs.md`). Michael approved them on Dec 25, then asked for a
+seven-person recheck first, because an earlier one had evil hanged more often with them. **Don't merge that PR until
+Seneschal passes on his decision.**
 
 **Not cleared to merge or build:** tactical voting (cleared for a test only), and the Workshop's "when a choice will count" rule.
 
