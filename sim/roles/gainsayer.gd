@@ -129,12 +129,12 @@ static func minions_out(w) -> Array:
 	return w.case_script.minions.filter(func(r): return not (str(r) in dealt))
 
 
-## Minion roles dealt at case start. Read on the first night, before any Scion could rise.
+## Minion roles dealt at case start, whenever it's asked: a Scion that has since risen was dealt as the Scion (Bailiff on #1460).
 static func dealt_minions(w) -> Array:
 	var out: Array = []
 	for id in w.initial_minion_ids:
 		if w.by_id.has(id):
-			out.append(str(w.by_id[id].role))
+			out.append("scion" if id == w.scion_rose else str(w.by_id[id].role))
 	return out
 
 
@@ -469,6 +469,7 @@ static func _change_own(w, n, at: int, change: Callable) -> void:
 		var quiet: bool = e.get("quiet", false) and not e.get("heard", false)
 		mind.shadow_hold_own_info(w, n, e, false)
 		change.call()
+		_relist(w, n, e)
 		if not quiet:
 			mind.shadow_hold_own_info(w, n, e, true)
 		return
@@ -476,8 +477,19 @@ static func _change_own(w, n, at: int, change: Callable) -> void:
 	if known:
 		n.ledger.erase(mind.info_eid(n.id, e))
 	change.call()
+	_relist(w, n, e)
 	if known:
 		mind.apply_info(w, n, n, e, 1.0)
+
+
+## The log keeps its own copy of a reading, and the end-of-case list of lies and false readings goes by that: it follows the version told, as
+## Evil._rework_untold's does (Bailiff on #1460).
+static func _relist(w, n, e: Dictionary) -> void:
+	for le in w.dlog.entries:
+		if le["type"] in ["info", "fake_info"] and le["actor"] == n.id and str(le["data"].get("role", "")) == "gainsayer" and not le["data"].get("late", false):
+			le["data"] = e.duplicate(true)
+			le["reason"] = "%s (evil, bluffing gainsayer) prepares: %s [%s]" % [n.name, e.text, str(e.get("why", "")).trim_prefix("evil fabrication: ")] if le["type"] == "fake_info" \
+				else "%s (%s) learns: %s%s" % [n.name, n.role, e.text, "" if e.get("true", true) else "  [FALSE: %s]" % str(e.get("why", ""))]
 
 
 ## Each morning, for every living holder and bluffer (World._day_gifts).
@@ -526,8 +538,8 @@ static func _clear_someone_lesser(w, n) -> void:
 	var was: String = str(e.data.person)
 	_change_own(w, n, at, func():
 		e.data["person"] = ids[0]
-		e["text"] = reading_text(w, e.data, holding(n)))
-	e["why"] = "evil fabrication: named %s, a good soul the Demon has little reason to kill, to look honest" % ids[0]
+		e["text"] = reading_text(w, e.data, holding(n))
+		e["why"] = "evil fabrication: named %s, a good soul the Demon has little reason to kill, to look honest" % ids[0])
 	w.dlog.think(n.id, "lie", "Clears %s instead of %s: a good soul worth less to the Demon." % [w.by_id[ids[0]].name, w.by_id[was].name], {"lie": true, "why": e["why"]})
 
 
@@ -561,9 +573,10 @@ func kill_claim_spent(_w, n) -> bool:
 ## Made on the first night, from what evil knows (Beadle, Dec 24; adopted by Michael). The Minion fact is
 ## always true: evil knows which Minions are in play. The burden is true when the Ill-Omened is in play, since evil
 ## knows who holds it; when it's on the script but not in play, "nobody is Ill-Omened" about half the time (Michael, Dec 25);
-## otherwise a guess, Delusional about half the time (always would give bluffers away), and never a burden a teammate has claimed or means to claim. The person is mostly a trusted
+## otherwise a guess, Delusional about half the time (always would give bluffers away), and never a burden a teammate has claimed or means to claim. The person is mostly a
 ## good soul, only sometimes the Demon (a Demon bluffing it can't name itself), never evil's Demon frame (no
-## evil bluff clears it; Michael, Dec 12). It holds the burden back as often as a real one would.
+## evil bluff clears it; Michael, Dec 12). One the town trusts at first; when it comes out, one the Demon has little reason to kill
+## (_clear_someone_lesser). It holds the burden back as often as a real one would.
 func generate_bluff_reading(w, n, _plan: Dictionary, _s: String, _mate, _asked: Array) -> Dictionary:
 	if w.day != 0:
 		return {}
