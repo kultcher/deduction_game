@@ -318,7 +318,8 @@ func rule_problems() -> Array:
 func jinx_problems() -> Array:
 	var out: Array = JINXES.filter(func(j): return j.roles.all(has)).map(func(j): return "%s and %s can't share a script (%s)." % [display(j.roles[0]), display(j.roles[1]), j.why])
 	if maniac_crowded(town + minions + demons):
-		out.append("%s and two Demons can't share a script (%s)." % [display("maniac"), NOT_YET])
+		# Wording: Michael, Dec 25.
+		out.append("The %s can't share a script with more than one Demon (the townsfolk can't yet reason about them together)." % display("maniac"))
 	return out
 
 

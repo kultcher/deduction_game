@@ -457,7 +457,7 @@ func _breathstealer() -> void:
 	s.demons = ["breathstealer"]
 	check(s.check(7).errors.is_empty(), "a script may pair the two now")
 	s.demons = ["demon", "breathstealer"]
-	check(s.check(7).errors.size() == 1 and ScriptBuilder.jinxed("maniac", ["demon", "breathstealer"]) and ScriptBuilder.jinxed("breathstealer", ["maniac", "demon"]) and not ScriptBuilder.jinxed("breathstealer", ["maniac"]), "but not with a second Demon (%s)" % [s.check(7).errors])
+	check(s.check(7).errors == ["The Maniac can't share a script with more than one Demon (the townsfolk can't yet reason about them together)."] and ScriptBuilder.jinxed("maniac", ["demon", "breathstealer"]) and ScriptBuilder.jinxed("breathstealer", ["maniac", "demon"]) and not ScriptBuilder.jinxed("breathstealer", ["maniac"]), "but not with a second Demon (%s)" % [s.check(7).errors])
 
 
 func _others() -> void:

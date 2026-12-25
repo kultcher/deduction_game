@@ -120,23 +120,27 @@ nights were whose, and what matters is when the killings changed hands:
 - **They change when someone hangs:** that person was probably the Maniac.
 - **The Maniac kills again after a hanging:** the one hanged wasn't it.
 - **Someone wakes silenced on the first morning:** there probably isn't a Maniac, since the Demon keeps home on the first night if there is one.
-- **A bell explains** a visit from the Demon in between, once a Sexton tells of it.
+- **A bell explains** a visit from the Demon in between, once a Sexton tells of it. If they're believed, it clears someone hanged that evening, or restores the case against a
+  Maniac hanged later.
 
 This is public, so it counts once for each person, like a Demon's victim being good. The town keeps one part in twenty of doubt, as it does there. No new value.
 
-**What it does to beliefs.** 41 evenings in 23 towns (seven and ten people, days 3 and 4), judged with the Maniac weighed and without:
+**What it does to beliefs.** 40 evenings in 23 towns (seven and ten people, days 3 and 4), judged with the Maniac weighed and without:
 
 | Who | Believed evil before | With the Maniac weighed |
 |---|---|---|
-| The Demon, the Maniac alive | 39% | 42% |
-| The Maniac, alive | 61% | 62% |
-| Good people, the Maniac alive | 36% | 36% |
-| The Demon, the Maniac hanged | 63% | 63% |
+| The Demon, the Maniac alive | 47% | 51% |
+| The Maniac, alive | 61% | 61% |
+| Good people, the Maniac alive | 32% | 32% |
+| The Demon, the Maniac hanged | 56% | 56% |
 | The Maniac, hanged | 72% | 89% |
-| Good people, the Maniac hanged | 20% | 15% |
+| Good people, the Maniac hanged | 23% | 18% |
 
-- In all 41, the nights people take for the Demon's were its real visits. Nobody hanged was wrongly pointed at by the killings.
-- **Speed:** judging takes about 60% longer on these scripts, and at worst twice as long, with nothing remembered between judgements. Other scripts: nothing.
+- In all 40, the nights people take for the Demon's were its real visits. Nobody hanged was wrongly pointed at by the killings.
+- **Speed:** judging takes about 60 to 75% longer on these scripts, and at worst about twice as long, with nothing remembered between judgements. Other scripts: nothing.
+- **Where the time goes:** nearly all of it is building the movement evidence, which takes about three times as long (13 to 41 thousandths of a second in a town of seven, 24 to
+  77 in one of ten; four towns, one hanging each). It's built again for each different set of nights somebody kept home, three of them after one hanging
+  (`LiveActivityFactors._home_variant`). Scoring the towns takes 15 to 70% longer.
 - **Not measured:** how whole games end.
 
 ## Answers to Quill

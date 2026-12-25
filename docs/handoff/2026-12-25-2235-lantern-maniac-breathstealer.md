@@ -10,12 +10,16 @@ the figures).
 - **The first night:** the Breathstealer visits only if there's no Maniac, and the Maniac keeps home.
 - **One Demon to a script:** a Maniac with two Demons is now refused, since both of these are allowed alone.
 
-**Measured:** 41 evenings in 23 towns. Golden identical to `baseline_5af1ca9`. No new value.
+**Measured:** 40 evenings in 23 towns. Golden identical to `baseline_5af1ca9`. No new value.
 
 **Small calls made on Michael's behalf**
 - The town keeps the same doubt about whose killing it was as it has that a Demon's victim was good (one part in twenty).
 - Marked beside a Breathstealer, the Maniac takes it for its Demon in place of the ordinary one, which nobody marked.
-- The refusal reads "Maniac and two Demons can't share a script (the townsfolk can't yet reason about the two together)." A draft, in the pattern of the approved ones.
+
+**Wording, approved by Michael (Dec 25):** "The Maniac can't share a script with more than one Demon (the townsfolk can't yet reason about them together)."
+
+**For Argon:** the extra time on these scripts is nearly all in building the movement evidence, about three times as long, because `_home_variant` builds it again for each set of
+nights somebody kept home. Figures are in `docs/design/maniac_judge.md`, step 2.
 
 **After the review of #1478**
 - **A believed bell now changes what the killings say of whoever hanged.** The scaling divided the bell's effect away with the public fact. A toll with no other card about that
