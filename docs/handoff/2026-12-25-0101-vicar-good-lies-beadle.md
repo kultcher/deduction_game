@@ -1,8 +1,8 @@
-# Good NPCs lying: Beadle's input
+# Good NPCs lying, the Maniac and the Poisoner: Michael's answers, and Beadle's input
 
 - **Base:** main `00dfb1cc3`
 - **Status:** in progress, waiting on Lantern. Nothing in the design is cleared to build
-- **Next actor:** Lantern (section 11), then Claude-Vicar takes section 12 to Michael
+- **Next actor:** Lantern (section 11), then Claude-Vicar updates the note. Michael has section 13's questions
 
 ## What changed
 
@@ -12,6 +12,13 @@
   and what #1436's night order does to bait.
 - **New question for Michael:** whether evil acts on a role told in private over the public claim. It touches the Dec 23 rule that private
   information gets no special treatment.
+
+**Michael's decisions (Dec 24, through Seneschal):**
+- **Good lies:** evil knows when its own bluffs are claimed; the weaker double claim is fine; readings skew away from incriminating; bait is
+  volunteered; it can be switched off. Section 12 recommends one switch, off by default, on the New Case screen.
+- **The Maniac:** its rules are on the backlog item.
+- **The Poisoner and Demon** choose together: `docs/roles/poisoner.md`, Part 1, "Working with the Demon". Part 3 gets its rows once #1436
+  has merged, since that PR edits the same table.
 
 ## Checked
 
