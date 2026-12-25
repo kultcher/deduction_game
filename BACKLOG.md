@@ -28,7 +28,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 - [Priority (Michael, Dec 23)](#priority-michael-dec-23)
   1. Making more Workshop choices count (on hold)
   2. Count-aware voting, and the vote's presentation *
-  3. Storyteller: tailored evil bluff selection
+  3. Storyteller: tailored evil bluff selection *
   4. Scoring system *
   5. The Brute, merged (held)
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
@@ -115,16 +115,15 @@ Each item goes to Michael through Seneschal before it's built, since some still 
 3. **Storyteller: tailored evil bluff selection** (Michael, Dec 21). The Storyteller chooses evil's
    bluffs to suit the case, instead of leaving them to the deal's draw.
 
-   **Decided (Michael, Dec 23):**
-   - **Friendly:** bluffs that a good gift in play could catch.
-   - **Balanced:** a mix, with at least one that can be caught and one that holds up well.
-   - **Spiteful:** the hardest to catch, with cover for evil's walks, but always at least one that can be caught.
-   - The setting is a lean, not a fixed best set. Evil still chooses who gets which bluff. Forced bluffs in custom games
-     are unchanged.
-   - **The design note is written** ([docs/design/tailored_bluffs.md](docs/design/tailored_bluffs.md)). Building waits for
-     Michael's answers to its questions.
+   **Decided and cleared to build (Michael, Dec 24).** It replaces the Dec 23 directions for Friendly, Balanced and Spiteful.
+   - **The goal** is to help evil, by not giving it bluffs that a good role in play easily counters.
+   - **Every set** has at least one night-walking role, one ongoing-information role and one first-night role, as separate
+     bluffs. Any other is a wildcard.
+   - **Lean away from the Lamplighter bluff when a Night Watch is in play** (about seven times less likely).
+   - **The same on every Storyteller setting,** with no promise that one can be caught.
+   - **Design note:** [docs/design/tailored_bluffs.md](docs/design/tailored_bluffs.md), with what catches each bluff.
 
-   Owner **Beadle** (evil's bluffs), with **Lantern** (the Storyteller's choices). `[decided: direction]`
+   Owner **Beadle**. In progress. `[decided]`
 
 4. **Scoring system** (moved here Dec 24): a score at the end of each case, and why the player lost. **Michael started it on Dec 24.** Herald
    is building the framework: a score screen between the grim reveal and the final tabbed screen, and the score in Past Cases.
