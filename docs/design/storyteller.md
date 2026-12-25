@@ -541,7 +541,7 @@ Most Storyteller choices for Burdens happen at setup. Apply the case script's pl
 
 The Revenant's possession target is a Storyteller choice. The role entries above cover how Poisoner-induced mistakes can affect each gift.
 
-The Poisoner, Brute and Scion have no Storyteller choice: whom they target is the evil NPC's own decision (Beadle's). They have no entries and no Phase 2 batch (Michael, Dec 6). The same goes for the Breathstealer, which becomes an experimental Demon (Michael, Dec 6). The Changeling, now a Default Minion, has no entry yet.
+The Poisoner, Maniac and Scion have no Storyteller choice: whom they target is the evil NPC's own decision (Beadle's). They have no entries and no Phase 2 batch (Michael, Dec 6). The same goes for the Breathstealer, which becomes an experimental Demon (Michael, Dec 6). The Changeling, now a Default Minion, has no entry yet.
 
 ### Revenant
 

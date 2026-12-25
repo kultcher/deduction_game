@@ -339,6 +339,9 @@ Places: %s
 				btn.add_theme_stylebox_override("pressed", UITheme.flat(Color("5e4728"), Color("f0cf82"), 2, 6, 6))
 				btn.add_theme_stylebox_override("hover", UITheme.flat(style_bg.lightened(0.08), Color("f0cf82"), 2, 6, 6))
 				btn.add_theme_font_size_override("font_size", 13)
+				# These cells are dark, and the theme's button lettering is ink for its cream plaques: an unlit trace couldn't be read.
+				for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+					btn.add_theme_color_override(state, UITheme.color("paper"))
 				var n_capture: int = night
 				var c_capture: String = cid
 				btn.pressed.connect(func(): toggle_trace(n_capture, c_capture))

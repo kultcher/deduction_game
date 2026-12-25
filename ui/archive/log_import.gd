@@ -117,6 +117,8 @@ static func scan(path: String) -> Dictionary:
 		if parser.parse(line) != OK or not parser.data is Dictionary:
 			continue
 		var e: Dictionary = Snapshot.plain(parser.data)
+		if ScriptDef.names_old_id(line):
+			e = ScriptDef.with_current_ids(e)
 		if lie and e.get("type") == "think":
 			lies[e.actor] = int(lies.get(e.actor, 0)) + 1
 			if e.data.has("true_role") and e.data.has("bluff"):

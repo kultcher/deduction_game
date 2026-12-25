@@ -26,6 +26,8 @@ None of these is on a built-in script. The names are placeholders.
   out. #1417
 
 ### Evil's behaviour (Beadle)
+- **The Brute is now the Maniac** (Michael), and never shares a script with the Scion. A custom script with both can't be used, and says why.
+  It's still experimental, so normal games don't change. Old saves still load. #1440
 - **The Hexer weighs its victims as every Demon does** (Michael). It counts what evil hears in private and who has turned on
   evil, and spares people evil is framing, keeping poisoned or taking for Delusional. In 24 games each way, the places it
   hexed had someone evil was framing among their regulars 73% of the time, down from 83%. With nobody worth going for, it
@@ -66,6 +68,9 @@ None of these is on a built-in script. The names are placeholders.
   one. #1426
 
 ### What the player sees (Herald, Quill)
+- **A score at the end of each case** (Michael), on its own screen after the grim reveal, and kept in Past Cases. It counts the
+  Demon and Minions hanged, good people alive, your last locked guess, and a few deeds and extras. It shows only what you earned.
+  The points are placeholders. #1427
 - **Raised hands at a vote** (Michael). People who are sure raise a hand before you vote, the rest as the count nears them, and
   about one person a vote wavers. The screen shows hands up beside votes counted. No vote changes. In 87 test votes there were
   about 1.6 early hands each, and none ended in a no. #1390, #1396
@@ -75,12 +80,19 @@ None of these is on a built-in script. The names are placeholders.
   that was a small part of the case. On the same 119 replies, that line drops from 87 to 12. #1400
 - **The lookout and the Night Watch say only what was seen** (Michael). The lookout lists who you saw leave home, then everyone
   on the block you didn't. An empty watch says "I saw nobody", not "nobody stirred". #1399
+- **The day plaque stays clear of the trail** at the top of the screen on a Steam Deck (Michael). In a conversation, the trail used
+  to cover it. #1435
+- **Conversation options stay inside the panel on a Steam Deck** (Michael). Long ones wrap, and the dialogue paper gets shorter
+  when they need the room. #1434
+- **Traces you haven't lit in the Trace Solver can be read.** Their words were dark on near-black. #1445
 
 ### Tests and logs
 - **Four suites that failed on main are fixed.** The game was right in each. #1395, #1397, #1402
 - **A fifth, on how a case holds up on later days, now follows Michael's decision** to leave the case badge as it is. Only the test
   changed. #1430
 - **The play log records each card you hide or bring back,** so a playtest review can tell when a case was put away. #1423
+- **The sweep report shows which good roles counter which bluffs and Minions** (Michael). Its first find: with the bot playing in towns of
+  ten, a Lamplighter bluffer was hanged in 84% of deals with a real Night Watch, and 59% without. #1433
 
 ### Speed (Argon)
 - **Weighing who was out at night reuses more of its work.** Two of three test games ran 3% and 6% faster, and the third was
@@ -90,15 +102,17 @@ None of these is on a built-in script. The names are placeholders.
 - **One night order for every script** (Michael). The Poisoner acts before the Demon, and the Demon avoids killing whoever was just poisoned.
   Augur scripts have most of it already (#1404); the rest follow. The full list is in DESIGN, under "Time". Beadle.
 - **"You never left your house"** is approved to build (Michael). It's testimony: a card for the player, and the town weighs it. Evil may
-  use it to frame a true night walker, but only from day 3, and only if no other sighting of them is public. Beadle, with
-  Herald's lines.
-- **A score at the end of each case** (Michael). The screen and its wording are approved, and the points are placeholders. It shows only what
-  you earned, and "Days to spare" is dropped. Herald.
-- **The conversation buttons that run off the panel on the Steam Deck** are cleared to fix (Michael). Herald.
-- **Evil's bluffs are chosen to help evil** (Michael). Every set will have a night walker, a gift with ongoing readings and one with a
-  first-night reading. The Lamplighter becomes a rare bluff when a Night Watch is in play. The Storyteller's setting makes no
-  difference. Beadle.
-- **The sweep report** gets tables of each bluff, and each Minion, against the good roles in play (Michael). Quill.
+  use it to frame a true night walker, but only from day 3, and only if no other sighting of them is public. Listeners will suspect
+  the witness as well as the accused; Lantern builds that first, then Beadle evil's version. Herald has the lines.
+- **Evil's bluffs are chosen to help evil** (Michael). Every set will have a night walker and a gift with
+  ongoing readings, and will lean towards one with a first-night reading too. The Lamplighter becomes a rare bluff when a Night
+  Watch is in play. The Storyteller's setting makes no difference. Beadle.
+- **The Maniac comes into play** (Michael). It kills in the Demon's place, so that it looks like the Demon early on. The plans for the judge and the
+  trace solver are approved. Quill and Lantern.
+- **The Poisoner and Demon choose their targets together** once they've talked (Michael), and make a known Veteran a priority. Beadle.
+- **Good people may lie tactically** (Michael): a Veteran baiting the Demon, or someone under pressure hiding a valuable gift. Good and
+  evil can each take back a claim once a game, and that's built first. One switch covers it all, off by default. The design is in
+  `docs/design/good_lies.md`. Beadle and Lantern.
 - **More Workshop choices will count** (Michael). The rule is in BACKLOG, and isn't cleared to build.
 
 ## Dec 23, 2026

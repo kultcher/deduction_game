@@ -51,7 +51,7 @@ static func facts(seed_v: int, won: bool, day: int, people: Array, more: Diction
 static func sample() -> Array:
 	return [
 		facts(101, true, 4, [["agnes", "seer", "k2", 0], ["bart", "warden", "", 0], ["greta", "dowser", "", 0], ["edda", "poisoner", "", 3], ["isolde", "demon", "h4", 5]]),
-		facts(102, true, 3, [["agnes", "warden", "k2", 1], ["bart", "seer", "", 0], ["greta", "medium", "", 0], ["edda", "brute", "", 2], ["isolde", "demon", "h3", 9]]),
+		facts(102, true, 3, [["agnes", "warden", "k2", 1], ["bart", "seer", "", 0], ["greta", "medium", "", 0], ["edda", "maniac", "", 2], ["isolde", "demon", "h3", 9]]),
 		facts(103, false, 6, [["agnes", "warden", "k1", 0], ["bart", "seer", "k2", 0], ["greta", "dowser", "h3", 0], ["edda", "poisoner", "", 4], ["isolde", "demon", "", 6]], {"identified": {"demon": true, "minions": false, "counted": true}, "storyteller": "spiteful"}),
 		facts(104, false, 7, [["agnes", "seer", "k1", 0], ["bart", "warden", "", 0], ["isolde", "medium", "h2", 0], ["edda", "poisoner", "", 1], ["greta", "breathstealer", "", 12]], {"script_kind": "dynamic", "storyteller": "friendly"}),
 		facts(101, true, 2, [["agnes", "seer", "", 0], ["bart", "warden", "", 0], ["greta", "dowser", "", 0], ["edda", "poisoner", "", 30], ["isolde", "demon", "h2", 40]]),
@@ -60,7 +60,7 @@ static func sample() -> Array:
 
 ## A full town with everything its details can hold: the widest and longest entry there is.
 static func full_town() -> Dictionary:
-	var big = facts(38229, true, 5, [["agnes", "medium", "k2", 0], ["bart", "nightwatch", "", 0], ["constance", "magistrate", "", 0], ["dorian", "warden", "", 0], ["edda", "poisoner", "", 7], ["fenwick", "brute", "h3", 2], ["greta", "dowser", "", 0], ["hollis", "chronicler", "k4", 0], ["isolde", "demon", "h5", 17], ["jory", "augur", "", 1]],
+	var big = facts(38229, true, 5, [["agnes", "medium", "k2", 0], ["bart", "nightwatch", "", 0], ["constance", "magistrate", "", 0], ["dorian", "warden", "", 0], ["edda", "poisoner", "", 7], ["fenwick", "maniac", "h3", 2], ["greta", "dowser", "", 0], ["hollis", "chronicler", "k4", 0], ["isolde", "demon", "h5", 17], ["jory", "augur", "", 1]],
 		{"script_kind": "dynamic", "storyteller": "spiteful", "favorite": true, "notes": "Edda claims the second night at home, but Bart saw a light. Isolde has told it two ways now. If it's not Fenwick, it's Isolde.", "bluffs": [{"role": "lamplighter", "used_by": ["isolde"]}, {"role": "seer", "used_by": ["edda"]}, {"role": "gravedigger", "used_by": []}]})
 	big.people[2].burden = "marked"
 	big.people[4].guess = "You guessed: Poisoner"
@@ -117,7 +117,7 @@ func _check_record() -> void:
 	check(r.enemy_role.id == "poisoner" and r.enemy_role.hits == 2 and r.enemy_role.games == 3, "Worst Enemy, a role, by loss rate (%s)" % str(r.enemy_role))
 	var turned: Array = []
 	for i in 3:
-		var lost = facts(200 + i, false, 5, [["agnes", "seer", "", 0], ["bart", "warden", "", 0], ["edda", ["poisoner", "brute", "scion"][i], "", 1], ["isolde", "demon", "", 2]])
+		var lost = facts(200 + i, false, 5, [["agnes", "seer", "", 0], ["bart", "warden", "", 0], ["edda", ["poisoner", "maniac", "scion"][i], "", 1], ["isolde", "demon", "", 2]])
 		lost.people[0].evil = true   # turned by the Revenant
 		turned.append(lost)
 	# A loss without the Seer: a role in every case is passed over anyway, which would hide the fault.
