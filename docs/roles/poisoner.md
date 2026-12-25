@@ -43,10 +43,22 @@ town's side in place of evil's.
 - **It ignores a sighting of evil told to the whole town.**
 - **What it hears in private counts just as it would in public,** no more and no less (Dec 23). Told a gift in private, it
   weighs that gift as if it had been claimed before the town. Told a suspicion, a sighting or a reading in private, it
-  ignores it, as it does in public. The same goes for the Demon's kill, by the Demon's own list.
+  ignores it, as it does in public. The same goes for the Demon's kill, by the Demon's own list. The rule is only about whom to
+  target. **Where someone's private claim and public claim differ, evil goes by the private one** (Dec 24; not built).
 - **It can keep a strong gift poisoned instead of having it killed** (Dec 20). A living Seer who misleads is worth
   more to evil than a dead one.
   This covers a Night Watch and a Confessor too (Dec 23), as well as a Seer, Dowser or Magistrate.
+
+## Working with the Demon
+
+*Michael, Dec 24. Not built, except where it says so.*
+
+- **The Demon passes over whoever was just poisoned,** unless its only other choice is someone it expects to survive (being built, #1436).
+- **When the two have talked, they choose their targets together.** For example, they kill the Warden and poison an information role, or poison the
+  Warden and kill the Seer.
+- **Once evil learns of a Veteran, poisoning and killing them on one night is a priority,** so the Veteran doesn't reach the final
+  three or four.
+- **It leans away from people it has learned are tied to the Hexer's cursed place,** if the Hexer has told it.
 
 ## What the town can work out
 

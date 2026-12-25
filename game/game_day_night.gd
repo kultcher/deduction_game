@@ -689,7 +689,7 @@ static func _morning_report(g) -> void:
 			g._narr(held)
 			g._headline("ward", held)
 			var saved = g.w.by_id[save.target]
-			# "An attack", not "the Demon": a Hexer never walks, and a Brute hunts in the Demon's
+			# "An attack", not "the Demon": a Hexer never walks, and a Maniac hunts in the Demon's
 			# place, yet a ward stops either (Michael, Dec 21).
 			GameBoard._facts(g, [{"kind": "scorched_sigil", "source": "evidence", "subject": [saved.id], "target": saved.id, "loc": "home_" + saved.id, "block": saved.home_block, "night": save.night, "day": save.night, "phase": C.NIGHT, "private": true,
 				"text": "You alone found a scorched sigil on %s's door on %s: an attack came to that door on night %d and your ward held." % [saved.name, C.block_name(saved.home_block), save.night]}])

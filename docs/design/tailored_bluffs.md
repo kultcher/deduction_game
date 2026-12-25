@@ -7,17 +7,26 @@ chosen, and are kept for the record.
 ## The decision (Michael, Dec 24)
 
 The goal is to help evil, by not giving it bluffs that a good role in play easily counters.
+<<<<<<< HEAD
 - **Every set has at least one role that walks at night and one with ongoing information,** as separate bluffs. Any other bluff in
   the set is a wildcard.
 - **Lean towards one with first-night information,** by 2.5, about the pull walker cover has. Michael first asked for it in every set, then
   chose the lean from the counts: a seven-person town has three bluffs, so evil could never have been dealt a Martyr, Veteran, Sexton,
   Gravedigger or Executor, and a player could have trusted those claims.
 - **Lean away from the Lamplighter when a Night Watch is in play:** about seven times less likely. Michael called it "honestly the
+=======
+- **Every set has at least one role that walks at night and one with ongoing information,** as separate bluffs.
+- **Lean towards a first-night information role as well,** but don't require one (+2.5 on today's scale, so about 2.7 times likelier).
+  Michael first required it. A 7-person town has only three bluffs, though, so evil there would never get the Martyr, Veteran,
+  Sexton, Gravedigger or Executor. The first four still get rarer there, which Michael accepts.
+- **Lean away from the Lamplighter when a Night Watch is in play:** about seven times less likely (-5). Michael called it "honestly the
+>>>>>>> origin/main
   only super hard counter I can think of". The sweeps agree (Seneschal): it's the only pairing that clearly stands out, with
   82% hanged against 60%.
 - **The same on every Storyteller setting.** Friendly, Balanced and Spiteful no longer differ here.
 - **Dropped:** "always at least one that can be caught". Section 5 shows the deal often couldn't keep it.
 
+<<<<<<< HEAD
 **How it's built**
 - **Walking:** Night Watch, Lamplighter, Medium, Warden, Confessor and Wakeman. Not the Sexton, who walks once.
 - **Ongoing information:** every gift that keeps learning. Not the Executor or Gravedigger, which wait on a death or a hanging.
@@ -25,6 +34,11 @@ The goal is to help evil, by not giving it bluffs that a good role in play easil
 - A role that fits two, like the Lamplighter or Registrar, fills only one.
 - Forced bluffs in custom games stay as they are and count towards the kinds. Evil still chooses who takes which bluff.
 - When the good roles already hold every role of one kind on the script, the nearest set is dealt, and the log says so.
+=======
+**Not covered by the decision** (Claude-Vicar's assumptions, which Seneschal agrees with):
+- Forced bluffs in custom games, and evil choosing who takes which bluff, stay as they are.
+- When the good roles already hold every role of one kind on the script, the set goes without that kind.
+>>>>>>> origin/main
 
 ## 1. The earlier direction (Michael, Dec 23; replaced Dec 24)
 
@@ -81,7 +95,7 @@ and either could be poisoned or Delusional. So even a strong catcher takes some 
 
 ## 4. Cover for evil's walks
 
-- **Who needs it:** the ordinary Demon, Breathstealer and Vindictus, and the Poisoner, Changeling and Brute. The Hexer, the
+- **Who needs it:** the ordinary Demon, Breathstealer and Vindictus, and the Poisoner, Changeling and Maniac. The Hexer, the
   Revenant and a Scion who hasn't risen don't walk.
 - **Good cover every night:** the Night Watch, Wakeman, Lamplighter, Warden, Confessor and Medium. The Lamplighter
   explains being seen anywhere. The Confessor and Warden have to fit one place, and the Medium works only at a

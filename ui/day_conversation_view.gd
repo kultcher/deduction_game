@@ -12,6 +12,7 @@ const CardList = preload("res://ui/card_list.gd")
 const CardFiling = preload("res://ui/fx/card_filing.gd")
 const GameSettings = preload("res://ui/game_settings.gd")
 const HintCaption = preload("res://ui/hint_caption.gd")
+const OptionFit = preload("res://ui/option_fit.gd")
 const Firelight = preload("res://ui/firelight.gd")
 const EXPRESSIONS = VNPortraits.EXPRESSIONS
 const FADE_SECONDS = 0.15
@@ -21,6 +22,11 @@ const REVEAL_PER_SECOND = 90.0
 ## The speaker's name: its size, as a serif size the headline face matches (UITheme.headline_size),
 ## and the rule under it (Michael, Dec 19).
 const NAME_SIZE = 28
+## How much of the panel's height the options have, and how much they may take from the paper above when they need more:
+## on a small screen even the usual ones do.
+const OPTIONS_SHARE = 0.28
+const OPTIONS_SHARE_MOST = 0.42
+const OPTIONS_GAP = 0.02
 const NAME_RULE_SIZE = Vector2(180, 2)
 const NAME_RULE_COLOR = Color("bd8748")
 ## The card a line files, shown on the dialogue paper's lower-right corner (Michael, Dec 20,
@@ -72,6 +78,8 @@ var reveal_hint: Label
 var reveal_position = 0.0
 var reveal_total = 0
 var controls: HFlowContainer
+var paper: PanelContainer             # the dialogue's own sheet, above the options
+var options_scroll: ScrollContainer   # holds the options, in the column beside the portrait
 var action_hint: Label
 var person_id = ""
 var lines: Array = []
@@ -157,11 +165,13 @@ void fragment() {
 	previous_portrait.hide()
 	add_child(previous_portrait)
 	resized.connect(_seat_portrait)
+	resized.connect(func(): _share_height.call_deferred())
 	var bubble = PanelContainer.new()
+	paper = bubble
 	bubble.anchor_left = 0.47
 	bubble.anchor_top = 0.12
 	bubble.anchor_right = 0.98
-	bubble.anchor_bottom = 0.69
+	bubble.anchor_bottom = 0.99 - OPTIONS_SHARE - OPTIONS_GAP
 	var style = StyleBoxFlat.new()
 	style.bg_color = Color("f3e4c2")
 	style.border_color = Color("bd8748")
@@ -209,10 +219,13 @@ void fragment() {
 	_build_card_tag()
 	var control_scroll = ScrollContainer.new()
 	control_scroll.anchor_left = 0.47
-	control_scroll.anchor_top = 0.71
+	control_scroll.anchor_top = 0.99 - OPTIONS_SHARE
 	control_scroll.anchor_right = 0.98
 	control_scroll.anchor_bottom = 0.99
 	control_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# The scrollbar's room is always kept: if it came and went, the options would wrap differently each time and need a
+	# different height, which could go round for ever and crash (Claude-Bailiff on #1434).
+	control_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	add_child(control_scroll)
 	var action_content = VBoxContainer.new()
 	action_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -228,6 +241,37 @@ void fragment() {
 	controls.add_theme_constant_override("h_separation", 6)
 	controls.add_theme_constant_override("v_separation", 5)
 	action_content.add_child(controls)
+	# Before each layout of the options, not after: a button's own width is what stretched it.
+	control_scroll.resized.connect(_fit_controls)
+	controls.child_entered_tree.connect(func(_b): _fit_controls.call_deferred())
+	action_content.minimum_size_changed.connect(_share_height)
+	options_scroll = control_scroll
+
+## An option wider than its column wraps its words, so the longest one can't push the column, and every option after it,
+## off the panel (Michael, Dec 24: the Steam Deck, at its default 125%).
+func _fit_controls() -> void:
+	var room: float = size.x * (options_scroll.anchor_right - options_scroll.anchor_left) - options_scroll.get_v_scroll_bar().get_combined_minimum_size().x
+	if room <= 0.0:
+		return
+	for b in controls.get_children():
+		if b is Button and not b.is_queued_for_deletion():
+			OptionFit.fit(b, room)
+	# A button wrapped in the middle of a layout can keep its old width, past the edge, until the row is laid out again.
+	controls.queue_sort.call_deferred()
+
+
+## The options take the height they need, up to a limit, and the paper has the rest. Where they fit, nothing moves.
+func _share_height() -> void:
+	if size.y <= 0.0:
+		return
+	var need: float = (options_scroll.get_child(0) as Control).get_combined_minimum_size().y
+	# A pixel to spare, so rounding never leaves the options a hair short and brings up the scrollbar.
+	var share: float = clampf((ceilf(need) + 1.0) / size.y, OPTIONS_SHARE, OPTIONS_SHARE_MOST)
+	options_scroll.anchor_top = 0.99 - share
+	paper.anchor_bottom = options_scroll.anchor_top - OPTIONS_GAP
+	card_tag.anchor_top = paper.anchor_bottom
+	card_tag.anchor_bottom = paper.anchor_bottom
+
 
 ## The card tag: hidden until a line files a card. Its corner sits just past the paper's, and up
 ## to CARD_TAG_FAN cards stack behind one another when a line files several.

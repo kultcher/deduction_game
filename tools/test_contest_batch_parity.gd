@@ -156,6 +156,7 @@ func _setup_contest(view: Dictionary, cards: Array) -> Dictionary:
 			by_person[x] = {}
 	var private_ids: Array = cards.filter(func(x): return x.get("known_self", false)).map(func(x): return str(x.get("id", "")))
 	var disproved: Dictionary = Activity._disproved_vouches(view, checked)
+	Activity._answered_walks(checked, disproved)
 	return {
 		"view": view, "ids": ids, "env": env, "cards": cards, "checked": checked,
 		"curse": curse, "profiles": profiles, "guard_items": [],
@@ -235,6 +236,16 @@ func _init() -> void:
 			_card("of", "own_face", "d", "d", 1, "docks", {"hearing_weight": 0.8}),
 		]
 	)
+
+	# 1c. "They never left home", said of someone who had told of a walk (_answered_walks), beside a home alibi of another.
+	var walked: Array = [
+		_card("cw", "claim", "a", "a", -1, "", {"role": "nightwatch"}),
+		_card("rw", "report", "a", "a", 1, "docks", {"role": "nightwatch", "data": {"block": "docks", "seen": ["b"]}}),
+		_card("vw", "alibi", "c", "a", 1, "hill"),
+		_card("hb", "alibi", "b", "b", 1, "docks"),
+	]
+	_check_contest_dispatch("never left, told of a walker", _view(), walked)
+	_check_contest_dispatch("never left, beside an own face", _view(), walked + [_card("of", "own_face", "b", "b", 1, "docks", {"hearing_weight": 0.7})])
 
 	# 2. Night Watch who tells of their own face and is one of the contested tellers.
 	_check_contest_dispatch(

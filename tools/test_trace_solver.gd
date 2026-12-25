@@ -292,6 +292,7 @@ func _test_trace_solver_panel_and_case_view_ui() -> void:
 
 	var cv = CaseView.new()
 	cv.workshop_execute = func(_cmd, _prog): pass
+	cv.theme = UITheme.make()
 	root.add_child(cv)
 	cv.build(UITheme.serif())
 	await process_frame
@@ -306,6 +307,10 @@ func _test_trace_solver_panel_and_case_view_ui() -> void:
 	_check("selection" in cv.trace_solver.legend_label.text and "passer" in cv.trace_solver.intro_label.text, "panel explains that fit depends on selected traces and a trace may be a passer's")
 	cv.trace_solver.toggle_trace(1, t_id)
 	_check(cv.trace_solver.selected_by_night.is_empty() and cv.trace_solver.commit_btn.disabled, "toggling a selected trace again leaves its night empty")
+	# An unlit trace's words must stand out from its dark cell, as a lit one's do (they were ink on near-black).
+	var unlit: Button = cv.trace_solver.matrix_row.find_children("*", "Button", true, false).filter(func(b): return not b.is_queued_for_deletion() and not b.button_pressed)[0]
+	var cell: StyleBoxFlat = unlit.get_theme_stylebox("normal")
+	_check(unlit.get_theme_color("font_color").get_luminance() - cell.bg_color.get_luminance() > 0.5, "an unlit trace's words can be read")
 	cv.trace_solver.toggle_trace(1, t_id)
 	cv.trace_solver._on_commit()
 	await process_frame
