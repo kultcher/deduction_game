@@ -413,6 +413,8 @@ Recency is attention-only (`sim/recency.gd`):
   nights they've told the town they were out, and whether a neighbour has answered it. A neighbour with a real `stayed_in` belief
   for that night answers once, and the town hears it as a window alibi. The judge weighs it as it did before: only how often
   it's said has changed. The made-up alibi below is never used for it.
+  Evil can also make it up of someone good (`evil_plan.stayed_in_frame`, a `stayed_in` belief marked `fake` and `frame`; Michael, Dec 24),
+  once a game; listeners weigh it as any other.
 - **A made-up alibi for the Demon** (`Evil.alibi_lies`; Michael, Dec 12): a Minion home on its
   Demon's block, on a night the Demon went out, may hold a `stayed_in` belief about the Demon that
   never happened (`fake: true`, a window glimpse), on a roll of its Insight times the pressure on the
@@ -790,6 +792,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-25 (evil makes up "You never left your house"; Michael, Dec 24):** The line was always true, so it proved the claimant hadn't been
+  out. → From day 3, evil may say it falsely of someone good. How it's weighed is unchanged (see #1442). `test_stayed_in_frame`. (#PRNUM)
 - **2026-12-24 ("You never left your house"; Michael, Dec 24):** A neighbour who had noticed someone stay in never brought it up when
   that person claimed to have been out. → They say so, before the town or to the player in private, as ordinary testimony. How it's
   weighed is unchanged. `test_stayed_in`. (#1437)

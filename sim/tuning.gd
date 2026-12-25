@@ -1458,7 +1458,7 @@ class Evil:
 	##   priority asks.
 	## - KILL_KEEP_POISONED (the Demon's side, in the kill table above): as strong as sparing a frame.
 	## "You never left your house", made up by an evil neighbour of someone good who told the town they were out (Michael, Dec 24;
-	## StayedIn.framer): the chance each time it could, once a game.
+	## StayedIn.framer): the chance each time it could, once a game (confirmed by Michael, Dec 24: said in 3 of 20 ten-person games).
 	const STAYED_IN_FRAME_CHANCE = 0.5
 	## A reading invented for the dead (Michael, Dec 20; smarter evil 3.3; Evil.dead_invention): when an
 	## evil soul could pass on a reading a dead soul never gave, the chance it does, drawn once per evil
