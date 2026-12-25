@@ -187,7 +187,7 @@ const TIPS = {
 	"circle_person": "Click to see their profile.",
 	"speech_next": "Click to go on.",
 	# The reveal and the cutscenes.
-	"reveal_skip": "Jump to the full grimoire.",
+	"reveal_skip": "Skip the rest of the reveal.",
 	"reveal_details": "The day-by-day record of whom each case and claim swayed.",
 	"cutscene_skip": "Skip the rest of this scene. (Esc does the same.)",
 	# Your suspicions, confirmations and settings.
