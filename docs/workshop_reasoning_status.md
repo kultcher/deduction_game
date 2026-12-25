@@ -28,7 +28,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
 2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209. Reading confirmations, an echo of the hanging and the smaller trust (section 2, memory): 21 December 2026, against `main` after #1229 with `claude/lantern-echo-trust`. Doubt allowances: the watch reports, "I was home" and the summons (section 4): 22 December 2026, against `main` at `6d1a2f22`. What evil has said at this meeting (section 2): 22 December 2026, against `main` after #1262. A “suspicious” case about the listener (section 1): 23 December 2026, against `main` at `59d402bb` with #1296. Evil's inference over an Archivist (section 2): 23 December 2026, against `main` after #1291. Evil's memory of a hinted family (section 2): 23 December 2026, against `main` after #1300. A Warden's saves told to the town (section 2): 23 December 2026, against `main` at `e007299e`. Blaming a stolen face (section 4): 23 December 2026, against `main` at `72715095` with #1316. A Confessor's reading read with its night (section 2): 23 December 2026, against `main` at `40f6acb9`. A Confessor's own summons (section 4): 23 December 2026, against `main` at `14df25fc`. One's own stolen face, and a known dead Changeling (section 4): 23 December 2026, against `main` at `14df25fc`. A witness's own window alibi (section 4): 23 December 2026, against `main` at `97d666b7`. A reading pressed on a nominee
-at the podium (card answers): 24 December 2026, against `c4da6c94`. What evil has been told in private, and who it takes for
+at the podium (card answers): 24 December 2026, against `c4da6c94`. Card picks scored against the truth (section 3; section 2, memory): 25 December 2026, against `main` at `74c6cb19`. What evil has been told in private, and who it takes for
 the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sections 3 and 4): 24 December 2026, against
 `92f47a5a` with #1401. Knowing the Changeling was dead (section 4): 24 December
 2026, against `1a3bdd82` with #1413. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
@@ -273,6 +273,8 @@ Recency is attention-only (`sim/recency.gd`):
   Taking stock (stage 2a) adds "Did we get that right?" about someone hanged: its answer pushes the
   asker's acting view of the dead the same way (`TakingStock.WORD_STOCK`). It doesn't reach the
   living: the acting value isn't what the judge counts the evil from.
+- What a case earned by its picks (section 3) persists the same way, apart from the player's words, since nobody knows of it to cite it: `case_merit`, the latest case per
+  person. It goes when the case is taken back or replaced by a revision.
 - What an NPC has told the player of its own readings persists as a told prefix (`told_readings`)
   plus any reading told out of order (`dialogue_memory["told_player_readings"]`). Since #1077 an
   answer that names someone can draw out one later reading ahead of earlier ones
@@ -494,7 +496,12 @@ Most on-card answers are the player's theory, not evidence:
 - which Town Hall role the player believes is in play;
 - assumed alignments or Marked identity in `positions`.
 
-These affect `CaseEval._theory_fit`, validation, the case signature, and whether the
+**Being right about them counts, since Dec 25** (Michael; `game/card_picks.gd`, [card_choices.md](design/card_choices.md)). When a case is put to the town,
+its picks are scored against the truth, and a good score pushes every listener's acting suspicion of its subject the way the case argues, by up to 0.5 in log-odds.
+It lands after the replies, isn't evidence, and touches neither the judge nor the badge. Lying, Mistaken and Delusional calls are scored too. Why someone was out,
+a Lamplighter's walkers and a Psychologist's false statement aren't.
+
+Otherwise these affect `CaseEval._theory_fit`, validation, the case signature, and whether the
 scoped reply says the conclusion follows only if the player's choices are granted. They do
 not change the evidence posterior or standing suspicion. In particular, the Town Hall
 `in_play_role` answer does not condition the shared belief refresh.
@@ -816,6 +823,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-25 (card picks count when they're right; Michael, Dec 23 to 25):** What the player picked on a card changed nothing anyone believed. → When a
+  case is put to the town, right picks that weren't obvious push its listeners a little further the way it argues, up to as much as telling them your top
+  suspect. Wrong ones only cancel right ones. Nothing shows the player which were right. `test_card_picks`.
 - **2026-12-25 (taking a claim back, the judge's half; Michael, Dec 24):** Someone who changed gifts could only be read as a certain liar. → For whoever
   heard them take the old claim back, that claim and every reading told under it stop asserting anything, and the person looks worse for having lied, not
   guilty. Nobody in the town can do it yet (Beadle's half, behind "Good townsfolk may lie"), so play is unchanged. `test_withdrawn_claims`.

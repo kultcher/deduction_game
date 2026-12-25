@@ -1,0 +1,402 @@
+## The player's picks on a case's cards, scored against the truth (Michael, Dec 23 to 25; docs/design/card_choices.md).
+## A case whose picks are right, and weren't obvious, is heard a little more strongly.
+##
+## - A pick is what the player says a card means: who a reading is about, who holds the gift or burden it names, which Town
+##   Hall role is in play, or a Lying, Mistaken or Delusional call.
+## - It counts only if its card is in the case and the answer makes the case's claim at least RELEVANT_ODDS times as likely.
+## - A right one earns 1 - p and a wrong one loses p, where p is its chance from everything on the player's own board. So
+##   an obvious pick earns next to nothing, and guessing doesn't pay.
+## - The score pushes each listener's acting suspicion of the case's subject, toward evil or good as the case argues, by at most
+##   PUSH. Zero or below does nothing.
+##
+## It's the truth, so the player must not learn it in play: the push lands after the town has answered, and no badge, preview or
+## reply mentions it. Only the dev log does.
+extends RefCounted
+
+const Solver = preload("res://workshop/solver.gd")
+const CaseEval = preload("res://workshop/case_eval.gd")
+const Shared = preload("res://workshop/shared_ledger.gd")
+const Canvas = preload("res://workshop/canvas_model.gd")
+const Challenges = preload("res://workshop/reading_challenges.gd")
+const TimeModel = preload("res://workshop/chronology.gd")
+const Evidence = preload("res://workshop/live_evidence.gd")
+const Assess = preload("res://workshop/live_assessment.gd")
+const Tuning = preload("res://sim/tuning.gd")
+const Mind = preload("res://sim/mind.gd")
+
+## The claims a score can push, and which way. Any other says nothing about whether its subject is good or evil.
+const TOWARD: Dictionary = {"evil": 1.0, "suspicious": 1.0, "demon": 1.0, "good": -1.0}
+
+
+## Case `ded` has just been put to `listeners`, and they've answered.
+static func heard(g, listeners: Array, ded: Dictionary) -> void:
+	var toward: float = float(TOWARD.get(str(ded.get("conclusion", {}).get("type", "")), 0.0))
+	var subject: String = str(ded.get("conclusion", {}).get("a", ""))
+	if toward == 0.0 or not ded.has("workshop_case") or not g.w.by_id.has(subject):
+		return
+	var number: int = int(ded.get("n", 0))
+	var result: Dictionary = _standing(g, ded)
+	if result.is_empty():
+		return
+	var push: float = toward * push_for(float(result.score))
+	var replaced: Array = _versions(g, number)
+	for n in listeners:
+		if n.id == subject:
+			continue
+		var held: Dictionary = n.case_merit.get(subject, {})
+		if push == 0.0:
+			# A case that earned nothing leaves another case's push alone, but not its own earlier version's.
+			if held.is_empty() or not int(held.get("case", 0)) in replaced:
+				continue
+			n.case_merit.erase(subject)
+		else:
+			n.case_merit[subject] = {"push": push, "day": int(g.w.day), "case": number}
+		# An evil listener's goes to its good self, which answers and votes for it as usual.
+		var mind = n.shadow if n.is_evil() else n
+		if mind != null:
+			mind.case_merit = n.case_merit
+			Mind.refresh_beliefs(g.w, mind, " (how well the Demonologist read the cards)")
+
+
+## Case `number` was taken back by `real`, or replaced by a revision they heard.
+static func retract(real, number: int) -> void:
+	for id in real.case_merit.keys():
+		if int(real.case_merit[id].get("case", 0)) == number:
+			real.case_merit.erase(id)
+
+
+static func push_for(score: float) -> float:
+	return Tuning.CardPicks.PUSH * clampf(score / Tuning.CardPicks.FULL_SCORE, 0.0, 1.0)
+
+
+## `words` (Connections.words_push) with what `n` holds from case scores added, each faded to `day`. The two stay apart on the
+## NPC: an answer the player gave is cited and held to, and a score never is.
+static func with_words(n, words: Dictionary, day: int) -> Dictionary:
+	if n.case_merit.is_empty():
+		return words
+	var fade: float = Tuning.Workshop.CONNECTIONS_CASE_FADE
+	var out: Dictionary = words.duplicate(true)
+	for id in n.case_merit:
+		var push: float = float(n.case_merit[id].push) * pow(fade, maxi(0, day - int(n.case_merit[id].day)))
+		if out.has(id):
+			push += float(out[id].get("push", 0.0)) * pow(fade, maxi(0, day - int(out[id].get("day", day))))
+		out[id] = {"push": push, "day": day}
+	return out
+
+
+## The case's score. It's kept from the first time it was put: again, or revised with no new evidence, the score stands, so
+## trying other picks on the same cards gains nothing. New evidence is scored afresh.
+static func _standing(g, ded: Dictionary) -> Dictionary:
+	var number: int = int(ded.get("n", 0))
+	for v in _versions(g, number):
+		if g.pick_scores.has(v) and (v == number or not preload("res://game/game_presentation.gd").new_evidence(g.board[v - 1], ded)):
+			g.pick_scores[number] = g.pick_scores[v]
+			return g.pick_scores[v]
+	var result: Dictionary = score(g, ded.workshop_case)
+	# A case with no picks is remembered too, or its picks could be added once the town had answered it.
+	g.pick_scores[number] = result
+	if not result.picks.is_empty():
+		g.w.dlog.add("card_picks", "player", str(ded.conclusion.get("a", "")), {"card": number, "score": result.score, "picks": result.picks},
+			"Case #%d's picks score %.2f." % [number, result.score])
+	return result
+
+
+static func _versions(g, number: int) -> Array:
+	return preload("res://game/game_presentation.gd")._case_versions(g, number)
+
+
+## {"score", "picks": [{"card", "pick", "right", "p", "odds", "counts"}]} for a compiled Workshop case. `board`: the worlds, when the
+## caller has them already (board_odds, the slow part: 1.5 to 3.5 seconds late in a case).
+static func score(g, value: Dictionary, board: Dictionary = {}) -> Dictionary:
+	var out: Dictionary = {"score": 0.0, "picks": []}
+	var view: Dictionary = preload("res://game/workshop_canvas.gd").view(g)
+	var picks: Array = picks_of(g, view, value)
+	if picks.is_empty():
+		return out
+	if board.is_empty():
+		board = board_odds(g, view, str(value.conclusion.target))
+	if board.is_empty():
+		return out
+	var claim: Callable = _claim(board.view, value.conclusion)
+	for pick in picks:
+		var odds: Dictionary = weigh(board, pick, claim)
+		var counts: bool = float(odds.odds) >= Tuning.CardPicks.RELEVANT_ODDS
+		out.picks.append({"card": pick.card, "pick": pick.says, "right": pick.right, "p": odds.p, "odds": odds.odds, "counts": counts})
+		if counts:
+			out.score += (1.0 - odds.p) if pick.right else -odds.p
+	return out
+
+
+## Every possible world and its weight, from everything on the player's own board, heard by the average listener: {"view", "worlds",
+## "weights"}, or {} when nothing fits.
+static func board_odds(g, view: Dictionary, target: String) -> Dictionary:
+	var PJ = preload("res://game/profile_judge.gd")
+	var usable: Array = view.cards.filter(func(c): return not c.get("unweighable", false) and not c.get("kind", "") in ["opinion", "accusation"]).map(func(c): return c.id)
+	var judged: Dictionary = PJ.judge(g, _whole_board(view, target, usable))
+	if not judged.get("ready", false):
+		# One card nobody can weigh refuses the lot: leave out each that is refused alone.
+		usable = usable.filter(func(id): return Assess.prepare(preload("res://game/workshop_canvas.gd").snapshot(g, _whole_board(view, target, [id]), "", "meeting")).ready)
+		judged = PJ.judge(g, _whole_board(view, target, usable)) if not usable.is_empty() else {}
+		if not judged.get("ready", false):
+			return {}
+	var plan: Dictionary = judged.plan_after
+	var doubt: Dictionary = judged.doubt_after
+	var adj: Dictionary = Shared._doubt_adjusted(plan, {}, doubt.get("pre_eval", {}), doubt.get("full", {}), doubt.get("honest", {}), doubt.get("dishonest", null))
+	var q: Dictionary = Solver.empty_case()
+	q.cards = plan.prepared.case.cards.duplicate()
+	q.conclusion = {"type": "evil", "target": target, "at": adj.view.alignment_epoch}
+	var was: Array = [CaseEval.capture_worlds, CaseEval.captured]
+	CaseEval.capture_worlds = true
+	CaseEval.captured = []
+	var ev: Dictionary = CaseEval.evaluate(adj.view, q, adj.listener)
+	var got: Array = CaseEval.captured
+	CaseEval.capture_worlds = was[0]
+	CaseEval.captured = was[1]
+	if ev.get("impossible", false) or got.is_empty():
+		return {}
+	return {"view": adj.view, "worlds": Solver.universe(adj.view), "weights": got[-1].worlds}
+
+
+## A case against `target` citing `cards`.
+static func _whole_board(view: Dictionary, target: String, cards: Array) -> Dictionary:
+	var m = Canvas.new(view)
+	m.contradiction_links = true  # cards that clash both stay
+	var premise: String = m.add_premise(target, "evil", Vector2.ZERO)
+	for id in m.nodes.keys():
+		if m.nodes[id].kind == "evidence" and m.nodes[id].card in cards:
+			m.connect_cards(id, premise)
+	return m.compile(premise)
+
+
+## A pick's chance, and how many times likelier it makes the claim (its odds with the pick over its odds without knowing).
+static func weigh(board: Dictionary, pick: Dictionary, claim: Callable) -> Dictionary:
+	var total: float = 0.0
+	var claimed: float = 0.0
+	var picked: float = 0.0
+	var both: float = 0.0
+	for i in range(mini(board.weights.size(), board.worlds.size())):
+		var weight: float = board.weights[i]
+		if weight <= 0.0:
+			continue
+		var world: Dictionary = board.worlds[i]
+		var share: float = weight * float(pick.share.call(board.view, world, i))
+		var holds: bool = claim.call(world)
+		total += weight
+		picked += share
+		if holds:
+			claimed += weight
+			both += share
+	if picked <= 0.0 or claimed <= 0.0 or claimed >= total:
+		return {"p": picked / total if total > 0.0 else 0.0, "odds": 0.0}  # it can't move the claim, or be judged
+	var before: float = claimed / (total - claimed)
+	var against: float = picked - both
+	return {"p": picked / total, "odds": 1000.0 if against <= both * 0.001 / before else minf(1000.0, both / against / before)}
+
+
+static func _claim(view: Dictionary, conclusion: Dictionary) -> Callable:
+	var at = conclusion.get("at", view.get("alignment_epoch", ""))
+	var target: String = str(conclusion.target)
+	var position: String = {"good": "good", "demon": "demon"}.get(str(conclusion.type), "evil")
+	return func(world): return Solver.position_holds(view, world, target, position, at)
+
+
+## The case's picks this can judge: [{"card", "says", "right", "share": Callable(view, world, index) -> 0..1}]. `share` is how much of
+## a world agrees with the pick: 1, 0, or a part where several people could equally be the one the reading means.
+## Not judged: why someone was out, whom a Lamplighter counted, which of a Psychologist's statements was false, and a call on a
+## Medium's honest mistake in passing a reading on. The worlds hold none of those.
+static func picks_of(g, view: Dictionary, value: Dictionary) -> Array:
+	var out: Array = []
+	for id in value.get("cards", []):
+		var card: Dictionary = Solver.card_by_id(view, id)
+		if card.is_empty():
+			continue
+		var call: Dictionary = value.get("reading_challenges", {}).get(id, {})
+		var pick: Dictionary = _call(g.w, card, call) if not call.is_empty() else _answer(g.w, card, value.get("answers", {}).get(id, {}))
+		if not pick.is_empty():
+			pick["card"] = id
+			out.append(pick)
+	return out
+
+
+static func _answer(w, card: Dictionary, answer: Dictionary) -> Dictionary:
+	var data: Dictionary = card.get("data", {}) if card.get("data", {}) is Dictionary else {}
+	if card.get("kind", "") == "town_hall":
+		return _town_hall(w, data.get("roles", []), str(answer.get("in_play_role", "")))
+	var named: Array = answer.get("positive", []).filter(func(p): return w.by_id.has(str(p)))
+	if card.get("kind", "") == "event" and card.get("event", "") == "curse":
+		return {} if named.is_empty() else {"says": "%s turned" % named[0], "right": str(w.curse.get("victim", "")) == named[0] if w.curse is Dictionary else false,
+			"share": func(view, world, _i): return 1.0 if world.get("converted", -1) == Solver.person_index(view, named[0]) else 0.0}
+	if card.get("kind", "") != "report" or (named.is_empty() and answer.get("blocks", []).is_empty()):
+		return {}
+	var when: Dictionary = card.get("observed_at", {})
+	match str(card.get("role", "")):
+		"seer":
+			return _seer(w, card, named[0], str(answer.get("registration", "")))
+		"augur":
+			return _each(w, named, "demon", when)
+		"archivist":
+			return _one_of(data.get("pair", []), named[0], func(view, world, p): return Solver.position_holds(view, world, p, "minion"),
+				_dealt_role(w, w.by_id[named[0]]) == str(data.get("role", "")))
+		"chronicler":
+			return _each(w, named, "minion", when)
+		"clerk":
+			var role: String = str(data.get("role", ""))
+			return _one_of(data.get("pair", []), named[0], func(view, world, p):
+				return not TimeModel.evil_at(view, world, p, when) and _claims(w, p) in ["", role], _dealt_role(w, w.by_id[named[0]]) == role)
+		"rumormonger":
+			var burden: String = str(data.get("secret", ""))
+			return {"says": "%s: %s" % [named[0], burden], "right": w.by_id[named[0]].secret_mod == burden,
+				"share": func(view, world, _i): return 1.0 if _holds(view, world, named[0], burden) else 0.0}
+		"dowser", "magistrate", "surveyor":
+			return _registers(w, view_people(w), named, answer.get("marked", []), answer.get("blocks", []), when)
+		"diviner":
+			return _each(w, named, "minion", when)
+	return {}
+
+
+static func view_people(w) -> Dictionary:
+	var homes: Dictionary = {}
+	for n in w.npcs:
+		homes[n.home_block] = homes.get(n.home_block, []) + [n.id]
+	return homes
+
+
+## Everyone named is a Minion, or the Demon.
+static func _each(w, named: Array, what: String, when: Dictionary) -> Dictionary:
+	if what == "demon" and _scion_risen(w, when):
+		return {}
+	return {"says": "%s: %s" % [", ".join(PackedStringArray(named)), what],
+		"right": named.all(func(p): return p in w.initial_minion_ids if what == "minion" else p == _first_demon(w)),
+		"share": func(view, world, _i): return 1.0 if named.all(func(p): return Solver.position_holds(view, world, p, what)) else 0.0}
+
+
+## Exactly one of `pair` is who the reading means: `who`. `could` says whether someone could be.
+static func _one_of(pair: Array, who: String, could: Callable, right: bool) -> Dictionary:
+	return {"says": who, "right": right, "share": func(view, world, _i):
+		var able: Array = pair.filter(func(p): return could.call(view, world, p))
+		return 1.0 / able.size() if who in able else 0.0}
+
+
+## Whom a count found evil: each named, and someone on each block named. One marked as "registered because Marked" was Marked instead.
+static func _registers(w, homes: Dictionary, named: Array, marked: Array, blocks: Array, when: Dictionary) -> Dictionary:
+	var evil: Array = named.filter(func(p): return not p in marked)
+	return {"says": ", ".join(PackedStringArray(named + blocks)),
+		"right": evil.all(func(p): return _evil_then(w, p, when)) and marked.all(func(p): return w.by_id[p].secret_mod == "marked")
+			and blocks.all(func(b): return homes.get(b, []).any(func(p): return _evil_then(w, p, when))),
+		"share": func(view, world, _i):
+			var was_evil := func(p) -> bool: return TimeModel.evil_at(view, world, p, when)
+			var agrees: bool = evil.all(was_evil) and marked.all(func(p): return _holds(view, world, p, "marked")) \
+				and blocks.all(func(b): return homes.get(b, []).any(was_evil))
+			return 1.0 if agrees else 0.0}
+
+
+## Why a Seer's "yes" named `who`. Said without a reason it's taken as the Demon, which is what the reading says.
+static func _seer(w, card: Dictionary, who: String, why: String) -> Dictionary:
+	if _scion_risen(w, card.get("observed_at", {})):
+		return {}
+	var source = w.by_id.get(str(card.get("source", "")))
+	match why:
+		"marked":
+			return {"says": "%s: Marked" % who, "right": w.by_id[who].secret_mod == "marked" and not _first_demon(w) in card.data.pair,
+				"share": func(view, world, _i): return 1.0 if _holds(view, world, who, "marked") else 0.0}
+		"red_herring":
+			# The worlds hold no Red Herring: it's one of the good in the pair, where a good Seer's yes found no Demon.
+			var honest: bool = source != null and not source.is_evil() and source.role == "seer"
+			return _one_of(card.data.pair, who, func(view, world, p): return not TimeModel.evil_at(view, world, p, card.observed_at) \
+				and not TimeModel.evil_at(view, world, str(card.source), card.observed_at) and not card.data.pair.any(func(x): return Solver.position_holds(view, world, x, "demon")),
+				honest and str(source.red_herring) == who and not _first_demon(w) in card.data.pair).merged({"says": "%s: Red Herring" % who}, true)
+	return _each(w, [who], "demon", card.get("observed_at", {}))
+
+
+## Which of two gifts is in play: the one a good soul claims, in worlds where one does, and either in the rest.
+static func _town_hall(w, roles: Array, role: String) -> Dictionary:
+	if role == "" or roles.size() != 2:
+		return {}
+	var other: String = str(roles[0] if str(roles[1]) == role else roles[1])
+	var claimants := func(r: String) -> Array: return w.npcs.filter(func(n): return _claims(w, n.id) == r).map(func(n): return n.id)
+	var mine: Array = claimants.call(role)
+	var theirs: Array = claimants.call(other)
+	var good := func(view, world, ids: Array) -> bool: return ids.any(func(p): return not (world.evil & (1 << Solver.person_index(view, p))))
+	return {"says": "%s in play" % role, "right": w.npcs.any(func(n): return _dealt_role(w, n) == role),
+		"share": func(view, world, _i):
+			var a: bool = good.call(view, world, mine)
+			return 0.5 if a == good.call(view, world, theirs) else (1.0 if a else 0.0)}
+
+
+## A Lying, Mistaken or Delusional call on a reading.
+static func _call(w, card: Dictionary, call: Dictionary) -> Dictionary:
+	var mode: String = Challenges.canonical(call.get("mode", ""))
+	if card.has("relay_source") and str(call.get("attribution", "")) == "transmission":
+		# A Medium lies about what it was told only if it's evil.
+		var medium: String = str(card.relay_source)
+		var at: Dictionary = card.get("relay_observed_at", card.get("observed_at", {}))
+		if mode != "lying" or not w.by_id.has(medium):
+			return {}
+		return {"says": "%s lied" % medium, "right": _evil_then(w, medium, at),
+			"share": func(view, world, _i): return 1.0 if TimeModel.evil_at(view, world, medium, at) else 0.0}
+	var teller: String = str(card.get("source", ""))
+	if not w.by_id.has(teller):
+		return {}
+	var when: Dictionary = card.get("observed_at", {})
+	if mode == "delusional":
+		return {"says": "%s is Delusional" % teller, "right": w.by_id[teller].secret_mod == "delusional",
+			"share": func(view, world, _i): return 1.0 if _holds(view, world, teller, "delusional") else 0.0}
+	var told: Dictionary = _told(w.by_id[teller], card)
+	if told.is_empty() or not mode in ["lying", Challenges.HONEST]:
+		return {}
+	var lying: bool = mode == "lying"
+	var wrong: bool = not bool(told.get("true", true))
+	if card.role == "seer" and bool(card.data.get("yes", false)) and not _scion_risen(w, when):
+		wrong = not _first_demon(w) in card.data.pair  # a Red Herring or a Marked soul makes it wrong too
+	var memo: Dictionary = {}  # what the reading says, world by world: asked once a judgement
+	return {"says": "%s %s" % [teller, "lied" if lying else "was mistaken"],
+		"right": bool(told.get("fake", false)) if lying else (wrong and not told.get("fake", false)),
+		"share": func(view, world, i):
+			if not memo.has("holds"):
+				memo["holds"] = Solver.reading_holds_table(view, card)
+				memo["checked"] = memo.holds.has(0)
+			if TimeModel.evil_at(view, world, teller, when) != lying:
+				return 0.0
+			# The worlds can't check a reading of who walked where: there a lie is as likely as its teller being evil, and an
+			# honest mistake can't be judged.
+			if not memo.checked:
+				return 1.0 if lying else 0.0
+			return 1.0 if i < memo.holds.size() and memo.holds[i] == 0 else 0.0}
+
+
+## The teller's own record of the reading on this card.
+static func _told(n, card: Dictionary) -> Dictionary:
+	var Bridge = preload("res://game/workshop_bridge.gd")
+	for e in n.info_log:
+		if str(e.get("role", "")) == str(card.get("role", "")) and Evidence.normalize_card(Bridge._reading(n.id, e)).id == card.id:
+			return e
+	return {}
+
+
+static func _holds(view: Dictionary, world: Dictionary, id: String, burden: String) -> bool:
+	return str(world.get("modifier", "")) == burden and (int(world.get("holders", 0)) & (1 << Solver.person_index(view, id))) != 0
+
+
+static func _claims(w, id: String) -> String:
+	for i in range(w.public_claims.size() - 1, -1, -1):
+		if str(w.public_claims[i].who) == id:
+			return str(w.public_claims[i].role)
+	return ""
+
+
+static func _dealt_role(w, n) -> String:
+	return "scion" if n.id == w.scion_rose else str(n.role)
+
+
+static func _first_demon(w) -> String:
+	return str(w.scion_rose_from) if w.scion_rose != "" else str(w.demon_id)
+
+
+## Whether a Scion had taken over when the reading was made: the worlds don't follow who the Demon is after that.
+static func _scion_risen(w, when: Dictionary) -> bool:
+	return w.scion_rose != "" and int(when.get("day", 0)) >= int(w.scion_rose_day)
+
+
+static func _evil_then(w, id: String, when: Dictionary) -> bool:
+	var n = w.by_id[id]
+	return id in w.initial_evil_ids or (n.turned and int(when.get("day", 0)) > int(n.turned_day)) or (n.turned and int(when.get("day", 0)) == int(n.turned_day) and str(when.get("phase", "")) == "night")

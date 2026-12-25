@@ -819,7 +819,8 @@ about:
 - A card with no direction falls flat ("I'm not sure what you're trying to prove"), costs
   no question and is logged.
 
-The meeting's `present` is the same act in public.
+The meeting's `present` is the same act in public. There, and on a nomination, a case whose card picks are right and weren't
+obvious is heard a little more strongly (Michael, Dec 25; [card choices](docs/design/card_choices.md)). The player isn't told.
 
 ---
 

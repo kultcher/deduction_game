@@ -173,6 +173,7 @@ static func _workshop_retract(g, number: int, listener_id: String, clear_now: bo
 	var real = g.w.by_id.get(listener_id)
 	if real == null:
 		return
+	preload("res://game/card_picks.gd").retract(real, number)
 	var n = real.shadow if real.is_evil() else real
 	if n == null:
 		return
@@ -662,3 +663,5 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 			GameBoard._facts(g, said.facts)
 		else:
 			g._line(said)
+	# Last, so that no answer gives away whether the player's picks were right (Michael, Dec 24).
+	preload("res://game/card_picks.gd").heard(g, listeners, ded)

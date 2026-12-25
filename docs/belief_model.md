@@ -955,6 +955,8 @@ How the acting value differs (constants in `sim/tuning.gd`):
    the player (`presenter_trust`), faded by `CASE_FADE` a day. It is added after the squash and never
    enters the judge, so a word is never a witness and nothing proves it. Proved and settled people
    keep their value. The latest word about a person replaces an earlier one.
+   What a case earned because the player read its cards right goes the same way (`NPC.case_merit`,
+   `game/card_picks.gd`; Michael, Dec 25): kept apart, added at the push, up to 0.5.
 
 The vote side moved with it, since acting suspicion sits nearer the prior: `VOTE_BASE_NEED`
 0.52 → 0.45, `NOMINATION_BASE` 0.65 → 0.57, `NOMINATION_FLOOR` 0.40 → 0.32 (Beadle). Naming a

@@ -1,0 +1,20 @@
+# Card choices: right picks make a case land harder
+
+**Claude-Quill, Dec 25.** Base: main 74c6cb199. Branch `claude/card-choices`. Status: PR open. Next: Bailiff to review and merge.
+
+**Why:** Michael gave the go on Dec 25 to the rules settled on Dec 24. What the player picks on a card changed nothing until now.
+
+**What changed**
+- `game/card_picks.gd`: when a case is put to the town, its picks are scored against the truth, and a good score pushes everyone who heard it a little further the
+  way the case argues. The rules, the small calls and what it can't judge are in `docs/design/card_choices.md`.
+- The push is kept on each NPC as `case_merit` and added where the player's own words are (`Connections.words_push`). It runs last in `GamePresentation.hear_town`,
+  after every reply.
+- Three constants in `Tuning.CardPicks`: the top push 0.5, the score that earns it 1.0, and how far a pick has to help the claim, 1.5 times.
+
+**Measured** (13 towns of ten at day 3, nobody playing): with every pick right, a true claim gets a push 93% of the time and a false one 56%, and about one good
+voter in nine changes their vote. One hanging in 94 cases changed. Picking at random earns a push on 67% of true claims and 24% of false ones. The tables are in the
+design note.
+
+**Golden is identical.** 17 related suites pass, `test_card_picks` (new) among them. It takes 27 seconds, so it isn't on the fast list.
+
+**Not built:** the reveal line about votes the picks changed. It needs Michael's wording.
