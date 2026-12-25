@@ -510,6 +510,12 @@ func duty_explains_outing(w, n, nd: int) -> bool:
 	return uses_night_duty_alibi(w, n, nd, true)
 
 
+## A made-up reading for a night evil was seen out on `block`, for a claim changed to this gift: one that has it there
+## (Evil.backfill_reading). {} where the gift's ordinary made-up reading says nothing of where it was.
+func bluff_reading_at(_w, _n, _block: String) -> Dictionary:
+	return {}
+
+
 ## Night-whereabouts alibi for a claimant of this role on night `nd`.
 ## Returns `{"handled": true, "line": Dictionary, "fact": Dictionary, "vantage": String, "how": String}` or `{}`.
 func night_duty_alibi(_w, _n, _nd: int, _was_out: bool, _block: String, _mind, _block_name_fn: Callable) -> Dictionary:

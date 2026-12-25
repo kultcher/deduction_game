@@ -1,0 +1,195 @@
+## Taking a public claim back (docs/design/good_lies.md, section 4; Michael, Dec 24): "I said I was the Martyr. I lied. I'm the
+## Seer." Once a game each, before the town, and only with "Good townsfolk may lie" on (World.good_lies). This is the act and
+## its record; what a listener makes of it is the judge's (workshop/withdrawn_claims.gd, Lantern).
+##   - the old gift's readings, told or not, are disowned: nobody goes on repeating or citing them, and what they did to the
+##     town's view of anyone they named is undone;
+##   - whoever hears it holds a "claim_withdrawn" card, and trusts the teller less, the more so if they had acted on the lie;
+##   - the new gift is then claimed as any gift is, with its readings.
+## Evil does it when it has been caught (cornered), and only for a spare gift that explains every night it's known to have been
+## out; otherwise it stands firm. Good people have nothing to take back until they can lie (step 2); the act is the same for them.
+extends RefCounted
+
+const C = preload("res://sim/content.gd")
+const Tuning = preload("res://sim/tuning.gd")
+const Gifts = preload("res://sim/gifts.gd")
+const ValueTally = preload("res://sim/value_tally.gd")
+const Evidence = preload("res://workshop/live_evidence.gd")
+const KIND = "claim_withdrawn"
+
+static func _evil(): return load("res://sim/evil.gd")
+static func _mind(): return load("res://sim/mind.gd")
+static func _meeting(): return load("res://sim/mind_meeting.gd")
+
+static func done(w, id: String) -> bool:
+	return w.claims_withdrawn.any(func(r): return str(r.who) == id)
+
+## The gift `n` would change to at its turn, with why, or {}: {now, why, cause}.
+static func wants(w, n) -> Dictionary:
+	if not w.good_lies or not n.is_evil() or n.turned or n.silenced or not n.claim_public or done(w, n.id):
+		return {}  # a turned soul keeps its own gift as its cover, and it's true
+	if n.id in w.meeting.get("nominated", []) or str(w.meeting.get("block", "")) == n.id:
+		return {}  # just before a vote on them it looks like panic (Beadle; good_lies.md, section 4)
+	var caught: Dictionary = cornered(w, n)
+	if caught.is_empty():
+		return {}
+	var spare: String = spare_gift(w, n)
+	if spare == "":
+		_think_once(w, n, "Caught (%s), but no spare gift explains it: stands by the %s." % [caught.why, C.role_name(n.claimed_role)], caught.cause)
+		return {}
+	# The sharper it is, the sooner it sees it must (good_lies.md: "a cunning evil does it early and a dull one late"): its Insight, a meeting.
+	if n.dialogue_memory.get("take_back_weighed", -1) == w.day:
+		return {}
+	n.dialogue_memory["take_back_weighed"] = w.day
+	if not w.decision_roll(n, "take_back_claim", clampf(float(n.traits.get("insight", 0.5)), 0.0, 1.0), {"cause": caught.cause, "to": spare}):
+		return {}
+	return {"now": spare, "why": caught.why, "cause": caught.cause}
+
+## What has given `n`'s claimed gift the lie before the town, by what the town has been told: {cause, why}, or {}.
+static func cornered(w, n) -> Dictionary:
+	var role: String = str(n.claimed_role)
+	for nd in seen_out(w, n):
+		if not load("res://sim/mind_press.gd").bluff_duty_covers(w, n, role, nd):
+			return {"cause": "seen_out", "why": "seen out on night %d, and the %s stays home" % [nd, C.role_name(role)]}
+	# The real holder has claimed, and the town trusts them more. Not a double claim it chose: there the rival is the point.
+	if str(n.dialogue_memory.get("double_claim", {}).get("role", "")) != role:
+		for id in standing(w).filter(func(pc): return str(pc.role) == role and str(pc.who) != n.id).map(func(pc): return str(pc.who)):
+			var r = w.by_id[id]
+			if r.alive and not r.is_evil() and _evil().public_heat(w, n) > _evil().public_heat(w, r):
+				return {"cause": "real_holder", "why": "%s claims the %s too, and the town believes them" % [r.name, C.role_name(role)]}
+	for e in n.info_log:
+		var named: Array = Gifts.implicated(e) if e.get("shared", false) and not e.get("disowned", false) and str(e.get("role", "")) == role else []
+		if not named.is_empty() and load("res://sim/social.gd")._asserts_evil(e) and named.all(func(id): return _evil().proven_innocent(w, id)):
+			return {"cause": "proven_false", "why": "its reading spoke against %s, now proven good" % w._names(named)}
+	return {}
+
+## The nights before today the town has been told `n` was seen out, each with the block.
+static func seen_out(w, n) -> Dictionary:
+	var out: Dictionary = {}
+	for p in w.npcs:
+		for k in p.told_to:
+			var parts: PackedStringArray = str(k).split(":")
+			if str(k).begins_with("town|sighting:") and parts.size() >= 5 and parts[2] == n.id and int(parts[4]) == C.NIGHT and int(parts[3]) < w.day:
+				out[int(parts[3])] = parts[5] if parts.size() > 5 else ""
+	return out
+
+## A gift from evil's pool that nobody it knows of claims and no teammate means to, and that explains every night it's been
+## seen out. Not one that would have had it away from a window it has told of seeing from.
+static func spare_gift(w, n) -> String:
+	var used: Array = w.evil_plan.get("bluffs", {}).values() + [str(n.claimed_role)]
+	var out: Array = seen_out(w, n).keys()
+	var window: bool = _evil().has_shared_window_sighting(w, n)
+	for role in w.bluffs:
+		if role in used or not _meeting().rival_claimants(w, n, role).is_empty() or (window and (role == "monitor" or C.ROLES[role].get("night_walk", false))):
+			continue
+		if out.all(func(nd): return would_cover(w, n, role, nd)):
+			return role
+	return ""
+
+## Whether `role` would explain a night out, once its story for that night is made up (_new_cover): a Night Watch or a Wakeman goes
+## by its reports, which it hasn't got yet.
+static func would_cover(w, n, role: String, nd: int) -> bool:
+	if role in ["nightwatch", "wakeman"]:
+		return nd >= C.role_def(role).min_gift_day
+	return load("res://sim/mind_press.gd").bluff_duty_covers(w, n, role, nd)
+
+## `n` takes its public claim back before the town and claims `now` instead. Adds the lines and cards.
+static func take_back(w, n, now: String, why: String, lines: Array, facts: Array) -> Dictionary:
+	if not w.good_lies or not n.claim_public or done(w, n.id) or now == n.claimed_role or C.ROLES.get(now, {}).get("align", "") != "good" \
+			or (not n.is_evil() and now != n.role):  # someone good comes back to the truth
+		return {}
+	var was: String = str(n.claimed_role)
+	var hearers: Array = w.living().filter(func(l): return l != n)
+	var rec: Dictionary = {"who": n.id, "was": was, "now": now, "day": w.day, "phase": w.phase, "venue": "meeting", "hearers": hearers.map(func(l): return l.id), "why": why}
+	w.claims_withdrawn.append(rec)
+	# What each hearer had known and done, before anything is undone.
+	var acted: Array = hearers.filter(func(l): return _acted_on(w, l, n, was)).map(func(l): return l.id)
+	_disown(w, n, was)
+	if n.is_evil():
+		_new_cover(w, n, was, now)
+	# PLACEHOLDER wording, for Michael: the claim line that follows names the new gift.
+	lines.append(_mind().say_voiced(n, "take_back_claim", "I told you I was the %s. That wasn't true. I was afraid." % C.role_name(was), {"role": C.role_name(was)}))
+	facts.append(card_of(w, rec))
+	for l in hearers:
+		var known: Dictionary = l.known_claims.get(n.id, {})
+		var knew: bool = str(known.get("role", "")) == now   # told the truth of it in private already
+		if str(known.get("role", "")) == was:
+			l.known_claims.erase(n.id)
+		hear(w, l, rec)
+		if knew or l.is_evil():
+			continue
+		# It costs trust: a flat loss, and as much again from someone who had acted on it. PROPOSED, for Michael.
+		var before: float = float(l.npc_trust.get(n.id, 0.5))
+		ValueTally.set_npc(l, n.id, clampf(before - Tuning.Social.TRUST_ACCUSED_ME * (2.0 if l.id in acted else 1.0), 0.0, 1.0), "took back a claim")
+		w.dlog.add("npc_trust", l.id, n.id, {"from": snappedf(before, 0.01), "to": snappedf(l.npc_trust[n.id], 0.01), "why": "claim_withdrawn", "acted": l.id in acted},
+			"%s trusts %s less: they took back their claim to be the %s%s." % [l.name, n.name, C.role_name(was), ", which %s had acted on" % l.name if l.id in acted else ""])
+	w.dlog.add(KIND, n.id, "", {"was": was, "now": now, "why": why, "acted": acted, "lie": n.is_evil()}, "%s takes back the %s and claims the %s: %s." % [n.name, C.role_name(was), C.role_name(now), why])
+	if n.is_evil():
+		w.dlog.think(n.id, "lie", "Gives up the %s and claims the %s instead: %s." % [C.role_name(was), C.role_name(now), why], {"lie": true, "why": why, "from": was, "to": now})
+	n.claim_public = false
+	n.claimed_role = ""
+	_meeting()._go_public(w, n, lines, facts, true, true, true)
+	return rec
+
+## The card a take-back leaves, stamped with when it was said, whenever it's heard.
+static func card_of(w, rec: Dictionary) -> Dictionary:
+	return {"kind": KIND, "source": rec.who, "subject": [rec.who], "role": rec.was, "now": rec.now, "day": rec.day, "phase": rec.phase,
+		"text": "%s takes back their claim to be the %s." % [w.by_id[rec.who].name, C.role_name(rec.was)]}
+
+## `l` hears of it: the judge's receipt, in the shape agreed with Lantern (#1452).
+static func hear(w, l, rec: Dictionary) -> void:
+	_mind().ledger_hear(w, l, "withdrawn:%s" % rec.who, [], 1.0, [rec.who, -1, "role"], {"kind": KIND, "how": "public", "role": rec.was, "who": rec.who, "workshop_card": Evidence.normalize_card(card_of(w, rec))})
+
+## The claims that still stand: every public claim but those taken back.
+static func standing(w) -> Array:
+	if w.claims_withdrawn.is_empty():
+		return w.public_claims
+	return w.public_claims.filter(func(pc): return not w.claims_withdrawn.any(func(r): return r.who == pc.who and r.was == pc.role and int(pc.day) <= int(r.day)))
+
+## Whether `l` had spoken against, nominated or voted to hang someone a reading told under the old gift pointed at, once it was told.
+static func _acted_on(w, l, n, was: String) -> bool:
+	for i in range(w.public_log.size()):
+		var e: Dictionary = w.public_log[i]
+		if str(e.by) != n.id or str(e.kind) != "reading" or str(e.get("data", {}).get("role", was)) != was:
+			continue
+		for j in range(i + 1, w.public_log.size()):
+			var a: Dictionary = w.public_log[j]
+			if str(a.by) == l.id and str(a.kind) in ["accusation", "nomination", "vote_yes"] and a.subjects.any(func(x): return x in e.subjects):
+				return true
+	return false
+
+## Everything told under the old gift falls. The entries stay, disowned, so the reveal and the player's cards still have them.
+static func _disown(w, n, was: String) -> void:
+	for e in n.info_log:
+		if str(e.get("role", "")) == was and not e.get("disowned", false):
+			e["disowned"] = true
+			e["withdrawn_day"] = w.day
+	# What its readings did to the town's view of whoever they named, for or against (Evil._heat_of).
+	for e in w.public_log:
+		if str(e.by) == n.id and str(e.kind) in ["reading", "clear"]:
+			e["withdrawn"] = true
+
+## Evil's plan moves to the new gift, and its cover mind forgets the old one's readings, as _change_bluff does before a claim.
+static func _new_cover(w, n, was: String, now: String) -> void:
+	w.evil_plan["bluffs"][n.id] = now
+	if n.shadow != null:
+		var s = n.shadow
+		for e in s.info_log:
+			if str(e.get("role", "")) == was:
+				s.ledger.erase(_mind().info_eid(s.id, e))
+		s.info_log = s.info_log.filter(func(e): return str(e.get("role", "")) != was)
+		s.applied_info = s.info_log.size()
+		s.role = now
+		n.shadow_seen["fake"] = n.info_log.size()
+	_evil().backfill_start_reading(w, n, now)
+	# A gift that works every night has a reading for each night gone, there where the town knows it was out.
+	var def = C.role_def(now)
+	if C.has_readings(now) and def.is_ongoing_info() and not C.ROLES[now].get("day", false):
+		var seen: Dictionary = seen_out(w, n)
+		for nd in range(def.min_gift_day, w.day):
+			_evil().backfill_reading(w, n, now, nd, str(seen.get(nd, "")))
+
+static func _think_once(w, n, text: String, cause: String) -> void:
+	var key: String = "take_back_stands:%s" % cause
+	if not n.dialogue_memory.has(key):
+		n.dialogue_memory[key] = w.day
+		w.dlog.think(n.id, "take_back", text, {"cause": cause})

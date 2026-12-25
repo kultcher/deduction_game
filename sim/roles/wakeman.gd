@@ -236,6 +236,10 @@ func _harmless(w, n, block: String) -> Dictionary:
 	return {"entry": _entry(w, g.home_block if block == "" else block, g.id, false), "why": "said it didn't see %s, which harms nobody" % g.id}
 
 
+func bluff_reading_at(w, n, block: String) -> Dictionary:
+	return _harmless(w, n, block)
+
+
 ## Another report from the same walk, for when evil lets up on a frame or won't clear one.
 func bluff_alternatives(w, n, _plan: Dictionary, s: String, _mate, entry: Dictionary) -> Array:
 	var d: Dictionary = entry.get("data", {})

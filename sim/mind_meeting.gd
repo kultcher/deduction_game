@@ -7,6 +7,7 @@
 ## `sim/mind_meeting_base.gd`. `Mind` keeps forwarding wrappers for the main entry points.
 extends "res://sim/mind_meeting_base.gd"
 
+const TakeBack = preload("res://sim/take_back.gd")
 const LampBluff = preload("res://sim/lamp_bluff.gd")
 const PlayerWords = preload("res://sim/player_words.gd")
 const ValueTally = preload("res://sim/value_tally.gd")  # the sweep's source tracker (log-only)
@@ -64,7 +65,11 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		Evil.recheck_lies(w, n)  # and a liar looks again at what it meant to say
 		var reacting: bool = st["reactive"].has(n.id)
 		_rebut_lies(w, st, n, lines, facts)  # a lie about it just told: answered first
-		if not n.claim_public and _public_claim_decision(w, n) != "":
+		# With "Good townsfolk may lie" on, a claim can be taken back for another, once a game (Michael, Dec 24; sim/take_back.gd).
+		var change: Dictionary = TakeBack.wants(w, n) if w.good_lies else {}
+		if not change.is_empty():
+			TakeBack.take_back(w, n, change.now, change.why, lines, facts)
+		elif not n.claim_public and _public_claim_decision(w, n) != "":
 			_public_disclosure(w, n, lines, facts)
 		elif n.claim_public:
 			_public_disclosure(w, n, lines, facts)  # already out: share any new readings
@@ -391,7 +396,7 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 ## reading. Nothing is added to the case board: the answer is bookkeeping (Michael, Dec 12).
 static func _queue_pair_rebuttals(w, st: Dictionary) -> void:
 	for pe in w.public_log:
-		if str(pe.get("kind", "")) != "reading" or not (pe.get("subjects", []) is Array) or pe.subjects.size() != 2:
+		if str(pe.get("kind", "")) != "reading" or pe.get("withdrawn", false) or not (pe.get("subjects", []) is Array) or pe.subjects.size() != 2:
 			continue
 		var ident = pe.get("data", {}).get("reading", null)
 		# Only a reading that points toward evil at both of the pair ("one of them reads as the

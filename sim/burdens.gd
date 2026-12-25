@@ -293,7 +293,7 @@ static func evil_burden_bluff(w, n, kind: String, why: String) -> bool:
 	var p: float = Tuning.Burden.BLUFF_REACTIVE + Tuning.Burden.BLUFF_SILENCE_PER_DAY * silent_days(w)
 	if contested:
 		p *= Tuning.Burden.BLUFF_UNREQUITED_CONTESTED_DAMP
-	if w.public_claims.any(func(pc): return str(pc.get("role", "")) == "rumormonger"):
+	if w.standing_claims().any(func(pc): return str(pc.get("role", "")) == "rumormonger"):
 		p *= Tuning.Burden.BLUFF_RUMORMONGER_DAMP
 	p *= 1.0 - _evil().caution(w, n)
 	var r := RandomNumberGenerator.new()

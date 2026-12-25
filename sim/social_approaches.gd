@@ -300,7 +300,7 @@ static func answer_about_role(w, n, role: String) -> Dictionary:
 		if out:
 			n.pressed_today -= 1  # answer_gift counts the question again
 			return Mind.answer_gift(w, n, maxi(2, Mind._target_tier(w, n)))
-	var public: Array = w.public_claims.filter(func(c): return c["role"] == role and w.by_id[c["who"]].alive).map(func(c): return w.by_id[c["who"]].name)
+	var public: Array = w.standing_claims().filter(func(c): return c["role"] == role and w.by_id[c["who"]].alive).map(func(c): return w.by_id[c["who"]].name)
 	var text = ""
 	var voiced_chunks: Array = []
 	if not public.is_empty():

@@ -269,6 +269,17 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, mate, _asked: Ar
 	return {"entry": entry, "why": why}
 
 
+## Someone good who works or idles on that block, so the summons puts it there.
+func bluff_reading_at(w, n, block: String) -> Dictionary:
+	var C = content()
+	for t in w.shuffled(w.living_good().filter(func(m): return m != n)):
+		for l in [t.work] + t.haunts:
+			if C.LOCATIONS.has(str(l)) and str(C.LOCATIONS[str(l)].get("block", "")) == block:
+				var data: Dictionary = {"target": t.id, "good": true, "loc": str(l)}
+				return {"entry": {"data": data, "text": _spoken_text(data, func(id): return w.by_id[id].name, n.id)}, "why": "vouched for %s, whose place is where it was seen" % t.id}
+	return {}
+
+
 func fake_medium_reading(w, _n, dd, _s: String, _sg, d, _goods: Array, _other: Callable, e: Dictionary, demon_implicated: bool) -> Dictionary:
 	var nm = func(id: String) -> String:
 		return w.by_id[id].name if w.by_id.has(id) else id
