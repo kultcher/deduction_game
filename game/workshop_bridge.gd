@@ -64,6 +64,8 @@ static func capture(g, selected: Array, listener_id: String = "", venue: String 
 		# Only the Demonologist's own view holds the raw watch record. A listener hears it
 		# through day-log receipts cited in a case (watch_log, workshop/location_solver.gd).
 		"watched": g.watched.duplicate(true) if "watched" in g and listener_id == "" else []}
+	if g.w.good_lies:
+		input.rules["good_lies"] = true  # everyone knows the switch is on (docs/design/good_lies.md, section 12)
 	if venue not in ["private", "meeting", "nomination"]:
 		input.issues.append({"code": "invalid_venue", "fact": "", "detail": venue})
 	for n in g.w.npcs:
