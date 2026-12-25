@@ -158,6 +158,7 @@ test_maniac_traces
 test_map_air
 test_map_graveyard
 test_map_lighting
+test_map_mourning
 test_map_return
 test_map_scene_marks
 test_map_shortcuts
