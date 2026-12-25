@@ -77,6 +77,8 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 	var env_in: Array = [ids, view.people, tl.get("deaths", {}), demon_evs, view.get("chronology", {}), float(view.get("confessor_share", 0.0)), view.get("regular_haunts", {}), view.get("script_minions", []), view.get("evil_count", 2), delayed_share, bool(view.get("face_off", false)), view.get("confessor_open"), view.get("confessor_told")]
 	if view.has("faces_end"):
 		env_in.append(["faces_end", view.faces_end, view.get("faces_after", 0.0)])
+	if "maniac" in view.get("script_minions", []):
+		env_in.append(["demons", view.get("script_demons", [])])  # whether a Maniac is weighed by itself sets the other Minions' rate
 	var innocents: Array = face_innocents(view)
 	if not innocents.is_empty():
 		env_in.append(innocents)  # whose glimpse uses up a night's one stolen face (face_used)

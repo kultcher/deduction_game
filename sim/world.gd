@@ -65,6 +65,10 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 	# default (balanced), so other cases stay trace-identical.
 	if storyteller_setting != "balanced":
 		dlog.add("storyteller_setting", "world", "", {"setting": storyteller_setting, "mode": storyteller.mode})
+	# The "Good townsfolk may lie" switch (Michael, Dec 24), so a replay plays by the same rule. Only when it's on, so every
+	# other case stays trace-identical.
+	if good_lies:
+		dlog.add("good_lies", "world", "", {"on": true})
 	# A script that deals one kind of Demon starts declared (game/demon_declaration.gd).
 	var kinds: Dictionary = {}
 	for d in (case_script.demons if not case_script.demons.is_empty() else ["demon"]):

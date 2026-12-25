@@ -446,6 +446,8 @@ func _entry(c: Dictionary) -> Control:
 		_label(line, tag, 14, "red").size_flags_vertical = SIZE_SHRINK_CENTER
 	_label(text, ending_of(c), 16, "ink").autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label(text, "%d townsfolk · %s Storyteller · %s" % [c.people.size(), NewCaseScreen.STORYTELLER_NAMES.get(c.get("storyteller", ""), str(c.get("storyteller", "")).capitalize()), date_of(c.played_at)], 14, "ink_soft")
+	if c.get("good_lies", false):
+		_label(text, NewCaseScreen.GOOD_LIES_NAME, 14, "ink_soft").name = "GoodLies"
 	# Cases finished before scoring, and those read from old logs, have none (Michael, Dec 24).
 	if c.has("score"):
 		var won := _box(left, true, -6)
@@ -594,7 +596,7 @@ func _show_script(c: Dictionary) -> void:
 	popup.add_child(scroll)
 	var box := _box(scroll, true, 10)
 	box.size_flags_horizontal = SIZE_EXPAND_FILL
-	Roles.build_sheet(box, ScriptDef.from_dict(c.script), c.people.size(), c.minions.size(), null, false)
+	Roles.build_sheet(box, ScriptDef.from_dict(c.script), c.people.size(), c.minions.size(), null, false, c.get("good_lies", false))
 	add_child(popup)
 	popup.popup_hide.connect(popup.queue_free)
 	popup.popup_centered(Vector2i(mini(920, int(size.x) - 60), mini(820, int(size.y) - 60)))
