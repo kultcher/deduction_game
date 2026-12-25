@@ -118,7 +118,8 @@ Each item goes to Michael through Seneschal before it's built, since some still 
    **Decided and cleared to build (Michael, Dec 24).** It replaces the Dec 23 directions for Friendly, Balanced and Spiteful.
    - **The goal** is to help evil, by not giving it bluffs that a good role in play easily counters.
    - **Every set** has at least one night-walking role, one ongoing-information role and one first-night role, as separate
-     bluffs. Any other is a wildcard.
+     bluffs. Any other is a wildcard. The first-night role may become a lean instead, "depending on the numbers"; Beadle is
+     counting both.
    - **Lean away from the Lamplighter bluff when a Night Watch is in play** (about seven times less likely).
    - **The same on every Storyteller setting,** with no promise that one can be caught.
    - **Design note:** [docs/design/tailored_bluffs.md](docs/design/tailored_bluffs.md), with what catches each bluff.

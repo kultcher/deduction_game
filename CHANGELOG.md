@@ -95,8 +95,8 @@ None of these is on a built-in script. The names are placeholders.
 - **A score at the end of each case** (Michael). The screen and its wording are approved, and the points are placeholders. It shows only what
   you earned, and "Days to spare" is dropped. Herald.
 - **The conversation buttons that run off the panel on the Steam Deck** are cleared to fix (Michael). Herald.
-- **Evil's bluffs are chosen to help evil** (Michael). Every set will have a night walker, a gift with ongoing readings and one with a
-  first-night reading. The Lamplighter becomes a rare bluff when a Night Watch is in play. The Storyteller's setting makes no
+- **Evil's bluffs are chosen to help evil** (Michael). Every set will have a night walker, a gift with ongoing readings and, as a rule or
+  a lean, one with a first-night reading. The Lamplighter becomes a rare bluff when a Night Watch is in play. The Storyteller's setting makes no
   difference. Beadle.
 - **The sweep report** gets tables of each bluff, and each Minion, against the good roles in play (Michael). Quill.
 - **More Workshop choices will count** (Michael). The rule is in BACKLOG, and isn't cleared to build.
