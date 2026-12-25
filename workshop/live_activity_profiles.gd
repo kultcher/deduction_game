@@ -525,8 +525,9 @@ static func view_face_chance(view: Dictionary, night: int, person: String = "") 
 ## minion roles walks, and any other minion goes out like anyone else
 ## (w/M + (1 - w/M) * the ordinary rate). In thousandths, as the C# kernel receives it. An
 ## unknown script keeps PROFILE_RATES.minion.
+## Where a Maniac is weighed by itself (Maniac.possible), this is any other Minion's rate.
 static func minion_walk_rate(view: Dictionary) -> float:
-	var mins: Array = view.get("script_minions", [])
+	var mins: Array = _other_minions(view)
 	if mins.is_empty():
 		return PROFILE_RATES.minion
 	var w: float = float(mins.filter(func(r): return bool(C.ROLES.get(str(r), {}).get("night_walk", false))).size()) / float(mins.size())
@@ -541,7 +542,7 @@ static func minion_walk_rate(view: Dictionary) -> float:
 ## keeps its holder home is already weighed by the claim's own profile (an honest holder out 1
 ## night in 100, good_walk_chance), so being seen out adds nothing more (Michael, Dec 12, Muse #7).
 static func minion_walk_rate_as_itself(view: Dictionary) -> float:
-	var mins: Array = view.get("script_minions", [])
+	var mins: Array = _other_minions(view)
 	if mins.is_empty() or not ("changeling" in mins):
 		return minion_walk_rate(view)
 	var w: float = float(mins.filter(func(r): return str(r) != "changeling" and bool(C.ROLES.get(str(r), {}).get("night_walk", false))).size()) / float(mins.size())
@@ -549,6 +550,10 @@ static func minion_walk_rate_as_itself(view: Dictionary) -> float:
 
 ## unrequited_claim: a claimed Unrequited holder's visit rate at full belief (FlagClaimWalks).
 const PROFILE_RATES = {"minion": 0.25, "gift": 1.0, "unrequited_claim": 0.55, "ordinary": Tuning.Workshop.STAY_HOME_WALK}
+
+static func _other_minions(view: Dictionary) -> Array:
+	var mins: Array = view.get("script_minions", [])
+	return mins.filter(func(r): return str(r) != "maniac") if mins.size() > 1 and preload("res://workshop/maniac.gd").possible(view) else mins
 
 static func demon_routes(home: String, destination: String) -> Array:
 	var key: String = home + ":" + destination

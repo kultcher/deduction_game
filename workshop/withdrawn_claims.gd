@@ -23,7 +23,7 @@ static func card(e: Dictionary, ids: Array) -> Dictionary:
 
 ## Quotes what these cards take back, in place. Only what was told by then: someone who takes the same gift up again later
 ## is claiming it afresh. Readings are taken back at their source, so one a Medium or a gossip passed on falls too.
-static func apply(cards: Array) -> void:
+static func apply(cards: Array, public_events: Array = []) -> void:
 	for w in cards.filter(func(c): return str(c.kind) == KIND):
 		var then: int = Chronology.tick(w.observed_at)
 		for c in cards:
@@ -33,7 +33,7 @@ static func apply(cards: Array) -> void:
 				c["taken_back"] = w.id
 		# Written on the card, since a judgement may read it without the rest.
 		w.data["harm"] = _touched_someone(w, cards)
-		w.data["excuse"] = _explains_outing(w, cards)
+		w.data["excuse"] = _explains_outing(w, cards, public_events)
 
 ## The public claims this listener knows were taken back, left out.
 static func public_events(events: Array, cards: Array) -> Array:
@@ -61,10 +61,16 @@ static func _touched_someone(w: Dictionary, cards: Array) -> bool:
 	return cards.any(func(c): return str(c.get("taken_back", "")) == str(w.id) and str(c.kind) == "report" \
 		and (Gifts.implicated(c) + Gifts.clears(c)).any(func(x): return str(x) != str(w.source)))
 
-## Whether the old gift kept its holder home and the new one takes them out, when someone had seen them out by then.
-static func _explains_outing(w: Dictionary, cards: Array) -> bool:
-	var walks := func(role: String) -> bool: return bool(C.ROLES.get(role, {}).get("night_walk", false))
-	if str(w.data.now) == "" or walks.call(str(w.data.was)) or not walks.call(str(w.data.now)):
+## Whether someone had seen them out by then, on a night the new gift takes its holder out and the old one didn't. A Medium
+## has nowhere to go until the Demon's first victim is a night dead (Beadle's games, Dec 25: a Medium seen out before that
+## became a Warden).
+static func _explains_outing(w: Dictionary, cards: Array, public_events: Array) -> bool:
+	if str(w.data.now) == "":
 		return false
+	var walks := func(role: String, night: int) -> bool:
+		var gift = C.role_def(role)
+		return gift != null and gift.night_walk and night >= gift.min_gift_day \
+			and (role != "medium" or public_events.any(func(e): return str(e.get("kind", "")) == "demon_death" and int(e.get("at", {}).get("day", -1)) >= 0 and int(e.at.day) < night))
 	return cards.any(func(c): return str(c.get("kind", "")) == "sighting" and not c.get("quoted", false) and str(w.source) in c.get("subjects", []) and str(c.get("source", "")) != str(w.source) \
-		and int(c.get("night", -1)) >= 0 and Chronology.tick(Chronology.statement_time(c)) <= Chronology.tick(w.observed_at))
+		and int(c.get("night", -1)) >= 0 and walks.call(str(w.data.now), int(c.night)) and not walks.call(str(w.data.was), int(c.night)) \
+		and Chronology.tick(Chronology.statement_time(c)) <= Chronology.tick(w.observed_at))

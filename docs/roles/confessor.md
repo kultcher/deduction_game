@@ -1,6 +1,6 @@
 # Confessor
 
-**Status:** first draft, for Michael's comments (Dec 23, 2026). Lantern has checked the judge's lines, and Beadle
+**Status:** reviewed by Michael (Dec 25, 2026): no other issues, and both open questions settled. First drafted Dec 23. Lantern has checked the judge's lines, and Beadle
 evil's side.
 Written by Claude-Vicar.
 
@@ -245,8 +245,10 @@ Medium's 60% are written into the code, not in `tuning.gd`.
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 3 | Not ruled | When the Storyteller isn't leaning evil, a broken Confessor always "forgets" an evil person who hasn't claimed a role, so its reading is right. I'd use the same 60% whether they've claimed or not. | Michael |
-| 4 | Not ruled | It summons at random among the people it hasn't called. A Seer goes for the people it most suspects. I'd leave this: a summons isn't really the Confessor's choice, and it keeps a strong gift in check. | Michael |
+| 3 | A broken Confessor remembers someone evil as good 60% of the time, whether or not they've claimed a role (Michael, Dec 25). | When the Storyteller isn't leaning evil, a broken Confessor always "forgets" an evil person who hasn't claimed a role, so its reading is right. | Beadle |
 
 *Rows 1, 2, 5 and 6 are built (Dec 24): evil can keep a Confessor poisoned; a Minion bluffer blends in (#1394), and a bluffer keeps to its own reading when it answers
 (#1389).*
+
+*Row 4, on whom it summons: it stays random (Michael, Dec 25). A summons isn't really the Confessor's choice, and it keeps a strong gift in
+check.*

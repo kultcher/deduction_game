@@ -202,6 +202,7 @@ static func meeting_press(w, n, lines: Array, facts: Array) -> bool:
 	# testimony turn delivers its facts as the presser's, which a sighting's source rules out.
 	for f in res.get("facts", []):
 		_social().deliver_public_sighting(w, best, f)
+	load("res://sim/stayed_in.gd").answer_now(w, best, lines, facts)  # a watch it has just told of, when a neighbour noticed it stay in
 	return true
 
 ## One refusal on the record (see the header). `claim` is {day, role}.

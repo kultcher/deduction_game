@@ -1,6 +1,6 @@
 # Good NPCs lie tactically (design note)
 
-**Status: approved to build (Michael, Dec 24, 2026), in the order of section 11, taking back a claim first. Step 1 is built (Dec 25): `sim/take_back.gd` and `workshop/withdrawn_claims.gd`.** Section 13 lists
+**Status: approved to build (Michael, Dec 24, 2026), in the order of section 11, taking back a claim first. Nothing is built yet.** Section 13 lists
 what Michael decided. New numbers still go to Michael. Written by Claude-Vicar, with Beadle's and Lantern's input. Facts about today's game were read from the code, not run. What's marked *proposed* is the
 design's working detail, which the leads can adjust as they build. It builds on [secrets_rework.md](secrets_rework.md), sections 2 and 10.1.
 
@@ -82,8 +82,12 @@ note why someone changed their claim. The fourth is that person's word, which a 
 - the real holder has claimed, and most of the town sides with them;
 - or one of its readings has been proven false.
 
-It changes only to a gift that explains what it was caught in: a spare bluff first, then a guess once most of the town has claimed, then rarely a double claim (Michael, Dec 25). Otherwise it stands firm, since a gift that doesn't explain it is
-just another lie. There's usually only one spare. A cunning evil does it early and a dull one late, but not just before a vote on them, when
+**What it changes to, in this order** (Michael, Dec 25, through Seneschal):
+1. its safe spare bluff. There's usually only one;
+2. once most of the town has claimed, a guess at a role nobody it knows of has claimed;
+3. if it's out of other options, a deliberate double claim, at the same small chance it has elsewhere (5% per Minion per game).
+
+A cunning evil does it early and a dull one late, but not just before a vote on them, when
 it looks like panic. It costs evil something real: it gives up its made-up readings, so whoever it framed with them is freed. It
 uses the same words as good, and gets the same one change a game, so neither gives it away.
 
@@ -261,7 +265,7 @@ cases, the game could suggest turning it on. Later, it could be one of the unloc
 case, so it doesn't belong in the general Settings. Past Cases would show it. It has a tooltip explaining what it means, which Herald is
 drafting. Draft name: **"Good townsfolk may lie"**, off or on.
 
-## 13. What Michael decided (Dec 24, through Seneschal)
+## 13. What Michael decided (Dec 24, except where dated, through Seneschal)
 
 1. **One switch** for all of it, off by default, on the New Case screen, with a tooltip explaining what it means (Herald drafts it).
 2. **One change of claim a game each,** for good and evil alike.
@@ -273,5 +277,7 @@ drafting. Draft name: **"Good townsfolk may lie"**, off or on.
 7. **Made-up readings** skew away from incriminating anyone.
 8. **Bait is volunteered.** Safety lies aren't.
 9. **Approved to build in the order of section 11,** taking back a claim first. The switch stays hidden from players until safety lies are in.
+
+10. **What evil changes its claim to:** its safe spare, then a guess at an unclaimed role, then rarely a double claim (Dec 25; section 4).
 
 **Still to approve:** the new numbers. The main one is how often a false claim comes from someone good (section 11).

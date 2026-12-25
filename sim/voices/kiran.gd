@@ -420,6 +420,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. I'd have bet on {seen_block}, myself."],
 	"rebut_seen_out": ["{liar} says {subject} was tucked up at home on {night}. I saw {subject} out at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["Unless I dreamt it, {subject} was out at {seen_block} on {night}."],
+	"rebut_stayed_in": "Odd, {claimant}. I caught you going in on {night}. I seem to have missed you coming out again.",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant} tells a fine story about being out on {night}. I saw them go in, and I never saw them leave. Make of that what you like.",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I'd put my chips on {want}, but they could be the Revenant, and hanging them would turn one of us. Bad odds."],   # Michael, Dec 15
 	"question_suspect": "You've been studying us all with such interest. Turnabout seems only fair: who do you suspect most?",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Is there anyone you're sure is good? I ask on a friend's behalf. Well. On my own.",   # Michael, Dec 17: period form of "asking for a friend"

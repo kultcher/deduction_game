@@ -422,6 +422,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["I think, I'm nearly sure, I saw {subject} at {seen_block} on {night}, not by {claim_block}."],
 	"rebut_seen_out": ["{liar} says {subject} was home on {night}. I hate to say it, but I saw {subject} out at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I might be muddled, but I think {subject} was out at {seen_block} on {night}."],
+	"rebut_stayed_in": "Sorry, {claimant}, but I saw you go in on {night}. I was only closing the shutters. I didn't see you come out again.",   # Michael, Dec 24
+	"stayed_in_doubt": "It's probably nothing, but {claimant} says they were out on {night}, and I saw them go in. I didn't see them come out. I wasn't spying!",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I'd name {want}, honestly, but they could be the Revenant, and then hanging them would turn one of us. I can't risk that."],   # Michael, Dec 15
 	"question_suspect": "You've been watching all of us, haven't you? Sorry, that sounds like an accusation. Who do you suspect most? I'm not trying to trap you.",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Is there anyone you're sure of? I'd like to know whom I can lean on. That sounds needy. It is a bit needy.",

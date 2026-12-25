@@ -14,7 +14,7 @@ static func chain_traces(m, id: String) -> Array:
 	return TraceSolver.evaluate_selection(m.model.view, m.model.nodes[id].get("selected_by_night", {})).get("selected_traces", [])
 
 static func chain_trace_text(m, tr: Dictionary) -> String:
-	var shared: String = " (one of two traces at this scene)" if int(tr.get("scene_trace_count", 1)) >= 2 else ""
+	var shared: String = {1: "", 2: " (one of two traces at this scene)"}.get(int(tr.get("scene_trace_count", 1)), " (one of three traces at this scene)")
 	return "Night %d%s: %s" % [int(tr.get("night", 0)), shared, str(tr.get("text", ""))]
 
 static func unsupported(m, card: Dictionary) -> bool:
@@ -435,6 +435,38 @@ static func circumstantial_layout(m, id: String) -> Dictionary:
 	var h: float = 54.0 + wrapped.size() * 17.0 + 48.0
 	return {"h": h, "lines": wrapped, "incoming_count": incoming.size() + held.size()}
 
+## A Trace Chain's lines on a Maniac script: whose each night is, the hanging the player marked, and who fits which (Michael, Dec 24).
+## The wording is approved (Michael, Dec 24).
+static func _maniac_lines(m, ev: Dictionary) -> Array:
+	var lines: Array = []
+	var mark: Dictionary = {}
+	for h in ev.matrix.hanging_dividers:
+		if h.executed_id == ev.marked_maniac:
+			mark = h
+	var marked_day: int = int(mark.get("exec_day", -1))
+	for col in ev.matrix.columns:
+		var night: int = int(col.night)
+		var on: Array = ev.selected_traces.filter(func(tr): return int(tr.night) == night)
+		if on.is_empty():
+			continue
+		if marked_day >= 0 and night >= marked_day:
+			lines.append("  [Day %d hanging: %s, the Maniac]" % [marked_day, mark.executed_name])
+			marked_day = -1
+		var places: String = "  +  ".join(PackedStringArray(on.map(func(tr): return " · ".join(PackedStringArray(tr.short_locs)))))
+		lines.append("N%d, %s: %s" % [night, "the Maniac" if on.size() == 2 else "the Demon", places])
+		if night in ev.broken_nights:
+			lines.append("  Can't be: the Maniac was already hanged.")
+	if marked_day >= 0:
+		lines.append("  [Day %d hanging: %s, the Maniac]" % [marked_day, mark.executed_name])
+	for side in [["maniac_fit", "maniac_nights", "Maniac's"], ["demon_fit", "demon_nights", "Demon's"]]:
+		if ev[side[1]].is_empty():
+			continue
+		var fits: Array = ev.all_entries.filter(func(e): return e[side[0]] == "matches").map(func(e): return e.name)
+		var maybe: int = ev.all_entries.filter(func(e): return e[side[0]] == "unknown").size()
+		lines.append("Fits the %s: %s%s" % [side[2], ", ".join(PackedStringArray(fits.slice(0, 4))) if not fits.is_empty() else "none confirmed", " · %d ?" % maybe if maybe > 0 else ""])
+	return lines
+
+
 static func trace_chain_layout(m, id: String) -> Dictionary:
 	var node: Dictionary = m.model.nodes[id]
 	var sel_map: Dictionary = node.get("selected_by_night", {})
@@ -444,6 +476,9 @@ static func trace_chain_layout(m, id: String) -> Dictionary:
 	for d in ev.matrix.get("scion_dividers", []):
 		div_nights[int(d.after_night)] = d
 	var sel_traces: Array = ev.get("selected_traces", [])
+	if ev.matrix.maniac_script:
+		lines = _maniac_lines(m, ev)
+		sel_traces = []
 	for i in range(sel_traces.size()):
 		var tr: Dictionary = sel_traces[i]
 		var two_tag: String = " [1/2]" if int(tr.scene_trace_count) >= 2 else ""
@@ -455,7 +490,8 @@ static func trace_chain_layout(m, id: String) -> Dictionary:
 	for pid in ev.get("matches_ids", []).slice(0, 4):
 		fit_names.append(Solver.person_name(m.model.view, pid))
 	var unk_count: int = ev.get("unknown_ids", []).size()
-	lines.append("Fits: " + (", ".join(PackedStringArray(fit_names)) if not fit_names.is_empty() else "none confirmed") + (" · %d ?" % unk_count if unk_count > 0 else ""))
+	if not ev.matrix.maniac_script:
+		lines.append("Fits: " + (", ".join(PackedStringArray(fit_names)) if not fit_names.is_empty() else "none confirmed") + (" · %d ?" % unk_count if unk_count > 0 else ""))
 	var wrapped: Array = []
 	for row in lines:
 		for ln in m._lines(row, m.WIDTH - 32, 13).slice(0, 2):
