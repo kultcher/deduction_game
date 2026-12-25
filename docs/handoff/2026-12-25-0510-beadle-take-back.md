@@ -36,11 +36,19 @@ own label and icon.
 **For baiting (step 4):** Herald has a second set of lines with Michael, for a claim made to draw the Demon. The record will need to say which reason a good speaker had, and evil should
 use either set, or the bait line would prove someone good (Seneschal).
 
+**From review (Bailiff):**
+- **Nobody repeats a reading that was taken back:** the liar and its teammates don't cite or whisper it, and whoever was told it in private forgets the claim and passes nothing on.
+  Every place that cites or passes on a reading asks `Gifts.withdrawn`.
+- **A dead person's reading the liar had passed on still stands.**
+- **It doesn't take the Lamplighter** when it knows of a Night Watch, as for a planned bluff (Michael, Dec 22). A small call.
+- **A reading nobody ever heard** leaves the end-of-case list of lies, as when a planned bluff is dropped.
+- **Someone freed from the Revenant's curse** doesn't get their old memory of the claim back.
+
 **Small calls made on Michael's behalf:** its Insight as the chance each meeting; the town "believing" the real holder means there's been less public talk against them.
 
-**Measured:** `test_take_back` (26 checks, real deals). 19 related suites pass. Golden is identical to `baseline_8ceebb0` with the switch off, twice.
+**Measured:** `test_take_back` (41 checks, real deals). 19 related suites pass. Golden is identical to `baseline_8ceebb0` with the switch off, twice.
 
-**Counted with the switch on, before main was last merged in, when it could take only a spare,** in 50 whole games with nobody playing the Demonologist (20 with ten people, 30 with seven):
+**Counted with the switch on, before main was last merged in and before the review's fixes, when it could take only a spare,** in 50 whole games with nobody playing the Demonologist (20 with ten people, 30 with seven):
 - Evil was caught out this way, every time by being seen out at night, in 18 games.
 - **It took a claim back in only 2,** both in seven-person towns: a Dowser and a Medium became Wardens. Neither was hanged, and evil won both.
 - In 17 (one of those 2 among them) someone evil had no spare gift that explained the night, and stood firm. 10 of the 20 who did were hanged.

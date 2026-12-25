@@ -43,6 +43,11 @@ static func identity(teller_id: String, e: Dictionary) -> Dictionary:
 	cleared.sort()
 	return {"role": str(e.get("role", "")), "src": teller_id, "made": int(e.get("day", -1)), "against": against, "for": cleared}
 
+## Whether its teller has taken this one back with the claim it was told under (sim/take_back.gd). Nobody cites it, passes it on or
+## answers for it again (Bailiff on #1468). Apart from "disowned", which also marks what someone said while turned.
+static func withdrawn(e: Dictionary) -> bool:
+	return e.has("withdrawn_day")
+
 ## People the reading points toward evil.
 static func implicated(e: Dictionary) -> Array:
 	var d: Dictionary = e.get("data", {})

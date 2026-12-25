@@ -296,6 +296,7 @@ static func restore_pre_turn_snapshot(w, n) -> void:
 				_mind().hear_claim(w, n, who_id, role_id, Tuning.Mind.PUBLIC_CLAIM_HEARING_WEIGHT, "public")
 	for rec in w.claims_withdrawn:  # and what was taken back before them while they were turned
 		if n.id in rec.hearers:
+			load("res://sim/take_back.gd").forget(w, n, rec)  # its own copies, from before (Bailiff on #1468)
 			load("res://sim/take_back.gd").hear(w, n, rec)
 	var prev_shared: Dictionary = snap.get("shared_readings", {})
 	for p in w.npcs:

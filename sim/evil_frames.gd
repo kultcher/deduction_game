@@ -268,7 +268,7 @@ static func called_as(w, id: String) -> String:
 	for m in w.evil_team():
 		for i in range(m.info_log.size()):
 			var e: Dictionary = m.info_log[i]
-			if not e.get("fake", false) or not id in Gifts.implicated(e):
+			if not e.get("fake", false) or not id in Gifts.implicated(e) or Gifts.withdrawn(e):
 				continue
 			if not e.get("shared", false) and not Evil._lie_committed(m, i):
 				continue

@@ -88,6 +88,10 @@ static func next_gift(w, n) -> Dictionary:
 static func _fits(w, n, role: String) -> bool:
 	if role in w.evil_plan.get("bluffs", {}).values() + [str(n.claimed_role)] or C.ROLES.get(role, {}).get("align", "") != "good":
 		return false
+	# Not the Lamplighter once it knows of a Night Watch, who could show its counts wrong, as for a planned bluff (Michael, Dec 22; Bailiff on #1468).
+	var Lamp = load("res://sim/lamp_bluff.gd")
+	if role == Lamp.OLD and Lamp.learned_of(w, n, Lamp.RIVAL) != "":
+		return false
 	if (role == "monitor" or C.ROLES[role].get("night_walk", false)) and _evil().has_shared_window_sighting(w, n):
 		return false
 	return seen_out(w, n).keys().all(func(nd): return would_cover(w, n, role, nd))
@@ -149,7 +153,7 @@ static func take_back(w, n, now: String, why: String, lines: Array, facts: Array
 	var rec: Dictionary = {"who": n.id, "was": was, "now": now, "day": w.day, "phase": w.phase, "venue": "meeting", "hearers": hearers.map(func(l): return l.id), "why": why, "how": how}
 	w.claims_withdrawn.append(rec)
 	# What each hearer had known and done, before anything is undone.
-	var acted: Array = hearers.filter(func(l): return _acted_on(w, l, n, was)).map(func(l): return l.id)
+	var acted: Array = hearers.filter(func(l): return _acted_on(w, l, n)).map(func(l): return l.id)
 	_disown(w, n, was)
 	if n.is_evil():
 		_new_cover(w, n, was, now)
@@ -162,8 +166,7 @@ static func take_back(w, n, now: String, why: String, lines: Array, facts: Array
 	for l in hearers:
 		var known: Dictionary = l.known_claims.get(n.id, {})
 		var knew: bool = str(known.get("role", "")) == now   # told the truth of it in private already
-		if str(known.get("role", "")) == was:
-			l.known_claims.erase(n.id)
+		forget(w, l, rec)
 		hear(w, l, rec)
 		if knew or l.is_evil():
 			continue
@@ -185,6 +188,14 @@ static func card_of(w, rec: Dictionary) -> Dictionary:
 	return {"kind": KIND, "source": rec.who, "subject": [rec.who], "role": rec.was, "now": rec.now, "day": rec.day, "phase": rec.phase,
 		"text": "%s takes back their claim to be the %s." % [w.by_id[rec.who].name, C.role_name(rec.was)]}
 
+## What `l` had been told of the old gift in private: the claim is forgotten, and its readings aren't passed on (Bailiff on #1468).
+static func forget(_w, l, rec: Dictionary) -> void:
+	if str(l.known_claims.get(rec.who, {}).get("role", "")) == str(rec.was):
+		l.known_claims.erase(rec.who)
+	for h in l.hearsay:
+		if str(h.get("kind", "")) == "reading" and str(h.get("from", "")) == str(rec.who) and h.get("entry") is Dictionary and str(h.entry.get("role", "")) == str(rec.was):
+			h.entry["withdrawn_day"] = int(rec.day)
+
 ## `l` hears of it: the judge's receipt, in the shape agreed with Lantern (#1452).
 static func hear(w, l, rec: Dictionary) -> void:
 	_mind().ledger_hear(w, l, "withdrawn:%s" % rec.who, [], 1.0, [rec.who, -1, "role"], {"kind": KIND, "how": "public", "role": rec.was, "who": rec.who, "workshop_card": Evidence.normalize_card(card_of(w, rec))})
@@ -196,10 +207,10 @@ static func standing(w) -> Array:
 	return w.public_claims.filter(func(pc): return not w.claims_withdrawn.any(func(r): return r.who == pc.who and r.was == pc.role and int(pc.day) <= int(r.day)))
 
 ## Whether `l` had spoken against, nominated or voted to hang someone a reading told under the old gift pointed at, once it was told.
-static func _acted_on(w, l, n, was: String) -> bool:
+static func _acted_on(w, l, n) -> bool:
 	for i in range(w.public_log.size()):
 		var e: Dictionary = w.public_log[i]
-		if str(e.by) != n.id or str(e.kind) != "reading" or str(e.get("data", {}).get("role", was)) != was:
+		if str(e.kind) != "reading" or not _own_reading(n, e):
 			continue
 		for j in range(i + 1, w.public_log.size()):
 			var a: Dictionary = w.public_log[j]
@@ -207,16 +218,27 @@ static func _acted_on(w, l, n, was: String) -> bool:
 				return true
 	return false
 
+## Whether this public event is `n`'s own reading being told, or whom one cleared: not a dead person's that it passed on (Bailiff on #1468).
+static func _own_reading(n, e: Dictionary) -> bool:
+	return str(e.by) == n.id and str(e.kind) in ["reading", "clear"] and not e.get("data", {}).get("relayed", false)
+
 ## Everything told under the old gift falls. The entries stay, disowned, so the reveal and the player's cards still have them.
 static func _disown(w, n, was: String) -> void:
 	n.dialogue_memory.erase("gainsayer_held")  # a Gainsayer's kept fact falls with the rest
-	for e in n.info_log:
+	for i in range(n.info_log.size()):
+		var e: Dictionary = n.info_log[i]
 		if str(e.get("role", "")) == was and not e.get("disowned", false):
+			# One nobody ever heard isn't a lie told, for the end-of-case list, as when a planned bluff is dropped (MindMeeting._change_bluff).
+			if e.get("fake", false) and not e.get("shared", false) and not _evil()._lie_committed(n, i):
+				for le in w.dlog.entries:
+					if le["type"] == "fake_info" and le["actor"] == n.id and str(le["data"].get("role", "")) == was and str(le["data"].get("text", "")) == str(e.get("text", "")) \
+							and int(le["data"].get("day", -1)) == int(e.get("day", -1)):
+						le["type"] = "fake_info_dropped"
 			e["disowned"] = true
 			e["withdrawn_day"] = w.day
 	# What its readings did to the town's view of whoever they named, for or against (Evil._heat_of).
 	for e in w.public_log:
-		if str(e.by) == n.id and str(e.kind) in ["reading", "clear"]:
+		if _own_reading(n, e):
 			e["withdrawn"] = true
 
 ## Evil's plan moves to the new gift, and its cover mind forgets the old one's readings, as _change_bluff does before a claim.

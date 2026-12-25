@@ -418,7 +418,7 @@ static func rumor_showed_omen(w) -> bool:
 		if str(e.get("kind", "")) != "reading" or not w.by_id.has(e["by"]):
 			continue
 		for ie in w.by_id[e["by"]].info_log:
-			if ie.get("role", "") == "rumormonger" and ie.get("shared", false) and str(ie.get("data", {}).get("secret", "")) == "ill_omened":
+			if ie.get("role", "") == "rumormonger" and ie.get("shared", false) and not Gifts.withdrawn(ie) and str(ie.get("data", {}).get("secret", "")) == "ill_omened":
 				return true
 	return false
 

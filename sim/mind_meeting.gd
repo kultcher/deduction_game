@@ -207,7 +207,7 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 			for x in accused:
 				if x == l.id or not w.by_id.has(x):
 					continue
-				var clears_x: bool = l.info_log.any(func(e): return not e.get("shared", false) and x in Gifts.clears(e))
+				var clears_x: bool = l.info_log.any(func(e): return not e.get("shared", false) and x in Gifts.clears(e) and not Gifts.withdrawn(e))
 				if clears_x:
 					trigger = 3
 					subject = x
@@ -665,7 +665,7 @@ static func _offer_late(w, n, src, e: Dictionary, lines: Array, facts: Array, li
 	if lie_why == "":
 		apply_info(w, n, src, e, Tuning.Meeting.LATE_RELAY_TELLER_MARK, "", false, true)  # evil knows its invention false
 	Evil.note_told_town(w, src_id, e)  # the town has now heard that night's reading, true or not
-	w.public_event("reading", Gifts.implicated(e), n.id, {"reading": Gifts.identity(src_id, e)})
+	w.public_event("reading", Gifts.implicated(e), n.id, {"reading": Gifts.identity(src_id, e), "relayed": true})  # the dead's, not its own (TakeBack._own_reading)
 	if lie_why != "":
 		w.dlog.think(n.id, "lie", "Told the town the late %s's %s reading, which they never gave: %s." % [src.name, rn, lie_why], {"lie": true, "use": "dead_invention", "route": "meeting", "dead": src_id})
 	else:
@@ -720,7 +720,7 @@ static func _answer_relay(w, n, src, e: Dictionary, contest: Dictionary, lines: 
 		Social.dead_reading_swap(w, c, n.id, src, e)  # it keeps its own and doubts the teller
 	if not n.is_evil():
 		Social.dead_reading_swap(w, n, c.id, src, alt)  # the teller, told otherwise, doubts the answer
-	w.public_event("reading", Gifts.implicated(alt), c.id, {"reading": Gifts.identity(src.id, alt)})
+	w.public_event("reading", Gifts.implicated(alt), c.id, {"reading": Gifts.identity(src.id, alt), "relayed": true})
 	if bool(contest.get("evil", false)):
 		w.dlog.think(c.id, "lie", "Answered %s before the town with a reading the late %s never gave: %s." % [n.name, src.name, str(contest.get("why", ""))],
 			{"lie": true, "use": "relay_contest", "dead": src.id, "teller": n.id})
@@ -1129,7 +1129,7 @@ static func _bare_for_evil(w, n, t) -> bool:
 ## Evil: an unshared fake reading of theirs that points at t, or {}.
 static func _unshared_fake_on(n, t_id: String) -> Dictionary:
 	for e in n.info_log:
-		if e.get("fake", false) and not e.get("shared", false) and not e.get("quiet", false) and t_id in Gifts.implicated(e):
+		if e.get("fake", false) and not e.get("shared", false) and not e.get("quiet", false) and t_id in Gifts.implicated(e) and not Gifts.withdrawn(e):
 			return e
 	return {}
 
@@ -1144,7 +1144,7 @@ static func _heard_reading(w, n, eid: String) -> Dictionary:
 	var src = w.by_id[parts[1]]
 	for e in src.info_log:
 		if info_eid(src.id, e) == eid:
-			return {} if e.get("shared", false) else {"src": src, "entry": e}
+			return {} if e.get("shared", false) or Gifts.withdrawn(e) else {"src": src, "entry": e}
 	var kc_readings: Array = n.known_claims.get(src.id, {}).get("readings", [])
 	for re in kc_readings:
 		if info_eid(src.id, re) == eid:

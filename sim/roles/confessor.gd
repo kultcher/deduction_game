@@ -272,7 +272,9 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, mate, _asked: Ar
 ## Someone good who works or idles on that block, so the summons puts it there.
 func bluff_reading_at(w, n, block: String) -> Dictionary:
 	var C = content()
-	for t in w.shuffled(w.living_good().filter(func(m): return m != n)):
+	# Each soul once, as for its nightly ones.
+	var named: Array = n.info_log.filter(func(e): return str(e.get("role", "")) == "confessor").map(func(e): return str(e.get("data", {}).get("target", "")))
+	for t in w.shuffled(w.living_good().filter(func(m): return m != n and not (m.id in named))):
 		for l in [t.work] + t.haunts:
 			if C.LOCATIONS.has(str(l)) and str(C.LOCATIONS[str(l)].get("block", "")) == block:
 				var data: Dictionary = {"target": t.id, "good": true, "loc": str(l)}

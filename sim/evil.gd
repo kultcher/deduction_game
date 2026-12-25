@@ -363,7 +363,7 @@ static func _frame_scores(w, kind: String, cur: String) -> Dictionary:
 		var lie_fit = 0.0
 		for m in team:
 			for e in m.info_log:
-				if e.get("fake", false) and e.get("shared", false) and g.id in Gifts.implicated(e):
+				if e.get("fake", false) and e.get("shared", false) and g.id in Gifts.implicated(e) and not Gifts.withdrawn(e):
 					var ek: String = EvilFrames.entry_frame_kind(e)
 					if ek == kind or ek == "either":
 						fit += Tuning.Evil.SCAPEGOAT_FAKE_INFO_FIT
@@ -977,7 +977,7 @@ static func told_town_against(w, n, target: String) -> bool:
 	if not n.is_evil() or not n.claim_public:
 		return false
 	for e in n.info_log:
-		if e.get("fake", false) and target in Gifts.implicated(e) and told_town(w, n.id, int(e.get("day", -1)), str(e.get("role", ""))):
+		if e.get("fake", false) and target in Gifts.implicated(e) and not Gifts.withdrawn(e) and told_town(w, n.id, int(e.get("day", -1)), str(e.get("role", ""))):
 			return true
 	return false
 
@@ -3256,7 +3256,7 @@ static func street_story_fits(n, sighting: Dictionary) -> bool:
 ## This member's own made-up reading of the given gift for night nd ({} if none).
 static func _own_fake_reading(n, nd: int, role: String) -> Dictionary:
 	for e in n.info_log:
-		if e.get("fake", false) and e.get("role", "") == role and e.get("day", -1) == nd:
+		if e.get("fake", false) and e.get("role", "") == role and e.get("day", -1) == nd and not Gifts.withdrawn(e):
 			return e
 	return {}
 
@@ -3306,11 +3306,11 @@ static func _bluff_reason_options(w, n, t) -> Array:
 	var opts: Array = []
 	for e in n.info_log:
 		var d: Dictionary = e["data"]
-		if e.get("fake", false) and e["shared"] and t.id in Gifts.implicated(e):
+		if e.get("fake", false) and e["shared"] and t.id in Gifts.implicated(e) and not Gifts.withdrawn(e):
 			opts.append(OWN_READING_REASON)
 	for mt in mates(w, n):
 		for e in mt.info_log:
-			if e.get("fake", false) and e["shared"] and t.id in Gifts.implicated(e):
+			if e.get("fake", false) and e["shared"] and t.id in Gifts.implicated(e) and not Gifts.withdrawn(e):
 				opts.append("%s's reading pointed at them" % mt.name)
 	for k in w.evil_plan["fake_sightings"]:
 		var fs = w.evil_plan["fake_sightings"][k]
@@ -3378,7 +3378,7 @@ static func vote_cooloff(w, nominator_id: String, target_id: String) -> float:
 static func scapegoat_readiness(w, n, t) -> Dictionary:
 	var room: float = room_heat(w, t)
 	var pocket: float = 0.0
-	var has_unshared_fake: bool = n.info_log.any(func(e): return e.get("fake", false) and not e.get("shared", false) and t.id in Gifts.implicated(e))
+	var has_unshared_fake: bool = n.info_log.any(func(e): return e.get("fake", false) and not e.get("shared", false) and t.id in Gifts.implicated(e) and not Gifts.withdrawn(e))
 	var has_fake_sighting: bool = false
 	for k in w.evil_plan.get("fake_sightings", {}):
 		var fs = w.evil_plan["fake_sightings"][k]
@@ -3406,7 +3406,7 @@ static func omen_push_heat(w, n, t) -> Dictionary:
 			continue
 		h += _heat_of(e, t.id) * pow(HEAT_FADE, w.day - e["day"])
 	h = clampf(h, 0.0, 1.0)
-	var framed: bool = n.info_log.any(func(e): return e.get("fake", false) and not e.get("shared", false) and t.id in Gifts.implicated(e))
+	var framed: bool = n.info_log.any(func(e): return e.get("fake", false) and not e.get("shared", false) and t.id in Gifts.implicated(e) and not Gifts.withdrawn(e))
 	for k in w.evil_plan.get("fake_sightings", {}):
 		var fs = w.evil_plan["fake_sightings"][k]
 		if fs is Dictionary and fs.get("who", "") == t.id:

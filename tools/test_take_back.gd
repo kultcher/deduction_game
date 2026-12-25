@@ -4,6 +4,8 @@
 ##     nominated, and stands firm with no such spare;
 ##   - it also does when the real holder has claimed and is believed, but not over a double claim it chose;
 ##   - the old readings fall, for whoever they named too, and the old gift is no longer claimed by anyone;
+##   - nobody cites, whispers or passes on a reading taken back, not even in the same turn; one from the dead that it relayed stands;
+##   - it doesn't take the Lamplighter knowing of a Night Watch;
 ##   - whoever hears it trusts the teller less, the more so if they had acted on the lie, and holds the judge's card.
 ## Real deals found by their cast and evil's own pool of bluffs. The claims, the sighting and the draws are made here, and say so.
 ##   godot --headless --path . --script res://tools/test_take_back.gd
@@ -14,6 +16,8 @@ const Evil = preload("res://sim/evil.gd")
 const TakeBack = preload("res://sim/take_back.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const Social = preload("res://sim/social.gd")
+const Gifts = preload("res://sim/gifts.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var checks := 0
@@ -123,6 +127,9 @@ func _run() -> void:
 	check(TakeBack.wants(w, m).is_empty() and TakeBack.take_back(w, m, f.was, "again", [], []).is_empty(), "never a second time")
 
 	_real_holder(f.seed)
+	_proven_false(f.seed)
+	_not_repeated(f.seed)
+	_lamplighter(f.seed)
 
 ## With no spare: a guess once most of the town has claimed, and a double claim on its rare roll (Michael, Dec 25).
 func _guess(w, m) -> void:
@@ -189,3 +196,84 @@ func _real_holder(seed_v: int) -> void:
 	check(str(TakeBack.cornered(w, m).get("cause", "")) == "real_holder", "one the town believes does")
 	m.dialogue_memory["double_claim"] = {"day": 2, "rival": g.id, "role": f.was}
 	check(TakeBack.cornered(w, m).is_empty(), "but not over a double claim it chose")
+
+## Its own reading, told to the town, spoke against someone since proven good. Injected: a Seer claim in place of the deal's
+## bluff, the reading, and the proof.
+func _proven_false(seed_v: int) -> void:
+	var f: Dictionary = _deal(seed_v)
+	var w = f.g.w
+	var m = f.m
+	var x = w.living_good()[0]
+	m.claimed_role = "seer"
+	m.info_log.append(_yes("seer", x.id, w.living_good()[1].id, 1, true))
+	check(TakeBack.cornered(w, m).is_empty(), "a reading against someone doesn't corner it while they may be evil")
+	var y = w.living_good()[1]
+	for n in [x, y]:
+		w.public_event("ward_announced", [n.id], n.id, {"night": 1})   # the Demonologist's ward, told to the town, proves them
+	check(str(TakeBack.cornered(w, m).get("cause", "")) == "proven_false", "once they're proven good it does")
+
+## A made-up reading in `role` against `a`, as a Seer's "yes" is: the pool's gifts differ in whom they can name, so the shape is a Seer's.
+func _yes(role: String, a: String, b: String, night: int, shared: bool) -> Dictionary:
+	return {"role": role, "day": night, "data": {"pair": [a, b], "yes": true}, "text": "test", "fake": true, "true": false, "shared": shared, "why": "evil fabrication: test"}
+
+## Injected: a made-up Seer claim in place of the deal's bluff, one reading told and one kept, one told in private to a good person, and a
+## dead person's reading it had passed on.
+func _not_repeated(seed_v: int) -> void:
+	var f: Dictionary = _deal(seed_v)
+	var w = f.g.w
+	var m = f.m
+	var goods: Array = w.living_good()
+	var x = goods[0]
+	var friend = goods[1]
+	var other = goods[2]
+	m.claimed_role = "seer"
+	w.evil_plan.bluffs[m.id] = "seer"
+	w.public_claims = [{"day": 1, "who": m.id, "role": "seer"}]
+	var told: Dictionary = _yes("seer", x.id, other.id, 0, true)
+	var kept: Dictionary = _yes("seer", x.id, other.id, 1, false)
+	m.info_log = [told, kept]
+	w.dlog.add("fake_info", m.id, "", kept, "prepares")
+	Social._deliver(w, m, friend, {"kind": "reading", "entry": kept, "about": "", "from": m.id, "key": "reading:1:seer"})
+	w.public_event("reading", [x.id], m.id, {"reading": Gifts.identity("nobody", told), "relayed": true})
+	w.public_event("reading", [x.id], m.id, {"reading": Gifts.identity(m.id, told)})
+	check(Evil.OWN_READING_REASON in Evil._bluff_reason_options(w, m, x) and not MindMeeting._unshared_fake_on(m, x.id).is_empty(), "before, it can cite its readings")
+	check(friend.known_claims.has(m.id) and friend.hearsay.any(func(h): return h.kind == "reading" and h.from == m.id), "and the one it told has them to pass on")
+	m.npc_trust[other.id] = 0.95   # injected: close enough to confide
+	m.traits["privacy"] = 0.0
+	check(_passes(w, m, other, "seer") > 0, "and it would whisper the one it kept")
+	TakeBack.take_back(w, m, f.spare, "test", [], [])
+	check(not Evil.OWN_READING_REASON in Evil._bluff_reason_options(w, m, x) and MindMeeting._unshared_fake_on(m, x.id).is_empty(), "after, it cites neither")
+	var mate = w.evil_team().filter(func(e): return e != m)[0]
+	check(not Evil._bluff_reason_options(w, mate, x).any(func(o): return m.name in str(o)), "nor does a teammate")
+	check(_passes(w, m, other, "seer") == 0, "it doesn't whisper them")
+	check(str(friend.known_claims.get(m.id, {}).get("role", "")) != "seer", "whoever it told forgets the claim")
+	check(_passes(w, friend, other, "seer") == 0 and not Social._gossip_items(w, friend).any(func(it): return it[0] == "hearsay" and str(friend.hearsay[it[1]].get("from", "")) == m.id), "and passes nothing on, to anyone or to the player")
+	var own: Array = w.public_log.filter(func(e): return e.kind == "reading" and e.by == m.id and x.id in e.subjects)
+	check(own.any(func(e): return e.data.get("relayed", false) and not e.get("withdrawn", false)) and own.any(func(e): return e.get("withdrawn", false)), "a dead person's reading it passed on still stands")
+	check(w.dlog.entries.any(func(e): return e.type == "fake_info" and e.actor == m.id and int(e.data.get("day", -1)) == 1 and str(e.data.get("role", "")) == "seer"), "one it told somebody stays on the end-of-case list")
+	# Freed from the curse, someone gets their old memory back: the claim was taken back meanwhile. Injected.
+	friend.known_claims[m.id] = {"role": "seer", "readings": [kept.duplicate(true)]}
+	TakeBack.forget(w, friend, w.claims_withdrawn[0])
+	check(not friend.known_claims.has(m.id), "an old memory of the claim goes too")
+
+## How often, over many tries, `s` would pass `l` a reading in that gift.
+func _passes(w, s, l, role: String) -> int:
+	var n := 0
+	for i in range(150):
+		var it = Social._pick_item(w, s, l)
+		if it is Dictionary and str(it.get("kind", "")) == "reading" and str(it.get("entry", {}).get("role", "")) == role:
+			n += 1
+	return n
+
+func _lamplighter(seed_v: int) -> void:
+	var f: Dictionary = _deal(seed_v)
+	var w = f.g.w
+	var m = f.m
+	# Injected: caught out on night 1, the Lamplighter as its one spare, and later a good Night Watch's claim.
+	_seen_out(w, m, "docks")
+	w.bluffs = ["lamplighter"]
+	check(TakeBack._fits(w, m, "lamplighter"), "it can take the Lamplighter")
+	var g = w.living_good()[0]
+	FixtureSeeds.inject_claim(g, "nightwatch", true, "a Night Watch evil knows of")
+	w.public_claims.append({"day": 1, "who": g.id, "role": "nightwatch"})
+	check(not TakeBack._fits(w, m, "lamplighter"), "but not knowing of a Night Watch (Michael, Dec 22)")
