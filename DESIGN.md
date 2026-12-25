@@ -135,7 +135,8 @@ it means the game must teach its own way of thinking and make evidence very read
   11. People learn what they saw from windows and in the street.
   - **Who steers around whom** (Michael, Dec 24: "We can just invert who steers around who"): the Demon passes over whoever was just
     poisoned, where the Poisoner used to avoid the Demon's victim (`Evil.choose_kill_target`). The exceptions are a suspected
-    Veteran who hasn't been attacked yet, whom the two agree beforehand to poison and kill; an Augur the Demon has worked out; and when nobody else is left.
+    Veteran who hasn't been attacked yet, whom the two agree beforehand to poison and kill; an Augur the Demon has worked out; and when nobody else is left, or everyone else would survive the
+    attack as far as it knows (Michael, Dec 24): an unattacked Veteran, or someone the Demonologist promised to ward.
     If the bell stopped the poison, there's nobody to pass over. A Hexer's victim is drawn from its hexed place, so it can still
     be the one just poisoned.
   - **Readings come before the kill** (`C.INFO_BEFORE_KILL`, true; false gives BotC's kill-first order). Our dead can't

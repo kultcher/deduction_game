@@ -89,7 +89,8 @@ the Poisoner:
 **The Demon can still kill the person just poisoned** when:
 - they're a suspected Veteran who hasn't been attacked: the two agree beforehand that the Poisoner breaks the gift and the Demon kills them;
 - they're an Augur the Demon has worked out (Michael, Dec 23);
-- nobody else is left to kill;
+- nobody else is left to kill, or the only others are people it expects to survive (Michael, Dec 24): an unattacked Veteran, or someone
+  the Demonologist promised to ward;
 - the Demon is a Hexer, whose victim is drawn from its hexed place.
 
 **A few gifts work differently:**

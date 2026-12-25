@@ -151,6 +151,16 @@ func _veterans() -> void:
 	FixtureSeeds.inject_claim(v, "veteran")
 	Evil.add_intel(w, w.demon(), "threat", v.id, 6.0, "test")
 	check(Evil._veteran_to_break(w) == v.id, "a claimed Veteran not yet attacked is one to break")
+	# Nobody else left but that Veteran: the Demon kills the poisoned one after all (Michael, Dec 24). Injected: the rest gone.
+	var gone: Array = w.living_good().filter(func(m): return not (m in [s, v]))
+	for m in gone:
+		m.alive = false
+	check(Evil.choose_kill_target(w) == s.id, "left with them and a Veteran who'd survive, it kills the one just poisoned")
+	Evil.note_player_offer(w, w.demon(), "ward", gone[0].id)
+	gone[0].alive = true
+	check(Evil.choose_kill_target(w) == s.id, "or someone the player has promised to ward")
+	gone[1].alive = true
+	check(Evil.choose_kill_target(w) != s.id, "but not with anyone else to kill")
 	w.demon().role = "breathstealer"
 	v.breath_doom_night = w.day
 	check(Evil._veteran_to_break(w) != v.id, "but not one a Breathstealer has already marked")
