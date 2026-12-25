@@ -1077,7 +1077,7 @@ static func ensure_scapegoat(w) -> void:
 
 # ---------------------------------------------------------------- what evil knows
 
-## Record something an evil member knows. kind: threat | walker | player_suspects | hex (about nobody: the place is `loc`)
+## Record something an evil member knows. kind: threat | walker | player_suspects | hex, hex_plan (about nobody: the place is `loc`)
 static func add_intel(w, m, kind: String, about: String, score: float, why: String, extra: Dictionary = {}) -> void:
 	var key = "%s:%s:%s" % [kind, about, why]
 	if m.intel.has(key) and (kind != "threat" or score <= float(m.intel[key]["score"])):
@@ -1098,6 +1098,9 @@ static func _stronger_threat(incoming: Dictionary, existing: Dictionary) -> bool
 
 ## Two evil members pool what they know (a meeting, a whisper, or the first night).
 static func share_intel(w, a, b, how: String) -> void:
+	for x in [a, b]:
+		if C.is_day_demon(str(x.role)):
+			C.role_def(str(x.role)).name_plan(w, x, load("res://sim/evil.gd"))   # it says where tomorrow's hex will be
 	var gave_a = 0
 	var gave_b = 0
 	for k in a.intel:
@@ -2268,7 +2271,7 @@ static func _veteran_to_break(w) -> String:
 			best = n.id
 	return best if best != "" and believed_veteran(w, w.by_id[best]) and not (best in w.evil_plan["failed"]) else ""
 
-## Where the Poisoner `m` has been told the Hexer laid today's hex, or "" (Michael, Dec 24). Nothing while a Maniac hunts in
+## Where the Poisoner `m` has been told the Hexer laid today's hex, or else where it said it would, or "" (Michael, Dec 24). Nothing while a Maniac hunts in
 ## the Hexer's place, as the hex kills nobody then.
 static func told_of_hex(w, m) -> String:
 	if C.role_def("maniac").is_active_hunter(w, w.living_with_role("maniac")):
@@ -2277,7 +2280,7 @@ static func told_of_hex(w, m) -> String:
 		var it: Dictionary = m.intel[k]
 		if str(it.get("kind", "")) == "hex" and int(it.get("day", -1)) == w.day:
 			return str(it.get("loc", ""))
-	return ""
+	return C.role_def("daykiller").plan_for(m, w.day)   # or, unless it's heard better, where it was to be
 
 ## Whether `m` would expect good soul `n` among a place's people, by what it knows itself (Michael, Dec 24): n works there, m
 ## knows it for n's haunt, or m has seen n there. Never n's true haunts.
@@ -2353,7 +2356,7 @@ static func choose_poison_target(w) -> String:
 			observed.erase(id)  # never in the running tonight
 	w.observe_ranked(m, "poison_ranking", observed, best, Tuning.Evil.POISON_NOISE)
 	w.dlog.think(m.id, "poison_choice", "Poisoner targets %s (score %.2f)%s." % [best, best_s,
-		" (blind guess on the first night)" if w.day == 0 else ""], {"scores": scores})
+		" (blind guess on the first night)" if w.day == 0 else ""], {"scores": scores, "hexed": hexed})
 	return best
 
 static func note_kill_result(w, target: String, outcome: String) -> void:

@@ -384,7 +384,10 @@ class Roles:
 		# Nov 10: in a free phase it may go where its preferred target is working; hexing with
 		# the Demonologist watching and fewer than three others there for cover is less likely
 		# (never in the evening of a day it hasn't hexed yet).
-		"seek_target_chance": 0.35, "watched_penalty": 0.3, "cover_needed": 3}
+		"seek_target_chance": 0.35, "watched_penalty": 0.3, "cover_needed": 3,
+		# The place it told its own it would hex (Michael, Dec 24): the chance it goes there in each free part of the day, and how
+		# much likelier it is to lay the hex there, or less likely elsewhere before the evening.
+		"plan_keep_chance": 0.7, "plan_lean": 0.25}
 
 	const REVENANT = {
 		"place_totem_probs": [0.45, 0.6, 1.0],

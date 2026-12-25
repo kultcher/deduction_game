@@ -3,7 +3,9 @@
 ## there".
 ##   - the note passes only as evil's others do, by talking; without a talk since the hex, the Poisoner doesn't know;
 ##   - it leans away from people it would expect there itself, never by their true haunts;
-##   - a preference: a strong target still wins; and yesterday's hex counts for nothing.
+##   - a preference: a strong target still wins; and yesterday's hex counts for nothing;
+##   - "have the Hexer share its plans for the *next* day? It doesn't 100% have to hold to those plans, but they can give a lean":
+##     talking, it names tomorrow's place, leans to it, and may change its mind.
 ## The deal is found by its cast alone.
 ##   godot --headless --path . --script res://tools/test_hex_shared.gd
 extends SceneTree
@@ -82,9 +84,31 @@ func _run() -> void:
 		n.claimed_role = ""
 	FixtureSeeds.inject_claim(f.works, "seer", true, "the claim alone is what's weighed")
 	check(Evil.choose_poison_target(w) == f.works.id, "a claimed Seer there is still its choice")
+	# The next day's plan, named in the same talk.
+	var Hex = C.role_def("daykiller")
+	var plan: String = Hex.plan_for(hx, 3)
+	check(plan != "" and plan == Hex.plan_for(p, 3), "talking, it also says where it means to lay tomorrow's: %s" % plan)
 	w.day = 3
-	check(Evil.told_of_hex(w, p) == "", "yesterday's hex counts for nothing")
+	check(Evil.told_of_hex(w, p) == plan, "which is what the Poisoner goes by that night; yesterday's hex counts for nothing")
+	hx.busy_with = ""
+	for ph in [C.MORNING, C.EVENING]:
+		w.phase = ph
+		w.decision_draw_override = func(_d, _p, _who, _t, _target, _event, _draw, _n): return 0.0
+		check(Hex.free_location(w, hx, "home", Evil) == plan, "the Hexer leans to the place it named")
+	w.decision_draw_override = func(_d, _p, _who, topic, _target, _event, _draw, _n): return 0.999
+	w.phase = C.MORNING
+	check(Hex.free_location(w, hx, "home", Evil) == "home", "but may change its mind")
+	w.decision_draw_override = Callable()
+	# Where it really lays it, heard, replaces the plan. Injected: another place.
+	var other: String = Hex.PUBLIC.filter(func(x): return x != plan)[0]
+	Evil.add_intel(w, hx, "hex", "", 0.0, "hexed elsewhere", {"loc": other})
+	check(Evil.told_of_hex(w, p) == plan, "a change of mind it hasn't passed on isn't known")
+	Evil.share_intel(w, hx, p, "test talk")
+	check(Evil.told_of_hex(w, p) == other, "and once passed on, it replaces the plan")
+	w.day = 5
+	check(Evil.told_of_hex(w, p) == "", "with neither a hex nor a plan for the day, it knows nothing")
 	w.day = 2
+	w.phase = C.EVENING
 	# A Maniac hunting in the Hexer's place leaves the hex nobody to kill. Injected: another Minion's role.
 	var mn: Array = w.evil_team().filter(func(m): return m != hx and m != p)
 	if not mn.is_empty():

@@ -47,25 +47,63 @@ func free_location(w, dk, idle: String, evil) -> String:
 	var C = content()
 	if dk.role != id or not dk.alive or dk.hex_day == w.day or w.day < 1:
 		return idle
+	# It leans towards the place it told its own it would hex today (Michael, Dec 24: "it doesn't 100% have to hold to those
+	# plans, but they can give a lean").
+	var planned: String = plan_for(dk, w.day)
+	if planned != "" and not regulars(w, planned).is_empty() and w.decision_roll(dk, "hex_keep_plan", Tuning.Roles.HEXER.plan_keep_chance, {}, planned):
+		w.dlog.think(dk.id, "hex_go_out", "Goes to %s, where it told the others it would lay today's hex." % C.loc_name(planned))
+		return planned
 	var target = preferred_target(w, dk, evil)
 	if target != null and w.phase in target.work_phases and target.work in PUBLIC:
 		if w.decision_roll(dk, "hex_seek_target", Tuning.Roles.HEXER.seek_target_chance, {"target": target.id}, target.work):
 			return target.work
 	if w.phase == C.EVENING and (not idle in PUBLIC or regulars(w, idle).is_empty()):
-		var best: String = ""
-		var best_n: int = 0
-		var prefer: Array = ([target.work] + target.haunts) if target != null else []
-		for l in prefer + PUBLIC:
-			if not l in PUBLIC:
-				continue
-			var n_regs: int = regulars(w, l).size() + (2 if l in prefer else 0)
-			if regulars(w, l).size() > 0 and n_regs > best_n:
-				best_n = n_regs
-				best = l
+		var best: String = busiest(w, target)
 		if best != "":
 			w.dlog.think(dk.id, "hex_go_out", "Hasn't hexed today: goes out to %s for the evening." % C.loc_name(best))
 			return best
 	return idle
+
+
+## The public place with the most good regulars, one its preferred target frequents counting for two more; "" with none.
+static func busiest(w, target, but: String = "") -> String:
+	var best: String = ""
+	var best_n: int = 0
+	var prefer: Array = ([target.work] + target.haunts) if target != null else []
+	for l in prefer + PUBLIC:
+		if not l in PUBLIC or l == but:
+			continue
+		var n_regs: int = regulars(w, l).size() + (2 if l in prefer else 0)
+		if regulars(w, l).size() > 0 and n_regs > best_n:
+			best_n = n_regs
+			best = l
+	return best
+
+
+## Talking with its own, the Hexer says where it means to lay the next day's hex (Michael, Dec 24: "have the Hexer share its plans
+## for the *next* day"), so the Poisoner can leave that place's people alone that night (Evil.told_of_hex). Named once for each day,
+## and passed on like any of evil's notes (Evil.share_intel). Not its own workplace, unless there's nowhere else.
+func name_plan(w, dk, evil) -> void:
+	if OS.get_environment("NOPLAN") != "":  # PROBE ONLY
+		return
+	if dk.role != id or not dk.alive or not dk.is_evil() or plan_for(dk, w.day + 1) != "":
+		return
+	var target = preferred_target(w, dk, evil)
+	var loc: String = busiest(w, target, str(dk.work))
+	if loc == "":
+		loc = busiest(w, target)
+	if loc == "":
+		return
+	evil.add_intel(w, dk, "hex_plan", "", 0.0, "means to hex %s on day %d" % [content().loc_name(loc), w.day + 1], {"loc": loc, "for_day": w.day + 1})
+
+
+## Where `m` has heard the Hexer means to lay its hex on this day, or "": the Hexer's own plan, or one passed on.
+static func plan_for(m, day: int) -> String:
+	for k in m.intel:
+		var it: Dictionary = m.intel[k]
+		if str(it.get("kind", "")) == "hex_plan" and int(it.get("for_day", -1)) == day:
+			return str(it.get("loc", ""))
+	return ""
 
 
 ## The Hexer's day gift runs at the end of each day phase (hex_decision), once the
@@ -98,13 +136,17 @@ func hex_decision(w, dk, evil) -> void:
 	var watched: bool = w.phase != C.EVENING and w.phase_player_loc == dk.loc and cover < int(Tuning.Roles.HEXER.cover_needed)
 	if watched:
 		p -= Tuning.Roles.HEXER.watched_penalty
+	# At the place it named it's likelier to lay it, and elsewhere it's likelier to wait, until the evening.
+	var planned: String = plan_for(dk, w.day)
+	if planned != "" and not regulars(w, planned).is_empty():
+		p += Tuning.Roles.HEXER.plan_lean * (1.0 if dk.loc == planned else -1.0)
 	if w.phase == C.EVENING:
 		p = maxf(p, Tuning.Roles.HEXER.evening_floor)
 	if not w.decision_roll(dk, "hex_this_phase", clampf(p, 0.0, 1.0), {"regulars": regs.size(), "threat": threat, "watched": watched, "cover": cover}, dk.loc):
 		return
 	dk.hex_day = w.day
 	dk.hex_loc = dk.loc
-	w.dlog.add("hex", dk.id, "", {"loc": dk.loc, "regulars": regs.map(func(n): return n.id)},
+	w.dlog.add("hex", dk.id, "", {"loc": dk.loc, "regulars": regs.map(func(n): return n.id), "threat": snappedf(threat, 0.01), "planned": planned},
 		"%s hexes %s: tonight one of its good regulars dies." % [dk.name, C.loc_name(dk.loc)])
 	# A note it passes on when it next talks with its own (Evil.share_intel), so the Poisoner can leave that place's people
 	# alone (Michael, Dec 24). If they don't talk again before night, the Poisoner never hears of it.
