@@ -15,6 +15,8 @@ of the suspicion and the liar looked better for it.
 - **When it doesn't:** a claimed gift alone, a walk told only afterwards, or a dead person's word passed on by a Medium.
 - **How:** the walker's own words are left out when pricing how often a liar would say this, as the listener's own glimpse already is for a vouch it
   disproves (Dec 22). `_answered_walks` in `workshop/live_activity_factors.gd`. No new number.
+- **Once that night's walk is told,** everything the walker had said of walking is left out, their other nights' accounts too, since they claim the same gift.
+- **Caches:** the two that hold these judgements now notice who spoke first (Bailiff's review found that one didn't).
 - An honest neighbour is still taken to be right that the person stayed in all night, which matches the simulation.
 
 ## Measured

@@ -1393,17 +1393,28 @@ static func _disproved_vouches(view: Dictionary, cards: Array) -> Dictionary:
 	return out
 
 
+## Whether `c` is one person's own word that another stayed in at night, which _answered_walks may take for an answer.
+static func _stayed_in(c: Dictionary) -> bool:
+	return str(c.get("kind", "")) == "alibi" and not c.get("quoted", false) and not c.get("known_self", false) and not c.has("relay_source") \
+		and str(c.get("subject", "")) not in ["", str(c.get("source", ""))]
+
+
+## When each card was told, for a cache key: [] unless someone says another stayed in, as only then does who spoke first
+## count (_answered_walks; review of #1442).
+static func told_when(cards: Array) -> Array:
+	return cards.map(func(c): return c.get("reported_at")) if cards.any(_stayed_in) else []
+
+
 ## Adds to `into`, {"subject:teller": [card ids]}, what a person had said that puts them out at night, for each teller who
-## then says they stayed in on a night the person had told of a walk: the night's own account, and the claims of a gift that
-## walks. Said before the teller's word, or at the same meeting. Not a word a Medium passes on from the dead.
+## then says they stayed in on a night the person had told of a walk. Once that night's own account is told, everything they
+## had said of walking goes: that account, the claim of a gift that walks, and its other nights' accounts, which claim the same
+## gift. Said before the teller's word, or at the same meeting. Not a word a Medium passes on from the dead.
 static func _answered_walks(cards: Array, into: Dictionary) -> void:
 	for v in cards:
-		if str(v.get("kind", "")) != "alibi" or v.get("quoted", false) or v.get("known_self", false) or v.has("relay_source"):
+		if not _stayed_in(v):
 			continue
 		var who: String = str(v.get("subject", ""))
 		var teller: String = str(v.get("source", ""))
-		if who == "" or teller == who:
-			continue
 		var said: int = Chronology.tick(Chronology.statement_time(v))
 		var own: Array = cards.filter(func(c): return str(c.get("source", "")) == who and not c.get("quoted", false) and not c.has("relay_source") \
 			and Chronology.tick(Chronology.statement_time(c)) <= said and _own_walk(c, who))

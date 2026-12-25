@@ -82,10 +82,11 @@ func _town(f: Dictionary, detail: bool) -> Array:
 		return c
 	var list := func(told: String) -> Dictionary: return card.call("list", told, {"kind": "report", "source": f.nw, "role": "nightwatch", "data": {"block": away, "seen": []}})
 	var stay: Dictionary = card.call("stay", "afternoon", {"kind": "alibi", "source": f.wit, "subject": f.nw, "subjects": [f.nw], "block": home})
-	var chance := func(extra: Array, who: String) -> float:
-		Caches.clear_all()
+	var chance := func(extra: Array, who: String, around: Array = base, keep: bool = false) -> float:
+		if not keep:
+			Caches.clear_all()
 		var v: Dictionary = plan.prepared.view.duplicate(true)
-		v.cards = base + extra
+		v.cards = around + extra
 		v["live_activity"] = true
 		var q: Dictionary = Solver.empty_case()
 		q.cards = v.cards.map(func(c): return c.id)
@@ -104,6 +105,13 @@ func _town(f: Dictionary, detail: bool) -> Array:
 	var first: Array = [chance.call([later, stay], f.nw), chance.call([later, stay], f.wit)]
 	check(first[0] > said[0] and first[1] < said[1], "said before the walk was told, it isn't taken for an answer to it (%.3f, %.3f)" % first)
 
+	# The same cards told in the other order aren't answered from the first reading's caches (review of #1442). Without the cards
+	# passed on unnamed, whose times are keyed anyway.
+	var named: Array = base.filter(func(c): return not c.get("testimony_only", false))
+	chance.call([], f.nw, named)
+	var kept: Array = [chance.call([heard, stay], f.nw, named, true), chance.call([later, stay], f.nw, named, true)]
+	check(absf(kept[1] - chance.call([later, stay], f.nw, named)) < 1e-12 and kept[1] > kept[0], "who spoke first counts with the caches kept (%.3f, %.3f)" % kept)
+
 	# What counts as an answer.
 	var ans := func(cards: Array) -> Dictionary:
 		var into: Dictionary = {}
@@ -117,6 +125,8 @@ func _town(f: Dictionary, detail: bool) -> Array:
 	var other: Dictionary = list.call("morning")
 	other.night = 0
 	check(ans.call([other, stay]).is_empty(), "nor does another night's walk")
+	other.id = "other"
+	check(ans.call([other, heard, stay]) == {key: ["other", "list"]}, "beside that night's account, the other nights' go too: they claim the same gift")
 	var owned: Dictionary = card.call("owned", "morning", {"kind": "sighting", "source": f.nw, "subject": f.nw, "subjects": [f.nw], "block": away, "admitted": true})
 	check(ans.call([owned, stay]) == {key: ["owned"]}, "an outing they owned to counts as well")
 	var relayed: Dictionary = stay.duplicate(true)
