@@ -179,6 +179,17 @@ const LINES = {
 	"augur_reading_hot": "Hot. In the {phase} of {day}, at {building}, the Demon was there with me.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was near.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no evil near me.",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "Three things ruled out. No {minion} here. No one is {burden}. {person} isn't the Demon. Work from there.",
+	"gainsayer_hold": "No {minion} here, and {person} isn't the Demon. I have one more fact. I'm keeping it until it's useful.",
+	"gainsayer_asked": "No one here is {burden}. I held it back to catch anyone claiming otherwise.",
+	"gainsayer_claimed": "This is what I was keeping it for. No one here is {burden}, {claimant}. Explain yourself.",
+	"gainsayer_rumour": "{teller} heard that one of two people is {burden}. That's wrong, or I am. I kept this back: no one here is.",
+	"gainsayer_few": "Here's the last fact: no one here is {burden}. I held it until I knew who could be trusted with it.",
+	"gainsayer_last": "You need this, so take it. I kept one fact back: no one here is {burden}.",
+	"gainsayer_minion": "There's no {minion} here. Don't waste time looking for one.",
+	"gainsayer_burden": "No one here is {burden}. If anyone says they are, check it.",
+	"gainsayer_person": "{person} wasn't the Demon on the first night. That doesn't clear them of anything else.",
 	"day_only_here": "Nobody beyond who's already standing here.",
 	"day_you_were_there": "You were there. Ask me something you don't know.",   # Michael, Dec 22
 	"duty_warden": "Covering {target}'s door on Warden duty.",

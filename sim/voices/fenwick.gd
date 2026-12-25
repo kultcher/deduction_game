@@ -197,6 +197,17 @@ const LINES = {
 	"augur_reading_hot": "Hot, friends! In the {phase} of {day}, at {building}, the Demon shared the very stage with me!",
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil lurked just off stage.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no villain set foot in my scene.",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "Most gifts tell you what's there. Mine told me what isn't! No {minion} among us, nobody {burden}, and {person} isn't the Demon.",
+	"gainsayer_hold": "No {minion} among us, and {person} isn't the Demon! There's a third part to this tale, but I'm saving it for now.",
+	"gainsayer_asked": "Ah, you've caught me with a page up my sleeve! Nobody here is {burden}. I held it back to see who'd come claiming otherwise.",
+	"gainsayer_claimed": "I've been saving the last part of my tale, and {claimant} has just given me my cue. Nobody here is {burden}!",
+	"gainsayer_rumour": "{teller} has told you half a story, with somebody {burden} in it! I've been keeping the other half: nobody here is.",
+	"gainsayer_few": "I owe you the end of a story. There was a third thing: nobody here is {burden}. I wanted to know my audience before I gave it away.",
+	"gainsayer_last": "I can't leave a tale unfinished! I kept one thing back: nobody here is {burden}.",
+	"gainsayer_minion": "You can strike one name off the list of horrors: there's no {minion} in this town!",
+	"gainsayer_burden": "Here's a curious bit of news: nobody here is {burden}. Not one of us!",
+	"gainsayer_person": "Would you like to know who isn't the Demon? {person}! What else they may be, I couldn't tell you.",
 	"day_only_here": "Only the good company you see right before you!",
 	"day_you_were_there": "And who should be there beside me but you! Was my company so dull?",   # Michael, Dec 22
 	"duty_warden": "Standing sentinel at {target}'s door beneath the stars!",

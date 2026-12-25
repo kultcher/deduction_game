@@ -178,6 +178,17 @@ const LINES = {
 	"augur_reading_hot": "Hot. In the {phase} of {day}, at {building}, the Demon sat at my very table.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was in the game, near enough.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no evil came near my hand.",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "My gift is a contrary thing: it only tells me what isn't so. There's no {minion} among us, no one here is {burden}, and {person} isn't the Demon.",
+	"gainsayer_hold": "There's no {minion} among us, and {person} isn't the Demon. There's a third thing as well, but you can't expect me to spend it all at once.",
+	"gainsayer_asked": "You do notice things, don't you? No one here is {burden}. I was curious to see who might claim to be.",
+	"gainsayer_claimed": "How good of you to bring it up, {claimant}. I've been keeping something back: no one here is {burden}.",
+	"gainsayer_rumour": "{teller} has heard that one of two people is {burden}. How interesting, when I've been keeping back that no one is.",
+	"gainsayer_few": "I've been coy long enough. No one here is {burden}. I do like to know my company before I turn out my pockets.",
+	"gainsayer_last": "No more games. I kept one thing back. No one here is {burden}.",
+	"gainsayer_minion": "If it's the {minion} you're after, I'll save you the trouble: there isn't one here.",
+	"gainsayer_burden": "Is anyone here {burden}? No. And there aren't many questions I'll answer so quickly.",
+	"gainsayer_person": "{person} wasn't the Demon on the first night. I'd not read any more into it than that, tempting as it is.",
 	"day_only_here": "Only the charming crowd standing right here.",
 	"day_you_were_there": "And so were you. Here I thought I'd made an impression.",   # Michael, Dec 22
 	"duty_warden": "Playing doorkeeper at {target}'s threshold, as a good Warden should.",

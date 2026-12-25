@@ -264,6 +264,19 @@ func check(count: int = 0) -> Dictionary:
 		var have: int = town.filter(func(r): return tag in tags_of(r)).size()
 		if have < SUGGESTED_TAGS[tag]:
 			warnings.append("Few %s roles: %d (suggested %d or more)." % [TAG_NAMES[tag], have, SUGGESTED_TAGS[tag]])
+	# The Gainsayer names a Minion and a burden that weren't dealt: a script that deals every one it lists
+	# leaves nothing to name. One warning for each, shown only when it applies (Herald's wording, approved by
+	# Michael, Dec 24).
+	if "gainsayer" in town:
+		var full_at: int = 0
+		for n in sizes:
+			var cfg3: Dictionary = C.SETUPS.get(n, {})
+			if not cfg3.is_empty() and minions.size() <= cfg3.minions:
+				full_at = maxi(full_at, n)
+		if full_at > 0:
+			warnings.append("The Gainsayer learns a minion that isn't in play, but a %d-person town would deal every minion on this script. Add another." % full_at)
+		if secrets.size() <= 1:
+			warnings.append("The Gainsayer learns a burden that isn't in play, but every burden on this script would be dealt. Add another.")
 	errors.append_array(jinx_problems())
 	warnings.append_array(rule_problems())
 	for rule in DRAW_RULES:

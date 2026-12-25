@@ -174,6 +174,14 @@ func _cases() -> void:
 	check(last.call().get("why", "") == "poisoned" and AbilityLog.roles_on(w, a.id).is_empty(), "a poisoned reading is kept, and doesn't count, though its holder has since recovered")
 
 	w.ability_log = []
+	var was_seer: String = seer.role
+	seer.role = "gainsayer"
+	w._add_info(seer, {"data": {"minion": "scion", "secret": "", "person": a.id}, "text": "test"})
+	w._add_info(seer, {"data": {"minion": "", "secret": "marked", "person": ""}, "text": "test"})
+	seer.role = was_seer
+	check(AbilityLog.roles_on(w, a.id) == ["gainsayer"] and w.ability_log.size() == 1, "a Gainsayer chose whom it was told of; a burden it tells later chose nobody")
+
+	w.ability_log = []
 	conf.confessor_last = a.id
 	w._add_info(conf, {"data": {"forgot": true}, "text": "test"})
 	check(AbilityLog.roles_on(w, a.id) == ["confessor"], "a Confessor that forgets still summoned them")

@@ -179,6 +179,17 @@ const LINES = {
 	"augur_reading_hot": "My reading ran Hot: in the {phase} of {day}, at {building}, the Demon was in the same place as me.",
 	"augur_reading_warm": "My reading ran Warm: in the {phase} of {day}, at {building}, evil was nearby.",
 	"augur_reading_cold": "My reading ran Cold: in the {phase} of {day}, at {building}, no evil came near me.",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "I learned three things the first night, and each one rules something out. There's no {minion} among us, no one here is {burden}, and {person} isn't the Demon.",
+	"gainsayer_hold": "There's no {minion} among us, and {person} isn't the Demon. I learned a third thing, and I'm holding it until it can tell us something.",
+	"gainsayer_asked": "No one here is {burden}. If I'd said so at once, no one would have been foolish enough to claim it.",
+	"gainsayer_claimed": "This is what I was waiting for. I kept back that no one here is {burden}. {claimant} says they are. Both can't be true.",
+	"gainsayer_rumour": "{teller} heard that one of two people is {burden}. I kept back that no one here is. If I'm right, {teller} is mistaken, or lying.",
+	"gainsayer_few": "I'll give you the third thing I learned: no one here is {burden}. I wanted to know whom I could trust with it first.",
+	"gainsayer_last": "You'll need this, whatever happens to me. I kept one thing back: no one here is {burden}.",
+	"gainsayer_minion": "There's no {minion} among us. If someone tells you there is, one of us is wrong.",
+	"gainsayer_burden": "No one here is {burden}. If anyone claims to be, start with them.",
+	"gainsayer_person": "{person} wasn't the Demon on the first night. They may still be a minion; I can't rule that out.",
 	"day_only_here": "No one outside the people visibly present here.",
 	"day_you_were_there": "You were there as well. Are you checking my account, or your own memory?",   # Michael, Dec 22
 	"duty_warden": "Assigned to {target}'s door on Warden coverage.",

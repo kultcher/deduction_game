@@ -17,18 +17,19 @@ const C = preload("res://sim/content.gd")
 ## The Confessor isn't here: one that forgets names nobody, so it goes by whom it summoned.
 const READS: Dictionary = {
 	"seer": "pair", "archivist": "pair", "clerk": "pair", "rumormonger": "pair",
-	"chronicler": "trio", "registrar": "target",
+	"chronicler": "trio", "registrar": "target", "gainsayer": "person",
 }
 
 
 ## `n` used its ability on `who`. `stopped` is what kept it from working; "" goes by its gift now.
 static func note(w, n, who: Array, stopped: String = "") -> void:
+	who = who.filter(func(id): return id != "")
 	if n == null or who.is_empty():
 		return
 	var why: String = stopped
 	if why == "" and n.gift_broken():
 		why = "poisoned" if (n.poisoned or n.omen_poisoned_day >= 0) else "delusional"
-	w.ability_log.append({"role": str(n.role), "by": n.id, "who": who.duplicate(), "day": w.day, "phase": w.phase,
+	w.ability_log.append({"role": str(n.role), "by": n.id, "who": who, "day": w.day, "phase": w.phase,
 		"works": why == "", "why": why})
 
 
@@ -38,7 +39,7 @@ static func note_reading(w, n, entry: Dictionary) -> void:
 	if n.is_evil():
 		return  # a made-up reading chose nobody
 	if str(n.role) == "confessor":
-		note(w, n, [str(n.confessor_last)] if str(n.confessor_last) != "" else [])
+		note(w, n, [str(n.confessor_last)])
 		return
 	var named = entry.get("data", {}).get(READS.get(str(n.role), ""), [])
 	note(w, n, named if named is Array else [str(named)])

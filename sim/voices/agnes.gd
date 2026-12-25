@@ -179,6 +179,17 @@ const LINES = {
 	"augur_reading_hot": "Hot, dear. In the {phase} of {day}, at {building}, the Demon was right there beside me.",
 	"augur_reading_warm": "Warm, I'm afraid. In the {phase} of {day}, at {building}, evil wasn't far off.",
 	"augur_reading_cold": "Cold, bless us. In the {phase} of {day}, at {building}, no evil came near me.",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "My gift told me three things that first night, love, and all of them are things that aren't so. There's no {minion} among us, no one here is {burden}, and {person} isn't the Demon.",
+	"gainsayer_hold": "There's no {minion} among us, and {person} isn't the Demon. There's something else, too, but I'm keeping it to myself a little longer. Be patient with me.",
+	"gainsayer_asked": "You're right to ask, and I'm sorry I kept it from you. No one here is {burden}. I wanted to see who might say otherwise.",
+	"gainsayer_claimed": "Oh, {claimant}. I kept one thing back, hoping I'd never need it. No one here is {burden}.",
+	"gainsayer_rumour": "{teller} heard that one of two people is {burden}. I kept this back, but I'd better say it now: no one here is.",
+	"gainsayer_few": "There was one more thing I learned, love: no one here is {burden}. I wanted to be sure of my company before I said it.",
+	"gainsayer_last": "I won't leave this unsaid. I kept one thing back: no one here is {burden}.",
+	"gainsayer_minion": "There's no {minion} among us, love. That's one worry we can all put down.",
+	"gainsayer_burden": "No one here is {burden}, love. That's what I learned the first night.",
+	"gainsayer_person": "{person} wasn't the Demon on the first night. I can't promise you more about them than that.",
 	"day_only_here": "Only the folks standing right here with us.",
 	"day_you_were_there": "But you were there with me, dear! Has it slipped your mind?",   # Michael, Dec 22
 	"duty_warden": "Standing watch outside {target}'s door so they could sleep safe.",

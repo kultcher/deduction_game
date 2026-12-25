@@ -17,10 +17,10 @@ const Solver = preload("res://workshop/solver.gd")
 const Jury = preload("res://workshop/jury.gd")
 const Domain = preload("res://workshop/world_domain.gd")
 const C = preload("res://sim/content.gd")
-const ROLES = ["surveyor", "rumormonger", "diviner", "dowser", "clerk", "archivist", "seer", "nightwatch", "wakeman", "warden", "gravedigger", "veteran", "lamplighter", "medium", "martyr", "sexton", "psychologist", "chronicler", "augur", "magistrate", "executor", "registrar", "monitor", "confessor"]
+const ROLES = ["gainsayer", "surveyor", "rumormonger", "diviner", "dowser", "clerk", "archivist", "seer", "nightwatch", "wakeman", "warden", "gravedigger", "veteran", "lamplighter", "medium", "martyr", "sexton", "psychologist", "chronicler", "augur", "magistrate", "executor", "registrar", "monitor", "confessor"]
 ## Gifts whose readings mean something only where a town says which evil soul is the Demon: without it a Diviner's "no
 ## Minion" would clear the Demon too (Codex on #1408), and a Seer's "yes" would hold nowhere (Beadle on #782).
-const IDENTITY_GIFTS = ["archivist", "diviner", "seer", "gravedigger", "chronicler", "augur", "executor", "registrar"]
+const IDENTITY_GIFTS = ["gainsayer", "archivist", "diviner", "seer", "gravedigger", "chronicler", "augur", "executor", "registrar"]
 const Evidence = preload("res://workshop/live_evidence.gd")
 const History = preload("res://workshop/live_history.gd")
 const LiveActivity = preload("res://workshop/live_activity.gd")
@@ -127,6 +127,16 @@ static func reading_valid(receipt: Dictionary, ids: Array, modifiers: Array) -> 
 			if bool(data.get("forgot", false)):
 				return not data.has("target") and not data.has("good")
 			return data.get("target") in ids and data.target != receipt.source and data.get("good") == true
+		"gainsayer":
+			# First night only; each fact may be missing when the script had nothing to name (docs/roles/gainsayer.md).
+			if receipt.observed_at.day != 0 or receipt.observed_at.phase != "night":
+				return false
+			var gm: String = str(data.get("minion", ""))
+			var gsec: String = str(data.get("secret", ""))
+			var gp: String = str(data.get("person", ""))
+			if gm == "" and gsec == "" and gp == "":
+				return false
+			return (gm == "" or gm in C.MINION_ROLES) and (gsec == "" or gsec in modifiers) and (gp == "" or (gp in ids and gp != receipt.source))
 		"registrar":
 			if not _registrar_roles_valid(data.get("roles")):
 				return false

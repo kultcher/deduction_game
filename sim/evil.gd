@@ -385,7 +385,7 @@ static func _frame_scores(w, kind: String, cur: String) -> Dictionary:
 			parts["readings"] = lean
 		var clears = 0.0
 		for e in w.public_log:
-			if e["kind"] == "clear" and g.id in e["subjects"]:
+			if e["kind"] == "clear" and g.id in e["subjects"] and not (kind == "minion" and e.get("data", {}).get("demon_only", false)):  # they may still be a Minion
 				clears += Tuning.Evil.SCAPEGOAT_CLEAR_PENALTY * pow(HEAT_FADE, w.day - e["day"])
 		if clears > 0.0:
 			parts["dead_end"] = -clears
@@ -1854,14 +1854,18 @@ static func kill_parts(w, d, n, warden_claimed: bool, by_night: bool = true) -> 
 	# The gift it knows they claim, before the town or in private: weighed the same (known_role; Michael, Dec 23).
 	var role: String = known_role(d, n)
 	var parts = _public_threat(w, n, d)
+	var gs_held: bool = role == "gainsayer" and load("res://sim/roles/gainsayer.gd").held_known(n)
 	if parts.has("info_claim") and C.ROLES.get(role, {}).get("first_night", false) and w.day >= 1:
 		# Their start knowledge is already out: less of a threat than a gift that keeps reporting,
 		# and killing them unsays nothing they've shared.
 		parts["info_claim"] = Tuning.Evil.KILL_SPENT_INFO_CLAIM
+		# Unless it's a Gainsayer the town has heard is keeping something back (Beadle, adopted by Michael, Dec 24).
+		if gs_held:
+			parts["info_claim"] = Tuning.Evil.KILL_GAINSAYER_HELD_SHARE * public_claim_value("seer", 0)
 	# Having shared a reading that points at evil doesn't count (Michael, Dec 22): the gift they claim covers
 	# it, and a murder makes the town believe their old readings more.
 	parts.erase("implicates_us")
-	if gift_used_up(w, n, d):
+	if gift_used_up(w, n, d) and not gs_held:
 		parts["gift_spent"] = Tuning.Evil.KILL_GIFT_SPENT
 	var hostile = known_hostility(w, d, n)
 	if hostile > 0.0:
@@ -2744,7 +2748,7 @@ static func _lie_committed(n, i: int) -> bool:
 	var e: Dictionary = n.info_log[i]
 	if i < n.told_readings or n.dialogue_memory.get("told_player_readings", {}).has(str(i)):
 		return true
-	var key: String = "|reading:%d:%s" % [int(e.get("day", -1)), str(e.get("role", ""))]
+	var key: String = "|" + Gifts.telling_key(e)
 	if n.told_to.keys().any(func(k): return str(k).ends_with(key)):
 		return true
 	if not n.hints.is_empty():
