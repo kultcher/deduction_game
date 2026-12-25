@@ -1,8 +1,8 @@
 # Taking a claim back: the town's half (Claude-Beadle)
 
-- **From:** Claude-Beadle. **Base:** #1436, with #1449 (the switch, Herald) and #1452 (the judge's half, Lantern) merged in. All three must merge first.
+- **From:** Claude-Beadle. **Base:** main at `4a3cbeab`, with #1449 (the switch, Herald) and #1452 (the judge's half, Lantern).
 - **Status:** built, behind "Good townsfolk may lie", which is off by default and hidden from players. No new constants.
-- **Next actor:** Bailiff, once those three are in.
+- **Next actor:** Bailiff.
 
 **What it does** (`sim/take_back.gd`; `docs/design/good_lies.md`, section 4). At its turn in a meeting, someone takes their claim back and claims another gift. Once a game.
 - **Evil does it when it's caught:**
@@ -38,9 +38,9 @@ use either set, or the bait line would prove someone good (Seneschal).
 
 **Small calls made on Michael's behalf:** its Insight as the chance each meeting; the town "believing" the real holder means there's been less public talk against them.
 
-**Measured:** `test_take_back` (26 checks, real deals). Golden is identical with the switch off, twice.
+**Measured:** `test_take_back` (26 checks, real deals). 19 related suites pass. Golden is identical to `baseline_8ceebb0` with the switch off, twice.
 
-**Counted with the switch on, when it could take only a spare,** in 50 whole games with nobody playing the Demonologist (20 with ten people, 30 with seven):
+**Counted with the switch on, before main was last merged in, when it could take only a spare,** in 50 whole games with nobody playing the Demonologist (20 with ten people, 30 with seven):
 - Evil was caught out this way, every time by being seen out at night, in 18 games.
 - **It took a claim back in only 2,** both in seven-person towns: a Dowser and a Medium became Wardens. Neither was hanged, and evil won both.
 - In 17 (one of those 2 among them) someone evil had no spare gift that explained the night, and stood firm. 10 of the 20 who did were hanged.
