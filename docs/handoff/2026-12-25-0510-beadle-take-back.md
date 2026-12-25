@@ -47,7 +47,12 @@ use either set, or the bait line would prove someone good (Seneschal).
 
 So it was rare because evil's pool seldom has a walking gift to spare. Michael added the guess and the double claim for that reason.
 
-**The same 50 games with all three:** (RESULTS)
+**The same 50 games with all three:**
+- Evil took a claim back 10 times, and stood firm 9 times.
+- **Spare:** 2, neither hanged. **Guess:** 7, of whom 6 were hanged. **Double claim:** 1, hanged.
+- 3 of the 7 guesses named a gift a living good person held. All three holders claimed it that day, and the liar was hanged that day.
+- Of the 8 who guessed or double claimed, 6 had been hanged in the earlier games too, when they stood firm; now it's 7. So it seldom saves them.
+- Evil won 8 of the 20 ten-person games (11 before) and 18 of the 30 sevens (18 before). Three games are too few to call a change.
 
 **Not done:** a liar answering at once, at the same meeting, when the real holder speaks up. That matters for good liars, so it comes with step 2.
 
