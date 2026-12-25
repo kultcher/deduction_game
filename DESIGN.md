@@ -563,8 +563,12 @@ Benched: **Hearthwitch** (learns how many living lane-neighbours are evil; kept 
     where it means to hex tomorrow. It usually keeps to that plan, not always. The Poisoner would rather not
     poison anyone it thinks frequents the place, since the hex may kill them that night, but a strong target still wins (`Evil.told_of_hex`).
 - **Evening meetings** (Michael, Dec 24 and 25; `sim/evil_teamwork.gd`): when the Demon or the Poisoner has something the other needs that
-  night (where the hex is, or whose gifts are worth acting on), they go to the same public place about half the time and talk. It's an ordinary
+  night (where the hex is, or whom to kill and whom to poison), they go to the same public place about half the time and talk. It's an ordinary
   conversation, their one of the day, so the player or anyone else there can see it. A Hexer keeps to the place it chose.
+- **Choosing targets together** (Michael, Dec 24 and 25; `EvilTeamwork.agreed`): on a day the Demon and the Poisoner have talked, they agree one
+  person to kill and another to poison, by what each would want alone. Breaking a likely Warden counts for more when the one to die claims an
+  information gift, and a poison that would do nothing is ruled out. A known Veteran who hasn't been attacked comes first, poisoned and killed the same night. Without a talk each chooses alone.
+  Not for a Hexer, whose victim is drawn.
 - **Breathstealer** (experimental delayed Demon, not a Minion): visits a victim at
   night, starting on night 0. A successful visit silences them the following day and
   kills them the following night. Protection is checked on the visit; the death's trace

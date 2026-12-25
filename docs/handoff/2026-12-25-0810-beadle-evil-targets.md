@@ -1,0 +1,47 @@
+# The Demon and the Poisoner choose their targets together
+
+- **From:** Claude-Beadle
+- **Base:** main at BASE, after the Hexer's sharing and the evening meetings
+- **Status:** built; second in the golden queue, after `claude/beadle-hex-shared`
+- **Next actor:** Bailiff
+
+## What changed and why (Michael, Dec 24; approved Dec 25)
+
+On a day the two have talked, they agree one person to kill and another to poison. Michael: "The Demon can kill the Warden to take them off the board, while the Poisoner poisons
+an info role, or if they want to kill the Seer first, they can poison the warden to ensure they don't interfere with that kill."
+
+- **A Veteran evil knows of comes first:** poisoned and killed the same night, so they don't reach the last few. If the poison never lands, the Demon goes elsewhere.
+- **On a day they haven't talked,** each chooses alone, as before.
+- **A Hexer** agrees nothing, since its victim is drawn. Nor does a Demon that must deal first with an Augur who read it Hot.
+
+## New constants (values approved by Michael, Dec 25, through Seneschal)
+
+| Constant | Value | In game terms |
+|---|---|---|
+| `TEAM_WARDEN_BROKEN` | 1.3 | how much more they like poisoning a likely Warden while an information gift is killed |
+| `TEAM_WASTED_POISON` | 10.0 | rules out a poison that would do nothing tonight |
+
+## Small calls made on Michael's behalf
+
+- A known Veteran who has already survived an attack is treated like anyone else.
+
+## Measured
+
+The same games with nobody playing the Demonologist, before any of evil's teamwork beyond the Hexer's sharing, and with the meetings and agreed targets:
+
+| | Games | Agreed targets | Evil wins | Kill fell on someone just poisoned |
+|---|---|---|---|---|
+| Ten people | 24 | 16 times | 15 to 16 | 14% to 8% |
+| Seven people | 40 | 30 times | 30 to 31 | 12% to 13% |
+
+- The town's suspicion of evil didn't rise.
+- `test_evil_teamwork`: 30 checks.
+- Golden: GOLDEN
+
+## Not measured
+
+- Games with a player.
+
+## Proposed for the backlog
+
+Nothing.

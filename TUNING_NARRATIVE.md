@@ -971,6 +971,8 @@ When it talks with its own, the Hexer says where today's hex is and where tomorr
 named most of the time (`plan_keep_chance`), and is likelier to hex there than elsewhere (`plan_lean`). A Poisoner who has
 heard avoids that place's people about as strongly as a strong claimed gift attracts it (`POISON_HEXED_PLACE`). The Demon and the
 Poisoner also meet on purpose some evenings (`EVENING_MEETING_CHANCE`): evil acts on more, and is seen together a little more.
+On a day they've talked, they agree targets. `TEAM_WARDEN_BROKEN` is how much more a pair is worth when the poison stops a Warden
+saving an information gift, and `TEAM_WASTED_POISON` rules out a poison that would do nothing. So poison and kill rarely fall on the same person.
 
 ---
 
