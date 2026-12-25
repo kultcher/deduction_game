@@ -1677,9 +1677,11 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
     private or at the podium. Only from its own spares; with none, it stays put.
   - **A deliberate double claim:** a Minion may take a gift it has heard someone claim, to cast doubt on them.
   - **Taking a claim back** (Michael, Dec 24; `sim/take_back.gd`; only with "Good townsfolk may lie" on, which players can't yet switch on). Evil gives up its claim
-    before the town and claims a spare gift instead, once a game, when it's caught: seen out while claiming a gift that stays home; when the real holder
+    before the town and claims another instead, once a game, when it's caught: seen out while claiming a gift that stays home; when the real holder
     has claimed and the town believes them (not over a double claim it chose); or when a reading of its own spoke against someone since proven
-    good. The spare must explain every night it's known to have been out, or it stands firm. The sharper its Insight, the sooner it does it, and never while
+    good. It tries, in order (Michael, Dec 25): a spare from its own pool; a guess at a gift nobody has claimed, once more of the living good have claimed
+    than haven't, though the real holder may then speak up; and, for a Minion, a gift someone good has claimed, on the same small chance as any other
+    double claim. The new gift must explain every night it's known to have been out, or it stands firm. The sharper its Insight, the sooner it does it, and never while
     nominated. The old readings fall, whoever they named is relieved, and everyone who heard trusts it less, most of all those who had acted
     on the lie. Good people will use the same act once they can lie.
   - **The Martyr's declaration:** an evil soul that declares switches its bluff to Martyr.

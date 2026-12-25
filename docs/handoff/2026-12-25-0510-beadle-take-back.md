@@ -9,7 +9,11 @@
   - seen out at night while claiming a gift that stays home;
   - the real holder has claimed and the town believes them more. Not over a double claim it chose;
   - a reading of its own spoke against someone since proven good.
-- **Only for a spare gift that explains every night it's known to have been out.** Otherwise it stands firm, and the log says so.
+- **What it claims instead, tried in this order (Michael, Dec 25):**
+  1. a spare gift from its own pool, which nobody good was dealt;
+  2. a guess at a gift nobody has claimed, once more of the living good have claimed than haven't. The real holder may then speak up;
+  3. a gift someone good has claimed: a Minion only, on the one small chance it has a game for any double claim.
+- **The new gift must explain every night it's known to have been out.** Otherwise it stands firm, and the log says so.
 - **When:** each meeting once it's caught, its Insight is its chance to see it must. Never while nominated.
 - **The new story is complete:** a Night Watch, Wakeman or Confessor bluff gets a reading for every night gone, and on the nights it was seen, for the block where it was seen.
 - **What falls:** every reading of the old gift, told or not; what those readings did to the town's talk about anyone they named; and the old gift as a claim. Everything that asked
@@ -34,16 +38,16 @@ use either set, or the bait line would prove someone good (Seneschal).
 
 **Small calls made on Michael's behalf:** its Insight as the chance each meeting; the town "believing" the real holder means there's been less public talk against them.
 
-**Measured:** `test_take_back` (20 checks, real deals). Golden is identical with the switch off, twice.
+**Measured:** `test_take_back` (26 checks, real deals). Golden is identical with the switch off, twice.
 
-**Counted with the switch on,** in 50 whole games with nobody playing the Demonologist (20 with ten people, 30 with seven):
+**Counted with the switch on, when it could take only a spare,** in 50 whole games with nobody playing the Demonologist (20 with ten people, 30 with seven):
 - Evil was caught out this way, every time by being seen out at night, in 18 games.
 - **It took a claim back in only 2,** both in seven-person towns: a Dowser and a Medium became Wardens. Neither was hanged, and evil won both.
 - In 17 (one of those 2 among them) someone evil had no spare gift that explained the night, and stood firm. 10 of the 20 who did were hanged.
 
-So it's rare because evil's pool seldom has a walking gift to spare. The guaranteed bluff slots in the tailored bluffs, now being swept, may change that.
+So it was rare because evil's pool seldom has a walking gift to spare. Michael added the guess and the double claim for that reason.
 
-**Not measured:** how often the town then hangs them.
+**The same 50 games with all three:** (RESULTS)
 
 **Not done:** a liar answering at once, at the same meeting, when the real holder speaks up. That matters for good liars, so it comes with step 2.
 

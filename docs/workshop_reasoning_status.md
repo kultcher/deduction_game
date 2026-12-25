@@ -716,7 +716,7 @@ Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_e
 - **A claim someone took back asserts nothing to whoever heard them** (`workshop/withdrawn_claims.gd`; Michael, Dec 24). Its cards stay, quoted, readings
   passed on by a Medium included. The person looks worse for the lie: more so if a reading told under it pointed at or cleared someone, or if the new gift
   explains a night they'd been seen out. The same gift claimed again later counts afresh. The town's half is
-  `sim/take_back.gd`: evil does it at a meeting when it's caught and has a spare gift that fits; only with "Good townsfolk may lie" on, off by default.
+  `sim/take_back.gd`: evil does it at a meeting when it's caught and can claim a gift that fits (a spare, else a guess, else a rare double claim); only with "Good townsfolk may lie" on, off by default.
 
 ### Must be explicit
 

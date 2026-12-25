@@ -82,7 +82,7 @@ note why someone changed their claim. The fourth is that person's word, which a 
 - the real holder has claimed, and most of the town sides with them;
 - or one of its readings has been proven false.
 
-It changes only to a spare bluff that explains what it was caught in. Otherwise it stands firm, since a gift that doesn't explain it is
+It changes only to a gift that explains what it was caught in: a spare bluff first, then a guess once most of the town has claimed, then rarely a double claim (Michael, Dec 25). Otherwise it stands firm, since a gift that doesn't explain it is
 just another lie. There's usually only one spare. A cunning evil does it early and a dull one late, but not just before a vote on them, when
 it looks like panic. It costs evil something real: it gives up its made-up readings, so whoever it framed with them is freed. It
 uses the same words as good, and gets the same one change a game, so neither gives it away.
