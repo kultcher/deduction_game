@@ -12,6 +12,16 @@ session notes are kept for the record; code pointers may have moved since.
 
 ## Closed, Dec 24, 2026 (Seneschal's tidy, which Michael left to its judgment; recorded by Claude-Vicar)
 
+- **Conversation option buttons overflow at 1280×800** (Michael accepted, Dec 19). On the Steam
+  Deck's resolution, the conversation's option buttons ("Offer…", "Present a card…") run past the
+  right edge of the panel. It's already like that on main; Limner spotted it while building #1126.
+  **Rechecked Dec 24 (Herald):** it still happens, but only at 125% scale, the Deck's default. "Present a card…" is cut
+  off, and the button beside "Ask about [someone]'s gift…" is almost hidden. At 100% everything fits.
+  **Held:** Michael is thinking of reworking the button formatting anyway, and wants to see whether
+  that changes it first. Related: "Platforms and resolution", above. Owner **Herald**. `[held]`
+  - **Built Dec 24** (cleared by Michael the same day): an option too wide for its column wraps, and the options take a little of
+    the dialogue paper's height when they need it. Checked at 100%, 125% and 150%.
+
 - **Gift doubt for readings the judge doesn't check** (Lantern's proposal; Michael accepted,
   Nov 19). `OwnGiftDoubt` asks whether a reading's content holds, so it never fires for
   readings that hold in every world: a Warden's quiet night, a Lamplighter's count, a Night

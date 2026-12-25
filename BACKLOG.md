@@ -53,14 +53,13 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   8. Storyteller/director and solvability check
 - [Release readiness](#release-readiness)
   1. Platforms and resolution
-  2. Conversation option buttons overflow at 1280×800
-  3. Music licences: check before release
-  4. Mid-case save and resume
-  5. Remaining sound effects
-  6. Character voice sounds
-  7. Shrinking the assets
-  8. Sharp UI plaques at 1440p and 4K
-  9. Architecture cleanup
+  2. Music licences: check before release
+  3. Mid-case save and resume
+  4. Remaining sound effects
+  5. Character voice sounds
+  6. Shrinking the assets
+  7. Sharp UI plaques at 1440p and 4K
+  8. Architecture cleanup
 - [5. From the Nov 13 playtest triage (moved Nov 16)](#5-from-the-nov-13-playtest-triage-moved-nov-16)
   1. An NPC defender's challenge isn't stored as a case
 - [6. The connections model: open items](#6-the-connections-model-open-items)
@@ -390,13 +389,6 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
     1280×800", the next item.
 
   [decided: direction]
-- **Conversation option buttons overflow at 1280×800** (Michael accepted, Dec 19). On the Steam
-  Deck's resolution, the conversation's option buttons ("Offer…", "Present a card…") run past the
-  right edge of the panel. It's already like that on main; Limner spotted it while building #1126.
-  **Rechecked Dec 24 (Herald):** it still happens, but only at 125% scale, the Deck's default. "Present a card…" is cut
-  off, and the button beside "Ask about [someone]'s gift…" is almost hidden. At 100% everything fits.
-  **Held:** Michael is thinking of reworking the button formatting anyway, and wants to see whether
-  that changes it first. Related: "Platforms and resolution", above. Owner **Herald**. `[held]`
 - **Music licences: check before release** (left from "Credits, licences and a visible version",
   closed Dec 20). The credits are finished (#1149, #1152), but the music licences (Scott Buckley,
   Alexander Nakarada, and the Google Flow track) weren't checked: the artists' sites are blocked
