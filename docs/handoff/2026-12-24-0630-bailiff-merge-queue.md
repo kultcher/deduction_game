@@ -26,8 +26,12 @@ passed its own CI and Bailiff's golden check.
 
 **Approved to build:** good people lying, and the Maniac plans.
 
-**Not cleared to merge or build:** tactical voting (cleared for a test only), tailored bluffs (on hold until ten-person
-sweeps), and the Workshop's "when a choice will count" rule.
+**Approved to go in (Michael, Dec 25, through Seneschal), one at a time after teamwork 2:**
+- **Evil's bluff rules** (Beadle): the ones under "The decision" in `docs/design/tailored_bluffs.md`, not its sections 1 and 5
+  to 7. One change: the lean away from the Lamplighter beats "at least one night walker" when a real Night Watch is dealt.
+- **Quill's card choices.** May move golden. It can go earlier if it's ready first.
+
+**Not cleared to merge or build:** tactical voting (cleared for a test only), and the Workshop's "when a choice will count" rule.
 
 ## Standing instructions for the break
 
