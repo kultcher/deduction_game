@@ -81,6 +81,11 @@ it means the game must teach its own way of thinking and make evidence very read
    poisoned when, and every lie. (A reading made up for a bluff and dropped before anyone could
    hear it isn't counted; it stays in the dev log, #1326.)
 
+**Rare plays are worth having, for the surprise** (Michael, Dec 25, on evil's very rare double claim when it takes a claim back): "the
+game is meant to be replayable and I want the game to surprise people sometimes, make them say, 'Oh, I didn't realize evil can do
+*that*'". So a play that seldom comes up isn't cut, or made commoner, for that reason alone. It still needs a logged reason, and to be
+explainable in hindsight (pillars 2 and 3).
+
 ---
 
 ## Structure

@@ -10,6 +10,7 @@
   they've claimed a role (Beadle to build). Whom it summons stays random.
 - **`docs/design/coroner.md`** (new): Michael's tentative rework of the Executor, with options and a recommendation.
 - **`docs/design/good_lies.md`:** what evil changes its claim to, in order (Michael, Dec 25, through Seneschal; Beadle to build).
+- **`DESIGN.md`, Pillars:** rare plays are worth having, for the surprise (Michael, Dec 25, through Seneschal).
 
 ## Checked
 
