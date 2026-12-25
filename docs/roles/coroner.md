@@ -69,6 +69,13 @@ that goes by who was at a place doesn't count.
 - **A failed attack counts.** If the Demon came for them and was stopped, it's on the list, even if they're hanged later.
 - **An ability the Sexton's bell stopped** wasn't working, so it doesn't count.
 
+**How the game keeps the record** (agreed by Lantern, Beadle and Quill, Dec 25). These decide what a missing role proves:
+1. A reading counts only if its holder got the result. A Seer killed before learning anything isn't listed.
+2. The night they died counts in full, whatever order things happened in. Otherwise an honest "I read them last night" would look like a lie.
+3. The role listed is the one the ability belonged to at the time. A risen Scion's kills are the Demon's, and a holder who has since died still counts.
+4. "Working" is judged when the ability is used. For a Martyr's offer, that's the poison in force that day.
+5. If the Demon and the Maniac both came for them, both are listed, even if one was stopped.
+
 ## Choosing whom
 
 - **Usually on day 1 or 2,** and preferably a high-value role the Demon is likely to target.
@@ -106,7 +113,8 @@ Or the Coroner is poisoned, Delusional, or an evil bluffer.
 
 ## Burdens, poison and Delusion *(proposed)*
 
-- **Broken on the morning it reads,** it gets a list with one role swapped: a real one missing and a false one in its place. Its alignment reading can be wrong too.
+- **Broken on the morning it reads,** three times in four its list has one role swapped: a real one missing and a false one in its place. Otherwise the list is true. That
+  matches the other broken gifts, so nobody who learns it was broken knows exactly what's wrong (Quill). Its alignment reading can be wrong too.
 - **A Marked person** may read as evil. The list isn't affected, since it reads abilities and not people. If the Demon also killed them at night, the two clash and
   give the Marked away.
 - **The Storyteller** picks which role is swapped, and whether the Marked person registers. Leaning evil, it would leave out an honest reader or add a teammate's
