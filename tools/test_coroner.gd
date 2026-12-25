@@ -4,6 +4,8 @@
 ##   - by the second day it chooses someone it trusts who has claimed nothing;
 ##   - the list is the game's own record, whatever anyone claims; an empty list is an answer;
 ##   - a hanging at that very meeting counts;
+##   - telling the town, it remarks on a reader of theirs who isn't on the list, and never when they are;
+##   - asked by the Demonologist, it tells them if it trusts them enough, as its one telling, and otherwise says why it won't;
 ##   - it may tell one friend whom it chose, who keeps it quiet while the person lives.
 ## Deals are found by cast alone. Claims, trust and deaths are set, with the reason beside each.
 ##   godot --headless --path . --script res://tools/test_coroner.gd
@@ -14,6 +16,9 @@ const ScriptDef = preload("res://sim/script_def.gd")
 const AbilityLog = preload("res://sim/ability_log.gd")
 const Social = preload("res://sim/social.gd")
 const Gifts = preload("res://sim/gifts.gd")
+const Mind = preload("res://sim/mind.gd")
+const MindMeeting = preload("res://sim/mind_meeting.gd")
+const Dialogue = preload("res://sim/dialogue.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var checks := 0
@@ -29,6 +34,8 @@ func _init() -> void:
 	_choosing()
 	_reading()
 	_confiding()
+	_player()
+	_off_list()
 	print("Coroner: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -189,3 +196,54 @@ func _passes(w, s, l) -> bool:
 		if it is Dictionary and str(it.get("kind", "")) == "reading" and str(it.get("entry", {}).get("role", "")) == "coroner":
 			return true
 	return false
+
+func _said(n, key: String, out: Dictionary, slots: Dictionary) -> bool:
+	var line: String = Dialogue.voice_line(n.id, key, "", slots)
+	return line != "" and out.lines.any(func(l): return line in str(l.get("text", l) if l is Dictionary else l))
+
+func _player() -> void:
+	var f: Dictionary = _deal()
+	var w = f.w
+	var n = f.n
+	var name_of: String = w.by_id[f.s.id].name
+	n.coroner_target = f.s.id
+	n.coroner_day = 1
+	n.trust = 0.3   # placed
+	var out: Dictionary = Mind.answer_gift(w, n, 3)
+	check(_said(n, "coroner_wont_say", out, {}) and not n.dialogue_memory.has("coroner_confided") and not out.facts.any(func(x): return f.s.id in x.get("subject", [])), "asked by someone it doesn't trust that far, it says why it won't say whom")
+	n.trust = 0.95
+	out = Mind.answer_gift(w, n, 4)
+	check(_said(n, "coroner_chose", out, {"target": name_of}) and n.dialogue_memory.get("coroner_confided", {}).get("to", "") == "player", "trusted, the Demonologist is told")
+	check(out.facts.any(func(x): return str(x.get("role", "")) == "coroner" and x.get("data", {}) == {"target": f.s.id, "chosen": 1, "assigned": true}), "with the card")
+	var friend = w.living_good().filter(func(m): return m != n and m != f.s)[0]
+	n.npc_trust[friend.id] = 0.95
+	var second := false
+	for day in range(1, 40):
+		n.dialogue_memory.erase("coroner_weighed")
+		w.day = day
+		second = second or C.role_def("coroner").maybe_confide(w, n, friend)
+	check(not second, "and nobody else is, after that")
+
+func _off_list() -> void:
+	for on_list in [false, true]:
+		var f: Dictionary = _deal()
+		var w = f.w
+		var n = f.n
+		var s = f.s
+		var x = w.living_good().filter(func(m): return m != n and m != s)[0]
+		var y = w.living_good().filter(func(m): return m != n and m != s and m != x)[0]
+		# Injected: a Seer's reading of them before the town, and a Coroner's list with or without the Seer.
+		FixtureSeeds.inject_claim(s, "seer")
+		s.info_log = [{"role": "seer", "day": 1, "data": {"pair": [x.id, y.id], "yes": false}, "text": "test", "shared": true, "true": true}]
+		w.day = 2
+		x.alive = false
+		x.death_day = 1
+		x.death_cause = "demon"
+		n.coroner_target = x.id
+		n.coroner_day = 1
+		n.coroner_resolved = true
+		n.info_log = [{"role": "coroner", "day": 2, "phase": C.MORNING, "data": {"target": x.id, "chosen": 1, "align": "good", "roles": ["demon", "seer"] if on_list else ["demon"]}, "text": "test", "shared": false, "true": true}]
+		w.open_meeting()
+		var lines: Array = []
+		MindMeeting._go_public(w, n, lines, [], true)
+		check(_said(n, "coroner_off_list", {"lines": lines}, {"claimant": s.name, "target": x.name, "role": "Seer", "a_role": "a Seer"}) != on_list, "a Seer who read them and %s the list: %s" % ["is on" if on_list else "isn't on", "nothing to remark" if on_list else "it remarks on it"])

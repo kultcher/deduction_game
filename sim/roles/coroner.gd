@@ -194,12 +194,59 @@ func maybe_confide(w, n, l) -> bool:
 	w.dlog.decision(n.id, "coroner_confide", "tell", draw < Tuning.Social.SEED_CHANCE, {"p": Tuning.Social.SEED_CHANCE, "draw": draw, "to": l.id})
 	if draw >= Tuning.Social.SEED_CHANCE:
 		return false
-	var e: Dictionary = {"role": id, "day": w.day, "phase": w.phase, "shared": false, "true": true,
-		"data": {"target": n.coroner_target, "chosen": n.coroner_day, "assigned": true}, "text": _chosen_text(w.by_id[n.coroner_target].name, n.coroner_day)}
-	n.dialogue_memory["coroner_confided"] = {"to": l.id, "day": w.day, "entry": e}
+	var e: Dictionary = _confide_to(w, n, l.id)
 	load("res://sim/social.gd")._deliver(w, n, l, {"kind": "reading", "entry": e, "about": "", "from": n.id, "key": "coroner_choice:" + n.id})
 	w.dlog.think(n.id, "coroner_confide", "Tells %s, whom it trusts, that it chose %s." % [l.name, w.by_id[n.coroner_target].name], {"to": l.id})
 	return true
+
+
+## The card of its choice, dated now, and its one telling used up.
+func _confide_to(w, n, to: String) -> Dictionary:
+	var e: Dictionary = {"role": id, "day": w.day, "phase": w.phase, "shared": false, "true": true,
+		"data": {"target": n.coroner_target, "chosen": n.coroner_day, "assigned": true}, "text": _chosen_text(w.by_id[n.coroner_target].name, n.coroner_day)}
+	n.dialogue_memory["coroner_confided"] = {"to": to, "day": w.day, "entry": e}
+	return e
+
+
+## Asked by the Demonologist about its gift while its person lives (docs/design/coroner_lines.md, a and b; Michael, Dec 25). They can be the one
+## it tells, trusted as much as a friend would have to be. Otherwise it says it has chosen, and why it won't say whom.
+func answer_gift_custom(w, n, _first_time: bool, tier: int, lines: Array, facts: Array, mind, _night_name: Callable, _block_name: Callable) -> Dictionary:
+	if n.is_evil() or n.coroner_target == "" or n.coroner_resolved or not w.by_id[n.coroner_target].alive:
+		return {}
+	var told: Dictionary = n.dialogue_memory.get("coroner_confided", {})
+	if told.is_empty() and tier >= 4 and n.trust >= Tuning.Social.SEED_TRUST_MIN:
+		told = {"to": "player", "entry": _confide_to(w, n, "player")}
+		w.dlog.think(n.id, "coroner_confide", "Tells the Demonologist, whom it trusts, that it chose %s." % w.by_id[n.coroner_target].name, {"to": "player"})
+	if str(told.get("to", "")) == "player":
+		lines.append_array(mind.info_lines(w, n, [told.entry], "player", true))
+		facts.append(mind.info_fact(w, n, told.entry))
+	else:
+		lines.append(mind.say_voiced(n, "coroner_wont_say", "I've chosen someone, but I'll not say who. If the Demon knew, it would leave them be, and I'd learn nothing."))
+	n.max_tier = maxi(n.max_tier, tier)
+	return {"lines": lines, "facts": facts}
+
+
+## Telling the town its list, it remarks on whoever has told the town a reading of the dead person in a gift that isn't on it, the first
+## of them (coroner_lines.md, f). It never says they lied: either gift may have been broken. Nothing is weighed here; that's the judge's.
+func after_public_reading(w, n, e: Dictionary, lines: Array, mind) -> void:
+	var d: Dictionary = e.get("data", {})
+	if not d.has("roles") or d.get("partial", false):
+		return
+	for m in w.npcs:
+		if m == n or not m.claim_public:
+			continue
+		var role: String = str(m.claimed_role)
+		if role in d.roles or not (AbilityLog.READS.has(role) or role == "confessor"):
+			continue
+		for o in m.info_log:
+			var named = o.get("data", {}).get(AbilityLog.READS.get(role, "target"), [])
+			if str(o.get("role", "")) == role and o.get("shared", false) and not o.get("disowned", false) and str(d.target) in (named if named is Array else [str(named)]):
+				var rn: String = content().role_name(role)
+				var a_role: String = ("an " if rn.left(1) in ["A", "E", "I", "O", "U"] else "a ") + rn
+				lines.append(mind.say_voiced(n, "coroner_off_list", "%s says they read %s, but no working %s ever chose them." % [m.name, w.by_id[str(d.target)].name, rn],
+					{"claimant": m.name, "target": w.by_id[str(d.target)].name, "role": rn, "a_role": a_role}))
+				w.dlog.think(n.id, "coroner_off_list", "%s's %s reading of %s isn't on the list." % [m.name, rn, w.by_id[str(d.target)].name], {"claimant": m.id, "role": role})
+				return
 
 
 ## Whoever it told keeps it to themselves while the person lives, so evil can't play around the choice.
