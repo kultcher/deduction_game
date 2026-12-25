@@ -564,6 +564,8 @@ func _badges(card: Dictionary, n: int) -> Array:
 	# A night sighting on a murder block that night (Michael, Dec 20; ui/murder_tag.gd).
 	if MurderTag.near_murder(g.w, card):
 		out.append([MurderTag.LABEL, UITheme.color("red").darkened(0.35)])
+	if card.get("late", false):
+		out.append([CardModel.LATE_TAB, Color(0.45, 0.36, 0.55)])
 	if context_numbers.has(n):
 		out.append(["context", Color(0.42, 0.40, 0.36)])
 	if card.get("withdrawn", false):
@@ -955,7 +957,7 @@ func _draw_strings(n: int) -> void:
 			var a2 = _row_anchor(v)
 			if a2.y >= 0:
 				_string(from, a2, Color(red, 0.55), 1.5)
-	for s in lk["supports"]:
+	for s in lk["supports"] + lk["pair"]:
 		for rr in _rects_of(s):
 			_string(from, rr.get_center(), red, 2.5)
 	# Its other appearances on the board (a reading on two people's rows).
@@ -1144,6 +1146,9 @@ func _get_tooltip(at: Vector2) -> String:
 	var t = "#%d  %s" % [card["n"], card.get("text", "")]
 	if MurderTag.near_murder(g.w, card):
 		t += "\n" + MurderTag.TIP
+	var late: String = CardModel.late_note(card)
+	if late != "":
+		t += "\n" + late + "."
 	if card.get("kind", "") == "omen":
 		# The marker's tooltip is the burden's rules text (Michael, Nov 21).
 		t += "\n%s: %s" % [C.secret_name("ill_omened"), C.SECRET_MODS["ill_omened"]["desc"]]

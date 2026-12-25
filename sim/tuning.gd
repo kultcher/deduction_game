@@ -275,6 +275,35 @@ class Roles:
 	const CLERK = {
 	}
 
+	## The Gainsayer (docs/roles/gainsayer.md; Michael, Dec 24; experimental).
+	const GAINSAYER = {
+		# A Marked soul is named only when the Mark doesn't register as the Demon, at the Mark's own rates
+		# (Quill, Dec 24; adopted by Michael): no number of its own.
+		# Friendly's weighted draws (Quill, Dec 24; adopted by Michael): ruling out the Poisoner or
+		# Delusional, and clearing a good soul over a Minion, this many times as likely as the rest; and a
+		# broken Friendly reading falsely rules out the Changeling or the Scion this many times as likely.
+		# A starting point (accepted by Michael, Dec 25).
+		"friendly_weight": 2.0,
+		# How often it keeps the burden fact back at first (Michael, Dec 24: "sometimes"). A bluffer keeps
+		# it back as often, or holding back would prove someone good (Beadle). A starting point (accepted by Michael, Dec 25).
+		"hold_back_chance": 0.35,
+		# An evil bluffer's person fact: the Demon this share of the time (a bluffer who isn't the Demon),
+		# a fellow Minion the next share, and otherwise a good soul (Beadle, adopted by Michael, Dec 24): when it
+		# comes out, one worth little to the Demon where it can (Michael, Dec 24).
+		# Starting points (accepted by Michael, Dec 25).
+		"bluff_demon_share": 0.2,
+		"bluff_mate_share": 0.1,
+		# A bluffer guessing the burden (no Ill-Omened on the script) names Delusional about half the time
+		# (Beadle, adopted by Michael, Dec 24): always would give bluffers away.
+		"bluff_delusional_share": 0.5,
+		# With the Ill-Omened on the script but not in play, a bluffer says "nobody is Ill-Omened" about this often, and
+		# otherwise guesses another burden (Michael, Dec 25: always was a tell).
+		"bluff_omen_share": 0.5,
+		# A broken reading under the evil lean names a good soul as the person about this often (never
+		# evil's Demon frame), so proving the gift broken doesn't prove the cleared person evil (Michael,
+		# Dec 24). Only where the reading's other facts leave room for a truth.
+		"broken_person_good_share": 0.25,
+	}
 	const ARCHIVIST = {
 		# A healthy Archivist's pair can hold the Marked when it registers evil
 		# (Setup.MARKED_EVIL_CHANCE). Then it names a real in-play Minion's role this often, and
@@ -1359,6 +1388,9 @@ class Evil:
 	# anyone else (triage 3.4, Michael: prefer a random target). Was 1.0 (and its shared
 	# readings still scored implicates_us).
 	const KILL_SPENT_INFO_CLAIM = 0.0
+	## A claimed Gainsayer still keeping a fact back, once the town has heard there's more, is worth this share
+	## of a claimed Seer to the Demon (Beadle, adopted by Michael, Dec 24; the share accepted by him as a starting point, Dec 25).
+	const KILL_GAINSAYER_HELD_SHARE = 0.5
 	## Off for someone whose claimed gift is used up for good (Michael, Dec 22): a cost, not a last resort, since
 	## a kill still takes away a voice and a vote. Not the Veteran or the Sexton, whose own rules say when
 	## they're worth killing (Evil.gift_used_up).

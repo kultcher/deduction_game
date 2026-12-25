@@ -55,8 +55,8 @@ static func maybe_seed(w, s, l) -> bool:
 	var Soc = _social()
 	var demon: String = ""
 	for e in s.info_log:
-		var key: String = "reading:%d:%s" % [int(e["day"]), str(e["role"])]
-		if e.get("shared", false) or e.get("fake", false) or Soc._told(s, l, key) or Soc._told(s, l, "seed:" + key):
+		var key: String = Gifts.telling_key(e)
+		if e.get("shared", false) or e.get("fake", false) or Soc._told(s, l, key) or Soc._told(s, l, "seed:" + key) or not Gifts.follows_on(s, l, e):
 			continue
 		if C.has_role_def(str(e.get("role", ""))) and not C.role_def(str(e.get("role", ""))).may_share_reading(w, s, e):
 			continue

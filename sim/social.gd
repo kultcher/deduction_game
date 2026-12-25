@@ -108,7 +108,7 @@ static func _pick_item(w, s, l):
 		var sg_op: String = Evil.EvilFrames.push_target(w, false, s.id)
 		Evil.recheck_lies(w, s)
 		for e in s.info_log:
-			if e.get("fake", false) and not e["shared"] and not e.get("quiet", false) and not _told(s, l, "reading:%d:%s" % [e["day"], e["role"]]):
+			if e.get("fake", false) and not e["shared"] and not e.get("quiet", false) and not _told(s, l, Gifts.telling_key(e)) and Gifts.follows_on(s, l, e):
 				# On the gift's own timing, as a real holder would tell it (a faked Sexton toll waits
 				# for the bell to wear off; Codex on #741). Every other gift may tell at once.
 				var rr: String = str(e.get("role", ""))
@@ -116,7 +116,7 @@ static func _pick_item(w, s, l):
 					continue
 				# Same willingness formula as a good NPC sharing a real reading.
 				var wgt = _reading_weight(s, priv, bond) * unclaimed_mult
-				cands.append([wgt, {"kind": "reading", "entry": e, "about": "", "from": s.id, "key": "reading:%d:%s" % [e["day"], e["role"]], "lie": true}])
+				cands.append([wgt, {"kind": "reading", "entry": e, "about": "", "from": s.id, "key": Gifts.telling_key(e), "lie": true}])
 		var planter_id: String = str(w.evil_plan.get("daily_planter", ""))
 		# With a planter today, only the planter frames the scapegoat (anti-collusion). With no
 		# planter (no murder scene, or no clean cover), the ordinary scapegoat whispers stand.
@@ -136,10 +136,10 @@ static func _pick_item(w, s, l):
 					"key": "opinion:" + sg_op, "lie": true}])
 	else:
 		for e in s.info_log:
-			var key = "reading:%d:%s" % [e["day"], e["role"]]
+			var key = Gifts.telling_key(e)
 			if C.has_role_def(str(e.get("role", ""))) and not C.role_def(str(e.get("role", ""))).may_share_reading(w, s, e):
 				continue
-			if not e["shared"] and not _told(s, l, key) and not Burdens.withholds_for_beloved(w, s, e) and not load("res://sim/scripted_case.gd").holds_readings(w, s):
+			if not e["shared"] and not _told(s, l, key) and Gifts.follows_on(s, l, e) and not Burdens.withholds_for_beloved(w, s, e) and not load("res://sim/scripted_case.gd").holds_readings(w, s):
 				var wgt = _reading_weight(s, priv, bond) * unclaimed_mult
 				cands.append([wgt, {"kind": "reading", "entry": e, "about": "", "from": s.id, "key": key}])
 		if not s.secret.is_empty() and not l.known_secrets.has(s.id):
@@ -1044,18 +1044,18 @@ static func dead_reading_swap(w, l, teller_id: String, src, e: Dictionary) -> bo
 	if l.is_evil() or src.alive or teller_id == src.id or l.id == src.id:
 		return false
 	var nd: int = int(e.get("day", -1))
-	var role: String = str(e.get("role", ""))
+	var nk: String = Gifts.night_key(e)
 	var firsthand = null
 	for h in l.hearsay:
 		if str(h.get("kind", "")) != "reading" or str(h.get("from", "")) != src.id or str(h.get("via", "")) != src.id or h.get("anon", false):
 			continue
 		var o: Dictionary = h.get("entry", {})
-		if int(o.get("day", -2)) == nd and str(o.get("role", "")) == role:
+		if Gifts.night_key(o) == nk:
 			firsthand = o
 			break
 	if firsthand == null or reading_data_key(firsthand.get("data", {})) == reading_data_key(e.get("data", {})):
 		return false
-	var key: String = "caught:%s:dead_swap:%s:%d:%s" % [teller_id, src.id, nd, role]
+	var key: String = "caught:%s:dead_swap:%s:%s" % [teller_id, src.id, nk]
 	if l.dialogue_memory.has(key):
 		return true
 	l.dialogue_memory[key] = true
@@ -1063,7 +1063,7 @@ static func dead_reading_swap(w, l, teller_id: String, src, e: Dictionary) -> bo
 	var after: float = minf(before - Tuning.Social.TRUST_ACCUSED_ME, before * (1.0 - Tuning.Social.TRUST_LIED_ABOUT_ME_SHARE))
 	ValueTally.set_npc(l, teller_id, clampf(after, 0.0, 1.0), "passed on a dead soul's reading that clashed with what they told me")
 	w.dlog.add("npc_trust", l.id, teller_id, {"from": snappedf(before, 0.01), "to": snappedf(float(l.npc_trust[teller_id]), 0.01), "why": "caught_dead_reading_swap",
-		"dead": src.id, "night": nd, "role": role},
+		"dead": src.id, "night": nd, "role": str(e.get("role", ""))},
 		"%s trusts %s less: the late %s told %s otherwise about %s." % [l.name, w.by_id[teller_id].name, src.name, l.name, C.ordinal_night(nd)])
 	return true
 

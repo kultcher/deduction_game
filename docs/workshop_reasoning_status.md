@@ -667,6 +667,13 @@ not NPC memory of the answer as a fact.
   weighs on them as a list naming them, "wasn't" as one leaving them out, and neither says anything of others. "Wasn't there" is
   never told of a stolen face, so a Changeling doesn't soften it. An evil Wakeman's word is contested as any sighting is.
   A broken one is wrong three times in four, so people doubt it by that share of the chance its gift was broken (`SourceDoubt.unmixed_error`).
+- **A Gainsayer's reading** (experimental; Michael, Dec 24; `SolverKernel.ContentGainsayer`) holds in a town only if the person
+  it names isn't that town's Demon and the town's burden isn't the one it names. The person may still be a Minion. The Minion
+  fact cuts no town, since towns don't hold which Minion roles were dealt, but no reading that finds that Minion can be true beside it
+  (`RoleConstraints.FlagExcludesRole`). It's about the start of the case: where someone evil has been hanged since, today's Demon may be a
+  Scion that rose. A reading thought broken says nothing, as a whole;
+  there's no per-fact "wrong three times in four" allowance yet. A burden fact it kept back and told later is a second reading
+  from the same night, checked on its own.
 - **A Night Watch list or Monitor report** is doubted only as far as its watcher may have been
   poisoned or Delusional (Michael, Dec 21). The flat 8% error on top is gone
   (`SourceDoubt.unmixed_error` covers the ones not weighed whole). From a watcher taken for evil, a
@@ -809,12 +816,19 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-25 (taking a claim back, the judge's half; Michael, Dec 24):** Someone who changed gifts could only be read as a certain liar. → For whoever
   heard them take the old claim back, that claim and every reading told under it stop asserting anything, and the person looks worse for having lied, not
   guilty. Nobody in the town can do it yet (Beadle's half, behind "Good townsfolk may lie"), so play is unchanged. `test_withdrawn_claims`.
+- **2026-12-25 (who a Gainsayer's reading is about, experimental):** The person it says isn't the Demon wasn't counted as someone the
+  reading mentions, so people weighing a case about them could pass it over. → They're counted, like the person any other reading names, for
+  the townsfolk and the jury. No other gift is affected. `test_gainsayer_voiced`. (#1460)
 - **2026-12-25 (the Maniac beside the ordinary Demon, experimental; Michael, Dec 24):** The judge took every kill for the Demon's, so with a Maniac in
   play it cleared the Demon, who had stayed home, and called a Veteran attacked by the Maniac a liar. → A Minion may have done the killing until they
   were hanged. Scripts without one are weighed as before. `test_maniac_judge`.
 - **2026-12-25 (the Maniac's traces, experimental; Michael, Dec 24):** A Trace Chain took one trace a night, as one killer's. → With the
   Maniac on the script it can take two, as the Maniac's, and mark a hanged person as having been the Maniac. The
   player's theory only: no listener weighs it. Other scripts are unchanged. `test_maniac_traces`. (#1448)
+- **2026-12-24 (the Gainsayer, experimental; Michael, Dec 24):** New: a first-night gift that names a Minion and a burden
+  that aren't in play and a person who isn't the Demon. A good teller's reading rules out the towns where that person is the
+  Demon, or the burden named is the one in play; the Minion named rules out none, but clashes with a reading that finds it. On experimental scripts only.
+  `test_gainsayer_judge`.
 - **2026-12-24 ("You never left your house"; Michael, Dec 24):** A neighbour who had noticed someone stay in never brought it up when
   that person claimed to have been out. → They say so, before the town or to the player in private, as ordinary testimony. How it's
   weighed is unchanged. `test_stayed_in`. (#1437)

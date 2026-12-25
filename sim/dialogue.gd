@@ -236,6 +236,8 @@ static func _compose(id: String, intent: Dictionary, context: Dictionary, memory
 		chunks = [rendered_form]
 	elif kind in ["friend", "rival"]:
 		chunks = [statement, extra]
+	elif kind == "report" and intent.get("own_line", false) and not repeated:
+		chunks = [spoken]   # written whole in this voice, opening and all (the Gainsayer's)
 	# Confidentiality must be requested explicitly and only in private conversation.
 	if kind == "report" and audience != "town" and context.get("request_privacy", false):
 		var private_lines: Array = Voices.VOICES[id]["private"]

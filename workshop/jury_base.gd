@@ -137,7 +137,7 @@ static func _mentions(card: Dictionary) -> Array:
 			out.append(v)
 	var data = card.get("data", {})
 	if data is Dictionary:
-		for key in ["pair", "group", "seen", "nbrs", "trio", "target", "executed", "guarded", "nominator", "nominee", "who"]:
+		for key in ["pair", "group", "seen", "nbrs", "trio", "target", "executed", "guarded", "nominator", "nominee", "who", "person"]:
 			var v = data.get(key)
 			if v is Array:
 				out.append_array(v)
