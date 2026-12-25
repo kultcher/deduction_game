@@ -33,6 +33,9 @@ func _run() -> void:
 	check(line.call({"edda": "lost"}, ["edda"]) == ["Day 3   You read the cards wrong, and it lost you Edda's vote to spare Agnes."], "a vote to spare lost")
 	check(line.call({"lian": "won", "edda": "lost"}, ["lian"]).size() == 2 and line.call({}, ["lian"]).is_empty(), "both on one ballot are two lines, and neither is none")
 
+	check(line.call({"lian": "won", "edda": "won"}, ["lian"]) == ["Day 3   You read the cards right, and it won you Lian's vote to hang Agnes.",
+		"Day 3   You read the cards right, and it won you Edda's vote to spare Agnes."], "votes that went opposite ways are never lumped together")
+
 	# On playtest 84166's Day 2 board, what it says against the same vote taken again with the push really gone. The pushes are
 	# injected, some larger than play allows, so that enough votes turn.
 	var g = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_84166_day2.town")).g
@@ -42,6 +45,7 @@ func _run() -> void:
 	var wrong: Array = []
 	var turned := {"won": 0, "lost": 0}
 	var compared: int = 0
+	var spent: int = 0
 	for v in w.living_good():
 		for nominee in w.living().map(func(n): return n.id):
 			if nominee == v.id or (v.role == "martyr" and not v.gift_used):
@@ -55,7 +59,9 @@ func _run() -> void:
 					Mind.refresh_beliefs(w, v, "")
 					var actual: Dictionary = _score(w, v, nominee)
 					var want: String = "" if actual.yes == without else ("lost" if cost else "won")
+					var t0: int = Time.get_ticks_usec()
 					var said: String = Attr.picks_effect(g, v, nominee, "player", actual)
+					spent = maxi(spent, Time.get_ticks_usec() - t0)
 					compared += 1
 					if said != "":
 						turned[said] += 1
@@ -64,5 +70,6 @@ func _run() -> void:
 			v.case_merit = {}
 	check(wrong.is_empty(), "it names the votes that turn without the push, and only those (%d compared, wrong: %s)" % [compared, wrong.slice(0, 5)])
 	check(turned.won >= 3 and turned.lost >= 3, "with votes of both kinds among them (%s)" % turned)
+	print("  slowest of them: %.1f ms" % (spent / 1000.0))
 	print("\n%d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

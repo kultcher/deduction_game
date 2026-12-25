@@ -124,14 +124,15 @@ static func milestone(history: Array, demon: String, names: Dictionary) -> Strin
 static func picks_lines(ballot: Dictionary, names: Dictionary) -> Array:
 	var out := []
 	for effect in ["won", "lost"]:
-		var voters: Array = ballot.data.get("picks", {}).keys().filter(func(id): return ballot.data.picks[id] == effect)
-		if voters.is_empty():
-			continue
-		# A vote lost is the one they'd have cast.
-		var to_hang: bool = (voters[0] in ballot.data.yes) == (effect == "won")
-		var whose: String = "%s's vote" % names[voters[0]] if voters.size() == 1 else "%s votes" % preload("res://sim/taking_stock.gd").number_word(voters.size())
-		out.append("Day %d   You read the cards %s you %s to %s %s." % [ballot.day, "right, and it won" if effect == "won" else "wrong, and it lost",
-			whose, "hang" if to_hang else "spare", names[ballot.data.nominee]])
+		for to_hang in [true, false]:
+			# A vote lost is the one they'd have cast.
+			var voters: Array = ballot.data.get("picks", {}).keys().filter(func(id):
+				return ballot.data.picks[id] == effect and ((id in ballot.data.yes) == (effect == "won")) == to_hang)
+			if voters.is_empty():
+				continue
+			var whose: String = "%s's vote" % names[voters[0]] if voters.size() == 1 else "%s votes" % preload("res://sim/taking_stock.gd").number_word(voters.size())
+			out.append("Day %d   You read the cards %s you %s to %s %s." % [ballot.day, "right, and it won" if effect == "won" else "wrong, and it lost",
+				whose, "hang" if to_hang else "spare", names[ballot.data.nominee]])
 	return out
 
 
