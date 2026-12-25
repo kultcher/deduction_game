@@ -381,6 +381,7 @@ game/workshop_*.gd, credibility.gd
 game/card_model.gd     card times, views, rows and markers
 game/board_model.gd    case board layout as data
 game/case_metrics.gd   post-case outcome and identification analysis
+game/score.gd          the score at the end of a case: every objective and its points, in one table
 game/reveal_frames.gd  what the end-of-game reveal says about evil's frames and the Changeling's faces
 game/game_questions.gd  puts the town's questions to the player and records the answers
 game/case_lift.gd      the badge behind a stored case's lift (the Test juror's grade)
