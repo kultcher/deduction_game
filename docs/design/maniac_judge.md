@@ -69,7 +69,7 @@ been choosing that night.
 | **A Demon's victim is almost certainly good** | 95% | Unchanged, as long as the Maniac never kills its own side. Beadle, please confirm |
 | **Which Minion a Monitor or Gravedigger names** | Nothing special | Naming the Maniac settles who hunted before the hanging |
 | **"X is the Demon" on the Workshop canvas** | Traces and walks on kill nights support it | They support "X is evil" more than "X is the Demon". The meaning is mine; the wording and the badge are Quill's and Herald's |
-| **The murder-block tag on cards** | Says a sighting was on a murder's block that night | Still true. Its text needs a check for "the Demon" (Herald) |
+| **The murder-block tag on cards** | Says a sighting was on a murder's block that night | No change. It names no killer, only the place and the night |
 | **Quiet nights** (`live_protection.gd`) | Already allows for the Brute | Only the new name |
 
 ## Each Demon, in the order I'd build them

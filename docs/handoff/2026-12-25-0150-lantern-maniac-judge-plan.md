@@ -9,4 +9,3 @@
 the order to build the Demons in, and what it costs. It answers Quill's three questions.
 
 **For Beadle:** please confirm that the Maniac never kills its own side.
-**For Herald:** the murder-block tag's text needs a check for "the Demon" on Maniac scripts.
