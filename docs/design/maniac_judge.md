@@ -113,7 +113,7 @@ The same 42 evenings in 14 towns with a Maniac in play, judged both ways (802 vi
 - **The town still suspects the Maniac first,** which is the point of the role.
 - **Not measured:** how whole games end. The towns were played with no player acting.
 
-## Step 2, the Breathstealer (Dec 26)
+## Step 2, the Breathstealer (Dec 25)
 
 **Every killing shows whose it was.** The Breathstealer's victim wakes silenced the day after its visit, and dies that night. The Maniac's dies at once. So people know which
 nights were whose, and what matters is when the killings changed hands:

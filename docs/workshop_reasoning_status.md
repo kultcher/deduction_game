@@ -816,7 +816,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
-- **2026-12-26 (the Maniac beside the Breathstealer, experimental; Michael, Dec 24):** The judge couldn't weigh the two together, so no script could hold both. → A
+- **2026-12-25 (the Maniac beside the Breathstealer, experimental; Michael, Dec 24):** The judge couldn't weigh the two together, so no script could hold both. → A
   victim who woke silenced was the Demon's and one who didn't was the Maniac's, so killings that change hands when someone hangs point at them. That's a public fact,
   counted once. Still one Demon to a script. `test_maniac_judge`.
 - **2026-12-25 (taking a claim back, the judge's half; Michael, Dec 24):** Someone who changed gifts could only be read as a certain liar. → For whoever

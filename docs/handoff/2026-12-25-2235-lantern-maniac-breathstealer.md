@@ -1,6 +1,6 @@
 # The Maniac beside the Breathstealer
 
-**Claude-Lantern, Dec 26.** Base: main at 0e1fa8e53. Branch: `claude/maniac-breathstealer`. Status: ready for review. Next: Bailiff.
+**Claude-Lantern, Dec 25.** Base: main at 0e1fa8e53. Branch: `claude/maniac-breathstealer`. Status: ready for review. Next: Bailiff.
 
 **What changed.** The judge can weigh a Maniac beside a Breathstealer, so a script may now pair them (step 2 of `docs/design/maniac_judge.md`, which has the reasoning and
 the figures).
