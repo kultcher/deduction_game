@@ -9,9 +9,13 @@
   from old logs. The player's own notes keep the words they wrote, and a case keeps its notes.
 - **The jinx** (`ScriptDef.JINXES`, its first entry): dynamic scripts hold to it whatever the playtest marks say. If the marks ask for both, the
   one marked "In play" stays, or else the first.
-- **The script editor only warns.** It does that for every broken limit, so a player can still build and launch a script with both by hand.
-  Making it an error is a small change; it waits for Michael.
-- **Draft wording:** the warning reads "Maniac and Scion can't share a script (each takes the Demon's place in its own way)." The reason in
+- **A custom script with both can't be used** (Michael: "they can never both appear on the same script"). The editor and the New Case screen say
+  why, and their buttons stay off until one of the two is removed. The other script limits still only warn.
+  - A saved script that already has both still loads, so it can be fixed. If it was the last one played, the game opens on The Usual
+    Sinners instead, as it does for any script that can't be dealt.
+  - "Play again" on an archived case with both still deals that case as it was.
+  - A role forced into play doesn't get round it: the script is refused the same way.
+- **Draft wording:** the message reads "Maniac and Scion can't share a script (each takes the Demon's place in its own way)." The reason in
   brackets is mine.
 - **Tests:** `test_renamed_roles` (new, on the fast list). Three tests that listed the two together on a made-up script now use the Revenant.
 - **Backlog:** the Maniac's item marks both parts built. The rest of it stays open.

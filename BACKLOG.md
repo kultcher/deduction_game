@@ -144,7 +144,7 @@ Each item goes to Michael through Seneschal before it's built, since some still 
 
    **Decided (Michael, Dec 24):**
    - **Renamed the Maniac.** Built (#1440).
-   - **Never on a script with the Scion.** Built (#1440): dynamic scripts hold to it, and the script editor warns.
+   - **Never on a script with the Scion.** Built (#1440): dynamic scripts hold to it, and a custom script with both can't be used.
    - **It needs a mechanism like the Scion's handoff** in the trace solver and the judge.
 
    Owners: **Quill** (the rename, the script rule and the trace solver) and **Lantern** (the judge, the hunts and kill scoring), both

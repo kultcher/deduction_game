@@ -1,6 +1,6 @@
 ## A role renamed since a case, script or log was saved (ScriptDef.RENAMED_IDS; the Brute became the Maniac: Michael, Dec 24):
 ## all of them still load under the new name, and a case keeps its notes. And the pair that can never share a script
-## (ScriptDef.JINXES): dynamic scripts keep to it whatever the playtest marks say, and the editor warns.
+## (ScriptDef.JINXES): dynamic scripts keep to it whatever the playtest marks say, and the editor refuses it.
 ##   godot --headless --path . --script res://tools/test_renamed_roles.gd
 extends SceneTree
 
@@ -10,6 +10,7 @@ const Archive = preload("res://ui/archive/case_archive.gd")
 const LogImport = preload("res://ui/archive/log_import.gd")
 const Notes = preload("res://ui/case_notes_store.gd")
 const C = preload("res://sim/content.gd")
+const EditorPanelUI = preload("res://ui/script_editor.gd")
 const DIR := "user://test_renamed_roles"
 
 var checks := 0
@@ -22,6 +23,9 @@ func check(ok: bool, label: String) -> void:
 		fails += 1
 
 func _init() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
 	_saved()
 	_log()
 	_jinx()
@@ -81,7 +85,17 @@ func _jinx() -> void:
 		var s = ScriptBuilder.dynamic({"seed": 5, "include": [pair[0]], "forced": [pair[1]]})
 		check(s.has(pair[1]) and not s.has(pair[0]), "of the two, the one marked In play stays (%s)" % pair[1])
 	var alone = ScriptBuilder.dynamic({"seed": 5, "include": ["maniac"], "excluded": []})
-	check(alone.has("maniac") and ScriptBuilder.fill(alone).rule_problems().is_empty(), "on its own the Maniac breaks no rule")
-	var custom = ScriptDef.default_script()
-	custom.minions = ["maniac", "scion", "poisoner", "revenant"]
-	check(custom.rule_problems().any(func(w): return w.begins_with("Maniac and Scion can't share a script")) and custom.check(10).errors.is_empty(), "a script written by hand with both is warned about, as for any broken limit (%s)" % [custom.rule_problems()])
+	check(alone.has("maniac") and ScriptBuilder.fill(alone).check().errors.is_empty(), "on its own the Maniac breaks no rule")
+	# Made by hand or saved by a build before the rule: it loads, says why, and can't be used until one of them is off.
+	var d: Dictionary = old_script()
+	d.minions = ["brute", "scion", "poisoner", "revenant"]
+	var custom = ScriptDef.from_dict(d)
+	check(custom.minions.size() == 4 and custom.check(10).errors.size() == 1 and custom.check(10).errors[0].begins_with("Maniac and Scion can't share a script"), "a custom script with both loads and is refused (%s)" % [custom.check(10).errors])
+	var ed = EditorPanelUI.new()
+	root.add_child(ed)
+	ed.edit(custom)
+	check(ed.use_btn.disabled and "can't share a script" in ed.notes.text, "the editor won't use it")
+	ed.working.minions.erase("scion")
+	ed._rebuild()
+	check(not ed.use_btn.disabled, "until one of them is taken off")
+	ed.queue_free()

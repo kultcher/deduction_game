@@ -64,7 +64,8 @@ const DEAL_RULES = [
 		"by_size": {7: [2, 4], 10: [3, 5]}, "why": "about three night-walkers in a 7-person town and four in a 10-person one, counting the Demon"},
 ]
 ## Pairs that never share a script: {"roles": [a, b], "why": String}.
-## Dynamic scripts keep to them, playtest marks included; the editor warns, as for any limit.
+## Dynamic scripts keep to them, playtest marks included, and a script with both can't be used: an error, where the limits
+## above only warn (Michael, Dec 24: "they can never both appear on the same script").
 const JINXES = [
 	# Michael, Dec 24. The reason's wording is a draft.
 	{"roles": ["maniac", "scion"], "why": "each takes the Demon's place in its own way"},
@@ -257,6 +258,7 @@ func check(count: int = 0) -> Dictionary:
 		var have: int = town.filter(func(r): return tag in tags_of(r)).size()
 		if have < SUGGESTED_TAGS[tag]:
 			warnings.append("Few %s roles: %d (suggested %d or more)." % [TAG_NAMES[tag], have, SUGGESTED_TAGS[tag]])
+	errors.append_array(jinx_problems())
 	warnings.append_array(rule_problems())
 	for rule in DRAW_RULES:
 		var have: int = rule_count(rule)
@@ -282,7 +284,7 @@ func script_rule_value(rule: Dictionary) -> int:
 	return n
 
 
-## Script rules and jinxes this script breaks, as sentences.
+## Script rules this script breaks, as sentences.
 func rule_problems() -> Array:
 	var out: Array = []
 	for rule in SCRIPT_RULES:
@@ -291,10 +293,12 @@ func rule_problems() -> Array:
 			out.append("%d %s roles on the script; the limit is %d (%s)." % [v, TAG_NAMES.get(rule.tag, rule.tag), rule.max, rule.why])
 		elif rule.has("min") and v < rule.min:
 			out.append("Only %d %s roles on the script; aim for %d or more (%s)." % [v, TAG_NAMES.get(rule.tag, rule.tag), rule.min, rule.why])
-	for j in JINXES:
-		if j.roles.all(has):
-			out.append("%s and %s can't share a script (%s)." % [display(j.roles[0]), display(j.roles[1]), j.why])
 	return out
+
+
+## The jinxed pairs on this script, as sentences.
+func jinx_problems() -> Array:
+	return JINXES.filter(func(j): return j.roles.all(has)).map(func(j): return "%s and %s can't share a script (%s)." % [display(j.roles[0]), display(j.roles[1]), j.why])
 
 
 ## Whether a dealt set of roles (town + minions + the demon) and optional burden keeps to DEAL_RULES at this size.
