@@ -182,6 +182,8 @@ static func rows_for(card: Dictionary, view: String, rows_by: String = "place") 
 			return out
 		"statements":
 			var ab: Array = about(card)
+			if ab.is_empty():
+				ab = card.get("beside", [])   # a fact told late sits with the first of that reading
 			return ab if not ab.is_empty() else ["town"]
 		"process":
 			# A nomination card sits on the nominee's row, the nominator's, and every voter's,
@@ -195,6 +197,34 @@ static func rows_for(card: Dictionary, view: String, rows_by: String = "place") 
 					out2.append(x)
 			return out2 if not out2.is_empty() else ["town"]
 	return []
+
+## Cards with each fact told late moved to just after the first card from its reading (Michael, Dec 25).
+static func with_late_beside(cards: Array) -> Array:
+	if not cards.any(func(c): return c.has("late_of")):
+		return cards
+	var late: Dictionary = {}
+	var here: Array = cards.map(func(c): return c.get("n", 0))
+	for c in cards:
+		if c.has("late_of") and c["late_of"] in here:
+			late[c["late_of"]] = c
+	var out: Array = []
+	for c in cards:
+		if c.has("late_of") and c["late_of"] in here:
+			continue
+		out.append(c)
+		if late.has(c.get("n", 0)):
+			out.append(late[c["n"]])
+	return out
+
+## What ties the two cards of one reading together, for tooltips, lists and the profile; "" for any other card.
+## DRAFT wording, for Michael.
+const LATE_TAB = "kept back"
+static func late_note(card: Dictionary) -> String:
+	if card.get("late", false):
+		return "Kept back from the first night" + ("; goes with #%d" % card["late_of"] if card.has("late_of") else "")
+	if card.has("late_card"):
+		return "They kept something back: see #%d" % card["late_card"]
+	return ""
 
 ## A one-line summary for the board's day-level zoom.
 static func short_text(card: Dictionary, names: Dictionary) -> String:

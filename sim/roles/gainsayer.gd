@@ -48,9 +48,11 @@ func short_text(d: Dictionary, _src: String, nm: Callable) -> String:
 		parts.append("no %s" % C.role_name(str(d["minion"])))
 	if str(d.get("secret", "")) != "":
 		parts.append("no %s" % C.secret_name(str(d["secret"])))
-	if str(d.get("person", "")) != "":
-		parts.append("%s not the Demon" % nm.call(str(d["person"])))
-	return ", ".join(PackedStringArray(parts))
+	var rest: String = ", ".join(PackedStringArray(parts))
+	if str(d.get("person", "")) == "":
+		return rest
+	# The person first, since it's their row the card is on, then the rest: last, it was cut to "Dorian not the …".
+	return "%s not the Demon" % nm.call(str(d["person"])) + (", " + rest if rest != "" else "")
 
 
 ## The reading in plain words, as its card and the end-of-case list have it. What's said aloud is voiced_reading.
