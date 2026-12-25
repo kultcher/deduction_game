@@ -724,8 +724,8 @@ static func _public_claim_decision(w, n) -> String:
 static func _claim_line(n, role: String) -> Dictionary:
 	return MindMeeting._claim_line(n, role)
 
-static func _info_intent(w, n, e: Dictionary) -> Dictionary:
-	return MindMeeting._info_intent(w, n, e)
+static func _info_intent(w, n, e: Dictionary, audience: String = "player") -> Dictionary:
+	return MindMeeting._info_intent(w, n, e, audience)
 
 static func info_line(w, n, e: Dictionary, audience: String = "player", speech_act: String = "answer") -> Dictionary:
 	return MindMeeting.info_line(w, n, e, audience, speech_act)

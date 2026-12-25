@@ -224,7 +224,7 @@ static func _own_reading(n, e: Dictionary) -> bool:
 
 ## Everything told under the old gift falls. The entries stay, disowned, so the reveal and the player's cards still have them.
 static func _disown(w, n, was: String) -> void:
-	n.dialogue_memory.erase("gainsayer_held")  # a Gainsayer's kept fact falls with the rest
+	C.role_def(was).drop_kept(n)  # what it kept back (a Gainsayer's third fact) falls with the rest
 	for i in range(n.info_log.size()):
 		var e: Dictionary = n.info_log[i]
 		if str(e.get("role", "")) == was and not e.get("disowned", false):

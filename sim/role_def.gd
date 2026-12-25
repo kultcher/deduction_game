@@ -510,6 +510,21 @@ func duty_explains_outing(w, n, nd: int) -> bool:
 	return uses_night_duty_alibi(w, n, nd, true)
 
 
+## Whether `n`, claiming this gift, has told the town something and is keeping more back that it could be asked for.
+func keeps_back(_n) -> bool:
+	return false
+
+
+## `n` lets out what it keeps back: a reading to share by the usual ways. `_key`: "asked", or "last" (up for hanging, or its last words).
+func tell_kept(_w, _n, _why: String, _key: String = "asked") -> void:
+	pass
+
+
+## A bluffer leaves this gift for another: nothing it kept back under it may still come out.
+func drop_kept(_n) -> void:
+	pass
+
+
 ## A made-up reading for a night evil was seen out on `block`, for a claim changed to this gift: one that has it there
 ## (Evil.backfill_reading). {} where the gift's ordinary made-up reading says nothing of where it was.
 func bluff_reading_at(_w, _n, _block: String) -> Dictionary:

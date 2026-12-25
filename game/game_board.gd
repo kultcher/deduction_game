@@ -226,7 +226,27 @@ static func add_card(g, fact: Dictionary) -> int:
 		elif not card.get("anonymous", false) and int(g._reading_keys[rk]) > 0 and not g.board[g._reading_keys[rk] - 1].get("anonymous", false):
 			g._reading_keys[rk] = -1  # a second named reader read alike
 	_link_corroboration(g, card)
+	_link_late(g, card)
 	return card["n"]
+
+## A fact kept back and told later is its own card, tied to the first one from that reading, whichever you heard first
+## (Michael, Dec 25): "late_of" on the later card, "late_card" on the first. "beside" is whose rows it sits in: it names nobody
+## itself, so it goes where the first one is.
+static func _link_late(g, card: Dictionary) -> void:
+	if card.get("kind", "") != "info" or str(card.get("source", "")) == "" or card.get("anonymous", false):
+		return
+	for other in g.board:
+		if other == card or other.get("kind", "") != "info" or other.get("anonymous", false) or other.get("source", "") != card.source \
+				or other.get("role", "") != card.get("role", "") or other.get("day", -1) != card.get("day", -1) or other.get("late", false) == card.get("late", false):
+			continue
+		var late: Dictionary = card if card.get("late", false) else other
+		var first: Dictionary = other if card.get("late", false) else card
+		if str(first.get("data", {}).get("secret", "")) != "":
+			continue   # one that kept nothing back
+		late["late_of"] = first["n"]
+		late["beside"] = CardModel.about(first)
+		first["late_card"] = late["n"]
+		return
 
 ## A reading's content, apart from who read it: its gift, day and what it showed. "" for
 ## anything else.

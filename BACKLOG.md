@@ -164,7 +164,9 @@ Each item goes to Michael through Seneschal before it's built, since some still 
      - it may kill someone just poisoned;
      - the message shown when a script has both the Maniac and the Scion is approved as written.
      - evil's cover lies are for the "true demon only". They never cover for the Maniac, and aren't told for the Demon on nights the Maniac hunts.
-   - **Still open:** a value for how random its choice of victim is.
+     - its choice of victim is much more random (Michael, Dec 25): about half the time it kills someone other than the Demon's first choice.
+   - **Built so far:** its scenes and kills (#1459), the trace solver and its panel (#1448, #1458), and the judge beside the ordinary Demon (#1450). The other
+     kinds of Demon come next, in Lantern's order.
 
    Owners: **Quill** (the rename, the script rule and the trace solver) and **Lantern** (the judge, the hunts and kill scoring), with
    **Beadle** (the kill) and **Herald** (the panel). `[decided]`

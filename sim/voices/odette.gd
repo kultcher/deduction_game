@@ -178,6 +178,17 @@ const LINES = {
 	"augur_reading_hot": "Hot, if you must know. In the {phase} of {day}, at {building}, the Demon kept me company.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was near enough to be tiresome.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, evil didn't trouble me.",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "My gift tells me what isn't. There's no {minion} here, no one is {burden}, and {person} isn't the Demon. I'm told it's a blessing.",
+	"gainsayer_hold": "There's no {minion} here, and {person} isn't the Demon. There's a third thing, and I'm keeping it. You'll notice I said so.",
+	"gainsayer_asked": "You asked, so I'll answer. No one here is {burden}. I was waiting to see if anyone would be silly enough to claim it.",
+	"gainsayer_claimed": "And there it is. I kept one thing back, {claimant}: no one here is {burden}. You might have picked another.",
+	"gainsayer_rumour": "{teller} heard that one of two people is {burden}. I've been keeping something back: no one is. Awkward.",
+	"gainsayer_few": "I said there was a third thing. No one here is {burden}. I've decided you can be trusted with it. Do try to deserve that.",
+	"gainsayer_last": "I'd hate to be mysterious to the last. I kept one thing back: no one here is {burden}.",
+	"gainsayer_minion": "There's no {minion} here. Do try to bear the disappointment.",
+	"gainsayer_burden": "No one here is {burden}. That's one burden we've been spared.",
+	"gainsayer_person": "{person} wasn't the Demon on the first night. It's faint praise, but there it is.",
 	"day_only_here": "Nobody you can't count for yourself right here.",
 	"day_you_were_there": "You were there. I do hope your notes are better than your memory.",   # Michael, Dec 22
 	"duty_warden": "Spending a glamorous night standing guard outside {target}'s door.",

@@ -65,7 +65,7 @@ static func _card_mentions_person(card: Dictionary, pid: String) -> bool:
 			return true
 	var d = card.get("data", {})
 	if d is Dictionary:
-		for k in ["pair", "group", "seen", "nbrs", "trio", "target", "chosen", "executed", "guarded", "nominator", "nominee"]:
+		for k in ["pair", "group", "seen", "nbrs", "trio", "target", "chosen", "executed", "guarded", "nominator", "nominee", "person"]:
 			var v = d.get(k)
 			if v is Array and pid in v:
 				return true
