@@ -83,6 +83,7 @@ that goes by who was at a place doesn't count.
 - **By the day 2 meeting it chooses anyway:** the most tempting claimant it knows of, or else someone it trusts who has claimed
   nothing. Waiting longer risks dying first.
 - **It goes by the town's idea of a valuable gift,** not the Demon's own list.
+- **A hanging at the meeting straight after counts.** If its person is hanged that evening, it learns the next morning *(proposed, Beadle)*.
 - **It will often miss.** In a small count (18 nights), the Demon killed someone claiming a strong gift on about 7 in 10 of the nights one was alive, but not
   always the same one.
 
@@ -106,7 +107,7 @@ Or the Coroner is poisoned, Delusional, or an evil bluffer.
 ## Hiding and revealing
 
 - **Before its person dies, it keeps quiet about the choice,** so evil can't play around it.
-- **It may tell one person it trusts whom it chose.** If that person dies, somebody can back up the Coroner's word. A bluffer can't easily match that.
+- **It may tell one person it trusts whom it chose,** and that can be the player (Michael, Dec 25, in Herald's approved lines). If that person dies, somebody can back up the Coroner's word. A bluffer can't easily match that.
 - **Once it has its list, it tells the town.** Its gift is spent, so it has little left to protect.
 - **The list has a cost.** Saying a Warden guarded that door also tells the Demon there's a Warden.
 
@@ -117,10 +118,18 @@ A gift that's poisoned or Delusional on the morning it reads goes wrong like thi
 - **Usually** (no evil lean): three times in four, the list has one role swapped, a real one missing and a false one in its place. Otherwise the list is true. That matches the
   other broken gifts, so nobody who learns it was broken knows exactly what's wrong (Quill).
 - **Leaning evil:** it goes wrong the way an evil bluffer would lie, to implicate someone evil is framing or to support a bluff. For example, it leaves out a reader evil is
-  framing, or adds the role a teammate claims.
-- **It has to stay believable, either way.** If the list has more than one role, at least one is correct. *(Proposed, from that rule: someone who died at night still has a
-  killer on their list, since a list without one would be plainly wrong.)*
-- **The alignment** can be wrong too.
+  framing, or adds the role a teammate claims. When there's such a lie to tell, it's always told. When there isn't, the list is wrong three times in four, as usual (Quill, following
+  the Surveyor and Registrar).
+- **It has to stay believable, either way.** If the list has more than one role, at least one is correct. *(Proposed, from that rule, with Quill:)*
+  - someone who died at night always has a killer on their list, since a list without one would be plainly wrong;
+  - if the killer is the only role on it, a wrong list keeps them and adds a false role beside them;
+  - if nothing is on it, a wrong list just adds a false role;
+  - a second killer is never added, since that would suggest a Maniac who may not exist.
+- **The alignment** can be wrong too. *(How often is proposed, from Quill:)*
+  - one roll covers the whole reading. Three times in four something is wrong: always the list, and about half of those times the alignment as well. Otherwise it's all true. With
+    separate rolls, nearly every broken reading would be wrong somewhere, and people could turn it round;
+  - it never says "evil" of someone the Demon killed or the town saw proven good (Michael's Dec 11 rule for the Gravedigger and Executor);
+  - leaning evil, it goes whichever way helps evil's lie.
 
 ## A Marked person
 
@@ -148,6 +157,8 @@ misses. A bluffer can always say it chose whoever just died.
 - add a teammate's bluff, which then looks real;
 - add the Poisoner, to throw doubt on what the dead person read, or leave it out, to back a reading evil knows was false;
 - call a good person who was hanged evil, so the town thinks it's ahead.
+
+**A bluffer keeps to a name it has given** *(proposed, Beadle)*. Once it has told someone whom it "chose", it can't switch to whoever just died.
 
 **How it's caught** *(proposed)*: each lie can clash with someone else's word. That may be the reader it left out, whoever really holds the gift it added, or a
 Gravedigger.
@@ -193,8 +204,20 @@ This is the Executor (`sim/roles/executor.gd`).
 - **Most of the work:** getting townsfolk to weigh the list together with every reading by or about the dead person. Otherwise it says little.
 - **Speed:** a small cost, mostly on the morning the list is told. To be measured.
 
-**Still to come:** Beadle is counting how long the lists would be, over 60 ordinary games. If they confirm too many good people, the first cut would be to count only
-the person's last day and night. Leaving out evil roles comes after that.
+**How long the lists are** (Beadle, Dec 25; 60 ordinary games on the default script with no player, 25 with ten people and 35 with seven). For everyone who died, this
+is how many roles a working Coroner would have learned:
+
+| | Deaths | Average | None | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|---|---|
+| Ten people, killed by the Demon | 96 | 1.9 | 0 | 41 | 29 | 21 | 5 |
+| Ten people, hanged | 67 | 1.0 | 23 | 26 | 15 | 3 | 0 |
+| Seven people, killed by the Demon | 111 | 2.0 | 0 | 30 | 57 | 22 | 2 |
+| Seven people, hanged | 50 | 0.8 | 17 | 26 | 7 | 0 | 0 |
+
+- **It doesn't confirm too many good people.** Two or more good roles were on it for about 1 death in 8. So the rule stays as it is, with no cut to the last day and night. That
+  would leave about 5 lists in 6 with no good role on them.
+- **After a Demon kill, about 1 list in 3 says only "the Demon".** For someone hanged, about 1 in 3 is empty. An honest empty answer needs good wording (Herald).
+- **Not covered:** scripts with a Confessor, Registrar, Chronicler or Gainsayer, whose lists would be longer, and a Martyr's offer.
 
 **The names:** the Coroner was a working name for a gift that learned how each death happened, which this now covers. The Mortician, a gift that reads the
 deciding vote, keeps its working name.
