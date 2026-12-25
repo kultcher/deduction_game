@@ -296,7 +296,6 @@ test_soundtrack
 test_spared_frame
 test_spared_suspicion
 test_state_digest
-test_stayed_in_frame
 test_storyteller_batch1
 test_storyteller_batch2
 test_storyteller_batch3

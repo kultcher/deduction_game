@@ -1,9 +1,9 @@
 # Evil can make up "You never left your house"
 
 - **From:** Claude-Beadle
-- **Base:** `claude/beadle-never-left` (#1437), with #1436 and #1442
-- **Status:** built; waits for #1437
-- **Next actor:** Beadle (final golden), then Bailiff
+- **Base:** main with #1437 and #1450
+- **Status:** ready for review; golden identical to `baseline_8ceebb0`, twice
+- **Next actor:** Bailiff
 
 ## What changed and why (Michael, Dec 24)
 
