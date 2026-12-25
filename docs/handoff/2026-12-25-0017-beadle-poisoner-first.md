@@ -61,6 +61,8 @@ The games were played before the review's fixes and before Michael's rule about 
 - New `test_night_order`: checks the whole official order and the passing over. 47 suite runs over two rounds pass, among them `test_fake_quiet`, `test_poison_keep`,
   `test_poisoner_choice`, `test_augur_night_order`, `test_breathstealer_demon`, `test_storyteller_deal` and `test_evil_play`. They ran before today's last merge of main
   (#1388, #1426 and #1430); the golden captures ran after it.
+- After the review's fixes and Michael's rule, with main merged in again (`5dcbac8b`): two more golden captures, both identical to `baseline_8ceebb0`, so the baseline stands. 12 suites
+  pass, with the new checks in `test_night_order` (15 in all), which fail without the review's fixes.
 
 ## Where the code differs from the official list
 
