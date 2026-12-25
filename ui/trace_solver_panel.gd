@@ -3,7 +3,7 @@
 ## Case Workshop toolbar) and commits bundled `trace_chain` nodes to the Workshop canvas.
 extends VBoxContainer
 
-signal commit_requested(selected_by_night: Dictionary)
+signal commit_requested(selected_by_night: Dictionary, marked_maniac: String)
 signal person_clicked(person_id: String)
 
 const UITheme = preload("res://ui/theme.gd")
@@ -11,6 +11,9 @@ const PortraitBadge = preload("res://ui/portrait_badge.gd")
 const TraceSolver = preload("res://workshop/trace_solver.gd")
 const WorkshopCanvas = preload("res://game/workshop_canvas.gd")
 const TraceArt = preload("res://ui/trace_art.gd")
+const Maniac = preload("res://ui/trace_solver_maniac.gd")
+const INTRO = "Choose up to one trace per night to check who fits your selection as one killer. A trace may belong to a passer. Click a selected trace again to leave that night empty; after a suspected Scion handoff, select nights on either side separately."
+const LEGEND = "Color = all 3 spots known  ·  Grayscale = missing haunt(s)  ·  ✓ fits selection  ·  ? could fit  ·  ✕ does not fit selection"
 const CELL_ICON = 62
 const CELL_W = 236.0   # was 186; the icon takes 68 of it
 
@@ -24,6 +27,7 @@ class SuspectTile extends Control:
 
 	var entry: Dictionary = {}
 	var portrait: Control
+	var marks: Control   # the two marks on a script with the Maniac
 	var _hover: bool = false
 	var _font: Font
 
@@ -35,6 +39,14 @@ class SuspectTile extends Control:
 		_font = UITheme.serif()
 		portrait = PortraitBadge.new()
 		add_child(portrait)
+		# Over the portrait, which covers what the tile itself draws there.
+		marks = Control.new()
+		marks.size = Vector2(TILE_W, TILE_H)
+		marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		marks.draw.connect(func():
+			if entry.has("maniac_fit"):
+				Maniac.draw_marks(marks, _font, entry))
+		add_child(marks)
 		mouse_entered.connect(func(): _hover = true; queue_redraw())
 		mouse_exited.connect(func(): _hover = false; queue_redraw())
 
@@ -48,6 +60,7 @@ class SuspectTile extends Control:
 		portrait.show_person(pid, true)
 		portrait.set_grayscale(0.92 if entry.get("grayscale", false) else 0.0)
 		queue_redraw()
+		marks.queue_redraw()
 
 	func _gui_input(ev: InputEvent) -> void:
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
@@ -59,11 +72,15 @@ class SuspectTile extends Control:
 	func _draw() -> void:
 		if entry.is_empty():
 			return
-		var fit: String = str(entry.get("fit", "idle"))
+		var two_marks: bool = entry.has("maniac_fit")
+		var fit: String = Maniac.tile_fit(entry) if two_marks else str(entry.get("fit", "idle"))
 		var border_col: Color = UITheme.color("border")
 		var bg_col: Color = Color(0.14, 0.13, 0.12, 0.45)
 		if fit == "matches":
 			border_col = Color("4e9a62")
+			bg_col = Color(0.16, 0.25, 0.19, 0.55)
+		elif fit == "both":
+			border_col = Maniac.GOLD
 			bg_col = Color(0.16, 0.25, 0.19, 0.55)
 		elif fit == "contradicts":
 			border_col = Color("a8463c")
@@ -73,7 +90,7 @@ class SuspectTile extends Control:
 			bg_col = Color(0.23, 0.19, 0.13, 0.48)
 		if _hover:
 			border_col = UITheme.color("accent")
-		draw_style_box(UITheme.flat(bg_col, border_col, 2 if (fit == "matches" or _hover) else 1, 6, 0), Rect2(Vector2.ZERO, size))
+		draw_style_box(UITheme.flat(bg_col, border_col, 2 if (fit in ["matches", "both"] or _hover) else 1, 6, 0), Rect2(Vector2.ZERO, size))
 
 		# Location-knowledge pips (3 dots: filled = known work/haunt, hollow = unknown haunt)
 		var kcount: int = int(entry.get("known_count", 0))
@@ -98,7 +115,7 @@ class SuspectTile extends Control:
 			draw_string(_font, Vector2(4.0, 96.0), info_txt, HORIZONTAL_ALIGNMENT_CENTER, TILE_W - 8.0, 11, UITheme.color("muted"))
 
 		# Corner overlay signifier (`✓`, `?`, or `✕`) drawn on top of portrait corner
-		if fit in ["matches", "unknown", "contradicts"]:
+		if not two_marks and fit in ["matches", "unknown", "contradicts"]:
 			var bc = Vector2((TILE_W + BADGE_SIZE) * 0.5 - 6.0, 15.0)
 			var bcol: Color = Color("2e8548") if fit == "matches" else (Color("b87d2b") if fit == "unknown" else Color("b53d35"))
 			var glyph: String = "✓" if fit == "matches" else ("?" if fit == "unknown" else "✕")
@@ -122,7 +139,9 @@ class SuspectTile extends Control:
 			lines.append("Known haunts (%d/2): %s" % [haunts.size(), ", ".join(PackedStringArray(hnames))])
 		for pn in entry.get("per_night", []):
 			lines.append("• " + str(pn))
-		if str(entry.get("reason", "")) != "":
+		if entry.has("maniac_fit"):
+			lines.append_array(Maniac.reasons(entry))
+		elif str(entry.get("reason", "")) != "":
 			lines.append(str(entry.reason))
 		lines.append("Click to open %s's Profile." % entry.get("name", "their"))
 		return "
@@ -130,7 +149,9 @@ class SuspectTile extends Control:
 
 
 var g
-var selected_by_night: Dictionary = {} # night_int -> trace_card_id
+var selected_by_night: Dictionary = {} # night_int -> trace_card_id, or the one or two lit, in order, on a script with the Maniac
+var maniac: bool = false               # the script has the Maniac: two traces a night may be one killer's
+var marked_maniac: String = ""         # the hanged person the player takes for the Maniac
 var last_evaluation: Dictionary = {}
 var _case_world = null
 
@@ -153,7 +174,7 @@ func _init() -> void:
 	add_theme_constant_override("separation", 8)
 
 	intro_label = Label.new()
-	intro_label.text = "Choose up to one trace per night to check who fits your selection as one killer. A trace may belong to a passer. Click a selected trace again to leave that night empty; after a suspected Scion handoff, select nights on either side separately."
+	intro_label.text = INTRO
 	intro_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	intro_label.add_theme_font_size_override("font_size", 14)
 	intro_label.add_theme_color_override("font_color", UITheme.color("muted"))
@@ -178,7 +199,7 @@ func _init() -> void:
 	matrix_scroll.add_child(matrix_row)
 
 	legend_label = Label.new()
-	legend_label.text = "Color = all 3 spots known  ·  Grayscale = missing haunt(s)  ·  ✓ fits selection  ·  ? could fit  ·  ✕ does not fit selection"
+	legend_label.text = LEGEND
 	legend_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	legend_label.add_theme_font_size_override("font_size", 13)
 	legend_label.add_theme_color_override("font_color", UITheme.color("muted"))
@@ -225,6 +246,7 @@ func set_game(game) -> void:
 	if _case_world != (game.w if game != null else null):
 		_case_world = game.w if game != null else null
 		selected_by_night.clear()
+		marked_maniac = ""
 		for t in _tiles_by_id.values():
 			t.queue_free()
 		_tiles_by_id.clear()
@@ -233,6 +255,14 @@ func set_game(game) -> void:
 
 
 func toggle_trace(night: int, card_id: String) -> void:
+	if maniac:
+		var lit: Array = Maniac.toggled(lit_on(night), card_id)
+		if lit.is_empty():
+			selected_by_night.erase(night)
+		else:
+			selected_by_night[night] = lit
+		refresh()
+		return
 	if selected_by_night.get(night, "") == card_id:
 		selected_by_night.erase(night)
 	else:
@@ -240,40 +270,62 @@ func toggle_trace(night: int, card_id: String) -> void:
 	refresh()
 
 
-func set_selection(selection_map: Dictionary) -> void:
+## The traces lit for a night, first lit first.
+func lit_on(night: int) -> Array:
+	var got = selected_by_night.get(night, [])
+	return got if got is Array else [got]
+
+
+## Say the hanged `person_id` was the Maniac, or take it back; one at a time.
+func toggle_maniac(person_id: String) -> void:
+	marked_maniac = "" if marked_maniac == person_id else person_id
+	refresh()
+
+
+func set_selection(selection_map: Dictionary, marked: String = "") -> void:
 	selected_by_night.clear()
 	for k in selection_map:
-		selected_by_night[int(k)] = str(selection_map[k])
+		selected_by_night[int(k)] = selection_map[k].duplicate() if selection_map[k] is Array else str(selection_map[k])
+	marked_maniac = marked
 	refresh()
 
 
 func clear_selection() -> void:
 	selected_by_night.clear()
+	marked_maniac = ""
 	refresh()
 
 
 func _on_commit() -> void:
 	if selected_by_night.is_empty():
 		return
-	commit_requested.emit(selected_by_night.duplicate(true))
+	commit_requested.emit(selected_by_night.duplicate(true), marked_maniac)
 
 
 func refresh() -> void:
 	if g == null:
 		return
-	var view: Dictionary = WorkshopCanvas.view(g)
-	last_evaluation = TraceSolver.evaluate_selection(view, selected_by_night)
+	last_evaluation = _evaluate()
 	selected_by_night = last_evaluation.selected_by_night.duplicate(true)
+	marked_maniac = str(last_evaluation.get("marked_maniac", ""))
 	var matrix: Dictionary = last_evaluation.matrix
 	var cols: Array = matrix.columns
+	maniac = bool(matrix.get("maniac_script", false))
+	intro_label.text = Maniac.INTRO if maniac else INTRO
+	legend_label.text = Maniac.LEGEND if maniac else LEGEND
 
 	empty_label.visible = cols.is_empty()
 	matrix_scroll.visible = not cols.is_empty()
 	if not cols.is_empty():
-		matrix_scroll.custom_minimum_size.y = 224.0 if int(matrix.max_rows) >= 2 else 140.0
+		var rows: int = int(matrix.max_rows)
+		matrix_scroll.custom_minimum_size.y = 47.0 + rows * (Maniac.CELL_H + 6.0) if maniac else (224.0 if rows >= 2 else 140.0)
 	_rebuild_matrix(matrix)
 	_rebuild_suspects(last_evaluation)
 	_update_footer(last_evaluation)
+
+
+func _evaluate() -> Dictionary:
+	return TraceSolver.evaluate_selection(WorkshopCanvas.view(g), selected_by_night, marked_maniac)
 
 
 func _rebuild_matrix(matrix: Dictionary) -> void:
@@ -284,6 +336,8 @@ func _rebuild_matrix(matrix: Dictionary) -> void:
 	for div in matrix.get("scion_dividers", []):
 		dividers_after[int(div.after_night)] = div
 
+	var cell_h: float = Maniac.CELL_H if maniac else 82.0
+	_add_hangings(matrix, 0)
 	var max_rows: int = int(matrix.max_rows)
 	for idx in range(cols.size()):
 		var col: Dictionary = cols[idx]
@@ -291,24 +345,44 @@ func _rebuild_matrix(matrix: Dictionary) -> void:
 		var col_box = VBoxContainer.new()
 		col_box.custom_minimum_size = Vector2(CELL_W + 2, 0)
 		col_box.add_theme_constant_override("separation", 6)
-		matrix_row.add_child(col_box)
+		var broken: bool = night in last_evaluation.get("broken_nights", [])
+		var bracket: Control = null
+		if maniac:
+			var with_lane := HBoxContainer.new()
+			with_lane.add_theme_constant_override("separation", 0)
+			bracket = Maniac.Bracket.new()
+			bracket.broken = broken
+			with_lane.add_child(bracket)
+			with_lane.add_child(col_box)
+			matrix_row.add_child(with_lane)
+		else:
+			matrix_row.add_child(col_box)
 
 		var head = Label.new()
 		head.text = "Night %d · %s" % [night, col.victim_name if col.victim_name != "" else "Scene"]
 		head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		head.add_theme_font_size_override("font_size", 14)
 		head.add_theme_color_override("font_color", UITheme.color("accent"))
-		col_box.add_child(head)
+		if maniac:
+			head.text += Maniac.whose(lit_on(night).size())
+			if broken:
+				head.add_theme_color_override("font_color", Maniac.WRONG)
+				head.mouse_filter = Control.MOUSE_FILTER_STOP
+				head.tooltip_text = Maniac.BROKEN
+		if maniac and bool(col.get("bell_claimed", false)):
+			col_box.add_child(Maniac.with_bell(head))
+		else:
+			col_box.add_child(head)
 
 		for r_idx in range(max_rows):
 			if r_idx < col.rows.size():
 				var cell: Dictionary = col.rows[r_idx]
 				var cid: String = str(cell.id)
-				var active: bool = selected_by_night.get(night, "") == cid
+				var active: bool = cid in lit_on(night)
 				var btn = Button.new()
 				btn.toggle_mode = true
 				btn.button_pressed = active
-				btn.custom_minimum_size = Vector2(CELL_W, 82)
+				btn.custom_minimum_size = Vector2(CELL_W, cell_h)
 				btn.clip_text = true
 				var kind_tag: String = "Token (2)" if cell.subtype == "token" else "Scent (3)"
 				var item_short: String = str(cell.item_label).trim_prefix("a ").trim_prefix("an ")
@@ -331,7 +405,7 @@ Places: %s
 %s" % [
 					cell.text,
 					", ".join(PackedStringArray(cell.loc_names)),
-					"Two traces at this cottage (1 Demon, 1 passing walker)." if int(cell.scene_trace_count) >= 2 else "Single trace found at this cottage."
+					Maniac.scene_line(maxi(col.rows.size(), int(cell.scene_trace_count))) if maniac else "Two traces at this cottage (1 Demon, 1 passing walker)." if int(cell.scene_trace_count) >= 2 else "Single trace found at this cottage."
 				]
 				var style_bg: Color = Color("5e4728") if active else Color("24211e")
 				var style_bd: Color = Color("f0cf82") if active else UITheme.color("border")
@@ -346,6 +420,10 @@ Places: %s
 				var c_capture: String = cid
 				btn.pressed.connect(func(): toggle_trace(n_capture, c_capture))
 				col_box.add_child(btn)
+				if bracket != null and active:
+					bracket.join(btn)
+			elif maniac:
+				pass   # with up to three rows, an empty one says nothing
 			else:
 				var spacer = PanelContainer.new()
 				spacer.custom_minimum_size = Vector2(CELL_W, 82)
@@ -382,6 +460,22 @@ handoff?" % [int(div.exec_day), str(div.executed_name)]
 			]
 			div_panel.add_child(dlbl)
 			matrix_row.add_child(div_panel)
+		_add_hangings(matrix, night)
+
+
+func _add_hangings(matrix: Dictionary, after_night: int) -> void:
+	for div in matrix.get("hanging_dividers", []):
+		if int(div.after_night) != after_night:
+			continue
+		var who: String = str(div.executed_id)
+		var on: bool = who == marked_maniac
+		var fit: String = ""
+		for e in last_evaluation.get("all_entries", []):
+			if on and str(e.id) == who:
+				fit = str(e.get("maniac_fit", ""))
+		var b: Button = Maniac.divider(div, on, fit)
+		b.pressed.connect(func(): toggle_maniac(who))
+		matrix_row.add_child(b)
 
 
 func _rebuild_suspects(ev: Dictionary) -> void:
@@ -421,6 +515,8 @@ func _update_footer(ev: Dictionary) -> void:
 	if sel_count == 0:
 		var full_n: int = ev.get("suspects", []).filter(func(e): return e.full_profile).size()
 		summary_label.text = "Select 1+ trace(s) above  ·  %d/%d living profiles complete" % [full_n, ev.get("suspects", []).size()]
+	elif maniac:
+		summary_label.text = Maniac.summary(ev)
 	else:
 		summary_label.text = "%d night%s selected  ·  %d ✓ fit  ·  %d ? unresolved  ·  %d ✕ don't fit selection" % [
 			sel_count,
