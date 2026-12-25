@@ -10,6 +10,118 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Closed, Dec 24, 2026 (Seneschal's tidy, which Michael left to its judgment; recorded by Claude-Vicar)
+
+- **Gift doubt for readings the judge doesn't check** (Lantern's proposal; Michael accepted,
+  Nov 19). `OwnGiftDoubt` asks whether a reading's content holds, so it never fires for
+  readings that hold in every world: a Warden's quiet night, a Lamplighter's count, a Night
+  Watch list, a Psychologist's or Sexton's reading, or a Medium's relayed transmission. That
+  was about 40% of own readings in the Nov 19 measurement. Their clash is weighed through
+  movement, or not at all. Extending the doubt there would use the movement factor's own
+  "this list or guard was broken" posterior. Owner Lantern. Kept in BACKLOG (Michael, Dec 20):
+  minor, but a gap worth closing. Checked Dec 20: not built. **Lantern's Lamplighter PR (Dec 24) covers part of it;** once it
+  merges, Lantern closes this or says what's left. **[open]**
+  - **Closed Dec 24:** only one case of it was built (Michael, Dec 24; Lantern, #1426): a Lamplighter whose own count can't
+    be true, given what it saw itself, is sure its gift was turned and says so. The wider version, for every gift the
+    judge doesn't check, isn't going ahead.
+
+- **Log hiding and unhiding a card** (Michael, Dec 21, from playtest 35941), so a playtest review can
+  tell when a case was hidden. Owner **Herald**. `[open]`
+  - **Built Dec 24** (cleared by Michael the same day): the play log records each hide and unhide, with the card, day and phase.
+
+- **Workshop cleanup and refinement** (Michael, Dec 20).
+  - Remove or merge some of the more niche premises.
+  - Communicate the Workshop's shortcuts to the player. Built, Dec 24: a "?" list, the Diabologue, and beside
+    the right-click entries.
+  - Make clear when, and whether, selecting things on cards matters.
+  - Include built-in assumptions as cards automatically. For example, when a case cites evidence
+    from someone the Demon killed, add their death card, to show it's being weighed.
+  - Remove "Test juror" and other systems-level wording from what the player reads (Michael,
+    Dec 21). Built, Dec 24.
+  - Remove the answer/inspect option on cards, with its plumbing (Michael, Dec 21). Built, Dec 24.
+
+  **Decided (Michael, Dec 23):**
+  - **Two premises removed:** "is not the Demon" and "has readings that don't fit together" (this
+    reverses Nov 20 for the second). Built in #1348.
+  - **"X holds a Burden"** replaces "carries a hidden burden" and "is Marked", and names the specific
+    burden. Its strength comes from the evidence, and backing one holder counts against anyone else
+    holding that burden. Built in #1382.
+  - **Card choices that don't change strength** stay as they are. A gold outline shows whenever an
+    unmade choice would count. The longer aim is to make more choices count.
+  - **Built-in assumptions show as cards:** Demon kills, Demon attacks a ward stopped, people proven
+    innocent, and public role claims. They look distinct and say why they're there. They can be
+    minimised to a tab on the card, but not removed.
+  - **Double-click** opens a card's matching tool, or starts a link on standard cards.
+
+  Owners **Quill** (the Workshop and the Test juror), with **Herald** (the UI). `[decided]`
+  - **Closed Dec 24:** all built. The two premises (#1348); "X holds a Burden" (#1382); the answer window removed, double-click and
+    the shortcuts list (#1355); assumed cards (#1352, #1364); plain words (#1369); the gold outline (#1357, #1368, #1374). The rule for when a
+    choice will count stays open, as its own Priority item.
+
+- **The case archive** (Michael, Nov 21; spec Dec 23): past cases are kept, with lifetime figures, and each
+  can be replayed through the grim reveal. It no longer waits for the progression design note.
+  - **Profiles:** per-user profiles are coming, and cases will belong to one. Files already go in a
+    profile's folder, with one default profile for now.
+  - **Summary:** total cases, wins and losses, win percentage; "Best Ally" (the town role the player
+    most often wins with) and "Worst Enemy" (the evil role tied to the most losses). Perhaps also
+    nominations and votes against good and evil, times a lookout caught the Demon, and end-of-game
+    figures such as minds changed.
+  - **Each case:** seed, script name, population and Storyteller setting; won or lost, how and on which
+    day, and on a good win how many of each side were left alive; a button to see a Dynamic script; a
+    button to replay the grim reveal; and a "Details" dropdown with everyone's true role and icon, the
+    Demon's bluffs, and which ones evil used.
+  - **Left out:** the tutorial, headless and test games.
+  - **Status:** built: saving each finished case, its reveal, the Past Cases screen and
+    importing old logs. Per-user profiles are still to come.
+  - **Rules (Michael, Dec 23):** every attempt at a case is kept, but only the first counts toward the
+    figures (the same seed, town size and script). Unfinished cases aren't kept. Old logs are
+    imported, marked as such, without the reveal button.
+  - **Also on each case:** date played, "Play this case again", the player's notes, a favourite star,
+    and final guesses beside the truth. The list filters by script, result and Storyteller.
+  - **Also in the summary:** Fastest Catch (the earliest day the Demon was hanged), The One That Got
+    Away (losses where the player had named the Demon), Unluckiest Soul (who dies most), Best Liar
+    (the most lies by one person in a case), win streaks, and the record for each script. Best Ally and
+    Worst Enemy go by win or loss rate, with at least three games together, for people as well as
+    roles. Left out: Closest Call and Most Fooled By.
+
+  Owner **Herald**. Storage (#1343), the Past Cases screen (#1350) and importing old logs (#1360) are built. [decided: direction]
+  - **Closed Dec 24:** checked against main (`ui/archive/`). Everything in the spec is built except per-user profiles, which moved to
+    "Player toolbox" in BACKLOG.md.
+
+- **The case history** (Michael's idea, Nov 27): a post-game breakdown, possibly built on the
+  logging. The player's influence in it is designed in
+  [docs/design/player_influence.md](docs/design/player_influence.md) (#1069), and its first
+  screen, "Your hand in it" on the reveal, is built (#1081, #1083, #1086, #1109).
+  The archive it was merged with (Michael, Dec 20) is built and closed (Dec 24).
+
+  Owner **Herald**. [decided: direction]
+  - **Closed Dec 24:** both halves are built, and Herald has nothing left on it.
+
+- **The belief-model purge and Argon's bloat audit** (from section 6). As it stood:
+
+  **The purge resumes (Michael, Nov 19).** Owner Lantern.
+  - Phase 7: **done** (#382).
+  - Phase 8: **done** (#386).
+  - Phase 6b: **done** (built Nov 17, 8fecdad). Re-measured on Nov 20: across 1,182 refreshes,
+  reading attended cards against held cards changed no one's chance.
+  - Phase 6a waits for the reprioritization.
+
+  **Argon's bloat and
+  obsolescence audit** (`docs/maintenance/bloat_and_obsolescence_audit_2026-11-19.md`) is to
+  be done "relatively soon, before we build any more larger features". Michael approved its
+  four groups on Nov 19; "Argon's audit: cleanup" closed on Dec 12 (BACKLOG_COMPLETED.md), except the
+  Tier 3 file splits, which closed on Dec 13 when #995 merged (BACKLOG_COMPLETED.md).
+  - **Closed Dec 24:** phase 6a is done too (Lantern): nobody can cite a reading they weren't attending to any more.
+    Nothing is left to do.
+
+- **The Nov 20 priorities,** replaced by the Priority section of Dec 23. As they stood:
+
+  **Priorities (Michael, Nov 20 reprioritization):** clear section 2 (small features and
+  tuning) as far as possible, plus "Graded gossip". The rest of sections 3 and 4 waits.
+  (Nov 20, later: "Insight helps an NPC notice…" moved into the deferred "What does Insight do
+  now?".) Each lead has
+  its owners and order from Seneschal.
+
 ## Closed, Dec 23, 2026 (Michael; recorded by Claude-Vicar)
 
 - **Answering an accusing reading at the podium** (Michael accepted, Dec 11; from the review of

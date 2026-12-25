@@ -480,6 +480,7 @@ Main entry types:
 | `player_command` | each command the player typed and the full text they saw |
 | `state_digest` | after each command and Workshop filing: a full-precision hash of every mind's suspicion, trust, credibility, NPC trust and Workshop state (real and shadow), and the world's random-stream state. `tools/replay_log.gd` compares them and prints the first command where the replay's state differs, and whose. |
 | `tavern_evening_gossip`, `town_hall` | what the tavern let you overhear; a Town Hall consultation |
+| `card_hidden`, `card_unhidden` | the player hid a board card, or showed it again: its number, kind and text |
 | `player_guess`, `prediction_snapshot`, `prediction_spoiled` | private theory revisions; frozen copies before votes, executions and nights; debug-reveal exclusion |
 | `player_execution_context`, `case_summary` | known card IDs and theory before execution; final identity credit, survival, wrongful-execution fraction and player stance |
 

@@ -13,13 +13,8 @@ Dec 23). Each priority item goes to Michael through Seneschal before it's built,
 design work. It stays for everything else, the held Brute included.
 
 **Priority (Michael, Dec 23):** the items in the [Priority section](#priority-michael-dec-23)
-come first. What's left: five of the six moved there on Dec 23, and the Brute (held).
-
-**Priorities (Michael, Nov 20 reprioritization):** clear section 2 (small features and
-tuning) as far as possible, plus "Graded gossip". The rest of sections 3 and 4 waits.
-(Nov 20, later: "Insight helps an NPC notice…" moved into the deferred "What does Insight do
-now?".) Each lead has
-its owners and order from Seneschal.
+come first. Five items: three left from Dec 23, the scoring system (Michael
+started it, Dec 24), and the Brute (held).
 
 **State of play (Nov 16):** the connections belief model is on in play, and since purge
 phase 3 (Nov 18) it's the only one (design and spec in [docs/belief_model.md](docs/belief_model.md)).
@@ -31,14 +26,12 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 **Contents** (every open item, by section; closed ones are in BACKLOG_COMPLETED.md, open-ended ones in BACKLOG_EXPLORATION.md; `*` = in progress)
 
 - [Priority (Michael, Dec 23)](#priority-michael-dec-23)
-  1. Workshop cleanup and refinement *
+  1. Making more Workshop choices count (on hold)
   2. Count-aware voting, and the vote's presentation *
-  3. The case archive *
-  4. Storyteller: tailored evil bluff selection
-  5. Gift doubt for readings the judge doesn't check
-  6. The Brute, merged (held)
+  3. Storyteller: tailored evil bluff selection
+  4. Scoring system *
+  5. The Brute, merged (held)
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
-  1. Log hiding and unhiding a card *
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [NPC behaviour](#npc-behaviour)
     1. A gift-holder seeks protection before revealing
@@ -47,10 +40,8 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     4. What the player says at the meeting counts as their word
     5. What someone freed from the Revenant's curse says when told they were turned
     6. People say what they think about who holds the burden
-  - [Numbers](#numbers)
-    1. Evaluate lowering `SUSPECT_NAMING_FLOOR` to the new nomination floor
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
-  1. The player's working assumptions: declaring the Changeling
+  - None open
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
   1. Breathstealer integration and support
   2. Multi-demon script buildout
@@ -59,9 +50,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   5. The "words matter" script
   6. Learning resources: Diabologue polish and later tutorials
   7. Player toolbox
-  8. The case history
-  9. Scoring system *
-  10. Storyteller/director and solvability check
+  8. Storyteller/director and solvability check
 - [Release readiness](#release-readiness)
   1. Platforms and resolution
   2. Conversation option buttons overflow at 1280×800
@@ -76,9 +65,8 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   1. An NPC defender's challenge isn't stored as a case
 - [6. The connections model: open items](#6-the-connections-model-open-items)
   1. Evil's invented content that echoes a public claim shouldn't count as a lucky hit
-  2. Doubt in an NPC's sighting means "they might be lying"
-  3. A lying Medium's account still counts as evidence
-  4. A false role counted twice
+  2. A lying Medium's account still counts as evidence
+  3. A false role counted twice
 
 Tags: **[decided]** = direction agreed, ready to build; **[open]** = path not chosen yet;
 **[watch]** = no change, keep an eye on it; **[tentative]** = proposal for later design or
@@ -98,38 +86,17 @@ step 4.
 
 ## Priority (Michael, Dec 23)
 
-**Michael, Dec 23.** Six items were moved here from the sections below, in the order Michael gave, not ranked. The podium answer and
-Workshop tabs are built and closed. Each goes to Michael through Seneschal before it's built, since some still need design work. The Brute stays
-here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
+Michael moved six items here on Dec 23, and the scoring system joined them on Dec 24. They aren't ranked. The podium answer, Workshop
+tabs, most of the Workshop cleanup, the case archive and gift doubt are built and closed, as is the Dec 11 slate (BACKLOG_COMPLETED.md).
+Each item goes to Michael through Seneschal before it's built, since some still need design work. The Brute stays here, held.
 
-1. **Workshop cleanup and refinement** (Michael, Dec 20).
-   - Remove or merge some of the more niche premises.
-   - Communicate the Workshop's shortcuts to the player. Built, Dec 24: a "?" list, the Diabologue, and beside
-     the right-click entries.
-   - Make clear when, and whether, selecting things on cards matters.
-   - Include built-in assumptions as cards automatically. For example, when a case cites evidence
-     from someone the Demon killed, add their death card, to show it's being weighed.
-   - Remove "Test juror" and other systems-level wording from what the player reads (Michael,
-     Dec 21). Built, Dec 24.
-   - Remove the answer/inspect option on cards, with its plumbing (Michael, Dec 21). Built, Dec 24.
+1. **Making more Workshop choices count** (what's left of "Workshop cleanup and refinement"; the rest is built and closed, Dec 24).
+   - **When a choice will count** (Michael, Dec 24): a pick counts if its card is in the case and the player's answer makes
+     the case's claim clearly more likely (half again, in odds). It's worth 0.5 at the top, for "X is evil" and "X is good"
+     alike.
+   - **On hold: not cleared to build.**
 
-   **Decided (Michael, Dec 23):**
-   - **Two premises removed:** "is not the Demon" and "has readings that don't fit together" (this
-     reverses Nov 20 for the second). Built in #1348.
-   - **"X holds a Burden"** replaces "carries a hidden burden" and "is Marked", and names the specific
-     burden. Its strength comes from the evidence, and backing one holder counts against anyone else
-     holding that burden. Built in #1382.
-   - **Card choices that don't change strength** stay as they are. A gold outline shows whenever an
-     unmade choice would count. The longer aim is to make more choices count.
-   - **When a choice will count** (Michael, Dec 24; **not cleared to build**): a pick counts if its card is in the case and
-     the player's answer makes the case's claim clearly more likely (half again, in odds). It's worth 0.5 at the top, for "X is
-     evil" and "X is good" alike.
-   - **Built-in assumptions show as cards:** Demon kills, Demon attacks a ward stopped, people proven
-     innocent, and public role claims. They look distinct and say why they're there. They can be
-     minimised to a tab on the card, but not removed.
-   - **Double-click** opens a card's matching tool, or starts a link on standard cards.
-
-   Owners **Quill** (the Workshop and the Test juror), with **Herald** (the UI). `[decided]`
+   Owner **Quill**, with **Herald** (the UI). `[decided]`
 
 2. **Count-aware voting, and the vote's presentation** (Michael, Dec 20).
    - **A more reactive tally:** voters watch how others intend to vote and change their decisions.
@@ -140,39 +107,12 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
    **Design note:** [docs/design/voting.md](docs/design/voting.md) (Michael and Vicar, Dec 23). Exploratory: anything that
    changes a vote is tested first. Presentation comes first, then tactical voting, then peer pressure; "wanting a hanging"
    is an option for later. **Step 1 is built (Dec 24; #1390, #1396):** raised
-   hands, waffling and two tallies, with no change to votes.
+   hands, waffling and two tallies, with no change to votes. **Step 2, tactical voting, is cleared for a test** (Michael, Dec 24),
+   with Beadle. It isn't cleared to merge. Peer pressure comes after.
 
    Owners **Beadle** (votes), with **Herald** (the tally's presentation). `[decided: direction]`
 
-3. **The case archive** (Michael, Nov 21; spec Dec 23): past cases are kept, with lifetime figures, and each
-   can be replayed through the grim reveal. It no longer waits for the progression design note.
-   - **Profiles:** per-user profiles are coming, and cases will belong to one. Files already go in a
-     profile's folder, with one default profile for now.
-   - **Summary:** total cases, wins and losses, win percentage; "Best Ally" (the town role the player
-     most often wins with) and "Worst Enemy" (the evil role tied to the most losses). Perhaps also
-     nominations and votes against good and evil, times a lookout caught the Demon, and end-of-game
-     figures such as minds changed.
-   - **Each case:** seed, script name, population and Storyteller setting; won or lost, how and on which
-     day, and on a good win how many of each side were left alive; a button to see a Dynamic script; a
-     button to replay the grim reveal; and a "Details" dropdown with everyone's true role and icon, the
-     Demon's bluffs, and which ones evil used.
-   - **Left out:** the tutorial, headless and test games.
-   - **Status:** built: saving each finished case, its reveal, the Past Cases screen and
-     importing old logs. Per-user profiles are still to come.
-   - **Rules (Michael, Dec 23):** every attempt at a case is kept, but only the first counts toward the
-     figures (the same seed, town size and script). Unfinished cases aren't kept. Old logs are
-     imported, marked as such, without the reveal button.
-   - **Also on each case:** date played, "Play this case again", the player's notes, a favourite star,
-     and final guesses beside the truth. The list filters by script, result and Storyteller.
-   - **Also in the summary:** Fastest Catch (the earliest day the Demon was hanged), The One That Got
-     Away (losses where the player had named the Demon), Unluckiest Soul (who dies most), Best Liar
-     (the most lies by one person in a case), win streaks, and the record for each script. Best Ally and
-     Worst Enemy go by win or loss rate, with at least three games together, for people as well as
-     roles. Left out: Closest Call and Most Fooled By.
-
-   Owner **Herald**. In progress: storage (#1343), the Past Cases screen (#1350) and importing old logs (#1360) are built. Herald closes it, or says what's left. [decided: direction]
-
-4. **Storyteller: tailored evil bluff selection** (Michael, Dec 21). The Storyteller chooses evil's
+3. **Storyteller: tailored evil bluff selection** (Michael, Dec 21). The Storyteller chooses evil's
    bluffs to suit the case, instead of leaving them to the deal's draw.
 
    **Decided (Michael, Dec 23):**
@@ -186,16 +126,19 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
 
    Owner **Beadle** (evil's bluffs), with **Lantern** (the Storyteller's choices). `[decided: direction]`
 
-5. **Gift doubt for readings the judge doesn't check** (Lantern's proposal; Michael accepted,
-   Nov 19). `OwnGiftDoubt` asks whether a reading's content holds, so it never fires for
-   readings that hold in every world: a Warden's quiet night, a Lamplighter's count, a Night
-   Watch list, a Psychologist's or Sexton's reading, or a Medium's relayed transmission. That
-   was about 40% of own readings in the Nov 19 measurement. Their clash is weighed through
-   movement, or not at all. Extending the doubt there would use the movement factor's own
-   "this list or guard was broken" posterior. Owner Lantern. Kept in BACKLOG (Michael, Dec 20):
-   minor, but a gap worth closing. Checked Dec 20: not built. **[open]**
+4. **Scoring system** (moved here Dec 24): a score at the end of each case, and why the player lost. **Michael started it on Dec 24.** Herald
+   is building the framework: a score screen between the grim reveal and the final tabbed screen, and the score in Past Cases.
+   - **Only the actual score for now,** with no "possible score" (Michael, Dec 24). The numbers are placeholders.
+   - **What it scores:** identification credit (separating evil alignment, the exact Minion gift and a useful execution), the
+     accuracy of guesses, and why the player lost (wrong read, missed, never available, failed to persuade). Confidence marks were
+     dropped (Michael, Nov 20).
+   - It absorbs the removed voting prompt and the Scion credit rule. (61251: Jory identified as evil but guessed Breathstealer;
+     executing the Revenant turned the last good NPC.)
+   - **Design note:** [docs/design/scoring.md](docs/design/scoring.md).
 
-6. **The Brute, merged** (merged by Michael, Dec 11, from section 6 items 1 and 2 and section 2's Cases item 4). Brute kill scoring (hexes): **Lantern** (Michael, Dec 11), with the hunts. **Held, unchanged (Michael, Dec 15).**
+   Owner **Herald**. In progress. `[decided: direction]`
+
+5. **The Brute, merged** (merged by Michael, Dec 11, from section 6 items 1 and 2 and section 2's Cases item 4). Brute kill scoring (hexes): **Lantern** (Michael, Dec 11), with the hunts. **Held, unchanged (Michael, Dec 15).**
 
    - **Brute kills scored as hexes on custom scripts.** **[later]**
 
@@ -221,17 +164,9 @@ here, held. The Dec 11 slate is built and closed (in BACKLOG_COMPLETED.md).
 
 ## 1. Bugs and quick fixes (hours, low risk)
 
-No known bug that moves golden is waiting. Fixed since Nov 17: a case with no cards answered
-from an older compile (#192); an evil Medium's relay about the first victim naming night 0
-(Beadle); a relayer cut from the sighter contest (#265) and a Night Watch list naming the
-listener (#273), both Lantern's; defenders weighing secrets the game can't deal (#432,
-Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829, Lantern).
+No known bug that moves golden is waiting.
 
-The last item before Dec 21, Succession breaks earlier clears, was checked and closed Dec 20
-(Lantern): the shared model already held it (BACKLOG_COMPLETED.md).
-
-- **Log hiding and unhiding a card** (Michael, Dec 21, from playtest 35941), so a playtest review can
-  tell when a case was hidden. Owner **Herald**. **Cleared to build (Michael, Dec 24).** In progress. `[decided]`
+Nothing open. The last item, Log hiding and unhiding a card, was built Dec 24 (Herald).
 
 ## 2. Small features and tuning (a day or so each)
 
@@ -293,40 +228,17 @@ The last item before Dec 21, Succession breaks earlier clears, was checked and c
     evil can sometimes bluff the same answer once the curse has lifted. It rewards a player who worked it out,
     and stays a clue rather than proof.
   - **Until then,** they answer as now: like any other listener, speaking of themselves by name.
-  - **Everyone else** flatly denies having been turned (agreed Dec 22; Herald is building it).
 
   Owners: **Herald** (the lines), with **Beadle** (evil's bluff). `[open]`
 - **People say what they think about who holds the burden** (Michael, Dec 23). New lines for townsfolk's
   views on who the burden holder is, in conversation and wherever else it fits. It follows "X holds a
-  Burden" (Quill, in the Workshop cleanup), since that settles how easily a listener's view of the holder
-  can be read. The hold on new work applies. Owners: **Beadle** (when they say it), with **Herald**
-  (wording). `[decided: direction]`
-
-### Numbers
-
-- **Evaluate lowering `SUSPECT_NAMING_FLOOR` to the new nomination floor** (Michael, Dec 16, via
-  Seneschal). The agency move (Lantern's combined PR on `claude/agency-acting-layer`) lowers
-  `NOMINATION_FLOOR` from 0.40 to 0.32 for the nominator's bar. The two other places that read it
-  keep 0.40 under their own constant, `SUSPECT_NAMING_FLOOR`, so the PR matches what was gated:
-  - a day-defence naming a companion as its suspect (`sim/mind_defence.gd`);
-  - a good NPC warming to whoever nominates or accuses someone it suspects (`sim/social.gd`,
-    backing trust).
-
-  Both mean "suspects about as much as it takes to nominate", and they compare the acting layer's
-  softer suspicion, so they may belong at 0.32 too. After the agency PR lands: sweep 0.40 against
-  0.32 and report what changes in game terms (how often defenders deflect onto a suspect, and how
-  often the town warms to an accuser). Owner: **Beadle**.
-
-  `[decided]` (to evaluate)
+  Burden" (built, #1382), since that settles how easily a listener's view of the holder
+  can be read. **No longer blocked** (Dec 24), but the hold on new work still applies. Owners:
+  **Beadle** (when they say it), with **Herald** (wording). `[decided: direction]`
 
 ## 3. Medium features (several days; touch a few systems)
 
-- **The player's working assumptions: declaring the Changeling** (Michael, Dec 6; on hold since
-  Dec 6). The player can declare the Changeling present or absent, merged with the Demon-type
-  declaration into one "working assumptions" mechanic
-  ([docs/design/changeling_declaration.md](docs/design/changeling_declaration.md) §10: Lantern
-  leads, Herald does the UI and wording, Quill grades Workshop cases). Moved out of the Changeling
-  item when it closed (Dec 18). On hold. `[open]`
+None open. The last one, declaring the Changeling, is on hold in BACKLOG_EXPLORATION.md (Dec 24).
 
 ## 4. Major structural work (a week or more; design first)
 
@@ -442,25 +354,8 @@ The last item before Dec 21, Succession breaks earlier clears, was checked and c
     [docs/design/progression.md](docs/design/progression.md). Score gives XP and levels,
     which unlock characters, roles, tools, perks and challenges. Two tool slots, and tools
     generate cards. Tool and perk pitches are listed, all with placeholder names.
-
-- **The case history** (Michael's idea, Nov 27): a post-game breakdown, possibly built on the
-  logging. The player's influence in it is designed in
-  [docs/design/player_influence.md](docs/design/player_influence.md) (#1069), and its first
-  screen, "Your hand in it" on the reveal, is built (#1081, #1083, #1086, #1109).
-  The archive it was merged with (Michael, Dec 20) is a Priority item since Dec 23.
-
-  Owner **Herald**. [decided: direction]
-
-- **Scoring system:** identification credit (separating evil alignment, the exact minion
-  gift and a useful execution), accuracy of guesses with confidence, and why the player
-  lost (wrong read / missed / never available / failed to persuade). Absorbs the removed
-  voting prompt and the Scion credit rule. (61251: Jory identified as evil but guessed
-  Breathstealer; executing the Revenant turned the last good NPC.)
-  - **In progress (Michael, Dec 24):** Herald is building the framework: a score screen between the grim reveal and the final
-    tabbed screen, and the score out of the possible score in Past Cases. The numbers are placeholders. Design note:
-    [docs/design/scoring.md](docs/design/scoring.md). "With confidence" above was dropped (Michael, Nov 20).
-
-  Owner **Herald**. `[decided: direction]`
+  - **Per-user profiles** (Michael, Nov 21 and Dec 23; moved from the case archive, Dec 24). Progress lives in a profile, and so
+    will saved cases. The archive already keeps them in a profile's folder, with one default profile for now. `[decided: direction]`
 
 - **Storyteller/director and solvability check:** Phase 1 gentle deal curation (`#732`–`#751`) and
   Phase 2 Friendly/Balanced/Spiteful director (`#843`–`#860`) are built. Still open: checking that a
@@ -498,6 +393,8 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
 - **Conversation option buttons overflow at 1280×800** (Michael accepted, Dec 19). On the Steam
   Deck's resolution, the conversation's option buttons ("Offer…", "Present a card…") run past the
   right edge of the panel. It's already like that on main; Limner spotted it while building #1126.
+  **Rechecked Dec 24 (Herald):** it still happens, but only at 125% scale, the Deck's default. "Present a card…" is cut
+  off, and the button beside "Ask about [someone]'s gift…" is almost hidden. At 100% everything fits.
   **Held:** Michael is thinking of reworking the button formatting anyway, and wants to see whether
   that changes it first. Related: "Platforms and resolution", above. Owner **Herald**. `[held]`
 - **Music licences: check before release** (left from "Credits, licences and a visible version",
@@ -574,30 +471,10 @@ made on Michael's behalf, is `docs/archive/playtest_triage_2026-11-13.md`. These
 
 From the belief-model doc's open items (`docs/belief_model.md`), as of Nov 16.
 
-**The purge resumes (Michael, Nov 19).** Owner Lantern.
-- Phase 7: **done** (#382).
-- Phase 8: **done** (#386).
-- Phase 6b: **done** (built Nov 17, 8fecdad). Re-measured on Nov 20: across 1,182 refreshes,
-  reading attended cards against held cards changed no one's chance.
-- Phase 6a waits for the reprioritization.
-
- **Argon's bloat and
-obsolescence audit** (`docs/maintenance/bloat_and_obsolescence_audit_2026-11-19.md`) is to
-be done "relatively soon, before we build any more larger features". Michael approved its
-four groups on Nov 19; "Argon's audit: cleanup" closed on Dec 12 (BACKLOG_COMPLETED.md), except the
-Tier 3 file splits, which closed on Dec 13 when #995 merged (BACKLOG_COMPLETED.md).
-
 - **Evil's invented content that echoes a public claim shouldn't count as a lucky hit** (Michael,
   Dec 21). When a made-up reading or sighting from evil only repeats something already claimed in
   public, the judge shouldn't credit it as a true reading that happened to land. Owner
   **Lantern**. `[open]`
-
-- **Doubt in an NPC's sighting means "they might be lying"** (Michael, Dec 21; added at his request
-  during the hold). Today a doubted witness's sighting partly counts as "said nothing". The real
-  version hears NPC sightings in full, and moves the doubted share onto worlds where the witness is
-  lying. It needs a solver change. Lantern's approximation barely moved NPC sightings: listeners left
-  at 80% or more by one sighting went from 6 of 107 to 2 of 167. See V2 in
-  `docs/design/nothing_explains_it.md` §7. Owner **Lantern**. `[tentative]`
 
 - **A lying Medium's account still counts as evidence** (Michael, Dec 24: "Backlog it"). When someone weighs the possibility that a
   Medium is evil, the dead person's reading that Medium passed on should tell them nothing about the town. It still does,
