@@ -106,7 +106,8 @@ static func take_back(w, n, now: String, why: String, lines: Array, facts: Array
 	_disown(w, n, was)
 	if n.is_evil():
 		_new_cover(w, n, was, now)
-	# PLACEHOLDER wording, for Michael: the claim line that follows names the new gift.
+	# Each voice has its own line, giving fear as the reason (Michael, Dec 25); this is only the fallback. A claim made as bait for the
+	# Demon gets a set of its own when baiting is built. The claim line that follows names the new gift.
 	lines.append(_mind().say_voiced(n, "take_back_claim", "I told you I was the %s. That wasn't true. I was afraid." % C.role_name(was), {"role": C.role_name(was)}))
 	facts.append(card_of(w, rec))
 	for l in hearers:

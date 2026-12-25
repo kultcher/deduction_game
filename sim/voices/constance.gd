@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source} reports accurately: I was abroad that night. Allow me to account for it.",
 	"defence_desperation": "Whatever suspicions have been raised here, my conscience is clean: I am not evil.",
 	"defence_framed": "Evil has arranged this accusation. I ask that you not lend it your votes.",   # Michael, Dec 22
+	"take_back_claim": "I told this town I was the {role}. That was untrue, and I am ashamed of it. Fear is a reason, not an excuse.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "That is a conscientious offer, Demonologist. I shall rest easier for it.",
 	"distrust_action": "You have given me little cause to trust you. {action}",
 	"distrust_outsider": "You are an outsider to this parish, and I am not yet sure I can trust you.",
