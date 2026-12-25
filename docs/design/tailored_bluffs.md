@@ -15,6 +15,10 @@ The goal is to help evil, by not giving it bluffs that a good role in play easil
 - **The same on every Storyteller setting.** Friendly, Balanced and Spiteful no longer differ here.
 - **Dropped:** "always at least one that can be caught". Section 5 shows the deal often couldn't keep it.
 
+**Not covered by the decision** (assumed by Claude-Vicar; Seneschal to correct):
+- Forced bluffs in custom games, and evil choosing who takes which bluff, stay as they are.
+- When the good roles already hold every role of one kind on the script, the set goes without that kind.
+
 ## 1. The earlier direction (Michael, Dec 23; replaced Dec 24)
 
 The Storyteller chooses evil's bluffs to suit the case.
