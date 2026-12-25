@@ -1,7 +1,8 @@
 # Good NPCs lie tactically (design note)
 
-**Status: first draft, Dec 24, 2026. Nothing is cleared to build.** Written by Claude-Vicar, with Beadle's and Lantern's input. Facts about today's game were read from the code, not run. Everything marked *proposed* is mine, for
-Michael to decide. It builds on [secrets_rework.md](secrets_rework.md), sections 2 and 10.1.
+**Status: approved to build (Michael, Dec 24, 2026), in the order of section 11, taking back a claim first. Nothing is built yet.** Section 13 lists
+what Michael decided. New numbers still go to Michael. Written by Claude-Vicar, with Beadle's and Lantern's input. Facts about today's game were read from the code, not run. What's marked *proposed* is the
+design's working detail, which the leads can adjust as they build. It builds on [secrets_rework.md](secrets_rework.md), sections 2 and 10.1.
 
 ---
 
@@ -186,8 +187,8 @@ Insight decides how often it's right, so a dull Demon still takes the bait.
   today, and breaking it costs rapport.
 - **It makes coming clean believable:** "They told me on the first day."
 - **Evil can be the one they tell.** That's the risk that makes whom you trust matter. But today the Demon goes by the public claim whenever
-  there is one, so it would hear "I'm really the Seer" and still act on "Martyr". Changing that touches Michael's Dec 23 rule that
-  what evil hears in private gets no special treatment, so it's a question for Michael (section 13).
+  there is one, so it would hear "I'm really the Seer" and still act on "Martyr". **That changes** (Michael, Dec 24): where the two differ, evil
+  goes by the private one.
 - **Evil can fake it:** a teammate may back a changed claim with "they told me days ago". That's a lie like any other, and it can be caught.
 
 ## 10. What it does to the player
@@ -237,7 +238,7 @@ step 2 is in.
 **Decided (Michael, Dec 24):** good people lying is a feature that can be switched on and off, and it's left out at first, "until a new
 player is more comfortable with the base game flow".
 
-**Should taking back a claim be part of it? I recommend yes: one switch for all of it, on both sides.** If good people never change their story, anyone who
+**One switch for all of it, on both sides, taking back a claim included** (Michael agreed, Dec 24). If good people never change their story, anyone who
 does is evil, so taking a claim back would hurt evil more than help it.
 
 | | Off | On |
@@ -257,16 +258,20 @@ does is evil, so taking a claim back would hurt evil more than help it.
 cases, the game could suggest turning it on. Later, it could be one of the unlocks in the progression design.
 
 **Where it lives: the New Case screen,** under the Storyteller's setting, chosen for each case and saved with it. It changes the rules of a
-case, so it doesn't belong in the general Settings. Past Cases would show it. Draft name: **"Good townsfolk may lie"**, off or on.
+case, so it doesn't belong in the general Settings. Past Cases would show it. It has a tooltip explaining what it means, which Herald is
+drafting. Draft name: **"Good townsfolk may lie"**, off or on.
 
-## 13. Questions for Michael
+## 13. What Michael decided (Dec 24, through Seneschal)
 
-1. **The switch:** one switch covering good lies and taking back claims, off by default, on the New Case screen. I recommend all three.
-2. **One change of claim a game each,** for good and evil alike? I recommend yes.
-3. **If evil is told someone's true role in private, should it act on that over their public claim?** I recommend yes, only when the two
-   differ. It refines your Dec 23 rule, so I won't assume it.
-4. **Shielding a friend** (lying to cover someone you trust) is still open from the old backlog item. I recommend leaving it out for now, since your
-   two reasons are baiting and safety.
+1. **One switch** for all of it, off by default, on the New Case screen, with a tooltip explaining what it means (Herald drafts it).
+2. **One change of claim a game each,** for good and evil alike.
+3. **Evil acts on what it's told in private.** Where a private claim and a public one differ, evil goes by the private one. This isn't an
+   exception to the Dec 23 rule, which "was only meant to be about kill priorities".
+4. **Shielding a friend** is left out for now.
+5. **Evil knows when its own bluffs are claimed** ("Yep, I like that").
+6. **A weaker double claim is fine.** "Evil needs the help", and good lies should be rare overall.
+7. **Made-up readings** skew away from incriminating anyone.
+8. **Bait is volunteered.** Safety lies aren't.
+9. **Approved to build in the order of section 11,** taking back a claim first. The switch stays hidden from players until safety lies are in.
 
-**Settled (Michael, Dec 24):** evil knows when its own bluffs are claimed ("Yep, I like that"); losing some of the double claim's strength is fine; made-up
-readings skew away from incriminating anyone; bait is volunteered; taking back a claim is built first; and it's all rare.
+**Still to approve:** the new numbers. The main one is how often a false claim comes from someone good (section 11).
