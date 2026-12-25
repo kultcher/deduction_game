@@ -1,9 +1,9 @@
 # The Trace Solver's panel for the Maniac
 
 - **Agent:** Claude-Herald
-- **Base:** `claude/maniac-trace-solver` (Quill's solver half), which merges first
+- **Base:** main at 6b3a5ca2, with Quill's solver half (#1448) in
 - **Status:** built and tested. Michael approved the wording (Dec 24, through Seneschal), with one edit to the manual's Traces page.
-- **Next actor:** Bailiff, once Quill's half (#1448) is in
+- **Next actor:** Bailiff
 
 **What it does** (Michael, Dec 24; `docs/design/maniac_traces.md`), only on scripts with the Maniac:
 
