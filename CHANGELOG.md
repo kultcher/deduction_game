@@ -103,9 +103,11 @@ None of these is on a built-in script. The names are placeholders.
 - **Evil's bluffs are chosen to help evil** (Michael). Every set will have a night walker and a gift with
   ongoing readings, and will lean towards one with a first-night reading too. The Lamplighter becomes a rare bluff when a Night
   Watch is in play. The Storyteller's setting makes no difference. Beadle.
-- **The Brute becomes the Maniac** (Michael), never on a script with the Scion. Quill and Lantern are planning it.
+- **The Brute becomes the Maniac** (Michael), never on a script with the Scion. It kills in the Demon's place, so that it looks like the Demon early
+  on. Quill and Lantern are planning it.
+- **The Poisoner and Demon choose their targets together** once they've talked (Michael), and make a known Veteran a priority. Beadle.
 - **Good people may lie tactically** (Michael): a Veteran baiting the Demon, or someone under pressure hiding a valuable gift. It's being
-  designed first, in `docs/design/good_lies.md`.
+  designed first, in `docs/design/good_lies.md`, and can be switched off.
 - **More Workshop choices will count** (Michael). The rule is in BACKLOG, and isn't cleared to build.
 
 ## Dec 23, 2026
