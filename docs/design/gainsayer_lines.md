@@ -2,8 +2,7 @@
 
 *By Claude-Herald, Dec 25. Text only: nothing here is built. The role is being written up in `docs/roles/gainsayer.md`, which isn't on main yet.*
 
-**Status.** Michael approved the role text, the editor's warnings, and the lines for Bartholomew, Fenwick, Hollis and Merrin (Dec 24), except the
-two marked *new* under each of those four. **The other eleven voices wait for Michael's approval.**
+**Status.** Approved by Michael (Dec 24): the role text, the editor's warnings, and every line in all fifteen voices.
 
 ## The role text and the script editor
 
@@ -62,9 +61,9 @@ The Gainsayer may hold back the burden, never the other two, and always says it'
 - **h. Holding the burden back.** "No Changeling here. Agnes isn't the Demon. There's a third thing. I'm keeping it for now."
 - **k. Telling it when asked.** "Fine. No one here is Marked. I didn't know who'd hear of it."
 - **l. Telling it because someone claims that burden.** "I kept one thing back. No one here is Marked. So what are you, Greta?"
-- **n. Telling it because of a Rumormonger's pair.** *(new)* "Jory heard one of two people is Marked. I kept this back. No one is."
+- **n. Telling it because of a Rumormonger's pair.** "Jory heard one of two people is Marked. I kept this back. No one is."
 - **j. Telling it with few left alive.** "There was a third thing. No one here is Marked. I kept it till I knew who to trust."
-- **o. Telling it when nominated, or as last words.** *(new)* "Kept one thing back. No sense in it now. No one here is Marked."
+- **o. Telling it when nominated, or as last words.** "Kept one thing back. No sense in it now. No one here is Marked."
 - **e. Already told, and someone claims it.** "Greta says they're Marked. No one is."
 - **b. Again, the minion alone.** "No Changeling here. Learned it the first night."
 - **c. Again, the burden alone.** "No one here is Marked."
@@ -126,9 +125,9 @@ The Gainsayer may hold back the burden, never the other two, and always says it'
 - **h. Holding the burden back.** "No Changeling among us, and Agnes isn't the Demon! There's a third part to this tale, but I'm saving it for now."
 - **k. Telling it when asked.** "Ah, you've caught me with a page up my sleeve! Nobody here is Marked. I held it back to see who'd come claiming otherwise."
 - **l. Telling it because someone claims that burden.** "I've been saving the last part of my tale, and Greta has just given me my cue. Nobody here is Marked!"
-- **n. Telling it because of a Rumormonger's pair.** *(new)* "Jory has told you half a story, with somebody Marked in it! I've been keeping the other half: nobody here is."
+- **n. Telling it because of a Rumormonger's pair.** "Jory has told you half a story, with somebody Marked in it! I've been keeping the other half: nobody here is."
 - **j. Telling it with few left alive.** "I owe you the end of a story. There was a third thing: nobody here is Marked. I wanted to know my audience before I gave it away."
-- **o. Telling it when nominated, or as last words.** *(new)* "I can't leave a tale unfinished! I kept one thing back: nobody here is Marked."
+- **o. Telling it when nominated, or as last words.** "I can't leave a tale unfinished! I kept one thing back: nobody here is Marked."
 - **e. Already told, and someone claims it.** "It's a fine tale, Greta, but nobody here is Marked. My gift told me so the very first night."
 - **b. Again, the minion alone.** "You can strike one name off the list of horrors: there's no Changeling in this town!"
 - **c. Again, the burden alone.** "Here's a curious bit of news: nobody here is Marked. Not one of us!"
@@ -158,9 +157,9 @@ The Gainsayer may hold back the burden, never the other two, and always says it'
 - **h. Holding the burden back.** "There was no Changeling among us on the first night, and Agnes was not the Demon. I learned a third thing as well. I'd rather not say what it is yet, but I won't pretend there's nothing more."
 - **k. Telling it when asked.** "You're right to press me; my account was incomplete. No one here is Marked. I held it back in case someone claimed otherwise."
 - **l. Telling it because someone claims that burden.** "I kept one part of my reading to myself, and now it matters. Greta says they are Marked. No one here is."
-- **n. Telling it because of a Rumormonger's pair.** *(new)* "Jory reports that one of two people is Marked. I withheld something that bears on it: no one here is."
+- **n. Telling it because of a Rumormonger's pair.** "Jory reports that one of two people is Marked. I withheld something that bears on it: no one here is."
 - **j. Telling it with few left alive.** "I must complete my account. I learned a third thing: no one here is Marked. I withheld it until I was surer of who would hear it."
-- **o. Telling it when nominated, or as last words.** *(new)* "I would not leave my account incomplete. I withheld one thing: no one here is Marked."
+- **o. Telling it when nominated, or as last words.** "I would not leave my account incomplete. I withheld one thing: no one here is Marked."
 - **e. Already told, and someone claims it.** "Greta tells us they are Marked. My reading is that no one is. Both cannot be true."
 - **b. Again, the minion alone.** "There was no Changeling among us on the first night. Which minions there are is another question."
 - **c. Again, the burden alone.** "No one among us is Marked. Of the other burdens, I can't speak."
@@ -238,9 +237,9 @@ The Gainsayer may hold back the burden, never the other two, and always says it'
 - **h. Holding the burden back.** "There's no Changeling, and Agnes isn't the Demon! There's a third thing, too, but I daren't say it yet. Please don't ask me to!"
 - **k. Telling it when asked.** "All right, all right! No one here is Marked. I kept it back in case the wrong person made use of it."
 - **l. Telling it because someone claims that burden.** "I'd hoped I'd never need to say this. I kept one thing back: no one here is Marked. So how can you be, Greta?"
-- **n. Telling it because of a Rumormonger's pair.** *(new)* "Jory heard that one of two people is Marked? Then something's terribly amiss, because I kept this back: no one here is!"
+- **n. Telling it because of a Rumormonger's pair.** "Jory heard that one of two people is Marked? Then something's terribly amiss, because I kept this back: no one here is!"
 - **j. Telling it with few left alive.** "I can't keep it in any longer! There was a third thing: no one here is Marked. I was afraid of whose ears it would reach."
-- **o. Telling it when nominated, or as last words.** *(new)* "If this is the end, I won't take it with me! I kept one thing back: no one here is Marked."
+- **o. Telling it when nominated, or as last words.** "If this is the end, I won't take it with me! I kept one thing back: no one here is Marked."
 - **e. Already told, and someone claims it.** "Oh, this is dreadful. Greta says they're Marked, and my gift says no one is. One of us is terribly wrong!"
 - **b. Again, the minion alone.** "Of all the horrors that might have found us, here's one that hasn't: there's no Changeling in this town."
 - **c. Again, the burden alone.** "There are terrible burdens a soul might carry, but not that one. No one here is Marked."
