@@ -589,7 +589,7 @@ static func _late_relay(w, n, lines: Array, facts: Array) -> void:
 	if n.silenced:
 		return
 	if n.is_evil():
-		var rec: Dictionary = Evil.dead_invention(w, n, func(r): return n.told_to.has("town|late:%s:%d:%s" % [str(r["dead"]), int(r["entry"].get("day", -1)), str(r["entry"].get("role", ""))]))
+		var rec: Dictionary = Evil.dead_invention(w, n, func(r): return n.told_to.has("town|late:%s:%s" % [str(r["dead"]), Gifts.night_key(r["entry"])]))
 		if rec.is_empty() or not w.by_id.has(str(rec["dead"])):
 			return
 		_offer_late(w, n, w.by_id[str(rec["dead"])], rec["entry"], lines, facts, str(rec.get("why", "")))
@@ -608,7 +608,7 @@ static func _late_relay(w, n, lines: Array, facts: Array) -> void:
 ## the dead never gave.
 static func _offer_late(w, n, src, e: Dictionary, lines: Array, facts: Array, lie_why: String = "") -> bool:
 	var src_id: String = src.id
-	var key: String = "town|late:%s:%d:%s" % [src_id, int(e.get("day", -1)), str(e.get("role", ""))]
+	var key: String = "town|late:%s:%s" % [src_id, Gifts.night_key(e)]
 	if n.told_to.has(key):
 		return false
 	var parts = {"base": Tuning.Meeting.LATE_RELAY_BASE,
@@ -672,14 +672,14 @@ static func _offer_late(w, n, src, e: Dictionary, lines: Array, facts: Array, li
 ## again: "They told me the same thing" would answer whoever spoke last (Michael, Dec 22; playtest 32927:
 ## Hollis said it a day after Agnes, straight after answering Isolde).
 static func _late_relay_told_by(w, n, src, e: Dictionary) -> String:
-	var key: String = "town|late:%s:%d:%s" % [src.id, int(e.get("day", -1)), str(e.get("role", ""))]
+	var key: String = "town|late:%s:%s" % [src.id, Gifts.night_key(e)]
 	var mine: String = JSON.stringify(e.get("data", {}), "", true)
 	for id in w.meeting.get("late_told", {}).get(key, []):
 		var m = w.by_id[id]
 		if m == n:
 			continue
 		for o in m.known_claims.get(src.id, {}).get("readings", []):
-			if o is Dictionary and int(o.get("day", -2)) == int(e.get("day", -1)) and str(o.get("role", "")) == str(e.get("role", "")) and JSON.stringify(o.get("data", {}), "", true) == mine:
+			if o is Dictionary and Gifts.night_key(o) == Gifts.night_key(e) and JSON.stringify(o.get("data", {}), "", true) == mine:
 				return m.id
 	return ""
 
@@ -703,7 +703,7 @@ static func _answer_relay(w, n, src, e: Dictionary, contest: Dictionary, lines: 
 	f["contests"] = n.id
 	f["text"] = "%s says the late %s (as %s, night %d) told them otherwise: %s." % [c.name, src.name, rn, rday, said]
 	facts.append(f)
-	c.told_to["town|late:%s:%d:%s" % [src.id, rday, str(alt.get("role", ""))]] = true
+	c.told_to["town|late:%s:%s" % [src.id, Gifts.night_key(alt)]] = true
 	var RelayContest = load("res://sim/relay_contest.gd")
 	var Social = load("res://sim/social.gd")
 	var tally := {"teller": 0, "contester": 0, "neither": 0}
@@ -728,7 +728,7 @@ static func _answer_relay(w, n, src, e: Dictionary, contest: Dictionary, lines: 
 ## Has this reading of src already been told to the whole town?
 static func _reading_public(w, src, e: Dictionary) -> bool:
 	for own in src.info_log:
-		if int(own.get("day", -1)) == int(e.get("day", -2)) and str(own.get("role", "")) == str(e.get("role", "")):
+		if Gifts.night_key(own) == Gifts.night_key(e):
 			return src.claim_public and bool(own.get("shared", false))
 	return false
 
@@ -1542,9 +1542,11 @@ static func last_words(w, n) -> Dictionary:
 	var already_claimed: bool = n.claim_public and n.claimed_role == claim
 	if n.claim_public and n.claimed_role != claim:
 		n.claim_public = false # With nothing to hide, correct their earlier claim.
+	# Asked first: coming out can itself bring the kept fact out, without telling it (Bailiff on #1460).
+	var kept: bool = C.has_role_def(n.claimed_role) and C.role_def(n.claimed_role).keeps_back(n)
 	_public_disclosure(w, n, lines, facts, false, false)   # last words: nothing left to keep back
 	# The one thing it told the town it was keeping comes out now, or never (the Gainsayer; Michael, Dec 24).
-	if C.has_role_def(n.claimed_role) and C.role_def(n.claimed_role).keeps_back(n):
+	if kept:
 		C.role_def(n.claimed_role).tell_kept(w, n, "these are its last words", "last")
 		_go_public(w, n, lines, facts, true, false)
 	# A Martyr who just declared has said what it is (Michael's review of playtest 73881).
