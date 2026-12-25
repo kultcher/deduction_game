@@ -1429,6 +1429,9 @@ class Evil:
 	const KILL_FAILED_CAUTION_GAIN = 1.0
 	const KILL_FAILED_CAUTION_CAP = 1.5
 	const KILL_NOISE = 0.8
+	## The same for the Maniac, whose choice is much more random (Michael, Dec 25): it kills the Demon's own first choice on about
+	## half its nights, where the Demon does on nine in ten. The Demon keeps KILL_NOISE, also on nights it hunts itself.
+	const KILL_NOISE_MANIAC = 12.0
 	const KILL_UNPREDICTABLE_CHANCE = 0.03
 	## What a kill would prove (Michael, Dec 10; playtest 73881, note 8). A murder all but proves
 	## its victim good, so the town trusts that person's readings more. Of its likeliest targets (the top three, within reach of the first),

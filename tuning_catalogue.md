@@ -761,6 +761,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `KILL_FAILED_CAUTION_GAIN` | `1.0` |  | `sim/evil.gd` |
 | `KILL_FAILED_CAUTION_CAP` | `1.5` |  | `sim/evil.gd` |
 | `KILL_NOISE` | `0.8` |  | `sim/evil.gd` |
+| `KILL_NOISE_MANIAC` | `12.0` | The same for the Maniac, whose choice is much more random (Michael, Dec 25): it kills the Demon's own first choice on about half its nights, where the Demon does on nine in ten. The Demon keeps KILL_NOISE, also on nights it hunts itself. | `sim/evil.gd` |
 | `KILL_UNPREDICTABLE_CHANCE` | `0.03` |  | `sim/evil.gd` |
 | `KILL_PROOF_MAX` | `3.0` | What a kill would prove (Michael, Dec 10; playtest 73881, note 8). A murder all but proves its victim good, so the town trusts that person's readings more. Of its likeliest targets (the top three, within reach of the first), the Demon marks down those whose death would leave its side looking guiltier. The most it can take off: enough to cancel a claimed info gift (KILL_INFO_CLAIM), not much more. | `sim/evil.gd` |
 | `KILL_PROOF_FULL` | `0.08` | How much likelier than under the kindest death the town must think the Demon is the Demon (its own neck only, Michael Dec 11; Minions count for nothing) to take the whole of KILL_PROOF_MAX off. 0.3 → 0.08 (Beadle, Dec 12): judged by the Demon alone the differences are a few points, and at 0.3 it changed the kill on 2 nights in 100; at 0.08, 9 in 119 (30 passive games, seeds 100000-100029), about Michael's 1 in 10. | `sim/evil.gd` |

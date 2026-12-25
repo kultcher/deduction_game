@@ -138,7 +138,10 @@ it means the game must teach its own way of thinking and make evidence very read
     Veteran who hasn't been attacked yet, whom the two agree beforehand to poison and kill; an Augur the Demon has worked out; and when nobody else is left, or everyone else would survive the
     attack as far as it knows (Michael, Dec 24): an unattacked Veteran, or someone the Demonologist promised to ward.
     If the bell stopped the poison, there's nobody to pass over. A Hexer's victim is drawn from its hexed place, so it can still
-    be the one just poisoned.
+    be the one just poisoned. While the Maniac hunts, nobody is passed over: it doesn't care whom it kills (Michael, Dec 24).
+    Its choice is also much more random (`KILL_NOISE_MANIAC`; Michael, Dec 25): the Demon's own first choice dies on about half its nights, not nine in ten.
+  - **Who hunts** is asked in one place (`World.night_killer`): the Maniac while it lives and no bell holds, otherwise the Demon. Evil's
+    cover stories are for the true Demon only: nobody backs its story of a walk for a night the Maniac hunted (Michael, Dec 24).
   - **Readings come before the kill** (`C.INFO_BEFORE_KILL`, true; false gives BotC's kill-first order). Our dead can't
     speak, so a victim's last reading only reaches the town through a Medium.
   - **The list is the order things are decided and take effect.** To the townsfolk a night is one instant: nobody can say
@@ -293,6 +296,8 @@ it means the game must teach its own way of thinking and make evidence very read
 - **Second traces:** when another walker passed the victim's cottage that night, 45% of
   scenes carry a second trace from the passer, in random order. The judge scores both
   assignments jointly. The grimoire says who left which.
+- **The Maniac's scenes (Michael, Dec 24)** hold its own two traces, and a passer's at the same 45%, so there can be three. All of them
+  are in random order, and nothing says which two belong together.
 - **Drops: removed** (Michael, Nov 19). Walkers used to drop a home-block material or,
   rarely, a personal item on their route, which `search` found. The materials had been off
   since before Nov 17, and the personal item went with them. `search` still finds the
