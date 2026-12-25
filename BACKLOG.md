@@ -10,11 +10,11 @@ and removed on Dec 20.
 **Hold on new backlog work (Michael, Dec 21):** no lead picks up a new backlog item until Michael
 lifts the hold. Work already assigned continues. **Lifted for the Priority section only** (Michael,
 Dec 23). Each priority item goes to Michael through Seneschal before it's built, since some still need
-design work. It stays for everything else, the held Brute included.
+design work. It stays for everything else, the held Maniac included.
 
 **Priority (Michael, Dec 23):** the items in the [Priority section](#priority-michael-dec-23)
 come first. Five items: three left from Dec 23, the scoring system (Michael
-started it, Dec 24), and the Brute (held).
+started it, Dec 24), and the Maniac (held).
 
 **State of play (Nov 16):** the connections belief model is on in play, and since purge
 phase 3 (Nov 18) it's the only one (design and spec in [docs/belief_model.md](docs/belief_model.md)).
@@ -30,7 +30,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   2. Count-aware voting, and the vote's presentation *
   3. Storyteller: tailored evil bluff selection *
   4. Scoring system *
-  5. The Brute, merged (held)
+  5. The Maniac, merged (held)
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [NPC behaviour](#npc-behaviour)
@@ -88,7 +88,7 @@ step 4.
 
 Michael moved six items here on Dec 23, and the scoring system joined them on Dec 24. They aren't ranked. The podium answer, Workshop
 tabs, most of the Workshop cleanup, the case archive and gift doubt are built and closed, as is the Dec 11 slate (BACKLOG_COMPLETED.md).
-Each item goes to Michael through Seneschal before it's built, since some still need design work. The Brute stays here, held.
+Each item goes to Michael through Seneschal before it's built, since some still need design work. The Maniac stays here, held.
 
 1. **Making more Workshop choices count** (what's left of "Workshop cleanup and refinement"; the rest is built and closed, Dec 24).
    - **When a choice will count** (Michael, Dec 24): a pick counts if its card is in the case and the player's answer makes
@@ -138,23 +138,23 @@ Each item goes to Michael through Seneschal before it's built, since some still 
 
    Owner **Herald**. In progress. `[decided: direction]`
 
-5. **The Brute, merged** (merged by Michael, Dec 11, from section 6 items 1 and 2 and section 2's Cases item 4). Brute kill scoring (hexes): **Lantern** (Michael, Dec 11), with the hunts. **Held, unchanged (Michael, Dec 15).**
+5. **The Maniac, merged** (merged by Michael, Dec 11, from section 6 items 1 and 2 and section 2's Cases item 4). Maniac kill scoring (hexes): **Lantern** (Michael, Dec 11), with the hunts. **Held, unchanged (Michael, Dec 15).**
 
-   - **Brute kills scored as hexes on custom scripts.** **[later]**
+   - **Maniac kills scored as hexes on custom scripts.** **[later]**
 
-   - **The Brute's hunts in the movement model** (Codex on #737; Lantern's proposal, Michael
-     made it open, Dec 4). The judge has no Brute handling: a Brute's kill is recorded as a
+   - **The Maniac's hunts in the movement model** (Codex on #737; Lantern's proposal, Michael
+     made it open, Dec 4). The judge has no Maniac handling: a Maniac's kill is recorded as a
      `demon_death`, and `LiveActivity.demon_visits` reads it as the Demon walking to the
-     victim, on every script. Sightings on the Brute's route then point at the Demon, though the
+     victim, on every script. Sightings on the Maniac's route then point at the Demon, though the
      Demon stayed home. With a Breathstealer on the script, the marked victim's delayed death is
-     skipped but the Brute's victim is still read as the Breathstealer's visit. No golden seed
-     deals a Brute. The fix: a Brute hunt night as a walk of its own, possible only for the
-     Brute's holder. Owner Lantern. **[open]**
+     skipped but the Maniac's victim is still read as the Breathstealer's visit. No golden seed
+     deals a Maniac. The fix: a Maniac hunt night as a walk of its own, possible only for the
+     Maniac's holder. Owner Lantern. **[open]**
 
-   - **Trace solver: let a scene hold two killer traces (Brute)** (Michael, Dec 6, via Seneschal).
-     Today the player can pick only one trace a night. A Brute kill that leaves two killer traces at
+   - **Trace solver: let a scene hold two killer traces (Maniac)** (Michael, Dec 6, via Seneschal).
+     Today the player can pick only one trace a night. A Maniac kill that leaves two killer traces at
      one scene can't be represented, and the tooltip calls the second trace a passer's. Low priority
-     while the Brute is experimental.
+     while the Maniac is experimental.
 
      Owners: **Quill** (evidence), with **Herald** (the Workshop panel).
 

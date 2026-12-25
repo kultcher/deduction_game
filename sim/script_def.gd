@@ -64,7 +64,11 @@ const DEAL_RULES = [
 		"by_size": {7: [2, 4], 10: [3, 5]}, "why": "about three night-walkers in a 7-person town and four in a 10-person one, counting the Demon"},
 ]
 ## Pairs that never share a script: {"roles": [a, b], "why": String}.
-const JINXES = []
+## Dynamic scripts keep to them, playtest marks included; the editor warns, as for any limit.
+const JINXES = [
+	# Michael, Dec 24. The reason's wording is a draft.
+	{"roles": ["maniac", "scion"], "why": "each takes the Demon's place in its own way"},
+]
 ## Deal-level placement of the one secret (the Storyteller's deal: placement_allows). `except` lists the
 ## secrets the rule skips; `not_on_flag` names a RoleDef flag the holder's role must not have.
 ## Burdens whose claim the design forces at a trigger (Michael, Nov 22): a real holder always
@@ -288,7 +292,7 @@ func rule_problems() -> Array:
 		elif rule.has("min") and v < rule.min:
 			out.append("Only %d %s roles on the script; aim for %d or more (%s)." % [v, TAG_NAMES.get(rule.tag, rule.tag), rule.min, rule.why])
 	for j in JINXES:
-		if j.roles.all(func(r): return has(r)):
+		if j.roles.all(has):
 			out.append("%s and %s can't share a script (%s)." % [display(j.roles[0]), display(j.roles[1]), j.why])
 	return out
 
@@ -351,6 +355,41 @@ func to_dict() -> Dictionary:
 ## Ids that once were on the roster and have been removed. A saved script that still lists
 ## one loads without it, so an old custom script keeps working (the Muddler, Nov 20).
 const RETIRED_IDS = ["muddler", "lovers", "sleepwalker"]
+## Ids that were renamed: old id -> new. Saved scripts, playtest marks, archived cases and old logs may hold the old one.
+const RENAMED_IDS = {"brute": "maniac"}   # Michael, Dec 24
+
+
+## `id` as it is today.
+static func current_id(id: String) -> String:
+	return RENAMED_IDS.get(id, id)
+
+
+## Whether saved text may hold an old id or name: a quick look before with_current_ids, since a log runs to megabytes.
+static func names_old_id(text: String) -> bool:
+	return RENAMED_IDS.keys().any(func(old): return text.containsn(old))
+
+
+## A saved case's data with every renamed role under its new id and name (ui/archive). The player's own notes are left as
+## they wrote them.
+static func with_current_ids(v):
+	if v is String:
+		for old in RENAMED_IDS:
+			if v == old:
+				return RENAMED_IDS[old]
+			var word: String = old.capitalize()
+			if word in v:
+				var whole := RegEx.create_from_string("\\b%s\\b" % word)
+				v = whole.sub(v, display(RENAMED_IDS[old]), true)
+		return v
+	if v is Array:
+		return v.map(with_current_ids)
+	if v is Dictionary:
+		var out := {}
+		for k in v:
+			out[current_id(k) if k is String else k] = v[k] if k is String and k == "notes" else with_current_ids(v[k])
+		return out
+	return v
+
 
 static func from_dict(d: Dictionary):
 	var s = new()
@@ -360,7 +399,7 @@ static func from_dict(d: Dictionary):
 		for x in d.get(key, []):
 			if str(x) in RETIRED_IDS:
 				continue
-			arr.append(str(x))
+			arr.append(current_id(str(x)))
 		s.set(key, arr)
 	return s
 

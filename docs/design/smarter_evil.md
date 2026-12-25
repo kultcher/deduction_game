@@ -191,7 +191,7 @@ block, but "kills" someone already dead.
   - **Chance:** 2 in 5 on each night it could (`FAKE_QUIET_CHANCE`; raised from 1 in 5, Michael, Dec 21), at most once a game.
   - **When:** night 2 or later with a dead soul to "attack"; five or more alive; the bluffer alive and
     its gift claimed by no good soul; and nobody evil badly needs dead.
-  - **Who:** the ordinary Demon only. A Hexer never walks, a hunting Brute leaves the Demon at home,
+  - **Who:** the ordinary Demon only. A Hexer never walks, a hunting Maniac leaves the Demon at home,
     and the Breathstealer waits for its own backlog item.
   - **Warden bluffer:** claims the night as its save, as it does any quiet night. When the bluff is a
     Minion's, the door isn't on the block the Demon walked to; when it's the Demon's own, it is. It
