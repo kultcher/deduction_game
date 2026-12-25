@@ -1,0 +1,109 @@
+# The Maniac in the judge (a plan for Michael)
+
+*First draft by Claude-Lantern, Dec 25, 2026. Nothing here is built, and nothing has been measured. It sits beside Quill's plan for the trace solver
+([maniac_traces.md](maniac_traces.md)). The Maniac is today's Brute, renamed.*
+
+**What it's for (Michael, Dec 24):** it covers the Demon early by looking like the Demon. A Demon with honest alibis on kill nights is intended. The
+town should be able to work out that the killer may have been a Minion, but not at once.
+
+## In short
+
+- **Today the judge has one killer for every death: the Demon.** On a Maniac script it would clear a Demon who stayed home, and suspect the Maniac of being
+  the Demon.
+- **The fix** is one more hidden fact in each possible town: which Minion, if any, is the Maniac. It's how the Scion's rise is handled, with a hanging
+  as the moment things change.
+- **Any Demon can be supported,** but they don't cost the same. I'd build the ordinary Demon first, then the Breathstealer, the Vindictus and the Hexer,
+  and mixed scripts last.
+- **Scripts without the Maniac cost nothing extra** and play exactly as now.
+- **No new number is needed,** as far as I can see.
+
+## How people would reason
+
+For each possible evil team, the judge weighs every way it could have gone:
+- **No Maniac was dealt.** The Demon made every kill, as now.
+- **One of the Minions is the Maniac,** each equally likely. That Minion killed every night until they were hanged, except on a bell night, and the
+  Demon stayed home on those nights. From the night of the hanging, the real Demon hunts by its own rules.
+
+The starting chance comes from the script: how many Minions were dealt, out of the kinds it could have. With two Minions and five kinds on the script, that's
+two in five.
+
+**That gives what Michael asked for.** On the first deaths, "the Demon did it" is still the likeliest story, so the Maniac draws the suspicion. A Demon
+with an alibi looks a little better, but isn't cleared. The Maniac becomes the better story as the evidence builds.
+
+## What the evidence says
+
+**Being home on a kill night** helps a suspect less than it does now. It's good evidence that they didn't kill, and weaker evidence that they aren't the
+Demon.
+
+**Traces**
+
+| Traces at a scene | Who could have killed |
+|---|---|
+| One | The Demon. The Maniac always leaves two |
+| Two | The Maniac, or the Demon with a passer |
+| Three | The Maniac, with a passer |
+
+- With three, the judge weighs each way of pairing them. It never takes the player's pairing as given.
+- Three traces prove a Maniac, so finding a second and third trace is worth the player's time. Townsfolk only know about traces they've been told of.
+
+**A hanging**
+- **The killings change style:** two traces before, one after. The hanged soul was probably the Maniac.
+- **They don't change:** the hanged soul probably wasn't.
+- **The same person fits the kills before and after:** they're the Demon, and there was no Maniac.
+
+**A bell night** is the Demon's. If a Sexton's toll is believed, that night points at the Demon and the nights on either side don't. A tolled night could
+be the town's best single clue to who the Demon is.
+
+**Whom it kills** says less, since the Maniac picks more at random. "The Demon keeps sparing them" should count only as far as the Demon may have
+been choosing that night.
+
+## Every place that assumes the Demon is the killer
+
+| Where | Today | With a Maniac on the script |
+|---|---|---|
+| **Movement** | The Demon walked to each victim's door | Whoever hunted that night did, and the Demon was home on the Maniac's nights |
+| **Traces** | One killer, plus a passer | As above |
+| **A held ward, or a Warden's save** | The Demon came to that door | That night's hunter did |
+| **A Veteran who was attacked** | The Demon lives where the attacker came from; anything else is impossible | The hunter lives there. This one must be fixed first, since an honest Veteran would otherwise look like a liar |
+| **"The Demon spared them"** | The Demon chose every victim | Counts less, as above |
+| **A Demon's victim is almost certainly good** | 95% | Unchanged, as long as the Maniac never kills its own side. Beadle, please confirm |
+| **Which Minion a Monitor or Gravedigger names** | Nothing special | Naming the Maniac settles who hunted before the hanging |
+| **"X is the Demon" on the Workshop canvas** | Traces and walks on kill nights support it | They support "X is evil" more than "X is the Demon". The meaning is mine; the wording and the badge are Quill's and Herald's |
+| **The murder-block tag on cards** | Says a sighting was on a murder's block that night | Still true. Its text needs a check for "the Demon" (Herald) |
+| **Quiet nights** (`live_protection.gd`) | Already allows for the Brute | Only the new name |
+
+## Each Demon, in the order I'd build them
+
+| Order | Demon | What changes at the hanging | Size |
+|---|---|---|---|
+| 1 | **Ordinary** | The same kind of kill, by someone else | The largest: it's the groundwork for the rest |
+| 2 | **Breathstealer** | Deaths come without a silence before it, and with one after | Medium. The silences tell the nights apart: a victim who was never silenced was the Maniac's. One night can hold two deaths with different killers, and there's a one-night gap after the hanging |
+| 3 | **Vindictus** | Hanging the Maniac hands over the kills, and also makes that a night nobody could be seen on | Small to medium, but both changes fall on the same night, so it needs care |
+| 4 | **Hexer** | From walking kills to hexes | Medium to large. Nothing marks a hexed death, so every death could be either kind |
+| 5 | **Two Demons on the script** | Any of these | Built from the parts above. The slowest to weigh |
+
+**If only some are ready,** I'd deal the Maniac only with the Demons that are. A judge that doesn't know the rules would convict the wrong people with
+confidence.
+
+## Speed
+
+- **Scripts without the Maniac:** nothing. The check is whether the script has one.
+- **Maniac scripts:** the movement part of a judgement is weighed once more for each Minion, so about twice the work for that part in a town of seven and three
+  times in a town of ten. Each hanging adds some more. This is a guess from how the Scion works. I'd measure it at step 1, and Argon could look at it then.
+- **The Hexer and two-Demon scripts** multiply that again, which is the other reason they come last.
+
+## Answers to Quill
+
+1. **Lit traces and who was marked are enough.** The judge doesn't need to be told who hunted. It works that out for itself, and treats the player's choices as
+   theories.
+2. **It weighs every pairing itself.** A wrong pairing by the player doesn't make the case false. It only makes the panel's lists wrong.
+3. **A poisoned Maniac can't happen today.** The Poisoner only picks good people, and an Ill-Omened hanging only breaks good gifts. So a bell is the only thing that puts a
+   Demon's night in the middle.
+
+## Questions for Michael
+
+1. **May the Maniac go only with the Demons the judge is ready for,** adding the others as they're built? I recommend yes.
+2. **How soon should the town catch on?** With the script's own odds, I'd expect people to start considering a Minion killer after two or three deaths that
+   don't fit one person. That's a guess, to be measured at step 1. I recommend starting there and adjusting by feel.
+3. **Should townsfolk use the number of traces?** It's the sharpest clue. I recommend yes, but only once someone has told them, so that the player is
+   usually the one who brings it.
