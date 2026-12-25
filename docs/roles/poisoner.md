@@ -48,6 +48,17 @@ town's side in place of evil's.
   more to evil than a dead one.
   This covers a Night Watch and a Confessor too (Dec 23), as well as a Seer, Dowser or Magistrate.
 
+## Working with the Demon
+
+*Michael, Dec 24. Not built, except where it says so.*
+
+- **The Demon passes over whoever was just poisoned,** unless its only other choice is someone it expects to survive (being built, #1436).
+- **When the two have talked, they choose their targets together.** For example, they kill the Warden and poison an information role, or poison the
+  Warden and kill the Seer.
+- **Once evil learns of a Veteran, poisoning and killing them on one night is a priority,** so the Veteran doesn't reach the final
+  three or four.
+- **It leans away from people it has learned are tied to the Hexer's cursed place,** if the Hexer has told it.
+
 ## What the town can work out
 
 *The rules are from DESIGN.md; the dated points are Michael's unless they say otherwise.*

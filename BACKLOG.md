@@ -146,9 +146,16 @@ Each item goes to Michael through Seneschal before it's built, since some still 
    - **Renamed the Maniac.**
    - **Never on a script with the Scion.**
    - **It needs a mechanism like the Scion's handoff** in the trace solver and the judge.
+   - **Its purpose:** "Scion covers for a Demon who gets caught early, Maniac covers the Demon early by looking like the Demon."
+   - **Where:** dynamic and custom scripts for now, with any Demon.
+   - **Killing:** it always kills like the ordinary Demon, with a much more random choice of victim. The real Demon's own rules start the night the
+     Maniac is executed. On a night the bell tolls, the Demon hunts instead.
+   - **Bluffs:** the Demon keeps the walking bluff if it walks; a Hexer prefers bluffs that don't.
+   - **No faked quiet nights.** Passers can leave a third trace.
+   - **Not cleared to build** beyond the rename and the script rule, until the plans are back.
 
    Owners: **Quill** (the rename, the script rule and the trace solver) and **Lantern** (the judge, the hunts and kill scoring), both
-   planning. Seneschal is putting the remaining questions to Michael. `[decided: direction]`
+   planning. `[decided: direction]`
 
    - **Brute kills scored as hexes on custom scripts.** **[later]**
 
@@ -179,6 +186,7 @@ Each item goes to Michael through Seneschal before it's built, since some still 
      true role later.
    - **To work out:** taking a claim back, for good and evil; how the Demon tells truth, bait and hiding apart; sharing the true role
      in private; what else this changes.
+   - **It can be switched on and off,** and is left out at first for new players. Taking back a claim is built first.
 
    The earlier item, as it stood:
 
