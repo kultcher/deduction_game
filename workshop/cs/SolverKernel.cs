@@ -53,7 +53,7 @@ internal static class SolverKernel
     public const int ContentRoleInGroupGood = 12;  // pairOrGroupMask has at least one good soul (Clerk)
     public const int ContentRoleInGroupMinion = 13;// pairOrGroupMask has at least one non-Demon evil soul (Archivist)
     public const int ContentRoleTarget = 14;       // targetOrSecret: bits0-4 targetIdx, bits5-6 align (0 good, 1 minion, 2 demon), bit7 markedRegisters; pairOrGroupMask = scion alive-demon mask (Executor, Gravedigger)
-    public const int ContentTargetNotDemon = 15;   // targetOrSecret is not the Demon (Registrar yes with minion in slate)
+    public const int ContentTargetNotDemon = 15;   // targetOrSecret is not the Demon (Registrar yes with minion in slate), unless they were a Scion who has risen since: pairOrGroupMask those hanged since
     public const int ContentGroupMinion = 16;      // whether a crowd held a Minion (Diviner): pairOrGroupMask the crowd; targetOrSecret bit0 yes, bits1+ those hanged since whom a Scion may have followed as the Demon
 
     // Conclusion type codes (holds / _build_premise_mask):
@@ -763,7 +763,9 @@ internal static class SolverKernel
                 int tIdx = targetOrSecretCode;
                 if (tIdx < 0 || tIdx >= nPeople)
                     return false;
-                return !w.HasDemon || w.DemonOrMinusOne != tIdx;
+                // With the Scion on the register, someone evil hanged since (pairOrGroupMask) may have been the Demon then, and
+                // today's Demon the Scion it read (Michael, Dec 25).
+                return !w.HasDemon || w.DemonOrMinusOne != tIdx || (pairOrGroupMask & w.Evil & ~(1 << tIdx)) != 0;
             }
 
             default:

@@ -36,6 +36,7 @@ static func say_voiced(n, key: String, fallback: String, slots: Dictionary = {})
 		"withhold_readings_fear_all": {"dorian": "concerned", "isolde": "concerned", "jory": "concerned", "merrin": "concerned"},
 		"withhold_readings_fear_rest": {"dorian": "concerned", "isolde": "concerned", "jory": "concerned", "merrin": "concerned"},
 		"defence_fear_plea": {"dorian": "concerned", "isolde": "concerned", "jory": "concerned", "merrin": "concerned"},
+		"take_back_claim": {"agnes": "concerned", "dorian": "concerned", "isolde": "concerned", "jory": "concerned", "merrin": "concerned"},
 		"protect_trust_now": {"agnes": "warm", "dorian": "warm", "edda": "warm", "fenwick": "warm", "isolde": "warm", "jory": "warm", "merrin": "warm"},
 		"request_ward": {"dorian": "concerned", "isolde": "concerned"},
 		"request_vigil": {"isolde": "concerned"},

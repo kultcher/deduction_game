@@ -3,6 +3,7 @@
 extends "res://sim/world_meeting.gd"
 const Gifts = preload("res://sim/gifts.gd")
 const FabricationCheck = preload("res://sim/fabrication_check.gd")
+const AbilityLog = preload("res://sim/ability_log.gd")
 
 
 # ---------------------------------------------------------------- night
@@ -105,6 +106,7 @@ func resolve_night() -> void:
 
 	var protected = {}
 	if warden_t != "":
+		AbilityLog.note(self, warden, [warden_t])
 		if warden.gift_broken():
 			dlog.add("protect_failed", warden.id, warden_t, {}, "Warden's gift is broken (%s); protection does nothing." % ("poisoned" if warden.poisoned else "delusional"))
 			# No lean (Michael, Dec 7): the guard just fails; the Warden still knows whose door it kept.
@@ -142,6 +144,9 @@ func resolve_night() -> void:
 	if kill_t != "":
 		var v = by_id[kill_t]
 		var outcome = attack_outcome(v, protected)
+		# Whoever came for them, whether or not it was stopped (Michael, Dec 25): the Breathstealer on its visit, and
+		# the one the hex fell on rather than all it might have.
+		AbilityLog.note(self, maniac if maniac_active else demon(), [kill_t])
 		kill_outcome = outcome
 		# A Veteran whose gift has failed dies of its first attack (Michael, Dec 7); kept for the reveal.
 		if outcome == "killed" and v.role == "veteran" and not v.is_evil() and not v.vet_used and v.gift_broken() \
@@ -200,6 +205,7 @@ func _poison_choice() -> String:
 func _land_poison(poisoner, poison_t: String) -> void:
 	if poison_t == "":
 		return
+	AbilityLog.note(self, poisoner, [poison_t], "bell" if is_minion_suppressed() else "")
 	if is_minion_suppressed():
 		dlog.add("poison_suppressed", poisoner.id, poison_t, {}, "The Poisoner targets %s, but their ability is suppressed by the church bell." % by_id[poison_t].name)
 	else:
@@ -263,7 +269,7 @@ func reweigh_warden_credit_for_ward(warden, night: int, card_kind: String, ward_
 		if by_id.has(prot_id):
 			ValueTally.set_npc(warden, prot_id, clampf(warden.npc_trust.get(prot_id, 0.5) - Tuning.Roles.WARDEN_SAVE_TRUST * old_belief, 0.0, 1.0), "warden save (withdrawn)")
 		return
-	var alternatives: int = public_claims.filter(func(pc): return pc["role"] == "veteran" and pc["who"] != warden.id and by_id[pc["who"]].alive).size()
+	var alternatives: int = standing_claims().filter(func(pc): return pc["role"] == "veteran" and pc["who"] != warden.id and by_id[pc["who"]].alive).size()
 	if warden_knows_ward(warden, night):
 		alternatives += 1
 	var new_belief: float = 1.0 / float(1 + alternatives)
@@ -306,7 +312,7 @@ func _warden_credit(warden, target: String, night: int = -1) -> void:
 			and str(e["data"].get("kind", "")) == "scorched_sigil" and str(e.get("target", "")) != target \
 			and (e["data"].get("public", false) or warden.id in e["data"].get("listeners", []))):
 		return
-	var alternatives: int = public_claims.filter(func(pc): return pc["role"] == "veteran" and pc["who"] != warden.id and by_id[pc["who"]].alive).size()
+	var alternatives: int = standing_claims().filter(func(pc): return pc["role"] == "veteran" and pc["who"] != warden.id and by_id[pc["who"]].alive).size()
 	if warden_knows_ward(warden, night):
 		alternatives += 1
 	var belief: float = 1.0 / float(1 + alternatives)
@@ -322,7 +328,7 @@ func _warden_credit(warden, target: String, night: int = -1) -> void:
 
 func _quiet_night(credits_night: int = -1) -> void:
 	dlog.add("quiet_night", "world", "", {"night": day, "credits": credits_night if credits_night >= 0 else day}, "Nobody died on night %d." % day)
-	for pc in public_claims:
+	for pc in standing_claims():
 		var qdef = C.role_def(pc["role"])
 		if qdef == null or not qdef.can_cause_quiet_night or not by_id[pc["who"]].alive:
 			continue
@@ -452,6 +458,7 @@ func _changeling_tour() -> void:
 	var pick: Dictionary = {"face": "", "why": "the bell holds: in its own face"} if is_minion_suppressed() else C.role_def("changeling").pick_face(self, cl)
 	var face: String = str(pick.get("face", ""))
 	if face != "":
+		AbilityLog.note(self, cl, [face])
 		changeling_id = cl.id
 		changeling_face = face
 		# Kept for the end-of-game reveal, night by night; nothing in the simulation reads it
@@ -901,6 +908,7 @@ func _add_info(n, entry: Dictionary, quiet: bool = false) -> void:
 		entry["phase"] = phase
 	_note_team_then(n, entry)
 	n.info_log.append(entry)
+	AbilityLog.note_reading(self, n, entry)
 	dlog.add("info", n.id, "", entry, "%s (%s) learns: %s%s" % [n.name, n.role, entry["text"],
 		"" if entry["true"] else "  [FALSE: %s]" % false_reading_reason(entry)])
 

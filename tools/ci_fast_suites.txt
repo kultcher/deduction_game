@@ -8,6 +8,7 @@
 # suite goes on tools/ci_slow_suites.txt if it guards what NPCs believe or do and has caught
 # PR breaks; otherwise it runs on main and the nightly run only (Michael, Dec 1). CI balances
 # the shards by recorded time (tools/ci_pick_suites.py).
+test_ability_log
 test_agreement_trust
 test_alibi_lie
 test_anger_reasons
@@ -155,6 +156,7 @@ test_lookout_stayed_home
 test_lost_thread
 test_main_view_ui
 test_maniac_judge
+test_maniac_scenes
 test_maniac_trace_panel
 test_maniac_traces
 test_map_air
@@ -310,6 +312,8 @@ test_storyteller_self_proving
 test_storyteller_steward_dec7
 test_street_sighting_claimed
 test_symmetric_vote
+test_take_back
+test_taken_back_cards
 test_term_defs
 test_text_formatter
 test_text_terms

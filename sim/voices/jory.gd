@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "Yep, {source} saw right, I was out! Here's the thing, though.",
 	"defence_desperation": "Look, I don't know why everyone's looking at me, but I know I'm not evil!",
 	"defence_framed": "It's a frame-up! Evil wants me gone, so don't help it!",   # Michael, Dec 22
+	"take_back_claim": "Got to say this. I'm not the {role}. Never was. Got scared and said it. Sorry!",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Wait, seriously? Awesome! I'll sleep way easier tonight, thanks!",
 	"distrust_action": "Hold on, I don't trust you after that! {action}",
 	"distrust_outsider": "Look, you're an outsider, I'm not sure I can trust you yet.",

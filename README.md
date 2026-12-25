@@ -300,6 +300,7 @@ sim/gifts.gd      what each reading says in general terms (who it points at, cle
 sim/deduction.gd  the conclusion vocabulary, assertions and filing checks for cases
 sim/npc.gd        one NPC's state (receipts, suspicion, rapport, credibility, claims)
 sim/storyteller_deal.gd  the deal: every case is dealt here (soft-scored legal deals)
+sim/ability_log.gd  the hidden record of which abilities chose whom, for the Coroner
 sim/storyteller.gd  the Storyteller's nightly lean, which role code asks when it has a choice
 sim/world.gd      case setup, schedules and the day phases; World's state and
                   helpers are in world_base.gd, the meeting, votes and executions in

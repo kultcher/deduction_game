@@ -413,6 +413,8 @@ Recency is attention-only (`sim/recency.gd`):
   nights they've told the town they were out, and whether a neighbour has answered it. A neighbour with a real `stayed_in` belief
   for that night answers once, and the town hears it as a window alibi. The judge weighs it as it did before: only how often
   it's said has changed. The made-up alibi below is never used for it.
+  Evil can also make it up of someone good (`evil_plan.stayed_in_frame`, a `stayed_in` belief marked `fake` and `frame`; Michael, Dec 24),
+  once a game; listeners weigh it as any other.
 - **A made-up alibi for the Demon** (`Evil.alibi_lies`; Michael, Dec 12): a Minion home on its
   Demon's block, on a night the Demon went out, may hold a `stayed_in` belief about the Demon that
   never happened (`fake: true`, a window glimpse), on a roll of its Insight times the pressure on the
@@ -732,7 +734,8 @@ Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_e
 
 - **A claim someone took back asserts nothing to whoever heard them** (`workshop/withdrawn_claims.gd`; Michael, Dec 24). Its cards stay, quoted, readings
   passed on by a Medium included. The person looks worse for the lie: more so if a reading told under it pointed at or cleared someone, or if the new gift
-  explains a night they'd been seen out. The same gift claimed again later counts afresh. Nobody in the town can take a claim back yet.
+  explains a night they'd been seen out. The same gift claimed again later counts afresh. The town's half is
+  `sim/take_back.gd`: evil does it at a meeting when it's caught and can claim a gift that fits (a spare, else a guess, else a rare double claim); only with "Good townsfolk may lie" on, off by default.
 
 ### Must be explicit
 
@@ -815,6 +818,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-25 (the Maniac's traces, experimental; Michael, Dec 24):** A Trace Chain took one trace a night, as one killer's. → With the
   Maniac on the script it can take two, as the Maniac's, and mark a hanged person as having been the Maniac. The
   player's theory only: no listener weighs it. Other scripts are unchanged. `test_maniac_traces`. (#1448)
+- **2026-12-25 (evil makes up "You never left your house"; Michael, Dec 24):** The line was always true, so it proved the claimant hadn't been
+  out. → From day 3, evil may say it falsely of someone good. How it's weighed is unchanged (see #1442). `test_stayed_in_frame`. (#1465)
+- **2026-12-25 (the Registrar and a risen Scion; Michael, Dec 25):** A true "yes" about someone on the register read as false once they were the Demon, so an
+  honest Registrar who had found the Scion looked wrong after it rose. → With the Scion on the register, and someone evil hanged since the reading, today's
+  Demon may be the Scion it read. `test_registrar_scion`.
 - **2026-12-24 ("You never left your house"; Michael, Dec 24):** A neighbour who had noticed someone stay in never brought it up when
   that person claimed to have been out. → They say so, before the town or to the player in private, as ordinary testimony. How it's
   weighed is unchanged. `test_stayed_in`. (#1437)
@@ -1182,3 +1190,6 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   for any burden on the script, as strong as the case's new evidence plus a small push from the player's word, and
   counted against anyone else who claims a burden. The two old premises are off the menu and still evaluate.
   Verified with `test_holds_burden`.
+- 2026-12-25, taking a claim back, the town's half (#1468; Michael, Dec 24): with "Good townsfolk may lie" on, someone caught in a claim can take it back at a
+  meeting and claim another, once a game. → Everyone there holds the "claim_withdrawn" card, trusts the teller less (more so if they'd acted on the lie),
+  and no longer counts the old gift as claimed. With the switch off, as it is for players, nothing changes. Verified with `test_take_back`.
