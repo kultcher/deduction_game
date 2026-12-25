@@ -3,6 +3,7 @@
 extends "res://sim/world_meeting.gd"
 const Gifts = preload("res://sim/gifts.gd")
 const FabricationCheck = preload("res://sim/fabrication_check.gd")
+const AbilityLog = preload("res://sim/ability_log.gd")
 
 
 # ---------------------------------------------------------------- night
@@ -31,7 +32,9 @@ func resolve_night() -> void:
 		C.role_def("sexton").try_toll(self, sexton, Mind)
 
 	var maniac = living_with_role("maniac")
-	var maniac_active: bool = (maniac != null and maniac.alive and not maniac.gift_broken() and not is_minion_suppressed())
+	var maniac_active: bool = maniac != null and night_killer() == maniac
+	if maniac_active and not evil_plan.is_empty():
+		evil_plan["maniac_nights"] = evil_plan.get("maniac_nights", []) + [day]   # the Demon was home: Evil.back_walking_claim
 
 	# The Poisoner strikes first, on every script and every night, then the Augur learns how close it came to evil that
 	# day, then the Demon chooses (Michael, Dec 23 and 24; the official night order, DESIGN.md "Night order"). So tonight's
@@ -103,6 +106,7 @@ func resolve_night() -> void:
 
 	var protected = {}
 	if warden_t != "":
+		AbilityLog.note(self, warden, [warden_t])
 		if warden.gift_broken():
 			dlog.add("protect_failed", warden.id, warden_t, {}, "Warden's gift is broken (%s); protection does nothing." % ("poisoned" if warden.poisoned else "delusional"))
 			# No lean (Michael, Dec 7): the guard just fails; the Warden still knows whose door it kept.
@@ -140,6 +144,9 @@ func resolve_night() -> void:
 	if kill_t != "":
 		var v = by_id[kill_t]
 		var outcome = attack_outcome(v, protected)
+		# Whoever came for them, whether or not it was stopped (Michael, Dec 25): the Breathstealer on its visit, and
+		# the one the hex fell on rather than all it might have.
+		AbilityLog.note(self, maniac if maniac_active else demon(), [kill_t])
 		kill_outcome = outcome
 		# A Veteran whose gift has failed dies of its first attack (Michael, Dec 7); kept for the reveal.
 		if outcome == "killed" and v.role == "veteran" and not v.is_evil() and not v.vet_used and v.gift_broken() \
@@ -198,6 +205,7 @@ func _poison_choice() -> String:
 func _land_poison(poisoner, poison_t: String) -> void:
 	if poison_t == "":
 		return
+	AbilityLog.note(self, poisoner, [poison_t], "bell" if is_minion_suppressed() else "")
 	if is_minion_suppressed():
 		dlog.add("poison_suppressed", poisoner.id, poison_t, {}, "The Poisoner targets %s, but their ability is suppressed by the church bell." % by_id[poison_t].name)
 	else:
@@ -261,7 +269,7 @@ func reweigh_warden_credit_for_ward(warden, night: int, card_kind: String, ward_
 		if by_id.has(prot_id):
 			ValueTally.set_npc(warden, prot_id, clampf(warden.npc_trust.get(prot_id, 0.5) - Tuning.Roles.WARDEN_SAVE_TRUST * old_belief, 0.0, 1.0), "warden save (withdrawn)")
 		return
-	var alternatives: int = public_claims.filter(func(pc): return pc["role"] == "veteran" and pc["who"] != warden.id and by_id[pc["who"]].alive).size()
+	var alternatives: int = standing_claims().filter(func(pc): return pc["role"] == "veteran" and pc["who"] != warden.id and by_id[pc["who"]].alive).size()
 	if warden_knows_ward(warden, night):
 		alternatives += 1
 	var new_belief: float = 1.0 / float(1 + alternatives)
@@ -304,7 +312,7 @@ func _warden_credit(warden, target: String, night: int = -1) -> void:
 			and str(e["data"].get("kind", "")) == "scorched_sigil" and str(e.get("target", "")) != target \
 			and (e["data"].get("public", false) or warden.id in e["data"].get("listeners", []))):
 		return
-	var alternatives: int = public_claims.filter(func(pc): return pc["role"] == "veteran" and pc["who"] != warden.id and by_id[pc["who"]].alive).size()
+	var alternatives: int = standing_claims().filter(func(pc): return pc["role"] == "veteran" and pc["who"] != warden.id and by_id[pc["who"]].alive).size()
 	if warden_knows_ward(warden, night):
 		alternatives += 1
 	var belief: float = 1.0 / float(1 + alternatives)
@@ -320,7 +328,7 @@ func _warden_credit(warden, target: String, night: int = -1) -> void:
 
 func _quiet_night(credits_night: int = -1) -> void:
 	dlog.add("quiet_night", "world", "", {"night": day, "credits": credits_night if credits_night >= 0 else day}, "Nobody died on night %d." % day)
-	for pc in public_claims:
+	for pc in standing_claims():
 		var qdef = C.role_def(pc["role"])
 		if qdef == null or not qdef.can_cause_quiet_night or not by_id[pc["who"]].alive:
 			continue
@@ -450,6 +458,7 @@ func _changeling_tour() -> void:
 	var pick: Dictionary = {"face": "", "why": "the bell holds: in its own face"} if is_minion_suppressed() else C.role_def("changeling").pick_face(self, cl)
 	var face: String = str(pick.get("face", ""))
 	if face != "":
+		AbilityLog.note(self, cl, [face])
 		changeling_id = cl.id
 		changeling_face = face
 		# Kept for the end-of-game reveal, night by night; nothing in the simulation reads it
@@ -744,7 +753,7 @@ func build_actor_trace(actor, v, slot: int = 0) -> Dictionary:
 		_:
 			return _build_locations_trace(actor, v, slot, used_keys, prev_loc_sets)
 
-## Who hunts tonight: an active Maniac (alive, unbroken, not under the Sexton's bell)
+## Who hunts tonight, asked here and nowhere else: an active Maniac (alive, unbroken, not under the Sexton's bell)
 ## hunts in the Demon's place; otherwise the Demon.
 func night_killer():
 	var maniac = living_with_role("maniac")
@@ -781,30 +790,34 @@ func _kill(v, by = null, trace_night: int = -1) -> void:
 		var maniac_second_trace: Dictionary = build_actor_trace(killer, v, 1)
 		case_traces.append(maniac_second_trace.duplicate(true))
 		traces.append(maniac_second_trace)
-	else:
-		# A passer's trace is tonight's walk; a delayed death's scene speaks of the visit night,
-		# whose walkers aren't kept, so it gets none (one crossing night per scene; Codex on #804).
-		if tn == day:
-			passers = night_walkers.filter(func(wk): return wk["id"] != killer.id and wk["id"] != v.id and v.home_block in wk.get("path", [wk["block"]]))
-		if not passers.is_empty() and chance(Tuning.Setup.EXTRA_TRACE_CHANCE):
-			var wk: Dictionary = pick(passers)
-			var passer = by_id[wk["id"]]
-			passer_actor_id = passer.id
-			var passer_trace: Dictionary = build_actor_trace(passer, v, 1)
-			case_traces.append(passer_trace.duplicate(true))
-			if chance(0.5):
-				traces = [passer_trace, killer_trace]
-			else:
-				traces = [killer_trace, passer_trace]
+	# A passer's trace is tonight's walk; a delayed death's scene speaks of the visit night,
+	# whose walkers aren't kept, so it gets none (one crossing night per scene; Codex on #804).
+	if tn == day:
+		passers = night_walkers.filter(func(wk): return wk["id"] != killer.id and wk["id"] != v.id and v.home_block in wk.get("path", [wk["block"]]))
+	if not passers.is_empty() and chance(Tuning.Setup.EXTRA_TRACE_CHANCE):
+		var wk: Dictionary = pick(passers)
+		var passer = by_id[wk["id"]]
+		passer_actor_id = passer.id
+		var passer_trace: Dictionary = build_actor_trace(passer, v, traces.size())
+		case_traces.append(passer_trace.duplicate(true))
+		if maniac_killed:
+			# At a Maniac's scene too (Michael, Dec 24), so it can hold three, in any order: nothing gives the pair away.
+			traces = shuffled(traces + [passer_trace])
+		elif chance(0.5):
+			traces = [passer_trace, killer_trace]
+		else:
+			traces = [killer_trace, passer_trace]
 	for idx in range(traces.size()):
 		traces[idx]["trace_slot"] = idx
 		traces[idx]["scene_trace_count"] = traces.size()
-		if idx == 1:
+		if idx >= 1:
+			# The third's opening is Michael's (Dec 24): "And there's a third: ...".
+			var opening: String = "A second detail catches your eye: " if idx == 1 else "And there's a third: "
 			var ptxt: String = str(traces[idx].get("scene_prose", ""))
 			if ptxt.begins_with("Near the body, "):
-				traces[idx]["scene_prose"] = "A second detail catches your eye: " + ptxt.trim_prefix("Near the body, ")
+				traces[idx]["scene_prose"] = opening + ptxt.trim_prefix("Near the body, ")
 			elif ptxt.begins_with("Near the body "):
-				traces[idx]["scene_prose"] = "A second detail catches your eye: you also notice " + ptxt.trim_prefix("Near the body ")
+				traces[idx]["scene_prose"] = opening + "you also notice " + ptxt.trim_prefix("Near the body ")
 	var why = "Scene trace (%s / %s) generated from %s." % [killer_trace.trace_family, killer_trace.trace_subtype, killer.name]
 	if passer_actor_id != "":
 		why += " Extra trace added by passing night-walker %s." % by_id[passer_actor_id].name
@@ -833,7 +846,7 @@ func _kill(v, by = null, trace_night: int = -1) -> void:
 ## or a Scion has taken the Demon's place (FabricationCheck.believed_true, as_taken). A Magistrate
 ## reads at the day's nomination, before that day's hanging turned anyone.
 func _note_team_then(n, entry: Dictionary) -> void:
-	if evil_plan.is_empty() or not (str(entry.get("role", "")) in ["seer", "dowser", "diviner", "archivist", "magistrate", "nightwatch", "confessor"]):
+	if evil_plan.is_empty() or not (str(entry.get("role", "")) in ["seer", "dowser", "diviner", "archivist", "magistrate", "nightwatch", "confessor", "gainsayer"]):
 		return
 	var evil_ids: Array = []
 	var roles: Dictionary = {}
@@ -895,6 +908,7 @@ func _add_info(n, entry: Dictionary, quiet: bool = false) -> void:
 		entry["phase"] = phase
 	_note_team_then(n, entry)
 	n.info_log.append(entry)
+	AbilityLog.note_reading(self, n, entry)
 	dlog.add("info", n.id, "", entry, "%s (%s) learns: %s%s" % [n.name, n.role, entry["text"],
 		"" if entry["true"] else "  [FALSE: %s]" % false_reading_reason(entry)])
 
@@ -1031,6 +1045,8 @@ func _day_gifts() -> void:
 		var holder = living_with_role(role_id)
 		if holder != null:
 			C.role_def(role_id).run_day_gift(self, holder, Mind, Evil)
+	# A Gainsayer's kept fact, told once a reason has come up (docs/roles/gainsayer.md; Michael, Dec 24).
+	load("res://sim/roles/gainsayer.gd").check_all(self)
 	if day >= 1:
 		Evil.make_day_fake_info(self)
 		Mind.update_from_own_info(self)

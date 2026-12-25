@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source}'s right. I was out. Here's why.",
 	"defence_desperation": "Don't know what's going on, but I'm not evil.",
 	"defence_framed": "I'm being framed. Don't fall for it.",   # Michael, Dec 22
+	"take_back_claim": "I'm not the {role}. I said I was. I was afraid.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Obliged. I'll sleep easier for it.",
 	"distrust_action": "I don't trust you. {action}",
 	"distrust_outsider": "You're an outsider, I'm not sure I can trust you.",
@@ -177,6 +178,17 @@ const LINES = {
 	"augur_reading_hot": "Hot. At {building}, the {phase} of {day}. The Demon was there.",
 	"augur_reading_warm": "Warm. At {building}, the {phase} of {day}. Evil close by.",
 	"augur_reading_cold": "Cold. At {building}, the {phase} of {day}. Nothing near.",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "No {minion} in this town. No one's {burden}. And {person} isn't the Demon. Learned it the first night.",
+	"gainsayer_hold": "No {minion} here. {person} isn't the Demon. There's a third thing. I'm keeping it for now.",
+	"gainsayer_asked": "Fine. No one here is {burden}. I didn't know who'd hear of it.",
+	"gainsayer_claimed": "I kept one thing back. No one here is {burden}. So what are you, {claimant}?",
+	"gainsayer_rumour": "{teller} heard one of two people is {burden}. I kept this back. No one is.",
+	"gainsayer_few": "There was a third thing. No one here is {burden}. I kept it till I knew who to trust.",
+	"gainsayer_last": "Kept one thing back. No sense in it now. No one here is {burden}.",
+	"gainsayer_minion": "No {minion} here. Learned it the first night.",
+	"gainsayer_burden": "No one here is {burden}.",
+	"gainsayer_person": "{person} wasn't the Demon, the first night. That's all I have on them.",
 	"day_only_here": "Nobody you can't see here yourself.",
 	"day_you_were_there": "You were there.",   # Michael, Dec 22
 	"duty_warden": "Standing guard at {target}'s door. My job.",
@@ -419,6 +431,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. I'd swear I saw {subject} at {seen_block} that night."],
 	"rebut_seen_out": ["{liar} says {subject} stayed home on {night}. Didn't. I saw {subject} at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["Think I saw {subject} out at {seen_block} on {night}. Not home."],
+	"rebut_stayed_in": "{claimant}. Saw you go in on {night}. Never saw you come out.",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant} says out, on {night}. I saw them go in. Didn't see them leave.",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I'd name {want}. Could be the Revenant, though, and then the rope turns one of us."],   # Michael, Dec 15
 	"question_suspect": "You've watched this town. Who do you suspect?",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Anyone you're sure of?",

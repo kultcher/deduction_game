@@ -161,6 +161,11 @@ func ward_evidence():
 	# The burdens are gone, so evil's knowledge of who was dealt the Ill-Omened goes too: left in,
 	# the Demon spares the target as better hanged than killed, and nothing attacks the ward.
 	g.w.evil_plan["omen_holder"] = ""
+	# Nor a Poisoner, for the same reason: it strikes first and goes for the Seer too, and the Demon passes over someone just
+	# poisoned (Michael, Dec 24; #1436). A Scion does nothing at night.
+	var poisoner = g.w.living_with_role("poisoner")
+	if poisoner != null:
+		poisoner.role = "scion"
 	g.state = "night"
 	g.command("ward " + target.id)
 	var spent: Array = g.board.filter(func(c): return c.kind == "ward")

@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source} isn't lying. I was out. Here's why.",
 	"defence_desperation": "I don't know who's muddying the water here, but you're wasting a rope on me—I'm not evil.",
 	"defence_framed": "I'm being framed, and you're all standing there letting evil do it. Use your heads.",   # Michael, Dec 22
+	"take_back_claim": "I'm not the {role}. I was afraid, and I didn't trust you with the truth. Make of that what you like.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Hmph. Keep that word and maybe you'll earn some credit with me. I'll sleep easier.",
 	"distrust_action": "Why would I trust you now? {action}",
 	"distrust_outsider": "You're an outsider, I'm not sure I can trust you.",
@@ -177,6 +178,17 @@ const LINES = {
 	"augur_reading_hot": "Hot. In the {phase} of {day}, at {building}, the Demon was there with me.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was close.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, nothing evil near me.",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "You want to know what I learned? There's no {minion} here. No one is {burden}. And {person} isn't the Demon. Now, what will you do with it?",
+	"gainsayer_hold": "There's no {minion} here, and {person} isn't the Demon. There's a third thing, and you'll hear it when I decide you should.",
+	"gainsayer_asked": "Pushing, are you? Fine. No one here is {burden}. I kept it quiet to see who'd lie about it.",
+	"gainsayer_claimed": "There it is. I kept one thing back, waiting for this. No one here is {burden}, {claimant}. So why say you are?",
+	"gainsayer_rumour": "Where did {teller} get the idea that someone's {burden}? I kept this back, but no one here is.",
+	"gainsayer_few": "You've waited long enough for the rest. No one here is {burden}. I don't hand things over until I know who's asking.",
+	"gainsayer_last": "Listen, because I kept this back. No one here is {burden}. Now ask yourselves who'd rather I hadn't said it.",
+	"gainsayer_minion": "There's no {minion} here. Why, who told you there was?",
+	"gainsayer_burden": "No one here is {burden}. Did someone tell you they were?",
+	"gainsayer_person": "{person} wasn't the Demon on the first night. I didn't say I trust them.",
 	"day_only_here": "Nobody you can't see with your own two eyes right here.",
 	"day_you_were_there": "You were there. Are you testing me, or did you forget?",   # Michael, Dec 22
 	"duty_warden": "Posted at {target}'s door so the Demon couldn't get past me.",
@@ -423,6 +435,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. I'm fairly sure I saw {subject} at {seen_block}."],
 	"rebut_seen_out": ["{liar} says {subject} was home on {night}. I saw {subject} out at {seen_block}. Weigh {liar}'s word with that."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I think I saw {subject} at {seen_block} on {night}. Not home."],
+	"rebut_stayed_in": "You went in on {night}, {claimant}. I saw you. Didn't see you come back out. So which is it?",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant} says they were out on {night}. I saw them go in. Never saw them come out. Ask them about it.",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I'd name {want}, but they could be the Revenant, and hanging them would turn one of us. Not worth it."],   # Michael, Dec 15
 	"question_suspect": "You've been sizing all of us up. Fair's fair: who do you suspect most?",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Is there anyone you'd actually stake your word on? I'd like to know who you trust, outsider.",

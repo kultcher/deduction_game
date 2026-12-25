@@ -19,7 +19,9 @@ Start with [general_rules.md](general_rules.md), which every role builds on.
 | [Surveyor](surveyor.md) | Read by Michael, no notes (Dec 22); checked by Beadle, Quill and Lantern |
 | [Poisoner](poisoner.md) | Michael's comments are in (Dec 23); checked by Beadle |
 | [Augur](augur.md) | Michael's comments are in (Dec 23); the judge checked by Lantern, evil's side unchecked |
-| [Confessor](confessor.md) | First draft, with Michael; unchecked by the leads |
+| [Confessor](confessor.md) | Read by Michael, both open questions settled (Dec 25); checked by Lantern and Beadle |
+| [Registrar](registrar.md) | First draft, with Michael (Dec 25); unchecked by the leads |
+| [Coroner](coroner.md) | Designed with Michael (Dec 25), replacing the Executor. Cleared to build, not built yet |
 
 The rest follow one at a time, each after Michael has commented on the last. The Storyteller's
 choices for every role are in [storyteller.md](../design/storyteller.md).

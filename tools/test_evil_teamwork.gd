@@ -136,6 +136,16 @@ func _targets() -> void:
 		d.talked_with[m.id] = 2 if talked else 1
 		return Teamwork.agreed(w)
 	check(not fresh.call(false).has("kill"), "without a talk today, nothing is agreed")
+	# Injected: a Maniac in play on a night it hunts.
+	var other = w.evil_team().filter(func(x): return x != d and x != m)
+	if not other.is_empty():
+		var was: String = other[0].role
+		other[0].role = "maniac"
+		if w.night_killer() != d:
+			check(not fresh.call(true).has("kill"), "nor on a night a Maniac hunts in the Demon's place")
+		else:
+			check(false, "the Maniac hunts tonight (setup)")
+		other[0].role = was
 	var a: Dictionary = fresh.call(true)
 	check(a.kill == seer.id and a.poison == warden.id, "talked: kill the Seer and break the Warden, so nobody can stop it (%s)" % str(a.get("why", "")))
 	check(Evil.choose_poison_target(w) == warden.id, "the Poisoner keeps to it")

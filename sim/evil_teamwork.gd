@@ -91,7 +91,8 @@ static func _agree(w) -> Dictionary:
 	var d = pr[0]
 	var m = pr[1]
 	# A Hexer's victim is drawn, not chosen; and one the Demon can only be right about, the Augur that read it Hot, comes first.
-	if C.is_day_demon(str(d.role)) or Evil.augur_target(w) != "":
+	# Nor on a night a Maniac hunts in the Demon's place: it cares nothing for the plan (Michael, Dec 24).
+	if C.is_day_demon(str(d.role)) or w.night_killer() != d or Evil.augur_target(w) != "":
 		return {}
 	var pool: Array = w.living_good().filter(func(n): return n.breath_doom_night < 0)
 	if pool.size() < 2:

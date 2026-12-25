@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "Okay, {source}'s not wrong, I was out that night! Let me explain, please.",
 	"defence_desperation": "I know I'm defending myself terribly, sorry, and I don't know what's going on, but I know I'm not evil!",
 	"defence_framed": "I'm being framed. I know that's what anyone would say, but evil wants this. Please, don't go along with it.",   # Michael, Dec 22
+	"take_back_claim": "I'm not the {role}. I know I said I was. I was scared, and then I'd said it, and I didn't know how to take it back. I'm sorry.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Oh—really? Thank you! Honestly, I'll sleep a lot easier knowing someone's watching out.",
 	"distrust_action": "Sorry, it's just hard to trust you right now! {action}",
 	"distrust_outsider": "You're an outsider, sorry, and I'm not sure I can trust you yet.",
@@ -178,6 +179,17 @@ const LINES = {
 	"augur_reading_hot": "Hot. It was Hot. In the {phase} of {day}, at {building}, the Demon was there, with me. I can't stop thinking about it.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, something evil was close. Too close.",
 	"augur_reading_cold": "Cold, thank goodness. In the {phase} of {day}, at {building}, nothing evil came near me.",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "I learned three things the first night. There's no {minion}, no one is {burden}, and {person} isn't the Demon. I know, it's all about what isn't there. Sorry, that's just how my gift works.",
+	"gainsayer_hold": "There's no {minion}, and {person} isn't the Demon. And there's a third thing I'm not telling you, which sounds awful, I know. I mean to. Just not yet.",
+	"gainsayer_asked": "All right. No one here is {burden}. I kept it back in case someone claimed to be, and now it looks as if I was hiding it. I suppose I was.",
+	"gainsayer_claimed": "Oh, no. I kept something back, and now I have to say it: no one here is {burden}. I'm sorry, {claimant}, but that's what I learned.",
+	"gainsayer_rumour": "{teller} heard that one of two people is {burden}, and all this time I've known that no one is. I kept it back. I should have told you sooner.",
+	"gainsayer_few": "I should have said this before. No one here is {burden}. I wasn't hiding it. Well, I was, but only until I knew whom to trust.",
+	"gainsayer_last": "I have to say this while I can. I kept one thing back. No one here is {burden}. That's everything, I swear.",
+	"gainsayer_minion": "There's no {minion} among us. That's what I learned, and I'm not trying to steer you away from anyone, I promise.",
+	"gainsayer_burden": "No one here is {burden}. I know that's a strange thing to be sure of.",
+	"gainsayer_person": "{person} wasn't the Demon on the first night. I'm not saying they're good! Only that they weren't the Demon.",
 	"day_only_here": "Nobody except the people already right here!",
 	"day_you_were_there": "You were there too. Weren't you? No, you were. Was I that forgettable?",   # Michael, Dec 22
 	"duty_warden": "Standing guard outside {target}'s door all night—trying not to jump at every shadow!",
@@ -421,6 +433,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["I think, I'm nearly sure, I saw {subject} at {seen_block} on {night}, not by {claim_block}."],
 	"rebut_seen_out": ["{liar} says {subject} was home on {night}. I hate to say it, but I saw {subject} out at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I might be muddled, but I think {subject} was out at {seen_block} on {night}."],
+	"rebut_stayed_in": "Sorry, {claimant}, but I saw you go in on {night}. I was only closing the shutters. I didn't see you come out again.",   # Michael, Dec 24
+	"stayed_in_doubt": "It's probably nothing, but {claimant} says they were out on {night}, and I saw them go in. I didn't see them come out. I wasn't spying!",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I'd name {want}, honestly, but they could be the Revenant, and then hanging them would turn one of us. I can't risk that."],   # Michael, Dec 15
 	"question_suspect": "You've been watching all of us, haven't you? Sorry, that sounds like an accusation. Who do you suspect most? I'm not trying to trap you.",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Is there anyone you're sure of? I'd like to know whom I can lean on. That sounds needy. It is a bit needy.",

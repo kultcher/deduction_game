@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source} reports accurately: I was abroad that night. Allow me to account for it.",
 	"defence_desperation": "Whatever suspicions have been raised here, my conscience is clean: I am not evil.",
 	"defence_framed": "Evil has arranged this accusation. I ask that you not lend it your votes.",   # Michael, Dec 22
+	"take_back_claim": "I told this town I was the {role}. That was untrue, and I am ashamed of it. Fear is a reason, not an excuse.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "That is a conscientious offer, Demonologist. I shall rest easier for it.",
 	"distrust_action": "You have given me little cause to trust you. {action}",
 	"distrust_outsider": "You are an outsider to this parish, and I am not yet sure I can trust you.",
@@ -177,6 +178,17 @@ const LINES = {
 	"augur_reading_hot": "My reading ran Hot: in the {phase} of {day}, at {building}, the Demon stood in the same place as I.",
 	"augur_reading_warm": "My reading ran Warm: in the {phase} of {day}, at {building}, evil was near me.",
 	"augur_reading_cold": "My reading ran Cold: in the {phase} of {day}, at {building}, no evil came near me.",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "I learned three things on the first night, and I shall state them plainly. There is no {minion} among us, no one here is {burden}, and {person} is not the Demon.",
+	"gainsayer_hold": "There is no {minion} among us, and {person} is not the Demon. I learned a third thing, which I shall keep for now. It is only proper to tell you so.",
+	"gainsayer_asked": "You are entitled to the whole of it. No one here is {burden}. I kept it back in case someone should claim otherwise.",
+	"gainsayer_claimed": "I had kept one thing back, and {claimant} obliges me to say it. No one here is {burden}. I expect an explanation.",
+	"gainsayer_rumour": "{teller} tells us that one of two people is {burden}. I kept back what I learned, and I ought to correct that now: no one here is.",
+	"gainsayer_few": "I have a duty to finish my account. No one here is {burden}. I withheld it until I was satisfied that it would be properly used.",
+	"gainsayer_last": "I shall not leave my account unfinished. I kept one thing back: no one here is {burden}.",
+	"gainsayer_minion": "There is no {minion} among us. It would be improper to go on suspecting anyone of it.",
+	"gainsayer_burden": "No one here is {burden}. I learned it on the first night, and I stand by it.",
+	"gainsayer_person": "{person} was not the Demon on the first night. That is no judgment of their conduct, only a fact.",
 	"day_only_here": "No one beyond those presently before your eyes.",
 	"day_you_were_there": "As you ought to recall, for you were there yourself.",   # Michael, Dec 22
 	"duty_warden": "Standing guard before {target}'s threshold, as my office requires.",
@@ -419,6 +431,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["{liar}'s account puts {subject} by {claim_block}. My recollection puts {subject} at {seen_block}."],
 	"rebut_seen_out": ["{liar} states that {subject} was at home on {night}. I saw {subject} abroad at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I believe I saw {subject} at {seen_block} on {night}, contrary to {liar}'s account."],
+	"rebut_stayed_in": "{claimant}, I chanced to see you go in on {night}. I did not see you come out again.",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant} claims to have been out on {night}. I saw them go in, and did not see them come out again. I was not keeping watch, you understand.",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I would name {want}, but I fear they could be the Revenant, and their hanging would turn one of our own."],   # Michael, Dec 15
 	"question_suspect": "You have taken the measure of this town. It is only proper that you tell me whom you suspect most.",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Whom here would you vouch for, in good conscience? I should like to know on whom I may rely.",

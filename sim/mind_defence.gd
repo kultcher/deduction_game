@@ -420,7 +420,7 @@ static func night_route_rebuttal(w, d, nd: int, block: String) -> Dictionary:
 ## Whether the defender could know of something that turned the Demon away on night nd: only
 ## public or held signals, never why the night was really quiet.
 static func knows_of_thwart(w, d, nd: int) -> bool:
-	for pc in w.public_claims:
+	for pc in w.standing_claims():
 		var qdef = C.role_def(str(pc.get("role", ""))) if C.has_role_def(str(pc.get("role", ""))) else null
 		if qdef != null and qdef.can_cause_quiet_night:
 			return true
@@ -522,6 +522,10 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 		facts.append(omen["fact"])
 		# Recorded after the defence is built (below): the omen is said first but doesn't take
 		# the place of the defence itself (every "moves.is_empty()" step still runs).
+	# Up for hanging, someone who told the town they're keeping something says it now (the Gainsayer's third fact; Michael, Dec 24).
+	if d.claim_public and C.has_role_def(d.claimed_role) and C.role_def(d.claimed_role).keeps_back(d):
+		C.role_def(d.claimed_role).tell_kept(w, d, "it's up for hanging", "last")
+		_meeting()._go_public(w, d, lines, facts, true, false)
 	var accuser = w.by_id.get(nominator_id) if nominator_id != "player" else null
 	if accuser == null:
 		var best = 0.0

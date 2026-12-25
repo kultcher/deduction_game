@@ -476,6 +476,7 @@ static func answer_opinion(w, n, t) -> Dictionary:
 		facts.append({"kind": "opinion", "subject": [t.id], "source": n.id, "text": "%s distrusts %s." % [n.name, t.name]})
 	if not agree.is_empty():
 		facts.append(load("res://sim/social.gd").readings_agree_fact(n, t, agree))
+	load("res://sim/stayed_in.gd").tell_player(w, n, t, lines, facts)
 	_second_hand_gift_note(w, n, t, lines, facts)
 	_meeting_note(w, n, t, lines, facts)
 	return {"lines": lines, "facts": facts}

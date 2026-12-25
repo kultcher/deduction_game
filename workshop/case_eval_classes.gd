@@ -93,6 +93,9 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	elif view.get("chronology", {}).has("curse"):
 		# Under a curse, when something was said decides whether its teller was still good.
 		key_input.append(cards.map(func(c): return c.get("reported_at")))
+	var told_when: Array = Movement.Live.told_when(cards)
+	if not told_when.is_empty():
+		key_input.append(["told_when", told_when])  # whether a walk was told before a neighbour denied it (LiveActivity._answered_walks)
 	if cards.any(func(c): return c.get("role", "") in ["augur", "psychologist"]) and not case_data.get("reading_challenges", {}).is_empty():
 		# A challenged Augur or Psychologist reading drops its factor (_augur_factors, _psych_factors).
 		key_input.append(case_data.get("reading_challenges", {}).keys())
@@ -205,6 +208,7 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	var movement: Array = Movement.factors(view, move_cards, case_data).duplicate()
 	movement.append_array(PublicEvidence.factors(view))
 	movement.append_array(SpeechEvidence.factors(cards))
+	movement.append_array(Withdrawn.factors(cards))
 	movement.append_array(_augur_factors(view, cards, case_data, live))
 	movement.append_array(_psych_factors(view, cards, case_data, live))
 	movement.append_array(_save_factors(view, cards, live))
@@ -1087,7 +1091,7 @@ static var batch_swaps: Dictionary = {"batched": 0, "routed_out": 0, "with_route
 
 static func _report_content_affects_fits(card: Dictionary, cards: Array) -> bool:
 	var r: String = str(card.get("role", ""))
-	if r in ["seer", "gravedigger", "executor", "registrar", "martyr", "sexton", "veteran", "lamplighter", "magistrate"]:
+	if r in ["gainsayer", "seer", "gravedigger", "executor", "registrar", "martyr", "sexton", "veteran", "lamplighter", "magistrate"]:
 		return true
 	if r == "nightwatch":
 		var nw_seen = card.get("data", {}).get("seen", []) if card.get("data") is Dictionary else []

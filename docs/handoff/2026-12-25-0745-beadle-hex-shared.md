@@ -1,8 +1,8 @@
 # The Hexer tells the Poisoner about its hex, and evil meets in the evening
 
 - **From:** Claude-Beadle
-- **Base:** main at BASE
-- **Status:** built and split from agreeing targets, which is the next PR; waits for its place in the golden queue
+- **Base:** main at `4e0da7b1`
+- **Status:** ready for review. Agreeing targets is the next PR
 - **Next actor:** Bailiff
 
 ## What changed and why
@@ -13,6 +13,8 @@
   itself, never their true haunts, and a strong target still wins.
 - **Evening meetings (Michael, Dec 24; approved Dec 25).** When the Demon or the Poisoner has something the other needs that night, they go to the same public place
   about half the time and talk. It's an ordinary conversation, their one of the day, so the player or anyone there can see it.
+
+- **`test_maniac_scenes` is off the fast list** (Bailiff): it takes about 33 seconds. It still runs on main and nightly.
 
 ## New constants (values approved by Michael, Dec 25, through Seneschal)
 
@@ -40,8 +42,10 @@
 | Seven people | 40 | 13% to 31% | 30 to 31 |
 
 - The town's suspicion of evil didn't rise with the meetings.
-- `test_hex_shared` (19 checks) and `test_evil_teamwork` (19), both new and on the fast list, and five related suites on the Hexer, Demon kinds and the Poisoner.
-- Golden: GOLDEN
+- `test_hex_shared` (19 checks) and `test_evil_teamwork` (19), both new and on the fast list, and 22 related suites, most of them ones PRs don't run. `test_evidence_cards` failed until #1470's fix was merged in.
+- **Golden moves,** so the baseline is now `baseline_5af1ca9`, captured twice and identical. Only seed 42 changes: the Demon and the Poisoner meet on the second evening, and
+  then choose different people. None of the five seeds has a Hexer.
+- These win counts were taken before main was last merged in.
 
 ## Not measured
 

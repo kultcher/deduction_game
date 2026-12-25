@@ -12,7 +12,7 @@ an info role, or if they want to kill the Seer first, they can poison the warden
 
 - **A Veteran evil knows of comes first:** poisoned and killed the same night, so they don't reach the last few. If the poison never lands, the Demon goes elsewhere.
 - **On a day they haven't talked,** each chooses alone, as before.
-- **A Hexer** agrees nothing, since its victim is drawn. Nor does a Demon that must deal first with an Augur who read it Hot.
+- **A Hexer** agrees nothing, since its victim is drawn. Nor do they on a night a Maniac hunts, or a Demon that must deal first with an Augur who read it Hot.
 
 ## New constants (values approved by Michael, Dec 25, through Seneschal)
 
@@ -35,7 +35,7 @@ The same games with nobody playing the Demonologist, before any of evil's teamwo
 | Seven people | 40 | 30 times | 30 to 31 | 12% to 13% |
 
 - The town's suspicion of evil didn't rise.
-- `test_evil_teamwork`: 30 checks.
+- `test_evil_teamwork`: 31 checks.
 - Golden: GOLDEN
 
 ## Not measured

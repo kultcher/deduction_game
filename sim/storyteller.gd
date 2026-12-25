@@ -53,6 +53,7 @@ const SETUP_CHOICES = {
 	"clerk": "the pair named and the role heard",
 	"archivist": "the pair named and the Minion role",
 	"rumormonger": "the pair named",
+	"gainsayer": "the Minion, burden and person named",
 	"registrar": "the three roles on the list",
 	"chronicler": "the trio",
 	"executor": "the person assigned",

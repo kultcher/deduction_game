@@ -1,7 +1,9 @@
 # Good NPCs lie tactically (design note)
 
-**Status: first draft, Dec 24, 2026. Nothing is cleared to build.** Written by Claude-Vicar, with Beadle's and Lantern's input. Facts about today's game were read from the code, not run. Everything marked *proposed* is mine, for
-Michael to decide. It builds on [secrets_rework.md](secrets_rework.md), sections 2 and 10.1.
+**Status: approved to build (Michael, Dec 24, 2026), in the order of section 11, taking back a claim first. The town's half of step 1, taking a
+claim back, is built (#1468), behind the switch.** Section 13 lists
+what Michael decided. New numbers still go to Michael. Written by Claude-Vicar, with Beadle's and Lantern's input. Facts about today's game were read from the code, not run. What's marked *proposed* is the
+design's working detail, which the leads can adjust as they build. It builds on [secrets_rework.md](secrets_rework.md), sections 2 and 10.1.
 
 ---
 
@@ -81,8 +83,12 @@ note why someone changed their claim. The fourth is that person's word, which a 
 - the real holder has claimed, and most of the town sides with them;
 - or one of its readings has been proven false.
 
-It changes only to a spare bluff that explains what it was caught in. Otherwise it stands firm, since a gift that doesn't explain it is
-just another lie. There's usually only one spare. A cunning evil does it early and a dull one late, but not just before a vote on them, when
+**What it changes to, in this order** (Michael, Dec 25, through Seneschal):
+1. its safe spare bluff. There's usually only one;
+2. once most of the town has claimed, a guess at a role nobody it knows of has claimed;
+3. if it's out of other options, a deliberate double claim, at the same small chance it has elsewhere (5% per Minion per game).
+
+A cunning evil does it early and a dull one late, but not just before a vote on them, when
 it looks like panic. It costs evil something real: it gives up its made-up readings, so whoever it framed with them is freed. It
 uses the same words as good, and gets the same one change a game, so neither gives it away.
 
@@ -103,6 +109,9 @@ count a withdrawn one.
 ### 5.1 It's volunteered
 
 **"Baiting is a proactive opt-in"** (Michael, Dec 24). The Nov 18 rule, that a good liar doesn't volunteer the lie, covers safety lies only.
+
+**An idea for later** (Michael, Dec 25; in BACKLOG_EXPLORATION.md, not cleared): a [Coroner](../roles/coroner.md) could lie about whom it chose, to trick the
+Demon.
 
 ### 5.2 What makes it hard
 
@@ -186,8 +195,8 @@ Insight decides how often it's right, so a dull Demon still takes the bait.
   today, and breaking it costs rapport.
 - **It makes coming clean believable:** "They told me on the first day."
 - **Evil can be the one they tell.** That's the risk that makes whom you trust matter. But today the Demon goes by the public claim whenever
-  there is one, so it would hear "I'm really the Seer" and still act on "Martyr". Changing that touches Michael's Dec 23 rule that
-  what evil hears in private gets no special treatment, so it's a question for Michael (section 13).
+  there is one, so it would hear "I'm really the Seer" and still act on "Martyr". **That changes** (Michael, Dec 24): where the two differ, evil
+  goes by the private one.
 - **Evil can fake it:** a teammate may back a changed claim with "they told me days ago". That's a lie like any other, and it can be caught.
 
 ## 10. What it does to the player
@@ -197,7 +206,10 @@ Insight decides how often it's right, so a dull Demon still takes the bait.
 - **They gain** ways to work it out: who gives way when pressed, whether the lie hurt anyone, whether anyone was told, and what the Demon did about
   the claim. At the end, the reveal shows each good lie and its reason, as it does for evil.
 - **It has to stay uncommon.** *Proposed* as a feel to aim for: a safety lie in about one game in three, and bait in about one in three of the games
-  with a confident Veteran. Good people seldom refuse outright, so the chance to lie may not come up that often. Beadle can count it.
+  with a confident Veteran. Good people seldom refuse outright, so the chance to lie may not come up that often.
+- **How often the chance comes up** (Beadle, Dec 25; 60 ordinary games with no player). A good person was nominated before claiming 79 times, and only 12 held back that day,
+  or about once in 5 games. None of the 12 was hanged that day. So if a safety lie only ever replaced holding back, it would be rarer than one game in three. To reach that,
+  some of the 67 who claimed would have to lie instead. This counts every gift, and doesn't cover being pressed without a nomination.
 - **Words that need changing:** the tutorial, tooltips and counter-claim card, wherever they say or imply that two claims mean one is
   evil. Michael approves the wording.
 
@@ -237,7 +249,7 @@ step 2 is in.
 **Decided (Michael, Dec 24):** good people lying is a feature that can be switched on and off, and it's left out at first, "until a new
 player is more comfortable with the base game flow".
 
-**Should taking back a claim be part of it? I recommend yes: one switch for all of it, on both sides.** If good people never change their story, anyone who
+**One switch for all of it, on both sides, taking back a claim included** (Michael agreed, Dec 24). If good people never change their story, anyone who
 does is evil, so taking a claim back would hurt evil more than help it.
 
 | | Off | On |
@@ -257,16 +269,22 @@ does is evil, so taking a claim back would hurt evil more than help it.
 cases, the game could suggest turning it on. Later, it could be one of the unlocks in the progression design.
 
 **Where it lives: the New Case screen,** under the Storyteller's setting, chosen for each case and saved with it. It changes the rules of a
-case, so it doesn't belong in the general Settings. Past Cases would show it. Draft name: **"Good townsfolk may lie"**, off or on.
+case, so it doesn't belong in the general Settings. Past Cases would show it. It has a tooltip explaining what it means, which Herald is
+drafting. Draft name: **"Good townsfolk may lie"**, off or on.
 
-## 13. Questions for Michael
+## 13. What Michael decided (Dec 24, except where dated, through Seneschal)
 
-1. **The switch:** one switch covering good lies and taking back claims, off by default, on the New Case screen. I recommend all three.
-2. **One change of claim a game each,** for good and evil alike? I recommend yes.
-3. **If evil is told someone's true role in private, should it act on that over their public claim?** I recommend yes, only when the two
-   differ. It refines your Dec 23 rule, so I won't assume it.
-4. **Shielding a friend** (lying to cover someone you trust) is still open from the old backlog item. I recommend leaving it out for now, since your
-   two reasons are baiting and safety.
+1. **One switch** for all of it, off by default, on the New Case screen, with a tooltip explaining what it means (Herald drafts it).
+2. **One change of claim a game each,** for good and evil alike.
+3. **Evil acts on what it's told in private.** Where a private claim and a public one differ, evil goes by the private one. This isn't an
+   exception to the Dec 23 rule, which "was only meant to be about kill priorities".
+4. **Shielding a friend** is left out for now.
+5. **Evil knows when its own bluffs are claimed** ("Yep, I like that").
+6. **A weaker double claim is fine.** "Evil needs the help", and good lies should be rare overall.
+7. **Made-up readings** skew away from incriminating anyone.
+8. **Bait is volunteered.** Safety lies aren't.
+9. **Approved to build in the order of section 11,** taking back a claim first. The switch stays hidden from players until safety lies are in.
 
-**Settled (Michael, Dec 24):** evil knows when its own bluffs are claimed ("Yep, I like that"); losing some of the double claim's strength is fine; made-up
-readings skew away from incriminating anyone; bait is volunteered; taking back a claim is built first; and it's all rare.
+10. **What evil changes its claim to:** its safe spare, then a guess at an unclaimed role, then rarely a double claim (Dec 25; section 4).
+
+**Still to approve:** the new numbers. The main one is how often a false claim comes from someone good (section 11).

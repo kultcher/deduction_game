@@ -86,6 +86,9 @@ internal static class RoleConstraintsKernel
     /// A burden claim after a missed forced trigger (role_constraints.gd missed_forced_trigger;
     /// Michael, Nov 22): the claimant let the trigger pass unclaimed, so they don't hold it.
     public const int FlagMissedTrigger = 1 << 19;
+    /// <summary>A Gainsayer's reading that a Minion (slot 18) isn't in play: from a good teller whose gift was sound, no
+    /// reading that finds that Minion can be true beside it.</summary>
+    public const int FlagExcludesRole = 1 << 20;
 
     // ROLE_IN_GROUP target pool codes (slot 17):
     // A KindSecretClaim card's burden (slot 19; role_constraints.gd): the world modifier code
@@ -907,6 +910,22 @@ internal static class RoleConstraintsKernel
         return outBytes;
     }
 
+    /// <summary>The Minion kinds the Maniac may still be among: a Minion killed at night was some other kind. That is told by
+    /// the deaths alone, so it must not count against the town, or every card judged would count it again.</summary>
+    internal static double KindsLeft(int minions, int barred, int kinds) =>
+        Math.Max(kinds - System.Numerics.BitOperations.PopCount((uint)(minions & barred)), 1);
+
+    /// <summary>The chance that whoever hunted that night lives where the attacker came from: the Demon, or one of these
+    /// Minions as the Maniac, each as likely as any Minion on the script (Michael, Dec 24). `canHunt`: who was still able to.
+    /// `barred`: who can't be the Maniac (KindsLeft).</summary>
+    internal static double HunterFrom(int demon, int minions, int from, int canHunt, int barred, int kinds)
+    {
+        int able = System.Numerics.BitOperations.PopCount((uint)(minions & canHunt));
+        double each = 1.0 / KindsLeft(minions, barred, kinds);
+        double chance = (from & (1 << demon)) != 0 ? Math.Max(0.0, 1.0 - each * able) : 0.0;
+        return chance + each * System.Numerics.BitOperations.PopCount((uint)(minions & canHunt & from));
+    }
+
     private static double FitsViewSingle(
         WorldEntry world,
         int[] headerInts,
@@ -1064,11 +1083,27 @@ internal static class RoleConstraintsKernel
 
         // 4. Veteran approach check (lines 177-186)
         int demon = world.DemonOrMinusOne;
+        int ruledOut = -1;   // the Minion a sound Gainsayer says isn't in play (FlagExcludesRole)
+        // The Minion kinds on a script with a Maniac (0: none), who may have been the attacker instead (HunterFrom).
+        int maniacKinds = headerInts.Length > 20 ? headerInts[20] : 0;
+        double approachWeight = 1.0;
         for (int c = 0; c < baseCardCount; c++)
         {
             int off = c * CardStride;
             int kind = cardInts[off];
             int flags = cardInts[off + 1];
+            if (kind == KindReport && (flags & (FlagExcludesRole | FlagQuoted)) == FlagExcludesRole && !MadeUp(off) && !Lied(off))
+            {
+                int teller = cardInts[off + 2];
+                bool broken = bluffs && (flags & FlagContentOnly) == 0
+                    && ((world.EffectiveModifier == WorldEntry.ModDelusional && teller >= 0 && (world.Holders & (1 << teller)) != 0)
+                        || ((flags & FlagOmenWindow) != 0 && world.EffectiveModifier == WorldEntry.ModIllOmened && (world.Holders & headerInts[14]) != 0));
+                if (!broken)
+                {
+                    ruledOut = cardInts[off + 18];
+                }
+                continue;
+            }
             if (kind != KindReport || (flags & FlagQuoted) != 0 || cardInts[off + 5] != RoleVeteran || MadeUp(off) || Lied(off))
             {
                 continue;
@@ -1078,7 +1113,15 @@ internal static class RoleConstraintsKernel
                 return 0.0;
             }
             int validDemonMask = cardInts[off + 11];
-            if ((validDemonMask & (1 << demon)) == 0)
+            if (maniacKinds > 0)
+            {
+                approachWeight *= HunterFrom(demon, world.Evil & ~(1 << demon), validDemonMask, cardInts[off + 20], cardInts[off + 21], maniacKinds);
+                if (approachWeight <= 0.0)
+                {
+                    return 0.0;
+                }
+            }
+            else if ((validDemonMask & (1 << demon)) == 0)
             {
                 return 0.0;
             }
@@ -1142,6 +1185,7 @@ internal static class RoleConstraintsKernel
         bool martyrMarkedWeighed = false;
         int executorTargetToken = 0;
         bool hasRegistrar = false;
+        int regRisen = 0;   // the Demon, where it may be a Scion that rose since the register was read
         Span<int> regRoles = stackalloc int[3];
         int regMinionBits = 0;
         int regNoMask = 0;
@@ -1479,7 +1523,7 @@ internal static class RoleConstraintsKernel
                             }
                         }
                     }
-                    if (!AssignRole(assignRoles, assignMasks, ref assignCount, readRoleId, groupMask & poolMask))
+                    if ((ruledOut >= 0 && readRoleId == ruledOut) || !AssignRole(assignRoles, assignMasks, ref assignCount, readRoleId, groupMask & poolMask))
                     {
                         if (markedInPair)
                         {
@@ -1578,6 +1622,11 @@ internal static class RoleConstraintsKernel
                 int r0 = cardInts[off + 20];
                 int r1 = cardInts[off + 21];
                 int r2 = cardInts[off + 22];
+                // Someone evil hanged since may have been the Demon it wasn't told of, and today's Demon the Scion on its register.
+                if (demon >= 0 && (cardInts[off + 11] & evil & ~(1 << demon)) != 0)
+                {
+                    regRisen = 1 << demon;
+                }
                 if (!hasRegistrar)
                 {
                     hasRegistrar = true;
@@ -1813,6 +1862,14 @@ internal static class RoleConstraintsKernel
             }
         }
 
+        for (int a = 0; ruledOut >= 0 && a < assignCount; a++)
+        {
+            if (assignRoles[a] == ruledOut)
+            {
+                return 0.0;
+            }
+        }
+
         double seerWeight = 1.0;
         if (seerSourceToken >= 0)
         {
@@ -1850,7 +1907,7 @@ internal static class RoleConstraintsKernel
             }
         }
 
-        double finalWeight = seerWeight * markedRoleWeight;
+        double finalWeight = seerWeight * markedRoleWeight * approachWeight;
         bool checkNonCurseRev = nonCurseExecMask != 0 && nonCurseRevWeight < 1.0;
         int revAssignIdx = -1;
         if (checkNonCurseRev)
@@ -1886,7 +1943,7 @@ internal static class RoleConstraintsKernel
                     thR1Stack.Slice(0, thCount),
                     thPickStack.Slice(0, thCount),
                     regMarkedYesNights,
-                    nonCurseExecMask);
+                    nonCurseExecMask, risen: regRisen);
                 if (cleanOk >= 1.0)
                 {
                     return finalWeight;
@@ -1907,7 +1964,7 @@ internal static class RoleConstraintsKernel
                     thR1Stack.Slice(0, thCount),
                     thPickStack.Slice(0, thCount),
                     regMarkedYesNights,
-                    0);
+                    0, risen: regRisen);
                 return finalWeight * Math.Max(cleanOk, fallbackOk * nonCurseRevWeight);
             }
             double regOk = RegistrarWeight(
@@ -1926,7 +1983,7 @@ internal static class RoleConstraintsKernel
                 thR1Stack.Slice(0, thCount),
                 thPickStack.Slice(0, thCount),
                 regMarkedYesNights,
-                0);
+                0, risen: regRisen);
             return finalWeight * regOk;
         }
 
@@ -2027,7 +2084,7 @@ internal static class RoleConstraintsKernel
         ReadOnlySpan<int> thR1,
         ReadOnlySpan<int> thPick,
         long markedYesNights,
-        int revExcludeMask = 0)
+        int revExcludeMask = 0, int risen = 0)
     {
         int markedYes = 0;
         if (marked >= 0 && regMinionBits != 0 && (evil & (1 << marked)) == 0 && regYesTargets.IndexOf(marked) >= 0)
@@ -2037,15 +2094,15 @@ internal static class RoleConstraintsKernel
         if (markedYes == 0)
         {
             return RegistrarMatches(curRoles, curMasks, curCount, regRoles, regMinionBits, regNoMask, regYesTargets,
-                marked, evil, good, minions, thR0, thR1, thPick, revExcludeMask) ? 1.0 : 0.0;
+                marked, evil, good, minions, thR0, thR1, thPick, revExcludeMask, risen) ? 1.0 : 0.0;
         }
         if (RegistrarMatches(curRoles, curMasks, curCount, regRoles, regMinionBits, regNoMask, regYesTargets,
-            -1, evil, good, minions, thR0, thR1, thPick, revExcludeMask))
+            -1, evil, good, minions, thR0, thR1, thPick, revExcludeMask, risen))
         {
             return 1.0;
         }
         if (!RegistrarMatches(curRoles, curMasks, curCount, regRoles, regMinionBits, regNoMask, regYesTargets,
-            marked, evil, good, minions, thR0, thR1, thPick, revExcludeMask))
+            marked, evil, good, minions, thR0, thR1, thPick, revExcludeMask, risen))
         {
             return 0.0;
         }
@@ -2072,7 +2129,7 @@ internal static class RoleConstraintsKernel
         ReadOnlySpan<int> thR0,
         ReadOnlySpan<int> thR1,
         ReadOnlySpan<int> thPick,
-        int revExcludeMask = 0)
+        int revExcludeMask = 0, int risen = 0)
     {
         Span<int> baseRoles = stackalloc int[Math.Max(1, curCount)];
         Span<int> baseMasks = stackalloc int[Math.Max(1, curCount)];
@@ -2098,7 +2155,7 @@ internal static class RoleConstraintsKernel
         for (int k = 0; k < 3; k++)
         {
             int rk = regRoles[k];
-            basePools[k] = (((regMinionBits & (1 << k)) != 0) ? minions : good) & ~regNoMask;
+            basePools[k] = (((regMinionBits & (1 << k)) != 0) ? minions | (rk == RoleScion ? risen : 0) : good) & ~regNoMask;
             if (revExcludeMask != 0 && rk == RoleRevenant)
             {
                 basePools[k] &= ~revExcludeMask;
