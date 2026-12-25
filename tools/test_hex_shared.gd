@@ -1,0 +1,92 @@
+## The Hexer tells the Poisoner where it laid its hex (Michael, Dec 24): "when evils share info, the Hexer can tell the poisoner
+## when and where it laid its hex and the poisoner can prefer to avoid people who it learns went there/work there/it knows haunt
+## there".
+##   - the note passes only as evil's others do, by talking; without a talk since the hex, the Poisoner doesn't know;
+##   - it leans away from people it would expect there itself, never by their true haunts;
+##   - a preference: a strong target still wins; and yesterday's hex counts for nothing.
+## The deal is found by its cast alone.
+##   godot --headless --path . --script res://tools/test_hex_shared.gd
+extends SceneTree
+
+const C = preload("res://sim/content.gd")
+const Evil = preload("res://sim/evil.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+
+var checks := 0
+var fails := 0
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		fails += 1
+
+func _init() -> void:
+	_run()
+	print("Hex shared: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails else 0)
+
+func _run() -> void:
+	var script := func():
+		var sc = ScriptDef.default_script()
+		sc.demons = ["demon", "daykiller"]
+		sc.forced = ["daykiller", "poisoner"]
+		return sc
+	# A public place where one good person works, one only haunts it unknown to the Poisoner, and one is a stranger to it.
+	var f: Dictionary = FixtureSeeds.search_deal(func(g):
+		var w = g.w
+		var p = w.living_with_role("poisoner")
+		if p == null or str(w.demon().role) != "daykiller":
+			return {}
+		for loc in C.role_def("daykiller").PUBLIC:
+			var works: Array = w.living_good().filter(func(n): return n.work == loc)
+			var secret: Array = w.living_good().filter(func(n): return n.work != loc and loc in n.haunts and not Evil.thinks_regular(p, n, loc))
+			var stranger: Array = w.living_good().filter(func(n): return n.work != loc and not loc in n.haunts)
+			if not works.is_empty() and not secret.is_empty() and not stranger.is_empty():
+				return {"p": p, "loc": loc, "works": works[0], "secret": secret[0], "stranger": stranger[0]}
+		return {}, 10, FixtureSeeds.SEEDS_FROM, 200, script)
+	check(not f.is_empty(), "a Hexer, a Poisoner and a place with a worker, an unknown regular and a stranger (setup only)")
+	if f.is_empty():
+		return
+	var w = f.g.w
+	var hx = w.demon()
+	var p = f.p
+	var loc: String = f.loc
+	w.day = 2
+	w.phase = C.EVENING
+	w.phase_player_loc = ""
+	hx.loc = loc
+	w.decision_draw_override = func(_d, _p, _who, _t, _target, _event, _draw, _n): return 0.0
+	C.role_def("daykiller").hex_decision(w, hx, Evil)
+	w.decision_draw_override = Callable()
+	check(hx.hex_loc == loc and hx.hex_day == 2, "it lays its hex there")
+	check(Evil.told_of_hex(w, p) == "", "the Poisoner doesn't know until they talk")
+	var leaned := func() -> Array:
+		Evil.choose_poison_target(w)
+		var e: Dictionary = w.dlog.entries.filter(func(x): return str(x.get("data", {}).get("topic", "")) == "poison_choice")[-1].data
+		return e.get("scores", {}).keys().filter(func(id): return e.scores[id].parts.has("hexed_place"))
+	check(leaned.call().is_empty(), "so it leans away from nobody")
+	Evil.share_intel(w, hx, p, "test talk")
+	check(Evil.told_of_hex(w, p) == loc, "once they've talked, it does")
+	var who: Array = leaned.call()
+	check(f.works.id in who, "it leans away from someone who works there")
+	check(not f.secret.id in who, "not from a regular whose haunt it doesn't know")
+	check(not f.stranger.id in who, "nor from anyone else")
+	# Placed: it saw the unknown regular there this morning.
+	p.beliefs.append({"kind": "saw", "who": f.secret.id, "loc": loc, "block": w.loc_block(loc), "day": 2, "phase": C.MORNING})
+	check(f.secret.id in leaned.call(), "until it has seen them there")
+	# A preference. Injected: a claimed Seer, the worker, whom it most wants to break.
+	for n in w.living_good():
+		n.claim_public = false
+		n.claimed_role = ""
+	FixtureSeeds.inject_claim(f.works, "seer", true, "the claim alone is what's weighed")
+	check(Evil.choose_poison_target(w) == f.works.id, "a claimed Seer there is still its choice")
+	w.day = 3
+	check(Evil.told_of_hex(w, p) == "", "yesterday's hex counts for nothing")
+	w.day = 2
+	# A Brute hunting in the Hexer's place leaves the hex nobody to kill. Injected: another Minion's role.
+	var mn: Array = w.evil_team().filter(func(m): return m != hx and m != p)
+	if not mn.is_empty():
+		mn[0].role = "brute"
+		check(Evil.told_of_hex(w, p) == "", "nor does one laid while a Brute hunts")
