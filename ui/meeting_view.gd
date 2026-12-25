@@ -33,6 +33,7 @@ const OUT = 0.1           # how far a no voter pulls back
 ## screen draws as before, and an ultrawide one draws the 1080p ring in the middle of its wider
 ## stage (Herald, Dec 19: release readiness, the ultrawide centre stage).
 const RING_WIDEST = 1.75
+const SCAFFOLD_STANDEE = 0.38   # the nominee on the gallows, as a part of its height
 const HAND = 0.34         # a raised hand's icon, as a part of the voter's height
 const DUSK_ARRIVAL = 1.2  # seconds the town gathers in the ring before the first speaker
 const VOTE_MARK = "Votes to execute "   # the tally's narration: what's said after it waits for the count
@@ -58,6 +59,7 @@ var _callouts: Dictionary = {}     # id -> what they say as their vote is counte
 var _callout_on: Dictionary = {}   # id -> true once their vote has landed
 var _heads: Dictionary = {}        # id -> their standee's rect this frame
 var stage                    # the courtroom stage overlay
+var on_scaffold := true      # the nominee stands on the gallows, their place in the ring empty; else their portrait
 var green                    # ui/meeting_green.gd: the hanging green behind the ring
 var block_panel              # ui/block_panel.gd: who's on the block
 var _deferred: Dictionary = {}   # a vote waiting for the speakers before it
@@ -399,7 +401,7 @@ func _standee_height() -> float:
 	return clampf(size.y * 0.22, 60.0, 150.0) * minf(1.0, 8.0 / float(_seats().size()))  # a bigger ring stands closer
 
 func _portrait_radius() -> float:
-	return clampf(size.y * 0.12, 36.0, 90.0)
+	return clampf(size.y * 0.09, 32.0, 72.0)
 
 func _seat_pos(i: int, n: int, step: float) -> Vector2:
 	var a = _angle_of(i, n)
@@ -438,7 +440,10 @@ func _draw() -> void:
 	order.sort_custom(func(x, y): return x["pos"].y < y["pos"].y)
 	var h: float = _standee_height()
 	for e in order:
-		_draw_person(e["id"], e["pos"], h, e["id"] == nominee, e["id"] == nominator)
+		if on_scaffold and e["id"] == nominee and nominee != "player":
+			_draw_empty_place(e["pos"], h)
+		else:
+			_draw_person(e["id"], e["pos"], h, e["id"] == nominee, e["id"] == nominator)
 	# The nominee in the middle.
 	_draw_center(c, nominee, nominator)
 	_draw_tally()
@@ -500,7 +505,7 @@ func _draw_person(id: String, foot: Vector2, h: float, is_nominee: bool, is_nomi
 		draw_texture_rect(t, rr, false, tint)
 	else:
 		draw_circle(rr.get_center(), h * 0.3, C.npc_color(id))
-	if is_nominee:
+	if is_nominee and not on_scaffold:
 		draw_rect(rr.grow(4), UITheme.color("red"), false, 3.0)
 	elif is_nominator:
 		draw_rect(rr.grow(3), UITheme.color("accent"), false, 2.0)
@@ -666,15 +671,31 @@ func _label(c: Vector2, text: String, fs: int, yes: bool, no: bool, col: Color =
 	var ink = UITheme.color("paper") if yes else (UITheme.color("ink_soft") if no else UITheme.ink_of(col))
 	draw_string(_font, Vector2(r.position.x, r.position.y + hgt * 0.7), text, HORIZONTAL_ALIGNMENT_CENTER, w, fs, ink)
 
-func _draw_center(c: Vector2, nominee: String, nominator: String) -> void:
+## Where the nominee stood, before they were called up.
+func _draw_empty_place(foot: Vector2, h: float) -> void:
+	draw_set_transform(foot, 0.0, Vector2(1.0, 0.45))
+	draw_circle(Vector2.ZERO, h * 0.26, Color(0, 0, 0, 0.35))
+	draw_set_transform(Vector2.ZERO)
+
+func _draw_center(_c: Vector2, nominee: String, nominator: String) -> void:
+	var scaffold: Rect2 = green.gallows_rect()
 	var rad: float = _portrait_radius()
 	var fs = int(clampf(rad * 0.3, 14, 22))
+	var c: Vector2 = green.noose() + Vector2(0, rad * 1.06)
 	if nominee == "":
 		var blk: String = g.w.meeting.get("block", "")
 		var msg = "The town meets" if blk == "" else "%s is on the block" % g.w.by_id[blk].name
 		_label(c, msg, fs + 2, blk != "", false)
 		return
 	var nn = g.w.by_id[nominee]
+	var by = "you" if nominator == "player" else (g.w.by_id[nominator].name if g.w.by_id.has(nominator) else "")
+	if on_scaffold and nominee != "player":
+		var tall: float = scaffold.size.y * SCAFFOLD_STANDEE
+		var foot: Vector2 = green.trapdoor() + Vector2(0, tall * 0.03)
+		_draw_person(nominee, foot, tall, true, false)
+		if by != "":
+			_label(foot + Vector2(0, tall * 0.42), "nominated by " + by, int(fs * 0.8), false, false)
+		return
 	draw_circle(c, rad + 6, Color(0, 0, 0, 0.35))
 	draw_circle(c, rad, C.npc_color(nominee).darkened(0.35))
 	var tex = UITheme.tex("art/portraits/" + nominee, 0.3)
@@ -695,7 +716,6 @@ func _draw_center(c: Vector2, nominee: String, nominator: String) -> void:
 	else:
 		draw_arc(c, rad, 0, TAU, 48, UITheme.color("border"), 3.0)
 	_label(c + Vector2(0, rad + fs + 6), nn.name, fs, true, false)
-	var by = "you" if nominator == "player" else (g.w.by_id[nominator].name if g.w.by_id.has(nominator) else "")
 	if by != "":
 		# Under the name, so the noose shows above the portrait (Michael, Dec 25), unless a small stage leaves no room.
 		var below: float = rad + fs * 2.2

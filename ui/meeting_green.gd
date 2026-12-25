@@ -13,6 +13,10 @@ const RING_FEET := 398.0
 ## On gallows.png, as shares of its height: the bottom of the noose, and the feet.
 const NOOSE := 0.323
 const FEET := 0.975
+const TRAPDOOR := 0.648
+## Its height and where its feet stand, in ring half-heights: well back from the near path (Michael, Dec 25).
+const GALLOWS_TALL := 1.30
+const GALLOWS_FEET := 0.46
 ## The torches' feet, in ring half-widths and half-heights from its middle; and their height in half-heights.
 const TORCHES = [Vector2(-1.13, -0.66), Vector2(1.13, -0.66), Vector2(-1.12, 1.10), Vector2(1.12, 1.10)]
 const TORCH_TALL := 0.80
@@ -185,13 +189,20 @@ func _flame_at(i: int) -> Vector2:
 	var r := _torch_rect(i)
 	return r.position + TORCH_BOWL * r.size
 
-## The gallows: the noose hangs to the top of the portrait, and the feet stand toward the front of the ring.
 func gallows_rect() -> Rect2:
-	var feet: float = _centre.y + _ring.y * 0.74
-	var noose: float = _centre.y - _portrait * 1.06
-	var tall: float = (feet - noose) / (FEET - NOOSE)
+	var feet: float = _centre.y + _ring.y * GALLOWS_FEET
+	var tall: float = _ring.y * GALLOWS_TALL
 	var wide: float = tall * _gallows.get_width() / _gallows.get_height()
 	return Rect2(_centre.x - wide / 2.0, feet - FEET * tall, wide, tall)
+
+## The bottom of the noose, and the trapdoor under it.
+func noose() -> Vector2:
+	var r := gallows_rect()
+	return r.position + Vector2(0.5, NOOSE) * r.size
+
+func trapdoor() -> Vector2:
+	var r := gallows_rect()
+	return r.position + Vector2(0.5, TRAPDOOR) * r.size
 
 func _draw() -> void:
 	# The green covers the view, with its ring under the townsfolk's feet.
