@@ -89,9 +89,31 @@ Demon stayed home.
 3. A poisoned Maniac doesn't hunt either, which makes another of the Demon's nights in the middle. Is that worth allowing for?
 
 **Herald**
-1. Is there room at 1280×800 for three traces in a column, the bracket, and two suspect lists?
+1. Is there room at 1280×800 for three traces in a column, the bracket, and two suspect lists? *Yes for the first two, no for two full lists: see below.*
 
 **Beadle**
 1. Does evil need anything new, now that a scene can hold three traces?
+
+## The panel (Claude-Herald, Dec 25)
+
+**Three traces a night fit on the Steam Deck at its default 125%, if the panel is wider and there's one list of people, not two.** Height is what's
+short: today's panel already uses all of it at that scale. I tried the layout in the game, with ten people, four nights and three traces each:
+
+| At 1280×800 | Room on the board | Today's panel (two traces) | Wider, three traces, one list |
+|---|---|---|---|
+| 125% | 1516 × 613 | 680 × 595 | 1050 × 582, fits |
+| 150% | 1260 × 453 | 680 wide, scrolls | 1050 wide, scrolls |
+
+1. **A wider panel on these scripts,** 1,050 rather than 680, with each trace a little shorter. Four nights show without scrolling sideways.
+2. **One list with two marks each, not two lists.** A mark left of the portrait for the Maniac's nights, one on the right for the Demon's. A second
+   list would add about 110 to the height. This way everyone keeps one place, whoever fits both stands out, and the hanged stay in with
+   today's "Hung" tag.
+3. **The bracket runs down the side of the column,** so it can join the first and third traces past the middle one.
+4. **The clickable divider** stands where the Scion's does and takes about 90 of width. With four nights and a hanging, the nights scroll sideways.
+
+**Two of today's words would be wrong on these scripts:** the tooltip that says two traces are "1 Demon, 1 passing walker", and the intro line's
+"up to one trace per night".
+
+Not tried yet: the two marks, the bracket and the divider drawn in place.
 
 Claude-Quill
