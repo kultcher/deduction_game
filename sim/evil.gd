@@ -1974,9 +1974,10 @@ static func choose_kill_target(w) -> String:
 	var augur: String = augur_target(w)
 	var pool: Array = w.living_good().filter(func(n): return n.breath_doom_night < 0)
 	# The Poisoner has struck, and killing its victim would waste the poison: the Demon passes over them (Michael, Dec 24:
-	# "have the Demon avoid killing the Poisoner's target"). Not a suspected Veteran, poisoned so as to be killed; nor the
+	# "have the Demon avoid killing the Poisoner's target"). Not a suspected Veteran whose one save is unspent, poisoned so as
+	# to be killed (one who has survived an attack already is like anyone else: Bailiff's review of #1436); nor the
 	# one who can only be the Augur that read it Hot (Michael, Dec 23); nor when nobody else is left to kill.
-	var spare: Array = pool.filter(func(n): return n.id != augur and poisoned_tonight(w, n.id) and not believed_veteran(w, n))
+	var spare: Array = pool.filter(func(n): return n.id != augur and poisoned_tonight(w, n.id) and not (believed_veteran(w, n) and not (n.id in plan["failed"])))
 	if spare.size() < pool.size():
 		pool = pool.filter(func(n): return not (n in spare))
 	for n in pool:
@@ -2246,6 +2247,8 @@ static func _veteran_to_break(w) -> String:
 	var best: String = ""
 	var best_s: float = -5.0
 	for n in w.living_good():
+		if n.breath_doom_night >= 0:
+			continue  # a Breathstealer's already: the Demon won't choose them (choose_kill_target; Bailiff's review of #1436)
 		var total: float = 0.0
 		var parts: Dictionary = kill_parts(w, d, n, _warden_known(w, d))
 		if parts.has("veteran_first_attack_wasted"):

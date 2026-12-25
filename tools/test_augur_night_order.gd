@@ -37,7 +37,6 @@ func _init() -> void:
 	quit(1 if fails else 0)
 
 ## A day-2 nightfall on a deal with a good Augur who isn't Delusional, a Poisoner and an ordinary Demon.
-## `on_script` false: the same deal, the Augur off the script (and another gift in its hands).
 func _night(extra: Array = []) -> Dictionary:
 	var script := func():
 		var sc = ScriptDef.default_script()

@@ -87,7 +87,7 @@ the Poisoner:
 7. The night's readings come in, and then the kill.
 
 **The Demon can still kill the person just poisoned** when:
-- they're a suspected Veteran: the two agree beforehand that the Poisoner breaks the gift and the Demon kills them;
+- they're a suspected Veteran who hasn't been attacked: the two agree beforehand that the Poisoner breaks the gift and the Demon kills them;
 - they're an Augur the Demon has worked out (Michael, Dec 23);
 - nobody else is left to kill;
 - the Demon is a Hexer, whose victim is drawn from its hexed place.
