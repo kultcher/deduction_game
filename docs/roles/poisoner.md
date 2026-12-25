@@ -48,6 +48,17 @@ town's side in place of evil's.
   more to evil than a dead one.
   This covers a Night Watch and a Confessor too (Dec 23), as well as a Seer, Dowser or Magistrate.
 
+## Working with the Demon
+
+*Michael, Dec 24. Not built, except where it says so.*
+
+- **The Demon passes over whoever was just poisoned,** unless its only other choice is someone it expects to survive (being built, #1436).
+- **When the two have talked, they choose their targets together.** For example, they kill the Warden and poison an information role, or poison the
+  Warden and kill the Seer.
+- **Once evil learns of a Veteran, poisoning and killing them on one night is a priority,** so the Veteran doesn't reach the final
+  three or four.
+- **It leans away from people it has learned are tied to the Hexer's cursed place,** if the Hexer has told it.
+
 ## What the town can work out
 
 *The rules are from DESIGN.md; the dated points are Michael's unless they say otherwise.*
@@ -87,9 +98,10 @@ the Poisoner:
 7. The night's readings come in, and then the kill.
 
 **The Demon can still kill the person just poisoned** when:
-- they're a suspected Veteran: the two agree beforehand that the Poisoner breaks the gift and the Demon kills them;
+- they're a suspected Veteran who hasn't been attacked: the two agree beforehand that the Poisoner breaks the gift and the Demon kills them;
 - they're an Augur the Demon has worked out (Michael, Dec 23);
-- nobody else is left to kill;
+- nobody else is left to kill, or the only others are people it expects to survive (Michael, Dec 24): an unattacked Veteran, or someone
+  the Demonologist promised to ward;
 - the Demon is a Hexer, whose victim is drawn from its hexed place.
 
 **A few gifts work differently:**

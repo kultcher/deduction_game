@@ -1961,6 +1961,11 @@ static func hex_worth(w, d, n) -> float:
 		total += float(parts[k])
 	return total
 
+## Whether the Demon would expect an attack on them tonight to fail: a suspected Veteran whose one save is unspent and
+## whose gift isn't broken, or someone the Demonologist has promised to ward.
+static func _expects_to_survive(w, d, n) -> bool:
+	return (believed_veteran(w, n) and not (n.id in w.evil_plan["failed"]) and not poisoned_tonight(w, n.id)) or _knows_promised_ward_tonight(d, n.id, w.day)
+
 static func choose_kill_target(w) -> String:
 	ensure_scapegoat(w)
 	update_poison_keep(w)
@@ -1974,11 +1979,14 @@ static func choose_kill_target(w) -> String:
 	var augur: String = augur_target(w)
 	var pool: Array = w.living_good().filter(func(n): return n.breath_doom_night < 0)
 	# The Poisoner has struck, and killing its victim would waste the poison: the Demon passes over them (Michael, Dec 24:
-	# "have the Demon avoid killing the Poisoner's target"). Not a suspected Veteran, poisoned so as to be killed; nor the
+	# "have the Demon avoid killing the Poisoner's target"). Not a suspected Veteran whose one save is unspent, poisoned so as
+	# to be killed (one who has survived an attack already is like anyone else: Bailiff's review of #1436); nor the
 	# one who can only be the Augur that read it Hot (Michael, Dec 23); nor when nobody else is left to kill.
-	var spare: Array = pool.filter(func(n): return n.id != augur and poisoned_tonight(w, n.id) and not believed_veteran(w, n))
-	if spare.size() < pool.size():
-		pool = pool.filter(func(n): return not (n in spare))
+	var spare: Array = pool.filter(func(n): return n.id != augur and poisoned_tonight(w, n.id) and not (believed_veteran(w, n) and not (n.id in plan["failed"])))
+	# If everyone else would survive the attack as far as it knows, it kills the poisoned one after all (Michael, Dec 24).
+	var others: Array = pool.filter(func(n): return not (n in spare))
+	if not spare.is_empty():
+		pool = spare if others.all(func(n): return _expects_to_survive(w, d, n)) else others
 	for n in pool:
 		var parts: Dictionary = kill_parts(w, d, n, warden_claimed)
 		var noise_draw = w.rng.randf()
@@ -2246,6 +2254,8 @@ static func _veteran_to_break(w) -> String:
 	var best: String = ""
 	var best_s: float = -5.0
 	for n in w.living_good():
+		if n.breath_doom_night >= 0:
+			continue  # a Breathstealer's already: the Demon won't choose them (choose_kill_target; Bailiff's review of #1436)
 		var total: float = 0.0
 		var parts: Dictionary = kill_parts(w, d, n, _warden_known(w, d))
 		if parts.has("veteran_first_attack_wasted"):

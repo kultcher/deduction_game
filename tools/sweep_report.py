@@ -10,6 +10,7 @@ Standard library only.
 import argparse
 import json
 import math
+import re
 import statistics
 from collections import defaultdict
 
@@ -88,7 +89,8 @@ def good_win(r):
     return r.get("winner") == "good"
 
 
-def load(path):
+def load_runs(path):
+    """Every record, once per (cell, seed, build): a deal played by several builds keeps them all."""
     recs = []
     with open(path, encoding="utf-8") as fh:
         for line in fh:
@@ -99,7 +101,18 @@ def load(path):
                 recs.append(json.loads(line))
             except ValueError:
                 continue
-    # One record per (cell, seed): keep the last.
+    seen = {}
+    for r in recs:
+        seen[(cell_key(r), r["seed"], r.get("sha", ""))] = r
+    return list(seen.values())
+
+
+def load(path):
+    return one_per_seed(load_runs(path))
+
+
+def one_per_seed(recs):
+    """One record per (cell, seed): keep the last."""
     seen = {}
     for r in recs:
         seen[(cell_key(r), r["seed"])] = r
@@ -195,6 +208,158 @@ def bluff_stats(games):
                 s["executed"] += 1
     return stats
 
+
+
+# ---------------- counters: what evil bluffs, or which Minion it has, against the good roles dealt
+
+COUNTER_MIN = 30      # deals needed on each side of a comparison, as effect_rows has
+COUNTER_LIST_P = 0.01  # a pair this unlikely by chance alone is listed
+COUNTER_FDR = 0.10    # and marked when it holds up against the number of pairs compared
+
+
+def counter_group(r):
+    """The size and player whose games are pooled: every Storyteller setting and build together, since
+    each deals the same seeds. A forced demon type, The Usual Sinners and each Insight stay apart."""
+    npcs, mode, insight = cell_key(r)
+    return (npcs, re.sub(r"_st_[^_]+", "", mode), insight)
+
+
+def deal_key(r):
+    """The deal: the same people in the same roles on the same script, whichever build or setting played it."""
+    return (r["npcs"], r["seed"], r.get("script_fingerprint", ""), tuple(p.get("role") for p in r.get("people", [])))
+
+
+def two_sided_p(d, se):
+    if se <= 0:
+        return 1.0 if d == 0 else 0.0
+    return math.erfc(abs(d) / se / math.sqrt(2))
+
+
+def contrast(groups, signs):
+    """The signed sum of the groups' means, as {"diff", "lo", "hi", "p"}. Its error is from the spread of
+    the deals inside the groups, pooled: a deal played several times is an average, which strays less than a single win or loss."""
+    ms = [mean(g) for g in groups]
+    dof = sum(len(g) for g in groups) - len(groups)
+    var = sum((x - m) ** 2 for g, m in zip(groups, ms) for x in g) / dof if dof > 0 else 0.0
+    se = math.sqrt(var * sum(1 / len(g) for g in groups))
+    d = sum(s * m for s, m in zip(signs, ms))
+    return {"diff": d, "lo": d - Z * se, "hi": d + Z * se, "p": two_sided_p(d, se)}
+
+
+def mark_standouts(rows):
+    """Sorts by p, and sets "listed" (unlikely by chance alone) and "stands_out" (listed, and holds up against
+    how many were compared: Benjamini-Hochberg, so of the marked at most about COUNTER_FDR would be chance). A row with "own_p"
+    must also differ that clearly from the role's usual effect, or a strong role would be listed under every bluff."""
+    rows.sort(key=lambda x: x["p"])
+    last = max([i + 1 for i, x in enumerate(rows) if x["p"] <= COUNTER_FDR * (i + 1) / len(rows)] or [0])
+    for i, x in enumerate(rows):
+        x["listed"] = max(x["p"], x.get("own_p", 0.0)) < COUNTER_LIST_P
+        x["stands_out"] = x["listed"] and i < last
+    return rows
+
+
+def public_bluffs(r):
+    """(bluff, hanged) for each soul evil at the start that claimed a role not its own before the town."""
+    return [(p["claimed_role"], p.get("death_cause") == "executed") for p in r.get("people", [])
+            if p.get("evil_at_start") and p.get("claim_public") and p.get("claimed_role") and p["claimed_role"] != p.get("role")]
+
+
+def bluff_counters(games, min_n=COUNTER_MIN):
+    """Each public bluff against each good role dealt: {"hanged": rows, "won": rows}. A deal counts once
+    for a bluff, as the average over the games of it in which the bluff was made."""
+    town = {}
+    seen = defaultdict(lambda: defaultdict(list))  # bluff -> deal -> [(hanged, good won)]
+    for r in games:
+        k = deal_key(r)
+        town[k] = set(r.get("town_roles", []))
+        for claim, hanged in public_bluffs(r):
+            seen[claim][k].append((float(hanged), float(good_win(r))))
+    roles = sorted(set().union(*town.values())) if town else []
+    out = {}
+    for i, what in enumerate(["hanged", "won"]):
+        by = {c: {k: mean(x[i] for x in v) for k, v in deals.items()} for c, deals in seen.items()}
+        rows = []
+        for role in roles:
+            split = {c: ([v for k, v in d.items() if role in town[k]], [v for k, v in d.items() if role not in town[k]]) for c, d in by.items()}
+            for c, (a, b) in split.items():
+                if len(a) < min_n or len(b) < min_n:
+                    continue
+                oa = [v for o, s in split.items() if o != c for v in s[0]]
+                ob = [v for o, s in split.items() if o != c for v in s[1]]
+                if not oa or not ob:
+                    continue
+                rows.append(dict(contrast([a, b], [1, -1]), own_p=contrast([a, b, oa, ob], [1, -1, -1, 1])["p"], bluff=c, role=role, with_n=len(a), with_rate=mean(a),
+                                 without_n=len(b), without_rate=mean(b), usual=mean(oa) - mean(ob)))
+        out[what] = mark_standouts(rows)
+    return out
+
+
+def minion_counters(games, min_n=COUNTER_MIN):
+    """Good's win rate with each Minion and good role dealt together, against what the two do apart:
+    (role alone) + (Minion alone) - (neither). What's left is the pairing's own effect."""
+    deals = defaultdict(list)
+    dealt = {}
+    for r in games:
+        k = deal_key(r)
+        deals[k].append(float(good_win(r)))
+        dealt[k] = (set(r.get("town_roles", [])), set(r.get("minion_roles", [])))
+    won = {k: mean(v) for k, v in deals.items()}
+    roles = sorted(set().union(*(d[0] for d in dealt.values()))) if dealt else []
+    minions = sorted(set().union(*(d[1] for d in dealt.values()))) if dealt else []
+    rows = []
+    for m in minions:
+        for role in roles:
+            cells = [[], [], [], []]  # both, role alone, Minion alone, neither
+            for k, (t, ms) in dealt.items():
+                cells[(0 if role in t else 2) if m in ms else (1 if role in t else 3)].append(won[k])
+            if min(len(c) for c in cells) < min_n:
+                continue
+            both, ro, mi, no = (mean(c) for c in cells)
+            rows.append(dict(contrast(cells, [1, -1, -1, 1]), minion=m, role=role, n=len(cells[0]), win=both,
+                             expected=ro + mi - no, role_alone_n=len(cells[1]), role_alone=ro, minion_alone_n=len(cells[2]), minion_alone=mi))
+    return mark_standouts(rows)
+
+
+def counter_note(rows, out):
+    """The pairs worth listing, with how many chance alone would list."""
+    listed = [x for x in rows if x["listed"]]
+    if not rows:
+        out.append("_Not enough deals to compare any pair._\n")
+    else:
+        out.append("%d pair%s compared; %d listed, where chance alone would list about %.1f at most; %d marked.\n" % (
+            len(rows), "" if len(rows) == 1 else "s", len(listed), COUNTER_LIST_P * len(rows), sum(1 for x in rows if x["stands_out"])))
+    return listed
+
+
+def counters_section(label, games, out):
+    deals = len({deal_key(r) for r in games})
+    out.append("### %s\n" % label)
+    out.append("%d games of %d deals.\n" % (len(games), deals))
+    bluffs = bluff_counters(games)
+    mark = lambda x: " **\\***" if x["stands_out"] else ""
+    gap = lambda x: "%s (%s to %s)%s" % (pts(x["diff"]), pts(x["lo"]), pts(x["hi"]), mark(x))
+    for what, title, col in [("hanged", "Evil's public bluff against a good role dealt: the bluffer hanged", "Hanged"),
+                             ("won", "Evil's public bluff against a good role dealt: good won", "Good won")]:
+        out.append("**%s**\n" % title)
+        listed = counter_note(bluffs[what], out)
+        if listed:
+            out.append("| Bluff | Good role | %s with it (deals) | Without it (deals) | Difference (95%% CI) | The role's difference over other bluffs |" % col)
+            out.append("|---|---|---|---|---|---|")
+            for x in listed:
+                out.append("| %s | %s | %s (%d) | %s (%d) | %s | %s |" % (x["bluff"], x["role"],
+                    pct(x["with_rate"]), x["with_n"], pct(x["without_rate"]), x["without_n"], gap(x), pts(x["usual"])))
+            out.append("")
+    minions = minion_counters(games)
+    out.append("**Minion against a good role dealt: good won**\n")
+    listed = counter_note(minions, out)
+    if listed:
+        out.append("| Minion | Good role | Both dealt (deals) | Expected from each apart | Difference (95% CI) | Role alone (deals) | Minion alone (deals) |")
+        out.append("|---|---|---|---|---|---|---|")
+        for x in listed:
+            out.append("| %s | %s | %s (%d) | %s | %s | %s (%d) | %s (%d) |" % (x["minion"], x["role"], pct(x["win"]), x["n"], pct(x["expected"]), gap(x),
+                pct(x["role_alone"]), x["role_alone_n"], pct(x["minion_alone"]), x["minion_alone_n"]))
+        out.append("")
+    return {"games": len(games), "deals": deals, "bluffs": bluffs, "minions": minions}
 
 
 def marked_watch(games):
@@ -726,7 +891,8 @@ def main():
     ap.add_argument("--errors", default="")
     ap.add_argument("--title", default="Balance sweep report")
     a = ap.parse_args()
-    recs = load(a.jsonl)
+    runs = load_runs(a.jsonl)
+    recs = one_per_seed(runs)
     failed = [r for r in recs if r.get("failed")]
     # Stuck games (the bot hit the command guard) have no real winner: autoplay records
     # them as evil, so they are left out of every rate and listed under Health instead.
@@ -885,6 +1051,21 @@ def main():
         else:
             out.append("_None._")
         out.append("")
+
+    # ---------------- counters
+    out.append("## Counters: evil's bluffs and Minions against the good roles dealt\n")
+    out.append("Each size and player, with every Storyteller setting and build pooled. A deal played more than once counts once, as the "
+               "average of its games. Pairs need %d deals on each side. Listed: under a %d%% chance of a gap this big if the pair did nothing, and for a "
+               "bluff, as clearly apart from what the role does to evil's other bluffs. "
+               "**\\***: it holds up against the number of pairs compared (about 1 marked pair in %d would be chance). An unmarked pair is a lead to check, "
+               "not a finding. Every pair is in the summary JSON.\n" % (COUNTER_MIN, round(100 * COUNTER_LIST_P), round(1 / COUNTER_FDR)))
+    summary["counters"] = {}
+    pooled = defaultdict(list)
+    for r in runs:
+        if not r.get("failed") and not r.get("stuck"):
+            pooled[counter_group(r)].append(r)
+    for k in sorted(pooled):
+        summary["counters"][cell_label(k)] = counters_section(cell_label(k), pooled[k], out)
 
     # ---------------- paired passive vs bot
     out.append("## Does the player matter? Paired seeds\n")

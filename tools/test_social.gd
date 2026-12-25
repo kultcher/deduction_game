@@ -148,10 +148,10 @@ func _test_veteran_combo() -> void:
 		if Evil.choose_poison_target(w) != vet.id:
 			continue
 		Evil.note_poisoned(w, vet.id)
-		if not Evil.kill_parts(w, w.demon(), vet, false).has("veteran_first_attack_wasted"):
+		if not Evil.kill_parts(w, w.demon(), vet, false).has("veteran_first_attack_wasted") and Evil.choose_kill_target(w) == vet.id:
 			killed += 1
-	print("Veteran wanted dead in %d cases; poisoned first in %d" % [asked, killed])
-	_check(asked > 0 and killed == asked, "the Poisoner poisons the Veteran the demon is going for")
+	print("Veteran wanted dead in %d cases; poisoned, then chosen, in %d" % [asked, killed])
+	_check(asked > 0 and killed == asked, "the Poisoner poisons the Veteran the demon is going for, and the demon goes for them")
 
 ## Off your block, only people at work or talking are visible; on it, everyone there.
 func _test_visibility() -> void:

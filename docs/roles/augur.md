@@ -205,7 +205,7 @@ private.
 **Poisoning it.** The same 4.0 applies, plus some luck. The poison spoils that night's reading.
 
 **What striking first costs evil.** The Poisoner can't know whom the Demon will kill, or that it means to fake a quiet night.
-- The Demon passes over whoever was just poisoned, unless they're a suspected Veteran, the one person who could be the Augur
+- The Demon passes over whoever was just poisoned, unless they're a suspected Veteran not yet attacked, the one person who could be the Augur
   that read it Hot, or the only one left to kill (Michael, Dec 24; [poisoner.md](poisoner.md), Part 3, row 6).
 - The Poisoner weighs breaking a suspected Warden as for an ordinary victim, not a prominent one.
 - If a suspected Veteran would be the Demon's pick once their gift is broken, the Poisoner goes for them. Not for a Hexer, which
@@ -257,8 +257,8 @@ into the code, not in `tuning.gd`.
 | 4 | To check in play: is Hot still too strong? | I found no playtest with an Augur in it. | Michael |
 
 *Row 1, on the Augur evil can work out, is built (Dec 24, #1380). So are rows 3 and 5 to 7, on a Hot only, the
-night's order, evenings and a hanged Augur (Dec 24, #1404).* The Poisoner acting before the Demon is for every script (Michael,
-Dec 24); the rest is still to be built ([poisoner.md](poisoner.md), Part 3, row 6).
+night's order, evenings and a hanged Augur (Dec 24, #1404).* The Poisoner acting before the Demon is built for every
+script (Michael, Dec 24; [poisoner.md](poisoner.md), Part 3, row 6).
 
 **Also waiting, in the exploration backlog:** making the Augur "blind" to who else is on its block, retuning its bluff, and
 letting the people a reading touches speak up.

@@ -279,6 +279,14 @@ the Square says "yes, I saw them on the Square".
   hardly ever comes up: no Minion had a night it could back in any of these games, since backing never puts the
   Demon at the murder.
 
+### 3.8 "You never left your house" (Michael, Dec 24)
+
+- **Decided:** it's testimony. The player gets a card for it, and the town hears it and weighs it.
+- **Evil may use it to frame a true night walker,** "very carefully": only on day 3 or later, and only if no other sighting of
+  that person is in public testimony. It should be very rare.
+- **Listeners suspect the witness as well as the accused** (Michael: "Suspecting both seems ideal").
+- **Status:** not built yet. Lantern builds how listeners weigh it first, then Beadle builds evil's version, with Herald's lines.
+
 ## 3a. Rulings from playtest 35941 (Michael, Dec 21)
 
 - **Built: the planter's cooldown** (Beadle; #1226, merged). Evil waits at least a

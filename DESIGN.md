@@ -135,7 +135,8 @@ it means the game must teach its own way of thinking and make evidence very read
   11. People learn what they saw from windows and in the street.
   - **Who steers around whom** (Michael, Dec 24: "We can just invert who steers around who"): the Demon passes over whoever was just
     poisoned, where the Poisoner used to avoid the Demon's victim (`Evil.choose_kill_target`). The exceptions are a suspected
-    Veteran, whom the two agree beforehand to poison and kill; an Augur the Demon has worked out; and when nobody else is left.
+    Veteran who hasn't been attacked yet, whom the two agree beforehand to poison and kill; an Augur the Demon has worked out; and when nobody else is left, or everyone else would survive the
+    attack as far as it knows (Michael, Dec 24): an unattacked Veteran, or someone the Demonologist promised to ward.
     If the bell stopped the poison, there's nobody to pass over. A Hexer's victim is drawn from its hexed place, so it can still
     be the one just poisoned.
   - **Readings come before the kill** (`C.INFO_BEFORE_KILL`, true; false gives BotC's kill-first order). Our dead can't
@@ -1658,11 +1659,11 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   gift. Hearsay and sightings through a borrowed face don't trigger that inference.
 - **Poisoner sense** (Michael, Dec 22; playtest 32927): someone the poison would do nothing to tonight
   (a spent gift, judged from the claims evil knows of, or someone evil takes to be Delusional) is chosen only when
-  nobody else is left. It always walks, since poisoning isn't an optional ability, unless the Demon's
-  victim is the last good soul. It weighs the gift someone claims, before the town or to evil in private,
+  nobody else is left. It always walks, since poisoning isn't an optional ability. It weighs the gift someone claims, before the
+  town or to evil in private,
   not who has accused evil in public, told the town of seeing evil out, or shared a reading that
-  points at evil. The Demon's kill weighs the first two. It poisons a suspected Warden on
-  nights the Demon goes for someone prominent, and can poison a claimed Veteran first so the kill lands.
+  points at evil. The Demon's kill weighs the first two. It leans to a suspected Warden, who could be at the door
+  of tonight's kill, and can poison a claimed Veteran first so the kill lands.
 - **On the block**, with no Scion fallback, the Demon backs any live counter-nomination
   (survival overrides cover) and may cast the vote that ties and clears its minion.
 
@@ -1905,9 +1906,9 @@ current balance results. **[watch]**
   frozen before votes, executions and nights. The latest pre-outcome copy is scored at the
   end; abandoned earlier guesses are kept but don't count. One candidate per evil identity.
   Opening a debug grimoire (or the debug overlay) disqualifies identification credit.
-  - *Planned (Michael, Nov 20; not built):* the scored guess becomes the last one locked in
-    the daily evil-team guess window, not the latest pre-outcome copy. See
-    [grim_reveal.md](docs/design/grim_reveal.md#2a-the-daily-evil-team-guess).
+  - **The score uses the daily guess instead** (Michael, Nov 20; built Dec 24, `game/score.gd`): the last one
+    locked in the daily evil-team guess window, judged by who was evil when it was locked. See
+    [scoring.md](docs/design/scoring.md) and [grim_reveal.md](docs/design/grim_reveal.md#2a-the-daily-evil-team-guess).
 - **The daily evil-team guess** (Michael, Nov 21; `ui/daily_guess.gd`): closing each day's
   meeting fades to a window with a Demon circle and one Minion circle per Minion in play, each
   with a type menu (the Demon's type is given on single-Demon scripts; the Demon picker crosses

@@ -1,7 +1,7 @@
 ## The official night order (Michael, Dec 24; DESIGN.md, "Night order"), read off the log of a real night, and what the
 ## Poisoner striking third means for the Demon, on a script with no Augur:
 ##   - it passes over whoever was just poisoned ("have the Demon avoid killing the Poisoner's target"), unless nobody
-##     else is left, or the bell stopped the poison. A suspected Veteran and a hunted Augur are in test_augur_night_order.
+##     else is left, or the bell stopped the poison. A hunted Augur is in test_augur_night_order.
 ## The deal is found by its cast alone; the poison's target is fixed through the scripted-night hook, as the tutorial's is.
 ##   godot --headless --path . --script res://tools/test_night_order.gd
 extends SceneTree
@@ -23,6 +23,7 @@ func check(ok: bool, label: String) -> void:
 func _init() -> void:
 	_order()
 	_passed_over()
+	_veterans()
 	print("Night order: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -99,6 +100,9 @@ func _order() -> void:
 	from = b.w.dlog.entries.size()
 	b.w.resolve_night()
 	check(b.w.dlog.entries.slice(from).any(func(e): return e.type == "poison_suppressed"), "the bell stops the Poisoner")
+	# So whoever it went for isn't passed over.
+	var aimed: Array = b.w.dlog.entries.slice(from).filter(func(e): return e.type == "poison_suppressed").map(func(e): return str(e.target))
+	check(not aimed.is_empty() and aimed.all(func(id): return not Evil.poisoned_tonight(b.w, id)), "and the Demon may choose whoever it went for")
 
 func _passed_over() -> void:
 	var f: Dictionary = _deal([])
@@ -125,3 +129,38 @@ func _passed_over() -> void:
 			m.alive = false
 	Evil.note_poisoned(w, first)
 	check(Evil.choose_kill_target(w) == first, "nor when nobody else is left to kill")
+
+## Who isn't exempt, and whom the two don't settle on (Bailiff's review of #1436).
+func _veterans() -> void:
+	var f: Dictionary = _deal([])
+	if f.is_empty():
+		return
+	var w = f.w
+	w.phase = C.NIGHT
+	var s = w.living_good().filter(func(m): return m.role != "veteran")[0]
+	# Injected: they survived an attack nobody could explain, so evil half takes them for the Veteran; and it wants them most.
+	w.evil_plan["failed"].append(s.id)
+	w.evil_plan["vet_suspects"] = [s.id]
+	Evil.add_intel(w, w.demon(), "threat", s.id, 6.0, "test")
+	Evil.note_poisoned(w, s.id)
+	check(Evil.believed_veteran(w, s) and Evil._veteran_to_break(w) == "", "a survivor evil takes for the Veteran: nothing left for poison to break")
+	check(Evil.choose_kill_target(w) != s.id, "so, just poisoned, they're passed over like anyone else")
+	# A claimed Veteran a Breathstealer has already marked. Injected: the claim, the mark and the Demon's kind.
+	var v = w.living_good().filter(func(m): return m != s)[0]
+	v.role = "veteran"
+	FixtureSeeds.inject_claim(v, "veteran")
+	Evil.add_intel(w, w.demon(), "threat", v.id, 6.0, "test")
+	check(Evil._veteran_to_break(w) == v.id, "a claimed Veteran not yet attacked is one to break")
+	# Nobody else left but that Veteran: the Demon kills the poisoned one after all (Michael, Dec 24). Injected: the rest gone.
+	var gone: Array = w.living_good().filter(func(m): return not (m in [s, v]))
+	for m in gone:
+		m.alive = false
+	check(Evil.choose_kill_target(w) == s.id, "left with them and a Veteran who'd survive, it kills the one just poisoned")
+	Evil.note_player_offer(w, w.demon(), "ward", gone[0].id)
+	gone[0].alive = true
+	check(Evil.choose_kill_target(w) == s.id, "or someone the player has promised to ward")
+	gone[1].alive = true
+	check(Evil.choose_kill_target(w) != s.id, "but not with anyone else to kill")
+	w.demon().role = "breathstealer"
+	v.breath_doom_night = w.day
+	check(Evil._veteran_to_break(w) != v.id, "but not one a Breathstealer has already marked")
