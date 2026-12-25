@@ -240,8 +240,7 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
 	_queue_pair_rebuttals(w, st)
 	# It says it was out on a night a neighbour noticed it go in and stay in (Michael, Dec 24).
-	var stayed: Dictionary = load("res://sim/stayed_in.gd").answerer(w, s, facts)
-	if not stayed.is_empty():
+	for stayed in load("res://sim/stayed_in.gd").answerers(w, s, facts):
 		if not st.has("rebut"):
 			st["rebut"] = {}
 		st["rebut"][stayed.by.id] = st["rebut"].get(stayed.by.id, []) + [{"liar": s.id, "night": int(stayed.night), "stayed_in": true}]

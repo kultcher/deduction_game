@@ -14,6 +14,7 @@ const Mind = preload("res://sim/mind.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const StayedIn = preload("res://sim/stayed_in.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
 
 var checks := 0
 var fails := 0
@@ -26,12 +27,15 @@ func check(ok: bool, label: String) -> void:
 
 func _init() -> void:
 	_run()
+	_through_the_game()
 	print("Stayed in: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
 func _glimpse(who, nd: int) -> Dictionary:
 	return {"kind": "stayed_in", "who": who.id, "loc": "", "block": who.home_block, "day": nd, "phase": C.NIGHT, "how": "window"}
 
+## The card a Night Watch's own word of its watch makes (NightWatch's duty, `watch_claim`). Hand-made, as whether this evil soul
+## bluffs a gift that walks is up to its deal: _through_the_game has one tell its own.
 func _out(who, nd: int) -> Dictionary:
 	return {"kind": "sighting", "subject": [who.id], "block": "docks", "day": nd, "phase": C.NIGHT, "source": who.id, "watch_claim": true, "text": "watch"}
 
@@ -87,6 +91,26 @@ func _run() -> void:
 	StayedIn.answer_now(w, e, again, [_out(e, nd)])
 	check(again.is_empty(), "once for that night")
 
+	check(l.told_to.has("town|alibi:%s:%d" % [e.id, nd]) and load("res://sim/mind_support.gd").window_alibis(w, l, e, {"case_facts": [_out(e, nd).merged({"home": false}, true)]}).is_empty(), "and can't stand up for them with the same glimpse afterwards")
+	e.dialogue_memory.erase("said_out")
+	StayedIn.answer_now(w, e, again, [_out(e, nd)])
+	check(again.is_empty(), "nor say it to the town again")
+	l.told_to.erase("town|alibi:%s:%d" % [e.id, nd])
+
+	# Two nights at once: each is answered.
+	l.beliefs.append(_glimpse(e, nd - 1))   # placed: as if it had noticed the night before too
+	e.dialogue_memory.erase("said_out")
+	var two: Array = []
+	StayedIn.answer_now(w, e, two, [_out(e, nd - 1), _out(e, nd)])
+	check(two.size() == 2 and e.dialogue_memory.said_out == {str(nd - 1): true, str(nd): true}, "two nights claimed in one breath: both answered")
+	e.dialogue_memory.erase("said_out")
+	l.told_to.erase("town|alibi:%s:%d" % [e.id, nd])
+	l.beliefs = l.beliefs.filter(func(b): return not (b.kind == "stayed_in" and b.who == e.id and int(b.day) == nd - 1))
+	StayedIn.answer_now(w, e, [], [_out(e, nd - 1)])
+	check(e.dialogue_memory.said_out == {str(nd - 1): false}, "a night nobody can answer yet is still kept, for the player to ask about")
+	e.dialogue_memory["said_out"] = {str(nd): true}
+	l.told_to.erase("town|alibi:%s:%d" % [e.id, nd])
+
 	# In private, about someone who has said it to the town.
 	var asked: Dictionary = {"lines": [], "facts": []}
 	StayedIn.tell_player(w, l, e, asked.lines, asked.facts)
@@ -98,6 +122,7 @@ func _run() -> void:
 
 	# At the podium, on the spot.
 	e.dialogue_memory.erase("said_out")
+	l.told_to.erase("town|alibi:%s:%d" % [e.id, nd])
 	StayedIn.answer_now(w, e, again, [_out(e, nd)])
 	check(again.size() == 1 and str(again[0].speaker) == l.id, "at the podium it's answered at once")
 
@@ -111,7 +136,71 @@ func _run() -> void:
 	if not mate.is_empty():
 		mate[0].beliefs.append(_glimpse(e, nd))   # placed: a real glimpse of its teammate
 		check(not could.call(mate[0], e), "never evil about its own side")
+	# An evil neighbour of someone good, whose own story would have it out that night. The evil one here, who was home.
+	e.beliefs.append(_glimpse(l, nd))   # placed: it noticed the good one stay in
+	e.dialogue_memory.erase("night_accounts")
+	var had: String = str(w.evil_plan.bluffs.get(e.id, ""))
+	var had_claim: String = e.claimed_role
+	w.evil_plan.bluffs[e.id] = "seer"
+	e.claimed_role = "seer"
+	check(could.call(e, l), "an evil neighbour bluffing a gift that stays home can say it of someone good")
+	e.claimed_role = "warden"
+	check(not could.call(e, l), "but not one claiming the Warden, who'd have been at a door")
+	e.claimed_role = ""
+	w.evil_plan.bluffs[e.id] = "lamplighter"
+	check(not could.call(e, l), "nor one that means to claim the Lamplighter")
+	w.evil_plan.bluffs[e.id] = had
+	e.claimed_role = had_claim
 	for b in l.beliefs:
 		if b.kind == "stayed_in" and b.who == e.id:
 			b["fake"] = true
 	check(not could.call(l, e), "nor on a made-up glimpse")
+
+## The three places the game itself asks: calling on someone, pressing them at the podium, and their defence. A Scion bluffing the
+## Night Watch, home both nights, tells a watch of its own making.
+func _through_the_game() -> void:
+	var sc := func():
+		var x = ScriptDef.default_script()
+		x.forced = ["scion"]
+		x.forced_bluffs = ["seer", "nightwatch"]
+		return x
+	var f: Dictionary = FixtureSeeds.search(2, func(g):
+		var w = g.w
+		var e = w.living_with_role("scion")
+		if e == null or str(w.evil_plan.bluffs.get(e.id, "")) != "nightwatch" or g.state != "meeting" or not e.info_log.any(func(x): return x.get("fake", false) and str(x.role) == "nightwatch" and int(x.day) == w.day - 1):
+			return {}
+		var homes: Array = w.living_good().filter(func(l): return l.home_block == e.home_block and l.secret_mod != "unrequited" and not bool(C.ROLES[l.role].get("night_walk", false)))
+		return {} if homes.is_empty() else {"e": e, "l": homes[0]}, 7, FixtureSeeds.SEEDS_FROM, 60, sc)
+	check(not f.is_empty(), "a Scion bluffing the Night Watch, with a good neighbour at home (setup only)")
+	if f.is_empty():
+		return
+	var g = f.g
+	var w = g.w
+	var e = f.e
+	var l = f.l
+	var nd: int = w.day - 1
+	var said := func() -> int: return w.dlog.entries.filter(func(x): return x.type == "said_stayed_in" and x.target == e.id and bool(x.data.public)).size()
+	# Placed: this neighbour noticed it go in, and nobody else did; and it hasn't told its watch yet, which it may have at this meeting.
+	for m in w.npcs:
+		m.beliefs = m.beliefs.filter(func(b): return not (b.kind == "stayed_in" and b.who == e.id))
+	l.beliefs.append(_glimpse(e, nd))
+	var reset := func() -> void:
+		e.dialogue_memory.erase("said_out")
+		l.told_to.erase("town|alibi:%s:%d" % [e.id, nd])
+		for x in e.info_log:
+			if x.get("fake", false) and int(x.day) == nd:
+				x["shared"] = false
+	reset.call()
+	# Out with the gift already, so being called on is enough to have it share (MindCallOn.respond).
+	FixtureSeeds.inject_claim(e, "nightwatch")
+	var n0: int = said.call()
+	g.command("call " + e.name)
+	check(said.call() == n0 + 1, "called on, it tells its watch, and the neighbour answers")
+	reset.call()
+	n0 = said.call()
+	g.command("nominate %s raw" % e.name)
+	if g.state == "nomination" and said.call() == n0:
+		g.command("press night %d" % (nd + 1))
+		if said.call() == n0:
+			g.command("press night")
+	check(said.call() == n0 + 1, "at the podium, telling where it was, it's answered again")

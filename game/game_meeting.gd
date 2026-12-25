@@ -237,6 +237,7 @@ static func call_on(g, rest: String) -> void:
 	g.w.meeting["called_on"] = n.id
 	g._narr("You call on %s to share anything they haven't yet told the town." % n.name)
 	var res: Dictionary = MindCallOn.respond(g.w, n)
+	load("res://sim/stayed_in.gd").answer_now(g.w, n, res.get("lines", []), res.get("facts", []))
 	g._lines(res.get("lines", []))
 	GameBoard._facts(g, res.get("facts", []))
 

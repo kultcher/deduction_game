@@ -36,25 +36,32 @@ static func night_claimed(who, f: Dictionary) -> int:
 static func noticed(w, l, who, nd: int) -> Dictionary:
 	if l == who or not l.alive or (l.is_evil() and Evil.is_teammate(w, l, who.id)):
 		return {}
+	if l.is_evil() and (Evil.bluff_forbids_window(str(l.claimed_role), nd) or Evil.bluff_forbids_window(str(w.evil_plan.get("bluffs", {}).get(l.id, "")), nd)):
+		return {}  # its own story has it out that night, or blind at its window (Bailiff's review of #1437)
 	for b in l.beliefs:
 		if str(b.get("kind", "")) == "stayed_in" and str(b.get("who", "")) == who.id and int(b.get("day", -1)) == nd and int(b.get("phase", -1)) == C.NIGHT and not b.get("fake", false):
 			return b if _meeting()._public_sighting_allowed(w, l, b) else {}
 	return {}
 
-## `who` has told the town this: the nights it said it was out are kept, and the first neighbour to have noticed otherwise,
-## the most sure of themselves, is returned with the night, once for each night. {} if there's none.
-static func answerer(w, who, facts: Array) -> Dictionary:
+## `who` has told the town this: every night it said it was out is kept, and for each one not yet answered the neighbour who
+## noticed otherwise and is most sure of themselves is returned with the night: [{by, night}]. Not one who has already told the
+## town who stayed in that night (MindSupport.window_alibis).
+static func answerers(w, who, facts: Array) -> Array:
+	var said: Dictionary = who.dialogue_memory.get("said_out", {})   # {night: answered}
+	var nights: Array = []
 	for f in facts:
 		var nd: int = night_claimed(who, f)
-		if nd < 0:
-			continue
-		var said: Dictionary = who.dialogue_memory.get("said_out", {})   # {night: answered}
-		if not said.has(str(nd)):
-			said[str(nd)] = false
-			who.dialogue_memory["said_out"] = said
+		if nd >= 0 and not nd in nights:
+			nights.append(nd)
+			said[str(nd)] = bool(said.get(str(nd), false))
+	if nights.is_empty():
+		return []
+	who.dialogue_memory["said_out"] = said
+	var out: Array = []
+	for nd in nights:
 		if bool(said[str(nd)]):
 			continue
-		var able: Array = w.living().filter(func(l): return not l.silenced and not noticed(w, l, who, nd).is_empty())
+		var able: Array = w.living().filter(func(l): return not l.silenced and not l.told_to.has(_town_key(who, nd)) and not noticed(w, l, who, nd).is_empty())
 		if able.is_empty():
 			continue
 		able.sort_custom(func(a, b):
@@ -62,8 +69,12 @@ static func answerer(w, who, facts: Array) -> Dictionary:
 			var cb: float = _mind().trait_of(b, "confidence")
 			return ca > cb if ca != cb else a.id < b.id)
 		said[str(nd)] = true
-		return {"by": able[0], "night": nd}
-	return {}
+		out.append({"by": able[0], "night": nd})
+	return out
+
+## The mark a supporter's "they never left" leaves too, so nobody tells the town the same glimpse twice.
+static func _town_key(who, nd: int) -> String:
+	return "town|alibi:%s:%d" % [who.id, nd]
 
 ## `l` says it to `who`'s face, and the town hears it.
 static func say_to_town(w, l, who, nd: int, lines: Array, facts: Array) -> void:
@@ -75,13 +86,17 @@ static func say_to_town(w, l, who, nd: int, lines: Array, facts: Array) -> void:
 	var f: Dictionary = _mind().sighting_report(w, l, b, nd)["fact"]
 	f["public"] = true
 	facts.append(f)
+	l.told_to[_town_key(who, nd)] = true
 	load("res://sim/mind_podium.gd")._town_hears(w, l, [f])
+	# A statement everyone heard, for the Psychologist, as a home alibi told in answer to a lie is (Codex on #762). Always true.
+	for m in w.living():
+		if m != l:
+			load("res://sim/roles/psychologist.gd").record_heard(w, m, l.id, f, false)
 	w.dlog.add("said_stayed_in", l.id, who.id, {"night": nd, "public": true}, "%s tells %s before the town: saw them go in on night %d, and never come out." % [l.name, who.name, nd])
 
-## At the podium or in a defence: answered on the spot.
+## Answered on the spot: at the podium, in a defence, when called on, or when pressed for a reading held back.
 static func answer_now(w, who, lines: Array, facts: Array) -> void:
-	var a: Dictionary = answerer(w, who, facts.duplicate())
-	if not a.is_empty():
+	for a in answerers(w, who, facts.duplicate()):
 		say_to_town(w, a.by, who, int(a.night), lines, facts)
 
 ## Asked in private about `who`: once for each night it has told the town it was out.
