@@ -1847,7 +1847,9 @@ current balance results. **[watch]**
   (the Town Hall third on the Square), each townsperson's own cottage (the owner's colour at the
   door where there's no art; crossed out as crime scenes), roads with lamps, paper standees (busy ones marked, your
   conversation partner framed gold), night tint, zoom to a block. At dusk and night the street lamps
-  and the buildings' windows light up; a dead person's cottage stays dark. Clicking a townsfolk row
+  and the buildings' windows light up; a dead person's cottage stays dark. Chimneys smoke for everyone
+  living, wherever they are, and go cold when they die; mist lies on the river at dawn, cloud shadows cross by day,
+  and about one day in four is wet, never the first (`ui/map_air.gd`). None of it is evidence. Clicking a townsfolk row
   highlights their home, workplace, visible icon and known haunts. Block areas, streets, signs,
   lots, cottage spots and lamps live in the editable scene `ui/map_layout/map_layout.tscn`.
 - **Daytime conversations** (`ui/day_conversation_view.gd`): a visual-novel view with the
