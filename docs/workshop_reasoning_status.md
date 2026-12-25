@@ -274,7 +274,7 @@ Recency is attention-only (`sim/recency.gd`):
   asker's acting view of the dead the same way (`TakingStock.WORD_STOCK`). It doesn't reach the
   living: the acting value isn't what the judge counts the evil from.
 - What a case earned by its picks (section 3) persists the same way, apart from the player's words, since nobody knows of it to cite it: `case_merit`, the latest case per
-  person. It goes when the case is taken back or replaced by a revision.
+  person. It goes when the case is taken back, or once the town has answered a revision of it.
 - What an NPC has told the player of its own readings persists as a told prefix (`told_readings`)
   plus any reading told out of order (`dialogue_memory["told_player_readings"]`). Since #1077 an
   answer that names someone can draw out one later reading ahead of earlier ones

@@ -163,6 +163,8 @@ static func workshop_retract(g, number: int, listener_id: String) -> void:
 		# Internal revision retirement is part of the same presentation, so it
 		# goes through the private helper; external withdrawal waits its turn.
 		return
+	if g.w.by_id.has(listener_id):
+		preload("res://game/card_picks.gd").retract(g.w.by_id[listener_id], number)
 	_workshop_retract(g, number, listener_id)
 
 
@@ -173,7 +175,6 @@ static func _workshop_retract(g, number: int, listener_id: String, clear_now: bo
 	var real = g.w.by_id.get(listener_id)
 	if real == null:
 		return
-	preload("res://game/card_picks.gd").retract(real, number)
 	var n = real.shadow if real.is_evil() else real
 	if n == null:
 		return
@@ -407,6 +408,7 @@ static func workshop_withdraw_public(g, number: int) -> String:
 		for ver in versions:
 			if _heard_version(real, mind, ver):
 				_keep_receipts(g, mind, ver)
+				preload("res://game/card_picks.gd").retract(real, ver)
 				_workshop_retract(g, ver, real.id, false)
 				if not (real.id in heard):
 					heard.append(real.id)

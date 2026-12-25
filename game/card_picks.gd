@@ -28,29 +28,30 @@ const Mind = preload("res://sim/mind.gd")
 const TOWARD: Dictionary = {"evil": 1.0, "suspicious": 1.0, "demon": 1.0, "good": -1.0}
 
 
-## Case `ded` has just been put to `listeners`, and they've answered.
+## Case `ded` has just been put to `listeners`, and they've answered. Anything an earlier version earned went on counting until
+## now, so that its going, like this version's coming, shows in no reply (stand-in review of #1477).
 static func heard(g, listeners: Array, ded: Dictionary) -> void:
-	var toward: float = float(TOWARD.get(str(ded.get("conclusion", {}).get("type", "")), 0.0))
-	var subject: String = str(ded.get("conclusion", {}).get("a", ""))
-	if toward == 0.0 or not ded.has("workshop_case") or not g.w.by_id.has(subject):
+	if not ded.has("workshop_case"):
 		return
 	var number: int = int(ded.get("n", 0))
-	var result: Dictionary = _standing(g, ded)
-	if result.is_empty():
-		return
+	var subject: String = str(ded.get("conclusion", {}).get("a", ""))
+	var toward: float = float(TOWARD.get(str(ded.get("conclusion", {}).get("type", "")), 0.0))
+	var result: Dictionary = _standing(g, ded, toward) if toward != 0.0 and g.w.by_id.has(subject) else {"score": 0.0, "picks": []}
 	var push: float = toward * push_for(float(result.score))
-	var replaced: Array = _versions(g, number)
+	var versions: Array = preload("res://game/game_presentation.gd")._case_versions(g, number)
 	for n in listeners:
-		if n.id == subject:
-			continue
-		var held: Dictionary = n.case_merit.get(subject, {})
-		if push == 0.0:
-			# A case that earned nothing leaves another case's push alone, but not its own earlier version's.
-			if held.is_empty() or not int(held.get("case", 0)) in replaced:
-				continue
-			n.case_merit.erase(subject)
-		else:
+		var changed: bool = false
+		for id in n.case_merit.keys():
+			if int(n.case_merit[id].get("case", 0)) in versions:
+				n.case_merit.erase(id)
+				changed = true
+		# A case that earned nothing leaves another case's push alone.
+		if push != 0.0 and n.id != subject:
 			n.case_merit[subject] = {"push": push, "day": int(g.w.day), "case": number}
+			changed = true
+		# Picks judged and found wanting cost the same moment as good ones, so the wait gives nothing away.
+		if not changed and result.picks.is_empty():
+			continue
 		# An evil listener's goes to its good self, which answers and votes for it as usual.
 		var mind = n.shadow if n.is_evil() else n
 		if mind != null:
@@ -58,7 +59,7 @@ static func heard(g, listeners: Array, ded: Dictionary) -> void:
 			Mind.refresh_beliefs(g.w, mind, " (how well the Demonologist read the cards)")
 
 
-## Case `number` was taken back by `real`, or replaced by a revision they heard.
+## `real` no longer holds case `number`: it was taken back. (A revision's old version goes in `heard`, after the replies.)
 static func retract(real, number: int) -> void:
 	for id in real.case_merit.keys():
 		if int(real.case_merit[id].get("case", 0)) == number:
@@ -84,25 +85,31 @@ static func with_words(n, words: Dictionary, day: int) -> Dictionary:
 	return out
 
 
-## The case's score. It's kept from the first time it was put: again, or revised with no new evidence, the score stands, so
-## trying other picks on the same cards gains nothing. New evidence is scored afresh.
-static func _standing(g, ded: Dictionary) -> Dictionary:
+## The case's score. New evidence is scored afresh (Michael, Dec 24). With none, a case for the same claim about the same person
+## earns no more than those cards already have, revised or filed anew, so trying other picks on them gains nothing.
+static func _standing(g, ded: Dictionary, toward: float) -> Dictionary:
 	var number: int = int(ded.get("n", 0))
-	for v in _versions(g, number):
-		if g.pick_scores.has(v) and (v == number or not preload("res://game/game_presentation.gd").new_evidence(g.board[v - 1], ded)):
-			g.pick_scores[number] = g.pick_scores[v]
-			return g.pick_scores[v]
-	var result: Dictionary = score(g, ded.workshop_case)
+	if g.pick_scores.has(number):
+		return g.pick_scores[number]
+	var subject: String = str(ded.conclusion.a)
+	var best: Dictionary = {}
+	var seen: Dictionary = {}
+	for v in g.pick_scores:
+		var earlier: Dictionary = g.board[v - 1]
+		if str(earlier.conclusion.get("a", "")) != subject or float(TOWARD.get(str(earlier.conclusion.get("type", "")), 0.0)) != toward:
+			continue
+		for x in earlier.get("supports", []):
+			seen[int(x)] = true
+		if best.is_empty() or float(g.pick_scores[v].score) > float(best.score):
+			best = g.pick_scores[v]
+	var fresh: bool = best.is_empty() or preload("res://game/game_presentation.gd").new_evidence({"supports": seen.keys()}, ded)
+	var result: Dictionary = score(g, ded.workshop_case) if fresh else best
 	# A case with no picks is remembered too, or its picks could be added once the town had answered it.
 	g.pick_scores[number] = result
-	if not result.picks.is_empty():
-		g.w.dlog.add("card_picks", "player", str(ded.conclusion.get("a", "")), {"card": number, "score": result.score, "picks": result.picks},
+	if fresh and not result.picks.is_empty():
+		g.w.dlog.add("card_picks", "player", subject, {"card": number, "score": result.score, "picks": result.picks},
 			"Case #%d's picks score %.2f." % [number, result.score])
 	return result
-
-
-static func _versions(g, number: int) -> Array:
-	return preload("res://game/game_presentation.gd")._case_versions(g, number)
 
 
 ## {"score", "picks": [{"card", "pick", "right", "p", "odds", "counts"}]} for a compiled Workshop case. `board`: the worlds, when the
@@ -118,7 +125,12 @@ static func score(g, value: Dictionary, board: Dictionary = {}) -> Dictionary:
 	if board.is_empty():
 		return out
 	var claim: Callable = _claim(board.view, value.conclusion)
+	var facts: Array = []
 	for pick in picks:
+		# The same thing said on two cards is one judgement (one gift Delusional, one Burden's holder).
+		if pick.has("fact") and pick.fact in facts:
+			continue
+		facts.append(pick.get("fact", ""))
 		var odds: Dictionary = weigh(board, pick, claim)
 		var counts: bool = float(odds.odds) >= Tuning.CardPicks.RELEVANT_ODDS
 		out.picks.append({"card": pick.card, "pick": pick.says, "right": pick.right, "p": odds.p, "odds": odds.odds, "counts": counts})
@@ -224,7 +236,7 @@ static func _answer(w, card: Dictionary, answer: Dictionary) -> Dictionary:
 		return _town_hall(w, data.get("roles", []), str(answer.get("in_play_role", "")))
 	var named: Array = answer.get("positive", []).filter(func(p): return w.by_id.has(str(p)))
 	if card.get("kind", "") == "event" and card.get("event", "") == "curse":
-		return {} if named.is_empty() else {"says": "%s turned" % named[0], "right": str(w.curse.get("victim", "")) == named[0] if w.curse is Dictionary else false,
+		return {} if named.is_empty() else {"says": "%s turned" % named[0], "right": int(w.by_id[named[0]].turned_day) >= 0,
 			"share": func(view, world, _i): return 1.0 if world.get("converted", -1) == Solver.person_index(view, named[0]) else 0.0}
 	if card.get("kind", "") != "report" or (named.is_empty() and answer.get("blocks", []).is_empty()):
 		return {}
@@ -245,7 +257,7 @@ static func _answer(w, card: Dictionary, answer: Dictionary) -> Dictionary:
 				return not TimeModel.evil_at(view, world, p, when) and _claims(w, p) in ["", role], _dealt_role(w, w.by_id[named[0]]) == role)
 		"rumormonger":
 			var burden: String = str(data.get("secret", ""))
-			return {"says": "%s: %s" % [named[0], burden], "right": w.by_id[named[0]].secret_mod == burden,
+			return {"says": "%s: %s" % [named[0], burden], "fact": "%s %s" % [named[0], burden], "right": w.by_id[named[0]].secret_mod == burden,
 				"share": func(view, world, _i): return 1.0 if _holds(view, world, named[0], burden) else 0.0}
 		"dowser", "magistrate", "surveyor":
 			return _registers(w, view_people(w), named, answer.get("marked", []), answer.get("blocks", []), when)
@@ -265,7 +277,8 @@ static func view_people(w) -> Dictionary:
 static func _each(w, named: Array, what: String, when: Dictionary) -> Dictionary:
 	if what == "demon" and _scion_risen(w, when):
 		return {}
-	return {"says": "%s: %s" % [", ".join(PackedStringArray(named)), what],
+	var said: String = "%s: %s" % [", ".join(PackedStringArray(named)), what]
+	return {"says": said, "fact": said,
 		"right": named.all(func(p): return p in w.initial_minion_ids if what == "minion" else p == _first_demon(w)),
 		"share": func(view, world, _i): return 1.0 if named.all(func(p): return Solver.position_holds(view, world, p, what)) else 0.0}
 
@@ -301,7 +314,7 @@ static func _seer(w, card: Dictionary, who: String, why: String) -> Dictionary:
 				"share": func(view, world, _i): return 1.0 if _holds(view, world, who, "marked") else 0.0}
 		"red_herring":
 			# The worlds hold no Red Herring: it's one of the good in the pair, where a good Seer's yes found no Demon.
-			var honest: bool = source != null and not source.is_evil() and source.role == "seer"
+			var honest: bool = source != null and not _evil_then(w, source.id, card.observed_at) and source.role == "seer"
 			return _one_of(card.data.pair, who, func(view, world, p): return not TimeModel.evil_at(view, world, p, card.observed_at) \
 				and not TimeModel.evil_at(view, world, str(card.source), card.observed_at) and not card.data.pair.any(func(x): return Solver.position_holds(view, world, x, "demon")),
 				honest and str(source.red_herring) == who and not _first_demon(w) in card.data.pair).merged({"says": "%s: Red Herring" % who}, true)
@@ -317,7 +330,7 @@ static func _town_hall(w, roles: Array, role: String) -> Dictionary:
 	var mine: Array = claimants.call(role)
 	var theirs: Array = claimants.call(other)
 	var good := func(view, world, ids: Array) -> bool: return ids.any(func(p): return not (world.evil & (1 << Solver.person_index(view, p))))
-	return {"says": "%s in play" % role, "right": w.npcs.any(func(n): return _dealt_role(w, n) == role),
+	return {"says": "%s in play" % role, "fact": "%s in play" % role, "right": w.npcs.any(func(n): return _dealt_role(w, n) == role),
 		"share": func(view, world, _i):
 			var a: bool = good.call(view, world, mine)
 			return 0.5 if a == good.call(view, world, theirs) else (1.0 if a else 0.0)}
@@ -339,7 +352,7 @@ static func _call(w, card: Dictionary, call: Dictionary) -> Dictionary:
 		return {}
 	var when: Dictionary = card.get("observed_at", {})
 	if mode == "delusional":
-		return {"says": "%s is Delusional" % teller, "right": w.by_id[teller].secret_mod == "delusional",
+		return {"says": "%s is Delusional" % teller, "fact": "%s delusional" % teller, "right": w.by_id[teller].secret_mod == "delusional",
 			"share": func(view, world, _i): return 1.0 if _holds(view, world, teller, "delusional") else 0.0}
 	var told: Dictionary = _told(w.by_id[teller], card)
 	if told.is_empty() or not mode in ["lying", Challenges.HONEST]:
@@ -397,6 +410,11 @@ static func _scion_risen(w, when: Dictionary) -> bool:
 	return w.scion_rose != "" and int(when.get("day", 0)) >= int(w.scion_rose_day)
 
 
+## Evil when a reading was made. Whoever the curse turned (at a hanging, so from that night) was until the totem burned (by day).
 static func _evil_then(w, id: String, when: Dictionary) -> bool:
 	var n = w.by_id[id]
-	return id in w.initial_evil_ids or (n.turned and int(when.get("day", 0)) > int(n.turned_day)) or (n.turned and int(when.get("day", 0)) == int(n.turned_day) and str(when.get("phase", "")) == "night")
+	if id in w.initial_evil_ids:
+		return true
+	var day: int = int(when.get("day", 0))
+	var from: int = int(n.turned_day) if str(when.get("phase", "")) == "night" else int(n.turned_day) + 1
+	return int(n.turned_day) >= 0 and day >= from and (int(n.freed_day) < 0 or day < int(n.freed_day))

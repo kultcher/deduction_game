@@ -1,7 +1,7 @@
 ## The player's picks on a case's cards, scored against the truth, and the push a good score gives the case
 ## (game/card_picks.gd; docs/design/card_choices.md; Michael, Dec 23 to 25).
 ##   godot --headless --path . --script res://tools/test_card_picks.gd
-## On playtest 84166's Day 3 board: Dorian is the Demon, Agnes the Scion, Jory the Night Watch and Isolde Delusional.
+## On playtest 84166's Day 2 and 3 boards: Dorian is the Demon, Agnes the Scion, Jory the Night Watch and Isolde Delusional.
 extends SceneTree
 const Frozen = preload("res://tools/fixtures/frozen_town.gd")
 const Live = preload("res://game/workshop_canvas.gd")
@@ -23,8 +23,8 @@ func check(ok: bool, label: String) -> void:
 func _init() -> void:
 	_run.call_deferred()
 
-func _town():
-	return Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_84166_day3.town")).g
+func _town(day: String = "day3"):
+	return Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_84166_%s.town" % day)).g
 
 func _card(view: Dictionary, source: String, role: String) -> Dictionary:
 	for c in view.cards:
@@ -48,7 +48,7 @@ func _run() -> void:
 	check(Picks.push_for(-0.4) == 0.0 and Picks.push_for(0.0) == 0.0, "a score of nothing, or less, pushes nobody")
 	check(is_equal_approx(Picks.push_for(0.5), 0.25) and is_equal_approx(Picks.push_for(1.0), 0.5) and is_equal_approx(Picks.push_for(2.5), 0.5), "the push grows evenly to its top")
 	_judged()
-	_heard()
+	await _heard()
 	print("\n%d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -94,46 +94,82 @@ func _judged() -> void:
 	var bad: Dictionary = Picks.score(g, value.call("jory", "jory", "evil"), board)
 	check(bad.picks[0].counts and is_equal_approx(bad.score, -float(bad.picks[0].p)), "a wrong one that the case leans on costs its chance (%.2f)" % bad.score)
 
+	# One fact on several cards is one judgement (stand-in review of #1477, finding 4).
+	var lamps: Array = view.cards.filter(func(c): return c.source == "dorian" and c.role == "lamplighter" and c.kind == "report").map(func(c): return c.id)
+	var calls: Dictionary = {}
+	for x in lamps:
+		calls[x] = {"mode": "delusional"}
+	var once: Dictionary = Picks.score(g, {"cards": lamps, "answers": {}, "reading_challenges": calls, "conclusion": {"type": "good", "target": "dorian", "at": view.alignment_epoch}}, board)
+	check(lamps.size() >= 3 and once.picks.size() == 1, "calling one teller Delusional on %d readings is one pick" % lamps.size())
+	# Injected: a curse on Edda from the first evening's hanging, burned out on day 3 (finding 5).
+	var edda = g.w.by_id.edda
+	edda.turned_day = 1
+	edda.freed_day = 3
+	var then := func(day: int, phase: String) -> bool: return Picks._evil_then(g.w, "edda", {"day": day, "phase": phase})
+	check([then.call(1, "evening"), then.call(1, "night"), then.call(2, "morning"), then.call(2, "night"), then.call(3, "morning")] == [false, true, true, true, false], "someone freed from the curse was evil while it lasted, and at no other time")
+	var turned: Dictionary = Picks._answer(g.w, {"kind": "event", "event": "curse"}, {"positive": ["edda"]})
+	check(turned.right, "and naming them as the one who turned stays right")
+
+func _mind(n):
+	return n.shadow if n.is_evil() and n.shadow != null else n
+
 func _heard() -> void:
-	var g = _town()
+	var g = _town("day2")
 	var w = g.w
-	var arch: String = _card(Live.view(g), "kiran", "archivist").id
-	var clerk: String = _card(Live.view(g), "fenwick", "clerk").id
+	var surv: String = _card(Live.view(g), "agnes", "surveyor").id  # made up: Agnes is evil
+	var rumour: String = _card(Live.view(g), "lian", "rumormonger").id
 	var living: Array = w.living()
 	var other: Array = living.filter(func(n): return n.id != "agnes")
-	for n in living.filter(func(x): return x.is_evil()):
-		Mind.shadow_eval(w, n, func(_s): return null)  # a saved town has no good selves until something asks for them
-	var before: Dictionary = {}
-	for n in other:
-		Mind.refresh_beliefs(w, n.shadow if n.is_evil() else n, "")
-		before[n.id] = Mind.susp(n.shadow if n.is_evil() else n, "agnes")
+	for n in living:
+		if n.is_evil():
+			Mind.shadow_eval(w, n, func(_s): return null)  # a saved town has no good selves until something asks for them
+		Mind.refresh_beliefs(w, _mind(n), "")
+	var held := func() -> Array: return living.filter(func(n): return n.case_merit.has("agnes"))
 
-	# Injected in this part: cases are scored without being argued first, so that only the picks move anyone.
-	var wrong: int = _file(g, "agnes", "evil", [arch], {arch: {"positive": ["jory"]}})
+	# Scored without being argued first, so that only the picks could move anyone.
+	var wrong: int = _file(g, "agnes", "evil", [surv], {}, {surv: {"mode": "impaired"}})
 	Picks.heard(g, living, g.board[wrong - 1])
-	check(living.all(func(n): return n.case_merit.is_empty()), "a wrong pick pushes nobody")
-	var retry: int = _file(g, "agnes", "evil", [arch], {arch: {"positive": ["agnes"]}}, {}, wrong)
-	Picks.heard(g, living, g.board[retry - 1])
-	check(living.all(func(n): return n.case_merit.is_empty()), "revised to the right pick with no new evidence, it keeps its first score")
+	check(held.call().is_empty() and w.dlog.entries.any(func(e): return e["type"] == "card_picks" and int(e.data.card) == wrong), "a wrong pick pushes nobody, and only the dev log knows")
+	var again: int = _file(g, "agnes", "evil", [surv], {}, {surv: {"mode": "lying"}}, wrong)
+	Picks.heard(g, living, g.board[again - 1])
+	check(held.call().is_empty(), "revised to the right pick with no new evidence, it earns nothing")
+	var anew: int = _file(g, "agnes", "evil", [surv], {}, {surv: {"mode": "lying"}})
+	Picks.heard(g, living, g.board[anew - 1])
+	check(held.call().is_empty(), "nor filed as a new case (finding 3)")
 
-	var lamp: String = _card(Live.view(g), "dorian", "lamplighter").id
-	var right: int = _file(g, "agnes", "evil", [arch, lamp], {arch: {"positive": ["agnes"]}}, {lamp: {"mode": "lying"}})
-	g.pick_scores[right] = {"score": 0.8, "picks": [{}]}  # injected: this board is already sure of Agnes, so her pick earns little
-	var events: int = g.events.size() if "events" in g else -1
-	Picks.heard(g, living, g.board[right - 1])
+	# With new evidence, heard by the town as in play.
+	var right: int = _file(g, "agnes", "evil", [surv, rumour], {}, {surv: {"mode": "lying"}}, again)
+	await GP.hear_town(g, living, g.board[right - 1], Tuning.Workshop.VENUE_MULTS.meeting, "meeting")
 	var push: float = Picks.push_for(float(g.pick_scores[right].score))
-	check(push > 0.0 and other.all(func(n): return is_equal_approx(float(n.case_merit.agnes.push), push)), "a right one pushes every listener alike (%.2f)" % push)
-	check(not w.by_id.agnes.case_merit.has("agnes"), "but not the one it's about")
-	var up: Array = other.filter(func(n): return Mind.susp(n.shadow if n.is_evil() else n, "agnes") > before[n.id])
-	var down: Array = other.filter(func(n): return Mind.susp(n.shadow if n.is_evil() else n, "agnes") < before[n.id])
-	check(up.size() >= 3 and down.is_empty(), "they suspect Agnes more (%d of %d; the rest were already certain)" % [up.size(), other.size()])
-	check(events < 0 or g.events.size() == events, "and the player is told nothing")
-	check(w.dlog.entries.any(func(e): return e["type"] == "card_picks" and int(e.data.card) == wrong), "only the dev log records a score")
+	check(push > 0.2 and held.call().size() == other.size() and other.all(func(n): return is_equal_approx(float(n.case_merit.agnes.push), push)), "with new evidence it's scored afresh, and pushes every listener but Agnes alike (%.2f)" % push)
+	var with_push: Dictionary = {}
+	for n in other:
+		with_push[n.id] = Mind.susp(_mind(n), "agnes")
+	for n in other:
+		var kept: Dictionary = n.case_merit
+		_mind(n).case_merit = {}
+		Mind.refresh_beliefs(w, _mind(n), "")
+		with_push[n.id] -= Mind.susp(_mind(n), "agnes")
+		_mind(n).case_merit = kept
+		n.case_merit = kept
+		Mind.refresh_beliefs(w, _mind(n), "")
+	check(with_push.values().all(func(x): return x >= 0.0) and with_push.values().filter(func(x): return x > 0.02).size() >= 3, "they suspect Agnes more than the case alone made them (%s)" % [with_push.values().map(func(x): return snappedf(x, 0.01))])
 
-	var clears: int = _file(g, "jory", "good", [clerk], {clerk: {"positive": ["jory"]}})
-	g.pick_scores[clears] = {"score": 1.0, "picks": []}  # injected: the top score, whatever this pick would earn
+	# Revised to clear her: what the first version earned stays until everyone has answered, then goes (findings 1 and 2).
+	var turnabout: int = _file(g, "agnes", "good", [surv, rumour], {}, {surv: {"mode": "lying"}}, right)
+	var during: Array = []
+	await GP.hear_town(g, living, g.board[turnabout - 1], Tuning.Workshop.VENUE_MULTS.meeting, "meeting", func(_name): during.append(held.call().size()))
+	check(during.size() == living.size() and during.all(func(x): return x == other.size()), "a revision's replies don't show what the old version had earned")
+	check(held.call().is_empty() and float(g.pick_scores[turnabout].score) <= 0.0, "and picks that argued for the old claim earn the new one nothing")
+
+	var clears: int = _file(g, "agnes", "good", [rumour], {})
+	g.pick_scores[clears] = {"score": 1.0, "picks": []}  # injected: the top score, whatever this case would earn
+	var events: int = g.events.size()
 	Picks.heard(g, living, g.board[clears - 1])
-	check(living.all(func(n): return is_equal_approx(float(n.case_merit.jory.push), -Tuning.CardPicks.PUSH)), "'X is good' pushes the other way, as far")
+	check(other.all(func(n): return is_equal_approx(float(n.case_merit.agnes.push), -Tuning.CardPicks.PUSH)), "'X is good' pushes the other way, as far")
+	check(g.events.size() == events, "and the player is told nothing")
+	GP.workshop_retract(g, clears, other[0].id)
+	check(not other[0].case_merit.has("agnes") and other[-1].case_merit.has("agnes"), "taking the case back takes the push back")
 
 	var n0 = living.filter(func(n): return not n.is_evil())[0]
 	n0.case_merit = {"x": {"push": 0.5, "day": 2, "case": 1}}
@@ -141,6 +177,3 @@ func _heard() -> void:
 	check(is_equal_approx(words.x.push, 0.5 * Tuning.Workshop.CONNECTIONS_CASE_FADE - 0.3) and words.y == {"push": 0.1, "day": 3}, "it fades by the day, and adds to what the player has told them")
 	n0.case_merit = {}
 	check(Picks.with_words(n0, {"y": 1}, 3) == {"y": 1}, "with no score held, nothing changes")
-
-	GP._workshop_retract(g, right, other[0].id)
-	check(not other[0].case_merit.has("agnes") and other[-1].case_merit.has("agnes"), "taking the case back takes the push back")

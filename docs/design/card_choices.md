@@ -13,7 +13,8 @@ heard the case leans a little further the way it argues.
   Mistaken or Delusional call.
 - **Which picks count:** the card is in the case, and the answer the player *picked* makes the case's claim at least half again as likely.
 - **The score:** a right pick earns the chance it had of being wrong, and a wrong one loses the chance it had of being right. The chances come from everything on
-  the player's own board. So an obvious pick earns next to nothing, and guessing doesn't pay.
+  the player's own board. So an obvious pick earns next to nothing, and guesses even out over
+  many picks. Since a poor score costs nothing, though, a guess is free: it can earn a push and can't lose one.
 - **The push:** it grows evenly to its top at a score of 1.0, about three good picks. The top is 0.5 in log-odds, as much as telling an NPC your top suspect. It's the same
   size for "X is evil" and "X is good". Zero or below does nothing: a wrong pick never weakens a case.
 - **No extra cost for waffling.**
@@ -26,9 +27,19 @@ heard the case leans a little further the way it argues.
 - An evil listener's push goes to its good self, and it answers and votes from that as usual.
 
 **Keeping the truth hidden**
-- The push lands after the town has answered, so no reply or reaction gives it away. The badge and preview never show it. Only the dev log does.
-- A case keeps its first score. Put again, or revised with no new evidence, it isn't scored afresh, so nobody can try other picks on the same cards.
-- What's left: votes later that day can still move, and a very careful player could read something into that.
+- The push lands after the town has answered. When a case is revised, what the old version earned stays until then too. So no reply, room strip or change of
+  mind during the hearing gives it away. The badge and preview never show it, and the wait is the same for good picks as for poor ones. Only the dev log records it.
+- With no new evidence, a case for the same claim about the same person earns no more than those cards already have, whether it's revised or filed anew. So nobody can
+  try other picks on the same cards. A case that now makes a different claim is scored for that claim.
+- The same fact on several cards counts once: one gift called Delusional, one Burden's holder, one Demon. Several Lying or Mistaken calls on one person's readings
+  add up *(waiting for Michael)*.
+
+**Where the push can still show** *(waiting for Michael)*. It moves what people believe, so it moves what they do next, halving each day:
+- **On a nomination,** someone may say they won't vote to hang, and then do it, or the reverse. This is the clearest sign.
+- **Later that meeting:** their votes, nominations, and what they say of the person.
+- **Afterwards:** what they tell the player in private, and how they act over the next day or two.
+
+None of it says why they moved, and people change their minds for other reasons too.
 
 ## Picks it can't judge
 
