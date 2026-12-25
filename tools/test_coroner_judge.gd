@@ -16,6 +16,7 @@ const Roles = preload("res://workshop/role_constraints.gd")
 const Caches = preload("res://workshop/caches.gd")
 const Connections = preload("res://workshop/connections.gd")
 const Challenges = preload("res://workshop/reading_challenges.gd")
+const Whys = preload("res://workshop/reason_attribution_whys.gd")
 const CoronerList = preload("res://workshop/coroner_list.gd")
 
 var checks := 0
@@ -148,6 +149,14 @@ func _run() -> void:
 		var table: PackedByteArray = Solver.report_table(view, c)
 		var apart: int = range(towns.size()).filter(func(i): return (table[i] == 1) != Solver._report_holds(view, towns[i], c, {})).size()
 		check(table.count(1) > 0 and apart == 0, "the search and the judge agree on %s (%d of %d towns fit, %d apart)" % [data, table.count(1), towns.size(), apart])
+	# What a listener says of it (wording: Michael, Dec 25).
+	var says := func(l: Dictionary, who: String) -> String:
+		var v: Dictionary = view.duplicate(true)
+		v.cards = v.cards + [seer, l]
+		return str(Whys._report_why_pair(v, l, who, f.l)[1])
+	check(says.call(without, f.s).ends_with("doesn't have their gift on it"), "of the Seer it leaves out: \"%s\"" % says.call(without, f.s))
+	check(says.call(with_seer, f.s).ends_with("put them in a different light") and says.call(without, other).ends_with("put them in a different light"), "of a Seer who's on it, or anyone else: \"%s\"" % says.call(with_seer, f.s))
+	check(says.call(without, f.t).ends_with("called them good"), "of the dead person: \"%s\"" % says.call(without, f.t))
 	_poison(view, plan.prepared.listener, f, list)
 	_weighed(view, plan, f, list, seer, other)
 

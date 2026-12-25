@@ -20,3 +20,5 @@ claim doesn't count against the Coroner. A first version without that did.
 | The same, to a listener who thinks the gift as likely broken as not: the bluffer | not measured | 43% |
 
 No whole games. The broken lists were made by hand, since a broken Coroner isn't built yet.
+
+**Also here:** the two reasons Michael approved (Dec 25, through Herald) for how a list changes someone it does not name.
