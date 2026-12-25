@@ -170,6 +170,7 @@ test_mechanics_sharing
 test_mechanics_sightings
 test_medium_relay_challenge
 test_meeting_gossip
+test_meeting_green
 test_meeting_m2a
 test_meeting_m2d
 test_meeting_pickers_35941
