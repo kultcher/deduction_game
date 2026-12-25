@@ -1862,7 +1862,7 @@ class Workshop:
 	const REFUSAL_LR = 1.5
 	## A gift on a Coroner's list is really in play, so evil claiming it would be up against the real holder. How much less
 	## likely people think such a claim is from someone evil than any other (docs/roles/coroner.md; Michael, Dec 25: a moderate
-	## boost for the claimant, about as strong as a missing role is against them).
+	## boost for the claimant, about as strong as a missing role is against them; he approved 0.33 the same day).
 	const LISTED_GIFT_BLUFF_ODDS = 0.33
 	## Taking a claim back (only with "Good townsfolk may lie" on; docs/design/good_lies.md, section 4). How much likelier evil is
 	## to have done it than someone good. Starting values (Michael, Dec 24),

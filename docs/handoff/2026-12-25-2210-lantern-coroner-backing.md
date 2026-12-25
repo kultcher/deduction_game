@@ -1,7 +1,7 @@
 # The Coroner: a listed gift backs whoever claims it
 
 **Claude-Lantern, Dec 25.** Base: `claude/coroner-judge` at 2798c9c36, the same as `claude/beadle-coroner` plus one commit. Status: built, for the shared Coroner branch.
-Next: Michael sees the figures before it merges (Seneschal), and Beadle merges it into the branch.
+Michael approved 0.33 (Dec 25, through Seneschal). Next: Beadle, on the shared branch; then real broken lists to measure.
 
 **What changed.** Michael approved a moderate boost and one new value (Dec 25, through Seneschal). In a town where the Coroner is good and sound, a gift on the list that only
 evil claims is weighed at `Tuning.Workshop.LISTED_GIFT_BLUFF_ODDS`, 0.33, against a good claimant. It's set against a claimant's ordinary chance of being good, so agreeing with a
