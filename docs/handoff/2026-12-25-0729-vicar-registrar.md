@@ -1,8 +1,8 @@
-# The Registrar's role doc, first draft
+# The Registrar's role doc, first draft, and the changelog
 
-- **Base:** main `ea4a55f46`, with #1466
-- **Status:** with Michael for comments
-- **Next actor:** Michael, then the leads to check it
+- **Base:** main `ea4a55f46`, with #1466 and later merges
+- **Status:** docs only, ready for review. Michael hasn't commented on the Registrar yet, or on the points marked *(proposed)* for the Coroner
+- **Next actor:** Bailiff (merge); Michael
 
 ## What changed
 
@@ -13,6 +13,7 @@
 - **`BACKLOG_EXPLORATION.md`:** "The Coroner lies about whom it chose", linked from `docs/design/good_lies.md` (Michael, Dec 25).
 - **Beadle's two counts from 60 ordinary games:** how long a Coroner's list would be (`docs/roles/coroner.md`), and how often a good person holds back when nominated
   (`docs/design/good_lies.md`).
+- **`CHANGELOG.md`:** #1437, #1448 to #1453, #1455, #1457 to #1459, #1461 to #1463, #1465 and #1467 to #1469. `BACKLOG.md` has what's built of the Maniac.
 
 ## Checked
 
