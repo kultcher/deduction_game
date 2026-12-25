@@ -218,7 +218,10 @@ readings tell it from then on.
 ## How others take it
 
 - **The judge** (`SolverKernel.ContentGainsayer`) keeps a town only if the person named isn't its Demon and its burden
-  isn't the one named. The Minion fact cuts no town: towns don't hold which Minion roles were dealt.
+  isn't the one named. The Minion fact cuts no town by itself: towns don't hold which Minion roles were dealt. But no reading
+  that finds that Minion can be true beside it, so an Archivist, Gravedigger or Executor who names it clashes with a good, sound Gainsayer.
+- **A Scion counts until it rises:** where someone evil has been hanged since, today's Demon may have been a Minion when the Gainsayer
+  learned they weren't the Demon.
 - *Measured (`tools/test_gainsayer_judge.gd`, a 7-person town's listener at the day-1 meeting):* from a good, sound
   Gainsayer, the chance the person named is the Demon goes from 26% to 0.2%, and the chance the burden named is in
   play from 26% to 0.3%. The person can still be a Minion.
@@ -253,7 +256,7 @@ readings tell it from then on.
 | `Storyteller.SEER_BROKEN_WRONG` | 0.75 | A broken fact being wrong, shared with the other gifts |
 | `Storyteller.LEAN_SHARE` | 0.65 | A broken fact going the evil lean's way, on Spiteful too |
 
-**Tests:** `test_gainsayer` (41 checks), `test_gainsayer_judge` (9), and a case in `test_second_hand_readings`.
+**Tests:** `test_gainsayer` (41 checks), `test_gainsayer_judge` (23), and a case in `test_second_hand_readings`.
 
 ---
 
@@ -263,10 +266,8 @@ readings tell it from then on.
 |---|---|---|---|
 | 1 | Tells a kept fact when asked outright, or in its last words | Neither: no path lets a reading out there today (last words tell no readings) | Beadle |
 | 2 | Its own lines, in all fifteen voices (approved, Dec 24) | Built for telling the reading, keeping one back, and each way the kept fact comes out (Michael, Dec 25). Not built: someone claiming the burden after it's been told, the claimant's objection and the Gainsayer's answer to it | Beadle, then Herald |
-| 3 | The Minion fact clashes with readings that name that Minion (Lantern) | Cuts nothing, and clashes with nothing | Lantern |
-| 4 | A late fact is part of the same reading | A second reading from the same night. Each is checked on its own, though the gift's soundness that night is shared | Lantern |
-| 5 | "The Scion isn't the Demon" stays true after it rises | The judge reads each town's Demon, so after a Scion rises it can read as false where the Scion rose (the Registrar's check has the same shape) | Lantern |
-| 6 | A broken reading, per fact, is wrong three times in four | No allowance of its own: a reading thought broken says nothing | Lantern |
+| 4 | A late fact is part of the same reading | A second reading from the same night. Each is as doubtful as the other, but proving one false doesn't sink the other. Left (Lantern, Dec 25): it only matters where one is proven false, and mending it means changing how every doubted reading is weighed | Lantern |
+| 5 | A broken reading, per fact, is wrong three times in four | No allowance of its own: a reading thought broken says nothing | Lantern |
 
 ---
 

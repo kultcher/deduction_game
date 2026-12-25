@@ -654,7 +654,9 @@ not NPC memory of the answer as a fact.
   A broken one is wrong three times in four, so people doubt it by that share of the chance its gift was broken (`SourceDoubt.unmixed_error`).
 - **A Gainsayer's reading** (experimental; Michael, Dec 24; `SolverKernel.ContentGainsayer`) holds in a town only if the person
   it names isn't that town's Demon and the town's burden isn't the one it names. The person may still be a Minion. The Minion
-  fact cuts no town, since towns don't hold which Minion roles were dealt. A reading thought broken says nothing, as a whole;
+  fact cuts no town, since towns don't hold which Minion roles were dealt, but no reading that finds that Minion can be true beside it
+  (`RoleConstraints.FlagExcludesRole`). It's about the start of the case: where someone evil has been hanged since, today's Demon may be a
+  Scion that rose. A reading thought broken says nothing, as a whole;
   there's no per-fact "wrong three times in four" allowance yet. A burden fact it kept back and told later is a second reading
   from the same night, checked on its own.
 - **A Night Watch list or Monitor report** is doubted only as far as its watcher may have been
@@ -800,7 +802,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   player's theory only: no listener weighs it. Other scripts are unchanged. `test_maniac_traces`. (#1448)
 - **2026-12-24 (the Gainsayer, experimental; Michael, Dec 24):** New: a first-night gift that names a Minion and a burden
   that aren't in play and a person who isn't the Demon. A good teller's reading rules out the towns where that person is the
-  Demon, or the burden named is the one in play; the Minion named rules out none. On experimental scripts only.
+  Demon, or the burden named is the one in play; the Minion named rules out none, but clashes with a reading that finds it. On experimental scripts only.
   `test_gainsayer_judge`.
 - **2026-12-24 ("I never saw them come out", against a walker; Michael, Dec 24):** One neighbour's word against someone who had told of a
   walk that night all but convicted the walker, and made the neighbour look better, since the judge thought hardly anyone would make it

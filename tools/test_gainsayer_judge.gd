@@ -1,7 +1,8 @@
 ## The judge's half of the Gainsayer (experimental; Michael, Dec 24; docs/roles/gainsayer.md):
 ##   - "X isn't the Demon", from a good teller, lowers the chance X is the Demon, and says nothing of X being a Minion.
 ##   - "Nobody is S" lowers the chance the burden in play is S, except where the teller is the Delusional one.
-##   - The Minion fact cuts no town: towns don't hold which Minion roles were dealt.
+##   - The Minion fact cuts no town by itself: towns don't hold which Minion roles were dealt. It clashes with a reading that finds that Minion.
+##   - It's about the start of the case, so a Scion that rises later makes nothing false.
 ## The view is a real listener's, at a real meeting; the readings are set on top, from the real holder, about the living.
 ##   godot --headless --path . --script res://tools/test_gainsayer_judge.gd
 extends SceneTree
@@ -10,6 +11,8 @@ const Seeds = preload("res://tools/fixture_seeds.gd")
 const Solver = preload("res://workshop/solver.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
 const Caches = preload("res://workshop/caches.gd")
+const History = preload("res://workshop/live_history.gd")
+const Roles = preload("res://workshop/role_constraints.gd")
 const Test = preload("res://tools/test_gainsayer.gd")
 
 var checks := 0
@@ -115,3 +118,61 @@ func _run() -> void:
 	var minion_only: PackedFloat64Array = weigh.call(report.call("m", "", "", str(f.g.w.case_script.minions[0])))
 	var plain: PackedFloat64Array = weigh.call(report.call("m2", "", "", str(f.g.w.case_script.minions[1])))
 	check(minion_only.size() == plain.size() and range(minion_only.size()).all(func(i): return absf(minion_only[i] - plain[i]) < 1e-9), "the Minion fact cuts no town, whichever Minion it names")
+	_search_agrees(view, f.gs, x, y, secrets, report)
+	_scion(view, x, y, report)
+	_archivist(view, f, x, y, report)
+
+
+## The Workshop's search asks the same question in GDScript, town by town (Solver._report_holds): it must find every town the
+## judge's table does and no other (the review of #1460: it had no case for this gift, so it let every town through).
+func _search_agrees(view: Dictionary, gs: String, x: String, y: String, secrets: Array, report: Callable) -> void:
+	var towns: Array = Solver.universe(view)
+	for spec in [[x, "", ""], ["", str(secrets[0]), ""], ["", str(secrets[1]), ""], [y, str(secrets[1]), "poisoner"]]:
+		Caches.clear_all()
+		var c: Dictionary = report.call("p", spec[0], spec[1], spec[2])
+		var table: PackedByteArray = Solver.report_table(view, c)
+		var apart: int = range(towns.size()).filter(func(i): return (table[i] == 1) != Solver._report_holds(view, towns[i], c, {})).size()
+		check(table.count(0) > 0 and apart == 0, "the search and the judge agree on %s: %d towns ruled out of %d, %d apart" % [spec, table.count(0), towns.size(), apart])
+
+
+## A Scion counts until it rises: "the Scion isn't the Demon" was true when it was learned, and stays so.
+func _scion(view: Dictionary, x: String, y: String, report: Callable) -> void:
+	var towns: Array = Solver.universe(view)
+	var xi: int = Solver.person_index(view, x)
+	var yi: int = Solver.person_index(view, y)
+	var both: Array = range(towns.size()).filter(func(i): return int(towns[i].demon) == xi and int(towns[i].evil) & (1 << yi) != 0)
+	var alone: Array = range(towns.size()).filter(func(i): return int(towns[i].demon) == xi and int(towns[i].evil) & (1 << yi) == 0)
+	var count := func(scion: bool, which: Array) -> int:
+		Caches.clear_all()
+		var v: Dictionary = view.duplicate(true)
+		v["script_minions"] = ["poisoner", "changeling"] + (["scion"] if scion else [])
+		v.timeline = History.from_events([{"kind": "execution", "subjects": [y], "at": {"day": 1, "phase": "evening"}, "by": ""}])
+		var c: Dictionary = report.call("sc", x, "", "")
+		var table: PackedByteArray = Solver.report_table(v, c)
+		check(range(towns.size()).all(func(i): return (table[i] == 1) == Solver._report_holds(v, towns[i], c, {})), "the search agrees after a hanging, %s a Scion on the script" % ("with" if scion else "without"))
+		return which.filter(func(i): return table[i] == 1).size()
+	check(count.call(true, both) > 0, "the one named may have risen since, where the soul hanged was evil")
+	check(count.call(true, alone) == 0, "not where they were good")
+	check(count.call(false, both) == 0, "nor with no Scion on the script")
+
+
+## An Archivist who found the Minion it excludes can't be right too. Either may be lying, or have had a broken gift.
+func _archivist(view: Dictionary, f: Dictionary, x: String, y: String, report: Callable) -> void:
+	var ids: Array = view.people.map(func(p): return str(p.id))
+	var a: String = ids.filter(func(p): return not p in [f.gs, f.l, x, y])[0]
+	var found: Dictionary = {"id": "ar", "fact_id": "ar", "kind": "report", "source": a, "role": "archivist", "data": {"pair": [x, y], "role": "poisoner"}, "night": 0,
+		"observed_at": {"day": 0, "phase": "night"}, "reported_at": {"day": 1, "phase": "evening"}, "text": "ar"}
+	var towns: Array = Solver.universe(view)
+	var gi: int = 1 << ids.find(f.gs)
+	var ai: int = 1 << ids.find(a)
+	var pair: int = (1 << ids.find(x)) | (1 << ids.find(y))
+	var fits := func(minion: String, who: Callable) -> int:
+		Caches.clear_all()
+		var w: PackedFloat64Array = Roles.fits_weights(view, towns, [found, report.call("ex", "", "", minion)], {}, {}, true)
+		return range(towns.size()).filter(func(i): return w[i] > 0.0 and who.call(towns[i])).size()
+	# Both good and sound, and neither of the pair Marked (who may register as the Minion found).
+	var honest := func(t): return int(t.evil) & (gi | ai) == 0 and str(t.modifier) != "delusional" and (int(t.marked) < 0 or (1 << int(t.marked)) & pair == 0) and int(t.get("converted", -1)) < 0
+	check(fits.call("changeling", honest) > 0 and fits.call("poisoner", honest) == 0, "an honest Archivist who found the Poisoner and an honest Gainsayer who ruled it out don't fit together")
+	check(fits.call("poisoner", func(t): return int(t.evil) & gi != 0) > 0 and fits.call("poisoner", func(t): return int(t.evil) & ai != 0) > 0, "either may be lying")
+	check(fits.call("poisoner", func(t): return str(t.modifier) == "delusional" and int(t.holders) & gi != 0 and int(t.evil) & ai == 0) > 0, "or the Gainsayer Delusional")
+	check(fits.call("poisoner", func(t): return int(t.evil) & (gi | ai) == 0 and int(t.marked) >= 0 and (1 << int(t.marked)) & pair != 0) > 0, "or a Marked soul may have looked like one")

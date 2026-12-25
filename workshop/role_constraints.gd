@@ -554,6 +554,10 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 				card_ints[off + 18] = _intern_role(role_map, read_role)
 				if C.is_demon(read_role) and rdef.role_group_key != "pair":
 					card_ints[off + 11] = _scion_exec_alive_demon_mask(view, ids, str(data.get(rdef.role_group_key, "")))
+			elif role_str == "gainsayer":
+				if C.is_minion(str(data.get("minion", ""))):
+					flags |= (1 << 20) # FlagExcludesRole
+					card_ints[off + 18] = _intern_role(role_map, str(data.minion))
 			elif role_str == "executor":
 				var e_tgt: String = str(data.get("target", ""))
 				card_ints[off + 16] = int(id_idx.get(e_tgt, -1))
