@@ -39,6 +39,7 @@ static func new_game(events: Array):
 	var curated: bool = false
 	# The player's Storyteller setting (Dec 6); a log without one was played balanced.
 	var setting: String = "balanced"
+	var good_lies: bool = false   # the "Good townsfolk may lie" switch (Dec 24)
 	for e in events:
 		if e.type == "case_script":
 			script = ScriptDef.from_dict(e.data.script)
@@ -48,6 +49,8 @@ static func new_game(events: Array):
 			curated = true
 		elif e.type == "storyteller_setting":
 			setting = str(e.data.get("setting", "balanced"))
+		elif e.type == "good_lies":
+			good_lies = true
 		elif e.type == "player_command":
 			break
 	var g = Game.new()
@@ -55,6 +58,7 @@ static func new_game(events: Array):
 	if not curated:
 		print("NOTE: this log was dealt by the pre-Storyteller dealer (before Dec 6), which this build no longer has; the town will differ. Replay it on the commit it was played on.")
 	g.storyteller_setting = setting
+	g.good_lies = good_lies
 	g.new_case(int(setup.data.seed), int(setup.data.npcs), script, scripted)
 	# The UI streams meetings one speaker at a time (ui/main.gd sets stream_meeting) and logs
 	# each step as a player_testimony record. A log with those records replays the same way,

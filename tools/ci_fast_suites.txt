@@ -109,6 +109,7 @@ test_framed_plea
 test_frameless_bluffs
 test_gift_doubt
 test_gift_doubt_good
+test_good_lies_switch
 test_gossip_offer
 test_gossip_tiers
 test_gravedigger_bluff
