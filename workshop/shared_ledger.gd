@@ -107,7 +107,7 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 					_add(facts, owners, receipt, "share:" + eid)
 		if entry.get("meta", {}).get("kind") == "defence" and entry.meta.has("workshop_card") and supported(entry.meta.workshop_card):
 			_add(facts, owners, entry.meta.workshop_card, "defence:" + eid)
-		if entry.get("meta", {}).get("kind") in ["role_claim", "role_counter"] and entry.meta.get("how") != "own" and entry.meta.has("workshop_card") and supported(entry.meta.workshop_card):
+		if entry.get("meta", {}).get("kind") in ["role_claim", "role_counter", "claim_withdrawn"] and entry.meta.get("how") != "own" and entry.meta.has("workshop_card") and supported(entry.meta.workshop_card):
 			_add(facts, owners, entry.meta.workshop_card, "claim:" + eid)
 	# The connections model (workshop/connections.gd): each presentation is a
 	# stored case, with its own cards, premise, challenges and the day it was presented.
@@ -512,7 +512,7 @@ static func supported(receipt: Dictionary) -> bool:
 	if receipt.get("kind") == "info" and receipt.get("content", {}).get("role") == "medium":
 		var item: Dictionary = receipt.content.get("data", {}).get("item", {})
 		return item.get("type") in ["reading", "sighting", "home", "guard"]
-	return (receipt.get("kind") == "info" and receipt.get("content", {}).get("role") in Assess.ROLES) or (receipt.get("kind") == "claim" and receipt.content.get("role") in Assess.C.GOOD_ROLES) or (receipt.get("kind") == "sighting" and receipt.observed_at.phase in ["morning", "afternoon", "evening", "night"]) or (receipt.get("kind") in ["alibi", "own_face"] and receipt.observed_at.phase == "night") or receipt.kind in ["conversation", "home", "work", "haunt", "trait", "bond", "totem", "trace", "vigil", "quiet", "death", "execution", "martyr", "knell", "secret", "silenced", "refusal", "hint", "nomination", "ward", "scorched_sigil", "watch_log"]
+	return (receipt.get("kind") == "info" and receipt.get("content", {}).get("role") in Assess.ROLES) or (receipt.get("kind") == "claim" and receipt.content.get("role") in Assess.C.GOOD_ROLES) or (receipt.get("kind") == "sighting" and receipt.observed_at.phase in ["morning", "afternoon", "evening", "night"]) or (receipt.get("kind") in ["alibi", "own_face"] and receipt.observed_at.phase == "night") or receipt.kind in ["conversation", "home", "work", "haunt", "trait", "bond", "totem", "trace", "vigil", "quiet", "death", "execution", "martyr", "knell", "secret", "silenced", "refusal", "hint", "nomination", "ward", "scorched_sigil", "watch_log", "claim_withdrawn"]
 
 static func endorsed_facts(snapshot: Dictionary, number: int, path: Array = []) -> Array:
 	if number in path or path.size() >= 64:

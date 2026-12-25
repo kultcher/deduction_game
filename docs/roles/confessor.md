@@ -135,8 +135,7 @@ Each night from the first, before the Demon's kill lands:
 | Who was called | Leaning evil | Otherwise |
 |---|---|---|
 | Someone good | Forgotten | Forgotten |
-| Someone evil who has claimed a role | Remembered as good | Remembered as good 60% of the time |
-| Someone evil who hasn't claimed one | Remembered as good | Forgotten, which is what a working gift would say |
+| Someone evil, claimed a role or not (Michael, Dec 25) | Remembered as good | Remembered as good 60% of the time. Otherwise forgotten, which is what a working gift would say |
 
 Poison that lands that night breaks that night's reading.
 
