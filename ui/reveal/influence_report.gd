@@ -119,6 +119,22 @@ static func milestone(history: Array, demon: String, names: Dictionary) -> Strin
 	return line + "."
 
 
+## What the player's card picks did to one ballot, each way: "Day 3   You read the cards right, and it won you Lian's vote to hang
+## Agnes." (wording: Michael, Dec 25). `ballot` is its event.
+static func picks_lines(ballot: Dictionary, names: Dictionary) -> Array:
+	var out := []
+	for effect in ["won", "lost"]:
+		var voters: Array = ballot.data.get("picks", {}).keys().filter(func(id): return ballot.data.picks[id] == effect)
+		if voters.is_empty():
+			continue
+		# A vote lost is the one they'd have cast.
+		var to_hang: bool = (voters[0] in ballot.data.yes) == (effect == "won")
+		var whose: String = "%s's vote" % names[voters[0]] if voters.size() == 1 else "%s votes" % preload("res://sim/taking_stock.gd").number_word(voters.size())
+		out.append("Day %d   You read the cards %s you %s to %s %s." % [ballot.day, "right, and it won" if effect == "won" else "wrong, and it lost",
+			whose, "hang" if to_hang else "spare", names[ballot.data.nominee]])
+	return out
+
+
 static func build(g) -> Dictionary:
 	var names := {}
 	for n in g.w.npcs:
@@ -136,6 +152,7 @@ static func describe(events: Array, summary: Dictionary, names: Dictionary, hist
 	var candidates := []
 	var sources := {}
 	var eligible := 0
+	var picks := []
 	var answered := 0
 	var declined := 0
 	var passed := 0
@@ -164,6 +181,9 @@ static func describe(events: Array, summary: Dictionary, names: Dictionary, hist
 		match e.kind:
 			"ballot":
 				eligible += e.data.eligible.size()
+				var read: Array = picks_lines(e, names)
+				picks.append_array(read)
+				details.append_array(read)
 			"clemency":
 				var line := "Day %d   You used Clemency to stop %s's nomination of %s." % [e.day, names[e.data.by], names[e.data.nominee]]
 				candidates.append(line)
@@ -220,6 +240,9 @@ static func describe(events: Array, summary: Dictionary, names: Dictionary, hist
 			vote_story = line + (" Your earlier influence likely swung their vote against yours." if not vote.with_player else " Your influence likely tipped their vote.")
 	if vote_story != "":
 		candidates.append(vote_story)
+	# The latest is always among the stories, since nothing in play ever says so.
+	if not picks.is_empty():
+		candidates.insert(mini(1, candidates.size()), picks.back())
 	for story in candidates:
 		if stories.size() < 3:
 			stories.append(story)

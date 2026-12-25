@@ -108,12 +108,13 @@ func nomination(w, by: String, nominee: String, case_facts: Array = [], spoken_f
 
 ## Preserve actual votes separately from the available good-voter scores.
 ## A missing score (e.g. a scripted vote) must not imply a zero margin.
-func ballot(w, result: Dictionary, prediction_id: int, comparisons: Dictionary = {}) -> void:
+## `picks`: {voter: "won" or "lost"}, where the player's card picks changed the vote (Attribution.picks_effect).
+func ballot(w, result: Dictionary, prediction_id: int, comparisons: Dictionary = {}, picks: Dictionary = {}) -> void:
 	for row in comparisons.values():
 		if row.has("job"):
 			pending.append({"index": events.size(), "job": row.job})
 			row.erase("job")
-	var data := {"prediction_id": prediction_id, "comparisons": comparisons, "evil": w.by_id[result.nominee].is_evil()}
+	var data := {"prediction_id": prediction_id, "comparisons": comparisons, "evil": w.by_id[result.nominee].is_evil(), "picks": picks}
 	for key in ["by", "nominee", "yes", "no", "player_yes", "count", "threshold", "outcome",
 			"prev_block", "prev_block_count", "block", "block_count", "voter_parts"]:
 		data[key] = result[key]
