@@ -1214,6 +1214,9 @@ internal static class RoleConstraintsKernel
         bool martyrMarkedWeighed = false;
         int coronerTargetToken = 0;
         int coronerChosenDay = 0;
+        // The good gifts a sound Coroner's list has, and those claimed by someone evil or good here (bits by role id).
+        bool anyListed = headerInts.Length > 22 && headerInts[22] != 1000;
+        long listed = 0, evilClaims = 0, goodClaims = 0;
         bool hasRegistrar = false;
         int regRisen = 0;   // the Demon, where it may be a Scion that rose since the register was read
         Span<int> regRoles = stackalloc int[3];
@@ -1376,12 +1379,21 @@ internal static class RoleConstraintsKernel
             {
                 if (live && (flags & FlagInferred) == 0)
                 {
+                    int bluffed = cardInts[off + 5];
+                    if (anyListed && bluffed >= 0 && bluffed < 60)
+                    {
+                        evilClaims |= 1L << bluffed;
+                    }
                     continue;
                 }
                 return 0.0;
             }
 
             int roleId = cardInts[off + 5];
+            if (anyListed && !contentOnly && roleId >= 0 && roleId < 60)
+            {
+                goodClaims |= 1L << roleId;
+            }
             if (!contentOnly && !AssignRole(assignRoles, assignMasks, ref assignCount, roleId, 1 << source))
             {
                 return 0.0;
@@ -1633,6 +1645,7 @@ internal static class RoleConstraintsKernel
                         markedRoleWeight *= MarkedCheckChance; // as the Gravedigger (Michael, Dec 6)
                     }
                 }
+                listed |= (uint)(cardInts[off + 20] & ~cardInts[off + 22]) | ((long)(cardInts[off + 21] & ~cardInts[off + 23]) << 30);
                 // Every role on the list worked on them, so it's in play: a Minion's among the Minions, any other among the good.
                 for (int slot = 0; slot < 2; slot++)
                 {
@@ -1944,6 +1957,15 @@ internal static class RoleConstraintsKernel
         }
 
         double finalWeight = seerWeight * markedRoleWeight * approachWeight;
+        // A gift really in play, claimed only by evil: its holder has said nothing, and evil seldom dares (Michael, Dec 25;
+        // Tuning.Workshop.LISTED_GIFT_BLUFF_ODDS). Weighed against how likely a claimant is to be good before anything's known, so a
+        // list that bears a claim out speaks for its Coroner too, not against them.
+        for (long left = listed & (evilClaims | goodClaims); left != 0; left &= left - 1)
+        {
+            double dares = headerInts[22] / 1000.0;
+            double goodShare = (System.Numerics.BitOperations.PopCount((uint)good) - 1.0) / Math.Max(1, peopleCount - 1);
+            finalWeight *= ((goodClaims & left & -left) != 0 ? 1.0 : dares) / (goodShare + (1.0 - goodShare) * dares);
+        }
         bool checkNonCurseRev = nonCurseExecMask != 0 && nonCurseRevWeight < 1.0;
         int revAssignIdx = -1;
         if (checkNonCurseRev)

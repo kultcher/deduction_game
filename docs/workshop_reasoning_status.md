@@ -816,6 +816,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-25 (a listed gift backs its claimant, experimental; Michael, Dec 25):** A gift on a Coroner's list barely helped whoever claimed it. → People take evil to
+  be a third as likely to claim a gift that's really in play, so a sound list speaks for a lone claimant. Where two claim it, it doesn't say which. `test_coroner_judge`.
 - **2026-12-25 (a Coroner's list, experimental; Michael, Dec 25):** The Executor's one role for its dead charge is gone. → The Coroner's reading gives the
   dead person's side, weighed as a Gravedigger's is, and the roles whose working abilities chose them. A role on it is in play. One missing from a whole
   list tells against whoever says they read that person, and against the Coroner: one is lying, or a gift was broken. The Poisoner on it raises the doubt

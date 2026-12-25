@@ -186,6 +186,8 @@ static func _fit_weight_dispatch(view: Dictionary, world: Dictionary, cards: Arr
 	return _eval_cs_weights(view, ids, [world], -1, PackedInt32Array(), cards, knowledge, answers, bluffs, false, -1)[0]
 
 const BLUFF_WEIGHT = Tuning.Workshop.BLUFF_WEIGHT
+## Tuning.Workshop.LISTED_GIFT_BLUFF_ODDS; a probe may set another (clear the caches with it).
+static var listed_bluff_odds: float = Tuning.Workshop.LISTED_GIFT_BLUFF_ODDS
 
 static func fits_table(view: Dictionary, universe: Array, cards: Array, knowledge: Dictionary, answers: Dictionary = {}, bluffs: bool = false, u_handle: int = -1, sub_indices: PackedInt32Array = PackedInt32Array()) -> PackedByteArray:
 	var weights: PackedFloat64Array = fits_weights(view, universe, cards, knowledge, answers, bluffs, u_handle, sub_indices)
@@ -343,6 +345,8 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 		Maniac.kinds(view),  # who else may have attacked a Veteran (0: no Maniac on the script)
 		# Whether a Coroner has told a whole list, which a reading may be missing from (slot 25).
 		1 if live_cards.any(func(c): return not c.get("quoted", false) and CoronerList.told(c) and CoronerList.whole(c.data)) else 0,
+		# How much less likely evil is to claim a gift that's really in play, for the gifts on a Coroner's list; 1000 (no matter) without one.
+		int(round(listed_bluff_odds * 1000.0)) if live_cards.any(func(c): return not c.get("quoted", false) and CoronerList.told(c) and c.data.has("roles")) else 1000,
 	])
 
 	var events: Array = view.get("timeline", {}).get("events", [])

@@ -116,6 +116,22 @@ func _run() -> void:
 	check(left.call(all_claim + [seer_claim, warden], honest) == 0 and left.call(all_claim + [seer_claim], honest) > 0, "with every good soul claiming another gift, nobody is left to be the Warden on the list")
 	var two: int = left.call([list.call({"roles": ["poisoner", "changeling"]})], sound)
 	check((two > 0) == (int(view.evil_count) >= 3), "two Minions on it need two Minions in town (%d evil: %d towns)" % [int(view.evil_count), two])
+	# A listed gift backs whoever claims it (Michael, Dec 25): evil seldom claims one that's really in play.
+	var weight := func(cards: Array, who: Callable) -> float:
+		var w: PackedFloat64Array = fits.call(cards)
+		var of: Array = range(towns.size()).filter(func(i): return w[i] > 0.0 and who.call(towns[i]) and str(towns[i].modifier) == "ill_omened")
+		return of.map(func(i): return w[i]).reduce(func(a, b): return a + b, 0.0) / maxf(of.size(), 1.0)
+	var liar := func(t) -> bool: return int(t.evil) & (ct | st) == st
+	var truthful := func(t) -> bool: return int(t.evil) & (ct | st) == 0
+	var backed: float = weight.call([seer_claim, list.call({"roles": ["seer"]})], liar) / weight.call([seer_claim, list.call({"roles": ["seer"]})], truthful)
+	var alone: float = weight.call([seer_claim, list.call({"roles": ["warden"]})], liar) / weight.call([seer_claim, list.call({"roles": ["warden"]})], truthful)
+	check(is_equal_approx(backed, alone * float(Roles.listed_bluff_odds)), "a Seer on the list is a third as likely to be lying about it as one who isn't (%.2f, %.2f)" % [backed, alone])
+	var rival: Dictionary = seer_claim.duplicate(true)
+	rival.merge({"id": "sc2", "fact_id": "sc2", "source": other, "subject": other}, true)
+	var ot: int = bit.call(other)
+	var one_lies: float = weight.call([seer_claim, rival, list.call({"roles": ["seer"]})], func(t): return int(t.evil) & (ct | st | ot) == ot)
+	var other_lies: float = weight.call([seer_claim, rival, list.call({"roles": ["seer"]})], func(t): return int(t.evil) & (ct | st | ot) == st)
+	check(is_equal_approx(one_lies, other_lies), "where two claim it, it says one of them holds it, not which")
 	# It chooses once.
 	var early := func(who: String, day: int) -> Dictionary:
 		var c: Dictionary = list.call({}, "early")
@@ -167,4 +183,7 @@ func _weighed(view: Dictionary, plan: Dictionary, f: Dictionary, list: Callable,
 	var bare: Dictionary = susp.call([seer])
 	print("  the Seer evil: %s with no list, %s listed, %s missing; the Coroner: %s listed, %s missing" % [bare.posterior[f.s], on.posterior[f.s], off.posterior[f.s], on.posterior[f.c], off.posterior[f.c]])
 	check(float(off.posterior[f.s]) > float(on.posterior[f.s]), "a listener suspects a Seer more when the list leaves them out")
-	check(float(off.posterior[f.c]) > float(on.posterior[f.c]), "and the Coroner, whose word clashes with theirs")
+	# Against no list at all, not against the Seer being on it: suspicions add up to the evil count, so what a listed Seer is
+	# spared falls on everyone else, a Coroner this listener already doubts among them.
+	check(float(off.posterior[f.c]) > float(bare.posterior[f.c]), "and the Coroner, whose word clashes with theirs (%.3f, from %.3f)" % [off.posterior[f.c], bare.posterior[f.c]])
+	check(float(on.posterior[f.s]) < float(bare.posterior[f.s]), "and suspects a Seer less for being on it")
