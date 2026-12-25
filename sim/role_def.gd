@@ -560,6 +560,11 @@ func may_pass_on(_w, _entry: Dictionary) -> bool:
 	return true
 
 
+## Lines added once `n` has told the town this reading (Coroner: a reader who isn't on its list).
+func after_public_reading(_w, _n, _entry: Dictionary, _lines: Array, _mind) -> void:
+	pass
+
+
 ## Lines and cards added when `n` comes out with this role before the town (Sexton: the toll).
 func on_public_claim(_w, _n, _lines: Array, _facts: Array, _mind) -> void:
 	pass

@@ -188,7 +188,7 @@ static func _report_why_pair(view: Dictionary, card: Dictionary, pid: String, se
 				"%s reading on that day's first nomination pointed at them" % third_poss,
 			]
 		"coroner":
-			var e_what: String = "said they were " + str(data.align) if str(data.get("target", "")) == pid and data.has("align") else "bore on them"
+			var e_what: String = "called them " + str(data.align) if str(data.get("target", "")) == pid and data.has("align") else "bore on them"
 			return [
 				"%s Coroner reading %s" % [own_poss, e_what],
 				"%s Coroner reading %s" % [third_poss, e_what],

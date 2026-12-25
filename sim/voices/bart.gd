@@ -188,6 +188,14 @@ const LINES = {
 	"gainsayer_minion": "No {minion} here. Learned it the first night.",
 	"gainsayer_burden": "No one here is {burden}.",
 	"gainsayer_person": "{person} wasn't the Demon, the first night. That's all I have on them.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "I chose {target}. If they die, I'll know what was done to them. Keep it to yourself.",
+	"coroner_wont_say": "I've chosen. Not telling you who. If the Demon knows, it goes elsewhere, and I learn nothing.",
+	"coroner_good": "{target} was good.",
+	"coroner_evil": "{target} was evil.",
+	"coroner_list": "What was used on them: {roles}.",
+	"coroner_none": "Nothing was ever used on them.",
+	"coroner_off_list": "{claimant} says they read {target}. There's no {role} on my list. Explain that.",
 	"day_only_here": "Nobody you can't see here yourself.",
 	"day_you_were_there": "You were there.",   # Michael, Dec 22
 	"duty_warden": "Standing guard at {target}'s door. My job.",

@@ -188,6 +188,14 @@ const LINES = {
 	"gainsayer_minion": "There is no {minion} among us. It would be improper to go on suspecting anyone of it.",
 	"gainsayer_burden": "No one here is {burden}. I learned it on the first night, and I stand by it.",
 	"gainsayer_person": "{person} was not the Demon on the first night. That is no judgment of their conduct, only a fact.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "I tell you this in confidence: I have chosen {target}. Should they die, I shall learn their side, and every gift that was turned upon them.",
+	"coroner_wont_say": "I have made my choice, and I must decline to name them. Were the Demon to hear of it, it would simply choose another, and my duty would go undone.",
+	"coroner_good": "I have done my duty by {target}. They were good.",
+	"coroner_evil": "I have done my duty by {target}. They were evil.",
+	"coroner_list": "These gifts were turned upon them in life: {roles}.",
+	"coroner_none": "No gift was ever turned upon them in life.",
+	"coroner_off_list": "{claimant} has said that they read {target}. I found no {role} among the gifts turned upon them. I should like to hear an explanation.",
 	"day_only_here": "No one beyond those presently before your eyes.",
 	"day_you_were_there": "As you ought to recall, for you were there yourself.",   # Michael, Dec 22
 	"duty_warden": "Standing guard before {target}'s threshold, as my office requires.",

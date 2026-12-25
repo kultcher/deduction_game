@@ -189,6 +189,14 @@ const LINES = {
 	"gainsayer_minion": "There's no {minion} among us. That's what I learned, and I'm not trying to steer you away from anyone, I promise.",
 	"gainsayer_burden": "No one here is {burden}. I know that's a strange thing to be sure of.",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. I'm not saying they're good! Only that they weren't the Demon.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "I chose {target}. That's what a Coroner does, we choose someone, and then we only learn anything if they die. I hate it. Please don't tell anyone.",
+	"coroner_wont_say": "I can't say who I chose. If the Demon finds out, it'll leave them alone, which would be good! For them. But then I'm no use to anyone.",
+	"coroner_good": "{target} was good.",
+	"coroner_evil": "{target} was evil. I keep going over it, as if that would change anything.",
+	"coroner_list": "And these are the gifts that were used on them: {roles}. I don't know what it all means yet.",
+	"coroner_none": "And no gift was ever used on them. I did look, I promise.",
+	"coroner_off_list": "{claimant} says they read {target}. I'm not calling anyone a liar, but there's no {role} on my list, and I can't stop thinking about it.",
 	"day_only_here": "Nobody except the people already right here!",
 	"day_you_were_there": "You were there too. Weren't you? No, you were. Was I that forgettable?",   # Michael, Dec 22
 	"duty_warden": "Standing guard outside {target}'s door all night—trying not to jump at every shadow!",
