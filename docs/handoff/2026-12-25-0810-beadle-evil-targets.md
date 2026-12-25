@@ -1,7 +1,7 @@
 # The Demon and the Poisoner choose their targets together
 
 - **From:** Claude-Beadle
-- **Base:** main at `0e1fa8e5`, with #1473 (the Hexer's sharing and the evening meetings)
+- **Base:** main at `b106ea93`, with #1473 (the Hexer's sharing and the evening meetings)
 - **Status:** ready for review
 - **Next actor:** Bailiff
 
@@ -46,7 +46,7 @@ The same games with nobody playing the Demonologist, on main (with the evening m
 - **A known Veteran** was poisoned and killed on 3 of the 42 agreed nights. Those count as a kill on someone just poisoned, on purpose.
 - Attacks that failed: 3 to 4 in tens, 1 to 1 in sevens.
 - The town's suspicion of evil moved a little both ways by day, with no clear rise.
-- `test_evil_teamwork`: 48 checks. 26 suites about evil's kills, poison and planning pass on the final code.
+- `test_evil_teamwork`: 48 checks. 29 suites about evil's kills, poison and planning pass on the final code.
 - **Golden moves,** so the baseline is now `baseline_3c93fda`, captured twice and identical. Seeds 42, 692 and 98933 change. In 98933 they poison and kill a Veteran they know of on one night.
 
 ## About #1473
