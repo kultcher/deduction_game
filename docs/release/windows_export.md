@@ -23,8 +23,8 @@ via Seneschal).
   - The `addons/build_stamp` editor plugin adds `res://build_stamp.json` (version, commit,
     export time) to every export, from the editor or the command line.
   - `sim/build_info.gd` reads git in a checkout, as before, and the stamp in an export. So an
-    exported build knows its commit, and testers' dev logs name the code they ran on (a
-    Coroner can replay them).
+    exported build knows its commit, and testers' dev logs name the code they ran on (an
+    Assessor can replay them).
   - `BuildInfo.version()` and `BuildInfo.short_commit()` are what the screen shows. Herald
     places them.
 - **`--smoke-test`** (`game/release_smoke.gd`, an autoload that does nothing without the

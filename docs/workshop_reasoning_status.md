@@ -732,6 +732,10 @@ Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_e
   someone evil was hanged after the reading, the judge accepts it if it fits either today's Demon or the hanged soul having been the
   Demon that day, without weighing how likely the rise was. Anchors: `SolverKernel.CrowdHeldMinion`, `Solver._crowd_minion_holds`.
 
+- **A claim someone took back asserts nothing to whoever heard them** (`workshop/withdrawn_claims.gd`; Michael, Dec 24). Its cards stay, quoted, readings
+  passed on by a Medium included. The person looks worse for the lie: more so if a reading told under it pointed at or cleared someone, or if the new gift
+  explains a night they'd been seen out. The same gift claimed again later counts afresh. Nobody in the town can take a claim back yet.
+
 ### Must be explicit
 
 - Private claims, readings, sightings, and profile facts: the listener must hold them, and
@@ -804,6 +808,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-25 (taking a claim back, the judge's half; Michael, Dec 24):** Someone who changed gifts could only be read as a certain liar. → For whoever
+  heard them take the old claim back, that claim and every reading told under it stop asserting anything, and the person looks worse for having lied, not
+  guilty. Nobody in the town can do it yet (Beadle's half, behind "Good townsfolk may lie"), so play is unchanged. `test_withdrawn_claims`.
 - **2026-12-25 (the Maniac beside the ordinary Demon, experimental; Michael, Dec 24):** The judge took every kill for the Demon's, so with a Maniac in
   play it cleared the Demon, who had stayed home, and called a Veteran attacked by the Maniac a liar. → A Minion may have done the killing until they
   were hanged. Scripts without one are weighed as before. `test_maniac_judge`.
@@ -812,6 +819,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   player's theory only: no listener weighs it. Other scripts are unchanged. `test_maniac_traces`. (#1448)
 - **2026-12-25 (evil makes up "You never left your house"; Michael, Dec 24):** The line was always true, so it proved the claimant hadn't been
   out. → From day 3, evil may say it falsely of someone good. How it's weighed is unchanged (see #1442). `test_stayed_in_frame`. (#1465)
+- **2026-12-25 (the Registrar and a risen Scion; Michael, Dec 25):** A true "yes" about someone on the register read as false once they were the Demon, so an
+  honest Registrar who had found the Scion looked wrong after it rose. → With the Scion on the register, and someone evil hanged since the reading, today's
+  Demon may be the Scion it read. `test_registrar_scion`.
 - **2026-12-24 ("You never left your house"; Michael, Dec 24):** A neighbour who had noticed someone stay in never brought it up when
   that person claimed to have been out. → They say so, before the town or to the player in private, as ordinary testimony. How it's
   weighed is unchanged. `test_stayed_in`. (#1437)

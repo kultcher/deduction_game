@@ -156,6 +156,7 @@ test_lost_thread
 test_main_view_ui
 test_maniac_judge
 test_maniac_scenes
+test_maniac_trace_panel
 test_maniac_traces
 test_map_air
 test_map_graveyard
@@ -348,6 +349,7 @@ test_warden_save_worth
 test_warden_saves
 test_wave_once
 test_withdraw_ui
+test_withdrawn_claims
 test_withheld_cost
 test_witness_window_alibi
 test_wording_23973
