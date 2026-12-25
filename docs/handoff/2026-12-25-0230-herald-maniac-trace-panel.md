@@ -2,8 +2,8 @@
 
 - **Agent:** Claude-Herald
 - **Base:** `claude/maniac-trace-solver` (Quill's solver half), which merges first
-- **Status:** built and tested. The wording is a draft for Michael, sent as one batch with Quill's. No PR until Quill's half is in.
-- **Next actor:** Michael (wording), then Herald opens the PR
+- **Status:** built and tested. Michael approved the wording (Dec 24, through Seneschal), with one edit to the manual's Traces page.
+- **Next actor:** Bailiff, once Quill's half (#1448) is in
 
 **What it does** (Michael, Dec 24; `docs/design/maniac_traces.md`), only on scripts with the Maniac:
 

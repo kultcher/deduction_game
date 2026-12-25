@@ -10,4 +10,4 @@ A Trace won’t name the killer by itself. It’s strongest alongside other evid
 
 # Traces and the Maniac
 
-The [Maniac](role:maniac) is a Minion that kills in the Demon’s place for as long as it lives. **The Maniac always leaves two Traces,** both its own, and someone passing by may leave one there as well. Once the Maniac is hanged, the Demon does the killing from that same night, and leaves one Trace as usual.
+The [Maniac](role:maniac) is a Minion that kills in the Demon’s place for as long as it lives. **The Maniac always leaves two Traces that point toward it.** Someone passing by may also leave one there. Once the Maniac is hanged, the Demon does the killing from that same night, and leaves one Trace as usual. The same goes for any night the Sexton’s bell holds the Maniac back.

@@ -15,7 +15,7 @@ const WRONG = Color("d0675a")
 const FIT_COLOURS = {"matches": Color("2e8548"), "unknown": Color("b87d2b"), "contradicts": Color("b53d35")}
 const FIT_GLYPHS = {"matches": "✓", "unknown": "?", "contradicts": "✕"}
 
-# DRAFT wording throughout, for Michael.
+# The wording here and in the manual is approved (Michael, Dec 24).
 const INTRO = "Light the traces you think the killer left. Light two and that night is the Maniac's; light one and it's the Demon's. Anyone passing by may have left a trace too. If you think the Maniac was hanged, click that hanging."
 const LEGEND = "M = the Maniac's nights  ·  D = the Demon's  ·  ✓ fits  ·  ? could fit  ·  ✕ doesn't fit  ·  Color = all 3 spots known  ·  Grayscale = missing haunt(s)"
 const BELL = "Someone claims to have rung the Sexton's bell this night. If it held, the Demon hunted and not the Maniac."
