@@ -189,7 +189,14 @@ func _run() -> void:
 	check(bluffs.all(func(b): return not b.is_empty() and b.why != ""), "evil can bluff it, every lie with its reason")
 	check(bluffs.all(func(b): return not (str(b.entry.data.minion) in Gainsayer.dealt_minions(w))), "its Minion fact is always true: evil knows what's dealt")
 	if "ill_omened" in w.case_script.secrets:
-		check(bluffs.all(func(b): return str(b.entry.data.secret) != live), "with the Ill-Omened on the script, its burden fact is always true too")
+		if live == "ill_omened":
+			check(bluffs.all(func(b): return str(b.entry.data.secret) != live), "with the Ill-Omened in play, its burden fact is always true too")
+		else:
+			# "Nobody is Ill-Omened" about half the time (Michael, Dec 25), counting the bluffs that kept the burden back out.
+			var named: Array = bluffs.filter(func(b): return str(b.entry.data.secret) != "")
+			var omen: float = named.filter(func(b): return str(b.entry.data.secret) == "ill_omened").size() / maxf(1.0, named.size())
+			check(omen > 0.38 and omen < 0.62, "with the Ill-Omened on the script but not in play, it says so about half the time (%.2f)" % omen)
+			check(named.any(func(b): return str(b.entry.data.secret) == live), "and otherwise guesses, now and then wrongly")
 	check(bluffs.any(func(b): return str(b.entry.data.person) == w.demon_id), "it can clear the Demon")
 	var bluff_good: float = bluffs.filter(func(b): return not w.by_id[str(b.entry.data.person)].is_evil()).size() / 200.0
 	check(bluff_good > 0.5, "but mostly names a good soul (%.2f)" % bluff_good)

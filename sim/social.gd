@@ -108,7 +108,7 @@ static func _pick_item(w, s, l):
 		var sg_op: String = Evil.EvilFrames.push_target(w, false, s.id)
 		Evil.recheck_lies(w, s)
 		for e in s.info_log:
-			if e.get("fake", false) and not e["shared"] and not e.get("quiet", false) and not _told(s, l, "reading:%d:%s" % [e["day"], e["role"]]):
+			if e.get("fake", false) and not e["shared"] and not e.get("quiet", false) and not _told(s, l, Gifts.telling_key(e)):
 				# On the gift's own timing, as a real holder would tell it (a faked Sexton toll waits
 				# for the bell to wear off; Codex on #741). Every other gift may tell at once.
 				var rr: String = str(e.get("role", ""))
@@ -116,7 +116,7 @@ static func _pick_item(w, s, l):
 					continue
 				# Same willingness formula as a good NPC sharing a real reading.
 				var wgt = _reading_weight(s, priv, bond) * unclaimed_mult
-				cands.append([wgt, {"kind": "reading", "entry": e, "about": "", "from": s.id, "key": "reading:%d:%s" % [e["day"], e["role"]], "lie": true}])
+				cands.append([wgt, {"kind": "reading", "entry": e, "about": "", "from": s.id, "key": Gifts.telling_key(e), "lie": true}])
 		var planter_id: String = str(w.evil_plan.get("daily_planter", ""))
 		# With a planter today, only the planter frames the scapegoat (anti-collusion). With no
 		# planter (no murder scene, or no clean cover), the ordinary scapegoat whispers stand.
@@ -136,7 +136,7 @@ static func _pick_item(w, s, l):
 					"key": "opinion:" + sg_op, "lie": true}])
 	else:
 		for e in s.info_log:
-			var key = "reading:%d:%s" % [e["day"], e["role"]]
+			var key = Gifts.telling_key(e)
 			if C.has_role_def(str(e.get("role", ""))) and not C.role_def(str(e.get("role", ""))).may_share_reading(w, s, e):
 				continue
 			if not e["shared"] and not _told(s, l, key) and not Burdens.withholds_for_beloved(w, s, e) and not load("res://sim/scripted_case.gd").holds_readings(w, s):

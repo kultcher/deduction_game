@@ -811,6 +811,8 @@ static func switch_taken_bluff(w, n) -> bool:
 ## keep_told: readings of the old cover it has already told stay (in its log and its shadow's);
 ## only the untold ones go (the Martyr's declaration, Codex on #641).
 static func _change_bluff(w, n, old: String, new: String, keep_told: bool = false) -> void:
+	if C.has_role_def(old):
+		C.role_def(old).drop_kept(n)
 	var cursor: int = int(n.shadow_seen.get("fake", 0)) if n.shadow_seen is Dictionary else 0
 	var keep: Array = []
 	var removed_before: int = 0
@@ -1289,6 +1291,8 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 	if n.is_evil() and C.has_role_def(n.claimed_role):
 		# What a real holder would tell of besides readings, on its timing (Codex on #741).
 		C.role_def(n.claimed_role).on_bluff_public(w, n, lines, facts, _mind())
+	if asked and share_readings and C.has_role_def(n.claimed_role):
+		C.role_def(n.claimed_role).tell_kept(w, n, "it was asked outright")  # a Gainsayer's third fact (Michael, Dec 24)
 	if share_readings and C.has_readings(n.claimed_role):
 		Evil.recheck_lies(w, n)
 		var PsychRole = preload("res://sim/roles/psychologist.gd")
@@ -1314,7 +1318,7 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 			for x in implicated(e):
 				weights[x] = ReasonAttribution.score_reading_entry_in_world(w, n.id, e, x)["strength"]
 			w.public_event("reading", implicated(e), n.id, {"weights": weights, "reading": Gifts.identity(n.id, e)})
-			w.public_event("clear", Gifts.clears(e), n.id)
+			w.public_event("clear", Gifts.clears(e), n.id, {"demon_only": true} if str(e.get("role", "")) == "gainsayer" else {})
 			if str(e.get("role", n.claimed_role)) in ["nightwatch", "wakeman"]:
 				var nw_day: int = int(e.get("day", -1))
 				var nw_blk: String = str(e.get("data", {}).get("block", ""))
@@ -1531,6 +1535,10 @@ static func last_words(w, n) -> Dictionary:
 	if n.claim_public and n.claimed_role != claim:
 		n.claim_public = false # With nothing to hide, correct their earlier claim.
 	_public_disclosure(w, n, lines, facts, false, false)   # last words: nothing left to keep back
+	# The one thing it told the town it was keeping comes out now, or never (the Gainsayer; Michael, Dec 24).
+	if C.has_role_def(n.claimed_role) and C.role_def(n.claimed_role).keeps_back(n):
+		C.role_def(n.claimed_role).tell_kept(w, n, "these are its last words", "last")
+		_go_public(w, n, lines, facts, true, false)
 	# A Martyr who just declared has said what it is (Michael's review of playtest 73881).
 	var just_declared: bool = str(w.meeting.get("martyr_declared", {}).get("by", "")) == n.id
 	if lines.is_empty() and not just_declared:

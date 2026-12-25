@@ -16,6 +16,8 @@ extends "res://sim/role_def.gd"
 
 const EvilFrames = preload("res://sim/evil_frames.gd")
 const HELD = "gainsayer_held"
+## Someone who has claimed nothing comes after a spent or harmless gift and before any the Demon wants: an order, not a measure.
+const UNKNOWN_WORTH = 0.1
 
 
 func _init() -> void:
@@ -366,9 +368,24 @@ static func held_known(n) -> bool:
 	return holding(n) and n.info_log.any(func(e): return str(e.get("role", "")) == "gainsayer" and bool(e.get("shared", false)))
 
 
+func keeps_back(n) -> bool:
+	return held_known(n)
+
+
+## `key`: the line it calls for, "asked" or "last" (docs/design/gainsayer_lines.md), unless something else has brought it out already.
+func tell_kept(w, n, why: String, key: String = "asked") -> void:
+	if holding(n):
+		var cause: Dictionary = release_cause(w, n)
+		release_held(w, n, why, cause if not cause.is_empty() else {"key": key, "by": ""})
+
+
+func drop_kept(n) -> void:
+	n.dialogue_memory.erase(HELD)
+
+
 ## Why it would tell the kept fact now, or "" (Beadle, Dec 24): someone has claimed that burden before the
-## town, or a Rumormonger's shared pair names it; it's up for hanging; four or fewer are alive. Asked outright
-## and its last words aren't built: neither path lets a reading out today.
+## town, or a Rumormonger's shared pair names it; it's up for hanging; four or fewer are alive. Asked outright (the
+## podium, a Call on, the player in private), defending itself, and its last words come through tell_kept.
 static func release_reason(w, n) -> String:
 	return str(release_cause(w, n).get("why", ""))
 
@@ -393,16 +410,30 @@ static func release_cause(w, n) -> Dictionary:
 	return {}
 
 
-## Tell the kept fact: a reading of its own, from the first night, shared by the usual ways from now on.
+## Tell the kept fact. Nobody has heard the first two yet: it joins them, and all three are told at once (nothing to say it's
+## keeping). Otherwise it's a reading of its own, from the first night, shared by the usual ways from now on.
 static func release_held(w, n, why: String, cause: Dictionary = {}) -> void:
 	var held: Dictionary = n.dialogue_memory.get(HELD, {})
 	n.dialogue_memory.erase(HELD)
 	if str(held.get("secret", "")) == "":
 		return
+	var lie: bool = bool(held.get("fake", false))
+	var at: int = first_untold(n)
+	if at >= 0:
+		var first: Dictionary = n.info_log[at]
+		_change_own(w, n, at, func():
+			first.data["secret"] = str(held.secret)
+			first["text"] = reading_text(w, first.data)
+			first.erase("holding")
+			if not lie and not bool(held.get("true", true)):
+				first["true"] = false
+				first["why"] = str(held.get("cause", "poisoned")))
+		w.dlog.think(n.id, "withhold", "Will tell all three facts at once, since %s." % why, {"gainsayer": first.data.secret, "lie": lie})
+		return
 	var d: Dictionary = {"minion": "", "secret": str(held.secret), "person": ""}
 	var e: Dictionary = {"data": d, "text": reading_text(w, d, false, true), "day": 0, "role": "gainsayer", "shared": false,
 		"true": bool(held.get("true", true)), "late": true, "cause": {"key": str(cause.get("key", "few")), "by": str(cause.get("by", ""))}}
-	if bool(held.get("fake", false)):
+	if lie:
 		e["fake"] = true
 		e["true"] = false
 		e["why"] = "evil fabrication: " + str(held.get("why", "kept back, as a real Gainsayer might"))
@@ -410,11 +441,43 @@ static func release_held(w, n, why: String, cause: Dictionary = {}) -> void:
 		e["why"] = str(held.get("cause", "poisoned"))
 	n.info_log.append(e)
 	# Logged as any reading is, so the end-of-case list of lies and false readings has it (game_screens._lies).
-	if e.get("fake", false):
+	if lie:
 		w.dlog.add("fake_info", n.id, "", e, "%s (evil, bluffing gainsayer) tells what it kept back: %s [%s]" % [n.name, e.text, e.why])
 	else:
 		w.dlog.add("info", n.id, "", e, "%s (%s) tells what it kept back: %s%s" % [n.name, n.role, e.text, "" if e["true"] else "  [FALSE: %s]" % e.why])
-	w.dlog.think(n.id, "withhold", "Tells the burden it kept back, since %s." % why, {"gainsayer": d.secret, "lie": e.get("fake", false)})
+	w.dlog.think(n.id, "withhold", "Tells the burden it kept back, since %s." % why, {"gainsayer": d.secret, "lie": lie})
+
+
+## Where its first reading is in its log while nobody at all has heard it, or -1.
+static func first_untold(n) -> int:
+	for i in range(n.info_log.size()):
+		var e: Dictionary = n.info_log[i]
+		if str(e.get("role", "")) != "gainsayer" or e.get("late", false) or e.get("disowned", false):
+			continue
+		var key: String = "|" + load("res://sim/gifts.gd").telling_key(e)
+		if e.get("shared", false) or load("res://sim/mind_answers.gd").told_privately(n, i) or n.told_to.keys().any(func(k): return str(k).ends_with(key)):
+			return -1
+		return i
+	return -1
+
+
+## Change its own untold reading, and what it (or a bluffer's good self) makes of it.
+static func _change_own(w, n, at: int, change: Callable) -> void:
+	var mind = load("res://sim/mind.gd")
+	var e: Dictionary = n.info_log[at]
+	if e.get("fake", false):
+		var quiet: bool = e.get("quiet", false) and not e.get("heard", false)
+		mind.shadow_hold_own_info(w, n, e, false)
+		change.call()
+		if not quiet:
+			mind.shadow_hold_own_info(w, n, e, true)
+		return
+	var known: bool = n.applied_info > at
+	if known:
+		n.ledger.erase(mind.info_eid(n.id, e))
+	change.call()
+	if known:
+		mind.apply_info(w, n, n, e, 1.0)
 
 
 ## Each morning, for every living holder and bluffer (World._day_gifts).
@@ -438,7 +501,53 @@ func on_public_claim(w, n, lines: Array, facts: Array, mind) -> void:
 
 
 func on_bluff_public(w, n, lines: Array, facts: Array, mind) -> void:
+	_clear_someone_lesser(w, n)
 	on_public_update(w, n, lines, facts, mind)
+
+
+## The player, already told the first two, asks again: that's asking outright.
+func answer_gift_custom(w, n, first_time: bool, tier: int, _lines: Array, _facts: Array, _mind, _night_name: Callable, _block_name: Callable) -> Dictionary:
+	if not first_time and tier >= 4 and holding(n) and first_untold(n) < 0:
+		release_held(w, n, "the Demonologist asked again", {"key": "asked"})
+	return {}
+
+
+## A bluffer coming out with its gift names, where it cleared someone good, one of little worth to the Demon: whoever is known
+## to hold a spent or harmless gift first, then someone who has claimed nothing (Michael, Dec 24). Chosen now, since on the
+## first night nobody had claimed.
+static func _clear_someone_lesser(w, n) -> void:
+	var at: int = first_untold(n)
+	if at < 0 or not n.info_log[at].get("clears_good", false):
+		return
+	var e: Dictionary = n.info_log[at]
+	var ids: Array = _bystanders_by_worth(w, n)
+	if ids.is_empty() or _worth(w, n, str(e.data.person)) <= _worth(w, n, ids[0]):
+		return
+	var was: String = str(e.data.person)
+	_change_own(w, n, at, func():
+		e.data["person"] = ids[0]
+		e["text"] = reading_text(w, e.data, holding(n)))
+	e["why"] = "evil fabrication: named %s, a good soul the Demon has little reason to kill, to look honest" % ids[0]
+	w.dlog.think(n.id, "lie", "Clears %s instead of %s: a good soul worth less to the Demon." % [w.by_id[ids[0]].name, w.by_id[was].name], {"lie": true, "why": e["why"]})
+
+
+## The good souls it could clear, those worth least to the Demon first; never evil's Demon frame.
+static func _bystanders_by_worth(w, n) -> Array:
+	var df: String = EvilFrames.frame(w, "demon")
+	var ids: Array = w.living_good().filter(func(m): return m != n and m.id != df).map(func(m): return m.id)
+	ids = w.shuffled(ids)
+	var worth: Dictionary = {}
+	for i in range(ids.size()):
+		worth[ids[i]] = [_worth(w, n, ids[i]), i]
+	ids.sort_custom(func(x, y): return worth[x] < worth[y])
+	return ids
+
+
+## What clearing this good soul would cost evil, by what the bluffer knows of their gift.
+static func _worth(w, n, id: String) -> float:
+	var Ev = load("res://sim/evil.gd")
+	var role: String = Ev.known_role(n, w.by_id[id])
+	return UNKNOWN_WORTH if role in ["", "none"] else Ev.public_claim_value(role, w.day)
 
 
 ## The kept fact keeps a claimed Gainsayer worth something to the Demon, once it has heard there's more
@@ -450,9 +559,9 @@ func kill_claim_spent(_w, n) -> bool:
 # ---------------------------------------------------------------- evil's bluff
 
 ## Made on the first night, from what evil knows (Beadle, Dec 24; adopted by Michael). The Minion fact is
-## always true: evil knows which Minions are in play. The burden is true whenever the Ill-Omened is on the
-## script, since evil knows who holds it; otherwise a guess, Delusional about half the time (always would give
-## bluffers away), and never a burden a teammate has claimed or means to claim. The person is mostly a trusted
+## always true: evil knows which Minions are in play. The burden is true when the Ill-Omened is in play, since evil
+## knows who holds it; when it's on the script but not in play, "nobody is Ill-Omened" about half the time (Michael, Dec 25);
+## otherwise a guess, Delusional about half the time (always would give bluffers away), and never a burden a teammate has claimed or means to claim. The person is mostly a trusted
 ## good soul, only sometimes the Demon (a Demon bluffing it can't name itself), never evil's Demon frame (no
 ## evil bluff clears it; Michael, Dec 12). It holds the burden back as often as a real one would.
 func generate_bluff_reading(w, n, _plan: Dictionary, _s: String, _mate, _asked: Array) -> Dictionary:
@@ -482,11 +591,12 @@ func generate_bluff_reading(w, n, _plan: Dictionary, _s: String, _mate, _asked: 
 		d.person = str(w.pick(trusted if not trusted.is_empty() else goods))
 		why = "named %s, a good soul %s, to look honest" % [d.person, "the town trusts" if not trusted.is_empty() else "of the town"]
 	n.dialogue_memory.erase(HELD)
+	var clears_good: bool = d.person != "" and not w.by_id[d.person].is_evil()
 	if _holds_back(w, n, d):
 		n.dialogue_memory[HELD] = {"secret": d.secret, "fake": true, "why": "kept back the burden it claimed to learn, as a real Gainsayer might"}
 		d.secret = ""
-		return {"entry": {"data": d, "text": reading_text(w, d, true), "holding": true}, "why": why}
-	return {"entry": {"data": d, "text": reading_text(w, d)}, "why": why}
+		return {"entry": {"data": d, "text": reading_text(w, d, true), "holding": true, "clears_good": clears_good}, "why": why}
+	return {"entry": {"data": d, "text": reading_text(w, d), "clears_good": clears_good}, "why": why}
 
 
 ## The burden a bluffer names: see generate_bluff_reading.
@@ -506,8 +616,12 @@ static func _bluff_secret(w, n) -> String:
 		if live == "ill_omened":
 			var others: Array = secs.filter(func(s): return s != "ill_omened")
 			return str(w.pick(others)) if not others.is_empty() else ""
+		# On the script but not in play, evil knows it: named about half the time, or always saying so would give the bluffer away
+		# (Michael, Dec 25). Otherwise a guess, at the risk of being wrong.
 		if "ill_omened" in secs:
-			return "ill_omened"
+			if secs.size() == 1 or w.chance(float(Tuning.Roles.GAINSAYER.bluff_omen_share)):
+				return "ill_omened"
+			secs = secs.filter(func(s): return s != "ill_omened")
 	if "delusional" in secs and w.chance(float(Tuning.Roles.GAINSAYER.bluff_delusional_share)):
 		return "delusional"
 	var rest: Array = secs.filter(func(s): return s != "delusional")
@@ -520,13 +634,18 @@ func bluff_alternatives(w, n, _plan: Dictionary, _s: String, _mate, entry: Dicti
 	var df: String = EvilFrames.frame(w, "demon")
 	var holding_now: bool = holding(n)
 	var out: Array = []
-	for b in bluff_bystanders(w, n):
+	var ids: Array = bluff_bystanders(w, n)
+	var worth: Dictionary = {}
+	for i in range(ids.size()):
+		worth[ids[i]] = [_worth(w, n, ids[i]), i]
+	ids.sort_custom(func(x, y): return worth[x] < worth[y])  # the least worth to the Demon first, as when it comes out
+	for b in ids:
 		if b == str(d.get("person", "")) or b == df:
 			continue
 		var d2: Dictionary = d.duplicate()
 		d2["person"] = b
-		var alt: Dictionary = {"data": d2, "text": reading_text(w, d2, holding_now)}
+		var alt: Dictionary = {"data": d2, "text": reading_text(w, d2, holding_now), "clears_good": true}
 		if holding_now:
 			alt["holding"] = true
 		out.append({"entry": alt, "why": "names %s instead" % b})
-	return cap_alternatives(w, out)
+	return out.slice(0, 6)  # few, as cap_alternatives, but in that order

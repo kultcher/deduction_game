@@ -160,14 +160,15 @@ What it chooses, and why, is in [storyteller.md](../design/storyteller.md#gainsa
 counter-claiming happens only when a Minion has copied a good person's claim on purpose: about 1 game in 20 per
 Minion (Quill's correction).
 - **The Minion fact is always true:** evil knows which Minions are in play.
-- **The burden fact is safe whenever the Ill-Omened is on the script** (found building it). Evil knows who the
-  Ill-Omened is, so it knows whether it's in play: if it is, evil names any other burden; if not, it names the
-  Ill-Omened itself.
+- **The burden fact is safe when the Ill-Omened is in play:** evil knows who holds it, and names any other burden. When it's on the script but
+  not in play, a bluffer says "nobody is Ill-Omened" about half the time, and otherwise guesses another burden, at the risk of being
+  wrong. Always saying it was a tell (Michael, Dec 25).
 - **Otherwise it's a guess,** wrong one time in three. It names Delusional about half the time, since always would
   give bluffers away, and never a burden a teammate has claimed or means to claim. It's settled on the first night,
   so the lie is fixed.
-- **The person is mostly a trusted good soul,** only sometimes the Demon. A Demon bluffing it can't name itself.
-  No evil bluff clears the Demon frame.
+- **The person is mostly a good soul of little worth to the Demon,** such as someone with a first-night gift (Michael, Dec 24), and only sometimes
+  the Demon. It's settled when the bluffer comes out, since nobody has claimed on the first night. A Demon bluffing it can't name itself. No evil
+  bluff clears the Demon frame.
 - **It holds back as often as a real one,** or holding back would prove someone good.
 
 **What catches it:** a real holder of the excluded burden; a later Gravedigger or Executor reading showing the
@@ -211,10 +212,14 @@ soul named 24%; Friendly, a good soul cleared 84% of the time against an even 71
 
 ## Telling a kept fact
 
-Checked each morning (`World._day_gifts`) and at the meeting before it speaks (`on_public_update`, and
-`on_bluff_public` for a bluffer). When a reason has come up, the fact becomes a reading of its own from the first
-night (`release_held`): "There was a third thing. I learned that nobody is Marked". The usual ways of sharing
-readings tell it from then on.
+- **For most reasons,** it's checked each morning (`World._day_gifts`) and at the meeting before it speaks (`on_public_update`, and
+  `on_bluff_public` for a bluffer).
+- **Asked outright** (the podium, a Call on, or the player asking again in private), **defending itself, and in its last words,** it's told there and
+  then (`tell_kept`), if the town, or the player, has heard there's a third thing.
+- **If nobody has heard the first two yet,** it joins them and all three are told at once.
+- **Otherwise it becomes a reading of its own** from the first night (`release_held`): "There was a third thing. I learned that nobody is Marked". It can
+  be told in private to someone who heard the first two (`Gifts.telling_key`).
+- **A bluffer who takes another gift** drops it (`drop_kept`).
 
 ## How others take it
 
@@ -238,26 +243,29 @@ readings tell it from then on.
   keeping something. Then its claim is worth half a claimed Seer's (`KILL_GAINSAYER_HELD_SHARE`), with no spent
   penalty.
 - **Taking it for Delusional:** evil judges a shared Gainsayer reading by the Minion and person facts, and by the
-  burden fact where the Ill-Omened is concerned (`FabricationCheck.believed_true`). One that cleared its Demon
+  burden fact where the Ill-Omened is concerned (`FabricationCheck.believed_true`), by who its Demon was that night, so a Scion that has
+  since risen doesn't make a true reading false. One that cleared its Demon
   falsely is taken for a Delusional soul's, so the Demon spares it (smarter evil 3.1).
-- **Bluffing it:** the person is the Demon 20% of the time, a teammate 10%, otherwise a good soul the town trusts
-  where there is one (`bluff_demon_share`, `bluff_mate_share`). The burden guess names Delusional 50% of the time
-  (`bluff_delusional_share`).
+- **Bluffing it:** the person is the Demon 20% of the time, a teammate 10%, otherwise someone good (`bluff_demon_share`, `bluff_mate_share`). When it comes
+  out, that someone is whoever it knows to hold a spent or harmless gift, then someone who has claimed nothing. The burden guess names Delusional 50% of
+  the time (`bluff_delusional_share`), and with the Ill-Omened on the script but not in play, the Ill-Omened 50% (`bluff_omen_share`).
+- **Framing whoever it named:** "not the Demon" makes them a poor Demon frame, but no worse a Minion frame. A Seer's "no" still counts against both.
 
 ## The values
 
 | Constant | Value | What it does |
 |---|---|---|
-| `Roles.GAINSAYER.friendly_weight` | 2.0 | Friendly's favoured options, against 1.0 for the rest *(proposed)* |
-| `Roles.GAINSAYER.hold_back_chance` | 0.35 | How often it keeps the burden back *(proposed)* |
-| `Roles.GAINSAYER.bluff_demon_share`, `bluff_mate_share` | 0.2, 0.1 | The bluff's person *(proposed)* |
+| `Roles.GAINSAYER.friendly_weight` | 2.0 | Friendly's favoured options, against 1.0 for the rest (Michael, Dec 25, to start) |
+| `Roles.GAINSAYER.hold_back_chance` | 0.35 | How often it keeps the burden back (Michael, Dec 25, to start) |
+| `Roles.GAINSAYER.bluff_demon_share`, `bluff_mate_share` | 0.2, 0.1 | The bluff's person (Michael, Dec 25, to start) |
+| `Roles.GAINSAYER.bluff_omen_share` | 0.5 | A bluffer saying "nobody is Ill-Omened" when it's on the script but not in play (Michael, Dec 25) |
 | `Roles.GAINSAYER.bluff_delusional_share` | 0.5 | A guessing bluffer naming Delusional (Beadle, adopted) |
 | `Roles.GAINSAYER.broken_person_good_share` | 0.25 | A good soul as a broken person fact, leaning evil (Michael) |
 | `Evil.KILL_GAINSAYER_HELD_SHARE` | 0.5 | Its worth while holding back, as a share of a claimed Seer's (Beadle, adopted) |
 | `Storyteller.SEER_BROKEN_WRONG` | 0.75 | A broken fact being wrong, shared with the other gifts |
 | `Storyteller.LEAN_SHARE` | 0.65 | A broken fact going the evil lean's way, on Spiteful too |
 
-**Tests:** `test_gainsayer` (41 checks), `test_gainsayer_judge` (23), and a case in `test_second_hand_readings`.
+**Tests:** `test_gainsayer` (42 checks), `test_gainsayer_town` (17), `test_gainsayer_judge` (23), and a case in `test_second_hand_readings`.
 
 ---
 
@@ -265,7 +273,6 @@ readings tell it from then on.
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | Tells a kept fact when asked outright, or in its last words | Neither: no path lets a reading out there today (last words tell no readings) | Beadle |
 | 2 | Its own lines, in all fifteen voices (approved, Dec 24) | Built for telling the reading, keeping one back, and each way the kept fact comes out (Michael, Dec 25). Not built: someone claiming the burden after it's been told, the claimant's objection and the Gainsayer's answer to it | Beadle, then Herald |
 | 3 | A broken reading, per fact, is wrong three times in four | No allowance of its own: a reading thought broken says nothing | Lantern |
 
