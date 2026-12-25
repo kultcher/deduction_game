@@ -31,7 +31,9 @@ func resolve_night() -> void:
 		C.role_def("sexton").try_toll(self, sexton, Mind)
 
 	var maniac = living_with_role("maniac")
-	var maniac_active: bool = (maniac != null and maniac.alive and not maniac.gift_broken() and not is_minion_suppressed())
+	var maniac_active: bool = maniac != null and night_killer() == maniac
+	if maniac_active and not evil_plan.is_empty():
+		evil_plan["maniac_nights"] = evil_plan.get("maniac_nights", []) + [day]   # the Demon was home: Evil.back_walking_claim
 
 	# The Poisoner strikes first, on every script and every night, then the Augur learns how close it came to evil that
 	# day, then the Demon chooses (Michael, Dec 23 and 24; the official night order, DESIGN.md "Night order"). So tonight's
@@ -744,7 +746,7 @@ func build_actor_trace(actor, v, slot: int = 0) -> Dictionary:
 		_:
 			return _build_locations_trace(actor, v, slot, used_keys, prev_loc_sets)
 
-## Who hunts tonight: an active Maniac (alive, unbroken, not under the Sexton's bell)
+## Who hunts tonight, asked here and nowhere else: an active Maniac (alive, unbroken, not under the Sexton's bell)
 ## hunts in the Demon's place; otherwise the Demon.
 func night_killer():
 	var maniac = living_with_role("maniac")
@@ -781,30 +783,33 @@ func _kill(v, by = null, trace_night: int = -1) -> void:
 		var maniac_second_trace: Dictionary = build_actor_trace(killer, v, 1)
 		case_traces.append(maniac_second_trace.duplicate(true))
 		traces.append(maniac_second_trace)
-	else:
-		# A passer's trace is tonight's walk; a delayed death's scene speaks of the visit night,
-		# whose walkers aren't kept, so it gets none (one crossing night per scene; Codex on #804).
-		if tn == day:
-			passers = night_walkers.filter(func(wk): return wk["id"] != killer.id and wk["id"] != v.id and v.home_block in wk.get("path", [wk["block"]]))
-		if not passers.is_empty() and chance(Tuning.Setup.EXTRA_TRACE_CHANCE):
-			var wk: Dictionary = pick(passers)
-			var passer = by_id[wk["id"]]
-			passer_actor_id = passer.id
-			var passer_trace: Dictionary = build_actor_trace(passer, v, 1)
-			case_traces.append(passer_trace.duplicate(true))
-			if chance(0.5):
-				traces = [passer_trace, killer_trace]
-			else:
-				traces = [killer_trace, passer_trace]
+	# A passer's trace is tonight's walk; a delayed death's scene speaks of the visit night,
+	# whose walkers aren't kept, so it gets none (one crossing night per scene; Codex on #804).
+	if tn == day:
+		passers = night_walkers.filter(func(wk): return wk["id"] != killer.id and wk["id"] != v.id and v.home_block in wk.get("path", [wk["block"]]))
+	if not passers.is_empty() and chance(Tuning.Setup.EXTRA_TRACE_CHANCE):
+		var wk: Dictionary = pick(passers)
+		var passer = by_id[wk["id"]]
+		passer_actor_id = passer.id
+		var passer_trace: Dictionary = build_actor_trace(passer, v, traces.size())
+		case_traces.append(passer_trace.duplicate(true))
+		if maniac_killed:
+			# At a Maniac's scene too (Michael, Dec 24), so it can hold three, in any order: nothing gives the pair away.
+			traces = shuffled(traces + [passer_trace])
+		elif chance(0.5):
+			traces = [passer_trace, killer_trace]
+		else:
+			traces = [killer_trace, passer_trace]
 	for idx in range(traces.size()):
 		traces[idx]["trace_slot"] = idx
 		traces[idx]["scene_trace_count"] = traces.size()
-		if idx == 1:
+		if idx >= 1:
+			var nth: String = "A second" if idx == 1 else "A third"
 			var ptxt: String = str(traces[idx].get("scene_prose", ""))
 			if ptxt.begins_with("Near the body, "):
-				traces[idx]["scene_prose"] = "A second detail catches your eye: " + ptxt.trim_prefix("Near the body, ")
+				traces[idx]["scene_prose"] = "%s detail catches your eye: " % nth + ptxt.trim_prefix("Near the body, ")
 			elif ptxt.begins_with("Near the body "):
-				traces[idx]["scene_prose"] = "A second detail catches your eye: you also notice " + ptxt.trim_prefix("Near the body ")
+				traces[idx]["scene_prose"] = "%s detail catches your eye: you also notice " % nth + ptxt.trim_prefix("Near the body ")
 	var why = "Scene trace (%s / %s) generated from %s." % [killer_trace.trace_family, killer_trace.trace_subtype, killer.name]
 	if passer_actor_id != "":
 		why += " Extra trace added by passing night-walker %s." % by_id[passer_actor_id].name
