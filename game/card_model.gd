@@ -217,7 +217,7 @@ static func with_late_beside(cards: Array) -> Array:
 	return out
 
 ## What ties the two cards of one reading together, for tooltips, lists and the profile; "" for any other card.
-## DRAFT wording, for Michael.
+## Wording approved by Michael, Dec 25.
 const LATE_TAB = "kept back"
 static func late_note(card: Dictionary) -> String:
 	if card.get("late", false):
