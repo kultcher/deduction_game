@@ -117,9 +117,13 @@ A gift that's poisoned or Delusional on the morning it reads goes wrong like thi
 - **Usually** (no evil lean): three times in four, the list has one role swapped, a real one missing and a false one in its place. Otherwise the list is true. That matches the
   other broken gifts, so nobody who learns it was broken knows exactly what's wrong (Quill).
 - **Leaning evil:** it goes wrong the way an evil bluffer would lie, to implicate someone evil is framing or to support a bluff. For example, it leaves out a reader evil is
-  framing, or adds the role a teammate claims.
-- **It has to stay believable, either way.** If the list has more than one role, at least one is correct. *(Proposed, from that rule: someone who died at night still has a
-  killer on their list, since a list without one would be plainly wrong.)*
+  framing, or adds the role a teammate claims. When there's such a lie to tell, it's always told. When there isn't, the list is wrong three times in four, as usual (Quill, following
+  the Surveyor and Registrar).
+- **It has to stay believable, either way.** If the list has more than one role, at least one is correct. *(Proposed, from that rule, with Quill:)*
+  - someone who died at night always has a killer on their list, since a list without one would be plainly wrong;
+  - if the killer is the only role on it, a wrong list keeps them and adds a false role beside them;
+  - if nothing is on it, a wrong list just adds a false role;
+  - a second killer is never added, since that would suggest a Maniac who may not exist.
 - **The alignment** can be wrong too.
 
 ## A Marked person
