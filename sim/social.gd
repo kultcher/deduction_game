@@ -26,7 +26,7 @@ static func has_news(w, n) -> bool:
 				return true
 		return false
 	for e in n.info_log:
-		if not e["shared"]:
+		if not e["shared"] and not Gifts.withdrawn(e):
 			return true
 	# Early on, an unclaimed gift no trusted friend has heard about is news too (M1).
 	if w.day <= Tuning.Social.ROLE_NEWS_LAST_DAY and not n.claim_public and _my_role(w, n) != "" and not _gift_told_a_friend(w, n):
@@ -108,7 +108,7 @@ static func _pick_item(w, s, l):
 		var sg_op: String = Evil.EvilFrames.push_target(w, false, s.id)
 		Evil.recheck_lies(w, s)
 		for e in s.info_log:
-			if e.get("fake", false) and not e["shared"] and not e.get("quiet", false) and not _told(s, l, "reading:%d:%s" % [e["day"], e["role"]]):
+			if e.get("fake", false) and not e["shared"] and not Gifts.withdrawn(e) and not e.get("quiet", false) and not _told(s, l, "reading:%d:%s" % [e["day"], e["role"]]):
 				# On the gift's own timing, as a real holder would tell it (a faked Sexton toll waits
 				# for the bell to wear off; Codex on #741). Every other gift may tell at once.
 				var rr: String = str(e.get("role", ""))
@@ -139,7 +139,7 @@ static func _pick_item(w, s, l):
 			var key = "reading:%d:%s" % [e["day"], e["role"]]
 			if C.has_role_def(str(e.get("role", ""))) and not C.role_def(str(e.get("role", ""))).may_share_reading(w, s, e):
 				continue
-			if not e["shared"] and not _told(s, l, key) and not Burdens.withholds_for_beloved(w, s, e) and not load("res://sim/scripted_case.gd").holds_readings(w, s):
+			if not e["shared"] and not Gifts.withdrawn(e) and not _told(s, l, key) and not Burdens.withholds_for_beloved(w, s, e) and not load("res://sim/scripted_case.gd").holds_readings(w, s):
 				var wgt = _reading_weight(s, priv, bond) * unclaimed_mult
 				cands.append([wgt, {"kind": "reading", "entry": e, "about": "", "from": s.id, "key": key}])
 		if not s.secret.is_empty() and not l.known_secrets.has(s.id):
@@ -302,7 +302,7 @@ static func _pick_item(w, s, l):
 	if not s.is_evil():
 		var dead_keys := {}
 		for h in s.hearsay:
-			if h.get("public", false) or h.get("anon", false) or str(h.get("kind", "")) != "reading" or not w.by_id.has(str(h.get("from", ""))):
+			if h.get("public", false) or h.get("anon", false) or str(h.get("kind", "")) != "reading" or Gifts.withdrawn(h.get("entry", {})) or not w.by_id.has(str(h.get("from", ""))):
 				continue
 			var src = w.by_id[str(h["from"])]
 			if src.alive or src.id == l.id or dead_keys.has(h["key"]):
@@ -329,7 +329,7 @@ static func _pick_item(w, s, l):
 					{"kind": "reading", "entry": ie, "about": "", "from": dsrc.id, "key": ikey, "relay": true, "late": true, "lie": true,
 						"via": dsrc.id, "day_heard": int(inv.get("drawn", w.day)), "public": false}])
 	for h in s.hearsay.slice(-4):
-		if h.get("public", false) or h["from"] == l.id or h.get("about", "") in [s.id, l.id] or h["kind"] in ["secret", "day_sighting", "meeting", "unease", "role_hint", "role_claim"]:
+		if h.get("public", false) or h["from"] == l.id or Gifts.withdrawn(h.get("entry", {})) or h.get("about", "") in [s.id, l.id] or h["kind"] in ["secret", "day_sighting", "meeting", "unease", "role_hint", "role_claim"]:
 			continue
 		if str(h.get("kind", "")) == "player_word" and str(h.get("via", "")) == l.id:
 			continue
