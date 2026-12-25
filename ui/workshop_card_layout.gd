@@ -257,9 +257,14 @@ static func evidence_layout(m, id: String) -> Dictionary:
 		y += ceili(eligible.size() / 5.0) * (m.FACE_R * 2 + 16) + 8.0
 	elif card.kind == "report" and role == "coroner":
 		var ex_t: String = Solver.person_name(m.model.view, str(card.data.get("target", "")))
-		var ex_lbl: String = ("Charge: %s" % ex_t) if card.data.get("assigned", false) else ("%s was %s" % [ex_t, C.role_name(str(card.data.get("role", "")))])
-		els.append({"t": "label", "at": Vector2(16, y + 14), "text": ex_lbl})
-		y += 26.0
+		# The card's own words give the side, or whom it chose. A reading of one role is the Executor's shape, which evil's bluff still has.
+		if str(card.data.get("role", "")) != "":
+			els.append({"t": "label", "at": Vector2(16, y + 14), "text": "%s was %s" % [ex_t, C.role_name(str(card.data.role))]})
+			y += 26.0
+		# Every role whose ability chose them, a line each.
+		for r in card.data.get("roles", []):
+			els.append({"t": "label", "at": Vector2(42, y + 14), "text": C.role_name(str(r)), "icon": CanvasSkin.tex("ui/roles/" + str(r), 0.05)})
+			y += 24.0
 	elif card.kind == "report" and role == "monitor":
 		var b_name: String = C.block_name(str(card.data.get("block", "")))
 		var mon_lbl: String = ""
@@ -346,8 +351,8 @@ const GIFT_NOTES := {
 	"veteran": "This claims the first survived Demon attack and the block the attacker came from. If the report is sound, the attacker lives on that block.",
 	"martyr": "The Martyr declared to die in this person's place, but the town hanged this person all the same. If the gift was sound, they're evil or Marked.",   # approved by Michael, Dec 23
 	"sexton": "A healthy toll suppresses all minion abilities until the next night. Townsfolk gifts continue. Hearing or claiming the bell alone does not establish that the gift worked.",
-	"coroner": "Names the deceased charge's role the morning after they died. An evil-role result can also come from a good Marked person.",
-	"coroner_charge": "Records the Coroner's case-start charge; consistency requires any later death reading from this Coroner to name the same person.",
+	"coroner": "Gives the dead person's side, and every role whose ability chose them while they lived. A role left off either never chose them, or never worked when it did. A good Marked person can read as evil.",
+	"coroner_charge": "Whom this Coroner says they chose, told before that person died. A real Coroner's reading will be about the same person.",
 	"registrar": "Checks whether the named person holds one of the three roles on the slate (Marked can falsely match a minion role on the slate).",
 	"registrar_slate": "Lists the three script roles on this Registrar's slate; at least one is in play if the Registrar is good and healthy.",
 	"monitor": "Learns the role of someone who walked abroad on their home block, or that no one walked by their house (Marked can register as an evil role).",

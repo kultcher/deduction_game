@@ -188,6 +188,14 @@ const LINES = {
 	"gainsayer_minion": "Of all the horrors that might have found us, here's one that hasn't: there's no {minion} in this town.",
 	"gainsayer_burden": "There are terrible burdens a soul might carry, but not that one. No one here is {burden}.",
 	"gainsayer_person": "The Demon could be almost anyone! But not {person}. That much I learned on the first night.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "Swear you'll keep it close! I chose {target}. If they die, I'll see every gift that ever fell upon them, heaven help me!",
+	"coroner_wont_say": "Don't make me say who! If the Demon hears of it, it'll slip past them to some other poor soul, and I'll have learned nothing at all!",
+	"coroner_good": "{target} was good, heaven rest them!",
+	"coroner_evil": "{target} was evil, all this time, right there among us!",
+	"coroner_list": "And I saw every gift that fell upon them: {roles}!",
+	"coroner_none": "And no gift ever fell upon them, not a single one!",
+	"coroner_off_list": "{claimant} swears they read {target}, but I saw no {role}'s gift upon them! Something's not right, I tell you!",
 	"day_only_here": "None save the souls standing right beside us!",
 	"day_you_were_there": "You were there! You stood among us! Heavens, what has befallen your memory?",   # Michael, Dec 22
 	"duty_warden": "Barring {target}'s door with my own trembling frame against the fiend!",

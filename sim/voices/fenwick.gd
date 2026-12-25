@@ -207,6 +207,14 @@ const LINES = {
 	"gainsayer_minion": "You can strike one name off the list of horrors: there's no {minion} in this town!",
 	"gainsayer_burden": "Here's a curious bit of news: nobody here is {burden}. Not one of us!",
 	"gainsayer_person": "Would you like to know who isn't the Demon? {person}! What else they may be, I couldn't tell you.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "A secret, my friend: I've chosen {target}! If their tale ends too soon, I'll learn every gift that had a part in it.",
+	"coroner_wont_say": "I've chosen, but the name stays in the wings! If the Demon learns whose ending I'm waiting for, it'll write a different one, and I'll have no tale to tell.",
+	"coroner_good": "{target} was good, a true heart to the last!",
+	"coroner_evil": "{target} was evil, for all the fine show they gave us!",
+	"coroner_list": "And these gifts had a part in their tale: {roles}.",
+	"coroner_none": "And no gift ever had a part in their tale. Not so much as a walk-on!",
+	"coroner_off_list": "{claimant} says they read {target}? Then somebody's missing from my cast, because there's no {role} in it!",
 	"day_only_here": "Only the good company you see right before you!",
 	"day_you_were_there": "And who should be there beside me but you! Was my company so dull?",   # Michael, Dec 22
 	"duty_warden": "Standing sentinel at {target}'s door beneath the stars!",

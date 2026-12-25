@@ -189,6 +189,14 @@ const LINES = {
 	"gainsayer_minion": "There's no {minion} among us. If someone tells you there is, one of us is wrong.",
 	"gainsayer_burden": "No one here is {burden}. If anyone claims to be, start with them.",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. They may still be a minion; I can't rule that out.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "For your ears only: I chose {target}. If they die, I learn their side, and every role that chose them. Now you can vouch for me.",
+	"coroner_wont_say": "I've made my choice. If I name them now, the Demon knows whom to leave alone, and I learn nothing.",
+	"coroner_good": "I examined {target}. They were good.",
+	"coroner_evil": "I examined {target}. They were evil.",
+	"coroner_list": "The roles that chose them were these: {roles}.",
+	"coroner_none": "No role ever chose them. That tells us something too.",
+	"coroner_off_list": "{claimant} claims {a_role}'s reading of {target}. No working {role} ever chose {target}. Either the gift was broken, or the claim is.",
 	"day_only_here": "No one outside the people visibly present here.",
 	"day_you_were_there": "You were there as well. Are you checking my account, or your own memory?",   # Michael, Dec 22
 	"duty_warden": "Assigned to {target}'s door on Warden coverage.",

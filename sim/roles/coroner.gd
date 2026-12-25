@@ -79,7 +79,11 @@ func short_text(d: Dictionary, _src: String, nm: Callable) -> String:
 	if d.get("assigned", false):
 		return "Chose %s" % who
 	var roles: Array = d.get("roles", [])
-	return "%s: %s%s" % [who, str(d.get("align", "side not told")), "; nothing chose them" if roles.is_empty() else "; " + ", ".join(PackedStringArray(roles.map(func(r): return content().role_name(r))))]
+	var by: String = ", ".join(PackedStringArray(roles.map(func(r): return content().role_name(r))))
+	if not d.has("align"):
+		return "%s: %s" % [who, "chosen by " + by if by != "" else "nothing chose them"]
+	# Their side first, and the list in small type below ("\n"). DRAFT wording, for Michael.
+	return "%s was %s,\n%s" % [who, str(d.align), "chosen by " + by if by != "" else "and nothing chose them"]
 
 
 func _chosen_text(tgt_name: String, chosen: int) -> String:
@@ -98,6 +102,27 @@ func _reading_text(tgt_name: String, d: Dictionary) -> String:
 		var listed: String = names[0] if names.size() == 1 else "%s and %s" % [", ".join(PackedStringArray(names.slice(0, -1))), names[-1]]
 		parts.append("%s had chosen %s" % [listed, "them" if d.has("align") else tgt_name])
 	return "I learned that " + ", and that ".join(PackedStringArray(parts))
+
+
+## As its teller says it (Michael, Dec 25; docs/design/coroner_lines.md), or "" for the plain words: a reading without a side, or in the
+## Executor's shape, which evil's bluff still has.
+func voiced_reading(w, n, e: Dictionary, _audience: String) -> String:
+	var d: Dictionary = e.get("data", {})
+	if not w.by_id.has(str(d.get("target", ""))):
+		return ""
+	var roles: Array = d.get("roles", [])
+	var slots: Dictionary = {"target": w.by_id[str(d.target)].name, "roles": ", ".join(PackedStringArray(roles.map(func(r): return content().role_name(r))))}
+	if d.get("assigned", false):
+		return _voice(n, "coroner_chose", slots) if d.has("chosen") else ""
+	if not str(d.get("align", "")) in ["good", "evil"] or not d.has("roles"):
+		return ""
+	var side: String = _voice(n, "coroner_" + str(d.align), slots)
+	var list: String = _voice(n, "coroner_none" if roles.is_empty() else "coroner_list", slots)
+	return side + " " + list if side != "" and list != "" else ""
+
+
+static func _voice(n, key: String, slots: Dictionary) -> String:
+	return load("res://sim/dialogue.gd").voice_line(n.id, key, "", slots)
 
 
 # ---------------------------------------------------------------- choosing

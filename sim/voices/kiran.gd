@@ -188,6 +188,14 @@ const LINES = {
 	"gainsayer_minion": "If it's the {minion} you're after, I'll save you the trouble: there isn't one here.",
 	"gainsayer_burden": "Is anyone here {burden}? No. And there aren't many questions I'll answer so quickly.",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. I'd not read any more into it than that, tempting as it is.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "I'll show you one card: I chose {target}. If they die, I'll see every gift that was played on them.",
+	"coroner_wont_say": "I've placed my bet, but I won't say on whom. Once the Demon knows, it'll never play into my hand.",
+	"coroner_good": "{target} was good.",
+	"coroner_evil": "{target} was evil, and hid it rather well.",
+	"coroner_list": "And these are the gifts that were played on them: {roles}.",
+	"coroner_none": "And nobody ever played a gift on them. I found that interesting.",
+	"coroner_off_list": "{claimant} says they read {target}. Curious. I've seen what was played on them, and there was no {role} in it.",
 	"day_only_here": "Only the charming crowd standing right here.",
 	"day_you_were_there": "And so were you. Here I thought I'd made an impression.",   # Michael, Dec 22
 	"duty_warden": "Playing doorkeeper at {target}'s threshold, as a good Warden should.",

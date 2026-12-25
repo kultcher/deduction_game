@@ -189,6 +189,14 @@ const LINES = {
 	"gainsayer_minion": "There's no {minion} among us, love. That's one worry we can all put down.",
 	"gainsayer_burden": "No one here is {burden}, love. That's what I learned the first night.",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. I can't promise you more about them than that.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "I've chosen {target}, love. If the worst should happen, I'll learn who had an eye on them. Remember I told you, won't you?",
+	"coroner_wont_say": "I've made my choice, dear, but I'd best not say whose name it is. If word reached the Demon, it would pass them by. A mercy for them, but then I'd have nothing to tell you.",
+	"coroner_good": "{target} was good, bless them.",
+	"coroner_evil": "I'm sorry to say it, but {target} was evil.",
+	"coroner_list": "And these are the gifts that touched them while they lived: {roles}.",
+	"coroner_none": "And no gift ever touched them, kind or cruel. Not one.",
+	"coroner_off_list": "{claimant} says they read {target}, but I found no {role}'s touch on them. I'd like to know why that is.",
 	"day_only_here": "Only the folks standing right here with us.",
 	"day_you_were_there": "But you were there with me, dear! Has it slipped your mind?",   # Michael, Dec 22
 	"duty_warden": "Standing watch outside {target}'s door so they could sleep safe.",

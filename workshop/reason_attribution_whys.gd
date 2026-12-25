@@ -188,6 +188,8 @@ static func _report_why_pair(view: Dictionary, card: Dictionary, pid: String, se
 				"%s reading on that day's first nomination pointed at them" % third_poss,
 			]
 		"coroner":
+			if data.has("align"):
+				return ["%s Coroner reading called them %s" % [own_poss, str(data.align)], "%s Coroner reading called them %s" % [third_poss, str(data.align)]]
 			var e_role: String = C.role_name(str(data.get("role", "")))
 			return [
 				"%s Coroner reading named them the %s" % [own_poss, e_role],
