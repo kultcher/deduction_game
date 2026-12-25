@@ -1,7 +1,7 @@
 ## The Poisoner and the Demon working together (Michael, Dec 24).
 ##   - Evening meetings (approved by Michael, Dec 25): when there's something to plan, they go to the same place in the evening on purpose and talk.
 ##     With a Hexer, that's until the Poisoner has heard where today's hex was laid. With any other Demon, it's any evening someone good claims a gift
-##     worth acting on, even if both know of it already: they talk again to plan the night. It goes through the ordinary conversations (World._pre_pair, _post_pair), so it's one the player can see, or one anyone
+##     worth acting on, even if both know of it already: they talk again to plan the night (Michael, Dec 25). It goes through the ordinary conversations (World._pre_pair, _post_pair), so it's one the player can see, or one anyone
 ##     else there can report; and it's their one private talk of the day.
 extends RefCounted
 
