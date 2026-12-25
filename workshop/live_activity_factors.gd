@@ -870,6 +870,11 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 	# know they'd been watched. Counted in, it made the invented vouch as unlikely as an honest one,
 	# and 5 of 17 disproved vouches made their liar look more honest (Michael, Dec 22: fix it).
 	var disproved: Dictionary = _disproved_vouches(view, checked)
+	# And what the person had said of their own night, where a teller then says they never left home: an evil one
+	# has heard the walk claimed, and picks this lie because of it. Counted in, the claim made the invented word as
+	# unlikely as an honest one, so one liar convicted a true walker and looked better for it (Michael, Dec 24:
+	# "Suspecting both seems ideal").
+	_answered_walks(checked, disproved)
 	# Own-face rules read own_faces/share_told/face_told/says_there (PR #1340); keep one copy
 	# of those rules in GDScript (Lantern on #1338).
 	var has_own_face: bool = float(env.get("face", {}).get("share", 0.0)) > 0.0 and cards.any(func(c): return str(c.get("kind", "")) == "own_face" and not bool(c.get("quoted", false)))
@@ -1386,6 +1391,40 @@ static func _disproved_vouches(view: Dictionary, cards: Array) -> Dictionary:
 				var k: String = "%s:%s" % [who, teller]
 				out[k] = out.get(k, []) + [str(c.get("id", ""))]
 	return out
+
+
+## Adds to `into`, {"subject:teller": [card ids]}, what a person had said that puts them out at night, for each teller who
+## then says they stayed in on a night the person had told of a walk: the night's own account, and the claims of a gift that
+## walks. Said before the teller's word, or at the same meeting. Not a word a Medium passes on from the dead.
+static func _answered_walks(cards: Array, into: Dictionary) -> void:
+	for v in cards:
+		if str(v.get("kind", "")) != "alibi" or v.get("quoted", false) or v.get("known_self", false) or v.has("relay_source"):
+			continue
+		var who: String = str(v.get("subject", ""))
+		var teller: String = str(v.get("source", ""))
+		if who == "" or teller == who:
+			continue
+		var said: int = Chronology.tick(Chronology.statement_time(v))
+		var own: Array = cards.filter(func(c): return str(c.get("source", "")) == who and not c.get("quoted", false) and not c.has("relay_source") \
+			and Chronology.tick(Chronology.statement_time(c)) <= said and _own_walk(c, who))
+		if not own.any(func(c): return str(c.get("kind", "")) != "claim" and int(c.get("night", -1)) == int(v.get("night", -2))):
+			continue
+		var k: String = "%s:%s" % [who, teller]
+		for c in own:
+			var id: String = str(c.get("id", ""))
+			if not id in into.get(k, []):
+				into[k] = into.get(k, []) + [id]
+
+
+## Whether `c`, `who`'s own word, puts them out at night: a gift that walks, claimed or its night's account, or an outing they owned to.
+static func _own_walk(c: Dictionary, who: String) -> bool:
+	match str(c.get("kind", "")):
+		"claim", "report":
+			var role: String = str(c.get("role", ""))
+			return _move_role_code(role) != 6 and bool(C.ROLES.get(role, {}).get("night_walk", false))
+		"sighting":
+			return who in c.get("subjects", [c.get("subject", "")])
+	return false
 
 
 ## A Monitor's "no one walked by my house", which the movement model scores for everyone but
