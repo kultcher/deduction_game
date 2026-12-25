@@ -42,7 +42,7 @@ review breaks their workflow.
 | **Artisan** (art assets, under Limner) | Puppet layers cut from portraits, Blender paper models and renders, and their tools (`tools/art/papercraft/`). Presentation only; doesn't edit `ui/`. | Takes work from Limner or Michael; Limner reviews its PRs before Bailiff. |
 | **Vicar** (design) | Design discussion, `DESIGN.md`, `docs/design/` proposals. Writes no game code. | Records Michael's design decisions. |
 | **Dot** (docs upkeep) | Keeps `DESIGN.md` and `TUNING_NARRATIVE.md` true to the code. Markdown only; never records open work as finished. Branches: `dot/<topic>`. | Updates those docs with what has shipped, after each batch of merges. |
-| **Coroner** (per playtest) | Playtest review (`docs/playtests/<seed>.md`). Changes no game code. | Routes bugs and balance findings. |
+| **Assessor** (per playtest; "Coroner" until Dec 25, 2026) | Playtest review (`docs/playtests/<seed>.md`). Changes no game code. | Routes bugs and balance findings. |
 | **Tally** (on request) | Balance sweeps and analysis. | Shares sweep analysis context. |
 | **Steward** (scheduled) | Maintenance sweeps on Monday mornings (`docs/maintenance/<date>.md`; Michael, Dec 16: the Thursday run is off). | Flags doc/code hygiene issues. |
 

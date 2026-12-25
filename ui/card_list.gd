@@ -38,9 +38,10 @@ func _context_input(ev: InputEvent) -> void:
 const C = preload("res://sim/content.gd")
 const UITheme = preload("res://ui/theme.gd")
 const MurderTag = preload("res://ui/murder_tag.gd")
+const TakenBack = preload("res://ui/taken_back.gd")
 
 const KIND_LABELS = {"ward": "Ward", "scorched_sigil": "Scorched sigil", "info": "Reading", "deduction": "Theory", "alibi": "Alibi", "home": "Home", "haunt": "Haunt",
-	"conversation": "Talk", "accusation": "Accusation", "case": "Case"}
+	"conversation": "Talk", "accusation": "Accusation", "case": "Case", "claim_withdrawn": "Claim taken back"}
 
 ## Easier to read than the raw card: a proportional font, more space between rows.
 func readable(size: int = 15) -> void:
@@ -71,7 +72,7 @@ static func line_for(c: Dictionary, w = null) -> String:
 		if c.get("withdrawn", false):
 			history.append("taken back on day %d" % int(c.get("withdrawn_day", 0)))
 	var revision = " (" + "; ".join(PackedStringArray(history)) + ")" if not history.is_empty() else ""
-	return "#%d  %s · %s%s%s" % [c["n"], label, c.get("text", ""), revision, also]
+	return "#%d  %s · %s%s%s%s" % [c["n"], label, c.get("text", ""), revision, TakenBack.note(w, c), also]
 
 static func _name_of(id: String) -> String:
 	for n in C.CAST:

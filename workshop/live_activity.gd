@@ -66,6 +66,11 @@ static func _factors_dispatch(view: Dictionary, cards: Array, value: Dictionary)
 		input.append({"faces_end": [view.faces_end, view.get("faces_after", 0.0)]})  # no stolen face once the Changeling is known dead
 	# The sighting contests read which sightings are the listener's own (_disproved_vouches).
 	input.append({"listener": str(view.get("own_home", {}).get("self", ""))})
+	if Maniac.possible(view):
+		input.append({"maniac": Maniac.signature(view, cards), "demons": view.get("script_demons", [])})
+	var when: Array = told_when(cards)
+	if not when.is_empty():
+		input.append({"told_when": when})  # whether a walk was told before a neighbour denied it (_answered_walks)
 	# The order the cards came in: the factor build reads the whole list, and its sums follow
 	# that order, so the same cards in another order can score a last bit apart. Keyed on the
 	# movement cards alone, a hit could return the other order's factor, and beliefs then

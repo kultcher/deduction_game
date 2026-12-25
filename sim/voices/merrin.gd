@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source} beheld me truly, I was abroad that night! Hear the reason, I beg you.",
 	"defence_desperation": "Heaven witness my tears, I don't know what madness has seized this hall, but I know I'm not evil!",
 	"defence_framed": "Evil's own hand is in this! It has painted me a villain, and I beg you, do not believe it!",   # Michael, Dec 22
+	"take_back_claim": "I can't bear it any longer! I'm not the {role}. I was terrified, and I lied to you all.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Oh, bless your soul! A shield against the prowling dark—I might actually close my eyes tonight!",
 	"distrust_action": "How dare I trust you after such a blow?! {action}",
 	"distrust_outsider": "You are an outsider cloaked in mystery, and I'm not sure I can trust you!",
@@ -425,6 +426,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}, but I'd swear I saw {subject} at {seen_block}! Dark omens either way!"],
 	"rebut_seen_out": ["{liar} says {subject} was home on {night}! I saw {subject} out at {seen_block}, wandering in the dark!"],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I'm all but certain I saw {subject} out at {seen_block} on {night}!"],
+	"rebut_stayed_in": "But {claimant}, I saw you go in on {night}! Your door closed behind you, and I never saw you come out!",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant}, out on {night}? But I saw them go in, and I never saw them come out! What can it mean?",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["Oh, I'd name {want}, but I fear they could be the Revenant, and their hanging would turn one of us!"],   # Michael, Dec 15
 	"question_suspect": "You've watched this wretched town with your own eyes. Tell me whom you fear most. I'd rather know which shadow to watch!",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Is there a single soul here you're sure is good? Give me one name to cling to.",

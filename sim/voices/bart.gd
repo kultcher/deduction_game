@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source}'s right. I was out. Here's why.",
 	"defence_desperation": "Don't know what's going on, but I'm not evil.",
 	"defence_framed": "I'm being framed. Don't fall for it.",   # Michael, Dec 22
+	"take_back_claim": "I'm not the {role}. I said I was. I was afraid.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Obliged. I'll sleep easier for it.",
 	"distrust_action": "I don't trust you. {action}",
 	"distrust_outsider": "You're an outsider, I'm not sure I can trust you.",
@@ -419,6 +420,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. I'd swear I saw {subject} at {seen_block} that night."],
 	"rebut_seen_out": ["{liar} says {subject} stayed home on {night}. Didn't. I saw {subject} at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["Think I saw {subject} out at {seen_block} on {night}. Not home."],
+	"rebut_stayed_in": "{claimant}. Saw you go in on {night}. Never saw you come out.",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant} says out, on {night}. I saw them go in. Didn't see them leave.",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I'd name {want}. Could be the Revenant, though, and then the rope turns one of us."],   # Michael, Dec 15
 	"question_suspect": "You've watched this town. Who do you suspect?",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Anyone you're sure of?",

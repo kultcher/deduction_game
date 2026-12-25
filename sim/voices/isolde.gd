@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source} isn't wrong, I was out that night. Please, let me explain.",
 	"defence_desperation": "Please, I don't know why suspicion has fallen on me, and I'm terrified, but I know I'm not evil!",
 	"defence_framed": "Please, someone evil wants me blamed for this. Don't let them use you to hang me.",   # Michael, Dec 22
+	"take_back_claim": "Please don't be angry. I'm not the {role}. I was so frightened, and I said what I thought would keep me safe.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Oh, thank you, truly! Just knowing you're watching over me helps me breathe a little easier.",
 	"distrust_action": "Please understand why I'm frightened to trust you—{action}",
 	"distrust_outsider": "You're an outsider, forgive me, and I'm not sure I can trust you yet.",
@@ -421,6 +422,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["I think I saw {subject} at {seen_block} on {night}. Maybe it was dark, but I think so."],
 	"rebut_seen_out": ["{liar} says {subject} was home on {night}, but I saw {subject} out at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I'm almost sure I saw {subject} out at {seen_block} on {night}. I don't want to cause trouble."],
+	"rebut_stayed_in": "{claimant}, I don't want to quarrel, but I saw you go in on {night}. I never saw you come out.",   # Michael, Dec 24
+	"stayed_in_doubt": "I don't like to say it, but {claimant} says they were out on {night}. I saw them go in, and I didn't see them come out.",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["Forgive me, I would name {want}, but I fear they could be the Revenant, and their hanging would turn one of us."],   # Michael, Dec 15
 	"question_suspect": "I hate to ask it… but who do you suspect most? I'd rather hear it from you than from a nomination.",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Is there anyone you're sure is good? I'd feel so much safer knowing whom I can lean on.",

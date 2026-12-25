@@ -25,6 +25,7 @@ const TABS = ["About", "Their claims", "About them"]
 const EMPTY_PROMPT = "Choose someone"   # the name list, before anyone is chosen
 const TraitBars = preload("res://ui/trait_bars.gd")
 const PlaceStrip = preload("res://ui/place_strip.gd")
+const TakenBack = preload("res://ui/taken_back.gd")
 
 var g
 var state
@@ -511,7 +512,7 @@ func _render_entries(cards: Array, id: String) -> void:
 		# One bullet per entry, so each card reads as its own item (playtest 73956; Michael, Dec 21).
 		_append_profile("\n• %s " % CardModel.time_label(t), {"base_color": Color("8a7a5a"), "opacity": opacity})
 		body.push_meta("card:%d" % c["n"])
-		_append_profile("#%d %s" % [c["n"], c.get("text", "")], {"base_color": Color("7a1f1a") if c.get("kind", "") == "deduction" else UITheme.color("ink"),
-			"opacity": opacity, "role_context": c.get("kind", "") == "claim"}, c["n"])
+		_append_profile("#%d %s%s" % [c["n"], c.get("text", ""), TakenBack.note(g.w, c)], {"base_color": Color("7a1f1a") if c.get("kind", "") == "deduction" else UITheme.color("ink"),
+			"opacity": opacity, "role_context": c.get("kind", "") in ["claim", "claim_withdrawn"]}, c["n"])
 		body.pop()
 		_append_profile(" (%s)" % ", ".join(PackedStringArray(heard)), {"base_color": Color("8a7a5a"), "font_size": 14, "opacity": opacity})

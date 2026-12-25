@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "Yep, {source} saw right, I was out! Here's the thing, though.",
 	"defence_desperation": "Look, I don't know why everyone's looking at me, but I know I'm not evil!",
 	"defence_framed": "It's a frame-up! Evil wants me gone, so don't help it!",   # Michael, Dec 22
+	"take_back_claim": "Got to say this. I'm not the {role}. Never was. Got scared and said it. Sorry!",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Wait, seriously? Awesome! I'll sleep way easier tonight, thanks!",
 	"distrust_action": "Hold on, I don't trust you after that! {action}",
 	"distrust_outsider": "Look, you're an outsider, I'm not sure I can trust you yet.",
@@ -420,6 +421,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["{claim_block}? Pretty sure I saw {subject} at {seen_block}!"],
 	"rebut_seen_out": ["Home? No! Saw {subject} out at {seen_block} on {night}!"],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["Think {subject} was out at {seen_block} on {night}. Not home!"],
+	"rebut_stayed_in": "Out? I saw you go in on {night}, {claimant}! Never saw you come out!",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant} says they were out on {night}? I saw them go in! Didn't see them come out!",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I'd name {want}! Except they could be the Revenant, and then hanging them turns one of us. No thanks!"],   # Michael, Dec 15
 	"question_suspect": "Right, you've been watching. Who's top of your list?",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Anyone you're sure about? Good, I mean. Need someone to back.",

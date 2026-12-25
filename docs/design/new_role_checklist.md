@@ -106,7 +106,7 @@ A role starts `status = "experimental"`: offered on scripts, marked as such. It 
 
 1. **A sweep** shows it doesn't skew outcomes beyond what's wanted. The Changeling's Dec 6 sweep
    showed it "plays like an ordinary Minion". Run by Tally, or by the lead on request.
-2. **A playtest or two** with it in play, reviewed by a Coroner, with nothing arbitrary found
+2. **A playtest or two** with it in play, reviewed by an Assessor, with nothing arbitrary found
    (a loss explainable in hindsight).
 3. **Michael promotes it.** Vicar records the promotion, dated, in the role's design note and the
    backlog. If it joins the Default script, the change to the script lists goes through the

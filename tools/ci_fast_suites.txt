@@ -8,6 +8,7 @@
 # suite goes on tools/ci_slow_suites.txt if it guards what NPCs believe or do and has caught
 # PR breaks; otherwise it runs on main and the nightly run only (Michael, Dec 1). CI balances
 # the shards by recorded time (tools/ci_pick_suites.py).
+test_ability_log
 test_agreement_trust
 test_alibi_lie
 test_anger_reasons
@@ -110,6 +111,7 @@ test_framed_plea
 test_frameless_bluffs
 test_gift_doubt
 test_gift_doubt_good
+test_good_lies_switch
 test_gossip_offer
 test_gossip_tiers
 test_gravedigger_bluff
@@ -155,6 +157,10 @@ test_log_jump_headlines
 test_lookout_stayed_home
 test_lost_thread
 test_main_view_ui
+test_maniac_judge
+test_maniac_trace_panel
+test_maniac_traces
+test_map_air
 test_map_graveyard
 test_map_lighting
 test_map_return
@@ -170,6 +176,7 @@ test_mechanics_sharing
 test_mechanics_sightings
 test_medium_relay_challenge
 test_meeting_gossip
+test_meeting_green
 test_meeting_m2a
 test_meeting_m2d
 test_meeting_pickers_35941
@@ -306,6 +313,8 @@ test_storyteller_self_proving
 test_storyteller_steward_dec7
 test_street_sighting_claimed
 test_symmetric_vote
+test_take_back
+test_taken_back_cards
 test_term_defs
 test_text_formatter
 test_text_terms
@@ -344,6 +353,7 @@ test_warden_save_worth
 test_warden_saves
 test_wave_once
 test_withdraw_ui
+test_withdrawn_claims
 test_withheld_cost
 test_witness_window_alibi
 test_wording_23973

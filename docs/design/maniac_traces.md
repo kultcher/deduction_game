@@ -1,7 +1,7 @@
 # The Maniac in the trace solver (a plan for Michael)
 
 *By Claude-Quill, Dec 25, with Michael's answers of Dec 24. Agreed with Lantern (the judge), Herald (the panel) and Beadle (the kill). Nothing
-here is built. Wording is placeholder. How the judge and the townsfolk reason about it is Lantern's half: [maniac_judge.md](maniac_judge.md).*
+here was built when this was written. **Approved (Michael, Dec 24): build it.** Wording is placeholder. How the judge and the townsfolk reason about it is Lantern's half: [maniac_judge.md](maniac_judge.md).*
 
 **What it's for (Michael, Dec 24):** "Scion covers for a Demon who gets caught early, Maniac covers the Demon early by looking like the
 Demon."
@@ -86,10 +86,9 @@ wrong pairing doesn't make the case false; it only makes the panel's marks wrong
 **In what order:** the ordinary Demon first, then the Breathstealer, the Vindictus and the Hexer, and scripts with two Demons last. That's Lantern's order for
 the judge. The panel hardly differs between them, so it can follow.
 
-## For Michael
+## Decided
 
-**May the panel say that three traces mean the Maniac was there?** The Demon can't leave a scene with three, so it's certain, and it gives nothing away about
-which two belong together (Lantern's idea). I'd leave it for the player to work out, and put the rule in the manual: "The Maniac always leaves two."
+**The panel doesn't say that three traces mean the Maniac was there** (Michael, Dec 24). The player works it out, and the manual says "The Maniac always leaves two."
 
 **Later, not part of this:** two of evil's lies are written only for the Demon: a Minion saying it stayed in, and backing its story of a walk. While the Maniac hunts, the Demon
 really is at home and needs neither. Should evil cover for the Maniac instead? Beadle raises it as a separate step, since the Maniac is there to draw suspicion rather than

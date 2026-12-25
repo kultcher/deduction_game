@@ -14,6 +14,8 @@
 - **Evening meetings (Michael, Dec 24; approved Dec 25).** When the Demon or the Poisoner has something the other needs that night, they go to the same public place
   about half the time and talk. It's an ordinary conversation, their one of the day, so the player or anyone there can see it.
 
+- **`test_maniac_scenes` is off the fast list** (Bailiff): it takes about 33 seconds. It still runs on main and nightly.
+
 ## New constants (values approved by Michael, Dec 25, through Seneschal)
 
 | Constant | Value | In game terms |

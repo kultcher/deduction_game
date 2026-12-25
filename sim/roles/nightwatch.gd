@@ -278,6 +278,10 @@ func fake_medium_reading(w, _n, dd, s: String, sg, _d, _goods: Array, _other: Ca
 	return {"entry": e, "why": "made up a reading from the late Night Watch %s that saw %s, evil's scapegoat, on their last watch" % [dd.id, s], "frames": true}
 
 
+func bluff_reading_at(w, n, block: String) -> Dictionary:
+	return generate_bluff_reading(w, n, w.evil_plan, "", null, [block])
+
+
 ## An evil member's made-up Night Watch report for night `nd`, or `{}`.
 func fake_watch_entry(n, nd: int) -> Dictionary:
 	for e in n.info_log:

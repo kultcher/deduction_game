@@ -17,6 +17,7 @@ const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const UITheme = preload("res://ui/theme.gd")
 const MapLighting = preload("res://ui/map_lighting.gd")
+const MapAir = preload("res://ui/map_air.gd")
 
 # Layout in a virtual 1000 x 700 space. The Square sits in the middle, joined to the
 # others; the Market and Chapel Hill are also joined across the top.
@@ -157,12 +158,15 @@ var _offset = Vector2.ZERO
 var reduced_motion: bool = false:
 	set(v):
 		reduced_motion = v
+		_air.reduced_motion = v
 		if reduced_motion:
 			_snap_zoom()
 			if _lighting.current_phase >= 0 and _lighting.progress < 1.0:
 				_lighting.set_phase(_lighting.current_phase, false)
 			queue_redraw()
 var _lighting: MapLighting = MapLighting.new()
+var _air: MapAir = MapAir.new()   # smoke, mist, cloud shadows and rain (Michael, Dec 25)
+var _smoking: Array = []          # what has smoke this draw: [art, box, seed]
 var _ui_overlay: Control
 var _ui_commands: Array = []
 ## Standees, drawn first on the UI overlay: above the grade, under everything else there.
@@ -172,12 +176,15 @@ var _lit_windows: Array = []   # each building's glowing panes, drawn over the n
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
+	add_child(_air)
 	_lighting.attach(self)
 	if BESPOKE:
 		_lighting.set_lights(MAP_PX, MAP_LAMPS)
 	_lighting.on_change = func():
 		if _ui_overlay != null:
 			_ui_overlay.queue_redraw()
+		if _lighting.current_phase != _air.phase:
+			_sync_air(_lighting.progress < 1.0)   # the light jumped there, so the weather does
 	_ui_overlay = Control.new()
 	_ui_overlay.name = "MapUIOverlay"
 	_ui_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -193,12 +200,18 @@ func set_game(game) -> void:
 	_hover = {}
 	_lighting.set_hold(false, false)
 	_lighting.set_phase(MapLighting.phase_for_game(g), false)
+	_sync_air(false)
 	queue_redraw()
 
 func refresh() -> void:
 	if g != null:
 		_lighting.set_phase(MapLighting.phase_for_game(g), not reduced_motion)
 	queue_redraw()
+
+## The weather follows the phase the map shows, which can wait behind a headline (set_lighting_deferred).
+func _sync_air(animate: bool) -> void:
+	if g != null and _lighting.current_phase >= 0:
+		_air.set_air(_lighting.current_phase, MapAir.is_wet(int(g.w.seed_value), int(g.w.day)), animate and not reduced_motion)
 
 func set_phase_lighting(phase: int, animate: bool = true) -> void:
 	_lighting.set_phase(phase, animate and not reduced_motion)
@@ -491,6 +504,7 @@ func _draw() -> void:
 	_ui_commands.clear()
 	_ui_standees.clear()
 	_lit_windows.clear()
+	_smoking.clear()
 	if g == null:
 		draw_rect(Rect2(Vector2.ZERO, size), UITheme.color("bg"))
 		if _ui_overlay != null:
@@ -576,6 +590,7 @@ func _draw() -> void:
 			var drawn = _draw_graveyard(w, tint) if graves else (_draw_art(art, LR.grow_individual(0, LR.size.y * 0.1, 0, 0), "contain", tint) if art != null else LR)
 			if BESPOKE and PAPER_ART.has(l) and not graves:
 				_light_windows(PAPER_ART[l], drawn)
+				_smoking.append([PAPER_ART[l], drawn, l])
 			if art == null and not graves:
 				draw_rect(LR, Color(0.3, 0.26, 0.22) * tint)
 				draw_rect(LR, UITheme.color("border"), false, 1.5)
@@ -616,8 +631,9 @@ func _draw() -> void:
 			var hd = _draw_art(cot, HR.grow(HR.size.x * (0.22 if own != null else 0.15)), "contain", tint) if cot != null else HR
 			if cot == null:
 				draw_rect(HR, Color(0.22, 0.2, 0.18))
-			if own != null and n.alive:   # a dead person's cottage stays dark
+			if own != null and n.alive:   # a dead person's cottage stays dark, and its chimney cold (Michael, Dec 25)
 				_light_windows(cottage_art(n), hd)
+				_smoking.append([cottage_art(n), hd, n.id])
 			# Who lives here: the case board's coloured initial, small, at the bottom middle of the
 			# cottage, on the overlay at every zoom (playtest 73956; Michael, Dec 21). It replaces
 			# the generic cottage's coloured door dot.
@@ -656,6 +672,7 @@ func _draw() -> void:
 	if lamp_art != null:
 		for foot in MAP_LAMPS:
 			_draw_art(lamp_art, _r(_px_rect(Geo.lamp_box(foot))), "contain", tint)
+	_air.place(map_screen_rect, _smoking)
 	_queue_selection_marks()
 	# Reserve the back control before placing names (it is painted afterwards).
 	if zoom_block != "": _label_obstacles.append(Rect2(0, 0, 150, 46))

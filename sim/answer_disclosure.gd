@@ -70,6 +70,9 @@ static func _sighting(w, n, t_id: String) -> Dictionary:
 			# An alibi evil made up for its Demon is a belief marked fake (Evil.alibi_lies): it may come
 			# out here like any lie it already holds, without the public-sighting rule that keeps a true
 			# sighting of a teammate quiet (Codex on #1077).
+			# Not one made up to frame someone good who says they were out: it would clear them here (Bailiff on #1465).
+			if b.get("frame", false):
+				continue
 			cands.append({"b": b, "fake": bool(b.get("fake", false))})
 	if n.is_evil():
 		for k in w.evil_plan.get("fake_sightings", {}):

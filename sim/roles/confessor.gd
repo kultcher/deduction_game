@@ -132,14 +132,11 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 			forgot = true
 		elif st != null and st.is_active():
 			# Leaning evil (batch 5; Michael, Dec 7: "basically invert the readings"), an evil soul
-			# is remembered as good; otherwise as before, when it has a claim to hide behind.
-			var p: float = 0.6 if target.claimed_role != "" else 0.0
-			forgot = not st.choose_chance(w, "confessor_broken", p, true, {"for": n.id, "subject": target.id}, false, true, 1.0)
+			# is always remembered as good; otherwise 60% of the time, whether or not they've claimed a gift
+			# (Michael, Dec 25: it always forgot one who hadn't, which made the reading right).
+			forgot = not st.choose_chance(w, "confessor_broken", 0.6, true, {"for": n.id, "subject": target.id}, false, true, 1.0)
 		else:
-			if target.claimed_role != "" and not w.chance(0.4):
-				forgot = false
-			else:
-				forgot = true
+			forgot = not w.chance(0.6)
 		if st != null and forgot != is_evil:
 			st.note_reading(w, st.broken_cause(n), n, [target.id], "forgot" if forgot else "good", "forgot" if is_evil else "good")
 	elif marked_triggered:
@@ -267,6 +264,19 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, mate, _asked: Ar
 		"text": _spoken_text(data, nm, n.id),
 	}
 	return {"entry": entry, "why": why}
+
+
+## Someone good who works or idles on that block, so the summons puts it there.
+func bluff_reading_at(w, n, block: String) -> Dictionary:
+	var C = content()
+	# Each soul once, as for its nightly ones.
+	var named: Array = n.info_log.filter(func(e): return str(e.get("role", "")) == "confessor").map(func(e): return str(e.get("data", {}).get("target", "")))
+	for t in w.shuffled(w.living_good().filter(func(m): return m != n and not (m.id in named))):
+		for l in [t.work] + t.haunts:
+			if C.LOCATIONS.has(str(l)) and str(C.LOCATIONS[str(l)].get("block", "")) == block:
+				var data: Dictionary = {"target": t.id, "good": true, "loc": str(l)}
+				return {"entry": {"data": data, "text": _spoken_text(data, func(id): return w.by_id[id].name, n.id)}, "why": "vouched for %s, whose place is where it was seen" % t.id}
+	return {}
 
 
 func fake_medium_reading(w, _n, dd, _s: String, _sg, d, _goods: Array, _other: Callable, e: Dictionary, demon_implicated: bool) -> Dictionary:

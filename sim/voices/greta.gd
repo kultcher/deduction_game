@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source} isn't lying. I was out. Here's why.",
 	"defence_desperation": "I don't know who's muddying the water here, but you're wasting a rope on me—I'm not evil.",
 	"defence_framed": "I'm being framed, and you're all standing there letting evil do it. Use your heads.",   # Michael, Dec 22
+	"take_back_claim": "I'm not the {role}. I was afraid, and I didn't trust you with the truth. Make of that what you like.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Hmph. Keep that word and maybe you'll earn some credit with me. I'll sleep easier.",
 	"distrust_action": "Why would I trust you now? {action}",
 	"distrust_outsider": "You're an outsider, I'm not sure I can trust you.",
@@ -423,6 +424,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. I'm fairly sure I saw {subject} at {seen_block}."],
 	"rebut_seen_out": ["{liar} says {subject} was home on {night}. I saw {subject} out at {seen_block}. Weigh {liar}'s word with that."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I think I saw {subject} at {seen_block} on {night}. Not home."],
+	"rebut_stayed_in": "You went in on {night}, {claimant}. I saw you. Didn't see you come back out. So which is it?",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant} says they were out on {night}. I saw them go in. Never saw them come out. Ask them about it.",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I'd name {want}, but they could be the Revenant, and hanging them would turn one of us. Not worth it."],   # Michael, Dec 15
 	"question_suspect": "You've been sizing all of us up. Fair's fair: who do you suspect most?",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Is there anyone you'd actually stake your word on? I'd like to know who you trust, outsider.",

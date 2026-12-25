@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source} called it straight: I was out that night. Here's the hand I was playing.",
 	"defence_desperation": "I'm out of clever answers, friends: I don't know what's going on, but I know I'm not evil.",
 	"defence_framed": "This hand's been stacked, friends, and evil dealt it. Don't play it for them.",   # Michael, Dec 22
+	"take_back_claim": "I've not been straight with you. I'm not the {role}. I'd make a joke of it, but the truth is that I was afraid.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Playing my bodyguard tonight, Demonologist? Chivalry isn't dead after all—I'll sleep easier.",
 	"distrust_action": "You've made trusting you a rather poor bet, my friend. {action}",
 	"distrust_outsider": "You're an outsider holding the rope, so I'm not sure I can trust you.",
@@ -419,6 +420,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. I'd have bet on {seen_block}, myself."],
 	"rebut_seen_out": ["{liar} says {subject} was tucked up at home on {night}. I saw {subject} out at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["Unless I dreamt it, {subject} was out at {seen_block} on {night}."],
+	"rebut_stayed_in": "Odd, {claimant}. I caught you going in on {night}. I seem to have missed you coming out again.",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant} tells a fine story about being out on {night}. I saw them go in, and I never saw them leave. Make of that what you like.",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I'd put my chips on {want}, but they could be the Revenant, and hanging them would turn one of us. Bad odds."],   # Michael, Dec 15
 	"question_suspect": "You've been studying us all with such interest. Turnabout seems only fair: who do you suspect most?",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Is there anyone you're sure is good? I ask on a friend's behalf. Well. On my own.",   # Michael, Dec 17: period form of "asking for a friend"
