@@ -1,6 +1,7 @@
 ## The Poisoner and the Demon working together (Michael, Dec 24).
-##   - Evening meetings (approved by Michael, Dec 25): when one has something the other needs that night, they go to the same place in the evening on purpose and
-##     talk. It goes through the ordinary conversations (World._pre_pair, _post_pair), so it's one the player can see, or one anyone
+##   - Evening meetings (approved by Michael, Dec 25): when there's something to plan, they go to the same place in the evening on purpose and talk.
+##     With a Hexer, that's until the Poisoner has heard where today's hex was laid. With any other Demon, it's any evening someone good claims a gift
+##     worth acting on, even if both know of it already: they talk again to plan the night. It goes through the ordinary conversations (World._pre_pair, _post_pair), so it's one the player can see, or one anyone
 ##     else there can report; and it's their one private talk of the day.
 extends RefCounted
 
@@ -20,7 +21,8 @@ static func _pair(w) -> Array:
 
 # ---------------------------------------------------------------- evening meetings
 
-## What one has that the other needs tonight, in words, or "": where the Hexer's curse is, or someone's gift worth planning around.
+## What they have to plan tonight, in words, or "": where the Hexer's curse is, unless the Poisoner has heard; or someone's gift worth planning
+## around, whether or not both know of it.
 static func needs(w, d, m) -> String:
 	var Evil = _evil()
 	if C.is_day_demon(str(d.role)):

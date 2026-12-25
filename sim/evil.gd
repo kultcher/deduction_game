@@ -1083,6 +1083,8 @@ static func ensure_scapegoat(w) -> void:
 ## Record something an evil member knows. kind: threat | walker | player_suspects | hex, hex_plan (about nobody: the place is `loc`)
 static func add_intel(w, m, kind: String, about: String, score: float, why: String, extra: Dictionary = {}) -> void:
 	var key = "%s:%s:%s" % [kind, about, why]
+	if kind in ["hex", "hex_plan"]:
+		key += ":" + m.id   # a risen Scion's hex on the same place isn't the dead Hexer's (Bailiff on #1473)
 	if m.intel.has(key) and (kind != "threat" or score <= float(m.intel[key]["score"])):
 		return
 	var it = {"kind": kind, "about": about, "score": score, "why": why, "day": w.day, "from": m.id}
@@ -2288,17 +2290,15 @@ static func _veteran_to_break(w) -> String:
 static func told_of_hex(w, m) -> String:
 	if C.role_def("maniac").is_active_hunter(w, w.living_with_role("maniac")):
 		return ""
-	for k in m.intel:
-		var it: Dictionary = m.intel[k]
-		if str(it.get("kind", "")) == "hex" and int(it.get("day", -1)) == w.day:
-			return str(it.get("loc", ""))
-	return C.role_def("daykiller").plan_for(m, w.day)   # or, unless it's heard better, where it was to be
+	var laid: String = laid_and_told(w, m)
+	return laid if laid != "" else C.role_def("daykiller").plan_for(w, m, w.day)   # or, unless it's heard better, where it was to be
 
-## Where the Poisoner `m` has heard today's hex really was laid, or is about to be from the Hexer's own mouth this evening, or "".
+## Where the Poisoner `m` has heard today's hex really was laid, or "". Only the living Hexer's: one hanged that evening leaves a hex that kills
+## nobody, even if a Scion rises in its place (Bailiff on #1473).
 static func laid_and_told(w, m) -> String:
 	for k in m.intel:
 		var it: Dictionary = m.intel[k]
-		if str(it.get("kind", "")) == "hex" and int(it.get("day", -1)) == w.day:
+		if str(it.get("kind", "")) == "hex" and int(it.get("day", -1)) == w.day and str(it.get("from", "")) == w.demon_id:
 			return str(it.get("loc", ""))
 	return ""
 

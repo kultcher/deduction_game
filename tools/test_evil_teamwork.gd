@@ -85,7 +85,7 @@ func _meeting(demon: String) -> void:
 	check(onlooker.beliefs.any(func(b): return b.kind == "saw" and b.who in [d.id, m.id] and str(b.get("with", "")) in [d.id, m.id]), "%s: and someone else there saw them at it" % demon)
 	check(Teamwork.waiting(w).is_empty(), "%s: once" % demon)
 	if demon == "daykiller":
-		check(C.role_def("daykiller").plan_for(m, 2) == "well" and Evil.told_of_hex(w, m) == "well", "the Hexer says where it's about to lay today's hex")
+		check(C.role_def("daykiller").plan_for(w, m, 2) == "well" and Evil.told_of_hex(w, m) == "well", "the Hexer says where it's about to lay today's hex")
 	set_up.call()
 	Teamwork.evening(w)
 	w._post_pair(m.id)
@@ -103,4 +103,27 @@ func _meeting(demon: String) -> void:
 	d.silenced = true
 	Teamwork.evening(w)
 	check(m.loc == "home", "%s: nor silenced" % demon)
+	set_up.call()
+	Teamwork.evening(w)
+	w._pre_pair()
+	check(not (talk.call("pre") as Dictionary).is_empty(), "%s: they may be talking already when the player chooses whom to see" % demon)
+	set_up.call()
+	w.scripted = {"test": true}
+	Teamwork.evening(w)
+	check(m.loc == "home", "%s: never in the tutorial" % demon)
+	w.scripted = {}
+	# No reason to meet. Set: today's hex laid and heard of, or nobody good claiming anything.
+	set_up.call()
+	if demon == "daykiller":
+		Evil.add_intel(w, d, "hex", "", 0.0, "hexed the well", {"loc": "well"})
+		m.intel.merge(d.intel)
+	else:
+		for n in w.living_good():
+			n.claim_public = false
+			n.claimed_role = ""
+		w.public_claims.clear()
+		for x in [d, m]:
+			x.intel.clear()
+	Teamwork.evening(w)
+	check(m.loc == "home", "%s: and not without a reason" % demon)
 	w.decision_draw_override = Callable()

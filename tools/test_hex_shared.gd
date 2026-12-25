@@ -88,8 +88,8 @@ func _run() -> void:
 	w.evil_plan["poison_keep"] = {}
 	# The next day's plan, named in the same talk.
 	var Hex = C.role_def("daykiller")
-	var plan: String = Hex.plan_for(hx, 3)
-	check(plan != "" and plan == Hex.plan_for(p, 3), "talking, it also says where it means to lay tomorrow's: %s" % plan)
+	var plan: String = Hex.plan_for(w, hx, 3)
+	check(plan != "" and plan == Hex.plan_for(w, p, 3), "talking, it also says where it means to lay tomorrow's: %s" % plan)
 	w.day = 3
 	check(Evil.told_of_hex(w, p) == plan, "which is what the Poisoner goes by that night; yesterday's hex counts for nothing")
 	hx.busy_with = ""
@@ -116,3 +116,58 @@ func _run() -> void:
 	if not mn.is_empty():
 		mn[0].role = "maniac"
 		check(Evil.told_of_hex(w, p) == "", "nor does one laid while a Maniac hunts")
+	_places(w, hx, Hex)
+	_heir(w, hx, p, mn, Hex, loc)
+
+## How its plan sways where the Hexer goes and hexes.
+func _places(w, hx, Hex) -> void:
+	w.day = 6
+	w.phase = C.MORNING
+	hx.hex_day = -1
+	# Injected: a soul the Demon has worked out can only be the Augur that read it Hot, and a plan for another place.
+	var au: Array = w.living_good().filter(func(n): return n.work in Hex.PUBLIC and C.MORNING in n.work_phases and Evil.known_role(hx, n) == "")
+	check(not au.is_empty(), "someone at work in a public place, claiming nothing (setup only)")
+	if au.is_empty():
+		return
+	var named: String = Hex.PUBLIC.filter(func(x): return x != au[0].work and x != hx.work and not Hex.regulars(w, x).is_empty())[0]
+	Evil.add_intel(w, hx, "hex_plan", "", 0.0, "means to hex %s" % named, {"loc": named, "for_day": 6})
+	w.decision_draw_override = func(_d, _p, _who, _t, _target, _event, _draw, _n): return 0.0
+	check(Hex.free_location(w, hx, "home", Evil) == named, "it goes to the place it named")
+	w.evil_plan["augur_target"] = au[0].id
+	check(Evil.augur_target(w) == au[0].id and Hex.free_location(w, hx, "home", Evil) == au[0].work, "but a known Augur comes first")
+	w.evil_plan.erase("augur_target")
+	# How many of twenty even draws would have it hex there this morning.
+	var lays := func(at: String) -> int:
+		var c: int = 0
+		for i in range(20):
+			hx.hex_day = -1
+			hx.loc = at
+			w.decision_draw_override = func(_d, _p, _who, _t, _target, _event, _draw, _n): return (i + 0.5) / 20.0
+			Hex.hex_decision(w, hx, Evil)
+			c += 1 if hx.hex_day == w.day else 0
+		return c
+	var there: int = lays.call(named)
+	w.day = 7   # nothing named for this day
+	var unplanned: int = lays.call(named)
+	check(there > unplanned, "and is likelier to hex where it said it would: %d of 20 draws against %d" % [there, unplanned])
+	w.decision_draw_override = Callable()
+
+## The Hexer hangs that evening and a Scion rises: its hex kills nobody and its plans are gone (Bailiff on #1473).
+func _heir(w, hx, p, mn: Array, Hex, loc: String) -> void:
+	check(not mn.is_empty(), "another Minion to rise (setup only)")
+	if mn.is_empty():
+		return
+	w.day = 2
+	w.phase = C.EVENING
+	mn[0].role = "scion"   # injected: another Minion's role
+	check(Evil.told_of_hex(w, p) == loc and Hex.plan_for(w, p, 3) != "", "before it hangs, the Poisoner goes by its hex and its plan")
+	var old_plan: String = Hex.plan_for(w, p, 3)
+	hx.alive = false
+	C.role_def("scion").promote_to_demon(w, mn[0])
+	check(w.demon() == mn[0] and Evil.told_of_hex(w, p) == "", "once a Scion has risen, the dead Hexer's hex is nothing to avoid")
+	w.day = 3
+	check(Evil.told_of_hex(w, p) == "", "nor is the place it meant to hex next")
+	w.day = 2
+	Evil.add_intel(w, mn[0], "hex_plan", "", 0.0, "means to hex %s on day 3" % C.loc_name(old_plan), {"loc": old_plan, "for_day": 3})
+	Evil.share_intel(w, mn[0], p, "test talk")
+	check(Hex.plan_for(w, p, 3) == old_plan, "the new Hexer's own plan is heard, even for the same place")
