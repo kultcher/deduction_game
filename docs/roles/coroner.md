@@ -197,8 +197,20 @@ This is the Executor (`sim/roles/executor.gd`).
 - **Most of the work:** getting townsfolk to weigh the list together with every reading by or about the dead person. Otherwise it says little.
 - **Speed:** a small cost, mostly on the morning the list is told. To be measured.
 
-**Still to come:** Beadle is counting how long the lists would be, over 60 ordinary games. If they confirm too many good people, the first cut would be to count only
-the person's last day and night. Leaving out evil roles comes after that.
+**How long the lists are** (Beadle, Dec 25; 60 ordinary games on the default script with no player, 25 with ten people and 35 with seven). For everyone who died, this
+is how many roles a working Coroner would have learned:
+
+| | Deaths | Average | None | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|---|---|
+| Ten people, killed by the Demon | 96 | 1.9 | 0 | 41 | 29 | 21 | 5 |
+| Ten people, hanged | 67 | 1.0 | 23 | 26 | 15 | 3 | 0 |
+| Seven people, killed by the Demon | 111 | 2.0 | 0 | 30 | 57 | 22 | 2 |
+| Seven people, hanged | 50 | 0.8 | 17 | 26 | 7 | 0 | 0 |
+
+- **It doesn't confirm too many good people.** Two or more good roles were on it for about 1 death in 8. So the rule stays as it is, with no cut to the last day and night. That
+  would leave about 5 lists in 6 with no good role on them.
+- **After a Demon kill, about 1 list in 3 says only "the Demon".** For someone hanged, about 1 in 3 is empty. An honest empty answer needs good wording (Herald).
+- **Not covered:** scripts with a Confessor, Registrar, Chronicler or Gainsayer, whose lists would be longer, and a Martyr's offer.
 
 **The names:** the Coroner was a working name for a gift that learned how each death happened, which this now covers. The Mortician, a gift that reads the
 deciding vote, keeps its working name.

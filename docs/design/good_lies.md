@@ -205,7 +205,10 @@ Insight decides how often it's right, so a dull Demon still takes the bait.
 - **They gain** ways to work it out: who gives way when pressed, whether the lie hurt anyone, whether anyone was told, and what the Demon did about
   the claim. At the end, the reveal shows each good lie and its reason, as it does for evil.
 - **It has to stay uncommon.** *Proposed* as a feel to aim for: a safety lie in about one game in three, and bait in about one in three of the games
-  with a confident Veteran. Good people seldom refuse outright, so the chance to lie may not come up that often. Beadle can count it.
+  with a confident Veteran. Good people seldom refuse outright, so the chance to lie may not come up that often.
+- **How often the chance comes up** (Beadle, Dec 25; 60 ordinary games with no player). A good person was nominated before claiming 79 times, and only 12 held back that day,
+  or about once in 5 games. None of the 12 was hanged that day. So if a safety lie only ever replaced holding back, it would be rarer than one game in three. To reach that,
+  some of the 67 who claimed would have to lie instead. This counts every gift, and doesn't cover being pressed without a nomination.
 - **Words that need changing:** the tutorial, tooltips and counter-claim card, wherever they say or imply that two claims mean one is
   evil. Michael approves the wording.
 

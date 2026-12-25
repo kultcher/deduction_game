@@ -11,6 +11,8 @@
 - **`DESIGN.md` and `docs/design/storyteller.md`:** two out-of-date lines on the Registrar corrected to match the code.
 - **Evil's teamwork** (Michael, Dec 25, through Seneschal; Beadle to build, at the values Beadle measured): `docs/roles/poisoner.md` and `CHANGELOG.md`.
 - **`BACKLOG_EXPLORATION.md`:** "The Coroner lies about whom it chose", linked from `docs/design/good_lies.md` (Michael, Dec 25).
+- **Beadle's two counts from 60 ordinary games:** how long a Coroner's list would be (`docs/roles/coroner.md`), and how often a good person holds back when nominated
+  (`docs/design/good_lies.md`).
 
 ## Checked
 
