@@ -30,7 +30,7 @@ broken gift reads wrong. It has no choice to make, and it's a narrower Gravedigg
 |---|---|---|
 | **Michael named** | Archivist, Chronicler, Clerk, Confessor (its random summons counts as the Storyteller's choice), Rumormonger, Warden, Martyr, Seer; Poisoner, Changeling (whose face it wears), Revenant (whom the curse turns), the Demon | Dowser |
 | **By the same rule (*proposed*)** | Registrar (whom it checks), Wakeman (whom it's shown), Gainsayer (who isn't the Demon); Breathstealer and Maniac (whom they go for), Hexer (whom its hex kills) | Diviner, Augur, Night Watch, Lamplighter, Surveyor (a place or a crowd), Magistrate (whoever nominates first), Psychologist (statements), Gravedigger (whoever was hanged), Medium (comes after the death), Veteran, Sexton, Vindictus's darkness |
-| **Borderline** | Monitor: when several people walked by, the Storyteller picks which one it learns of, but it's told only a role | |
+| **Borderline (*proposed*: off)** | | Monitor. The Storyteller picks which passer-by it learns of, but it's told a role and never the person, so nobody could check it against a claim (Lantern) |
 
 **What alignment adds:** little when the Demon kills them, since it doesn't kill its own. It matters most for someone hanged, or someone the Revenant's curse had
 turned. A Marked person may read as evil. If the Demon is on the list for their death too, that contradiction gives the Marked away.
@@ -51,6 +51,10 @@ turned. A Marked person may read as evil. If the Demon is on the list for their 
 
 A long list proves which good gifts were dealt, and so backs everyone who has claimed one. *Proposed limits:*
 - **It learns roles, never who holds them,** how often they acted, or on which night.
+- **A missing Poisoner says as much as a listed one** (Lantern). It means the dead person was never poisoned, so their readings were sound unless they were
+  Delusional. On a script with a Poisoner, nearly every list settles that one way or the other.
+- **It settles the Maniac question for that death,** though the Maniac is meant to be worked out slowly. The list could say only "a killer", or the
+  two could be kept off the same script.
 - **If it's still too strong,** the first cut would be to count only the last day and night of the person's life, before leaving evil roles out. The evil roles
   are the most interesting part.
 
@@ -65,5 +69,11 @@ A long list proves which good gifts were dealt, and so backs everyone who has cl
 
 ## 7. To check with the leads
 
-- **Lantern:** weighing a list, above all what it means when a role is missing.
+- **Lantern has answered** (from the note and the code; nothing run). The judge can weigh a list at a fair cost:
+  - a role on the list being in play is easy, and already done for the Registrar's three roles;
+  - a missing role counting against whoever claimed to have read the person is medium. Two missing readings are worse than one;
+  - the Poisoner on it raises the doubt on each of the dead person's nights;
+  - most of the work is getting townsfolk to weigh the list together with every reading by or about the dead person. Counting only
+    the last day and night would shrink that too;
+  - speed: a small cost, mostly on the morning the list is told. To be measured.
 - **Beadle:** how long the lists would be in real games, and how it picks someone when few people have claimed.
