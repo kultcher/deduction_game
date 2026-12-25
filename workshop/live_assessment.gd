@@ -186,7 +186,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 		view["live_activity"] = true
 		view.world_options["roles"] = true
 		view.world_options["identities"] = true
-	if cards.any(func(c): return c.has("relay_source") or c.kind in ["claim", "totem", "town_hall"] or c.get("role", "") in ["clerk", "archivist", "seer", "gravedigger", "nightwatch", "wakeman", "chronicler", "augur", "magistrate", "surveyor", "executor", "registrar", "psychologist"]):
+	if cards.any(func(c): return c.has("relay_source") or c.kind in ["claim", "totem", "town_hall"] or c.get("role", "") in ["gainsayer", "clerk", "archivist", "seer", "gravedigger", "nightwatch", "wakeman", "chronicler", "augur", "magistrate", "surveyor", "coroner", "registrar", "psychologist"]):
 		view.world_options["roles"] = true
 	if snapshot.arguments.any(func(a): return a.conclusion.get("type") in ["notrole", "misled", "unreliable"]):
 		view.world_options["roles"] = true

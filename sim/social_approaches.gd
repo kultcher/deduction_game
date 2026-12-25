@@ -135,7 +135,7 @@ static func _gossip_items(w, n) -> Array:
 			out.append(["secret", owner])
 	for i in range(n.hearsay.size() - 1, -1, -1):
 		var h: Dictionary = n.hearsay[i]
-		if n.told_to.has("player|hs:%d" % i) or h.get("public", false) or h.get("about", "") == n.id:
+		if n.told_to.has("player|hs:%d" % i) or h.get("public", false) or not Gifts.may_pass_on(w, h.get("entry")) or h.get("about", "") == n.id:
 			continue
 		# Under the spell, nothing against the beloved, to the Demonologist either (Codex on #654).
 		if n.secret_mod == "unrequited" and h["kind"] in ["reading", "sighting"]:
@@ -429,7 +429,7 @@ static func heard_about_role(w, n, role: String) -> Dictionary:
 			elif str(it.get("kind", "")) == "heard_claim":
 				evil_claims.append([str(it["about"]), str(it.get("role", ""))])
 	for h in heard_list:
-		if str(h.get("kind", "")) != "reading" or not (h.get("entry") is Dictionary) or h.get("public", false):
+		if str(h.get("kind", "")) != "reading" or not (h.get("entry") is Dictionary) or h.get("public", false) or not Gifts.may_pass_on(w, h["entry"]):
 			continue
 		var e: Dictionary = h["entry"]
 		var src = w.by_id.get(str(h.get("from", "")))

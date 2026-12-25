@@ -56,7 +56,7 @@ static func options(w, d) -> Dictionary:
 		return {"silenced": true, "gift": "", "nights": []}
 	var gift: String = "role"
 	if d.claim_public:
-		gift = "readings" if (_unshared_readings(d) > 0 or _ongoing_info(d.claimed_role) or _never_read(d)) else ""
+		gift = "readings" if (_unshared_readings(d) > 0 or _ongoing_info(d.claimed_role) or _never_read(d) or (C.has_role_def(d.claimed_role) and C.role_def(d.claimed_role).keeps_back(d))) else ""
 	return {"silenced": false, "gift": gift, "nights": range(0, w.day)}
 
 

@@ -21,8 +21,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SHARED_EXECUTION_PRIORITY_WEIGHT` | `0.22` |  | `game/influence_attribution.gd`, `sim/content.gd`, `sim/mind.gd`, `sim/mind_meeting.gd`, `sim/mind_vote.gd`, `sim/world.gd` |
 | `MARKED_EVIL_CHANCE` | `0.5` | Marked registration probabilities | `sim/roles/archivist.gd`, `sim/roles/diviner.gd`, `sim/roles/magistrate.gd`, `sim/roles/monitor.gd`, `sim/roles/registrar.gd`, `sim/storyteller.gd`, `sim/world_base.gd` |
 | `MARKED_DEMON_CHANCE` | `0.5` |  | `sim/roles/seer.gd`, `sim/world_base.gd` |
-| `MARKED_CHECK_CHANCE` | `0.65` | the judge: a gift that checks a Marked soul gets a false evil or Demon reading "more often than not, but by no means a guarantee" (Michael, Dec 6): the Seer, Augur, Gravedigger, Executor, Archivist, Monitor and the counting gifts; the sim draws the two above (Quill, Storyteller batches) | `sim/storyteller.gd`, `workshop/case_eval_classes.gd`, `workshop/cs/RoleConstraints.cs`, `workshop/live_activity_factors.gd`, `workshop/live_activity_profiles.gd`, `workshop/role_constraints.gd`, `workshop/solver.gd` |
-| `GRAVEDIGGER_MARKED_EVIL_CHANCE` | `0.3` | the sim's own rate for the Gravedigger and Executor; the judge reads MARKED_CHECK_CHANCE (Michael, Dec 6) | `sim/roles/executor.gd`, `sim/roles/gravedigger.gd`, `sim/world_meeting.gd` |
+| `MARKED_CHECK_CHANCE` | `0.65` | the judge: a gift that checks a Marked soul gets a false evil or Demon reading "more often than not, but by no means a guarantee" (Michael, Dec 6): the Seer, Augur, Gravedigger, Coroner, Archivist, Monitor and the counting gifts; the sim draws the two above (Quill, Storyteller batches) | `sim/roles/gainsayer.gd`, `sim/storyteller.gd`, `workshop/case_eval_classes.gd`, `workshop/cs/RoleConstraints.cs`, `workshop/live_activity_factors.gd`, `workshop/live_activity_profiles.gd`, `workshop/role_constraints.gd`, `workshop/solver.gd` |
+| `GRAVEDIGGER_MARKED_EVIL_CHANCE` | `0.3` | the sim's own rate for the Gravedigger and Coroner; the judge reads MARKED_CHECK_CHANCE (Michael, Dec 6) | `sim/roles/coroner.gd`, `sim/roles/gravedigger.gd`, `sim/world_meeting.gd` |
 | `EXTRA_WORK_SHIFT_CHANCE` | `0.0` | Nov 10: everyone works a single shift (was 0.3) | `sim/world.gd` |
 | `LEGACY_EXTRA_SHIFT_DRAW` | `0.3` | the old roll, kept only so setup draws stay aligned | `sim/world.gd` |
 | `FRIEND_PAIR_CUTOFF` | `0.2` |  | `sim/world.gd` |
@@ -84,7 +84,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `ONGOING_INFO_BELOW_FLOOR` | `-3.0` |  | `sim/storyteller_deal.gd` |
 | `ONGOING_INFO_CRITICAL` | `-5.0` |  | `sim/storyteller_deal.gd` |
 | `EVIL_ID_EXCESS` | `-2.5` |  | `sim/storyteller_deal.gd` |
-| `POSTHUMOUS_EVIL_ID_EXCESS` | `-1.0` | Both posthumous evil-identifiers (Executor, Gravedigger) in one town: their own, much softer pool, apart from EVIL_ID_EXCESS (Michael, Dec 4). | `sim/storyteller_deal.gd` |
+| `POSTHUMOUS_EVIL_ID_EXCESS` | `-1.0` | Both posthumous evil-identifiers (Coroner, Gravedigger) in one town: their own, much softer pool, apart from EVIL_ID_EXCESS (Michael, Dec 4). | `sim/storyteller_deal.gd` |
 | `PASSIVE_EXCESS` | `-2.0` |  | `sim/storyteller_deal.gd` |
 | `SEXTON_NO_TARGET` | `-2.0` |  | `sim/storyteller_deal.gd` |
 | `MEDIUM_LOW_INFO` | `-1.5` |  | `sim/storyteller_deal.gd` |
@@ -104,13 +104,13 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `UNREQUITED_SAME_BLOCK` | `-2.5` |  | `sim/storyteller_deal.gd` |
 | `LEAN_LAST_NIGHT` | `2` | The last night the Storyteller leans: night 0 (setup and the first night) leans evil, nights 1 and 2 read the town, and from night 3 on it's neutral (Michael, Nov 29). | `sim/storyteller.gd` |
 | `LEAN_EVIL_TOP3` | `2` | Lean evil when at least this many of the town's top three suspects are evil (or the Demon leads). A hanged evil counts as one of the three (Michael, Nov 29). | `sim/storyteller.gd` |
-| `LEAN_SHARE` | `0.65` | While leaning, the share of choices made the lean's way; the rest are drawn evenly. "Default leans are modest" (Michael, Dec 4); 0.65 to "see how that feels" (Michael, Dec 6). | `sim/storyteller.gd` |
+| `LEAN_SHARE` | `0.65` | While leaning, the share of choices made the lean's way; the rest are drawn evenly. "Default leans are modest" (Michael, Dec 4); 0.65 to "see how that feels" (Michael, Dec 6). | `sim/roles/gainsayer.gd`, `sim/storyteller.gd` |
 | `SETUP_LEAN_SHARE` | `0.65` | The same for setup and first-night choices. They lean as often as choices in play (Michael, Dec 7: his Dec 6 "don't all lean" was miscommunicated; it was 0.36, about one per case). A 10-NPC case averages 2.8 setup choices (2.4 at 7 NPCs; tools/measure_storyteller_choices.gd), so about two per case lean. | `sim/storyteller.gd` |
-| `MARKED_CHECK_EVIL` | `0.8` | A Marked soul's registration for each reader (batch 1: Seer, Gravedigger, Executor, Archivist): neutral draws at the judge's Setup.MARKED_CHECK_CHANCE (0.65); leaning evil and good set the rate directly (Michael, Dec 6: "an evil lean pushes above"; 0.65 / 0.80 / 0.50, his decision). | `sim/storyteller.gd` |
+| `MARKED_CHECK_EVIL` | `0.8` | A Marked soul's registration for each reader (batch 1: Seer, Gravedigger, Coroner, Archivist): neutral draws at the judge's Setup.MARKED_CHECK_CHANCE (0.65); leaning evil and good set the rate directly (Michael, Dec 6: "an evil lean pushes above"; 0.65 / 0.80 / 0.50, his decision). | `sim/storyteller.gd` |
 | `MARKED_CHECK_GOOD` | `0.5` |  | `sim/storyteller.gd` |
 | `MISTAKEN_PLAUSIBLE_SHARE` | `0.5` | A mistaken reading under a neutral lean is plausible (a plausible Minion, a real evil's bluff) about this share of the time, and wrong but not wildly so the rest (Michael, Dec 6: "about half"; confirmed Dec 8). | `sim/storyteller.gd` |
-| `SEER_BROKEN_WRONG` | `0.75` | A broken Seer's yes-or-no comes out wrong this often under a neutral lean, so poison usually does something without making the answer simply invertible (Michael, Dec 6). Also every other broken yes-or-no gift: the Surveyor, Magistrate and Registrar (Michael, Dec 7). And the Wakeman (Michael, Dec 24). Leaning evil, a gift with an answer of its own gives that instead (the Surveyor's only for an all-good block; Michael, Dec 22). | `sim/roles/diviner.gd`, `sim/roles/seer.gd`, `sim/roles/wakeman.gd`, `sim/storyteller.gd`, `workshop/source_doubt.gd` |
-| `MARTYR_BROKEN_WRONG` | `0.1` | A broken Gravedigger or Executor reading a Martyr who died in someone's place (proven before the town) still names the Martyr, but this often names a wrong, good role instead (Michael, Dec 11: "Poison/Delusion should keep a small chance to show something incorrect"). Never under an evil lean, when it always names the Martyr (Michael, Dec 11: "don't use this chance during an evil lean"). | `sim/roles/gravedigger.gd` |
+| `SEER_BROKEN_WRONG` | `0.75` | A broken Seer's yes-or-no comes out wrong this often under a neutral lean, so poison usually does something without making the answer simply invertible (Michael, Dec 6). Also every other broken yes-or-no gift: the Surveyor, Magistrate and Registrar (Michael, Dec 7). And the Wakeman (Michael, Dec 24). Leaning evil, a gift with an answer of its own gives that instead (the Surveyor's only for an all-good block; Michael, Dec 22). | `sim/roles/diviner.gd`, `sim/roles/gainsayer.gd`, `sim/roles/seer.gd`, `sim/roles/wakeman.gd`, `sim/storyteller.gd`, `workshop/source_doubt.gd` |
+| `MARTYR_BROKEN_WRONG` | `0.1` | A broken Gravedigger or Coroner reading a Martyr who died in someone's place (proven before the town) still names the Martyr, but this often names a wrong, good role instead (Michael, Dec 11: "Poison/Delusion should keep a small chance to show something incorrect"). Never under an evil lean, when it always names the Martyr (Michael, Dec 11: "don't use this chance during an evil lean"). | `sim/roles/gravedigger.gd` |
 | `RED_HERRING_GOOD_WEIGHTS` | `{"soft": 1.0, "martyr": 0.5, "middle": 0.5, "strong": 0.15}` | Leaning good (the Friendly setting), how likely each kind of soul is to be the Seer's Red Herring, against the others (Michael, Dec 22: "weight heavily against the most powerful/high priority roles"; "fine if it goes on the Martyr sometimes, but other than that prefer first-night roles or 'soft' info roles like the Psychologist"). The kinds are read from what a claim of the role is worth to the Demon (Evil.public_claim_value; Seer.red_herring_good_weight): - soft: information worth less than an ordinary gift, on someone who doesn't walk at night; - martyr; middle: everyone else; - strong: worth an identifier's claim or more (Night Watch, Dowser, Confessor). | `sim/roles/seer.gd` |
 | `PHANTOM_CHANGELING_SHARE` | `0.35` | A phantom Changeling (C16; Michael, Dec 12): a broken Night Watch away from the kill block names one face twice, as if a Changeling wore it, when the script has a Changeling and none is alive. This often under an evil lean ("rare enough as it is"); never leaning good. | `sim/roles/nightwatch.gd` |
 | `PHANTOM_CHANGELING_NEUTRAL_SHARE` | `0.1` | The same under a neutral lean (Michael, Dec 12: "a small chance"). | `sim/roles/nightwatch.gd` |
@@ -129,9 +129,9 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `HIDE_FROM_DEMON_CLAIM_D2` | `-0.3` |  | `sim/confessor_excuse.gd`, `sim/role_def.gd` |
 | `HIDE_FROM_DEMON_CLAIM_D3` | `-0.1` |  | `sim/confessor_excuse.gd`, `sim/role_def.gd` |
 | `WARDEN_HIDE_CLAIM_FLOOR` | `-0.35` |  | `sim/role_def.gd` |
-| `ONGOING_INFO_EARLY_CLAIM` | `-0.4` | Nov 10: was -0.45 (case 12926's day-1 wall) | `sim/mind_podium.gd`, `sim/role_def.gd` |
-| `ONGOING_INFO_CLAIM_D2` | `-0.2` |  | `sim/role_def.gd` |
-| `ONE_SHOT_GIFT_CLAIM` | `0.3` |  | `sim/role_def.gd`, `sim/roles/chronicler.gd`, `sim/roles/executor.gd` |
+| `ONGOING_INFO_EARLY_CLAIM` | `-0.4` | Nov 10: was -0.45 (case 12926's day-1 wall) | `sim/mind_podium.gd`, `sim/role_def.gd`, `sim/roles/coroner.gd` |
+| `ONGOING_INFO_CLAIM_D2` | `-0.2` |  | `sim/role_def.gd`, `sim/roles/coroner.gd` |
+| `ONE_SHOT_GIFT_CLAIM` | `0.3` |  | `sim/role_def.gd`, `sim/roles/chronicler.gd`, `sim/roles/coroner.gd` |
 | `CHRONICLER_PRE_FIRE_HIDE` | `-1.2` | Extra hide weight for Chronicler before its Night-2 reading fires, so it doesn't claim empty-handed on Days 1–2 and draw a Demon kill (Michael, Nov 29). | `sim/roles/chronicler.gd` |
 | `CONFESSOR` | `{ "early_vouch_cost": 0.6, }` | Per-role tuning blocks (`sim/roles/*.gd`) A hidden Confessor coming forward to vouch for one it called (sim/confessor_excuse.gd): early_vouch_cost counts against it on the second day (and before), half on the third, nothing from the fourth (Michael, Nov 29: more withholding early; value approved by him). | `sim/confessor_excuse.gd` |
 | `SEER` | `{ "red_herring_defence_eff": -0.12, "focus_base": 0.3, "focus_insight_scale":...` |  | `sim/roles/registrar.gd`, `sim/roles/seer.gd` |
@@ -139,8 +139,9 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `DOWSER` | `{ # A bluffing Dowser's count (sim/roles/dowser.gd generate_bluff_reading; tr...` |  | `sim/roles/diviner.gd`, `sim/roles/dowser.gd` |
 | `HEARTHWITCH` | `{ }` |  | **Removal candidate:** no tracked call site in the audit |
 | `CLERK` | `{ }` |  | **Removal candidate:** no tracked call site in the audit |
+| `GAINSAYER` | `{ # A Marked soul is named only when the Mark doesn't register as the Demon, ...` | The Gainsayer (docs/roles/gainsayer.md; Michael, Dec 24; experimental). | `sim/roles/gainsayer.gd` |
 | `ARCHIVIST` | `{ # A healthy Archivist's pair can hold the Marked when it registers evil # (...` |  | `sim/roles/archivist.gd`, `workshop/role_constraints.gd` |
-| `GRAVEDIGGER` | `{ "marked_evil_chance": Setup.GRAVEDIGGER_MARKED_EVIL_CHANCE, # A good Graved...` |  | `sim/roles/executor.gd`, `sim/roles/gravedigger.gd`, `sim/world_meeting.gd` |
+| `GRAVEDIGGER` | `{ "marked_evil_chance": Setup.GRAVEDIGGER_MARKED_EVIL_CHANCE, # A good Graved...` |  | `sim/roles/coroner.gd`, `sim/roles/gravedigger.gd`, `sim/world_meeting.gd` |
 | `NIGHTWATCH` | `{ "req_already_wondering": 0.3, }` |  | `sim/roles/nightwatch.gd` |
 | `RUMORMONGER` | `{ }` |  | **Removal candidate:** no tracked call site in the audit |
 | `MEDIUM` | `{ "relay_reading_scale": 0.6, "dead_suspicion_min": 0.35, }` |  | `sim/roles/medium.gd` |
@@ -295,8 +296,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `HEARSAY_TRUST_SCALE` | `0.75` |  | `sim/player_words.gd`, `sim/social.gd`, `tools/measure_evidence.gd` |
 | `HEARSAY_WEIGHT_CAP` | `0.55` |  | `sim/player_words.gd`, `sim/social.gd`, `tools/measure_evidence.gd` |
 | `RELAY_PRIVATE_SCALE` | `1.0` | A reading or night sighting passed on in private, its source unnamed (Michael, Nov 28): weighed as RELAY_PRIVATE_SCALE x trust in the teller (capped by HEARSAY_WEIGHT_CAP), about half a first-hand reading at ordinary trust. | `sim/social.gd` |
-| `SEED_TRUST_MIN` | `0.7` | Deliberate seeding (Michael, Nov 28; reading_interpretation.md 1.7): a good holder, not yet claimed before the town, passes an unshared reading of its own to someone it trusts at least SEED_TRUST_MIN, SEED_CHANCE of the time (x SEED_DEMON_BOOST when the reading points at the one it most suspects of being the Demon). The person seeded passes it on, its source hidden, SEED_RELAY_CHANCE of the time to each other person it talks with. | `sim/social.gd`, `sim/social_seed.gd` |
-| `SEED_CHANCE` | `0.35` |  | `sim/social_seed.gd` |
+| `SEED_TRUST_MIN` | `0.7` | Deliberate seeding (Michael, Nov 28; reading_interpretation.md 1.7): a good holder, not yet claimed before the town, passes an unshared reading of its own to someone it trusts at least SEED_TRUST_MIN, SEED_CHANCE of the time (x SEED_DEMON_BOOST when the reading points at the one it most suspects of being the Demon). The person seeded passes it on, its source hidden, SEED_RELAY_CHANCE of the time to each other person it talks with. | `sim/roles/coroner.gd`, `sim/social.gd`, `sim/social_seed.gd` |
+| `SEED_CHANCE` | `0.35` |  | `sim/roles/coroner.gd`, `sim/social_seed.gd` |
 | `SEED_DEMON_BOOST` | `1.5` |  | `sim/social_seed.gd` |
 | `SEED_RELAY_CHANCE` | `0.4` |  | `sim/social_seed.gd` |
 | `SHARE_TRUST_BUMP` | `0.02` | superseded Oct 30 by GOSSIP_BOND | **Removal candidate:** no tracked call site in the audit |
@@ -432,7 +433,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `PROTECT_VALUE_UNKNOWN` | `0.4` |  | `sim/mind_support.gd` |
 | `PROTECT_VALUE_HORIZON_DAYS` | `6` |  | `sim/role_def.gd` |
 | `VOUCH_MIN_TRUST` | `0.6` | A friend vouching for a gift the nominee confided before today (M1's peer gossip). | `sim/mind_support.gd` |
-| `VOUCH_MAX_SUSP` | `0.25` |  | `sim/mind_support.gd` |
+| `VOUCH_MAX_SUSP` | `0.25` |  | `sim/mind_support.gd`, `sim/roles/coroner.gd` |
 | `VOUCH_BASE` | `-0.4` |  | `sim/mind_support.gd` |
 | `VIBES_TRUST_MIN` | `0.55` | Plain liking or distrust, said aloud; a small social nudge, not evidence. Dec 10 (playtest 73881: 2 speeches in 46 offers; Michael asked for more without spam): trust was 0.62, so mostly close friends qualified; base was -0.9, so most of them stayed quiet anyway. | `sim/mind_support.gd` |
 | `VIBES_SUSP_MIN` | `0.45` | Was 0.55; lowered for the same reason as SUPPORT_PILE_ON_MIN_SUSP (Beadle, Dec 23). | `sim/mind_support.gd` |
@@ -730,6 +731,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `KILL_IDENTIFIER_ROLES` | `["seer", "augur", "dowser", "diviner", "confessor", "nightwatch", "wakeman"]` | Gifts that can point at the Demon or clear people get one shared bonus on top (Michael, Nov 20; Night Watch added Nov 29 at 3.5 + 1.0 = 4.5). | `sim/evil.gd` |
 | `KILL_IDENTIFIER_BONUS` | `1.0` |  | `sim/evil.gd`, `sim/roles/seer.gd` |
 | `KILL_SPENT_INFO_CLAIM` | `0.0` |  | `sim/evil.gd` |
+| `KILL_GAINSAYER_HELD_SHARE` | `0.5` | A claimed Gainsayer still keeping a fact back, once the town has heard there's more, is worth this share of a claimed Seer to the Demon (Beadle, adopted by Michael, Dec 24; the share accepted by him as a starting point, Dec 25). | `sim/evil.gd` |
 | `KILL_GIFT_SPENT` | `-2.0` | Off for someone whose claimed gift is used up for good (Michael, Dec 22): a cost, not a last resort, since a kill still takes away a voice and a vote. Not the Veteran or the Sexton, whose own rules say when they're worth killing (Evil.gift_used_up). | `sim/evil.gd` |
 | `KILL_IMPLICATES_US` | `2.0` |  | `sim/evil.gd` |
 | `KILL_HOSTILITY_SCALE` | `0.8` |  | `sim/evil.gd` |

@@ -1,6 +1,6 @@
 ## A gift that checks a Marked soul by name (Michael, Dec 6): the judge allows the good-but-Marked
 ## explanation at Tuning.Setup.MARKED_CHECK_CHANCE, "more often than not, but by no means a
-## guarantee". The Gravedigger and Executor naming the soul's role as evil (not the sim's own 30%
+## guarantee". The Gravedigger and Coroner naming the soul's role as evil (not the sim's own 30%
 ## for these gifts), and the Seer's "Demon". Exact weights from the role check, on a small
 ## hand-built town.
 extends SceneTree
@@ -29,7 +29,7 @@ func _init() -> void:
 		"world_options": {"roles": true, "identities": true, "modifiers": ["marked"]}}
 	var universe: Array = Solver.universe(view)
 	var even: float = float(Tuning.Setup.MARKED_CHECK_CHANCE)
-	for role in ["gravedigger", "executor"]:
+	for role in ["gravedigger", "coroner"]:
 		var data: Dictionary = {"executed": "b", "role": "poisoner"} if role == "gravedigger" else {"target": "b", "role": "poisoner"}
 		var at: Dictionary = {"day": 1, "phase": "night"} if role == "gravedigger" else {"day": 2, "phase": "morning"}
 		var card: Dictionary = {"id": "r", "fact_id": "r", "kind": "report", "source": "a", "role": role, "night": 1, "data": data, "subject": "", "subjects": ["b"], "observed_at": at}

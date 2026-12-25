@@ -87,7 +87,7 @@ Lying and misled differ only in an extra step that almost never fires. A lying c
 
 - the grounds rule out the reader's own claimed presence (a Night Watch seen elsewhere);
 - a Gravedigger names an execution that never happened;
-- an Executor names someone who hadn't died;
+- a Coroner names someone who hadn't died;
 - someone claims the unique gift the listener holds.
 
 Even then the raise is at most 0.12. Misled has one real path of its own: a Seer "yes" whose pair the grounds clear of the Demon is explained as a red herring or a Marked registration.
@@ -111,7 +111,7 @@ The claim menu offers 15 types, but the solver's truth test (`Solver.holds`) ask
 
 ## Premises the model can realistically support
 
-A premise can matter only if the solver can check it against a world. A world records who is evil, which evil player is the Demon (with Scion and curse epochs), and one secret modifier with its holders. Beside the worlds, the solver already has three more layers. The role table (`role_constraints.gd`) weighs whether the role claims and role readings (Gravedigger, Executor, Registrar and others) fit together, with 13 fixed role slots. It also tracks each reader's gift health per night and each person's possible routes per night. That gives three tiers, plus a set that needs new hidden state.
+A premise can matter only if the solver can check it against a world. A world records who is evil, which evil player is the Demon (with Scion and curse epochs), and one secret modifier with its holders. Beside the worlds, the solver already has three more layers. The role table (`role_constraints.gd`) weighs whether the role claims and role readings (Gravedigger, Coroner, Registrar and others) fit together, with 13 fixed role slots. It also tracks each reader's gift health per night and each person's possible routes per night. That gives three tiers, plus a set that needs new hidden state.
 
 | Premise | Tier | Built on | Cost | Today |
 | --- | --- | --- | --- | --- |
@@ -158,7 +158,7 @@ For the challenged reading R, the listener uses three numbers:
 - **f**: the leave-one-out share. Drop R, score the remaining evidence, and take the weighted share of those worlds in which R's content holds.
 - **q**: the share of worlds in which R's content holds before any evidence: the same measurement as f, with no evidence instead of "everything but R".
 
-**q and f on the same footing (restored Nov 5, 23:10).** "Neutral" lands at zero only if q and f are measured the same way. Since PR #74, `Eval.chance_content` is a world share except for `ROLE_CONTENT_FIXED` (`workshop/case_eval.gd`): Archivist, Clerk, Executor, Gravedigger, Registrar, Monitor, Martyr, Night Watch, Warden, Veteran and Seer keep fixed constants, because the report table can't say how often their content holds (the role table or movement model decides). These are most of the readings players will challenge. The challenge test measures both q and f with the full world weighting, role table and movement model included (`fits_weights`, the LiveActivity routes): q with no evidence, f with the evidence minus R. CaseEval's own constants stay; only the challenge test gets its own q.
+**q and f on the same footing (restored Nov 5, 23:10).** "Neutral" lands at zero only if q and f are measured the same way. Since PR #74, `Eval.chance_content` is a world share except for `ROLE_CONTENT_FIXED` (`workshop/case_eval.gd`): Archivist, Clerk, Coroner, Gravedigger, Registrar, Monitor, Martyr, Night Watch, Warden, Veteran and Seer keep fixed constants, because the report table can't say how often their content holds (the role table or movement model decides). These are most of the readings players will challenge. The challenge test measures both q and f with the full world weighting, role table and movement model included (`fits_weights`, the LiveActivity routes): q with no evidence, f with the evidence minus R. CaseEval's own constants stay; only the challenge test gets its own q.
 
 The chance that R is wrong, given everything, is (1 − r)·q ÷ ((1 − r)·q + r·f). This is the same per-card likelihood CaseEval already uses: an evil or impaired source gives q, and otherwise it's (1 − err)·\[holds\] + err·q. `ChannelLikelihood.assess` already returns it per card as `acceptance`. The challenge's strength is how far the chance R is wrong rises above its prior of 1 − r:
 
@@ -396,7 +396,7 @@ Built on Bailiff's step 1 and 2 review fixes (`claude/premises-step2` at `5514f1
     like support. A Red Herring or Marked ping is the "misled" explanation of a false
     reading.
   - The hard cases from before (no world fits, the grounds rule out the reader's presence,
-    the Gravedigger's non-execution, the Executor, a claim of the listener's own gift, the
+    the Gravedigger's non-execution, the Coroner, a claim of the listener's own gift, the
     Seer misled pair) stay as floors; the graded test can only add to them.
   - The effect scales the reading's reliability: `multiplier = 1 − hearing × cause × effect`.
 - **Causes** (the reading modifier's mode): **lying** — cause = the share of "R is wrong"

@@ -28,8 +28,8 @@ class Setup:
 	## Marked registration probabilities
 	const MARKED_EVIL_CHANCE = 0.5
 	const MARKED_DEMON_CHANCE = 0.5
-	const MARKED_CHECK_CHANCE = 0.65  # the judge: a gift that checks a Marked soul gets a false evil or Demon reading "more often than not, but by no means a guarantee" (Michael, Dec 6): the Seer, Augur, Gravedigger, Executor, Archivist, Monitor and the counting gifts; the sim draws the two above (Quill, Storyteller batches)
-	const GRAVEDIGGER_MARKED_EVIL_CHANCE = 0.3  # the sim's own rate for the Gravedigger and Executor; the judge reads MARKED_CHECK_CHANCE (Michael, Dec 6)
+	const MARKED_CHECK_CHANCE = 0.65  # the judge: a gift that checks a Marked soul gets a false evil or Demon reading "more often than not, but by no means a guarantee" (Michael, Dec 6): the Seer, Augur, Gravedigger, Coroner, Archivist, Monitor and the counting gifts; the sim draws the two above (Quill, Storyteller batches)
+	const GRAVEDIGGER_MARKED_EVIL_CHANCE = 0.3  # the sim's own rate for the Gravedigger and Coroner; the judge reads MARKED_CHECK_CHANCE (Michael, Dec 6)
 
 	## Schedule & relationship generation
 	const EXTRA_WORK_SHIFT_CHANCE = 0.0  # Nov 10: everyone works a single shift (was 0.3)
@@ -108,7 +108,7 @@ class Storyteller:
 	const ONGOING_INFO_BELOW_FLOOR = -3.0
 	const ONGOING_INFO_CRITICAL = -5.0
 	const EVIL_ID_EXCESS = -2.5
-	## Both posthumous evil-identifiers (Executor, Gravedigger) in one town: their own,
+	## Both posthumous evil-identifiers (Coroner, Gravedigger) in one town: their own,
 	## much softer pool, apart from EVIL_ID_EXCESS (Michael, Dec 4).
 	const POSTHUMOUS_EVIL_ID_EXCESS = -1.0
 	const PASSIVE_EXCESS = -2.0
@@ -148,7 +148,7 @@ class Storyteller:
 	## 10-NPC case averages 2.8 setup choices (2.4 at 7 NPCs; tools/measure_storyteller_choices.gd),
 	## so about two per case lean.
 	const SETUP_LEAN_SHARE = 0.65
-	## A Marked soul's registration for each reader (batch 1: Seer, Gravedigger, Executor,
+	## A Marked soul's registration for each reader (batch 1: Seer, Gravedigger, Coroner,
 	## Archivist): neutral draws at the
 	## judge's Setup.MARKED_CHECK_CHANCE (0.65); leaning evil and good set the rate directly
 	## (Michael, Dec 6: "an evil lean pushes above"; 0.65 / 0.80 / 0.50, his decision).
@@ -165,7 +165,7 @@ class Storyteller:
 	## Leaning evil, a gift with an answer of its own gives that instead (the Surveyor's only for an
 	## all-good block; Michael, Dec 22).
 	const SEER_BROKEN_WRONG = 0.75
-	## A broken Gravedigger or Executor reading a Martyr who died in someone's place (proven before
+	## A broken Gravedigger or Coroner reading a Martyr who died in someone's place (proven before
 	## the town) still names the Martyr, but this often names a wrong, good role instead (Michael,
 	## Dec 11: "Poison/Delusion should keep a small chance to show something incorrect"). Never
 	## under an evil lean, when it always names the Martyr (Michael, Dec 11: "don't use this chance
@@ -275,6 +275,35 @@ class Roles:
 	const CLERK = {
 	}
 
+	## The Gainsayer (docs/roles/gainsayer.md; Michael, Dec 24; experimental).
+	const GAINSAYER = {
+		# A Marked soul is named only when the Mark doesn't register as the Demon, at the Mark's own rates
+		# (Quill, Dec 24; adopted by Michael): no number of its own.
+		# Friendly's weighted draws (Quill, Dec 24; adopted by Michael): ruling out the Poisoner or
+		# Delusional, and clearing a good soul over a Minion, this many times as likely as the rest; and a
+		# broken Friendly reading falsely rules out the Changeling or the Scion this many times as likely.
+		# A starting point (accepted by Michael, Dec 25).
+		"friendly_weight": 2.0,
+		# How often it keeps the burden fact back at first (Michael, Dec 24: "sometimes"). A bluffer keeps
+		# it back as often, or holding back would prove someone good (Beadle). A starting point (accepted by Michael, Dec 25).
+		"hold_back_chance": 0.35,
+		# An evil bluffer's person fact: the Demon this share of the time (a bluffer who isn't the Demon),
+		# a fellow Minion the next share, and otherwise a good soul (Beadle, adopted by Michael, Dec 24): when it
+		# comes out, one worth little to the Demon where it can (Michael, Dec 24).
+		# Starting points (accepted by Michael, Dec 25).
+		"bluff_demon_share": 0.2,
+		"bluff_mate_share": 0.1,
+		# A bluffer guessing the burden (no Ill-Omened on the script) names Delusional about half the time
+		# (Beadle, adopted by Michael, Dec 24): always would give bluffers away.
+		"bluff_delusional_share": 0.5,
+		# With the Ill-Omened on the script but not in play, a bluffer says "nobody is Ill-Omened" about this often, and
+		# otherwise guesses another burden (Michael, Dec 25: always was a tell).
+		"bluff_omen_share": 0.5,
+		# A broken reading under the evil lean names a good soul as the person about this often (never
+		# evil's Demon frame), so proving the gift broken doesn't prove the cleared person evil (Michael,
+		# Dec 24). Only where the reading's other facts leave room for a truth.
+		"broken_person_good_share": 0.25,
+	}
 	const ARCHIVIST = {
 		# A healthy Archivist's pair can hold the Marked when it registers evil
 		# (Setup.MARKED_EVIL_CHANCE). Then it names a real in-play Minion's role this often, and
@@ -1326,7 +1355,7 @@ class Evil:
 	# Blending in versus disruption (Michael, Nov 18, on #264). A liar that leans one way
 	# takes the other this often: a Scion or Demon bluffing Clerk "confirms" an early good
 	# claimer rather than covering a teammate; a Rumormonger names two good townsfolk as
-	# possibly Delusional; a Gravedigger, Executor or Confessor takes its less-favoured choice.
+	# possibly Delusional; a Gravedigger, Coroner or Confessor takes its less-favoured choice.
 	const BLUFF_BLEND_PROB = 0.35
 	const CARELESS_BLUFF_INSIGHT_SCALE = 0.5
 	const EVIL_VOTE_TIE_BASE = 0.4
@@ -1359,6 +1388,9 @@ class Evil:
 	# anyone else (triage 3.4, Michael: prefer a random target). Was 1.0 (and its shared
 	# readings still scored implicates_us).
 	const KILL_SPENT_INFO_CLAIM = 0.0
+	## A claimed Gainsayer still keeping a fact back, once the town has heard there's more, is worth this share
+	## of a claimed Seer to the Demon (Beadle, adopted by Michael, Dec 24; the share accepted by him as a starting point, Dec 25).
+	const KILL_GAINSAYER_HELD_SHARE = 0.5
 	## Off for someone whose claimed gift is used up for good (Michael, Dec 22): a cost, not a last resort, since
 	## a kill still takes away a voice and a vote. Not the Veteran or the Sexton, whose own rules say when
 	## they're worth killing (Evil.gift_used_up).

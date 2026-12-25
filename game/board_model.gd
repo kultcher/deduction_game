@@ -68,7 +68,7 @@ static func layout(cards: Array, view: String, ctx: Dictionary) -> Dictionary:
 	var need_town = false
 	var crowds: Dictionary = {}   # "block|col" -> {loc: {unseen, seen: {who: true}}}: the most any sighting there noted
 	var firsthand: Dictionary = {}   # "block|col" -> {loc: {who: true}}: whom you placed there yourself
-	for card in cards:
+	for card in CardModel.with_late_beside(cards):
 		var cv: String = card.get("view", CardModel.view_of(card))
 		if cv == "theory":
 			if card.get("pins", {}).has(view):
@@ -152,13 +152,15 @@ static func _add(items: Array, cells: Dictionary, n: int, row: String, col: Stri
 	items.append({"card": n, "row": row, "col": col, "mark": mark, "who": who})
 
 ## What a card connects to, for the strings drawn on hover: who said it (source), whom it's
-## about (subjects), and the cards a deduction rests on (supports).
+## about (subjects), the cards a deduction rests on (supports), and the other card of the same
+## reading, when one fact of it was told late (pair).
 static func links(card: Dictionary) -> Dictionary:
 	var src: String = card.get("source", "")
 	return {"source": src if not (src in ["player", "evidence", ""]) else "",
 		"via": card.get("learned", []).map(func(d): return d["via"]).filter(func(x): return x != "" and x != src and x != "player"),
 		"subjects": CardModel.about(card),
-		"supports": card.get("supports", []).duplicate()}
+		"supports": card.get("supports", []).duplicate(),
+		"pair": ["late_of", "late_card"].filter(func(k): return card.has(k)).map(func(k): return card[k])}
 
 ## Which cards a layout shows (for "nothing visible" hints and card-list sync).
 static func shown_cards(lay: Dictionary) -> Array:

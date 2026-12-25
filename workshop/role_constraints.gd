@@ -151,7 +151,7 @@ const _FIXED_ROLES = {
 	"nightwatch": 8,
 	"demon": 9,
 	"scion": 10,
-	"executor": 11,
+	"coroner": 11,
 	"registrar": 12,
 }
 const _CARD_STRIDE = 25
@@ -271,7 +271,7 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 	var role_map: Dictionary = _FIXED_ROLES.duplicate()
 	var src_tokens: Dictionary = {}
 	var martyr_tokens: Dictionary = {}
-	var executor_tokens: Dictionary = {}
+	var coroner_tokens: Dictionary = {}
 
 	var view_empty: bool = view.is_empty()
 	var chrono: Dictionary = view.get("chronology", {})
@@ -335,7 +335,7 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 		non_curse_exec,
 		non_curse_rev_milli,
 		# A Marked soul's chance of registering evil to the Archivist (the judge's Marked check
-		# chance; the Gravedigger and Executor read it in C#), and the Archivist's chance of then
+		# chance; the Gravedigger and Coroner read it in C#), and the Archivist's chance of then
 		# naming a real Minion's role (sim/roles/archivist.gd), in thousandths.
 		int(round(Tuning.Setup.MARKED_CHECK_CHANCE * 1000.0)),
 		int(round(float(Tuning.Roles.ARCHIVIST.marked_real_role_chance) * 1000.0)),
@@ -559,10 +559,14 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 				card_ints[off + 18] = _intern_role(role_map, read_role)
 				if C.is_demon(read_role) and rdef.role_group_key != "pair":
 					card_ints[off + 11] = _scion_exec_alive_demon_mask(view, ids, str(data.get(rdef.role_group_key, "")))
-			elif role_str == "executor":
+			elif role_str == "gainsayer":
+				if C.is_minion(str(data.get("minion", ""))):
+					flags |= (1 << 20) # FlagExcludesRole
+					card_ints[off + 18] = _intern_role(role_map, str(data.minion))
+			elif role_str == "coroner":
 				var e_tgt: String = str(data.get("target", ""))
 				card_ints[off + 16] = int(id_idx.get(e_tgt, -1))
-				card_ints[off + 17] = _intern_token(executor_tokens, e_tgt) if e_tgt != "" else 0
+				card_ints[off + 17] = _intern_token(coroner_tokens, e_tgt) if e_tgt != "" else 0
 				if data.has("role") and not bool(data.get("assigned", false)):
 					flags |= (1 << 14)
 					flags |= (1 << 8)
@@ -910,7 +914,7 @@ static func marked_mask(ids: Array, cards: Array) -> int:
 				var pi: int = ids.find(str(person))
 				if pi >= 0:
 					mask |= 1 << pi
-		elif role == "martyr" or role == "executor" or role == "registrar":
+		elif role == "martyr" or role == "coroner" or role == "registrar":
 			var ti: int = ids.find(str(data.get("target", "")))
 			if ti >= 0:
 				mask |= 1 << ti
@@ -930,7 +934,7 @@ static func marked_mask(ids: Array, cards: Array) -> int:
 
 static func seer_flag(cards: Array) -> bool:
 	# Counting readings a Marked person sways read world.marked too (Solver.marked_counts).
-	return cards.any(func(c): return not c.get("quoted", false) and (c.get("role") in ["seer", "archivist", "gravedigger", "martyr", "augur", "executor", "registrar", "dowser", "hearthwitch", "surveyor", "magistrate"]
+	return cards.any(func(c): return not c.get("quoted", false) and (c.get("role") in ["seer", "archivist", "gravedigger", "martyr", "augur", "coroner", "registrar", "dowser", "hearthwitch", "surveyor", "magistrate"]
 		or (burden_claims_bind and c.get("kind", "") == "secret_claim" and str(c.get("data", {}).get("secret_kind", "")) == "marked")))
 
 const FORBIDDEN_STRIDE = 5  # RoleConstraints.ForbiddenStride

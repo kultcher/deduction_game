@@ -24,7 +24,7 @@ internal static class RoleConstraintsKernel
     public const int RoleNightwatch = 8;
     public const int RoleDemon = 9;
     public const int RoleScion = 10;
-    public const int RoleExecutor = 11;
+    public const int RoleCoroner = 11;
     public const int RoleRegistrar = 12;
 
     // Packed card stride (25 int32 slots per live card):
@@ -70,9 +70,9 @@ internal static class RoleConstraintsKernel
     public const int FlagSeerYes = 1 << 10;
     // 1 << 11 was FlagSecretSleepwalker (retired, burdens rework).
     public const int FlagSextonEnvOk = 1 << 12;
-    public const int FlagExecutorDeadOk = 1 << 13;
-    public const int FlagExecutorRoleRead = 1 << 14;
-    public const int FlagExecutorAssigned = 1 << 15;
+    public const int FlagCoronerDeadOk = 1 << 13;
+    public const int FlagCoronerRoleRead = 1 << 14;
+    public const int FlagCoronerAssigned = 1 << 15;
     /// The card's content alone (ReadingChallenges' graded test): the source's alignment,
     /// the source's claimed role and any relayer are not checked.
     public const int FlagContentOnly = 1 << 16;
@@ -86,6 +86,9 @@ internal static class RoleConstraintsKernel
     /// A burden claim after a missed forced trigger (role_constraints.gd missed_forced_trigger;
     /// Michael, Nov 22): the claimant let the trigger pass unclaimed, so they don't hold it.
     public const int FlagMissedTrigger = 1 << 19;
+    /// <summary>A Gainsayer's reading that a Minion (slot 18) isn't in play: from a good teller whose gift was sound, no
+    /// reading that finds that Minion can be true beside it.</summary>
+    public const int FlagExcludesRole = 1 << 20;
 
     // ROLE_IN_GROUP target pool codes (slot 17):
     // A KindSecretClaim card's burden (slot 19; role_constraints.gd): the world modifier code
@@ -234,7 +237,7 @@ internal static class RoleConstraintsKernel
     /// Preserves exact ascending r_bit summation order and final division.
     /// </summary>
     /// The judge's chance a Marked person registers to a gift that checks them: as the Demon to the
-    /// Seer and the Augur, as evil to the Gravedigger and Executor (Tuning.Setup.MARKED_CHECK_CHANCE;
+    /// Seer and the Augur, as evil to the Gravedigger and Coroner (Tuning.Setup.MARKED_CHECK_CHANCE;
     /// Michael, Dec 6). Injected from sim/tuning.gd via SolverBridge.ConfigureTuning() when the
     /// bridge loads.
     private static double _markedCheckChance = double.NaN;
@@ -949,7 +952,7 @@ internal static class RoleConstraintsKernel
         int nonCurseExecMask = headerInts.Length > 16 ? headerInts[16] : 0;
         double nonCurseRevWeight = headerInts.Length > 17 ? (headerInts[17] / 1000.0) : 1.0;
         // A Marked soul's chance of registering evil to the Archivist (Tuning.Setup.MARKED_CHECK_CHANCE;
-        // the Gravedigger and Executor read MarkedCheckChance directly), and the Archivist's chance
+        // the Gravedigger and Coroner read MarkedCheckChance directly), and the Archivist's chance
         // of then naming a real Minion's role (sim/roles/archivist.gd).
         double markedEvil = headerInts.Length > 18 ? (headerInts[18] / 1000.0) : 0.5;
         double archMarkedRealRole = headerInts.Length > 19 ? (headerInts[19] / 1000.0) : 0.75;
@@ -1080,6 +1083,7 @@ internal static class RoleConstraintsKernel
 
         // 4. Veteran approach check (lines 177-186)
         int demon = world.DemonOrMinusOne;
+        int ruledOut = -1;   // the Minion a sound Gainsayer says isn't in play (FlagExcludesRole)
         // The Minion kinds on a script with a Maniac (0: none), who may have been the attacker instead (HunterFrom).
         int maniacKinds = headerInts.Length > 20 ? headerInts[20] : 0;
         double approachWeight = 1.0;
@@ -1088,6 +1092,18 @@ internal static class RoleConstraintsKernel
             int off = c * CardStride;
             int kind = cardInts[off];
             int flags = cardInts[off + 1];
+            if (kind == KindReport && (flags & (FlagExcludesRole | FlagQuoted)) == FlagExcludesRole && !MadeUp(off) && !Lied(off))
+            {
+                int teller = cardInts[off + 2];
+                bool broken = bluffs && (flags & FlagContentOnly) == 0
+                    && ((world.EffectiveModifier == WorldEntry.ModDelusional && teller >= 0 && (world.Holders & (1 << teller)) != 0)
+                        || ((flags & FlagOmenWindow) != 0 && world.EffectiveModifier == WorldEntry.ModIllOmened && (world.Holders & headerInts[14]) != 0));
+                if (!broken)
+                {
+                    ruledOut = cardInts[off + 18];
+                }
+                continue;
+            }
             if (kind != KindReport || (flags & FlagQuoted) != 0 || cardInts[off + 5] != RoleVeteran || MadeUp(off) || Lied(off))
             {
                 continue;
@@ -1167,7 +1183,7 @@ internal static class RoleConstraintsKernel
         int veteranNight = -1;
         int martyrTargetToken = 0;
         bool martyrMarkedWeighed = false;
-        int executorTargetToken = 0;
+        int coronerTargetToken = 0;
         bool hasRegistrar = false;
         Span<int> regRoles = stackalloc int[3];
         int regMinionBits = 0;
@@ -1379,7 +1395,7 @@ internal static class RoleConstraintsKernel
             // (CaseEval: q for a source that can't read healthily) already prices it, so
             // checking it as well charged a Delusional teller's wrong reading twice (Codex,
             // #183). They still hold the gift (the claim above), and the gift's own acts stay
-            // checked: a Martyr's or Executor's one chosen target, a Veteran's one night. The
+            // checked: a Martyr's or Coroner's one chosen target, a Veteran's one night. The
             // listener's own readings too (shared Delusion doubt, Michael, Nov 22): in its worlds
             // as the Delusional holder they say anything, priced by CaseEval at the gift's draw,
             // and those worlds start at Tuning.Workshop.OWN_DELUSION_PRIOR (CaseEval._own_counts),
@@ -1396,7 +1412,7 @@ internal static class RoleConstraintsKernel
             // night-1+ yes/no checks can be wrong, so a broken Registrar's card keeps its slate
             // and skips the check (Michael, Dec 4).
             bool registrarSlateOnly = (deludedReader || omenReader) && roleId == RoleRegistrar;
-            if ((deludedReader || omenReader) && roleId != RoleMartyr && roleId != RoleExecutor && roleId != RoleVeteran && roleId != RoleRegistrar)
+            if ((deludedReader || omenReader) && roleId != RoleMartyr && roleId != RoleCoroner && roleId != RoleVeteran && roleId != RoleRegistrar)
             {
                 continue;
             }
@@ -1506,7 +1522,7 @@ internal static class RoleConstraintsKernel
                             }
                         }
                     }
-                    if (!AssignRole(assignRoles, assignMasks, ref assignCount, readRoleId, groupMask & poolMask))
+                    if ((ruledOut >= 0 && readRoleId == ruledOut) || !AssignRole(assignRoles, assignMasks, ref assignCount, readRoleId, groupMask & poolMask))
                     {
                         if (markedInPair)
                         {
@@ -1522,7 +1538,7 @@ internal static class RoleConstraintsKernel
                     }
                 }
             }
-            else if (roleId == RoleExecutor)
+            else if (roleId == RoleCoroner)
             {
                 int eTarget = cardInts[off + 16];
                 int eToken = cardInts[off + 17];
@@ -1530,18 +1546,18 @@ internal static class RoleConstraintsKernel
                 {
                     return 0.0;
                 }
-                if (executorTargetToken != 0 && executorTargetToken != eToken)
+                if (coronerTargetToken != 0 && coronerTargetToken != eToken)
                 {
                     return 0.0;
                 }
-                executorTargetToken = eToken;
-                if ((flags & FlagExecutorAssigned) != 0)
+                coronerTargetToken = eToken;
+                if ((flags & FlagCoronerAssigned) != 0)
                 {
                     continue;
                 }
-                if ((flags & FlagExecutorRoleRead) != 0)
+                if ((flags & FlagCoronerRoleRead) != 0)
                 {
-                    if ((flags & FlagExecutorDeadOk) == 0)
+                    if ((flags & FlagCoronerDeadOk) == 0)
                     {
                         return 0.0;
                     }
@@ -1837,6 +1853,14 @@ internal static class RoleConstraintsKernel
                 {
                     return 0.0;
                 }
+            }
+        }
+
+        for (int a = 0; ruledOut >= 0 && a < assignCount; a++)
+        {
+            if (assignRoles[a] == ruledOut)
+            {
+                return 0.0;
             }
         }
 

@@ -167,17 +167,17 @@ func _init() -> void:
 		all_burdens_present = all_burdens_present and int(st_on.burdens[bk]) >= 30
 	_check(all_burdens_present, "all 4 burdens stay well-represented (>= 30/200) under curation (%s)" % str(st_on.burdens))
 
-	# 5. Posthumous evil-identifiers (Executor, Gravedigger) are their own, softer pool
+	# 5. Posthumous evil-identifiers (Coroner, Gravedigger) are their own, softer pool
 	#    (Michael, Dec 4): kept out of the live evil-ID count, penalised only as a pair.
-	_check(StorytellerDeal.is_posthumous_evil_id("executor") and StorytellerDeal.is_posthumous_evil_id("gravedigger"),
-		"Executor and Gravedigger are posthumous evil-identifiers")
+	_check(StorytellerDeal.is_posthumous_evil_id("coroner") and StorytellerDeal.is_posthumous_evil_id("gravedigger"),
+		"Coroner and Gravedigger are posthumous evil-identifiers")
 	_check(not StorytellerDeal.is_posthumous_evil_id("seer") and not StorytellerDeal.is_posthumous_evil_id("archivist"),
 		"Seer and Archivist are not posthumous")
-	_check(not StorytellerDeal.is_live_evil_id("executor") and StorytellerDeal.is_live_evil_id("dowser") and StorytellerDeal.is_live_evil_id("seer"),
+	_check(not StorytellerDeal.is_live_evil_id("coroner") and StorytellerDeal.is_live_evil_id("dowser") and StorytellerDeal.is_live_evil_id("seer"),
 		"the live evil-ID pool leaves out the posthumous roles and keeps Dowser and Seer")
 	var w10: Dictionary = {"n_npcs": 10}
 	var rest: Array = ["gravedigger", "clerk", "archivist", "lamplighter", "monitor", "nightwatch", "registrar"]
-	var with_pair: float = StorytellerDeal._score_town_bag(w10, ["executor"] + rest, ["poisoner"], "")
+	var with_pair: float = StorytellerDeal._score_town_bag(w10, ["coroner"] + rest, ["poisoner"], "")
 	var without: float = StorytellerDeal._score_town_bag(w10, ["martyr"] + rest, ["poisoner"], "")
 	_check(is_equal_approx(with_pair - without, float(Tuning.Storyteller.POSTHUMOUS_EVIL_ID_EXCESS)),
 		"dealing both posthumous readers costs POSTHUMOUS_EVIL_ID_EXCESS and nothing else (%.2f vs %.2f)" % [with_pair, without])

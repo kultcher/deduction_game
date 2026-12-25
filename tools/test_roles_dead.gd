@@ -1,5 +1,5 @@
-## Gifts of the dead (hint package 'the_dead'): Gravedigger, Medium, Sexton, Martyr, Executor.
-## Merged from: test_chunk3_executor_registrar, test_chunk6a_sexton_brute, test_roster, test_workshop_martyr_sexton, test_workshop_medium.
+## Gifts of the dead (hint package 'the_dead'): Gravedigger, Medium, Sexton, Martyr, Coroner.
+## Merged from: test_chunk3_coroner_registrar, test_chunk6a_sexton_brute, test_roster, test_workshop_martyr_sexton, test_workshop_medium.
 extends SceneTree
 
 const GamePresentation = preload("res://game/game_presentation.gd")
@@ -33,7 +33,7 @@ func _main() -> void:
 	_run_workshop_medium()
 	_run_workshop_martyr_sexton()
 	_run_chunk6a_sexton_maniac()
-	_run_chunk3_executor_registra()
+	_run_chunk3_coroner_registra()
 	print("Roles: the dead: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -91,11 +91,11 @@ func _run_chunk6a_sexton_maniac() -> void:
 	_test_sexton_honest_about_toll_night()
 
 
-# ---------------------------------------------------------------- from test_chunk3_executor_registrar
+# ---------------------------------------------------------------- from test_chunk3_coroner_registrar
 
-func _run_chunk3_executor_registra() -> void:
-	_test_executor_sim()
-	_test_executor_workshop_and_parity()
+func _run_chunk3_coroner_registra() -> void:
+	_test_coroner_sim()
+	_test_coroner_workshop_and_parity()
 
 
 # ---- test_roster
@@ -630,56 +630,23 @@ func _test_sexton_honest_about_toll_night() -> void:
 	_check(parts_wait.get("toll_wait", 0.0) < 0.0 and parts_over.get("toll_over", 0.0) > 0.0, "meeting claim waits while the bell holds, then leans open")
 
 
-# ---- test_chunk3_executor_registrar
+# ---- test_chunk3_coroner_registrar
 
 
-func _test_executor_sim() -> void:
+## Its choosing and its reading are test_coroner's. Here, only how often a Marked person reads as evil.
+func _test_coroner_sim() -> void:
 	var sc = ScriptDef.default_script()
 	sc.town.erase("sexton")
-	sc.town.append("executor")
-	sc.forced = ["executor"]
-	var g = Game.new()
-	g.detailed_logging = false
-	g.new_case(9301, 7, sc)
-	var w = g.w
-	var ex_n = w.npc_with_role("executor")
-	var charge_id: String = ex_n.executor_target
-	var charge = w.by_id[charge_id]
-
-	# Night kill on Night 1 does NOT give a Night 1 reading; Executor learns on Morning 2!
-	w.day = 1
-	w.phase = C.NIGHT
-	w._kill(charge)
-	_check(ex_n.info_log.size() == 1 and not ex_n.executor_resolved,
-		"Executor does not learn role during Night 1 immediately on _kill")
-	w.start_new_day() # Advances to Day 2 Morning -> _morning_executor_gifts()
-	_check(ex_n.executor_resolved and ex_n.info_log.size() == 2 and ex_n.info_log[1].get("data", {}).get("role", "") == charge.role and int(ex_n.info_log[1].get("day", -1)) == 2 and int(ex_n.info_log[1].get("phase", -1)) == C.MORNING,
-		"Executor learns deceased charge's true role on the following Morning (Day 2 Morning)")
-
-	# Poisoned on Night 1 -> Morning 2 role reading is corrupted (role != charge.role):
-	var g2 = Game.new()
-	g2.detailed_logging = false
-	g2.new_case(9302, 7, sc)
-	var w2 = g2.w
-	var ex2 = w2.npc_with_role("executor")
-	var ch2 = w2.by_id[ex2.executor_target]
-	ex2.poisoned = true
-	w2.day = 1
-	w2.phase = C.NIGHT
-	w2._kill(ch2)
-	w2.start_new_day()
-	var p_entry: Dictionary = ex2.info_log.back()
-	_check(ex2.executor_resolved and p_entry.get("data", {}).get("role", "") != ch2.role and not bool(p_entry.get("true", true)),
-		"Executor poisoned the night before Morning learns a corrupted off-script-safe false role")
-
-	# A Marked charge reads as an evil role at the Storyteller's Marked rate for its lean (batch 1,
+	sc.town.append("coroner")
+	sc.forced = ["coroner"]
+	# A Marked person reads as evil at the Storyteller's Marked rate for its lean (batch 1,
 	# Michael Dec 6: 65% neutral, 80% leaning evil, 50% leaning good), and at the world's own
 	# GRAVEDIGGER_MARKED_EVIL_CHANCE (30%) with the Storyteller off. The check was written for the
-	# 30% alone, before the Storyteller took the Executor's Marked check (#799).
+	# 30% alone, before the Storyteller took the Coroner's Marked check (#799).
 	for st_mode in ["", "off"]:
-		_marked_executor_rate(sc, st_mode)
+		_marked_coroner_rate(sc, st_mode)
 
-func _marked_executor_rate(sc, st_mode: String) -> void:
+func _marked_coroner_rate(sc, st_mode: String) -> void:
 	var ST = preload("res://sim/storyteller.gd")
 	ST.mode_override = st_mode
 	var marked_evil_hits: int = 0
@@ -689,11 +656,12 @@ func _marked_executor_rate(sc, st_mode: String) -> void:
 		gm.detailed_logging = false
 		gm.new_case(sd, 7, sc)
 		var wm = gm.w
-		var exm = wm.npc_with_role("executor")
+		var exm = wm.npc_with_role("coroner")
 		var goods_other: Array = wm.living_good().filter(func(m): return m != exm)
 		var chm = goods_other[0]
-		exm.executor_target = chm.id
-		exm.executor_resolved = false
+		exm.coroner_target = chm.id   # injected, with the day: any good soul, Marked
+		exm.coroner_day = 1
+		exm.coroner_resolved = false
 		chm.secret_mod = "marked"
 		wm.day = 1
 		wm.phase = C.EVENING
@@ -701,9 +669,8 @@ func _marked_executor_rate(sc, st_mode: String) -> void:
 		wm.execute(chm.id, {"by": "player", "yes": [], "player_yes": true})
 		wm.day = 2
 		wm.phase = C.MORNING
-		wm._morning_executor_gifts()
-		var r_out: String = str(exm.info_log.back().get("data", {}).get("role", ""))
-		if C.ROLES.get(r_out, {}).get("align") == "evil":
+		wm._morning_coroner_gifts()
+		if str(exm.info_log.back().get("data", {}).get("align", "")) == "evil":
 			marked_evil_hits += 1
 		var st = wm.storyteller
 		if st == null or not st.is_active():
@@ -711,13 +678,13 @@ func _marked_executor_rate(sc, st_mode: String) -> void:
 		else:
 			expect += {"evil": Tuning.Storyteller.MARKED_CHECK_EVIL, "good": Tuning.Storyteller.MARKED_CHECK_GOOD}.get(str(st.lean), Tuning.Setup.MARKED_CHECK_CHANCE)
 	ST.mode_override = ""
-	print("Marked Executor charge (%s): %d/40 evil, expect %.1f" % [st_mode if st_mode != "" else "balanced", marked_evil_hits, expect])
+	print("Marked Coroner charge (%s): %d/40 evil, expect %.1f" % [st_mode if st_mode != "" else "balanced", marked_evil_hits, expect])
 	# 40 draws: a standard deviation of about 3, so 9 is three of them.
 	_check(absf(marked_evil_hits - expect) <= 9.0,
-		"Marked Executor charge registers as an evil role at its rate (%s: %d/40, expect %.1f)" % ["Storyteller off" if st_mode == "off" else "by the Storyteller's lean", marked_evil_hits, expect])
+		"Marked Coroner charge reads as evil at its rate (%s: %d/40, expect %.1f)" % ["Storyteller off" if st_mode == "off" else "by the Storyteller's lean", marked_evil_hits, expect])
 
 
-func _test_executor_workshop_and_parity() -> void:
+func _test_coroner_workshop_and_parity() -> void:
 	Caches.clear_all()
 
 	var people: Array = []
@@ -730,17 +697,17 @@ func _test_executor_workshop_and_parity() -> void:
 
 	var c_assign: Dictionary = {
 		"id": "ex_n0", "fact_id": "ex_n0", "kind": "report", "source": people[0].id,
-		"role": "executor", "night": 0, "observed_at": {"day": 0, "phase": "night"},
+		"role": "coroner", "night": 0, "observed_at": {"day": 0, "phase": "night"},
 		"data": {"target": people[1].id, "assigned": true}, "text": "Charge is P1."
 	}
 	var c_role_good: Dictionary = {
 		"id": "ex_m2", "fact_id": "ex_m2", "kind": "report", "source": people[0].id,
-		"role": "executor", "night": -1, "observed_at": {"day": 2, "phase": "morning"},
+		"role": "coroner", "night": -1, "observed_at": {"day": 2, "phase": "morning"},
 		"data": {"target": people[1].id, "role": "clerk"}, "text": "P1 was Clerk."
 	}
 	var c_mismatch: Dictionary = {
 		"id": "ex_bad_t", "fact_id": "ex_bad_t", "kind": "report", "source": people[0].id,
-		"role": "executor", "night": -1, "observed_at": {"day": 2, "phase": "morning"},
+		"role": "coroner", "night": -1, "observed_at": {"day": 2, "phase": "morning"},
 		"data": {"target": people[2].id, "role": "clerk"}, "text": "P2 was Clerk."
 	}
 	var view: Dictionary = {
@@ -752,13 +719,13 @@ func _test_executor_workshop_and_parity() -> void:
 
 	var s_consistent: Dictionary = Solver.solve(view, [c_assign, c_role_good])
 	_check(not s_consistent.worlds.is_empty() and s_consistent.worlds.all(func(uw): return (int(uw.evil) & (1 << 1)) == 0),
-		"Consistent Night 0 + Morning 2 Executor reading clears dead good target (%d worlds)" % s_consistent.worlds.size())
+		"Consistent Night 0 + Morning 2 Coroner reading clears dead good target (%d worlds)" % s_consistent.worlds.size())
 
 	var s_mismatch: Dictionary = Solver.solve(view, [c_assign, c_mismatch])
 	_check(s_mismatch.worlds.is_empty(),
-		"Mismatched Executor charge vs death target (or undead target) yields 0 worlds")
+		"Mismatched Coroner charge vs death target (or undead target) yields 0 worlds")
 
-	# Scion promotion: P1 executed Day 1 with 7 alive, Executor learns 'demon' on Morning 2,
+	# Scion promotion: P1 executed Day 1 with 7 alive, Coroner learns 'demon' on Morning 2,
 	# while P2 is the surviving promoted Scion Demon!
 	var events_sc: Array = [
 		{"kind": "execution", "subjects": [people[1].id], "by": "town", "at": {"day": 1, "phase": "evening"}},
@@ -767,14 +734,14 @@ func _test_executor_workshop_and_parity() -> void:
 	view_sc.timeline = preload("res://workshop/live_history.gd").from_events(events_sc)
 	var c_role_demon: Dictionary = {
 		"id": "ex_dem", "fact_id": "ex_dem", "kind": "report", "source": people[0].id,
-		"role": "executor", "night": -1, "observed_at": {"day": 2, "phase": "morning"},
+		"role": "coroner", "night": -1, "observed_at": {"day": 2, "phase": "morning"},
 		"data": {"target": people[1].id, "role": "demon"}, "text": "P1 was Demon."
 	}
 	view_sc.cards = [c_assign, c_role_demon]
 	var s_scion: Dictionary = Solver.solve(view_sc, [c_assign, c_role_demon])
 	var has_promoted_world: bool = s_scion.worlds.any(func(uw): return int(uw.demon) != 1 and (int(uw.evil) & (1 << 1)) != 0 and int(uw.marked) != 1)
 	_check(has_promoted_world,
-		"Executor reading 'demon' on hanged target with >=5 alive supports worlds where Scion promoted to active Demon")
+		"Coroner reading 'demon' on hanged target with >=5 alive supports worlds where Scion promoted to active Demon")
 
 
 

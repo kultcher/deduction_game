@@ -155,7 +155,7 @@ lie's real use is with **the town**: it answers the pressure without naming a gi
 **A claimed Martyr has a job.** When someone good is about to hang, the town may ask why the Martyr doesn't step in. That's a fair way for the
 player to catch the lie.
 
-**Danger:** if they die first, the town believes the lie. A Gravedigger, an Executor or a Medium could put that right, and so could
+**Danger:** if they die first, the town believes the lie. A Gravedigger, a Coroner or a Medium could put that right, and so could
 whoever they confided in. That's a good job for the confidant.
 
 ## 7. What a good liar may say about readings
@@ -232,7 +232,7 @@ step 2 is in.
 - **Night movement.** Someone hiding a walking gift behind one that stays home looks nearly certain to be lying once they're seen out.
 - **Quiet nights.** Every living Veteran claimant counts as a full explanation for one.
 - **Burdens.** Someone good is taken not to hold a Burden that their claimed gift never comes with.
-- **Readings of someone's gift,** such as a Gravedigger's, an Executor's or a Medium's. If one clashes with a dead person's claim, one of them looks like a liar.
+- **Readings of someone's gift,** such as a Gravedigger's, a Coroner's or a Medium's. If one clashes with a dead person's claim, one of them looks like a liar.
 - **The Confessor's excuse** counts who hasn't claimed yet.
 - **Whoever really holds the gift** is certain the other claimant is evil. This matters most, since good liars will sometimes take a gift someone good holds.
 - **Not checked yet:** the Psychologist, the Registrar and the Town Hall record.

@@ -8,7 +8,7 @@ const TermDefs = preload("res://ui/term_defs.gd")
 
 ## These names can also describe ordinary things or occupations. In prose, match their
 ## canonical capitalization only; a caller can opt into role_context for known gift text.
-const AMBIGUOUS_ROLES = ["archivist", "augur", "chronicler", "clerk", "diviner", "dowser", "executor", "gravedigger", "magistrate", "registrar",
+const AMBIGUOUS_ROLES = ["archivist", "augur", "chronicler", "clerk", "coroner", "diviner", "dowser", "gravedigger", "magistrate", "registrar",
 	"martyr", "medium", "psychologist", "sexton", "surveyor", "veteran", "warden", "scion"]
 const WORD_CHAR = "[\\p{L}\\p{N}\\p{M}_]"
 

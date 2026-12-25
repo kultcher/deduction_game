@@ -385,7 +385,7 @@ static func _frame_scores(w, kind: String, cur: String) -> Dictionary:
 			parts["readings"] = lean
 		var clears = 0.0
 		for e in w.public_log:
-			if e["kind"] == "clear" and g.id in e["subjects"]:
+			if e["kind"] == "clear" and g.id in e["subjects"] and not (kind == "minion" and e.get("data", {}).get("demon_only", false)):  # they may still be a Minion
 				clears += Tuning.Evil.SCAPEGOAT_CLEAR_PENALTY * pow(HEAT_FADE, w.day - e["day"])
 		if clears > 0.0:
 			parts["dead_end"] = -clears
@@ -845,7 +845,7 @@ static func dead_invention(w, n, told: Callable = Callable()) -> Dictionary:
 			night = invention_night(dd, talked, role)
 			if known != "":
 				# Never one it knows was told: the latest night before that it hasn't heard of.
-				if not C.has_readings(role) or role in ["gravedigger", "executor"] or w.public_claims.any(func(pc): return str(pc.get("role", "")) == role):
+				if not C.has_readings(role) or role in ["gravedigger", "coroner"] or w.public_claims.any(func(pc): return str(pc.get("role", "")) == role):
 					continue
 				# Nor in a gift one of its own claims or means to, which the dead's word would give the lie to (Bailiff on #1425).
 				if w.npcs.any(func(x): return x.is_evil() and role in [str(x.claimed_role), str(plan.get("bluffs", {}).get(x.id, ""))]):
@@ -914,9 +914,9 @@ static func fitting_dead_gifts(w, n) -> Array:
 		# Nor one someone good has told evil in private that they hold, as far as the team has passed it on (Michael, Dec 24).
 		if not known_claimants(w, n, r).is_empty():
 			continue
-		# A reading about a hanging or a death (the Gravedigger's, the Executor's) is made from the
+		# A reading about a hanging or a death (the Gravedigger's, the Coroner's) is made from the
 		# deaths known now, which may postdate the talk with the dead: left out (Codex on #1209).
-		if r in ["gravedigger", "executor"]:
+		if r in ["gravedigger", "coroner"]:
 			continue
 		out.append(r)
 	return out
@@ -1819,7 +1819,7 @@ static func kill_claim_value(w, n) -> float:
 ## What a public claim of `role` is worth to the Demon's kill on night `night`, as the town can
 ## tell from the public record alone, for the judge's spared-suspicion reading (Connections.spared;
 ## Michael, Dec 13). The same list as kill_claim_value, but never the holder's private state (an
-## Executor's assignment) or evil's own beliefs (the Sexton's bell): two equal public accounts get
+## Coroner's assignment) or evil's own beliefs (the Sexton's bell): two equal public accounts get
 ## equal worth (Codex on #1012). A function of the role and the night only, so a past night's worth
 ## never changes later (Codex on #1012).
 static func public_claim_value(role: String, night: int) -> float:
@@ -1852,14 +1852,18 @@ static func kill_parts(w, d, n, warden_claimed: bool, by_night: bool = true) -> 
 	# The gift it knows they claim, before the town or in private: weighed the same (known_role; Michael, Dec 23).
 	var role: String = known_role(d, n)
 	var parts = _public_threat(w, n, d)
+	var gs_held: bool = role == "gainsayer" and load("res://sim/roles/gainsayer.gd").held_known(n)
 	if parts.has("info_claim") and C.ROLES.get(role, {}).get("first_night", false) and w.day >= 1:
 		# Their start knowledge is already out: less of a threat than a gift that keeps reporting,
 		# and killing them unsays nothing they've shared.
 		parts["info_claim"] = Tuning.Evil.KILL_SPENT_INFO_CLAIM
+		# Unless it's a Gainsayer the town has heard is keeping something back (Beadle, adopted by Michael, Dec 24).
+		if gs_held:
+			parts["info_claim"] = Tuning.Evil.KILL_GAINSAYER_HELD_SHARE * public_claim_value("seer", 0)
 	# Having shared a reading that points at evil doesn't count (Michael, Dec 22): the gift they claim covers
 	# it, and a murder makes the town believe their old readings more.
 	parts.erase("implicates_us")
-	if gift_used_up(w, n, d):
+	if gift_used_up(w, n, d) and not gs_held:
 		parts["gift_spent"] = Tuning.Evil.KILL_GIFT_SPENT
 	var hostile = known_hostility(w, d, n)
 	if hostile > 0.0:
@@ -2742,7 +2746,7 @@ static func _lie_committed(n, i: int) -> bool:
 	var e: Dictionary = n.info_log[i]
 	if i < n.told_readings or n.dialogue_memory.get("told_player_readings", {}).has(str(i)):
 		return true
-	var key: String = "|reading:%d:%s" % [int(e.get("day", -1)), str(e.get("role", ""))]
+	var key: String = "|" + Gifts.telling_key(e)
 	if n.told_to.keys().any(func(k): return str(k).ends_with(key)):
 		return true
 	if not n.hints.is_empty():

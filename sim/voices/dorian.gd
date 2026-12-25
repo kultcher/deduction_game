@@ -178,6 +178,17 @@ const LINES = {
 	"augur_reading_hot": "Hot. It was Hot. In the {phase} of {day}, at {building}, the Demon was there, with me. I can't stop thinking about it.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, something evil was close. Too close.",
 	"augur_reading_cold": "Cold, thank goodness. In the {phase} of {day}, at {building}, nothing evil came near me.",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "I learned three things the first night. There's no {minion}, no one is {burden}, and {person} isn't the Demon. I know, it's all about what isn't there. Sorry, that's just how my gift works.",
+	"gainsayer_hold": "There's no {minion}, and {person} isn't the Demon. And there's a third thing I'm not telling you, which sounds awful, I know. I mean to. Just not yet.",
+	"gainsayer_asked": "All right. No one here is {burden}. I kept it back in case someone claimed to be, and now it looks as if I was hiding it. I suppose I was.",
+	"gainsayer_claimed": "Oh, no. I kept something back, and now I have to say it: no one here is {burden}. I'm sorry, {claimant}, but that's what I learned.",
+	"gainsayer_rumour": "{teller} heard that one of two people is {burden}, and all this time I've known that no one is. I kept it back. I should have told you sooner.",
+	"gainsayer_few": "I should have said this before. No one here is {burden}. I wasn't hiding it. Well, I was, but only until I knew whom to trust.",
+	"gainsayer_last": "I have to say this while I can. I kept one thing back. No one here is {burden}. That's everything, I swear.",
+	"gainsayer_minion": "There's no {minion} among us. That's what I learned, and I'm not trying to steer you away from anyone, I promise.",
+	"gainsayer_burden": "No one here is {burden}. I know that's a strange thing to be sure of.",
+	"gainsayer_person": "{person} wasn't the Demon on the first night. I'm not saying they're good! Only that they weren't the Demon.",
 	"day_only_here": "Nobody except the people already right here!",
 	"day_you_were_there": "You were there too. Weren't you? No, you were. Was I that forgettable?",   # Michael, Dec 22
 	"duty_warden": "Standing guard outside {target}'s door all night—trying not to jump at every shadow!",

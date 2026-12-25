@@ -1,9 +1,9 @@
 ## One the town saw proven good never reads as evil (Michael, Dec 11; playtest 73881 review of
 ## #896): a hanged Martyr, or a soul a Martyr's save proved good, to a broken Gravedigger, an evil
-## soul bluffing the Gravedigger, or a broken Executor, under every Storyteller setting. A Martyr
+## soul bluffing the Gravedigger, or a broken Coroner, under every Storyteller setting. A Martyr
 ## who died in someone's place reads as the Martyr: always to an evil bluffer, and to a broken
 ## reader all but MARTYR_BROKEN_WRONG of the time. The Demon's victims already never read as evil
-## to the Executor (batch 5).
+## to the Coroner (batch 5).
 extends SceneTree
 
 const C = preload("res://sim/content.gd")
@@ -47,7 +47,7 @@ func _init() -> void:
 	var reader = goods[0]
 	var hanged = goods[1]
 	var GD = C.role_def("gravedigger")
-	var EX = C.role_def("executor")
+	var EX = C.role_def("coroner")
 	w.day = 2
 
 	# The two ways to be proven good: the Martyr hanged in someone's place, and the one it saved.
@@ -88,28 +88,28 @@ func _init() -> void:
 				var want: float = 0.0 if mode == "evil" else Tuning.Storyteller.MARTYR_BROKEN_WRONG
 				_check(absf(wrong - want) < 0.06, "%s, %s: a broken Gravedigger names the Martyr all but %.2f of the time (wrong %.3f)" % [c[0], mode, want, wrong])
 
-		# A broken Executor whose charge it was.
-		reader.role = "executor"
+		# A broken Coroner whose charge it was.
+		reader.role = "coroner"
 		w.phase = C.MORNING
 		for mode in ["off", "neutral", "evil"]:
 			_lean(w, mode)
 			var bad_ex: int = 0
 			var ex_martyr: int = 0
 			for i in DRAWS:
-				reader.executor_target = hanged.id
-				reader.executor_resolved = false
+				reader.coroner_target = hanged.id
+				reader.coroner_resolved = false
 				EX.run_morning_gift(w, reader)
 				var r: String = str(reader.info_log.pop_back().data.get("role", ""))
 				if r in evil_roles:
 					bad_ex += 1
 				if r == "martyr":
 					ex_martyr += 1
-			_check(bad_ex == 0, "%s, %s: a broken Executor never names an evil role (%d of %d)" % [c[0], mode, bad_ex, DRAWS])
+			_check(bad_ex == 0, "%s, %s: a broken Coroner never names an evil role (%d of %d)" % [c[0], mode, bad_ex, DRAWS])
 			if c[1] == "martyr":
 				if mode == "evil":
-					_check(ex_martyr == DRAWS, "%s, leaning evil: a broken Executor always names the Martyr (%d of %d)" % [c[0], ex_martyr, DRAWS])
+					_check(ex_martyr == DRAWS, "%s, leaning evil: a broken Coroner always names the Martyr (%d of %d)" % [c[0], ex_martyr, DRAWS])
 				else:
-					_check(ex_martyr > DRAWS * 0.8 and ex_martyr < DRAWS, "%s, %s: a broken Executor names the Martyr most of the time, not always (%d of %d)" % [c[0], mode, ex_martyr, DRAWS])
+					_check(ex_martyr > DRAWS * 0.8 and ex_martyr < DRAWS, "%s, %s: a broken Coroner names the Martyr most of the time, not always (%d of %d)" % [c[0], mode, ex_martyr, DRAWS])
 		reader.poisoned = false
 		reader.role = saved_role
 

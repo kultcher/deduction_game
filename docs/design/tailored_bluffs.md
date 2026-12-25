@@ -16,7 +16,7 @@ The goal is to help evil, by not giving it bluffs that a good role in play easil
 - **Every set has at least one role that walks at night and one with ongoing information,** as separate bluffs.
 - **Lean towards a first-night information role as well,** but don't require one (+2.5 on today's scale, so about 2.7 times likelier).
   Michael first required it. A 7-person town has only three bluffs, though, so evil there would never get the Martyr, Veteran,
-  Sexton, Gravedigger or Executor. The first four still get rarer there, which Michael accepts.
+  Sexton, Gravedigger or Coroner. The first four still get rarer there, which Michael accepts.
 - **Lean away from the Lamplighter when a Night Watch is in play:** about seven times less likely (-5). Michael called it "honestly the
   only super hard counter I can think of". The sweeps agree (Seneschal): it's the only pairing that clearly stands out, with
   82% hanged against 60%.
@@ -53,7 +53,7 @@ The Storyteller chooses evil's bluffs to suit the case.
 ## 3. What can catch each bluff
 
 **Gifts that can point at any bluffer:** the Seer, Dowser, Augur, Confessor, Magistrate, Archivist and Chronicler, whatever
-is claimed. A Gravedigger or Executor can too, but only after a death. A Psychologist can catch a statement it
+is claimed. A Gravedigger or Coroner can too, but only after a death. A Psychologist can catch a statement it
 heard. **I'd leave these out of the score:** they threaten every set about equally, so they don't help choose between
 sets. If they counted, nearly every bluff would pass as one that can be caught.
 
@@ -65,7 +65,7 @@ sets. If they counted, nearly every bluff would pass as one that can be caught.
 |---|---|---|
 | Night Watch, Wakeman | A real watcher or walker on the block; a Monitor living there | Strong |
 | | A neighbour of someone it names, or of the bluffer | Moderate: "they never left home" clears the framed soul more than it hurts the bluffer |
-| Gravedigger, Executor | The other one reading the same death | Strong with both in play, otherwise weak |
+| Gravedigger, Coroner | The other one reading the same death | Strong with both in play, otherwise weak |
 | Warden | A death at the door it says it guarded; being seen elsewhere, or staying in | Moderate: a death can also mean a broken gift |
 | Confessor | An alibi for the person it says it called | Moderate |
 | Monitor | An alibi for the person it names; a real walker it missed | Moderate |

@@ -1,5 +1,5 @@
 ## Role registry and definitions: RoleDef hooks, pools and hint packages, the deal (setup sizes, homes, bluffs) and the C# report tables every role compiles to.
-## Merged from: test_chunk2_world_mask_roles, test_chunk3_executor_registrar, test_chunk5_cs_tables, test_role_def_poc, test_roster.
+## Merged from: test_chunk2_world_mask_roles, test_chunk3_coroner_registrar, test_chunk5_cs_tables, test_role_def_poc, test_roster.
 extends SceneTree
 
 const Gifts = preload("res://sim/gifts.gd")
@@ -32,7 +32,7 @@ func _init() -> void:
 func _main() -> void:
 	_run_role_def_poc()
 	_run_chunk2_world_mask_roles()
-	_run_chunk3_executor_registra()
+	_run_chunk3_coroner_registra()
 	_run_roster()
 	_run_chunk5_cs_tables()
 	print("Roles: registry: %d checks, %d failures" % [checks, fails])
@@ -76,9 +76,9 @@ func _run_chunk2_world_mask_roles() -> void:
 	_test_pools_hints_and_seer_solo_bluff()
 
 
-# ---------------------------------------------------------------- from test_chunk3_executor_registrar
+# ---------------------------------------------------------------- from test_chunk3_coroner_registrar
 
-func _run_chunk3_executor_registra() -> void:
+func _run_chunk3_coroner_registra() -> void:
 	_test_pools_hints_and_scripts()
 
 
@@ -597,8 +597,9 @@ func _test_final_roles_hooks() -> void:
 
 
 func _test_pools_hints_and_seer_solo_bluff() -> void:
-	_check(C.START_ROLES == ["archivist", "clerk", "surveyor", "rumormonger"],
-		"START_ROLES keeps the 4 Night-0 info roles")
+	# The Gainsayer joined as a fifth (Michael, Dec 24; docs/roles/gainsayer.md).
+	_check(C.START_ROLES == ["archivist", "clerk", "surveyor", "rumormonger", "gainsayer"],
+		"START_ROLES keeps the 5 Night-0 info roles")
 	_check("augur" in C.IDENTIFIER_ROLES and C.GOOD_ROLES.size() >= 18,
 		"IDENTIFIER_ROLES includes augur and GOOD_ROLES has 18 roles")
 	_check("chronicler" in C.HINT_PACKAGES["official"].roles and "magistrate" in C.HINT_PACKAGES["affairs"].roles and "augur" in C.HINT_PACKAGES["people"].roles,
@@ -627,34 +628,34 @@ func _test_pools_hints_and_seer_solo_bluff() -> void:
 		"Solo-evil Seer bluffer never includes themselves in data.pair on even nights")
 
 
-# ---- test_chunk3_executor_registrar
+# ---- test_chunk3_coroner_registrar
 
 
 func _test_pools_hints_and_scripts() -> void:
-	_check("executor" in C.GOOD_ROLES and "registrar" in C.GOOD_ROLES and C.GOOD_ROLES.size() >= 20,
-		"GOOD_ROLES includes executor and registrar (20+ ready town roles; 22 after patch_014)")
-	_check("registrar" in C.IDENTIFIER_ROLES and "registrar" not in C.START_ROLES and "executor" not in C.START_ROLES,
-		"registrar is in IDENTIFIER_ROLES and neither executor nor registrar is in START_ROLES")
-	_check("executor" in C.HINT_PACKAGES["the_dead"].roles and "registrar" in C.HINT_PACKAGES["official"].roles,
-		"HINT_PACKAGES wires executor to the_dead and registrar to official")
-	_check("role_id" in ScriptDef.tags_of("executor") and "role_id" in ScriptDef.tags_of("registrar"),
-		"ScriptDef tags classify both executor and registrar under role_id")
+	_check("coroner" in C.GOOD_ROLES and "registrar" in C.GOOD_ROLES and C.GOOD_ROLES.size() >= 20,
+		"GOOD_ROLES includes coroner and registrar (20+ ready town roles; 22 after patch_014)")
+	_check("registrar" in C.IDENTIFIER_ROLES and "registrar" not in C.START_ROLES and "coroner" not in C.START_ROLES,
+		"registrar is in IDENTIFIER_ROLES and neither coroner nor registrar is in START_ROLES")
+	_check("coroner" in C.HINT_PACKAGES["the_dead"].roles and "registrar" in C.HINT_PACKAGES["official"].roles,
+		"HINT_PACKAGES wires coroner to the_dead and registrar to official")
+	_check("role_id" in ScriptDef.tags_of("coroner") and "role_id" in ScriptDef.tags_of("registrar"),
+		"ScriptDef tags classify both coroner and registrar under role_id")
 
 	var custom = ScriptDef.default_script()
 	custom.town.erase("warden")
 	custom.town.erase("veteran")
-	custom.town.append("executor")
+	custom.town.append("coroner")
 	custom.town.append("registrar")
-	custom.forced = ["executor", "registrar"]
+	custom.forced = ["coroner", "registrar"]
 	var g = Game.new()
 	g.detailed_logging = false
 	g.new_case(9300, 7, custom)
-	var ex_n = g.w.npc_with_role("executor")
+	var ex_n = g.w.npc_with_role("coroner")
 	var rg_n = g.w.npc_with_role("registrar")
 	_check(ex_n != null and rg_n != null,
-		"Custom script deals forced Executor and Registrar")
-	_check(ex_n.info_log.size() == 1 and ex_n.info_log[0].get("data", {}).get("assigned", false) and ex_n.executor_target != ex_n.id,
-		"Dealt Executor starts Night 0 with a shareable charge reading on another person")
+		"Custom script deals forced Coroner and Registrar")
+	_check(ex_n.info_log.is_empty() and ex_n.coroner_target == "",
+		"Dealt Coroner knows nothing on Night 0: it chooses before a meeting (Michael, Dec 25)")
 	_check(rg_n.info_log.size() == 1 and rg_n.registrar_roles.size() == 3 and not rg_n.info_log[0].get("data", {}).has("target"),
 		"Dealt Registrar starts Night 0 knowing 3 roles without a Night 0 person check")
 

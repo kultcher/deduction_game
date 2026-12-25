@@ -264,6 +264,19 @@ func check(count: int = 0) -> Dictionary:
 		var have: int = town.filter(func(r): return tag in tags_of(r)).size()
 		if have < SUGGESTED_TAGS[tag]:
 			warnings.append("Few %s roles: %d (suggested %d or more)." % [TAG_NAMES[tag], have, SUGGESTED_TAGS[tag]])
+	# The Gainsayer names a Minion and a burden that weren't dealt: a script that deals every one it lists
+	# leaves nothing to name. One warning for each, shown only when it applies (Herald's wording, approved by
+	# Michael, Dec 24).
+	if "gainsayer" in town:
+		var full_at: int = 0
+		for n in sizes:
+			var cfg3: Dictionary = C.SETUPS.get(n, {})
+			if not cfg3.is_empty() and minions.size() <= cfg3.minions:
+				full_at = maxi(full_at, n)
+		if full_at > 0:
+			warnings.append("The Gainsayer learns a minion that isn't in play, but a %d-person town would deal every minion on this script. Add another." % full_at)
+		if secrets.size() <= 1:
+			warnings.append("The Gainsayer learns a burden that isn't in play, but every burden on this script would be dealt. Add another.")
 	errors.append_array(jinx_problems())
 	warnings.append_array(rule_problems())
 	for rule in DRAW_RULES:
@@ -366,7 +379,7 @@ func to_dict() -> Dictionary:
 ## one loads without it, so an old custom script keeps working (the Muddler, Nov 20).
 const RETIRED_IDS = ["muddler", "lovers", "sleepwalker"]
 ## Ids that were renamed: old id -> new. Saved scripts, playtest marks, archived cases and old logs may hold the old one.
-const RENAMED_IDS = {"brute": "maniac"}   # Michael, Dec 24
+const RENAMED_IDS = {"brute": "maniac", "executor": "coroner"}   # Michael, Dec 24 and 25
 
 
 ## `id` as it is today.
@@ -389,6 +402,8 @@ static func with_current_ids(v):
 			var word: String = old.capitalize()
 			if word in v:
 				var whole := RegEx.create_from_string("\\b%s\\b" % word)
+				if word[0] in "AEIOU":   # "an Executor" is now "a Coroner"
+					v = RegEx.create_from_string("\\b([Aa])n (?=%s\\b)" % word).sub(v, "$1 ", true)
 				v = whole.sub(v, display(RENAMED_IDS[old]), true)
 		return v
 	if v is Array:

@@ -177,6 +177,17 @@ const LINES = {
 	"augur_reading_hot": "Hot. In the {phase} of {day}, at {building}, the Demon was there with me.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was close.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, nothing evil near me.",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "You want to know what I learned? There's no {minion} here. No one is {burden}. And {person} isn't the Demon. Now, what will you do with it?",
+	"gainsayer_hold": "There's no {minion} here, and {person} isn't the Demon. There's a third thing, and you'll hear it when I decide you should.",
+	"gainsayer_asked": "Pushing, are you? Fine. No one here is {burden}. I kept it quiet to see who'd lie about it.",
+	"gainsayer_claimed": "There it is. I kept one thing back, waiting for this. No one here is {burden}, {claimant}. So why say you are?",
+	"gainsayer_rumour": "Where did {teller} get the idea that someone's {burden}? I kept this back, but no one here is.",
+	"gainsayer_few": "You've waited long enough for the rest. No one here is {burden}. I don't hand things over until I know who's asking.",
+	"gainsayer_last": "Listen, because I kept this back. No one here is {burden}. Now ask yourselves who'd rather I hadn't said it.",
+	"gainsayer_minion": "There's no {minion} here. Why, who told you there was?",
+	"gainsayer_burden": "No one here is {burden}. Did someone tell you they were?",
+	"gainsayer_person": "{person} wasn't the Demon on the first night. I didn't say I trust them.",
 	"day_only_here": "Nobody you can't see with your own two eyes right here.",
 	"day_you_were_there": "You were there. Are you testing me, or did you forget?",   # Michael, Dec 22
 	"duty_warden": "Posted at {target}'s door so the Demon couldn't get past me.",

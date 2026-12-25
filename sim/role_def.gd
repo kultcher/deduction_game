@@ -344,14 +344,14 @@ func run_day_gift(_w, _holder, _mind, _evil) -> void:
 
 ## Whether a claimant's one-shot gift has done all it will, so the Demon no longer values
 ## killing them for it (`Evil._public_threat`; Michael, Nov 20). First-night gifts are
-## handled there; the Chronicler and Executor override this.
+## handled there; the Chronicler and Coroner override this.
 func kill_claim_spent(_w, _n) -> bool:
 	return false
 
 
 ## The same, as the town can tell it from the public record alone on night `night`: only rules
 ## anyone knows, never the holder's private state (Codex on #1012). The judge's spared-suspicion
-## reading uses it (Evil.public_claim_value). The Chronicler overrides it; the Executor's spend
+## reading uses it (Evil.public_claim_value). The Chronicler overrides it; the Coroner's spend
 ## turns on its private assignment, so the town can't tell, and it stays false.
 func public_claim_spent(_night: int) -> bool:
 	return false
@@ -510,6 +510,21 @@ func duty_explains_outing(w, n, nd: int) -> bool:
 	return uses_night_duty_alibi(w, n, nd, true)
 
 
+## Whether `n`, claiming this gift, has told the town something and is keeping more back that it could be asked for.
+func keeps_back(_n) -> bool:
+	return false
+
+
+## `n` lets out what it keeps back: a reading to share by the usual ways. `_key`: "asked", or "last" (up for hanging, or its last words).
+func tell_kept(_w, _n, _why: String, _key: String = "asked") -> void:
+	pass
+
+
+## A bluffer leaves this gift for another: nothing it kept back under it may still come out.
+func drop_kept(_n) -> void:
+	pass
+
+
 ## Night-whereabouts alibi for a claimant of this role on night `nd`.
 ## Returns `{"handled": true, "line": Dictionary, "fact": Dictionary, "vantage": String, "how": String}` or `{}`.
 func night_duty_alibi(_w, _n, _nd: int, _was_out: bool, _block: String, _mind, _block_name_fn: Callable) -> Dictionary:
@@ -537,6 +552,11 @@ func honest_outing(_w, _n, _nd: int, _mind, _public: bool) -> String:
 ## Whether `n` may tell someone this unshared reading of theirs now (gossip, chat).
 ## Sexton: not the toll while the bell holds (DESIGN: they keep it to themself).
 func may_share_reading(_w, _n, _entry: Dictionary) -> bool:
+	return true
+
+
+## Whether someone who was told this reading of theirs in private may pass it on yet (Coroner: not whom it chose, while they live).
+func may_pass_on(_w, _entry: Dictionary) -> bool:
 	return true
 
 

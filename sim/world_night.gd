@@ -3,6 +3,7 @@
 extends "res://sim/world_meeting.gd"
 const Gifts = preload("res://sim/gifts.gd")
 const FabricationCheck = preload("res://sim/fabrication_check.gd")
+const AbilityLog = preload("res://sim/ability_log.gd")
 
 
 # ---------------------------------------------------------------- night
@@ -105,6 +106,7 @@ func resolve_night() -> void:
 
 	var protected = {}
 	if warden_t != "":
+		AbilityLog.note(self, warden, [warden_t])
 		if warden.gift_broken():
 			dlog.add("protect_failed", warden.id, warden_t, {}, "Warden's gift is broken (%s); protection does nothing." % ("poisoned" if warden.poisoned else "delusional"))
 			# No lean (Michael, Dec 7): the guard just fails; the Warden still knows whose door it kept.
@@ -142,6 +144,9 @@ func resolve_night() -> void:
 	if kill_t != "":
 		var v = by_id[kill_t]
 		var outcome = attack_outcome(v, protected)
+		# Whoever came for them, whether or not it was stopped (Michael, Dec 25): the Breathstealer on its visit, and
+		# the one the hex fell on rather than all it might have.
+		AbilityLog.note(self, maniac if maniac_active else demon(), [kill_t])
 		kill_outcome = outcome
 		# A Veteran whose gift has failed dies of its first attack (Michael, Dec 7); kept for the reveal.
 		if outcome == "killed" and v.role == "veteran" and not v.is_evil() and not v.vet_used and v.gift_broken() \
@@ -200,6 +205,7 @@ func _poison_choice() -> String:
 func _land_poison(poisoner, poison_t: String) -> void:
 	if poison_t == "":
 		return
+	AbilityLog.note(self, poisoner, [poison_t], "bell" if is_minion_suppressed() else "")
 	if is_minion_suppressed():
 		dlog.add("poison_suppressed", poisoner.id, poison_t, {}, "The Poisoner targets %s, but their ability is suppressed by the church bell." % by_id[poison_t].name)
 	else:
@@ -452,6 +458,7 @@ func _changeling_tour() -> void:
 	var pick: Dictionary = {"face": "", "why": "the bell holds: in its own face"} if is_minion_suppressed() else C.role_def("changeling").pick_face(self, cl)
 	var face: String = str(pick.get("face", ""))
 	if face != "":
+		AbilityLog.note(self, cl, [face])
 		changeling_id = cl.id
 		changeling_face = face
 		# Kept for the end-of-game reveal, night by night; nothing in the simulation reads it
@@ -839,7 +846,7 @@ func _kill(v, by = null, trace_night: int = -1) -> void:
 ## or a Scion has taken the Demon's place (FabricationCheck.believed_true, as_taken). A Magistrate
 ## reads at the day's nomination, before that day's hanging turned anyone.
 func _note_team_then(n, entry: Dictionary) -> void:
-	if evil_plan.is_empty() or not (str(entry.get("role", "")) in ["seer", "dowser", "diviner", "archivist", "magistrate", "nightwatch", "confessor"]):
+	if evil_plan.is_empty() or not (str(entry.get("role", "")) in ["seer", "dowser", "diviner", "archivist", "magistrate", "nightwatch", "confessor", "gainsayer"]):
 		return
 	var evil_ids: Array = []
 	var roles: Dictionary = {}
@@ -901,6 +908,7 @@ func _add_info(n, entry: Dictionary, quiet: bool = false) -> void:
 		entry["phase"] = phase
 	_note_team_then(n, entry)
 	n.info_log.append(entry)
+	AbilityLog.note_reading(self, n, entry)
 	dlog.add("info", n.id, "", entry, "%s (%s) learns: %s%s" % [n.name, n.role, entry["text"],
 		"" if entry["true"] else "  [FALSE: %s]" % false_reading_reason(entry)])
 
@@ -1019,12 +1027,12 @@ func _medium_text(dead, it: Dictionary) -> String:
 
 ## Gifts that work in the daytime: the Dowser reads a crowd; the Breathstealer silences;
 ## the Revenant hides a totem.
-func _morning_executor_gifts() -> void:
-	var ex_def = C.role_def("executor")
+func _morning_coroner_gifts() -> void:
+	var ex_def = C.role_def("coroner")
 	if ex_def == null:
 		return
 	var fired = false
-	var holder = living_with_role("executor")
+	var holder = living_with_role("coroner")
 	if holder != null:
 		fired = ex_def.run_morning_gift(self, holder) or fired
 	for n in evil_team():
@@ -1037,6 +1045,8 @@ func _day_gifts() -> void:
 		var holder = living_with_role(role_id)
 		if holder != null:
 			C.role_def(role_id).run_day_gift(self, holder, Mind, Evil)
+	# A Gainsayer's kept fact, told once a reason has come up (docs/roles/gainsayer.md; Michael, Dec 24).
+	load("res://sim/roles/gainsayer.gd").check_all(self)
 	if day >= 1:
 		Evil.make_day_fake_info(self)
 		Mind.update_from_own_info(self)

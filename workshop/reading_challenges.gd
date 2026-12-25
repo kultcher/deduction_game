@@ -234,7 +234,7 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 		var teller: String = str(report.relay_source) if attribution == "transmission" else str(report.source)
 		var teller_night: int = int(report.get("relay_observed_at", {}).get("day", -1)) if attribution == "transmission" else int(report.get("night", -1))
 		if teller_night < 0 and attribution == "original":
-			# A relayed morning reading (an Executor's) carries night -1: its day is when it was
+			# A relayed morning reading (a Coroner's) carries night -1: its day is when it was
 			# read (Codex, #195), as for a Gravedigger's day below.
 			teller_night = int(report.get("observed_at", {}).get("day", -1))
 		# All challenges share the listener's baseline. Filter the hypothetical good
@@ -385,12 +385,12 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 					accuracy_agreement = maxf(accuracy_agreement, 0.9 * hearing)
 					cause_agreement = accuracy_agreement
 					note = "No such public execution happened that night; impairment cannot explain that Gravedigger report."
-			if attribution != "transmission" and report.role == "executor" and report.data.has("role") and view.has("timeline"):
+			if attribution != "transmission" and report.role == "coroner" and report.data.has("role") and view.has("timeline"):
 				var ex_obs_d: int = int(report.get("observed_at", {}).get("day", -1))
 				if not preload("res://workshop/live_history.gd").died_before_morning(view, str(report.data.get("target", "")), ex_obs_d):
 					accuracy_agreement = maxf(accuracy_agreement, 0.9 * hearing)
 					cause_agreement = accuracy_agreement
-					note = "That person had not just died before that morning; impairment cannot explain that Executor report."
+					note = "That person had not just died before that morning; impairment cannot explain that Coroner report."
 			if attribution != "transmission" and report.source != listener.id and report.role == listener.knowledge.get("own_role", ""):
 				cause_agreement = hearing # firsthand knowledge of a unique gift claim
 				note = "They claim the unique gift I know I hold. Impairment cannot explain that role claim."

@@ -76,7 +76,7 @@ func _init() -> void:
 ## judge's mask agrees with Solver.holds in every world, and holds in more worlds than the
 ## plain "X is the world's Demon" (the succession worlds).
 ## A reading that names the hanged person's role as a non-Demon (a Gravedigger's of the hanging,
-## an Executor's of its target; Michael, Nov 19) refutes "was the Demon when hanged" in every
+## a Coroner's of its target; Michael, Nov 19) refutes "was the Demon when hanged" in every
 ## world where its teller (and any relayer) is good. Where the teller is evil it can still hold.
 func _refuted() -> void:
 	var view: Dictionary = _view(["scion", "poisoner"])
@@ -108,8 +108,8 @@ func _refuted() -> void:
 	check(t_before < 4 and t_during >= 4 and Solver.hanged_demon_in(turned_b, Solver.hanged_context(cursed, "g", Solver.hanged_refuters(cursed, [during], "g"))) == 1
 		and Solver.hanged_demon_in(turned_b, Solver.hanged_context(cursed, "g", Solver.hanged_refuters(cursed, [before], "g"))) == 0,
 		"a reader turned by the curse refutes it only with a reading from before its turning (ticks %d, %d)" % [t_before, t_during])
-	var ex: Dictionary = {"id": "ex1", "kind": "report", "role": "executor", "source": "b", "data": {"target": "g", "role": "poisoner"}}
-	check(Solver.hanged_demon_in(rose_b_good, Solver.hanged_context(view, "g", Solver.hanged_refuters(view, [ex], "g"))) == 0, "an Executor's reading of its target refutes it too")
+	var ex: Dictionary = {"id": "ex1", "kind": "report", "role": "coroner", "source": "b", "data": {"target": "g", "role": "poisoner"}}
+	check(Solver.hanged_demon_in(rose_b_good, Solver.hanged_context(view, "g", Solver.hanged_refuters(view, [ex], "g"))) == 0, "a Coroner's reading of its target refutes it too")
 	var names_demon: Dictionary = {"id": "gd3", "kind": "report", "role": "gravedigger", "source": "b", "data": {"executed": "g", "role": "demon"}}
 	var quoted: Dictionary = {"id": "gd4", "kind": "report", "role": "gravedigger", "source": "b", "quoted": true, "data": {"executed": "g", "role": "poisoner"}}
 	var own: Dictionary = {"id": "gd5", "kind": "report", "role": "gravedigger", "source": "g", "data": {"executed": "g", "role": "poisoner"}}

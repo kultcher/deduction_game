@@ -18,6 +18,7 @@ func open_meeting() -> void:
 	# A meeting is its own speaking scope for verbal tics (sim/dialogue.gd TICS).
 	for n in npcs:
 		Mind.Dialogue.begin_scope(n.dialogue_memory)
+	C.role_def("coroner").choose_before_meeting(self, living_with_role("coroner"))
 	# Hold belief refreshes from here until each speaker's turn (or the end of the
 	# testimony): one refresh per mind instead of one now and another a moment later.
 	defer_beliefs = true
@@ -331,11 +332,11 @@ func on_execution_reading_heard(listener, source, entry: Dictionary, weight: flo
 		return
 	var d: Dictionary = {}
 	var r_day: int = int(entry.get("day", -1))
-	if str(entry.get("role", "")) in ["gravedigger", "executor"]:
+	if str(entry.get("role", "")) in ["gravedigger", "coroner"]:
 		d = entry.get("data", {})
 	elif str(entry.get("role", "")) == "medium":
 		var item: Dictionary = entry.get("data", {}).get("item", {})
-		if str(item.get("type", "")) == "reading" and str(item.get("role", "")) in ["gravedigger", "executor"]:
+		if str(item.get("type", "")) == "reading" and str(item.get("role", "")) in ["gravedigger", "coroner"]:
 			d = item.get("data", {})
 	if d.is_empty() or not d.has("role"):
 		return

@@ -174,7 +174,7 @@ locations (`go scene_greta`, or `go greta`).
 its icon and who has claimed it. The Default script draws from fifteen good gifts
 (Archivist, Clerk, Dowser, Gravedigger, Lamplighter, Martyr, Medium, Night Watch,
 Psychologist, Rumormonger, Seer, Sexton, Surveyor, Veteran, Warden); custom scripts can
-add the Augur, Chronicler, Confessor, Executor, Magistrate, Monitor and Registrar. The minions:
+add the Augur, Chronicler, Confessor, Coroner, Magistrate, Monitor and Registrar. The minions:
 
 - **Poisoner:** each night one person's gift fails or lies until the next night.
 - **Breathstealer:** once a day silences someone on its block from that evening's meeting
@@ -300,6 +300,7 @@ sim/gifts.gd      what each reading says in general terms (who it points at, cle
 sim/deduction.gd  the conclusion vocabulary, assertions and filing checks for cases
 sim/npc.gd        one NPC's state (receipts, suspicion, rapport, credibility, claims)
 sim/storyteller_deal.gd  the deal: every case is dealt here (soft-scored legal deals)
+sim/ability_log.gd  the hidden record of which abilities chose whom, for the Coroner
 sim/storyteller.gd  the Storyteller's nightly lean, which role code asks when it has a choice
 sim/world.gd      case setup, schedules and the day phases; World's state and
                   helpers are in world_base.gd, the meeting, votes and executions in

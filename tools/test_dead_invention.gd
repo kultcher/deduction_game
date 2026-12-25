@@ -190,7 +190,7 @@ func _run() -> void:
 	var e: Dictionary = rec["entry"]
 	var night: int = int(e.get("day", -1))
 	var fits: Array = Evil.fitting_dead_gifts(w, n)
-	check(not ("gravedigger" in fits) and not ("executor" in fits), "no gift whose reading is about a hanging or a death, which may postdate the talk (Codex on #1209)")
+	check(not ("gravedigger" in fits) and not ("coroner" in fits), "no gift whose reading is about a hanging or a death, which may postdate the talk (Codex on #1209)")
 	# Told by its route, the committed record is passed over, so later dead souls keep their chance
 	# (Codex on #1209).
 	var passed_over: Dictionary = Evil.dead_invention(w, n, func(r): return str(r.get("dead", "")) == dd.id)

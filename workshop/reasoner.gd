@@ -173,7 +173,7 @@ static func _mentions(card: Dictionary) -> Array:
 			out.append(v)
 	var data = card.get("data", {})
 	if data is Dictionary:
-		for key in ["pair", "group", "seen", "nbrs", "trio", "target", "executed", "guarded", "nominator", "nominee", "who"]:
+		for key in ["pair", "group", "seen", "nbrs", "trio", "target", "executed", "guarded", "nominator", "nominee", "who", "person"]:
 			var v = data.get(key)
 			if v is Array:
 				out.append_array(v)
@@ -251,9 +251,9 @@ static func _salience(card: Dictionary, focus: Dictionary, listener: Dictionary,
 	return score
 
 ## Gift readings (always), and those that count only in a live game.
-const GIFT_ROLES = ["surveyor", "rumormonger", "diviner", "dowser", "clerk", "archivist", "seer"]
+const GIFT_ROLES = ["gainsayer", "surveyor", "rumormonger", "diviner", "dowser", "clerk", "archivist", "seer"]
 const LIVE_GIFT_ROLES = ["nightwatch", "wakeman", "gravedigger", "veteran", "lamplighter", "medium", "martyr", "sexton", "chronicler",
-	"augur", "magistrate", "executor", "registrar", "warden", "monitor", "confessor", "psychologist"]
+	"augur", "magistrate", "coroner", "registrar", "warden", "monitor", "confessor", "psychologist"]
 ## Readings that count evil over a group or pair: they bear on anyone's odds through the
 ## fixed evil count, even people they don't name.
 const COUNTED_GROUP_ROLES = ["diviner", "dowser", "surveyor", "seer", "clerk", "rumormonger", "archivist", "registrar"]

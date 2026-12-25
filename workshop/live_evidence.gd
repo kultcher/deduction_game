@@ -8,6 +8,7 @@ const REPORT_FIELDS = {
 	"surveyor": ["block", "same", "count"], "dowser": ["group", "count", "block"],
 	"diviner": ["group", "yes", "block"],
 	"hearthwitch": ["nbrs", "count"], "rumormonger": ["pair", "secret"],
+	"gainsayer": ["minion", "secret", "person"],
 	"nightwatch": ["block", "seen"], "wakeman": ["block", "who", "out"], "lamplighter": ["count"],
 	"seer": ["pair", "yes"], "archivist": ["pair", "role"], "clerk": ["pair", "role"],
 	"gravedigger": ["executed", "role"], "psychologist": ["subject", "trusts", "suspects", "mode", "day_heard", "statements"],
@@ -17,7 +18,7 @@ const REPORT_FIELDS = {
 	"chronicler": ["trio"],
 	"augur": ["level", "phase", "loc"],
 	"magistrate": ["nominator", "nominee", "same"],
-	"executor": ["target", "assigned", "role"],
+	"coroner": ["target", "assigned", "role"],
 	"registrar": ["roles", "target", "yes"],
 	"monitor": ["block", "walked", "role"],
 	"confessor": ["target", "good", "forgot", "loc"],
@@ -137,7 +138,9 @@ static func normalize_card(card: Dictionary) -> Dictionary:
 			for person in content.data.get(field, []):
 				if person not in content.subjects:
 					content.subjects.append(person)
-		for field in ["executed", "subject", "trusts", "suspects", "target", "nominator", "nominee", "who"]:
+		for field in ["executed", "subject", "trusts", "suspects", "target", "nominator", "nominee", "who", "person"]:
+			if field == "person" and str(content.data.get(field, "")) == "":
+				continue   # a Gainsayer's kept burden, told later, names nobody
 			if content.data.has(field) and content.data[field] not in content.subjects:
 				content.subjects.append(content.data[field])
 		for st in content.data.get("statements", []):

@@ -177,6 +177,17 @@ const LINES = {
 	"augur_reading_hot": "My reading was Hot: in the {phase} of {day}, at {building}, the Demon was present on the premises with me.",
 	"augur_reading_warm": "My reading was Warm: in the {phase} of {day}, at {building}, evil was in close proximity.",
 	"augur_reading_cold": "My reading was Cold: in the {phase} of {day}, at {building}, no evil approached me.",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "I learned three things on the first night, each of them an absence. There was no {minion} among us, no one was {burden}, and {person} was not the Demon. I claim nothing beyond that.",
+	"gainsayer_hold": "There was no {minion} among us on the first night, and {person} was not the Demon. I learned a third thing as well. I'd rather not say what it is yet, but I won't pretend there's nothing more.",
+	"gainsayer_asked": "You're right to press me; my account was incomplete. No one here is {burden}. I held it back in case someone claimed otherwise.",
+	"gainsayer_claimed": "I kept one part of my reading to myself, and now it matters. {claimant} says they are {burden}. No one here is.",
+	"gainsayer_rumour": "{teller} reports that one of two people is {burden}. I withheld something that bears on it: no one here is.",
+	"gainsayer_few": "I must complete my account. I learned a third thing: no one here is {burden}. I withheld it until I was surer of who would hear it.",
+	"gainsayer_last": "I would not leave my account incomplete. I withheld one thing: no one here is {burden}.",
+	"gainsayer_minion": "There was no {minion} among us on the first night. Which minions there are is another question.",
+	"gainsayer_burden": "No one among us is {burden}. Of the other burdens, I can't speak.",
+	"gainsayer_person": "{person} was not the Demon on the first night. That is not to say {person} is innocent, which is a different matter.",
 	"day_only_here": "No one apart from those currently co-present.",
 	"day_you_were_there": "You were present yourself. I confess I don't see what the question is meant to establish.",   # Michael, Dec 22
 	"duty_warden": "Stationed at {target}'s threshold in fulfillment of my office.",

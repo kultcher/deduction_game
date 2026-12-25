@@ -624,12 +624,16 @@ static func named_in(g, id: String) -> Array:
 				var rel_txt: String = "same alignment as %s" % partner_nm if d.get("same", false) else "different alignment from %s" % partner_nm
 				out.append("%s (#%d: %s's Magistrate reading, night %d)" % [rel_txt, c["n"], src, c.get("day", 1)])
 			continue
-		if role_id == "executor":
+		if role_id == "coroner":
 			if str(d.get("target", "")) == id:
 				if d.has("role"):
-					out.append("learned upon death to be the %s (#%d: %s's Executor reading, day %d)" % [C.role_name(str(d.get("role", ""))), c["n"], src, c.get("day", 1)])
+					out.append("learned upon death to be the %s (#%d: %s's Coroner reading, day %d)" % [C.role_name(str(d.get("role", ""))), c["n"], src, c.get("day", 1)])
 				else:
-					out.append("named as Executor charge (#%d: %s's Executor reading, night 0)" % [c["n"], src])
+					out.append("named as Coroner charge (#%d: %s's Coroner reading, night 0)" % [c["n"], src])
+			continue
+		if role_id == "gainsayer":
+			if str(d.get("person", "")) == id:
+				out.append("not the Demon (#%d: %s's Gainsayer reading, night 0)" % [c["n"], src])
 			continue
 		if role_id == "registrar":
 			if str(d.get("target", "")) == id:

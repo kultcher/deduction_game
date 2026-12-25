@@ -153,7 +153,7 @@ func _rework_can_ask_again() -> void:
 		"dowser": {"group": [goods[2].id, goods[3].id, w.demon().id], "count": 1, "block": goods[2].home_block},
 		"archivist": {"pair": [goods[2].id, w.demon().id], "role": "poisoner"},
 		"clerk": {"pair": [goods[2].id, w.demon().id], "role": "seer"},
-		"executor": {"target": w.demon().id, "assigned": true},
+		"coroner": {"target": w.demon().id, "assigned": true},
 		"surveyor": {"block": goods[2].home_block, "same": false},
 		"lamplighter": {"count": 2},
 	}

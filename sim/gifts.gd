@@ -12,7 +12,7 @@
 ##   {trio}                    Chronicler: case-start townsfolk, secret-holder, and minion
 ##   {yes}                     Augur: daytime public-block Demon crossing
 ##   {nominator, nominee, same} Magistrate: first eligible nomination alignment parity
-##   {target, assigned|role}   Executor: case-start charge, or post-death role learned
+##   {target, assigned|role}   Coroner: case-start charge, or post-death role learned
 ##   {roles[, target, yes]}    Registrar: 3-role slate, or nightly check against slate
 ##   {dead, item}              Medium: something the dead knew (item: reading, sighting,
 ##                             suspicion, home)
@@ -42,6 +42,28 @@ static func identity(teller_id: String, e: Dictionary) -> Dictionary:
 	var cleared: Array = clears(e).duplicate()
 	cleared.sort()
 	return {"role": str(e.get("role", "")), "src": teller_id, "made": int(e.get("day", -1)), "against": against, "for": cleared}
+
+## What tells one reading from another in who has been told what: its night and gift, and a fact told late apart from the
+## first reading of the same night (the Gainsayer's).
+static func telling_key(e: Dictionary) -> String:
+	return "reading:" + night_key(e)
+
+## Which of a holder's readings it is: its night and gift. A Gainsayer can have two from the first night, the second a fact told late, and
+## neither is the other told differently (Bailiff on #1460).
+static func night_key(e: Dictionary) -> String:
+	return "%d:%s%s" % [int(e.get("day", -1)), str(e.get("role", "")), ":late" if e.get("late", false) else ""]
+
+## Whether `s` can tell `l` this one privately yet: a fact told late goes only to someone who has heard the ones before it, from `s` or
+## with the town (docs/roles/gainsayer.md; Bailiff on #1460).
+static func follows_on(s, l, e: Dictionary) -> bool:
+	if not e.get("late", false):
+		return true
+	return s.info_log.any(func(o): return not o.get("late", false) and str(o.get("role", "")) == str(e.get("role", "")) and int(o.get("day", -1)) == int(e.get("day", -1)) \
+		and (o.get("shared", false) or load("res://sim/social.gd")._told(s, l, telling_key(o))))
+
+## Whether whoever heard this in private may pass it on yet (RoleDef.may_pass_on).
+static func may_pass_on(w, entry) -> bool:
+	return not (entry is Dictionary) or not C.has_role_def(str(entry.get("role", ""))) or C.role_def(str(entry.get("role", ""))).may_pass_on(w, entry)
 
 ## People the reading points toward evil.
 static func implicated(e: Dictionary) -> Array:
@@ -74,7 +96,7 @@ static func subjects(e: Dictionary) -> Array:
 		for x in d.get(k, []):
 			if not (x in out):
 				out.append(x)
-	for k in ["executed", "subject", "trusts", "suspects", "target", "dead", "nominator", "nominee"]:
+	for k in ["executed", "subject", "trusts", "suspects", "target", "dead", "nominator", "nominee", "person"]:
 		var v: String = d.get(k, "")
 		if v != "" and not (v in out):
 			out.append(v)

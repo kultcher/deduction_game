@@ -18,15 +18,16 @@ extends RefCounted
 
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const Gifts = preload("res://sim/gifts.gd")
 
-## The reading `src` (dead) told `l` itself for that night in that gift (firsthand hearsay, not
-## passed on, not anonymous), or null.
-static func firsthand(l, src_id: String, night: int, role: String):
+## The reading `src` (dead) told `l` itself that `e` should match: the same night, gift and telling (Gifts.night_key).
+## Firsthand hearsay, not passed on, not anonymous; or null.
+static func firsthand(l, src_id: String, e: Dictionary):
 	for h in l.hearsay:
 		if str(h.get("kind", "")) != "reading" or str(h.get("from", "")) != src_id or str(h.get("via", "")) != src_id or h.get("anon", false):
 			continue
 		var o: Dictionary = h.get("entry", {})
-		if int(o.get("day", -2)) == night and str(o.get("role", "")) == role:
+		if Gifts.night_key(o) == Gifts.night_key(e):
 			return o
 	return null
 
@@ -45,7 +46,7 @@ static func find(w, teller, src, e: Dictionary, relay_true: bool) -> Dictionary:
 	for l in w.living():
 		if l == teller or l.is_evil() or l.silenced:
 			continue
-		var fh = firsthand(l, src.id, night, role)
+		var fh = firsthand(l, src.id, e)
 		if fh != null and not same_data(fh, e):
 			return {"who": l.id, "entry": fh, "evil": false, "why": ""}
 	if not relay_true or teller.is_evil():
@@ -102,7 +103,7 @@ static func _evil_version(w, m, src, role: String, night: int) -> Dictionary:
 	var r: Dictionary = Evil._fake_dead_reading(w, m, src, role, s_read, night, true)
 	if r.is_empty() or (bool(r.get("frames", false)) and EvilFrames.all_braked(w, m.id)):
 		return {}
-	# Some factories pick their own date (the Executor's, by a death): only an answer about the
+	# Some factories pick their own date (the Coroner's, by a death): only an answer about the
 	# contested night (Codex on #1234, as Evil.dead_invention checks).
 	if int(r.get("entry", {}).get("day", -1)) != night:
 		return {}
@@ -128,6 +129,10 @@ static func weigh(w, l, teller, contester, src, e: Dictionary, alt: Dictionary) 
 	var clash_contester: bool = Social.dead_reading_swap(w, l, contester.id, src, alt)
 	var side: String = "neither"
 	var held: Array = held_versions(l, src.id, int(e.get("day", -1)), str(e.get("role", "")))
+	# Not the other telling of that night, which this one doesn't contradict: a Gainsayer's fact told late (Bailiff on #1460).
+	for o in src.info_log:
+		if str(o.get("role", "")) == str(e.get("role", "")) and int(o.get("day", -1)) == int(e.get("day", -1)) and Gifts.night_key(o) != Gifts.night_key(e):
+			held.erase(version_key(src.id, o))
 	if not (clash_teller or clash_contester) and not held.is_empty():
 		var ke: String = version_key(src.id, e)
 		var ka: String = version_key(src.id, alt)

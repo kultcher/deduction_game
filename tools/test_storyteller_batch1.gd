@@ -1,5 +1,5 @@
 ## Storyteller Phase 2, batch 1 (sim/storyteller.gd; Michael, Dec 6): the Seer's Red Herring,
-## Marked registration (Seer, Gravedigger, Executor), a broken Seer's answer, the Gravedigger's
+## Marked registration (Seer, Gravedigger, Coroner), a broken Seer's answer, the Gravedigger's
 ## mistaken role, the Clerk's and Archivist's readings, healthy and mistaken, under each lean.
 ## Calls the role hooks directly on a dealt 10-NPC case, with the Storyteller's mode and lean set
 ## by hand. Rates are sampled on the Storyteller's own stream.

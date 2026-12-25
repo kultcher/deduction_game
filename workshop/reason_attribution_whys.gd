@@ -79,12 +79,12 @@ static func _report_why_pair(view: Dictionary, card: Dictionary, pid: String, se
 		# 73956, Coroner note 3: Hollis's line read as if Constance claimed to be the Seer).
 		var passed: bool = str(card.get("context_kind", "")) == "unattributed_report"
 		var verb: String = "passed on" if passed else "claimed"
-		if crole == "executor" and data.has("role"):
+		if crole == "coroner" and data.has("role"):
 			var ex_tid: String = str(data.get("target", ""))
 			var ex_rid: String = str(data.get("role", ""))
 			var ex_day: int = int(card.get("observed_at", {}).get("day", -1))
 			if ex_tid != "" and view.has("timeline") and not preload("res://workshop/live_history.gd").died_before_morning(view, ex_tid, ex_day):
-				var no_dt_txt: String = "%s %s a post-death Executor reading on %s without a matching death" % [Solver.person_name(view, pid), verb, Solver.person_name(view, ex_tid)]
+				var no_dt_txt: String = "%s %s a post-death Coroner reading on %s without a matching death" % [Solver.person_name(view, pid), verb, Solver.person_name(view, ex_tid)]
 				return [no_dt_txt, no_dt_txt]
 			if ex_tid != "" and ex_rid != "":
 				var ex_txt: String = "%s %s that %s was the %s, which doesn't fit the facts as I know them" % [Solver.person_name(view, pid), verb, Solver.person_name(view, ex_tid), C.role_name(ex_rid)] if passed else "%s claimed %s was the %s, which doesn't fit the facts as I know them" % [Solver.person_name(view, pid), Solver.person_name(view, ex_tid), C.role_name(ex_rid)]
@@ -187,11 +187,11 @@ static func _report_why_pair(view: Dictionary, card: Dictionary, pid: String, se
 				"%s reading on that day's first nomination pointed at them" % own_poss,
 				"%s reading on that day's first nomination pointed at them" % third_poss,
 			]
-		"executor":
+		"coroner":
 			var e_role: String = C.role_name(str(data.get("role", "")))
 			return [
-				"%s Executor reading named them the %s" % [own_poss, e_role],
-				"%s Executor reading named them the %s" % [third_poss, e_role],
+				"%s Coroner reading named them the %s" % [own_poss, e_role],
+				"%s Coroner reading named them the %s" % [third_poss, e_role],
 			]
 		"registrar":
 			return [
