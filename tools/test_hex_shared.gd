@@ -83,7 +83,9 @@ func _run() -> void:
 		n.claim_public = false
 		n.claimed_role = ""
 	FixtureSeeds.inject_claim(f.works, "seer", true, "the claim alone is what's weighed")
-	check(Evil.choose_poison_target(w) == f.works.id, "a claimed Seer there is still its choice")
+	w.evil_plan["poison_keep"] = {f.works.id: {"on": true, "why": "test", "night": 1}}   # and one evil means to keep poisoned
+	check(Evil.choose_poison_target(w) == f.works.id, "a claimed Seer there whom evil means to keep poisoned is still its choice")
+	w.evil_plan["poison_keep"] = {}
 	# The next day's plan, named in the same talk.
 	var Hex = C.role_def("daykiller")
 	var plan: String = Hex.plan_for(hx, 3)

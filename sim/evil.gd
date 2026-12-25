@@ -10,6 +10,7 @@ const Gifts = preload("res://sim/gifts.gd")
 const FabricationCheck = preload("res://sim/fabrication_check.gd")
 const Burdens = preload("res://sim/burdens.gd")
 const EvilFrames = preload("res://sim/evil_frames.gd")
+const Teamwork = preload("res://sim/evil_teamwork.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
 const Presentations = preload("res://sim/dialogue_presentations.gd")
 
@@ -1990,6 +1991,11 @@ static func choose_kill_target(w) -> String:
 	var others: Array = pool.filter(func(n): return not (n in spare))
 	if not spare.is_empty():
 		pool = spare if others.all(func(n): return _expects_to_survive(w, d, n)) else others
+	# What the two settled today comes first, unless the poison it rested on never landed, or the Augur is found out (Michael, Dec 24).
+	var agreed: Dictionary = Teamwork.agreed(w)
+	if augur == "" and agreed.has("kill") and w.by_id[agreed.kill].alive and w.by_id[agreed.kill].breath_doom_night < 0 \
+			and (agreed.why != "veteran" or poisoned_tonight(w, agreed.kill)):
+		pool = [w.by_id[agreed.kill]]
 	for n in pool:
 		var parts: Dictionary = kill_parts(w, d, n, warden_claimed)
 		var noise_draw = w.rng.randf()
@@ -2282,11 +2288,48 @@ static func told_of_hex(w, m) -> String:
 			return str(it.get("loc", ""))
 	return C.role_def("daykiller").plan_for(m, w.day)   # or, unless it's heard better, where it was to be
 
+## Where the Poisoner `m` has heard today's hex really was laid, or is about to be from the Hexer's own mouth this evening, or "".
+static func laid_and_told(w, m) -> String:
+	for k in m.intel:
+		var it: Dictionary = m.intel[k]
+		if str(it.get("kind", "")) == "hex" and int(it.get("day", -1)) == w.day:
+			return str(it.get("loc", ""))
+	return ""
+
 ## Whether `m` would expect good soul `n` among a place's people, by what it knows itself (Michael, Dec 24): n works there, m
 ## knows it for n's haunt, or m has seen n there. Never n's true haunts.
 static func thinks_regular(m, n, loc: String) -> bool:
 	return n.work == loc or loc in load("res://sim/mind_base.gd").known_haunts_of(m, n) \
 		or m.beliefs.any(func(b): return str(b.get("kind", "")) == "saw" and str(b.get("who", "")) == n.id and str(b.get("loc", "")) == loc and int(b.get("phase", C.NIGHT)) != C.NIGHT)
+
+## Good souls the Poisoner takes for the Warden: a Warden at the door would spoil tonight's kill.
+static func likely_wardens(w, m) -> Array:
+	var wardens: Array = []
+	for pc in w.public_claims:
+		if pc["role"] == "warden" and w.by_id[pc["who"]].alive and not w.by_id[pc["who"]].is_evil():
+			wardens.append(pc["who"])
+	for id in known_claimants(w, m, "warden"):
+		if w.by_id[id].alive and not (id in wardens):
+			wardens.append(id)
+	for id in w.evil_plan.get("warden_suspects", []):
+		if w.by_id[id].alive and not (id in wardens):
+			wardens.append(id)
+	return wardens
+
+## What makes n worth poisoning tonight, luck aside. `hexed`: where the Poisoner takes tonight's hex to be, or "".
+static func poison_parts(w, m, n, wardens: Array, hexed: String) -> Dictionary:
+	var parts = _public_threat(w, n, m)
+	if hexed != "" and thinks_regular(m, n, hexed):
+		# The hex may kill them tonight, and the poison would be wasted. A preference: a strong target still wins.
+		parts["hexed_place"] = Tuning.Evil.POISON_HEXED_PLACE
+	parts.erase("implicates_us")  # the Demon's reason, not the Poisoner's (Michael, Dec 22)
+	if kept_poisoned(w, n.id) and gift_live_tonight(w, n, m):
+		# After the Veteran combo, before a Warden (Michael, Dec 20; smarter evil 3.2).
+		# Not on a night the gift is idle (a Magistrate with no nomination): the plan stands for the next.
+		parts["keep_poisoned"] = Tuning.Evil.POISON_KEEP_BONUS
+	if n.id in wardens and w.day > 0:
+		parts["disable_warden"] = Tuning.Evil.POISON_WARDEN_OTHER
+	return parts
 
 ## Whom the Poisoner visits tonight. It weighs the gift someone claims, before the town or to evil in private alike
 ## (known_role; Michael, Dec 23: nothing else told in private counts), a claimant evil is keeping poisoned, a Warden who could be in the way of tonight's kill, and chance. It
@@ -2302,21 +2345,15 @@ static func choose_poison_target(w) -> String:
 		return ""
 	var plan: Dictionary = w.evil_plan
 	update_poison_keep(w)
+	var agreed: Dictionary = Teamwork.agreed(w)   # what it settled with the Demon today, if they talked (Michael, Dec 24)
+	if agreed.has("poison"):
+		w.dlog.think(m.id, "poison_choice", "Poisoner targets %s, as it agreed with the Demon today." % agreed.poison, {"agreed": agreed.why})
+		return str(agreed.poison)
 	var combo: String = _veteran_to_break(w)
 	if combo != "" and w.by_id[combo].alive and w.demon().alive:
 		w.dlog.think(m.id, "poison_choice", "Poisoner targets %s, as the Demon asked: the Veteran's gift must fail tonight." % combo, {"combo": true})
 		return combo
-	# A Warden at the door would spoil tonight's kill: break the Warden instead.
-	var wardens: Array = []
-	for pc in w.public_claims:
-		if pc["role"] == "warden" and w.by_id[pc["who"]].alive and not w.by_id[pc["who"]].is_evil():
-			wardens.append(pc["who"])
-	for id in known_claimants(w, m, "warden"):
-		if w.by_id[id].alive and not (id in wardens):
-			wardens.append(id)
-	for id in plan.get("warden_suspects", []):
-		if w.by_id[id].alive and not (id in wardens):
-			wardens.append(id)
+	var wardens: Array = likely_wardens(w, m)
 	var hexed: String = told_of_hex(w, m)
 	var scores = {}
 	var observed = {}
@@ -2324,18 +2361,8 @@ static func choose_poison_target(w) -> String:
 	var best_s = -99.0
 	var best_wasted: bool = true
 	for n in w.living_good():
-		var parts = _public_threat(w, n, m)
-		if hexed != "" and thinks_regular(m, n, hexed):
-			# The hex may kill them tonight, and the poison would be wasted. A preference: a strong target still wins.
-			parts["hexed_place"] = float(OS.get_environment("HEXP")) if OS.get_environment("HEXP") != "" else Tuning.Evil.POISON_HEXED_PLACE
-		parts.erase("implicates_us")  # the Demon's reason, not the Poisoner's (Michael, Dec 22)
+		var parts: Dictionary = poison_parts(w, m, n, wardens, hexed)
 		var wasted: String = poison_wasted_on(w, n, m)
-		if kept_poisoned(w, n.id) and gift_live_tonight(w, n, m):
-			# After the Veteran combo (returned above), before a Warden (Michael, Dec 20; smarter evil 3.2).
-			# Not on a night the gift is idle (a Magistrate with no nomination): the plan stands for the next.
-			parts["keep_poisoned"] = Tuning.Evil.POISON_KEEP_BONUS
-		if n.id in wardens and w.day > 0:
-			parts["disable_warden"] = Tuning.Evil.POISON_WARDEN_OTHER
 		var noise_draw = w.rng.randf()
 		parts["noise"] = snappedf(noise_draw * Tuning.Evil.POISON_NOISE, 0.01)
 		var total = 0.0

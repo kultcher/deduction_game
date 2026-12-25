@@ -84,8 +84,10 @@ static func busiest(w, target, but: String = "") -> String:
 ## for the *next* day"), so the Poisoner can leave that place's people alone that night (Evil.told_of_hex). Named once for each day,
 ## and passed on like any of evil's notes (Evil.share_intel). Not its own workplace, unless there's nowhere else.
 func name_plan(w, dk, evil) -> void:
-	if OS.get_environment("NOPLAN") != "":  # PROBE ONLY
-		return
+	# In the evening, with today's still to lay: where it's about to (Michael, Dec 24).
+	if dk.role == id and dk.alive and dk.is_evil() and w.day >= 1 and w.phase == content().EVENING and dk.hex_day != w.day and str(dk.loc) in PUBLIC \
+			and not regulars(w, dk.loc).is_empty() and plan_for(dk, w.day) != str(dk.loc):
+		evil.add_intel(w, dk, "hex_plan", "", 0.0, "is about to hex %s, on day %d" % [content().loc_name(dk.loc), w.day], {"loc": dk.loc, "for_day": w.day})
 	if dk.role != id or not dk.alive or not dk.is_evil() or plan_for(dk, w.day + 1) != "":
 		return
 	var target = preferred_target(w, dk, evil)
@@ -99,11 +101,12 @@ func name_plan(w, dk, evil) -> void:
 
 ## Where `m` has heard the Hexer means to lay its hex on this day, or "": the Hexer's own plan, or one passed on.
 static func plan_for(m, day: int) -> String:
+	var loc: String = ""
 	for k in m.intel:
 		var it: Dictionary = m.intel[k]
 		if str(it.get("kind", "")) == "hex_plan" and int(it.get("for_day", -1)) == day:
-			return str(it.get("loc", ""))
-	return ""
+			loc = str(it.get("loc", ""))   # the last it heard
+	return loc
 
 
 ## The Hexer's day gift runs at the end of each day phase (hex_decision), once the
