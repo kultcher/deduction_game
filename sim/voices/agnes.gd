@@ -190,6 +190,9 @@ const LINES = {
 	"gainsayer_minion": "There's no {minion} among us, love. That's one worry we can all put down.",
 	"gainsayer_burden": "No one here is {burden}, love. That's what I learned the first night.",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. I can't promise you more about them than that.",
+	"gainsayer_callout": "{claimant} says they're {burden}, but no one here is. I don't say it to be unkind; it's what I learned.",
+	"gainsayer_callout_objection": "But I am {burden}, love. If you say no one is, your gift has led you wrong.",
+	"gainsayer_callout_answer": "I'm only telling you what I learned. One of us has it wrong, and I don't think it's me.",
 	"day_only_here": "Only the folks standing right here with us.",
 	"day_you_were_there": "But you were there with me, dear! Has it slipped your mind?",   # Michael, Dec 22
 	"duty_warden": "Standing watch outside {target}'s door so they could sleep safe.",

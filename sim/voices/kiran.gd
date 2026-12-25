@@ -189,6 +189,9 @@ const LINES = {
 	"gainsayer_minion": "If it's the {minion} you're after, I'll save you the trouble: there isn't one here.",
 	"gainsayer_burden": "Is anyone here {burden}? No. And there aren't many questions I'll answer so quickly.",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. I'd not read any more into it than that, tempting as it is.",
+	"gainsayer_callout": "{claimant} tells us they're {burden}. It's a charming story, but no one here is.",
+	"gainsayer_callout_objection": "No one's {burden}? I'm hurt. I am, you see, and I'd have thought I would know.",
+	"gainsayer_callout_answer": "One of us is mistaken, then. I'd ask you to consider that it might not be me.",
 	"day_only_here": "Only the charming crowd standing right here.",
 	"day_you_were_there": "And so were you. Here I thought I'd made an impression.",   # Michael, Dec 22
 	"duty_warden": "Playing doorkeeper at {target}'s threshold, as a good Warden should.",

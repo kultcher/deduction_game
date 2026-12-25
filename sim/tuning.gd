@@ -1489,7 +1489,7 @@ class Evil:
 	## Dec 24: "prefer to avoid"). About a strong claimed gift's worth.
 	const POISON_HEXED_PLACE = -4.0
 	## The Poisoner and the Demon together (Michael, Dec 24; EvilTeamwork). How often they make for the same place in the evening when
-	## one has something the other needs that night.
+	## they have something to plan (EvilTeamwork.needs).
 	const EVENING_MEETING_CHANCE = 0.5
 	## Agreeing whom to kill and whom to poison: what breaking a likely Warden adds when the one to die claims an information gift, and
 	## what a poison that would do nothing costs.

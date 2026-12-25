@@ -47,16 +47,20 @@ func free_location(w, dk, idle: String, evil) -> String:
 	var C = content()
 	if dk.role != id or not dk.alive or dk.hex_day == w.day or w.day < 1:
 		return idle
+	# Someone who can only be the Augur that read it Hot comes before any plan it has named (Michael, Dec 23).
+	var target = preferred_target(w, dk, evil)
+	var seek: bool = target != null and w.phase in target.work_phases and target.work in PUBLIC \
+		and w.decision_roll(dk, "hex_seek_target", Tuning.Roles.HEXER.seek_target_chance, {"target": target.id}, target.work)
+	if seek and target.id == evil.augur_target(w):
+		return target.work
 	# It leans towards the place it told its own it would hex today (Michael, Dec 24: "it doesn't 100% have to hold to those
 	# plans, but they can give a lean").
-	var planned: String = plan_for(dk, w.day)
+	var planned: String = plan_for(w, dk, w.day)
 	if planned != "" and not regulars(w, planned).is_empty() and w.decision_roll(dk, "hex_keep_plan", Tuning.Roles.HEXER.plan_keep_chance, {}, planned):
 		w.dlog.think(dk.id, "hex_go_out", "Goes to %s, where it told the others it would lay today's hex." % C.loc_name(planned))
 		return planned
-	var target = preferred_target(w, dk, evil)
-	if target != null and w.phase in target.work_phases and target.work in PUBLIC:
-		if w.decision_roll(dk, "hex_seek_target", Tuning.Roles.HEXER.seek_target_chance, {"target": target.id}, target.work):
-			return target.work
+	if seek:
+		return target.work
 	if w.phase == C.EVENING and (not idle in PUBLIC or regulars(w, idle).is_empty()):
 		var best: String = busiest(w, target)
 		if best != "":
@@ -86,9 +90,9 @@ static func busiest(w, target, but: String = "") -> String:
 func name_plan(w, dk, evil) -> void:
 	# In the evening, with today's still to lay: where it's about to (Michael, Dec 24).
 	if dk.role == id and dk.alive and dk.is_evil() and w.day >= 1 and w.phase == content().EVENING and dk.hex_day != w.day and str(dk.loc) in PUBLIC \
-			and not regulars(w, dk.loc).is_empty() and plan_for(dk, w.day) != str(dk.loc):
+			and not regulars(w, dk.loc).is_empty() and plan_for(w, dk, w.day) != str(dk.loc):
 		evil.add_intel(w, dk, "hex_plan", "", 0.0, "is about to hex %s, on day %d" % [content().loc_name(dk.loc), w.day], {"loc": dk.loc, "for_day": w.day})
-	if dk.role != id or not dk.alive or not dk.is_evil() or plan_for(dk, w.day + 1) != "":
+	if dk.role != id or not dk.alive or not dk.is_evil() or plan_for(w, dk, w.day + 1) != "":
 		return
 	var target = preferred_target(w, dk, evil)
 	var loc: String = busiest(w, target, str(dk.work))
@@ -99,12 +103,13 @@ func name_plan(w, dk, evil) -> void:
 	evil.add_intel(w, dk, "hex_plan", "", 0.0, "means to hex %s on day %d" % [content().loc_name(loc), w.day + 1], {"loc": loc, "for_day": w.day + 1})
 
 
-## Where `m` has heard the Hexer means to lay its hex on this day, or "": the Hexer's own plan, or one passed on.
-static func plan_for(m, day: int) -> String:
+## Where `m` has heard the Hexer means to lay its hex on this day, or "": the Hexer's own plan, or one passed on. A hanged Hexer's
+## plans die with it: a Scion that rises names its own (Bailiff on #1473).
+static func plan_for(w, m, day: int) -> String:
 	var loc: String = ""
 	for k in m.intel:
 		var it: Dictionary = m.intel[k]
-		if str(it.get("kind", "")) == "hex_plan" and int(it.get("for_day", -1)) == day:
+		if str(it.get("kind", "")) == "hex_plan" and int(it.get("for_day", -1)) == day and str(it.get("from", "")) == w.demon_id:
 			loc = str(it.get("loc", ""))   # the last it heard
 	return loc
 
@@ -140,7 +145,7 @@ func hex_decision(w, dk, evil) -> void:
 	if watched:
 		p -= Tuning.Roles.HEXER.watched_penalty
 	# At the place it named it's likelier to lay it, and elsewhere it's likelier to wait, until the evening.
-	var planned: String = plan_for(dk, w.day)
+	var planned: String = plan_for(w, dk, w.day)
 	if planned != "" and not regulars(w, planned).is_empty():
 		p += Tuning.Roles.HEXER.plan_lean * (1.0 if dk.loc == planned else -1.0)
 	if w.phase == C.EVENING:

@@ -189,6 +189,9 @@ const LINES = {
 	"gainsayer_minion": "There's no {minion} here. One less thing to lose sleep over.",
 	"gainsayer_burden": "No one here is {burden}, and that's that.",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. That's all it tells you, but it's something.",
+	"gainsayer_callout": "{claimant} says they're {burden}. My gift says no one is. Somebody's got it muddled.",
+	"gainsayer_callout_objection": "I'm {burden}, and I ought to know. Your gift's got hold of the wrong end of the stick.",
+	"gainsayer_callout_answer": "It's what I learned, and fretting won't change it. One of us is wrong.",
 	"day_only_here": "Nobody you aren't looking at right now.",
 	"day_you_were_there": "You were right there yourself, you goose. Are you getting enough sleep?",   # Michael, Dec 22
 	"duty_warden": "Planted right outside {target}'s door to keep trouble out.",

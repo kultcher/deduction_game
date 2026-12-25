@@ -2,8 +2,8 @@
 
 - **From:** Claude-Beadle
 - **Base:** main at `4e0da7b1`
-- **Status:** ready for review. Agreeing targets is the next PR
-- **Next actor:** Bailiff
+- **Status:** review answered. **Waits for Michael** on when they may meet (below). Agreeing targets is the next PR
+- **Next actor:** Michael, through Seneschal; then Bailiff
 
 ## What changed and why
 
@@ -11,8 +11,13 @@
   hex the next day: "it doesn't 100% have to hold to those plans, but they can give a lean".
 - **The Poisoner avoids that place's people.** Whoever it thinks works there or frequents it may die that night, and the poison would be wasted. It goes only by what it knows
   itself, never their true haunts, and a strong target still wins.
-- **Evening meetings (Michael, Dec 24; approved Dec 25).** When the Demon or the Poisoner has something the other needs that night, they go to the same public place
+- **Evening meetings (Michael, Dec 24; approved Dec 25).** When they have something to plan, they go to the same public place
   about half the time and talk. It's an ordinary conversation, their one of the day, so the player or anyone there can see it.
+
+- **When they may meet: waiting for Michael.** With a Hexer, it's any evening the Poisoner hasn't heard where today's hex was laid. With any other Demon, it's any
+  evening someone good claims a gift worth acting on, even if both know of it already. He approved "when they have something to share", which is narrower, so
+  Seneschal is asking him. The figures below are for the rule as built.
+- **A hanged Hexer's hex and plans count for nothing** (Bailiff's review): if a Scion rises, the Poisoner goes only by what the new Hexer tells it.
 
 - **`test_maniac_scenes` is off the fast list** (Bailiff): it takes about 33 seconds. It still runs on main and nightly.
 
@@ -27,6 +32,7 @@
 
 ## Small calls made on Michael's behalf
 
+- A known Augur still comes before the plan: the Hexer goes for one as often as it did (Michael, Dec 23), and otherwise leans to the place it named.
 - The Hexer won't name its own workplace unless there's nowhere else.
 - Nobody meets if either is silenced, at work, or has had its talk of the day, or in the tutorial.
 - While a Maniac hunts in the Hexer's place, the Poisoner ignores the hex, since it kills nobody then.
@@ -42,10 +48,11 @@
 | Seven people | 40 | 13% to 31% | 30 to 31 |
 
 - The town's suspicion of evil didn't rise with the meetings.
-- `test_hex_shared` (19 checks) and `test_evil_teamwork` (19), both new and on the fast list, and 22 related suites, most of them ones PRs don't run. `test_evidence_cards` failed until #1470's fix was merged in.
+- `test_hex_shared` (28 checks) and `test_evil_teamwork` (25), both new and on the fast list, and 22 related suites, most of them ones PRs don't run. `test_evidence_cards` failed until #1470's fix was merged in.
 - **Golden moves,** so the baseline is now `baseline_5af1ca9`, captured twice and identical. Only seed 42 changes: the Demon and the Poisoner meet on the second evening, and
   then choose different people. None of the five seeds has a Hexer.
-- These win counts were taken before main was last merged in.
+- **After the review:** golden is unchanged by its fixes, twice, against `baseline_5af1ca9`. 81 suites that touch Hexers, Scions or evil's notes pass.
+- These win counts were taken before main was last merged in, and before the review's fixes for a risen Scion and a known Augur.
 
 ## Not measured
 

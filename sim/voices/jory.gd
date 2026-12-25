@@ -189,6 +189,9 @@ const LINES = {
 	"gainsayer_minion": "No {minion} here. Cross it off!",
 	"gainsayer_burden": "No one's {burden}. Learned it the first night.",
 	"gainsayer_person": "{person}? Not the Demon. Not on the first night, anyway. Don't know more than that.",
+	"gainsayer_callout": "{claimant} says they're {burden}? Can't be. No one is. Learned it the first night.",
+	"gainsayer_callout_objection": "Hang on, I'm {burden}! So that's wrong. Your gift's wrong.",
+	"gainsayer_callout_answer": "Know what I learned. No one's {burden}. So one of us is wrong. Which?",
 	"day_only_here": "Nobody except who's literally right here!",
 	"day_you_were_there": "You were there! You saw me! Is this a trick question?",   # Michael, Dec 22
 	"duty_warden": "Posted right outside {target}'s door on guard duty!",

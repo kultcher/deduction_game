@@ -583,8 +583,9 @@ Benched: **Hearthwitch** (learns how many living lane-neighbours are evil; kept 
   - **It tells the Poisoner** (Michael, Dec 24): when they talk, it says where it hexed today, or is about to in the evening, and
     where it means to hex tomorrow. It usually keeps to that plan, not always. The Poisoner would rather not
     poison anyone it thinks frequents the place, since the hex may kill them that night, but a strong target still wins (`Evil.told_of_hex`).
-- **Evening meetings** (Michael, Dec 24 and 25; `sim/evil_teamwork.gd`): when the Demon or the Poisoner has something the other needs that
-  night (where the hex is, or whom to kill and whom to poison), they go to the same public place about half the time and talk. It's an ordinary
+- **Evening meetings** (Michael, Dec 24 and 25; `sim/evil_teamwork.gd`): when the Demon and the Poisoner have something to plan,
+  they go to the same public place about half the time and talk. With a Hexer, that's any evening the Poisoner hasn't heard where today's hex
+  was laid. With any other Demon, it's any evening someone good claims a gift worth acting on, even if both know of it already. It's an ordinary
   conversation, their one of the day, so the player or anyone else there can see it. A Hexer keeps to the place it chose.
 - **Choosing targets together** (Michael, Dec 24 and 25; `EvilTeamwork.agreed`): on a day the Demon and the Poisoner have talked, they agree one
   person to kill and another to poison, by what each would want alone. Breaking a likely Warden counts for more when the one to die claims an
