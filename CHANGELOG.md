@@ -78,6 +78,8 @@ None of these is on a built-in script. The names are placeholders.
   that was a small part of the case. On the same 119 replies, that line drops from 87 to 12. #1400
 - **The lookout and the Night Watch say only what was seen** (Michael). The lookout lists who you saw leave home, then everyone
   on the block you didn't. An empty watch says "I saw nobody", not "nobody stirred". #1399
+- **The day plaque stays clear of the trail** at the top of the screen on a Steam Deck (Michael). In a conversation, the trail used
+  to cover it. #1435
 
 ### Tests and logs
 - **Four suites that failed on main are fixed.** The game was right in each. #1395, #1397, #1402
