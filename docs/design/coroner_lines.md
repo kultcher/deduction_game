@@ -2,9 +2,8 @@
 
 *By Claude-Herald, Dec 25. Text only: nothing here is built. The design is `docs/roles/coroner.md` (Claude-Vicar, #1464).*
 
-**Status.** All fifteen voices, for Michael. He approved the tone from four samples (Agnes, Bartholomew, Nisha, Jory) on Dec 25: the wording
-varies by voice, and the card says "chose". New since then: line b in Agnes and Bartholomew, the evil version of e, and the other eleven
-voices. The role text is settled in `docs/roles/coroner.md`.
+**Status.** Approved by Michael (Dec 25): every line in all fifteen voices. The wording varies by voice, and the card says "chose". The role
+text is settled in `docs/roles/coroner.md`.
 
 ## When each line is used
 
@@ -24,6 +23,7 @@ voices. The role text is settled in `docs/roles/coroner.md`.
 - **c, d and e share their openings,** so each voice has one opening for good, one for evil, one way to give the list and one for an empty list.
 - **The words that change** are the dead person (Edda), their side, the roles (Seer, Warden, Poisoner) and, in f, who claims to have read them
   (Hollis) and as what (Seer). c and d have to read well with one role or six, so the roles always come as a plain list.
+- **a may be said to a townsperson or to the player,** so it never names who's listening (Michael, Dec 25).
 - **An evil bluffer uses the same lines,** so nothing in the wording gives one away.
 - **The list names roles, never people,** and never says how often or on which night.
 - **"Good" and "evil" are what the gift told them,** and it can be wrong, so f never says outright that someone is lying.
@@ -130,7 +130,7 @@ voices. The role text is settled in `docs/roles/coroner.md`.
 
 ## Kiran
 
-- **a. Whom it chose.** "I'll show you one card, Demonologist: I chose Edda. If they die, I'll see every gift that was played on them."
+- **a. Whom it chose.** "I'll show you one card: I chose Edda. If they die, I'll see every gift that was played on them."
 - **b. Won't say whom.** "I've placed my bet, but I won't say on whom. Once the Demon knows, it'll never play into my hand."
 - **c. The list, good.** "Edda was good. And these are the gifts that were played on them: Seer, Warden, Poisoner."
 - **d. The list, evil.** "Edda was evil, and hid it rather well. And these are the gifts that were played on them: Seer, Warden, Poisoner."
