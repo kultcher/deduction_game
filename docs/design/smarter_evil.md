@@ -285,7 +285,7 @@ the Square says "yes, I saw them on the Square".
 - **Evil may use it to frame a true night walker,** "very carefully": only on day 3 or later, and only if no other sighting of
   that person is in public testimony. It should be very rare.
 - **Listeners suspect the witness as well as the accused** (Michael: "Suspecting both seems ideal").
-- **Status:** not built yet. Lantern builds how listeners weigh it first, then Beadle builds evil's version, with Herald's lines.
+- **Status:** how listeners weigh it is built (Lantern, #1442). The line itself, and then evil's version, are next (Beadle, with Herald's lines).
 
 ## 3a. Rulings from playtest 35941 (Michael, Dec 21)
 

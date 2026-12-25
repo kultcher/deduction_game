@@ -66,9 +66,15 @@ const DEAL_RULES = [
 ## Pairs that never share a script: {"roles": [a, b], "why": String}.
 ## Dynamic scripts keep to them, playtest marks included, and a script with both can't be used: an error, where the limits
 ## above only warn (Michael, Dec 24: "they can never both appear on the same script").
+const NOT_YET = "the townsfolk can't yet reason about the two together"
 const JINXES = [
 	# Michael, Dec 24 (the reason's wording is his too).
 	{"roles": ["maniac", "scion"], "why": "each takes the Demon's place in its own way"},
+	# Only beside Demons the townsfolk can reason about with a Maniac (Michael, Dec 24; workshop/maniac.gd, READY_DEMONS).
+	# Each comes off as the judge learns it.
+	{"roles": ["maniac", "breathstealer"], "why": NOT_YET},
+	{"roles": ["maniac", "vindictus"], "why": NOT_YET},
+	{"roles": ["maniac", "daykiller"], "why": NOT_YET},
 ]
 ## Deal-level placement of the one secret (the Storyteller's deal: placement_allows). `except` lists the
 ## secrets the rule skips; `not_on_flag` names a RoleDef flag the holder's role must not have.
