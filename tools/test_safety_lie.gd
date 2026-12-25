@@ -2,7 +2,7 @@
 ##   - with "Good townsfolk may lie" off nobody does; with it on, only someone who would have held back, by their confidence;
 ##   - they claim a modest gift nobody else claims, that explains where they've been seen, and tell no reading;
 ##   - in private they repeat it, or tell a Demonologist they trust the truth; evil told the truth goes by that;
-##   - they come clean, once, when the real holder speaks up, a new reading points at someone, they're seen out, few are left, or they hang.
+##   - they come clean, once, when the town speaks against them before a vote, the real holder speaks up, a new reading points at someone, they're seen out, few are left, or they hang.
 ## A real deal found by its cast. The draws, places and later events are made here, and say so.
 ##   godot --headless --path . --script res://tools/test_safety_lie.gd
 extends SceneTree
@@ -103,6 +103,15 @@ func _run() -> void:
 		o.g.w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, _draw, _n): return 0.0 if topic == "safety_lie" else 0.999
 		var said: Dictionary = Mind.defend_self(o.g.w, o.s, o.g.w.living().filter(func(n): return n != o.s)[0].id)
 		check(said.facts.any(func(x): return x.kind == "claim" and x.role == "martyr") == on, "defending itself with its gift kept back, it %s" % ("may lie too" if on else "never lies with the switch off"))
+	# Before the vote. Given: who has spoken, for and against.
+	var before_vote := func(sides: Array) -> Dictionary:
+		var v: Dictionary = _deal()
+		var out: Dictionary = {"lines": [], "facts": [], "speakers": sides.map(func(x): return {"side": x})}
+		Lie.before_vote(v.g.w, v.s, out)
+		v["back"] = v.s.claimed_role == "seer" and out.facts.any(func(x): return x.kind == TakeBack.KIND)
+		return v
+	check(before_vote.call(["against", "for", "against"]).back, "with more voices against it than for it, it tells the truth before the vote")
+	check(not before_vote.call(["for"]).back and not before_vote.call([]).back and not before_vote.call(["for", "against"]).back, "otherwise it stands by the lie")
 	# About to hang.
 	var h: Dictionary = _deal()
 	var last: Dictionary = Meeting.last_words(h.g.w, h.s)

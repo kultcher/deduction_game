@@ -71,3 +71,12 @@ static func comes_clean(w, n) -> Dictionary:
 		if not saved.is_empty():
 			return {"cause": "reading", "why": "its reading speaks for %s, whom the town accuses" % w._names(saved)}
 	return {}
+
+## Up for hanging with its lie still standing, once the town has spoken and before the vote: with more voices against it than for it, and nobody
+## else sure to hang instead, it tells the truth while that may still save it (Vicar, Dec 25). `out` is MindSupport.run's.
+static func before_vote(w, d, out: Dictionary) -> void:
+	if standing(d) == "" or d.silenced or _back().done(w, d.id) or _meeting().block_safety(w, d) > 0.0:
+		return
+	var against: int = out.speakers.filter(func(x): return str(x.get("side", "")) == "against").size()
+	if against * 2 > out.speakers.size():
+		_back().take_back(w, d, d.role, "the town isn't convinced, and it may hang", out.lines, out.facts, "truth")

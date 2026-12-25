@@ -71,6 +71,7 @@ static func run(w, nominee_id: String, nominator_id: String) -> Dictionary:
 		if choice.get("move", "") == "":
 			continue
 		_speak(w, s, d, choice, ctx, out)
+	load("res://sim/safety_lie.gd").before_vote(w, d, out)   # a good liar the town isn't convinced by tells it the truth ("Good townsfolk may lie")
 	return out
 
 
