@@ -15,7 +15,7 @@ Michael's decisions (Dec 24, through Seneschal):
   is cleared to build.
 - **New backlog item, accepted:** the top bar and right-hand column run off the screen at 1280×800 and 150%.
 
-**CHANGELOG.md:** #1427 and #1433, and what's newly decided.
+**CHANGELOG.md:** #1427, #1433 and #1435, and what's newly decided.
 
 ## Checked
 
