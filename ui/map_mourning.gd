@@ -137,7 +137,7 @@ func set_dead(case_seed: int, dead: int, all: int) -> void:
 
 ## The graveyard stands on a grass lot of its own, which dulls with the rest.
 func grass_tint() -> Color:
-	return Color.WHITE.lerp(Color(0.86, 0.76, 0.95), bleak)
+	return Color.WHITE.lerp(Color(0.90, 0.80, 0.72), bleak)
 
 func place(map: Texture2D, rect: Rect2, gallows: Vector2) -> void:
 	if map == _map and rect == _map_rect and gallows == _gallows:
