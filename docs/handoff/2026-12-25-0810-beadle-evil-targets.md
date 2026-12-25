@@ -14,6 +14,12 @@ an info role, or if they want to kill the Seer first, they can poison the warden
 - **On a day they haven't talked,** each chooses alone, as before.
 - **A Hexer** agrees nothing, since its victim is drawn. Nor do they on a night a Maniac hunts, or a Demon that must deal first with an Augur who read it Hot.
 
+**From review (Bailiff):**
+- **What a kill would prove counts here too** (Michael, Dec 10 and 11), and the rare unpredictable kill can still happen.
+- **They never agree to attack someone the Demon expects to survive** while there's anyone else: a Veteran whose gift isn't being broken, or a promised ward.
+- **If the bell stops the poison** that was to break a Veteran or a Warden, the Demon chooses again.
+- **If a frame was hanged that evening,** evil takes a new one before it agrees anything.
+
 ## New constants (values approved by Michael, Dec 25, through Seneschal)
 
 | Constant | Value | In game terms |
@@ -24,6 +30,8 @@ an info role, or if they want to kill the Seer first, they can poison the warden
 ## Small calls made on Michael's behalf
 
 - A known Veteran who has already survived an attack is treated like anyone else.
+- A known Veteran who is the Demon's frame is spared like any frame while more than four are alive. At four or fewer they're poisoned and killed.
+- The Veteran comes first even if they're Ill-Omened, whom evil would otherwise rather see hanged (Michael, Nov 22).
 
 ## Measured
 
@@ -35,7 +43,7 @@ The same games with nobody playing the Demonologist, before any of evil's teamwo
 | Seven people | 40 | 30 times | 30 to 31 | 12% to 13% |
 
 - The town's suspicion of evil didn't rise.
-- `test_evil_teamwork`: 37 checks. 26 suites about evil's kills, poison and planning pass on the final code.
+- `test_evil_teamwork`: 48 checks. 26 suites about evil's kills, poison and planning pass on the final code.
 - **Golden moves,** so the baseline is now `baseline_c193b59`, captured twice and identical. Seeds 42, 692 and 98933 change. In 98933 they poison and kill a Veteran they know of on one night.
 - These win counts were taken before main was last merged in, and before #1473's review fixes.
 

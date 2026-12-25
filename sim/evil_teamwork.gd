@@ -76,6 +76,10 @@ static func waiting(w) -> Array:
 
 # ---------------------------------------------------------------- targets
 
+## Whether the plan needs its poison to have landed: a Veteran's gift, or the Warden who could save the one to die.
+static func rests_on_poison(plan: Dictionary) -> bool:
+	return str(plan.get("why", "")) in ["veteran", "the Warden can't save them"]
+
 ## Tonight's kill and poison as they agreed them, {night, kill, poison, why}, or {}. Settled once a night, before the Poisoner strikes.
 static func agreed(w) -> Dictionary:
 	var had: Dictionary = w.evil_plan.get("agreed", {})
@@ -96,21 +100,40 @@ static func _agree(w) -> Dictionary:
 	# Nor on a night a Maniac hunts in the Demon's place: it cares nothing for the plan (Michael, Dec 24).
 	if C.is_day_demon(str(d.role)) or w.night_killer() != d or Evil.augur_target(w) != "":
 		return {}
+	Evil.ensure_scapegoat(w)   # this evening's hanging may have taken a frame: never agree to kill the next one (Bailiff on #1476)
 	var pool: Array = w.living_good().filter(func(n): return n.breath_doom_night < 0)
 	if pool.size() < 2:
 		return {}
+	# A Veteran it knows of. Not its Demon frame while the kill spares one, with more than four alive; nor someone the Demonologist has promised to ward.
 	for n in pool:
-		if Evil.known_role(d, n) == "veteran" and not (n.id in w.evil_plan["failed"]) and n.id != str(w.evil_plan.get("demon_frame", "")):
+		if Evil.known_role(d, n) == "veteran" and not (n.id in w.evil_plan["failed"]) and not (w.living().size() > 4 and n.id == str(w.evil_plan.get("demon_frame", ""))) \
+				and not Evil._knows_promised_ward_tonight(d, n.id, w.day):
 			w.dlog.add("evil_agree", d.id, m.id, {"kill": n.id, "poison": n.id, "why": "veteran"}, "%s and %s agree: break %s's gift and kill them, before a Veteran can reach the end." % [d.name, m.name, n.name])
 			return {"kill": n.id, "poison": n.id, "why": "veteran"}
 	var wardens: Array = Evil.likely_wardens(w, m)
 	var warden_known: bool = Evil._warden_known(w, d)
-	var kills := {}
+	var scores := {}
 	var poisons := {}
+	var lead := ""
 	for n in pool:
-		kills[n.id] = _sum(Evil.kill_parts(w, d, n, warden_known)) + w.rng.randf() * Tuning.Evil.KILL_NOISE
+		var parts: Dictionary = Evil.kill_parts(w, d, n, warden_known)
+		parts["noise"] = snappedf(w.rng.randf() * Tuning.Evil.KILL_NOISE, 0.01)
+		scores[n.id] = {"total": snappedf(_sum(parts), 0.01), "parts": parts}
+		if lead == "" or scores[n.id].total > scores[lead].total:
+			lead = n.id
 		var worth: float = _sum(Evil.poison_parts(w, m, n, wardens, "")) + w.rng.randf() * Tuning.Evil.POISON_NOISE
 		poisons[n.id] = worth - (Tuning.Evil.TEAM_WASTED_POISON if Evil.poison_wasted_on(w, n, m) != "" else 0.0)
+	# What each kill would prove counts here as it does when the Demon chooses alone (Michael, Dec 10 and 11; Bailiff on #1476).
+	Evil._weigh_kill_proof(w, scores, {}, lead)
+	var proves := {}   # what each lost for it, for the log
+	for id in scores:
+		if scores[id].parts.has("what_it_proves"):
+			proves[id] = scores[id].parts.what_it_proves
+	var kills := {}
+	# Nobody it would expect to survive, while there's anyone else (Michael, Dec 24): a Veteran whose gift isn't being broken, or a promised ward.
+	var open: Array = pool.filter(func(n): return not Evil._expects_to_survive(w, d, n))
+	for n in (open if not open.is_empty() else pool):
+		kills[n.id] = scores[n.id].total
 	var best := {}
 	var best_s := -INF
 	for k in kills:
@@ -122,7 +145,7 @@ static func _agree(w) -> Dictionary:
 			if s > best_s:
 				best_s = s
 				best = {"kill": k, "poison": q, "why": "the Warden can't save them" if guards else ("the Warden is out of the way" if k in wardens else "one each")}
-	w.dlog.add("evil_agree", d.id, m.id, best.merged({"kills": kills, "poisons": poisons}), "%s and %s agree: kill %s, poison %s (%s)." % [d.name, m.name, w.by_id[best.kill].name, w.by_id[best.poison].name, best.why])
+	w.dlog.add("evil_agree", d.id, m.id, best.merged({"kills": kills, "poisons": poisons, "proves": proves}), "%s and %s agree: kill %s, poison %s (%s)." % [d.name, m.name, w.by_id[best.kill].name, w.by_id[best.poison].name, best.why])
 	return best
 
 static func _sum(parts: Dictionary) -> float:

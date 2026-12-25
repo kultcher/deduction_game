@@ -187,5 +187,69 @@ func _targets() -> void:
 	check(Evil.choose_kill_target(w) != vet.id, "but not attacked if the poison never landed")
 	Evil.note_poisoned(w, vet.id)
 	check(Evil.choose_kill_target(w) == vet.id, "once it has, they are")
+	# Now and then it still does something nobody would predict. Drawn: that chance comes up.
+	w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, _draw, _n): return 0.0 if topic == "unpredictable_kill" else 0.5
+	check(Evil.choose_kill_target(w) != vet.id, "but for the rare unpredictable kill, as on any night")
+	w.decision_draw_override = Callable()
+	# The Veteran as the Demon frame. Injected: the frame, then deaths, down to four.
+	w.evil_plan["demon_frame"] = vet.id
+	a = fresh.call(true)
+	check(a.kill != vet.id, "with more than four alive a Veteran who is the Demon frame is spared, never attacked unbroken")
+	var dead: Array = []
+	for n in w.living().filter(func(x): return not x in [d, m, vet, seer]):
+		n.alive = false
+		dead.append(n)
+	a = fresh.call(true)
+	check(w.living().size() == 4 and a.kill == vet.id and a.poison == vet.id, "at four alive, frame or not, they're broken and killed")
+	# Promised a ward, which the Demon knows of. Injected: its word of it.
+	w.evil_plan["demon_frame"] = ""
+	Evil.add_intel(w, d, "player_ward", "", 0.0, "test", {"night": w.day, "who": vet.id})
+	check(Evil._knows_promised_ward_tonight(d, vet.id, w.day) and fresh.call(true).kill != vet.id, "nor is one it knows the Demonologist will ward")
+	d.intel.clear()
+	for n in dead:
+		n.alive = true
 	w.evil_plan["failed"].append(vet.id)
 	check(fresh.call(true).get("why", "") != "veteran", "one who has already survived an attack is like anyone else")
+	_warnings(w, d, m, seer, warden, fresh)
+
+## The bell, a frame lost to the evening's hanging, what a kill would prove, and the next night.
+func _warnings(w, d, m, seer, warden, fresh: Callable) -> void:
+	var a: Dictionary = fresh.call(true)
+	check(a.why == "the Warden can't save them" and Teamwork.rests_on_poison(a), "back to killing the Seer behind a broken Warden (setup)")
+	# The bell stopped the poison: with the Warden's gift whole, the Demon chooses for itself. Given: a Demon that would then choose otherwise.
+	var other = w.living_good().filter(func(n): return not n in [seer, warden] and Evil.known_role(d, n) == "")[0]
+	w.evil_plan["poison_keep"] = {seer.id: {"on": true, "why": "test", "night": 1}}
+	check(Evil.choose_kill_target(w) != seer.id, "if the bell stops the poison, the plan that rested on it is off")
+	Evil.note_poisoned(w, warden.id)
+	check(Evil.choose_kill_target(w) == seer.id, "and on again once the Warden is broken")
+	w.evil_plan["poison_keep"] = {}
+	# What the kill would prove. Injected: the Seer has told the town that the Demon or a bystander is the Demon.
+	w.evil_plan["mood"] = "cunning"
+	seer.info_log = [{"role": "seer", "day": 1, "data": {"pair": [d.id, other.id], "yes": true}, "shared": true, "true": true, "text": "one of them reads as the Demon"}]
+	fresh.call(true)
+	var logged: Dictionary = w.dlog.entries.filter(func(e): return e.type == "evil_agree")[-1].data
+	check(float(logged.proves.get(seer.id, 0.0)) < 0.0, "it marks down a kill that would prove a reading of the Demon, as when it chooses alone (%s)" % str(logged.proves))
+	seer.info_log = []
+	# Its Demon frame hanged this evening: it picks another before it agrees anything.
+	w.evil_plan["demon_frame"] = other.id
+	other.alive = false
+	a = fresh.call(true)
+	var frame: String = str(w.evil_plan.demon_frame)
+	check(frame != other.id and frame != a.kill, "with its frame hanged that evening, it takes a new one first, and never agrees to kill them")
+	other.alive = true
+	w.evil_plan["demon_frame"] = ""
+	# A risen Scion hasn't talked with the Poisoner as the Demon, unless it did itself. Injected: the rise.
+	var heir = w.evil_team().filter(func(x): return x != d and x != m)
+	if not heir.is_empty():
+		var was: String = w.demon_id
+		var role: String = heir[0].role
+		heir[0].role = "demon"
+		heir[0].talked_with.erase(m.id)
+		w.demon_id = heir[0].id
+		check(not fresh.call(true).has("kill"), "a risen Scion is bound by no talk but its own")
+		w.demon_id = was
+		heir[0].role = role
+	a = fresh.call(true)
+	w.day = 3
+	check(not Teamwork.agreed(w).has("kill"), "and yesterday's plan isn't tonight's")
+	w.day = 2

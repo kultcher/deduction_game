@@ -122,7 +122,8 @@ It weighs every living good person except the one the Demon is about to kill, an
 
 **On a day the two have talked,** they agree beforehand whom to kill and whom to poison (`EvilTeamwork.agreed`; not with a Hexer, or on a
 night a Maniac hunts). Breaking a likely Warden counts for more when the one to die claims an information gift. A Veteran they know of who hasn't been
-attacked comes first: poisoned and killed the same night.
+attacked comes first: poisoned and killed the same night, unless they're the Demon's frame with more than four alive or promised a ward.
+If the bell stops a poison the plan rested on, the Demon chooses again.
 
 **Without a talk, one override:** if the Demon is going for someone it believes is the Veteran, it asks the Poisoner to break their
 gift first, so that the kill lands.

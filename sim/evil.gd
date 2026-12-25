@@ -2006,10 +2006,10 @@ static func choose_kill_target(w) -> String:
 	if not spare.is_empty():
 		pool = spare if others.all(func(n): return _expects_to_survive(w, d, n)) else others
 	# What the two settled today comes first, unless the poison it rested on never landed, or the Augur is found out (Michael, Dec 24).
+	# The bell can stop it (Bailiff on #1476).
 	var agreed: Dictionary = Teamwork.agreed(w)
-	if augur == "" and agreed.has("kill") and w.by_id[agreed.kill].alive and w.by_id[agreed.kill].breath_doom_night < 0 \
-			and (agreed.why != "veteran" or poisoned_tonight(w, agreed.kill)):
-		pool = [w.by_id[agreed.kill]]
+	var settled: String = str(agreed.kill) if augur == "" and agreed.has("kill") and w.by_id[agreed.kill] in pool \
+		and (not Teamwork.rests_on_poison(agreed) or poisoned_tonight(w, str(agreed.poison))) else ""
 	for n in pool:
 		var parts: Dictionary = kill_parts(w, d, n, warden_claimed)
 		var noise_draw = w.rng.randf()
@@ -2032,6 +2032,9 @@ static func choose_kill_target(w) -> String:
 		best_s = scores[augur]["total"]
 	else:
 		augur = ""
+		if settled != "":
+			best = settled
+			best_s = scores[settled]["total"]
 	w.observe_ranked(d, "kill_ranking", observed, best, luck)
 	# Now and then the demon does something nobody would predict: it passes over its top
 	# three and takes someone else.
