@@ -1,7 +1,7 @@
-# Excisor
+# Gainsayer
 
 **Status:** first draft of a new role, for Michael's comments (Dec 24, 2026). Not built, and unchecked by the leads.
-The idea is from [general_roles_brainstorm.md](../design/general_roles_brainstorm.md#excisor); the person fact
+The idea is from [general_roles_brainstorm.md](../design/general_roles_brainstorm.md#excisor), where it was the Excisor; the person fact
 replaces its optional "one gift not in play" (Michael, Dec 24).
 Written by Claude.
 
@@ -17,7 +17,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 | **Side and kind** | Good; information, first night only |
 | **In game** | "Starts knowing one Minion and one burden that aren't in play, and one person who isn't the Demon." (Michael, Dec 24; wording to approve) |
 | **Walks at night** | No |
-| **Code** | None yet. Would be `sim/roles/excisor.gd`, with `Storyteller.EXCISOR_BROKEN_WRONG` in `sim/tuning.gd` |
+| **Code** | None yet. Would be `sim/roles/gainsayer.gd`, with `Storyteller.GAINSAYER_BROKEN_WRONG` in `sim/tuning.gd` |
 | **On a script** | Not on the default one. Starts as an experimental role *(proposed)*. |
 
 ---
@@ -28,12 +28,12 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 
 ## The reading
 
-The Excisor starts knowing three facts, all learned together on the first night:
+The Gainsayer starts knowing three facts, all learned together on the first night:
 - **A Minion not in play:** one Minion role on the script that wasn't dealt.
 - **A burden not in play:** one burden on the script that wasn't dealt.
-- **A person who isn't the Demon:** one living person, never the Excisor.
+- **A person who isn't the Demon:** one living person, never the Gainsayer.
 
-**What the Excisor knows:**
+**What the Gainsayer knows:**
 - The facts are about the start of the case. The Scion can be named, because it isn't the Demon then. If it
   rises later, the fact wasn't wrong, and nothing needs to say so.
 - The person named **can be a Minion.** The fact clears them of being the Demon, not of being evil.
@@ -50,41 +50,41 @@ The Excisor starts knowing three facts, all learned together on the first night:
 
 - One Minion role fewer is possible. The default script has four ready Minions. With one ruled out, a town of seven
   has one of three left, and a town of ten has two of three.
-- **Anyone who claims it is lying,** or the Excisor is broken. Nobody good claims a Minion, so this mostly matters
-  through other gifts: an Archivist who says "one of two is the Changeling" now contradicts the Excisor.
-- Or the Excisor was poisoned on the first night, or is Delusional.
+- **Anyone who claims it is lying,** or the Gainsayer is broken. Nobody good claims a Minion, so this mostly matters
+  through other gifts: an Archivist who says "one of two is the Changeling" now contradicts the Gainsayer.
+- Or the Gainsayer was poisoned on the first night, or is Delusional.
 
 ## Reading "Marked isn't in play"
 
 - Everyone knows that one burden is in play. With one of the default four ruled out, it's one of three.
-- **Anyone who claims the excluded burden is lying,** or the Excisor is broken. This is the strongest fact of the
+- **Anyone who claims the excluded burden is lying,** or the Gainsayer is broken. This is the strongest fact of the
   three, because people do claim burdens, and evil bluffs them.
-- A Rumormonger who says "one of two is Marked" now contradicts the Excisor.
-- Or the Excisor was poisoned on the first night, or is Delusional.
+- A Rumormonger who says "one of two is Marked" now contradicts the Gainsayer.
+- Or the Gainsayer was poisoned on the first night, or is Delusional.
 
 ## Reading "Agnes isn't the Demon"
 
 - Agnes is good, or a Minion.
 - In a town of ten, that's one of nine others cleared of being the Demon. In a town of seven, one of six.
-- Or the Excisor was poisoned on the first night, or is Delusional.
+- Or the Gainsayer was poisoned on the first night, or is Delusional.
 
 ## How a person named reads it *(proposed)*
 
-**The named person, good:** it tells them nothing new. It gives them an ally, since an Excisor they trust has
-vouched for them in public, and a reason to back the Excisor's claim.
+**The named person, good:** it tells them nothing new. It gives them an ally, since an Gainsayer they trust has
+vouched for them in public, and a reason to back the Gainsayer's claim.
 
 **The named person, a Minion:** cover they didn't have to ask for, and which is true. Evil knows it's true, so it
 also tells the team that this fact, at least, isn't broken.
 
-**The Demon, named:** the Demon knows the fact is false, so the Excisor is poisoned, Delusional or an evil bluffer.
-If it isn't a teammate's bluff, the team knows the Excisor's gift was broken. It would likely rather keep the cover
-than expose the Excisor.
+**The Demon, named:** the Demon knows the fact is false, so the Gainsayer is poisoned, Delusional or an evil bluffer.
+If it isn't a teammate's bluff, the team knows the Gainsayer's gift was broken. It would likely rather keep the cover
+than expose the Gainsayer.
 
-**Anyone holding or claiming the excluded burden:** if the claim is real, the Excisor's burden fact is wrong, so
-they know it was broken. That makes them the person most likely to challenge the Excisor in public.
+**Anyone holding or claiming the excluded burden:** if the claim is real, the Gainsayer's burden fact is wrong, so
+they know it was broken. That makes them the person most likely to challenge the Gainsayer in public.
 
 **Evil, in general,** can check the Minion fact against what it knows, and also the burden fact if the
-Ill-Omened is in play (see "Evil's side"). So evil often knows whether an Excisor's reading was broken before
+Ill-Omened is in play (see "Evil's side"). So evil often knows whether an Gainsayer's reading was broken before
 the town does.
 
 ## Choosing whom to read
@@ -94,7 +94,7 @@ It doesn't, and the player can't ask it to.
 ## Hiding and revealing *(proposed)*
 
 Like the Surveyor, it holds one reading, and once that's out it has nothing more for the Demon to fear. So it's
-likely to reveal on **day 1.** The burden fact is worth most once burdens start being claimed, so an Excisor who
+likely to reveal on **day 1.** The burden fact is worth most once burdens start being claimed, so an Gainsayer who
 held back might speak up when someone claims the excluded one.
 
 ## With other readings *(proposed)*
@@ -103,12 +103,12 @@ held back might speak up when someone claims the excluded one.
 
 | Together | Suggests |
 |---|---|
-| A claim of the excluded burden | **Strongly:** the claimant is lying (most likely evil), or the Excisor is broken or evil. |
+| A claim of the excluded burden | **Strongly:** the claimant is lying (most likely evil), or the Gainsayer is broken or evil. |
 | An Archivist's pair for the excluded Minion | One of the two readings is wrong or a lie. |
 | A Rumormonger's pair for the excluded burden | One of the two readings is wrong or a lie. |
 | A Seer's "yes" on a pair with the named person | **Moderately:** it's the other one, or the named person is the Seer's Red Herring. |
 | A Seer's "yes" on the named person and someone else, then a "no" on the other | **Moderately:** the named person is the Red Herring. |
-| The named person seen out at night, claiming a role that doesn't walk | **Mildly:** they may be a Minion. The Excisor never cleared them of that. |
+| The named person seen out at night, claiming a role that doesn't walk | **Mildly:** they may be a Minion. The Gainsayer never cleared them of that. |
 
 ## When it's poisoned or Delusional
 
@@ -116,10 +116,10 @@ held back might speak up when someone claims the excluded one.
   broken readings.
 - **A wrong fact is always a false one:**
   - **Minion:** names a Minion that is in play. In a town of ten, one of the two, at random.
-  - **Burden:** names the one burden that is in play. If the Excisor is Delusional, that's Delusional itself, so a
-    broken Excisor may tell itself it can't be Delusional.
+  - **Burden:** names the one burden that is in play. If the Gainsayer is Delusional, that's Delusional itself, so a
+    broken Gainsayer may tell itself it can't be Delusional.
   - **Person:** names the Demon.
-- **A fact that comes out right** is drawn as for a healthy Excisor.
+- **A fact that comes out right** is drawn as for a healthy Gainsayer.
 - **It never clears evil's Demon frame** *(proposed, from the general rule of Dec 12)*: a broken person fact that
   comes out right never names the good soul evil is framing as the Demon.
 
@@ -151,7 +151,7 @@ yet.
 
 ## Evil's side *(proposed)*
 
-**Bluffing it.** Any evil soul can claim the Excisor, if it's on the script and not in play. What the bluffer
+**Bluffing it.** Any evil soul can claim the Gainsayer, if it's on the script and not in play. What the bluffer
 knows decides how safe each fact is:
 
 - **The Minion fact is safe.** Evil knows which Minions are in play, so a bluffer can always name one that isn't,
@@ -167,12 +167,12 @@ knows decides how safe each fact is:
   clears the Demon frame.**
 
 **What catches it:**
-- The real Excisor counter-claiming, since gifts are unique.
+- The real Gainsayer counter-claiming, since gifts are unique.
 - A real holder of the excluded burden.
 - A later Gravedigger or Executor reading that shows the excluded Minion was in play.
 
 **Killing it.** Once it has claimed, its gift is spent, so it should be worth little to the Demon, like the
-Surveyor. The exception is an Excisor whose person fact named the Demon falsely: keeping them alive keeps the
+Surveyor. The exception is an Gainsayer whose person fact named the Demon falsely: keeping them alive keeps the
 cover.
 
 **Poisoning it.** Only the first night matters, and nobody has claimed by then, so the Poisoner hits it by luck.
@@ -187,9 +187,9 @@ These answer the design questions in [new_role_checklist.md](../design/new_role_
 |---|---|
 | **Script tags** | `first_night_info`. Not `demon_id`: clearing one person isn't a direct Demon finder, and `demon_id` is capped at one per script (the Seer or the Augur). |
 | **Start roles** | Join `START_ROLES`, with the Archivist, Clerk, Surveyor and Rumormonger, so it counts toward the deal's two start-knowledge gifts. |
-| **Hint family** | "Official business" (records and reports), with the Archivist, Clerk, Chronicler and Registrar. |
+| **Hint family** | Not "official business", which is crowded (Michael, Dec 24). *(Proposed:)* "The town's affairs: its streets, its quarrels and its whispers", with the Magistrate, Surveyor and Rumormonger. Gainsaying is answering the town's whispers, and the family has only three roles. |
 | **Jinxes** | None needed. Its overlaps with the Archivist and Rumormonger are contradictions that catch lies, not duplicates. |
-| **Script limits** | It needs at least one Minion and one burden on the script that aren't all dealt. Only a custom script can fall short. The script editor warns when one does (Michael, Dec 24): "The Excisor doesn't have any valid targets for one or more of its readings." (wording to approve) If such a script is launched anyway, the fact with nothing to name is skipped *(proposed)*. |
+| **Script limits** | It needs at least one Minion and one burden on the script that aren't all dealt. Only a custom script can fall short. The script editor warns when one does (Michael, Dec 24): "The Gainsayer doesn't have any valid targets for one or more of its readings." (wording to approve) If such a script is launched anyway, the fact with nothing to name is skipped *(proposed)*. |
 | **Burdens it can carry** | All four. Delusional makes every fact broken. Marked and the Unrequited change nothing about the reading. The Ill-Omened changes nothing either. |
 | **Sexton, Scion, Changeling** | The Sexton's bell doesn't matter (it's a first-night reading, and the bell comes later). The Scion is covered above. It doesn't deal in sightings, so the Changeling doesn't matter. |
 | **Strong against** | Burden bluffs, and scripts with few Minions. |
@@ -199,12 +199,11 @@ These answer the design questions in [new_role_checklist.md](../design/new_role_
 
 # Open questions
 
-1. **The name.** Michael: "Excisor" fits well enough, but he's open to other pitches (Dec 24).
+1. **The name.** The Gainsayer (Michael, Dec 24), renamed from the Excisor.
 2. **How the judge takes a claimed-burden contradiction.** The draft treats "claims the excluded burden" as
-   strong against the claimant. Lantern would need to say how the judge weighs that against the Excisor being
+   strong against the claimant. Lantern would need to say how the judge weighs that against the Gainsayer being
    broken or lying.
-3. **Whether the judge should know the evil lean's pattern.** Under the evil lean, a broken person fact always
-   clears evil. The general rule is that the judge doesn't know which way the Storyteller leans, so it would treat
-   a broken fact as saying nothing. Lantern to confirm that holds here.
+3. **The judge and the evil lean's pattern.** Under the evil lean, a broken person fact always clears evil. The
+   judge still treats a reading it thinks broken as saying nothing, as for every gift (Michael, Dec 24).
 4. **Who checks it.** By the checklist, Beadle checks behaviour and evil's side, Quill the Storyteller and broken
    readings, and Lantern the judge. This draft hasn't been through any of them.
