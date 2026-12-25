@@ -804,12 +804,13 @@ func _kill(v, by = null, trace_night: int = -1) -> void:
 		traces[idx]["trace_slot"] = idx
 		traces[idx]["scene_trace_count"] = traces.size()
 		if idx >= 1:
-			var nth: String = "A second" if idx == 1 else "A third"
+			# The third's opening is Michael's (Dec 24): "And there's a third: ...".
+			var opening: String = "A second detail catches your eye: " if idx == 1 else "And there's a third: "
 			var ptxt: String = str(traces[idx].get("scene_prose", ""))
 			if ptxt.begins_with("Near the body, "):
-				traces[idx]["scene_prose"] = "%s detail catches your eye: " % nth + ptxt.trim_prefix("Near the body, ")
+				traces[idx]["scene_prose"] = opening + ptxt.trim_prefix("Near the body, ")
 			elif ptxt.begins_with("Near the body "):
-				traces[idx]["scene_prose"] = "%s detail catches your eye: you also notice " % nth + ptxt.trim_prefix("Near the body ")
+				traces[idx]["scene_prose"] = opening + "you also notice " + ptxt.trim_prefix("Near the body ")
 	var why = "Scene trace (%s / %s) generated from %s." % [killer_trace.trace_family, killer_trace.trace_subtype, killer.name]
 	if passer_actor_id != "":
 		why += " Extra trace added by passing night-walker %s." % by_id[passer_actor_id].name

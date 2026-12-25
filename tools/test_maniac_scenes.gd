@@ -84,7 +84,7 @@ func _run() -> void:
 			for t in range(3):
 				if sc.traces[t].trace_key == w.case_traces[-1].trace_key:
 					places[t] = true
-			told_ok = told_ok and str(sc.traces[0].scene_prose).begins_with("Near the body") and str(sc.traces[1].scene_prose).begins_with("A second detail") and str(sc.traces[2].scene_prose).begins_with("A third detail")
+			told_ok = told_ok and str(sc.traces[0].scene_prose).begins_with("Near the body") and str(sc.traces[1].scene_prose).begins_with("A second detail") and str(sc.traces[2].scene_prose).begins_with("And there's a third: ")
 		v.alive = true
 	check(pair_ok, "two of its own, and a third only from the one passing by")
 	check(told_ok, "the three are told as the first, a second and a third")
