@@ -20,7 +20,7 @@ Start with [general_rules.md](general_rules.md), which every role builds on.
 | [Poisoner](poisoner.md) | Michael's comments are in (Dec 23); checked by Beadle |
 | [Augur](augur.md) | Michael's comments are in (Dec 23); the judge checked by Lantern, evil's side unchecked |
 | [Confessor](confessor.md) | Read by Michael, both open questions settled (Dec 25); checked by Lantern and Beadle |
-| [Coroner](coroner.md) | Designed with Michael (Dec 25), replacing the Executor. Not built |
+| [Coroner](coroner.md) | Designed with Michael (Dec 25), replacing the Executor. Cleared to build, not built yet |
 
 The rest follow one at a time, each after Michael has commented on the last. The Storyteller's
 choices for every role are in [storyteller.md](../design/storyteller.md).

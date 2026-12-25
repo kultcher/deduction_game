@@ -41,7 +41,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     4. What someone freed from the Revenant's curse says when told they were turned
     5. People say what they think about who holds the burden
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
-  - None open
+  1. The Coroner, replacing the Executor *
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
   1. Breathstealer integration and support
   2. Multi-demon script buildout
@@ -283,7 +283,11 @@ Nothing open. The last item, Log hiding and unhiding a card, was built Dec 24 (H
 
 ## 3. Medium features (several days; touch a few systems)
 
-None open. The last one, declaring the Changeling, is on hold in BACKLOG_EXPLORATION.md (Dec 24).
+- **The Coroner, replacing the Executor** (Michael, Dec 25). Once per case, before a meeting, it secretly chooses someone. The morning after they
+  die, it learns their alignment and every role whose working ability chose them. **Cleared to build (Michael, Dec 25),** as an exception to the
+  hold. The role doc is [docs/roles/coroner.md](docs/roles/coroner.md); its *(proposed)* points wait for Michael's yes. Owners: **Beadle**
+  (choosing, the readings and evil's bluff), **Quill** (the rename, the record of who chose whom, the Storyteller's choices), **Lantern** (the judge) and **Herald**
+  (cards, voices and wording). `[decided]`
 
 ## 4. Major structural work (a week or more; design first)
 
