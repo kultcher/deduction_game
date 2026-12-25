@@ -40,7 +40,7 @@ static func needs(w, d, m) -> String:
 static func evening(w) -> void:
 	w.evil_plan.erase("evening_meeting")
 	var pr: Array = _pair(w)
-	if pr.is_empty() or w.phase != C.EVENING or OS.get_environment("NOMEET") != "":  # PROBE ONLY: the switch
+	if pr.is_empty() or w.phase != C.EVENING:
 		return
 	var d = pr[0]
 	var m = pr[1]
@@ -86,7 +86,7 @@ static func agreed(w) -> Dictionary:
 static func _agree(w) -> Dictionary:
 	var Evil = _evil()
 	var pr: Array = _pair(w)
-	if pr.is_empty() or int(pr[0].talked_with.get(pr[1].id, -1)) != w.day or OS.get_environment("NOTEAM") != "":  # PROBE ONLY: the switch
+	if pr.is_empty() or int(pr[0].talked_with.get(pr[1].id, -1)) != w.day:
 		return {}
 	var d = pr[0]
 	var m = pr[1]
