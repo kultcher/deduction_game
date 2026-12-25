@@ -1,0 +1,70 @@
+## A claim taken back (docs/design/good_lies.md, section 4; Michael, Dec 24): "I said I was the Martyr. I'm the Seer." Good
+## and evil can each do it once a game, only with "Good townsfolk may lie" on. For whoever heard it:
+##   - the old claim, and every reading told under it, stops asserting anything. The cards stay, quoted, as a statement known
+##     to be false is, so every part of the judge that reads a claim or a reading already passes them over;
+##   - the person looks worse for having lied, not guilty: the more so if the lie hurt or cleared someone, or if the new gift
+##     happens to explain something they were caught in.
+## The simulation records it (Beadle); each hearer holds a "claim_withdrawn" card. The judge never learns why they did it.
+extends RefCounted
+const C = preload("res://sim/content.gd")
+const Gifts = preload("res://sim/gifts.gd")
+const Tuning = preload("res://sim/tuning.gd")
+const Chronology = preload("res://workshop/chronology.gd")
+const KIND = "claim_withdrawn"
+
+## A receipt of one, as the judge's card, or {} if it doesn't hold together.
+static func card(e: Dictionary, ids: Array) -> Dictionary:
+	var was: String = str(e.content.get("role", ""))
+	var now: String = str(e.content.get("now", ""))
+	if not e.source in ids or e.subjects != [e.source] or not was in C.GOOD_ROLES or (now != "" and not now in C.GOOD_ROLES) or now == was or int(e.observed_at.day) < 0:
+		return {}
+	return {"id": e.id, "fact_id": e.fact_id, "kind": KIND, "source": e.source, "subject": e.source, "subjects": [e.source], "role": "", "night": -1,
+		"block": "", "data": {"was": was, "now": now}, "observed_at": e.observed_at, "text": e.text}
+
+## Quotes what these cards take back, in place. Only what was told by then: someone who takes the same gift up again later
+## is claiming it afresh. Readings are taken back at their source, so one a Medium or a gossip passed on falls too.
+static func apply(cards: Array) -> void:
+	for w in cards.filter(func(c): return str(c.kind) == KIND):
+		var then: int = Chronology.tick(w.observed_at)
+		for c in cards:
+			if str(c.get("kind", "")) in ["claim", "report"] and str(c.get("source", "")) == str(w.source) and str(c.get("role", "")) == str(w.data.was) \
+					and Chronology.tick(Chronology.statement_time(c)) <= then:
+				c["quoted"] = true
+				c["taken_back"] = w.id
+		# Written on the card, since a judgement may read it without the rest.
+		w.data["harm"] = _touched_someone(w, cards)
+		w.data["excuse"] = _explains_outing(w, cards)
+
+## The public claims this listener knows were taken back, left out.
+static func public_events(events: Array, cards: Array) -> Array:
+	var gone: Array = cards.filter(func(c): return str(c.kind) == KIND)
+	return events.filter(func(e): return not gone.any(func(w): return str(w.source) == str(e.get("by", "")) and str(w.data.was) == str(e.get("data", {}).get("role", "")) \
+		and Chronology.tick(e.get("at", {})) <= Chronology.tick(w.observed_at)))
+
+## How much worse each person looks for having taken a claim back: one factor a card, on who said it.
+static func factors(cards: Array) -> Array:
+	var out: Array = []
+	for w in cards:
+		if str(w.get("kind", "")) != KIND or w.get("quoted", false):
+			continue
+		var odds: float = Tuning.Workshop.WITHDRAWN_CLAIM_ODDS
+		if w.data.get("harm", false):
+			odds *= Tuning.Workshop.WITHDRAWN_HARM_ODDS
+		if w.data.get("excuse", false):
+			odds *= Tuning.Workshop.WITHDRAWN_EXCUSE_ODDS
+		out.append({"target": str(w.source), "log2_ratio": log(odds) / log(2.0), "label": "Took back a claim: " + str(w.source), "origin": "speech_evidence", "cards": [w.id]})
+	return out
+
+## Whether a reading told under the old gift pointed at someone else, or cleared them (Gifts.implicated, Gifts.clears: someone
+## a Night Watch list named as out counts).
+static func _touched_someone(w: Dictionary, cards: Array) -> bool:
+	return cards.any(func(c): return str(c.get("taken_back", "")) == str(w.id) and str(c.kind) == "report" \
+		and (Gifts.implicated(c) + Gifts.clears(c)).any(func(x): return str(x) != str(w.source)))
+
+## Whether the old gift kept its holder home and the new one takes them out, when someone had seen them out by then.
+static func _explains_outing(w: Dictionary, cards: Array) -> bool:
+	var walks := func(role: String) -> bool: return bool(C.ROLES.get(role, {}).get("night_walk", false))
+	if str(w.data.now) == "" or walks.call(str(w.data.was)) or not walks.call(str(w.data.now)):
+		return false
+	return cards.any(func(c): return str(c.get("kind", "")) == "sighting" and not c.get("quoted", false) and str(w.source) in c.get("subjects", []) and str(c.get("source", "")) != str(w.source) \
+		and int(c.get("night", -1)) >= 0 and Chronology.tick(Chronology.statement_time(c)) <= Chronology.tick(w.observed_at))

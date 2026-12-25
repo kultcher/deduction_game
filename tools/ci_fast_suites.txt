@@ -341,6 +341,7 @@ test_warden_save_worth
 test_warden_saves
 test_wave_once
 test_withdraw_ui
+test_withdrawn_claims
 test_withheld_cost
 test_witness_window_alibi
 test_wording_23973
