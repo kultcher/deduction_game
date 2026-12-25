@@ -127,7 +127,7 @@ class Storyteller:
 	const BLUFF_NO_WALKER_COVER = -2.5
 	const BLUFF_BRICKED_EXCESS = -2.5
 	## A set with a first-night role beside its walking and ongoing-info ones (Michael, Dec 24): liked about as much as walker cover.
-	const BLUFF_FIRST_NIGHT = 2.5
+	const BLUFF_FIRST_NIGHT = 0.0
 	## The Lamplighter in a set when a good Night Watch was dealt, who'd contradict its counts (Michael, Dec 24): about 7 times less likely.
 	const BLUFF_LAMP_WATCHED = -5.0
 
