@@ -1822,6 +1822,14 @@ class Workshop:
 	## doubt so the dead aren't proven good and their readings near-certain (Michael, Dec 21: leave it).
 	const DEMON_VICTIM_GOOD = 0.95
 	const REFUSAL_LR = 1.5
+	## Taking a claim back (only with "Good townsfolk may lie" on; docs/design/good_lies.md, section 4). How much likelier evil is
+	## to have done it than someone good. PROPOSED (Lantern, Dec 25), waiting for Michael. From one in three evil, a
+	## modest lie brings someone to even odds.
+	const WITHDRAWN_CLAIM_ODDS = 2.0
+	## Times this where a reading told under the old gift pointed at someone, or cleared them: two in three.
+	const WITHDRAWN_HARM_ODDS = 2.0
+	## Times this where the new gift explains a night they'd been seen out and the old one didn't: three in four with both.
+	const WITHDRAWN_EXCUSE_ODDS = 1.5
 
 	## Consequence & Jury conclusion weights and stance thresholds
 	const CONCLUSION_COEFFS = {

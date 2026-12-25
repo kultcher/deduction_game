@@ -713,6 +713,10 @@ Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_e
   someone evil was hanged after the reading, the judge accepts it if it fits either today's Demon or the hanged soul having been the
   Demon that day, without weighing how likely the rise was. Anchors: `SolverKernel.CrowdHeldMinion`, `Solver._crowd_minion_holds`.
 
+- **A claim someone took back asserts nothing to whoever heard them** (`workshop/withdrawn_claims.gd`; Michael, Dec 24). Its cards stay, quoted, readings
+  passed on by a Medium included. The person looks worse for the lie: more so if a reading told under it pointed at or cleared someone, or if the new gift
+  explains a night they'd been seen out. The same gift claimed again later counts afresh. Nobody in the town can take a claim back yet.
+
 ### Must be explicit
 
 - Private claims, readings, sightings, and profile facts: the listener must hold them, and
@@ -785,6 +789,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-25 (taking a claim back, the judge's half; Michael, Dec 24):** Someone who changed gifts could only be read as a certain liar. → For whoever
+  heard them take the old claim back, that claim and every reading told under it stop asserting anything, and the person looks worse for having lied, not
+  guilty. Nobody in the town can do it yet (Beadle's half, behind "Good townsfolk may lie"), so play is unchanged. `test_withdrawn_claims`.
 - **2026-12-24 ("I never saw them come out", against a walker; Michael, Dec 24):** One neighbour's word against someone who had told of a
   walk that night all but convicted the walker, and made the neighbour look better, since the judge thought hardly anyone would make it
   up. → An evil witness may have picked the lie because it heard the claim, so the two share the suspicion. `test_never_left`,

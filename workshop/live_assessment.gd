@@ -5,6 +5,8 @@
 ## and the listener; every function, const and static var still resolves through this file.
 extends "res://workshop/live_assessment_cards.gd"
 
+const Withdrawn = preload("res://workshop/withdrawn_claims.gd")
+
 static func prepare(snapshot: Dictionary) -> Dictionary:
 	var result = {"ready": false, "issues": [], "view": {}, "case": {}, "listener": {},
 		"scope": "Conditional report comparison with legal original alignment/modifier worlds and public event timing. Accepting a report assumes a good, correctly claimed, healthy source. Live movement and traces use experimental activity priors; quiet nights supply bounded circumstantial support. Medium relays retain separate original and transmission credibility. Alignment-transition histories remain unsupported. Venue is recorded; proposed effects use the unscaled Workshop response."}
@@ -44,6 +46,9 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 		if e.kind == "claim" and e.content.get("role") in C.GOOD_ROLES and e.source in snapshot.people.map(func(p): return p.id) and e.subjects == [e.source]:
 			cards.append({"id": e.id, "fact_id": e.fact_id, "kind": "claim", "source": e.source,
 				"subject": e.source, "role": e.content.role, "data": {}, "observed_at": e.observed_at, "text": e.text})
+			continue
+		if e.kind == Withdrawn.KIND and not Withdrawn.card(e, snapshot.people.map(func(p): return p.id)).is_empty():
+			cards.append(Withdrawn.card(e, snapshot.people.map(func(p): return p.id)))
 			continue
 		if e.id not in snapshot.selected and e.kind == "sighting":
 			continue # Own sightings enter only through a separately learned owner.
@@ -107,6 +112,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 			card["logical_origin"] = card.id
 			card["accuracy_origin"] = "health:" + card.id
 			card["route_origin"] = card.id
+	Withdrawn.apply(cards)  # before anything reads the claims
 	_mark_excuses(cards, int(snapshot.now.day))
 	if not cards.any(func(c): return c.id in snapshot.selected):
 		result.issues.append("No supported reading is presented.")
@@ -162,7 +168,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 	view.timeline.events.append_array(preload("res://workshop/public_evidence.gd").ward_attacks(snapshot.public_events))
 	# Public role claims (Michael, Dec 7): carried beside the timeline, and read into it only for
 	# a case put to a juror (a presented snapshot here, or Jury.evaluate's PublicEvidence.presented).
-	view["public_claim_events"] = snapshot.get("public_claim_events", []).duplicate(true)
+	view["public_claim_events"] = Withdrawn.public_events(snapshot.get("public_claim_events", []).duplicate(true), cards)
 	# Who could still be the Confessor, for its summons (Michael, Dec 21). The listener knows its own gift.
 	var gifts: Dictionary = LiveActivity.claimed_gifts(view)
 	var own_gift: String = str(snapshot.get("listener", {}).get("own_gift", ""))
