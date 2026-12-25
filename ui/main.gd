@@ -379,6 +379,7 @@ func _new_case() -> void:
 		# tutorial's fixed case keeps the game's own.
 		if new_case_screen != null:
 			g.storyteller_setting = new_case_screen.storyteller
+			g.good_lies = new_case_screen.chosen_good_lies()
 		_print(g.new_case(int(seed_box.value), int(size_opt.get_item_metadata(size_opt.selected)),
 			current_script.duplicate_script() if current_script != null else null))
 	g.influence.defer_votes = true
@@ -468,12 +469,14 @@ func open_archive() -> void:
 ## Deals an archived case again: its seed, town size, script and Storyteller. The New Case screen keeps
 ## its own Storyteller and script choice; its town size follows the case being played, as after any case.
 func _replay_case(facts: Dictionary) -> void:
-	var usual: Array = [new_case_screen.storyteller, new_case_screen.dynamic_mode]
+	var usual: Array = [new_case_screen.storyteller, new_case_screen.dynamic_mode, new_case_screen.good_lies]
 	new_case_screen.storyteller = facts.storyteller
+	new_case_screen.good_lies = facts.get("good_lies", false)
 	new_case_screen.dynamic_mode = facts.script_kind == "dynamic"
 	_on_new_case_start(facts.people.size(), preload("res://sim/script_def.gd").from_dict(facts.script), facts.seed)
 	new_case_screen.storyteller = usual[0]
 	new_case_screen.dynamic_mode = usual[1]
+	new_case_screen.good_lies = usual[2]
 
 ## The credits and licences (release readiness, Dec 19), from the title screen or More.
 func open_credits() -> void:
