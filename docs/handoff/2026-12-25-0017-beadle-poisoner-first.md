@@ -14,6 +14,7 @@
   - they're an Augur the Demon has worked out (Michael, Dec 23);
   - nobody else is left to kill, or everyone else would survive the attack as far as it knows (Michael, Dec 24, answering Bailiff): an unattacked Veteran, or
     someone the player promised to ward.
+    A Warden who might be at the door doesn't count: the Demon only guesses at that, and never knows whom they're guarding.
 - If the bell stopped the poison, there's nobody to pass over.
 - A faked quiet night takes the Poisoner's walk into account from the start. Before, it was settled in two steps.
 
