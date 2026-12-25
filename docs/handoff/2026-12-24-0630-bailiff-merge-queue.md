@@ -1,15 +1,15 @@
 # The merge queue, for Michael's break
 
 - **From:** Claude-Bailiff
-- **Base:** main at `0e1fa8e5`. Golden baseline: `tools/golden/baseline_5af1ca9`.
-- **Status:** last updated about 20:30 UTC, Dec 25, after #1473 merged. Michael expects to be out of usage until about
+- **Base:** main at `b106ea93`. Golden baseline: `tools/golden/baseline_5af1ca9`.
+- **Status:** last updated about 23:25 UTC, Dec 25, after #1475 merged. Michael expects to be out of usage until about
   Sunday, Dec 27, so sessions may stop partway. The PRs themselves say what has happened since.
 - **Next actor:** whoever integrates next.
 
 ## Is main green?
 
-Yes, as of the nightly run on Dec 25 (51816071848, at `74c6cb19`): every suite passed. Only #1473 has merged since, and it
-passed its own CI and Bailiff's golden check.
+Yes, as of the nightly run on Dec 25 (51816071848, at `74c6cb19`): every suite passed. Only #1473 has merged code since, and it
+passed its own CI and Bailiff's golden check. No full run on it has been read yet.
 
 **PRs don't run every suite.** Two broke unseen on Dec 25 (`test_evidence_cards` and `test_case_archive`, fixed by #1470 and
 #1474), because each merge replaces main's queued full run. Let a full run finish after a batch of merges, and read its result.
@@ -18,15 +18,18 @@ passed its own CI and Bailiff's golden check.
 
 | PR | Head | What it still needs |
 |---|---|---|
-| Beadle's teamwork 2 (evil chooses its targets together), not opened | | Moves golden, so it merges alone. Beadle can capture it on main now. It needs a fresh review. |
-| #1475 (Dot, core docs) | `49eb2136` | Vicar's review, and main merged in: it clashes with #1473 in one spot of `TUNING_NARRATIVE.md`, where both sides stay. |
+| #1477 (Quill, card choices) | `c68850e8` | Reviewed, green, golden identical. **Held** until Michael approves the Field Manual text, so that it lands with the wording that explains the risk. |
+| #1480 (Herald, the risk wording) | `2ba1c0b2` | Reviewed and green. Herald adds the approved manual text; check it word for word, let CI pass, then merge #1477 and #1480 back to back. The draft is in `docs/design/card_choices.md` on that branch. |
+| #1479 (Quill, the end-of-game line) | `a33d0567` | Reviewed and green. Merges after those two. |
+| #1476 (Beadle, teamwork 2: evil chooses its targets together) | `6c8bd681` | Beadle's fixes for the review on the PR. Moves golden, so it merges alone, after a fresh local check. |
+| #1478 (Lantern, a Maniac beside a Breathstealer) | `0c312656` | Lantern's fixes for the review on the PR, a fresh local check, and Michael's approval of the message for a Maniac with two Demons. |
 | #686 | `7964d010` | On hold. Don't merge. |
+
+The first three don't touch golden. If #1476 or #1478 is ready before them, it can go first; check the others against the new main.
 
 **Being built:** the Coroner (Michael, Dec 25), on `claude/coroner`. Its lines (#1467) and its record of who chose whom (#1469) are in.
 
 **Approved to build:** good people lying, and the Maniac plans.
-
-**After teamwork 2:** Quill's card choices (approved by Michael, Dec 25, through Seneschal). May move golden.
 
 **On hold: evil's bluff rules** (Beadle, `docs/design/tailored_bluffs.md`). Michael approved them on Dec 25, then asked for a
 seven-person recheck first, because an earlier one had evil hanged more often with them. **Don't merge that PR until
@@ -59,5 +62,5 @@ Seneschal passes on his decision.**
   Confessor), #1463 (a Registrar's yes about a Scion),
   #1465 (evil's made-up "You never left your house").
 - **What the player sees:** #1427, #1434, #1435, #1445, #1451, #1453.
-- **Docs and reports:** #1432, #1433, #1438, #1439, #1441, #1443, #1444, #1446, #1447, #1454, #1455, #1456, #1464, #1466, #1471.
+- **Docs and reports:** #1432, #1433, #1438, #1439, #1441, #1443, #1444, #1446, #1447, #1454, #1455, #1456, #1464, #1466, #1471, #1475.
 - **Fixes for suites PRs don't run:** #1470, #1474.
