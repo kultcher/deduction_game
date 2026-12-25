@@ -13,7 +13,7 @@ out, the claimant objects, and the Gainsayer answers.
 
 **New constants:** none. **Small calls made on Michael's behalf:** a claim made in last words isn't called out.
 
-**Measured:** `test_gainsayer_callout` (new, 13 checks). MEASURED
+**Measured:** `test_gainsayer_callout` (new, 13 checks) and eight related suites on voices, burdens, the Gainsayer and the podium pass. Golden is identical to `baseline_8ceebb0`, twice. All of this is on #1460 at f2d3476a, before its merge with main.
 
 **Not measured:** how often it happens in whole games.
 
