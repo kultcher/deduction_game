@@ -46,8 +46,8 @@ The evil neighbour's own bluff, two nights claimed at once, "Call on", telling t
 - The games above were played before the review's fixes, which add places to say it.
 - `test_stayed_in`: 28 checks, two of them through the game itself. The new checks fail without their fixes. The withheld-reading and owning-up routes
   aren't covered. It takes about a minute on a busy machine, so it isn't on the fast list.
-- Two golden captures, identical to each other and to `baseline_cae4b23`.
-- Before merging today's main: `test_vouch_caught`, `test_dialogue_voices`, `test_dialogue`, `test_press_night_case`, `test_pressed_again_podium`,
+- Two golden captures after the fixes, with main merged in, identical to each other and to `baseline_cae4b23`.
+- After the fixes, 14 suites pass, among them `test_stayed_in`, `test_call_on_respond`, `test_withheld_asks` and the ones below. Before that: `test_vouch_caught`, `test_dialogue_voices`, `test_dialogue`, `test_press_night_case`, `test_pressed_again_podium`,
   `test_ask_night_results`, `test_lied_about_me`, `test_back_walking_claim` and `test_owned_outing_defence` pass.
 
 ## Not measured
