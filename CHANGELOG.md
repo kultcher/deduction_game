@@ -26,6 +26,8 @@ None of these is on a built-in script. The names are placeholders.
   out. #1417
 
 ### Evil's behaviour (Beadle)
+- **The Brute is now the Maniac** (Michael), and never shares a script with the Scion. A custom script with both can't be used, and says why.
+  It's still experimental, so normal games don't change. Old saves still load. #1440
 - **The Hexer weighs its victims as every Demon does** (Michael). It counts what evil hears in private and who has turned on
   evil, and spares people evil is framing, keeping poisoned or taking for Delusional. In 24 games each way, the places it
   hexed had someone evil was framing among their regulars 73% of the time, down from 83%. With nobody worth going for, it
@@ -80,6 +82,9 @@ None of these is on a built-in script. The names are placeholders.
   on the block you didn't. An empty watch says "I saw nobody", not "nobody stirred". #1399
 - **The day plaque stays clear of the trail** at the top of the screen on a Steam Deck (Michael). In a conversation, the trail used
   to cover it. #1435
+- **Conversation options stay inside the panel on a Steam Deck** (Michael). Long ones wrap, and the dialogue paper gets shorter
+  when they need the room. #1434
+- **Traces you haven't lit in the Trace Solver can be read.** Their words were dark on near-black. #1445
 
 ### Tests and logs
 - **Four suites that failed on main are fixed.** The game was right in each. #1395, #1397, #1402
@@ -99,15 +104,15 @@ None of these is on a built-in script. The names are placeholders.
 - **"You never left your house"** is approved to build (Michael). It's testimony: a card for the player, and the town weighs it. Evil may
   use it to frame a true night walker, but only from day 3, and only if no other sighting of them is public. Listeners will suspect
   the witness as well as the accused; Lantern builds that first, then Beadle evil's version. Herald has the lines.
-- **The conversation buttons that run off the panel on the Steam Deck** are cleared to fix (Michael). Herald.
 - **Evil's bluffs are chosen to help evil** (Michael). Every set will have a night walker and a gift with
   ongoing readings, and will lean towards one with a first-night reading too. The Lamplighter becomes a rare bluff when a Night
   Watch is in play. The Storyteller's setting makes no difference. Beadle.
-- **The Brute becomes the Maniac** (Michael), never on a script with the Scion. It kills in the Demon's place, so that it looks like the Demon early
-  on. Quill and Lantern are planning it.
+- **The Maniac comes into play** (Michael). It kills in the Demon's place, so that it looks like the Demon early on. The plans for the judge and the
+  trace solver are approved. Quill and Lantern.
 - **The Poisoner and Demon choose their targets together** once they've talked (Michael), and make a known Veteran a priority. Beadle.
-- **Good people may lie tactically** (Michael): a Veteran baiting the Demon, or someone under pressure hiding a valuable gift. It's being
-  designed first, in `docs/design/good_lies.md`, and can be switched off.
+- **Good people may lie tactically** (Michael): a Veteran baiting the Demon, or someone under pressure hiding a valuable gift. Good and
+  evil can each take back a claim once a game, and that's built first. One switch covers it all, off by default. The design is in
+  `docs/design/good_lies.md`. Beadle and Lantern.
 - **More Workshop choices will count** (Michael). The rule is in BACKLOG, and isn't cleared to build.
 
 ## Dec 23, 2026
