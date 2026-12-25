@@ -4,8 +4,8 @@
 - **Why:** Michael approved two new tables for the sweep's analysis (Dec 24, through Seneschal).
 - **What:** `tools/sweep_report.py` has a "Counters" section: evil's public bluffs against each good role dealt, and each Minion against each
   good role. How to read it is in `docs/balance_sweep.md`. The sweep, its records and the rest of the report don't change.
-- **Checked:** the rest of the report is unchanged on one 1,000-game sweep (old and new compared). `tools/test_sweep_report.py` has 7 tests. It isn't wired
-  into CI; Bailiff may want it beside `test_picker.py`.
+- **Checked:** the rest of the report is unchanged on one 1,000-game sweep (old and new compared). `tools/test_sweep_report.py` has 7 tests, and CI runs it
+  beside `test_picker.py` (Bailiff's call).
 - **Seneschal's check comes out:** Lamplighter bluffed with a real Night Watch in town, 84% hanged (52 deals) against 59% without (114),
   over 994 deals. It's the only bluff pair marked at that size with the bot. It's marked in the other three groups too.
 
