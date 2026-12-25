@@ -106,6 +106,9 @@ func hex_decision(w, dk, evil) -> void:
 	dk.hex_loc = dk.loc
 	w.dlog.add("hex", dk.id, "", {"loc": dk.loc, "regulars": regs.map(func(n): return n.id)},
 		"%s hexes %s: tonight one of its good regulars dies." % [dk.name, C.loc_name(dk.loc)])
+	# A note it passes on when it next talks with its own (Evil.share_intel), so the Poisoner can leave that place's people
+	# alone (Michael, Dec 24). If they don't talk again before night, the Poisoner never hears of it.
+	evil.add_intel(w, dk, "hex", "", 0.0, "hexed %s on day %d" % [C.loc_name(dk.loc), w.day], {"loc": dk.loc})
 
 
 ## Tonight's victim: a random good regular of today's hexed place, wards ignored. "" when

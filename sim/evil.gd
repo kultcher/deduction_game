@@ -1077,7 +1077,7 @@ static func ensure_scapegoat(w) -> void:
 
 # ---------------------------------------------------------------- what evil knows
 
-## Record something an evil member knows. kind: threat | walker | player_suspects
+## Record something an evil member knows. kind: threat | walker | player_suspects | hex (about nobody: the place is `loc`)
 static func add_intel(w, m, kind: String, about: String, score: float, why: String, extra: Dictionary = {}) -> void:
 	var key = "%s:%s:%s" % [kind, about, why]
 	if m.intel.has(key) and (kind != "threat" or score <= float(m.intel[key]["score"])):
@@ -2258,6 +2258,23 @@ static func _veteran_to_break(w) -> String:
 			best = n.id
 	return best if best != "" and believed_veteran(w, w.by_id[best]) and not (best in w.evil_plan["failed"]) else ""
 
+## Where the Poisoner `m` has been told the Hexer laid today's hex, or "" (Michael, Dec 24). Nothing while a Brute hunts in
+## the Hexer's place, as the hex kills nobody then.
+static func told_of_hex(w, m) -> String:
+	if C.role_def("brute").is_active_hunter(w, w.living_with_role("brute")):
+		return ""
+	for k in m.intel:
+		var it: Dictionary = m.intel[k]
+		if str(it.get("kind", "")) == "hex" and int(it.get("day", -1)) == w.day:
+			return str(it.get("loc", ""))
+	return ""
+
+## Whether `m` would expect good soul `n` among a place's people, by what it knows itself (Michael, Dec 24): n works there, m
+## knows it for n's haunt, or m has seen n there. Never n's true haunts.
+static func thinks_regular(m, n, loc: String) -> bool:
+	return n.work == loc or loc in load("res://sim/mind_base.gd").known_haunts_of(m, n) \
+		or m.beliefs.any(func(b): return str(b.get("kind", "")) == "saw" and str(b.get("who", "")) == n.id and str(b.get("loc", "")) == loc and int(b.get("phase", C.NIGHT)) != C.NIGHT)
+
 ## Whom the Poisoner visits tonight. It weighs the gift someone claims, before the town or to evil in private alike
 ## (known_role; Michael, Dec 23: nothing else told in private counts), a claimant evil is keeping poisoned, a Warden who could be in the way of tonight's kill, and chance. It
 ## strikes before the Demon chooses, so it doesn't know whom that will be (Michael, Dec 24).
@@ -2287,6 +2304,7 @@ static func choose_poison_target(w) -> String:
 	for id in plan.get("warden_suspects", []):
 		if w.by_id[id].alive and not (id in wardens):
 			wardens.append(id)
+	var hexed: String = told_of_hex(w, m)
 	var scores = {}
 	var observed = {}
 	var best = ""
@@ -2294,6 +2312,9 @@ static func choose_poison_target(w) -> String:
 	var best_wasted: bool = true
 	for n in w.living_good():
 		var parts = _public_threat(w, n, m)
+		if hexed != "" and thinks_regular(m, n, hexed):
+			# The hex may kill them tonight, and the poison would be wasted. A preference: a strong target still wins.
+			parts["hexed_place"] = float(OS.get_environment("HEXP")) if OS.get_environment("HEXP") != "" else Tuning.Evil.POISON_HEXED_PLACE
 		parts.erase("implicates_us")  # the Demon's reason, not the Poisoner's (Michael, Dec 22)
 		var wasted: String = poison_wasted_on(w, n, m)
 		if kept_poisoned(w, n.id) and gift_live_tonight(w, n, m):

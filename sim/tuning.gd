@@ -1447,6 +1447,9 @@ class Evil:
 	## Poisoner target scoring
 	const POISON_WARDEN_OTHER = 1.2
 	const POISON_NOISE = 1.5
+	## Someone the Poisoner thinks frequents the place it's been told the Hexer hexed today, who may die of it tonight (Michael,
+	## Dec 24: "prefer to avoid"). About two thirds of a claimed gift's worth.
+	const POISON_HEXED_PLACE = -2.0
 	## Poison rather than kill a strong ongoing gift (Michael, Dec 20; smarter evil 3.2;
 	## Evil.update_poison_keep). All four values approved by Michael (Dec 20-21; #1187):
 	## - POISON_KEEP_CHANCE: the once-per-claimant draw to commit, the first night a case holds. Half
