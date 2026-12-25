@@ -116,7 +116,10 @@ Each item goes to Michael through Seneschal before it's built, since some still 
 3. **Storyteller: tailored evil bluff selection** (Michael, Dec 21). The Storyteller chooses evil's
    bluffs to suit the case, instead of leaving them to the deal's draw.
 
-   **Decided and cleared to build (Michael, Dec 24).** It replaces the Dec 23 directions for Friendly, Balanced and Spiteful.
+   **Decided (Michael, Dec 24), but on hold while it's measured.** In seven-person towns with no player, the rules below didn't help evil: over 117
+   deals where the bluffs changed, evil people were hanged 42% of the time, up from 33%. The Lamplighter lean alone didn't help either (39 deals).
+   Michael approved ten-person sweeps with the bot before deciding, and today's bluffs stay until then. The rules replace the Dec 23
+   directions for Friendly, Balanced and Spiteful.
    - **The goal** is to help evil, by not giving it bluffs that a good role in play easily counters.
    - **Every set** has at least one night-walking role and one ongoing-information role, as separate bluffs.
    - **Lean towards a first-night role too** (+2.5), without requiring it, so that a 7-person town's three bluffs can still
@@ -154,12 +157,14 @@ Each item goes to Michael through Seneschal before it's built, since some still 
    - **Approved to build:** Lantern's plan for the judge ([maniac_judge.md](docs/design/maniac_judge.md)) and Quill's for the trace solver
      ([maniac_traces.md](docs/design/maniac_traces.md)). Michael's answers to them:
      - it goes only with the Demons the judge is ready for, in Lantern's order;
-     - the solver doesn't say that three traces mean the Maniac. The manual says "The Maniac always leaves two";
+     - the solver doesn't say that three traces mean the Maniac. The manual says "The Maniac always leaves two Traces that point toward it. Someone
+       passing by may also leave one there." The rest of the wording is approved too;
      - townsfolk use the number of traces once they've been told it;
      - start with the script's own odds;
      - it may kill someone just poisoned;
      - the message shown when a script has both the Maniac and the Scion is approved as written.
-   - **Still open:** a value for how random its choice of victim is, and whether evil should cover for the Maniac.
+     - evil's cover lies are for the "true demon only". They never cover for the Maniac, and aren't told for the Demon on nights the Maniac hunts.
+   - **Still open:** a value for how random its choice of victim is.
 
    Owners: **Quill** (the rename, the script rule and the trace solver) and **Lantern** (the judge, the hunts and kill scoring), with
    **Beadle** (the kill) and **Herald** (the panel). `[decided]`

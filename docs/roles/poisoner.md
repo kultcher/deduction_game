@@ -51,9 +51,9 @@ town's side in place of evil's.
 
 ## Working with the Demon
 
-*Michael, Dec 24. Not built, except where it says so.*
+*Michael, Dec 24. The first is built (#1436). The rest aren't yet (Part 3).*
 
-- **The Demon passes over whoever was just poisoned,** unless its only other choice is someone it expects to survive (being built, #1436).
+- **The Demon passes over whoever was just poisoned,** unless its only other choice is someone it expects to survive.
 - **When the two have talked, they choose their targets together.** For example, they kill the Warden and poison an information role, or poison the
   Warden and kill the Seer.
 - **Once evil learns of a Veteran, poisoning and killing them on one night is a priority,** so the Veteran doesn't reach the final
@@ -219,7 +219,12 @@ kill.
 
 # Part 3. Where they differ
 
-Nothing is open.
+| | Should | Does today | Who |
+|---|---|---|---|
+| 7 | A Poisoner and Demon who have talked choose their targets together (Dec 24). | Not built. The Poisoner chooses first and the Demon works around it. | Beadle |
+| 8 | Once evil learns of a Veteran, poisoning and killing them together is a priority (Dec 24). | Built in part. When the Demon chooses a suspected Veteran, the two agree to it beforehand, but it isn't a priority. | Beadle |
+| 9 | It leans away from people it has learned are tied to the Hexer's cursed place (Dec 24). | Not built. | Beadle |
+| 10 | Where someone's private and public claims differ, evil goes by the private one (Dec 24). | The public claim wins. | Beadle |
 
 *Rows 1 and 2, on town-wide sightings and sparing someone kept poisoned, are built (#1300). So is row 3, on what evil hears in
 private (Dec 24, #1380), and row 4, on keeping a Night Watch or a Confessor poisoned (Dec 24).*
