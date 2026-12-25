@@ -177,6 +177,17 @@ const LINES = {
 	"augur_reading_hot": "Hot! In the {phase} of {day}, at {building}, the Demon was right there with me!",
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil was close!",
 	"augur_reading_cold": "Cold! In the {phase} of {day}, at {building}, nothing evil anywhere near me!",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "Three things! No {minion} here. No one's {burden}. {person} isn't the Demon. Got all that?",
+	"gainsayer_hold": "No {minion} here. {person} isn't the Demon. There's a third thing, but I'm keeping it. Hard, that! Ask me later.",
+	"gainsayer_asked": "All right, all right! No one's {burden}. Kept it back in case somebody said they were.",
+	"gainsayer_claimed": "Knew it'd come in handy! Kept one thing back: no one here is {burden}. So you can't be, {claimant}!",
+	"gainsayer_rumour": "Wait, {teller} heard someone's {burden}? Can't be. Kept this back, but no one is!",
+	"gainsayer_few": "Right, the third thing! No one here is {burden}. Wanted to know who to trust first. Can't wait any longer.",
+	"gainsayer_last": "Quick, before it's too late! Kept one thing back. No one here is {burden}.",
+	"gainsayer_minion": "No {minion} here. Cross it off!",
+	"gainsayer_burden": "No one's {burden}. Learned it the first night.",
+	"gainsayer_person": "{person}? Not the Demon. Not on the first night, anyway. Don't know more than that.",
 	"day_only_here": "Nobody except who's literally right here!",
 	"day_you_were_there": "You were there! You saw me! Is this a trick question?",   # Michael, Dec 22
 	"duty_warden": "Posted right outside {target}'s door on guard duty!",

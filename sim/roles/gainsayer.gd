@@ -55,7 +55,7 @@ func short_text(d: Dictionary, _src: String, nm: Callable) -> String:
 	return ", ".join(PackedStringArray(parts))
 
 
-## The spoken reading: plain draft wording. Herald's voiced lines aren't wired yet (Michael, Dec 24).
+## The reading in plain words, as its card and the end-of-case list have it. What's said aloud is voiced_reading.
 static func reading_text(w, d: Dictionary, holding: bool = false, late: bool = false) -> String:
 	var C = content()
 	var parts: Array = []
@@ -79,6 +79,44 @@ static func reading_text(w, d: Dictionary, holding: bool = false, late: bool = f
 	if holding:
 		return said + ". There's a third thing. I'm keeping it for now"
 	return said
+
+
+## The reading as its teller says it (Michael, Dec 24 and 25; docs/design/gainsayer_lines.md), or "" for the plain words. A real one and a
+## bluffer use the same lines. To the town, a fact kept back is told with what brought it out; asked in private, it's simply owned up to.
+func voiced_reading(w, n, e: Dictionary, audience: String) -> String:
+	var C = content()
+	var d: Dictionary = e.get("data", {})
+	var who: String = str(d.get("person", ""))
+	var slots: Dictionary = {"minion": C.role_name(str(d.get("minion", ""))) if str(d.get("minion", "")) != "" else "",
+		"burden": C.secret_name(str(d.get("secret", ""))) if str(d.get("secret", "")) != "" else "",
+		"person": w.by_id[who].name if w.by_id.has(who) else ""}
+	if e.get("late", false):
+		if slots.burden == "":
+			return ""
+		var key: String = "gainsayer_asked"
+		if audience == "town":
+			var cause: Dictionary = e.get("cause", {})
+			key = "gainsayer_" + str(cause.get("key", "few"))
+			var by = w.by_id.get(str(cause.get("by", "")))
+			if key in ["gainsayer_claimed", "gainsayer_rumour"]:
+				if by == null or not by.alive or by.id == n.id:
+					key = "gainsayer_few"   # these speak to them, or of what they've just said
+				else:
+					slots["claimant"] = by.name
+					slots["teller"] = by.name
+		return _voice(n, key, slots)
+	var had: Array = ["minion", "burden", "person"].filter(func(k): return slots[k] != "")
+	if had.size() == 3:
+		return _voice(n, "gainsayer_all", slots)
+	if had == ["minion", "person"] and e.get("holding", false) and holding(n):
+		return _voice(n, "gainsayer_hold", slots)
+	# A script with nothing to name for one of them, or the two facts told again once the third is out.
+	var parts: Array = had.map(func(k): return _voice(n, "gainsayer_" + k, slots))
+	return " ".join(PackedStringArray(parts)) if not "" in parts else ""
+
+
+static func _voice(n, key: String, slots: Dictionary) -> String:
+	return load("res://sim/dialogue.gd").voice_line(n.id, key, "", slots)
 
 
 # ---------------------------------------------------------------- what's in play
@@ -166,7 +204,7 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 		w.dlog.think(n.id, "withhold", "Keeps back the burden it learned isn't in play, for now.", {"gainsayer": d.secret})
 		d.secret = ""
 		wrong.erase("secret")
-		return {"data": d, "true": wrong.is_empty(), "text": reading_text(w, d, true)}
+		return {"data": d, "true": wrong.is_empty(), "text": reading_text(w, d, true), "holding": true}
 	return {"data": d, "true": wrong.is_empty(), "text": reading_text(w, d)}
 
 
@@ -332,9 +370,11 @@ func keeps_back(n) -> bool:
 	return held_known(n)
 
 
-func tell_kept(w, n, why: String) -> void:
+## `key`: the line it calls for, "asked" or "last" (docs/design/gainsayer_lines.md), unless something else has brought it out already.
+func tell_kept(w, n, why: String, key: String = "asked") -> void:
 	if holding(n):
-		release_held(w, n, why)
+		var cause: Dictionary = release_cause(w, n)
+		release_held(w, n, why, cause if not cause.is_empty() else {"key": key, "by": ""})
 
 
 func drop_kept(n) -> void:
@@ -345,26 +385,32 @@ func drop_kept(n) -> void:
 ## town, or a Rumormonger's shared pair names it; it's up for hanging; four or fewer are alive. Asked outright (the
 ## podium, a Call on, the player in private), defending itself, and its last words come through tell_kept.
 static func release_reason(w, n) -> String:
+	return str(release_cause(w, n).get("why", ""))
+
+
+## The same with which of the lines it calls for and whoever brought it on: {key, by, why}, or {}.
+static func release_cause(w, n) -> Dictionary:
 	if not holding(n) or not n.alive:
-		return ""
+		return {}
 	var kept: String = str(n.dialogue_memory[HELD].get("secret", ""))
-	if not w.burden_claims.get(kept + ":public", []).is_empty():
-		return "someone claimed %s" % kept
+	var claimants: Array = w.burden_claims.get(kept + ":public", [])
+	if not claimants.is_empty():
+		return {"key": "claimed", "by": str(claimants[-1]), "why": "someone claimed %s" % kept}
 	for m in w.npcs:
 		if m.claim_public and m.claimed_role == "rumormonger":
 			for e in m.info_log:
 				if str(e.get("role", "")) == "rumormonger" and bool(e.get("shared", false)) and str(e.get("data", {}).get("secret", "")) == kept:
-					return "a Rumormonger named %s" % kept
+					return {"key": "rumour", "by": m.id, "why": "a Rumormonger named %s" % kept}
 	if w.meeting is Dictionary and str(w.meeting.get("pending", {}).get("nominee", "")) == n.id:
-		return "it's up for hanging"
+		return {"key": "last", "by": "", "why": "it's up for hanging"}
 	if w.living().size() <= 4:
-		return "four or fewer are left"
-	return ""
+		return {"key": "few", "by": "", "why": "four or fewer are left"}
+	return {}
 
 
 ## Tell the kept fact. Nobody has heard the first two yet: it joins them, and all three are told at once (nothing to say it's
 ## keeping). Otherwise it's a reading of its own, from the first night, shared by the usual ways from now on.
-static func release_held(w, n, why: String) -> void:
+static func release_held(w, n, why: String, cause: Dictionary = {}) -> void:
 	var held: Dictionary = n.dialogue_memory.get(HELD, {})
 	n.dialogue_memory.erase(HELD)
 	if str(held.get("secret", "")) == "":
@@ -376,6 +422,7 @@ static func release_held(w, n, why: String) -> void:
 		_change_own(w, n, at, func():
 			first.data["secret"] = str(held.secret)
 			first["text"] = reading_text(w, first.data)
+			first.erase("holding")
 			if not lie and not bool(held.get("true", true)):
 				first["true"] = false
 				first["why"] = str(held.get("cause", "poisoned")))
@@ -383,7 +430,7 @@ static func release_held(w, n, why: String) -> void:
 		return
 	var d: Dictionary = {"minion": "", "secret": str(held.secret), "person": ""}
 	var e: Dictionary = {"data": d, "text": reading_text(w, d, false, true), "day": 0, "role": "gainsayer", "shared": false,
-		"true": bool(held.get("true", true)), "late": true}
+		"true": bool(held.get("true", true)), "late": true, "cause": {"key": str(cause.get("key", "few")), "by": str(cause.get("by", ""))}}
 	if lie:
 		e["fake"] = true
 		e["true"] = false
@@ -391,6 +438,11 @@ static func release_held(w, n, why: String) -> void:
 	elif not e["true"]:
 		e["why"] = str(held.get("cause", "poisoned"))
 	n.info_log.append(e)
+	# Logged as any reading is, so the end-of-case list of lies and false readings has it (game_screens._lies).
+	if lie:
+		w.dlog.add("fake_info", n.id, "", e, "%s (evil, bluffing gainsayer) tells what it kept back: %s [%s]" % [n.name, e.text, e.why])
+	else:
+		w.dlog.add("info", n.id, "", e, "%s (%s) tells what it kept back: %s%s" % [n.name, n.role, e.text, "" if e["true"] else "  [FALSE: %s]" % e.why])
 	w.dlog.think(n.id, "withhold", "Tells the burden it kept back, since %s." % why, {"gainsayer": d.secret, "lie": lie})
 
 
@@ -430,16 +482,16 @@ static func _change_own(w, n, at: int, change: Callable) -> void:
 static func check_all(w) -> void:
 	for n in w.living():
 		if holding(n):
-			var why: String = release_reason(w, n)
-			if why != "":
-				release_held(w, n, why)
+			var cause: Dictionary = release_cause(w, n)
+			if not cause.is_empty():
+				release_held(w, n, cause.why, cause)
 
 
 ## At the meeting, before it tells its readings: the kept fact goes with them when a reason has come up.
 func on_public_update(w, n, _lines: Array, _facts: Array, _mind) -> void:
-	var why: String = release_reason(w, n)
-	if why != "":
-		release_held(w, n, why)
+	var cause: Dictionary = release_cause(w, n)
+	if not cause.is_empty():
+		release_held(w, n, cause.why, cause)
 
 
 func on_public_claim(w, n, lines: Array, facts: Array, mind) -> void:
@@ -454,7 +506,7 @@ func on_bluff_public(w, n, lines: Array, facts: Array, mind) -> void:
 ## The player, already told the first two, asks again: that's asking outright.
 func answer_gift_custom(w, n, first_time: bool, tier: int, _lines: Array, _facts: Array, _mind, _night_name: Callable, _block_name: Callable) -> Dictionary:
 	if not first_time and tier >= 4 and holding(n) and first_untold(n) < 0:
-		release_held(w, n, "the Demonologist asked again")
+		release_held(w, n, "the Demonologist asked again", {"key": "asked"})
 	return {}
 
 
@@ -541,7 +593,7 @@ func generate_bluff_reading(w, n, _plan: Dictionary, _s: String, _mate, _asked: 
 	if _holds_back(w, n, d):
 		n.dialogue_memory[HELD] = {"secret": d.secret, "fake": true, "why": "kept back the burden it claimed to learn, as a real Gainsayer might"}
 		d.secret = ""
-		return {"entry": {"data": d, "text": reading_text(w, d, true), "clears_good": clears_good}, "why": why}
+		return {"entry": {"data": d, "text": reading_text(w, d, true), "holding": true, "clears_good": clears_good}, "why": why}
 	return {"entry": {"data": d, "text": reading_text(w, d), "clears_good": clears_good}, "why": why}
 
 
@@ -590,5 +642,8 @@ func bluff_alternatives(w, n, _plan: Dictionary, _s: String, _mate, entry: Dicti
 			continue
 		var d2: Dictionary = d.duplicate()
 		d2["person"] = b
-		out.append({"entry": {"data": d2, "text": reading_text(w, d2, holding_now), "clears_good": true}, "why": "names %s instead" % b})
+		var alt: Dictionary = {"data": d2, "text": reading_text(w, d2, holding_now), "clears_good": true}
+		if holding_now:
+			alt["holding"] = true
+		out.append({"entry": alt, "why": "names %s instead" % b})
 	return out.slice(0, 6)  # few, as cap_alternatives, but in that order

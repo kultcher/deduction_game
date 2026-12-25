@@ -79,7 +79,7 @@ func _run() -> void:
 	check(gs.claim_public and gs.info_log.size() == 1 and gs.info_log[0].shared and Gainsayer.held_known(gs), "it has told the town two facts, and that there's a third: \"%s\"" % gs.info_log[0].text)
 	check(MindPodium.options(w, gs).gift == "readings", "the podium can press it for the third")
 	var res: Dictionary = MindPodium.press_readings(w, gs)
-	check(_late_public(gs, f.kept) and res.outcome == "readings" and not Gainsayer.holding(gs), "asked outright there, it tells it: \"%s\"" % gs.info_log[-1].text)
+	check(_late_public(gs, f.kept) and gs.info_log[-1].cause.key == "asked" and res.outcome == "readings" and not Gainsayer.holding(gs), "asked outright there, it tells it: \"%s\"" % gs.info_log[-1].text)
 	check(MindPodium.options(w, gs).gift == "" and MindPodium.press_readings(w, gs).outcome == "nothing_new", "once")
 
 	f = _town(at, true)
@@ -89,7 +89,7 @@ func _run() -> void:
 	f = _town(at, true)
 	var accuser = f.g.w.living_good().filter(func(n): return n != f.gs)[0]
 	Mind.defend_self(f.g.w, f.gs, accuser.id)
-	check(_late_public(f.gs, f.kept), "up for hanging, it tells it in its defence")
+	check(_late_public(f.gs, f.kept) and f.gs.info_log[-1].cause.key == "last", "up for hanging, it tells it in its defence, with the line for that")
 
 	f = _town(at, true)
 	var said: Dictionary = MindMeeting.last_words(f.g.w, f.gs)

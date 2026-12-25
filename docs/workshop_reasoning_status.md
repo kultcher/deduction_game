@@ -794,6 +794,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-25 (who a Gainsayer's reading is about, experimental):** The person it says isn't the Demon wasn't counted as someone the
+  reading mentions, so people weighing a case about them could pass it over. → They're counted, like the person any other reading names, for
+  the townsfolk and the jury. No other gift is affected. `test_gainsayer_voiced`. (#1460)
 - **2026-12-25 (the Maniac's traces, experimental; Michael, Dec 24):** A Trace Chain took one trace a night, as one killer's. → With the
   Maniac on the script it can take two, as the Maniac's, and mark a hanged person as having been the Maniac. The
   player's theory only: no listener weighs it. Other scripts are unchanged. `test_maniac_traces`. (#1448)

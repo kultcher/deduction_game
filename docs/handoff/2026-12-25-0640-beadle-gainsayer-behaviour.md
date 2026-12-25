@@ -16,7 +16,7 @@
 
 **Small calls made on Michael's behalf:** called on or pressed when it first comes out, it tells all three, since it's been asked.
 
-**Measured:** `test_gainsayer` (42) and `test_gainsayer_town` (17, new) pass.
+**Measured:** `test_gainsayer` (42), `test_gainsayer_town` (17, new) and Herald's `test_gainsayer_voiced` pass. Asked outright, up for hanging or in its last words, it uses the approved line for each.
 
 **Not measured:** whole games with a Gainsayer.
 

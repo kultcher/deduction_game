@@ -79,7 +79,7 @@ static func subjects(e: Dictionary) -> Array:
 		for x in d.get(k, []):
 			if not (x in out):
 				out.append(x)
-	for k in ["executed", "subject", "trusts", "suspects", "target", "dead", "nominator", "nominee"]:
+	for k in ["executed", "subject", "trusts", "suspects", "target", "dead", "nominator", "nominee", "person"]:
 		var v: String = d.get(k, "")
 		if v != "" and not (v in out):
 			out.append(v)

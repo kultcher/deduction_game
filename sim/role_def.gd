@@ -515,8 +515,8 @@ func keeps_back(_n) -> bool:
 	return false
 
 
-## `n` lets out what it keeps back: a reading to share by the usual ways.
-func tell_kept(_w, _n, _why: String) -> void:
+## `n` lets out what it keeps back: a reading to share by the usual ways. `_key`: "asked", or "last" (up for hanging, or its last words).
+func tell_kept(_w, _n, _why: String, _key: String = "asked") -> void:
 	pass
 
 

@@ -110,6 +110,7 @@ test_frameless_bluffs
 test_gainsayer
 test_gainsayer_judge
 test_gainsayer_town
+test_gainsayer_voiced
 test_gift_doubt
 test_gift_doubt_good
 test_good_lies_switch

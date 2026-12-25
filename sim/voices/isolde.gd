@@ -178,6 +178,17 @@ const LINES = {
 	"augur_reading_hot": "It was Hot. In the {phase} of {day}, at {building}, the Demon was there with me. Forgive me, I'm still shaking.",
 	"augur_reading_warm": "It was Warm. In the {phase} of {day}, at {building}, evil was near. I felt it.",
 	"augur_reading_cold": "It was Cold. In the {phase} of {day}, at {building}, no evil came near me, I'm sure of it.",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "I learned three things the first night, and I hope they spare someone. There's no {minion} among us, no one here is {burden}, and {person} isn't the Demon.",
+	"gainsayer_hold": "There's no {minion} among us, and {person} isn't the Demon. I know one more thing, but I'm afraid of what it might do. Please let me keep it a little longer.",
+	"gainsayer_asked": "I'm sorry. No one here is {burden}. I kept it back because I was afraid of who might be hurt by it.",
+	"gainsayer_claimed": "I'd hoped I wouldn't have to say this. I kept something back. No one here is {burden}, {claimant}. Please, tell us the truth.",
+	"gainsayer_rumour": "{teller} heard that one of two people is {burden}. Please don't hold it against either of them. I kept this back, but no one here is.",
+	"gainsayer_few": "I can't keep this from you any longer. No one here is {burden}. I was frightened of who might hear it.",
+	"gainsayer_last": "Please, let me say this while I can. I kept one thing back: no one here is {burden}.",
+	"gainsayer_minion": "There's no {minion} among us. Please, don't let anyone be hanged for being one.",
+	"gainsayer_burden": "No one here is {burden}. I'm glad that's one sorrow we don't have.",
+	"gainsayer_person": "{person} wasn't the Demon on the first night. I can't promise you they're harmless, but please remember that much.",
 	"day_only_here": "Only the neighbors who are right here with us now.",
 	"day_you_were_there": "You were there too. Is something wrong? You're not feeling ill, are you?",   # Michael, Dec 22
 	"duty_warden": "Keeping guard outside {target}'s door, praying no harm came near them.",
