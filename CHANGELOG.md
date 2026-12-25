@@ -104,9 +104,8 @@ None of these is on a built-in script. The names are placeholders.
 - **"You never left your house"** is approved to build (Michael). It's testimony: a card for the player, and the town weighs it. Evil may
   use it to frame a true night walker, but only from day 3, and only if no other sighting of them is public. Listeners will suspect
   the witness as well as the accused; Lantern builds that first, then Beadle evil's version. Herald has the lines.
-- **Evil's bluffs are chosen to help evil** (Michael). Every set will have a night walker and a gift with
-  ongoing readings, and will lean towards one with a first-night reading too. The Lamplighter becomes a rare bluff when a Night
-  Watch is in play. The Storyteller's setting makes no difference. Beadle.
+- **Choosing evil's bluffs to help evil** (Michael) is on hold. In seven-person towns the new rules didn't help evil, so ten-person sweeps come before a
+  decision. Beadle.
 - **The Maniac comes into play** (Michael). It kills in the Demon's place, so that it looks like the Demon early on. The plans for the judge and the
   trace solver are approved. Quill and Lantern.
 - **The Poisoner and Demon choose their targets together** once they've talked (Michael), and make a known Veteran a priority. Beadle.
