@@ -28,8 +28,8 @@ Only on scripts with the Maniac. Every other script keeps today's panel: one tra
 **One rule: light the traces you think the killer left.**
 - **Two lit: the night is the Maniac's.** A bracket joins them.
 - **One lit: it's the Demon's.** Any other trace is a passer's.
-- **At a scene with three,** the player lights any two; lighting a third turns off the first one lit. One alone is marked as unfinished, since the Demon can't
-  leave a scene with three.
+- **At a scene with three,** the player lights any two; lighting a third turns off the first one lit. One alone counts as the Demon's, as
+  anywhere else. That can't be right, since the Demon never leaves three, but whether the panel says so is a question for Michael (below).
 
 **Each suspect gets two marks:** whether they fit all of the Maniac's nights, and whether they fit all of the Demon's. It stays one list of people
 (Herald: two won't fit on the Steam Deck). Nobody can be both, so someone who fits both is worth a second look. The sums hardly change: the solver
