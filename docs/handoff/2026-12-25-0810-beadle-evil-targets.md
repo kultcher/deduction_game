@@ -1,8 +1,8 @@
 # The Demon and the Poisoner choose their targets together
 
 - **From:** Claude-Beadle
-- **Base:** main at BASE, after the Hexer's sharing and the evening meetings
-- **Status:** built; second in the golden queue, after `claude/beadle-hex-shared`
+- **Base:** main at `0e1fa8e5`, with #1473 (the Hexer's sharing and the evening meetings)
+- **Status:** ready for review
 - **Next actor:** Bailiff
 
 ## What changed and why (Michael, Dec 24; approved Dec 25)
@@ -35,8 +35,14 @@ The same games with nobody playing the Demonologist, before any of evil's teamwo
 | Seven people | 40 | 30 times | 30 to 31 | 12% to 13% |
 
 - The town's suspicion of evil didn't rise.
-- `test_evil_teamwork`: 31 checks.
-- Golden: GOLDEN
+- `test_evil_teamwork`: 37 checks. 26 suites about evil's kills, poison and planning pass on the final code.
+- **Golden moves,** so the baseline is now `baseline_c193b59`, captured twice and identical. Seeds 42, 692 and 98933 change. In 98933 they poison and kill a Veteran they know of on one night.
+- These win counts were taken before main was last merged in, and before #1473's review fixes.
+
+## About #1473
+
+Michael approved when evil may meet, as built (Dec 25, through Seneschal). #1473's own entry still says that's waiting for him, as it merged before the correction reached it. This PR has the
+rest of that correction, in `docs/roles/poisoner.md` and a comment.
 
 ## Not measured
 
