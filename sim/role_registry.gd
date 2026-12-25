@@ -33,7 +33,7 @@ const BreathstealerDef = preload("res://sim/roles/breathstealer.gd")
 const VindictusDef = preload("res://sim/roles/vindictus.gd")
 const RevenantDef = preload("res://sim/roles/revenant.gd")
 const ScionDef = preload("res://sim/roles/scion.gd")
-const BruteDef = preload("res://sim/roles/brute.gd")
+const ManiacDef = preload("res://sim/roles/maniac.gd")
 const ChangelingDef = preload("res://sim/roles/changeling.gd")
 const DaykillerDef = preload("res://sim/roles/daykiller.gd")
 const MonitorDef = preload("res://sim/roles/monitor.gd")
@@ -55,7 +55,7 @@ static func _ensure_init() -> void:
 		RumormongerDef, PsychologistDef, VeteranDef, MartyrDef, SextonDef,
 		ChroniclerDef, AugurDef, MagistrateDef, ExecutorDef, RegistrarDef,
 		MonitorDef, ConfessorDef,
-		DemonDef, PoisonerDef, BreathstealerDef, VindictusDef, RevenantDef, ScionDef, BruteDef, ChangelingDef, DaykillerDef,
+		DemonDef, PoisonerDef, BreathstealerDef, VindictusDef, RevenantDef, ScionDef, ManiacDef, ChangelingDef, DaykillerDef,
 	]:
 		var def = script.new()
 		_defs[def.id] = def

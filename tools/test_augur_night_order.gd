@@ -141,15 +141,15 @@ func _lean() -> void:
 	FixtureSeeds.inject_claim(v, "veteran")
 	Evil.add_intel(w, d, "threat", v.id, 6.0, "test")   # injected: the one the Demon most wants dead
 	check(Evil._veteran_to_break(w) == v.id, "the Poisoner breaks their gift first, unasked")
-	# A Hexer's victim is drawn from its hexed place, never chosen: nothing to settle, unless a Brute hunts for it
+	# A Hexer's victim is drawn from its hexed place, never chosen: nothing to settle, unless a Maniac hunts for it
 	# (Codex on #1404). Injected: the Demon's and a Minion's roles.
 	var was: String = d.role
 	d.role = "daykiller"
 	check(Evil._veteran_to_break(w) == "", "but not for a Hexer, which doesn't choose whom it kills")
 	var mn = w.evil_team().filter(func(m): return m != d)[0]
 	var mn_was: String = mn.role
-	mn.role = "brute"
-	check(Evil._veteran_to_break(w) == v.id, "unless a Brute hunts in its place")
+	mn.role = "maniac"
+	check(Evil._veteran_to_break(w) == v.id, "unless a Maniac hunts in its place")
 	mn.role = mn_was
 	d.role = was
 	var before: Dictionary = Evil.kill_parts(w, d, v, false)
