@@ -1796,8 +1796,10 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
    Martyr may die in their place.
 
 **Meeting circle** (`ui/meeting_view.gd`): the living townsfolk's standees in a ring on the
-Square (you at the bottom, a candle for your seat), the nominee's portrait in the centre,
-nominee framed red and nominator gold. A gold hand sweeps clockwise counting votes: yes
+hanging green at dusk (`ui/meeting_green.gd`; you at the bottom, a candle for your seat), with the
+gallows in the middle. The nominee leaves their place and stands on it, under the noose, to show
+what a nomination implies (Michael, Dec 25); the nominator is framed gold. The dark closes in as
+votes are counted, and the torches flare when someone goes on the block. A gold hand sweeps clockwise counting votes: yes
 voters step in with a numbered red token, no voters grey out; a tally shows the count
 against the threshold, then the outcome. Before the player votes, confident yes voters
 can raise hands early. Others raise hands as the count approaches, and near-threshold

@@ -1,5 +1,5 @@
 ## The town meeting, shown in place of the map while the town meets. The living townsfolk
-## stand in a ring (you at the bottom), the nominee's portrait is in the middle, and when
+## stand in a ring (you at the bottom), the nominee stands on the gallows in the middle, and when
 ## a vote is taken a hand sweeps clockwise from the seat after the nominee (BotC order; the
 ## nominee votes last), counting each vote as it passes. Those voting to execute step in;
 ## those against pull back. Click anywhere to finish the count at once; click a person to
@@ -59,7 +59,6 @@ var _callouts: Dictionary = {}     # id -> what they say as their vote is counte
 var _callout_on: Dictionary = {}   # id -> true once their vote has landed
 var _heads: Dictionary = {}        # id -> their standee's rect this frame
 var stage                    # the courtroom stage overlay
-var on_scaffold := true      # the nominee stands on the gallows, their place in the ring empty; else their portrait
 var green                    # ui/meeting_green.gd: the hanging green behind the ring
 var block_panel              # ui/block_panel.gd: who's on the block
 var _deferred: Dictionary = {}   # a vote waiting for the speakers before it
@@ -400,9 +399,6 @@ func _angle_of(i: int, n: int) -> float:
 func _standee_height() -> float:
 	return clampf(size.y * 0.22, 60.0, 150.0) * minf(1.0, 8.0 / float(_seats().size()))  # a bigger ring stands closer
 
-func _portrait_radius() -> float:
-	return clampf(size.y * 0.09, 32.0, 72.0)
-
 func _seat_pos(i: int, n: int, step: float) -> Vector2:
 	var a = _angle_of(i, n)
 	var k = 1.0 - IN * step if step > 0 else 1.0 - OUT * step
@@ -418,7 +414,7 @@ func _draw() -> void:
 	var c = _center()
 	var rad = _radii()
 	green.reduced_motion = GameSettings.reduced_motion()
-	green.place(c, rad, _portrait_radius(), c + Vector2(0, rad.y - _standee_height() * 0.45))
+	green.place(c, rad, c + Vector2(0, rad.y - _standee_height() * 0.45))
 	# The ring on the ground.
 	_ellipse(c, rad, Color(0.95, 0.85, 0.6, 0.35), 3.0)
 	_ellipse(c, rad * (1.0 - IN), Color(0.62, 0.2, 0.17, 0.25), 2.0)
@@ -440,12 +436,12 @@ func _draw() -> void:
 	order.sort_custom(func(x, y): return x["pos"].y < y["pos"].y)
 	var h: float = _standee_height()
 	for e in order:
-		if on_scaffold and e["id"] == nominee and nominee != "player":
+		if e["id"] == nominee:
 			_draw_empty_place(e["pos"], h)
 		else:
-			_draw_person(e["id"], e["pos"], h, e["id"] == nominee, e["id"] == nominator)
+			_draw_person(e["id"], e["pos"], h, false, e["id"] == nominator)
 	# The nominee in the middle.
-	_draw_center(c, nominee, nominator)
+	_draw_center(nominee, nominator)
 	_draw_tally()
 	# Bubbles last, clear of the other standees and of each other.
 	var placed: Array = []
@@ -496,7 +492,7 @@ func _draw_person(id: String, foot: Vector2, h: float, is_nominee: bool, is_nomi
 	var t = UITheme.tex("art/standees/" + id, 0.3)
 	var rr = Rect2(foot - Vector2(h * 0.4, h), Vector2(h * 0.8, h))
 	draw_circle(foot + Vector2(0, -2), h * 0.26, Color(0, 0, 0, 0.35))
-	var tint = Color.WHITE if (not counted or yes) else Color(0.8, 0.78, 0.78)
+	var tint = Color.WHITE if (not counted or yes or is_nominee) else Color(0.8, 0.78, 0.78)
 	if t != null:
 		var ts = Vector2(t.get_width(), t.get_height())
 		var k = minf(rr.size.x / ts.x, rr.size.y / ts.y)
@@ -505,9 +501,7 @@ func _draw_person(id: String, foot: Vector2, h: float, is_nominee: bool, is_nomi
 		draw_texture_rect(t, rr, false, tint)
 	else:
 		draw_circle(rr.get_center(), h * 0.3, C.npc_color(id))
-	if is_nominee and not on_scaffold:
-		draw_rect(rr.grow(4), UITheme.color("red"), false, 3.0)
-	elif is_nominator:
+	if is_nominator:
 		draw_rect(rr.grow(3), UITheme.color("accent"), false, 2.0)
 	_label(foot + Vector2(0, fs + 4), n.name, fs, yes, counted and not yes, C.npc_color(id))
 	if yes:
@@ -677,50 +671,21 @@ func _draw_empty_place(foot: Vector2, h: float) -> void:
 	draw_circle(Vector2.ZERO, h * 0.26, Color(0, 0, 0, 0.35))
 	draw_set_transform(Vector2.ZERO)
 
-func _draw_center(_c: Vector2, nominee: String, nominator: String) -> void:
-	var scaffold: Rect2 = green.gallows_rect()
-	var rad: float = _portrait_radius()
-	var fs = int(clampf(rad * 0.3, 14, 22))
-	var c: Vector2 = green.noose() + Vector2(0, rad * 1.06)
+## The nominee's standee on the gallows, under the noose, called up out of the ring (Michael, Dec 25; it replaces their
+## portrait in a gold frame). They stay in colour when they vote for themselves. With no nominee, who's on the block.
+func _draw_center(nominee: String, nominator: String) -> void:
+	var tall: float = green.gallows_rect().size.y * SCAFFOLD_STANDEE
+	var fs := int(clampf(tall * 0.18, 14, 22))
 	if nominee == "":
 		var blk: String = g.w.meeting.get("block", "")
 		var msg = "The town meets" if blk == "" else "%s is on the block" % g.w.by_id[blk].name
-		_label(c, msg, fs + 2, blk != "", false)
+		_label(green.noose() + Vector2(0, tall * 0.7), msg, fs + 2, blk != "", false)
 		return
-	var nn = g.w.by_id[nominee]
+	var foot: Vector2 = green.trapdoor() + Vector2(0, tall * 0.03)
+	_draw_person(nominee, foot, tall, true, false)
 	var by = "you" if nominator == "player" else (g.w.by_id[nominator].name if g.w.by_id.has(nominator) else "")
-	if on_scaffold and nominee != "player":
-		var tall: float = scaffold.size.y * SCAFFOLD_STANDEE
-		var foot: Vector2 = green.trapdoor() + Vector2(0, tall * 0.03)
-		_draw_person(nominee, foot, tall, true, false)
-		if by != "":
-			_label(foot + Vector2(0, tall * 0.42), "nominated by " + by, int(fs * 0.8), false, false)
-		return
-	draw_circle(c, rad + 6, Color(0, 0, 0, 0.35))
-	draw_circle(c, rad, C.npc_color(nominee).darkened(0.35))
-	var tex = UITheme.tex("art/portraits/" + nominee, 0.3)
-	if tex != null:
-		# Clip the portrait to a circle. A square crop pokes through the ring's corners.
-		var portrait_radius = rad - 4.0
-		var src_h = minf(tex.get_height(), tex.get_width())
-		var points = PackedVector2Array()
-		var uvs = PackedVector2Array()
-		for i in range(64):
-			var direction = Vector2.from_angle(i * TAU / 64.0)
-			points.append(c + direction * portrait_radius)
-			uvs.append(Vector2((direction.x + 1.0) * 0.5, (direction.y + 1.0) * 0.5 * src_h / tex.get_height()))
-		draw_polygon(points, PackedColorArray([Color.WHITE]), uvs, tex)
-	var ring = UITheme.tex("ui/ring_gold", 0.4)
-	if ring != null:
-		draw_texture_rect(ring, Rect2(c - Vector2(rad, rad) * 1.08, Vector2(rad, rad) * 2.16), false)
-	else:
-		draw_arc(c, rad, 0, TAU, 48, UITheme.color("border"), 3.0)
-	_label(c + Vector2(0, rad + fs + 6), nn.name, fs, true, false)
 	if by != "":
-		# Under the name, so the noose shows above the portrait (Michael, Dec 25), unless a small stage leaves no room.
-		var below: float = rad + fs * 2.2
-		var clear: bool = below + fs * 0.6 < _radii().y - _standee_height() * 0.55
-		_label(c + Vector2(0, below if clear else -(rad + fs * 0.6)), "nominated by " + by, int(fs * 0.8), false, false)
+		_label(foot + Vector2(0, tall * 0.42), "nominated by " + by, int(fs * 0.8), false, false)
 
 const TALLY_FONT := 17
 

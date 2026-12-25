@@ -1,8 +1,8 @@
 ## Where the town meets (Limner; Michael, Dec 25): the hanging green at dusk, with the gallows in the middle of the
-## ring behind the nominee, "a solid visual of what the nomination implies". Artisan's paper art
+## ring, where the nominee stands: "a solid visual of what the nomination implies". Artisan's paper art
 ## (assets/art/meeting/), lit here by four torches and the player's candle. The dark closes in as a vote is
 ## counted, and the torches flare when someone goes on the block.
-## Drawn behind ui/meeting_view.gd's ring, which tells it where the ring and the portrait are. Presentation only.
+## Drawn behind ui/meeting_view.gd's ring, which tells it where the ring is. Presentation only.
 ## Reduced motion holds the flames still and leaves out the flare.
 extends Control
 
@@ -85,7 +85,6 @@ var _blank: GradientTexture2D
 var _flames: Control
 var _centre := Vector2.ZERO
 var _ring := Vector2.ONE
-var _portrait := 80.0
 var _candle := Vector2.ZERO
 var dread := 0.0                   # how far the dark has closed in, easing to `_dread_to`
 var _dread_to := 0.0
@@ -129,13 +128,12 @@ static func _disc(inner: Color, outer: Color) -> GradientTexture2D:
 	t.fill_to = Vector2(1.0, 0.5)
 	return t
 
-## Where the ring is now: its middle, its half-width and half-height, the portrait's radius, the candle's flame.
-func place(centre: Vector2, ring: Vector2, portrait: float, candle: Vector2) -> void:
-	if centre == _centre and ring == _ring and portrait == _portrait and candle == _candle:
+## Where the ring is now: its middle, its half-width and half-height, the candle's flame.
+func place(centre: Vector2, ring: Vector2, candle: Vector2) -> void:
+	if centre == _centre and ring == _ring and candle == _candle:
 		return
 	_centre = centre
 	_ring = ring
-	_portrait = portrait
 	_candle = candle
 	var lights: Array = []
 	for i in range(TORCHES.size()):
