@@ -54,6 +54,12 @@ static func named(card: Dictionary) -> Array:
 	return (d[key] if d[key] is Array else [d[key]]).map(func(p): return str(p)).filter(func(p): return p != "")
 
 
+## Whether `who` says they read the person this whole list is about, by a gift that isn't on it.
+static func missing(view: Dictionary, list: Dictionary, who: String) -> bool:
+	return whole(list.data) and view.get("cards", []).any(func(c): return str(c.get("source", "")) == who and not c.get("quoted", false) \
+		and not str(c.get("role", "")) in list.data.roles and str(list.data.target) in chose(view, c))
+
+
 ## Those of them it chose while they lived.
 static func chose(view: Dictionary, card: Dictionary) -> Array:
 	if str(card.get("kind", "")) != "report":

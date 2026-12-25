@@ -188,7 +188,10 @@ static func _report_why_pair(view: Dictionary, card: Dictionary, pid: String, se
 				"%s reading on that day's first nomination pointed at them" % third_poss,
 			]
 		"coroner":
-			var e_what: String = "called them " + str(data.align) if str(data.get("target", "")) == pid and data.has("align") else "bore on them"
+			# The last two approved by Michael (Dec 25).
+			var e_what: String = "called them " + str(data.align) if str(data.get("target", "")) == pid and data.has("align") else "put them in a different light"
+			if CoronerList.told(card) and CoronerList.missing(view, card, pid):
+				e_what = "doesn't have their gift on it"
 			return [
 				"%s Coroner reading %s" % [own_poss, e_what],
 				"%s Coroner reading %s" % [third_poss, e_what],
