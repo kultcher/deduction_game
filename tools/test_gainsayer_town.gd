@@ -5,6 +5,9 @@
 ##   - a bluffer who takes another gift never tells it;
 ##   - coming out, a bluffer clears someone the Demon has little reason to kill;
 ##   - after a Scion rises, evil still knows a true "not the Demon" about it was true;
+##   - after a Scion rises, a bluff doesn't say no Scion was dealt;
+##   - a dead one's late fact, passed on, isn't taken for a different version of its first two;
+##   - the end-of-case list has the version told;
 ##   - "not the Demon" doesn't stop evil framing someone as a Minion.
 ## A real deal with a real Gainsayer. What it holds back, and the claims, are set by hand, and say so.
 ##   godot --headless --path . --script res://tools/test_gainsayer_town.gd
@@ -106,6 +109,26 @@ func _run() -> void:
 	check(not "third thing" in str(gs.info_log[0].text) and gs.info_log[0]["true"], "and says nothing about keeping one: \"%s\"" % gs.info_log[0].text)
 	check(not Gainsayer.holding(gs), "with nothing left to keep")
 
+	# In its last words even with another reason about (injected: someone has claimed that burden since).
+	f = _town(at, true)
+	w = f.g.w
+	w.burden_claims[f.kept + ":public"] = [w.living_good().filter(func(n): return n != f.gs)[0].id]
+	MindMeeting.last_words(w, f.gs)
+	check(_late_public(f.gs, f.kept), "in its last words too when something else had already called for it")
+
+	# The end-of-case list goes by the log's copy, which follows the version told. Injected: a poisoned one, whose kept burden is false.
+	f = _town(at, false)
+	w = f.g.w
+	gs = f.gs
+	w.dlog.add("info", gs.id, "", gs.info_log[0], "learns")
+	gs.dialogue_memory[Gainsayer.HELD]["true"] = false
+	gs.dialogue_memory[Gainsayer.HELD]["cause"] = "poisoned"
+	Gainsayer.release_held(w, gs, "test")
+	var logged: Array = w.dlog.entries.filter(func(x): return x.type == "info" and x.actor == gs.id and str(x.data.get("role", "")) == "gainsayer")
+	check(not logged.is_empty() and logged.all(func(x): return str(x.data.data.secret) == f.kept and not x.data["true"]), "a false burden told with the first two is on the end-of-case list")
+
+	_relayed(at)
+
 	# In private: someone who heard the first two can be told the late one.
 	f = _town(at, true)
 	w = f.g.w
@@ -114,6 +137,11 @@ func _run() -> void:
 	Social._mark(gs, friend, Gifts.telling_key(gs.info_log[0]))
 	Gainsayer.release_held(w, gs, "test")
 	check(not Social._told(gs, friend, Gifts.telling_key(gs.info_log[-1])), "a late fact isn't taken for the one a friend already heard")
+	check(Gifts.follows_on(gs, friend, gs.info_log[-1]), "and can be told to them")
+	gs.info_log[0].shared = false   # injected: as if the first two had been told in private only
+	var stranger = w.living_good().filter(func(n): return n != gs and n != friend)[0]
+	check(Gifts.follows_on(gs, friend, gs.info_log[-1]) and not Gifts.follows_on(gs, stranger, gs.info_log[-1]), "but not to someone who hasn't heard the first two")
+	gs.info_log[0].shared = true
 
 	# The Scion rises: what evil noted of its team that night still holds (injected: a true reading naming the Scion, and its rise).
 	var sc = w.living().filter(func(n): return n.is_evil() and n.id != w.demon_id)[0]
@@ -123,6 +151,13 @@ func _run() -> void:
 	w.demon_id = sc.id
 	check(FabricationCheck.believed_true(w, named, true, gs.id) == 1, "after a Minion becomes the Demon, evil still knows \"not the Demon\" was true of it")
 	w.demon_id = before
+	var was: Array = [sc.role, w.scion_rose]
+	sc.role = "wraith"
+	w.scion_rose = sc.id
+	check("scion" in Gainsayer.dealt_minions(w) and not "scion" in Gainsayer.minions_out(w), "nor does a bluff made after the rise say no Scion was dealt")
+	check(FabricationCheck.believed_true(w, {"role": "gainsayer", "day": 0, "data": {"minion": "scion", "secret": "", "person": ""}}, true, gs.id) == 0, "and evil knows that would be false")
+	sc.role = was[0]
+	w.scion_rose = was[1]
 
 	# "Not the Demon" clears nobody of being a Minion.
 	var ev: Array = w.public_log.filter(func(e): return e.kind == "clear" and e.by == gs.id)
@@ -130,6 +165,34 @@ func _run() -> void:
 
 	_bluff(at)
 	_done()
+
+## The Gainsayer tells one listener everything and another only its first two facts, then dies; the first passes both on at the meeting.
+## Injected: the private tellings, through the delivery gossip uses, and its death.
+func _relayed(at: int) -> void:
+	var f: Dictionary = _town(at, false)
+	var w = f.g.w
+	var gs = f.gs
+	var goods: Array = w.living_good().filter(func(n): return n != gs)
+	var bart = goods[0]
+	var constance = goods[1]
+	for l in [bart, constance]:
+		Social._deliver(w, gs, l, {"kind": "reading", "entry": gs.info_log[0], "about": "", "from": gs.id, "key": Gifts.telling_key(gs.info_log[0])})
+		Social._mark(gs, l, Gifts.telling_key(gs.info_log[0]))
+	Gainsayer.release_held(w, gs, "test")
+	Social._deliver(w, gs, bart, {"kind": "reading", "entry": gs.info_log[-1], "about": "", "from": gs.id, "key": Gifts.telling_key(gs.info_log[-1])})
+	gs.alive = false
+	gs.death_day = 2
+	w.decision_draw_override = func(_d, _p, _w, _t, _g, _e, _draw, _n): return 0.0
+	var trust: float = float(constance.npc_trust.get(bart.id, 0.5))
+	var late: Dictionary = gs.info_log[-1]
+	check(load("res://sim/relay_contest.gd").find(w, bart, gs, late, true).is_empty(), "someone told only the first two doesn't answer the third as a lie")
+	var lines: Array = []
+	check(MindMeeting._offer_late(w, bart, gs, gs.info_log[0], lines, []) and MindMeeting._offer_late(w, bart, gs, late, lines, []), "both can be passed on")
+	check(is_equal_approx(float(constance.npc_trust.get(bart.id, 0.5)), trust), "and nobody trusts the teller less for it")
+	# The first two told differently are still answered (injected: evil's version of them).
+	var other: Dictionary = gs.info_log[0].duplicate(true)
+	other.data.person = constance.id if str(other.data.person) != constance.id else bart.id
+	check(str(load("res://sim/relay_contest.gd").find(w, bart, gs, other, false).get("who", "")) != "", "but a changed version of the first two is still answered")
 
 func _bluff(at: int) -> void:
 	var f: Dictionary = _town(at, false)
@@ -155,6 +218,8 @@ func _bluff(at: int) -> void:
 	m.info_log[0].data.person = goods[1].id
 	MindMeeting._go_public(w, m, [], [], true, true, false)
 	var told: Array = m.info_log.filter(func(e): return e.get("shared", false))
+	var listed: Array = w.dlog.entries.filter(func(x): return x.type == "fake_info" and x.actor == m.id and str(x.data.get("role", "")) == "gainsayer")
+	check(not listed.is_empty() and listed.all(func(x): return str(x.data.data.person) == goods[0].id and goods[0].id in str(x.data.why)), "the end-of-case list names whom it told the town about")
 	check(told.size() == 1 and str(told[0].data.person) == goods[0].id and w.by_id[goods[0].id].name in str(told[0].text), "coming out, it clears the one with the spent gift instead")
 	MindMeeting._change_bluff(w, m, "gainsayer", "martyr", true)
 	check(not Gainsayer.holding(m), "taking another gift, it has nothing kept back to tell")

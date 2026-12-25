@@ -282,15 +282,15 @@ class Roles:
 		# Friendly's weighted draws (Quill, Dec 24; adopted by Michael): ruling out the Poisoner or
 		# Delusional, and clearing a good soul over a Minion, this many times as likely as the rest; and a
 		# broken Friendly reading falsely rules out the Changeling or the Scion this many times as likely.
-		# A starting point (proposed, awaiting Michael).
+		# A starting point (accepted by Michael, Dec 25).
 		"friendly_weight": 2.0,
 		# How often it keeps the burden fact back at first (Michael, Dec 24: "sometimes"). A bluffer keeps
-		# it back as often, or holding back would prove someone good (Beadle). A starting point (proposed).
+		# it back as often, or holding back would prove someone good (Beadle). A starting point (accepted by Michael, Dec 25).
 		"hold_back_chance": 0.35,
 		# An evil bluffer's person fact: the Demon this share of the time (a bluffer who isn't the Demon),
-		# a fellow Minion the next share, and otherwise a good soul, one the town trusts where it can
-		# ("mostly someone good and trusted, only sometimes the Demon"; Beadle, adopted by Michael, Dec 24).
-		# Starting points (proposed).
+		# a fellow Minion the next share, and otherwise a good soul (Beadle, adopted by Michael, Dec 24): when it
+		# comes out, one worth little to the Demon where it can (Michael, Dec 24).
+		# Starting points (accepted by Michael, Dec 25).
 		"bluff_demon_share": 0.2,
 		"bluff_mate_share": 0.1,
 		# A bluffer guessing the burden (no Ill-Omened on the script) names Delusional about half the time
