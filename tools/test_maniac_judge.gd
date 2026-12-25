@@ -94,6 +94,23 @@ func _scores(v: Dictionary, cards: Array) -> PackedFloat64Array:
 	return LiveActivity.scores(towns, f[0])
 
 
+## A Coroner's list names whoever came for the dead (docs/roles/coroner.md): someone seen at the victim's door that night is then the
+## Maniac, or the Demon. Someone hanged says nothing of who was hunting.
+func _listed() -> void:
+	var v: Dictionary = _with([[victim, 1]], [])
+	var seen: Dictionary = _saw("s", 1, a, _home(victim))
+	var list := func(roles: Array) -> Dictionary:
+		return _card("list", -1, {"kind": "report", "source": teller, "role": "coroner", "data": {"target": victim, "chosen": 1, "align": "good", "roles": roles}, "observed_at": {"day": 2, "phase": "morning"}, "reported_at": {"day": 2, "phase": "evening"}})
+	var none: float = _odds(v, [seen], b, a)
+	var by_maniac: float = _odds(v, [seen, list.call(["maniac"])], b, a)
+	var by_demon: float = _odds(v, [seen, list.call(["demon"])], b, a)
+	print("  the one seen at the door the Minion rather than the Demon: x%.2f with no list, x%.2f with the Maniac on it, x%.2f with the Demon" % [none, by_maniac, by_demon])
+	check(by_maniac > none and by_demon < none, "a Coroner's list says whether the one at the door was the Maniac or the Demon")
+	check(is_equal_approx(_odds(v, [seen, list.call(["demon", "maniac"])], b, a), none), "with both on it, it doesn't")
+	var h: Dictionary = _with([], [[victim, 1]])
+	check(is_equal_approx(_odds(h, [seen, list.call(["demon"])], b, a), _odds(h, [seen], b, a)), "nor does the list of someone hanged")
+
+
 ## How much likelier the town with this Demon and Minion is than the one with them the other way round.
 func _odds(v: Dictionary, cards: Array, demon: String, minion: String) -> float:
 	var s: PackedFloat64Array = _scores(v, cards)
@@ -138,6 +155,7 @@ func _run() -> void:
 	towns = Solver.universe(view)
 	ids = view.people.map(func(p): return str(p.id))
 	check(_town(a, b) >= 0 and _town(b, a) >= 0, "both ways round are possible towns")
+	_listed()
 	_nothing_said()
 	_movement()
 	_alibi()

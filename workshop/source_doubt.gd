@@ -580,6 +580,8 @@ static func unmixed_error(view: Dictionary, listener: Dictionary, card: Dictiona
 	# (Maniac.doubted; review of #1450). A Delusional one is weighed town by town there.
 	if Maniac.doubted(view, card):
 		var on: int = int(card.get("data", {}).get("night", card.get("night", -1))) if role == "sexton" else int(card.get("night", card.get("observed_at", {}).get("day", -1)))
+		if role == "coroner":
+			on = History.poison_night(card, int(card.get("observed_at", {}).get("day", -1)))   # it reads in the morning
 		return maxf(ReadingChallenges.poison_chance(view, listener, on, "" if src == str(listener.get("id", "")) else src), _argued_doubt(listener, card))
 	if not role in ["nightwatch", "wakeman", "monitor"] or src in ["", "player", "evidence", "town"] or list_broken_chance(view, listener, card) > 0.0:
 		return 0.0

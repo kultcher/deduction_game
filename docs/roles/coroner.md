@@ -183,7 +183,7 @@ This is the Executor (`sim/roles/coroner.gd`; the name changed first, Dec 25).
 | 3 | Learns every role that chose them, and their alignment | Learns their role | Beadle |
 | 4 | The game keeps a record of which working abilities chose whom | **Built** (Dec 25): `AbilityLog.roles_on` in `sim/ability_log.gd`. No role reads it yet | Quill |
 | 5 | A bluffer builds a list, and can say it chose whoever just died | Names a charge, then a role | Beadle |
-| 6 | The town weighs a list | Weighs a single role | Lantern |
+| 6 | The town weighs a list | **Built** (Dec 25), but for the Changeling on it, and how far a listed role backs whoever claims it (below) | Lantern |
 | 7 | Cards, voices, the role text and the manual | Written for the Executor | Herald |
 | 8 | Storyteller choices, in [storyteller.md](../design/storyteller.md) | **Written** (Dec 25) | Quill |
 
@@ -191,7 +191,13 @@ This is the Executor (`sim/roles/coroner.gd`; the name changed first, Dec 25).
 - **Easy:** a role on the list being in play. The Registrar's three roles already work this way.
 - **Medium:** a missing role counting against whoever claimed to have read the person, and the Poisoner raising the doubt on each of the dead person's nights.
 - **Most of the work:** getting townsfolk to weigh the list together with every reading by or about the dead person. Otherwise it says little.
-- **Speed:** a small cost, mostly on the morning the list is told. To be measured.
+- **Speed:** a small cost, mostly on the morning the list is told: about a tenth more for a listener's judgement that day (28 listeners in 10-person towns).
+
+**What it does now** (Lantern, Dec 25; the same 28 listeners, each hearing from a Seer who says they read the dead person): with the Seer missing from the list,
+the Seer goes from about 27% likely to be evil to 34%, and the Coroner from 26% to 43%. "Evil" about someone the Demon killed at night is held against the Coroner.
+- **A listed role barely backs its claimant yet.** With the Seer on the list, they stay at about 26%. Townsfolk allow that the real Seer may be someone who hasn't spoken up.
+  Making it back them needs a figure for how seldom evil claims a gift that's really in play, which is Michael's to set.
+- **The Changeling on a list** doesn't yet explain sightings of the dead person.
 
 **Still to come:** Beadle is counting how long the lists would be, over 60 ordinary games. If they confirm too many good people, the first cut would be to count only
 the person's last day and night. Leaving out evil roles comes after that.

@@ -813,6 +813,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-25 (a Coroner's list, experimental; Michael, Dec 25):** The Executor's one role for its dead charge is gone. → The Coroner's reading gives the
+  dead person's side, weighed as a Gravedigger's is, and the roles whose working abilities chose them. A role on it is in play. One missing from a whole
+  list tells against whoever says they read that person, and against the Coroner: one is lying, or a gift was broken. The Poisoner on it raises the doubt
+  on the dead person's own readings, and missing from it lowers that. On a Maniac script it says who came for someone killed at night. Townsfolk read
+  the list beside those readings and claims. `test_coroner_judge`, `test_maniac_judge`.
 - **2026-12-25 (taking a claim back, the judge's half; Michael, Dec 24):** Someone who changed gifts could only be read as a certain liar. → For whoever
   heard them take the old claim back, that claim and every reading told under it stop asserting anything, and the person looks worse for having lied, not
   guilty. Nobody in the town can do it yet (Beadle's half, behind "Good townsfolk may lie"), so play is unchanged. `test_withdrawn_claims`.

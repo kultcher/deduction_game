@@ -448,6 +448,8 @@ internal static class LiveActivityKernel
         public ManiacTeller By;
         public int Night, Mask, CanHunt;
         public bool NamesManiac;
+        /// <summary>A Coroner's list of who came for someone killed that night: the Maniac if NamesManiac, else the Demon.</summary>
+        public bool Killer;
         public double Broken;
     }
 
@@ -2832,6 +2834,7 @@ internal static class LiveActivityKernel
             int flags = ints[i++];
             rd.By.ToldCursed = (flags & 1) != 0;
             rd.NamesManiac = (flags & 2) != 0;
+            rd.Killer = (flags & 4) != 0;
             rd.Broken = doubles[d++];
             mz.Readings[r] = rd;
         }
@@ -2911,8 +2914,14 @@ internal static class LiveActivityKernel
         for (int r = 0; r < mz.Readings.Length; r++)
         {
             var it = mz.Readings[r];
-            if (!Sound(world, it.By, !it.IsRole))
+            if (!Sound(world, it.By, !it.IsRole && !it.Killer))
                 continue;
+            if (it.Killer)
+            {
+                // A Coroner's list says which of the two came for someone that night.
+                result *= Hunts(mz, m, bell, it.Night) == it.NamesManiac ? 1.0 : it.Broken;
+                continue;
+            }
             if (it.IsRole)
             {
                 if ((minions & it.Mask) == 0)
