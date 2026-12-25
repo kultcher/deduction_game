@@ -226,9 +226,13 @@ explainable in hindsight (pillars 2 and 3).
   any reason, a neighbour who noticed them go in says so to their face: "I saw you go in, and I never saw you come out." At the
   meeting they wait their turn to answer; at the podium, after a defence and when the claimant is called on they answer on the spot. One neighbour, once for each
   night. Asked about the person in private, they tell you. It's ordinary testimony: a card, and the town hears it. Nobody says it of
-  a teammate or an Unrequited's beloved, nor against their own account of that night. The glimpse is only ever had of someone who
-  really stayed in, so for now the line is always true. Evil inventing it against a good person, "very carefully", is approved and
-  not built yet.
+  a teammate or an Unrequited's beloved, nor against their own account of that night. An honest neighbour only ever
+  noticed someone who really stayed in.
+  - **Evil may make it up** (Michael, Dec 24: "very carefully"; `StayedIn.framer`), to frame someone good who has told the town they were out.
+    Only from day 3, only if nobody has told the town of seeing that person out on any night, only when no honest neighbour could say it, once
+    a game, and half the times it could. The evil neighbour lives on the same block, and nothing it has claimed or means to claim has it out
+    that night. Evil goes by what the town has heard: a sighting nobody has told is a risk it can't see. An evil witness shares the suspicion
+    with the walker (#1442).
 - **Sightings are told from where you say you were.** From home: "from my window, I saw X
   leave their house"; out: "I saw X out on the Docks". Someone who claims home won't report
   what they saw on another block (a rattled few let it slip: a catchable contradiction).
@@ -1693,6 +1697,14 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   - **Caught out at night:** pressed again about a night out, it may claim a walking gift that explains it, in
     private or at the podium. Only from its own spares; with none, it stays put.
   - **A deliberate double claim:** a Minion may take a gift it has heard someone claim, to cast doubt on them.
+  - **Taking a claim back** (Michael, Dec 24; `sim/take_back.gd`; only with "Good townsfolk may lie" on, which players can't yet switch on). Evil gives up its claim
+    before the town and claims another instead, once a game, when it's caught: seen out while claiming a gift that stays home; when the real holder
+    has claimed and the town believes them (not over a double claim it chose); or when a reading of its own spoke against someone since proven
+    good. It tries, in order (Michael, Dec 25): a spare from its own pool; a guess at a gift nobody has claimed, once more of the living good have claimed
+    than haven't, though the real holder may then speak up; and, for a Minion, a gift someone good has claimed, on the same small chance as any other
+    double claim. The new gift must explain every night it's known to have been out, or it stands firm. The sharper its Insight, the sooner it does it, and never while
+    nominated. The old readings fall, whoever they named is relieved, and everyone who heard trusts it less, most of all those who had acted
+    on the lie. Good people will use the same act once they can lie.
   - **The Martyr's declaration:** an evil soul that declares switches its bluff to Martyr.
   - **A Night Watch is in play** (Michael, Dec 22; `sim/lamp_bluff.gd`): before claiming, evil drops a planned
     Lamplighter once it learns of one. A claim, a rumour, or a reading naming two people is enough, but not one

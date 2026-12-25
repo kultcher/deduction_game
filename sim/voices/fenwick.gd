@@ -111,6 +111,7 @@ const LINES = {
 	"defence_true_sighting": "{source} tells it true: I did tread the boards that night! Hear my side of the scene.",
 	"defence_desperation": "I have no grand speech left in me, neighbors: I don't know what's going on, but I know I'm not evil.",
 	"defence_framed": "This is evil's plot, friends, and I'm its chosen villain. Don't play the part it's written for you!",   # Michael, Dec 22
+	"take_back_claim": "I've told you all a great many tales, but this one I have to take back. I'm not the {role}. I was afraid.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "A guardian at the gate! Most generous, my friend—I shall sleep like a king.",
 	"distrust_action": "Forgive the chill in the air, my friend, but I don't trust you. {action}",
 	"distrust_outsider": "You're an outsider with a mysterious past, and I'm not sure I can trust you yet.",

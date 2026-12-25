@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source} isn't wrong, I was out that night. Please, let me explain.",
 	"defence_desperation": "Please, I don't know why suspicion has fallen on me, and I'm terrified, but I know I'm not evil!",
 	"defence_framed": "Please, someone evil wants me blamed for this. Don't let them use you to hang me.",   # Michael, Dec 22
+	"take_back_claim": "Please don't be angry. I'm not the {role}. I was so frightened, and I said what I thought would keep me safe.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Oh, thank you, truly! Just knowing you're watching over me helps me breathe a little easier.",
 	"distrust_action": "Please understand why I'm frightened to trust you—{action}",
 	"distrust_outsider": "You're an outsider, forgive me, and I'm not sure I can trust you yet.",

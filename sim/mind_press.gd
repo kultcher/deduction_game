@@ -36,7 +36,7 @@ static func answer_hint(w, n) -> Dictionary:
 		# A public claimant may restate a reason it has already given; with nothing on the target
 		# at all, it declines like anyone else, rather than answering with an unrelated reading
 		# (playtest 94541, Merrin on Lian).
-		has_reason = n.info_log.any(func(e): return target in Gifts.implicated(e)) if n.is_evil() else reason_status(w, n, target)["kind"] != "none"
+		has_reason = n.info_log.any(func(e): return target in Gifts.implicated(e) and not Gifts.withdrawn(e)) if n.is_evil() else reason_status(w, n, target)["kind"] != "none"
 	if not has_reason:
 		w.dlog.decision(n.id, "hint_followup", "gate", false,
 			{"gate": "no_revealable_reason"}, target)

@@ -29,7 +29,7 @@ static func kind_for(card: Dictionary) -> String:
 			return "reading"
 		"accusation":
 			return "accusation"
-		"home", "haunt", "claim", "hint", "refusal", "opinion", "secret", "case":
+		"home", "haunt", "claim", "claim_withdrawn", "hint", "refusal", "opinion", "secret", "case":
 			return "statement"
 	return ""
 

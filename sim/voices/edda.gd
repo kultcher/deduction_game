@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source}'s got that right, I was out that night. Here's how it was.",
 	"defence_desperation": "I don't know what's got everyone looking my way tonight, dear, but I know my own soul: I'm not evil.",
 	"defence_framed": "This is evil's cooking, and I'm what's been put in the pot. Don't swallow it.",   # Michael, Dec 22
+	"take_back_claim": "I said I was the {role}, and I'm not. I got scared and said something foolish. Better you hear it from me.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Well, aren't you a comfort, dear. I'll sleep a little easier tonight.",
 	"distrust_action": "A burned hand remembers the kettle, dear—I don't trust you. {action}",
 	"distrust_outsider": "You're an outsider to us, dear, and I'm not sure I can trust you yet.",

@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source} called it straight: I was out that night. Here's the hand I was playing.",
 	"defence_desperation": "I'm out of clever answers, friends: I don't know what's going on, but I know I'm not evil.",
 	"defence_framed": "This hand's been stacked, friends, and evil dealt it. Don't play it for them.",   # Michael, Dec 22
+	"take_back_claim": "I've not been straight with you. I'm not the {role}. I'd make a joke of it, but the truth is that I was afraid.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Playing my bodyguard tonight, Demonologist? Chivalry isn't dead after all—I'll sleep easier.",
 	"distrust_action": "You've made trusting you a rather poor bet, my friend. {action}",
 	"distrust_outsider": "You're an outsider holding the rope, so I'm not sure I can trust you.",

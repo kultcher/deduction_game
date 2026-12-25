@@ -427,7 +427,7 @@ func _add_card_manual_actions(card: Dictionary) -> void:
 	_manual_actions.clear()
 	var shown: Dictionary = {}
 	var text: String = card.get("text", "")
-	for hit in _card_terms.find_matches(text, {"role_context": card.get("kind", "") == "claim"}):
+	for hit in _card_terms.find_matches(text, {"role_context": card.get("kind", "") in ["claim", "claim_withdrawn"]}):
 		var id: String = hit.id
 		if not WikiPages.has_term_page(id) or shown.has(id):
 			continue

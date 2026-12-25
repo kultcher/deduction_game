@@ -269,7 +269,7 @@ func reweigh_warden_credit_for_ward(warden, night: int, card_kind: String, ward_
 		if by_id.has(prot_id):
 			ValueTally.set_npc(warden, prot_id, clampf(warden.npc_trust.get(prot_id, 0.5) - Tuning.Roles.WARDEN_SAVE_TRUST * old_belief, 0.0, 1.0), "warden save (withdrawn)")
 		return
-	var alternatives: int = public_claims.filter(func(pc): return pc["role"] == "veteran" and pc["who"] != warden.id and by_id[pc["who"]].alive).size()
+	var alternatives: int = standing_claims().filter(func(pc): return pc["role"] == "veteran" and pc["who"] != warden.id and by_id[pc["who"]].alive).size()
 	if warden_knows_ward(warden, night):
 		alternatives += 1
 	var new_belief: float = 1.0 / float(1 + alternatives)
@@ -312,7 +312,7 @@ func _warden_credit(warden, target: String, night: int = -1) -> void:
 			and str(e["data"].get("kind", "")) == "scorched_sigil" and str(e.get("target", "")) != target \
 			and (e["data"].get("public", false) or warden.id in e["data"].get("listeners", []))):
 		return
-	var alternatives: int = public_claims.filter(func(pc): return pc["role"] == "veteran" and pc["who"] != warden.id and by_id[pc["who"]].alive).size()
+	var alternatives: int = standing_claims().filter(func(pc): return pc["role"] == "veteran" and pc["who"] != warden.id and by_id[pc["who"]].alive).size()
 	if warden_knows_ward(warden, night):
 		alternatives += 1
 	var belief: float = 1.0 / float(1 + alternatives)
@@ -328,7 +328,7 @@ func _warden_credit(warden, target: String, night: int = -1) -> void:
 
 func _quiet_night(credits_night: int = -1) -> void:
 	dlog.add("quiet_night", "world", "", {"night": day, "credits": credits_night if credits_night >= 0 else day}, "Nobody died on night %d." % day)
-	for pc in public_claims:
+	for pc in standing_claims():
 		var qdef = C.role_def(pc["role"])
 		if qdef == null or not qdef.can_cause_quiet_night or not by_id[pc["who"]].alive:
 			continue

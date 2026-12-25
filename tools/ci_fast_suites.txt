@@ -161,6 +161,7 @@ test_lookout_stayed_home
 test_lost_thread
 test_main_view_ui
 test_maniac_judge
+test_maniac_scenes
 test_maniac_trace_panel
 test_maniac_traces
 test_map_air
@@ -316,6 +317,8 @@ test_storyteller_self_proving
 test_storyteller_steward_dec7
 test_street_sighting_claimed
 test_symmetric_vote
+test_take_back
+test_taken_back_cards
 test_term_defs
 test_text_formatter
 test_text_terms

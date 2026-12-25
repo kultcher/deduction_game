@@ -14,6 +14,8 @@ const ScriptDef = preload("res://sim/script_def.gd")
 const SKIP_GAME: Array = ["_workshop_repeats", "_workshop_plans", "_workshop_evaluations", "_workshop_reason_ctx", "_workshop_responses"]
 ## (What the last refresh applied to a mind's suspicion stays: the next one takes it back first.)
 const SKIP_STATE: Array = ["reasoning", "discussion", "delivered"]
+## Fields renamed since a town was frozen (the Executor became the Coroner; Michael, Dec 25).
+const RENAMED: Dictionary = {"executor_target": "coroner_target", "executor_resolved": "coroner_resolved"}
 
 
 static func _fields(o) -> Array:
@@ -73,8 +75,8 @@ static func thaw(d: Dictionary) -> Dictionary:
 static func _fill(o, from: Dictionary, what: String, lost: Array) -> void:
 	var has: Array = _fields(o)
 	for f in from:
-		if f in has:
-			o.set(f, from[f])
+		if str(RENAMED.get(f, f)) in has:
+			o.set(str(RENAMED.get(f, f)), from[f])
 		elif not ("%s.%s" % [what, f]) in lost:
 			lost.append("%s.%s" % [what, f])
 

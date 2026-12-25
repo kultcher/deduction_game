@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source}'s sighting is accurate. I was out. Account follows.",
 	"defence_desperation": "I don't have the full picture yet, but I know I'm not evil—don't throw this vote away.",
 	"defence_framed": "I'm being framed. Hanging me only helps evil. Don't.",   # Michael, Dec 22
+	"take_back_claim": "I'm not the {role}. I lied because I was afraid. Disregard anything I told you as the {role}.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Good. Practical coverage helps—I'll sleep a little easier.",
 	"distrust_action": "Your track record with me is bad: I don't trust you. {action}",
 	"distrust_outsider": "You're an outsider, I'm not sure I can trust you.",

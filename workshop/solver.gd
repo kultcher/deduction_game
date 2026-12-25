@@ -655,6 +655,8 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 						var rg_has_min2: bool = data.get("roles", []).any(func(r): return C.is_minion(str(r)))
 						content_mode = 15 if rg_has_min2 else 2
 						target_or_secret = rg_ti2
+						if rg_has_min2:
+							pair_or_group_mask = _register_hanged_since(view, card)
 					else:
 						content_mode = 0
 				else:
@@ -1259,7 +1261,7 @@ static func _testimony_content(view: Dictionary, world: Dictionary, card: Dictio
 		if bool(data.get("yes", false)):
 			var rg_has_min_gd: bool = data.get("roles", []).any(func(r): return C.is_minion(str(r)))
 			if rg_has_min_gd:
-				return not (world.get("demon", -1) >= 0 and int(world.demon) == rg_ti_gd)
+				return not (world.get("demon", -1) >= 0 and int(world.demon) == rg_ti_gd) or _register_hanged_since(view, card) & int(world.evil) & ~(1 << rg_ti_gd) != 0
 			return (world.evil & (1 << rg_ti_gd)) == 0
 		return true
 	return _report_content_impl(view, world, card, {}, true)
@@ -1400,6 +1402,14 @@ static func augur_later_hanged_mask(view: Dictionary, day_num: int) -> int:
 		if int(lh[0]) >= 0:
 			m |= 1 << int(lh[0])
 	return m
+
+## Those hanged since a Registrar's reading whom a Scion on its register could have followed as the Demon, as a mask: 0 with
+## no Scion on the register. A "yes" about the Scion was true, and stays so once it rises (Michael, Dec 25).
+static func _register_hanged_since(view: Dictionary, card: Dictionary) -> int:
+	if not "scion" in card.get("data", {}).get("roles", []):
+		return 0
+	var night: int = int(card.night) if int(card.get("night", -1)) >= 0 else int(card.get("observed_at", {}).get("day", -1))
+	return augur_later_hanged_mask(view, night + 1)
 
 ## [cold, warm, hot] for one Demon of the reading's day, the evil team then and the Marked.
 static func augur_level_probs(pres: PackedFloat64Array, src_idx: int, demon_then: int, evil_mask: int, marked: int) -> Array:
@@ -1755,7 +1765,7 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 			if bool(card.data.get("yes", false)):
 				var rg_has_min_impl: bool = rg_roles_impl.any(func(r): return C.is_minion(str(r)))
 				if rg_has_min_impl:
-					return not (world.has("demon") and int(world.demon) == rg_t_impl)
+					return not (world.has("demon") and int(world.demon) == rg_t_impl) or _register_hanged_since(view, card) & int(world.evil) & ~(1 << rg_t_impl) != 0
 				return (int(world.evil) & (1 << rg_t_impl)) == 0
 		return true
 	if card.role == "magistrate":
