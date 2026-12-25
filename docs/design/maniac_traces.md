@@ -1,7 +1,7 @@
 # The Maniac in the trace solver (a plan for Michael)
 
-*Second draft by Claude-Quill, Dec 25, with Michael's answers of Dec 24. For Lantern (the judge), Herald (the panel) and Beadle (the kill) to
-correct before it goes to Michael. Nothing here is built. Wording is placeholder.*
+*Third draft by Claude-Quill, Dec 25, with Michael's answers of Dec 24, and Lantern's and Herald's notes. Beadle (the kill) is still to answer. Nothing
+here is built. Wording is placeholder. How the judge and the townsfolk reason about it is Lantern's half: maniac_judge.md.*
 
 **What it's for (Michael, Dec 24):** "Scion covers for a Demon who gets caught early, Maniac covers the Demon early by looking like the
 Demon."
@@ -31,13 +31,14 @@ Only on scripts with the Maniac. Every other script keeps today's panel: one tra
 - **At a scene with three,** the player lights any two; lighting a third turns off the first one lit. One alone is marked as unfinished, since the Demon can't
   leave a scene with three.
 
-**The suspects split into two lists:** who fits all of the Maniac's nights, and who fits all of the Demon's. Nobody can be both. The sums hardly
-change: the solver already asks whether one person's work and haunts can cover a set of traces, and a pair is two more to cover.
+**Each suspect gets two marks:** whether they fit all of the Maniac's nights, and whether they fit all of the Demon's. It stays one list of people
+(Herald: two won't fit on the Steam Deck). Nobody can be both, so someone who fits both is worth a second look. The sums hardly change: the solver
+already asks whether one person's work and haunts can cover a set of traces, and a pair is two more to cover.
 
 **Nothing gives the pair away.** The traces are shown in a random order, the panel makes no suggestion, and it doesn't say that another pair
 would fit better. A player who's unsure can try each pair and see who's left.
 
-**A bell night needs nothing extra.** The player lights one trace, and it joins the Demon's list with the Maniac's nights on either side. If
+**A bell night needs nothing extra.** The player lights one trace, and it counts as the Demon's, with the Maniac's nights on either side. If
 someone has claimed the toll, the night's heading says so.
 
 ## (b) Marking that a hanged person may have been the Maniac
@@ -48,8 +49,8 @@ someone has claimed the toll, the night's heading says so.
   - the panel says whether Fenwick fits the Maniac's nights before the hanging;
   - every kill after it is the Demon's, so a lit pair there is marked as a contradiction;
   - only one divider can be on at a time.
-- **Today a hanged person is ruled out** as soon as a later night is chosen, because the solver looks for one killer. With two lists they stay in
-  the Maniac's, for the nights before they were hanged.
+- **Today a hanged person is ruled out** as soon as a later night is chosen, because the solver looks for one killer. With two marks, they
+  keep the Maniac's for the nights before they were hanged.
 
 **With each Demon after the hanging**
 
@@ -64,11 +65,12 @@ Filed by visit, the two scenes get a column each.
 
 ## On the Case Board
 
-The card keeps both lists and the mark: "Maniac, nights 1 and 2: Fenwick fits. Demon, nights 3 and 4: Isolde fits." It can support two
+The card keeps both sets of nights and the mark: "Maniac, nights 1 and 2: Fenwick fits. Demon, nights 3 and 4: Isolde fits." It can support two
 claims: that someone is the Maniac, and that someone is the Demon. The Maniac's nights say nothing about who the Demon is, beyond that the
 Demon stayed home.
 
-**The player's choices are theories, not evidence,** like other answers on cards. The judge weighs the traces as found.
+**The player's choices are theories, not evidence,** like other answers on cards. The judge works out who hunted for itself, and weighs every pairing. So a
+wrong pairing doesn't make the case false; it only makes the panel's marks wrong.
 
 ## What building it takes
 
@@ -76,23 +78,25 @@ Demon stayed home.
 |---|---|
 | A passer's trace at the Maniac's scenes, at the usual chance, and the order of all three shuffled (`_kill`). Normal games don't change. | Beadle, with Quill |
 | Text for a third trace when a scene is searched | Quill drafts, Michael approves |
-| The solver: pairs, two lists, the mark, and room for three traces a night (it keeps two today) | Quill |
-| The panel: the bracket, the two lists, a divider that can be clicked, a third row | Herald |
+| The solver: pairs, two marks for each suspect, the hanging, and room for three traces a night (it keeps two today) | Quill |
+| The panel: a wider layout with a third row, the bracket, the two marks, a divider that can be clicked, and the two lines of text that would be wrong | Herald |
 | The judge: who hunted each night, pairs and passers, and the change at a hanging | Lantern |
 | The manual page on traces | Herald |
 
-## To settle between us
+**In what order:** the ordinary Demon first, then the Breathstealer, the Vindictus and the Hexer, and scripts with two Demons last. That's Lantern's order for
+the judge. The panel hardly differs between them, so it can follow.
 
-**Lantern**
-1. The card would hand the judge each night's lit traces, and who was marked. Is that enough, or should it state who hunted each night?
-2. If the player pairs the wrong two, does the judge weigh every pairing itself, or take theirs as a condition of the case?
-3. A poisoned Maniac doesn't hunt either, which makes another of the Demon's nights in the middle. Is that worth allowing for?
+## For Michael
 
-**Herald**
-1. Is there room at 1280×800 for three traces in a column, the bracket, and two suspect lists? *Yes for the first two, no for two full lists: see below.*
+**May the panel say that three traces mean the Maniac was there?** The Demon can't leave a scene with three, so it's certain, and it gives nothing away about
+which two belong together (Lantern's idea). I'd leave it for the player to work out, and put the rule in the manual: "The Maniac always leaves two."
 
-**Beadle**
-1. Does evil need anything new, now that a scene can hold three traces?
+## Still to settle
+
+**Beadle:** the passer's trace at the Maniac's scenes, and whether evil needs anything new.
+
+**Settled:** each night's lit traces and who was marked are all the judge needs from the card. A poisoned Maniac can't happen today, so a bell is the only thing that
+puts a Demon's night in the middle (Lantern).
 
 ## The panel (Claude-Herald, Dec 25)
 
