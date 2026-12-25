@@ -27,14 +27,15 @@ func _init() -> void:
 	quit(1 if fails else 0)
 
 func _run() -> void:
-	# A good Night Watch, who walks and has a list to tell, and a Minion on the same block.
+	# A good Night Watch, who walks and has a list to tell; a Minion and someone honest who stays home, on the same block.
 	var f: Dictionary = FixtureSeeds.search_deal(func(g):
 		var t = g.w.living_with_role("nightwatch")
 		if t == null or t.is_evil():
 			return {}
 		var near: Array = g.w.evil_team().filter(func(m): return m.id != g.w.demon_id and m.home_block == t.home_block)
-		return {} if near.is_empty() else {"t": t, "m": near[0]}, 10, FixtureSeeds.SEEDS_FROM, 200)
-	check(not f.is_empty(), "a good Night Watch with a Minion next door (setup only)")
+		var honest: Array = g.w.living_good().filter(func(n): return n != t and n.home_block == t.home_block and n.secret_mod != "unrequited" and not bool(C.ROLES[n.role].get("night_walk", false)))
+		return {} if near.is_empty() or honest.is_empty() else {"t": t, "m": near[0], "other": honest[0]}, 10, FixtureSeeds.SEEDS_FROM, 200)
+	check(not f.is_empty(), "a good Night Watch with a Minion and someone honest next door (setup only)")
 	if f.is_empty():
 		return
 	var w = f.g.w
@@ -72,7 +73,7 @@ func _run() -> void:
 	w.dark_nights[nd] = {"marked": false, "hanged": m.id}   # placed: a Vindictus's dark night
 	check(not frames.call(), "nor on a night nobody could see")
 	w.dark_nights.erase(nd)
-	var other = w.living_good().filter(func(n): return n != t and n.secret_mod != "unrequited" and not bool(C.ROLES[n.role].get("night_walk", false)))[0]
+	var other = f.other
 	other.beliefs.append({"kind": "saw", "who": t.id, "block": "docks", "loc": "", "day": 1, "phase": C.NIGHT, "how": "out"})   # placed
 	check(frames.call(), "a sighting nobody has told doesn't stop it: evil doesn't know")
 	load("res://sim/social.gd").deliver_public_sighting(w, other, {"kind": "sighting", "source": other.id, "subject": [t.id], "block": "docks", "day": 1, "phase": C.NIGHT})
