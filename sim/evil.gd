@@ -2148,7 +2148,7 @@ static func gift_live_tonight(w, n, m = null) -> bool:
 ## is a save it can claim) or Veteran bluff (it survived the attack: Veteran.generate_bluff_reading).
 ## `kill_t` is whom it would have killed. Conditions, all approved with the design:
 ##   - the ordinary Demon, or the Vindictus, which kills as it does (Dec 24): a Hexer never walks, a Breathstealer's kill comes a night late, and a
-##     hunting Brute leaves the Demon at home (World._resolve_night doesn't ask);
+##     hunting Maniac leaves the Demon at home (World._resolve_night doesn't ask);
 ##   - once a game, at FAKE_QUIET_CHANCE on each night it could;
 ##   - night 2 or later with a dead soul to "attack", and five or more alive: below that the kill is
 ##     worth more than the story;
@@ -2262,8 +2262,8 @@ static func _veteran_to_break(w) -> String:
 	var d = w.demon()
 	if d == null or not d.alive or w.day < 1 or not w.living_good().any(func(n): return believed_veteran(w, n)):
 		return ""
-	# A Hexer's victim is drawn from the regulars of its hexed place, not chosen, unless a Brute hunts for it (Codex on #1404).
-	if C.is_day_demon(d.role) and not C.role_def("brute").is_active_hunter(w, w.living_with_role("brute")):
+	# A Hexer's victim is drawn from the regulars of its hexed place, not chosen, unless a Maniac hunts for it (Codex on #1404).
+	if C.is_day_demon(d.role) and not C.role_def("maniac").is_active_hunter(w, w.living_with_role("maniac")):
 		return ""
 	var best: String = ""
 	var best_s: float = -5.0
