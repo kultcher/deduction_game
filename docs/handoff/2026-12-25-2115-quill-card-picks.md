@@ -17,4 +17,8 @@ design note.
 
 **Golden is identical.** 17 related suites pass, `test_card_picks` (new) among them. It takes 27 seconds, so it isn't on the fast list.
 
+**For Argon, the cost:** the player waits 2.2 to 3.2 seconds at the end of hearing a case with picks on it (playtest 84166's day 3 and 4 boards, on this container). It was
+3.6 to 5.4 before `ProfileJudge.judge` got `hearing_only`, which skips two judgements this doesn't use and gives the same worlds bit for bit. What's left is about half
+`SourceDoubt.derive` and the rest one `CaseEval` over every card on the board. Running it behind the game would need a solver whose caches aren't shared with the case board.
+
 **Not built:** the reveal line about votes the picks changed. It needs Michael's wording.

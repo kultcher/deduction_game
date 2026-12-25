@@ -79,6 +79,11 @@ func _judged() -> void:
 	var lamp: String = _card(view, "dorian", "lamplighter").id
 	var board: Dictionary = Picks.board_odds(g, view, "agnes")
 	check(board.weights.size() == board.worlds.size() and board.worlds.size() > 1000, "every possible world has its weight (%d)" % board.worlds.size())
+	var PJ = preload("res://game/profile_judge.gd")
+	var whole: Dictionary = Picks._whole_board(view, "agnes", [arch.id, clerk.id, rumour.id, lamp])
+	var full: Dictionary = PJ.judge(g, whole)
+	var short: Dictionary = PJ.judge(g, whole, {"hearing_only": true})
+	check(full.ready and short.ready and short.doubt_after == full.doubt_after and short.plan_after.prepared.case.cards == full.plan_after.prepared.case.cards, "the shorter hearing it uses is the full judgement's own")
 	var lie: Dictionary = Picks.score(g, {"cards": [lamp], "answers": {}, "reading_challenges": {lamp: {"mode": "lying"}}, "conclusion": {"type": "evil", "target": "dorian", "at": view.alignment_epoch}}, board)
 	check(lie.picks[0].right and lie.picks[0].counts and is_equal_approx(lie.score, 1.0 - float(lie.picks[0].p)), "a right Lying call counts against its teller (%.2f, at a chance of %.2f)" % [lie.score, lie.picks[0].p])
 	var good: Dictionary = Picks.score(g, value.call("agnes", "agnes", "evil"), board)

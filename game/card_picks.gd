@@ -106,7 +106,7 @@ static func _versions(g, number: int) -> Array:
 
 
 ## {"score", "picks": [{"card", "pick", "right", "p", "odds", "counts"}]} for a compiled Workshop case. `board`: the worlds, when the
-## caller has them already (board_odds, the slow part: 1.5 to 3.5 seconds late in a case).
+## caller has them already (board_odds, the slow part: 2 to 3 seconds late in a case).
 static func score(g, value: Dictionary, board: Dictionary = {}) -> Dictionary:
 	var out: Dictionary = {"score": 0.0, "picks": []}
 	var view: Dictionary = preload("res://game/workshop_canvas.gd").view(g)
@@ -132,11 +132,11 @@ static func score(g, value: Dictionary, board: Dictionary = {}) -> Dictionary:
 static func board_odds(g, view: Dictionary, target: String) -> Dictionary:
 	var PJ = preload("res://game/profile_judge.gd")
 	var usable: Array = view.cards.filter(func(c): return not c.get("unweighable", false) and not c.get("kind", "") in ["opinion", "accusation"]).map(func(c): return c.id)
-	var judged: Dictionary = PJ.judge(g, _whole_board(view, target, usable))
+	var judged: Dictionary = PJ.judge(g, _whole_board(view, target, usable), {"hearing_only": true})
 	if not judged.get("ready", false):
 		# One card nobody can weigh refuses the lot: leave out each that is refused alone.
 		usable = usable.filter(func(id): return Assess.prepare(preload("res://game/workshop_canvas.gd").snapshot(g, _whole_board(view, target, [id]), "", "meeting")).ready)
-		judged = PJ.judge(g, _whole_board(view, target, usable)) if not usable.is_empty() else {}
+		judged = PJ.judge(g, _whole_board(view, target, usable), {"hearing_only": true}) if not usable.is_empty() else {}
 		if not judged.get("ready", false):
 			return {}
 	var plan: Dictionary = judged.plan_after

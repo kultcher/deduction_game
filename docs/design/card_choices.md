@@ -73,7 +73,11 @@ So with every pick right, about one good voter in nine changes their vote on a t
 
 **Not measured:** a real player's picks. In seven of Michael's logged games, most cases had none, or one or two.
 
-**Cost:** 1.5 to 3.5 seconds once the town has answered, only for a case with picks on it.
+**Cost:** 2.2 and 3.2 seconds on the day 3 and day 4 boards of playtest 84166 (142 and 169 cards), on the test container. Only a case with picks pays it. The player waits
+for it: it's the last step of the hearing, before the answers appear, and the hearing itself takes two or three seconds there.
+
+It can't safely run behind the game as things stand. The case board uses the same solver, whose caches are shared, so the two must not run at once (Michael, Dec 21). About half the time
+is working out what the average listener doubts (`SourceDoubt.derive`), and most of the rest is weighing the whole board once.
 
 ## Not built
 
