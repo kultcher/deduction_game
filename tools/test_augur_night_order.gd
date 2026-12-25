@@ -1,8 +1,8 @@
 ## The Augur's night and its evenings (Michael, Dec 23; docs/roles/augur.md, Part 3 #3 and #5 to #7).
-##   - with an Augur on the script the Poisoner strikes, then the Augur learns, then the Demon chooses, so
+##   - the Poisoner strikes, then the Augur learns, then the Demon chooses (test_night_order has the whole list), so
 ##     tonight's poison breaks the reading and last night's doesn't; the Sexton's bell keeps it whole;
-##   - without one, the Demon still chooses first;
-##   - the Demon leans away from whoever was just poisoned, but not from a suspected Veteran poisoned for it;
+##   - the Demon passes over whoever was just poisoned, but not an Augur it has worked out, nor a suspected Veteran
+##     poisoned for it;
 ##   - a Hot in the evening is learned by the Demon, whose suspects take in that evening;
 ##   - a nominee points at the others in the building after a Hot only.
 ## Each case is a real night (World.resolve_night) on a deal found by its setup; the poison's target is fixed
@@ -37,8 +37,7 @@ func _init() -> void:
 	quit(1 if fails else 0)
 
 ## A day-2 nightfall on a deal with a good Augur who isn't Delusional, a Poisoner and an ordinary Demon.
-## `on_script` false: the same deal, the Augur off the script (and another gift in its hands).
-func _night(on_script: bool = true, extra: Array = []) -> Dictionary:
+func _night(extra: Array = []) -> Dictionary:
 	var script := func():
 		var sc = ScriptDef.default_script()
 		sc.town = sc.town.filter(func(r): return r != "seer") + ["augur"] + extra.filter(func(r): return not (r in sc.town))
@@ -64,8 +63,6 @@ func _night(on_script: bool = true, extra: Array = []) -> Dictionary:
 		m.history[w.time_key(2, C.EVENING)] = "home:" + m.home_block
 	f.a.work_phases = [C.MORNING]
 	f.a.history[w.time_key(2, C.AFTERNOON)] = "chapel"
-	if not on_script:
-		w.case_script.town.erase("augur")
 	f["w"] = w
 	return f
 
@@ -110,15 +107,9 @@ func _order() -> void:
 	g.w.resolve_night()
 	var e2: Dictionary = _reading(g.a)
 	check(not e2.is_empty() and bool(e2.get("true", false)) and str(e2.data.level) == "cold", "last night's poison has worn off: it reads true (%s)" % str(e2.get("data", {})))
-	# Off the script, as before: the Demon first.
-	var o: Dictionary = _night(false)
-	_poison(o.w, o.a.id)
-	from = o.w.dlog.entries.size()
-	o.w.resolve_night()
-	check(_at(o.w, from, is_kill) >= 0 and _at(o.w, from, is_kill) < _at(o.w, from, is_poison), "with no Augur on the script the Demon chooses first")
 
 func _bell() -> void:
-	var f: Dictionary = _night(true, ["sexton"])
+	var f: Dictionary = _night(["sexton"])
 	if f.is_empty():
 		return
 	var w = f.w
@@ -137,34 +128,34 @@ func _lean() -> void:
 	w.phase = C.NIGHT
 	var d = w.demon()
 	var n = w.living_good().filter(func(m): return m != f.a and not Evil.believed_veteran(w, m))[0]
-	check(not Evil.kill_parts(w, d, n, false).has("just_poisoned"), "not poisoned tonight: no lean")
-	Evil.note_poisoned(w, n.id)
-	check(is_equal_approx(float(Evil.kill_parts(w, d, n, false).get("just_poisoned", 0.0)), Tuning.Evil.KILL_JUST_POISONED), "just poisoned: the Demon leans away")
-	check(not Evil.kill_parts(w, d, n, false, false).has("just_poisoned"), "a Hexer by day has no such reason")
+	Evil.note_poisoned(w, f.a.id)
+	check(Evil.choose_kill_target(w) != f.a.id, "an Augur just poisoned is passed over like anyone else")
+	# Injected: a Hot that only this Augur could have had, and evil's Demon frame on someone else.
+	w.evil_plan["demon_frame"] = n.id
+	w.evil_plan["augur_target"] = f.a.id
+	check(Evil.augur_target(w) == f.a.id and Evil.choose_kill_target(w) == f.a.id, "but not one the Demon has worked out")
+	w.evil_plan["augur_target"] = ""
 	# A claimed Veteran, the only one worth going for: the Poisoner breaks its gift first, unasked.
 	var v = w.living_good().filter(func(m): return m != f.a and m != n)[0]
 	v.role = "veteran"   # injected: the deal may hold none
 	FixtureSeeds.inject_claim(v, "veteran")
-	# Injected: everyone else was just poisoned, so the Veteran is the one the Demon would go for.
-	for m in w.living_good():
-		if m != v:
-			Evil.note_poisoned(w, m.id)
+	Evil.add_intel(w, d, "threat", v.id, 6.0, "test")   # injected: the one the Demon most wants dead
 	check(Evil._veteran_to_break(w) == v.id, "the Poisoner breaks their gift first, unasked")
-	# A Hexer's victim is drawn from its hexed place, never chosen: nothing to settle, unless a Brute hunts for it
+	# A Hexer's victim is drawn from its hexed place, never chosen: nothing to settle, unless a Maniac hunts for it
 	# (Codex on #1404). Injected: the Demon's and a Minion's roles.
 	var was: String = d.role
 	d.role = "daykiller"
 	check(Evil._veteran_to_break(w) == "", "but not for a Hexer, which doesn't choose whom it kills")
 	var mn = w.evil_team().filter(func(m): return m != d)[0]
 	var mn_was: String = mn.role
-	mn.role = "brute"
-	check(Evil._veteran_to_break(w) == v.id, "unless a Brute hunts in its place")
+	mn.role = "maniac"
+	check(Evil._veteran_to_break(w) == v.id, "unless a Maniac hunts in its place")
 	mn.role = mn_was
 	d.role = was
 	var before: Dictionary = Evil.kill_parts(w, d, v, false)
 	Evil.note_poisoned(w, v.id)
 	var after: Dictionary = Evil.kill_parts(w, d, v, false)
-	check(before.has("veteran_first_attack_wasted") and after.has("veteran_with_poison") and not after.has("just_poisoned"), "a suspected Veteran is worth attacking once poisoned tonight, and isn't leaned away from")
+	check(before.has("veteran_first_attack_wasted") and after.has("veteran_with_poison") and Evil.choose_kill_target(w) == v.id, "a suspected Veteran poisoned tonight is worth attacking, and isn't passed over")
 
 func _evening_hot() -> void:
 	var f: Dictionary = _night()

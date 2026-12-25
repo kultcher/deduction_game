@@ -106,6 +106,7 @@ var town_hall_day: int = -1
 var _town_hall_rng: RandomNumberGenerator = null
 var storyteller = null           # the Storyteller during play (sim/storyteller.gd), made at setup
 var storyteller_setting: String = "balanced"  # the player's Storyteller setting (Storyteller.SETTINGS), fixed for the case
+var good_lies: bool = false      # good people may lie about their gift, and anyone may take a claim back (Michael, Dec 24); fixed for the case
 var player_ward = ""
 var ward_saves: Array = [] # Player-only aftermath, recorded only when their sigil stops an attack.
 var ward_nights: Dictionary = {} # night -> the NPC the Demonologist warded (its thanks at the next meeting)

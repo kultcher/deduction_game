@@ -53,21 +53,21 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   8. Storyteller/director and solvability check
 - [Release readiness](#release-readiness)
   1. Platforms and resolution
-  2. Conversation option buttons overflow at 1280×800 *
-  3. Top bar and right-hand column run off the screen at 1280×800 and 150%
-  4. Music licences: check before release
-  5. Mid-case save and resume
-  6. Remaining sound effects
-  7. Character voice sounds
-  8. Shrinking the assets
-  9. Sharp UI plaques at 1440p and 4K
-  10. Architecture cleanup
+  2. Top bar and right-hand column run off the screen at 1280×800 and 150%
+  3. Music licences: check before release
+  4. Mid-case save and resume
+  5. Remaining sound effects
+  6. Character voice sounds
+  7. Shrinking the assets
+  8. Sharp UI plaques at 1440p and 4K
+  9. Architecture cleanup
 - [5. From the Nov 13 playtest triage (moved Nov 16)](#5-from-the-nov-13-playtest-triage-moved-nov-16)
   1. An NPC defender's challenge isn't stored as a case
 - [6. The connections model: open items](#6-the-connections-model-open-items)
   1. Evil's invented content that echoes a public claim shouldn't count as a lucky hit
   2. A lying Medium's account still counts as evidence
   3. A false role counted twice
+  4. Are NPCs harder to fool than they should be?
 
 Tags: **[decided]** = direction agreed, ready to build; **[open]** = path not chosen yet;
 **[watch]** = no change, keep an eye on it; **[tentative]** = proposal for later design or
@@ -140,38 +140,53 @@ Each item goes to Michael through Seneschal before it's built, since some still 
 
    Owner **Herald**. In progress. `[decided: direction]`
 
-5. **The Maniac (was the Brute)** (merged by Michael, Dec 11). **No longer held (Michael, Dec 24).** The items below predate the rename.
+5. **The Maniac (was the Brute)** (merged by Michael, Dec 11). **No longer held (Michael, Dec 24).**
 
    **Decided (Michael, Dec 24):**
-   - **Renamed the Maniac.**
-   - **Never on a script with the Scion.**
-   - **It needs a mechanism like the Scion's handoff** in the trace solver and the judge.
+   - **Renamed the Maniac.** Built (#1440).
+   - **Never on a script with the Scion.** Built (#1440): dynamic scripts hold to it, and a custom script with both can't be used.
+   - **Its purpose:** "Scion covers for a Demon who gets caught early, Maniac covers the Demon early by looking like the Demon."
+   - **Where:** dynamic and custom scripts for now, in the end with any Demon.
+   - **Killing:** it always kills like the ordinary Demon, with a much more random choice of victim. The real Demon's own rules start the night the
+     Maniac is executed. On a night the bell tolls, the Demon hunts instead.
+   - **Bluffs:** the Demon keeps the walking bluff if it walks; a Hexer prefers bluffs that don't.
+   - **No faked quiet nights.** Passers can leave a third trace.
+   - **Approved to build:** Lantern's plan for the judge ([maniac_judge.md](docs/design/maniac_judge.md)) and Quill's for the trace solver
+     ([maniac_traces.md](docs/design/maniac_traces.md)). Michael's answers to them:
+     - it goes only with the Demons the judge is ready for, in Lantern's order;
+     - the solver doesn't say that three traces mean the Maniac. The manual says "The Maniac always leaves two";
+     - townsfolk use the number of traces once they've been told it;
+     - start with the script's own odds;
+     - it may kill someone just poisoned;
+     - the message shown when a script has both the Maniac and the Scion is approved as written.
+   - **Still open:** a value for how random its choice of victim is, and whether evil should cover for the Maniac.
 
-   Owners: **Quill** (the rename, the script rule and the trace solver) and **Lantern** (the judge, the hunts and kill scoring), both
-   planning. Seneschal is putting the remaining questions to Michael. `[decided: direction]`
+   Owners: **Quill** (the rename, the script rule and the trace solver) and **Lantern** (the judge, the hunts and kill scoring), with
+   **Beadle** (the kill) and **Herald** (the panel). `[decided]`
 
-   - **Brute kills scored as hexes on custom scripts.** **[later]**
+   - **Maniac kills scored as hexes on custom scripts.** **[later]**
 
-   - **The Brute's hunts in the movement model** (Codex on #737; Lantern's proposal, Michael
-     made it open, Dec 4). The judge has no Brute handling: a Brute's kill is recorded as a
+   - **The Maniac's hunts in the movement model** (Codex on #737; Lantern's proposal, Michael
+     made it open, Dec 4). The judge has no Maniac handling: a Maniac's kill is recorded as a
      `demon_death`, and `LiveActivity.demon_visits` reads it as the Demon walking to the
-     victim, on every script. Sightings on the Brute's route then point at the Demon, though the
+     victim, on every script. Sightings on the Maniac's route then point at the Demon, though the
      Demon stayed home. With a Breathstealer on the script, the marked victim's delayed death is
-     skipped but the Brute's victim is still read as the Breathstealer's visit. No golden seed
-     deals a Brute. The fix: a Brute hunt night as a walk of its own, possible only for the
-     Brute's holder. Owner Lantern. **[open]**
+     skipped but the Maniac's victim is still read as the Breathstealer's visit. No golden seed
+     deals a Maniac. The fix: a Maniac hunt night as a walk of its own, possible only for the
+     Maniac's holder. Owner Lantern. **[open]**
 
-   - **Trace solver: let a scene hold two killer traces (Brute)** (Michael, Dec 6, via Seneschal).
-     Today the player can pick only one trace a night. A Brute kill that leaves two killer traces at
+   - **Trace solver: let a scene hold two killer traces (Maniac)** (Michael, Dec 6, via Seneschal).
+     Today the player can pick only one trace a night. A Maniac kill that leaves two killer traces at
      one scene can't be represented, and the tooltip calls the second trace a passer's. Low priority
-     while the Brute is experimental.
+     while the Maniac is experimental.
 
      Owners: **Quill** (evidence), with **Herald** (the Workshop panel).
 
      [open]
 
-6. **Good NPCs lie tactically** (Michael moved it to Priority, Dec 24). **Nothing is cleared to build.** Claude-Vicar leads the design with
-   Beadle and Lantern: [docs/design/good_lies.md](docs/design/good_lies.md).
+6. **Good NPCs lie tactically** (Michael moved it to Priority, Dec 24). **Approved to build (Michael, Dec 24)** in the design
+   note's order, taking back a claim first: [docs/design/good_lies.md](docs/design/good_lies.md). Owners **Beadle** and **Lantern**, with **Herald** (the switch and
+   wording). `[decided]`
 
    **Michael's plan (Dec 24):** two reasons, baiting and safety, gated by Confidence.
    - **Baiting,** mostly the Veteran for now: claim a role the Demon most wants dead, to be attacked.
@@ -179,6 +194,8 @@ Each item goes to Michael through Seneschal before it's built, since some still 
      true role later.
    - **To work out:** taking a claim back, for good and evil; how the Demon tells truth, bait and hiding apart; sharing the true role
      in private; what else this changes.
+   - **One switch for all of it,** off by default, on the New Case screen. It stays hidden from players until safety lies are in.
+   - **One change of claim a game each.** Shielding a friend is left out for now.
 
    The earlier item, as it stood:
 
@@ -408,16 +425,9 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
     - a first run on a screen 800 px tall or less starts at 125% UI scale (#1118);
     - Settings shows the scale as "100% (Standard)" (#1120).
 
-    **Left:** the check on Windows itself. See also "Conversation option buttons overflow at
-    1280×800", the next item.
+    **Left:** the check on Windows itself.
 
   [decided: direction]
-- **Conversation option buttons overflow at 1280×800** (Michael accepted, Dec 19). On the Steam
-  Deck's resolution, the conversation's option buttons ("Offer…", "Present a card…") run past the
-  right edge of the panel. It's already like that on main; Limner spotted it while building #1126.
-  **Rechecked Dec 24 (Herald):** it still happens, but only at 125% scale, the Deck's default. "Present a card…" is cut
-  off, and the button beside "Ask about [someone]'s gift…" is almost hidden. At 100% everything fits.
-  **Cleared to build (Michael, Dec 24).** In progress. Related: "Platforms and resolution", above. Owner **Herald**. `[decided]`
 - **Top bar and right-hand column run off the screen at 1280×800 and 150%** (Michael accepted, Dec 24, through Seneschal). The
   "More" button and the profile's Confidence pickers are cut off at the right edge. At 125%, the default there, everything
   fits. Low priority. Owner **Herald**. `[open]`
@@ -512,6 +522,11 @@ From the belief-model doc's open items (`docs/belief_model.md`), as of Nov 16.
   Surveyor, suspects Isolde, who claims the same gift, at 70%. Once a case against Isolde makes Fenwick think it through,
   that falls to 48%. Measure how common it is first. Fixing it would make people less harsh on someone claiming their gift.
   Owner **Lantern**. `[open]`
+
+- **Are NPCs harder to fool than they should be?** (Michael accepted, Dec 24.) An investigation told as a story: follow how suspicion shifts over several
+  days, especially of people at zero suspicion, and judge whether NPCs are still a bit harder to fool than they should be. Start
+  from Lantern's Dec 24 measurement of the zero floor (about 100 ten-person games), including the few replies that agree when
+  nothing moved. Not a priority. Owner **Lantern**. `[open]`
 
 ## Closed
 

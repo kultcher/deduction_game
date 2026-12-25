@@ -50,9 +50,9 @@ func _warden_case() -> Dictionary:
 	var pick := func(g):
 		var w = g.w
 		var wd = w.living_with_role("warden")
-		# No Brute (a hunting Brute kills in the Breathstealer's place) and no Poisoner (a poisoned
+		# No Maniac (a hunting Maniac kills in the Breathstealer's place) and no Poisoner (a poisoned
 		# Warden's guard does nothing): the guard has to be the only thing standing in the way.
-		if wd == null or wd.is_evil() or str(wd.secret_mod) != "" or wd.breath_doom_night == 0 or w.living_with_role("brute") != null or w.living_with_role("poisoner") != null:
+		if wd == null or wd.is_evil() or str(wd.secret_mod) != "" or wd.breath_doom_night == 0 or w.living_with_role("maniac") != null or w.living_with_role("poisoner") != null:
 			return {}
 		var wards: Array = w.living_good().filter(func(n): return n != wd and n.role != "veteran" and n.breath_doom_night != 0)
 		return {"warden": wd.id, "ward": wards[0].id} if not wards.is_empty() else {}
@@ -102,14 +102,14 @@ func _warden_credit() -> void:
 	var k0: String = str(wd.warden_saves.keys()[0])
 	var fact: Dictionary = C.role_def("warden").guard_fact(w, wd, int(k0), str(wd.warden_saves[k0]["target"]), func(b): return C.block_name(b))
 	check(str(fact.get("text", "")).contains("Nobody died the night after"), "its save card says the quiet night was the night after the guard (%s)" % fact.get("text", ""))
-	# A night a Brute hunted instead credits that night's own guard: its card keeps "that night",
+	# A night a Maniac hunted instead credits that night's own guard: its card keeps "that night",
 	# whatever the Demon's role (Codex on #874). The save records its quiet night.
 	var sv0: Dictionary = wd.warden_saves[k0].duplicate()
 	wd.warden_saves[k0]["quiet"] = int(k0)
 	var fact_b: Dictionary = C.role_def("warden").guard_fact(w, wd, int(k0), str(wd.warden_saves[k0]["target"]), func(b): return C.block_name(b))
-	check(str(fact_b.get("text", "")).contains("Nobody died that night"), "a save whose quiet night is its own guard night (a Brute's hunt) keeps 'that night' (%s)" % fact_b.get("text", ""))
+	check(str(fact_b.get("text", "")).contains("Nobody died that night"), "a save whose quiet night is its own guard night (a Maniac's hunt) keeps 'that night' (%s)" % fact_b.get("text", ""))
 	wd.warden_saves[k0] = sv0
-	# A guard already credited isn't credited again (a Brute's quiet night, then a delayed one that
+	# A guard already credited isn't credited again (a Maniac's quiet night, then a delayed one that
 	# speaks to the same guard): no second trust bonus, the save unchanged (Codex on #874).
 	var prot: String = str(wd.warden_saves[k0]["target"])
 	var trust_before: float = float(wd.npc_trust.get(prot, 0.5))

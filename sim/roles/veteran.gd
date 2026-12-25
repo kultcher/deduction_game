@@ -22,7 +22,7 @@ func _init() -> void:
 
 
 func gift_live_tonight(_w, _n) -> bool:
-	return false # only worth it as part of an attack (see poison_for_kill)
+	return false # only worth it as part of an attack (see Evil._veteran_to_break)
 
 
 ## A Veteran's "reading" is surviving the Demon's attack: nothing poisons or deludes it, so it never
@@ -58,7 +58,7 @@ func generate_bluff_reading(w, n, plan: Dictionary, _s: String, _mate, _asked: A
 func on_survive_attack(w, v) -> void:
 	v.vet_used = true
 	# Where the attacker came from: its home block, where it set out (Michael, Dec 8). The same for
-	# the Demon, a Brute hunting in its place, and a Hexer, which kills from where it sleeps.
+	# the Demon, a Maniac hunting in its place, and a Hexer, which kills from where it sleeps.
 	var killer = w.night_killer()
 	var from: String = killer.home_block if killer != null else v.home_block
 	w._add_info(v, {

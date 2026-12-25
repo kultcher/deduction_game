@@ -30,28 +30,27 @@ func resolve_night() -> void:
 	if sexton and not sexton.is_evil() and not first:
 		C.role_def("sexton").try_toll(self, sexton, Mind)
 
-	var brute = living_with_role("brute")
-	var brute_active: bool = (brute != null and brute.alive and not brute.gift_broken() and not is_minion_suppressed())
+	var maniac = living_with_role("maniac")
+	var maniac_active: bool = (maniac != null and maniac.alive and not maniac.gift_broken() and not is_minion_suppressed())
 
-	# With an Augur on the script (dealt or not: evil doesn't know), the Poisoner strikes first, then the Augur
-	# learns how close it came to evil that day, then the Demon chooses, so tonight's poison can break the
-	# reading and the Demon still hears of a Hot in time (Michael, Dec 23; docs/roles/augur.md).
+	# The Poisoner strikes first, on every script and every night, then the Augur learns how close it came to evil that
+	# day, then the Demon chooses (Michael, Dec 23 and 24; the official night order, DESIGN.md "Night order"). So tonight's
+	# poison can break the Augur's reading, the Demon still hears of a Hot in time, and it passes over whoever was poisoned
+	# (Evil.choose_kill_target) where the Poisoner used to steer around its victim.
 	var poisoner = living_with_role("poisoner")
 	var poison_t = ""
-	var poison_first: bool = poison_comes_first()
-	if poison_first:
-		if poisoner != null:
-			poison_t = _poison_choice("")
-			_land_poison(poisoner, poison_t)
-		var augur = living_with_role("augur")
-		if augur != null:
-			C.role_def("augur").run_night_start(self, augur, Mind)
+	if poisoner != null:
+		poison_t = _poison_choice()
+		_land_poison(poisoner, poison_t)
+	var augur = living_with_role("augur")
+	if augur != null:
+		C.role_def("augur").run_night_start(self, augur, Mind)
 
 	var kill_t = ""
 	# A Hexer (day-killing demon) kills from today's hex, without walking, unless an active
-	# Brute hunts in its place. A delayed Demon (Breathstealer) visits from Night 0 onward.
-	var hexer_kills: bool = C.is_day_demon(demon().role) and not brute_active
-	var delayed_demon: bool = demon() != null and C.is_delayed_demon(demon().role) and not brute_active
+	# Maniac hunts in its place. A delayed Demon (Breathstealer) visits from Night 0 onward.
+	var hexer_kills: bool = C.is_day_demon(demon().role) and not maniac_active
+	var delayed_demon: bool = demon() != null and C.is_delayed_demon(demon().role) and not maniac_active
 	if (not first or delayed_demon) and demon() != null and demon().alive:
 		kill_t = C.role_def(demon().role).night_victim(self, demon()) if hexer_kills else Evil.choose_kill_target(self)
 		var s_kill: String = ScriptedCase.night_choice(self, "kills")
@@ -59,16 +58,9 @@ func resolve_night() -> void:
 			kill_t = s_kill
 	# A faked quiet night (Michael, Dec 22; smarter evil 3.4): behind a teammate's (or its own) Warden
 	# or Veteran bluff, the Demon walks to a dead soul's home instead, and nobody dies.
-	var feint_t: String = Evil.fake_quiet_target(self, kill_t) if kill_t != "" and not first and not brute_active and ScriptedCase.night_choice(self, "kills") == "" else ""
-	var spared: String = kill_t
+	var feint_t: String = Evil.fake_quiet_target(self, kill_t, poison_t) if kill_t != "" and not first and not maniac_active and ScriptedCase.night_choice(self, "kills") == "" else ""
 	if feint_t != "":
 		kill_t = ""
-	if poisoner != null and not poison_first:
-		poison_t = _poison_choice(kill_t)
-	if feint_t != "":
-		feint_t = Evil.settle_fake_quiet(self, poison_t)
-		if feint_t == "":
-			kill_t = spared
 	var warden = living_with_role("warden")
 	var warden_t = ""
 	if warden and not warden.is_evil():
@@ -107,10 +99,7 @@ func resolve_night() -> void:
 	if confessor and not confessor.is_evil() and not first:
 		confessor_t = _confessor_choice(confessor)
 
-	_night_movement(poison_t, kill_t, watch, watch_block, warden, warden_t, medium, medium_t, lamp, confessor, confessor_t, brute, brute_active, feint_t)
-
-	if not poison_first:
-		_land_poison(poisoner, poison_t)
+	_night_movement(poison_t, kill_t, watch, watch_block, warden, warden_t, medium, medium_t, lamp, confessor, confessor_t, maniac, maniac_active, feint_t)
 
 	var protected = {}
 	if warden_t != "":
@@ -137,14 +126,14 @@ func resolve_night() -> void:
 	var was_defer: bool = defer_beliefs
 	defer_beliefs = true
 	# A mark dies the night after the visit even if the Breathstealer has since been hanged (and a
-	# Scion took over) or a Brute hunts tonight (Michael, Dec 4): the doom was sealed at the visit.
+	# Scion took over) or a Maniac hunts tonight (Michael, Dec 4): the doom was sealed at the visit.
 	if not first:
 		for prev_v in living().duplicate():
 			if prev_v.breath_doom_night == day - 1:
 				prev_v.breath_doom_night = -1
 				prev_v.silenced = false
 				# The scene is the visitor's, from the night of the visit, not tonight's killer's (a
-				# Brute hunting, or a Scion who took over): the death comes from that walk (Codex on #734).
+				# Maniac hunting, or a Scion who took over): the death comes from that walk (Codex on #734).
 				var visit: Dictionary = breath_visitors.get(prev_v.id, {})
 				_kill(prev_v, by_id.get(str(visit.get("by", "")), null), int(visit.get("night", -1)))
 	var kill_outcome = ""
@@ -176,7 +165,7 @@ func resolve_night() -> void:
 
 	if day >= 1 and deaths_last_night.is_empty():
 		# Which guard the quiet night speaks to: last night's under the delayed Demon, tonight's
-		# otherwise (a Brute hunting in its place included). Recorded per night, so testimony and
+		# otherwise (a Maniac hunting in its place included). Recorded per night, so testimony and
 		# evil's made-up saves follow each night's own timing (Codex on #874).
 		_quiet_night(day - 1 if delayed_demon else day)
 		if delayed_demon:
@@ -200,15 +189,10 @@ func resolve_night() -> void:
 	snapshot("night_end")
 	_check_parity()
 
-## Whether the Poisoner strikes before the Demon chooses its kill: from the second night, with an Augur on
-## the script (resolve_night).
-func poison_comes_first() -> bool:
-	return day > 0 and case_script != null and "augur" in case_script.town
-
-## Whom the Poisoner goes for tonight (`kill_t`: the Demon's target, "" when that isn't chosen yet).
-func _poison_choice(kill_t: String) -> String:
+## Whom the Poisoner goes for tonight.
+func _poison_choice() -> String:
 	var s_poison: String = ScriptedCase.night_choice(self, "poison")
-	var target: String = Evil.choose_poison_target(self, kill_t)
+	var target: String = Evil.choose_poison_target(self)
 	return s_poison if s_poison != "" and by_id.has(s_poison) else target
 
 func _land_poison(poisoner, poison_t: String) -> void:
@@ -292,7 +276,7 @@ func reweigh_warden_credit_for_ward(warden, night: int, card_kind: String, ward_
 
 ## Under the delayed Demon a quiet night means last night's visit failed: the guard that earns the
 ## credit is last night's, at last night's door (#804; Steward Dec 7 A2). Not a guard already
-## credited: a Brute's hunt that night credited it the same night, and its trust and telling
+## credited: a Maniac's hunt that night credited it the same night, and its trust and telling
 ## aren't repeated (Codex on #874).
 func credit_last_night_guard(warden) -> void:
 	if warden == null or demon() == null or not demon().alive:
@@ -346,7 +330,7 @@ func _quiet_night(credits_night: int = -1) -> void:
 			Mind.ledger_hear(self, l, "quiet:%d>%s" % [day, pc["who"]], [], 1.0, [pc["who"], -1, "report"], {"kind": "quiet_night", "night": day, "claimant": pc["who"], "role": pc["role"]})
 
 func _night_movement(poison_t: String, kill_t: String, watch, watch_block: String, warden = null, warden_t: String = "",
-		medium = null, medium_t: String = "", lamp = null, confessor = null, confessor_t: String = "", brute = null, brute_active: bool = false, feint_t: String = "") -> void:
+		medium = null, medium_t: String = "", lamp = null, confessor = null, confessor_t: String = "", maniac = null, maniac_active: bool = false, feint_t: String = "") -> void:
 	night_walkers = []
 	changeling_id = ""
 	changeling_face = ""
@@ -356,8 +340,8 @@ func _night_movement(poison_t: String, kill_t: String, watch, watch_block: Strin
 		n.night_path = []
 		n.loc = "home"
 	if kill_t != "":
-		if brute_active and brute != null:
-			_walk(brute, by_id[kill_t].home_block, "hunting %s (as Brute)" % by_id[kill_t].name)
+		if maniac_active and maniac != null:
+			_walk(maniac, by_id[kill_t].home_block, "hunting %s (as Maniac)" % by_id[kill_t].name)
 		elif not C.is_day_demon(demon().role):
 			_walk(demon(), by_id[kill_t].home_block, "hunting %s" % by_id[kill_t].name)
 		# (A Hexer kills from where it sleeps: no walk, never seen in the streets.)
@@ -760,12 +744,12 @@ func build_actor_trace(actor, v, slot: int = 0) -> Dictionary:
 		_:
 			return _build_locations_trace(actor, v, slot, used_keys, prev_loc_sets)
 
-## Who hunts tonight: an active Brute (alive, unbroken, not under the Sexton's bell)
+## Who hunts tonight: an active Maniac (alive, unbroken, not under the Sexton's bell)
 ## hunts in the Demon's place; otherwise the Demon.
 func night_killer():
-	var brute = living_with_role("brute")
-	if brute != null and C.role_def("brute").is_active_hunter(self, brute):
-		return brute
+	var maniac = living_with_role("maniac")
+	if maniac != null and C.role_def("maniac").is_active_hunter(self, maniac):
+		return maniac
 	return demon()
 
 ## `by` and `trace_night`: a delayed death's scene, read from the visitor's walk on the visit
@@ -777,7 +761,7 @@ func _kill(v, by = null, trace_night: int = -1) -> void:
 	v.loc = "dead"
 	deaths_last_night.append(v.id)
 	var killer = by if by != null else night_killer()
-	var brute_killed: bool = killer.role == "brute"
+	var maniac_killed: bool = killer.role == "maniac"
 	var tn: int = trace_night if trace_night >= 0 else day
 	var ev_loc: String = killer.history.get(time_key(tn, C.EVENING), "home:" + killer.home_block)
 	var true_block: String = loc_block(ev_loc)
@@ -793,10 +777,10 @@ func _kill(v, by = null, trace_night: int = -1) -> void:
 	var traces: Array = [killer_trace]
 	var passer_actor_id: String = ""
 	var passers: Array = []
-	if brute_killed:
-		var brute_second_trace: Dictionary = build_actor_trace(killer, v, 1)
-		case_traces.append(brute_second_trace.duplicate(true))
-		traces.append(brute_second_trace)
+	if maniac_killed:
+		var maniac_second_trace: Dictionary = build_actor_trace(killer, v, 1)
+		case_traces.append(maniac_second_trace.duplicate(true))
+		traces.append(maniac_second_trace)
 	else:
 		# A passer's trace is tonight's walk; a delayed death's scene speaks of the visit night,
 		# whose walkers aren't kept, so it gets none (one crossing night per scene; Codex on #804).

@@ -43,10 +43,22 @@ town's side in place of evil's.
 - **It ignores a sighting of evil told to the whole town.**
 - **What it hears in private counts just as it would in public,** no more and no less (Dec 23). Told a gift in private, it
   weighs that gift as if it had been claimed before the town. Told a suspicion, a sighting or a reading in private, it
-  ignores it, as it does in public. The same goes for the Demon's kill, by the Demon's own list.
+  ignores it, as it does in public. The same goes for the Demon's kill, by the Demon's own list. The rule is only about whom to
+  target. **Where someone's private claim and public claim differ, evil goes by the private one** (Dec 24; not built).
 - **It can keep a strong gift poisoned instead of having it killed** (Dec 20). A living Seer who misleads is worth
   more to evil than a dead one.
   This covers a Night Watch and a Confessor too (Dec 23), as well as a Seer, Dowser or Magistrate.
+
+## Working with the Demon
+
+*Michael, Dec 24. Not built, except where it says so.*
+
+- **The Demon passes over whoever was just poisoned,** unless its only other choice is someone it expects to survive (being built, #1436).
+- **When the two have talked, they choose their targets together.** For example, they kill the Warden and poison an information role, or poison the
+  Warden and kill the Seer.
+- **Once evil learns of a Veteran, poisoning and killing them on one night is a priority,** so the Veteran doesn't reach the final
+  three or four.
+- **It leans away from people it has learned are tied to the Hexer's cursed place,** if the Hexer has told it.
 
 ## What the town can work out
 
@@ -73,23 +85,29 @@ town's side in place of evil's.
 
 ## The order of the night
 
-The official order for every script is in [DESIGN.md](../../DESIGN.md#time), under "Night order" (Michael, Dec 24). There the
-Poisoner strikes third, before the Demon chooses. That's built only for scripts with an Augur. On the others, it still goes:
+The official order is in [DESIGN.md](../../DESIGN.md#time), under "Night order" (Michael, Dec 24). It's the same on every script. For
+the Poisoner:
 
 1. Last night's poison wears off.
 2. The Sexton may toll the bell.
-3. The Demon chooses its victim, then the Poisoner chooses its own.
-4. Everyone walks. The Poisoner goes to its victim's block, and can be seen on its way like anyone else. **If the
-   Confessor calls someone who is walking anyway, they go to the Confessor's meeting place first,** then carry on with
-   their usual walk. That includes the Poisoner.
-5. The poison lands, unless the bell holds. The Poisoner still walks under the bell.
+3. **The Poisoner chooses and strikes,** unless the bell holds. It doesn't know whom the Demon will choose.
+4. The Demon chooses its victim, and passes over whoever was just poisoned (see below).
+5. Everyone walks. The Poisoner goes to its victim's block, and can be seen on its way like anyone else. It still walks
+   under the bell. **If the Confessor calls someone who is walking anyway, they go to the Confessor's meeting place first,**
+   then carry on with their usual walk. That includes the Poisoner.
 6. The Warden's guard goes up. A Warden poisoned tonight guards nothing.
 7. The night's readings come in, and then the kill.
 
+**The Demon can still kill the person just poisoned** when:
+- they're a suspected Veteran who hasn't been attacked: the two agree beforehand that the Poisoner breaks the gift and the Demon kills them;
+- they're an Augur the Demon has worked out (Michael, Dec 23);
+- nobody else is left to kill, or the only others are people it expects to survive (Michael, Dec 24): an unattacked Veteran, or someone
+  the Demonologist promised to ward;
+- the Demon is a Hexer, whose victim is drawn from its hexed place.
+
 **A few gifts work differently:**
 - **Dowser and Martyr:** a day gift, or a Martyr's save at the next hanging, is broken by the night before.
-- **Augur:** its gift is learning at night, so it's broken by that same night's poison (Dec 23). With an Augur
-  on the script the Poisoner strikes before the Demon chooses, not after ([augur.md](augur.md)).
+- **Augur:** its gift is learning at night, so it's broken by that same night's poison (Dec 23; [augur.md](augur.md)).
 - **Sexton:** poison can't touch the bell, because it wears off before the bell is tolled.
 - **Registrar:** its list of three roles is always sound. Only the checks it makes later can be broken.
 
@@ -120,7 +138,7 @@ reading told in private counts as a claim of its gift. It assumes a gift it hasn
 | That gift can point at evil: Seer, Augur, Dowser, Confessor, Night Watch | 1.0 more; Registrar 0.75 more |
 | They claim the Warden | 3.0 |
 | They claim the Sexton | 2.0, but always in the last group |
-| They're a likely Warden, and the Demon has a victim tonight | 2.5 if the victim claims an information gift, otherwise 1.2 |
+| They're a likely Warden, from the second night on | 1.2 |
 | Luck | 0 to 1.5 |
 
 **On the first night** it knows nothing, so it's luck alone.
@@ -187,7 +205,7 @@ kill.
 |---|---|---|
 | `Evil.KILL_INFO_CLAIM`, `KILL_IDENTIFIER_BONUS` | 3.0, 1.0 | An information gift, and one that can point at evil |
 | `Evil.KILL_CLAIM_BY_ROLE` | see above | The gifts worth something else |
-| `Evil.POISON_WARDEN_INFO`, `POISON_WARDEN_OTHER` | 2.5, 1.2 | A likely Warden in the way of tonight's kill |
+| `Evil.POISON_WARDEN_OTHER` | 1.2 | A likely Warden, who could be in the way of tonight's kill |
 | `Evil.POISON_NOISE` | 1.5 | Luck |
 | `Evil.POISON_KEEP_CHANCE`, `POISON_KEEP_MIN_CLEARS`, `POISON_KEEP_BONUS` | 0.5, 2, 4.0 | Keeping someone poisoned |
 | `Evil.KILL_KEEP_POISONED` | −8.0 | How far the Demon spares them |
@@ -201,11 +219,11 @@ kill.
 
 # Part 3. Where they differ
 
-| | Should | Does today | Who |
-|---|---|---|---|
-| 6 | The Poisoner chooses before the Demon, on every script, and the Demon avoids killing whoever it chose (Dec 24: "We can just invert who steers around who"). | Built in part. With an Augur on the script, the Poisoner goes first and the Demon only leans away, by 4 (#1404). On the rest, the Demon chooses first, and the Poisoner is told whom it will kill and picks someone else. | Beadle |
+Nothing is open.
 
 *Rows 1 and 2, on town-wide sightings and sparing someone kept poisoned, are built (#1300). So is row 3, on what evil hears in
 private (Dec 24, #1380), and row 4, on keeping a Night Watch or a Confessor poisoned (Dec 24).*
+
+*Row 6, on the Poisoner choosing first and the Demon avoiding its victim, is built for every script (Michael, Dec 24).*
 
 *Row 5, on whether its bluff should favour a gift that walks: nothing changes (Michael, Dec 23).*

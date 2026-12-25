@@ -58,6 +58,7 @@ test_contest_batch_parity
 test_contextual_option_badge
 test_control_flow
 test_conversation_nights
+test_conversation_options_fit
 test_credibility_disagreement
 test_credits_panel
 test_cs_tuning_parity
@@ -108,6 +109,7 @@ test_framed_plea
 test_frameless_bluffs
 test_gift_doubt
 test_gift_doubt_good
+test_good_lies_switch
 test_gossip_offer
 test_gossip_tiers
 test_gravedigger_bluff
@@ -152,6 +154,7 @@ test_log_jump_headlines
 test_lookout_stayed_home
 test_lost_thread
 test_main_view_ui
+test_maniac_traces
 test_map_graveyard
 test_map_lighting
 test_map_return
@@ -182,6 +185,7 @@ test_needed_outline
 test_new_case_memory
 test_new_case_scripts
 test_night0_fake_sightings
+test_night_order
 test_nightwatch_same_face
 test_nightwatch_whole_list
 test_no_secret_worlds
@@ -250,6 +254,7 @@ test_relay_bluff
 test_relay_challenge_menu
 test_relay_lie_attribution
 test_relayed_alibi
+test_renamed_roles
 test_repeat_answers
 test_response_bundles
 test_reveal_card

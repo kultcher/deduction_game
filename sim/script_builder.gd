@@ -51,7 +51,8 @@ static func build(opts: Dictionary = {}):
 
 ## A dynamic script: a semi-random 15 / 4 / 4 / 1-4 from every ready role.
 ##  1. Playtest marks first: `forced` roles go on the script and are always dealt;
-##     `include` roles go on the script. Both may break a cap (the editor will say).
+##     `include` roles go on the script. Both may break a cap (the editor will say), but never a jinx (Michael, Dec 24):
+##     of a jinxed pair, the forced one stays, or else the first.
 ##  2. The deal's guarantees, each with room to spare (ScriptDef.DRAW_RULES: the minimum
 ##     plus `spare` more where the roster has them), so the script never gives away which
 ##     roles were dealt.
@@ -69,6 +70,8 @@ static func dynamic(opts: Dictionary = {}):
 	s.demons = ["demon"] if "demon" in pool.demons and not "demon" in excluded else []
 	var forced: Array = opts.get("forced", [])
 	for id in opts.get("include", []) + forced:
+		if jinxed(id, s.minions + s.town + s.demons + s.secrets) or (not id in forced and jinxed(id, forced)):
+			continue
 		var side: String = _side_of(id, roster)  # marks may name experimental roles
 		if side != "" and not s.get(side).has(id) and not id in excluded:
 			s.get(side).append(id)
@@ -114,11 +117,15 @@ static func _drawable(pool: Dictionary, favoured: Array) -> Dictionary:
 	return out
 
 
+## Whether `id` can never share a script with one of `roles` (ScriptDef.JINXES).
+static func jinxed(id: String, roles: Array) -> bool:
+	return ScriptDef.JINXES.any(func(j): return id in j.roles and j.roles.any(func(r): return r != id and r in roles))
+
+
 ## Whether adding `id` keeps the script within every cap and jinx.
 static func allowed(s, side: String, id: String, caps: Dictionary = {}) -> bool:
-	for j in ScriptDef.JINXES:
-		if id in j.roles and j.roles.any(func(r): return r != id and s.has(r)):
-			return false
+	if jinxed(id, s.town + s.minions + s.demons + s.secrets):
+		return false
 	var tags: Array = ScriptDef.tags_of(id)
 	for rule in ScriptDef.SCRIPT_RULES:
 		if not rule.tag in tags or not side in rule.get("sides", ["town"]):
