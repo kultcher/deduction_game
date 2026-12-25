@@ -172,7 +172,8 @@ Each item goes to Michael through Seneschal before it's built, since some still 
    - **Maniac kills scored as hexes on custom scripts.** **[later]**
 
    - **The Maniac's hunts in the movement model** (Codex on #737; Lantern's proposal, Michael
-     made it open, Dec 4). The judge has no Maniac handling: a Maniac's kill is recorded as a
+     made it open, Dec 4). **Built for the ordinary Demon (Lantern, Dec 25); the others follow in Lantern's order, and until then no script
+     can pair it with them.** What it was: the judge had no Maniac handling: a Maniac's kill is recorded as a
      `demon_death`, and `LiveActivity.demon_visits` reads it as the Demon walking to the
      victim, on every script. Sightings on the Maniac's route then point at the Demon, though the
      Demon stayed home. With a Breathstealer on the script, the marked victim's delayed death is
