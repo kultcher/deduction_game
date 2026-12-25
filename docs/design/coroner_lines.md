@@ -111,7 +111,7 @@ voices. The role text is settled in `docs/roles/coroner.md`.
 ## Isolde
 
 - **a. Whom it chose.** "I chose Edda. I pray I never learn a thing from it. But if they die, I'll know which gifts reached them. Please, don't tell them."
-- **b. Won't say whom.** "Please don't ask me who. If the Demon knew, it would only turn to somebody else, and then I couldn't help either of them."
+- **b. Won't say whom.** "Please don't ask me who. If the Demon knew, it would only turn to somebody else, and I'd have learned nothing that could help anyone."
 - **c. The list, good.** "Edda was good. They didn't deserve this. These are the gifts that reached them: Seer, Warden, Poisoner."
 - **d. The list, evil.** "Edda was evil. I wish it weren't so. These are the gifts that reached them: Seer, Warden, Poisoner."
 - **e. Nothing on the list, good.** "Edda was good. They didn't deserve this. And no gift ever reached them, not even to help."
