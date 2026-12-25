@@ -13,6 +13,9 @@ const Withdrawn = preload("res://workshop/withdrawn_claims.gd")
 const Evidence = preload("res://workshop/live_evidence.gd")
 const Speech = preload("res://workshop/public_evidence.gd")
 const Gifts = preload("res://sim/gifts.gd")
+const Solver = preload("res://workshop/solver.gd")
+const CaseEval = preload("res://workshop/case_eval.gd")
+const Caches = preload("res://workshop/caches.gd")
 const Mind = preload("res://sim/mind.gd")
 
 var checks := 0
@@ -113,5 +116,23 @@ func _town() -> void:
 	print("  %s, whom it spoke %s: %.3f before, %.3f after" % [f.named, "against" if f.against else "for", before.with[f.named], after.without[f.named]])
 	check(after.with[f.x] > after.without[f.x] and after.with[f.x] < 0.999, "they look worse for it, not guilty")
 	check(not is_equal_approx(after.without[f.named], before.with[f.named]), "and whoever the reading spoke of is judged without it")
+	# The new gift may be one someone else has claimed (Michael, Dec 25): two claims of one gift, with the changer the likelier liar.
+	var rival: String = w.living().filter(func(n): return not n.id in [f.x, f.l])[0].id
+	var clash := func(taken_back: bool) -> Dictionary:
+		var cards: Array = [_c("w", Withdrawn.KIND, f.x, "", 2, {"was": "dowser", "now": "sexton"})] if taken_back else []
+		cards += [_c("old", "claim", f.x, "dowser", 1), _c("new", "claim", f.x, "sexton", 2), _c("theirs", "claim", rival, "sexton", 1)]
+		Withdrawn.apply(cards)
+		var v: Dictionary = view.duplicate(true)
+		v.cards = cards
+		v.world_options["roles"] = true
+		var q: Dictionary = Solver.empty_case()
+		q.cards = cards.map(func(c): return c.id)
+		q.conclusion = {"type": "evil", "target": f.x, "at": v.get("alignment_epoch", "")}
+		Caches.clear_all()
+		var r: Dictionary = CaseEval.evaluate(v, q)
+		return {"x": float(r.people[f.x].posterior), "rival": float(r.people[rival].posterior), "lone": float(r.people[f.x].prior)}
+	var c2: Dictionary = clash.call(true)
+	print("  changed to a gift someone else had claimed: %.3f evil, %.3f for the other, from %.3f" % [c2.x, c2.rival, c2.lone])
+	check(c2.x > c2.rival and c2.rival > c2.lone and c2.x < 0.999, "two people then claim one gift: both are suspected, the one who changed the more")
 	var deaf_after: Dictionary = Seeds.cards_effect(g, deaf, [f.x, f.named], no_card)
 	check(deaf_after.with == deaf_before.with, "someone who hasn't heard goes on as before")
