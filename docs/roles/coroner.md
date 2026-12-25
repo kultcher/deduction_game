@@ -125,7 +125,11 @@ A gift that's poisoned or Delusional on the morning it reads goes wrong like thi
   - if the killer is the only role on it, a wrong list keeps them and adds a false role beside them;
   - if nothing is on it, a wrong list just adds a false role;
   - a second killer is never added, since that would suggest a Maniac who may not exist.
-- **The alignment** can be wrong too.
+- **The alignment** can be wrong too. *(How often is proposed, from Quill:)*
+  - one roll covers the whole reading. Three times in four something is wrong: always the list, and about half of those times the alignment as well. Otherwise it's all true. With
+    separate rolls, nearly every broken reading would be wrong somewhere, and people could turn it round;
+  - it never says "evil" of someone the Demon killed or the town saw proven good (Michael's Dec 11 rule for the Gravedigger and Executor);
+  - leaning evil, it goes whichever way helps evil's lie.
 
 ## A Marked person
 
