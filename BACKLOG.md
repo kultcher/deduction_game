@@ -54,13 +54,14 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 - [Release readiness](#release-readiness)
   1. Platforms and resolution
   2. Conversation option buttons overflow at 1280×800 *
-  3. Music licences: check before release
-  4. Mid-case save and resume
-  5. Remaining sound effects
-  6. Character voice sounds
-  7. Shrinking the assets
-  8. Sharp UI plaques at 1440p and 4K
-  9. Architecture cleanup
+  3. Top bar and right-hand column run off the screen at 1280×800 and 150%
+  4. Music licences: check before release
+  5. Mid-case save and resume
+  6. Remaining sound effects
+  7. Character voice sounds
+  8. Shrinking the assets
+  9. Sharp UI plaques at 1440p and 4K
+  10. Architecture cleanup
 - [5. From the Nov 13 playtest triage (moved Nov 16)](#5-from-the-nov-13-playtest-triage-moved-nov-16)
   1. An NPC defender's challenge isn't stored as a case
 - [6. The connections model: open items](#6-the-connections-model-open-items)
@@ -117,10 +118,10 @@ Each item goes to Michael through Seneschal before it's built, since some still 
 
    **Decided and cleared to build (Michael, Dec 24).** It replaces the Dec 23 directions for Friendly, Balanced and Spiteful.
    - **The goal** is to help evil, by not giving it bluffs that a good role in play easily counters.
-   - **Every set** has at least one night-walking role, one ongoing-information role and one first-night role, as separate
-     bluffs. Any other is a wildcard. The first-night role may become a lean instead, "depending on the numbers"; Beadle is
-     counting both.
-   - **Lean away from the Lamplighter bluff when a Night Watch is in play** (about seven times less likely).
+   - **Every set** has at least one night-walking role and one ongoing-information role, as separate bluffs.
+   - **Lean towards a first-night role too** (+2.5), without requiring it, so that a 7-person town's three bluffs can still
+     include the Martyr, Veteran, Sexton, Gravedigger or Executor.
+   - **Lean away from the Lamplighter bluff when a Night Watch is in play** (-5, about seven times less likely).
    - **The same on every Storyteller setting,** with no promise that one can be caught.
    - **Design note:** [docs/design/tailored_bluffs.md](docs/design/tailored_bluffs.md), with what catches each bluff.
 
@@ -397,6 +398,9 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
   **Rechecked Dec 24 (Herald):** it still happens, but only at 125% scale, the Deck's default. "Present a card…" is cut
   off, and the button beside "Ask about [someone]'s gift…" is almost hidden. At 100% everything fits.
   **Cleared to build (Michael, Dec 24).** In progress. Related: "Platforms and resolution", above. Owner **Herald**. `[decided]`
+- **Top bar and right-hand column run off the screen at 1280×800 and 150%** (Michael accepted, Dec 24, through Seneschal). The
+  "More" button and the profile's Confidence pickers are cut off at the right edge. At 125%, the default there, everything
+  fits. Low priority. Owner **Herald**. `[open]`
 - **Music licences: check before release** (left from "Credits, licences and a visible version",
   closed Dec 20). The credits are finished (#1149, #1152), but the music licences (Scott Buckley,
   Alexander Nakarada, and the Google Flow track) weren't checked: the artists' sites are blocked

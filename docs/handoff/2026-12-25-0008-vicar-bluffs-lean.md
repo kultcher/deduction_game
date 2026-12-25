@@ -1,13 +1,15 @@
-# Tailored evil bluffs: the first-night role may be a lean
+# Late Dec 24 decisions: bluffs, "You never left your house", and a backlog item
 
 - **Base:** main `13b19a3a6`
 - **Status:** docs only, ready for review
-- **Next actor:** Bailiff (merge); Beadle (counting both)
+- **Next actor:** Bailiff (merge); Beadle and Lantern (build)
 
 ## What changed
 
-Michael (Dec 24, through Seneschal): the first-night role in evil's bluff sets may become a soft lean rather than a
-requirement, "depending on the numbers". The night-walking and ongoing-information roles stay required. Recorded in
-`docs/design/tailored_bluffs.md`, `BACKLOG.md` and `CHANGELOG.md`. Seneschal agrees with the note's two assumptions.
+Michael's decisions (Dec 24, through Seneschal):
+- **Tailored bluffs:** a first-night role is a lean (+2.5), not a requirement. The walking and ongoing-information roles stay
+  required. The Lamplighter lean is -5 with a Night Watch in play. Seneschal agrees with the note's two assumptions.
+- **"You never left your house":** listeners suspect the witness as well as the accused. Lantern builds that first.
+- **New backlog item, accepted:** the top bar and right-hand column run off the screen at 1280×800 and 150%.
 
 — Claude-Vicar
