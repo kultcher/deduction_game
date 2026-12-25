@@ -892,7 +892,7 @@ could have heard stay on the list (#1326).
 
 Evil can relay an invented reading from an unclaimed dead good soul it really spoke
 with. If it knew their private gift claim, it can invent a reading in that same gift for
-an unread night. Otherwise it chooses a plausible unclaimed gift, avoiding other gifts
+a night evil hasn't heard of. Otherwise it chooses a plausible unclaimed gift, avoiding other gifts
 known to be held by living good (including private claims) as well as public claims and
 evil bluffs. The ordinary invention must have been available by the last talk (#1425, #1461). A listener who got a conflicting reading
 for the same gift and night straight from the deceased keeps their own version and
@@ -902,12 +902,14 @@ Evil's public estimate of the town recognizes a fired Revenant curse as proof of
 executed soul's evil alignment, just as good villagers do (#1261).
 
 **Taking a claim back** is implemented for evil only behind the hidden, off-by-default
-Good townsfolk may lie switch. On hearing a withdrawal the listener stops using the
+Good townsfolk may lie switch. Each NPC can withdraw once per case, never while
+nominated or on the block. On hearing a withdrawal the listener stops using the
 original gift claim and every reading told under it, including relayed readings. The
 cards remain visible; the new claim counts afresh, and a listener who has not heard the
-withdrawal keeps the old account. The liar loses trust and gains suspicion, more when
-the old lie implicated or cleared someone or the new role explains an outing; they are
-not automatically certain evil. Good tactical lying is not yet in player-facing games
+withdrawal keeps the old account. The liar loses trust from good listeners who heard
+it, twice as much from those who acted on the lie. Separately, suspicion rises more if
+an old reading pointed at or cleared someone or the new gift explains an outing; the
+liar is not automatically certain evil. Good tactical lying is not yet in player-facing games
 (#1449, #1452, #1468).
 
 ### The night
@@ -990,8 +992,9 @@ The route inference uses the same alternatives. A broken or lying Warden's repor
 is handled by the usual doubt. No extra credit just for the first quiet night (#1270).
 
 **The Poisoner** goes to someone its poison can't hurt tonight (a spent gift, or someone
-evil takes to be Delusional) only when nobody else is left. It always walks unless the
-Demon is taking the last good soul. It favors gifts it can actually impair, based on
+evil takes to be Delusional) only when nobody else is left. It picks a target before the Demon chooses, even on the night the Demon will take the
+last good soul; it walks to that target even if the bell suppresses the poison. It favors
+gifts it can actually impair, based on
 known gift claims, not a villager's accusations, votes, shared readings or sightings
 against evil, whether public or told to evil in private (#1380). It favors a suspected Warden from the second night onward, but it no longer reads the
 Demon's chosen victim; the Demon chooses afterwards. An agreed attack on an unspent
@@ -1010,6 +1013,11 @@ Demons to decide whom to approach and where to hex, except that its own mechanic
 reward living alone or the hungry mood's luck. It considers team intel and frame/poison
 protection; with no worthwhile target it goes about its ordinary day. That night one
 good regular of the hexed place dies at random (#1393).
+
+When it talks with its own, the Hexer says where today's hex is and where tomorrow's should be. It then goes to the place it
+named most of the time (`plan_keep_chance`), and is likelier to hex there than elsewhere (`plan_lean`). A Poisoner who has
+heard avoids that place's people about as strongly as a strong claimed gift attracts it (`POISON_HEXED_PLACE`). The Demon and the
+Poisoner also meet on purpose some evenings (`EVENING_MEETING_CHANCE`): evil acts on more, and is seen together a little more.
 
 **Experimental Vindictus** kills like the ordinary Demon but hides sightings after a
 Minion hangs (a Marked hanging can also trigger it). Nothing announces a dark night;

@@ -585,6 +585,13 @@ Benched: **Hearthwitch** (learns how many living lane-neighbours are evil; kept 
   and on an evening it hasn't hexed it goes out. The kill still leaves a trace. The town
   reads it through day presence (who could have been at the victim's places that day,
   `LiveActivity.hex_kills`).
+  - **It tells the Poisoner** (Michael, Dec 24): when they talk, it says where it hexed today, or is about to in the evening, and
+    where it means to hex tomorrow. It usually keeps to that plan, not always. The Poisoner would rather not
+    poison anyone it thinks frequents the place, since the hex may kill them that night, but a strong target still wins (`Evil.told_of_hex`).
+- **Evening meetings** (Michael, Dec 24 and 25; `sim/evil_teamwork.gd`): when the Demon and the Poisoner have something to plan,
+  they go to the same public place about half the time and talk. With a Hexer, that's any evening the Poisoner hasn't heard where today's hex
+  was laid. With any other Demon, it's any evening someone good claims a gift worth acting on, even if both know of it already. It's an ordinary
+  conversation, their one of the day, so the player or anyone else there can see it. A Hexer keeps to the place it chose.
 - **Breathstealer** (experimental delayed Demon, not a Minion): visits a victim at
   night, starting on night 0. A successful visit silences them the following day and
   kills them the following night. Protection is checked on the visit; the death's trace
