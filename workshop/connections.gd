@@ -82,6 +82,7 @@
 ## game stores the memory in the NPC's workshop_state.connections; caching is a later step).
 extends RefCounted
 
+const Maniac = preload("res://workshop/maniac.gd")
 const Recency = preload("res://sim/recency.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
@@ -419,7 +420,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		card_bcode[i] = bcode
 		if bcode > 0:
 			has_burden = true
-		var is_nl: bool = str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "lamplighter", "monitor"]
+		var is_nl: bool = str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "lamplighter", "monitor"] or Maniac.doubted(view, c)
 		card_is_nw_ll[i] = is_nl
 		if is_nl:
 			has_nw_ll = true
@@ -699,7 +700,7 @@ static func _mix_key_inner(view: Dictionary, listener: Dictionary, cards: Array)
 	var burden: int = 0
 	if cards.any(func(c): return Solver.Roles.burden_code(c) > 0):
 		burden = hash([Solver.Roles.burden_claim_factors(view, cards), Solver.Roles.missed_triggers(view, cards)])
-	if not cards.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "lamplighter", "monitor"]):
+	if not cards.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "lamplighter", "monitor"] or Maniac.doubted(view, c)):
 		return burden
 	var mixed: Array = []
 	for c in CaseEval._list_broken(view, cards, listener):
@@ -2289,6 +2290,7 @@ static func withheld(listener: Dictionary, day: int, others: Array) -> Dictionar
 ## good), and isn't counted twice. Another strong claimant alive shares the risk and shrinks it.
 ## The listener credits SPARED_CREDIT of the summed log-odds, at most SPARED_CAP. Who the town
 ## suspects or the Warden guards isn't read: the Demon's own list is (Warden: watch, Dec 13).
+## A night may carry "chose", the chance it was the Demon choosing and not a Maniac: the night counts that much.
 ## Returns {"lean": {id: log-odds}, "entries": [{on, nights, lean}]}.
 static func spared(listener: Dictionary, others: Array) -> Dictionary:
 	var lean: Dictionary = {}
@@ -2313,7 +2315,7 @@ static func spared(listener: Dictionary, others: Array) -> Dictionary:
 					rest += exp(SPARED_BETA * float(values[o]))
 			if rest <= 0.0:
 				continue
-			lift += log(1.0 + (exp(SPARED_BETA * vx) - 1.0) / rest)
+			lift += float(night.get("chose", 1.0)) * log(1.0 + (exp(SPARED_BETA * vx) - 1.0) / rest)
 			count += 1
 		if count == 0:
 			continue
