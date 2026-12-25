@@ -132,14 +132,11 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 			forgot = true
 		elif st != null and st.is_active():
 			# Leaning evil (batch 5; Michael, Dec 7: "basically invert the readings"), an evil soul
-			# is remembered as good; otherwise as before, when it has a claim to hide behind.
-			var p: float = 0.6 if target.claimed_role != "" else 0.0
-			forgot = not st.choose_chance(w, "confessor_broken", p, true, {"for": n.id, "subject": target.id}, false, true, 1.0)
+			# is always remembered as good; otherwise 60% of the time, whether or not they've claimed a gift
+			# (Michael, Dec 25: it always forgot one who hadn't, which made the reading right).
+			forgot = not st.choose_chance(w, "confessor_broken", 0.6, true, {"for": n.id, "subject": target.id}, false, true, 1.0)
 		else:
-			if target.claimed_role != "" and not w.chance(0.4):
-				forgot = false
-			else:
-				forgot = true
+			forgot = not w.chance(0.6)
 		if st != null and forgot != is_evil:
 			st.note_reading(w, st.broken_cause(n), n, [target.id], "forgot" if forgot else "good", "forgot" if is_evil else "good")
 	elif marked_triggered:
