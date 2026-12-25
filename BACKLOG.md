@@ -53,15 +53,14 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   8. Storyteller/director and solvability check
 - [Release readiness](#release-readiness)
   1. Platforms and resolution
-  2. Conversation option buttons overflow at 1280×800 *
-  3. Top bar and right-hand column run off the screen at 1280×800 and 150%
-  4. Music licences: check before release
-  5. Mid-case save and resume
-  6. Remaining sound effects
-  7. Character voice sounds
-  8. Shrinking the assets
-  9. Sharp UI plaques at 1440p and 4K
-  10. Architecture cleanup
+  2. Top bar and right-hand column run off the screen at 1280×800 and 150%
+  3. Music licences: check before release
+  4. Mid-case save and resume
+  5. Remaining sound effects
+  6. Character voice sounds
+  7. Shrinking the assets
+  8. Sharp UI plaques at 1440p and 4K
+  9. Architecture cleanup
 - [5. From the Nov 13 playtest triage (moved Nov 16)](#5-from-the-nov-13-playtest-triage-moved-nov-16)
   1. An NPC defender's challenge isn't stored as a case
 - [6. The connections model: open items](#6-the-connections-model-open-items)
@@ -416,16 +415,9 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
     - a first run on a screen 800 px tall or less starts at 125% UI scale (#1118);
     - Settings shows the scale as "100% (Standard)" (#1120).
 
-    **Left:** the check on Windows itself. See also "Conversation option buttons overflow at
-    1280×800", the next item.
+    **Left:** the check on Windows itself.
 
   [decided: direction]
-- **Conversation option buttons overflow at 1280×800** (Michael accepted, Dec 19). On the Steam
-  Deck's resolution, the conversation's option buttons ("Offer…", "Present a card…") run past the
-  right edge of the panel. It's already like that on main; Limner spotted it while building #1126.
-  **Rechecked Dec 24 (Herald):** it still happens, but only at 125% scale, the Deck's default. "Present a card…" is cut
-  off, and the button beside "Ask about [someone]'s gift…" is almost hidden. At 100% everything fits.
-  **Cleared to build (Michael, Dec 24).** In progress. Related: "Platforms and resolution", above. Owner **Herald**. `[decided]`
 - **Top bar and right-hand column run off the screen at 1280×800 and 150%** (Michael accepted, Dec 24, through Seneschal). The
   "More" button and the profile's Confidence pickers are cut off at the right edge. At 125%, the default there, everything
   fits. Low priority. Owner **Herald**. `[open]`
