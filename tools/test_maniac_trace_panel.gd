@@ -133,6 +133,13 @@ func _run() -> void:
 	p.clear_selection()
 	await _frames(2)   # the old row goes at the end of the frame
 	check(not _hanging(p).button_pressed and _brackets(p).all(func(b): return b.cells.is_empty()), "Clear puts everything out, the mark too")
+	check(p.clear_btn.disabled, "with nothing left to clear")
+	p.toggle_mark(hanged.id)
+	await _frames(2)
+	check(not p.clear_btn.disabled and p.commit_btn.disabled, "a mark alone can be cleared, but isn't a card")
+	p.clear_btn.pressed.emit()
+	await _frames(2)
+	check(p.last_evaluation.marked_maniac == "" and not _hanging(p).button_pressed, "and Clear takes it off")
 	# Nothing tells the player what three traces mean, or which two belong together (Michael, Dec 24).
 	var tips: Array = _live(p.matrix_row, "Button").map(func(b): return b.tooltip_text)
 	check(tips.all(func(t): return not "Demon, 1" in t) and tips.any(func(t): return "3 traces at this cottage." in t), "a trace's tooltip only counts them")

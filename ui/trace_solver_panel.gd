@@ -482,7 +482,7 @@ func _rebuild_suspects(ev: Dictionary) -> void:
 
 func _update_footer(ev: Dictionary) -> void:
 	var sel_count: int = ev.get("selected_by_night", {}).keys().filter(func(k): return k is int).size()
-	clear_btn.disabled = sel_count == 0
+	clear_btn.disabled = sel_count == 0 and str(ev.get("marked_maniac", "")) == ""   # a marked hanging can be cleared too (Bailiff on #1458)
 	commit_btn.disabled = sel_count == 0
 	if sel_count == 0:
 		var full_n: int = ev.get("suspects", []).filter(func(e): return e.full_profile).size()

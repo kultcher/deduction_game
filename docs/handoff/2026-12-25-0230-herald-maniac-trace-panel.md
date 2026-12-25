@@ -19,7 +19,7 @@ The pieces are in `ui/trace_solver_maniac.gd`. Other scripts keep the panel they
 
 **Checked**
 
-- `test_maniac_trace_panel` (new, 18 checks, on the fast list): at 1280×800 and 125%, with three traces on each of four nights, the
+- `test_maniac_trace_panel` (new, 21 checks, on the fast list): at 1280×800 and 125%, with three traces on each of four nights, the
   panel fits without scrolling down. At 150% it scrolls.
 - `test_maniac_traces`, `test_trace_solver`, `test_field_manual`, `test_playtest_dec22_ui`, `test_text_terms`, `test_ui_controls` and
   `test_tooltips` pass.
