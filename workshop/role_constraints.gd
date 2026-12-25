@@ -4,6 +4,7 @@ const Tuning = preload("res://sim/tuning.gd")
 const C = preload("res://sim/content.gd")
 const Activity = preload("res://workshop/live_activity.gd")
 const History = preload("res://workshop/live_history.gd")
+const Maniac = preload("res://workshop/maniac.gd")
 const Chronology = preload("res://workshop/chronology.gd")
 const Domain = preload("res://workshop/world_domain.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
@@ -338,6 +339,7 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 		# naming a real Minion's role (sim/roles/archivist.gd), in thousandths.
 		int(round(Tuning.Setup.MARKED_CHECK_CHANCE * 1000.0)),
 		int(round(float(Tuning.Roles.ARCHIVIST.marked_real_role_chance) * 1000.0)),
+		Maniac.kinds(view),  # who else may have attacked a Veteran (0: no Maniac on the script)
 	])
 
 	var events: Array = view.get("timeline", {}).get("events", [])
@@ -462,6 +464,8 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 						if view.people[d_i].home == blk:
 							vet_mask |= (1 << d_i)
 				card_ints[off + 11] = vet_mask
+				if Maniac.possible(view):
+					card_ints[off + 20] = Maniac.can_hunt(view, ids, c_night)
 
 		if kind_code == 1 or kind_code == 2 or kind_code == 3:
 			card_ints[off + 12] = Chronology.tick(Chronology.statement_time(card))

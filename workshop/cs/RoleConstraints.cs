@@ -907,6 +907,16 @@ internal static class RoleConstraintsKernel
         return outBytes;
     }
 
+    /// <summary>The chance that whoever hunted that night lives where the attacker came from: the Demon, or one of these
+    /// Minions as the Maniac, each as likely as any Minion on the script (Michael, Dec 24). `canHunt`: who was still able to.</summary>
+    internal static double HunterFrom(int demon, int minions, int from, int canHunt, int kinds)
+    {
+        int able = System.Numerics.BitOperations.PopCount((uint)(minions & canHunt));
+        double each = 1.0 / Math.Max(kinds, 1);
+        double chance = (from & (1 << demon)) != 0 ? Math.Max(0.0, 1.0 - each * able) : 0.0;
+        return chance + each * System.Numerics.BitOperations.PopCount((uint)(minions & canHunt & from));
+    }
+
     private static double FitsViewSingle(
         WorldEntry world,
         int[] headerInts,
@@ -1064,6 +1074,9 @@ internal static class RoleConstraintsKernel
 
         // 4. Veteran approach check (lines 177-186)
         int demon = world.DemonOrMinusOne;
+        // The Minion kinds on a script with a Maniac (0: none), who may have been the attacker instead (HunterFrom).
+        int maniacKinds = headerInts.Length > 20 ? headerInts[20] : 0;
+        double approachWeight = 1.0;
         for (int c = 0; c < baseCardCount; c++)
         {
             int off = c * CardStride;
@@ -1078,7 +1091,15 @@ internal static class RoleConstraintsKernel
                 return 0.0;
             }
             int validDemonMask = cardInts[off + 11];
-            if ((validDemonMask & (1 << demon)) == 0)
+            if (maniacKinds > 0)
+            {
+                approachWeight *= HunterFrom(demon, world.Evil & ~(1 << demon), validDemonMask, cardInts[off + 20], maniacKinds);
+                if (approachWeight <= 0.0)
+                {
+                    return 0.0;
+                }
+            }
+            else if ((validDemonMask & (1 << demon)) == 0)
             {
                 return 0.0;
             }
@@ -1850,7 +1871,7 @@ internal static class RoleConstraintsKernel
             }
         }
 
-        double finalWeight = seerWeight * markedRoleWeight;
+        double finalWeight = seerWeight * markedRoleWeight * approachWeight;
         bool checkNonCurseRev = nonCurseExecMask != 0 && nonCurseRevWeight < 1.0;
         int revAssignIdx = -1;
         if (checkNonCurseRev)
