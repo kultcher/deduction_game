@@ -45,7 +45,7 @@ func _file(g, target: String, type: String, cards: Array, answers: Dictionary, c
 	return Live.file(g, value, revises)
 
 func _run() -> void:
-	check(Picks.push_for(-0.4) == 0.0 and Picks.push_for(0.0) == 0.0, "a score of nothing, or less, pushes nobody")
+	check(Picks.push_for(0.0) == 0.0 and is_equal_approx(Picks.push_for(-0.5), -0.25 * Tuning.CardPicks.MISS_SHARE), "a score of nothing pushes nobody, and a poor one pushes the other way")
 	check(is_equal_approx(Picks.push_for(0.5), 0.25) and is_equal_approx(Picks.push_for(1.0), 0.5) and is_equal_approx(Picks.push_for(2.5), 0.5), "the push grows evenly to its top")
 	_judged()
 	await _heard()
@@ -94,6 +94,12 @@ func _judged() -> void:
 	var bad: Dictionary = Picks.score(g, value.call("jory", "jory", "evil"), board)
 	check(bad.picks[0].counts and is_equal_approx(bad.score, -float(bad.picks[0].p)), "a wrong one that the case leans on costs its chance (%.2f)" % bad.score)
 
+	# Several Lying calls on one person are one judgement, right only if they all are (Michael, Dec 25).
+	var lies: Dictionary = {}
+	for x in view.cards.filter(func(c): return c.source == "dorian" and c.role == "lamplighter" and c.kind == "report"):
+		lies[x.id] = {"mode": "lying"}
+	var liar: Dictionary = Picks.score(g, {"cards": lies.keys(), "answers": {}, "reading_challenges": lies, "conclusion": {"type": "evil", "target": "dorian", "at": view.alignment_epoch}}, board)
+	check(lies.size() >= 3 and liar.picks.size() == 1 and liar.picks[0].right, "calling %d of one person's readings lies is one pick" % lies.size())
 	# One fact on several cards is one judgement (stand-in review of #1477, finding 4).
 	var lamps: Array = view.cards.filter(func(c): return c.source == "dorian" and c.role == "lamplighter" and c.kind == "report").map(func(c): return c.id)
 	var calls: Dictionary = {}
@@ -129,13 +135,39 @@ func _heard() -> void:
 	# Scored without being argued first, so that only the picks could move anyone.
 	var wrong: int = _file(g, "agnes", "evil", [surv], {}, {surv: {"mode": "impaired"}})
 	Picks.heard(g, living, g.board[wrong - 1])
-	check(held.call().is_empty() and w.dlog.entries.any(func(e): return e["type"] == "card_picks" and int(e.data.card) == wrong), "a wrong pick pushes nobody, and only the dev log knows")
+	check(held.call().is_empty() and w.dlog.entries.any(func(e): return e["type"] == "card_picks" and int(e.data.card) == wrong), "a wrong pick on a case that moved nobody costs nothing, and only the dev log knows")
 	var again: int = _file(g, "agnes", "evil", [surv], {}, {surv: {"mode": "lying"}}, wrong)
 	Picks.heard(g, living, g.board[again - 1])
 	check(held.call().is_empty(), "revised to the right pick with no new evidence, it earns nothing")
 	var anew: int = _file(g, "agnes", "evil", [surv], {}, {surv: {"mode": "lying"}})
 	Picks.heard(g, living, g.board[anew - 1])
 	check(held.call().is_empty(), "nor filed as a new case (finding 3)")
+
+	# A poor score, injected, on a case that moved half of them. It undoes that and goes no further, and a blank case does nothing.
+	var open_to := func(id: String) -> Array: return w.living_good().filter(func(n): return n.id != id and Mind.susp(n, id) > 0.15 and Mind.susp(n, id) < 0.85)
+	var by_doubt: Array = other.map(func(n): return n.id)
+	by_doubt.sort_custom(func(x, y): return open_to.call(x).size() > open_to.call(y).size())
+	var unsure: String = by_doubt[0]
+	var blank: int = _file(g, unsure, "evil", [rumour], {})
+	Picks.heard(g, living, g.board[blank - 1])
+	check(living.all(func(n): return n.case_merit.is_empty()), "a case with every answer left blank does nothing")
+	var poor: int = _file(g, unsure, "evil", [surv], {})
+	g.pick_scores[poor] = {"score": -1.0, "picks": [{}]}
+	var ears: Array = open_to.call(unsure)
+	var moved: Dictionary = {}
+	var stood: Dictionary = {}
+	for i in range(ears.size()):
+		var s0: float = Mind.susp(ears[i], unsure)
+		stood[ears[i].id] = Picks._log_odds(s0)
+		var back: float = stood[ears[i].id] - (0.1 if i % 2 == 0 else 0.0)
+		moved[ears[i].id] = [1.0 / (1.0 + exp(-back)), s0]
+	Picks.heard(g, ears, g.board[poor - 1], moved)
+	var fell: Array = ears.map(func(n): return stood[n.id] - Picks._log_odds(Mind.susp(n, unsure)))
+	# As far as each believes the player: someone who hardly does is hardly moved.
+	check(ears.size() >= 3 and range(ears.size()).all(func(i): return (fell[i] > 0.005 and fell[i] < 0.12) if i % 2 == 0 else absf(fell[i]) < 0.005) and fell.max() > 0.08, "wrong picks undo what the case did to each listener, and no more (%s)" % [fell.map(func(x): return snappedf(x, 0.01))])
+	for n in ears:
+		Picks.retract(n, poor)
+		Mind.refresh_beliefs(w, n, "")
 
 	# With new evidence, heard by the town as in play.
 	var right: int = _file(g, "agnes", "evil", [surv, rumour], {}, {surv: {"mode": "lying"}}, again)

@@ -7,7 +7,7 @@
 ## - A right one earns 1 - p and a wrong one loses p, where p is its chance from everything on the player's own board. So
 ##   an obvious pick earns next to nothing, and guessing doesn't pay.
 ## - The score pushes each listener's acting suspicion of the case's subject, toward evil or good as the case argues, by at most
-##   PUSH. Zero or below does nothing.
+##   PUSH. Below zero it pushes the other way, but no further than the case itself moved them. With nothing picked, nothing happens.
 ##
 ## It's the truth, so the player must not learn it in play: the push lands after the town has answered, and no badge, preview or
 ## reply mentions it. Only the dev log does.
@@ -29,34 +29,68 @@ const TOWARD: Dictionary = {"evil": 1.0, "suspicious": 1.0, "demon": 1.0, "good"
 
 
 ## Case `ded` has just been put to `listeners`, and they've answered. Anything an earlier version earned went on counting until
-## now, so that its going, like this version's coming, shows in no reply (stand-in review of #1477).
-static func heard(g, listeners: Array, ded: Dictionary) -> void:
+## now, so that its going, like this version's coming, shows in no reply (stand-in review of #1477). `moved` is each listener's
+## suspicion of the subject before and after the case, {id: [before, after]}: a poor score can undo what the case did to them, and
+## no more, so a wrong pick never leaves them further from the claim than silence would have.
+static func heard(g, listeners: Array, ded: Dictionary, moved: Dictionary = {}) -> void:
 	if not ded.has("workshop_case"):
 		return
 	var number: int = int(ded.get("n", 0))
 	var subject: String = str(ded.get("conclusion", {}).get("a", ""))
 	var toward: float = float(TOWARD.get(str(ded.get("conclusion", {}).get("type", "")), 0.0))
 	var result: Dictionary = _standing(g, ded, toward) if toward != 0.0 and g.w.by_id.has(subject) else {"score": 0.0, "picks": []}
-	var push: float = toward * push_for(float(result.score))
+	var push: float = push_for(float(result.score))
 	var versions: Array = preload("res://game/game_presentation.gd")._case_versions(g, number)
 	for n in listeners:
-		var changed: bool = false
+		var dropped: bool = false
 		for id in n.case_merit.keys():
 			if int(n.case_merit[id].get("case", 0)) in versions:
 				n.case_merit.erase(id)
-				changed = true
-		# A case that earned nothing leaves another case's push alone.
-		if push != 0.0 and n.id != subject:
-			n.case_merit[subject] = {"push": push, "day": int(g.w.day), "case": number}
-			changed = true
-		# Picks judged and found wanting cost the same moment as good ones, so the wait gives nothing away.
-		if not changed and result.picks.is_empty():
+				dropped = true
+		# With picks on it, every case takes the same work here, whatever they earned, so the wait gives nothing away.
+		if not dropped and result.picks.is_empty() and push == 0.0:
 			continue
 		# An evil listener's goes to its good self, which answers and votes for it as usual.
 		var mind = n.shadow if n.is_evil() else n
-		if mind != null:
-			mind.case_merit = n.case_merit
-			Mind.refresh_beliefs(g.w, mind, " (how well the Demonologist read the cards)")
+		var stood: float = _settle(g, n, mind, subject)
+		# A case that earned nothing leaves another case's push alone.
+		if push != 0.0 and n.id != subject:
+			n.case_merit[subject] = {"push": toward * push, "day": int(g.w.day), "case": number}
+		var now: float = _settle(g, n, mind, subject)
+		if push < 0.0 and n.id != subject:
+			var was: Array = moved.get(n.id, [0.5, 0.5])
+			var gained: float = maxf(0.0, toward * (_log_odds(was[1]) - _log_odds(was[0])))
+			var lost: float = toward * (_log_odds(stood) - _log_odds(now))
+			if lost > gained:
+				n.case_merit[subject].push *= gained / lost
+			if absf(n.case_merit[subject].push) < 0.001:
+				n.case_merit.erase(subject)
+		_settle(g, n, mind, subject)
+
+
+## `mind`'s suspicion of `subject`, brought up to date with what `n` holds from case scores.
+static func _settle(g, n, mind, subject: String) -> float:
+	if mind == null:
+		return 0.5
+	mind.case_merit = n.case_merit
+	Mind.refresh_beliefs(g.w, mind, " (how well the Demonologist read the cards)")
+	return Mind.susp(mind, subject) if n.id != subject else 0.5
+
+
+static func _log_odds(chance: float) -> float:
+	var p: float = clampf(chance, 0.001, 0.999)
+	return log(p / (1.0 - p))
+
+
+## `n` was shown a revision in private: what the old version earned goes, once they've answered.
+static func revised_in_private(g, n, ded: Dictionary) -> void:
+	var older: Array = preload("res://game/game_presentation.gd")._case_versions(g, int(ded.get("n", 0))).slice(1)
+	var held: int = n.case_merit.size()
+	for v in older:
+		retract(n, v)
+	var mind = n.shadow if n.is_evil() else n
+	if n.case_merit.size() < held and mind != null:
+		Mind.refresh_beliefs(g.w, mind, " (a case revised)")
 
 
 ## `real` no longer holds case `number`: it was taken back. (A revision's old version goes in `heard`, after the replies.)
@@ -66,8 +100,10 @@ static func retract(real, number: int) -> void:
 			real.case_merit.erase(id)
 
 
+## How far a score pushes, toward the case's claim or, below zero, away from it (Michael, Dec 25: a blank answer is free, a pick is a risk).
 static func push_for(score: float) -> float:
-	return Tuning.CardPicks.PUSH * clampf(score / Tuning.CardPicks.FULL_SCORE, 0.0, 1.0)
+	var share: float = clampf(score / Tuning.CardPicks.FULL_SCORE, -1.0, 1.0)
+	return Tuning.CardPicks.PUSH * (share if share >= 0.0 else share * Tuning.CardPicks.MISS_SHARE)
 
 
 ## `words` (Connections.words_push) with what `n` holds from case scores added, each faded to `day`. The two stay apart on the
@@ -100,6 +136,8 @@ static func _standing(g, ded: Dictionary, toward: float) -> Dictionary:
 			continue
 		for x in earlier.get("supports", []):
 			seen[int(x)] = true
+		if not earlier.get("supports", []).any(func(x): return x in ded.get("supports", [])):
+			continue  # it shares no card with this one, so its score isn't these cards'
 		if best.is_empty() or float(g.pick_scores[v].score) > float(best.score):
 			best = g.pick_scores[v]
 	var fresh: bool = best.is_empty() or preload("res://game/game_presentation.gd").new_evidence({"supports": seen.keys()}, ded)
@@ -125,17 +163,32 @@ static func score(g, value: Dictionary, board: Dictionary = {}) -> Dictionary:
 	if board.is_empty():
 		return out
 	var claim: Callable = _claim(board.view, value.conclusion)
-	var facts: Array = []
-	for pick in picks:
-		# The same thing said on two cards is one judgement (one gift Delusional, one Burden's holder).
-		if pick.has("fact") and pick.fact in facts:
-			continue
-		facts.append(pick.get("fact", ""))
+	for pick in _joined(picks):
 		var odds: Dictionary = weigh(board, pick, claim)
 		var counts: bool = float(odds.odds) >= Tuning.CardPicks.RELEVANT_ODDS
 		out.picks.append({"card": pick.card, "pick": pick.says, "right": pick.right, "p": odds.p, "odds": odds.odds, "counts": counts})
 		if counts:
 			out.score += (1.0 - odds.p) if pick.right else -odds.p
+	return out
+
+
+## The same thing said on several cards is one judgement: one gift Delusional, one Burden's holder, one person's lies (Michael, Dec 25).
+## It's right only if every one of them is, and as likely as all of them together.
+static func _joined(picks: Array) -> Array:
+	var out: Array = []
+	var by_fact: Dictionary = {}
+	for pick in picks:
+		var fact: String = str(pick.get("fact", ""))
+		if fact == "" or not by_fact.has(fact):
+			var one: Dictionary = pick.duplicate()
+			one["all"] = [pick.share]
+			one["share"] = func(view, world, i): return one.all.reduce(func(t, share): return t * float(share.call(view, world, i)), 1.0)
+			out.append(one)
+			if fact != "":
+				by_fact[fact] = one
+			continue
+		by_fact[fact].all.append(pick.share)
+		by_fact[fact].right = by_fact[fact].right and pick.right
 	return out
 
 
@@ -345,7 +398,7 @@ static func _call(w, card: Dictionary, call: Dictionary) -> Dictionary:
 		var at: Dictionary = card.get("relay_observed_at", card.get("observed_at", {}))
 		if mode != "lying" or not w.by_id.has(medium):
 			return {}
-		return {"says": "%s lied" % medium, "right": _evil_then(w, medium, at),
+		return {"says": "%s lied" % medium, "fact": "%s lied" % medium, "right": _evil_then(w, medium, at),
 			"share": func(view, world, _i): return 1.0 if TimeModel.evil_at(view, world, medium, at) else 0.0}
 	var teller: String = str(card.get("source", ""))
 	if not w.by_id.has(teller):
@@ -362,7 +415,7 @@ static func _call(w, card: Dictionary, call: Dictionary) -> Dictionary:
 	if card.role == "seer" and bool(card.data.get("yes", false)) and not _scion_risen(w, when):
 		wrong = not _first_demon(w) in card.data.pair  # a Red Herring or a Marked soul makes it wrong too
 	var memo: Dictionary = {}  # what the reading says, world by world: asked once a judgement
-	return {"says": "%s %s" % [teller, "lied" if lying else "was mistaken"],
+	return {"says": "%s %s" % [teller, "lied" if lying else "was mistaken"], "fact": "%s lied" % teller if lying else "",
 		"right": bool(told.get("fake", false)) if lying else (wrong and not told.get("fake", false)),
 		"share": func(view, world, i):
 			if not memo.has("holds"):

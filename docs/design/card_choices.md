@@ -1,22 +1,25 @@
 # Card choices: a case is heard more strongly when the player reads its cards right
 
-**Status:** built, Dec 25 (`game/card_picks.gd`). Michael settled the rules on Dec 23 and 24 and gave the go on Dec 25. The branch `mock/card-choices` has the
+**Status:** built, Dec 25 (`game/card_picks.gd`); **the cost of a wrong pick waits for Michael.** He settled the other rules on Dec 23 to 25. The branch `mock/card-choices` has the
 earlier options and why this one was chosen.
 
 ## What it does
 
 When the player puts a case to the town, the game checks their picks on its cards against the truth. If the right ones outweigh the wrong ones, everyone who
-heard the case leans a little further the way it argues.
+heard the case leans a little further the way it argues. If the wrong ones do, it loses some of what it did. An answer left blank does nothing: it's the free
+option, and choosing to narrow things down is a risk for a reward (Michael, Dec 25).
 
 **The rules (Michael)**
 - **What counts as a pick:** who a reading means, who holds the gift or Burden it names, which Town Hall role is in play, who a curse turned, and a Lying,
   Mistaken or Delusional call.
 - **Which picks count:** the card is in the case, and the answer the player *picked* makes the case's claim at least half again as likely.
 - **The score:** a right pick earns the chance it had of being wrong, and a wrong one loses the chance it had of being right. The chances come from everything on
-  the player's own board. So an obvious pick earns next to nothing, and guesses even out over
-  many picks. Since a poor score costs nothing, though, a guess is free: it can earn a push and can't lose one.
-- **The push:** it grows evenly to its top at a score of 1.0, about three good picks. The top is 0.5 in log-odds, as much as telling an NPC your top suspect. It's the same
-  size for "X is evil" and "X is good". Zero or below does nothing: a wrong pick never weakens a case.
+  the player's own board. So an obvious pick earns next to nothing, and a wrong long shot costs little.
+- **The push:** it grows evenly to its top at a score of 1.0, about three good picks (confirmed Dec 25). The top is 0.5 in log-odds, as much as telling an NPC your top
+  suspect. It's the same size for "X is evil" and "X is good".
+- **A poor score** *(proposed)*: it pushes the other way by the same measure, but no further than the case itself moved each listener. So wrong picks can undo
+  a case and never turn anyone against it.
+- **One judgement counts once:** several Lying calls on one person (Michael, Dec 25), one gift called Delusional, one Burden's holder. It's right only if all of them are.
 - **No extra cost for waffling.**
 
 **How it lands**
@@ -31,10 +34,8 @@ heard the case leans a little further the way it argues.
   mind during the hearing gives it away. The badge and preview never show it, and the wait is the same for good picks as for poor ones. Only the dev log records it.
 - With no new evidence, a case for the same claim about the same person earns no more than those cards already have, whether it's revised or filed anew. So nobody can
   try other picks on the same cards. A case that now makes a different claim is scored for that claim.
-- The same fact on several cards counts once: one gift called Delusional, one Burden's holder, one Demon. Several Lying or Mistaken calls on one person's readings
-  add up *(waiting for Michael)*.
 
-**Where the push can still show** *(waiting for Michael)*. It moves what people believe, so it moves what they do next, halving each day:
+**Where the push can still show** (Michael accepts it, Dec 25). It moves what people believe, so it moves what they do next, halving each day:
 - **On a nomination,** someone may say they won't vote to hang, and then do it, or the reverse. This is the clearest sign.
 - **Later that meeting:** their votes, nominations, and what they say of the person.
 - **Afterwards:** what they tell the player in private, and how they act over the next day or two.
@@ -55,32 +56,49 @@ is to be evil.
   the earlier push in place.
 - After a Scion has risen, picks about who the Demon was that night don't count.
 
+## What counts as wrong
+
+A pick counts, right or wrong, only if it's one the case leans on: the answer makes the claim at least half again as likely. A wrong one is one of those that isn't true.
+- **Untrue, but it doesn't bear on the claim:** nothing.
+- **It argues against the player's own case:** nothing, true or not. Counting those as the wrong ones instead was considered, but nobody guesses against their own case, and the
+  guesses that prop one up would have stayed free.
+- **The game can't judge it:** nothing.
+
+About a third of the answers on offer count for any one claim.
+
 ## Measured
 
-Thirteen 10-person towns at the day 3 meeting (seeds 2 to 16; two ended sooner), nobody playing. Every pick each board offers was scored: 410 of them.
+Twenty-one ten-person towns at the day 3 meeting (seeds 1 to 23; two ended sooner), nobody playing: 199 cases on the Demon and the people the town most suspected, each as
+"X is evil" and "X is good", with up to three picks that count. Every wrong pick below is by script.
 
-**The chances are honest.** Picks given about 40% were right 41% of the time; 60%, 61%; 80%, 71%; over 90%, all 14.
+**The chances are honest.** Over 13 of those towns, picks given about 40% were right 41% of the time; 60%, 61%; 80%, 71%; over 90%, all 14.
 
-**How often it fires.** Each living person was taken as the subject both ways, with up to three picks that count.
+**How often a case gains or loses, and the average push:**
 
-| The player's picks | The claim is true: any push | Full push | Average push | The claim is false: any push | Full push | Average push |
-|---|---|---|---|---|---|---|
-| All right | 93% | 68% | 0.41 | 56% | 22% | 0.24 |
-| The likeliest | 73% | 29% | 0.25 | 22% | 3% | 0.07 |
-| At random | 67% | 22% | 0.22 | 24% | 4% | 0.08 |
-
-Random picks do well on a true claim because the picks that count are the ones that support it, and those are often right. On a false claim they rarely earn anything.
-
-**What it does to votes.** 94 cases on the Demon and the three people the town most suspected, with the votes of the good:
-
-| Case | Cases | Votes to hang, no push | With every pick right | Enough to hang |
+| The player's picks | The claim is true: gains / loses | Average | The claim is false: gains / loses | Average |
 |---|---|---|---|---|
-| "X is evil", and X is | 28 | 60 of 131 | 75 | 5, then 6 |
-| "X is evil", and X is good | 20 | 39 of 74 | 41 | 2, then 2 |
-| "X is good", and X is evil | 24 | 52 of 112 | 45 | 5, then 5 |
-| "X is good", and X is good | 22 | 38 of 81 | 29 | 1, then 1 |
+| Blank | never / never | 0 | never / never | 0 |
+| All right | 95% / never | +0.40 | 47% / never | +0.21 |
+| The likeliest | 78% / 20% | +0.20 | 20% / 80% | -0.15 |
+| At random | 77% / 21% | +0.21 | 22% / 78% | -0.05 |
 
-So with every pick right, about one good voter in nine changes their vote on a true claim. The hanging itself changed in 1 of the 94 cases.
+At half the cost, picking at random on a false claim comes out about even (+0.01).
+
+**What wrong picks do to the votes,** with every pick wrong (good voters' votes to hang):
+
+| Claim | Blank | Half the cost | The same | The same, but can't backfire |
+|---|---|---|---|---|
+| "X is evil", and X is | 119 of 252 | 115 | 112 | 107 (from 111 of 242) |
+| "X is evil", and X is good | 50 of 177 | 43 | 39 | 48 (from 49 of 169) |
+| "X is good", and X is evil | 106 of 228 | 110 | 123 | 99 (from 98 of 218) |
+| "X is good", and X is good | 44 of 184 | 48 | 48 | 46 (from 44 of 176) |
+
+The last column is a second run on 20 of the towns. Hangings barely move: with every pick wrong, at most one outcome changed in each row.
+
+**Why the limit is proposed.** Without it, wrong picks do more than weaken a case: at the same cost, 65% of those who heard a false claim ended up further from it than before
+the player spoke, against 16% with the limit. That also gives the truth away. Defend someone evil with bad picks, and the votes against them go up.
+
+**With every pick right,** votes to hang went from 119 to 139 of 252 for the guilty, and from 44 to 34 of 184 for the innocent. Two more of the guilty would hang.
 
 **Not measured:** a real player's picks. In seven of Michael's logged games, most cases had none, or one or two.
 
@@ -90,6 +108,18 @@ for it: it's the last step of the hearing, before the answers appear, and the he
 It can't safely run behind the game as things stand. The case board uses the same solver, whose caches are shared, so the two must not run at once (Michael, Dec 21). About half the time
 is working out what the average listener doubts (`SourceDoubt.derive`), and most of the rest is weighing the whole board once.
 
-## Not built
+## The player has to know (drafts for Michael, with Herald)
 
-A line in the end-of-game reveal about votes the picks changed. The dev log has each case's score and picks (`card_picks`). The line would need Michael's wording.
+- **On a card with something to answer,** in its hover text: "You can leave this blank, and nothing changes. A right answer makes your case land harder; a wrong one can make
+  it land softer."
+- **On anything already picked:** "Click again to clear it." On a Lying or Mistaken call: "To leave it out, remove this card."
+- **On filing a case that keeps an earlier answer:** "This case keeps your earlier answer: Dorian's Dowser reading (Edda). If it's wrong, it can weaken this case. Clear it on the card
+  to leave it out."
+- **In the Field Manual,** under "Case Workshop": the same, and that nobody ever tells you which answers were right.
+
+## The reveal line (approved Dec 25; drafts for Michael, its own PR)
+
+One line in the end-of-game reveal for each vote the picks changed, in the style of the others there:
+- "Day 3   You read the cards right, and it won you Lian's vote to hang Agnes."
+- "Day 3   You read the cards right, and it won you two votes to spare Jory."
+- "Day 4   You read the cards wrong, and it lost you Edda's vote to hang Dorian."

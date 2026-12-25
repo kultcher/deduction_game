@@ -497,7 +497,7 @@ Most on-card answers are the player's theory, not evidence:
 - assumed alignments or Marked identity in `positions`.
 
 **Being right about them counts, since Dec 25** (Michael; `game/card_picks.gd`, [card_choices.md](design/card_choices.md)). When a case is put to the town,
-its picks are scored against the truth, and a good score pushes every listener's acting suspicion of its subject the way the case argues, by up to 0.5 in log-odds.
+its picks are scored against the truth, and a good score pushes every listener's acting suspicion of its subject the way the case argues, by up to 0.5 in log-odds. A poor score takes back some of what the case did, and a blank answer does nothing.
 It lands after the replies, isn't evidence, and touches neither the judge nor the badge. Lying, Mistaken and Delusional calls are scored too. Why someone was out,
 a Lamplighter's walkers and a Psychologist's false statement aren't.
 
@@ -825,7 +825,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 - **2026-12-25 (card picks count when they're right; Michael, Dec 23 to 25):** What the player picked on a card changed nothing anyone believed. → When a
   case is put to the town, right picks that weren't obvious push its listeners a little further the way it argues, up to as much as telling them your top
-  suspect. Wrong ones only cancel right ones. Nothing shows the player which were right. `test_card_picks`.
+  suspect. Wrong ones push the other way, but only as far as undoing what the case did, and a blank answer does nothing. Nothing shows the player which were right. `test_card_picks`.
 - **2026-12-25 (taking a claim back, the judge's half; Michael, Dec 24):** Someone who changed gifts could only be read as a certain liar. → For whoever
   heard them take the old claim back, that claim and every reading told under it stop asserting anything, and the person looks worse for having lied, not
   guilty. Nobody in the town can do it yet (Beadle's half, behind "Good townsfolk may lie"), so play is unchanged. `test_withdrawn_claims`.

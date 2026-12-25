@@ -1224,6 +1224,9 @@ class CardPicks:
 	const PUSH = 0.5
 	## The score that earns the full push: about three good picks. Below it the push grows evenly from nothing.
 	const FULL_SCORE = 1.0
+	## How much of that a case with wrong picks loses, against what right ones would gain it (Michael, Dec 25: leaving an answer blank is
+	## free, and picking one is a risk).
+	const MISS_SHARE = 1.0
 	## A pick counts only if it makes the case's claim at least this many times as likely.
 	const RELEVANT_ODDS = 1.5
 

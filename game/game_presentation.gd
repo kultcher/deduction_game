@@ -632,6 +632,7 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 	var kind: String = str(ded.get("conclusion", {}).get("type", "evil"))
 	var WP = preload("res://game/workshop_presentation.gd")
 	var answers: Array = []
+	var moved: Dictionary = {}
 	var seat: int = 0
 	for n in listeners:
 		if progress.is_valid():
@@ -643,6 +644,7 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 		var r: Dictionary = _evaluate_deduction(g, n, ded, scale, true, venue)
 		var after: float = WP.bounded_suspicion(mind, target, 0.0)
 		var vote_after = _vote_on(g, n, target)
+		moved[n.id] = [before, after]
 		var standing: Dictionary = WP.room_standing(kind, before, after, bool(r.get("masked", false)))
 		# Whether its answer says how it would vote (Presentations.render_workshop_reply): in the strip too.
 		var said_vote: String = ""
@@ -666,4 +668,4 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 		else:
 			g._line(said)
 	# Last, so that no answer gives away whether the player's picks were right (Michael, Dec 24).
-	preload("res://game/card_picks.gd").heard(g, listeners, ded)
+	preload("res://game/card_picks.gd").heard(g, listeners, ded, moved)
