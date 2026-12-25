@@ -284,7 +284,8 @@ the Square says "yes, I saw them on the Square".
 - **Decided:** it's testimony. The player gets a card for it, and the town hears it and weighs it.
 - **Evil may use it to frame a true night walker,** "very carefully": only on day 3 or later, and only if no other sighting of
   that person is in public testimony. It should be very rare.
-- **Status:** not built yet. Owner Beadle, with Herald's lines.
+- **Listeners suspect the witness as well as the accused** (Michael: "Suspecting both seems ideal").
+- **Status:** not built yet. Lantern builds how listeners weigh it first, then Beadle builds evil's version, with Herald's lines.
 
 ## 3a. Rulings from playtest 35941 (Michael, Dec 21)
 
