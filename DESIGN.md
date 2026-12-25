@@ -139,6 +139,7 @@ it means the game must teach its own way of thinking and make evidence very read
     attack as far as it knows (Michael, Dec 24): an unattacked Veteran, or someone the Demonologist promised to ward.
     If the bell stopped the poison, there's nobody to pass over. A Hexer's victim is drawn from its hexed place, so it can still
     be the one just poisoned. While the Maniac hunts, nobody is passed over: it doesn't care whom it kills (Michael, Dec 24).
+    Its choice is also much more random (`KILL_NOISE_MANIAC`; Michael, Dec 25): the Demon's own first choice dies on about half its nights, not nine in ten.
   - **Who hunts** is asked in one place (`World.night_killer`): the Maniac while it lives and no bell holds, otherwise the Demon. Evil's
     cover stories are for the true Demon only: nobody backs its story of a walk for a night the Maniac hunted (Michael, Dec 24).
   - **Readings come before the kill** (`C.INFO_BEFORE_KILL`, true; false gives BotC's kill-first order). Our dead can't

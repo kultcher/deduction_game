@@ -1,6 +1,7 @@
 ## The Maniac's scenes, and who hunts (Michael, Dec 24; docs/design/maniac_traces.md):
 ##   - a Maniac's scene holds its own two traces, and now and then a passer's, in any order: nothing gives the pair away;
 ##   - "who hunts tonight?" is World.night_killer: the Maniac while it lives and no bell holds, otherwise the Demon;
+##   - its choice of victim is much more random than the Demon's (Michael, Dec 25);
 ##   - it may kill someone just poisoned, which the Demon passes over, and never one of its own side;
 ##   - evil's cover for the Demon's walks is for the true Demon only: not told of a night the Maniac hunted.
 ## The deal is found by its cast alone.
@@ -115,7 +116,21 @@ func _run() -> void:
 	Evil.note_poisoned(w, first)
 	w.rng.state = state
 	check(Evil.choose_kill_target(w) == first, "it takes someone just poisoned all the same")
+	# Much more random than the Demon (Michael, Dec 25): over the same nights, each with its own draws.
+	var luck := func() -> float:
+		w.rng.state = state
+		var most := 0.0
+		for i in range(12):
+			Evil.choose_kill_target(w)
+			var said: Array = w.dlog.entries.filter(func(e): return e.data.has("pick_before_proof"))
+			for id in said[-1].data.scores:
+				most = maxf(most, float(said[-1].data.scores[id].parts.noise))
+		return most
+	var maniac_luck: float = luck.call()
+	check(maniac_luck > 6.0 and maniac_luck <= 12.0, "whom it picks is much more random (up to %.1f)" % maniac_luck)
 	m.alive = false
+	var demon_luck: float = luck.call()
+	check(demon_luck > 0.0 and demon_luck <= 0.8, "the Demon is as careful as ever once it's gone (up to %.1f)" % demon_luck)
 	w.rng.state = state
 	check(Evil.choose_kill_target(w) != first, "whom the Demon passes over once it's gone")
 	m.alive = true

@@ -1984,6 +1984,7 @@ static func choose_kill_target(w) -> String:
 	# one who can only be the Augur that read it Hot (Michael, Dec 23); nor when nobody else is left to kill.
 	# The Maniac doesn't care whom it kills (Michael, Dec 24): it may take someone just poisoned.
 	var careful: bool = w.night_killer() == d
+	var luck: float = Tuning.Evil.KILL_NOISE if careful else Tuning.Evil.KILL_NOISE_MANIAC   # whom it picks is much more random (Michael, Dec 25)
 	var spare: Array = pool.filter(func(n): return careful and n.id != augur and poisoned_tonight(w, n.id) and not (believed_veteran(w, n) and not (n.id in plan["failed"])))
 	# If everyone else would survive the attack as far as it knows, it kills the poisoned one after all (Michael, Dec 24).
 	var others: Array = pool.filter(func(n): return not (n in spare))
@@ -1992,7 +1993,7 @@ static func choose_kill_target(w) -> String:
 	for n in pool:
 		var parts: Dictionary = kill_parts(w, d, n, warden_claimed)
 		var noise_draw = w.rng.randf()
-		parts["noise"] = snappedf(noise_draw * Tuning.Evil.KILL_NOISE, 0.01)
+		parts["noise"] = snappedf(noise_draw * luck, 0.01)
 		var total = 0.0
 		for k in parts:
 			total += parts[k]
@@ -2011,7 +2012,7 @@ static func choose_kill_target(w) -> String:
 		best_s = scores[augur]["total"]
 	else:
 		augur = ""
-	w.observe_ranked(d, "kill_ranking", observed, best, Tuning.Evil.KILL_NOISE)
+	w.observe_ranked(d, "kill_ranking", observed, best, luck)
 	# Now and then the demon does something nobody would predict: it passes over its top
 	# three and takes someone else.
 	var zag = false
