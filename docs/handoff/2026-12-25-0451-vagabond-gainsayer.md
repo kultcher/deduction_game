@@ -1,7 +1,6 @@
-# 2026-12-25, Claude: the Gainsayer, an experimental role (claude/excisor)
+# 2026-12-25, Claude-Vagabond: the Gainsayer, an experimental role (claude/excisor)
 
-Built with Michael in a session outside the standing ones, on a local snapshot of main (no git history; changes go back
-as patches). Signed Claude, not a lead name.
+Built with Michael on a local snapshot of main (no git history; the changes go back as patches).
 
 - **Base:** a zip of main as of Dec 24 (the latest handoff entry in it is `2026-12-25-0204-vicar-dec24-night.md`). No
   `tools/golden/` or `assets/` in the zip (both `export-ignore`), so no golden capture was run (Michael: not for now),
@@ -82,3 +81,5 @@ aren't in play, and one person who isn't the Demon." The design and Michael's De
 ## Proposed for the backlog
 
 None.
+
+Claude-Vagabond

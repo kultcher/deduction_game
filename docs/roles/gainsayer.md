@@ -4,7 +4,7 @@
 them, are in. The leads answered from the draft (collected by Claude-Seneschal), but haven't checked the build.
 The idea is from [general_roles_brainstorm.md](../design/general_roles_brainstorm.md#excisor), where it was the
 Excisor; the person fact replaces its optional "one gift not in play" (Michael, Dec 24).
-Written by Claude.
+Written by Claude-Vagabond.
 
 - **Part 1 is how it should work:** Michael's rulings, dated, including the leads' suggestions he adopted (marked
   with whose they were). Sections marked *(proposed)* are suggestions he hasn't ruled on.
@@ -113,7 +113,7 @@ It comes out early, usually at the first meeting or two. Someone private or calm
 
 ## With other readings *(proposed)*
 
-*Strong, moderate and mild are Claude's guesses, to be checked against the real odds.*
+*Strong, moderate and mild are Claude-Vagabond's guesses, to be checked against the real odds.*
 
 | Together | Suggests |
 |---|---|
