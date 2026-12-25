@@ -654,8 +654,8 @@ func _test_pools_hints_and_scripts() -> void:
 	var rg_n = g.w.npc_with_role("registrar")
 	_check(ex_n != null and rg_n != null,
 		"Custom script deals forced Coroner and Registrar")
-	_check(ex_n.info_log.size() == 1 and ex_n.info_log[0].get("data", {}).get("assigned", false) and ex_n.coroner_target != ex_n.id,
-		"Dealt Coroner starts Night 0 with a shareable charge reading on another person")
+	_check(ex_n.info_log.is_empty() and ex_n.coroner_target == "",
+		"Dealt Coroner knows nothing on Night 0: it chooses before a meeting (Michael, Dec 25)")
 	_check(rg_n.info_log.size() == 1 and rg_n.registrar_roles.size() == 3 and not rg_n.info_log[0].get("data", {}).has("target"),
 		"Dealt Registrar starts Night 0 knowing 3 roles without a Night 0 person check")
 

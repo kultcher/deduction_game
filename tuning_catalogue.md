@@ -129,8 +129,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `HIDE_FROM_DEMON_CLAIM_D2` | `-0.3` |  | `sim/confessor_excuse.gd`, `sim/role_def.gd` |
 | `HIDE_FROM_DEMON_CLAIM_D3` | `-0.1` |  | `sim/confessor_excuse.gd`, `sim/role_def.gd` |
 | `WARDEN_HIDE_CLAIM_FLOOR` | `-0.35` |  | `sim/role_def.gd` |
-| `ONGOING_INFO_EARLY_CLAIM` | `-0.4` | Nov 10: was -0.45 (case 12926's day-1 wall) | `sim/mind_podium.gd`, `sim/role_def.gd` |
-| `ONGOING_INFO_CLAIM_D2` | `-0.2` |  | `sim/role_def.gd` |
+| `ONGOING_INFO_EARLY_CLAIM` | `-0.4` | Nov 10: was -0.45 (case 12926's day-1 wall) | `sim/mind_podium.gd`, `sim/role_def.gd`, `sim/roles/coroner.gd` |
+| `ONGOING_INFO_CLAIM_D2` | `-0.2` |  | `sim/role_def.gd`, `sim/roles/coroner.gd` |
 | `ONE_SHOT_GIFT_CLAIM` | `0.3` |  | `sim/role_def.gd`, `sim/roles/chronicler.gd`, `sim/roles/coroner.gd` |
 | `CHRONICLER_PRE_FIRE_HIDE` | `-1.2` | Extra hide weight for Chronicler before its Night-2 reading fires, so it doesn't claim empty-handed on Days 1–2 and draw a Demon kill (Michael, Nov 29). | `sim/roles/chronicler.gd` |
 | `CONFESSOR` | `{ "early_vouch_cost": 0.6, }` | Per-role tuning blocks (`sim/roles/*.gd`) A hidden Confessor coming forward to vouch for one it called (sim/confessor_excuse.gd): early_vouch_cost counts against it on the second day (and before), half on the third, nothing from the fourth (Michael, Nov 29: more withholding early; value approved by him). | `sim/confessor_excuse.gd` |
@@ -296,8 +296,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `HEARSAY_TRUST_SCALE` | `0.75` |  | `sim/player_words.gd`, `sim/social.gd`, `tools/measure_evidence.gd` |
 | `HEARSAY_WEIGHT_CAP` | `0.55` |  | `sim/player_words.gd`, `sim/social.gd`, `tools/measure_evidence.gd` |
 | `RELAY_PRIVATE_SCALE` | `1.0` | A reading or night sighting passed on in private, its source unnamed (Michael, Nov 28): weighed as RELAY_PRIVATE_SCALE x trust in the teller (capped by HEARSAY_WEIGHT_CAP), about half a first-hand reading at ordinary trust. | `sim/social.gd` |
-| `SEED_TRUST_MIN` | `0.7` | Deliberate seeding (Michael, Nov 28; reading_interpretation.md 1.7): a good holder, not yet claimed before the town, passes an unshared reading of its own to someone it trusts at least SEED_TRUST_MIN, SEED_CHANCE of the time (x SEED_DEMON_BOOST when the reading points at the one it most suspects of being the Demon). The person seeded passes it on, its source hidden, SEED_RELAY_CHANCE of the time to each other person it talks with. | `sim/social.gd`, `sim/social_seed.gd` |
-| `SEED_CHANCE` | `0.35` |  | `sim/social_seed.gd` |
+| `SEED_TRUST_MIN` | `0.7` | Deliberate seeding (Michael, Nov 28; reading_interpretation.md 1.7): a good holder, not yet claimed before the town, passes an unshared reading of its own to someone it trusts at least SEED_TRUST_MIN, SEED_CHANCE of the time (x SEED_DEMON_BOOST when the reading points at the one it most suspects of being the Demon). The person seeded passes it on, its source hidden, SEED_RELAY_CHANCE of the time to each other person it talks with. | `sim/roles/coroner.gd`, `sim/social.gd`, `sim/social_seed.gd` |
+| `SEED_CHANCE` | `0.35` |  | `sim/roles/coroner.gd`, `sim/social_seed.gd` |
 | `SEED_DEMON_BOOST` | `1.5` |  | `sim/social_seed.gd` |
 | `SEED_RELAY_CHANCE` | `0.4` |  | `sim/social_seed.gd` |
 | `SHARE_TRUST_BUMP` | `0.02` | superseded Oct 30 by GOSSIP_BOND | **Removal candidate:** no tracked call site in the audit |
@@ -433,7 +433,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `PROTECT_VALUE_UNKNOWN` | `0.4` |  | `sim/mind_support.gd` |
 | `PROTECT_VALUE_HORIZON_DAYS` | `6` |  | `sim/role_def.gd` |
 | `VOUCH_MIN_TRUST` | `0.6` | A friend vouching for a gift the nominee confided before today (M1's peer gossip). | `sim/mind_support.gd` |
-| `VOUCH_MAX_SUSP` | `0.25` |  | `sim/mind_support.gd` |
+| `VOUCH_MAX_SUSP` | `0.25` |  | `sim/mind_support.gd`, `sim/roles/coroner.gd` |
 | `VOUCH_BASE` | `-0.4` |  | `sim/mind_support.gd` |
 | `VIBES_TRUST_MIN` | `0.55` | Plain liking or distrust, said aloud; a small social nudge, not evidence. Dec 10 (playtest 73881: 2 speeches in 46 offers; Michael asked for more without spam): trust was 0.62, so mostly close friends qualified; base was -0.9, so most of them stayed quiet anyway. | `sim/mind_support.gd` |
 | `VIBES_SUSP_MIN` | `0.45` | Was 0.55; lowered for the same reason as SUPPORT_PILE_ON_MIN_SUSP (Beadle, Dec 23). | `sim/mind_support.gd` |

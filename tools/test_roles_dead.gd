@@ -633,46 +633,13 @@ func _test_sexton_honest_about_toll_night() -> void:
 # ---- test_chunk3_coroner_registrar
 
 
+## Its choosing and its reading are test_coroner's. Here, only how often a Marked person reads as evil.
 func _test_coroner_sim() -> void:
 	var sc = ScriptDef.default_script()
 	sc.town.erase("sexton")
 	sc.town.append("coroner")
 	sc.forced = ["coroner"]
-	var g = Game.new()
-	g.detailed_logging = false
-	g.new_case(9301, 7, sc)
-	var w = g.w
-	var ex_n = w.npc_with_role("coroner")
-	var charge_id: String = ex_n.coroner_target
-	var charge = w.by_id[charge_id]
-
-	# Night kill on Night 1 does NOT give a Night 1 reading; Coroner learns on Morning 2!
-	w.day = 1
-	w.phase = C.NIGHT
-	w._kill(charge)
-	_check(ex_n.info_log.size() == 1 and not ex_n.coroner_resolved,
-		"Coroner does not learn role during Night 1 immediately on _kill")
-	w.start_new_day() # Advances to Day 2 Morning -> _morning_coroner_gifts()
-	_check(ex_n.coroner_resolved and ex_n.info_log.size() == 2 and ex_n.info_log[1].get("data", {}).get("role", "") == charge.role and int(ex_n.info_log[1].get("day", -1)) == 2 and int(ex_n.info_log[1].get("phase", -1)) == C.MORNING,
-		"Coroner learns deceased charge's true role on the following Morning (Day 2 Morning)")
-
-	# Poisoned on Night 1 -> Morning 2 role reading is corrupted (role != charge.role):
-	var g2 = Game.new()
-	g2.detailed_logging = false
-	g2.new_case(9302, 7, sc)
-	var w2 = g2.w
-	var ex2 = w2.npc_with_role("coroner")
-	var ch2 = w2.by_id[ex2.coroner_target]
-	ex2.poisoned = true
-	w2.day = 1
-	w2.phase = C.NIGHT
-	w2._kill(ch2)
-	w2.start_new_day()
-	var p_entry: Dictionary = ex2.info_log.back()
-	_check(ex2.coroner_resolved and p_entry.get("data", {}).get("role", "") != ch2.role and not bool(p_entry.get("true", true)),
-		"Coroner poisoned the night before Morning learns a corrupted off-script-safe false role")
-
-	# A Marked charge reads as an evil role at the Storyteller's Marked rate for its lean (batch 1,
+	# A Marked person reads as evil at the Storyteller's Marked rate for its lean (batch 1,
 	# Michael Dec 6: 65% neutral, 80% leaning evil, 50% leaning good), and at the world's own
 	# GRAVEDIGGER_MARKED_EVIL_CHANCE (30%) with the Storyteller off. The check was written for the
 	# 30% alone, before the Storyteller took the Coroner's Marked check (#799).
@@ -692,7 +659,8 @@ func _marked_coroner_rate(sc, st_mode: String) -> void:
 		var exm = wm.npc_with_role("coroner")
 		var goods_other: Array = wm.living_good().filter(func(m): return m != exm)
 		var chm = goods_other[0]
-		exm.coroner_target = chm.id
+		exm.coroner_target = chm.id   # injected, with the day: any good soul, Marked
+		exm.coroner_day = 1
 		exm.coroner_resolved = false
 		chm.secret_mod = "marked"
 		wm.day = 1
@@ -702,8 +670,7 @@ func _marked_coroner_rate(sc, st_mode: String) -> void:
 		wm.day = 2
 		wm.phase = C.MORNING
 		wm._morning_coroner_gifts()
-		var r_out: String = str(exm.info_log.back().get("data", {}).get("role", ""))
-		if C.ROLES.get(r_out, {}).get("align") == "evil":
+		if str(exm.info_log.back().get("data", {}).get("align", "")) == "evil":
 			marked_evil_hits += 1
 		var st = wm.storyteller
 		if st == null or not st.is_active():
@@ -714,7 +681,7 @@ func _marked_coroner_rate(sc, st_mode: String) -> void:
 	print("Marked Coroner charge (%s): %d/40 evil, expect %.1f" % [st_mode if st_mode != "" else "balanced", marked_evil_hits, expect])
 	# 40 draws: a standard deviation of about 3, so 9 is three of them.
 	_check(absf(marked_evil_hits - expect) <= 9.0,
-		"Marked Coroner charge registers as an evil role at its rate (%s: %d/40, expect %.1f)" % ["Storyteller off" if st_mode == "off" else "by the Storyteller's lean", marked_evil_hits, expect])
+		"Marked Coroner charge reads as evil at its rate (%s: %d/40, expect %.1f)" % ["Storyteller off" if st_mode == "off" else "by the Storyteller's lean", marked_evil_hits, expect])
 
 
 func _test_coroner_workshop_and_parity() -> void:

@@ -402,7 +402,7 @@ const ROLES = {
 	"dowser": {"name": "Dowser", "align": "good", "kind": "info", "day": true,
 		"desc": "The first time each day the Dowser is out in public on a block with two or more others, learns how many of them are evil."},
 	"coroner": {"name": "Coroner", "align": "good", "kind": "info",
-		"desc": "At case start, learns one person. Should they die, learns their role the next morning."},
+		"desc": "Once per case, before a meeting, secretly chooses someone. The morning after they die, learns their alignment, and every role whose ability chose them."},
 	"gravedigger": {"name": "Gravedigger", "align": "good", "kind": "info",
 		"desc": "Each night after an execution, learns the true role of the executed."},
 	"lamplighter": {"name": "Lamplighter", "align": "good", "kind": "info", "night_walk": true,
