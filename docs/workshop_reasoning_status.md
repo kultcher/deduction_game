@@ -652,6 +652,10 @@ not NPC memory of the answer as a fact.
   weighs on them as a list naming them, "wasn't" as one leaving them out, and neither says anything of others. "Wasn't there" is
   never told of a stolen face, so a Changeling doesn't soften it. An evil Wakeman's word is contested as any sighting is.
   A broken one is wrong three times in four, so people doubt it by that share of the chance its gift was broken (`SourceDoubt.unmixed_error`).
+- **A Gainsayer's reading** (experimental; Michael, Dec 24; `SolverKernel.ContentGainsayer`) holds in a town only if the person
+  it names isn't that town's Demon and the town's burden isn't the one it names. The person may still be a Minion. The Minion
+  fact cuts no town, since towns don't hold which Minion roles were dealt. A reading thought broken says nothing, as a whole;
+  there's no per-fact "wrong three times in four" allowance yet.
 - **A Night Watch list or Monitor report** is doubted only as far as its watcher may have been
   poisoned or Delusional (Michael, Dec 21). The flat 8% error on top is gone
   (`SourceDoubt.unmixed_error` covers the ones not weighed whole). From a watcher taken for evil, a
@@ -790,6 +794,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-25 (the Maniac's traces, experimental; Michael, Dec 24):** A Trace Chain took one trace a night, as one killer's. → With the
   Maniac on the script it can take two, as the Maniac's, and mark a hanged person as having been the Maniac. The
   player's theory only: no listener weighs it. Other scripts are unchanged. `test_maniac_traces`. (#1448)
+- **2026-12-24 (the Gainsayer, experimental; Michael, Dec 24):** New: a first-night gift that names a Minion and a burden
+  that aren't in play and a person who isn't the Demon. A good teller's reading rules out the towns where that person is the
+  Demon, or the burden named is the one in play; the Minion named rules out none. On experimental scripts only.
+  `test_gainsayer_judge`.
 - **2026-12-24 ("I never saw them come out", against a walker; Michael, Dec 24):** One neighbour's word against someone who had told of a
   walk that night all but convicted the walker, and made the neighbour look better, since the judge thought hardly anyone would make it
   up. → An evil witness may have picked the lie because it heard the claim, so the two share the suspicion. `test_never_left`,
