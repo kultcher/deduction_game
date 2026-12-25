@@ -43,6 +43,11 @@ static func identity(teller_id: String, e: Dictionary) -> Dictionary:
 	cleared.sort()
 	return {"role": str(e.get("role", "")), "src": teller_id, "made": int(e.get("day", -1)), "against": against, "for": cleared}
 
+## What tells one reading from another in who has been told what: its night and gift, and a fact told late apart from the
+## first reading of the same night (the Gainsayer's).
+static func telling_key(e: Dictionary) -> String:
+	return "reading:%d:%s%s" % [int(e.get("day", -1)), str(e.get("role", "")), ":late" if e.get("late", false) else ""]
+
 ## People the reading points toward evil.
 static func implicated(e: Dictionary) -> Array:
 	var d: Dictionary = e.get("data", {})

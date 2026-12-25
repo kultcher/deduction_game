@@ -80,6 +80,9 @@ static func respond(w, n, asker_id: String = "player") -> Dictionary:
 	var by: String = "the Demonologist" if asker_id == "player" else (w.by_id[asker_id].name if w.by_id.has(asker_id) else asker_id)
 	var asker_name: String = "Demonologist" if asker_id == "player" else by
 	var bump: float = Tuning.Meeting.CALL_ON_PRESSURE_BUMP
+	var CD = load("res://sim/content.gd")
+	if n.claim_public and CD.has_role_def(n.claimed_role):
+		CD.role_def(n.claimed_role).tell_kept(w, n, "it was called on")  # a Gainsayer's third fact (Michael, Dec 24)
 	var held: Array = _unshared_readings(w, n)
 	var lines: Array = []
 	var facts: Array = []

@@ -296,6 +296,9 @@ class Roles:
 		# A bluffer guessing the burden (no Ill-Omened on the script) names Delusional about half the time
 		# (Beadle, adopted by Michael, Dec 24): always would give bluffers away.
 		"bluff_delusional_share": 0.5,
+		# With the Ill-Omened on the script but not in play, a bluffer says "nobody is Ill-Omened" about this often, and
+		# otherwise guesses another burden (Michael, Dec 25: always was a tell).
+		"bluff_omen_share": 0.5,
 		# A broken reading under the evil lean names a good soul as the person about this often (never
 		# evil's Demon frame), so proving the gift broken doesn't prove the cleared person evil (Michael,
 		# Dec 24). Only where the reading's other facts leave room for a truth.

@@ -385,7 +385,7 @@ static func _frame_scores(w, kind: String, cur: String) -> Dictionary:
 			parts["readings"] = lean
 		var clears = 0.0
 		for e in w.public_log:
-			if e["kind"] == "clear" and g.id in e["subjects"]:
+			if e["kind"] == "clear" and g.id in e["subjects"] and not (kind == "minion" and e.get("data", {}).get("demon_only", false)):  # they may still be a Minion
 				clears += Tuning.Evil.SCAPEGOAT_CLEAR_PENALTY * pow(HEAT_FADE, w.day - e["day"])
 		if clears > 0.0:
 			parts["dead_end"] = -clears
@@ -2740,7 +2740,7 @@ static func _lie_committed(n, i: int) -> bool:
 	var e: Dictionary = n.info_log[i]
 	if i < n.told_readings or n.dialogue_memory.get("told_player_readings", {}).has(str(i)):
 		return true
-	var key: String = "|reading:%d:%s" % [int(e.get("day", -1)), str(e.get("role", ""))]
+	var key: String = "|" + Gifts.telling_key(e)
 	if n.told_to.keys().any(func(k): return str(k).ends_with(key)):
 		return true
 	if not n.hints.is_empty():

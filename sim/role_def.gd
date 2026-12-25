@@ -510,6 +510,21 @@ func duty_explains_outing(w, n, nd: int) -> bool:
 	return uses_night_duty_alibi(w, n, nd, true)
 
 
+## Whether `n`, claiming this gift, has told the town something and is keeping more back that it could be asked for.
+func keeps_back(_n) -> bool:
+	return false
+
+
+## `n` lets out what it keeps back: a reading to share by the usual ways.
+func tell_kept(_w, _n, _why: String) -> void:
+	pass
+
+
+## A bluffer leaves this gift for another: nothing it kept back under it may still come out.
+func drop_kept(_n) -> void:
+	pass
+
+
 ## Night-whereabouts alibi for a claimant of this role on night `nd`.
 ## Returns `{"handled": true, "line": Dictionary, "fact": Dictionary, "vantage": String, "how": String}` or `{}`.
 func night_duty_alibi(_w, _n, _nd: int, _was_out: bool, _block: String, _mind, _block_name_fn: Callable) -> Dictionary:
