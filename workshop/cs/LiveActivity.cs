@@ -421,6 +421,10 @@ internal static class LiveActivityKernel
         /// <summary>A third cited trace's weights, by scene, or empty.</summary>
         public double[][] W3 = Array.Empty<double[]>();
         public ManiacReading[] Readings = Array.Empty<ManiacReading>();
+        /// <summary>Beside a Breathstealer, the nights the Maniac and the Demon are each known to have hunted, as bits
+        /// (Maniac.hunted), and how far a killing that doesn't fit is still allowed for. 0 with another Demon.</summary>
+        public int ManiacHunted, DemonHunted;
+        public double Misfit = 1.0;
     }
 
     /// <summary>A Sexton's toll, with who told it and who passed it on.</summary>
@@ -1124,7 +1128,7 @@ internal static class LiveActivityKernel
         bool delayedDemon = delayedShare > 0.0;
         double rate = profKind switch
         {
-            ProfDemon => night > 0 ? (night < 31 && (homeNights & (1 << night)) != 0 ? 0.0 : 1.0) : delayedShare,
+            ProfDemon => night >= 0 && night < 31 && (homeNights & (1 << night)) != 0 ? 0.0 : (night > 0 ? 1.0 : delayedShare),
             // From the public script (live_activity_pack.gd's leading (-3, thousandths)).
             ProfMinion => minionRate,
             // The Confessor (and the Warden, except against a delayed Demon) has no gift on night 0
@@ -2784,8 +2788,9 @@ internal static class LiveActivityKernel
 
     /// <summary>ints: [kinds, barred, B, per bell (night, source, relay, told cursed, passers, omen claimants), n ends, then per bell state (0 none,
     /// then each bell): the hunter's factor handle or -1, then n Demon-home handles or -1; S, per scene (night, has a third
-    /// trace); R, per reading (is a role, source, relay, passers, omen claimants, night, mask, can hunt, told cursed | names it * 2)].
-    /// doubles: [extra trace chance, a broken chance per bell, n weights per third trace, then a broken chance per reading].</summary>
+    /// trace); R, per reading (is a role, source, relay, passers, omen claimants, night, mask, can hunt, told cursed | names it * 2); then the nights the Maniac and the Demon are
+    /// known to have hunted].
+    /// doubles: [extra trace chance, a broken chance per bell, n weights per third trace, then a broken chance per reading, how far a misfit is allowed for].</summary>
     public static void AttachManiac(int factorHandle, int[] ints, double[] doubles)
     {
         var factor = SolverContext.GetMovementFactor(factorHandle);
@@ -2835,6 +2840,9 @@ internal static class LiveActivityKernel
             rd.Broken = doubles[d++];
             mz.Readings[r] = rd;
         }
+        mz.ManiacHunted = ints[i++];
+        mz.DemonHunted = ints[i++];
+        mz.Misfit = doubles[d++];
         factor.Maniac = mz;
     }
 
@@ -2847,6 +2855,14 @@ internal static class LiveActivityKernel
         double each = 1.0 / RoleConstraintsKernel.KindsLeft(minions, mz.Barred, mz.Kinds);
         double none = Math.Max(0.0, 1.0 - each * BitOperations.PopCount((uint)(minions & ~mz.Barred)));
         double total = 0.0;
+        // Whose the killings were is a public fact, counted once for the whole town (Maniac.hanged_odds): here it only says which of
+        // this town's Minions it could have been, so what it leaves is scaled back up.
+        bool known = (mz.ManiacHunted | mz.DemonHunted) != 0;
+        double fitted = 0.0;
+        if (known && mz.ManiacHunted != 0)
+            none *= mz.Misfit;
+        if (known)
+            fitted = none;
         if (none > 0.0)
         {
             double direct = ManiacReadings(world, mz, -1, -1);
@@ -2872,15 +2888,34 @@ internal static class LiveActivityKernel
                 continue;
             // A poisoned Sexton rang it and stopped nobody, and still tells of it: the Maniac hunted that night too.
             double failed = bell >= 0 ? mz.Bells[bell].Broken : 1.0;
+            double fits = 1.0;
             for (int k = 0; k < 2; k++)
             {
                 double part = k == 0 ? 1.0 - failed : failed;
+                if (known)
+                {
+                    fits = FitsHunts(mz, m, k == 0 ? bell : -1);
+                    fitted += each * part * fits;
+                }
                 double read = part > 0.0 ? ManiacReadings(world, mz, m, k == 0 ? bell : -1) : 0.0;
                 if (read > 0.0)
-                    total += each * part * read * HunterScore(world, factor, m, k == 0 ? bell : -1);
+                    total += each * part * fits * read * HunterScore(world, factor, m, k == 0 ? bell : -1);
             }
         }
-        return total;
+        return known && fitted > 0.0 ? total / fitted : total;
+    }
+
+    /// <summary>How well this Maniac fits whose killings they were (as Maniac.fits_hunts, but a rung bell gives its night to the
+    /// Demon). Nobody was the Maniac if the Demon hunted on the first night.</summary>
+    private static double FitsHunts(ManiacData mz, int m, int bell)
+    {
+        int hunts = 0;
+        for (int n = 1; n < 31; n++)
+        {
+            if (Hunts(mz, m, bell, n))
+                hunts |= 1 << n;
+        }
+        return (mz.ManiacHunted & ~hunts) != 0 || (mz.DemonHunted & (hunts | 1)) != 0 ? mz.Misfit : 1.0;
     }
 
     /// <summary>Whether a reading says anything in this world: nobody who could have made it up is evil (its reader, the Medium

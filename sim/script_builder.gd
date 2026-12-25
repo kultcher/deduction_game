@@ -119,7 +119,8 @@ static func _drawable(pool: Dictionary, favoured: Array) -> Dictionary:
 
 ## Whether `id` can never share a script with one of `roles` (ScriptDef.JINXES).
 static func jinxed(id: String, roles: Array) -> bool:
-	return ScriptDef.JINXES.any(func(j): return id in j.roles and j.roles.any(func(r): return r != id and r in roles))
+	return ScriptDef.JINXES.any(func(j): return id in j.roles and j.roles.any(func(r): return r != id and r in roles)) \
+		or (not id in roles and (id == "maniac" or ScriptDef.C.is_demon(id)) and ScriptDef.maniac_crowded(roles + [id]))
 
 
 ## Whether adding `id` keeps the script within every cap and jinx.

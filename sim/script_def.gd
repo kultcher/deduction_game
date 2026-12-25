@@ -72,7 +72,6 @@ const JINXES = [
 	{"roles": ["maniac", "scion"], "why": "each takes the Demon's place in its own way"},
 	# Only beside Demons the townsfolk can reason about with a Maniac (Michael, Dec 24; workshop/maniac.gd, READY_DEMONS).
 	# Each comes off as the judge learns it.
-	{"roles": ["maniac", "breathstealer"], "why": NOT_YET},
 	{"roles": ["maniac", "vindictus"], "why": NOT_YET},
 	{"roles": ["maniac", "daykiller"], "why": NOT_YET},
 ]
@@ -317,7 +316,15 @@ func rule_problems() -> Array:
 
 ## The jinxed pairs on this script, as sentences.
 func jinx_problems() -> Array:
-	return JINXES.filter(func(j): return j.roles.all(has)).map(func(j): return "%s and %s can't share a script (%s)." % [display(j.roles[0]), display(j.roles[1]), j.why])
+	var out: Array = JINXES.filter(func(j): return j.roles.all(has)).map(func(j): return "%s and %s can't share a script (%s)." % [display(j.roles[0]), display(j.roles[1]), j.why])
+	if maniac_crowded(town + minions + demons):
+		out.append("%s and two Demons can't share a script (%s)." % [display("maniac"), NOT_YET])
+	return out
+
+
+## A Maniac beside more than one Demon: the judge weighs it beside one (workshop/maniac.gd).
+static func maniac_crowded(roles: Array) -> bool:
+	return "maniac" in roles and roles.filter(func(r): return C.is_demon(str(r))).size() > 1
 
 
 ## Whether a dealt set of roles (town + minions + the demon) and optional burden keeps to DEAL_RULES at this size.

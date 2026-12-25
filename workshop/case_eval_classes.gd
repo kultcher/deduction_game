@@ -3,6 +3,7 @@
 ## `workshop/case_eval.gd`; part of CaseEval's inheritance chain).
 extends "res://workshop/case_eval_content.gd"
 
+const Maniac = preload("res://workshop/maniac.gd")
 const ScriptDefRef = preload("res://sim/script_def.gd")
 
 static var _cc_handles: Dictionary = {}
@@ -123,6 +124,9 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		key_input.append("own_forgot_place")  # an own forgotten reading splits classes by Marked holder
 	if "changeling" in view.get("script_minions", []):
 		key_input.append(["changeling", view.script_minions, view.get("evil_count", 2), bool(view.get("face_off", false)), view.get("faces_end"), view.get("faces_after")])  # stolen faces in the movement model
+	var hunts: Dictionary = Maniac.hunted(view)
+	if int(hunts.maniac) | int(hunts.demon) != 0:
+		key_input.append(["hunted", hunts, Maniac.kinds(view), view.get("evil_count", 2)])  # PublicEvidence.factors, with no card about a night too
 	if float(view.get("confessor_share", 0.0)) > 0.0:
 		key_input.append(["confessor_share", view.confessor_share, view.get("confessor_open"), view.get("confessor_told")])  # the summons in the movement model
 	if (not view.get("own_home", {}).get("nights", {}).is_empty() or not view.get("own_home", {}).get("out_nights", {}).is_empty()) and (has_rel_move or not is_live_view):

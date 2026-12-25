@@ -1,7 +1,7 @@
 # The Maniac in the judge (a plan for Michael)
 
-*By Claude-Lantern, Dec 25, 2026. **Step 1, the ordinary Demon, is built** (`workshop/maniac.gd`, `LiveActivityKernel.ManiacScore`, `test_maniac_judge`);
-the other Demons are still a plan. It sits beside Quill's plan for the trace solver
+*By Claude-Lantern, Dec 25, 2026. **Steps 1 and 2, the ordinary Demon and the Breathstealer, are built** (`workshop/maniac.gd`, `LiveActivityKernel.ManiacScore`,
+`test_maniac_judge`); the other Demons are still a plan. It sits beside Quill's plan for the trace solver
 ([maniac_traces.md](maniac_traces.md)). The Maniac is today's Brute, renamed.*
 
 **What it's for (Michael, Dec 24):** it covers the Demon early by looking like the Demon. A Demon with honest alibis on kill nights is intended. The
@@ -112,6 +112,32 @@ The same 42 evenings in 14 towns with a Maniac in play, judged both ways (802 vi
   had all but cleared the Demon (3%) now suspects them (42%), and trusts the good soul they'd blamed instead.
 - **The town still suspects the Maniac first,** which is the point of the role.
 - **Not measured:** how whole games end. The towns were played with no player acting.
+
+## Step 2, the Breathstealer (Dec 26)
+
+**Every killing shows whose it was.** The Breathstealer's victim wakes silenced the day after its visit, and dies that night. The Maniac's dies at once. So people know which
+nights were whose, and what matters is when the killings changed hands:
+- **They change when someone hangs:** that person was probably the Maniac.
+- **The Maniac kills again after a hanging:** the one hanged wasn't it.
+- **Someone wakes silenced on the first morning:** there probably isn't a Maniac, since the Demon keeps home on the first night if there is one.
+- **A bell explains** a visit from the Demon in between, once a Sexton tells of it.
+
+This is public, so it counts once for each person, like a Demon's victim being good. The town keeps one part in twenty of doubt, as it does there. No new value.
+
+**What it does to beliefs.** 41 evenings in 23 towns (seven and ten people, days 3 and 4), judged with the Maniac weighed and without:
+
+| Who | Believed evil before | With the Maniac weighed |
+|---|---|---|
+| The Demon, the Maniac alive | 39% | 42% |
+| The Maniac, alive | 61% | 62% |
+| Good people, the Maniac alive | 36% | 36% |
+| The Demon, the Maniac hanged | 63% | 63% |
+| The Maniac, hanged | 72% | 89% |
+| Good people, the Maniac hanged | 20% | 15% |
+
+- In all 41, the nights people take for the Demon's were its real visits. Nobody hanged was wrongly pointed at by the killings.
+- **Speed:** judging takes about 60% longer on these scripts, and at worst twice as long, with nothing remembered between judgements. Other scripts: nothing.
+- **Not measured:** how whole games end.
 
 ## Answers to Quill
 
