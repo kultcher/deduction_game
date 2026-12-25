@@ -49,7 +49,7 @@ static func cornered(w, n) -> Dictionary:
 	var role: String = str(n.claimed_role)
 	for nd in seen_out(w, n):
 		if not load("res://sim/mind_press.gd").bluff_duty_covers(w, n, role, nd):
-			return {"cause": "seen_out", "why": "seen out on night %d, and the %s stays home" % [nd, C.role_name(role)]}
+			return {"cause": "seen_out", "why": "seen out on night %d, which the %s doesn't explain" % [nd, C.role_name(role)]}
 	# The real holder has claimed, and the town trusts them more. Not a double claim it chose: there the rival is the point.
 	if str(n.dialogue_memory.get("double_claim", {}).get("role", "")) != role:
 		for id in standing(w).filter(func(pc): return str(pc.role) == role and str(pc.who) != n.id).map(func(pc): return str(pc.who)):
